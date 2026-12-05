@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立した8ボイスのCLAP音源を追加する
+
+developのc2235cf1から、既存の単音版とは別のCLAP IDで、インストール済みPortable DSPの8ボイスを使うモジュールを追加した。Windowsでは最初のビルドにモジュールの静的リンク指定が足りず、読み込みに失敗した。指定をそろえて再実行し、CLAP CTest 8件が通過した。ホスト試験ではA4とE5の同時発音、片方だけのリリース、9音目を追加した場合の既存波形、ゲイン復元を照合。ポリフォニー版の独立Validatorは33件通過、11件スキップ、失敗・警告は0件。実DAWでの操作・負荷は未測定。正式リリースは保留。 [8ボイス音源の仕様](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)
+
+次は256フレーム単位の処理を繰り返し、音源単体とCLAPアダプターの処理時間を参照ホストで測定する。
+
 ## 同時発音数を超えたときの処理を選べるようにする
 
 developの1f41902eから、C++のボイス割当で、上限に達したときに既存の音を維持して新規ノートオンだけを省く選択肢を追加した。省いた件数を取得できる。WindowsのCTest 12件が通過し、1ボイスの試験で2要求を省いた音声が、受理したイベントだけを単音音源で描画した結果と完全に一致した。不正なイベントで拒否したブロックは件数と出力を保持した。既定設定とC ABIは引き続きブロック全体を拒否する。正式リリースは保留。 [ボイス上限時のAPI](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)

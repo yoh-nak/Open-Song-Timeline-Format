@@ -3053,6 +3053,12 @@ El anfitrión ofrece un parámetro automatizable, `Output Gain`, con ID 0 y rang
 
 La versión preliminar acepta de 1 Hz a 768 kHz y procesa hasta 256 mensajes de nota MIDI 1.0 por bloque. Omite notas a partir de la frecuencia de Nyquist para evitar el aliasing. El host de prueba verificó la posición y la salida estéreo a 48 kHz y la exclusión de notas fuera de rango a 8 kHz. Quedan pendientes las pruebas en un DAW de producción y el rendimiento en tiempo real. [Código del instrumento CLAP](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
 
+<a name="clap-polyphonic-sine-instrument"></a>
+
+## Compilar el instrumento CLAP de ocho voces
+
+La misma compilación opcional crea `portable_dsp_sine_poly_clap.clap` con el ID independiente `org.ostf.portable-dsp.sine-poly-preview`. Cada par de canal y tecla MIDI identifica una nota. Durante la liberación la voz sigue ocupada. Cuando las ocho están en uso se omite la siguiente nota. Cada voz alcanza como máximo 0,125 antes de `Output Gain`. El estado usa `PDSP` en los primeros cuatro bytes y conserva el resto de la disposición anterior. En Windows se comprobaron las notas simultáneas, la liberación individual, el límite y la recuperación de ganancia.
+
 <a id="run-independent-clap-validation"></a>
 ## Ejecutar la validación independiente de CLAP
 

@@ -126,6 +126,8 @@ The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off 
 
 The instrument exposes a global linear output gain. The host can automate at sample offsets or set the next block's value through parameter flush. Windows verified gain ordering and a separate CLAP state record, including short reads/writes, fresh instance recall, rejection of malformed input and recall during audio automation. Production-host integration remains open.
 
+The separate eight-voice CLAP instrument uses the installed pool and drops only new notes beyond capacity. Windows verified sounding overlap, individual releases, the ninth-note limit and gain-state recall. [Polyphonic CLAP preview](../sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

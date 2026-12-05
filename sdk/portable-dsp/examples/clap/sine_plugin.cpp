@@ -3,6 +3,10 @@
 #include <portable_dsp/gain.hpp>
 #include <portable_dsp/sine_voice.hpp>
 
+#ifdef PORTABLE_DSP_CLAP_SINE_POLY
+#include <portable_dsp/sine_voice_pool.hpp>
+#endif
+
 #include "clap_gain_state.hpp"
 
 #include <array>
@@ -19,17 +23,33 @@ constexpr float default_output_gain = 1;
 using portable_dsp_clap::GainParameter;
 constexpr const char* features[]{CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER,
                                  CLAP_PLUGIN_FEATURE_STEREO, nullptr};
+
+#ifdef PORTABLE_DSP_CLAP_SINE_POLY
+using SineInstrument = portable_dsp::SineVoicePool;
+constexpr std::size_t voice_count = 8;
+constexpr float note_gain = 1.0f / voice_count;
+constexpr char state_kind = 'P';
+constexpr clap_plugin_descriptor_t descriptor{
+    CLAP_VERSION, "org.ostf.portable-dsp.sine-poly-preview", "Portable DSP Polyphonic Sine Preview",
+    "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
+    "0.1.0-dev", "Eight-voice sine instrument with MIDI 1.0 note input", features,
+};
+#else
+using SineInstrument = portable_dsp::SineVoice;
+constexpr float note_gain = .25f;
+constexpr char state_kind = 'S';
 constexpr clap_plugin_descriptor_t descriptor{
     CLAP_VERSION, "org.ostf.portable-dsp.sine-preview", "Portable DSP Sine Instrument Preview",
     "OSTF contributors", "https://github.com/yoh-nak/Open-Song-Timeline-Format", "", "",
     "0.1.0-dev", "Monophonic sine instrument with MIDI 1.0 note input", features,
 };
+#endif
 
 struct SinePlugin {
     clap_plugin_t api{};
     const clap_host_t* host{};
     const clap_host_params_t* host_params{};
-    portable_dsp::SineVoice voice;
+    SineInstrument voice;
     std::array<portable_dsp::SineVoiceEvent, 256> events{};
     std::array<portable_dsp::GainRampEvent, 256> gain_events{};
     GainParameter output_gain{default_output_gain};
@@ -57,7 +77,16 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
     auto& self = instance(plugin);
     const auto attack = static_cast<std::size_t>(std::ceil(rate / 1000.0));
     const auto release = static_cast<std::size_t>(std::ceil(rate / 100.0));
+#ifdef PORTABLE_DSP_CLAP_SINE_POLY
+    try {
+        if (!self.voice.prepare({rate, max_frames, 2}, {{attack, release}, voice_count, self.events.size(), 16384,
+                                portable_dsp::SineVoiceLimitBehavior::drop_note_on})) return false;
+    } catch (...) {
+        return false;
+    }
+#else
     if (!self.voice.prepare({rate, max_frames, 2}, {attack, release})) return false;
+#endif
     for (std::size_t key = 0; key < self.frequencies.size(); ++key) {
         self.frequencies[key] = 440.0 * std::exp2((static_cast<double>(key) - 69.0) / 12.0);
     }
@@ -68,7 +97,7 @@ bool CLAP_ABI activate(const clap_plugin_t* plugin, double rate, uint32_t min_fr
 
 void CLAP_ABI deactivate(const clap_plugin_t* plugin) noexcept {
     auto& self = instance(plugin);
-    self.voice = portable_dsp::SineVoice{};
+    self.voice.reset();
     self.min_frames = 0;
     self.processing = false;
 }
@@ -135,7 +164,7 @@ bool collect_events(SinePlugin& self, const clap_input_events_t* input, uint32_t
         if (count == self.events.size()) return false;
         self.events[count++] = on
             ? portable_dsp::SineVoiceEvent{header->time, portable_dsp::SineVoiceEventKind::note_on, note_id,
-                                           self.frequencies[key], 0.25f * static_cast<float>(velocity) / 127.0f}
+                                           self.frequencies[key], note_gain * static_cast<float>(velocity) / 127.0f}
             : portable_dsp::SineVoiceEvent{header->time, portable_dsp::SineVoiceEventKind::note_off, note_id};
     }
     return true;
@@ -240,7 +269,7 @@ void CLAP_ABI flush(const clap_plugin_t* plugin, const clap_input_events_t* inpu
 }
 constexpr clap_plugin_params_t params{parameter_count, parameter_info, get_value, value_to_text, text_to_value, flush};
 
-constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', 'S', 1, 0, 0, 0};
+constexpr portable_dsp_clap::GainStateHeader state_header{'P', 'D', 'S', state_kind, 1, 0, 0, 0};
 
 bool CLAP_ABI save_state(const clap_plugin_t* plugin, const clap_ostream_t* stream) noexcept {
     const auto gain = GainParameter::value(instance(plugin).output_gain.snapshot());

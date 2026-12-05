@@ -3053,6 +3053,12 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 预览支持 1 Hz 至 768 kHz，每块最多处理 256 个 MIDI 1.0 音符消息。低采样率下跳过达到奈奎斯特频率的音符以避免混叠。测试宿主核验了 48 kHz 的时序与立体声输出，以及 8 kHz 下超出频率范围的音符过滤。制作 DAW 和实时性能尚待验证。 [CLAP 音源源码](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
 
+<a name="clap-polyphonic-sine-instrument"></a>
+
+## 构建八声部 CLAP 音源
+
+同一可选构建还生成 `portable_dsp_sine_poly_clap.clap`，其独立 ID 为 `org.ostf.portable-dsp.sine-poly-preview`。MIDI 通道与琴键的组合标识单个音符，声部在释放期间仍占用；八个声部均占用时会跳过额外的 note-on。每个声部的峰值最高为 0.125，再应用全局 `Output Gain`。状态流前四字节为 `PDSP`，其余布局与单声部相同。Windows 宿主验证了同时发声、独立释放、超限音符和增益恢复。
+
 <a id="run-independent-clap-validation"></a>
 ## 运行独立 CLAP 验证
 

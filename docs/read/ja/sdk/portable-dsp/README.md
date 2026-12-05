@@ -3053,6 +3053,12 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 対応範囲は1 Hz〜768 kHzで、1ブロックに最大256件のMIDI 1.0ノートメッセージを処理します。低いサンプルレートではナイキスト周波数以上の音を省き、折り返しを防ぎます。テストホストでは48 kHzの発音位置とステレオ出力、8 kHzの範囲外ノートの除外を確認しました。制作で使うDAWとリアルタイム性能は未検証です。 [CLAP音源のソース](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
 
+<a name="clap-polyphonic-sine-instrument"></a>
+
+## 8ボイスの独立CLAP音源をビルドする
+
+同じビルドで、固有ID `org.ostf.portable-dsp.sine-poly-preview` の `portable_dsp_sine_poly_clap.clap` を生成します。MIDIのチャンネルとキーの組にノートを割り当て、リリース中もボイスを確保します。8ボイス使用中は追加ノートオンを省きます。1ボイスあたりの振幅上限は0.125で、その後に共通の `Output Gain` を適用します。状態ストリームは先頭4バイトが `PDSP` で、残りの配置は単音版と共通です。Windowsのホストでは同時発音、個別ノートオフ、9音目の扱いとゲイン復元を確認しました。
+
 <a id="run-independent-clap-validation"></a>
 ## 独立したCLAP検証を実行する
 

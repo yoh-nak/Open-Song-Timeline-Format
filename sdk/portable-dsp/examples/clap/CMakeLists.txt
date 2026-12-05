@@ -23,6 +23,13 @@ target_link_libraries(portable_dsp_sine_clap PRIVATE PortableDSP::portable_dsp)
 set_target_properties(portable_dsp_sine_clap PROPERTIES
     PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 
+add_library(portable_dsp_sine_poly_clap MODULE sine_plugin.cpp)
+target_compile_definitions(portable_dsp_sine_poly_clap PRIVATE PORTABLE_DSP_CLAP_SINE_POLY)
+target_include_directories(portable_dsp_sine_poly_clap SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+target_link_libraries(portable_dsp_sine_poly_clap PRIVATE PortableDSP::portable_dsp)
+set_target_properties(portable_dsp_sine_poly_clap PROPERTIES
+    PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+
 include(CTest)
 if(BUILD_TESTING)
     find_package(Threads REQUIRED)
@@ -37,6 +44,9 @@ if(BUILD_TESTING)
     set_tests_properties(portable_dsp_clap_limiter_host PROPERTIES TIMEOUT 30)
     add_test(NAME portable_dsp_clap_sine_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sine_clap> --sine)
     set_tests_properties(portable_dsp_clap_sine_host PROPERTIES TIMEOUT 30)
+    add_test(NAME portable_dsp_clap_sine_poly_host
+        COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_sine_poly_clap> --sine-poly)
+    set_tests_properties(portable_dsp_clap_sine_poly_host PROPERTIES TIMEOUT 30)
 
     set(CLAP_VALIDATOR_EXECUTABLE "" CACHE FILEPATH "Optional path to an independent clap-validator executable")
     if(CLAP_VALIDATOR_EXECUTABLE)
@@ -49,5 +59,8 @@ if(BUILD_TESTING)
         add_test(NAME portable_dsp_clap_sine_validator
             COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_sine_clap>)
         set_tests_properties(portable_dsp_clap_sine_validator PROPERTIES TIMEOUT 120)
+        add_test(NAME portable_dsp_clap_sine_poly_validator
+            COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_sine_poly_clap>)
+        set_tests_properties(portable_dsp_clap_sine_poly_validator PROPERTIES TIMEOUT 120)
     endif()
 endif()

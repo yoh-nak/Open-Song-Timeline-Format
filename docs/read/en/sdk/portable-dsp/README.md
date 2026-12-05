@@ -2952,6 +2952,12 @@ The host exposes one automatable `Output Gain` with ID 0 and a linear range of 0
 
 The preview supports 1 Hz–768 kHz and processes up to 256 MIDI 1.0 note messages per block. At lower rates, a note whose frequency reaches Nyquist is skipped to avoid aliasing. The test host verifies the precise timing and stereo output at 48 kHz and checks note filtering at 8 kHz. A production DAW and real-time performance are pending. [Sine CLAP source](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
 
+<a name="clap-polyphonic-sine-instrument"></a>
+
+## Build the eight-voice CLAP instrument
+
+The same optional build also produces `portable_dsp_sine_poly_clap.clap`, under the independent ID `org.ostf.portable-dsp.sine-poly-preview`. Each MIDI channel and key pair addresses its own note. The pool keeps voices reserved through release and skips an incoming note-on if all eight are occupied. Each voice peaks at 0.125 before the shared `Output Gain`. The gain state uses `PDSP` in the first four bytes and the same little-endian layout shown for the single-voice instrument. Windows load tests verified simultaneous notes, individual note-off, an extra note beyond capacity and saved gain recall.
+
 ## Run independent CLAP validation
 
 To add the independent validation to CTest, pass the path to the verified executable from the [clap-validator 0.4.1 release](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reuse the configured CLAP build directory.

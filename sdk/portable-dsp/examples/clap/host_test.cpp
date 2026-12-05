@@ -202,13 +202,14 @@ bool check_recall_during_automation(const clap_plugin_t* plugin, const clap_plug
 }
 
 bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, const clap_plugin_t* original,
-                 bool instrument, bool (*check_restored)(const clap_plugin_t*)) {
+                 char module_code, bool (*check_restored)(const clap_plugin_t*)) {
+    const bool instrument = module_code != 'G';
     const auto* state = static_cast<const clap_plugin_state_t*>(original->get_extension(original, CLAP_EXT_STATE));
     if (!state) return false;
     StateStream saved;
     const clap_ostream_t output{&saved, write_state};
     const std::array<unsigned char, 12> expected{
-        'P', 'D', 'S', static_cast<unsigned char>(instrument ? 'S' : 'G'), 1, 0, 0, 0, 0, 0, 0, 0x3f,
+        'P', 'D', 'S', static_cast<unsigned char>(module_code), 1, 0, 0, 0, 0, 0, 0, 0x3f,
     };
     if (!state->save(original, &output) || saved.size != expected.size() ||
         !std::equal(expected.begin(), expected.end(), saved.bytes.begin())) {
@@ -272,7 +273,7 @@ bool test_plugin(const clap_plugin_entry_t& entry) {
         }
         plugin->deactivate(plugin);
     }
-    if (passed) passed = check_state(*factory, host, plugin, false, check_loaded_audio);
+    if (passed) passed = check_state(*factory, host, plugin, 'G', check_loaded_audio);
     plugin->destroy(plugin);
     return passed;
 }
@@ -507,6 +508,7 @@ bool check_sine_output_gain(const clap_plugin_t* plugin) {
         std::abs(left[0] - .25 * std::sin(phase_step * 16) * 17 / 48) < 1e-6;
 }
 
+template <bool Polyphonic>
 bool check_recalled_sine(const clap_plugin_t* plugin) {
     if (!plugin->activate(plugin, 48000, 1, 64)) return false;
     bool passed = false;
@@ -525,14 +527,60 @@ bool check_recalled_sine(const clap_plugin_t* plugin) {
         block.in_events = &input;
         constexpr double phase = 6.2831853071795864769 * 440.0 * 55 / 48000.0;
         passed = passed && plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right &&
-            std::abs(left[55] - .125 * std::sin(phase)) < 1e-6;
+            std::abs(left[55] - (Polyphonic ? .0625 : .125) * std::sin(phase)) < 1e-6;
         plugin->stop_processing(plugin);
     }
     plugin->deactivate(plugin);
     return passed;
 }
 
-bool test_sine_plugin(const clap_plugin_entry_t& entry) {
+bool check_polyphonic_audio(const clap_plugin_t* plugin) {
+    std::array<float, 640> left{}, right{};
+    auto run = [&](uint32_t offset, uint32_t frames, const clap_input_events_t* events) {
+        float* buffers[]{left.data() + offset, right.data() + offset};
+        clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = frames;
+        block.audio_outputs = &stereo;
+        block.audio_outputs_count = 1;
+        block.in_events = events;
+        return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE;
+    };
+    const std::array<clap_event_midi_t, 3> events{
+        midi_event(0, 0x90, 69, 127), midi_event(8, 0x90, 76, 127), midi_event(96, 0x80, 76, 0),
+    };
+    MidiEvents notes{events.data(), static_cast<uint32_t>(events.size())};
+    const clap_input_events_t input{&notes, midi_event_count, midi_event_at};
+    if (!run(0, 128, &input) || !run(128, 256, nullptr) || !run(384, 256, nullptr) || left != right) return false;
+    constexpr double phase = 6.2831853071795864769 * 440.0 / 48000.0;
+    const double second_phase = phase * std::exp2(7.0 / 12.0);
+    for (std::size_t frame = 0; frame < left.size(); ++frame) {
+        const auto attack = std::min(1.0, static_cast<double>(frame + 1) / 48);
+        double expected = .125 * attack * std::sin(phase * frame);
+        if (frame >= 8 && frame < 575) {
+            const auto envelope = frame < 96 ? std::min(1.0, static_cast<double>(frame - 7) / 48)
+                                            : static_cast<double>(575 - frame) / 480;
+            expected += .125 * envelope * std::sin(second_phase * (frame - 8));
+        }
+        if (std::abs(left[frame] - expected) > 1e-6) return false;
+    }
+
+    plugin->reset(plugin);
+    std::array<clap_event_midi_t, 10> at_capacity{};
+    for (uint8_t channel = 0; channel < 9; ++channel) {
+        at_capacity[channel] = midi_event(0, static_cast<uint8_t>(0x90 | channel), 69, 127);
+    }
+    at_capacity.back() = midi_event(2, 0x88, 69, 0);
+    notes = {at_capacity.data(), static_cast<uint32_t>(at_capacity.size())};
+    if (!run(0, 8, &input)) return false;
+    for (std::size_t frame = 0; frame < 8; ++frame) {
+        const auto expected = std::sin(phase * frame) * (frame + 1) / 48;
+        if (std::abs(left[frame] - expected) > 1e-6 || left[frame] != right[frame]) return false;
+    }
+    return true;
+}
+
+bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -542,7 +590,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
     const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
         descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
-    if (!plugin || !plugin->init(plugin.get())) return false;
+    const auto* expected_id = polyphonic ? "org.ostf.portable-dsp.sine-poly-preview" : "org.ostf.portable-dsp.sine-preview";
+    if (!plugin || std::strcmp(descriptor->id, expected_id) != 0 || !plugin->init(plugin.get())) return false;
     const auto* audio = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_AUDIO_PORTS));
     const auto* notes = static_cast<const clap_plugin_note_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_NOTE_PORTS));
     clap_audio_port_info_t output{};
@@ -555,8 +604,13 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
         if (!plugin->activate(plugin.get(), rate, 1, 256)) return false;
         bool passed = false;
         if (plugin->start_processing(plugin.get())) {
-            passed = rate == 48000.0 ? check_sine_audio(plugin.get()) && check_sine_output_gain(plugin.get())
-                                    : check_sine_low_rate(plugin.get());
+            if (rate == 8000.0) {
+                passed = check_sine_low_rate(plugin.get());
+            } else if (polyphonic) {
+                passed = check_polyphonic_audio(plugin.get());
+            } else {
+                passed = check_sine_audio(plugin.get()) && check_sine_output_gain(plugin.get());
+            }
             plugin->stop_processing(plugin.get());
         }
         plugin->deactivate(plugin.get());
@@ -567,7 +621,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
     EventList changes{event(0, 0), event(0, 1), event(0, .5)};
     const clap_input_events_t flush_input{&changes, event_count, get_event};
     params->flush(plugin.get(), &flush_input, nullptr);
-    return check_state(*factory, host, plugin.get(), true, check_recalled_sine);
+    return check_state(*factory, host, plugin.get(), polyphonic ? 'P' : 'S',
+                       polyphonic ? check_recalled_sine<true> : check_recalled_sine<false>);
 }
 
 }  // namespace
@@ -575,7 +630,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
 int main(int argc, char** argv) {
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
-    if (argc != 2 && !limiter && !sine) return 1;
+    const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
+    if (argc != 2 && !limiter && !sine && !polyphonic) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -587,7 +643,7 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        if (sine) passed = test_sine_plugin(*entry);
+        if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry);
         entry->deinit();
