@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++ライブラリにtanhサチュレーションを追加する
+
+developの158df102から、ウェット信号にtanhカーブを適用し、原音の混合比を指定できる処理を追加した。Windows Clang 23.1.6でネイティブCTest 14件、独立インストールしたハードクリップとtanhのCTest 2件が通過。tanhのステレオ試聴用サンプル値は±0.7498323、±0.3153985、±0.1780293だった。同一ビルド内の分割処理、チャンネル別のバッファー、非有限値を含むときの処理停止も確認した。正式リリースは保留。 [C++の設定と実行例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
+次は独立tanh処理をC ABIに追加し、既存の利用側との互換性を照合する。
+
 ## ハードクリップ前後のピークとRMSを別のツールで比較する
 
 developの116936e7から、ハードクリップで作ったWAVを別プロセスの検査ツールに渡し、同じフレーム範囲のピークとRMSを返す作例を追加した。Windowsで新旧DLLのローカルMCP試験が通過。新DLLのステレオ試験では先頭2フレームの左ピークが1.0から0.75、RMSが0.790569から0.637377に変化し、最後の1フレームも別窓で比較した。元WAVは全バイト一致。GitHub Actions 47484790251では直前のPythonバインディングを含む3 OSの独立DSPジョブが通過した。正式リリースは保留。 [処理・計測の実行例](read/ja/sdk/portable-dsp/README.md#compare-standalone-hard-clip)

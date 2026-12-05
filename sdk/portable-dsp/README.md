@@ -972,6 +972,12 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
   WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
 ```
 
+<a name="standalone-tanh-saturation"></a>
+
+### Apply tanh saturation
+
+`process_tanh_saturation` multiplies the input by `drive`, evaluates `ceiling * tanh(driven / ceiling)` for the wet path, and blends it with the dry signal using `mix`. The controls use the same ranges as hard clipping. With drive 2, ceiling 0.5 and half mix, input ±0.25 produced about ±0.3153985 in the installed C++ example. The planar function uses the same transfer and validates all samples before writing. [C++ API](include/portable_dsp/tanh_saturator.hpp) · [C++ example](examples/standalone/saturate_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

@@ -1006,6 +1006,12 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
   WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
 ```
 
+<a name="standalone-tanh-saturation"></a>
+
+### tanhでサチュレーションをかける
+
+`process_tanh_saturation` は入力を `drive` 倍してから `ceiling * tanh(driven / ceiling)` でウェット信号を求め、`mix` の比率で原音と混ぜます。設定範囲はハードクリップと同じです。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で入力±0.25が約±0.3153985になりました。チャンネル別の処理も同じ式を使い、書き込み前に全サンプルを検証します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

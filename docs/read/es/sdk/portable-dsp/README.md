@@ -1006,6 +1006,12 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
   WAV_TOOL audio-directory input.wav clipped.wav --hard-clip 2 0.5 0.5 --frames-per-window 2
 ```
 
+<a name="standalone-tanh-saturation"></a>
+
+### Aplicar saturación tanh
+
+`process_tanh_saturation` multiplica la entrada por `drive`, calcula `ceiling * tanh(driven / ceiling)` y mezcla la salida con la señal original según `mix`. Los controles usan los mismos intervalos que el recorte duro. Con drive 2, ceiling 0,5 y mix 0,5, una entrada de ±0,25 dio aproximadamente ±0,3153985 en el ejemplo C++ instalado. La función planar usa la misma curva y valida todas las muestras antes de escribir. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

@@ -76,6 +76,8 @@ The standalone C++ library also applies zero-lookahead sample-peak limiting to i
 
 The standalone C++ hard clip applies drive, a symmetric wet ceiling and a dry/wet blend to Float32 buffers. The operation accepts interleaved and planar buffers, keeps no stream state and rejects non-finite samples before writing. Windows tests cover exact thresholds, partitioning and an installed consumer. [Standalone hard clip](../sdk/portable-dsp/README.md#standalone-hard-clip)
 
+The standalone C++ tanh saturator uses the same controls and buffer contract with an independent soft transfer. Windows tests cover the transfer values, exact same-build block partition behavior and installed C++ use. [Standalone tanh saturation](../sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
 The standalone C++ library supports positive lookahead with a caller-supplied memory budget and bounded end-of-stream draining. Windows tests cover the delayed prefix, the tail, block partitions, invalid inputs and reset. Plugin latency reporting is unverified. [Lookahead example](../sdk/portable-dsp/README.md#standalone-limiter-lookahead)
 
 The optional C ABI exposes the independent limiter for interleaved buffers. An installed C consumer checks the zero-lookahead configuration, latency for positive lookahead, draining and reset. Windows DLL verification confirmed three additional exports and all 26 previous ABI version 1 exports. [Limiter through C](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
