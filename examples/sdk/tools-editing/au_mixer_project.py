@@ -27,10 +27,10 @@ def build_au_gain_project(parameter_id, *, timed=False):
                             [gain_lane(LANE, DEVICE, parameter_id, points)])
 
 
-def gain_lane(lane_id, device_id, parameter_id, points):
+def gain_lane(lane_id, device_id, parameter_id, points, *, interpolation="step"):
     return {
         "id": lane_id, "target": {"kind": "device", "deviceId": device_id, "parameterId": parameter_id},
-        "valueType": "number", "interpolation": "step", "points": points,
+        "valueType": "number", "interpolation": interpolation, "points": points,
     }
 
 

@@ -171,6 +171,8 @@ La prueba AUv3 de límite cambia el tempo en el tick de origen 512. Comprueba la
 
 La prueba de rampa nativa AUv3 empieza en la muestra 508 y llega al 25 % en la 516. El primer bloque termina al 56,25 % y el siguiente empieza al 50 %. La prueba conserva el estado de la rampa entre llamadas y comprueba la otra instancia. Esta prueba nativa se ejecuta por separado de la propuesta de escalón compartida.
 
+La prueba de rampa AUv3 guardada lee del OSTFP un carril lineal de ganancia de Production. Su reloj tiene una muestra por tick, por lo que los valores guardados en cada tick determinan el PCM esperado. El conversor rechaza un cambio de tempo dentro del segmento o un extremo de muestra fraccionario antes de programar la rampa nativa.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの線形ゲイン区間をAUv3のランプへ渡す
+
+developの615a9aa1から、試験用OSTFPの線形ゲイン区間を読み戻し、サンプル508から516までのAUv3ランプを組み立てる試験を追加した。試験用スコアは1 Source Tickが1サンプルに対応し、保存されたカーブの各Tickを期待波形に使う。区間内のテンポ変更とサンプル位置に端数がある端点は予約前に拒否する。Windowsのパッケージ試験と模擬PCMは通過し、実機はmacOS CIで照合する。
+
 ## AUv3のゲインランプを2つのブロックで試す
 
 developのdbc0b751をmacOSのジョブ145822365727で検証した。サンプル508から516までのネイティブランプは、最初のブロック末尾で56.25%、次の先頭512で50%、516で25%に到達した。2ブロック全1024サンプルと最後の25%の読み戻しが一致し、もう片方は75%を維持した。初回試験で見つかった古い値のキャッシュは、オフラインのホストスレッドでレンダー状態を反映するよう修正した。次は一定テンポのOSTFP線形ゲイン区間からランプの開始位置と長さを組み立てる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727) · [Appleのランプ予約API](https://developer.apple.com/documentation/audiotoolbox/auscheduleparameterblock)

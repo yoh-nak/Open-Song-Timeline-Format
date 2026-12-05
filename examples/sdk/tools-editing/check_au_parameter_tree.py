@@ -124,6 +124,15 @@ def check(probe):
           "fresh process recalled both mix parameters and PCM.")
 
 
+def score_with_fixture_clock(tempo_changes, *, ppq=24_000):
+    with ZipFile(TEMPLATE) as bundle:
+        manifest = json.loads(bundle.read("manifest.json"))
+        score = json.loads(bundle.read(manifest["score"]["path"]))
+    score["ppq"] = ppq
+    score["timeline"]["tempoChanges"] = tempo_changes
+    return json.dumps(score).encode()
+
+
 def build_timed_project(*, boundary=False, collision=False):
     binding = BINDINGS["mix"]
     lane = "mix-timed-gain"
@@ -132,13 +141,8 @@ def build_timed_project(*, boundary=False, collision=False):
               for tick, value in zip([0, *ticks], [0.75, 0.25, 0.5, 0.875, 0.125], strict=True)]
     score_override = None
     if boundary:
-        with ZipFile(TEMPLATE) as bundle:
-            manifest = json.loads(bundle.read("manifest.json"))
-            score = json.loads(bundle.read(manifest["score"]["path"]))
         # A separate fixture has one frame per tick before the boundary and half a frame after it.
-        score["ppq"] = 24_000
-        score["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 120}, {"at": 512, "bpm": 240}]
-        score_override = json.dumps(score).encode()
+        score_override = score_with_fixture_clock([{"at": 0, "bpm": 120}, {"at": 512, "bpm": 240}])
         if collision:
             points.insert(-1, {"atTick": 513, "value": 0.625})
     return build_au_project("auv3-timed-gain", "AUv3 timed gain", PLUGIN, (binding,),
@@ -286,22 +290,84 @@ def expected_pcm(gain, points):
     return [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
 
 
+def build_linear_ramp_project(*, changes_tempo=False, fractional=False):
+    binding = BINDINGS["mix"]
+    tempo_changes = [{"at": 0, "bpm": 120}]
+    if changes_tempo:
+        tempo_changes.append({"at": 512, "bpm": 240})
+    start_tick = 509 if fractional else 508
+    points = [{"atTick": 0, "value": 0.75}, {"atTick": start_tick, "value": 0.75}, {"atTick": 516, "value": 0.25}]
+    return build_au_project("auv3-linear-gain", "AUv3 linear gain", PLUGIN, (binding,),
+                            [gain_lane("mix-ramp", binding.device_id, LEAD, points, interpolation="linear")],
+                            score_override=score_with_fixture_clock(tempo_changes, ppq=48_000 if fractional else 24_000))
+
+
+def read_linear_ramp(project, catalog):
+    lane_id = "mix-ramp"
+    production = json.loads(project.read_member(PRODUCTION).copy_bytes())
+    lane, = [row for row in production["automation"] if row["id"] == lane_id]
+    opening, start, end = [point["atTick"] for point in lane["points"]]
+    if lane["interpolation"] != "linear" or opening != 0:
+        raise ValueError("Expected a linear gain segment with an opening point")
+    score = project.read_member(project.score_path).copy_bytes()
+    tempos = json.loads(score)["timeline"]["tempoChanges"]
+    if any(start < point["at"] < end for point in tempos):
+        raise ValueError("One native ramp cannot cross a tempo change")
+    frames = read_core_source_frame_positions(score, [start, end], 48_000, 1_000_000, 100)
+    if any(frame.denominator != "1" for frame in frames):
+        raise ValueError("This AU ramp requires integer sample endpoints")
+    first, last = [frame.sample_frame for frame in frames]
+    if last - first != end - start or not 0 <= first < 512 <= last < 1024:
+        raise ValueError("This AU ramp fixture requires one frame per Tick across two render blocks")
+    values = [read_au_gain_point(project, catalog, tick, binding=BINDINGS["mix"], lane_id=lane_id, plugin=PLUGIN)
+              for tick in (opening, start, end)]
+    assert all(value["id"] == LEAD for value in values)
+    before, first_gain, final_gain = [value["value"] for value in values]
+    assert before == first_gain
+    expected_span = []
+    for tick in range(start, end + 1):
+        sample, = [value for value in project.inspect_production_automation(tick) if value.lane_id == lane_id]
+        expected_span.append(sample.value)
+    return first, last - first, first_gain, final_gain, expected_span
+
+
+def check_linear_ramp_package(catalog):
+    ramp = read_linear_ramp(build_linear_ramp_project(), catalog)
+    assert ramp == (508, 8, 75, 25, [0.75, 0.6875, 0.625, 0.5625, 0.5, 0.4375, 0.375, 0.3125, 0.25])
+    for options, message in [
+        ({"changes_tempo": True}, "One native ramp cannot cross a tempo change"),
+        ({"fractional": True}, "This AU ramp requires integer sample endpoints"),
+    ]:
+        try:
+            read_linear_ramp(build_linear_ramp_project(**options), catalog)
+        except ValueError as error:
+            assert str(error) == message
+        else:
+            raise AssertionError(message)
+    return ramp
+
+
 def check_native_ramp(instances):
     target = instances["mix"]
+    native_parameters = [{**row, "access": {"write": row["writable"]}}
+                         for row in target.snapshot()["parameters"]]
+    offset, duration, start_gain, final_gain, span = check_linear_ramp_package({"plugin": PLUGIN, "parameters": native_parameters})
+    assert next(row["value"] for row in native_parameters if row["id"] == LEAD) == start_gain
     assert target._send("render-ramp", "512 8 25") == {"status": "invalid-ramp"}
     source = SOURCE_PCM * 128
-    first = target._send("render-ramp", "508 8 25")
-    first_gains = [0.75] * 508 + [0.75, 0.6875, 0.625, 0.5625]
+    timeline = [start_gain / 100] * offset + span + [final_gain / 100] * (1024 - offset - len(span))
+    first = target._send("render-ramp", f"{offset} {duration} {final_gain}")
+    first_gains = timeline[:512]
     assert first == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, first_gains, strict=True)]}
     lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
     assert lead["value"] == 56.25, lead
     second = target._send("render-block")
-    second_gains = [0.5, 0.4375, 0.375, 0.3125] + [0.25] * 508
+    second_gains = timeline[512:]
     assert second == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, second_gains, strict=True)]}
     lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
     assert lead["value"] == 25, lead
     assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
-    print("AUv3 native ramp: frames 508 to 516 spanned the boundary; 1024 PCM samples and gain readback matched.")
+    print("AUv3 OSTFP linear ramp: frames 508 to 516 matched the saved lane across 1024 PCM samples.")
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):
@@ -466,6 +532,7 @@ if __name__ == "__main__":
             {"frameOffset": 512, "value": 87.5}, {"frameOffset": 768, "value": 12.5},
         ]
         check_rounded_collision(catalogs["mix"])
+        check_linear_ramp_package(catalogs["mix"])
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

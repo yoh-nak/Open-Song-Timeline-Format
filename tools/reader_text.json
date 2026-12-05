@@ -9622,5 +9622,11 @@
     "ja": "AUv3固有のランプ試験ではサンプル508からゲインを変え、516で25%に到達します。最初のブロック末尾は56.25%、次の先頭は50%です。レンダーの呼び出しをまたいでランプを保持し、もう片方の出力も確認します。この試験は共通のステップ提案とは別の経路です。",
     "es": "La prueba de rampa nativa AUv3 empieza en la muestra 508 y llega al 25 % en la 516. El primer bloque termina al 56,25 % y el siguiente empieza al 50 %. La prueba conserva el estado de la rampa entre llamadas y comprueba la otra instancia. Esta prueba nativa se ejecuta por separado de la propuesta de escalón compartida.",
     "zh": "AUv3 原生斜坡测试从第 508 帧开始，到第 516 帧达到 25%。第一块末尾为 56.25%，下一块起始为 50%。测试跨渲染回调保留斜坡状态并检查另一实例。原生斜坡测试与共用阶跃提案采用独立路径。"
+  },
+  "The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. Its source clock has one sample per Tick, so the saved values at individual Ticks are the PCM oracle. The converter refuses a tempo change inside the segment or a fractional sample endpoint before issuing a native ramp.": {
+    "en": "The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. Its source clock has one sample per Tick, so the saved values at individual Ticks are the PCM oracle. The converter refuses a tempo change inside the segment or a fractional sample endpoint before issuing a native ramp.",
+    "ja": "AUv3の保存ランプ試験ではOSTFPからProductionの線形ゲインを読み取ります。試験用スコアは1 Source Tickが1サンプルに対応するため、各Tickの保存値から期待波形を求めます。区間内のテンポ変更や、サンプル位置に端数がある端点はネイティブ予約前に拒否します。",
+    "es": "La prueba de rampa AUv3 guardada lee del OSTFP un carril lineal de ganancia de Production. Su reloj tiene una muestra por tick, por lo que los valores guardados en cada tick determinan el PCM esperado. El conversor rechaza un cambio de tempo dentro del segmento o un extremo de muestra fraccionario antes de programar la rampa nativa.",
+    "zh": "AUv3 保存斜坡测试从 OSTFP 读取 Production 的线性增益通道。测试时钟每个源 Tick 对应一个采样帧，因此用各 Tick 的保存值求得预期 PCM。转换器在原生调度前拒绝区间内的速度变化和非整数采样位置的端点。"
   }
 }
