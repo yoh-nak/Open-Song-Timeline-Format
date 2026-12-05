@@ -15,7 +15,7 @@ flowchart LR
 
 The example uses the SDK request envelope with revision 1, operation `set-plugin-parameter` and target `plugin-parameter`. Its input has `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` and `unit`. The host checks the scope, permissions, revisions, range and current value again at confirmation. Only the host supplies confirmation. Replaying an applied request is stale.
 
-This reference backend supports one continuous numeric value, synchronous readback and one Undo slot. Native adapters, asynchronous writes, project notifications and persistence remain open. This is an example contract.
+The simulated backend keeps one continuous numeric value in memory, reads it back synchronously and supports one Undo slot. The following examples exercise native plug-ins and saved state.
 
 ```sh
 npm --prefix sdk/typescript run build
@@ -57,7 +57,7 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 The same logical Gain ID maps to each fixture's native parameter ID. Both hosts use the exact values 37.5% → 25% → 37.5% and return the same receipts. The CLAP adapter converts percent to linear gain and delivers a parameter event at the start of a stereo processing block. It refuses 25.5% in this exact-readback fixture because its Float32 gain cannot return that precise percentage. The VST3-only replay still covers 25.5%.
 
-Both native sessions check that Undo leaves a later 50% manual edit intact. The comparison covers immediate writes to the test modules. Saving their state through OSTFP and testing in independent DAWs are later work.
+Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.
 
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 

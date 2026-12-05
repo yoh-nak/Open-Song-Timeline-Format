@@ -18,7 +18,7 @@ flowchart LR
 
 The example uses the SDK request envelope with revision 1, operation `set-plugin-parameter` and target `plugin-parameter`. Its input has `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` and `unit`. The host checks the scope, permissions, revisions, range and current value again at confirmation. Only the host supplies confirmation. Replaying an applied request is stale.
 
-This reference backend supports one continuous numeric value, synchronous readback and one Undo slot. Native adapters, asynchronous writes, project notifications and persistence remain open. This is an example contract.
+The simulated backend keeps one continuous numeric value in memory, reads it back synchronously and supports one Undo slot. The following examples exercise native plug-ins and saved state.
 
 ```sh
 npm --prefix sdk/typescript run build
@@ -30,7 +30,6 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo. [Shared cases](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
-<a id="apply-the-same-request-to-a-live-vst3"></a>
 ## Apply the same request to a live VST3
 
 Build the Windows VST3 fixture and loader, then run the bridge below. Both SDKs encode the same proposal bytes. The Python reference host checks the grant and revision before sending a compare-and-set to the native loader. The loader keeps the same plug-in instance active and verifies four rendered samples on each change.
@@ -51,7 +50,6 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [Build the Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
-<a id="compare-the-live-vst3-and-clap-gain-controls"></a>
 ## Compare the live VST3 and CLAP gain controls
 
 Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:
@@ -62,14 +60,14 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 The same logical Gain ID maps to each fixture's native parameter ID. Both hosts use the exact values 37.5% → 25% → 37.5% and return the same receipts. The CLAP adapter converts percent to linear gain and delivers a parameter event at the start of a stereo processing block. It refuses 25.5% in this exact-readback fixture because its Float32 gain cannot return that precise percentage. The VST3-only replay still covers 25.5%.
 
-Both native sessions check that Undo leaves a later 50% manual edit intact. The comparison covers immediate writes to the test modules. Saving their state through OSTFP and testing in independent DAWs are later work.
+Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.
 
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
 ### Use one client for VST3 and CLAP
 
-The `--clap` command also opens both devices in one project session. The client lists visible devices, reads the catalog, previews and applies a typed edit, reads the result, and requests Undo. Both gains reach 25% and Undo restores the original bytes. The other device retains its state, and proposals made before a project edit become stale.
+With the same `--clap` command, one project session opens both fixtures. The client lists its visible instances, reads the typed catalog, previews an edit, confirms it, reads back the gain, and requests Undo for the selected instance. It uses the same proposal envelope for every target. In this test, both gains reach 25%, and Undo restores each fixture’s original bytes. The untouched device retains its state. A shared project revision makes an older proposal stale even when another instance changed. The reference denies hidden instances, requests addressed to another instance, and Undo while the write grant is revoked.
 
 For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.
 
@@ -79,11 +77,11 @@ The replay simulates a host adapter remapping its catalog ID from `gain` to `out
 
 When the adapter remaps the parameter after a confirmed 62.5% edit, Undo from the older catalog leaves the native state and project revision intact. The fresh proposal changes the gain to 12.5%. Its Undo restores the exact 62.5% state in both formats.
 
-The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
+The same test opens an editor, a mixer and a read-only client. They share one project revision. The editor sees only one device, and the mixer sees both. Both editors can use the same request ID on the same VST3 instance and recover only their own confirmed result. A client can Undo its own latest eligible edit. Disconnecting the restricted editor revokes discovery, catalog, proposal, receipt and Undo access for that handle. The mixer can still read and edit both devices.
 
-Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.
+The reference also attaches each client to one Project Sync subscription. After the host changes a VST3 editor to a title-only subscription, its former handle can no longer list devices, edit, recover a receipt or Undo. A fresh attachment cannot recover the retired handle's receipt. The other client remains subscribed, sees committed gains and can edit the CLAP device. The example publishes committed revisions through Project Sync on the host control path.
 
-Apply and Undo now publish through the same host route. If view capture fails, the result reports the native edit as applied with publication pending. The host can retry publishing without replaying the plug-in change.
+The host now publishes committed gains as part of Apply and Undo, before returning their normal results. Preview, stale proposals, and receipt replay do not rebuild the view. If view capture temporarily fails, the client is told that the native edit was applied and publication is pending. The host retries publication before accepting another confirmed edit.
 
 If a client disconnects during a native read, the reference drops the catalog response and denies preview, Apply, receipt recovery or Undo. A refused write leaves the plug-in state and project revision unchanged. The trusted host retains its Undo. The Windows VST3 and CLAP replay injects disconnect immediately after a read, including the second read before Apply.
 

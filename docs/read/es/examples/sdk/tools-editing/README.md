@@ -6,9 +6,9 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/tools-editing/README.md)
 
 <a id="try-one-plug-in-parameter-edit"></a>
-## Probar la edición de un parámetro de un plug-in
+## Probar una edición de parámetro
 
-El host experimental de Node.js enumera los parámetros autorizados de una instancia ya cargada. La mezcla de la reverberación vocal simulada pasa del 35 % al 25 % al confirmar y vuelve al 35 % al deshacer.
+El host experimental de Node.js enumera los parámetros autorizados de una instancia ya cargada. La proporción de señal procesada de la reverberación vocal simulada pasa del 35 % al 25 % al confirmar y vuelve al 35 % con Undo.
 
 ```mermaid
 flowchart LR
@@ -17,9 +17,9 @@ flowchart LR
     Apply --> Undo["Undo → read back 35%"]
 ```
 
-El ejemplo usa el formato común de solicitud del SDK con la revisión 1, la operación `set-plugin-parameter` and target `plugin-parameter`. La entrada contiene `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` y `unit`. Al confirmar, el host vuelve a verificar el alcance, los permisos, las revisiones, el rango y el valor actual. Solo el host confirma. Una solicitud ya aplicada queda obsoleta.
+El ejemplo usa el sobre de solicitud del SDK con revisión 1, operación `set-plugin-parameter` y destino `plugin-parameter`. Recibe `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` y `unit`. Al confirmar, el host vuelve a verificar el alcance, los permisos, las revisiones, el intervalo y el valor actual. Solo el host confirma. Repetir una solicitud ya aplicada se rechaza como obsoleta.
 
-El backend de referencia admite un valor numérico continuo, lectura posterior síncrona y un paso de deshacer. Quedan pendientes los adaptadores nativos, las escrituras asíncronas, las notificaciones del proyecto y la persistencia. Es un contrato de ejemplo.
+El backend simulado conserva un valor continuo en memoria, lo lee de forma síncrona y permite un Undo. Los ejemplos siguientes prueban los complementos nativos y el estado guardado.
 
 ```sh
 npm --prefix sdk/typescript run build
@@ -29,12 +29,12 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 [Host de referencia](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [Pruebas ejecutables](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
 
-Los dos hosts de referencia ejecutan los mismos 19 pasos. Los bytes de las solicitudes coinciden y ambos hosts devuelven un 25,5 % al aplicar y un 35 % al deshacer. [Casos compartidos](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
+Ambos hosts de referencia reproducen las mismas 19 etapas. Las solicitudes coinciden byte por byte y ambos hosts informan del 25,5 % tras Apply y del 35 % tras Undo. [Casos compartidos](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="apply-the-same-request-to-a-live-vst3"></a>
 ## Aplicar la misma solicitud a un VST3 activo
 
-Compila el módulo VST3 de prueba y el cargador de Windows y sigue los pasos de abajo. Ambos SDK codifican los mismos bytes. El host de referencia de Python comprueba el permiso y la revisión antes de pedir al cargador que compare el valor actual y lo cambie. El cargador mantiene activa la misma instancia y verifica cuatro muestras procesadas por cambio.
+Compila el módulo VST3 de prueba para Windows y su cargador, y ejecuta el puente. Ambos SDK codifican la propuesta en los mismos bytes. El host Python verifica el permiso y la revisión antes de pedir al cargador que escriba si coincide el valor actual. El cargador mantiene activa la misma instancia y comprueba cuatro muestras de audio por cambio.
 
 ```mermaid
 flowchart LR
@@ -43,52 +43,53 @@ flowchart LR
   VST --> Audio["Audio · 35% → 25.5% → 35%"]
 ```
 
-La prueba rechaza las solicitudes para otra instancia o con permisos revocados. Tras otro cambio al 50 %, una solicitud de deshacer obsoleta conserva ese valor. El módulo de Windows comprueba cambios de ganancia al inicio del bloque. Guardar proyectos y automatizar la línea de tiempo son tareas pendientes.
+La prueba rechaza una autorización revocada y una edición destinada a otra instancia. Si otra edición establece el 50 %, el Undo obsoleto deja el audio al 50 %. El módulo de Windows prueba cambios inmediatos de ganancia al inicio del bloque. Los archivos de proyecto y la automatización de la línea de tiempo se prueban por separado.
 
 ```powershell
 npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3
 ```
 
-[Compilar el módulo de Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
+[Compilar el módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
 <a id="compare-the-live-vst3-and-clap-gain-controls"></a>
-## Comparar la ganancia de VST3 y CLAP en ejecución
+## Comparar el control de ganancia en VST3 y CLAP activos
 
-Compila el plug-in de ganancia CLAP y el host de pruebas independientes de Portable DSP. Asigna el ejecutable a `$ClapHost` y el módulo a `$ClapGain`. Ejecuta el mismo puente con los dos formatos.
+Compila el módulo CLAP de ganancia independiente de Portable DSP y el host de pruebas. Asigna las rutas del ejecutable y del módulo a `$ClapHost` y `$ClapGain`. Ejecuta el mismo puente con ambos formatos.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
 ```
 
-El identificador común de ganancia se asigna al identificador nativo de cada módulo. Ambos aplican 37,5 % → 25 % → 37,5 % y devuelven los mismos resultados. CLAP convierte el porcentaje en ganancia lineal y entrega un evento al comienzo del bloque estéreo. La prueba de lectura exacta rechaza el 25,5 % en CLAP porque la ganancia Float32 no puede devolver ese porcentaje exacto. La prueba individual de VST3 sigue cubriendo el 25,5 %.
+El mismo ID lógico de ganancia se asigna al ID nativo de cada módulo. Los dos hosts usan 37,5 %, 25 % y 37,5 % al leer, aplicar y deshacer, y devuelven recibos iguales. CLAP convierte el porcentaje a ganancia lineal y envía un evento de parámetro al inicio de un bloque estéreo. Su prueba exige una lectura posterior exacta y rechaza el 25,5 % porque Float32 no lo devuelve con precisión. La prueba de VST3 por separado también cubre el 25,5 %.
 
-Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % ajustado manualmente después. La comparación abarca cambios inmediatos en módulos de prueba. Quedan pendientes el guardado de estado en OSTFP y la prueba en DAW independientes.
+Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %. Esta comparación cubre escrituras inmediatas en los módulos de prueba. Consulta la [edición guardada de un parámetro tipado](#saved-typed-parameter) para el guardado OSTFP y la reproducción de Project Sync.
 
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
-### Controlar VST3 y CLAP desde un cliente
+<a id="use-one-client-for-vst3-and-clap"></a>
+### Operar VST3 y CLAP desde un mismo cliente
 
-El comando con `--clap` abre ambos módulos en una sesión. El cliente enumera los dispositivos visibles, lee el catálogo, revisa y aplica una propuesta tipada, comprueba el valor y solicita Deshacer. Ambas ganancias llegan al 25 % y Deshacer recupera los bytes originales. Se conserva el estado del otro dispositivo y una edición del proyecto invalida las propuestas anteriores.
+Con el mismo comando `--clap`, una sesión abre ambos módulos. El cliente enumera las instancias visibles, lee el catálogo tipado, previsualiza y confirma el cambio, vuelve a leer la ganancia y pide Undo para la instancia elegida. Usa el mismo sobre de propuesta en ambos formatos. Las ganancias llegan al 25 % y Undo restaura los bytes originales de cada instancia. El dispositivo ajeno al cambio conserva su estado. La revisión compartida vuelve obsoleta una propuesta anterior aunque haya cambiado otra instancia. Se rechazan instancias ocultas, peticiones dirigidas a otra instancia y Undo con permiso de escritura revocado.
 
-En los módulos de prueba, cada adaptador declara la ganancia lineal con `semantic.id: gain.linearMultiplier`, `source: adapter` y `unit: percent`. El cliente localiza el control en el catálogo autorizado y usa el ID de parámetro devuelto para proponer el cambio. Cada adaptador realiza su conversión al valor nativo. Los controles de significado desconocido pueden omitir el ID semántico.
+Cada adaptador de prueba declara la ganancia lineal con `semantic.id: gain.linearMultiplier`, `source: adapter` y `unit: percent`. El cliente localiza así el control en el catálogo autorizado y usa el ID devuelto para la propuesta. Cada adaptador aplica su conversión nativa. Un control desconocido puede omitir esa semántica.
 
-Si coinciden los dos dispositivos, el cliente debe seleccionar una instancia antes de crear una edición. La búsqueda conserva ambos estados nativos y la revisión del proyecto. Un cliente de solo lectura no puede crear una propuesta mediante este flujo.
+Si coinciden los dos dispositivos, el cliente debe elegir una instancia antes de crear la edición. El descubrimiento conserva ambos estados nativos y la revisión del proyecto. Un cliente de solo lectura no puede crear una propuesta mediante este flujo.
 
-La prueba simula que el adaptador cambia el ID del catálogo de `gain` a `output-gain` después de la vista previa. El complemento y su ID nativo siguen conectados. El host devuelve `catalog-changed` al cambiar la revisión y `denied` cuando el ID antiguo deja de estar autorizado. En ambos casos se conserva el estado nativo. El adaptador vuelve a comprobar la revisión al ejecutar, incluso si cambió tras la validación del host. El cliente vuelve a leer el catálogo, envía una propuesta nueva y verifica el cambio y su deshacer.
+La prueba simula que el adaptador cambia el ID del catálogo de `gain` a `output-gain` tras la vista previa. El complemento activo conserva su ID nativo. El host devuelve `catalog-changed` si cambió la revisión y `denied` cuando el ID anterior pierde su permiso. Ningún caso escribe en el complemento. El adaptador vuelve a comprobar la revisión al enviar la operación, incluso si cambió después de la verificación del host. El cliente relee el catálogo, crea otra propuesta y verifica la edición y Undo.
 
-Si el adaptador cambia la asignación después de confirmar el 62,5 %, el deshacer del catálogo anterior conserva el estado nativo y la revisión del proyecto. La nueva propuesta cambia la ganancia al 12,5 %. Su deshacer restaura el estado exacto del 62,5 % en ambos formatos.
+Si el adaptador reasigna el parámetro después de confirmar el 62,5 %, Undo con el catálogo anterior conserva el estado nativo y la revisión. Una propuesta nueva establece el 12,5 %. Su Undo restaura exactamente el estado del 62,5 % en ambos formatos.
 
-La prueba conecta varios clientes con permisos distintos y una sola revisión del proyecto. Dos editores pueden reutilizar el mismo ID de solicitud y recuperar solo su propio resultado. Cada cliente puede deshacer su propia última edición elegible. Al desconectar un cliente, el otro conserva el acceso al catálogo, los resultados y la edición.
+La prueba abre un editor, un mezclador y un cliente de solo lectura con la misma revisión del proyecto. El editor ve un dispositivo y el mezclador ve ambos. Los dos clientes con permiso de edición pueden usar el mismo ID de solicitud para la misma instancia VST3 y recuperar solo su propio resultado. Cada cliente puede deshacer su última edición apta para Undo. Desconectar el editor limitado revoca su descubrimiento, catálogo, propuestas, recibos y Undo. El mezclador aún puede leer y editar ambos dispositivos.
 
-Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.
+Cada cliente se vincula a una suscripción de Project Sync. Si el host cambia el editor VST3 a solo título, el identificador anterior pierde el acceso a la lista de dispositivos, la edición, los recibos y Undo. Una conexión nueva no recupera los recibos retirados. El otro cliente sigue suscrito, lee las ganancias confirmadas y puede editar CLAP. Las revisiones confirmadas se publican por la ruta de control del host.
 
-Aplicar y Deshacer publican la vista por la misma ruta del host. Si falla la captura de la vista, se informa que la edición nativa quedó aplicada y la publicación está pendiente. El host puede reintentar la publicación sin repetir el cambio del complemento.
+El host publica las ganancias confirmadas durante Apply y Undo, antes de devolver el resultado. Las vistas previas, las propuestas obsoletas y la recuperación de recibos no reconstruyen la vista. Si la captura de la vista falla temporalmente, el cliente recibe que el cambio nativo se aplicó y la publicación sigue pendiente. El host reintenta publicar antes de confirmar otro cambio.
 
-Si el cliente se desconecta durante una lectura nativa, el host de referencia descarta el catálogo y rechaza la vista previa, la aplicación, la recuperación del resultado o la operación de deshacer. Una escritura rechazada conserva el estado del plug-in y la revisión del proyecto. El host conserva su operación de deshacer. La prueba de VST3 y CLAP en Windows simula la desconexión tras la lectura, incluida la segunda lectura antes de aplicar.
+Si el cliente se desconecta durante una lectura nativa, la referencia descarta la respuesta de catálogo y rechaza la vista previa, Apply, la recuperación del recibo o Undo. La escritura rechazada conserva el estado y la revisión. El host de confianza mantiene su Undo. Las pruebas Windows para ambos formatos inyectan una desconexión después de una lectura, incluida la segunda lectura anterior a Apply.
 
-Mientras esté pendiente la publicación en Project Sync, reenviar el mismo identificador confirmado y el mismo contenido devuelve el resultado confirmado con `sync: pending`. La escritura se realiza una sola vez. Una nueva edición o una operación de deshacer confirmada espera a la publicación. Una vez publicada, la confirmación se devuelve sin el indicador de espera.
+Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos bytes confirmados devuelve el resultado aplicado con `sync: pending`, sin una segunda escritura. Los cambios nuevos y Undo confirmado esperan la publicación. Tras publicar, el mismo recibo vuelve sin el indicador de espera.
 
 <a id="clap-value-rescan"></a>
 ### Leer una notificación de valor de CLAP

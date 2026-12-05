@@ -9082,5 +9082,71 @@
     "ja": "`ParameterAttachment` は呼び出し元の範囲をProject Syncの既存購読に結び付けます。切断すると両経路が閉じます。購読をスコアのみに切り替えたりプロジェクトを閉じたりすると、古いパラメーター経路は失効します。接続し直すと新しい範囲と固有の確定記録を使います。ここではアクセスの有効期間を扱い、パラメーター改訂と保存したProject Syncビューは別の試験で扱います。",
     "es": "`ParameterAttachment` vincula el ámbito a una suscripción de Project Sync existente. La desconexión cierra las dos rutas. Sustituir la suscripción por una vista de solo Score o cerrar el proyecto invalida la ruta de parámetros anterior. Al reconectar, se abre un ámbito nuevo con sus propios recibos. El ejemplo cubre la vigencia del acceso. Las revisiones y las vistas guardadas de Project Sync se prueban por separado.",
     "zh": "`ParameterAttachment` 将调用范围绑定到已有的 Project Sync 订阅。断开会关闭两条路径。订阅换成仅 Score 视图或关闭工程时，旧参数路径也会失效。重新连接启用新范围与独立回执。此处验证访问的有效期，参数修订和已保存的 Project Sync 视图由其他测试覆盖。"
+  },
+  "The example uses the SDK request envelope with revision 1, operation `set-plugin-parameter` and target `plugin-parameter`. Its input has `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` and `unit`. The host checks the scope, permissions, revisions, range and current value again at confirmation. Only the host supplies confirmation. Replaying an applied request is stale.": {
+    "en": "The example uses the SDK request envelope with revision 1, operation `set-plugin-parameter` and target `plugin-parameter`. Its input has `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` and `unit`. The host checks the scope, permissions, revisions, range and current value again at confirmation. Only the host supplies confirmation. Replaying an applied request is stale.",
+    "ja": "SDKの要求エンベロープは改訂1、操作 `set-plugin-parameter`、対象 `plugin-parameter` を使います。入力は `projectId`、`instanceId`、`parameterId`、`baseRevision`、`catalogRevision`、`before`、`after`、`unit` です。確定時にホストが範囲、権限、改訂、値域と現在値を再確認します。確定を行うのはホストで、適用済みの要求を再送すると古い要求として拒否されます。",
+    "es": "El ejemplo usa el sobre de solicitud del SDK con revisión 1, operación `set-plugin-parameter` y destino `plugin-parameter`. Recibe `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` y `unit`. Al confirmar, el host vuelve a verificar el alcance, los permisos, las revisiones, el intervalo y el valor actual. Solo el host confirma. Repetir una solicitud ya aplicada se rechaza como obsoleta.",
+    "zh": "示例使用 SDK 请求信封：修订 1、操作 `set-plugin-parameter`、目标 `plugin-parameter`。输入包括 `projectId`、`instanceId`、`parameterId`、`baseRevision`、`catalogRevision`、`before`、`after` 和 `unit`。宿主在确认时重新核对范围、权限、修订、数值区间和当前值。确认由宿主执行，已应用请求的重放会因过期而遭拒。"
+  },
+  "[Reference host](plugin-parameter-host.mjs) · [Runnable checks](plugin-parameter.test.mjs)": {
+    "en": "[Reference host](plugin-parameter-host.mjs) · [Runnable checks](plugin-parameter.test.mjs)",
+    "ja": "[参照ホスト](plugin-parameter-host.mjs) · [実行できる確認項目](plugin-parameter.test.mjs)",
+    "es": "[Host de referencia](plugin-parameter-host.mjs) · [Pruebas ejecutables](plugin-parameter.test.mjs)",
+    "zh": "[参考宿主](plugin-parameter-host.mjs) · [可运行的检查](plugin-parameter.test.mjs)"
+  },
+  "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo. [Shared cases](plugin-parameter-vectors.json)": {
+    "en": "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo. [Shared cases](plugin-parameter-vectors.json)",
+    "ja": "両参照ホストで同じ19工程を再生します。共通の要求はバイト単位で一致し、Apply後は25.5%、Undo後は35%を報告します。 [共通ケース](plugin-parameter-vectors.json)",
+    "es": "Ambos hosts de referencia reproducen las mismas 19 etapas. Las solicitudes coinciden byte por byte y ambos hosts informan del 25,5 % tras Apply y del 35 % tras Undo. [Casos compartidos](plugin-parameter-vectors.json)",
+    "zh": "两个参考宿主重放相同的 19 个步骤。共享请求流逐字节一致，两者均报告 Apply 后为 25.5%，Undo 后为 35%。 [共享用例](plugin-parameter-vectors.json)"
+  },
+  "[Build the Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test)": {
+    "en": "[Build the Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "ja": "[Windows試験モジュールのビルド手順](../../../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "es": "[Compilar el módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "zh": "[构建 Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)"
+  },
+  "Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:": {
+    "en": "Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:",
+    "ja": "独立Portable DSPのCLAPゲインモジュールとテストホストをビルドします。出力されたホストの実行ファイルとゲインモジュールのパスを `$ClapHost` と `$ClapGain` に設定し、同じブリッジで両形式を試します。",
+    "es": "Compila el módulo CLAP de ganancia independiente de Portable DSP y el host de pruebas. Asigna las rutas del ejecutable y del módulo a `$ClapHost` y `$ClapGain`. Ejecuta el mismo puente con ambos formatos.",
+    "zh": "构建独立 Portable DSP CLAP 增益模块与测试宿主。将宿主可执行文件和增益模块路径赋给 `$ClapHost` 与 `$ClapGain`，然后用同一桥接程序测试两种格式。"
+  },
+  "Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.": {
+    "en": "Both native sessions check that Undo leaves a later 50% manual edit intact. This comparison writes immediate values to the test modules. See [saved typed parameter editing](#saved-typed-parameter) for the separate OSTFP save and Project Sync replay.",
+    "ja": "両方のネイティブセッションで、後から手動で設定した50%が古いUndoで上書きされないことを確認します。この比較は、試験モジュールへの即時書き込みを扱います。OSTFPへの保存とProject Syncの再生は[型付きパラメーター編集の保存](#saved-typed-parameter)を参照してください。",
+    "es": "Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %. Esta comparación cubre escrituras inmediatas en los módulos de prueba. Consulta la [edición guardada de un parámetro tipado](#saved-typed-parameter) para el guardado OSTFP y la reproducción de Project Sync.",
+    "zh": "两个原生会话均验证 Undo 会保留后来手动设置的 50%。此比较覆盖对测试模块的即时写入。OSTFP 保存和 Project Sync 重放见[保存有类型的参数编辑](#saved-typed-parameter)。"
+  },
+  "[Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)": {
+    "en": "[Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "ja": "[Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "es": "[Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "zh": "[构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)"
+  },
+  "With the same `--clap` command, one project session opens both fixtures. The client lists its visible instances, reads the typed catalog, previews an edit, confirms it, reads back the gain, and requests Undo for the selected instance. It uses the same proposal envelope for every target. In this test, both gains reach 25%, and Undo restores each fixture’s original bytes. The untouched device retains its state. A shared project revision makes an older proposal stale even when another instance changed. The reference denies hidden instances, requests addressed to another instance, and Undo while the write grant is revoked.": {
+    "en": "With the same `--clap` command, one project session opens both fixtures. The client lists its visible instances, reads the typed catalog, previews an edit, confirms it, reads back the gain, and requests Undo for the selected instance. It uses the same proposal envelope for every target. In this test, both gains reach 25%, and Undo restores each fixture’s original bytes. The untouched device retains its state. A shared project revision makes an older proposal stale even when another instance changed. The reference denies hidden instances, requests addressed to another instance, and Undo while the write grant is revoked.",
+    "ja": "同じ `--clap` コマンドで、1つのプロジェクトセッションに両フィクスチャーを開きます。クライアントは見えるインスタンスを列挙し、型付きカタログを読み、編集をプレビュー・確定し、ゲインを読み戻して対象をUndoします。どちらの形式にも同じ提案エンベロープを使います。試験では両方のゲインを25%にし、Undoで各インスタンスの元の状態バイト列を復元します。編集対象外のデバイスの状態は維持します。プロジェクト改訂は共有されるため、別インスタンスの変更でも古い提案は失効します。非公開のインスタンス、別インスタンス宛ての要求、書き込み権限取り消し後のUndoを拒否します。",
+    "es": "Con el mismo comando `--clap`, una sesión abre ambos módulos. El cliente enumera las instancias visibles, lee el catálogo tipado, previsualiza y confirma el cambio, vuelve a leer la ganancia y pide Undo para la instancia elegida. Usa el mismo sobre de propuesta en ambos formatos. Las ganancias llegan al 25 % y Undo restaura los bytes originales de cada instancia. El dispositivo ajeno al cambio conserva su estado. La revisión compartida vuelve obsoleta una propuesta anterior aunque haya cambiado otra instancia. Se rechazan instancias ocultas, peticiones dirigidas a otra instancia y Undo con permiso de escritura revocado.",
+    "zh": "同一 `--clap` 命令在一个工程会话中打开两个测试模块。客户端列出可见实例、读取类型化目录、预览和确认编辑、回读增益，再对选中实例请求 Undo。两个格式使用同一提案信封。试验中两个增益均达到 25%，Undo 恢复各模块的原始状态字节，未编辑的设备保持不变。共享的工程修订意味着其他实例的变化也会令旧提案失效。隐藏实例、发往其他实例的请求和写入权限撤销后的 Undo 均遭拒。"
+  },
+  "For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.": {
+    "en": "For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.",
+    "ja": "各試験アダプターは線形ゲインの意味を `semantic.id: gain.linearMultiplier`、`source: adapter`、`unit: percent` で宣言します。クライアントはこの情報で許可済みカタログから操作対象を探し、戻されたパラメーターIDを提案に使います。ネイティブ値への変換は各アダプターが行います。意味情報を提供できない操作項目では省略できます。",
+    "es": "Cada adaptador de prueba declara la ganancia lineal con `semantic.id: gain.linearMultiplier`, `source: adapter` y `unit: percent`. El cliente localiza así el control en el catálogo autorizado y usa el ID devuelto para la propuesta. Cada adaptador aplica su conversión nativa. Un control desconocido puede omitir esa semántica.",
+    "zh": "各测试适配器用 `semantic.id: gain.linearMultiplier`、`source: adapter` 和 `unit: percent` 声明线性增益语义。客户端用这些元数据从授权目录查找控件，并在提案中使用返回的参数 ID。原生值由各适配器换算。未知控件可以省略语义声明。"
+  },
+  "The replay simulates a host adapter remapping its catalog ID from `gain` to `output-gain` after preview. The live plug-in and its native parameter ID stay attached. The host returns `catalog-changed` when the revision changes and `denied` once the old ID is no longer authorized. Neither result causes a native write. The adapter checks the revision again at dispatch, covering a change after host validation. The client reads the refreshed catalog and submits a fresh proposal, then verifies the edit and Undo.": {
+    "en": "The replay simulates a host adapter remapping its catalog ID from `gain` to `output-gain` after preview. The live plug-in and its native parameter ID stay attached. The host returns `catalog-changed` when the revision changes and `denied` once the old ID is no longer authorized. Neither result causes a native write. The adapter checks the revision again at dispatch, covering a change after host validation. The client reads the refreshed catalog and submits a fresh proposal, then verifies the edit and Undo.",
+    "ja": "プレビュー後に、アダプターのカタログIDを `gain` から `output-gain` に付け替えるケースを試します。実プラグインとネイティブIDは同じままです。カタログ改訂が変われば `catalog-changed`、旧IDが権限の対象外なら `denied` となり、書き込みは発生しません。アダプターも適用直前に改訂を照合するので、ホストでの照合後に変更があった場合も検出できます。クライアントは新しいカタログを読んで再提案し、適用とUndoを確認します。",
+    "es": "La prueba simula que el adaptador cambia el ID del catálogo de `gain` a `output-gain` tras la vista previa. El complemento activo conserva su ID nativo. El host devuelve `catalog-changed` si cambió la revisión y `denied` cuando el ID anterior pierde su permiso. Ningún caso escribe en el complemento. El adaptador vuelve a comprobar la revisión al enviar la operación, incluso si cambió después de la verificación del host. El cliente relee el catálogo, crea otra propuesta y verifica la edición y Undo.",
+    "zh": "重放模拟适配器在预览后将目录 ID 从 `gain` 改为 `output-gain`。运行中的插件及其原生 ID 保持绑定。目录修订改变时返回 `catalog-changed`，旧 ID 失去授权时返回 `denied`，两种情况均不会写入。适配器在发送操作时再次核对修订，因此也能检测宿主检查后发生的变化。客户端重新读取目录，提交新提案并验证应用与 Undo。"
+  },
+  "When Project Sync publication is pending, resending the same confirmed request ID and bytes returns the committed result with `sync: pending`. It performs no second write. A new edit or confirmed Undo waits for publication. After publication, the same receipt is returned without the pending marker.": {
+    "en": "When Project Sync publication is pending, resending the same confirmed request ID and bytes returns the committed result with `sync: pending`. It performs no second write. A new edit or confirmed Undo waits for publication. After publication, the same receipt is returned without the pending marker.",
+    "ja": "Project Syncの公開が保留されている間に、確定した要求と同じID・バイト列を再送すると、適用済みの結果と `sync: pending` が返ります。再書き込みは発生しません。新しい編集の確定とUndoの確定は公開を待ちます。公開後は同じ確定結果を保留表示なしで取得できます。",
+    "es": "Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos bytes confirmados devuelve el resultado aplicado con `sync: pending`, sin una segunda escritura. Los cambios nuevos y Undo confirmado esperan la publicación. Tras publicar, el mismo recibo vuelve sin el indicador de espera.",
+    "zh": "Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求，会返回已提交结果及 `sync: pending`，不会再次写入。新的确认编辑和确认 Undo 要等待发布。发布后可获得同一回执，不再带等待标记。"
   }
 }

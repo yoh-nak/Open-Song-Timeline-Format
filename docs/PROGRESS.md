@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 最初のパラメーター編集とVST3・CLAPの共通クライアントを照合する
+
+developの2fcf7e69から、最初のパラメーター編集とVST3・CLAP共通クライアントの手順を4言語で再生成した。JavaScriptとPythonで共通の19工程を照合した。WindowsのVST3単体では25.5%を新しいインスタンスで復元し、両形式では37.5%から25%への適用と37.5%へのUndo、カタログ改訂後の古いUndoの拒否、読み取り中に切断したクライアントの拒否、Project Syncの公開保留からの復旧を確認した。編集ガイドの未登録翻訳は327件から267件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [最初の編集](read/ja/examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit) · [1つのクライアントで両形式を操作](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 型付きカタログと提案の事前照合を再検証する
 
 developの0c7e8a39から、VST3の同期ビューの再生、型付きパラメーターカタログ、適用前の提案照合を4言語で再生成した。古い件数を、試験コードと一致する即時23件・ブロック内オートメーション26件に修正した。Windowsで両SDKの共通試験とVST3・CLAPの実機フィクスチャー試験が通過し、適用前・適用後・Undo後の値、呼び出し元ごとの適用結果、失効した権限の拒否、8段階の同期ビューを照合した。編集ガイドの未登録翻訳は405件から327件に減った。前回の配布試験はWindows・macOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [型付き提案の試験手順](read/ja/examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

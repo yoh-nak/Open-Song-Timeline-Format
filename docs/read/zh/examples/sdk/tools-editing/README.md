@@ -6,9 +6,9 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/tools-editing/README.md)
 
 <a id="try-one-plug-in-parameter-edit"></a>
-## 试改一个插件参数
+## 尝试编辑一个插件参数
 
-实验性的 Node.js 宿主列出已加载实例中获准访问的参数。确认后，模拟人声混响的湿声比例从 35% 调至 25%，撤销后恢复为 35%。
+实验性的 Node.js 宿主列出已加载实例中获授权的参数。确认后，模拟人声混响的湿声比例从 35% 变成 25%，Undo 后恢复为 35%。
 
 ```mermaid
 flowchart LR
@@ -17,9 +17,9 @@ flowchart LR
     Apply --> Undo["Undo → read back 35%"]
 ```
 
-示例使用 SDK 的通用请求格式，修订号为 1，操作为 `set-plugin-parameter` and target `plugin-parameter`。输入字段包括 `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` 和 `unit`。确认时，宿主再次检查作用范围、权限、修订号、取值范围和当前值。确认由宿主完成。已经应用的请求如再次提交，将被视为过期。
+示例使用 SDK 请求信封：修订 1、操作 `set-plugin-parameter`、目标 `plugin-parameter`。输入包括 `projectId`、`instanceId`、`parameterId`、`baseRevision`、`catalogRevision`、`before`、`after` 和 `unit`。宿主在确认时重新核对范围、权限、修订、数值区间和当前值。确认由宿主执行，已应用请求的重放会因过期而遭拒。
 
-参考后端支持一个连续数值、同步回读和一步撤销。原生适配器、异步写入、项目通知和持久化仍待实现。这是示例契约。
+模拟后端在内存中保留一个连续值，同步读取回传值，并提供一个 Undo 槽。后续示例覆盖原生插件与已保存状态。
 
 ```sh
 npm --prefix sdk/typescript run build
@@ -27,14 +27,14 @@ node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
 python examples/sdk/tools-editing/test_plugin_parameter.py
 ```
 
-[参考宿主](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [可运行的测试](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+[参考宿主](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [可运行的检查](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
 
-两个参考宿主重放同一组 19 步。请求字节一致，且两个宿主应用后的读数均为 25.5%，撤销后均为 35%。 [共用用例](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
+两个参考宿主重放相同的 19 个步骤。共享请求流逐字节一致，两者均报告 Apply 后为 25.5%，Undo 后为 35%。 [共享用例](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="apply-the-same-request-to-a-live-vst3"></a>
-## 将同一请求应用到运行中的 VST3
+## 将相同请求应用于运行中的 VST3
 
-构建 Windows VST3 测试模块和加载器，再执行下方命令。两个 SDK 编码的提案字节一致。Python 参考宿主检查权限和修订号，然后要求原生加载器比较并更新当前值。加载器保持同一插件实例运行，每次更改后校验四个音频样本。
+构建 Windows VST3 测试模块与加载器，然后运行桥接程序。两套 SDK 编码出相同的提案字节。Python 参考宿主核对授权和修订，再要求加载器仅在当前值匹配时写入。加载器保持同一个插件实例运行，并在每次改动时核对四个输出采样。
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
   VST --> Audio["Audio · 35% → 25.5% → 35%"]
 ```
 
-重放拒绝权限已撤销的请求以及针对其他实例的编辑。在一次独立编辑将增益设为 50% 后，过期撤销不会覆盖该值。Windows 测试模块验证处理块开头的即时增益变更。项目保存和时间线自动化仍待实现。
+试验拒绝权限已撤销的操作和针对其他实例的编辑。另一项编辑设为 50% 后，过期 Undo 仍使音频保持 50%。Windows 模块验证处理块起始处的即时增益变化。工程文件与时间轴自动化由其他测试覆盖。
 
 ```powershell
 npm --prefix sdk/typescript run build
@@ -53,42 +53,43 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 [构建 Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
 <a id="compare-the-live-vst3-and-clap-gain-controls"></a>
-## 比较运行中的 VST3 与 CLAP 增益控制
+## 比较运行中的 VST3 与 CLAP 增益控件
 
-构建独立的 Portable DSP CLAP 增益插件和宿主测试。将生成的宿主程序与增益模块分别设为 `$ClapHost` 和 `$ClapGain`，然后用同一个桥接流程运行两种格式。
+构建独立 Portable DSP CLAP 增益模块与测试宿主。将宿主可执行文件和增益模块路径赋给 `$ClapHost` 与 `$ClapGain`，然后用同一桥接程序测试两种格式。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
 ```
 
-同一逻辑增益 ID 映射到各模块的原生参数 ID。两种格式均应用 37.5% → 25% → 37.5%，并返回相同的结果。CLAP 将百分比转换为线性增益，并在立体声处理块起点传入参数事件。CLAP 的 Float32 增益无法精确回读 25.5%，因此本测试拒绝该值。VST3 单独测试仍覆盖 25.5%。
+同一个逻辑 Gain ID 映射到各测试模块的原生参数 ID。两个宿主在读取、应用与 Undo 时使用 37.5%、25%、37.5%，返回相同的回执。CLAP 将百分比转换成线性增益，在立体声处理块开头发送参数事件。测试要求精确回读；由于 Float32 无法准确回读 25.5%，CLAP 拒绝该值。单独的 VST3 重放仍覆盖 25.5%。
 
-两个会话均验证过期撤销不会覆盖之后手动设置的 50%。比较范围是测试模块的即时写入。通过 OSTFP 保存状态及独立 DAW 验证仍待完成。
+两个原生会话均验证 Undo 会保留后来手动设置的 50%。此比较覆盖对测试模块的即时写入。OSTFP 保存和 Project Sync 重放见[保存有类型的参数编辑](#saved-typed-parameter)。
 
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
-### 从同一个客户端控制 VST3 和 CLAP
+<a id="use-one-client-for-vst3-and-clap"></a>
+### 从同一个客户端操作 VST3 和 CLAP
 
-同一条带 `--clap` 的命令在一个项目中打开两种模块。客户端列出可见实例，读取目录，预览并提交类型化提案，读取结果并请求撤销。两种增益都可设为 25%，撤销后恢复原始字节。另一个设备的状态保持原样，项目提交编辑后旧提案失效。
+同一 `--clap` 命令在一个工程会话中打开两个测试模块。客户端列出可见实例、读取类型化目录、预览和确认编辑、回读增益，再对选中实例请求 Undo。两个格式使用同一提案信封。试验中两个增益均达到 25%，Undo 恢复各模块的原始状态字节，未编辑的设备保持不变。共享的工程修订意味着其他实例的变化也会令旧提案失效。隐藏实例、发往其他实例的请求和写入权限撤销后的 Undo 均遭拒。
 
-在测试模块中，两个适配器都用 `semantic.id: gain.linearMultiplier`、`source: adapter` 和 `unit: percent` 声明线性增益。客户端根据这些信息在获准读取的目录中找到控件，并使用返回的参数 ID 提交编辑提案。各适配器负责转换为原生数值。含义未知的控件可以省略语义 ID。
+各测试适配器用 `semantic.id: gain.linearMultiplier`、`source: adapter` 和 `unit: percent` 声明线性增益语义。客户端用这些元数据从授权目录查找控件，并在提案中使用返回的参数 ID。原生值由各适配器换算。未知控件可以省略语义声明。
 
-如果两个设备均匹配，客户端须选定实例后再创建编辑提案。查询保持两台设备的原生状态和项目修订号。只读连接无法通过此流程创建编辑提案。
+若两个设备均符合条件，客户端须先选择实例，再创建编辑。发现过程保留两台设备的原生状态和工程修订。只读客户端不能通过该流程创建提案。
 
-测试模拟适配器在预览后将目录 ID 从 `gain` 改为 `output-gain`。实际插件及其原生参数 ID 保持连接。目录修订号变化时主机返回 `catalog-changed`，旧 ID 失去授权时返回 `denied`。两种结果均不会写入插件。即使目录在主机验证后才发生变化，适配器也会在写入前重新核对修订号。客户端重新读取目录，提交新提案并验证修改和撤销。
+重放模拟适配器在预览后将目录 ID 从 `gain` 改为 `output-gain`。运行中的插件及其原生 ID 保持绑定。目录修订改变时返回 `catalog-changed`，旧 ID 失去授权时返回 `denied`，两种情况均不会写入。适配器在发送操作时再次核对修订，因此也能检测宿主检查后发生的变化。客户端重新读取目录，提交新提案并验证应用与 Undo。
 
-确认增益为 62.5% 后，如果适配器更改映射，旧目录的撤销操作会保留插件的原生状态和项目修订号。根据新目录将增益设为 12.5% 后，撤销会在两种格式中恢复 62.5% 时的原始状态字节。
+确认 62.5% 的编辑后重新映射参数，使用旧目录的 Undo 保留原生状态与工程修订。新提案将增益改为 12.5%，其 Undo 会精确恢复两个格式中的 62.5% 状态。
 
-测试还让多个不同权限的客户端共享同一项目修订。两个编辑者可以复用相同的请求 ID，但只能取回自己的结果。客户端只能撤销自己最近一次符合条件的编辑。断开一个客户端后，另一个客户端仍可访问目录和提交结果，也可继续编辑。
+同一试验打开编辑器、混音器和只读客户端，三者共享同一工程修订。编辑器只看到一个设备，混音器可见两个。两个可编辑客户端可在同一 VST3 实例上使用相同请求 ID，但只获取各自结果。客户端可撤销自己的最近一项仍可 Undo 的编辑。断开受限编辑器后，该句柄的发现、目录、提案、回执和 Undo 均失效。混音器仍可读取和编辑两台设备。
 
-每个客户端可绑定到一个 Project Sync 订阅。替换或结束订阅会撤销旧连接对设备及已提交结果的访问。另一个客户端保留订阅并可继续编辑。
+每个客户端绑定一条 Project Sync 订阅。宿主把 VST3 编辑端改为仅标题订阅后，旧句柄无法列出设备、编辑、回收回执或 Undo。新连接也无法获取旧句柄的回执。另一客户端继续订阅，可读取已提交的增益并编辑 CLAP。已提交修订通过宿主控制路径发布。
 
-应用与撤销由同一宿主流程发布同步视图。如果获取视图失败，结果会说明插件已应用编辑，视图发布待处理。宿主可以重试发布，无需重新修改插件。
+宿主在 Apply 与 Undo 期间先发布已提交的增益，再返回正常结果。预览、过期提案以及读取回执不会重建视图。如果暂时无法获取视图，客户端会得知原生编辑已应用、发布尚在等待。宿主在接受下一次确认编辑前重试发布。
 
-如果客户端在读取插件状态期间断开连接，参考宿主将丢弃参数目录，并拒绝预览、应用、重新获取已确认的结果或撤销。被拒绝的写入不会改变插件状态和项目修订号。宿主自身仍可撤销。Windows 上的 VST3 和 CLAP 测试会在读取后模拟断开连接，覆盖应用前的第二次读取。
+若客户端在原生读取期间断开，参考实现丢弃目录响应，并拒绝预览、Apply、回执获取或 Undo。被拒写入保留插件状态和工程修订，受信任宿主仍可 Undo。Windows 的 VST3 与 CLAP 重放会在读取后立即断开，包括 Apply 前的第二次读取。
 
-Project Sync 的更新通知尚未发布时，用相同的请求 ID 和内容重试会返回已提交结果，并附带 `sync: pending`。写入只执行一次。新编辑和已确认的撤销需等待发布。发布后，同一结果不再附带等待标记。
+Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求，会返回已提交结果及 `sync: pending`，不会再次写入。新的确认编辑和确认 Undo 要等待发布。发布后可获得同一回执，不再带等待标记。
 
 <a id="clap-value-rescan"></a>
 ### 读取 CLAP 数值通知

@@ -2,6 +2,8 @@
 
 The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. While Project Sync publication is pending, an authorized replay recovers its committed result and reports the pending publication; new writes and confirmed Undo wait for publication. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+The four reader editions connect the simulated first parameter edit to the native Windows VST3 and CLAP replay. The walkthrough includes stale catalog changes, separate caller receipts and Project Sync publication recovery. [Shared client walkthrough](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 Standalone Portable DSP WAV inspection and aligned comparison also accept mono or stereo packed PCM24 RIFF WAVE. Windows CLI and MCP checks cover signed sample decoding, normalized range and window measurements, and PCM16-to-PCM24 comparison. PCM16 endpoint counts require PCM16. [WAV inspection](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
 
 Standalone WAV gain keeps packed PCM24 width and applies the same Portable DSP float32 gain stage before rounding and saturation. Windows CLI tests cover unity, ties, clipping and block boundaries; MCP reports the clipping count and matches the CLI WAV. [WAV gain](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
