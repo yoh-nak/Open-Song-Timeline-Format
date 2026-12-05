@@ -12,6 +12,20 @@ permissions:
   contents: read
 
 jobs:
+  tools-au-reference:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile the Apple Audio Unit mixer host and verify OSTF Tools control
+        run: |
+          probe="$RUNNER_TEMP/ostf-au-mixer"
+          xcrun clang++ -std=c++17 -Wall -Wextra -Werror examples/sdk/tools-editing/au_mixer_probe.cpp \
+            -framework AudioToolbox -framework CoreFoundation -o "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py "$probe"
+
   portable-dsp-clap:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

@@ -119,6 +119,8 @@ DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancell
 
 要找回 Undo 的响应，在 `undo-change` 中同时发送 `instanceId`、`requestId` 和 `projectRevision`。版本号应对应要撤销的编辑。Undo 提交后，在同一连接中用 Undo 操作 ID 调用 `read-change-receipt`。即使之后提交了新编辑，使用相同的 ID 和版本重试，仍会返回原 Undo 结果。将同一 ID 用于不同版本或用于 Apply 会返回 `request-id-conflict`。未提交的 Undo 不会生成回执。只提供 `instanceId` 仍可立即撤销。
 
+在 macOS 上运行 `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer` 构建测试宿主，再运行 `PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer`。参考实现打开 Apple 内置的 Multichannel Mixer，枚举原生音量参数，并通过 OSTF Tools 将其从 100% 改为 25%。原生状态序列化为属性列表，然后在新实例中恢复。撤销后增益回到 100%。测试范围是系统 Audio Unit 的控制路径。 [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

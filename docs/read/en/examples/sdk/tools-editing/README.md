@@ -115,6 +115,8 @@ Run `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VS
 
 To recover an Undo response, send `requestId` and `projectRevision` together with `instanceId` in `undo-change`. Use the revision of the edit you intend to undo. After Undo commits, query `read-change-receipt` with the Undo ID on the same connection. Retrying with the same ID and revision recovers the original Undo result even if a later edit has committed. Reusing that ID with a different revision or for Apply yields `request-id-conflict`. An interrupted Undo that did not save has no receipt. Requests with only `instanceId` still use the immediate Undo path.
 
+On macOS, compile `examples/sdk/tools-editing/au_mixer_probe.cpp` with `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.cpp -framework AudioToolbox -framework CoreFoundation -o /tmp/ostf-au-mixer`, then run `PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_mixer.py /tmp/ostf-au-mixer`. The reference uses Apple's built-in Multichannel Mixer. It enumerates the native volume parameter, changes it from 100% to 25% through OSTF Tools, serializes native state as a property list and restores it in a new instance. Undo returns the gain to 100%. This probe targets the system Audio Unit's control path. [Apple Multichannel Mixer](https://developer.apple.com/documentation/audiotoolbox/kaudiounitsubtype_multichannelmixer)
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

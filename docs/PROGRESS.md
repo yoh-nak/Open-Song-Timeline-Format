@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## macOSのAudio Unitを共通操作で検証する
+
+developの4e6c63e2から、Apple標準のMultichannel MixerをAudioToolboxで開く試験ホストと、OSTF Toolsによる列挙・25%への変更・状態保存・新しいインスタンスでの復元・Undoの照合を追加した。テスト対象は制御経路で、音声レンダーや外部AUには対応を広げていない。4言語のガイドに再現コマンドを追加した。Windows環境ではPython試験の構文と翻訳を確認した。次はGitHub Actionsの `macos-15` で `tools-au-reference` のネイティブ検証結果を確認する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 返信を失ったUndoの確定結果を照会する
 
 developのbded839dから、Undoへ任意の `requestId` と確認対象の `projectRevision` を渡し、確定結果を元の接続から照会できるようにした。WindowsのVST3・CLAPとSQLiteの両ジャーナル方式で、保存前に取り消したUndoには結果がなく、保存確定後の応答を取り消してもUndoの結果が取得できることを確認した。編集直前のOSTFPを完全に復元し、後続のCLAP編集後に古いUndoを再送しても、新しい保存と音は保持された。改訂の変更やApplyへのID再利用は競合となり、権限が失効した接続からの照会は拒否した。標準MCP、Python・Node.jsのパイプと制御スレッドの回帰試験が通過した。次はmacOSのAUで同じ共通操作を照合できる環境を確認する。正式リリースは保留。 [Undo結果の照会手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
