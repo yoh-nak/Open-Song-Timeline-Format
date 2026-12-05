@@ -69,6 +69,8 @@ Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan 
 
 La misma secuencia también se ejecuta desde un proceso Python separado mediante tuberías JSON locales. Usa las mismas cuatro rutas con `check_parameter_pipe.py` para verificar que solo Apply y Undo piden confirmación y escriben en cada dispositivo.
 
+Si se pierde la respuesta de Undo, consulta su recibo o reenvía el mismo ID de solicitud y la misma revisión del proyecto que usaste en el Undo original. El host devuelve el resultado guardado sin repetir la aprobación o la escritura ni avanzar la revisión.
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

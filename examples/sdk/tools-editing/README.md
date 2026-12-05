@@ -63,6 +63,8 @@ The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay.
 
 The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only Apply and Undo request approval and write to each device.
 
+For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

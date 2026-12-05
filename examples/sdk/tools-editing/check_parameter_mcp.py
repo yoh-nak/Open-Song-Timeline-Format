@@ -111,7 +111,13 @@ async def check_client(process, mode):
         assert (await call("undo_change", error=True, instanceId=key, projectRevision=receipt["revision"])) == {
             "status": "invalid-request",
         }
-        assert (await call("undo_change", instanceId=key))["value"] == catalog["parameters"][0]["value"]
+        undo_route = {"instanceId": key, "requestId": "undo"}
+        undo = {**undo_route, "projectRevision": receipt["revision"]}
+        undone = {"status": "applied", "revision": receipt["revision"] + 1, "value": catalog["parameters"][0]["value"]}
+        assert (await call("undo_change", **undo)) == undone
+        assert (await call("read_change_receipt", **undo_route)) == undone
+        assert (await call("undo_change", **undo)) == undone
+        assert (await call("read_catalog", instanceId=key))["catalog"]["projectRevision"] == undone["revision"]
         assert (await call("read_change_receipt", **route)) == receipt
 
 

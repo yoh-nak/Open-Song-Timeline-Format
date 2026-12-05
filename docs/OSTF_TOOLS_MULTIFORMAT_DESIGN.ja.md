@@ -72,8 +72,8 @@ flowchart LR
 | `list-instances` / `read-catalog` | 一覧、または一覧に現れた `instanceId` | 公開カタログと現在値。許可外のインスタンスのカタログは `null` |
 | `preview-change` | `instanceId` と型付き提案のJSON文字列 | 対象と改訂が一致すれば `checked`。プレビューで書き込みや承認処理は発生しない |
 | `apply-change` | プレビューと同じ提案、接続内で再送に使う `requestId` | ホスト承認とネイティブ読み戻しの後に `applied`、プロジェクト改訂、実値を返す。同じ要求の再送では承認・書き込みを繰り返さない |
-| `read-change-receipt` | 同じ `instanceId` と `requestId` | 適用済みの結果。他の対象へ同じIDを送ると `not-found` |
-| `undo-change` | `instanceId`、確定後の `projectRevision`、Undo専用の `requestId` | 現在の承認と改訂を照合し、元の値と新しい改訂を返す。別対象に有効なUndoがない場合は `no-undo` |
+| `read-change-receipt` | 同じ `instanceId` と `requestId` | ApplyまたはUndoの確定済み結果。他の対象へ同じIDを送ると `not-found` |
+| `undo-change` | `instanceId`、確定後の `projectRevision`、Undo専用の `requestId` | 現在の承認と改訂を照合し、元の値と新しい改訂を返す。応答を受け取れなかった場合は、元の改訂と要求IDを再送して同じ結果を得られる。別対象に有効なUndoがない場合は `no-undo` |
 
 Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。AUv3用の同じ手順では、ホストが承認の前とクライアント終了後に2台のPCMを比較する。ゲインのアドレスは10進の文字列として往復する。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3のPCM比較](../examples/sdk/tools-editing/check_au_parameter_tree.py)
 

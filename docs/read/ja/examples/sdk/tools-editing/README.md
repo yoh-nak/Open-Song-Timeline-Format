@@ -69,6 +69,8 @@ WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアン�
 
 同じ手順は、別プロセスのPythonクライアントからローカルJSONパイプ経由でも実行できます。同じ4つのフィクスチャーパスを `check_parameter_pipe.py` に渡すと、各デバイスで承認と書き込みが発生するのはApplyとUndoのときだけだと確認できます。
 
+Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

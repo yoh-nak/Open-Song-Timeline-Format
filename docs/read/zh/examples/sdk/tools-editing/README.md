@@ -69,6 +69,8 @@ Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客�
 
 相同流程也可从独立的 Python 进程通过本地 JSON 管道运行。将同样的四个测试文件路径传给 `check_parameter_pipe.py`，即可验证每个设备只在 Apply 和 Undo 时请求确认并写入。
 
+如果没有收到 Undo 的响应，可查询其回执，或重新发送原始 Undo 使用的请求 ID 和项目修订号。宿主会返回已保存的结果，无需再次批准或写入，修订号也不会增加。
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

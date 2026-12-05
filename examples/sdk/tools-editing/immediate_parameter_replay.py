@@ -52,9 +52,13 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
                               expected_revision=revision + 1) == {"status": "no-undo"}
     observe(after)
 
-    assert client.undo_change(target, request_id=f"common-gain-undo-{target}", expected_revision=revision + 1) == {
-        "status": "applied", "revision": revision + 2, "value": before,
-    }
+    undo_id = f"common-gain-undo-{target}"
+    undone = {"status": "applied", "revision": revision + 2, "value": before}
+    assert client.undo_change(target, request_id=undo_id, expected_revision=revision + 1) == undone
+    assert client.read_change_receipt(target, undo_id) == undone
+    assert client.read_change_receipt(peer, undo_id) == {"status": "not-found"}
+    assert client.undo_change(target, request_id=undo_id, expected_revision=revision + 1) == undone
+    assert client.read_catalog(target)["projectRevision"] == revision + 2
     assert read_values(target) == original and read_values(peer) == peer_original
     observe(before)
     return applied

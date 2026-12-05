@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JSONパイプとMCPでUndoの再送を照合する
+
+developの45875da0から、ApplyとUndoの結果を同じ接続から再照会する共通手順を追加した。Windowsの実VST3・CLAPを使い、JSONパイプとMCPでUndoの再送が元と同じ値・改訂を返し、追加の承認や書き込みが発生しないことを確認した。次はAUv3の配布試験を確認し、共通の操作を独立したホストが公開できるようクライアント試験の接続先指定を整理する。 [ローカルのMCP試験](../examples/sdk/tools-editing/check_parameter_mcp.py) · [共通手順](../examples/sdk/tools-editing/immediate_parameter_replay.py)
+
 ## 別プロセスからAUv3を操作し、2台の音声を照合する
 
-developのa72b713dから、別プロセスの共通試験をAUv3の2インスタンスに接続した。ホストはApplyの承認前、Undoの承認前、終了後に両方のPCMを照合する。クライアントはカタログで64ビットのアドレスを文字列のまま取得し、変更と再送を行う。WindowsでVST3・CLAPのパイプ回帰、代替バックエンドでのAUv3手順、OSTFPの再読込を確認した。次はmacOSの配布試験で実AUv3のPCMを確認する。 [AUv3の再現試験](../examples/sdk/tools-editing/check_au_parameter_tree.py)
+developのa72b713dから、別プロセスの共通試験をAUv3の2インスタンスに接続した。クライアントはカタログで64ビットのアドレスを文字列のまま取得し、変更と再送を行う。macOSの配布試験で、Applyの承認前、Undoの承認前、終了後に2台の実AUv3のPCMが期待値と一致した。WindowsでもVST3・CLAPのパイプ回帰とOSTFPの再読込を確認した。 [AUv3の再現試験](../examples/sdk/tools-editing/check_au_parameter_tree.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579210436/job/145859536667)
 
 ## 共通のゲイン操作を別プロセスから実行する
 
