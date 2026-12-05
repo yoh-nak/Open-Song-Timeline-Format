@@ -495,11 +495,9 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 ```
 
 <a id="compare-score-edits"></a>
-## Comparar las ediciones de la partitura
+## Comparar los resultados de editar el Score
 
-
-
-Las muestras de JavaScript y Python funcionan la misma herramienta de prueba. Cada anfitrión construye su propia solicitud desde la misma puntuación y selección, valida la respuesta con su SDK, realiza la edición, reabre el archivo guardado y restaura los bajos originales con Undo. La selección llega en orden de clic reverso y cada anfitrión reconstruye la orden Clip salvada.
+Los ejemplos de JavaScript y Python ejecutan el mismo Tool de prueba. Cada host crea una solicitud a partir del mismo Score y la misma selección, valida la respuesta con su SDK, confirma la edición, vuelve a abrir el archivo guardado y restaura los bytes originales con Undo. La selección llega en orden de clics inverso y cada host recupera el orden de los Clips guardados.
 
 ```mermaid
 flowchart LR
@@ -510,37 +508,45 @@ flowchart LR
   reply --> result["Commit → reopen → Undo in both hosts"]
 ```
 
-Desde la raíz del repositorio, construye el SDK TypeScript utilizando sus requisitos de construcción local documentados y ejecuta la comparación. El anfitrión de Python importa la fuente SDK en este checkout.
+Desde la raíz del repositorio, prepara las herramientas de compilación documentadas del SDK de TypeScript y ejecuta la comparación. El host Python importa el código fuente del SDK de esta copia del repositorio.
 
 ```sh
 npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check.py
 ```
 
-| Operation | Resultados verificados después de la reapertura |
+| Operación | Resultado al volver a abrir |
 |---|---|
-| Velocity | Las primeras notas seleccionadas cambian de 100 a 90; todos los otros campos y notas se conservan. |
-| Split | Una nota en un Clip en Score Tick 30720 se convierte en dos notas relativas al Clip en 0 y 960, con una franja. El ID original permanece en la primera nota. Cada host asigna un ID diferente para el segundo. |
-| Scale | La herramienta lee un cruce de corda Am en la selección y añade una escala menor A en el rango seleccionado `[480, 960)`. |
+| Velocidad | La velocidad de la primera nota seleccionada pasa de 100 a 90. Se conservan los demás campos y notas. |
+| División | Una nota de un Clip colocado en el Score Tick 30720 se divide en dos, en las posiciones relativas al Clip 0 y 960, con un espacio entre ellas. La primera conserva el ID original. Cada host asigna un ID distinto a la segunda. |
+| Escala | El Tool lee un acorde Am que se prolonga dentro de la selección y añade una escala de la menor en el intervalo seleccionado `[480, 960)`. |
 
-La comparación verifica cada resultado contra los datos de puntuación esperados. Compare la solicitud y la propuesta de JSON por valor, verifica los pines Manifest, verifica los bajos de Undo exacto y realiza editoriales falladas o declinadas en ambos formatos de archivo. El trabajo se realiza en copias temporales de la [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf). El test derive una entrada de puntuación solo al excluir las referencias líricas.
+El verificador compara cada resultado con el Score esperado. Compara por valor el JSON de solicitudes y propuestas, comprueba las referencias fijadas en el Manifest y verifica que Undo restaure los bytes exactos. También prueba ediciones fallidas o declinadas en ambos formatos. Trabaja sobre copias temporales de la [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf) y prepara una entrada que solo contiene el Score al excluir las referencias de letra.
 
-En el curso portátil, la herramienta de prueba funciona como un subproceso a través de la entrada y la salida estándar. Ambos hostes portátiles utilizan almacenamiento de un único autor y inyectan una revisión competitiva antes de comprometerse a ejercer una rechaza. Los DAW reales deben vincular la misma transacción a su propio almacenamiento atómico y UI Undo. El audio de Runtime está fuera de la comparación.
+En la prueba portable, el Tool se ejecuta como un subproceso que usa la entrada y la salida estándar. Los dos hosts tienen un único escritor e introducen una revisión competidora antes de confirmar para comprobar su rechazo. En un DAW real, la misma transacción se conecta al almacenamiento atómico y al Undo de la interfaz. La comparación cubre los datos guardados.
 
 <a id="refresh-background-harmony-after-a-commit"></a>
-## Refresca la armonía de fondo después de un compromiso
+## Actualizar la armonía en segundo plano tras confirmar
 
-Estos dos ejemplos ejecutan la misma escala edit en el anfitrión. La herramienta que muestra Notas lee la armonía actualizada sin cambiar su selección. Los ejemplos también prueben una nota-sólo leyendo subvención, un proyecto abierto diferente, una vieja propuesta, notas coalescadas y Undo. Conducen ProjectSyncClient con una respuesta retardada y verifican que expone la vista refrescada sólo después de recibir la revisión esperada.
+Los dos ejemplos aplican el mismo cambio de escala en el host. El Tool que muestra notas lee la armonía actualizada sin modificar la selección. También se prueban un permiso limitado a notas, otro proyecto abierto, una propuesta obsoleta, la agrupación de avisos y Undo. Se retrasa una respuesta a ProjectSyncClient para comprobar que solo publica la vista actualizada después de recibir la revisión esperada.
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs
 python examples/sdk/tools-editing/project_sync.py
 ```
 
-<a id="run-the-windows-vst3-comparison"></a>
-## Descargar la comparación de Windows VST3
+Los dos hosts muestran las mismas revisiones para la confirmación y Undo. El cliente rechaza una respuesta obsoleta y otra dirigida a una suscripción distinta.
 
-Utilice el LLVM-MinGW existente, la raíz del título SDK VST3 y los jsoncons 1.5.0 incluyen la raíz. Sitio `$vstSdk` y `$jsoncons` Entre ellos se incluyen los caminos. Construye el TypeScript SDK primero.
+| Revisión del proyecto | Armonía en segundo plano | Selección de notas |
+|---:|---|---|
+| 1 | Armonía original | Selección inicial |
+| 2 | Escala de la menor `sync.scale` | Selección conservada |
+| 3 | Undo restaura la armonía original | Selección conservada |
+
+<a id="run-the-windows-vst3-comparison"></a>
+## Ejecutar la comparación con VST3 en Windows
+
+Prepara LLVM-MinGW, los encabezados del SDK de VST3 y la ruta de inclusión de jsoncons 1.5.0. Asigna las rutas correspondientes a `$vstSdk` y `$jsoncons`. Compila primero el SDK de TypeScript.
 
 ```powershell
 New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
@@ -549,7 +555,7 @@ clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
-El cargador abre el módulo integrado y llama la interfaz de propuesta común. Para cada operación y formato de archivo, la comparación verifica un edito exitoso, una revisión de la mesa antes de comenzar, un edito conflictivo antes de Undo, un declive y una característica host inaccesible. El anfitrión de Python reabre la base de datos SQLite después de cometer y Undo. El checker verifica la revisión almacenada y confirma que se conserva un proyecto no relacionado. El host JavaScript utiliza la sustitución de archivos.
+El cargador abre el módulo compilado y llama a la interfaz de propuestas común. Para cada operación y formato se comprueban una edición correcta, una revisión obsoleta antes de confirmar, un cambio competidor antes de Undo, una propuesta declinada y una capacidad del host no disponible. El host Python reabre SQLite después de confirmar y después de Undo. El verificador contrasta la revisión guardada y comprueba que se conserva un proyecto ajeno. El host JavaScript sustituye archivos.
 
 <a id="verify-the-native-project-sync-binding"></a>
 ## Verificar la vinculación nativa de Project Sync

@@ -8878,5 +8878,65 @@
     "ja": "Windowsでは保存編集コマンドに `--vst3-sync SYNC_HOST SYNC_FIXTURE` を追加します。[Project Sync ABIプローブとプロファイル試験モジュール](#verify-the-native-project-sync-binding)をビルドします。プローブは各SDKの7段階の記録2組を、実VST3 Tool 2個で再生します。ビューの正確なバイト列、更新の原因となった改訂、閲覧範囲を絞った後の旧参照先の失効、遅延した改訂応答の拒否を検証します。保存競合の記録では、負けた保存とUndo後の古い再試行による読み取りはありません。新しく確定した改訂では読み取りが発生します。",
     "es": "En Windows, añade `--vst3-sync SYNC_HOST SYNC_FIXTURE` al comando de edición guardada. Compila la [sonda ABI de Project Sync y el módulo de prueba de perfil](#verify-the-native-project-sync-binding). La sonda reproduce dos trazas de siete etapas de cada SDK con dos Tools VST3 activos. Comprueba los bytes exactos de las vistas, qué revisión causa cada actualización, la revocación de la fuente al reducir el alcance y el rechazo de una respuesta tardía. En la traza de guardados competidores, la edición perdedora y el reintento obsoleto tras Undo no provocan lecturas de la vista. Cada revisión nueva confirmada sí provoca una lectura.",
     "zh": "在 Windows 上，将 `--vst3-sync SYNC_HOST SYNC_FIXTURE` 追加到保存编辑命令。构建 [Project Sync ABI 探针和配置文件测试模块](#verify-the-native-project-sync-binding)。探针使用两个运行中的 VST3 Tool，重放每套 SDK 的两条七阶段跟踪记录。它会核对视图的精确字节、每次刷新对应的修订、缩小范围后旧来源已撤销，以及延迟修订响应遭拒。在保存竞争记录中，落败的保存和 Undo 后的过期重试均不会触发快照读取，每个新提交的修订会触发读取。"
+  },
+  "| Operation | Result checked after reopening |": {
+    "en": "| Operation | Result checked after reopening |",
+    "ja": "| 操作 | 開き直した後に確かめる結果 |",
+    "es": "| Operación | Resultado al volver a abrir |",
+    "zh": "| 操作 | 重新打开后检查的结果 |"
+  },
+  "| Velocity | The first selected note changes from 100 to 90; all other fields and notes are preserved. |": {
+    "en": "| Velocity | The first selected note changes from 100 to 90; all other fields and notes are preserved. |",
+    "ja": "| ベロシティー変更 | 選択範囲の先頭ノートのベロシティーが100から90に変わります。他のフィールドとノートは保たれます。 |",
+    "es": "| Velocidad | La velocidad de la primera nota seleccionada pasa de 100 a 90. Se conservan los demás campos y notas. |",
+    "zh": "| 力度修改 | 第一个选中音符的力度从 100 改为 90，其余字段和音符均保留。 |"
+  },
+  "| Split | A note in a Clip at Score Tick 30720 becomes two Clip-relative notes at 0 and 960, with a gap. The original ID stays on the first note. Each host allocates a different ID for the second. |": {
+    "en": "| Split | A note in a Clip at Score Tick 30720 becomes two Clip-relative notes at 0 and 960, with a gap. The original ID stays on the first note. Each host allocates a different ID for the second. |",
+    "ja": "| ノート分割 | Score Tick 30720に置かれたクリップで、ノートをクリップ相対位置0と960の2音に分割し、間に空白を残します。1音目は元のIDを保持し、2音目にはホストごとに異なるIDが付きます。 |",
+    "es": "| División | Una nota de un Clip colocado en el Score Tick 30720 se divide en dos, en las posiciones relativas al Clip 0 y 960, con un espacio entre ellas. La primera conserva el ID original. Cada host asigna un ID distinto a la segunda. |",
+    "zh": "| 音符拆分 | 位于 Score Tick 30720 的 Clip 中，一个音符拆分成为相对位置 0 和 960 的两个音符，中间留有空隙。第一个保留原 ID，各宿主为第二个分配不同的 ID。 |"
+  },
+  "| Scale | The tool reads an Am chord crossing into the selection and adds an A minor scale in the selected range `[480, 960)`. |": {
+    "en": "| Scale | The tool reads an Am chord crossing into the selection and adds an A minor scale in the selected range `[480, 960)`. |",
+    "ja": "| スケール追加 | 選択の手前から続くAmを読み取り、選択範囲 `[480, 960)` にAマイナーのスケールを追加します。 |",
+    "es": "| Escala | El Tool lee un acorde Am que se prolonga dentro de la selección y añade una escala de la menor en el intervalo seleccionado `[480, 960)`. |",
+    "zh": "| 添加音阶 | Tool 读取从选区外延续到选区内的 Am 和弦，在选中区间 `[480, 960)` 添加 A 小调音阶。 |"
+  },
+  "The comparison checks each result against expected Score data. It compares request and proposal JSON by value, verifies Manifest pins, checks byte-exact Undo and exercises failed or declined edits in both file formats. The work happens on temporary copies of the [demo](../../6.0/a-path-into-the-chorus.ostf). The test derives a score-only input by excluding lyric references.": {
+    "en": "The comparison checks each result against expected Score data. It compares request and proposal JSON by value, verifies Manifest pins, checks byte-exact Undo and exercises failed or declined edits in both file formats. The work happens on temporary copies of the [demo](../../6.0/a-path-into-the-chorus.ostf). The test derives a score-only input by excluding lyric references.",
+    "ja": "各結果を期待するスコアと照合します。要求と提案のJSONを値で比較し、Manifestで固定された参照とUndo後のバイト列を確認します。編集が失敗する場合やToolが提案を辞退する場合も両方のファイル形式で試します。作業対象は[デモ](../../6.0/a-path-into-the-chorus.ostf)の一時コピーです。歌詞の参照を除いてスコアのみの入力を作ります。",
+    "es": "El verificador compara cada resultado con el Score esperado. Compara por valor el JSON de solicitudes y propuestas, comprueba las referencias fijadas en el Manifest y verifica que Undo restaure los bytes exactos. También prueba ediciones fallidas o declinadas en ambos formatos. Trabaja sobre copias temporales de la [demo](../../6.0/a-path-into-the-chorus.ostf) y prepara una entrada que solo contiene el Score al excluir las referencias de letra.",
+    "zh": "检查程序将每个结果与预期 Score 比较，按值比对请求和提案的 JSON，核对 Manifest 中固定的引用和 Undo 后的原始字节。两种文件格式都测试失败或被 Tool 拒绝的编辑。测试操作[演示文件](../../6.0/a-path-into-the-chorus.ostf)的临时副本，并去掉歌词引用来制作仅含 Score 的输入。"
+  },
+  "| Project revision | Background harmony | Note selection |": {
+    "en": "| Project revision | Background harmony | Note selection |",
+    "ja": "| プロジェクト改訂 | 背景の和声 | ノートの選択 |",
+    "es": "| Revisión del proyecto | Armonía en segundo plano | Selección de notas |",
+    "zh": "| 工程修订 | 后台和声 | 音符选区 |"
+  },
+  "| 1 | Original harmony | Initial selection |": {
+    "en": "| 1 | Original harmony | Initial selection |",
+    "ja": "| 1 | 元の和声 | 最初の選択 |",
+    "es": "| 1 | Armonía original | Selección inicial |",
+    "zh": "| 1 | 原始和声 | 初始选区 |"
+  },
+  "| 2 | A minor scale `sync.scale` | Selection retained |": {
+    "en": "| 2 | A minor scale `sync.scale` | Selection retained |",
+    "ja": "| 2 | Aマイナーのスケール `sync.scale` | 選択を維持 |",
+    "es": "| 2 | Escala de la menor `sync.scale` | Selección conservada |",
+    "zh": "| 2 | A 小调音阶 `sync.scale` | 保持选区 |"
+  },
+  "| 3 | Original harmony restored by Undo | Selection retained |": {
+    "en": "| 3 | Original harmony restored by Undo | Selection retained |",
+    "ja": "| 3 | Undoで元の和声を復元 | 選択を維持 |",
+    "es": "| 3 | Undo restaura la armonía original | Selección conservada |",
+    "zh": "| 3 | Undo 恢复原始和声 | 保持选区 |"
+  },
+  "Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.": {
+    "en": "Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.",
+    "ja": "LLVM-MinGW、VST3 SDKヘッダー、jsoncons 1.5.0を用意します。`$vstSdk` と `$jsoncons` にはそれぞれのインクルードディレクトリを指定し、先にTypeScript SDKをビルドします。",
+    "es": "Prepara LLVM-MinGW, los encabezados del SDK de VST3 y la ruta de inclusión de jsoncons 1.5.0. Asigna las rutas correspondientes a `$vstSdk` y `$jsoncons`. Compila primero el SDK de TypeScript.",
+    "zh": "准备 LLVM-MinGW、VST3 SDK 头文件和 jsoncons 1.5.0。将相应的头文件目录赋给 `$vstSdk` 和 `$jsoncons`，并先构建 TypeScript SDK。"
   }
 }

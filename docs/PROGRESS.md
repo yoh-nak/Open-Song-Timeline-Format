@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## スコア編集の両SDK比較と背景和声の同期を確認する
+
+developのf1e96e3bから、単体OSTFとOSTFPのベロシティー変更・ノート分割・スケール追加を参照ホストで再実行した。標準入出力は40組80結果、WindowsのVST3共通提案インターフェースは30組60結果が通過した。背景和声の例では両SDKがノート選択 `lite.note.2.1` を維持し、改訂2で `sync.scale` を読んでUndo後の改訂3で元の和声を復元した。4言語の編集ガイドに改訂ごとの表を追加し、比較・背景和声・Windowsの試験手順を翻訳不足なしで再生成した。編集ガイドの他の節には未登録翻訳639件、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [スコア編集と背景和声の手順](read/ja/examples/sdk/tools-editing/README.md#compare-score-edits)
+
 ## VST3の保存編集提案とProject Syncを一度に検証する
 
 developの710ca34bから、VST3から保存編集の提案を受け取る手順と、保存確定後のProject Sync通知を4言語で再生成した。各表の改訂、ゲイン、監視側の値、通知を照合し、両方を一度に確認するWindowsコマンドを追加した。参照ホストで実行し、Undo後にZIPが以前と同一でも古い提案が拒否されること、先に確定したCLAPの値と音声が残ること、実VST3 Toolが許可範囲内のビューを再生することを確認した。編集ガイドの未登録翻訳は732件から639件に減り、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [保存編集と同期の手順](read/ja/examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

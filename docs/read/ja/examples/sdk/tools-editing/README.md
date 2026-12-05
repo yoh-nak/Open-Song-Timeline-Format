@@ -495,11 +495,9 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 ```
 
 <a id="compare-score-edits"></a>
-## スコア編集を比較する
+## スコア編集の結果を比較する
 
-
-
-JavaScriptとPythonのサンプルは同じ試験用Toolを実行します。各ホストは同じスコアと選択から個別に要求を作り、SDKで応答を検証します。編集を確定し、保存したファイルを開き直し、Undoで元のバイト列に戻します。選択はクリック順を逆にして渡し、各ホストが保存済みのクリップ順に戻すことも確認します。
+JavaScriptとPythonの例は同じ試験用Toolを動かします。各ホストは同じスコアと選択範囲から要求を作り、SDKで応答を検証します。編集を確定して保存ファイルを開き直し、Undoで元のバイト列を復元します。選択を逆のクリック順で受け取っても、各ホストは保存されたクリップの順に並べ直します。
 
 ```mermaid
 flowchart LR
@@ -510,37 +508,45 @@ flowchart LR
   reply --> result["Commit → reopen → Undo in both hosts"]
 ```
 
-リポジトリのルートで、既存のビルド手順に従ってTypeScript SDKをビルドし、比較を実行します。PythonホストはこのチェックアウトのSDKソースを読み込みます。
+リポジトリのルートで、TypeScript SDKのビルドに必要なツールを用意してから、次のコマンドでビルドと比較を実行します。PythonホストはこのチェックアウトのSDKソースを読み込みます。
 
 ```sh
 npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check.py
 ```
 
-| Operation | 再読込後に確かめる結果 |
+| 操作 | 開き直した後に確かめる結果 |
 |---|---|
-| Velocity | 最初の選択ノートのベロシティが100から90になります。他の項目とノートは保持します。 |
-| Split | Score Tick 30720に置いたクリップのノートを、クリップ相対位置0と960の2音に分割し、その間に空白を残します。最初のノートに元のIDを残し、2つ目にはホストごとに異なるIDを割り当てます。 |
-| Scale | 選択開始前から続くAmを読み、次の選択範囲にAマイナーのスケールを追加します。 `[480, 960)`. |
+| ベロシティー変更 | 選択範囲の先頭ノートのベロシティーが100から90に変わります。他のフィールドとノートは保たれます。 |
+| ノート分割 | Score Tick 30720に置かれたクリップで、ノートをクリップ相対位置0と960の2音に分割し、間に空白を残します。1音目は元のIDを保持し、2音目にはホストごとに異なるIDが付きます。 |
+| スケール追加 | 選択の手前から続くAmを読み取り、選択範囲 `[480, 960)` にAマイナーのスケールを追加します。 |
 
-各結果を期待するスコアと照合します。要求と提案のJSONを値で比較し、Manifestの参照ハッシュとUndo後の完全一致を確認します。提案の拒否・辞退も両形式で試します。編集対象は [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)の一時コピーです。テストでは歌詞の参照を外して、スコアのみの入力を作ります。
+各結果を期待するスコアと照合します。要求と提案のJSONを値で比較し、Manifestで固定された参照とUndo後のバイト列を確認します。編集が失敗する場合やToolが提案を辞退する場合も両方のファイル形式で試します。作業対象は[デモ](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)の一時コピーです。歌詞の参照を除いてスコアのみの入力を作ります。
 
-標準入出力の試験では、試験用Toolは別プロセスで動きます。両ホストとも単一書き込みを前提とし、確定前に競合する改訂を入れて拒否を確かめます。実際のDAWでは、同じトランザクションをDAWの一括保存と画面のUndoに接続します。実行時の音声は比較の対象外です。
+移植可能な試験では、標準入出力で通信する別プロセスとしてToolを実行します。両ホストとも単一書き込みで管理し、確定前に別の改訂を入れて競合が拒否されることを確かめます。実DAWでは、このトランザクションをDAWの原子的な保存と画面のUndoに接続します。この比較が対象とするのは保存データです。
 
 <a id="refresh-background-harmony-after-a-commit"></a>
-## 編集確定後に背景の和声データを更新する
+## 編集確定後に背景の和声を更新する
 
-2つの例で同じスケール編集を実行します。ノートを表示するToolは選択を維持しながら、更新された和声を読み取ります。ノートのみの読み取り権限、別のプロジェクト、古い提案、通知の集約、Undoも試します。ProjectSyncClientへ応答を遅らせて渡し、必要な改訂が届いたときだけ新しいビューを利用できることを確認します。
+2つの例は、ホストで同じスケール編集を行います。ノートを表示するToolは選択を維持したまま更新後の和声を読み取ります。ノートだけの読み取り権限、別のプロジェクト、古い提案、通知の集約、Undoも試します。ProjectSyncClientへの応答を遅らせ、必要な改訂を受け取った後にだけ新しいビューが公開されることを確かめます。
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs
 python examples/sdk/tools-editing/project_sync.py
 ```
 
+両ホストで編集確定とUndoの改訂が一致します。クライアントは古い応答と別の購読に対する応答を拒否します。
+
+| プロジェクト改訂 | 背景の和声 | ノートの選択 |
+|---:|---|---|
+| 1 | 元の和声 | 最初の選択 |
+| 2 | Aマイナーのスケール `sync.scale` | 選択を維持 |
+| 3 | Undoで元の和声を復元 | 選択を維持 |
+
 <a id="run-the-windows-vst3-comparison"></a>
 ## Windowsで実VST3を使って比較する
 
-LLVM-MinGW、VST3 SDKのヘッダー、jsoncons 1.5.0のインクルードディレクトリを用意します。 `$vstSdk` そして、 `$jsoncons` に対応するインクルードパスを設定し、先にTypeScript SDKをビルドします。
+LLVM-MinGW、VST3 SDKヘッダー、jsoncons 1.5.0を用意します。`$vstSdk` と `$jsoncons` にはそれぞれのインクルードディレクトリを指定し、先にTypeScript SDKをビルドします。
 
 ```powershell
 New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
@@ -549,7 +555,7 @@ clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
-ローダーがビルドしたモジュールを開き、共通提案インターフェースを呼びます。すべての操作と保存形式で、正常な編集、確定前の古い改訂、Undo前の競合編集、辞退、非対応のホスト機能を確認します。Pythonホストは確定・Undoの後にSQLiteデータベースを開き直します。比較スクリプトは保存された改訂を照合し、無関係なプロジェクトが維持されることも確かめます。JavaScriptホストはファイルを置換します。
+ローダーはビルドしたモジュールを開いて共通の提案インターフェースを呼び出します。各操作とファイル形式で、編集成功、確定前の古い改訂、Undo前の競合編集、Toolの辞退、ホスト機能の不足を確認します。Pythonホストは確定後とUndo後にSQLiteを開き直します。検証器は保存改訂を照合し、別のプロジェクトが保たれることを確認します。JavaScriptホストはファイルの置換を使います。
 
 <a id="verify-the-native-project-sync-binding"></a>
 ## 実VST3のProject Syncを検証する

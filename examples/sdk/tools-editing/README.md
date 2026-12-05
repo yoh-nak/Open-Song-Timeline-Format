@@ -490,6 +490,14 @@ node examples/sdk/tools-editing/project-sync.mjs
 python examples/sdk/tools-editing/project_sync.py
 ```
 
+The hosts report the same committed and Undo revisions. The client rejects an outdated reply and a reply for a different subscription.
+
+| Project revision | Background harmony | Note selection |
+|---:|---|---|
+| 1 | Original harmony | Initial selection |
+| 2 | A minor scale `sync.scale` | Selection retained |
+| 3 | Original harmony restored by Undo | Selection retained |
+
 ## Run the Windows VST3 comparison
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.

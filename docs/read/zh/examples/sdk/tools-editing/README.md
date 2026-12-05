@@ -495,11 +495,9 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 ```
 
 <a id="compare-score-edits"></a>
-## 比较乐曲数据的编辑
+## 比较 Score 编辑结果
 
-
-
-JavaScript 和 Python 样品运行相同的测试工具。每个主机从相同的分数和选择中构建自己的请求,通过其SDK验证回复,执行编辑,重新打开保存的文件,并与 Undo 恢复原始字符串。选择以逆点击顺序到达,每个主机重建保存的Clip顺序。
+JavaScript 和 Python 示例运行同一个测试 Tool。两个宿主从相同的 Score 和选区创建请求，经各自的 SDK 验证响应，提交编辑并重新打开文件，再用 Undo 恢复原始字节。即使以点击的逆序接收选区，宿主也会恢复已保存的 Clip 顺序。
 
 ```mermaid
 flowchart LR
@@ -510,37 +508,45 @@ flowchart LR
   reply --> result["Commit → reopen → Undo in both hosts"]
 ```
 
-从存储库根,使用其文档的本地构建前提条件创建 TypeScript SDK 并运行比较。Python 主机在此支票中输入 SDK 来源。
+在仓库根目录准备 TypeScript SDK 文档中列出的构建工具，再执行构建和比较。Python 宿主从此检出目录导入 SDK 源码。
 
 ```sh
 npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check.py
 ```
 
-| Operation | 重新开放后检查结果 |
+| 操作 | 重新打开后检查的结果 |
 |---|---|
-| Velocity | 首先选择的笔记从 100 到 90 变化;所有其他字段和笔记都保留。 |
-| Split | 在 Score Tick 30720 的 Clip 中,一分数变成 0 和 960 的 2 个 Clip 相关分数,并且有一个差距。原始 ID 留在第一笔记中。每个主持人将另一个ID分配给第二个。 |
-| Scale | 该工具将 Am 字符串交叉到选项中,并在所选择范围中添加一个 A 小规模。 `[480, 960)`. |
+| 力度修改 | 第一个选中音符的力度从 100 改为 90，其余字段和音符均保留。 |
+| 音符拆分 | 位于 Score Tick 30720 的 Clip 中，一个音符拆分成为相对位置 0 和 960 的两个音符，中间留有空隙。第一个保留原 ID，各宿主为第二个分配不同的 ID。 |
+| 添加音阶 | Tool 读取从选区外延续到选区内的 Am 和弦，在选中区间 `[480, 960)` 添加 A 小调音阶。 |
 
-比较检查每个结果与预期的分数数据。它比较请求和提议 JSON 值,验证 Manifest 插件,检查字节准确的 Undo 以及在两种文件格式中进行失败或拒绝的编辑。工作发生在临时副本的 [demo](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)是的测试通过排除语法参考来产生一个单纯的分数输入。
+检查程序将每个结果与预期 Score 比较，按值比对请求和提案的 JSON，核对 Manifest 中固定的引用和 Undo 后的原始字节。两种文件格式都测试失败或被 Tool 拒绝的编辑。测试操作[演示文件](../../../../../../examples/6.0/a-path-into-the-chorus.ostf)的临时副本，并去掉歌词引用来制作仅含 Score 的输入。
 
-在移动运行中,测试工具作为标准输入和输出的子过程运行。两家移动主机使用单写的存储,并在承诺进行拒绝之前注入竞争对手审查。真正的 DAW 必须将相同的交易与其自己的原子存储和 UI Undo 联系起来。Runtime 音频在比较之外。
+可移植测试将 Tool 作为子进程，通过标准输入和输出通信。两个宿主均采用单写入方存储，并在提交前注入竞争修订以验证拒绝行为。在实际 DAW 中，应将同一事务接入原子存储和界面的 Undo。比较范围是保存的数据。
 
 <a id="refresh-background-harmony-after-a-commit"></a>
-## 重新恢复背景和谐之后的承诺
+## 提交编辑后在后台更新和声
 
-这些两个例子在主机上运行相同的规模编辑。显示笔记的工具会阅读更新的和谐,而不会改变其选择。这些例子还测试了一份笔记仅阅读奖学金,另一个开放项目,一个旧的提议,合并的通知和Udo。他们运行 ProjectSyncClient 以延迟回复,并确认它仅在收到预期的修订后暴露更新视图。
+两个示例均在宿主上执行相同的音阶编辑。显示音符的 Tool 保持原选区，读取更新后的和声。示例也会测试仅限音符的读取授权、另一个打开的工程、过期提案、通知合并和 Undo。测试会延迟 ProjectSyncClient 的响应，核实仅在收到预期修订后才提供更新后的视图。
 
 ```sh
 node examples/sdk/tools-editing/project-sync.mjs
 python examples/sdk/tools-editing/project_sync.py
 ```
 
-<a id="run-the-windows-vst3-comparison"></a>
-## 运行 Windows VST3 比较
+两个宿主报告相同的提交与 Undo 修订。客户端拒绝过期响应和属于其他订阅的响应。
 
-使用现有的 LLVM-MinGW,VST3 SDK 标题根和 jsoncons 1.5.0 包括根。设置 `$vstSdk` 和 `$jsoncons` 其中包括路径。首先要创建 TypeScript SDK。
+| 工程修订 | 后台和声 | 音符选区 |
+|---:|---|---|
+| 1 | 原始和声 | 初始选区 |
+| 2 | A 小调音阶 `sync.scale` | 保持选区 |
+| 3 | Undo 恢复原始和声 | 保持选区 |
+
+<a id="run-the-windows-vst3-comparison"></a>
+## 在 Windows 上使用 VST3 进行比较
+
+准备 LLVM-MinGW、VST3 SDK 头文件和 jsoncons 1.5.0。将相应的头文件目录赋给 `$vstSdk` 和 `$jsoncons`，并先构建 TypeScript SDK。
 
 ```powershell
 New-Item -ItemType Directory -Force artifacts/tools-vst3-profile | Out-Null
@@ -549,7 +555,7 @@ clang++ -std=c++17 -O2 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
 ```
 
-加载器打开了内置模块,并召唤了常见的提议界面。对于每个操作和文件格式,比较检查一个成功的编辑,一个停车前的修订,一个冲突的编辑之前的 Undo,一个下降和一个不提供的主机功能。Python 主机在承诺和 Undo 后重新打开 SQLite 数据库。检查员检查存储的审查,并确认未相关项目正在保存。JavaScript 主机使用文件更换。
+加载器打开构建后的模块并调用通用提案接口。比较会针对每项操作和每种文件格式检查编辑成功、提交前修订过期、Undo 前发生竞争编辑、Tool 拒绝以及宿主功能不可用。Python 宿主在提交和 Undo 后重新打开 SQLite 数据库。检查程序核对已保存修订，并确认无关工程得到保留。JavaScript 宿主使用文件替换。
 
 <a id="verify-the-native-project-sync-binding"></a>
 ## 检查本地项目同步强制性

@@ -82,6 +82,8 @@ The Windows reference also exercises the existing SQLite checkpoint storage with
 
 JavaScript and Python Project Sync reference hosts replay eight native-state checkpoints. The editor refreshes a permitted VST3 value while CLAP remains selected. Scope narrowing and rejection of stale delivery are verified in-process. [Plug-in projection replay](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
 
+The score-editing comparison verifies standalone OSTF and OSTFP through stdio and the native VST3 proposal interface. Separate JavaScript and Python Project Sync examples preserve the selected Note while publishing the new harmony at revision 2 and undoing it at revision 3. [Score edit and background harmony examples](read/en/examples/sdk/tools-editing/README.md#compare-score-edits)
+
 The Windows VST3 ABI probe also replays each SDK's exported parameter views in two live fixture Tool instances. Old revision replies and pre-narrowing notices are refused. Duplicate notices and rejected writes consume no extra snapshot. [Native replay](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
 
 TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Native boolean and choice writes, automation, modulation, AU and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
