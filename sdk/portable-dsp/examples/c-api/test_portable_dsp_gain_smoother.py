@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 from array import array
 from copy import copy
+import ctypes
 import sys
 import unittest
+from unittest.mock import patch
 
 from portable_dsp_gain import FixedGain
 from portable_dsp_gain_smoother import GainEvent, GainSmoother, supports_gain_smoother
@@ -44,6 +46,44 @@ class GainSmootherTests(unittest.TestCase):
         gain.close()
         with self.assertRaisesRegex(RuntimeError, "closed"):
             gain.process(array("f"))
+
+    def test_planar_routes_preserve_audio_and_ramp_state(self):
+        with self.open_smoother() as gain:
+            self.assertTrue(gain.supports_planar)
+            first = array("f", [1, -1] * 2)
+            gain.process(first, [GainEvent(0, .25, 4)])
+            self.assertEqual(list(first), [.625, -.625, .5, -.5])
+            left = array("f", [1, 1, 1])
+            right = array("f", [-1, -1])
+            wet_right = array("f", [8, 8])
+            source = (memoryview(left)[:2], right)
+            for outputs in ((right, wet_right), (memoryview(left)[1:], wet_right), (left, wet_right)):
+                with self.subTest(outputs=outputs), self.assertRaises(ValueError):
+                    gain.process_planar(source, outputs)
+                self.assertEqual((list(left), list(right), list(wet_right)), ([1, 1, 1], [-1, -1], [8, 8]))
+            gain.process_planar((array("f"), array("f")))
+            gain.process_planar(source, (source[0], wet_right))
+            self.assertEqual((list(left), list(right), list(wet_right)), ([.375, .25, 1], [-1, -1], [-.375, -.25]))
+            gain.process_planar((left, array("f", [-1] * 3)), events=[GainEvent(0, .5)])
+            self.assertEqual(list(left), [.1875, .125, .5])
+
+    def test_planar_symbol_is_optional_for_interleaved_clients(self):
+        library = ctypes.CDLL(library_path)
+
+        class InterleavedSymbols:
+            def __getattr__(self, name):
+                if name == "portable_dsp_c_gain_smoother_process_planar":
+                    raise AttributeError(name)
+                return getattr(library, name)
+
+        with patch("portable_dsp_gain_smoother.load_library", return_value=InterleavedSymbols()):
+            with self.open_smoother() as gain:
+                self.assertFalse(gain.supports_planar)
+                with self.assertRaisesRegex(RuntimeError, "does not expose planar"):
+                    gain.process_planar((array("f", [1]), array("f", [-1])))
+                audio = array("f", [1, -1])
+                gain.process(audio)
+                self.assertEqual(list(audio), [.75, -.75])
 
     @unittest.skipUnless(len(sys.argv) == 3, "supply a previous ABI 1 library for compatibility verification")
     def test_previous_library_remains_usable(self):

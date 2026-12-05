@@ -192,6 +192,8 @@ jobs:
             --portable-ramp "$work/consumer-build/portable_dsp_gain_timeline" --dsp-block-frames 511
           PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
             --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 511
+          PYTHONPATH=sdk/python/src "$work/mcp/bin/python" -B examples/sdk/tools-editing/check_timed_audio_mcp.py \
+            --portable-ramp-cabi "$work/c-abi-install/lib/libportable_dsp_c.so" --dsp-block-frames 512 --dsp-planar
 
   portable-dsp-wav:
     strategy:

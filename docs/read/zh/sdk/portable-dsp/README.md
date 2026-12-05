@@ -107,6 +107,8 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 请在 ctypes 模块所在目录中运行示例，并将 `library_path` 指向已安装的共享库。封装和原生处理器会在更改音频前验证大小与事件。请串行调用同一对象，并在实时音频回调之外使用 Python 封装。
 
+Python 按声道处理时，先检查 `gain.supports_planar`，再调用 `gain.process_planar(inputs, outputs, events=events)`。每个声道提供连续且可写的原生 Float32 缓冲区，各声道帧数相同。省略 `outputs` 会写回输入平面。Python 借用缓冲区，由 C 处理器检查重叠。交错和分声道调用可共享句柄及渐变状态。 [分声道测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### 在 C 中跨音频块处理固定延迟
 

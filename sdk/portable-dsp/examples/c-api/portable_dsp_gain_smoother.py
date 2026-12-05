@@ -5,7 +5,7 @@ import ctypes
 from dataclasses import dataclass
 import operator
 
-from portable_dsp_native import StreamHandle, load_library, positive_size
+from portable_dsp_native import StreamHandle, float_storage, load_library, positive_size
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +50,12 @@ class GainSmoother(StreamHandle):
         self._process.argtypes = [pointer, ctypes.POINTER(ctypes.c_float), count, count,
                                   ctypes.POINTER(_NativeEvent), count]
         self._process.restype = ctypes.c_int32
+        self._process_planar = getattr(self._library, "portable_dsp_c_gain_smoother_process_planar", None)
+        if self._process_planar is not None:
+            channel_pointers = ctypes.POINTER(ctypes.POINTER(ctypes.c_float))
+            self._process_planar.argtypes = [pointer, channel_pointers, channel_pointers, count, count,
+                                             ctypes.POINTER(_NativeEvent), count]
+            self._process_planar.restype = ctypes.c_int32
         self._reset.argtypes = [pointer, ctypes.c_float]
         self._reset.restype = ctypes.c_int32
         self._destroy.argtypes = [pointer]
@@ -65,10 +71,12 @@ class GainSmoother(StreamHandle):
             raise RuntimeError("Portable DSP did not return a gain smoother handle.")
         self._handle = handle
 
-    def process(self, samples, events=()):
-        """Apply ordered, block-relative GainEvents to caller-owned samples."""
-        handle = self._open_handle()
-        count, frames, storage = self._float_block(samples)
+    @property
+    def supports_planar(self):
+        """Return whether the loaded library exposes the optional planar symbol."""
+        return self._process_planar is not None
+
+    def _load_events(self, events, frames):
         event_count = len(events)
         if event_count > len(self._events):
             raise ValueError("The event count exceeds the configured maximum.")
@@ -81,7 +89,33 @@ class GainSmoother(StreamHandle):
                 raise ValueError("Each frame offset must be inside the block.")
             # Zero is an immediate step. Other sizes must fit native size_t.
             self._events[index] = (offset, event.linear_gain, positive_size(duration) if duration else 0)
+        return event_count
+
+    def process(self, samples, events=()):
+        """Apply ordered, block-relative GainEvents to caller-owned samples."""
+        handle = self._open_handle()
+        count, frames, storage = self._float_block(samples)
+        event_count = self._load_events(events, frames)
         _check_status(self._process(handle, storage, frames, count, self._events, event_count))
+
+    def process_planar(self, inputs, outputs=None, *, events=()):
+        """Borrow writable Float32 planes. With no outputs, process each plane in place."""
+        handle = self._open_handle()
+        if not self.supports_planar:
+            raise RuntimeError("The loaded Portable DSP library does not expose planar gain smoothing.")
+        if len(inputs) != self._channels or (outputs is not None and len(outputs) != self._channels):
+            raise ValueError("The caller must supply one plane per channel.")
+        source = [float_storage(plane) for plane in inputs]
+        destination = source if outputs is None else [float_storage(plane) for plane in outputs]
+        frames = source[0][0]
+        if any(count != frames for count, _ in (*source, *destination)):
+            raise ValueError("All planes must contain the same number of frames.")
+        event_count = self._load_events(events, frames)
+        pointers = ctypes.POINTER(ctypes.c_float) * self._channels
+        input_ptrs = pointers(*(storage for _, storage in source))
+        output_ptrs = input_ptrs if outputs is None else pointers(*(storage for _, storage in destination))
+        _check_status(self._process_planar(handle, input_ptrs, output_ptrs, frames, self._channels,
+                                           self._events, event_count))
 
     def reset(self, linear_gain=1.0):
         """Cancel any ramp and set the gain used on the next frame."""

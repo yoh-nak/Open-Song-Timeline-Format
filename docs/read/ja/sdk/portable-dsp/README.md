@@ -107,6 +107,8 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 ctypesモジュールのあるディレクトリから実行し、`library_path` にインストール済み共有ライブラリを指定します。ラッパーとネイティブ処理は音声を変更する前にサイズとイベントを検査します。同じハンドルの呼び出しは直列化し、Pythonのラッパーはリアルタイム音声コールバックの外で使います。
 
+Pythonでチャンネル別の音声を扱うときは `gain.supports_planar` を確認し、`gain.process_planar(inputs, outputs, events=events)` を使います。チャンネルごとに、同じフレーム数の書き込み可能で連続したネイティブFloat32バッファーを渡します。`outputs` を省くと入力へ書き戻します。Pythonはバッファーを借用し、Cの処理側が重複を検査します。インターリーブとチャンネル別の処理で、同じハンドルとランプ状態を共有できます。 [チャンネル別の試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Cで音声ブロックをまたいで固定ディレイをかける
 

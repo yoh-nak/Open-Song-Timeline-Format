@@ -2,13 +2,17 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonでチャンネル別のバッファーを借用する
+
+developのd84983fbから、Pythonに `supports_planar` と `process_planar` を追加した。Windowsで、入力への書き戻しと別領域への出力を混在させ、重複を拒否した後もランプが元の状態から続くことを確認した。MCPでは、512フレームずつC ABIで処理したチャンネル別PCMを、応答取消し後に768000バイトすべて照合した。次はLinux・macOSの配布試験を確認し、ホストが用意した既存の音声バッファーを使う試験を検討する。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+
 ## C ABIでチャンネル別の音声にランプを引き継ぐ
 
-developの5c27793aから、チャンネル別の入出力を扱う `portable_dsp_c_gain_smoother_process_planar` を追加した。Windowsの独立C利用側で、インターリーブ音声で始めたランプがチャンネル別の音声で継続し、入力への書き戻しと別バッファーへの出力が混在できることを確認した。部分的な重複や別チャンネルと共有する出力は音声と状態を保持して拒否された。次は配布環境で同じ呼び出しを照合し、Pythonからのチャンネル別バッファーの渡し方を検証する。 [C ABIの宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)
+developの5c27793aから、チャンネル別の入出力を扱う `portable_dsp_c_gain_smoother_process_planar` を追加した。WindowsとLinuxの独立C利用側で、インターリーブ音声で始めたランプがチャンネル別の音声で継続し、入力への書き戻しと別バッファーへの出力が混在できることを確認した。部分的な重複や別チャンネルと共有する出力は音声と状態を保持して拒否された。 [C ABIの宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47577157751/job/145853017107)
 
 ## PythonでPortable DSPのランプを実行し、MCPで回復する
 
-developの3d610367から独立したctypes例に `GainSmoother` と `GainEvent` を追加した。Windowsで旧ABI 1ライブラリの機能照会、無効なイベントを拒否した後のランプの継続と、ハンドルの解放を検証した。新しいC ABIを使うMCP試験では、511フレームごとに処理し、取消し後に回復したステレオ768000バイトを照合した。次は配布試験でLinux・macOSの共有ライブラリを確認する。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+developの3d610367から独立したctypes例に `GainSmoother` と `GainEvent` を追加した。Windowsで旧ABI 1ライブラリの機能照会、無効なイベントを拒否した後のランプの継続と、ハンドルの解放を検証した。LinuxとmacOSでもインストールしたライブラリのPython試験が通過した。WindowsとLinuxのMCP試験では511フレームずつ処理し、取消し後に回復したステレオ768000バイトを照合した。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks) · [LinuxのMCP試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47576908058/job/145852210317)
 
 ## Portable DSPのC ABIでランプをブロック間に引き継ぐ
 

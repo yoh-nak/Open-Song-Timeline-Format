@@ -107,6 +107,8 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 Ejecute el ejemplo desde el directorio de los módulos ctypes y asigne a `library_path` la biblioteca instalada. El wrapper y el procesador nativo verifican los tamaños y eventos antes de cambiar el audio. Serialice las llamadas de cada objeto y ejecute el wrapper fuera de la función de audio en tiempo real.
 
+Para audio separado por canal en Python, compruebe `gain.supports_planar` y llame a `gain.process_planar(inputs, outputs, events=events)`. Pase un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de cuadros. Omita `outputs` para escribir en las entradas. Python toma prestados los búferes y el procesador C comprueba los solapamientos. Las llamadas entrelazadas y planares pueden compartir el objeto y el estado de la rampa. [Pruebas planares](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_gain_smoother.py)
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Procesar un retardo fijo entre bloques de audio en C
 

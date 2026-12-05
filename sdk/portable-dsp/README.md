@@ -97,6 +97,8 @@ with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, in
 
 Run the example from the directory containing the ctypes modules and set `library_path` to the installed shared library. The wrapper and native processor validate sizes and events before changing the audio. Serialize calls on each handle and run the Python wrapper outside a realtime audio callback.
 
+For channel-separated Python audio, check `gain.supports_planar` and call `gain.process_planar(inputs, outputs, events=events)`. Supply one writable, contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to write into the input planes. Python borrows the buffers and the C processor checks overlap. Interleaved and planar calls can share the same handle and ramp state. [Planar tests](examples/c-api/test_portable_dsp_gain_smoother.py)
+
 ### Process a fixed delay across C audio blocks
 
 Create one delay handle for each stream. The preparation arguments are sample rate in hertz, maximum block frames, channel count and delay length in frames. Preparation allocates cleared history. Run creation, reset and destruction outside the audio callback, and serialize calls on the same handle.
