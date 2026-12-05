@@ -1,0 +1,155 @@
+#pragma once
+
+#include "pluginterfaces/vst/ivstaudioprocessor.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
+#include "pluginterfaces/vst/ivstparameterchanges.h"
+#include "pluginterfaces/vst/ivstunits.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+
+namespace parameter_fixture {
+using namespace Steinberg;
+using namespace Steinberg::Vst;
+
+class Gain final : public IComponent, public IEditController, public IAudioProcessor {
+public:
+    tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
+        if (!out) return kInvalidArgument;
+        const auto is = [iid](const TUID expected) { return iid && std::memcmp(iid, expected, sizeof(TUID)) == 0; };
+        *out = nullptr;
+        if (is(INLINE_UID_OF(IComponent)) || is(INLINE_UID_OF(IPluginBase)) || is(INLINE_UID_OF(FUnknown))) {
+            *out = static_cast<IComponent*>(this);
+        } else if (is(INLINE_UID_OF(IEditController))) {
+            *out = static_cast<IEditController*>(this);
+        } else if (is(INLINE_UID_OF(IAudioProcessor))) {
+            *out = static_cast<IAudioProcessor*>(this);
+        }
+        if (!*out) return kNoInterface;
+        addRef();
+        return kResultOk;
+    }
+
+    uint32 PLUGIN_API addRef() override { return ++refs_; }
+    uint32 PLUGIN_API release() override {
+        const auto remaining = --refs_;
+        if (!remaining) delete this;
+        return remaining;
+    }
+    tresult PLUGIN_API initialize(FUnknown*) override { return kResultOk; }
+    tresult PLUGIN_API terminate() override { return kResultOk; }
+    tresult PLUGIN_API getControllerClassId(TUID) override { return kResultFalse; }
+    tresult PLUGIN_API setIoMode(IoMode) override { return kResultOk; }
+    int32 PLUGIN_API getBusCount(MediaType type, BusDirection direction) override {
+        return type == kAudio && (direction == kInput || direction == kOutput) ? 1 : 0;
+    }
+    tresult PLUGIN_API getBusInfo(MediaType type, BusDirection direction, int32 index, BusInfo& bus) override {
+        if (index || !getBusCount(type, direction)) return kInvalidArgument;
+        bus = {};
+        bus.mediaType = type;
+        bus.direction = direction;
+        bus.channelCount = 1;
+        bus.busType = kMain;
+        bus.flags = BusInfo::kDefaultActive;
+        std::copy_n(u"Mono", 5, bus.name);
+        return kResultOk;
+    }
+    tresult PLUGIN_API getRoutingInfo(RoutingInfo&, RoutingInfo&) override { return kNotImplemented; }
+    tresult PLUGIN_API activateBus(MediaType type, BusDirection direction, int32 index, TBool) override {
+        return !index && getBusCount(type, direction) ? kResultOk : kInvalidArgument;
+    }
+    tresult PLUGIN_API setActive(TBool active) override {
+        active_ = active;
+        return kResultOk;
+    }
+    tresult PLUGIN_API setComponentState(IBStream*) override { return kNotImplemented; }
+    tresult PLUGIN_API setState(IBStream*) override { return kNotImplemented; }
+    tresult PLUGIN_API getState(IBStream*) override { return kNotImplemented; }
+    int32 PLUGIN_API getParameterCount() override { return 1; }
+    tresult PLUGIN_API getParameterInfo(int32 index, ParameterInfo& info) override {
+        if (index) return kInvalidArgument;
+        info = {};
+        info.id = gainId;
+        info.defaultNormalizedValue = defaultGain;
+        info.unitId = kRootUnitId;
+        std::copy_n(u"Gain", 5, info.title);
+        std::copy_n(u"%", 2, info.units);
+        return kResultOk;
+    }
+    tresult PLUGIN_API getParamStringByValue(ParamID, ParamValue, String128) override { return kNotImplemented; }
+    tresult PLUGIN_API getParamValueByString(ParamID, TChar*, ParamValue&) override { return kNotImplemented; }
+    ParamValue PLUGIN_API normalizedParamToPlain(ParamID id, ParamValue value) override {
+        return id == gainId ? value * 100 : 0;
+    }
+    ParamValue PLUGIN_API plainParamToNormalized(ParamID id, ParamValue value) override {
+        return id == gainId ? value / 100 : 0;
+    }
+    ParamValue PLUGIN_API getParamNormalized(ParamID id) override { return id == gainId ? controllerGain_ : 0; }
+    tresult PLUGIN_API setParamNormalized(ParamID id, ParamValue value) override {
+        if (id != gainId || !valid(value)) return kInvalidArgument;
+        controllerGain_ = value;
+        return kResultOk;
+    }
+    tresult PLUGIN_API setComponentHandler(IComponentHandler*) override { return kResultOk; }
+    IPlugView* PLUGIN_API createView(FIDString) override { return nullptr; }
+
+    tresult PLUGIN_API setBusArrangements(SpeakerArrangement* inputs, int32 numInputs,
+                                          SpeakerArrangement* outputs, int32 numOutputs) override {
+        return inputs && outputs && numInputs == 1 && numOutputs == 1 &&
+            inputs[0] == SpeakerArr::kMono && outputs[0] == SpeakerArr::kMono ? kResultOk : kResultFalse;
+    }
+    tresult PLUGIN_API getBusArrangement(BusDirection direction, int32 index, SpeakerArrangement& arrangement) override {
+        if (index || !getBusCount(kAudio, direction)) return kInvalidArgument;
+        arrangement = SpeakerArr::kMono;
+        return kResultOk;
+    }
+    tresult PLUGIN_API canProcessSampleSize(int32 size) override { return size == kSample32 ? kResultOk : kResultFalse; }
+    uint32 PLUGIN_API getLatencySamples() override { return 0; }
+    tresult PLUGIN_API setupProcessing(ProcessSetup& setup) override {
+        if (setup.symbolicSampleSize != kSample32 || setup.maxSamplesPerBlock < 1) return kInvalidArgument;
+        maxSamples_ = setup.maxSamplesPerBlock;
+        return kResultOk;
+    }
+    tresult PLUGIN_API setProcessing(TBool processing) override {
+        processing_ = processing;
+        return kResultOk;
+    }
+    tresult PLUGIN_API process(ProcessData& data) override {
+        if (!active_ || !processing_ || data.symbolicSampleSize != kSample32 ||
+            data.numSamples < 1 || data.numSamples > maxSamples_ || data.numInputs != 1 || data.numOutputs != 1 ||
+            !monoBuffer(data.inputs) || !monoBuffer(data.outputs)) return kInvalidArgument;
+
+        // This fixture accepts an immediate change at the start of a block.
+        auto gain = processorGain_;
+        if (auto* changes = data.inputParameterChanges) {
+            if (changes->getParameterCount() != 1) return kInvalidArgument;
+            auto* queue = changes->getParameterData(0);
+            int32 offset = -1;
+            if (!queue || queue->getParameterId() != gainId || queue->getPointCount() != 1 ||
+                queue->getPoint(0, offset, gain) != kResultOk || offset != 0 || !valid(gain)) return kInvalidArgument;
+        }
+        processorGain_ = gain;
+        const auto* input = data.inputs[0].channelBuffers32[0];
+        auto* output = data.outputs[0].channelBuffers32[0];
+        for (int32 index = 0; index < data.numSamples; ++index) output[index] = input[index] * static_cast<Sample32>(gain);
+        data.outputs[0].silenceFlags = gain == 0 ? 1 : data.inputs[0].silenceFlags;
+        return kResultOk;
+    }
+    uint32 PLUGIN_API getTailSamples() override { return 0; }
+
+private:
+    static bool valid(ParamValue value) { return std::isfinite(value) && value >= 0 && value <= 1; }
+    static bool monoBuffer(const AudioBusBuffers* bus) {
+        return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];
+    }
+    static constexpr ParamID gainId = 17;
+    static constexpr ParamValue defaultGain = 0.35;
+    uint32 refs_ = 1;
+    int32 maxSamples_ = 0;
+    bool active_ = false;
+    bool processing_ = false;
+    ParamValue controllerGain_ = defaultGain;
+    ParamValue processorGain_ = defaultGain;
+};
+}

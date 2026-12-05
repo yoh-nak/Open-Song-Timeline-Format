@@ -1,6 +1,7 @@
 #include "ostf/tools_vst3_draft.hpp"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
+#include "tools_vst3_parameter_probe.hpp"
 
 #include <windows.h>
 #include <cstring>
@@ -102,6 +103,7 @@ std::string classId(const TUID& id) {
 
 int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
+    bool parameterAudio = false;
     bool velocityProposal = false;
     const wchar_t* scaleContextPath = nullptr;
     const wchar_t* noteSplitSelectionPath = nullptr;
@@ -111,7 +113,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -119,6 +121,8 @@ int wmain(int argc, wchar_t** argv) {
         const std::wstring_view option(argv[index]);
         if (option == L"--fixture" && !fixture) {
             fixture = true;
+        } else if (option == L"--parameter-audio" && !parameterAudio) {
+            parameterAudio = true;
         } else if (option == L"--velocity-proposal" && !velocityProposal) {
             velocityProposal = true;
         } else if (option == L"--scale-context" && !scaleContextPath && index + 1 < argc) {
@@ -143,6 +147,7 @@ int wmain(int argc, wchar_t** argv) {
             captureStatePath = argv[++index];
         } else return usage();
     }
+    if (parameterAudio && (!fixture || !selected.empty())) return usage();
     const auto readBoundedFile = [](const wchar_t* path, std::string& output) {
         std::ifstream input(std::filesystem::path(path), std::ios::binary | std::ios::ate);
         const auto size = input.tellg();
@@ -278,6 +283,14 @@ int wmain(int argc, wchar_t** argv) {
         } else if (stage == draft::DiscoveryStage::queryInterface && result == kNoInterface && description.empty()) {
             ++ordinary;
             std::cout << "Ordinary VST3 class ID: " << id << '\n';
+            if (parameterAudio) {
+                if (const auto error = parameter_probe::check(*component)) {
+                    ++probeErrors;
+                    std::cerr << "VST3 parameter audio test failed: " << error << '\n';
+                } else {
+                    std::cout << "VST3 gain audio samples: 35% -> 25.5% -> 35%\n";
+                }
+            }
         } else {
             ++probeErrors;
             const char* stages[] = {"queryInterface", "description size", "description copy"};

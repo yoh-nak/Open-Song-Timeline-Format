@@ -112,6 +112,8 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 使用 LLVM-MinGW C++ 编译器和相同的头根,使用 PowerShell。加载器也支持建筑与 `NDEBUG`.
 
+构建下面的两个文件后，使用 `--fixture --parameter-audio` 运行加载器。探针通过 `IEditController` 读取普通 VST3 效果器的增益，并通过 `IParameterChanges` 将归一化值送入处理块的起点。四个单声道 Float32 样本验证 35%、25.5% 以及恢复后的 35%。仅修改控制器或拒绝不支持的偏移时，音频增益保持不变。JavaScript 与 Python 提案宿主另行测试。
+
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
 clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/ostf-tools-vst3-loader.exe

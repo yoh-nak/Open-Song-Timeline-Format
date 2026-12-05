@@ -112,6 +112,8 @@ Después de construir el TypeScript SDK, ejecutar `node sdk/cpp/tests/ostfp_scor
 
 Con un compilador LLVM-MinGW C++ y la misma raíz del título, utilice PowerShell. El cargador también soporta los edificios con `NDEBUG`.
 
+Tras compilar los dos archivos, ejecuta el cargador con `--fixture --parameter-audio`. El cargador consulta la ganancia del efecto VST3 mediante `IEditController` y envía el valor normalizado al inicio del bloque a través de `IParameterChanges`. Cuatro muestras mono Float32 comprueban 35 %, 25,5 % y 35 % tras restaurar el valor. Cambiar solo el controlador o rechazar un desplazamiento no permitido conserva la ganancia de audio. Los hosts de propuestas JavaScript y Python se prueban por separado.
+
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
 clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/ostf-tools-vst3-loader.exe

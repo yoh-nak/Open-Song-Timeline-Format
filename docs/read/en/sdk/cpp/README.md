@@ -102,6 +102,8 @@ After building the TypeScript SDK, run `node sdk/cpp/tests/ostfp_score_binding_f
 
 With an LLVM-MinGW C++ compiler and the same header root, use PowerShell. The loader also supports builds with `NDEBUG`.
 
+After building both files below, run the loader on `artifacts/curve-editor-fixture.vst3` with `--fixture --parameter-audio`. The probe reads the ordinary VST3 gain class through `IEditController`, updates the controller and queues the normalized value at offset 0 through `IParameterChanges`. Four mono Float32 samples verify 35%, 25.5% and the restored 35%. A controller-only write and a rejected nonzero offset leave the audio gain unchanged. The JavaScript and Python proposal hosts are separate test runs.
+
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
 clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/ostf-tools-vst3-loader.exe

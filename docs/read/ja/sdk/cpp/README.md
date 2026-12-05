@@ -108,9 +108,11 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 TypeScript SDK を構築した後、実行 `node sdk/cpp/tests/ostfp_score_binding_fixtures.mjs artifacts` リポジトリの根から。ブロックされた 5.4 参照を、AGENTS.md の bootstrap コマンドで準備します。ポータブル DSP 候補者 OSTFP、生成されたテスト固定ディレクトリ、および準備された 5.4 例ディレクトリを、実行可能な構築に必要な 3 つの引数として送信します。 `tests/ostfp_manifest_json_win.cpp`」生成されたファイルは、スコアレジストリチェックを実行し、意図的に SDK フィクションを解除します。
 
 <a id="windows-native-module-smoke-test"></a>
-## Windows Native モジュール タバコテスト
+## WindowsでVST3モジュールを試験する
 
 LLVM-MinGW C++ コピーラーと同じヘッダー ルーツを使用して、PowerShell を使用します。充電器も構築をサポート `NDEBUG`.
+
+下の2ファイルをビルドしたら、`--fixture --parameter-audio` を指定してローダーで試験モジュールを開きます。通常のVST3エフェクトから `IEditController` でGainを読み取り、`IParameterChanges` を通じて正規化値をブロック先頭へ渡します。モノラルFloat32の4サンプルで35%、25.5%、復元後の35%を確認します。コントローラーだけを変更した場合と、不正なオフセットを拒否した場合、音声側のゲインは変わりません。JavaScriptとPythonの提案は別の試験です。
 
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3

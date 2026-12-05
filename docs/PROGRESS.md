@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3の設定変更が音声に届くことを確認する
+
+developの88eff80fから、VST3試験モジュールの通常のエフェクトにGainを公開した。Windowsでコントローラー値の変更だけでは処理が変わらず、ブロック先頭のキューに値を渡すと4サンプルが35%→25.5%→35%と変わることを確認した。オフセット1は出力と処理値を維持したまま拒否した。既存Toolの発見とベロシティ提案も通過した。両SDKの提案との接続、保存・再読込、独立DAWでの検証は残る。正式リリースは保留。 [Windows再現手順](../sdk/cpp/README.md#windows-native-module-smoke-test)
+
+次は共通パラメーター要求をネイティブホストへ渡し、許可した値変更とUndoを同じインスタンスで照合する。
+
 ## 2つの参照ホストでプラグインの操作結果を照合する
 
 developの62b298f5から、Python参照ホストを追加した。JavaScriptとPythonで同じ19工程を再生し、照会・確定・拒否・Undoの結果と要求バイト列のSHA-256が一致した。確定したミックス値は25.5%、Undo後は35%。WindowsでJavaScriptは18試験、Pythonは既存12試験に加え共通19工程の試験を通過した。検証対象は模擬バックエンド。正式リリースは保留。 [共通試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

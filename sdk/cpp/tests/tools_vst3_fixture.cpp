@@ -1,6 +1,7 @@
 #include "ostf/tools_vst3_draft.hpp"
 #include "pluginterfaces/base/ibstream.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
+#include "tools_vst3_parameter_fixture.hpp"
 
 #include <cstring>
 
@@ -212,7 +213,8 @@ public:
         *out = nullptr;
         const bool tool = sameId(id, toolId);
         if (!tool && !sameId(id, plainId)) return kInvalidArgument;
-        auto* instance = new Component(tool);
+        Vst::IComponent* instance = tool ? static_cast<Vst::IComponent*>(new Component(true))
+                                         : static_cast<Vst::IComponent*>(new parameter_fixture::Gain);
         const auto result = instance->queryInterface(iid, out);
         instance->release();
         return result;
