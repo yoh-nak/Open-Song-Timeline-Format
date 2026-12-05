@@ -161,6 +161,8 @@ flowchart LR
 
 Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.
 
+To repeat the same proposal with VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

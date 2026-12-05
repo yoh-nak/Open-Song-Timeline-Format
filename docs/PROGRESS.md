@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPで同じ真偽値の提案を照合する
+
+developの4c40265fから、専用のクラスIDを持つVST3スイッチの検証モードを追加した。Windowsで、CLAPと同じ真偽値提案をVST3にも送り、型違い・権限失効・古い改訂を拒否した。VST3のモノラル4サンプルとCLAPの両チャンネル各4サンプルで、無音化、Undoによる元の状態と出力の復元、別インスタンスでの無音の再現が通過した。既存のVST3のゲインとTool検出も通過。正式リリースは保留。次は `sdk/portable-dsp/examples/clap/gain_plugin.cpp` を起点に、選択肢IDを3つのネイティブ値へ対応付ける。 [VST3とCLAPの再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
 ## CLAPの真偽値で無音化・Undo・再読込を照合する
 
 developのb627ebb0から、Portable DSPのCLAP例に独立した検証用スイッチを追加した。ネイティブの0/1をJSONの真偽値に対応付け、両SDKが同じ提案に同じ判定を返した。Windowsでステレオ各4サンプルを照合し、承認後の無音化、Undo後の元のサンプルと状態バイト列、別インスタンスで無音を再現することを確認した。数値の0、失効した権限、古い改訂は拒否した。CLAP CTest 9件と既存の数値編集・保存・同期試験が通過した。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` に別IDのVST3検証用スイッチを追加し、同じ提案を両形式の実モジュールで照合する。 [真偽値の図解と再現手順](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

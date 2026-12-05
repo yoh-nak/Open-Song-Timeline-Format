@@ -183,6 +183,10 @@ flowchart LR
 
 同じ提案を両SDKで照合します。承認後に `false` を適用すると両チャンネルが無音になり、Undoで元の音と状態バイト列が戻ります。無音状態を保存して別インスタンスで読み込むと無音が再現されます。数値の0、権限取り消し後の提案、古い提案は拒否します。
 
+VST3でも同じ提案を試すには、Windows用フィクスチャーに `-DOSTF_VST3_SWITCH_FIXTURE` を指定し、別名でビルドします。ローダーは通常のオプションでビルドします。VST3用スイッチは専用のクラスID、`stepCount: 1`、専用の状態ヘッダーを持ちます。ローダーでモノラル4サンプルを照合します。
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

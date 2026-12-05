@@ -16,6 +16,12 @@ namespace parameter_fixture {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
+#ifdef OSTF_VST3_SWITCH_FIXTURE
+constexpr bool signalSwitch = true;
+#else
+constexpr bool signalSwitch = false;
+#endif
+
 class Gain final : public IComponent, public IEditController, public IAudioProcessor {
 public:
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
@@ -91,17 +97,22 @@ public:
         info.id = gainId;
         info.defaultNormalizedValue = defaultGain;
         info.unitId = kRootUnitId;
-        std::copy_n(u"Gain", 5, info.title);
-        std::copy_n(u"%", 2, info.units);
+        if constexpr (signalSwitch) {
+            info.stepCount = 1;
+            std::copy_n(u"Signal enabled", 15, info.title);
+        } else {
+            std::copy_n(u"Gain", 5, info.title);
+            std::copy_n(u"%", 2, info.units);
+        }
         return kResultOk;
     }
     tresult PLUGIN_API getParamStringByValue(ParamID, ParamValue, String128) override { return kNotImplemented; }
     tresult PLUGIN_API getParamValueByString(ParamID, TChar*, ParamValue&) override { return kNotImplemented; }
     ParamValue PLUGIN_API normalizedParamToPlain(ParamID id, ParamValue value) override {
-        return id == gainId ? value * 100 : 0;
+        return id == gainId ? value * (signalSwitch ? 1 : 100) : 0;
     }
     ParamValue PLUGIN_API plainParamToNormalized(ParamID id, ParamValue value) override {
-        return id == gainId ? value / 100 : 0;
+        return id == gainId ? value / (signalSwitch ? 1 : 100) : 0;
     }
     ParamValue PLUGIN_API getParamNormalized(ParamID id) override { return id == gainId ? controllerGain_ : 0; }
     tresult PLUGIN_API setParamNormalized(ParamID id, ParamValue value) override {
@@ -158,7 +169,7 @@ public:
 
 private:
     static_assert(sizeof(ParamValue) == sizeof(uint64) && std::numeric_limits<ParamValue>::is_iec559);
-    static constexpr unsigned char stateMagic[]{'V', '3', 'G', 'P', 1, 0, 0, 0};
+    static constexpr unsigned char stateMagic[]{'V', '3', signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
     static tresult readState(IBStream* stream, ParamValue& gain) {
         if (!stream) return kInvalidArgument;
         unsigned char bytes[16]{}, extra{};
@@ -181,12 +192,14 @@ private:
         return kResultOk;
     }
 
-    static bool valid(ParamValue value) { return std::isfinite(value) && value >= 0 && value <= 1; }
+    static bool valid(ParamValue value) {
+        return signalSwitch ? value == 0 || value == 1 : std::isfinite(value) && value >= 0 && value <= 1;
+    }
     static bool monoBuffer(const AudioBusBuffers* bus) {
         return bus && bus->numChannels == 1 && bus->channelBuffers32 && bus->channelBuffers32[0];
     }
-    static constexpr ParamID gainId = 17;
-    static constexpr ParamValue defaultGain = 0.35;
+    static constexpr ParamID gainId = signalSwitch ? 18 : 17;
+    static constexpr ParamValue defaultGain = signalSwitch ? 1 : 0.35;
     uint32 refs_ = 1;
     int32 maxSamples_ = 0;
     bool active_ = false;

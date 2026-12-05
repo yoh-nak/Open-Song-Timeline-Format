@@ -1,4 +1,4 @@
-"""Replay a typed boolean change and Undo on the optional CLAP fixture."""
+"""Replay a typed boolean change and Undo on native signal-switch fixtures."""
 
 import json
 import subprocess
@@ -75,11 +75,15 @@ def replay(backend):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: check_native_switch.py CLAP_HOST SWITCH_MODULE")
-    with open_native(sys.argv[1:], clap=True, signal_switch=True) as native:
+    arguments = sys.argv[1:]
+    vst3 = bool(arguments and arguments[0] == "--vst3")
+    paths = arguments[1:] if vst3 else arguments
+    if len(paths) != 2:
+        raise SystemExit("usage: check_native_switch.py [--vst3] HOST SWITCH_MODULE")
+    with open_native(paths, clap=not vst3, signal_switch=True) as native:
         muted_state = replay(native)
-    with open_native(sys.argv[1:], clap=True, signal_switch=True) as reopened:
+    with open_native(paths, clap=not vst3, signal_switch=True) as reopened:
         require(reopened.restore_state(muted_state), "fresh instance did not restore the saved switch")
         require(reopened.snapshot()["parameters"][0]["value"] == 0, "reopened state did not mute the samples")
-    print("CLAP boolean: both SDK decisions matched; signal passed, muted, and passed after Undo; fresh restore muted.")
+    print(f"{'VST3' if vst3 else 'CLAP'} boolean: both SDK decisions matched; "
+          "signal passed, muted, and passed after Undo; fresh restore muted.")

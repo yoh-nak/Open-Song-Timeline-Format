@@ -16,7 +16,11 @@ namespace draft = ostf::tools::vst3_draft;
 namespace {
 
 constexpr TUID toolId = INLINE_UID(0x5db12f1b, 0x37c44ee1, 0xa660e331, 0x8c0d79a7);
+#ifdef OSTF_VST3_SWITCH_FIXTURE
+constexpr TUID plainId = INLINE_UID(0x4666f86c, 0x7ee24864, 0xad45ae9a, 0xfdb69845);
+#else
 constexpr TUID plainId = INLINE_UID(0xcf64f658, 0x08794820, 0x96727c00, 0x48e6faaf);
+#endif
 constexpr char description[] =
     R"({"revisions":[1],"operations":[{"operation":"edit-note-velocity","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"edit-scale","target":"harmony-range","requiredHostFeatures":["edit-transaction"]},{"operation":"split-notes","target":"note-selection","requiredHostFeatures":["edit-transaction"]},{"operation":"example.org/quantize-clip-v1","target":"clip-selection","requiredHostFeatures":["edit-transaction"]}]})";
 
@@ -205,7 +209,8 @@ public:
     tresult PLUGIN_API getClassInfo(int32 index, PClassInfo* info) override {
         if (!info || index < 0 || index >= countClasses()) return kInvalidArgument;
         *info = PClassInfo(index == 0 ? toolId : plainId, PClassInfo::kManyInstances,
-                          "Audio Module Class", index == 0 ? "Curve Editor" : "Basic Device");
+                          "Audio Module Class", index == 0 ? "Curve Editor" :
+                          parameter_fixture::signalSwitch ? "Signal Switch Fixture" : "Basic Device");
         return kResultOk;
     }
     tresult PLUGIN_API createInstance(FIDString id, FIDString iid, void** out) override {

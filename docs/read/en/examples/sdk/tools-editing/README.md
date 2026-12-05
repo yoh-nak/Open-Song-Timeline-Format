@@ -177,6 +177,10 @@ flowchart LR
 
 Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.
 
+To repeat the same proposal with VST3, build the Windows fixture with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

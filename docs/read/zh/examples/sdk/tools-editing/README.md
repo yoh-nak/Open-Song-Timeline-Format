@@ -183,6 +183,10 @@ flowchart LR
 
 两个 SDK 核对同一提案。确认 `false` 后两个声道均静音。撤销恢复原始样本和状态字节。将静音状态加载到新实例也会重现静音。数值 0、授权撤销和过期的提案会被拒绝。
 
+要在 VST3 中重放相同提案，请使用 `-DOSTF_VST3_SWITCH_FIXTURE` 构建 Windows 测试模块，使用单独的输出文件名。按常规选项构建加载器。VST3 开关使用独立的类 ID、`stepCount: 1` 和状态头。加载器核对四个单声道样本。
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

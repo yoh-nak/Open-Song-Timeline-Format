@@ -183,6 +183,10 @@ flowchart LR
 
 Los dos SDK comprueban la misma propuesta. Tras confirmar `false`, la salida queda en silencio. Deshacer restaura las muestras y los bytes originales. Otra instancia reproduce el silencio al cargar el estado guardado. Se rechazan el cero numérico, el permiso revocado y la propuesta obsoleta.
 
+Para repetir la prueba en VST3, compile el módulo de prueba para Windows con `-DOSTF_VST3_SWITCH_FIXTURE` y un nombre de salida distinto. Compile el cargador con las opciones habituales. El interruptor usa un ID de clase propio, `stepCount: 1` y una cabecera de estado distinta. El cargador comprueba cuatro muestras mono.
+
+`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 
