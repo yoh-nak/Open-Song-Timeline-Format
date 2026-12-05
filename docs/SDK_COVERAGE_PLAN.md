@@ -534,6 +534,8 @@ A fixture-induced receipt insertion failure in WAL mode rolls the checkpoint upd
 
 The four reader editions document read-only recovery by operation ID and the verified differences in reader visibility between the default rollback journal and WAL. [Save receipts and SQLite isolation](read/en/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)
 
+The four reader editions also cover restoration in fresh VST3 and CLAP instances, replacing only the VST3 state in a shared OSTFP, and preserving the winning checkpoint when an old Undo conflicts with a concurrent save. [Native state walkthrough](read/en/examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

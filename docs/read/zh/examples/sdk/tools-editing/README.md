@@ -140,7 +140,7 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 
-使用 `--clap` 时，命令将应用后的两个原生状态保存到同一个 OSTFP。Production 的各设备通过 `stateAssetId` 引用 `pluginState` 资源。Manifest 将资源绑定到 ZIP 成员，并记录摘要和大小。Core 保留已发布示例的原始字节。
+加上 `--clap` 后，命令会捕获 Apply 之后两种格式的原生状态，并写入同一个 OSTFP。Production 中的每个设备通过 `stateAssetId` 引用 `pluginState` 资源。Manifest 将资源绑定到 ZIP 成员并记录摘要和大小。Core 逐字节复制自已发布示例。
 
 ```mermaid
 flowchart LR
@@ -150,19 +150,19 @@ flowchart LR
   Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
-JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参考宿主检查加载的插件 ID，并仅使用重新读取的字节在新实例中恢复 25%。绑定被交换、缺失或摘要不符会阻止恢复。损坏或其他格式的原生状态不会更改已恢复的增益。省略 `--clap` 时，通过独立文件验证仅 VST3 的 25.5% 用例。独立 DAW 恢复尚待验证。
+JavaScript 和 Python 重新打开包，并核对各设备的状态字节。参考宿主核对已加载的插件 ID，仅用重新读取的字节在新实例中恢复 25% 增益。绑定互换、缺失或成员摘要不符时，在恢复前即拒绝。损坏或其他格式的原生状态不会改变已经恢复的增益。省略 `--clap` 会使用独立状态文件，仅验证 VST3 的 25.5% 情形。独立 DAW 中的恢复仍待验证。
 
 <a id="replace-one-saved-device-state"></a>
-### 替换一个设备的已保存状态
+### 替换一个已保存的设备状态
 
-同一流程把 VST3 的 62.5% 状态写入现有 OSTFP。TypeScript 与 Python 校验原 ZIP 和已保存的插件 ID，并生成完全相同的 ZIP。新实例分别恢复到 VST3 的 62.5% 和 CLAP 的 25%。Core、无关 WAV 和 CLAP 状态的字节保持一致。
+同一重放还会捕获 62.5% 的第二份 VST3 状态。各 SDK 核对原 ZIP 标识和准确的已保存插件 ID，然后准备替换。两套 SDK 生成的 ZIP 字节完全相同。新实例中 VST3 恢复到 62.5%，CLAP 仍恢复到 25%。Score、无关的 WAV 及 CLAP 状态成员均保留原字节。
 
-过期 ZIP 和不同的插件 ID 会被拒绝。相同状态将返回原始 ZIP。状态长度变化时同步更新资源声明。提交和撤销由宿主管理。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+复用旧 ZIP 标识或提供不同插件 ID 会被拒绝。状态无变化时返回字节完全相同的 ZIP。字节长度变化时将其作为不透明数据准备替换，并更新相应声明。宿主负责确认候选与 Undo。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
 <a id="save-and-undo-with-a-competing-writer"></a>
-### 在写入竞争中保存和撤销
+### 在竞争写入时保存和 Undo
 
-同一测试在 SQLite 回滚日志和 WAL 两种模式下运行。宿主在保存前保留原始 ZIP 和拟保存 ZIP 的标识，提交编辑 ZIP 时在同一事务中记录回执。新进程根据回执判断是否可以执行已准备的撤销。
+同一重放分别用 SQLite 的回滚日志模式和 WAL 模式运行。参考宿主在保存前保留原 ZIP 与候选 ZIP 的标识。编辑后 ZIP 的保存与回执记录在同一事务中完成。新进程用该回执判断能否执行已准备的 Undo。
 
 ```mermaid
 flowchart LR
@@ -174,12 +174,12 @@ flowchart LR
   Latest --> Reject["Older Undo leaves revision 6 intact"]
 ```
 
-重试撤销会返回原回执，修订号保持不变。因写入竞争而未提交的编辑无法撤销。重新打开修订 3 时两个增益都是 25%，修订 6 的 VST3 为 62.5%、CLAP 为 25%。在这两个修订上，两种日志模式均返回相同的 ZIP 字节。
+重试 Undo 会返回原回执，修订不推进。准备好的编辑若在保存竞争中落败，则不能 Undo。重新打开修订 3 会将两个增益恢复到 25%；修订 6 中 VST3 为 62.5%，CLAP 为 25%。两种日志模式在这些修订生成的 ZIP 字节完全相同。
 
 <a id="refresh-authorized-plug-in-views-in-another-tool"></a>
-### 在另一个 Tool 中刷新已授权的插件视图
+### 在另一个 Tool 中更新获授权的插件视图
 
-两个 Project Sync 宿主重放相同的八个已验证 SQLite 检查点。编辑器继续选中 CLAP，并在后台更新 VST3 从 25% 到 62.5% 的变化以及撤销回 25% 的结果。另一个 Tool 只能读取 VST3 视图。增益来自该测试中在原生模块上观测到的状态标识。
+两套 SDK 的 Project Sync 宿主重放相同的八个已验证 SQLite 检查点。编辑端保持选中 CLAP，同时在授权的后台视图中读取 VST3 从 25% 变到 62.5%、以及 Undo 回到 25% 的结果。另一个 Tool 只接收 VST3 视图。增益值与试验中观测到的原生状态标识相对应。
 
 ```mermaid
 flowchart LR
@@ -189,7 +189,7 @@ flowchart LR
   Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
 ```
 
-通知只携带订阅 ID 与修订号。Tool 收到通知后获取已授权视图。保存被拒绝时不发新通知。编辑器的权限缩小到曲名后，旧订阅无法读取或轮询，迟到的响应和重复通知也无法替换当前视图。该进程内测试使用原生状态检查点，没有新增持久化字段。
+通知携带订阅 ID 和修订。Tool 收到通知后读取自己的授权视图。遭拒的写入不会发送新通知。编辑端的读取范围改为仅 Score 标题后，旧订阅无法读取或轮询。发给旧订阅的延迟响应和重复通知也不会替换当前视图。这是在参考进程内重放原生状态检查点，无需新增持久化字段。
 
 <a id="replay-the-parameter-views-through-vst3"></a>
 ### 通过 VST3 重放参数视图

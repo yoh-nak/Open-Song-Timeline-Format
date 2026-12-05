@@ -140,7 +140,7 @@ Si falla una lectura del dispositivo, la consulta devuelve `unavailable` y conse
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 
-Con `--clap`, el comando guarda en un solo OSTFP los estados nativos de ambos formatos tras aplicar el cambio. Cada dispositivo de Production referencia un recurso `pluginState` mediante `stateAssetId`. El Manifest vincula el recurso con su miembro ZIP y registra su hash y tamaño. El miembro Core conserva los bytes del ejemplo publicado.
+Con `--clap`, el comando captura ambos estados nativos después de Apply y guarda un OSTFP. Cada dispositivo de Production apunta a un recurso `pluginState` mediante `stateAssetId`. El Manifest vincula el recurso con su miembro del ZIP y registra el resumen y el tamaño. El Core se copia byte por byte del ejemplo publicado.
 
 ```mermaid
 flowchart LR
@@ -150,19 +150,19 @@ flowchart LR
   Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
-JavaScript y Python vuelven a abrir el paquete y comprueban el estado de cada dispositivo. El host verifica el identificador del plug-in cargado y restaura el 25 % en una instancia nueva con los bytes recuperados. Los enlaces intercambiados o ausentes y los hashes incorrectos detienen la restauración. Un estado dañado o de otro formato conserva la ganancia restaurada. Sin `--clap`, se verifica el caso VST3 del 25,5 % con un archivo aparte. Falta probar la restauración en DAW independientes.
+JavaScript y Python vuelven a abrir el paquete y verifican los bytes de cada dispositivo. El host de referencia comprueba el ID del complemento cargado y restaura el 25 % en una instancia nueva solo con los bytes recuperados. Rechaza los vínculos invertidos o ausentes y los resúmenes incorrectos antes de restaurar. Un estado dañado o de otro formato conserva la ganancia restaurada. Omitir `--clap` verifica el 25,5 % solo en VST3 con un archivo de estado aparte. La recuperación en un DAW independiente sigue pendiente.
 
 <a id="replace-one-saved-device-state"></a>
-### Reemplazar el estado guardado de un dispositivo
+### Sustituir el estado guardado de un dispositivo
 
-La misma ejecución guarda el estado del 62,5 % de VST3 en un OSTFP existente. TypeScript y Python verifican el ZIP y el ID guardado del plug-in y generan los mismos bytes. Instancias nuevas restauran VST3 al 62,5 % y CLAP al 25 %. Core, el WAV independiente y el estado CLAP conservan sus bytes originales.
+La misma reproducción captura un segundo estado VST3 al 62,5 %. Cada SDK prepara la sustitución verificando la identidad del ZIP original y el ID exacto del complemento guardado. Ambos SDK producen los mismos bytes del ZIP. En instancias nuevas, VST3 recupera el 62,5 % y CLAP mantiene el 25 %. El Score, el WAV ajeno al cambio y el miembro de estado de CLAP conservan sus bytes.
 
-Se rechazan un ZIP obsoleto y un ID de plug-in distinto. Un estado idéntico devuelve el ZIP original. Un cambio de tamaño también actualiza las declaraciones. El host confirma el resultado y gestiona Deshacer. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+Se rechaza una identidad de ZIP antigua o un ID de complemento distinto. Si el estado coincide, se devuelve el ZIP exacto. Un estado de otra longitud se trata como datos opacos y se actualizan sus declaraciones. El host confirma el candidato y gestiona Undo. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
 <a id="save-and-undo-with-a-competing-writer"></a>
-### Guardar y deshacer con un escritor concurrente
+### Guardar y deshacer con un escritor competidor
 
-La prueba ejecuta SQLite en modo de diario de reversión y WAL. Antes de guardar, el host retiene el ZIP original y la identidad del ZIP propuesto. La revisión editada y su recibo se guardan en una misma transacción. Un proceso nuevo consulta el recibo para decidir si puede ejecutar la reversión preparada.
+La misma reproducción usa SQLite en los modos de diario de reversión y WAL. Antes de guardar, el host de referencia conserva el ZIP original y la identidad del ZIP propuesto. El guardado y el recibo se registran en una sola transacción. Un proceso nuevo consulta ese recibo para decidir si puede ejecutar el Undo preparado.
 
 ```mermaid
 flowchart LR
@@ -174,12 +174,12 @@ flowchart LR
   Latest --> Reject["Older Undo leaves revision 6 intact"]
 ```
 
-Un reintento de deshacer devuelve el recibo original sin avanzar la revisión. Una edición preparada que pierde el guardado no se puede deshacer. La revisión 3 restaura ambas ganancias al 25 %. La revisión 6 restaura el 62,5 % en VST3 y el 25 % en CLAP. En ambas revisiones, los dos modos de diario devuelven los mismos bytes.
+Reintentar Undo devuelve su recibo original sin avanzar la revisión. Una edición preparada que perdió el guardado concurrente no puede deshacerse. Al abrir la revisión 3 se restauran ambas ganancias al 25 %. En la revisión 6 se recupera VST3 al 62,5 % y CLAP al 25 %. Los dos modos de diario producen los mismos bytes de ZIP para esas revisiones.
 
 <a id="refresh-authorized-plug-in-views-in-another-tool"></a>
-### Actualizar la vista autorizada de otro Tool
+### Actualizar las vistas autorizadas del complemento en otro Tool
 
-Ambos hosts Project Sync reproducen los mismos ocho puntos de control SQLite verificados. El editor mantiene seleccionado CLAP y actualiza en segundo plano el cambio de VST3 del 25 % al 62,5 %, y su reversión al 25 %. Un segundo Tool recibe solo la vista de VST3. Los valores corresponden a estados observados en los módulos nativos de esta prueba.
+Los dos hosts de Project Sync reproducen los mismos ocho puntos verificados de SQLite. El editor mantiene CLAP seleccionado y lee en su vista autorizada en segundo plano el cambio de ganancia de VST3 del 25 % al 62,5 % y el retorno al 25 % con Undo. Otro Tool recibe únicamente la vista de VST3. Los valores de ganancia se relacionan con las identidades del estado nativo observado.
 
 ```mermaid
 flowchart LR
@@ -189,7 +189,7 @@ flowchart LR
   Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
 ```
 
-El aviso contiene el ID de suscripción y la revisión. Los Tools recuperan su vista autorizada tras el aviso. Un guardado rechazado no genera un aviso. Al reducir los permisos del editor al título, la suscripción anterior deja de permitir lecturas y consultas. Las respuestas tardías y los avisos repetidos no reemplazan la vista actual. Es una reproducción dentro del mismo proceso con puntos de control nativos y sin campos persistidos adicionales.
+El aviso contiene el ID de suscripción y la revisión. Los Tools leen las vistas autorizadas al recibirlo. Una escritura rechazada no emite avisos. Tras limitar el editor al título del Score, la suscripción retirada ya no puede leer ni consultar avisos. Sus respuestas tardías y avisos duplicados no reemplazan la vista actual. La reproducción se ejecuta en el proceso de referencia con estados nativos guardados y conserva el mismo formato de persistencia.
 
 <a id="replay-the-parameter-views-through-vst3"></a>
 ### Reproducir las vistas de parámetros mediante VST3

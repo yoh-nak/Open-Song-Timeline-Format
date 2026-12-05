@@ -144,14 +144,12 @@ flowchart LR
 
 JavaScript and Python reopen the package and check the state bytes for each device. The reference host checks the loaded plug-in ID and restores 25% in a fresh instance using only the reopened bytes. Swapped or missing bindings and a wrong member digest stop before restore. Malformed and foreign native state cannot change the restored gain. Leaving out `--clap` verifies the VST3-only 25.5% case with a separate state file. Independent DAW recall remains to be verified.
 
-<a id="replace-one-saved-device-state"></a>
 ### Replace one saved device state
 
 The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.
 
 Reusing the old ZIP identity, or supplying another plug-in ID, is refused. An unchanged state returns the exact ZIP. A different byte length is staged as opaque data and its declarations are updated. The host commits the candidate and owns Undo. [API contract](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
-<a id="save-and-undo-with-a-competing-writer"></a>
 ### Save and Undo with a competing writer
 
 The same replay runs SQLite in rollback-journal and WAL modes. The reference host retains the original ZIP and the proposed ZIP identity before saving. Saving the edited ZIP records a receipt in the same transaction. A fresh process uses that receipt to determine if the prepared Undo can run.
@@ -168,7 +166,6 @@ flowchart LR
 
 An Undo retry returns its original receipt without advancing the revision. A prepared edit that loses its save race cannot be undone. The reopened ZIP at revision 3 restores both gains to 25%. Revision 6 restores VST3 to 62.5% and CLAP to 25%. Both journal modes yield the same ZIP bytes at those revisions.
 
-<a id="refresh-authorized-plug-in-views-in-another-tool"></a>
 ### Refresh authorized plug-in views in another Tool
 
 Both Project Sync hosts replay the same eight verified SQLite checkpoints. The editor keeps CLAP selected while its authorized background view reads the VST3 gain change from 25% to 62.5% and the Undo back to 25%. A second Tool receives only the VST3 view. Gain values come from the observed native state identities in this fixture.

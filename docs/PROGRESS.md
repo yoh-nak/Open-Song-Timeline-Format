@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPに保存した実プラグイン状態の復元を照合する
+
+developの69cc2739から、VST3とCLAPの保存状態の復元、VST3だけの差し替え、保存競合後のUndo、別のToolによるビュー更新を4言語で再生成した。Windowsの参照試験では、両SDKが同じ差し替えZIPを生成し、新規インスタンスでVST3は62.5%、CLAPは25%に復元された。スコアとWAVのバイト列は保持された。SQLiteのロールバックジャーナルとWALでUndo後の改訂3と競合後の改訂6のZIPが一致し、別のToolに届く8段階のProject Syncも実VST3で照合した。編集ガイドの未登録翻訳は216件から192件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [状態の復元と差し替え](read/ja/examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
 ## CLAPとVST3の値・メタデータ通知を照合する
 
 developの66c7650eから、CLAPの値とメタデータの通知、VST3の名前変更通知、デバイスごとのカタログ照会を4言語で再生成した。WindowsでVST3のメタデータ試験モジュールを現行ソースからビルドし、両形式の4試験が通過した。値だけを復元すると両改訂は変わらず、現在値の前提がずれた提案は拒否される。名前が変わると通知元デバイスのカタログ改訂だけが進み、他方の提案は引き続き適用できる。読み取り失敗後の再試行と購読切り替えも照合した。編集ガイドの未登録翻訳は267件から216件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [値とメタデータの通知試験](read/ja/examples/sdk/tools-editing/README.md#clap-value-rescan)
