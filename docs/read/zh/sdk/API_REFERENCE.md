@@ -54,7 +54,7 @@
 
 ## 离线生成四小节和声
 
-`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的主音及字节上限。可指定最多 128 个保护范围。固定 4/4，C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
+`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的主音及字节上限。可指定最多 128 个保护范围。支持从 Source Tick 0 开始的固定 3/4 或 4/4，每小节一个和弦。960 PPQ 的 `--waltz` 示例中每个和弦持续 2880 Source Tick。默认 C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
 
 `materializeHarmonyCandidate` 或 `materialize_harmony_candidate` 核对同一原始字节及授权请求，只扩展 `harmony.chords` 并返回供审核的新 Core。已有和弦或保护范围重叠、调或拍号不兼容、ID 冲突、过时基准及未经审查的依赖会被拒绝。由应用保存。示例将结果封装为新的 OSTFP 并重新打开。
 

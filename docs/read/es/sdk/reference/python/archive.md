@@ -920,7 +920,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **Devuelve** `ByteSequence`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L27)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L30)
 
 ## materialize_ostfp_melody_candidate
 
@@ -2653,7 +2653,7 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 **Devuelve** `OstfpInspection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L31)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L38)
 
 ## preview_ostfp_score_subtitle_addition
 

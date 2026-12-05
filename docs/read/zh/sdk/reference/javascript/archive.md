@@ -499,7 +499,7 @@ await materializeOstfpHarmonyCandidate(source, expected, limits, request, candid
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L5211) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L30)
+[声明](../../../../../../sdk/typescript/src/package.ts#L5211) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L32)
 
 ## materializeOstfpMelodyCandidate
 
@@ -601,7 +601,7 @@ await packageScore(source, limits, projectId, title)
 
 **返回值** `Promise<OstfpInspection<"6.0.0" | "5.4.0">>`
 
-[声明](../../../../../../sdk/typescript/src/package.ts#L2782) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L35)
+[声明](../../../../../../sdk/typescript/src/package.ts#L2782) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L42)
 
 ## previewOstfpScoreSubtitleAddition
 

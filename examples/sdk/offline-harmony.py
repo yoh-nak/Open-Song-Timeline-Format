@@ -8,11 +8,14 @@ from ostf_sdk import (HarmonyGenerationRequest, OstfpLimits, generate_harmony,
 parser = ArgumentParser(description="Generate and reopen four bars of Harmony.")
 parser.add_argument("--minor", action="store_true")
 parser.add_argument("--existing-project", action="store_true")
+parser.add_argument("--waltz", action="store_true", help="Use 3/4 in the standalone example")
 parser.add_argument("--seed", type=int, help="Unsigned 32-bit seed for selecting a recipe")
 ending = parser.add_mutually_exclusive_group()
 ending.add_argument("--dominant-ending", dest="ending", action="store_const", const="dominant")
 ending.add_argument("--plagal-ending", dest="ending", action="store_const", const="plagal")
 options = parser.parse_args()
+if options.waltz and options.existing_project:
+    parser.error("--waltz uses the standalone example.")
 request = HarmonyGenerationRequest(id="cadence", key="A" if options.minor else "C", start_tick=0,
                                    mode="minor" if options.minor else None, ending=options.ending, seed=options.seed)
 max_bytes = 65536
@@ -26,6 +29,10 @@ def prepare_project():
         proposal = generate_harmony(project.score.original.copy_bytes(), request, max_bytes)
         return materialize_ostfp_harmony_candidate(archive, project.original.identify(), limits, request, proposal)
     source = Path(__file__).with_name("empty-score.ostf").read_bytes()
+    if options.waltz:
+        score = json.loads(source)
+        score["timeline"]["meterChanges"][0]["numerator"] = 3
+        source = json.dumps(score).encode()
     proposal = generate_harmony(source, request, max_bytes)
     reviewed = materialize_harmony_candidate(source, request, proposal, max_bytes)
     return package_score(reviewed.output.copy_bytes(), limits, "harmony-review", "Harmony review").original

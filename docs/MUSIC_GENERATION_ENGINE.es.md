@@ -232,3 +232,5 @@ Bajo Generation, mostrar el motor local y el proveedor externo como entradas al 
 ## Source Ticks y numeración de compases
 
 La generación usa posiciones Source Tick medidas desde 0. Con 480 PPQ en 4/4, los dos primeros compases empiezan en 0 y 1920. `timeline.barOrigin` con valor 1 cambia la numeración que se muestra. Harmony, Melody, Bass, Rhythm y Phrase conservan tanto estas posiciones como la numeración guardada.
+
+Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Con el SDK instalado, ejecuta `node examples/sdk/offline-harmony.mjs --waltz` o `python examples/sdk/offline-harmony.py --waltz`. A 960 PPQ, el proyecto reabierto contiene C, F, G y C en los ticks 0, 2880, 5760 y 8640.

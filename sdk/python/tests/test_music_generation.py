@@ -290,6 +290,33 @@ def request_for(config):
 
 
 class HarmonyGenerationTests(unittest.TestCase):
+    def test_four_bars_of_fixed_three_four(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-3-4")
+        self.assertEqual(claim["actions"], ("generate",))
+        for ppq in (480, 960):
+            with self.subTest(ppq=ppq):
+                core = json.loads(SOURCE)
+                core["ppq"] = ppq
+                core["timeline"]["barOrigin"] = 1
+                core["timeline"]["meterChanges"][0]["numerator"] = 3
+                bar = 3 * ppq
+                request = HarmonyGenerationRequest(id="cadence", key="C", start_tick=bar)
+                source = json.dumps(core).encode()
+                candidate = generate_harmony(source, request, CAP)
+                expected = [(label, (index + 1) * bar, bar)
+                            for index, label in enumerate(FIXTURE["offline"]["labels"])]
+                self.assertEqual([(chord.label, chord.start, chord.duration) for chord in candidate.chords], expected)
+                result = materialize_harmony_candidate(source, request, candidate, CAP)
+                reopened = json.loads(result.output.copy_bytes())
+                self.assertEqual(reopened["timeline"], core["timeline"])
+                self.assertEqual([(chord["label"], chord["start"], chord["duration"])
+                                  for chord in reopened["harmony"]["chords"]], expected)
+                self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, source,
+                                 replace(request, start_tick=4 * ppq), CAP)
+                core["timeline"]["meterChanges"].append({"at": 2 * bar, "numerator": 4, "denominator": 4})
+                self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
+
     def check_chords(self, chords, config):
         self.assertEqual([chord["id"] for chord in chords],
                          [f"{config['request']['id']}.chord.{i + 1}" for i in range(4)])
@@ -549,7 +576,7 @@ class HarmonyGenerationTests(unittest.TestCase):
         core["song"]["key"] = dict(state="tonal", tonic=dict(step="G", alter=0), mode="major")
         self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
         del core["song"]["key"]
-        core["timeline"]["meterChanges"][0]["numerator"] = 3
+        core["timeline"]["meterChanges"][0]["numerator"] = 5
         self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
 
 

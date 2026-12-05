@@ -54,7 +54,7 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 
 ## Generar cuatro compases de armonía sin conexión
 
-`generateHarmony` y `generate_harmony` reciben los bytes de Core 6.0.0, un ID de hasta 120 caracteres, un Source Tick al comienzo del compás, una tonalidad mayor y un límite de bytes. Admite hasta 128 rangos protegidos. En 4/4 y do mayor propone C, F, G y C. Un HarmonyProvider opcional recibe el contexto y devuelve cuatro grados diatónicos e identidad del motor.
+`generateHarmony` y `generate_harmony` reciben los bytes de Core 6.0.0, un ID de hasta 120 caracteres, un Source Tick al comienzo del compás, una tonalidad mayor y un límite de bytes. Admite hasta 128 rangos protegidos. Admite 3/4 o 4/4 fijos desde Source Tick 0, con un acorde por compás. Con 960 PPQ, el ejemplo `--waltz` muestra acordes de 2880 Source Ticks. La receta predeterminada en do mayor propone C, F, G y C. Un HarmonyProvider opcional recibe el contexto y devuelve cuatro grados diatónicos e identidad del motor.
 
 `materializeHarmonyCandidate` y `materialize_harmony_candidate` comprueban los bytes originales y la petición autorizada. Amplían solo `harmony.chords` y devuelven un Core nuevo para revisión. Bloquean solapamientos con acordes o rangos protegidos, tonalidades y compases incompatibles, IDs repetidos, versiones obsoletas y dependencias sin revisar. La aplicación guarda el resultado. El ejemplo crea y vuelve a abrir un OSTFP.
 

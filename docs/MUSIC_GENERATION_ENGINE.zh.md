@@ -232,3 +232,5 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ## Source Tick 与小节编号
 
 生成起点使用从 0 计算的 Source Tick。在 4/4、480 PPQ 下，前两个小节从 0 和 1920 开始。将 `timeline.barOrigin` 设为 1 会改变显示的小节编号。Harmony、Melody、Bass、Rhythm 和 Phrase 均会保留这些位置和已保存的编号设置。
+
+Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度。安装 SDK 后可运行 `node examples/sdk/offline-harmony.mjs --waltz` 或 `python examples/sdk/offline-harmony.py --waltz`。在 960 PPQ 的示例中，重新打开项目后，C、F、G、C 位于 0、2880、5760 和 8640。

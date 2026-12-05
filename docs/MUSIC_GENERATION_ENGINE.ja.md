@@ -260,3 +260,5 @@ Generation欄に「同じ依頼から、PC内の生成器または外部AIが候
 ## 生成位置と小節番号
 
 生成の開始位置は0を基準にしたSource Tickで指定します。4/4で480 PPQなら、最初の2小節の先頭は0と1920です。`timeline.barOrigin` を1に設定すると、画面に出す小節番号が変わります。Harmony・Melody・Bass・Rhythm・Phraseの保存後も、生成位置と小節番号の設定は保持されます。
+
+Harmonyは固定3/4にも対応します。Source Tick 0にある拍子から1小節の長さを計算します。SDKをインストールし、`node examples/sdk/offline-harmony.mjs --waltz` または `python examples/sdk/offline-harmony.py --waltz` を実行できます。960 PPQの例では、保存したプロジェクトを開き直すと、0・2880・5760・8640にC・F・G・Cが並びます。

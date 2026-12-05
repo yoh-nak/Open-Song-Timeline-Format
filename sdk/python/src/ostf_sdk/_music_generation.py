@@ -164,18 +164,18 @@ def _read_context(source, request, max_byte_length):
     if inspection.version != "6.0.0":
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 6.0.0.")
     ppq = inspection.ppq
-    ticks_per_bar = 4 * ppq
-    end = start + 4 * ticks_per_bar
     data = original.copy_bytes()
     root = _row(parse_json(data))
     timeline = _row(root["timeline"])
+    meters = timeline["meterChanges"]
+    meter = _row(meters[0]) if len(meters) == 1 else {}
+    if meter.get("at") != 0 or meter.get("denominator") != 4 or meter.get("numerator") not in (3, 4):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4 or 4/4.")
+    ticks_per_bar = int(meter["numerator"]) * ppq
+    end = start + 4 * ticks_per_bar
     if (not _tick(end) or start % ticks_per_bar
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.")
-    meters = timeline["meterChanges"]
-    if len(meters) != 1 or any(_row(meters[0]).get(name) != value
-                                  for name, value in (("at", 0), ("numerator", 4), ("denominator", 4))):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The first Harmony Generator requires fixed 4/4.")
     for value in protected:
         if (not isinstance(value, (list, tuple)) or len(value) != 2
                 or any(type(edge) is not int or not _tick(edge) for edge in value) or value[1] <= value[0]):

@@ -249,3 +249,5 @@ Place the proposed offline engine next to external AI under Generation. Both yie
 ## Source Ticks and bar numbering
 
 Generation starts use Source Ticks measured from tick 0. At 480 PPQ in 4/4, the first two bars start at 0 and 1920. Setting `timeline.barOrigin` to 1 changes the displayed bar numbers. Harmony, Melody, Bass, Rhythm and Phrase preserve both the positions and the saved numbering.
+
+Fixed 3/4 is also supported for Harmony. A single meter declaration at tick 0 supplies the bar length. Run `node examples/sdk/offline-harmony.mjs --waltz` or `python examples/sdk/offline-harmony.py --waltz` with an installed SDK. At 960 PPQ, the examples reopen their project with chords C–F–G–C at ticks 0, 2880, 5760 and 8640. Existing 4/4 recipes remain valid.

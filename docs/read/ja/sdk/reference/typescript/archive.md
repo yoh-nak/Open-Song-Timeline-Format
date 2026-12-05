@@ -877,7 +877,7 @@ materializeOstfpHarmonyCandidate(source: Uint8Array, expected: Readonly<Artifact
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5211) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L30)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5211) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L32)
 
 ## materializeOstfpMelodyCandidate
 
@@ -2092,7 +2092,7 @@ packageScore(source: Uint8Array, limits: OstfpLimits, projectId: string, title: 
 
 **戻り値** `Promise<OstfpInspection<"6.0.0" | "5.4.0">>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L2782) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L35)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L2782) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L42)
 
 ## previewOstfpScoreSubtitleAddition
 

@@ -27,6 +27,32 @@ const rhythmSource = await readFile(new URL(rhythm.score, root));
 const phrase = JSON.parse(await readFile(new URL("sdk/fixtures/phrase-generation.json", root)));
 const phraseSource = await readFile(new URL(phrase.score, root));
 
+test("Harmony fills four complete bars in fixed 3/4", async () => {
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-harmony-3-4").actions, ["generate"]);
+  for (const ppq of [480, 960]) {
+    const core = JSON.parse(source);
+    core.ppq = ppq;
+    core.timeline.barOrigin = 1;
+    core.timeline.meterChanges[0].numerator = 3;
+    const bar = 3 * ppq;
+    const request = {...fixture.offline.request, startTick: bar};
+    const input = encode(core);
+    const candidate = await generateHarmony(input, request, cap);
+    assert.deepEqual(candidate.chords.map(chord => [chord.label, chord.start, chord.duration]),
+      fixture.offline.labels.map((label, index) => [label, (index + 1) * bar, bar]));
+    const result = await materializeHarmonyCandidate(input, request, candidate, cap);
+    const reopened = JSON.parse(Buffer.from(result.output.copyBytes()));
+    assert.deepEqual(reopened.timeline, core.timeline);
+    assert.deepEqual(reopened.harmony.chords.map(chord => [chord.label, chord.start, chord.duration]),
+      fixture.offline.labels.map((label, index) => [label, (index + 1) * bar, bar]));
+    await assert.rejects(generateHarmony(input, {...request, startTick: 4 * ppq}, cap),
+      codeIs("SDK.INVALID_ARGUMENT"));
+    core.timeline.meterChanges.push({at: 2 * bar, numerator: 4, denominator: 4});
+    await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  }
+});
+
 test("Source Tick generation preserves display bar numbering", async () => {
   const harmonyCore = JSON.parse(source);
   harmonyCore.timeline.barOrigin = 1;
@@ -561,6 +587,6 @@ test("harmony rejects stale, conflicting, out-of-scope and malformed candidates"
   core.song.key = {state:"tonal", tonic:{step:"G", alter:0}, mode:"major"};
   await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
   delete core.song.key;
-  core.timeline.meterChanges[0].numerator = 3;
+  core.timeline.meterChanges[0].numerator = 5;
   await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
 });

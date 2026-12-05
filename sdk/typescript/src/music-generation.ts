@@ -155,18 +155,19 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
   const inspection = inspectEditionCore(original);
   if (inspection.version !== "6.0.0") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 6.0.0.");
   const { ppq } = inspection;
-  const ticksPerBar = 4 * ppq;
-  const endTick = startTick + 4 * ticksPerBar;
   const root = row(parseJson(bytes));
   const timeline = row(root.timeline);
+  const meters = timeline.meterChanges as unknown[];
+  const meter = meters.length === 1 ? row(meters[0]) : {};
+  if (meter.at !== 0 || meter.denominator !== 4 ||
+      (meter.numerator !== 3 && meter.numerator !== 4)) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony generation requires fixed 3/4 or 4/4.");
+  }
+  const ticksPerBar = meter.numerator * ppq;
+  const endTick = startTick + 4 * ticksPerBar;
   if (!tick(endTick) || startTick % ticksPerBar !== 0 ||
       (timeline.duration !== undefined && (!tick(timeline.duration) || endTick > timeline.duration))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.");
-  }
-  const meters = timeline.meterChanges as unknown[];
-  if (meters.length !== 1 || row(meters[0]).at !== 0 ||
-      row(meters[0]).numerator !== 4 || row(meters[0]).denominator !== 4) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The first Harmony Generator requires fixed 4/4.");
   }
   for (const value of protectedRanges) {
     if (!value || !tick(value.startTick) || !tick(value.endTick) || value.endTick <= value.startTick ||

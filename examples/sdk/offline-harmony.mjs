@@ -8,12 +8,14 @@ const {values} = parseArgs({options: {
   "dominant-ending": {type: "boolean"},
   "plagal-ending": {type: "boolean"},
   "existing-project": {type: "boolean"},
+  waltz: {type: "boolean"},
   seed: {type: "string"},
 }});
 const minor = values.minor;
 const endings = [["dominant-ending", "dominant"], ["plagal-ending", "plagal"]]
   .filter(([option]) => values[option]);
 if (endings.length > 1) throw new Error("Choose one Harmony ending.");
+if (values.waltz && values["existing-project"]) throw new Error("--waltz uses the standalone example.");
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
 const request = {id: "cadence", key: minor ? "A" : "C", startTick: 0,
   ...(minor ? {mode: "minor"} : {}),
@@ -29,7 +31,12 @@ async function prepareProject() {
     const proposal = await generateHarmony(project.score.original.copyBytes(), request, maxBytes);
     return materializeOstfpHarmonyCandidate(archive, await project.original.identify(), limits, request, proposal);
   }
-  const input = await readFile(new URL("./empty-score.ostf", import.meta.url));
+  let input = await readFile(new URL("./empty-score.ostf", import.meta.url));
+  if (values.waltz) {
+    const score = JSON.parse(input);
+    score.timeline.meterChanges[0].numerator = 3;
+    input = Buffer.from(JSON.stringify(score));
+  }
   const proposal = await generateHarmony(input, request, maxBytes);
   const reviewed = await materializeHarmonyCandidate(input, request, proposal, maxBytes);
   const project = await packageScore(reviewed.output.copyBytes(), limits, "harmony-review", "Harmony review");
