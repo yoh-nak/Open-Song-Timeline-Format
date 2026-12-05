@@ -4,9 +4,12 @@ import json
 
 from ostf_sdk import SdkError
 
+from plugin_parameter_host import TARGET, TYPED_OPERATION
+
 
 MAX_FRAME_BYTES = 128 * 1024
 FIELDS = {
+    "describe": set(),
     "list-instances": set(),
     "read-catalog": {"instanceId"},
     "preview-change": {"instanceId", "proposal"},
@@ -14,6 +17,32 @@ FIELDS = {
     "read-change-receipt": {"instanceId", "requestId"},
     "undo-change": {"instanceId"},
 }
+
+
+def _describe():
+    methods = []
+    for method, fields in FIELDS.items():
+        properties = {"method": {"const": method}}
+        for field in sorted(fields):
+            properties[field] = {"type": "string", "minLength": 1}
+        if "proposal" in properties:
+            properties["proposal"]["contentMediaType"] = "application/json"
+        methods.append({
+            "name": method,
+            "hostConfirmation": method in {"apply-change", "undo-change"},
+            "inputSchema": {
+                "type": "object", "properties": properties,
+                "required": list(properties), "additionalProperties": False,
+            },
+        })
+    return {
+        "protocol": "ostf-tools-parameter-pipe", "revision": 1, "maxFrameBytes": MAX_FRAME_BYTES,
+        "proposalCapabilities": {
+            "revisions": [1],
+            "operations": [{"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []}],
+        },
+        "methods": methods,
+    }
 
 
 def _object(pairs):
@@ -43,6 +72,8 @@ def _decode(frame):
 
 def _dispatch(client, request):
     method = request["method"]
+    if method == "describe":
+        return _describe()
     if method == "list-instances":
         return {"instances": client.list_instances()}
     instance = request["instanceId"]

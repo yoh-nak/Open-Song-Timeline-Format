@@ -99,6 +99,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 このコマンドは、同じホストに Node.js の別プロセスを接続して、同じ編集を再現します。先に `sdk/typescript` で `npm run build` を実行します。Node.js は TypeScript SDK で両形式の型付きカタログを読み、提案を組み立てます。Python と Node.js は同じプロジェクトで操作ID `gain` を使いますが、権限と確定結果は接続ごとに管理されます。Node.js側の試験では、同じバイト列を再送すると自分の確定結果が戻り、異なるバイト列では競合になり、Undoで両形式のネイティブ状態が戻ることを確認します。
 
+新しい接続では `{"method":"describe"}` から始められます。応答に `ostf-tools-parameter-pipe` の識別子、`revision`、`maxFrameBytes` と、`methods[].inputSchema` に各操作のリクエストを表すJSON Schemaが入ります。`hostConfirmation` は新しい編集にホストの確認が必要な操作を示します。`proposalCapabilities` はSDKのTools機能交渉に渡せます。ここで取得するのは接続方式の仕様です。各プラグインの現在の権限は、インスタンスを列挙してカタログから確認します。読み取り専用のクライアントには `apply-change` の入力も公開されますが、そのクライアントからの編集はホストが拒否します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

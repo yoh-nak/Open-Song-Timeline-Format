@@ -544,6 +544,8 @@ An in-process Python reference client discovers and edits Windows VST3 and CLAP 
 
 A host-managed child process can use the same operations over bounded local binary pipes. Windows tests run Python and Node.js against the same native VST3 and CLAP session. The TypeScript SDK prepares the Node.js proposals and parses its catalogs. The tests cover exact Undo, receipt isolation, rejection of caller-supplied confirmation and process exit during approval. Network transport and independent DAW adoption remain open. [Local pipe replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+The reference pipe's `describe` method advertises the framing limit, request JSON Schemas and proposal negotiation independently of a client's grants. The Windows read-only client can discover Apply but the host denies its edit before prompting. [Protocol discovery](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

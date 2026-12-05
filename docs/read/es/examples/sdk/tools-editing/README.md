@@ -99,6 +99,8 @@ La referencia con tuberías locales ejecuta el cliente en un proceso separado. E
 
 El mismo comando repite la edición desde un proceso Node.js conectado al mismo host. Primero compila el SDK TypeScript con `npm run build` en `sdk/typescript`. Node.js analiza ambos catálogos tipados y codifica sus propias propuestas con el SDK. Python y Node.js usan el ID de petición `gain` en el mismo proyecto, con permisos y recibos separados por conexión. El cliente Node.js comprueba que repetir los mismos bytes recupera su propio resultado, que cambiar los bytes produce un conflicto y que deshacer restaura el estado nativo en ambos formatos.
 
+Una conexión nueva puede empezar con `{"method":"describe"}`. La respuesta identifica `ostf-tools-parameter-pipe`, indica `revision` y `maxFrameBytes` y devuelve un JSON Schema para la petición de cada método en `methods[].inputSchema`. `hostConfirmation` señala los métodos que requieren aprobación del host para una edición nueva. `proposalCapabilities` se puede pasar a la API de negociación de Tools del SDK. Esta descripción corresponde al protocolo de la tubería. Enumera las instancias y lee el catálogo de cada una para conocer los permisos actuales. Un cliente de solo lectura puede descubrir `apply-change` y el host rechazará su edición.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

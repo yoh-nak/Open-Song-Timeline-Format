@@ -1,22 +1,23 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { encodeDraftToolProposalRequest, parseDraftToolParameterCatalog } from "../../../sdk/typescript/dist/index.js";
+import {
+  encodeDraftToolProposalRequest, parseDraftToolDescription, parseDraftToolParameterCatalog,
+} from "../../../sdk/typescript/dist/index.js";
 
-const MAX_FRAME_BYTES = 128 * 1024;
+const MAX_DESCRIPTOR_BYTES = 128 * 1024;
 const operation = "set-typed-plugin-parameter";
 const target = "plugin-parameter";
-const capability = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
 const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 const replies = input[Symbol.asyncIterator]();
 
 async function exchange(method, arguments_ = {}) {
   const frame = `${JSON.stringify({ method, ...arguments_ })}\n`;
-  assert.ok(Buffer.byteLength(frame) <= MAX_FRAME_BYTES);
+  assert.ok(Buffer.byteLength(frame) <= maxFrameBytes);
   if (!process.stdout.write(frame)) await once(process.stdout, "drain");
   const reply = await replies.next();
   assert.equal(reply.done, false, "Host closed before replying");
-  assert.ok(Buffer.byteLength(reply.value) < MAX_FRAME_BYTES);
+  assert.ok(Buffer.byteLength(reply.value) < maxFrameBytes);
   return JSON.parse(reply.value);
 }
 
@@ -25,7 +26,7 @@ async function catalogFor(instanceId) {
   return parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(catalog)));
 }
 
-function makeProposal(catalog, parameter, after) {
+function makeProposal(capability, catalog, parameter, after) {
   const { projectId, instanceId, projectRevision, catalogRevision } = catalog;
   const payload = {
     projectId, instanceId, projectRevision, catalogRevision,
@@ -36,7 +37,19 @@ function makeProposal(catalog, parameter, after) {
   )).toString("utf8");
 }
 
+let maxFrameBytes = MAX_DESCRIPTOR_BYTES;
 try {
+  const descriptor = await exchange("describe");
+  assert.equal(descriptor.protocol, "ostf-tools-parameter-pipe");
+  assert.equal(descriptor.revision, 1);
+  assert.ok(Number.isSafeInteger(descriptor.maxFrameBytes) && descriptor.maxFrameBytes > 0
+    && descriptor.maxFrameBytes <= MAX_DESCRIPTOR_BYTES);
+  maxFrameBytes = descriptor.maxFrameBytes;
+  const apply = descriptor.methods.find(({ name }) => name === "apply-change");
+  assert.equal(apply.hostConfirmation, true);
+  assert.deepEqual(apply.inputSchema.required, ["method", "instanceId", "proposal", "requestId"]);
+  assert.equal(apply.inputSchema.additionalProperties, false);
+  const capability = parseDraftToolDescription(Buffer.from(JSON.stringify(descriptor.proposalCapabilities)));
   const { instances } = await exchange("list-instances");
   assert.deepEqual(instances.map(({ instanceId, plugin }) => [instanceId, plugin.format]), [
     ["vocal", "vst3"], ["bass", "clap"],
@@ -50,7 +63,7 @@ try {
     assert.equal(gain.length, 1);
     const [parameter] = gain;
     const requestId = "gain";
-    const request = { instanceId, requestId, proposal: makeProposal(catalog, parameter, 25) };
+    const request = { instanceId, requestId, proposal: makeProposal(capability, catalog, parameter, 25) };
     const receiptRequest = { instanceId, requestId };
     assert.deepEqual(await exchange("read-change-receipt", receiptRequest), { status: "not-found" });
     assert.deepEqual(await exchange("preview-change", { instanceId, proposal: request.proposal }), { status: "checked" });
@@ -61,7 +74,7 @@ try {
     assert.deepEqual(await exchange("apply-change", request), receipt);
     assert.deepEqual(await exchange("read-change-receipt", receiptRequest), receipt);
     assert.deepEqual(await exchange("apply-change", request), receipt);
-    assert.deepEqual(await exchange("apply-change", { ...request, proposal: makeProposal(catalog, parameter, 50) }), {
+    assert.deepEqual(await exchange("apply-change", { ...request, proposal: makeProposal(capability, catalog, parameter, 50) }), {
       status: "request-id-conflict",
     });
     const changed = await catalogFor(instanceId);

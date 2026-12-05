@@ -99,6 +99,8 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 同一条命令还会从连接到同一宿主的 Node.js 进程重放编辑。请先在 `sdk/typescript` 中运行 `npm run build` 构建 TypeScript SDK。Node.js 使用 SDK 解析两种格式的带类型目录并编码自己的提案。Python 和 Node.js 在同一个项目中使用请求 ID `gain`，各自连接的授权和回执独立。Node.js 客户端检查使用相同字节重试会取回自己的结果，字节变化会产生冲突，以及撤销会恢复两种格式的原生状态。
 
+新连接可先发送 `{"method":"describe"}`。响应标识 `ostf-tools-parameter-pipe`，提供 `revision` 和 `maxFrameBytes`，并在 `methods[].inputSchema` 中返回各方法请求的 JSON Schema。`hostConfirmation` 标明哪些方法在提交新编辑时需要宿主确认。`proposalCapabilities` 可传给 SDK 的 Tools 协商 API。描述针对管道协议。要了解各参数的当前授权，需要列出实例并读取相应目录。只读客户端也能发现 `apply-change`，但宿主会拒绝它提交的编辑。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

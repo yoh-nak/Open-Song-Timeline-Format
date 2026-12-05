@@ -22,12 +22,27 @@ def exchange_frame(frame):
 
 
 def run_child(mode):
+    descriptor = exchange("describe")
+    require(descriptor["protocol"] == "ostf-tools-parameter-pipe" and descriptor["revision"] == 1
+            and descriptor["maxFrameBytes"] == MAX_FRAME_BYTES, "invalid pipe descriptor")
+    methods = {row["name"]: row for row in descriptor["methods"]}
+    require(set(methods) == {"describe", "list-instances", "read-catalog", "preview-change", "apply-change",
+                             "read-change-receipt", "undo-change"}, "unexpected methods in the descriptor")
+    require(methods["apply-change"]["hostConfirmation"] and methods["undo-change"]["hostConfirmation"]
+            and not methods["preview-change"]["hostConfirmation"]
+            and methods["apply-change"]["inputSchema"]["required"] == ["method", "instanceId", "proposal", "requestId"],
+            "descriptor omitted the host approval requirement or Apply inputs")
     visible = [item["instanceId"] for item in exchange("list-instances")["instances"]]
     if mode == "restricted":
         require(visible == ["vocal"] and exchange("read-catalog", instanceId="bass") == {"catalog": None},
                 "the second process discovered a hidden instance")
         require(exchange("read-change-receipt", instanceId="vocal", requestId="gain") == {"status": "not-found"},
                 "the second process recovered the first connection's receipt")
+        catalog = exchange("read-catalog", instanceId="vocal")["catalog"]
+        require(not catalog["parameters"][0]["access"]["write"]
+                and exchange("apply-change", instanceId="vocal", proposal=make_typed_request(catalog, 25).decode(),
+                             requestId="gain") == {"status": "denied"},
+                "method discovery granted writes to a read-only process")
         require(exchange_frame(b" " * MAX_FRAME_BYTES + b"\n") == {"status": "invalid-frame"},
                 "the host accepted an oversized frame")
         require(sys.stdin.buffer.read(1) == b"", "the host did not close the oversized stream")
@@ -75,7 +90,7 @@ def run_connection(session, mode, approvals):
             return action != "apply" or approvals.count((action, instance)) > 1
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
-                                          lambda *_: mode != "restricted", confirm,
+                                          lambda _key, access, _parameter: mode != "restricted" or access == "read", confirm,
                                           active=lambda: process.poll() is None)
         deadline = Timer(20, process.kill)
         deadline.start()
