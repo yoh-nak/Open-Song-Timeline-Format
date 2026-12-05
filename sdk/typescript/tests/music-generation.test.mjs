@@ -5,8 +5,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
-const { describeCapabilities, generateBass, generateHarmony, generateMelody, generateRhythm,
-  inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate, materializeRhythmCandidate,
+const { describeCapabilities, generateBass, generateHarmony, generateMelody, generatePhrase, generateRhythm,
+  inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate, materializePhraseCandidate, materializeRhythmCandidate,
   materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate,
   openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
@@ -24,6 +24,57 @@ const bass = JSON.parse(await readFile(new URL("sdk/fixtures/bass-generation.jso
 const bassSource = await readFile(new URL(bass.score, root));
 const rhythm = JSON.parse(await readFile(new URL("sdk/fixtures/rhythm-generation.json", root)));
 const rhythmSource = await readFile(new URL(rhythm.score, root));
+const phrase = JSON.parse(await readFile(new URL("sdk/fixtures/phrase-generation.json", root)));
+const phraseSource = await readFile(new URL(phrase.score, root));
+
+test("Phrase verifies three candidates against the same Core and writes one exact result", async () => {
+  const {request} = phrase;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-phrase").actions, ["generate"]);
+  const candidate = await generatePhrase(phraseSource, request, cap);
+  for (const [index, key] of ["melody", "bass", "rhythm"].entries()) {
+    assert.deepEqual(candidate[key].context.baseIdentity, candidate.baseIdentity);
+    assert.equal(candidate[key].notes[0].start, phrase.clipStarts[index]);
+  }
+  const {original, output} = await materializePhraseCandidate(phraseSource, request, candidate, cap);
+  assert.deepEqual(await output.identify(), phrase.materializedCore);
+  assert.deepEqual(Buffer.from(original.copyBytes()), phraseSource);
+  for (const [index, part] of [request.melody, request.bass, request.rhythm].entries()) {
+    const notes = readCoreNoteWindow(output.copyBytes(), 1920, 3840, cap, 100, part.trackId, part.clipId);
+    assert.equal(notes.length, phrase.counts[index]);
+    assert.equal(notes[0].startTick, 1920);
+  }
+});
+
+test("Phrase snapshots its inputs and refuses a stale, invalid, or oversized complete edit", async () => {
+  const request = structuredClone(phrase.request);
+  const mutable = Buffer.from(phraseSource);
+  const proposal = await generatePhrase(mutable, request, cap, {
+    melody: async () => {
+      mutable.fill(0);
+      request.rhythm.hatSlotId = "bad";
+      return {engineId:"org.example.phrase", engineVersion:"1", pitchIndices:[0, 1, 2, 1]};
+    },
+  });
+  const output = await materializePhraseCandidate(phraseSource, phrase.request, proposal, cap);
+  assert.deepEqual(await output.output.identify(), phrase.materializedCore);
+  const lastPartInvalid = {...proposal, rhythm:{...proposal.rhythm, notes: proposal.rhythm.notes.slice(1)}};
+  await assert.rejects(materializePhraseCandidate(phraseSource, phrase.request, lastPartInvalid, cap),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(materializePhraseCandidate(Buffer.concat([phraseSource, Buffer.from(" ")]), phrase.request, proposal, cap),
+    codeIs("SDK.STALE_ARTIFACT"));
+  await assert.rejects(materializePhraseCandidate(phraseSource, phrase.request, proposal, phrase.materializedCore.byteLength - 1),
+    codeIs("SDK.RESOURCE_LIMIT"));
+  const {melody, bass, rhythm} = phrase.request;
+  for (const altered of [
+    {melody, bass:{...bass, trackId:melody.trackId}, rhythm},
+    {melody, bass:{...bass, id:melody.id}, rhythm},
+    {melody, bass, rhythm:{...rhythm, startTick:0}},
+  ]) {
+    await assert.rejects(generatePhrase(phraseSource, {...phrase.request, ...altered}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  }
+  assert.deepEqual(phraseSource, await readFile(new URL(phrase.score, root)));
+});
 
 test("offline Rhythm writes exact simultaneous Sound Slot notes for one assigned Drum Kit", async () => {
   const {request} = rhythm;

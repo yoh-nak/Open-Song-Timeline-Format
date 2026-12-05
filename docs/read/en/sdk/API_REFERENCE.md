@@ -102,6 +102,12 @@ Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a 
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rhythm grid and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
 
+## Generate and apply one three-part phrase
+
+Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same bar. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
+
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Phrase timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.

@@ -153,6 +153,8 @@ TypeScript／JavaScriptとPythonにこのRhythmを実装しました。内蔵Pro
 
 組み合わせた作例を両SDKで開き、Source Tick 1920からリード4音、ベース3音、ドラム12打を読み出しました。Core Validatorは入力と作例を受理しています。既存のパート別の検証を再利用し、共通の識別と一括出力を追加する中規模の工程です。OSTFPへの採用と外部への接続は後続です。 [Phrase用のCore入力](../examples/sdk/phrase-clips.ostf)
 
+TypeScript／JavaScriptとPythonで、3候補を生成し一つのCoreに反映できるようにしました。実行例の2,891バイトは両SDKで一致し、不正なパート、古い入力、出力の容量超過で適用全体を止めることを検証しました。
+
 ## ロードマップとテスト
 
 | 段階 | 到達条件 | コスト |

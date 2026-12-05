@@ -55,6 +55,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [generate_bass](#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_phrase](#generate_phrase) | Proponer tres partes juntas en un compás | Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original. |
 | [generate_rhythm](#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -104,6 +105,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [materialize_bass_candidate](#materialize_bass_candidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materialize_melody_candidate](#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [materialize_phrase_candidate](#materialize_phrase_candidate) | Aplicar tres partes revisadas al Score en una sola edición | Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips. |
 | [materialize_rhythm_candidate](#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
@@ -113,6 +115,10 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [MelodyProvider](#melodyprovider) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
 | [MelodyProviderResult](#melodyproviderresult) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
+| [PhraseCandidate](#phrasecandidate) | Comparar las tres propuestas antes de aplicarlas | Consulta la identidad del Core original y el candidato de cada parte. |
+| [PhraseCoreOutput](#phrasecoreoutput) | Inspeccionar el original y el Core con la edición conjunta | Recibe el Core para guardar, el original, la inspección y la frase verificada. |
+| [PhraseGenerationRequest](#phrasegenerationrequest) | Elegir los tres destinos de generación en el mismo compás | Combina las solicitudes de melodía, bajo y ritmo en pistas distintas. |
+| [PhraseProviders](#phraseproviders) | Cambiar el generador de una sola parte | Proporciona un proveedor para la parte elegida y usa los integrados para las demás. |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [read_draft_adoption](#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [read_generation_provider_submission](#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
@@ -1160,6 +1166,28 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 **Devuelve** `MelodyCandidate`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_phrase
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_phrase) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_phrase) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_phrase)
+
+**Cuándo usarla**　Proponer tres partes juntas en un compás.
+
+**Qué se obtiene**　Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Genera candidatos de melodía, bajo y ritmo en el mismo compás escrito.
+
+~~~python
+generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length: int, providers: PhraseProviders | None=None) -> PhraseCandidate
+~~~
+
+**Llamada** `generate_phrase(source, request, max_byte_length, providers)`
+
+**Devuelve** `PhraseCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.py#L14)
 
 ## generate_rhythm
 
@@ -2355,7 +2383,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **Devuelve** `BassCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.py#L9)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.py#L9)
 
 ## materialize_harmony_candidate
 
@@ -2399,7 +2427,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Devuelve** `MelodyCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_phrase_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_phrase_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_phrase_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_phrase_candidate)
+
+**Cuándo usarla**　Aplicar tres partes revisadas al Score en una sola edición.
+
+**Qué se obtiene**　Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica los tres candidatos contra el Core original y devuelve un Core combinado.
+
+~~~python
+materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, candidate: PhraseCandidate, max_byte_length: int) -> PhraseCoreOutput
+~~~
+
+**Llamada** `materialize_phrase_candidate(source, request, candidate, max_byte_length)`
+
+**Devuelve** `PhraseCoreOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.py#L15)
 
 ## materialize_rhythm_candidate
 
@@ -2421,7 +2471,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **Devuelve** `RhythmCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L9)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2629,6 +2679,114 @@ MusicalSnapshotProjection
 **Usado por** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11)
+
+## PhraseCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasecandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasecandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#phrasecandidate)
+
+**Cuándo usarla**　Comparar las tres propuestas antes de aplicarlas.
+
+**Qué se obtiene**　Consulta la identidad del Core original y el candidato de cada parte.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+PhraseCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `request_id: str` | — |
+| `base_identity: ArtifactIdentity` | — |
+| `melody: MelodyCandidate` | — |
+| `bass: BassCandidate` | — |
+| `rhythm: RhythmCandidate` | — |
+
+**Usado por** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L33)
+
+## PhraseCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasecoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasecoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#phrasecoreoutput)
+
+**Cuándo usarla**　Inspeccionar el original y el Core con la edición conjunta.
+
+**Qué se obtiene**　Recibe el Core para guardar, el original, la inspección y la frase verificada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+PhraseCoreOutput
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: PhraseCandidate` | — |
+
+**Usado por** [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42)
+
+## PhraseGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasegenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasegenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#phrasegenerationrequest)
+
+**Cuándo usarla**　Elegir los tres destinos de generación en el mismo compás.
+
+**Qué se obtiene**　Combina las solicitudes de melodía, bajo y ritmo en pistas distintas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+PhraseGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `melody: MelodyGenerationRequest` | — |
+| `bass: BassGenerationRequest` | — |
+| `rhythm: RhythmGenerationRequest` | — |
+
+**Usado por** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18)
+
+## PhraseProviders
+
+[EN](../../../../en/sdk/reference/python/generation.md#phraseproviders) · [JA](../../../../ja/sdk/reference/python/generation.md#phraseproviders) · [ZH](../../../../zh/sdk/reference/python/generation.md#phraseproviders)
+
+**Cuándo usarla**　Cambiar el generador de una sola parte.
+
+**Qué se obtiene**　Proporciona un proveedor para la parte elegida y usa los integrados para las demás.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+PhraseProviders
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `melody: MelodyProvider \| None` | — |
+| `bass: BassProvider \| None` | — |
+| `rhythm: RhythmProvider \| None` | — |
+
+**Usado por** [generate_phrase](generation.md#generate_phrase)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26)
 
 ## project_ostfp_musical_snapshot
 

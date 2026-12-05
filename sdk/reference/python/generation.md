@@ -50,6 +50,7 @@
 | [generate_bass](#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generate_phrase](#generate_phrase) | 1小節に3パートをまとめて提案したい | 同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。 |
 | [generate_rhythm](#generate_rhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -99,6 +100,7 @@
 | [materialize_bass_candidate](#materialize_bass_candidate) | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
+| [materialize_phrase_candidate](#materialize_phrase_candidate) | 確認した3パートを一度にスコアへ反映したい | すべてを同じ元バイトと照合し、選択クリップ3つのノートを含む別のCoreを得る。 |
 | [materialize_rhythm_candidate](#materialize_rhythm_candidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
@@ -108,6 +110,10 @@
 | [MelodyProvider](#melodyprovider) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
 | [MelodyProviderResult](#melodyproviderresult) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
+| [PhraseCandidate](#phrasecandidate) | 反映する前に3つの提案を比べたい | 元のCoreの識別と、パートごとの候補を確認できる。 |
+| [PhraseCoreOutput](#phrasecoreoutput) | 一括反映したCoreと元のデータを確認したい | 保存用のCore、原本、検査結果と照合済みのPhraseを得る。 |
+| [PhraseGenerationRequest](#phrasegenerationrequest) | 同じ小節の3パートの生成対象を設定したい | 異なるトラックのMelody、Bass、Rhythmの依頼を1つにまとめる。 |
+| [PhraseProviders](#phraseproviders) | 1パートだけ生成器を差し替えたい | 必要なパートのProviderだけを渡し、それ以外は内蔵の処理を使う。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [read_draft_adoption](#read_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [read_generation_provider_submission](#read_generation_provider_submission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
@@ -1071,6 +1077,26 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 **戻り値 / Returns** `MelodyCandidate`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L17)
+
+## generate_phrase
+
+**使う場面 / When to use**　1小節に3パートをまとめて提案したい。
+
+**得られるもの / Outcome**　同じ元Coreに結び付くMelody、Bass、Rhythmの候補を得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Generate Melody, Bass and Rhythm candidates over one shared authored bar.
+
+~~~python
+generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length: int, providers: PhraseProviders | None=None) -> PhraseCandidate
+~~~
+
+**呼び出し方 / Call** `generate_phrase(source, request, max_byte_length, providers)`
+
+**戻り値 / Returns** `PhraseCandidate`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L14)
 
 ## generate_rhythm
 
@@ -2172,7 +2198,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **戻り値 / Returns** `BassCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L9)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L9)
 
 ## materialize_harmony_candidate
 
@@ -2212,7 +2238,27 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_phrase_candidate
+
+**使う場面 / When to use**　確認した3パートを一度にスコアへ反映したい。
+
+**得られるもの / Outcome**　すべてを同じ元バイトと照合し、選択クリップ3つのノートを含む別のCoreを得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Verify all three candidates against the original Core, then return one combined Core.
+
+~~~python
+materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, candidate: PhraseCandidate, max_byte_length: int) -> PhraseCoreOutput
+~~~
+
+**呼び出し方 / Call** `materialize_phrase_candidate(source, request, candidate, max_byte_length)`
+
+**戻り値 / Returns** `PhraseCoreOutput`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L15)
 
 ## materialize_rhythm_candidate
 
@@ -2232,7 +2278,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **戻り値 / Returns** `RhythmCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L9)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2424,6 +2470,106 @@ MusicalSnapshotProjection
 **この型を使う操作 / Used by** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11)
+
+## PhraseCandidate
+
+**使う場面 / When to use**　反映する前に3つの提案を比べたい。
+
+**得られるもの / Outcome**　元のCoreの識別と、パートごとの候補を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+PhraseCandidate
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `request_id: str` | — |
+| `base_identity: ArtifactIdentity` | — |
+| `melody: MelodyCandidate` | — |
+| `bass: BassCandidate` | — |
+| `rhythm: RhythmCandidate` | — |
+
+**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L33)
+
+## PhraseCoreOutput
+
+**使う場面 / When to use**　一括反映したCoreと元のデータを確認したい。
+
+**得られるもの / Outcome**　保存用のCore、原本、検査結果と照合済みのPhraseを得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+PhraseCoreOutput
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: PhraseCandidate` | — |
+
+**この型を使う操作 / Used by** [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42)
+
+## PhraseGenerationRequest
+
+**使う場面 / When to use**　同じ小節の3パートの生成対象を設定したい。
+
+**得られるもの / Outcome**　異なるトラックのMelody、Bass、Rhythmの依頼を1つにまとめる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+PhraseGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `melody: MelodyGenerationRequest` | — |
+| `bass: BassGenerationRequest` | — |
+| `rhythm: RhythmGenerationRequest` | — |
+
+**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18)
+
+## PhraseProviders
+
+**使う場面 / When to use**　1パートだけ生成器を差し替えたい。
+
+**得られるもの / Outcome**　必要なパートのProviderだけを渡し、それ以外は内蔵の処理を使う。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+PhraseProviders
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `melody: MelodyProvider \| None` | — |
+| `bass: BassProvider \| None` | — |
+| `rhythm: RhythmProvider \| None` | — |
+
+**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26)
 
 ## project_ostfp_musical_snapshot
 

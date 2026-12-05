@@ -103,9 +103,7 @@ def generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length
     return _candidate_from(request, context, note_ids, choices)
 
 
-def materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate,
-                               max_byte_length: int) -> BassCoreOutput:
-    """Verify the candidate and return a separate Core with the selected Clip's Notes inserted."""
+def _verify_bass_candidate(source, request, candidate, max_byte_length):
     if (not isinstance(candidate, BassCandidate) or not isinstance(candidate.context, BassGenerationContext)
             or not isinstance(candidate.context.base_identity, ArtifactIdentity)):
         raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Bass generation.")
@@ -113,6 +111,13 @@ def materialize_bass_candidate(source: bytes, request: BassGenerationRequest, ca
     expected = _candidate_from(request, context, note_ids, candidate.provider)
     if candidate != expected or json.dumps(asdict(candidate)) != json.dumps(asdict(expected)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Bass candidate exceeds its authorized change.")
+    return original, path, expected
+
+
+def materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate,
+                               max_byte_length: int) -> BassCoreOutput:
+    """Verify the candidate and return a separate Core with the selected Clip's Notes inserted."""
+    original, path, expected = _verify_bass_candidate(source, request, candidate, max_byte_length)
     output = _append_validated_array_members(original.copy_bytes(), path, tuple(note.as_dict() for note in expected.notes),
                                              max_byte_length)
     return BassCoreOutput(original, output, _inspect_edition_core(output), expected)

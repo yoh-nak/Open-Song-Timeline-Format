@@ -113,6 +113,14 @@ flowchart LR
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [节奏网格与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
 
+<a id="generate-and-apply-one-three-part-phrase"></a>
+
+## 生成并应用一个三声部乐句
+
+将同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
+
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [乐句时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

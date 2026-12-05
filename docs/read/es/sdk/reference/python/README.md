@@ -56,7 +56,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Descubrir herramientas y proponer ediciones](tools.md) | 41 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
-| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 123 |
+| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 129 |
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
@@ -146,6 +146,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_phrase](generation.md#generate_phrase) | Proponer tres partes juntas en un compás | Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original. |
 | [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [HarmonyCandidate](generation.md#harmonycandidate) | Revisar los acordes antes de modificar la canción | Obtén los acordes propuestos para el Core original y la petición. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspeccionar el Core antes y después de generar | Obtén los bytes originales, el Core resultante, la inspección y el candidato. |
@@ -170,6 +171,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Aplicar tres partes revisadas al Score en una sola edición | Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
@@ -205,6 +207,10 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
+| [PhraseCandidate](generation.md#phrasecandidate) | Comparar las tres propuestas antes de aplicarlas | Consulta la identidad del Core original y el candidato de cada parte. |
+| [PhraseCoreOutput](generation.md#phrasecoreoutput) | Inspeccionar el original y el Core con la edición conjunta | Recibe el Core para guardar, el original, la inspección y la frase verificada. |
+| [PhraseGenerationRequest](generation.md#phrasegenerationrequest) | Elegir los tres destinos de generación en el mismo compás | Combina las solicitudes de melodía, bajo y ritmo en pistas distintas. |
+| [PhraseProviders](generation.md#phraseproviders) | Cambiar el generador de una sola parte | Proporciona un proveedor para la parte elegida y usa los integrados para las demás. |
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Revisa la adición de un subtítulo a una canción que no lo tiene. | Obtén una vista previa que puedes contrastar con la identidad del original. |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
@@ -714,6 +720,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_phrase](generation.md#generate_phrase) | Proponer tres partes juntas en un compás | Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original. |
 | [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -769,6 +776,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Aplicar tres partes revisadas al Score en una sola edición | Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
@@ -781,6 +789,10 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | Emite una solicitud de generación para el Context migrado. | Conserva por separado la nueva Request y su relación con la solicitud anterior. |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [OstfpGenerationReissuePlan](migrate.md#ostfpgenerationreissueplan) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
+| [PhraseCandidate](generation.md#phrasecandidate) | Comparar las tres propuestas antes de aplicarlas | Consulta la identidad del Core original y el candidato de cada parte. |
+| [PhraseCoreOutput](generation.md#phrasecoreoutput) | Inspeccionar el original y el Core con la edición conjunta | Recibe el Core para guardar, el original, la inspección y la frase verificada. |
+| [PhraseGenerationRequest](generation.md#phrasegenerationrequest) | Elegir los tres destinos de generación en el mismo compás | Combina las solicitudes de melodía, bajo y ritmo en pistas distintas. |
+| [PhraseProviders](generation.md#phraseproviders) | Cambiar el generador de una sola parte | Proporciona un proveedor para la parte elegida y usa los integrados para las demás. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [read_draft_adoption](generation.md#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
@@ -1082,6 +1094,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_phrase](generation.md#generate_phrase) | Proponer tres partes juntas en un compás | Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original. |
 | [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -1199,6 +1212,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Aplicar tres partes revisadas al Score en una sola edición | Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
@@ -1299,6 +1313,10 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
 | [PCM_WAVE_S24LE_DECODER](evidence.md#pcm_wave_s24le_decoder) | Identificar el decodificador usado para una grabación WAVE | Guarda este identificador en decodedAudio.decoderDescription para la profundidad de bits correspondiente. |
 | [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | Explicar por qué no se pueden comparar dos grabaciones | Consulta qué difiere entre la frecuencia de muestreo, el número de canales o la cantidad de cuadros, junto con ambos valores. |
+| [PhraseCandidate](generation.md#phrasecandidate) | Comparar las tres propuestas antes de aplicarlas | Consulta la identidad del Core original y el candidato de cada parte. |
+| [PhraseCoreOutput](generation.md#phrasecoreoutput) | Inspeccionar el original y el Core con la edición conjunta | Recibe el Core para guardar, el original, la inspección y la frase verificada. |
+| [PhraseGenerationRequest](generation.md#phrasegenerationrequest) | Elegir los tres destinos de generación en el mismo compás | Combina las solicitudes de melodía, bajo y ritmo en pistas distintas. |
+| [PhraseProviders](generation.md#phraseproviders) | Cambiar el generador de una sola parte | Proporciona un proveedor para la parte elegida y usa los integrados para las demás. |
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Comprueba si un proyecto 5.4 cumple las condiciones de migración. | Evalúa la aptitud y el alcance conservando el ZIP original. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |

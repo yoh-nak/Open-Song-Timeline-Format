@@ -1,0 +1,12 @@
+{
+  "score": "examples/sdk/phrase-clips.ostf",
+  "request": {
+    "id": "one-bar-band",
+    "melody": {"id": "phrase-lead", "trackId": "lead", "clipId": "lead-clip", "startTick": 1920, "rootPitch": 60},
+    "bass": {"id": "phrase-bass", "trackId": "bass", "clipId": "bass-clip", "startTick": 1920, "rootPitch": 36},
+    "rhythm": {"id": "phrase-beat", "trackId": "drums", "clipId": "drum-clip", "startTick": 1920, "kitId": "band-kit", "kickSlotId": "bd", "snareSlotId": "sd", "hatSlotId": "hh"}
+  },
+  "clipStarts": [240, 480, 480],
+  "counts": [4, 3, 12],
+  "materializedCore": {"byteLength": 2891, "sha256": "1930f1fe123c8a313c1d3736e0cede17888b5530036dc9894ef3edbe8226127a"}
+}

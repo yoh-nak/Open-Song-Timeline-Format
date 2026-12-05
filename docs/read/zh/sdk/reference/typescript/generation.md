@@ -43,6 +43,7 @@
 | [generateBass](#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generatePhrase](#generatephrase) | 在同一小节中提议三个声部 | 获取绑定到同一原始 Core 的旋律、贝斯与节奏候选。 |
 | [generateRhythm](#generaterhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
@@ -72,6 +73,7 @@
 | [materializeBassCandidate](#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [materializePhraseCandidate](#materializephrasecandidate) | 在一次编辑中将三个已审阅声部应用到 Score | 基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。 |
 | [materializeRhythmCandidate](#materializerhythmcandidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyGeneratedNote](#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -79,6 +81,9 @@
 | [MelodyGenerationRequest](#melodygenerationrequest) | 我想指定旋律的片段、位置和音区 | 传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。 |
 | [MelodyProvider](#melodyprovider) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
 | [MelodyProviderResult](#melodyproviderresult) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
+| [PhraseCandidate](#phrasecandidate) | 应用前比较三个候选 | 查看原始 Core 标识和各声部候选。 |
+| [PhraseGenerationRequest](#phrasegenerationrequest) | 为同一小节选择三个生成目标 | 合并不同轨道上的旋律、贝斯与节奏请求。 |
+| [PhraseProviders](#phraseproviders) | 仅替换一个声部的生成器 | 只为所选声部提供 Provider，其他声部使用内置生成器。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [readDraftAdoption](#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
@@ -779,6 +784,28 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 [声明](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
 
+## generatePhrase
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatephrase) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generatephrase) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatephrase)
+
+**使用场景**　在同一小节中提议三个声部。
+
+**可以获得什么**　获取绑定到同一原始 Core 的旋律、贝斯与节奏候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在同一现有小节中生成旋律、贝斯和节奏候选。
+
+~~~typescript
+generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLength: number, providers?: PhraseProviders): Promise<PhraseCandidate>
+~~~
+
+**调用方式** `await generatePhrase(source, request, maxByteLength, providers)`
+
+**返回值** `Promise<PhraseCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.mjs#L15)
+
 ## generateRhythm
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#generaterhythm) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generaterhythm) · [ES](../../../../es/sdk/reference/typescript/generation.md#generaterhythm)
@@ -1418,7 +1445,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 
@@ -1462,7 +1489,29 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L241) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L254) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializePhraseCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializephrasecandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializephrasecandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializephrasecandidate)
+
+**使用场景**　在一次编辑中将三个已审阅声部应用到 Score。
+
+**可以获得什么**　基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+基于原始 Core 验证三个候选，然后返回一个合并后的 Core。
+
+~~~typescript
+materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest, candidate: PhraseCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>
+~~~
+
+**调用方式** `await materializePhraseCandidate(source, request, candidate, maxByteLength)`
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
+
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.mjs#L16)
 
 ## materializeRhythmCandidate
 
@@ -1484,7 +1533,7 @@ materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L137) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L148) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## MelodyCandidate
 
@@ -1638,6 +1687,87 @@ MelodyProviderResult
 | `pitchIndices: readonly number[]` | 每拍对应一个 chordPitches 索引。 |
 
 [声明](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
+
+## PhraseCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phrasecandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phrasecandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#phrasecandidate)
+
+**使用场景**　应用前比较三个候选。
+
+**可以获得什么**　查看原始 Core 标识和各声部候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+PhraseCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `requestId: string` | — |
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `melody: MelodyCandidate` | — |
+| `bass: BassCandidate` | — |
+| `rhythm: RhythmCandidate` | — |
+
+**使用的** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L23)
+
+## PhraseGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phrasegenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phrasegenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#phrasegenerationrequest)
+
+**使用场景**　为同一小节选择三个生成目标。
+
+**可以获得什么**　合并不同轨道上的旋律、贝斯与节奏请求。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+PhraseGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `melody: MelodyGenerationRequest` | — |
+| `bass: BassGenerationRequest` | — |
+| `rhythm: RhythmGenerationRequest` | — |
+
+**使用的** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L10)
+
+## PhraseProviders
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phraseproviders) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phraseproviders) · [ES](../../../../es/sdk/reference/typescript/generation.md#phraseproviders)
+
+**使用场景**　仅替换一个声部的生成器。
+
+**可以获得什么**　只为所选声部提供 Provider，其他声部使用内置生成器。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+PhraseProviders
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `melody?: MelodyProvider` | — |
+| `bass?: BassProvider` | — |
+| `rhythm?: RhythmProvider` | — |
+
+**使用的** [generatePhrase](generation.md#generatephrase)
+
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L17)
 
 ## projectOstfpMusicalSnapshot
 

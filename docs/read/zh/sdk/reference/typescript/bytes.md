@@ -46,7 +46,7 @@ ArtifactIdentity
 
 **使用的** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L26) · [操作约定](../../API_REFERENCE.md#identity-value)
+[声明](../../../../../../sdk/typescript/src/index.ts#L27) · [操作约定](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -78,7 +78,7 @@ ByteSequence
 
 **使用的** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L45) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/typescript/src/index.ts#L46) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Diagnostic
 
@@ -145,7 +145,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **返回值** `Promise<Readonly<ArtifactIdentity>>`
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L123) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[声明](../../../../../../sdk/typescript/src/index.ts#L124) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

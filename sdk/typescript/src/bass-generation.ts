@@ -75,15 +75,21 @@ export async function generateBass(source: Uint8Array, request: BassGenerationRe
   return candidateFrom(scope, choice);
 }
 
-/** Verify the candidate and return a separate Core with the selected Clip's Notes inserted. */
-export async function materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest,
+export async function verifyBassCandidate(source: Uint8Array, request: BassGenerationRequest,
   candidate: BassCandidate, maxByteLength: number) {
   const identity = candidate?.context?.baseIdentity;
   if (!identity) throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Bass generation.");
   const scope = await prepare(source, request, maxByteLength, identity);
   const expected = candidateFrom(scope, candidate.provider);
   if (!equalJson(candidate, expected)) throw new SdkError("SDK.INVALID_STRUCTURE", "Bass candidate exceeds its authorized change.");
-  const output = appendValidatedArrayMembers(scope.input, ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"],
-    expected.notes, maxByteLength);
-  return Object.freeze({original: scope.original, output, inspection: inspectEditionCore(output), candidate: expected});
+  const path = ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"];
+  return {original: scope.original, input: scope.input, path, candidate: expected};
+}
+
+/** Verify the candidate and return a separate Core with the selected Clip's Notes inserted. */
+export async function materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest,
+  candidate: BassCandidate, maxByteLength: number) {
+  const edit = await verifyBassCandidate(source, request, candidate, maxByteLength);
+  const output = appendValidatedArrayMembers(edit.input, edit.path, edit.candidate.notes, maxByteLength);
+  return Object.freeze({original: edit.original, output, inspection: inspectEditionCore(output), candidate: edit.candidate});
 }

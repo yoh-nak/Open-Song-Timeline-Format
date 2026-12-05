@@ -139,6 +139,8 @@ TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内�
 
 两个 SDK 重读组合样例，在 Source Tick 1920 处开始读取 4 个主旋律音符、3 个贝斯音符和 12 个鼓点。Core Validator 接受了输入与结果。此设计复用各声部验证，并增加共同标识和原子输出。实现成本中等。写入 OSTFP 和外部传输留待后续。 [乐句 Core 输入](../examples/sdk/phrase-clips.ostf)
 
+TypeScript／JavaScript 与 Python 现可生成并将三个候选应用到同一个 Core。两个示例输出的 2,891 字节完全一致。测试覆盖拒绝无效声部、过期输入和超出输出限制的情况。
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

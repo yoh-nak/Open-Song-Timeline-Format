@@ -14,6 +14,7 @@ from ostf_sdk import (ArtifactIdentity, BassGenerationRequest, BassProviderResul
                       materialize_melody_candidate, materialize_ostfp_harmony_candidate,
                       materialize_ostfp_melody_candidate, open_project,
                       RhythmGenerationRequest, RhythmHit, RhythmProviderResult, generate_rhythm, materialize_rhythm_candidate,
+                      PhraseGenerationRequest, PhraseProviders, generate_phrase, materialize_phrase_candidate,
                       package_score, read_core_note_window)
 
 
@@ -27,6 +28,70 @@ BASS = json.loads((ROOT / "sdk/fixtures/bass-generation.json").read_bytes())
 BASS_SOURCE = (ROOT / BASS["score"]).read_bytes()
 RHYTHM = json.loads((ROOT / "sdk/fixtures/rhythm-generation.json").read_bytes())
 RHYTHM_SOURCE = (ROOT / RHYTHM["score"]).read_bytes()
+PHRASE = json.loads((ROOT / "sdk/fixtures/phrase-generation.json").read_bytes())
+PHRASE_SOURCE = (ROOT / PHRASE["score"]).read_bytes()
+
+
+class PhraseGenerationTests(unittest.TestCase):
+    def setUp(self):
+        value = PHRASE["request"]
+        melody, bass, rhythm = (value[key] for key in ("melody", "bass", "rhythm"))
+        self.request = PhraseGenerationRequest(
+            value["id"],
+            MelodyGenerationRequest(melody["id"], melody["trackId"], melody["clipId"], melody["startTick"], melody["rootPitch"]),
+            BassGenerationRequest(bass["id"], bass["trackId"], bass["clipId"], bass["startTick"], bass["rootPitch"]),
+            RhythmGenerationRequest(rhythm["id"], rhythm["trackId"], rhythm["clipId"], rhythm["startTick"], rhythm["kitId"],
+                                    rhythm["kickSlotId"], rhythm["snareSlotId"], rhythm["hatSlotId"]),
+        )
+
+    def test_materialize_exact_phrase_from_one_original(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-phrase")
+        self.assertEqual(claim["actions"], ("generate",))
+        candidate = generate_phrase(PHRASE_SOURCE, self.request, CAP)
+        for part, start in zip((candidate.melody, candidate.bass, candidate.rhythm), PHRASE["clipStarts"], strict=True):
+            self.assertEqual(part.context.base_identity, candidate.base_identity)
+            self.assertEqual(part.notes[0].start, start)
+        result = materialize_phrase_candidate(PHRASE_SOURCE, self.request, candidate, CAP)
+        expected = PHRASE["materializedCore"]
+        self.assertEqual(result.output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        self.assertEqual(result.original.copy_bytes(), PHRASE_SOURCE)
+        for part, count in zip((self.request.melody, self.request.bass, self.request.rhythm), PHRASE["counts"], strict=True):
+            notes = read_core_note_window(result.output.copy_bytes(), 1920, 3840, CAP, 100,
+                                          track_id=part.track_id, clip_id=part.clip_id)
+            self.assertEqual(len(notes), count)
+            self.assertEqual(notes[0].start_tick, 1920)
+
+    def test_provider_snapshot_and_atomic_rejection(self):
+        mutable = bytearray(PHRASE_SOURCE)
+        ranges = []
+        changed_request = replace(self.request, rhythm=replace(self.request.rhythm, protected_ranges=ranges))
+
+        def choose(_):
+            mutable[:] = b"broken"
+            ranges.append((1920, 3840))
+            return MelodyProviderResult("org.example.phrase", "1", (0, 1, 2, 1))
+
+        candidate = generate_phrase(mutable, changed_request, CAP, PhraseProviders(melody=choose))
+        outcome = materialize_phrase_candidate(PHRASE_SOURCE, self.request, candidate, CAP)
+        expected = PHRASE["materializedCore"]
+        self.assertEqual(outcome.output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        invalid = replace(candidate, rhythm=replace(candidate.rhythm, notes=candidate.rhythm.notes[1:]))
+        for invoke, args, code in (
+            (materialize_phrase_candidate, (PHRASE_SOURCE, self.request, invalid, CAP), "SDK.INVALID_STRUCTURE"),
+            (materialize_phrase_candidate, (PHRASE_SOURCE+b" ", self.request, candidate, CAP), "SDK.STALE_ARTIFACT"),
+            (materialize_phrase_candidate, (PHRASE_SOURCE, self.request, candidate, expected["byteLength"]-1), "SDK.RESOURCE_LIMIT"),
+            (generate_phrase, (PHRASE_SOURCE, replace(self.request, bass=replace(self.request.bass, track_id="lead")), CAP),
+             "SDK.INVALID_ARGUMENT"),
+            (generate_phrase, (PHRASE_SOURCE, replace(self.request, bass=replace(self.request.bass, id=self.request.melody.id)), CAP),
+             "SDK.INVALID_ARGUMENT"),
+            (generate_phrase, (PHRASE_SOURCE, replace(self.request, rhythm=replace(self.request.rhythm, start_tick=0)), CAP),
+             "SDK.INVALID_ARGUMENT"),
+        ):
+            with self.assertRaises(SdkError) as error:
+                invoke(*args)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        self.assertEqual(PHRASE_SOURCE, (ROOT / PHRASE["score"]).read_bytes())
 
 
 class RhythmGenerationTests(unittest.TestCase):

@@ -139,6 +139,8 @@ Primero se verifica cada candidato contra el Core original. Luego se reúnen sol
 
 Ambos SDK leyeron 4 notas de melodía, 3 de bajo y 12 golpes desde Source Tick 1920. El validador de Core aceptó la entrada y el ejemplo combinado. Se reutilizan las comprobaciones individuales y se añade un resultado atómico. Coste medio. La incorporación a OSTFP y el transporte externo quedan pendientes. [Entrada Core de frase](../examples/sdk/phrase-clips.ostf)
 
+TypeScript/JavaScript y Python ya generan y aplican los tres candidatos en un Core. Los ejemplos producen los mismos 2.891 bytes. Las pruebas cubren una parte inválida, una entrada obsoleta y el límite de tamaño del resultado.
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

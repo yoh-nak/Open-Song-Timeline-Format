@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Melody・Bass・Rhythmを一つのフレーズに反映する
+
+developの37097efaから、同じCoreと同じ小節に結び付く3つの候補を一括で生成・照合するPhrase APIを加えた。実行例はリード4音、ベース3音、ドラム12打を別々のクリップに追加し、両SDKの出力2,891バイトは完全一致した。Core Validatorの診断は0件。外部Providerの実行中に呼び出し側が入力を変えた場合も、処理は取り込んだ元データで続く。古い入力、改変パート、重複トラックとID、異なる小節、容量超過は適用全体で拒否した。Windowsの全SDK試験はJavaScript 110件、Python 97件が通過。 [4言語のPhrase APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+Phraseは単体Coreの3クリップを対象にする。次は独立Portable DSPで、指定フレームの発音と消音を処理する単音の楽器用プリミティブを実装する。正式リリースは保留。
+
 ## 同じ小節に3パートを配置できることを確認する
 
 developの6d3a4271から、Melody・Bass・Rhythmを同じ元Coreと4/4の小節に結び付けるPhraseの設計を4言語で記録した。既存APIから作った3候補を選択クリップに組み合わせた作例では、両SDKがリード4音、ベース3音、ドラム12打をSource Tick 1920から読み取った。入力と2,891バイトの作例はCore Validatorの診断0件。クリップ内の最初のTickは240・480・480で、曲全体での開始位置は一致する。 [3パートの位置と入力](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)

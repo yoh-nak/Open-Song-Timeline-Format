@@ -133,8 +133,7 @@ export async function generateRhythm(source: Uint8Array, request: RhythmGenerati
   return candidateFrom(scope, choice);
 }
 
-/** Verify the Rhythm candidate and return a separate Core with its selected Clip edited. */
-export async function materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
+export async function verifyRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
   candidate: RhythmCandidate, maxByteLength: number) {
   const identity = candidate?.context?.baseIdentity;
   if (!identity) throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Rhythm generation.");
@@ -142,6 +141,13 @@ export async function materializeRhythmCandidate(source: Uint8Array, request: Rh
   const expected = candidateFrom(scope, candidate.provider);
   if (!equalJson(candidate, expected)) throw new SdkError("SDK.INVALID_STRUCTURE", "Rhythm candidate exceeds its authorized change.");
   const path = ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"];
-  const output = appendValidatedArrayMembers(scope.input, path, expected.notes, maxByteLength);
-  return Object.freeze({original: scope.original, output, inspection: inspectEditionCore(output), candidate: expected});
+  return {original: scope.original, input: scope.input, path, candidate: expected};
+}
+
+/** Verify the Rhythm candidate and return a separate Core with its selected Clip edited. */
+export async function materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
+  candidate: RhythmCandidate, maxByteLength: number) {
+  const edit = await verifyRhythmCandidate(source, request, candidate, maxByteLength);
+  const output = appendValidatedArrayMembers(edit.input, edit.path, edit.candidate.notes, maxByteLength);
+  return Object.freeze({original: edit.original, output, inspection: inspectEditionCore(output), candidate: edit.candidate});
 }

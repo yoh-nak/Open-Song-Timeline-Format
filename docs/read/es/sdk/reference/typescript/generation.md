@@ -43,6 +43,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [generateBass](#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generatePhrase](#generatephrase) | Proponer tres partes juntas en un compás | Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original. |
 | [generateRhythm](#generaterhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
@@ -72,6 +73,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [materializeBassCandidate](#materializebasscandidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materializeMelodyCandidate](#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [materializePhraseCandidate](#materializephrasecandidate) | Aplicar tres partes revisadas al Score en una sola edición | Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips. |
 | [materializeRhythmCandidate](#materializerhythmcandidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyGeneratedNote](#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -79,6 +81,9 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [MelodyGenerationRequest](#melodygenerationrequest) | Quiero indicar el clip, la posición y el registro de la melodía | Pasa pista, clip, compás, fundamental MIDI, velocidad opcional y rangos protegidos. |
 | [MelodyProvider](#melodyprovider) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
 | [MelodyProviderResult](#melodyproviderresult) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
+| [PhraseCandidate](#phrasecandidate) | Comparar las tres propuestas antes de aplicarlas | Consulta la identidad del Core original y el candidato de cada parte. |
+| [PhraseGenerationRequest](#phrasegenerationrequest) | Elegir los tres destinos de generación en el mismo compás | Combina las solicitudes de melodía, bajo y ritmo en pistas distintas. |
+| [PhraseProviders](#phraseproviders) | Cambiar el generador de una sola parte | Proporciona un proveedor para la parte elegida y usa los integrados para las demás. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [readDraftAdoption](#readdraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
@@ -779,6 +784,28 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 [Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L13)
 
+## generatePhrase
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatephrase) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generatephrase) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatephrase)
+
+**Cuándo usarla**　Proponer tres partes juntas en un compás.
+
+**Qué se obtiene**　Recibe candidatos de melodía, bajo y ritmo vinculados al mismo Core original.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Genera candidatos de melodía, bajo y ritmo en el mismo compás escrito.
+
+~~~typescript
+generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLength: number, providers?: PhraseProviders): Promise<PhraseCandidate>
+~~~
+
+**Llamada** `await generatePhrase(source, request, maxByteLength, providers)`
+
+**Devuelve** `Promise<PhraseCandidate>`
+
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L15)
+
 ## generateRhythm
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#generaterhythm) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generaterhythm) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generaterhythm)
@@ -1418,7 +1445,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L8)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L90) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 
@@ -1462,7 +1489,29 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L241) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L254) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializePhraseCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializephrasecandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializephrasecandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializephrasecandidate)
+
+**Cuándo usarla**　Aplicar tres partes revisadas al Score en una sola edición.
+
+**Qué se obtiene**　Verifica las tres partes con los mismos bytes originales y recibe otro Core con notas en los tres clips.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica los tres candidatos contra el Core original y devuelve un Core combinado.
+
+~~~typescript
+materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest, candidate: PhraseCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>
+~~~
+
+**Llamada** `await materializePhraseCandidate(source, request, candidate, maxByteLength)`
+
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
+
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L16)
 
 ## materializeRhythmCandidate
 
@@ -1484,7 +1533,7 @@ materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L137) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L148) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## MelodyCandidate
 
@@ -1638,6 +1687,87 @@ MelodyProviderResult
 | `pitchIndices: readonly number[]` | Un índice de chordPitches por pulso. |
 
 [Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
+
+## PhraseCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phrasecandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phrasecandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#phrasecandidate)
+
+**Cuándo usarla**　Comparar las tres propuestas antes de aplicarlas.
+
+**Qué se obtiene**　Consulta la identidad del Core original y el candidato de cada parte.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+PhraseCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `requestId: string` | — |
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `melody: MelodyCandidate` | — |
+| `bass: BassCandidate` | — |
+| `rhythm: RhythmCandidate` | — |
+
+**Usado por** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L23)
+
+## PhraseGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phrasegenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phrasegenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#phrasegenerationrequest)
+
+**Cuándo usarla**　Elegir los tres destinos de generación en el mismo compás.
+
+**Qué se obtiene**　Combina las solicitudes de melodía, bajo y ritmo en pistas distintas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+PhraseGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `melody: MelodyGenerationRequest` | — |
+| `bass: BassGenerationRequest` | — |
+| `rhythm: RhythmGenerationRequest` | — |
+
+**Usado por** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L10)
+
+## PhraseProviders
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#phraseproviders) · [JA](../../../../ja/sdk/reference/typescript/generation.md#phraseproviders) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#phraseproviders)
+
+**Cuándo usarla**　Cambiar el generador de una sola parte.
+
+**Qué se obtiene**　Proporciona un proveedor para la parte elegida y usa los integrados para las demás.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+PhraseProviders
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `melody?: MelodyProvider` | — |
+| `bass?: BassProvider` | — |
+| `rhythm?: RhythmProvider` | — |
+
+**Usado por** [generatePhrase](generation.md#generatephrase)
+
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L17)
 
 ## projectOstfpMusicalSnapshot
 

@@ -17,6 +17,7 @@ export { generateBass, materializeBassCandidate, type BassCandidate, type BassGe
   type BassGenerationRequest, type BassProvider, type BassProviderResult } from "./bass-generation.js";
 export { generateRhythm, materializeRhythmCandidate, type RhythmCandidate, type RhythmGeneratedNote, type RhythmGenerationContext,
   type RhythmGenerationRequest, type RhythmHit, type RhythmProvider, type RhythmProviderResult } from "./rhythm-generation.js";
+export { generatePhrase, materializePhraseCandidate, type PhraseCandidate, type PhraseGenerationRequest, type PhraseProviders } from "./phrase-generation.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

@@ -253,9 +253,7 @@ def generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_le
     return _candidate_from(request, context, note_ids, choices)
 
 
-def materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate,
-                                 max_byte_length: int) -> MelodyCoreOutput:
-    """Recheck the candidate and return a separate Core with only the scoped Notes inserted."""
+def _verify_melody_candidate(source, request, candidate, max_byte_length):
     if (not isinstance(candidate, MelodyCandidate) or not isinstance(candidate.context, MelodyGenerationContext)
             or not isinstance(candidate.context.base_identity, ArtifactIdentity)):
         raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Melody generation.")
@@ -263,6 +261,13 @@ def materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest
     expected = _candidate_from(request, context, note_ids, candidate.provider)
     if candidate != expected or json.dumps(asdict(candidate)) != json.dumps(asdict(expected)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Melody candidate exceeds its authorized change.")
+    return original, path, expected
+
+
+def materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate,
+                                 max_byte_length: int) -> MelodyCoreOutput:
+    """Recheck the candidate and return a separate Core with only the scoped Notes inserted."""
+    original, path, expected = _verify_melody_candidate(source, request, candidate, max_byte_length)
     output = _append_validated_array_members(original.copy_bytes(), path, tuple(note.as_dict() for note in expected.notes),
                                              max_byte_length)
     return MelodyCoreOutput(original, output, _inspect_edition_core(output), expected)

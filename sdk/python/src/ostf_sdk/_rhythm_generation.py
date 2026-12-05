@@ -159,9 +159,7 @@ def generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_le
     return _candidate_from(request, scope, context, choice)
 
 
-def materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate,
-                                 max_byte_length: int) -> RhythmCoreOutput:
-    """Verify the Rhythm candidate and return a separate Core with its selected Clip edited."""
+def _verify_rhythm_candidate(source, request, candidate, max_byte_length):
     if (not isinstance(candidate, RhythmCandidate) or not isinstance(candidate.context, RhythmGenerationContext)
             or not isinstance(candidate.context.base_identity, ArtifactIdentity)):
         raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Rhythm generation.")
@@ -169,6 +167,13 @@ def materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest
     expected = _candidate_from(request, scope, context, candidate.provider)
     if candidate != expected or json.dumps(asdict(candidate)) != json.dumps(asdict(expected)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Rhythm candidate exceeds its authorized change.")
-    output = _append_validated_array_members(scope.original.copy_bytes(), scope.path,
+    return scope.original, scope.path, expected
+
+
+def materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate,
+                                 max_byte_length: int) -> RhythmCoreOutput:
+    """Verify the Rhythm candidate and return a separate Core with its selected Clip edited."""
+    original, path, expected = _verify_rhythm_candidate(source, request, candidate, max_byte_length)
+    output = _append_validated_array_members(original.copy_bytes(), path,
                                              tuple(note.as_dict() for note in expected.notes), max_byte_length)
-    return RhythmCoreOutput(scope.original, output, _inspect_edition_core(output), expected)
+    return RhythmCoreOutput(original, output, _inspect_edition_core(output), expected)

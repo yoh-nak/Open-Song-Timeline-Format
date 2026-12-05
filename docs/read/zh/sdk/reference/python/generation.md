@@ -55,6 +55,7 @@
 | [generate_bass](#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generate_phrase](#generate_phrase) | 在同一小节中提议三个声部 | 获取绑定到同一原始 Core 的旋律、贝斯与节奏候选。 |
 | [generate_rhythm](#generate_rhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -104,6 +105,7 @@
 | [materialize_bass_candidate](#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [materialize_phrase_candidate](#materialize_phrase_candidate) | 在一次编辑中将三个已审阅声部应用到 Score | 基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。 |
 | [materialize_rhythm_candidate](#materialize_rhythm_candidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyCoreOutput](#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
@@ -113,6 +115,10 @@
 | [MelodyProvider](#melodyprovider) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
 | [MelodyProviderResult](#melodyproviderresult) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
+| [PhraseCandidate](#phrasecandidate) | 应用前比较三个候选 | 查看原始 Core 标识和各声部候选。 |
+| [PhraseCoreOutput](#phrasecoreoutput) | 检查原始数据和合并编辑后的 Core | 获取待保存的 Core、原始输入、检查结果和已核对的乐句。 |
+| [PhraseGenerationRequest](#phrasegenerationrequest) | 为同一小节选择三个生成目标 | 合并不同轨道上的旋律、贝斯与节奏请求。 |
+| [PhraseProviders](#phraseproviders) | 仅替换一个声部的生成器 | 只为所选声部提供 Provider，其他声部使用内置生成器。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [read_draft_adoption](#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [read_generation_provider_submission](#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
@@ -1160,6 +1166,28 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 **返回值** `MelodyCandidate`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_phrase
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_phrase) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_phrase) · [ES](../../../../es/sdk/reference/python/generation.md#generate_phrase)
+
+**使用场景**　在同一小节中提议三个声部。
+
+**可以获得什么**　获取绑定到同一原始 Core 的旋律、贝斯与节奏候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在同一现有小节中生成旋律、贝斯和节奏候选。
+
+~~~python
+generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length: int, providers: PhraseProviders | None=None) -> PhraseCandidate
+~~~
+
+**调用方式** `generate_phrase(source, request, max_byte_length, providers)`
+
+**返回值** `PhraseCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L14)
 
 ## generate_rhythm
 
@@ -2355,7 +2383,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **返回值** `BassCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L117) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L9)
 
 ## materialize_harmony_candidate
 
@@ -2399,7 +2427,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_phrase_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_phrase_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_phrase_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_phrase_candidate)
+
+**使用场景**　在一次编辑中将三个已审阅声部应用到 Score。
+
+**可以获得什么**　基于同一原始字节核对三个声部，获取包含三个选定片段音符的独立 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+基于原始 Core 验证三个候选，然后返回一个合并后的 Core。
+
+~~~python
+materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, candidate: PhraseCandidate, max_byte_length: int) -> PhraseCoreOutput
+~~~
+
+**调用方式** `materialize_phrase_candidate(source, request, candidate, max_byte_length)`
+
+**返回值** `PhraseCoreOutput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L15)
 
 ## materialize_rhythm_candidate
 
@@ -2421,7 +2471,7 @@ materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, ca
 
 **返回值** `RhythmCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L9)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L173) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2629,6 +2679,114 @@ MusicalSnapshotProjection
 **使用的** [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_musical_snapshot.py#L11)
+
+## PhraseCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasecandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasecandidate) · [ES](../../../../es/sdk/reference/python/generation.md#phrasecandidate)
+
+**使用场景**　应用前比较三个候选。
+
+**可以获得什么**　查看原始 Core 标识和各声部候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+PhraseCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `request_id: str` | — |
+| `base_identity: ArtifactIdentity` | — |
+| `melody: MelodyCandidate` | — |
+| `bass: BassCandidate` | — |
+| `rhythm: RhythmCandidate` | — |
+
+**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L33)
+
+## PhraseCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasecoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasecoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#phrasecoreoutput)
+
+**使用场景**　检查原始数据和合并编辑后的 Core。
+
+**可以获得什么**　获取待保存的 Core、原始输入、检查结果和已核对的乐句。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+PhraseCoreOutput
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: PhraseCandidate` | — |
+
+**使用的** [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L42)
+
+## PhraseGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#phrasegenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#phrasegenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#phrasegenerationrequest)
+
+**使用场景**　为同一小节选择三个生成目标。
+
+**可以获得什么**　合并不同轨道上的旋律、贝斯与节奏请求。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+PhraseGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `melody: MelodyGenerationRequest` | — |
+| `bass: BassGenerationRequest` | — |
+| `rhythm: RhythmGenerationRequest` | — |
+
+**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18)
+
+## PhraseProviders
+
+[EN](../../../../en/sdk/reference/python/generation.md#phraseproviders) · [JA](../../../../ja/sdk/reference/python/generation.md#phraseproviders) · [ES](../../../../es/sdk/reference/python/generation.md#phraseproviders)
+
+**使用场景**　仅替换一个声部的生成器。
+
+**可以获得什么**　只为所选声部提供 Provider，其他声部使用内置生成器。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+PhraseProviders
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `melody: MelodyProvider \| None` | — |
+| `bass: BassProvider \| None` | — |
+| `rhythm: RhythmProvider \| None` | — |
+
+**使用的** [generate_phrase](generation.md#generate_phrase)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L26)
 
 ## project_ostfp_musical_snapshot
 

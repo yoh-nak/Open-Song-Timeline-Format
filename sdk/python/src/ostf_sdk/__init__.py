@@ -392,6 +392,11 @@ __all__.extend((
     "RhythmCandidate", "RhythmCoreOutput", "RhythmGeneratedNote", "RhythmGenerationContext", "RhythmGenerationRequest",
     "RhythmHit", "RhythmProvider", "RhythmProviderResult", "generate_rhythm", "materialize_rhythm_candidate",
 ))
+from ._phrase_generation import (
+    PhraseCandidate, PhraseCoreOutput, PhraseGenerationRequest, PhraseProviders, generate_phrase, materialize_phrase_candidate,
+)
+__all__.extend(("PhraseCandidate", "PhraseCoreOutput", "PhraseGenerationRequest", "PhraseProviders", "generate_phrase",
+                "materialize_phrase_candidate"))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]

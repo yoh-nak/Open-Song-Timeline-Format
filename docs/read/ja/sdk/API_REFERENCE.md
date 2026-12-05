@@ -113,6 +113,14 @@ flowchart LR
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
 
+<a id="generate-and-apply-one-three-part-phrase"></a>
+
+## 3パートのフレーズを一括で生成・適用する
+
+`generatePhrase` または `generate_phrase` に、同じ小節の異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
+
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [3パートの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

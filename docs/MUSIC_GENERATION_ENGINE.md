@@ -145,6 +145,8 @@ The apply operation first checks each candidate against the original Core. It th
 
 Both SDKs reopened the assembled witness and read 4 lead notes, 3 bass notes and 12 drum notes from Source Tick 1920. The Core Validator accepted both files. The design reuses the individual rules and adds a shared identity and atomic output. Estimated implementation cost is medium. OSTFP adoption and transport to an external provider are later work. [Phrase Core input](../examples/sdk/phrase-clips.ostf)
 
+TypeScript/JavaScript and Python can now generate and apply the three candidates in one Core. The examples produce the same 2,891 bytes. The tests cover a rejected part, stale input and a byte-limit failure after the parts have been checked.
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

@@ -113,6 +113,14 @@ Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un
 
 [JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Patrón y entrada de ritmo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
 
+<a id="generate-and-apply-one-three-part-phrase"></a>
+
+## Generar y aplicar una frase de tres partes
+
+Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
+
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Temporización y entrada](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

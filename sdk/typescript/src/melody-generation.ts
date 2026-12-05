@@ -237,8 +237,7 @@ export async function generateMelody(source: Uint8Array, request: MelodyGenerati
   return candidateFrom(scope, choices);
 }
 
-/** Recheck the candidate and return a separate Core with only the scoped Notes inserted. */
-export async function materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
+export async function verifyMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
   candidate: MelodyCandidate, maxByteLength: number) {
   const identity = candidate?.context?.baseIdentity;
   if (!identity) {
@@ -248,6 +247,13 @@ export async function materializeMelodyCandidate(source: Uint8Array, request: Me
   const expected = candidateFrom(scope, candidate.provider);
   if (!equalJson(candidate, expected)) throw new SdkError("SDK.INVALID_STRUCTURE", "Melody candidate exceeds its authorized change.");
   const path = ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"];
-  const output = appendValidatedArrayMembers(scope.input, path, expected.notes, maxByteLength);
-  return Object.freeze({original: scope.original, output, inspection: inspectEditionCore(output), candidate: expected});
+  return {original: scope.original, input: scope.input, path, candidate: expected};
+}
+
+/** Recheck the candidate and return a separate Core with only the scoped Notes inserted. */
+export async function materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
+  candidate: MelodyCandidate, maxByteLength: number) {
+  const edit = await verifyMelodyCandidate(source, request, candidate, maxByteLength);
+  const output = appendValidatedArrayMembers(edit.input, edit.path, edit.candidate.notes, maxByteLength);
+  return Object.freeze({original: edit.original, output, inspection: inspectEditionCore(output), candidate: edit.candidate});
 }
