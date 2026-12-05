@@ -181,6 +181,8 @@ Undo uses the same receipt check when its save response is lost. A separate proc
 
 If another writer saves a newer checkpoint before the lost response is recovered, the old receipt remains historical. The host preserves the newer ZIP, sends no notice for the superseded revision, restores the prior live state, and asks to reopen the project before another edit.
 
+The verifier reopens the latest SQLite checkpoint in a fresh native plug-in process and starts a new Project Sync instance. The new instance starts at view revision 1 while retaining storage revision 8 as its save baseline. Old-instance requests are rejected. Apply and Undo publish view revisions 2 and 3 and save storage revisions 9 and 10. Undo restores the reopened ZIP exactly.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

@@ -191,6 +191,8 @@ Deshacer usa la misma recuperación. Un proceso nuevo puede recuperar la revisi�
 
 Si otro guardado sucede al resultado recuperado, se conserva el ZIP más reciente. El host no notifica la revisión anterior y pide reabrir el proyecto antes de editarlo.
 
+La reapertura carga el estado nativo en un nuevo proceso e inicia otra instancia de Project Sync. La revisión de vista comienza en 1 y los guardados continúan desde la última revisión de SQLite. Las propuestas de la instancia anterior se rechazan.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

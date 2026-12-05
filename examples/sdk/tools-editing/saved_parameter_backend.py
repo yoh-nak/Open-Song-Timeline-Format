@@ -4,19 +4,20 @@ from sqlite3 import Error as SqliteError
 
 from native_plugin_state_package import NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
-from ostf_sdk import SdkError
+from ostf_sdk import ProjectSyncHost, SdkError
 
 
 class SavedParameterBackend:
     """A serialized reference adapter for one device in an open project."""
 
-    def __init__(self, native, store, sync, project_views):
+    def __init__(self, native, store, sync, project_views, *, storage_revision=1):
         self.format = native.format
         self.plugin_id = native.plugin_id
         self._native = native
         self._store = store
         self._sync = sync
         self._project_views = project_views
+        self._revision_offset = storage_revision - sync.project_revision
         self._undo = None
         self._reopen_required = False
 
@@ -27,27 +28,58 @@ class SavedParameterBackend:
     def requires_reopen(self):
         return self._reopen_required
 
-    def _device_state(self, archive):
+    @classmethod
+    def reopen(cls, native, store, instance_id, project_views):
+        """Open the latest stored project under a fresh Project Sync instance ID."""
+        checkpoint = store.read(PROJECT)
+        require(checkpoint is not None, "no saved parameter checkpoint to reopen")
+        archive = checkpoint.bytes.copy_bytes()
+        state = cls._device_state(archive, native)
+        require(state is not None, "the saved checkpoint does not identify one matching native device")
+        previous = native.capture_state()
+        try:
+            cls._restore_native(native, state.data)
+            sync = ProjectSyncHost(instance_id, project_views(archive, state, cls._native_value(native)))
+            current = store.read(PROJECT)
+            require(current is not None and current.revision == checkpoint.revision
+                    and current.bytes.identify() == checkpoint.bytes.identify(),
+                    "saved parameter checkpoint changed during reopen")
+        except Exception:
+            cls._restore_native(native, previous)
+            raise
+        return cls(native, store, sync, project_views, storage_revision=int(checkpoint.revision)), sync
+
+    @staticmethod
+    def _device_state(archive, native):
         matching = [state for state in read_states(archive)
-                    if (state.format, state.plugin_id) == (self.format, self.plugin_id)]
+                    if (state.format, state.plugin_id) == (native.format, native.plugin_id)]
         return matching[0] if len(matching) == 1 else None
 
     def _current(self):
         checkpoint = self._store.read(PROJECT)
-        if checkpoint is None or int(checkpoint.revision) != self._sync.project_revision:
+        if checkpoint is None or int(checkpoint.revision) != self._sync.project_revision + self._revision_offset:
             return None, None
-        state = self._device_state(checkpoint.bytes.copy_bytes())
+        state = self._device_state(checkpoint.bytes.copy_bytes(), self._native)
         if state is None or state.data != self._native.capture_state():
             return None, None
         return checkpoint, state.data
 
     def _restore(self, state):
-        require(self._native.restore_state(state) and self._native.capture_state() == state,
+        self._restore_native(self._native, state)
+
+    @staticmethod
+    def _restore_native(native, state):
+        require(native.restore_state(state) and native.capture_state() == state,
                 "native state could not be rolled back")
 
+    @staticmethod
+    def _native_value(native):
+        return next(p["value"] for p in native.snapshot()["parameters"] if p["id"] == native.parameter_id)
+
     def _publish(self, previous, views):
-        revision = self._sync.publish_committed(int(previous), views)
-        require(revision == int(previous) + 1, "published revision differs from the saved checkpoint")
+        revision = int(previous) - self._revision_offset
+        published = self._sync.publish_committed(revision, views)
+        require(published == revision + 1, "published revision differs from the saved checkpoint")
 
     def reconcile_checkpoint(self, expected_revision):
         """Reload and publish one externally committed successor."""
@@ -56,26 +88,26 @@ class SavedParameterBackend:
         checkpoint = self._store.read(PROJECT)
         if checkpoint is None or self._sync.project_revision != expected_revision:
             return {"status": "stale"}
-        revision = int(checkpoint.revision)
+        revision = int(checkpoint.revision) - self._revision_offset
         if revision == expected_revision:
             return {"status": "unchanged", "revision": revision}
         if revision != expected_revision + 1:
             return {"status": "reopen-required"}
         archive = checkpoint.bytes.copy_bytes()
-        state = self._device_state(archive)
+        state = self._device_state(archive, self._native)
         if state is None:
             return {"status": "unsupported"}
         previous = self._native.capture_state()
         try:
             self._restore(state.data)
-            value = next(p["value"] for p in self.snapshot()["parameters"] if p["id"] == self._native.parameter_id)
+            value = self._native_value(self._native)
             views = self._project_views(archive, state, value)
             current = self._store.read(PROJECT)
             if (current is None or current.revision != checkpoint.revision
                     or current.bytes.identify() != checkpoint.bytes.identify()):
                 self._restore(previous)
                 return {"status": "stale"}
-            self._publish(expected_revision, views)
+            self._publish(expected_revision + self._revision_offset, views)
         except Exception:
             self._restore(previous)
             raise

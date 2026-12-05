@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 最新の保存から新しい実プラグインを開き直す
+
+developのb48cfdd3から、保存済みOSTFPをサウンド処理の新しいインスタンスに読み込み、保存の改訂を保ったまま別のProject Syncセッションを開始できるようにした。Windowsの新しい実VST3・CLAPプロセスはSQLiteの改訂8を復元し、古いセッションの提案を拒否した。新規編集とUndoはSQLiteの改訂9・10に保存され、同期側には新しいインスタンスの改訂2・3を通知した。Undoは開き直した時点のZIPと実機状態をそのまま復元した。次はこの保存・再オープンの同期履歴をJavaScript側でも再生して照合する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 応答の回収より後続の保存が先だった場合に最新のZIPを保つ
 
 developの7ab4bc7aから、実VST3・CLAPのApplyで改訂7を保存したあと、元の応答を返す前に別Nodeプロセスで改訂8を保存した。改訂7の記録はSQLiteから照合できたが、古い通知を出さず、最新のZIPと直前の音声を保った。プレビューと適用は再オープンを求め、以前の確定結果は引き続き取得できた。次は実際に最新の保存から新しいセッションを開き、古い要求を拒否して新しい編集とUndoを確かめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

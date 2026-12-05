@@ -22,7 +22,7 @@ def witness(state):
     return f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}"
 
 
-def check_saved_edit(native, database, initial, rival_state, winning_device):
+def check_saved_edit(native, database, initial, rival_state, winning_device, native_paths):
     archive = build_package(initial)
     observed = {witness(state): 25 for state in initial}
     sync = ProjectSyncHost("saved-gain", _views(archive, observed))
@@ -235,6 +235,36 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         require(clean_backend.reconcile_checkpoint(6) == {"status": "reopen-required"},
                 "the typed reload accepted a gap without reopening")
 
+        previous_subscription = watcher.snapshot.subscription_id
+        sync.close()
+        watcher.disconnect()
+        require(editor.catalog() is None, "closing the old session left its parameter catalog open")
+        with open_native(native_paths, clap=native.format == "clap") as reopened:
+            instance_id = "reopened-saved-gain"
+            backend, sync = SavedParameterBackend.reopen(reopened, store, instance_id, project_views)
+            host = ReferenceParameterHost(instance_id, "device", backend, lambda access, key: key == reopened.parameter_id)
+            editor = ParameterAttachment(sync, host, "all", lambda access, key: True)
+            watcher = ProjectSyncClient(sync.subscribe("all"))
+            saved_device = next(state for state in initial if state.format == reopened.format)
+            catalog = editor.catalog()
+            require(watcher.snapshot.subscription_id != previous_subscription
+                    and watcher.snapshot.project_revision == catalog["projectRevision"] == 1
+                    and catalog["parameters"][0]["value"] == 25
+                    and reopened.capture_state() == saved_device.data,
+                    "reopening did not restore the latest device bytes under a fresh project scope")
+            require(editor.proposal(request, True, request_id="gain") == {"status": "wrong-target"},
+                    "the new session accepted a retired proposal or receipt")
+            saved_again = editor.proposal(wire(projectId=instance_id), True, request_id="gain")
+            require(saved_again == {"status": "applied", "revision": 2, "value": 50}
+                    and store.read(PROJECT).revision == "9", "reopened Apply did not advance the saved checkpoint")
+            refresh(2, 50)
+            require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}
+                    and reopened.capture_state() == saved_device.data
+                    and store.read(PROJECT).revision == "10"
+                    and store.read(PROJECT).bytes.copy_bytes() == archive,
+                    "reopened Undo did not restore the exact winning archive at the next storage revision")
+            refresh(3, 25)
+
 
 def main():
     parser = ArgumentParser(description=__doc__)
@@ -247,6 +277,7 @@ def main():
           open_native((args.vst3_host, args.vst3_module), clap=False) as vst3,
           open_native((args.clap_host, args.clap_module), clap=True) as clap):
         devices = (vst3, clap)
+        paths = ((args.vst3_host, args.vst3_module), (args.clap_host, args.clap_module))
         for device in devices:
             before = device.snapshot()["parameters"][0]["value"]
             require(device.compare_and_set(1, device.parameter_id, before, 25)["status"] == "applied",
@@ -262,14 +293,16 @@ def main():
                     "could not capture the winning value for the active device")
             winners.append(NativeState(device.format, device.plugin_id, device.capture_state()))
             require(device.restore_state(original.data), "could not restore the baseline after capture")
-        for device, competing, winning_device in zip(devices, reversed(changed), winners):
-            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing, winning_device)
+        for device, competing, winning_device, native_paths in zip(devices, reversed(changed), winners, paths):
+            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite",
+                             initial, competing, winning_device, native_paths)
             print(f"{device.format}: exact receipt recovered Apply after the save response was lost.")
             print(f"{device.format}: exact receipt recovered Undo after the save response was lost.")
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")
             print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
             print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")
             print(f"{device.format}: newer revision 8 stayed intact while historical Apply revision 7 required reopen.")
+            print(f"{device.format}: fresh native session reopened revision 8, then saved and undid at 9 and 10.")
 
 
 if __name__ == "__main__":

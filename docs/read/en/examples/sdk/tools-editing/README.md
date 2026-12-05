@@ -187,6 +187,8 @@ Undo uses the same recovery rule. A fresh process can retrieve the committed Und
 
 If a later save supersedes the recovered receipt, the reference preserves that newer ZIP and requires reopening before another edit. It sends no notice for the older revision.
 
+Reopening loads native state in a fresh plug-in process and starts a new Project Sync instance. Its view revision begins at 1 while saves continue from the latest SQLite revision. Old-instance proposals are rejected.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch
