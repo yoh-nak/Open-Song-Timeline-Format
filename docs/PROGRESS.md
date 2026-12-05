@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3のUndo後の通知と別プロセスからの再読込を確認する
+
+developの758197d4から、遅延通知とUndoの再試行、ベロシティー編集の分岐、別プロセスで開き直す手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3試験とPython・JavaScriptの相互読込を再実行した。改訂14を待つToolによる改訂13の拒否、ビュー不足時のUndo・Redoの再試行、開き直した後の購読とWAVの保持、別ホストが先に保存した場合の古い保存改訂の拒否を確認した。全30個のコード例は原文に一致し、編集ガイドの未登録翻訳は585件から528件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [遅延通知とUndo](read/ja/examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo) · [別プロセスで再オープン](read/ja/examples/sdk/tools-editing/README.md#open-the-saved-velocity-edit-in-a-new-process)
+
 ## 実VST3で保存・再読込・購読権限を照合する
 
 developのe54a18f9から、WindowsのVST3同期プローブと試験モジュールを現行ソースからビルドした。単体OSTFと音声付きOSTFPを実行し、JavaScriptとPythonの両方で保存データ、UndoによるZIPの復元、WAVと参照の保持、別プロセスでの再オープン、旧購読の通知と提案の拒否を確認した。最初の保存・再読込・権限検証の手順を4言語で再生成し、各言語の仕様ガイドにリンク先を補った。編集ガイドの未登録翻訳は639件から585件に減り、新しい参照リンク12件がすべて解決した。閲覧版全体では別ページの構造指摘230件が残る。前回のGitHub配布試験ではWindowsとmacOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [Windowsの同期検証手順](read/ja/examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)

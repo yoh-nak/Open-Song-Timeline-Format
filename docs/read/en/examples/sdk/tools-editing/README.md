@@ -581,6 +581,46 @@ After Undo restores the external checkpoint, the host attempts a change to an un
 
 The probe keeps the native attachments during the rejected switch and checks that the next edit and Undo each trigger one read of the authorized view.
 
+### Handle delayed notifications and retry Undo
+
+The probe also queues the edit notification until after Undo. The Tools request revision 14 once even when its scoped JSON matches revision 12 and ignore late edit notices.
+
+If the source responds with revision 13, the Tools keep the request pending at revision 14. This holds for both the previous edit data and the restored bytes returned with the older revision.
+
+The JavaScript and Python runs also deliver those replies directly to their SDK synchronization clients. Each client ignores a current reply from a different subscription and accepts its own current view once.
+
+The host also holds an uncommitted VST3 proposal across Edit and Undo. Even after the original ZIP bytes return, that proposal is stale. A separate request against the current revision yields the same payload and can be applied and saved on the existing grant.
+
+For the first attempt, the sample omits the sections view. The host keeps its existing views at revision 14 and emits no notice. Once the projector supplies all views, the same proposal commits once and can be saved and undone normally.
+
+The probe verifies no captures on the failed projection and one capture per Tool on the successful retry and Undo. The two Saves add no captures.
+
+The reference host also reads the subscribed views while the retry candidate is prepared. A second edit, Save, grant replacement and Undo are refused during the in-flight JavaScript handler or the reentrant Python handler. The first edit then commits normally.
+
+The same sample omits the sections view on the first Undo and Redo attempts. Once the projector returns all views, each action can be retried, and saving restores the exact corresponding OSTFP.
+
+The Windows probe checks that neither the failed transitions nor the Saves trigger reads. Successful retries at revisions 16 and 17, and the next Undo at revision 18, trigger one read for each active Tool.
+
+### Open the saved velocity edit in a new process
+
+The branch check attempts a new VST3 velocity edit after undoing the scale. An incomplete projection keeps the old scale Redo available. A fresh velocity edit from the same restored ZIP changes the note from 100 to 90, clears the previous Redo entry and saves with the WAV intact.
+
+The probe replays the branch with title and selected-note subscriptions. It checks one capture per committed revision and no extra captures when the edit fails, old Redo is rejected or the project is saved.
+
+Before the editor undoes the velocity change, `project-sync-reopen.mjs` opens the checkpoint in a separate Node process. It reports the note and title under fresh subscriptions, checks the bound WAV, and refuses the original session's notices and read requests. The reader leaves SQLite at the saved revision.
+
+With Python supplied, its independent reader opens the JavaScript save and the Node reader opens the Python save. The test checks the same views, identities and old-grant rejection both ways.
+
+The Windows probe attaches the two tools to the returned title and note views, then delivers old notices on both sides of the first new capture. Each new attachment reads once, at revision 1.
+
+Both reopened hosts then edit the title locally and report the updated views at revision 2. The Tools read each view once. The note stays at velocity 90, the WAV matches and SQLite retains the earlier saved checkpoint.
+
+The references also run the reopened host with a conditional writer. The original host then attempts to save its Undo against an older storage revision. The write fails, and another process reads the title, note and WAV from the reopened host's saved package.
+
+After reviewing and discarding that local Undo, the original host adopts the winning checkpoint and its storage revision. Existing title and note subscriptions receive revision 25, and a subsequent title edit saves as revision 26.
+
+The VST3 probe checks that a rejected Save and rejected reload leave the current title and note views intact. The confirmed reload and later title edit each cause one capture per Tool.
+
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.

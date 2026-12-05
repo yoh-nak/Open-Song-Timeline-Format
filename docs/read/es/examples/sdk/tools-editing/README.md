@@ -598,6 +598,48 @@ Tras restaurar el punto externo con Undo, el host intenta cambiar a un alcance d
 
 La sonda mantiene las conexiones nativas durante el cambio rechazado y comprueba que la siguiente edición y su Undo provoquen una sola lectura de la vista autorizada cada uno.
 
+<a id="handle-delayed-notifications-and-retry-undo"></a>
+### Gestionar avisos tardíos y reintentar Undo
+
+La sonda retiene el aviso de la edición hasta después de Undo. Los Tools solicitan una sola vez la revisión 14 aunque su JSON autorizado coincida con el de la revisión 12, y descartan los avisos de edición que llegan tarde.
+
+Si la fuente responde con la revisión 13, los Tools mantienen pendiente la petición de la revisión 14. Esto ocurre tanto si la respuesta antigua trae los datos editados como si trae los bytes restaurados.
+
+Las pruebas de JavaScript y Python también entregan estas respuestas directamente a los clientes de sincronización del SDK. Cada cliente ignora una respuesta vigente de otra suscripción y acepta una sola vez la vista vigente de la suya.
+
+El host mantiene una propuesta VST3 sin confirmar mientras realiza una edición y la deshace. Restaurar los bytes originales del ZIP no cambia la revisión de aquella propuesta. Una petición nueva contra la revisión actual produce la misma carga útil y puede aplicarse y guardarse con el permiso vigente.
+
+En el primer intento, el ejemplo omite la vista de secciones. El host conserva las vistas vigentes en la revisión 14 y no envía avisos. Cuando el generador entrega todas las vistas, la misma propuesta se confirma una vez y puede guardarse y deshacerse normalmente.
+
+La sonda comprueba que el fallo de proyección no cause lecturas y que cada Tool lea una vez al reintentar con éxito y una vez en Undo. Los dos guardados no añaden lecturas.
+
+El host de referencia también lee las vistas suscritas mientras prepara el candidato del reintento. Rechaza otra edición, Save, la sustitución del permiso y Undo mientras el manejador JavaScript sigue activo o cuando se entra de nuevo en el manejador Python. La primera edición se confirma después normalmente.
+
+El mismo ejemplo omite la vista de secciones en el primer intento de Undo y de Redo. Una vez que el generador devuelve todas las vistas, se puede reintentar cada acción. Guardar restaura byte por byte el OSTFP correspondiente.
+
+La sonda de Windows comprueba que ni los cambios fallidos ni los guardados provoquen lecturas. Los reintentos válidos que alcanzan las revisiones 16 y 17 y el Undo que alcanza la revisión 18 provocan una lectura en cada Tool activo.
+
+<a id="open-the-saved-velocity-edit-in-a-new-process"></a>
+### Abrir la edición de velocidad guardada en otro proceso
+
+La prueba de ramificación intenta editar la velocidad con VST3 después de deshacer el cambio de escala. Si faltan vistas, se conserva el Redo de la escala. Un cambio de velocidad válido desde el mismo ZIP restaurado cambia la nota de 100 a 90, elimina el Redo anterior y guarda el proyecto con el WAV intacto.
+
+La sonda reproduce la nueva rama con suscripciones al título y a la nota seleccionada. Comprueba una lectura por revisión confirmada y ninguna adicional por un cambio fallido, un Redo anterior rechazado o un guardado.
+
+Antes de deshacer el cambio de velocidad, `project-sync-reopen.mjs` abre el punto guardado en otro proceso Node. Lee la nota y el título mediante suscripciones nuevas, comprueba el WAV vinculado y rechaza avisos y solicitudes de lectura de la sesión anterior. El lector conserva la revisión guardada en SQLite.
+
+Si se proporciona Python, un lector independiente de Python abre lo guardado por JavaScript y el lector de Node abre lo guardado por Python. En ambas direcciones se comparan las vistas y las identidades y se verifica el rechazo del permiso anterior.
+
+La sonda de Windows conecta ambos Tools a las vistas devueltas de título y nota. Entrega avisos antiguos antes y después de la primera lectura nueva. Cada conexión nueva lee una sola vez, en la revisión 1.
+
+Los dos hosts reabiertos editan el título localmente y muestran las vistas actualizadas en la revisión 2. Cada Tool lee su vista una vez. La nota conserva la velocidad 90, el WAV coincide y SQLite mantiene el punto guardado anterior.
+
+Las referencias también prueban una escritura condicional desde el host reabierto. Cuando el host original intenta guardar su Undo con una revisión de almacenamiento anterior, la escritura falla. Otro proceso lee el título, la nota y el WAV del paquete guardado por el host reabierto.
+
+Después de revisar y descartar su Undo local, el host original adopta el punto de guardado ganador y su revisión de almacenamiento. Las suscripciones vigentes al título y la nota reciben la revisión 25. El siguiente cambio de título se guarda como revisión 26.
+
+La sonda VST3 comprueba que un guardado o una recarga rechazados conserven las vistas vigentes del título y la nota. La recarga confirmada y el siguiente cambio de título producen una lectura por Tool en cada caso.
+
 <a id="run-a-third-party-host-adapter"></a>
 ## Descargar un adaptador de host de terceros
 

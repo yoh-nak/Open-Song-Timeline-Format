@@ -551,6 +551,8 @@ After Undo restores the external checkpoint, the host attempts a change to an un
 
 The probe keeps the native attachments during the rejected switch and checks that the next edit and Undo each trigger one read of the authorized view.
 
+### Handle delayed notifications and retry Undo
+
 The probe also queues the edit notification until after Undo. The Tools request revision 14 once even when its scoped JSON matches revision 12 and ignore late edit notices.
 
 If the source responds with revision 13, the Tools keep the request pending at revision 14. This holds for both the previous edit data and the restored bytes returned with the older revision.
@@ -568,6 +570,8 @@ The reference host also reads the subscribed views while the retry candidate is 
 The same sample omits the sections view on the first Undo and Redo attempts. Once the projector returns all views, each action can be retried, and saving restores the exact corresponding OSTFP.
 
 The Windows probe checks that neither the failed transitions nor the Saves trigger reads. Successful retries at revisions 16 and 17, and the next Undo at revision 18, trigger one read for each active Tool.
+
+### Open the saved velocity edit in a new process
 
 The branch check attempts a new VST3 velocity edit after undoing the scale. An incomplete projection keeps the old scale Redo available. A fresh velocity edit from the same restored ZIP changes the note from 100 to 90, clears the previous Redo entry and saves with the WAV intact.
 

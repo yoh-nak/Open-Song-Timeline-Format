@@ -8962,5 +8962,11 @@
     "ja": "同じコマンドから `project-sync-writer.mjs` を別プロセスで起動します。このプロセスが新しい曲名を保存する間、元のセッションには未保存のRedoが残っています。保存と再試行は競合を報告し、新しい保存済みパッケージと編集中の曲名・和声のビューを両方保持します。",
     "es": "El mismo comando inicia `project-sync-writer.mjs` en otro proceso. Este guarda un título nuevo mientras la sesión mantiene un Redo sin guardar. El guardado y su reintento señalan un conflicto y conservan tanto el paquete nuevo de almacenamiento como las vistas locales de título y armonía.",
     "zh": "同一命令在独立进程中启动 `project-sync-writer.mjs`。该进程保存新标题时，原会话仍有未保存的 Redo。保存和重试均报告冲突，并保留新的已存包以及本地的标题与和声视图。"
+  },
+  "Before the editor undoes the velocity change, `project-sync-reopen.mjs` opens the checkpoint in a separate Node process. It reports the note and title under fresh subscriptions, checks the bound WAV, and refuses the original session's notices and read requests. The reader leaves SQLite at the saved revision.": {
+    "en": "Before the editor undoes the velocity change, `project-sync-reopen.mjs` opens the checkpoint in a separate Node process. It reports the note and title under fresh subscriptions, checks the bound WAV, and refuses the original session's notices and read requests. The reader leaves SQLite at the saved revision.",
+    "ja": "編集側でベロシティー変更をUndoする前に、`project-sync-reopen.mjs` が別のNodeプロセスでチェックポイントを開きます。新しい購読でノートと曲名を報告し、関連付けられたWAVを確認します。旧セッションの通知と読み取り要求は拒否され、SQLiteの保存改訂はそのままです。",
+    "es": "Antes de deshacer el cambio de velocidad, `project-sync-reopen.mjs` abre el punto guardado en otro proceso Node. Lee la nota y el título mediante suscripciones nuevas, comprueba el WAV vinculado y rechaza avisos y solicitudes de lectura de la sesión anterior. El lector conserva la revisión guardada en SQLite.",
+    "zh": "编辑端 Undo 力度变更前，`project-sync-reopen.mjs` 在独立的 Node 进程里打开检查点。它通过新订阅报告音符和标题，检查已绑定的 WAV，并拒绝原会话的通知与读取请求。读取进程保留 SQLite 中的保存修订。"
   }
 }

@@ -140,6 +140,8 @@ The Windows native VST3 Project Sync probe replays both languages' view bytes fo
 
 The saved score and audio-bearing project examples use the native VST3 Project Sync probe and compare recorded views from the JavaScript and Python reference hosts. Windows verified independent reopen with fresh subscriptions, archive and WAV preservation, and rejection of retired grants. [Native Project Sync build and replays](read/en/examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
 
+The saved audio-bearing replay documents delayed replies after Undo, a failed scope projection followed by a successful retry, and the velocity edit branch reopened across both SDKs. The reference verifies exact restored checkpoints and one capture per new subscription when a project is reopened. [Recovery and reopen](read/en/examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
