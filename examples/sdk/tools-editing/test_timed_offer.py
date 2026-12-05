@@ -26,19 +26,19 @@ class TimedOfferTest(unittest.TestCase):
                                               lambda _: True, lambda *_: True)
         self.offer = self.make_offer()
 
-    def make_offer(self, operation=LINEAR_RAMP, sample_rate=48000, instance="lead"):
+    def make_offer(self, operation=LINEAR_RAMP, sample_rate=48000, instance="lead", render=None):
         return OfflineStepOffer(
             {"id": "block-1", "frameCount": 512, "linearParameterIds": ["gain"]},
-            lambda: self.session.catalog(instance), lambda _: True, self.unexpected_edit,
+            lambda: self.session.catalog(instance), lambda _: True, render or self.unexpected_edit,
             max_points=2, operation=operation, sample_rate=sample_rate,
         )
 
     def unexpected_edit(self, *_):
         self.fail("discovery must not confirm or dispatch edits")
 
-    def client(self, *, discover=True, visible=lambda _: True, allows=lambda *_: True, active=None):
+    def client(self, *, discover=True, visible=lambda _: True, allows=lambda *_: True, active=None, confirm=None):
         client = ReferenceParameterClient(
-            self.session, visible, allows, self.unexpected_edit, active=active,
+            self.session, visible, allows, confirm or self.unexpected_edit, active=active,
             find_timed_offer=(lambda _: self.offer) if discover else None,
         )
         self.addCleanup(client.close)
@@ -52,8 +52,11 @@ class TimedOfferTest(unittest.TestCase):
         timed = self.client()
         descriptor = self.exchange(timed, "describe")
         self.assertEqual(descriptor["proposalCapabilities"], self.exchange(ordinary, "describe")["proposalCapabilities"])
-        self.assertEqual(descriptor["methods"][-1]["inputSchema"]["required"], ["method", "instanceId"])
-        self.assertFalse(descriptor["methods"][-1]["hostConfirmation"])
+        methods = {entry["name"]: entry for entry in descriptor["methods"]}
+        self.assertEqual(methods["read-timed-offer"]["inputSchema"]["required"], ["method", "instanceId"])
+        self.assertFalse(methods["read-timed-offer"]["hostConfirmation"])
+        self.assertFalse(methods["preview-timed-render"]["hostConfirmation"])
+        self.assertTrue(methods["render-timed"]["hostConfirmation"])
         self.assertEqual(self.exchange(ordinary, instanceId="lead"), {"status": "invalid-request"})
         self.assertEqual(self.exchange(timed, instanceId="lead", frameCount=1), {"status": "invalid-request"})
         found = self.exchange(timed, instanceId="lead")["offer"]
@@ -88,6 +91,79 @@ class TimedOfferTest(unittest.TestCase):
     def test_host_block_requires_a_clock(self):
         self.offer = self.make_offer(sample_rate=None)
         self.assertEqual(self.exchange(self.client(), instanceId="lead"), {"offer": None})
+
+    def proposal(self, **changes):
+        fields = {
+            "projectId": "song", "instanceId": "lead", "projectRevision": 1, "catalogRevision": 1,
+            "parameterId": "gain", "blockId": "block-1", "before": 75, "unit": "percent",
+            "points": [{"frameOffset": 1, "durationFrames": 2, "value": 25}],
+        }
+        return json.dumps({"revision": 1, "operation": LINEAR_RAMP, "target": "plugin-parameter",
+                           "input": {**fields, **changes}})
+
+    def test_only_confirmation_dispatches_once(self):
+        events = []
+
+        def render(key, points):
+            events.append((key, points))
+            return {"status": "rendered", "samples": [0.375, -0.1875]}
+
+        def confirm(action, instance, _source):
+            events.append((action, instance))
+            return len(events) > 1
+
+        self.offer = self.make_offer(render=render)
+        client = self.client(confirm=confirm)
+        request = {"instanceId": "lead", "proposal": self.proposal()}
+        peer = self.client()
+        self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+        self.assertEqual(self.exchange(peer, instanceId="lead"), {"offer": None})
+        self.assertEqual(self.exchange(peer, "render-timed", **request), {"status": "denied"})
+        self.assertEqual(self.exchange(client, "preview-timed-render", **request), {"status": "checked"})
+        self.assertEqual(self.exchange(client, "render-timed", **request, confirmed=True), {"status": "invalid-request"})
+        self.assertEqual(self.exchange(client, "render-timed", **{**request, "instanceId": "copy"}), {"status": "denied"})
+        self.assertEqual(events, [])
+        self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "confirmation-declined"})
+        self.assertEqual(self.exchange(client, "render-timed", **request),
+                         {"status": "rendered", "samples": [0.375, -0.1875]})
+        self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "stale-block"})
+        self.assertEqual(events, [("render-timed", "lead"), ("render-timed", "lead"), ("gain", [(1, 2, 25)])])
+
+    def test_confirmation_rechecks_caller_and_offer_identity(self):
+        permitted = True
+
+        def revoke(*_):
+            nonlocal permitted
+            permitted = False
+            return True
+
+        def replace_offer(*_):
+            self.offer = self.make_offer()
+            return True
+
+        first = self.client(
+            allows=lambda _, access, _key: access == "read" or permitted, confirm=revoke,
+        )
+        second = self.client(confirm=replace_offer)
+        request = {"instanceId": "lead", "proposal": self.proposal()}
+        self.assertIsNotNone(self.exchange(first, instanceId="lead")["offer"])
+        self.assertEqual(self.exchange(first, "render-timed", **request), {"status": "denied"})
+        self.offer = self.make_offer()
+        self.assertIsNotNone(self.exchange(second, instanceId="lead")["offer"])
+        self.assertEqual(self.exchange(second, "render-timed", **request), {"status": "stale-block"})
+
+    def test_cancellation_before_render_does_not_consume_block(self):
+        class Cancelled(Exception):
+            pass
+
+        def cancel():
+            raise Cancelled
+
+        client = self.client(confirm=lambda *_: True)
+        self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+        with self.assertRaises(Cancelled):
+            client.render_timed("lead", self.proposal().encode(), before_render=cancel)
+        self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
 
 
 if __name__ == "__main__":

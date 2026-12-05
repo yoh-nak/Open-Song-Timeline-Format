@@ -22,15 +22,29 @@ class OfflineStepOffer:
         self._max_points = max_points
         self._operation = operation
         self._sample_rate = sample_rate
+        self._caller_scope = None
+
+    @property
+    def has_sample_clock(self):
+        return type(self._sample_rate) is int and 0 < self._sample_rate <= MAX_SAFE_INTEGER
 
     def expire(self):
         """Withdraw the offer when the host advances or abandons the block."""
         self._block = None
 
+    def bind_discovery(self, caller_scope):
+        """Bind the issued offer to one local connection until the host withdraws it."""
+        if self._caller_scope is None:
+            self._caller_scope = caller_scope
+        return self._caller_scope is caller_scope
+
+    def issued_for(self, caller_scope):
+        return self._caller_scope is caller_scope
+
     def describe(self, project_id, instance_id, allows_parameter):
         """Describe only parameters eligible for this caller on the current block."""
         block = self._block
-        if block is None or type(self._sample_rate) is not int or not 0 < self._sample_rate <= MAX_SAFE_INTEGER:
+        if block is None or not self.has_sample_clock:
             return None
         catalog = self.catalog()
         if (block is not self._block or catalog is None or catalog["projectId"] != project_id
@@ -78,7 +92,7 @@ class OfflineStepOffer:
             return "unsupported"
         return decision
 
-    def submit(self, source, *, confirm=None):
+    def submit(self, source, *, confirm=None, authorize=None, before_render=None):
         """Preview with no callback; recheck both the live grant and block after confirmation."""
         try:
             request = parse_draft_tool_proposal_request(source)
@@ -86,18 +100,26 @@ class OfflineStepOffer:
             return {"status": "invalid-proposal"}
         if request["operation"] != self._operation:
             return {"status": "invalid-proposal"}
+        if authorize is not None and not authorize(request["input"]):
+            return {"status": "denied"}
         decision = self._check(request)
         if decision != "checked" or confirm is None:
             return {"status": decision}
         if confirm() is not True:
             return {"status": "confirmation-declined"}
+        if authorize is not None and not authorize(request["input"]):
+            return {"status": "denied"}
         decision = self._check(request)
         if decision != "checked":
             return {"status": decision}
         fields = request["input"]
+        if authorize is not None and not authorize(fields):
+            return {"status": "denied"}
         if self._operation == LINEAR_RAMP:
             points = [(int(point["frameOffset"]), int(point["durationFrames"]), point["value"]) for point in fields["points"]]
         else:
             points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
+        if before_render is not None:
+            before_render()
         self.expire()
         return self._render_steps(fields["parameterId"], points)

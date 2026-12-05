@@ -18,6 +18,8 @@ DESCRIPTIONS = {
     "list-instances": "List the plug-in instances visible to this connection.",
     "read-catalog": "Read the current authorized parameter catalog for an instance.",
     "read-timed-offer": "Read the current host-issued offline automation offer for an instance.",
+    "preview-timed-render": "Check a timed proposal against the current host-issued block.",
+    "render-timed": "Request an offline render of a host-issued block, subject to host confirmation.",
     "preview-change": "Check an OSTF parameter proposal without applying it.",
     "apply-change": "Request an edit. The host decides whether to confirm and apply it.",
     "read-change-receipt": "Read a committed Apply result from this connection without applying it again.",
@@ -30,7 +32,7 @@ def _call_result(result):
     value = json.loads(text)
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=text)], structuredContent=value,
-        isError=value.get("status") not in {None, "checked", "applied", "unchanged"},
+        isError=value.get("status") not in {None, "checked", "applied", "unchanged", "rendered"},
     )
 
 

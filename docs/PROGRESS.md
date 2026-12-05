@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 照会したブロックを別プロセスから一度だけレンダーする
+
+developのa8738030から、参照パイプとMCPに時間指定のプレビューとレンダーを追加した。照会した接続をブロックに結び付け、ホスト確認後に権限とブロックを再検査する。Windowsの試験では、同じオファーを参照する別接続、対象違い、確認中の取消し、再送でレンダーが始まらなかった。模擬AUv3を使った別プロセスのMCPリプレイでは、音声512サンプルが一致した。次は `tools-au-reference` の実AUv3結果を確認し、別のネイティブ形式のステップ経路で同じ接続契約を検証する。 [時間指定の共通契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+
 ## 外部のローカルクライアントが時刻指定の許可を照会する
 
-developの09c11d4eから、ホストが有効にした接続で `read-timed-offer` またはMCPの `ostf_read_timed_offer` を使えるようにした。許可された対象・操作・パラメーターとブロックのサンプルレート、フレーム数を返し、失効後は空を返す。Windowsで、別接続や別インスタンスの範囲、失効と従来のVST3・CLAPのローカルパイプとMCPの編集・Undoを確認した。AUv3は模擬レンダーを照合した。次はGitHubのmacOS実行を確認し、照会したブロックを使う提案のプレビューと確認付きレンダーを接続する。 [照会の草案](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+developの09c11d4eから、ホストが有効にした接続で `read-timed-offer` またはMCPの `ostf_read_timed_offer` を使えるようにした。許可された対象・操作・パラメーターとブロックのサンプルレート、フレーム数を返し、失効後は空を返す。Windowsで、別接続や別インスタンスの範囲、失効と従来のVST3・CLAPのローカルパイプとMCPの編集・Undoを確認した。macOSでも実AUv3を別プロセスのMCPから照会し、失効後にオファーが返らないことを確認した。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571099333/job/145833858263)
 
 ## 前のブロックから続くランプの途中に新しい操作を予約しない
 

@@ -19,8 +19,54 @@ from native_plugin_state_package import LIMITS, NativeState, build_package, read
 from native_state_checkpoint import PROJECT, _store
 from ostf_sdk import ByteSequence
 from parameter_mcp import serve_parameter_mcp
-from plugin_parameter_host import ReferenceParameterClient
+from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 from saved_parameter_backend import open_saved_plugin_session
+
+
+async def serve_timed(probe):
+    with running_instances(probe) as natives:
+        session = ReferencePluginSession("auv3-mcp-render", natives, lambda _: True, lambda *_: True)
+        attempt = 0
+
+        def confirm(action, key, _source):
+            nonlocal attempt
+            assert (action, key) == ("render-timed", "mix")
+            attempt += 1
+            return attempt == 2
+
+        def render(parameter_id, points):
+            offset, duration, target = points[0]
+            assert parameter_id == LEAD and len(points) == 1
+            return natives["mix"]._send("render-ramps", f"{parameter_id} 1 {offset} {duration} {target}")
+
+        offer = OfflineStepOffer(
+            {"id": "auv3-audition", "frameCount": 512, "linearParameterIds": [LEAD]},
+            lambda: session.catalog("mix"), lambda key: key == LEAD, render, operation=LINEAR_RAMP, sample_rate=48000,
+        )
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
+                                          find_timed_offer=lambda key: offer if key == "mix" else None)
+        await serve_parameter_mcp(client)
+        assert attempt == 2 and session.catalog("mix")["projectRevision"] == 1
+        assert natives["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
+
+
+async def exercise_timed(process):
+    call, _ = await open_client(process)
+    offer = (await call("read_timed_offer", instanceId="mix"))["offer"]
+    fields = {key: offer[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+    fields.update(blockId=offer["block"]["id"], parameterId=LEAD, before=75, unit="percent",
+                  points=[{"frameOffset": 1, "durationFrames": 2, "value": 25}])
+    proposal = json.dumps({**{key: offer[key] for key in ("target", "operation", "revision")}, "input": fields})
+    request = {"instanceId": "mix", "proposal": proposal}
+    assert await call("preview_timed_render", **request) == {"status": "checked"}
+    assert await call("render_timed", instanceId="copy", proposal=proposal) == {"status": "stale-block"}
+    assert await call("render_timed", **request) == {"status": "confirmation-declined"}
+    gains = [0.75, 0.75, 0.5] + [0.25] * 509
+    expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
+    assert await call("render_timed", **request) == {"status": "rendered", "samples": expected}
+    assert await call("render_timed", **request) == {"status": "stale-block"}
+    assert await call("read_timed_offer", instanceId="mix") == {"offer": None}
+    print("AUv3 MCP timed render: matched all 512 PCM samples and refused cross-instance and replay requests.")
 
 
 async def serve(probe, directory, *, reopen=False):
@@ -110,6 +156,8 @@ async def open_client(process):
         request += 1
         frame = {"name": f"ostf_{name}", "arguments": arguments}
         result = await exchange(process, "tools/call", frame, request)
+        if result["structuredContent"].get("status") == "rendered":
+            assert result["isError"] is False
         return result["structuredContent"]
 
     async def cancel_after_save(directory, revision, name, **arguments):
@@ -187,6 +235,8 @@ async def running_server(probe, root, mode):
 
 async def check(probe):
     with TemporaryDirectory(prefix="ostf-auv3-mcp-") as root:
+        async with running_server(probe, root, "--timed") as process:
+            await exercise_timed(process)
         async with running_server(probe, root, "--server") as process:
             original, apply, undo = await exercise(process, Path(root))
         async with running_server(probe, root, "--reopen") as process:
@@ -204,7 +254,9 @@ async def check(probe):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] in {"--server", "--reopen"}:
+    if len(sys.argv) == 4 and sys.argv[1] == "--timed":
+        asyncio.run(serve_timed(Path(sys.argv[2])))
+    elif len(sys.argv) == 4 and sys.argv[1] in {"--server", "--reopen"}:
         asyncio.run(serve(Path(sys.argv[2]), Path(sys.argv[3]), reopen=sys.argv[1] == "--reopen"))
     elif len(sys.argv) == 2:
         asyncio.run(check(Path(sys.argv[1]).resolve(strict=True)))

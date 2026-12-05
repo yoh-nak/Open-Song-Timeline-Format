@@ -179,6 +179,8 @@ AUv3の例では、線形ゲインをステップ変更とは別に許可しま�
 
 ホストが照会を有効にした接続では、ローカルパイプの read-timed-offer またはMCPの ostf_read_timed_offer を呼び出せます。たとえば、許可されたクライアントは、48 kHz・512フレームのブロックでリードのゲインに線形ランプを2点まで指定できると分かります。ブロックが失効するとホストは空のオファーを返します。test_timed_offer.py で照会を検証できます。AUv3のMCP再現試験では別プロセスから同じ照会を行います。
 
+preview-timed-render でランプ案を検査し、render-timed でオフラインのPCMを要求します。MCPでは ostf_preview_timed_render と ostf_render_timed を使います。どちらもオファーを照会した接続から呼び出します。ホストが確認後に一度だけレンダーを開始します。AUv3の再現試験では512サンプルすべてを照合し、別インスタンスや再送では同じブロックを使えないことを確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

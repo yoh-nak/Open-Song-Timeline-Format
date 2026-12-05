@@ -18,12 +18,16 @@ FIELDS = {
     "undo-change": {"instanceId"},
 }
 UNDO_RECEIPT_FIELDS = {"requestId", "projectRevision"}
-TIMED_OFFER_METHOD = "read-timed-offer"
+TIMED_FIELDS = {
+    "read-timed-offer": {"instanceId"},
+    "preview-timed-render": {"instanceId", "proposal"},
+    "render-timed": {"instanceId", "proposal"},
+}
 
 
 def describe_parameter_pipe(*, timed_discovery=False):
     methods = []
-    fields_by_method = {**FIELDS, TIMED_OFFER_METHOD: {"instanceId"}} if timed_discovery else FIELDS
+    fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
     for method, fields in fields_by_method.items():
         properties = {"method": {"const": method}}
         for field in sorted(fields):
@@ -37,7 +41,7 @@ def describe_parameter_pipe(*, timed_discovery=False):
             schema["dependentRequired"] = {"requestId": ["projectRevision"], "projectRevision": ["requestId"]}
         methods.append({
             "name": method,
-            "hostConfirmation": method in {"apply-change", "undo-change"},
+            "hostConfirmation": method in {"apply-change", "undo-change", "render-timed"},
             "inputSchema": schema,
         })
     return {
@@ -65,8 +69,9 @@ def _decode(frame, *, timed_discovery):
     request = json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
-    fields = ({"instanceId"} if timed_discovery and request["method"] == TIMED_OFFER_METHOD
-              else FIELDS.get(request["method"]))
+    fields = FIELDS.get(request["method"])
+    if fields is None and timed_discovery:
+        fields = TIMED_FIELDS.get(request["method"])
     if request["method"] == "undo-change" and request.keys() & UNDO_RECEIPT_FIELDS:
         revision = request.get("projectRevision")
         if type(revision) is not int or not 0 < revision <= MAX_SAFE_INTEGER:
@@ -92,7 +97,7 @@ def _dispatch(client, request, before_write, *, timed_discovery):
     instance = request["instanceId"]
     if method == "read-catalog":
         return {"catalog": client.read_catalog(instance)}
-    if method == TIMED_OFFER_METHOD:
+    if method == "read-timed-offer":
         return {"offer": client.read_timed_offer(instance)}
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
@@ -100,6 +105,10 @@ def _dispatch(client, request, before_write, *, timed_discovery):
         return client.undo_change(instance, request_id=request.get("requestId"),
                                   expected_revision=request.get("projectRevision"), before_write=before_write)
     proposal = request["proposal"].encode("utf-8")
+    if method == "preview-timed-render":
+        return client.preview_timed_render(instance, proposal)
+    if method == "render-timed":
+        return client.render_timed(instance, proposal, before_render=before_write)
     if method == "preview-change":
         return client.preview_change(instance, proposal)
     return client.apply_change(instance, proposal, request_id=request["requestId"], before_write=before_write)

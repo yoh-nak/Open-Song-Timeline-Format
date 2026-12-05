@@ -445,7 +445,32 @@ class ReferencePluginSession:
             if offer is None:
                 return None
             description = offer.describe(self._project_id, instance_id, grant[0])
-            return description if host._typed_scope(scope) is grant else None
+            if description is None or host._typed_scope(scope) is not grant:
+                return None
+            return description if offer.bind_discovery(caller_scope) else None
+
+    def propose_timed_render(self, instance_id, source, find_offer, *, caller_scope,
+                             confirmed_offer=None, before_render=None):
+        """Return the decision and the exact offer that was evaluated."""
+        with self._state.lock:
+            host, scope = self._route(instance_id, caller_scope)
+            if host is None or caller_scope is None or (grant := host._typed_scope(scope)) is None:
+                return {"status": "denied"}, None
+            offer = find_offer(instance_id)
+            if offer is None or (confirmed_offer is not None and offer is not confirmed_offer):
+                return {"status": "stale-block"}, None
+            if not offer.has_sample_clock:
+                return {"status": "unsupported"}, None
+            if not offer.issued_for(caller_scope):
+                return {"status": "denied"}, None
+
+            def authorized(fields):
+                key = fields.get("parameterId")
+                return (fields.get("projectId") == self._project_id and fields.get("instanceId") == instance_id
+                        and isinstance(key, str) and grant[0]("read", key) and grant[0]("automate", key))
+
+            confirm = (lambda: True) if confirmed_offer is not None else None
+            return offer.submit(source, confirm=confirm, authorize=authorized, before_render=before_render), offer
 
     def poll_catalog_changes(self, *, caller_scope):
         """Observe changes to this client's readable parameters on the host control path."""
@@ -533,6 +558,33 @@ class ReferenceParameterClient:
         if not self.supports_timed_discovery:
             return None
         return self._session.describe_timed_offer(instance_id, self._find_timed_offer, caller_scope=self._scope)
+
+    def preview_timed_render(self, instance_id, source):
+        if not self.supports_timed_discovery:
+            return {"status": "unsupported"}
+        result, _ = self._session.propose_timed_render(
+            instance_id, source, self._find_timed_offer, caller_scope=self._scope,
+        )
+        return result
+
+    def render_timed(self, instance_id, source, *, before_render=None):
+        if not self.supports_timed_discovery:
+            return {"status": "unsupported"}
+        if not isinstance(source, (bytes, bytearray)):
+            return {"status": "invalid-proposal"}
+        source = bytes(source)
+        preview, offer = self._session.propose_timed_render(
+            instance_id, source, self._find_timed_offer, caller_scope=self._scope,
+        )
+        if preview["status"] != "checked":
+            return preview
+        if self._confirm("render-timed", instance_id, source) is not True:
+            return {"status": "confirmation-declined"}
+        result, _ = self._session.propose_timed_render(
+            instance_id, source, self._find_timed_offer, caller_scope=self._scope,
+            confirmed_offer=offer, before_render=before_render,
+        )
+        return result
 
     def close(self):
         self._session.close_client(self._scope)

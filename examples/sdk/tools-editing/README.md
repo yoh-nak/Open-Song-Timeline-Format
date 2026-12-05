@@ -172,6 +172,8 @@ The AUv3 example offers linear gain separately from step changes. The host grant
 
 A host-configured connection can call read-timed-offer over the local pipe or ostf_read_timed_offer over MCP. For example, an authorized client can discover that lead gain allows two linear ramp points in a 512-frame block at 48000 Hz. The host returns a null offer after expiration. Run the timing discovery checks in test_timed_offer.py. The AUv3 MCP replay checks the same discovery against a separately launched process.
 
+Use preview-timed-render to check the proposed ramp and render-timed to request the offline PCM. The MCP names are ostf_preview_timed_render and ostf_render_timed. Both calls use the same connection that read the offer. The host confirms rendering and consumes a successful dispatch once. The AUv3 replay compares all 512 samples and checks that another instance and repeated calls cannot use the block.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

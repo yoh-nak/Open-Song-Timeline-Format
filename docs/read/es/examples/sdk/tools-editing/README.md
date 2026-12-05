@@ -179,6 +179,8 @@ El ejemplo AUv3 ofrece rampas lineales de ganancia por separado de los saltos. E
 
 Una conexión habilitada por el host puede llamar a read-timed-offer por el canal local o a ostf_read_timed_offer por MCP. Por ejemplo, un cliente autorizado puede descubrir que la ganancia principal admite dos puntos de rampa lineal en un bloque de 512 cuadros a 48000 Hz. El host devuelve una oferta nula al caducar el bloque. Las comprobaciones están en test_timed_offer.py. La prueba MCP de AUv3 hace la misma consulta desde otro proceso.
 
+Use preview-timed-render para comprobar la rampa y render-timed para solicitar el PCM fuera de línea. En MCP se llaman ostf_preview_timed_render y ostf_render_timed. Ambas llamadas usan la conexión que leyó la oferta. El host confirma el renderizado y despacha la oferta una sola vez. La prueba AUv3 compara los 512 muestreos y verifica el rechazo de otra instancia y de las peticiones repetidas.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

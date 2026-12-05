@@ -179,6 +179,8 @@ AUv3 示例将线性增益渐变与阶跃变化分别授权。宿主只在一个
 
 启用此功能的连接可以通过本地管道调用 read-timed-offer，或通过 MCP 调用 ostf_read_timed_offer。例如，获授权的客户端可以发现主增益在采样率为 48000 Hz 的 512 帧处理块内允许两个线性渐变点。处理块失效后，宿主返回空的操作许可。可运行 test_timed_offer.py 检查查询行为。AUv3 MCP 测试从单独启动的进程发出同样的查询。
 
+用 preview-timed-render 检查渐变提案，用 render-timed 请求离线 PCM。在 MCP 中使用 ostf_preview_timed_render 和 ostf_render_timed。两个调用都应使用查询操作许可时的连接。宿主确认后只执行一次渲染。AUv3 测试比对全部 512 个采样，并验证其他实例与重复请求无法使用同一处理块。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

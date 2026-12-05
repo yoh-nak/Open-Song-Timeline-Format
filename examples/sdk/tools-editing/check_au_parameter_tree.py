@@ -418,7 +418,10 @@ def check_native_ramp_reservation(instances):
 
 def render_negotiated_ramps(instances, block_start, ramps):
     session = ReferencePluginSession("auv3-linear-offline", instances, lambda _: True, lambda *_: True)
-    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
+    def confirm(*_):
+        return confirmation()
+
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
                                       find_timed_offer=lambda key: offer if key == "mix" else None)
     dispatched = []
     revoked = False
@@ -465,16 +468,24 @@ def render_negotiated_ramps(instances, block_start, ramps):
             stdout=subprocess.PIPE, check=True, timeout=15,
         ).stdout
         assert parse_draft_tool_proposal_request(request) == parse_draft_tool_proposal_request(python_request)
+
+        def submit(method):
+            frame = {"method": method, "instanceId": "mix", "proposal": request.decode()}
+            return dispatch_parameter_frame(client, json.dumps(frame).encode() + b"\n")
+
         denied = OfflineStepOffer({"id": block["id"], "frameCount": 512}, read_catalog, allows_ramp, render,
                                   max_points=2, operation=LINEAR_RAMP)
         assert denied.submit(request) == {"status": "denied"}
-        assert offer.submit(request) == {"status": "checked"}
-        assert offer.submit(request, confirm=lambda: False) == {"status": "confirmation-declined"}
-        assert offer.submit(request, confirm=revoke_during_confirmation) == {"status": "denied"}
+        assert submit("preview-timed-render") == {"status": "checked"}
+        confirmation = lambda: False
+        assert submit("render-timed") == {"status": "confirmation-declined"}
+        confirmation = revoke_during_confirmation
+        assert submit("render-timed") == {"status": "denied"}
         assert not dispatched
         revoked = False
-        reply = offer.submit(request, confirm=lambda: True)
-        assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
+        confirmation = lambda: True
+        reply = submit("render-timed")
+        assert submit("render-timed") == {"status": "stale-block"}
         assert dispatch_parameter_frame(client, read_offer) == {"offer": None}
         assert len(dispatched) == 1
         return reply
