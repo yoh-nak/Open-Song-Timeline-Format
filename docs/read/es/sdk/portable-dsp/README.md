@@ -346,6 +346,33 @@ El descriptor expone umbral, relación, codo, ataque, recuperación y ganancia d
 
 Con los ajustes del ejemplo, el primer par (16384, −8192) pasa a (11585, −5793). El siguiente par (4096, 2048) pasa a (3264, 1632) durante la recuperación de la envolvente. Los bloques de uno o varios fotogramas producen el mismo PCM. [Código del comando](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+<a name="compress-wav-over-mcp"></a>
+
+#### Comprimir WAV PCM16 mediante MCP local
+
+El servidor PCM16 opcional enumera `portable_dsp_wav_compressor` cuando la biblioteca C instalada exporta la API del compresor. Inícialo con la biblioteca y un directorio de audio de confianza. El servidor usa el mismo procesador WAV que el ejemplo de línea de comandos.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+Llama a `tools/list` para consultar unidades, límites y valores predeterminados. Con `dry.wav` en el directorio de audio, envía esta solicitud `tools/call`.
+
+```json
+{
+  "name": "portable_dsp_wav_compressor",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "compressed.wav",
+    "thresholdDb": -12.041199826559248,
+    "ratio": 2,
+    "releaseFrames": 3
+  }
+}
+```
+
+`artifact.name` indica el nombre de salida. `audioResult` devuelve los ajustes aplicados, la frecuencia, los canales y la cantidad de fotogramas. La prueba compara todo el WAV con el resultado directo del CLI usando bloques de otro tamaño. Un nombre ocupado devuelve `output_open`. Una solicitud rechazada conserva los archivos existentes. [Prueba MCP](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

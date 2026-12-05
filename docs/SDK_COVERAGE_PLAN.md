@@ -46,6 +46,8 @@ The approved first SDK slice implements offline four-bar Harmony on standalone C
 
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
+The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)

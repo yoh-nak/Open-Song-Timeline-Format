@@ -346,6 +346,33 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 按示例设置，首对采样 (16384, −8192) 变为 (11585, −5793)。检测包络下降时，下一对 (4096, 2048) 变为 (3264, 1632)。每块处理一帧或多帧均输出相同 PCM。 [命令源代码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+<a name="compress-wav-over-mcp"></a>
+
+#### 通过本地 MCP 压缩 PCM16 WAV
+
+已安装的 C 库导出压缩器 API 时，可选的 PCM16 服务器会列出 `portable_dsp_wav_compressor`。启动时指定共享库和可信音频目录。服务器和命令行示例使用同一个 WAV 处理器。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+调用 `tools/list` 查看参数单位、限制和默认值。在音频目录中准备 `dry.wav` 后，发送以下 `tools/call` 请求。
+
+```json
+{
+  "name": "portable_dsp_wav_compressor",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "compressed.wav",
+    "thresholdDb": -12.041199826559248,
+    "ratio": 2,
+    "releaseFrames": 3
+  }
+}
+```
+
+`artifact.name` 是输出文件名。`audioResult` 返回实际设置、采样率、声道数及帧数。以下测试分别通过 MCP 和命令行以不同分块大小处理，并比较整个 WAV 文件。输出名已被占用时返回 `output_open`。拒绝请求时会保留现有文件。 [MCP 测试](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

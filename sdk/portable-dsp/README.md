@@ -327,6 +327,33 @@ The descriptor exposes threshold, ratio, knee, attack, release and makeup as mac
 
 With the example settings, the first stereo pair (16384, −8192) becomes (11585, −5793). The next pair (4096, 2048) becomes (3264, 1632) while the detector envelope falls. Processing one or several frames per block yields identical PCM. [Command source](examples/c-api/portable_dsp_compressor_wav.py)
 
+<a name="compress-wav-over-mcp"></a>
+
+#### Compress PCM16 WAV over local MCP
+
+The optional PCM16 server lists `portable_dsp_wav_compressor` when the installed C library exports the compressor API. Start it with the library and a trusted audio directory. The server uses the same WAV processor as the command-line example.
+
+```sh
+python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+Call `tools/list` to see the units, limits and defaults. With `dry.wav` in the audio directory, send this `tools/call` request.
+
+```json
+{
+  "name": "portable_dsp_wav_compressor",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "compressed.wav",
+    "thresholdDb": -12.041199826559248,
+    "ratio": 2,
+    "releaseFrames": 3
+  }
+}
+```
+
+`artifact.name` gives the new file name. `audioResult` reports the applied settings, rate, channels and frame counts. The test below compares the whole WAV with the direct CLI using different block sizes. An occupied name returns `output_open`. A rejected request leaves the existing files intact. [MCP test](examples/c-api/test_portable_dsp_delay_wav_mcp.py)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

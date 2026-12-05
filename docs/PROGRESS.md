@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPからPCM16 WAVを圧縮する
+
+developの764124dfから、独立コンプレッサーをPCM16用のローカルMCPサーバーに追加した。Windowsで、対応ライブラリでのツール発見、旧ABI 1ライブラリでの非掲載、入力・出力スキーマ、既存ファイルと原本の保持を確認した。MCPは1フレーム、直接CLIは3フレームずつ処理し、出力WAVが全バイトで一致した。既存の別プロセスWAV検査サーバーはローカルWindowsで終了時にタイムアウトし、検査までつなぐ試験は保留。 [ローカルMCPの実行例](read/ja/sdk/portable-dsp/README.md#compress-wav-over-mcp)
+
+764124dfのWindows配布CIで、ZIP内の元Coreと改行形式が異なるチェックアウト済みの単体Coreを試験が比べていた。JavaScriptとPythonの試験をZIP内の実バイト基準に修正した。a6285558のWindows・macOS配布とUbuntu単体の検証は通過。両コミットのUbuntu配布は既存の翻訳検証で停止した。次はオフライン和声で終止先の指定とProviderの候補検証を追加する。正式リリースは保留。 [764124dfのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47456105219) · [a6285558のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47454528539)
+
 ## 既存OSTFPに和声候補を適用する
 
 developのa6285558から、TypeScript／JavaScriptとPythonで既存OSTFP 2.0への和声候補の適用を追加した。ZIPと中のCoreを別々に照合し、対応するProduction Sessionの参照とManifestのハッシュを更新する。サンプルで紐付いた添付素材のバイト、制作設定と素材の紐付けを保持した。同じCoreを含む別のZIPと、別のCoreで生成した候補をそれぞれ古い入力として拒否した。Audio Modelを持ち、読込には成功するプロジェクトは、別途レビューが必要なため適用を拒否した。 [4言語の図解とサンプル](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

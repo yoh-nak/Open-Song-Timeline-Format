@@ -92,13 +92,14 @@ class HarmonyGenerationTests(unittest.TestCase):
         review_project = open_project(reviewed, bounds)
         identity = project.original.identify()
         request = request_for(FIXTURE["offline"])
-        candidate = generate_harmony(project.score.original.copy_bytes(), request, CAP)
+        base_score = project.score.original.copy_bytes()
+        candidate = generate_harmony(base_score, request, CAP)
         prepared = materialize_ostfp_harmony_candidate(source, identity, bounds, request, candidate)
         expected = FIXTURE["materializedProject"]
         self.assertEqual(prepared.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
         reopened = open_project(prepared.copy_bytes(), bounds)
         self.assertEqual(reopened.score.original.copy_bytes(),
-                         materialize_harmony_candidate(SOURCE, request, candidate, CAP).output.copy_bytes())
+                         materialize_harmony_candidate(base_score, request, candidate, CAP).output.copy_bytes())
         self.assertEqual(reopened.member_paths, project.member_paths)
         for path in ("mimetype", "settings.txt"):
             self.assertEqual(reopened.read_member(path).copy_bytes(), project.read_member(path).copy_bytes())
@@ -117,7 +118,7 @@ class HarmonyGenerationTests(unittest.TestCase):
         self.assertEqual(read_json(reopened, "manifest.json"), expected_manifest)
         self.assert_code("SDK.STALE_ARTIFACT", materialize_ostfp_harmony_candidate, reviewed, identity,
                          bounds, request, candidate)
-        stale_candidate = generate_harmony(SOURCE + b" ", request, CAP)
+        stale_candidate = generate_harmony(base_score + b" ", request, CAP)
         self.assert_code("SDK.STALE_ARTIFACT", materialize_ostfp_harmony_candidate, source, identity,
                          bounds, request, stale_candidate)
         self.assert_code("SDK.UNSUPPORTED_FORMAT", materialize_ostfp_harmony_candidate, reviewed,

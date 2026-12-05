@@ -72,12 +72,13 @@ test("apply harmony to an existing project with both input identities pinned", a
   const reviewProject = await openProject(reviewed, limits);
   const identity = await project.original.identify();
   const {request} = fixture.offline;
-  const candidate = await generateHarmony(project.score.original.copyBytes(), request, cap);
+  const baseScore = project.score.original.copyBytes();
+  const candidate = await generateHarmony(baseScore, request, cap);
   const prepared = await materializeOstfpHarmonyCandidate(archive, identity, limits, request, candidate);
   assert.deepEqual(await prepared.identify(), fixture.materializedProject);
   const reopened = await openProject(prepared.copyBytes(), limits);
   assert.deepEqual(reopened.score.original.copyBytes(),
-    (await materializeHarmonyCandidate(source, request, candidate, cap)).output.copyBytes());
+    (await materializeHarmonyCandidate(baseScore, request, candidate, cap)).output.copyBytes());
   assert.deepEqual(reopened.memberPaths, project.memberPaths);
   for (const path of ["mimetype", "settings.txt"]) {
     assert.deepEqual(reopened.readMember(path).copyBytes(), project.readMember(path).copyBytes());
@@ -94,7 +95,7 @@ test("apply harmony to an existing project with both input identities pinned", a
   assert.deepEqual(readJson(reopened, "manifest.json"), expectedManifest);
   await assert.rejects(materializeOstfpHarmonyCandidate(reviewed, identity, limits, request, candidate),
     codeIs("SDK.STALE_ARTIFACT"));
-  const staleCandidate = await generateHarmony(Buffer.concat([source, Buffer.from(" ")]), request, cap);
+  const staleCandidate = await generateHarmony(Buffer.concat([baseScore, Buffer.from(" ")]), request, cap);
   await assert.rejects(materializeOstfpHarmonyCandidate(archive, identity, limits, request, staleCandidate),
     codeIs("SDK.STALE_ARTIFACT"));
   await assert.rejects(materializeOstfpHarmonyCandidate(reviewed, await reviewProject.original.identify(),

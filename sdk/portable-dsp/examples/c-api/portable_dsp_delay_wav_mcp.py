@@ -14,6 +14,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
+from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
@@ -52,6 +53,11 @@ def available_operations(library):
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {
             "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",
+        }))
+    if all(hasattr(backend, f"portable_dsp_c_compressor_{name}") for name in ("create", "process", "reset", "destroy")):
+        operations.append((describe_compressor_wav(), process_compressor_wav, {
+            "threshold_db": "thresholdDb", "ratio": "ratio", "knee_db": "kneeDb", "attack_frames": "attackFrames",
+            "release_frames": "releaseFrames", "makeup_db": "makeupDb", "block_frames": "blockFrames",
         }))
     return operations
 
@@ -107,10 +113,12 @@ async def serve(library, directory):
                 return error_result("input_open")
             if os.path.lexists(destination):
                 return error_result("output_open")
-            options = {
-                key: arguments[field] if field in arguments else tool.inputSchema["properties"][field]["default"]
-                for key, field in parameters.items()
-            }
+            options = {}
+            for key, field in parameters.items():
+                schema = tool.inputSchema["properties"][field]
+                value = arguments[field] if field in arguments else schema["default"]
+                # JSON Schema counts 1.0 as an integer. Native frame parameters require an int.
+                options[key] = int(value) if schema["type"] == "integer" else value
             result = await asyncio.to_thread(processor, library, source, destination, **options)
         except FileExistsError:
             return error_result("output_open")

@@ -346,6 +346,33 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 例の設定では、最初のステレオサンプル(16384, −8192)は(11585, −5793)になります。検出レベルが下がる間に、次の(4096, 2048)は(3264, 1632)になります。1フレームずつ処理しても、まとめて処理しても同じPCMになります。 [コマンドのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+<a name="compress-wav-over-mcp"></a>
+
+#### ローカルMCPでPCM16 WAVにコンプレッサーをかける
+
+追加のPCM16サーバーは、インストール済みCライブラリにコンプレッサーのAPIがあるときに `portable_dsp_wav_compressor` を公開します。起動時にライブラリと、処理対象の音声フォルダーを指定します。WAVの処理はコマンドラインと共通です。
+
+```sh
+python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libportable_dsp_c.so ./audio
+```
+
+`tools/list` で単位・範囲・既定値を確認します。音声フォルダー内の `dry.wav` を加工するには、次の引数で `tools/call` を送ります。
+
+```json
+{
+  "name": "portable_dsp_wav_compressor",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "compressed.wav",
+    "thresholdDb": -12.041199826559248,
+    "ratio": 2,
+    "releaseFrames": 3
+  }
+}
+```
+
+`artifact.name` が出力ファイル名です。`audioResult` から適用した設定、サンプルレート、チャンネル数、フレーム数を読めます。下の試験は異なるブロックサイズでMCPとCLIを実行し、WAV全体を照合します。出力名が使用済みなら `output_open` を返します。拒否された呼び出しは既存ファイルを保持します。 [MCP試験](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

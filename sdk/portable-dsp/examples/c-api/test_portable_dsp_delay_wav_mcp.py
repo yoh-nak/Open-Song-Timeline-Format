@@ -15,7 +15,7 @@ import wave
 from jsonschema import Draft202012Validator
 
 
-async def check(library, directory, *, delay_only, without_fir):
+async def check(library, directory, *, delay_only, without_fir, without_compressor):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -52,6 +52,8 @@ async def check(library, directory, *, delay_only, without_fir):
             expected_tools.add("portable_dsp_wav_low_pass")
         if not without_fir:
             expected_tools.add("portable_dsp_wav_fir")
+        if not without_compressor:
+            expected_tools.add("portable_dsp_wav_compressor")
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -128,12 +130,58 @@ async def check(library, directory, *, delay_only, without_fir):
                 })
                 assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
             expected_files.add(kernel["destination"])
+        if without_compressor:
+            reply = await call("tools/call", {"name": "portable_dsp_wav_compressor", "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_compression(call, tools["portable_dsp_wav_compressor"], library, directory, source))
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
         server.stdin.close()
         _, errors = await asyncio.wait_for(server.communicate(), timeout=10)
         assert server.returncode == 0, errors.decode(errors="replace")
+
+
+async def check_compression(call, tool, library, directory, source):
+    output = directory / "圧縮.wav"
+    cli_output = directory / "compression-cli.wav"
+    threshold = -12.041199826559248
+    arguments = {"source": source.name, "destination": output.name, "thresholdDb": threshold,
+                 "ratio": 2, "releaseFrames": 3, "blockFrames": 1.0}
+    validator = Draft202012Validator(tool["inputSchema"])
+    validator.check_schema(tool["inputSchema"])
+    validator.validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator.check_schema(tool["outputSchema"])
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    details = result["audioResult"]
+    assert details == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": 3, "outputFrames": 3,
+                       "tailFrames": 0, "thresholdDb": threshold, "ratio": 2, "kneeDb": 0,
+                       "attackFrames": 0, "releaseFrames": 3, "makeupDb": 0}
+    script = Path(__file__).with_name("portable_dsp_compressor_wav.py")
+    command = [sys.executable, "-B", script, library, source, cli_output,
+               f"--threshold-db={threshold}", "--ratio", "2", "--release-frames", "3", "--block-frames", "3"]
+    expected = json.loads(await asyncio.to_thread(subprocess.check_output, command, timeout=10))
+    written = output.read_bytes()
+    assert details == expected and written == cli_output.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, 3)
+        assert struct.unpack("<6h", audio.readframes(3))[:2] == (-16384, 16384)
+    for change, code in (
+        ({}, "output_open"),
+        ({"destination": "../outside.wav"}, "invalid_audio_name"),
+        ({"destination": "bad.wav", "ratio": 0.9}, "invalid_request"),
+        ({"destination": "bad.wav", "releaseFrames": 1.5}, "invalid_request"),
+        ({"destination": "bad.wav", "thresholdDb": True}, "invalid_request"),
+    ):
+        response = await call("tools/call", {"name": tool["name"], "arguments": arguments | change})
+        assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
+    assert output.read_bytes() == written
+    return {output.name, cli_output.name}
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir):
@@ -209,6 +257,7 @@ if __name__ == "__main__":
     parser.add_argument("wav_tool", type=Path, nargs="?")
     parser.add_argument("--delay-only", action="store_true")
     parser.add_argument("--without-fir", action="store_true")
+    parser.add_argument("--without-compressor", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -216,7 +265,8 @@ if __name__ == "__main__":
         library = options.library.resolve(strict=True)
         directory = Path(folder)
         asyncio.run(check(library, directory, delay_only=options.delay_only,
-                          without_fir=options.without_fir or options.delay_only))
+                          without_fir=options.without_fir or options.delay_only,
+                          without_compressor=options.without_compressor or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
