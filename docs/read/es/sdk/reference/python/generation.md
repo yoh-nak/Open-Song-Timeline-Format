@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Devuelve** `HarmonyCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L20)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L219) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.py#L72)
 
 ## generate_melody
 
@@ -1961,7 +1961,7 @@ HarmonyGenerationContext
 | `ppq: int` | — |
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L33)
@@ -1988,7 +1988,7 @@ HarmonyGenerationRequest
 | `start_tick: int` | — |
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 **Usado por** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
@@ -2405,7 +2405,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Devuelve** `HarmonyCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L24)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.py#L73)
 
 ## materialize_melody_candidate
 

@@ -3,9 +3,12 @@ import { generateHarmony, materializeHarmonyCandidate, materializeOstfpHarmonyCa
   packageScore, openProject } from "ostf-sdk-development";
 
 const minor = process.argv.includes("--minor");
+const endings = [["--dominant-ending", "dominant"], ["--plagal-ending", "plagal"]]
+  .filter(([option]) => process.argv.includes(option));
+if (endings.length > 1) throw new Error("Choose one Harmony ending.");
 const request = {id: "cadence", key: minor ? "A" : "C", startTick: 0,
   ...(minor ? {mode: "minor"} : {}),
-  ...(process.argv.includes("--dominant-ending") ? {ending: "dominant"} : {})};
+  ...(endings.length ? {ending: endings[0][1]} : {})};
 const maxBytes = 65536;
 const limits = {maxArchiveBytes: maxBytes, maxExpandedBytes: maxBytes, maxMembers: 8};
 

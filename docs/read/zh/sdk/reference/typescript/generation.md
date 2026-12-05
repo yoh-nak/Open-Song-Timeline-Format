@@ -760,7 +760,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L226) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
 
 ## generateMelody
 
@@ -1049,7 +1049,7 @@ HarmonyGenerationRequest
 | `key: string` | 明确拼写的主音，例如 "C"、"F#" 或 "Db"。 |
 | `mode?: "major" \| "minor"` | 默认为大调。小调使用自然小调音阶。 |
 | `protectedRanges?: readonly Range[]` | — |
-| `ending?: "tonic" \| "dominant"` | 可选的最后和弦级数。主和弦为 I，属和弦为 V。 |
+| `ending?: "tonic" \| "dominant" \| "plagal"` | 可选终止方式。tonic 结束于主和弦，dominant 结束于第五级和弦，plagal 要求从下属和弦进行到主和弦。 |
 
 **使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
@@ -1467,7 +1467,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
 
 ## materializeMelodyCandidate
 

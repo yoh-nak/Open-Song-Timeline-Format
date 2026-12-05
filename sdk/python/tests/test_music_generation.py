@@ -391,6 +391,31 @@ class HarmonyGenerationTests(unittest.TestCase):
                          SOURCE, replace(request, ending=None), closed, CAP)
         self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, SOURCE, replace(request, ending="subdominant"), CAP)
 
+    def test_plagal_ending_requires_degree_four_followed_by_the_tonic(self):
+        config = FIXTURE["plagal"]
+        request = request_for(config)
+        major = generate_harmony(SOURCE, request, CAP)
+        self.assertEqual(list(major.provider.degrees), config["degrees"])
+        written = materialize_harmony_candidate(SOURCE, request, major, CAP)
+        self.assertEqual(written.output.identify(), ArtifactIdentity(config["sha256"], 879))
+        self.assertEqual([chord["label"] for chord in json.loads(written.output.copy_bytes())["harmony"]["chords"]],
+                         config["labels"])
+        minor = generate_harmony(SOURCE, replace(request, key="A", mode="minor"), CAP)
+        self.assertEqual([chord.label for chord in minor.chords], config["minorLabels"])
+
+        def provider(context):
+            self.assertEqual(context.ending, "plagal")
+            return HarmonyProviderResult("org.example.harmony", "3", (1, 2, 4, 1))
+
+        external = generate_harmony(SOURCE, request, CAP, provider)
+        materialize_harmony_candidate(SOURCE, request, external, CAP)
+        for wrong in ((1, 6, 5, 1), (1, 6, 4, 5)):
+            with self.subTest(degrees=wrong):
+                result = replace(external.provider, degrees=wrong)
+                self.assert_code("SDK.INVALID_STRUCTURE", generate_harmony, SOURCE, request, CAP, lambda _: result)
+                self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, SOURCE,
+                                 request, replace(external, provider=result), CAP)
+
     def test_natural_minor_follows_the_authored_key_and_scale(self):
         config = FIXTURE["minor"]
         request = request_for(config)

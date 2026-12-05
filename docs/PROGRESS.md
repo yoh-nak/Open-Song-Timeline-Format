@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 和声候補で下属和音から主和音に着地する
+
+developの4225d969から、Harmonyの `ending` に `plagal` を追加した。内蔵の進行はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Am。内蔵・カスタムProviderとも、候補生成時と適用時に第3小節の下属和音、第4小節の主和音を確認する。WindowsでTypeScriptのビルドとJavaScript 112件、Python 99件が通過した。両SDKのCore出力は879バイトで一致し、Validatorの診断は0件。既存OSTFPの実行例でも両言語で同じ和音と位置を再読込した。ライブAI接続と実DAWは未検証。正式リリースは保留。 [和声生成の手順](MUSIC_GENERATION_ENGINE.ja.md)
+
+次は `examples/sdk/preview-generated-harmony.py` で終止形とモードを選び、独立Portable DSPのWAVで聴き比べられるようにする。
+
 ## 単体ソースZIPからCLAPのビルドまで検証する
 
 developの7b9e8d47から作った単体ZIPは107ファイル。収録ファイルのチェックサムとREADMEの31種類のローカルリンクを展開先で照合した。Windowsでチェックアウト外のソースからライブラリと任意のCLAPモジュールをビルドし、ライブラリ11件、CLAP 8件のCTestが通過した。Ubuntuの独立ビルドCIも、作業ツリーのコピーから単体ZIPの生成・展開・チェックサム照合へ切り替えた。変更後のUbuntu CIは未確認。正式リリースは保留。 [単体ZIPとビルド手順](read/ja/sdk/portable-dsp/README.md)

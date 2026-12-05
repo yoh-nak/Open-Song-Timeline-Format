@@ -1,4 +1,5 @@
 {
+  "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。",
   "Run either example with": "両言語の例に",
   "to apply the candidate to": "を付けて、候補を適用する先は",
   ". Pass the original archive identity, limits, request and candidate to": "です。元のZIPの識別情報、処理上限、依頼と候補を渡すAPIは",

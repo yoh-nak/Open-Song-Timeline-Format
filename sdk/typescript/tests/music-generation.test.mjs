@@ -414,6 +414,28 @@ test("an explicit Harmony ending is verified for offline and injected providers"
   await assert.rejects(generateHarmony(source, {...request, ending: "subdominant"}, cap), codeIs("SDK.INVALID_ARGUMENT"));
 });
 
+test("a plagal Harmony ending requires degree four followed by the tonic", async () => {
+  const {request, degrees, labels, minorLabels, sha256} = fixture.plagal;
+  const major = await generateHarmony(source, request, cap);
+  assert.deepEqual(major.provider.degrees, degrees);
+  const written = await materializeHarmonyCandidate(source, request, major, cap);
+  assert.deepEqual(await written.output.identify(), {sha256, byteLength: 879});
+  assert.deepEqual(JSON.parse(Buffer.from(written.output.copyBytes())).harmony.chords.map(chord => chord.label), labels);
+  const minor = await generateHarmony(source, {...request, key: "A", mode: "minor"}, cap);
+  assert.deepEqual(minor.chords.map(chord => chord.label), minorLabels);
+  const external = await generateHarmony(source, request, cap, context => {
+    assert.equal(context.ending, "plagal");
+    return {...fixture.external.provider, degrees: [1, 2, 4, 1]};
+  });
+  await materializeHarmonyCandidate(source, request, external, cap);
+  for (const wrong of [[1, 6, 5, 1], [1, 6, 4, 5]]) {
+    const provider = {...external.provider, degrees: wrong};
+    await assert.rejects(generateHarmony(source, request, cap, () => provider), codeIs("SDK.INVALID_STRUCTURE"));
+    await assert.rejects(materializeHarmonyCandidate(source, request, {...external, provider}, cap),
+      codeIs("SDK.INVALID_STRUCTURE"));
+  }
+});
+
 test("natural minor follows the authored key and timed Scale", async () => {
   const config = fixture.minor;
   const {request} = config;

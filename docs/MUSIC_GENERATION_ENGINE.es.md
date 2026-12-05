@@ -63,6 +63,8 @@ Las pruebas cubren otras resoluciones PPQ, posiciones de compás, grafías enarm
 
 Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cuatro acordes escritos a mano. Devolvieron cero diagnósticos y el mismo SHA-256 (09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3). La prueba verifica la representación en Core. Quedan por verificar la ejecución del motor, el selector de armonía y la adopción en paquetes.
 
+El campo opcional `ending` admite `tonic` (I), `dominant` (V) y `plagal` (IV–I, o iv–i en menor natural). Con el proveedor integrado, `plagal` da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural. Prueba `--plagal-ending` en cualquiera de los ejemplos. El SDK comprueba los grados requeridos al generar y aplicar candidatos de cualquier proveedor. Si no coinciden, devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue dando C–F–G–C en do mayor y un proveedor externo puede terminar en cualquier grado diatónico.
+
 <a name="local-harmony-provider"></a>
 
 ## Llamar a un proveedor armónico en otro proceso local

@@ -760,7 +760,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L226) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
 
 ## generateMelody
 
@@ -1049,7 +1049,7 @@ HarmonyGenerationRequest
 | `key: string` | Tónica con grafía explícita, como "C", "F#" o "Db". |
 | `mode?: "major" \| "minor"` | Por defecto usa el modo mayor. El modo menor usa la escala menor natural. |
 | `protectedRanges?: readonly Range[]` | — |
-| `ending?: "tonic" \| "dominant"` | Grado final opcional. La tónica es I y la dominante es V. |
+| `ending?: "tonic" \| "dominant" \| "plagal"` | Final opcional. tonic termina en la tónica, dominant en el quinto grado y plagal va de la subdominante a la tónica. |
 
 **Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
@@ -1467,7 +1467,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
 
 ## materializeMelodyCandidate
 

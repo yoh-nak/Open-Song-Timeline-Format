@@ -63,6 +63,8 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 将上述四个和弦手工填入 6.0 空乐曲的副本后，两个 SDK 的现有 Validator 均返回零诊断和相同 SHA-256（09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3）。该试验验证了 Core 中的表示。生成器运行、和声选择和包采纳仍待验证。
 
+可选字段 `ending` 支持主和弦结尾 `tonic`（I）、第五级结尾 `dominant`（V），以及从下属和弦到主和弦的 `plagal`（IV–I，自然小调中为 iv–i）。内置 Provider 的 `plagal` 在 C 大调中生成 C–Am–F–C，在 A 自然小调中生成 Am–F–Dm–Am。两个示例都可以使用 `--plagal-ending`。SDK 在生成和应用候选时核对所要求的级数，任何 Provider 的候选如果不符合要求，都会返回 `SDK.INVALID_STRUCTURE`。省略该字段时，C 大调内置走向仍为 C–F–G–C，自定义 Provider 可以在任意调内级数结束。
+
 <a name="local-harmony-provider"></a>
 
 ## 在本地进程中调用和声 Provider

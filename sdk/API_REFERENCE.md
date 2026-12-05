@@ -52,7 +52,7 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 [JavaScript](../examples/sdk/offline-harmony.mjs) · [Python](../examples/sdk/offline-harmony.py)
 
-You can set the request’s optional `ending` to `tonic` (I) for a resolved ending or `dominant` (V) to lead into the next phrase. The Provider receives the requested ending. The SDK checks the last degree both when it generates the candidate and when it materializes it. An incompatible candidate returns `SDK.INVALID_STRUCTURE`. Without an explicit ending, the built-in progression stays C–F–G–C in C major and a supplied Provider may choose any diatonic final degree.
+Set the optional `ending` to `tonic` (I), `dominant` (V) or `plagal` (IV–I, or iv–i in natural minor). The last option produces C–Am–F–C in C major and Am–F–Dm–Am in A natural minor with the built-in Provider. Try `--plagal-ending` in either example. The SDK checks the required degrees at generation and materialization for every Provider. A conflicting candidate returns `SDK.INVALID_STRUCTURE`. When omitted, the built-in recipe still gives C–F–G–C in C major and a custom Provider may end on any diatonic degree.
 
 | Request | Built-in progression in C major | Use |
 | --- | --- | --- |

@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L20)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L219) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L72)
 
 ## generate_melody
 
@@ -1961,7 +1961,7 @@ HarmonyGenerationContext
 | `ppq: int` | — |
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L33)
@@ -1988,7 +1988,7 @@ HarmonyGenerationRequest
 | `start_tick: int` | — |
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
@@ -2405,7 +2405,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L73)
 
 ## materialize_melody_candidate
 

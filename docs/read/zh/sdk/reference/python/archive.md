@@ -920,7 +920,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L21)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L25)
 
 ## materialize_ostfp_melody_candidate
 
@@ -2653,7 +2653,7 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L25)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L29)
 
 ## preview_ostfp_score_subtitle_addition
 

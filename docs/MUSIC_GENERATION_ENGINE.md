@@ -69,6 +69,8 @@ The app injects the Provider. Offline engines and external adapters share the re
 
 Start with one candidate for four contiguous empty bars in an explicit major key and fixed 4/4. Use the degree recipe I–IV–V–I, derive spelled roots and triad intervals and preserve tempo. For C major at PPQ 960 starting at tick 0, propose C–F–G–C with starts 0, 3840, 7680 and 11520 and four durations of 3840. These are expected test values. Return a diagnostic for unsupported meters, ambiguous context or unknown required conditions. Rule weights, probabilities, grammar libraries, substitutions and transformations can grow inside a Provider.
 
+Set the optional `ending` to `tonic` (I), `dominant` (V) or `plagal` (IV–I, or iv–i in natural minor). The last option produces C–Am–F–C in C major and Am–F–Dm–Am in A natural minor with the built-in Provider. Try `--plagal-ending` in either example. The SDK checks the required degrees at generation and materialization for every Provider. A conflicting candidate returns `SDK.INVALID_STRUCTURE`. When omitted, the built-in recipe still gives C–F–G–C in C major and a custom Provider may end on any diatonic degree.
+
 <a name="local-harmony-provider"></a>
 
 ## Call a Harmony Provider in a local process

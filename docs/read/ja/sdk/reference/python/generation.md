@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **戻り値** `HarmonyCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L20)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L219) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L72)
 
 ## generate_melody
 
@@ -1961,7 +1961,7 @@ HarmonyGenerationContext
 | `ppq: int` | — |
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L33)
@@ -1988,7 +1988,7 @@ HarmonyGenerationRequest
 | `start_tick: int` | — |
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
-| `ending: Literal['tonic', 'dominant'] \| None` | — |
+| `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
 
 **この型を使う操作** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
@@ -2405,7 +2405,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **戻り値** `HarmonyCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L24)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.py#L73)
 
 ## materialize_melody_candidate
 

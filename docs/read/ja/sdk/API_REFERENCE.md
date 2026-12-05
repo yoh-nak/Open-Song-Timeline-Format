@@ -62,7 +62,7 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-依頼の `ending` で、4小節目を主和音（I）にする `tonic` と、属和音（V）にする `dominant` を選べます。Providerにも指定が渡り、SDKは候補作成時と適用時に最後の度数を照合します。合わない候補は `SDK.INVALID_STRUCTURE` です。指定を省略した場合、内蔵の進行は従来どおりCメジャーでC・F・G・Cです。別のProviderは調内の任意の度数を最後に選べます。
+任意の `ending` には、主和音で終わる `tonic`、第5度で終わる `dominant`、下属和音から主和音に進む `plagal` を指定できます。内蔵Providerの `plagal` はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Amです。どちらの実行例でも `--plagal-ending` を試せます。SDKは内蔵・外部どちらの候補も生成時と適用時に照合し、指定と合わなければ `SDK.INVALID_STRUCTURE` を返します。省略時、内蔵の進行は従来どおりCメジャーでC・F・G・Cです。外部Providerは調内の任意の度数で終えられます。
 
 | 指定 | Cメジャーで生成する進行 | 使い方 |
 | --- | --- | --- |

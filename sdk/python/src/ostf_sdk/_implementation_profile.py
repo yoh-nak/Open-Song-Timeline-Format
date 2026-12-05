@@ -49,7 +49,7 @@ def describe_capabilities() -> bytes:
         claim("offline-harmony", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-harmony.v1", "Four one-bar diatonic Chords from an empty source range in fixed 4/4 and a specified major key. Returns a detached Core candidate."),
         claim("offline-harmony-ending", "generative", "generate", "OSTF", ["6.0.0"],
-              "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar fixed-major Harmony with an explicit tonic or dominant final degree. The same ending is checked for a caller's provider."),
+              "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar diatonic Harmony with an explicit tonic, fifth-degree or plagal ending. The same ending is checked for a caller's Provider."),
         claim("offline-harmony-minor", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-harmony-minor.v1", "Four-bar diatonic Harmony in a natural-minor key. A dominant ending uses minor degree v."),
         claim("offline-melody", "generative", "generate", "OSTF", ["6.0.0"],

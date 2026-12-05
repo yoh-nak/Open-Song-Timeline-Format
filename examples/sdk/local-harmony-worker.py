@@ -19,12 +19,12 @@ def main():
     if (not isinstance(context, dict)
             or context.keys() != {"key", "mode", "ending", "ppq", "startTick", "ticksPerBar"}
             or context["mode"] not in ("major", "minor")
-            or context["ending"] not in (None, "tonic", "dominant")):
+            or context["ending"] not in (None, "tonic", "dominant", "plagal")):
         raise ValueError("Unsupported Harmony context.")
 
-    final_degree = 5 if context["ending"] == "dominant" else 1
+    degrees = {"dominant": [1, 4, 2, 5], "plagal": [1, 2, 4, 1]}.get(context["ending"], [1, 4, 2, 1])
     print(json.dumps({"version": 1, "requestId": request["requestId"], "result": {
-        "engineId": "org.ostf.example.local-harmony", "engineVersion": "1", "degrees": [1, 4, 2, final_degree],
+        "engineId": "org.ostf.example.local-harmony", "engineVersion": "1", "degrees": degrees,
     }}))
 
 

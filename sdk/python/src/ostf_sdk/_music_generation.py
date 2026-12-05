@@ -25,7 +25,7 @@ class HarmonyGenerationRequest:
     start_tick: int
     key: str
     protected_ranges: tuple[tuple[int, int], ...] = ()
-    ending: Literal["tonic", "dominant"] | None = None
+    ending: Literal["tonic", "dominant", "plagal"] | None = None
     mode: Literal["major", "minor"] | None = None
 
 
@@ -36,7 +36,7 @@ class HarmonyGenerationContext:
     ppq: int
     start_tick: int
     ticks_per_bar: int
-    ending: Literal["tonic", "dominant"] | None = None
+    ending: Literal["tonic", "dominant", "plagal"] | None = None
     mode: Literal["major", "minor"] | None = None
 
 
@@ -144,8 +144,8 @@ def _read_context(source, request, max_byte_length):
     if mode not in ("major", "minor") or key not in _MODES[mode][0]:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.")
     ending = request.ending
-    if ending not in (None, "tonic", "dominant"):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.")
+    if ending not in (None, "tonic", "dominant", "plagal"):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.")
     protected = request.protected_ranges
     if not isinstance(protected, (list, tuple)) or len(protected) > 128:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.")
@@ -195,8 +195,10 @@ def _candidate_from(prepared, result):
             or len(result.degrees) != 4 or any(type(degree) is not int or not 1 <= degree <= 7 for degree in result.degrees)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected an identified Harmony provider with four diatonic degrees.")
     provider = HarmonyProviderResult(result.engine_id, result.engine_version, tuple(result.degrees))
-    if context.ending is not None and provider.degrees[3] != (1 if context.ending == "tonic" else 5):
+    if context.ending is not None and provider.degrees[3] != (5 if context.ending == "dominant" else 1):
         raise SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.")
+    if context.ending == "plagal" and provider.degrees[2] != 4:
+        raise SdkError("SDK.INVALID_STRUCTURE", "A plagal Harmony ending requires degree four before the tonic.")
     _, scale = _MODES[context.mode or "major"]
     chords = []
     for bar, degree in enumerate(provider.degrees):
@@ -219,7 +221,7 @@ def generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_
     """Propose four Chords using the built-in offline recipe or a caller's provider."""
     prepared = _read_context(source, request, max_byte_length)
     context = prepared[4]
-    degrees = (1, 6, 2, 5) if context.ending == "dominant" else (1, 4, 5, 1)
+    degrees = {"dominant": (1, 6, 2, 5), "plagal": (1, 6, 4, 1)}.get(context.ending, (1, 4, 5, 1))
     result = provider(context) if provider is not None else HarmonyProviderResult("org.ostf.harmony.diatonic", "1", degrees)
     return _candidate_from(prepared, result)
 

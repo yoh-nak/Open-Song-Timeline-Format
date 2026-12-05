@@ -6,9 +6,13 @@ from ostf_sdk import (HarmonyGenerationRequest, OstfpLimits, generate_harmony,
                       materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
 
 minor = "--minor" in sys.argv
+endings = [ending for option, ending in (("--dominant-ending", "dominant"), ("--plagal-ending", "plagal"))
+           if option in sys.argv]
+if len(endings) > 1:
+    raise SystemExit("Choose one Harmony ending.")
 request = HarmonyGenerationRequest(id="cadence", key="A" if minor else "C", start_tick=0,
                                    mode="minor" if minor else None,
-                                   ending="dominant" if "--dominant-ending" in sys.argv else None)
+                                   ending=endings[0] if endings else None)
 max_bytes = 65536
 limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
 

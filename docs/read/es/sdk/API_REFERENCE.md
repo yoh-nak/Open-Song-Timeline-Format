@@ -62,7 +62,7 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-El campo opcional `ending` permite terminar en la tónica con `tonic` (I) o en la dominante con `dominant` (V). El proveedor recibe esta elección. El SDK comprueba el último grado al generar el candidato y al aplicarlo. Un candidato incompatible devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue generando C–F–G–C en do mayor y un proveedor externo puede escoger cualquier grado diatónico final.
+El campo opcional `ending` admite `tonic` (I), `dominant` (V) y `plagal` (IV–I, o iv–i en menor natural). Con el proveedor integrado, `plagal` da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural. Prueba `--plagal-ending` en cualquiera de los ejemplos. El SDK comprueba los grados requeridos al generar y aplicar candidatos de cualquier proveedor. Si no coinciden, devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue dando C–F–G–C en do mayor y un proveedor externo puede terminar en cualquier grado diatónico.
 
 | Solicitud | Progresión integrada en do mayor | Uso |
 | --- | --- | --- |

@@ -760,7 +760,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **戻り値** `Promise<HarmonyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L226) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
 
 ## generateMelody
 
@@ -1049,7 +1049,7 @@ HarmonyGenerationRequest
 | `key: string` | C、F#、Dbのように綴りを指定する主音です。 |
 | `mode?: "major" \| "minor"` | 既定は長調です。minorは自然短音階を使います。 |
 | `protectedRanges?: readonly Range[]` | — |
-| `ending?: "tonic" \| "dominant"` | 最後の度数を指定できます。主和音はI、属和音はVです。 |
+| `ending?: "tonic" \| "dominant" \| "plagal"` | 終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。 |
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
@@ -1467,7 +1467,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
 
 ## materializeMelodyCandidate
 

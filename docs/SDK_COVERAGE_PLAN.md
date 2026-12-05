@@ -44,7 +44,7 @@ Render a static linked compressor with its input as detector. [Portable DSP](gui
 
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
-The `offline-harmony-ending` offer covers an explicit tonic or dominant final chord in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the final degree before accepting a candidate and before preparing output.
+The `offline-harmony-ending` offer covers a tonic, fifth-degree or plagal ending in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the required chord degrees at generation and materialization.
 
 The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The SDK derives diatonic chord intervals and checks the requested mode against the authored Key and intersecting Harmony Scale. The fifth-degree chord is minor under this offer.
 

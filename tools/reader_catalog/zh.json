@@ -1,4 +1,5 @@
 {
+  "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "可选终止方式。tonic 结束于主和弦，dominant 结束于第五级和弦，plagal 要求从下属和弦进行到主和弦。",
   "Run either example with": "为任一示例传入",
   "to apply the candidate to": "即可将候选应用到",
   ". Pass the original archive identity, limits, request and candidate to": "。将原归档标识、限制、请求和候选传给",

@@ -62,7 +62,7 @@
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-可选的 `ending` 可让第 4 小节结束于主和弦 `tonic`（I）或属和弦 `dominant`（V）。生成器会收到此选择。SDK 在生成和应用候选时核对最后一个级数。不符合要求的候选返回 `SDK.INVALID_STRUCTURE`。省略此项时，C 大调的内置走向保持 C–F–G–C，调用者提供的生成器仍可选择任意调内级数作为结尾。
+可选字段 `ending` 支持主和弦结尾 `tonic`（I）、第五级结尾 `dominant`（V），以及从下属和弦到主和弦的 `plagal`（IV–I，自然小调中为 iv–i）。内置 Provider 的 `plagal` 在 C 大调中生成 C–Am–F–C，在 A 自然小调中生成 Am–F–Dm–Am。两个示例都可以使用 `--plagal-ending`。SDK 在生成和应用候选时核对所要求的级数，任何 Provider 的候选如果不符合要求，都会返回 `SDK.INVALID_STRUCTURE`。省略该字段时，C 大调内置走向仍为 C–F–G–C，自定义 Provider 可以在任意调内级数结束。
 
 | 请求 | C 大调的内置和弦走向 | 用途 |
 | --- | --- | --- |

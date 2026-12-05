@@ -15,8 +15,8 @@ export interface HarmonyGenerationRequest {
   /** Defaults to major. Minor uses the natural-minor scale. */
   readonly mode?: "major" | "minor";
   readonly protectedRanges?: readonly Range[];
-  /** Optional final chord degree. Tonic is I and dominant is V. */
-  readonly ending?: "tonic" | "dominant";
+  /** Optional ending. Tonic is I, dominant is V, and plagal requires IV to I. */
+  readonly ending?: "tonic" | "dominant" | "plagal";
 }
 
 export interface HarmonyGenerationContext {
@@ -132,8 +132,8 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
   if ((mode !== "major" && mode !== "minor") || !harmonyModes[mode].keys.has(key)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.");
   }
-  if (ending !== undefined && ending !== "tonic" && ending !== "dominant") {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.");
+  if (ending !== undefined && ending !== "tonic" && ending !== "dominant" && ending !== "plagal") {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.");
   }
   const protectedRanges = request.protectedRanges === undefined ? [] : request.protectedRanges;
   if (!Array.isArray(protectedRanges) || protectedRanges.length > 128) {
@@ -198,8 +198,11 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
   }
   const { context } = prepared;
   const scale = harmonyModes[context.mode ?? "major"].scale;
-  if (context.ending !== undefined && degrees[3] !== (context.ending === "tonic" ? 1 : 5)) {
+  if (context.ending !== undefined && degrees[3] !== (context.ending === "dominant" ? 5 : 1)) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.");
+  }
+  if (context.ending === "plagal" && degrees[2] !== 4) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "A plagal Harmony ending requires degree four before the tonic.");
   }
   const chords = degrees.map((degree, bar) => {
     const id = `${prepared.id}.chord.${bar + 1}`;
@@ -223,9 +226,10 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
 export async function generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number,
   provider?: HarmonyProvider): Promise<HarmonyCandidate> {
   const prepared = await readContext(source, request, maxByteLength);
+  const recipes = { tonic: [1, 4, 5, 1], dominant: [1, 6, 2, 5], plagal: [1, 6, 4, 1] };
   const result = provider ? await provider(prepared.context) :
     { engineId: "org.ostf.harmony.diatonic", engineVersion: "1",
-      degrees: prepared.context.ending === "dominant" ? [1, 6, 2, 5] : [1, 4, 5, 1] };
+      degrees: recipes[prepared.context.ending ?? "tonic"] };
   return candidateFrom(prepared, result);
 }
 
