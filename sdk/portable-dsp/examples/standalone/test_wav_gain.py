@@ -1740,6 +1740,51 @@ def check_crest_factor(tool, root):
     assert source.read_bytes() == original
 
 
+def check_crest_factor_comparison(tool, root):
+    source = root / "crest-before.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<8h", 24576, 0, 8192, 0, 0, 0, 0, 0))
+    scaled = root / "crest-scaled.wav"
+    clipped = root / "crest-clipped.wav"
+    muted = root / "crest-muted.wav"
+    for output, gain, expected_clips in ((scaled, "0.5", 0), (clipped, "2", 1), (muted, "0", 0)):
+        rendered = json.loads(subprocess.check_output([tool, source, output, gain]))
+        assert rendered["clippedSamples"] == expected_clips
+
+    adapter = [sys.executable, Path(__file__).with_name("wav_gain_local_tool.py"), tool, root]
+    flags = ("--include-crest-factor", "--include-window-crest-factor")
+
+    def inspect_for_preview(path):
+        report = path.with_suffix(".json")
+        report.write_bytes(subprocess.check_output([tool, "--inspect", path, "--frames-per-window", "2", *flags]))
+        return report
+
+    before = inspect_for_preview(source)
+    for processed, expected_ratio in ((scaled, 24576 / math.sqrt((24576**2 + 8192**2) / 4)),
+                                      (clipped, 32767 / math.sqrt((32767**2 + 16384**2) / 4)), (muted, None)):
+        args = {"before": source.name, "after": processed.name, "framesPerWindow": 2,
+                "includeCrestFactor": True, "includeWindowCrestFactor": True}
+        reply = subprocess.check_output(adapter, input=json.dumps({"method": "compare", "arguments": args}).encode())
+        compared = json.loads(reply)["result"]
+        ratio, silent = compared["afterCrestFactorLinear"]
+        assert silent is None
+        change, silent_change = compared["crestFactorDeltaLinear"]
+        assert silent_change is None
+        if expected_ratio is None:
+            assert ratio is None and change is None
+        else:
+            assert math.isclose(ratio, expected_ratio, rel_tol=1e-15)
+            assert change == 0 if processed == scaled else change < 0
+        assert compared["windows"][1]["crestFactorDeltaLinear"] == [None, None]
+
+        preview = Path(__file__).with_name("wav_preview.py")
+        result = processed.with_name(processed.stem + "-comparison.json")
+        subprocess.run([sys.executable, preview, before, result, "--compare", inspect_for_preview(processed),
+                        "--format", "json", *flags], check=True)
+        assert json.loads(result.read_bytes()) == compared
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -1762,6 +1807,7 @@ if __name__ == "__main__":
         check_window_dc_offset(sys.argv[1], root)
         check_channel_window_rms(sys.argv[1], root)
         check_crest_factor(sys.argv[1], root)
+        check_crest_factor_comparison(sys.argv[1], root)
         check_window_pcm16_limits(sys.argv[1], root)
         check_channel_window_peak_frames(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)

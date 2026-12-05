@@ -2653,6 +2653,20 @@ Source frames    Left peak    Left RMS
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+### 処理前後のクレストファクターを比較する
+
+処理前後のWAVを同じフレーム範囲とウィンドウ長で比較します。差分は処理後の比から処理前の比を引いた値です。片方が無音なら差分は `null` です。24576、8192、0、0の4サンプルでは、ゲインを半分にしても比は約1.8974のままです。ゲインを2倍にして最初のサンプルが32767でクリップすると、比は約1.7888に下がります。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect before.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > before.json
+./example-build/portable_dsp_wav_gain --inspect after.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > after.json
+python examples/standalone/wav_preview.py before.json crest-delta.json --compare after.json --format json --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"before.wav","after":"after.wav","framesPerWindow":2,"includeCrestFactor":true,"includeWindowCrestFactor":true}}
+```
+
 ### WAVのMid/Sideピークを測る
 
 左右の平均であるMidと、左右の差に由来するSideに、一瞬だけ大きな振幅があるかを調べます。短い音では、同じ区間でピークが高くてもRMSが低いことがあります。

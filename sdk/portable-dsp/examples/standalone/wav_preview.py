@@ -110,6 +110,36 @@ def rms_difference(before, after):
     }
 
 
+def crest_factors(values, peaks, channels):
+    if (not isinstance(values, list) or len(values) != channels
+            or not isinstance(peaks, list) or len(peaks) != channels):
+        raise ValueError("Expected one crest factor and peak per channel.")
+    for value, peak in zip(values, peaks):
+        if (type(peak) not in (int, float) or not 0 <= peak <= 1
+                or (peak == 0 and value is not None)
+                or (peak > 0 and (type(value) not in (int, float) or not 1 <= value < float("inf")))):
+            raise ValueError("Expected a finite crest factor of at least 1 for a nonzero peak and null for silence.")
+    return values
+
+
+def range_crest_factors(report, channels):
+    levels = report.get("levels")
+    if (not isinstance(levels, list) or len(levels) != channels
+            or any(not isinstance(level, dict) or "crestFactorLinear" not in level for level in levels)):
+        raise ValueError("Crest factor comparison requires one crest factor per channel in both inspections.")
+    return crest_factors([level["crestFactorLinear"] for level in levels],
+                         [level.get("peakLinear") for level in levels], channels)
+
+
+def crest_factor_difference(before, after):
+    return {
+        "beforeCrestFactorLinear": before,
+        "afterCrestFactorLinear": after,
+        "crestFactorDeltaLinear": [current - prior if prior is not None and current is not None else None
+                                   for prior, current in zip(before, after)],
+    }
+
+
 PCM16_LIMIT_FIELDS = ("negativeSamples", "positiveSamples")
 
 
@@ -165,6 +195,7 @@ def window_mid_side_levels(window, channels, field, label):
 
 
 def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=False,
+                  include_crest_factor=False, include_window_crest_factor=False,
                   include_window_dc_offset=False, include_window_pcm16_limits=False,
                   include_window_peak_frames=False, include_stereo_window_similarity=False,
                   include_mid_side_window_rms=False, include_mid_side_window_peaks=False):
@@ -183,6 +214,11 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
         if include_window_rms:
             window.update(rms_difference(window_levels(before_window, timeline.channels, "rmsLinear", 0, 1),
                                          window_levels(after_window, timeline.channels, "rmsLinear", 0, 1)))
+        if include_window_crest_factor:
+            window.update(crest_factor_difference(
+                crest_factors(before_window.get("crestFactorLinear"), before, timeline.channels),
+                crest_factors(after_window.get("crestFactorLinear"), after, timeline.channels),
+            ))
         if include_window_dc_offset:
             before_dc = window_levels(before_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
             after_dc = window_levels(after_window, timeline.channels, "dcOffsetLinear", -1, 32767 / 32768)
@@ -255,6 +291,9 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
         before_rms = read_rms(report, timeline.channels)
         after_rms = read_rms(comparison, timeline.channels)
         result.update(rms_difference(before_rms, after_rms))
+    if include_crest_factor:
+        result.update(crest_factor_difference(range_crest_factors(report, timeline.channels),
+                                             range_crest_factors(comparison, timeline.channels)))
     return result
 
 
@@ -334,6 +373,8 @@ def main():
                         help="Output format. JSON requires the comparison input.")
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
+    parser.add_argument("--include-crest-factor", action="store_true", help="Include range crest factor differences in JSON")
+    parser.add_argument("--include-window-crest-factor", action="store_true", help="Include per-window crest factor differences in JSON")
     parser.add_argument("--include-window-dc-offset", action="store_true", help="Include per-window DC offset differences in JSON")
     parser.add_argument("--include-window-pcm16-limits", action="store_true", help="Include per-window PCM16 limit count differences in JSON")
     parser.add_argument("--include-window-peak-frames", action="store_true", help="Include per-window peak positions and differences in JSON")
@@ -347,6 +388,8 @@ def main():
         parser.error("--include-rms requires --format json")
     if args.include_window_rms and args.format != "json":
         parser.error("--include-window-rms requires --format json")
+    if (args.include_crest_factor or args.include_window_crest_factor) and args.format != "json":
+        parser.error("Crest factor comparison requires --format json")
     if args.include_window_dc_offset and args.format != "json":
         parser.error("--include-window-dc-offset requires --format json")
     if args.include_window_pcm16_limits and args.format != "json":
@@ -367,6 +410,8 @@ def main():
         if args.format == "json":
             compared = compare_peaks(original, comparison, include_rms=args.include_rms,
                                      include_window_rms=args.include_window_rms,
+                                     include_crest_factor=args.include_crest_factor,
+                                     include_window_crest_factor=args.include_window_crest_factor,
                                      include_window_dc_offset=args.include_window_dc_offset,
                                      include_window_pcm16_limits=args.include_window_pcm16_limits,
                                      include_window_peak_frames=args.include_window_peak_frames,

@@ -2653,6 +2653,20 @@ El factor de cresta es el pico de muestra dividido por el RMS del mismo interval
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+### Comparar el factor de cresta antes y después del procesamiento
+
+Usa el mismo intervalo de cuadros y ancho de ventana en ambos archivos. La diferencia es el factor posterior menos el anterior. Si uno de los canales comparados está en silencio, la diferencia es `null`. Con las muestras 24576, 8192, 0 y 0, reducir la ganancia a la mitad conserva el factor en 1,8974. Duplicar la ganancia recorta la primera muestra a 32767 y reduce el factor a 1,7888.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect before.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > before.json
+./example-build/portable_dsp_wav_gain --inspect after.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > after.json
+python examples/standalone/wav_preview.py before.json crest-delta.json --compare after.json --format json --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"before.wav","after":"after.wav","framesPerWindow":2,"includeCrestFactor":true,"includeWindowCrestFactor":true}}
+```
+
 ### Medir los picos de Mid y Side en un WAV
 
 Usa los picos para detectar amplitudes breves y altas en el promedio de los canales o en su diferencia. Un impulso breve puede tener un pico alto y un RMS bajo en el mismo intervalo.

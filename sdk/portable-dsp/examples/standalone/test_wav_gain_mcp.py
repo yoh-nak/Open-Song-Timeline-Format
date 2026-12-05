@@ -388,6 +388,18 @@ async def check_protocol(executable, directory):
         compare_schema.validate(payload)
         assert [window["peakDeltaLinear"] for window in payload["windows"]] == [[-0.25, -0.5], [0, 0]]
         assert "rmsDeltaLinear" not in payload
+        crest = await exchange(process, "tools/call", {
+            "name": compare_tool["name"], "arguments": {"before": source.name, "after": output.name,
+                "framesPerWindow": 2, "includeCrestFactor": True, "includeWindowCrestFactor": True},
+        }, 302)
+        assert not crest.get("isError")
+        crest_comparison = crest["structuredContent"]
+        compare_schema.validate(crest_comparison)
+        assert crest_comparison["beforeCrestFactorLinear"] == [math.sqrt(2), 2]
+        assert crest_comparison["afterCrestFactorLinear"] == [math.sqrt(2), 2]
+        assert crest_comparison["crestFactorDeltaLinear"] == [0, 0]
+        assert crest_comparison["windows"][1]["crestFactorDeltaLinear"] == [None, None]
+        assert not compare_schema.is_valid(payload | {"crestFactorDeltaLinear": [0, 0]})
         rms_args = {"before": source.name, "after": output.name, "framesPerWindow": 2, "includeRms": True}
         rms = await exchange(process, "tools/call", {"name": compare_tool["name"], "arguments": rms_args}, 14)
         assert not rms.get("isError")

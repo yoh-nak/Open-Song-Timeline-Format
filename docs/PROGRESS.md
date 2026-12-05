@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 処理前後のクレストファクターを比較する
+
+developのdf4faf1aから、同じ範囲・ウィンドウのクレストファクターを比較できる。実ファイルで半分のゲインは比を維持し、2倍のゲインで1サンプルがクリップすると約1.8974から1.7888へ下がった。片方が無音の差分はnull。CLIとローカルJSONの結果は一致し、MCPのスキーマ検証を含む既存試験も通過。次は独立WAV読込のPCM24対応範囲を調べる。正式リリースは保留。 [比較手順](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
 ## 独立Portable DSPでWAVのクレストファクターを測る
 
 developのd921f7f7から、PCM16 WAVのチャンネルごとのピークとRMSの比を、選択範囲と区間ごとに取得できる。5フレームのステレオで左√5、右√(5/2)を確認。無音、空範囲、短い最終区間を照合し、CLIとMCPのJSONが一致した。既存のCLI・ローカルJSON・MCP試験も通過。次は処理前後の同じ区間で比の変化を取得する。正式リリースは保留。 [Portable DSPの解析ガイド](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)

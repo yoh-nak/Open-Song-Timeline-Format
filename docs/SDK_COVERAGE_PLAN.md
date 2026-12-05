@@ -2,6 +2,8 @@
 
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 
+Aligned Portable DSP WAV comparisons can include before, after and difference crest factors for the full range and individual windows. Windows CLI and MCP checks covered gain scaling, clipping and undefined deltas for silence. [Crest factor comparison](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
 [Read the MIDI messages under a held note](guides/en/score.md#midi-messages) · [Read the consonant before a note](guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](guides/en/score.md#lyric-window)

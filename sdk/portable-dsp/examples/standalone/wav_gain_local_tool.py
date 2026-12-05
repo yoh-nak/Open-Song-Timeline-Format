@@ -99,6 +99,12 @@ def describe_comparison(inspection):
         properties["includeWindowRms"] = {
             "type": "boolean", "default": False, "description": "Include RMS changes in each aligned window.",
         }
+    for name, description in (
+        ("includeCrestFactor", "Include crest factor changes over the measured range."),
+        ("includeWindowCrestFactor", "Include crest factor changes in each aligned window."),
+    ):
+        if name in schema["properties"]:
+            properties[name] = schema["properties"][name] | {"description": description}
     if "includeWindowDcOffset" in schema["properties"]:
         properties["includeWindowDcOffset"] = {
             "type": "boolean", "default": False, "description": "Include DC offset changes in each aligned window.",
@@ -398,6 +404,8 @@ def execute(executable, directory, request):
             return invoke_operation(executable, descriptor, "--inspect", source, *selected)
         include_rms = arguments.get("includeRms", False)
         include_window_rms = arguments.get("includeWindowRms", False)
+        include_crest_factor = arguments.get("includeCrestFactor", False)
+        include_window_crest_factor = arguments.get("includeWindowCrestFactor", False)
         include_window_dc_offset = arguments.get("includeWindowDcOffset", False)
         include_window_pcm16_limits = arguments.get("includeWindowPcm16Limits", False)
         include_window_peak_frames = arguments.get("includeWindowPeakFrames", False)
@@ -405,13 +413,18 @@ def execute(executable, directory, request):
         include_mid_side_window_rms = arguments.get("includeMidSideWindowRms", False)
         include_mid_side_window_peaks = arguments.get("includeMidSideWindowPeaks", False)
         if any(type(flag) is not bool for flag in (
-            include_rms, include_window_rms, include_window_dc_offset, include_window_pcm16_limits,
+            include_rms, include_window_rms, include_crest_factor, include_window_crest_factor,
+            include_window_dc_offset, include_window_pcm16_limits,
             include_window_peak_frames, include_stereo_window_similarity, include_mid_side_window_rms,
             include_mid_side_window_peaks,
         )):
             raise ToolError("invalid_request")
         if include_window_rms:
             selected.append("--include-window-rms")
+        if include_crest_factor:
+            selected.append("--include-crest-factor")
+        if include_window_crest_factor:
+            selected.append("--include-window-crest-factor")
         if include_window_dc_offset:
             selected.append("--include-window-dc-offset")
         if include_window_pcm16_limits:
@@ -429,6 +442,8 @@ def execute(executable, directory, request):
         processed = invoke_operation(executable, descriptor, "--inspect", after, *selected)
         try:
             return compare_peaks(original, processed, include_rms=include_rms, include_window_rms=include_window_rms,
+                                 include_crest_factor=include_crest_factor,
+                                 include_window_crest_factor=include_window_crest_factor,
                                  include_window_dc_offset=include_window_dc_offset,
                                  include_window_pcm16_limits=include_window_pcm16_limits,
                                  include_window_peak_frames=include_window_peak_frames,

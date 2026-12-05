@@ -68,6 +68,18 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         if "includeWindowRms" in input_properties:
             window["properties"].update(rms_properties)
             window["dependentRequired"] = rms_dependencies.copy()
+        crest_value = {"type": ["number", "null"], "minimum": 1}
+        crest_properties = {
+            "beforeCrestFactorLinear": peaks | {"items": crest_value},
+            "afterCrestFactorLinear": peaks | {"items": crest_value},
+            "crestFactorDeltaLinear": peaks | {"items": {"type": ["number", "null"]}},
+        }
+        for option, target in (("includeCrestFactor", schema), ("includeWindowCrestFactor", window)):
+            if option in input_properties:
+                target["properties"].update(crest_properties)
+                target.setdefault("dependentRequired", {}).update({
+                    name: [key for key in crest_properties if key != name] for name in crest_properties
+                })
         if "includeWindowDcOffset" in input_properties:
             limit = 65535 / 32768
             dc_properties = {

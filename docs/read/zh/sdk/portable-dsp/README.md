@@ -2653,6 +2653,20 @@ Source frames    Left peak    Left RMS
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+### 比较音频处理前后的峰均比
+
+两个文件使用相同的帧范围和窗口宽度。差值是处理后的峰均比减去处理前的峰均比。任一侧的声道为静音时，差值为 `null`。对于 24576、8192、0、0 四个采样，增益减半后峰均比仍约为 1.8974。增益加倍使第一个采样削波到 32767，峰均比降至约 1.7888。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect before.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > before.json
+./example-build/portable_dsp_wav_gain --inspect after.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > after.json
+python examples/standalone/wav_preview.py before.json crest-delta.json --compare after.json --format json --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"before.wav","after":"after.wav","framesPerWindow":2,"includeCrestFactor":true,"includeWindowCrestFactor":true}}
+```
+
 ### 测量 WAV 的 Mid 和 Side 峰值
 
 峰值可用于检测左右声道的平均信号或差值信号中短暂出现的高振幅。同一区间内，短脉冲的峰值可能很高，而 RMS 较低。

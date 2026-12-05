@@ -2571,6 +2571,20 @@ Crest factor is the sample peak divided by RMS over the same frames. Silence and
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+### Compare crest factor before and after processing
+
+Use the same frame range and window length for both files. A delta is the after ratio minus the before ratio. If either side of the comparison is silent, the delta is `null`. In a four-frame channel with samples 24576, 8192, 0 and 0, halving the gain keeps the ratio at about 1.8974. Doubling the gain clips the first sample to 32767 and lowers the ratio to about 1.7888.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect before.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > before.json
+./example-build/portable_dsp_wav_gain --inspect after.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor > after.json
+python examples/standalone/wav_preview.py before.json crest-delta.json --compare after.json --format json --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_compare_peaks","arguments":{"before":"before.wav","after":"after.wav","framesPerWindow":2,"includeCrestFactor":true,"includeWindowCrestFactor":true}}
+```
+
 ### Measure mid and side peaks in a WAV
 
 Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.
