@@ -1016,6 +1016,18 @@ Usa `portable_dsp_c_process_tanh_saturation` con un búfer Float32 en C. La func
 
 Desde Python independiente, usa `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`. El búfer Float32 sigue el mismo contrato que `HardClip`. Las bibliotecas ABI 1 con recorte duro de una revisión anterior informan de que falta la función tanh opcional al crear el efecto. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="measured-saturation-curves"></a>
+
+#### Curvas medidas
+
+Mide 257 muestras de −1 a +1 con la biblioteca Float32 instalada. Para una entrada de 0,25, el recorte duro produjo 0,375 y tanh aproximadamente 0,3153985. La línea discontinua indica el nivel original.
+
+![Curvas medidas de entrada y salida del recorte duro, tanh y la señal original](../../../../../sdk/portable-dsp/examples/c-api/figures/saturation-curves.svg)
+
+```sh
+python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so saturation-curves.svg
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

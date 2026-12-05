@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ハードクリップとtanhの入出力を図で比較する
+
+developの686ed2a8から、同じインストール済みFloat32ライブラリで−1〜＋1の257点を実測し、原音・ハードクリップ・tanhのSVGを作成する手順を追加した。入力0.25はハードクリップで0.375、tanhで約0.315398544だった。tanhの独立した指数式との最大絶対誤差は約2.97×10⁻⁸。Windowsで同じSVGを2回生成して全バイト一致、3本の曲線に各257点を確認した。5つのREADMEから図へのリンクを照合し、レンダリングも確認した。正式リリースは保留。 [実測カーブと再現コマンド](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)
+
+次は既存のPCM16処理を再利用して、tanhのWAV CLIと機械可読の入出力を追加する。
+
 ## 独立Pythonからtanhサチュレーションを使う
 
 developの6baa8c43から、Pythonの `TanhSaturator` を追加した。Windowsで新旧のインストール済みDLLを使い、tanh 3件・ハードクリップ3件・WAV 3件が通過した。作例の設定で入力±0.25に対して約±0.315398544を確認。旧DLLではtanhを利用できないことを通知し、ハードクリップは実行できた。GitHub Actions 47485400039の独立DSPとCLAPジョブも成功している。全資料チェックには別途未翻訳が残る。正式リリースは保留。 [Pythonの利用方法](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)

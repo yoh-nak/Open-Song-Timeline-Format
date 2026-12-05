@@ -1016,6 +1016,18 @@ CのFloat32バッファーでは `portable_dsp_c_process_tanh_saturation` を呼
 
 独立Pythonでは `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` を使います。Float32バッファーの条件は `HardClip` と共通です。tanhの追加前のABI 1ライブラリでは、`TanhSaturator` の初期化時に対応する関数がないことを通知します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="measured-saturation-curves"></a>
+
+#### 実測した入出力カーブ
+
+インストール済みのFloat32ライブラリに−1から＋1まで257点を入力しました。入力0.25でハードクリップは0.375、tanhは約0.3153985でした。灰色の破線は原音の入出力です。
+
+![ハードクリップ、tanh、原音の入出力を比較した実測図](../../../../../sdk/portable-dsp/examples/c-api/figures/saturation-curves.svg)
+
+```sh
+python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so saturation-curves.svg
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

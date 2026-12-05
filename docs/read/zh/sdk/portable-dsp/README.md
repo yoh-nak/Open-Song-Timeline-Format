@@ -1016,6 +1016,18 @@ C 的 Float32 缓冲区可调用 `portable_dsp_c_process_tanh_saturation`。参�
 
 独立 Python 应用可调用 `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`。Float32 缓冲区规则与 `HardClip` 相同。如果 ABI 1 共享库早于 tanh 函数的加入，构造此效果器时会报告可选函数缺失。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="measured-saturation-curves"></a>
+
+#### 实测传输曲线
+
+用已安装的 Float32 库测量 −1 至 +1 的 257 个输入点。输入为 0.25 时，硬削波输出 0.375，tanh 输出约 0.3153985。灰色虚线表示原始信号。
+
+![硬削波、tanh 与原始信号的实测输入输出曲线](../../../../../sdk/portable-dsp/examples/c-api/figures/saturation-curves.svg)
+
+```sh
+python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so saturation-curves.svg
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

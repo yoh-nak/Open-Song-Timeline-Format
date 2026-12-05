@@ -987,6 +987,18 @@ Use `portable_dsp_c_process_tanh_saturation` for a C Float32 buffer. The functio
 
 Call `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` from standalone Python. This uses the same Float32 buffer contract as `HardClip`. Preceding ABI 1 libraries that provide hard clipping continue to use that effect, and report a missing optional tanh entry point when the tanh effect is constructed. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="measured-saturation-curves"></a>
+
+#### Measured transfer curves
+
+Measure 257 samples from −1 to +1 against the installed Float32 library. At input 0.25, hard clip produced 0.375 and tanh about 0.3153985. The dashed dry curve shows the input level before either effect.
+
+![Measured input and output curves for hard clip, tanh and unprocessed audio](../../../../../sdk/portable-dsp/examples/c-api/figures/saturation-curves.svg)
+
+```sh
+python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so saturation-curves.svg
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application
