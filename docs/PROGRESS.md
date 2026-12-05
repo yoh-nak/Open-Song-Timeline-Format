@@ -4,7 +4,7 @@
 
 ## 外部MCPクライアントからAUv3の確定結果を読み直す
 
-developのf5e05efdから、既存のMCP stdioアダプターにAUv3の保存ホストを接続する試験を追加した。外部クライアントはSQLite確定を確認してからApplyとUndoの応答を中断し、同じ接続で確定結果を取得する。WindowsではAUを模擬してMCP、SQLite、同じ要求IDの再送を確認した。macOSでは実ユニットのPCMも照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developのc490654cをmacOSのジョブ145810443670で検証した。別プロセスのMCPクライアントがSQLiteの改訂2と3を確認してからApplyとUndoの応答を中断し、同じ接続でそれぞれの確定結果を取得した。同じ要求IDを再送しても改訂は進まず、もう片方のAU状態は変わらなかった。Undoで元のOSTFPとPCMが戻り、Windowsの模擬試験も通過した。次はアクセス権を取り消した場合と、新しい接続から過去の確定結果を求めた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563661073/job/145810443670)
 
 ## AUv3のSQLite確定後に応答が失われた場合を検証する
 

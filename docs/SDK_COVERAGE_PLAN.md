@@ -102,6 +102,8 @@ A separate macOS fixture path captures the registered AUv3 unit's binary documen
 
 The shared saved host applies and undoes AUv3 edits with SQLite DELETE and WAL. An independent SQLite connection verifies the updated project and exact original archive after Undo. Project Sync's view preparation checks both native PCM outputs. Interrupting before commit preserves the last committed bytes and audio. Losing the storage return after a successful commit recovers via the durable receipt, and same-request replay leaves the committed revision and PCM intact. [AUv3 SQLite replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)
 
+A separate MCP stdio client cancels the AUv3 Apply and Undo responses after SQLite commit and recovers both results on the same connection. The replay verifies archive identity, native PCM and isolation from the second device. [AUv3 MCP replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563661073/job/145810443670)
+
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
