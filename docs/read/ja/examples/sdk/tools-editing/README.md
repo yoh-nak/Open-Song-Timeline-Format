@@ -147,6 +147,23 @@ flowchart LR
 
 [OSTF Tools パラメーターカタログ](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API契約](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-typed-proposals-before-dispatch"></a>
+
+## 型付き提案を適用前に照合する
+
+SDKを準備してリポジトリのルートから次のコマンドを実行します。両実装で20件を照合します。ホストは提案と最新の許可済みカタログを比較し、対象ID、権限、改訂、値の型・範囲を確認します。
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+```mermaid
+flowchart LR
+  VST["VST3 · 正規化値"] --> Catalog["許可済みゲイン · パーセント"]
+  CLAP["CLAP · ゲイン比"] --> Catalog
+  Catalog --> Tool["Tool · 範囲・権限・現在値"]
+```
+
+[提案の草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

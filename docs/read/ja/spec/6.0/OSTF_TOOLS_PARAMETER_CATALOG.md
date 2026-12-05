@@ -17,3 +17,13 @@ SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、�
 Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開値のパーセントにそろえ、適用前・適用後・Undo後の現在値を両SDKで照合します。真偽値と選択式は共通JSONで検証します。 [実行例](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="typed-edit-proposal-reference"></a>
+
+## 型付き提案を適用前に照合する
+
+`set-typed-plugin-parameter` · `plugin-parameter`
+
+`projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
+
+数値には公開単位を指定します。照合に通った提案を適用する際は、承認後にアダプターがネイティブ値を再確認します。既存の数値編集の形式も引き続き利用できます。 [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)

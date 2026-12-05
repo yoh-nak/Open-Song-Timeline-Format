@@ -31,3 +31,11 @@ The parser accepts at most 65,536 UTF-8 bytes and rejects duplicate JSON keys, d
 The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. The live reference applies only immediate numeric writes. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [Source](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="typed-edit-proposal-reference"></a>
+
+## Typed edit proposal reference
+
+The optional draft operation `set-typed-plugin-parameter` on `plugin-parameter` uses proposal envelope revision 1. Its input contains `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, and `after`. Numeric inputs also carry the exact exposed `unit`. Boolean and choice inputs omit `unit`. The existing `set-plugin-parameter` operation retains its original payload.
+
+The reference checks the envelope and input, the target IDs, current read and write grants, and both revisions in that order. An unlisted or inaccessible ID yields `denied`. It then validates both values against the described domain, compares `before` with the current value and reports `unchanged` for an equal pair. A `checked` result means the input passed these checks. Apply still requires confirmation and an adapter-side compare-and-set that checks current native state before committing.

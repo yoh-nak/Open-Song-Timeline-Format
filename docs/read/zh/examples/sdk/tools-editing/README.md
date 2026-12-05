@@ -147,6 +147,23 @@ flowchart LR
 
 [OSTF Tools 参数目录](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API 契约](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-typed-proposals-before-dispatch"></a>
+
+## 应用前核对带类型的提案
+
+准备两个 SDK 后从仓库根目录运行命令。两套实现核对相同的 20 个用例。宿主根据最新的授权目录核对目标、权限、修订号和取值范围。
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+```mermaid
+flowchart LR
+  VST["VST3 · 归一化值"] --> Catalog["授权增益 · 百分比"]
+  CLAP["CLAP · 增益比"] --> Catalog
+  Catalog --> Tool["Tool · 取值范围、权限和当前值"]
+```
+
+[提案草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

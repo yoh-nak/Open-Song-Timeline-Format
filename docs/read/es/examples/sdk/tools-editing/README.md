@@ -147,6 +147,23 @@ flowchart LR
 
 [Catálogo de parámetros de OSTF Tools](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Contrato de la API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-typed-proposals-before-dispatch"></a>
+
+## Comprobar las propuestas tipadas
+
+Prepare los SDK y ejecute el comando desde el repositorio. Ambas implementaciones comprueban 20 casos. El host coteja destino, permisos, revisiones y dominio con el catálogo autorizado vigente.
+
+`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+
+```mermaid
+flowchart LR
+  VST["VST3 · valor normalizado"] --> Catalog["Ganancia autorizada · porcentaje"]
+  CLAP["CLAP · ganancia lineal"] --> Catalog
+  Catalog --> Tool["Tool · intervalo, permisos y valor"]
+```
+
+[Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

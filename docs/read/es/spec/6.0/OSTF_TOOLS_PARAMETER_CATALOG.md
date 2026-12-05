@@ -17,3 +17,13 @@ El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, ca
 La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la ganancia lineal de CLAP. Los dos SDK cotejan los valores antes y después de aplicar el cambio y tras deshacerlo. Un JSON compartido cubre los tipos lógico y de selección. [Ejemplo ejecutable](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 [Texto original](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="typed-edit-proposal-reference"></a>
+
+## Comprobar las propuestas tipadas
+
+`set-typed-plugin-parameter` · `plugin-parameter`
+
+`projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
+
+Indique la unidad publicada para valores numéricos. Aplicar una propuesta comprobada requiere confirmación y una nueva comprobación en el adaptador. La operación numérica anterior sigue disponible. [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)

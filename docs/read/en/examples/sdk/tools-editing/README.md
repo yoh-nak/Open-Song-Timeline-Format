@@ -146,6 +146,22 @@ flowchart LR
 
 Both parsers also validate boolean and choice rows against shared fixtures. The native replay exercises immediate numeric gain edits. It advertises neither automation nor modulation grants. [Catalog contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
+<a id="check-typed-proposals-before-dispatch"></a>
+
+## Check typed proposals before dispatch
+
+Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 20 shared requests. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.
+
+```mermaid
+flowchart LR
+  Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]
+  Catalog["Current authorized catalog"] --> Gate
+  Gate --> Checked["checked · wait for confirmation"]
+  Gate --> Rejected["Rejected · skip dispatch"]
+```
+
+The gate performs no native dispatch. The existing immediate numeric bridge exercises native Apply and Undo. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

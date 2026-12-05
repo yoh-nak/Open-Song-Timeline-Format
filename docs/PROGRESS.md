@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付きの編集提案を適用前に照合する
+
+developのbdec4d78から、JavaScriptとPythonの参照例に型付き提案の事前照合を追加した。対象ID、両改訂、現在の読み書き権限、変更前の値と変更後の型・範囲を検証し、共通20件で両実装の判定が一致した。既存の数値編集試験も両実装で通過した。今回の参照例は適用前の照合まで。正式リリースは保留。次は `examples/sdk/tools-editing/check_native_parameter.py` の実ゲイン経路を型付き照合につなぎ、拒否時に状態と音声が変化しないことを確認する。 [照合の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## プラグインのパラメーターを共通の型で照会する
 
 developの79f7abaeから、TypeScriptとPythonにパラメーターカタログの読み取りを追加した。数値・真偽値・選択式、範囲・単位、現在値と読み書き・オートメーション・モジュレーションの権限を両SDKで検証した。共通の拒否ケース17件が通過。WindowsではVST3とCLAPのゲインを両SDKで読み取り、37.5%から25%への適用と37.5%へのUndoを確認した。保存競合とVST3 Project Syncの既存試験も通過した。実プラグインでの真偽値・選択式の書き込み、オートメーション、モジュレーション、AU、AAX、独立DAWは未検証。正式リリースは保留。 [カタログの図解](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
