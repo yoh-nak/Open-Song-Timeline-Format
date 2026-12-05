@@ -187,21 +187,20 @@ flowchart LR
 El aviso contiene el ID de suscripción y la revisión. Los Tools recuperan su vista autorizada tras el aviso. Un guardado rechazado no genera un aviso. Al reducir los permisos del editor al título, la suscripción anterior deja de permitir lecturas y consultas. Las respuestas tardías y los avisos repetidos no reemplazan la vista actual. Es una reproducción dentro del mismo proceso con puntos de control nativos y sin campos persistidos adicionales.
 
 <a id="replay-the-parameter-views-through-vst3"></a>
-### Reproducir las vistas de parámetros a través de VST3
+### Reproducir las vistas de parámetros mediante VST3
 
-Sigue los [pasos de compilación nativa](#verify-the-native-project-sync-binding) para compilar la sonda Windows de Project Sync y el módulo VST3 con `OSTF_TOOLS_PROFILE_FIXTURE`. Asigna sus rutas a `$SyncProbe` y `$SyncFixture`.
+Compila la sonda de Project Sync para Windows y el módulo VST3 con `OSTF_TOOLS_PROFILE_FIXTURE` siguiendo los [pasos de compilación nativa](#verify-the-native-project-sync-binding). Asigna sus rutas a `$SyncProbe` y `$SyncFixture`.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
 ```
 
-El verificador exporta ocho pares de vistas de cada SDK. El host nativo reproduce cada conjunto con dos instancias VST3 Tool. Comprueba los bytes exactos, una respuesta con revisión antigua, un aviso encolado antes de reducir los permisos y la ausencia de lecturas adicionales ante duplicados o guardados rechazados. Las instancias VST3 Tool son módulos de prueba. Queda pendiente la prueba en un DAW independiente.
+El verificador exporta ocho pares de vistas por SDK. El host nativo los reproduce con dos instancias de prueba del Tool VST3. Comprueba los bytes devueltos, una respuesta de revisión obsoleta y un aviso pendiente de antes de reducir el alcance. Los avisos duplicados y los guardados rechazados no añaden lecturas. Sigue pendiente la prueba en un DAW independiente.
 
 <a id="read-a-typed-parameter-catalog"></a>
+### Leer el catálogo de parámetros tipados
 
-## Leer un catálogo tipado
-
-La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la ganancia lineal de CLAP. Los dos SDK cotejan los valores antes y después de aplicar el cambio y tras deshacerlo. Un JSON compartido cubre los tipos lógico y de selección.
+La reproducción lee el catálogo de ganancia con JavaScript y Python antes y después de Apply y tras Undo. Los adaptadores presentan porcentajes al cliente a partir del intervalo normalizado de VST3 y la relación de ganancia lineal de CLAP.
 
 ```mermaid
 flowchart LR
@@ -210,15 +209,12 @@ flowchart LR
   Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
-[Catálogo de parámetros de OSTF Tools](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Contrato de la API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+Ambos analizadores validan también las filas booleanas y de opciones con casos compartidos. La reproducción nativa prueba cambios numéricos inmediatos y no anuncia permisos de automatización ni modulación. [Contrato del catálogo](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
 <a id="check-typed-proposals-before-dispatch"></a>
+## Validar las propuestas tipadas antes de enviarlas al complemento
 
-## Comprobar las propuestas tipadas
-
-Prepare los SDK y ejecute el comando desde el repositorio. Ambas implementaciones comprueban 23 casos. El host coteja destino, permisos, revisiones y dominio con el catálogo autorizado vigente.
-
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+Compila el SDK de JavaScript y prepara la importación del SDK de Python instalándolo localmente o configurando `PYTHONPATH` con la ruta absoluta de `sdk/python/src`. Desde la raíz ejecuta `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Las dos referencias comprueban 23 propuestas inmediatas y 26 de automatización por bloque. Las pruebas cubren números, booleanos, opciones, instancias equivocadas, permisos revocados o ausentes, revisiones antiguas, unidades erróneas y valores actuales desactualizados.
 
 ```mermaid
 flowchart LR
@@ -228,17 +224,13 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-El ejemplo entrega los bytes de la propuesta tipada al host de referencia Python. VST3 y CLAP usan la misma interfaz para exponer valores y escribir cuando coincide el valor esperado. El host comprueba permisos, revisiones y valores y registra Deshacer tras leer el valor aplicado. Ambos SDK codifican la misma solicitud. Se rechazan los ID sin exponer, las unidades incorrectas, los permisos revocados y las propuestas obsoletas. CLAP rechaza el 25,5 % cuando la ganancia Float32 no permite recuperar el valor exacto. Se conservan la ganancia, la revisión y los bytes del estado previo, y sigue disponible Deshacer.
+La prueba compartida compara las decisiones antes del envío al complemento. La [reproducción de VST3 y CLAP en Windows](#compare-the-live-vst3-and-clap-gain-controls) pasa la misma solicitud de ambos SDK a `ReferenceParameterHost.typed_proposal`. El host construye el catálogo autorizado a partir del estado nativo, comprueba el valor actual antes de escribir y comparte la ruta de Undo. Rechaza ID no publicados, unidades incorrectas, permisos revocados y solicitudes antiguas. Ambas ganancias pasan del 37,5 % al 25 %. Después, CLAP rechaza al aplicar el 25,5 % porque Float32 no puede representarlo exactamente. Conserva la ganancia, las revisiones y los bytes de estado del cambio anterior. Undo devuelve la ganancia al 37,5 %. [Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
-Una edición confirmada puede llevar un ID de solicitud del host. Reenviar bytes idénticos devuelve el resultado anterior sin volver a escribir, incluso después de Deshacer. Si los bytes cambian, hay un conflicto. Si se revoca el acceso, no se recupera el resultado. La prueba nativa envía ambas solicitudes mientras se procesa la primera y comprueba que una sola operación de Deshacer restaura el sonido. El host de referencia conserva los resultados en memoria durante la sesión.
+El host admite un `request_id` opcional con los bytes de una propuesta confirmada. Procesa las lecturas del catálogo, Apply y Undo de forma secuencial. La prueba pausa la primera escritura y envía dos peticiones: la repetición idéntica recupera el resultado original y la propuesta distinta produce un conflicto. Si se pierde la respuesta, repetir ID y bytes recupera el resultado y la revisión iniciales sin escribir otra vez, incluso después de Undo. Si los bytes difieren, devuelve `request-id-conflict`. Al revocar el permiso, devuelve `denied` antes de exponer el recibo. Conserva los éxitos en memoria durante la sesión.
 
-[Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+El host puede emitir un `caller_scope` para cada cliente. El cliente aporta su ID de solicitud y el host de confianza pasa el identificador de ámbito local y aplica los permisos comunes a ambas partes. El mismo ID funciona en ámbitos independientes. Revocar uno bloquea su catálogo y recibos y deja activo el otro. El ámbito predeterminado sirve para llamadas locales del host.
 
-La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva el estado nativo y el audio al rechazar una propuesta. Aplicar y deshacer da 37,5 % → 25 % → 37,5 % con VST3 y CLAP.
-
-El host asigna un ámbito a cada cliente. Dos clientes pueden reutilizar el mismo ID sin compartir resultados. Revocar un ámbito corta el acceso a su catálogo y sus resultados, y conserva el acceso del otro cliente.
-
-El ejemplo vincula el ámbito del cliente a una suscripción de Project Sync. La desconexión, el reemplazo de la suscripción y el cierre del proyecto revocan la ruta anterior de acceso a parámetros. Al reconectar, el cliente recibe un ámbito nuevo.
+`ParameterAttachment` vincula el ámbito a una suscripción de Project Sync existente. La desconexión cierra las dos rutas. Sustituir la suscripción por una vista de solo Score o cerrar el proyecto invalida la ruta de parámetros anterior. Al reconectar, se abre un ámbito nuevo con sus propios recibos. El ejemplo cubre la vigencia del acceso. Las revisiones y las vistas guardadas de Project Sync se prueban por separado.
 
 <a id="saved-typed-parameter"></a>
 <a id="save-a-typed-parameter-edit-and-publish-the-committed-view"></a>

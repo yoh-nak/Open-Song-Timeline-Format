@@ -90,6 +90,8 @@ TypeScript and Python decode the draft typed parameter catalog. Shared cases cov
 
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The Windows VST3 and CLAP reference adapters also publish an explicit, provenance-tagged gain meaning and a percent unit. The scoped client discovers that entry in the authorized catalog, then proposes an edit for the returned ID. Both SDKs agree on the catalog before Apply, after read-back, and after Undo. This is a fixture mapping. [Semantic discovery example](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

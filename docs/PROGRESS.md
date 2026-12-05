@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付きカタログと提案の事前照合を再検証する
+
+developの0c7e8a39から、VST3の同期ビューの再生、型付きパラメーターカタログ、適用前の提案照合を4言語で再生成した。古い件数を、試験コードと一致する即時23件・ブロック内オートメーション26件に修正した。Windowsで両SDKの共通試験とVST3・CLAPの実機フィクスチャー試験が通過し、適用前・適用後・Undo後の値、呼び出し元ごとの適用結果、失効した権限の拒否、8段階の同期ビューを照合した。編集ガイドの未登録翻訳は405件から327件に減った。前回の配布試験はWindows・macOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [型付き提案の試験手順](read/ja/examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## 第三者DAW用の検証コマンドを参照ホストで試す
 
 developのa52fbec8から、アダプターに渡す3つのパス、編集の5つの結果、Undo履歴と保存ファイルの記録方法を4言語でそろえた。Node.js参照ホストをアダプターとして起動するコマンドを追加し、WindowsのVST3で各結果6ケース、計30ケースが通過した。レポートに参照ホストであることが記録され、Undoの件数と保存・再読込ファイルが結果に対応することを照合した。Project Syncの検証器も試験用アダプターで4件が通過した。編集ガイドの未登録翻訳は他の節に405件残る。独立DAWでの試験は未実施。正式リリースは保留。 [参照ホストを使った確認手順](read/ja/examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)

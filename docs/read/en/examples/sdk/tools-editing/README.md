@@ -196,9 +196,7 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.
 
-<a id="read-a-typed-parameter-catalog"></a>
-
-## Read a typed parameter catalog
+### Read a typed parameter catalog
 
 The same native replay asks JavaScript and Python to read the gain catalog before Apply, after Apply and after Undo. Both adapters present percent to the client. VST3 declares a normalized source interval and CLAP declares a linear gain ratio.
 
@@ -211,11 +209,9 @@ flowchart LR
 
 Both parsers also validate boolean and choice rows against shared fixtures. The native replay exercises immediate numeric gain edits. It advertises neither automation nor modulation grants. [Catalog contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
-<a id="check-typed-proposals-before-dispatch"></a>
-
 ## Check typed proposals before dispatch
 
-Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 20 shared requests. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.
+Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.
 
 ```mermaid
 flowchart LR
@@ -225,15 +221,13 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-The 23-case test checks decisions before dispatch. Apply and Undo yield 37.5% → 25% → 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+The shared test compares validation decisions before native dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) passes the same typed request from both SDKs directly to `ReferenceParameterHost.typed_proposal`. The host creates its current authorized catalog from the backend snapshot, then uses the same compare-and-set and Undo path for both formats. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. Applying the proposal changes both live gains from 37.5% to 25%. CLAP rejects a subsequent 25.5% proposal at native dispatch because its Float32 gain cannot represent that value exactly. Gain, project revision, and native state bytes stay at the successful edit. Undo still restores both formats to 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
-The live sample passes the typed proposal bytes directly to the shared Python reference host. VST3 and CLAP supply the catalog values and compare-and-set operation through the same backend interface. The host checks permissions, revisions, and the proposed value, then records Undo after native readback. Both SDKs encode the same request. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. CLAP also rejects 25.5% at native dispatch when the Float32 gain cannot round-trip it. The previous gain, revision, and native state bytes are preserved, and Undo of the earlier edit remains available.
+For confirmed edits, the reference host accepts an optional `request_id` alongside the proposal bytes. The host processes catalog reads, Apply and Undo one at a time. The native check pauses the first write and submits two requests together. The identical retry returns the original receipt and the changed proposal conflicts. Resending the identical bytes with the same ID after a lost response recovers the original Apply result, including its original revision after Undo, without another write. Different bytes with the same ID return `request-id-conflict`. Revoked access returns `denied` before the host exposes the receipt. The example retains successful receipts in memory for one host session.
 
-A confirmed edit can carry a host request ID. Resending identical bytes returns the saved Apply result without writing again, even after Undo. Changing the bytes under the same ID gives a conflict. Revoked access blocks receipt recovery. The native check submits both kinds of retry while the first Apply is still running and confirms that one Undo restores the original sound. Receipts live in memory for the reference host session.
+The host can issue a separate `caller_scope` for each attached client. The client supplies its request ID. The trusted host passes the local scope handle and enforces the intersection of host and caller grants. The same ID can be used independently in two scopes. Revoking one scope makes its catalog and receipts unavailable and leaves the other scope active. The default scope is for local host calls.
 
-Each client has a host-issued scope. Two clients can reuse the same request ID independently. Revoking a scope removes access to its catalog and receipts while the other client's access continues.
-
-The example binds the caller scope to a Project Sync subscription. Detaching, replacing the subscription, or closing the project stops access through the old parameter route. A reattached client gets a fresh scope.
+The example's `ParameterAttachment` binds that scope to an existing Project Sync subscription. Detaching removes both routes. Replacing the subscription with a score-only view, or closing the project, also invalidates the old parameter route. A replacement attachment starts with a fresh scope and its own receipts. This example connects access lifetime. Parameter revisions and saved Project Sync projections are exercised separately.
 
 <a id="saved-typed-parameter"></a>
 ## Save a typed parameter edit and publish the committed view

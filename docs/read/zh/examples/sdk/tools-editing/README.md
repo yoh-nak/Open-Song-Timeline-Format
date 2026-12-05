@@ -189,19 +189,18 @@ flowchart LR
 <a id="replay-the-parameter-views-through-vst3"></a>
 ### 通过 VST3 重放参数视图
 
-按照[原生构建步骤](#verify-the-native-project-sync-binding)构建 Windows Project Sync 探针和启用 `OSTF_TOOLS_PROFILE_FIXTURE` 的 VST3 测试模块。分别将路径设为 `$SyncProbe` 和 `$SyncFixture`。
+按[原生构建步骤](#verify-the-native-project-sync-binding)构建 Windows Project Sync 探针以及启用 `OSTF_TOOLS_PROFILE_FIXTURE` 的 VST3 模块。将路径分别赋给 `$SyncProbe` 和 `$SyncFixture`。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
 ```
 
-检查器从每个 SDK 导出八对视图。原生宿主用两个正在运行的 VST3 Tool 实例重放每组视图，检查返回的精确字节、旧修订响应、缩小授权前排队的通知，以及重复通知或保存被拒绝时没有额外读取。这里使用的是测试 Tool 实例，独立 DAW 仍待验证。
+每套 SDK 导出八对视图，由两个运行中的原生 VST3 Tool 测试实例重放。核对视图字节、旧修订响应和范围缩小前排队的通知。重复通知和保存遭拒均无额外读取。独立 DAW 试验尚未执行。
 
 <a id="read-a-typed-parameter-catalog"></a>
+### 读取有类型的参数目录
 
-## 读取带类型的参数目录
-
-Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分比。两个 SDK 核对应用前、应用后和撤销后的值。共享 JSON 用例覆盖布尔和选项类型。
+同一原生重放让 JavaScript 与 Python 在 Apply 前后及 Undo 后读取增益目录。适配器分别从 VST3 的归一化值和 CLAP 的线性增益比换算为客户端看到的百分比。
 
 ```mermaid
 flowchart LR
@@ -210,15 +209,12 @@ flowchart LR
   Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
-[OSTF Tools 参数目录](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API 契约](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+两套解析器还使用共享用例验证布尔与选项条目。原生重放覆盖即时数字增益编辑，不公开自动化或调制授权。 [目录契约](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
 <a id="check-typed-proposals-before-dispatch"></a>
+## 向插件发送前验证有类型的提案
 
-## 应用前核对带类型的提案
-
-准备两个 SDK 后从仓库根目录运行命令。两套实现核对相同的 23 个用例。宿主根据最新的授权目录核对目标、权限、修订号和取值范围。
-
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+构建 JavaScript SDK，并安装本地 Python SDK 或将 `PYTHONPATH` 设置为 `sdk/python/src` 的绝对路径。在仓库根目录运行 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`。两套 SDK 检查 23 条即时提案和 26 条按块自动化提案。覆盖数字、布尔、选项、目标不符、授权被撤销或缺失、旧修订、单位不符以及当前值已变更。
 
 ```mermaid
 flowchart LR
@@ -228,17 +224,13 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-实机示例将类型化提案的字节直接传给共用的 Python 参考宿主。VST3 和 CLAP 通过同一接口提供当前值，并在当前值相符时写入。宿主检查权限、修订和值，回读实际值后记录撤销。两个 SDK 编码出的请求字节一致。未公开 ID、错误单位、撤销授权和过期提案都会被拒绝。CLAP 的 Float32 增益无法精确回读 25.5% 时也会拒绝写入，保留上一次提交的增益、修订号和状态字节，先前的编辑仍可撤销。
+共享测试比较发送给原生模块前的验证结果。[Windows VST3 和 CLAP 重放](#compare-the-live-vst3-and-clap-gain-controls)将两套 SDK 的相同提案直接交给 `ReferenceParameterHost.typed_proposal`。宿主按实机状态构建授权目录，核对当前值后才写入，两个格式走同一 Undo 路径。未公开 ID、错误单位、撤销授权及过期请求均遭拒。两种增益均从 37.5% 改为 25%。随后 CLAP 在应用时拒绝 Float32 无法精确表示的 25.5%，保留上一次改动的增益、修订与状态字节，Undo 仍能恢复到 37.5%。 [提案草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
-确认编辑时可附上宿主请求 ID。使用相同 ID 重发相同字节会返回原始应用结果，即使已经撤销也不会重复写入。相同 ID 对应不同字节时返回冲突，权限撤销后无法取得回执。实机测试在第一次应用期间同时发送两种重试请求，并验证一次撤销即可恢复原始音频。参考宿主在会话期间将回执保存在内存中。
+确认编辑时可将可选的 `request_id` 与提案字节一起传入。参考宿主顺序处理目录读取、Apply 和 Undo。测试暂停首次写入并同时发送两个请求：相同重试取得原结果，内容不同则冲突。丢失响应后用相同 ID 和字节可恢复原应用结果与修订，即使已 Undo 也不会重写。相同 ID 的字节不同时返回 `request-id-conflict`，权限撤销后先返回 `denied`，不公开回执。成功回执在会话内保存在内存中。
 
-[提案草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+宿主可为各客户端发放独立的 `caller_scope`。客户端提供请求 ID，受信任宿主传递本地范围句柄并执行双方都已授权的操作。相同 ID 可在不同范围独立使用。撤销一个范围会阻止访问它的目录和回执，另一个范围继续有效。默认范围用于宿主本地调用。
 
-[Windows 原生测试](#compare-the-live-vst3-and-clap-gain-controls)确认拒绝请求时保留插件状态和音频。VST3 和 CLAP 的应用与撤销结果均为 37.5% → 25% → 37.5%。
-
-宿主为每个客户端分配单独的作用域。两个客户端可以独立使用相同的请求 ID。撤销一个作用域会停止访问对应的参数目录和回执，另一个客户端的访问继续有效。
-
-此示例将调用方作用域绑定到 Project Sync 订阅。断开连接、替换订阅或关闭项目都会撤销旧的参数访问路径。重新连接的客户端会获得新的作用域。
+`ParameterAttachment` 将调用范围绑定到已有的 Project Sync 订阅。断开会关闭两条路径。订阅换成仅 Score 视图或关闭工程时，旧参数路径也会失效。重新连接启用新范围与独立回执。此处验证访问的有效期，参数修订和已保存的 Project Sync 视图由其他测试覆盖。
 
 <a id="saved-typed-parameter"></a>
 <a id="save-a-typed-parameter-edit-and-publish-the-committed-view"></a>

@@ -187,21 +187,20 @@ flowchart LR
 通知に含むのは購読IDと改訂です。Toolは通知後に許可範囲のビューを取得します。拒否された保存は新しい通知を出しません。編集側の権限を曲名に絞ると旧購読から取得できなくなり、遅延応答や重複通知も現在のビューを上書きしません。実プラグイン状態を保存したチェックポイントを使うプロセス内の検証で、保存項目は追加しません。
 
 <a id="replay-the-parameter-views-through-vst3"></a>
-### VST3経由でプラグインのビューを再生する
+### VST3経由でパラメーターのビューを再生する
 
-[Windowsのビルド手順](#verify-the-native-project-sync-binding)に従い、同期検証プログラムと `OSTF_TOOLS_PROFILE_FIXTURE` を有効にしたVST3モジュールをビルドします。それぞれのパスを `$SyncProbe` と `$SyncFixture` に指定します。
+[ネイティブのビルド手順](#verify-the-native-project-sync-binding)に従ってWindowsのProject Syncプローブと、`OSTF_TOOLS_PROFILE_FIXTURE` を有効にしたVST3モジュールをビルドします。パスを `$SyncProbe` と `$SyncFixture` に設定します。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
 ```
 
-両SDKから8工程のビューを出力します。ネイティブホストは各工程を2つのVST3 Toolインスタンスで再生します。戻ったビューの正確なバイト列、古い改訂の応答、権限を絞る前にキューへ入った通知、重複や保存拒否で追加の読み取りがないことを検査します。使用したToolは試験用モジュールです。独立DAWでの実行は未検証です。
+各SDKから8組のビューを出力し、実VST3 Toolの試験用インスタンス2個で再生します。応答のバイト列、古い改訂の応答、権限縮小前にキューに入った通知を照合します。重複通知や保存拒否で追加の読み取りは発生しません。独立DAWでの試験は未実施です。
 
 <a id="read-a-typed-parameter-catalog"></a>
+### 型付きパラメーターカタログを読む
 
-## 型付きカタログを読む
-
-Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開値のパーセントにそろえ、適用前・適用後・Undo後の現在値を両SDKで照合します。真偽値と選択式は共通JSONで検証します。
+同じネイティブ試験で、Apply前・Apply後・Undo後のゲインをJavaScriptとPythonで読み取ります。VST3の正規化値とCLAPの線形ゲイン比は、両アダプターともパーセントでクライアントに示します。
 
 ```mermaid
 flowchart LR
@@ -210,15 +209,12 @@ flowchart LR
   Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
-[OSTF Tools パラメーターカタログ](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API契約](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+両パーサーは真偽値と選択肢の行も共通フィクスチャーで検証します。ネイティブ試験は即時の数値ゲイン編集を扱い、オートメーションやモジュレーションの権限は宣言しません。 [カタログの契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
 
 <a id="check-typed-proposals-before-dispatch"></a>
-
 ## 型付き提案を適用前に照合する
 
-SDKを準備してリポジトリのルートから次のコマンドを実行します。両実装で23件を照合します。ホストは提案と最新の許可済みカタログを比較し、対象ID、権限、改訂、値の型・範囲を確認します。
-
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+JavaScript SDKをビルドし、Python SDKをインポートできるようにします。たとえばローカルSDKをインストールするか、`PYTHONPATH` に `sdk/python/src` の絶対パスを設定します。ルートで `python examples/sdk/tools-editing/test_typed_parameter_gate.py` を実行します。両SDKは即時提案23件とブロック内オートメーション提案26件を照合します。数値・真偽値・選択肢、対象の不一致、権限の取り消しや不足、古い改訂、単位や現在値の不一致を試します。
 
 ```mermaid
 flowchart LR
@@ -228,17 +224,13 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-実機例では、型付き提案のバイト列を共通のPython参照ホストに直接渡します。VST3とCLAPは同じ接続口を通じて現在値を返し、現在値が一致する場合に書き込みます。ホストは権限・改訂・提案値を照合し、実プラグインから適用値を読み戻してからUndoを記録します。両SDKの要求バイト列が一致し、未公開ID、誤った単位、取り消された権限、古い提案の再送は拒否されます。CLAPの例ではFloat32のゲインから正確に読み戻せない25.5%も拒否されます。直前に確定したゲイン・改訂・状態バイト列を保ち、その編集をUndoできます。
+共通試験では、実機に送る前の検証結果を比較します。[WindowsのVST3・CLAP試験](#compare-the-live-vst3-and-clap-gain-controls)では両SDKから同じ要求を `ReferenceParameterHost.typed_proposal` に渡します。ホストは実機の状態から許可済みカタログを作り、現在値を照合してから書き込み、同じ経路でUndoします。未公開ID、単位違い、取り消した権限、古い要求は拒否します。両ゲインは37.5%から25%に変わります。その後、CLAPはFloat32で正確に表せない25.5%を実機への適用時に拒否します。前のゲイン・改訂・状態バイト列を保持し、Undoで37.5%を復元します。 [提案の草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
-確定要求にはホスト内の要求IDを付けられます。応答を受け取れなかった場合は、同じIDとバイト列を再送すると元の適用結果が返ります。Undo後も再適用は発生しません。同じIDで提案を変えると競合を返し、権限が取り消されていれば結果を返しません。実機試験では最初の適用中に2件を同時に送り、一度のUndoで元の音に戻ることを確かめます。この例ではホストが開いている間、結果をメモリに保持します。
+確定する編集では任意の `request_id` を提案のバイト列と一緒に渡せます。参照ホストはカタログ読み取り、Apply、Undoを順に処理します。最初の書き込みを止めて2件送ると、同内容の再試行は元の結果を取得し、内容が違えば競合になります。応答を失っても同じIDとバイト列で元の適用結果と改訂を回収でき、Undo後も再書き込みはありません。同じIDでバイト列が異なれば `request-id-conflict`、権限を取り消した場合は結果を公開する前に `denied` を返します。成功結果はセッション中にメモリで保持します。
 
-[提案の草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+接続したクライアントごとに `caller_scope` を発行できます。クライアントは要求IDを指定し、信頼されたホストはローカル範囲のハンドルを渡して双方に共通する権限を適用します。同じIDを別々の範囲で使えます。片方を解除するとそのカタログと確定記録にアクセスできなくなり、もう一方は有効です。既定の範囲はホスト内の呼び出しに使います。
 
-[Windowsの実プラグイン試験](#compare-the-live-vst3-and-clap-gain-controls)では、単位違いと権限取り消しを拒否し、保存状態と音声を維持しました。VST3とCLAPの適用・Undoはともに37.5% → 25% → 37.5%でした。
-
-ホストは接続したクライアントごとに呼び出し元の範囲を発行します。2つのクライアントが同じ要求IDを使っても、適用結果はそれぞれの範囲に属します。片方の範囲を解除すると、そのクライアントはカタログと適用結果にアクセスできなくなります。
-
-この例では、呼び出し元の権限をProject Syncの購読に結び付けます。切断、閲覧範囲の変更に伴う購読の差し替え、プロジェクトの終了で、古い接続からのパラメーター照会と編集が無効になります。再接続したクライアントには新しい範囲が割り当てられます。
+`ParameterAttachment` は呼び出し元の範囲をProject Syncの既存購読に結び付けます。切断すると両経路が閉じます。購読をスコアのみに切り替えたりプロジェクトを閉じたりすると、古いパラメーター経路は失効します。接続し直すと新しい範囲と固有の確定記録を使います。ここではアクセスの有効期間を扱い、パラメーター改訂と保存したProject Syncビューは別の試験で扱います。
 
 <a id="saved-typed-parameter"></a>
 <a id="save-a-typed-parameter-edit-and-publish-the-committed-view"></a>
