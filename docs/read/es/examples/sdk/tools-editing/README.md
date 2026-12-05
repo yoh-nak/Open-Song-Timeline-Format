@@ -317,6 +317,11 @@ El verificador inserta 0,125 en el Source Tick 2. VST3 cambia en la trama 2 y CL
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="request-an-insertion-at-an-empty-source-tick"></a>
+### Proponer una inserción en un Source Tick libre
+
+El Tool negocia `insert-saved-device-automation-point` y envía `before: null` para indicar que el tick está libre. El verificador comprueba que ambos SDK codifican la misma solicitud y que los permisos, Deshacer y una inserción de otro cliente en el mismo tick se gestionan correctamente.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

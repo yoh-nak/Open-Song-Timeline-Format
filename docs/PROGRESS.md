@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 空き位置への挿入をToolから提案する
+
+developの423a5845から、`insert-saved-device-automation-point` と `before: null` で空いている位置への追加を提案できるようにした。両SDKの提案バイト列は一致し、置換専用の権限だけでは挿入をネゴシエートできなかった。既存のSQLite参照ホストでプレビュー・権限解除・確定・Undoを検証し、同じTickを別接続が先に保存した場合は古い提案を拒否した。最新のZIPを指定し直してもその位置は `occupied-point` を返す。実VST3・CLAPの音声と既存の置換・同期試験も通過。次は実VST3 Toolが挿入提案を返す経路に接続する。正式リリースは保留。 [提案の再現手順](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 ## 保存済みの空いているSource Tickに点を挿入する
 
 developのdd8bd82dから、両SDKで数値のデバイス・ステップレーンを指定し、空いている位置へ1点を挿入できるようにした。Source Tick 2の挿入では同じZIPが生成され、Windows実VST3のサンプルフレーム2だけが0.5から0.125に変化した。CLAPの音声、既存点、他のメンバーを保持し、Undoで元のZIPと音声を復元した。競合保存のあとに挿入し直した場合のUndoも、先に保存されたCLAP編集を保持した。従来の置換と同期、音楽生成の配列追加の回帰も通過。次は空き位置と元のZIPを照合するTool提案へ接続する。正式リリースは保留。 [API](../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)

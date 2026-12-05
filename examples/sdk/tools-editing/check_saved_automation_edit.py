@@ -17,7 +17,9 @@ from ostf_sdk import (
     inspect_edition_ostfp, parse_draft_tool_description,
     replace_ostfp_device_automation_point,
 )
-from saved_automation_proposal import CAPABILITIES, FEATURES, OPERATION, TARGET, encode_request, handle_request, matches_context
+from saved_automation_proposal import (
+    CAPABILITIES, FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request, handle_request, matches_context,
+)
 from saved_automation_sync import check_saved_automation_sync
 
 
@@ -216,14 +218,69 @@ def verify_insert(directory, source, inserted, identity, linear, parameters, pai
     require(render(pairs[1], after["clap"]["input"], vst3=False) == [[1, .5, .5, .25, -1, -.5, -.5, -.25, 25]],
             "inserting a VST3 point changed the CLAP output")
 
+    verify_insert_proposal(directory, source, inserted, identity, parameters, pairs)
+
+
+def verify_insert_proposal(directory, source, inserted, identity, parameters, pairs):
+    lane = "vst3-gain-lane"
     database = directory / "insert.sqlite"
     original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
     other = replace_ostfp_device_automation_point(source, identity, LIMITS, "clap-gain-lane", 4, .0625)
+
+    def insertion_fields(revision, base, **changes):
+        return {"projectId": PROJECT, "baseRevision": revision, "baseSha256": base.sha256,
+                "laneId": lane, "atTick": 2, "before": None, "after": .125, **changes}
+
+    def insertion_wire(fields):
+        payload = json.dumps(fields, separators=(",", ":")).encode()
+        command = ["node", str(HERE / "saved-automation-request.mjs"), "--insert"]
+        wire = subprocess.run(command, input=payload, stdout=subprocess.PIPE, check=True, timeout=10).stdout
+        require(wire == encode_request(fields, operation=INSERT_OPERATION), "insertion encoders disagree")
+        return wire
+
+    def allows(candidate, tick):
+        return candidate == lane and tick == 2
+
+    fields = insertion_fields("1", identity)
+    wire = insertion_wire(fields)
+    context = {key: value for key, value in fields.items() if key != "after"}
+    require(matches_context(wire, context, operation=INSERT_OPERATION) and not matches_context(wire, context),
+            "insertion context matched the wrong operation")
+    changed_context = encode_request({**fields, "atTick": 3}, operation=INSERT_OPERATION)
+    require(not matches_context(changed_context, context, operation=INSERT_OPERATION),
+            "the Tool could substitute a different insertion tick")
+    unsupported = subprocess.run(["node", str(HERE / "saved-automation-request.mjs"), "--insert", "--replace-only"],
+                                 input=json.dumps(fields).encode(), capture_output=True, timeout=10)
+    require(unsupported.returncode != 0 and not unsupported.stdout and b"SDK.INVALID_ARGUMENT" in unsupported.stderr,
+            "replace-only host features unexpectedly negotiated insertion")
+    try:
+        encode_draft_tool_proposal_request(CAPABILITIES, CAPABILITIES, TARGET, FEATURES, INSERT_OPERATION,
+                                           json.dumps(fields).encode())
+    except SdkError as error:
+        require(error.diagnostic.code == "SDK.INVALID_ARGUMENT", "unexpected insertion negotiation error")
+    else:
+        raise AssertionError("Python negotiated insertion with replace-only features")
+
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
-        base = store.read(PROJECT)
-        _prepare(store, base, inserted, "insert")
-        require(store.replace(PROJECT, base.revision, inserted, "insert").revision == "2", "insert did not save")
+        require(handle_request(store, wire, allows, operation_id="preview-insert") == {"state": "checked"},
+                "preview did not check the empty position")
+        for changes, expected in (({"before": .5}, "invalid-proposal"), ({"atTick": 3}, "denied"),
+                                  ({"baseSha256": "0" * 64}, "stale")):
+            rejected = encode_request({**fields, **changes}, operation=INSERT_OPERATION)
+            require(handle_request(store, rejected, allows, confirmed=True, operation_id="invalid-insert") ==
+                    {"state": expected}, f"expected {expected} from insertion")
+        grants = iter((True, False))
+        require(handle_request(store, wire, lambda _lane, _tick: next(grants), confirmed=True,
+                               operation_id="revoked-insert") == {"state": "denied"},
+                "revoked insertion grant still saved")
+        unchanged = store.read(PROJECT)
+        require(unchanged.revision == "1" and unchanged.bytes.identify() == identity,
+                "preview or refusal saved an insertion")
+        require(handle_request(store, wire, allows, confirmed=True, operation_id="insert") ==
+                {"state": "saved", "revision": "2"}, "authorized insertion did not save")
+        require(store.read(PROJECT).bytes.copy_bytes() == inserted.copy_bytes(),
+                "authorized insertion differs from the staged SDK archive")
     require(_restart_undo(database, "insert") == {"state": "saved", "revision": "3"}, "insert Undo did not save")
     with closing(_store(database)) as store:
         restored = store.read(PROJECT)
@@ -237,17 +294,45 @@ def verify_insert(directory, source, inserted, identity, linear, parameters, pai
                 "stale insertion overwrote the other lane")
         winner = store.read(PROJECT)
         require(winner.bytes.copy_bytes() == other.copy_bytes(), "the winning archive changed")
-        rebased = insert_ostfp_device_automation_point(winner.bytes.copy_bytes(), winner.bytes.identify(), LIMITS,
-                                                      lane, 2, .125)
+        revised = insertion_wire(insertion_fields(winner.revision, winner.bytes.identify()))
+        require(handle_request(store, revised, allows, confirmed=True, operation_id="rebased-insert") ==
+                {"state": "saved", "revision": "5"}, "rebased insertion did not save")
+        rebased = store.read(PROJECT).bytes
         require(read_plan(rebased.copy_bytes(), parameters)["clap"] == read_plan(other.copy_bytes(), parameters)["clap"],
                 "rebased insertion lost the other lane")
-        _prepare(store, winner, rebased, "rebased-insert")
-        require(store.replace(PROJECT, winner.revision, rebased, "rebased-insert").revision == "5",
-                "rebased insertion did not save")
     require(_restart_undo(database, "rebased-insert") == {"state": "saved", "revision": "6"},
             "rebased insertion could not be undone")
     with closing(_store(database)) as store:
-        require(store.read(PROJECT).bytes.copy_bytes() == other.copy_bytes(), "rebased Undo lost the competing lane")
+        restored = store.read(PROJECT)
+        require(restored.bytes.copy_bytes() == other.copy_bytes(), "rebased Undo lost the competing lane")
+        competing_point = insert_ostfp_device_automation_point(restored.bytes.copy_bytes(), restored.bytes.identify(),
+                                                               LIMITS, lane, 2, .375)
+        counts = 0
+
+        def allow_with_same_tick_commit(candidate, tick):
+            nonlocal counts
+            counts += 1
+            if counts == 2:
+                with closing(_store(database)) as competing:
+                    require(competing.replace(PROJECT, restored.revision, competing_point, "same-tick").revision == "7",
+                            "the competing point did not commit")
+            return allows(candidate, tick)
+
+        offered = insertion_wire(insertion_fields(restored.revision, restored.bytes.identify()))
+        require(handle_request(store, offered, allow_with_same_tick_commit, confirmed=True,
+                               operation_id="lost-insert") == {"state": "conflict"} and counts == 2,
+                "concurrent insertion did not defeat the old proposal")
+        committed = store.read(PROJECT)
+        require(committed.bytes.copy_bytes() == competing_point.copy_bytes(), "the first point was overwritten")
+        require(handle_request(store, offered, allows, confirmed=True,
+                               operation_id="retry-lost-insert") == {"state": "stale"},
+                "a proposal for the retired revision could still insert")
+        occupied = insertion_wire(insertion_fields(committed.revision, committed.bytes.identify()))
+        require(handle_request(store, occupied, allows, confirmed=True,
+                               operation_id="occupied-insert") == {"state": "occupied-point"},
+                "a current insertion proposal could overwrite an occupied tick")
+    require(_restart_undo(database, "lost-insert") == {"state": "uncommitted"},
+            "the losing insertion acquired an Undo")
 
 
 def verify(paths, sync_probe=None, native_tool=None):

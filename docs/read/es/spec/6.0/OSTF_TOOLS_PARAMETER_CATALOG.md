@@ -58,6 +58,8 @@ El SDK de desarrollo también puede insertar un punto normalizado en un Source T
 
 Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer.
 
+La inserción usa `insert-saved-device-automation-point`, el mismo destino y las funciones `edit-transaction` y `saved-automation-insert`. Su campo `before` es `null` cuando el tick está libre. El host verifica el ZIP revisado y rechaza un tick ocupado o una inserción que pierda la carrera. [Ejemplo](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Actualizar los puntos después de confirmar

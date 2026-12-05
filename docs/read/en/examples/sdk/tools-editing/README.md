@@ -309,6 +309,11 @@ The saved-automation verifier inserts 0.125 at Source Tick 2. VST3 changes at fr
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
+<a id="request-an-insertion-at-an-empty-source-tick"></a>
+### Request an insertion at an empty Source Tick
+
+The Tool negotiates `insert-saved-device-automation-point` and sends `before: null` for the empty position. The verifier checks both SDK encodings, authorization, exact Undo and a concurrent insertion at that tick. A fresh insertion proposal for the occupied tick is refused.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Request a saved point edit from VST3

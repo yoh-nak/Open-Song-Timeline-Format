@@ -84,6 +84,14 @@ The Windows profile fixture advertises the persisted operation in its discovery 
 
 After a conflicting save or an Undo, the host must use the current revision, archive identity and point value to request a fresh proposal. Restoring the same archive bytes keeps that archive identity but advances the host revision. A proposal issued for the earlier revision remains stale. The reference rebases a VST3 edit onto a committed CLAP point change and preserves that other lane when applying or undoing the VST3 edit.
 
+### Negotiating a persisted insertion
+
+The optional reference operation `insert-saved-device-automation-point` uses the same envelope revision 1 and target `saved-device-automation-point`. Its required host features are `edit-transaction` and `saved-automation-insert`. It keeps the same seven fields as the replacement operation. For insertion, `before` is JSON `null`, meaning that the requested Source Tick has no saved point. `after` is one normalized number in [0, 1]. A held value from another tick does not occupy the requested tick.
+
+The host binds a returned proposal to its issued context, including the insertion operation, lane, tick, base revision, ZIP hash and expected absence. The confirmation path rechecks the grant for that lane and tick and saves only against the current revision and exact base bytes. At the current revision, an occupied tick yields `occupied-point`. A newer checkpoint yields `stale` at initial verification or `conflict` if it wins the conditional save. A refused or conflicting insertion leaves the active checkpoint and Undo history intact.
+
+The reference host checks the insertion operation using TypeScript and Python request encodings. The native VST3 request fixture currently covers replacement. [Insertion proposal replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 ### Refreshing saved point views after commit
 
 A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.

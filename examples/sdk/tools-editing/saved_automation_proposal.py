@@ -1,4 +1,4 @@
-"""Reference host for one negotiated edit to a saved automation point."""
+"""Reference host for one negotiated edit or insertion in saved automation."""
 
 import json
 import re
@@ -6,33 +6,42 @@ import re
 from native_plugin_state_package import LIMITS
 from native_state_checkpoint import PROJECT, _prepare
 from ostf_sdk import (
-    encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_proposal_request,
+    encode_draft_tool_proposal_request, insert_ostfp_device_automation_point, inspect_edition_ostfp,
+    parse_draft_tool_proposal_request,
     replace_ostfp_device_automation_point,
 )
 
 OPERATION = "edit-saved-device-automation-point"
+INSERT_OPERATION = "insert-saved-device-automation-point"
 TARGET = "saved-device-automation-point"
 FEATURES = {"edit-transaction", "saved-automation-edit"}
+INSERT_FEATURES = {"edit-transaction", "saved-automation-insert"}
+_OPERATION_FEATURES = {OPERATION: FEATURES, INSERT_OPERATION: INSERT_FEATURES}
 CAPABILITIES = {"revisions": [1], "operations": [
-    {"operation": OPERATION, "target": TARGET, "requiredHostFeatures": sorted(FEATURES)},
+    {"operation": operation, "target": TARGET, "requiredHostFeatures": sorted(features)}
+    for operation, features in _OPERATION_FEATURES.items()
 ]}
 _FIELDS = {"projectId", "baseRevision", "baseSha256", "laneId", "atTick", "before", "after"}
 
 
-def encode_request(fields):
+def encode_request(fields, *, operation=OPERATION):
     payload = json.dumps(fields, separators=(",", ":"), allow_nan=False).encode()
-    return encode_draft_tool_proposal_request(CAPABILITIES, CAPABILITIES, TARGET, FEATURES, OPERATION, payload)
+    return encode_draft_tool_proposal_request(
+        CAPABILITIES, CAPABILITIES, TARGET, _OPERATION_FEATURES[operation], operation, payload,
+    )
 
 
-def matches_context(offered_bytes, context):
+def matches_context(offered_bytes, context, *, operation=OPERATION):
     """Bind a returned proposal to the exact selection supplied by the host."""
     offered = parse_draft_tool_proposal_request(offered_bytes)
     fields = offered["input"]
-    return (offered["revision"] == 1 and offered["operation"] == OPERATION and offered["target"] == TARGET
+    return (operation in _OPERATION_FEATURES and offered["revision"] == 1 and offered["operation"] == operation
+            and offered["target"] == TARGET
             and isinstance(fields, dict) and fields.keys() == _FIELDS
             and context.keys() == _FIELDS - {"after"}
             and all(isinstance(fields[key], str) for key in ("projectId", "baseRevision", "baseSha256", "laneId"))
-            and all(type(fields[key]) in (int, float) for key in ("atTick", "before"))
+            and type(fields["atTick"]) in (int, float)
+            and (fields["before"] is None if operation == INSERT_OPERATION else type(fields["before"]) in (int, float))
             and all(fields[key] == value for key, value in context.items()))
 
 
@@ -40,7 +49,8 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
     """Check a Tool request against live host state and conditionally commit it."""
     request = parse_draft_tool_proposal_request(request_bytes)
     fields = request["input"]
-    if (request["revision"] != 1 or request["operation"] != OPERATION or request["target"] != TARGET
+    operation = request["operation"]
+    if (request["revision"] != 1 or operation not in _OPERATION_FEATURES or request["target"] != TARGET
             or not isinstance(fields, dict) or fields.keys() != _FIELDS
             or not all(isinstance(fields[key], str) and fields[key] for key in
                        ("projectId", "laneId", "baseRevision", "baseSha256"))
@@ -48,8 +58,10 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
             or re.fullmatch(r"[0-9a-f]{64}", fields["baseSha256"]) is None):
         return {"state": "invalid-proposal"}
     tick, before, after = (fields[key] for key in ("atTick", "before", "after"))
+    inserting = operation == INSERT_OPERATION
+    before_ok = before is None if inserting else type(before) in (int, float) and 0 <= before <= 1
     if (type(tick) not in (int, float) or not 0 <= tick < 2**53 or int(tick) != tick
-            or not all(type(value) in (int, float) and 0 <= value <= 1 for value in (before, after))):
+            or not before_ok or type(after) not in (int, float) or not 0 <= after <= 1):
         return {"state": "invalid-proposal"}
     tick = int(tick)
     if fields["projectId"] != PROJECT:
@@ -66,12 +78,18 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
     source = checkpoint.bytes.copy_bytes()
     package = inspect_edition_ostfp(source, LIMITS)
     current = next((row for row in package.inspect_production_automation(tick) if row.lane_id == lane), None)
-    if current is None or current.source != "point" or current.target_kind != "device":
-        return {"state": "missing-point"}
-    if current.value != before:
-        return {"state": "stale"}
-    # Stage only from the pinned ZIP. The writer rejects other lane or package shapes.
-    staged = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
+    if inserting:
+        if current is None or current.target_kind != "device":
+            return {"state": "missing-device-lane"}
+        if current.source == "point":
+            return {"state": "occupied-point"}
+        staged = insert_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
+    else:
+        if current is None or current.source != "point" or current.target_kind != "device":
+            return {"state": "missing-point"}
+        if current.value != before:
+            return {"state": "stale"}
+        staged = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
     if staged.identify() == identity:
         return {"state": "unchanged"}
     if not confirmed:

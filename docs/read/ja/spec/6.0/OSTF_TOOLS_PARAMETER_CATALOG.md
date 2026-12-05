@@ -58,6 +58,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。
 
+挿入では同じ対象IDに対し、`insert-saved-device-automation-point` と機能 `edit-transaction`・`saved-automation-insert` を使います。`before` は空き位置を示すJSONの `null` です。確認したZIPを照合し、先に保存された変更や既存の点を上書きしません。 [再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存確定後にポイントの表示を更新する

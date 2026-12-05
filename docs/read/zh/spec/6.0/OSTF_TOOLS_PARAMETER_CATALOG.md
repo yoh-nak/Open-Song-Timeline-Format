@@ -58,6 +58,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。
 
+插入使用 `insert-saved-device-automation-point`、原目标以及 `edit-transaction` 和 `saved-automation-insert` 能力。`before` 为 JSON `null`，表示该 Tick 未占用。宿主核对已审阅的 ZIP，对已占用或并发冲突的位置拒绝插入。 [示例](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存后刷新自动化点视图

@@ -70,6 +70,8 @@ The development SDK can also insert one normalized point at an empty Source Tick
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal.
 
+Insertion uses `insert-saved-device-automation-point`, the same target, and the features `edit-transaction` and `saved-automation-insert`. Its `before` is JSON `null` for an unoccupied tick. The host verifies the reviewed ZIP and refuses a concurrent or already-occupied insertion. [Example](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Refreshing saved point views after commit
