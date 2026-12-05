@@ -145,6 +145,8 @@ AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同�
 
 另一项 AUv3 测试将 fullStateForDocument 捕获为二进制属性列表，并从 OSTFP 的设备状态素材中读取相同的字节。新的进程接收该状态，测试会比较两个已保存参数、离线 PCM 以及另一实例的输出。
 
+相同的状态替换 API 也支持 `au`。AUv3 测试只替换绑定到所选设备的状态素材，在新进程恢复选定状态前，逐字节比较 TypeScript 与 Python 返回的完整 OSTFP。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

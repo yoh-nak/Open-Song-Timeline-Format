@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのAU状態素材を両SDKで差し替える
+
+developの0fe73d14から、既存のプラグイン状態置換APIで `au` を受け付けるようにした。Windowsの模擬素材試験では同一製品2個のうち1個だけを更新し、TypeScriptとPythonがバイト単位で同じOSTFPを返すこと、もう片方の状態素材と他のメンバーを保持すること、古いZIP識別子と異なる製品IDを拒否することを確認した。macOSでは実際のAUv3状態素材を置換し、別プロセスでのPCMを照合する。 [API契約](../sdk/API_REFERENCE.md#replace-saved-plug-in-state)
+
 ## AUv3固有のドキュメント状態を別プロセスで復元する
 
 developの050ad870をmacOSのジョブ145804337211で検証した。試験用AUv3の `fullStateForDocument` をOSTFPに保存し、各デバイスのバイナリプロパティリストを元と同じバイト列で読み戻した。別プロセスで新しく開いた対象はゲイン25%と別パラメーター37.5%を復元し、25%のPCMを出力した。もう片方は初期値と75%のPCMを維持した。Windowsの模擬素材試験も通過した。次は同一製品2個の片方の状態素材だけをSDKで置換し、開き直して検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561739861/job/145804337211) · [Appleのドキュメント状態API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/fullstatefordocument)

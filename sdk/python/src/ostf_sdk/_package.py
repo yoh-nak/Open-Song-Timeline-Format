@@ -6244,12 +6244,12 @@ def remove_candidate_production_host_extension(
 
 def replace_ostfp_plugin_state(
     source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
-    channel_id: str, device_id: str, plugin_format: Literal["vst3", "clap"], plugin_id: str,
+    channel_id: str, device_id: str, plugin_format: Literal["vst3", "clap", "au"], plugin_id: str,
     state: bytes | bytearray,
 ) -> ByteSequence:
     """Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0."""
     replacement = ByteSequence.capture(state, limits.max_expanded_bytes)
-    if not replacement.byte_length or not channel_id or not device_id or not plugin_id or plugin_format not in ("vst3", "clap"):
+    if not replacement.byte_length or not channel_id or not device_id or not plugin_id or plugin_format not in ("vst3", "clap", "au"):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, native device identity and nonempty plug-in state.")
     project = inspect_edition_ostfp(source, limits)
     if project.original.identify() != expected:

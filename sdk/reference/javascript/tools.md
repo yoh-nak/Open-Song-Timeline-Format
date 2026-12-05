@@ -163,7 +163,7 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 
 **戻り値 / Returns** `Uint8Array`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L60)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L23)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -253,7 +253,7 @@ parseDraftToolDescription(source)
 
 **戻り値 / Returns** `ToolCapabilities`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L29)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
 
 ## parseDraftToolParameterCatalog
 
@@ -271,7 +271,7 @@ parseDraftToolParameterCatalog(source)
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-request.mjs#L12)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L7)
 
 ## parseDraftToolProposalRequest
 

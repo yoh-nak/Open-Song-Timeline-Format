@@ -145,6 +145,8 @@ El proyecto de prueba AUv3 guarda la misma dirección de parámetro de 64 bits e
 
 Otra prueba de AUv3 captura fullStateForDocument como una lista de propiedades binaria y recupera esos mismos bytes del recurso de estado del dispositivo en OSTFP. Un proceso nuevo recibe el estado. La prueba compara los dos parámetros, el PCM sin conexión y la salida de la otra instancia.
 
+Las mismas llamadas de sustitución de estado admiten el formato `au`. La prueba AUv3 sustituye solo el recurso vinculado al dispositivo elegido y compara byte por byte los OSTFP completos de TypeScript y Python antes de restaurar el estado seleccionado en un proceso nuevo.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

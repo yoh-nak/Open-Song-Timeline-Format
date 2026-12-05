@@ -13,7 +13,7 @@ from check_native_parameter import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
-    replace_ostfp_device_automation_point,
+    replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -91,6 +91,7 @@ def running_instances(probe):
 
 def check(probe):
     with running_instances(probe) as instances:
+        original_states = {key: instance.capture_state() for key, instance in instances.items()}
         session = ReferencePluginSession("tree-test", instances, lambda _: True, lambda *_: True)
         client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
         try:
@@ -101,23 +102,44 @@ def check(probe):
         assert instances["mix"].compare_and_set(1, OTHER, 50, 37.5) == {"status": "applied", "value": 37.5}
         states = {key: instance.capture_state() for key, instance in instances.items()}
         assert states["mix"].data != states["copy"].data
-    reopened = reopen_native_states(states)
+    reopened = reopen_native_states(original_states, states["mix"], verify_typescript=True)
+    assert reopened == states
     with running_instances(probe) as fresh:
         verify_native_restore(fresh, reopened)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
     print("AUv3 OSTFP: reopened both device opening points and replayed the saved 25% gain on mix only.")
-    print("AUv3 native state: fresh process recalled both mix parameters and its PCM from exact OSTFP member bytes.")
+    print("AUv3 native state: Python and TypeScript produced identical updated OSTFP bytes; "
+          "fresh process recalled both mix parameters and PCM.")
 
 
-def reopen_native_states(states):
+def reopen_native_states(states, replacement, *, verify_typescript=False):
     archive = build_package(tuple(states[key] for key in BINDINGS), bindings=tuple(BINDINGS.values()))
+    original = inspect_edition_ostfp(archive, LIMITS)
+    binding = BINDINGS["mix"]
+    updated = replace_ostfp_plugin_state(archive, original.original.identify(), LIMITS, binding.channel_id,
+                                         binding.device_id, replacement.format, replacement.plugin_id, replacement.data)
     with TemporaryDirectory(prefix="ostf-auv3-state-") as directory:
-        path = Path(directory) / "auv3-document-state.ostfp"
-        path.write_bytes(archive)
+        directory = Path(directory)
+        path = directory / "auv3-document-state.ostfp"
+        path.write_bytes(updated.copy_bytes())
         reopened = read_bound_states(path.read_bytes(), BINDINGS)
-    assert reopened == states, "OSTFP must return the exact document-state bytes for both device bindings"
+        if verify_typescript:
+            base, state, result = (directory / name for name in ("base.ostfp", "replacement.bin", "typescript.ostfp"))
+            base.write_bytes(archive)
+            state.write_bytes(replacement.data)
+            subprocess.run(["node", str(Path(__file__).with_name("read-native-state-package.mjs")), str(base),
+                            "--replace-binding", json.dumps([binding.channel_id, binding.device_id, replacement.format]),
+                            str(state), str(result)], stdout=subprocess.PIPE, check=True, timeout=15)
+            assert result.read_bytes() == path.read_bytes()
+        updated_project = inspect_edition_ostfp(path.read_bytes(), LIMITS)
+    assert reopened == {**states, "mix": replacement}, "Only the selected state may change"
+    changed_members = {PRODUCTION, "manifest.json", f"assets/{binding.device_id}-state.bin"}
+    assert updated_project.member_paths == original.member_paths
+    for name in original.member_paths:
+        if name not in changed_members:
+            assert original.read_member(name).copy_bytes() == updated_project.read_member(name).copy_bytes()
     return reopened
 
 
@@ -240,7 +262,8 @@ if __name__ == "__main__":
         else:
             raise AssertionError("The fixture accepted swapped AUv3 instance bindings")
         states = {key: NativeState(PLUGIN["format"], PLUGIN["pluginId"], key.encode()) for key in BINDINGS}
-        reopen_native_states(states)
+        reopen_native_states(states, NativeState(PLUGIN["format"], PLUGIN["pluginId"], b"updated-mix-state"),
+                             verify_typescript=True)
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

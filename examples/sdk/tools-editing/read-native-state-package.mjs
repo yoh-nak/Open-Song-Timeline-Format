@@ -4,7 +4,8 @@ import { inspectEditionOstfp, replaceOstfpPluginState } from "../../../sdk/types
 
 const [sourcePath, ...options] = process.argv.slice(2);
 const explicitBindings = options[0] === "--bindings" ? JSON.parse(options[1]) : undefined;
-const [statePath, outputPath, sharedPath] = explicitBindings ? [] : options;
+const replacementBinding = options[0] === "--replace-binding" ? JSON.parse(options[1]) : undefined;
+const [statePath, outputPath, sharedPath] = explicitBindings ? [] : replacementBinding ? options.slice(2) : options;
 const limits = {
   maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000,
 };
@@ -12,10 +13,12 @@ const source = await readFile(sourcePath);
 let project = await inspectEditionOstfp(source, limits);
 if (statePath && outputPath) {
   const previous = await project.original.identify();
-  const slot = project.inspectProductionDeviceChain("vst3")[0];
+  const [channelId, deviceId, format] = replacementBinding ?? ["vst3", "vst3-gain", "vst3"];
+  const slot = project.inspectProductionDeviceChain(channelId).find(item => item.deviceId === deviceId);
+  assert.equal(slot?.plugin?.format, format);
   const state = await readFile(statePath);
   const edit = (archive, expected, bytes, pluginId = slot.plugin.pluginId) =>
-    replaceOstfpPluginState(archive, expected, limits, "vst3", slot.deviceId, "vst3", pluginId, bytes);
+    replaceOstfpPluginState(archive, expected, limits, channelId, deviceId, format, pluginId, bytes);
   const result = await edit(source, previous, state);
   await assert.rejects(edit(result.copyBytes(), previous, state), error => error.diagnostic?.code === "SDK.STALE_ARTIFACT");
   await assert.rejects(edit(source, previous, state, "different-class"), error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT");
@@ -30,12 +33,14 @@ if (statePath && outputPath) {
   const changedLength = Buffer.concat([state, Buffer.from([0])]);
   const resized = await edit(source, previous, changedLength);
   const resizedProject = await inspectEditionOstfp(resized.copyBytes(), limits);
-  assert.deepEqual(Buffer.from(resizedProject.inspectProductionDeviceChain("vst3")[0].stateBytes.copyBytes()), changedLength);
+  const resizedSlot = resizedProject.inspectProductionDeviceChain(channelId).find(item => item.deviceId === deviceId);
+  assert.deepEqual(Buffer.from(resizedSlot.stateBytes.copyBytes()), changedLength);
   await writeFile(outputPath, result.copyBytes(), { flag: "wx" });
   project = await inspectEditionOstfp(await readFile(outputPath), limits);
 }
 const receipts = [];
-const bindings = explicitBindings ?? ["vst3", "clap"].map(format => [format, `${format}-gain`, format]);
+const bindings = explicitBindings ?? (replacementBinding ? [replacementBinding] :
+  ["vst3", "clap"].map(format => [format, `${format}-gain`, format]));
 for (const [channelId, deviceId, format] of bindings) {
   const chain = project.inspectProductionDeviceChain(channelId);
   if (!explicitBindings) assert.equal(chain.length, 1);

@@ -5674,10 +5674,10 @@ async function prepareAudioCompSelection(
 /** Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0. */
 export async function replaceOstfpPluginState(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
-  channelId: string, deviceId: string, pluginFormat: "vst3" | "clap", pluginId: string, state: Uint8Array,
+  channelId: string, deviceId: string, pluginFormat: "vst3" | "clap" | "au", pluginId: string, state: Uint8Array,
 ): Promise<ByteSequence> {
   const next = ByteSequence.capture(state, limits.maxExpandedBytes);
-  if (!next.byteLength || !channelId || !deviceId || !pluginId || !["vst3", "clap"].includes(pluginFormat)) {
+  if (!next.byteLength || !channelId || !deviceId || !pluginId || !["vst3", "clap", "au"].includes(pluginFormat)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, native device identity and nonempty plug-in state.");
   }
   const pin = { ...expected };

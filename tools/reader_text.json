@@ -9544,5 +9544,11 @@
     "ja": "別のAUv3試験では、fullStateForDocumentをバイナリのプロパティリストとして取得し、OSTFPのデバイス状態素材から同じバイト列を読み戻します。新しいプロセスで状態を渡し、保存した2つのパラメーターとオフラインPCM、もう片方の出力を照合します。",
     "es": "Otra prueba de AUv3 captura fullStateForDocument como una lista de propiedades binaria y recupera esos mismos bytes del recurso de estado del dispositivo en OSTFP. Un proceso nuevo recibe el estado. La prueba compara los dos parámetros, el PCM sin conexión y la salida de la otra instancia.",
     "zh": "另一项 AUv3 测试将 fullStateForDocument 捕获为二进制属性列表，并从 OSTFP 的设备状态素材中读取相同的字节。新的进程接收该状态，测试会比较两个已保存参数、离线 PCM 以及另一实例的输出。"
+  },
+  "The same state-replacement SDK calls also support format `au`. The AUv3 test replaces only the state asset bound to the chosen device and compares the complete TypeScript and Python OSTFP results byte for byte before a fresh process restores the selected state.": {
+    "en": "The same state-replacement SDK calls also support format `au`. The AUv3 test replaces only the state asset bound to the chosen device and compares the complete TypeScript and Python OSTFP results byte for byte before a fresh process restores the selected state.",
+    "ja": "同じ状態置換APIは形式 `au` にも対応します。AUv3試験では選択したデバイスに紐付く状態素材だけを差し替え、TypeScriptとPythonが返したOSTFP全体をバイト単位で照合してから、別プロセスで対象を復元します。",
+    "es": "Las mismas llamadas de sustitución de estado admiten el formato `au`. La prueba AUv3 sustituye solo el recurso vinculado al dispositivo elegido y compara byte por byte los OSTFP completos de TypeScript y Python antes de restaurar el estado seleccionado en un proceso nuevo.",
+    "zh": "相同的状态替换 API 也支持 `au`。AUv3 测试只替换绑定到所选设备的状态素材，在新进程恢复选定状态前，逐字节比较 TypeScript 与 Python 返回的完整 OSTFP。"
   }
 }

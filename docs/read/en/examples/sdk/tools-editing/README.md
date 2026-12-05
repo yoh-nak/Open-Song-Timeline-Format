@@ -141,6 +141,8 @@ The AUv3 package fixture saves the same 64-bit parameter address on two distinct
 
 A separate AUv3 test captures fullStateForDocument as binary property-list bytes and reopens those exact bytes from the device's OSTFP state asset. A fresh process receives that state. The test compares both saved parameters and offline PCM and checks the other instance's output.
 
+The same state-replacement SDK calls also support format `au`. The AUv3 test replaces only the state asset bound to the chosen device and compares the complete TypeScript and Python OSTFP results byte for byte before a fresh process restores the selected state.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

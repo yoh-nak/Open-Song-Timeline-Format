@@ -682,7 +682,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L805)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au_mixer_project.py#L65)
 
 ## inspect_native_ostfp_candidate
 
@@ -2819,7 +2819,7 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L142)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
 
 ## replace_ostfp_plugin_state
 
@@ -2832,14 +2832,14 @@ replace_ostfp_device_automation_point(source: bytes | bytearray, expected: Artif
 Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.
 
 ~~~python
-replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, channel_id: str, device_id: str, plugin_format: Literal['vst3', 'clap'], plugin_id: str, state: bytes | bytearray) -> ByteSequence
+replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, channel_id: str, device_id: str, plugin_format: Literal['vst3', 'clap', 'au'], plugin_id: str, state: bytes | bytearray) -> ByteSequence
 ~~~
 
 **呼び出し方 / Call** `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)`
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L809)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L121)
 
 ## replace_ostfp_score_subtitle
 

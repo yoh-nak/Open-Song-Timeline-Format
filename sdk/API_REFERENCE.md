@@ -1501,9 +1501,11 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 [C++](cpp/README.md) · [check_recording.cpp](../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](rust/examples/check_recording.rs)
 
-## Replace saved VST3 or CLAP state
+<a id="replace-saved-vst3-or-clap-state"></a>
 
-`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, `vst3` or `clap`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
+## Replace saved plug-in state
+
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, a format of `vst3`, `clap` or `au`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
 
 The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
 

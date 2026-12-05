@@ -145,6 +145,8 @@ AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを
 
 別のAUv3試験では、fullStateForDocumentをバイナリのプロパティリストとして取得し、OSTFPのデバイス状態素材から同じバイト列を読み戻します。新しいプロセスで状態を渡し、保存した2つのパラメーターとオフラインPCM、もう片方の出力を照合します。
 
+同じ状態置換APIは形式 `au` にも対応します。AUv3試験では選択したデバイスに紐付く状態素材だけを差し替え、TypeScriptとPythonが返したOSTFP全体をバイト単位で照合してから、別プロセスで対象を復元します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

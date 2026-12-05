@@ -78,7 +78,7 @@ Both native gain fixtures restore their own captured state in fresh Windows inst
 
 The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
-TypeScript and Python stage replacement of one exclusively bound VST3 or CLAP state in OSTFP 2.0.0 with a single Production companion. The Windows reference replaces VST3 state, preserves CLAP state and the unrelated WAV, and restores both in fresh instances. [Parameters and error codes](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+TypeScript and Python stage replacement of one exclusively bound VST3, CLAP or AU state in OSTFP 2.0.0 with a single Production companion. The Windows native reference replaces VST3 state, preserves CLAP state and the unrelated WAV, and restores both in fresh instances. The AU package fixture compares exact results from both SDKs when only one of two same-product device states is replaced. [Parameters and error codes](../sdk/API_REFERENCE.md#replace-saved-plug-in-state)
 
 The Windows reference also exercises the existing SQLite checkpoint storage with a prepared Undo, a durable save receipt and a competing writer. Rollback journal and WAL produce identical reopened bytes. A separate process can Undo a confirmed edit; stale saves and stale Undo preserve later checkpoints. [Save and Undo diagram](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
 

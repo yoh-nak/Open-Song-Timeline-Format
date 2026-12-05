@@ -2315,14 +2315,14 @@ replaceOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<Artifac
 Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.
 
 ~~~typescript
-replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, channelId: string, deviceId: string, pluginFormat: "vst3" | "clap", pluginId: string, state: Uint8Array): Promise<ByteSequence>
+replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, channelId: string, deviceId: string, pluginFormat: "vst3" | "clap" | "au", pluginId: string, state: Uint8Array): Promise<ByteSequence>
 ~~~
 
 **呼び出し方 / Call** `await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)`
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/read-native-state-package.mjs#L18)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/read-native-state-package.mjs#L21)
 
 ## replaceOstfpScoreSubtitle
 
