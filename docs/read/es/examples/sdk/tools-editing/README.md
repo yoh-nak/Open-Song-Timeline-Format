@@ -67,6 +67,11 @@ Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % 
 
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="control-vst3-and-clap-from-one-client"></a>
+### Controlar VST3 y CLAP desde un cliente
+
+El comando con `--clap` abre ambos módulos en una sesión. El cliente enumera los dispositivos visibles, lee el catálogo, revisa y aplica una propuesta tipada, comprueba el valor y solicita Deshacer. Ambas ganancias llegan al 25 % y Deshacer recupera los bytes originales. Se conserva el estado del otro dispositivo y una edición del proyecto invalida las propuestas anteriores.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

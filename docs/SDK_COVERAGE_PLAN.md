@@ -14,6 +14,8 @@ The Python reference host can also drive the native VST3 gain fixture with the i
 
 The same host drives the VST3 fixture and the independently built Portable DSP CLAP gain. On Windows, the matched request and outcomes cover an immediate block-start value, native readback, audio and Undo. The exact-readback session rejects a percentage that the CLAP Float32 gain cannot round-trip. [VST3 and CLAP comparison](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
+One Python reference project session now exposes both Windows fixtures to a JavaScript proposal client. It enumerates permitted instances and shares the project revision across them. Preview, native Apply, readback and Undo use the same typed proposal contract for both targets. This is an in-process reference for immediate numeric edits. [Two-instance example](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
 The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

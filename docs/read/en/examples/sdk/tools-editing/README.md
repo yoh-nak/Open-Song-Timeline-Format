@@ -66,6 +66,11 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="control-vst3-and-clap-from-one-client"></a>
+### Use one client for VST3 and CLAP
+
+The `--clap` command also opens both devices in one project session. The client lists visible devices, reads the catalog, previews and applies a typed edit, reads the result, and requests Undo. Both gains reach 25% and Undo restores the original bytes. The other device retains its state, and proposals made before a project edit become stale.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

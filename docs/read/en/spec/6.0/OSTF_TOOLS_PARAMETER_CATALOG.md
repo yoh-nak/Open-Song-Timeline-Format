@@ -46,6 +46,11 @@ The CLAP signal switch fixture explicitly maps its known native values 0 and 1 t
 
 The adapter maps stable choice IDs to native values. Display names and presentation order are independent. [Choice replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
+<a id="routing-edits-to-multiple-instances"></a>
+### Routing edits to multiple instances
+
+The reference host lists visible instances and checks the proposal against the selected instance ID. Both formats share the project revision. Undo rechecks the current read and write grants. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

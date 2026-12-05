@@ -1,7 +1,7 @@
 """Reference host for one synchronous plug-in parameter edit."""
 
 from math import isfinite
-from threading import Lock
+from threading import RLock
 
 from ostf_sdk import MAX_SAFE_INTEGER, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
 
@@ -22,18 +22,32 @@ def _revision(value):
     return _number(value) and 0 < value <= MAX_SAFE_INTEGER and int(value) == value
 
 
+class _ProjectState:
+    def __init__(self):
+        self.revision = 1
+        self.lock = RLock()
+
+
 class ReferenceParameterHost:
     """Bind one open project and plug-in to an atomic parameter backend."""
 
-    def __init__(self, project_id, instance_id, backend, allows):
+    def __init__(self, project_id, instance_id, backend, allows, *, project_state=None):
         self._project_id = project_id
         self._instance_id = instance_id
         self._backend = backend
         self._allows = allows
-        self._revision = 1
+        self._project_state = project_state if project_state is not None else _ProjectState()
         self._undo = None
         self._typed_scopes = {None: (allows, {}, None)}
-        self._lock = Lock()
+        self._lock = self._project_state.lock
+
+    @property
+    def _revision(self):
+        return self._project_state.revision
+
+    @_revision.setter
+    def _revision(self, revision):
+        self._project_state.revision = revision
 
     def open_typed_scope(self, allows, *, active=None):
         """Register a trusted host callback and return the local caller's handle."""
@@ -215,3 +229,48 @@ class ReferenceParameterHost:
             if result["status"] == "applied":
                 self._undo = None
             return result
+
+
+class ReferencePluginSession:
+    """Route one client's requests across the loaded instances of an open project."""
+
+    def __init__(self, project_id, backends, allows_instance, allows_parameter):
+        self._state = _ProjectState()
+        self._allows_instance = allows_instance
+
+        def route(instance_id, backend):
+            def allows(access, parameter_id):
+                return allows_instance(instance_id) and allows_parameter(instance_id, access, parameter_id)
+
+            return ReferenceParameterHost(project_id, instance_id, backend, allows, project_state=self._state)
+
+        self._instances = {instance_id: (
+            {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
+        ) for instance_id, backend in backends.items()}
+
+    def _route(self, instance_id):
+        if isinstance(instance_id, str) and instance_id in self._instances and self._allows_instance(instance_id):
+            return self._instances[instance_id][1]
+        return None
+
+    def list_instances(self):
+        with self._state.lock:
+            return [{"instanceId": instance_id, "plugin": plugin.copy()}
+                    for instance_id, (plugin, _) in self._instances.items() if self._allows_instance(instance_id)]
+
+    def catalog(self, instance_id):
+        with self._state.lock:
+            host = self._route(instance_id)
+            return host.typed_catalog() if host else None
+
+    def propose(self, instance_id, source, *, confirmed=False, request_id=None):
+        with self._state.lock:
+            host = self._route(instance_id)
+            if host is None:
+                return {"status": "denied"}
+            return host.typed_proposal(source, confirmed, request_id=request_id)
+
+    def undo(self, instance_id, *, confirmed=False):
+        with self._state.lock:
+            host = self._route(instance_id)
+            return host.undo(confirmed) if host else {"status": "denied"}

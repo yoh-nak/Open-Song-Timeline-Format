@@ -34,6 +34,11 @@ El interruptor de prueba CLAP asigna explícitamente sus valores nativos 0 y 1 a
 
 Los ID son independientes de los nombres y del orden de presentación. El adaptador asigna cada ID a su valor nativo. [Prueba de opciones](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
+<a id="routing-edits-to-multiple-instances"></a>
+### Dirigir ediciones a varias instancias
+
+El host de referencia enumera instancias visibles y comprueba que la propuesta corresponde a la instancia seleccionada. Ambos formatos comparten la revisión del proyecto. Deshacer vuelve a comprobar los permisos de lectura y escritura. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

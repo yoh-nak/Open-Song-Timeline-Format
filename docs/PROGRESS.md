@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 1つのプロジェクトからVST3とCLAPのゲインを操作する
+
+developの1974b343から、1つの参照ホストに実VST3とCLAPを同時に開き、JavaScriptクライアントが同じ手順で列挙・プレビュー・確定・読取・Undoを行った。両形式で25%の音声を確認し、Undoで元の状態バイト列に戻った。別デバイスの状態を保持し、非公開の対象、対象IDが異なる提案、古い改訂、書き込み権限の取消後のUndoを拒否した。既存のOSTFP・SQLite・Project Sync試験も通過。公開SDKのAPI・正式リリースの扱いは前工程と同じ。次は同一プロジェクトで利用者ごとの許可と編集結果を分ける。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 保存済みの点の削除とUndoを別Toolに同期する
 
 developの7ab2392aから、同じ点の削除、Undo、競合した値への更新、再確認した削除を含む12段階を、Python・JavaScriptと実VST3 Tool 2個で照合した。プレビュー、権限の取消、競合で負けた提案、古い値、最後の点を削除する提案では追加の読み取りが発生しなかった。CLAPの選択を維持し、VST3とCLAPの音声および既存の挿入・置換の同期も検証した。独立DAW・AU・AAXは未検証で、正式リリースは保留。次はVST3・CLAPの参照ホストを調べ、同じ入口から対象の列挙・照会・編集・Undoを実行する。 [同期の再現手順](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)

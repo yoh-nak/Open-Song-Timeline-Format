@@ -67,6 +67,11 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
+<a id="control-vst3-and-clap-from-one-client"></a>
+### 从同一个客户端控制 VST3 和 CLAP
+
+同一条带 `--clap` 的命令在一个项目中打开两种模块。客户端列出可见实例，读取目录，预览并提交类型化提案，读取结果并请求撤销。两种增益都可设为 25%，撤销后恢复原始字节。另一个设备的状态保持原样，项目提交编辑后旧提案失效。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

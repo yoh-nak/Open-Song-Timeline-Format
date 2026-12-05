@@ -26,7 +26,7 @@ from native_plugin_state_package import (
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
 from parameter_attachment import ParameterAttachment
-from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterHost
+from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterHost, ReferencePluginSession
 
 
 class NativeGain:
@@ -375,6 +375,66 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
                 NativeState(backend.format, backend.plugin_id, follow_up))
 
 
+def check_multi_plugin_session(vst_paths, clap_paths):
+    with open_native(vst_paths, clap=False) as first, open_native(clap_paths, clap=True) as second:
+        instances = {"device-a": first, "device-b": second}
+        visible = {"device-a"}
+        writable = {"device-a", "device-b"}
+        session = ReferencePluginSession(
+            "mix", instances, visible.__contains__,
+            lambda key, access, _parameter: access == "read" or key in writable,
+        )
+        require([row["instanceId"] for row in session.list_instances()] == ["device-a"],
+                "instance discovery exposed a hidden device")
+        require(session.catalog("device-b") is None and session.propose("device-b", b"") == {"status": "denied"}
+                and session.undo("device-b", confirmed=True) == {"status": "denied"},
+                "a hidden instance exposed an operation")
+        visible.add("device-b")
+        discovered = session.list_instances()
+        require(discovered == [{"instanceId": key, "plugin": {"format": backend.format, "pluginId": backend.plugin_id}}
+                               for key, backend in instances.items()], "catalog discovery changed native identity")
+        original_states = {key: backend.capture_state() for key, backend in instances.items()}
+
+        def make_proposal(instance_id, value):
+            catalog = session.catalog(instance_id)
+            parameter, = catalog["parameters"]
+            edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+            edit.update(parameterId=parameter["id"], before=parameter["value"], after=value, unit=parameter["unit"])
+            return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
+                                  input=json.dumps(edit).encode(), stdout=subprocess.PIPE, check=True, timeout=10).stdout
+
+        old_second = make_proposal("device-b", 25)
+        for key in (row["instanceId"] for row in discovered):
+            before = session.catalog(key)
+            proposal = make_proposal(key, 25)
+            other = next(instance_id for instance_id in instances if instance_id != key)
+            require(session.propose(other, proposal, confirmed=True) == {"status": "wrong-target"},
+                    "a request addressed to another instance reached the native backend")
+            require(session.propose(key, proposal) == {"status": "checked"}
+                    and instances[key].capture_state() == original_states[key],
+                    "preview modified native state")
+            applied = session.propose(key, proposal, confirmed=True, request_id="gain")
+            require(applied == {"status": "applied", "revision": before["projectRevision"] + 1, "value": 25},
+                    "confirmed gain did not reach the selected instance")
+            require(session.catalog(key)["parameters"][0]["value"] == 25
+                    and session.catalog(other)["projectRevision"] == applied["revision"]
+                    and instances[other].capture_state() == original_states[other],
+                    "readback changed the other device or omitted the shared project revision")
+            writable.remove(key)
+            require(session.undo(key, confirmed=True) == {"status": "denied"}
+                    and session.catalog(key)["parameters"][0]["value"] == 25,
+                    "revoked write access still allowed Undo")
+            writable.add(key)
+            require(session.undo(key, confirmed=True) == {
+                "status": "applied", "revision": applied["revision"] + 1, "value": before["parameters"][0]["value"],
+            } and instances[key].capture_state() == original_states[key], "Undo did not restore the original device state")
+            require(session.propose("device-b", old_second, confirmed=True) == {"status": "stale"},
+                    "a shared-project edit failed to invalidate the earlier proposal")
+        require(first.applications == [25, 35] and second.applications == [25, 100],
+                "native state changed outside confirmed Apply or Undo")
+    print("One project client discovered, previewed, applied, read and undid VST3 and CLAP; hidden, stale and revoked operations were refused.")
+
+
 def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):
     with open_native(paths, clap=clap) as backend:
         require((backend.format, backend.plugin_id) == (state.format, state.plugin_id),
@@ -463,6 +523,7 @@ def main():
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)
     clap_id, clap, clap_state, changed_clap = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
+    check_multi_plugin_session(vst_paths, clap_paths)
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
     print("Both formats serialized simultaneous Apply retries and recovered the receipt, including after Undo.")

@@ -34,6 +34,11 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 提案IDは表示名や表示順から独立しています。アダプターはIDをネイティブ値に対応付けます。 [選択式の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
+<a id="routing-edits-to-multiple-instances"></a>
+### 複数のインスタンスに編集を届ける
+
+参照ホストは許可されたインスタンスを列挙し、選択したIDと提案の対象を照合します。両形式でプロジェクトの改訂を共有します。Undoでも現在の読み取り・書き込み権限を確認します。 [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## ブロック単位のオートメーション提案

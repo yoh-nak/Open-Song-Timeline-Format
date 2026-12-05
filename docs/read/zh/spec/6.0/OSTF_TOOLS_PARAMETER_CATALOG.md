@@ -34,6 +34,11 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 选项 ID 与标签和显示顺序独立。适配器将每个 ID 映射到原生值。 [选项重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
+<a id="routing-edits-to-multiple-instances"></a>
+### 向多个实例路由编辑
+
+参考宿主列出可见实例，并核对提案与所选实例 ID。两种格式共享项目修订号。撤销时会重新核对读写权限。 [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案
