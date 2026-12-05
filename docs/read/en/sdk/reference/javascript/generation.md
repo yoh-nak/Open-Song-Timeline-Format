@@ -502,7 +502,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **Returns** `Promise<HarmonyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L58)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L58)
 
 ## generateMelody
 
@@ -522,7 +522,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **Returns** `Promise<MelodyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L231) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L13)
 
 ## generatePhrase
 
@@ -934,7 +934,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L59)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L250) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L59)
 
 ## materializeMelodyCandidate
 
@@ -954,7 +954,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L254) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L253) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializePhraseCandidate
 

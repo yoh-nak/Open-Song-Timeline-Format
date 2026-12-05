@@ -1142,7 +1142,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Returns** `HarmonyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L75)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L228) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L75)
 
 ## generate_melody
 
@@ -1164,7 +1164,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Returns** `MelodyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L247) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## generate_phrase
 
@@ -2406,7 +2406,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Returns** `HarmonyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L76)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L241) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L76)
 
 ## materialize_melody_candidate
 
@@ -2428,7 +2428,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Returns** `MelodyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L266) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## materialize_phrase_candidate
 

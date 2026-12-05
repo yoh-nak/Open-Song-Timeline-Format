@@ -228,3 +228,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.
+
+## Source Ticks y numeración de compases
+
+La generación usa posiciones Source Tick medidas desde 0. Con 480 PPQ en 4/4, los dos primeros compases empiezan en 0 y 1920. `timeline.barOrigin` con valor 1 cambia la numeración que se muestra. Harmony, Melody, Bass, Rhythm y Phrase conservan tanto estas posiciones como la numeración guardada.

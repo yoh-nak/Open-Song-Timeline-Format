@@ -503,7 +503,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L58)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L58)
 
 ## generateMelody
 
@@ -523,7 +523,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L231) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
 
 ## generatePhrase
 
@@ -935,7 +935,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L59)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L250) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L59)
 
 ## materializeMelodyCandidate
 
@@ -955,7 +955,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L254) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L253) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializePhraseCandidate
 

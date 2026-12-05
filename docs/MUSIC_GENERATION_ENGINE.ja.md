@@ -256,3 +256,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ## Overviewへの掲載案
 
 Generation欄に「同じ依頼から、PC内の生成器または外部AIが候補を返す。初期開発対象は4小節のコード進行。採用したコードはCoreの和声に保存する」と載せます。図のPortable DSP欄は音声信号処理、Generation欄は素材候補、Analysis欄は任意の観測として接続します。実装前は設計案と明記し、エンジンの実行範囲が実証できた時点でSDKの対応表を加えます。
+
+## 生成位置と小節番号
+
+生成の開始位置は0を基準にしたSource Tickで指定します。4/4で480 PPQなら、最初の2小節の先頭は0と1920です。`timeline.barOrigin` を1に設定すると、画面に出す小節番号が変わります。Harmony・Melody・Bass・Rhythm・Phraseの保存後も、生成位置と小節番号の設定は保持されます。

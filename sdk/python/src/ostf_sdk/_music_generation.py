@@ -169,8 +169,7 @@ def _read_context(source, request, max_byte_length):
     data = original.copy_bytes()
     root = _row(parse_json(data))
     timeline = _row(root["timeline"])
-    origin = timeline.get("barOrigin", 0)
-    if (not _tick(origin) or not _tick(end) or start < origin or (start - origin) % ticks_per_bar
+    if (not _tick(end) or start % ticks_per_bar
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.")
     meters = timeline["meterChanges"]

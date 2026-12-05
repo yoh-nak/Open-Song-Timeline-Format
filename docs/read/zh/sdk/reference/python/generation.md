@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L75)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L228) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L75)
 
 ## generate_melody
 
@@ -1165,7 +1165,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L247) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## generate_phrase
 
@@ -2407,7 +2407,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L76)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L241) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L76)
 
 ## materialize_melody_candidate
 
@@ -2429,7 +2429,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L266) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## materialize_phrase_candidate
 

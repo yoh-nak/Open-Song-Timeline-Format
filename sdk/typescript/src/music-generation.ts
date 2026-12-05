@@ -159,8 +159,7 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
   const endTick = startTick + 4 * ticksPerBar;
   const root = row(parseJson(bytes));
   const timeline = row(root.timeline);
-  const origin = timeline.barOrigin === undefined ? 0 : timeline.barOrigin;
-  if (!tick(origin) || !tick(endTick) || startTick < origin || (startTick - origin) % ticksPerBar !== 0 ||
+  if (!tick(endTick) || startTick % ticksPerBar !== 0 ||
       (timeline.duration !== undefined && (!tick(timeline.duration) || endTick > timeline.duration))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.");
   }

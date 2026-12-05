@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成位置と表示用の小節番号を分ける
+
+developの7e334414から、継承するComplete Manual第26節に合わせ、Harmonyと各パートの生成位置をSource Tick 0から計算した。WindowsでTypeScriptビルド、JavaScript 114件、Python 101件が通過。小節番号を1に設定したCoreで、Harmonyは0、Phraseの3パートは1920に生成され、1 Tickずらした依頼は拒否された。生成済みCoreを読み直して小節番号も保持されたことを確認した。API索引と対象の4言語版も検証した。他環境での実行は未確認。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#生成位置と小節番号)
+
+次はHarmonyの四小節生成を固定3/4へ拡張し、既存の4/4と照合する。
+
 ## 両言語のホストからローカルProviderへシードを渡す
 
 developの91b85cc9から、JavaScriptとPythonのホスト例で `--seed 9` を指定し、同じワーカーにシードを渡せるようにした。WindowsでProvider試験3件が通過。両方の出力はC・Dm・F・Gで、CoreのSHA-256も一致した。シードを省略した従来例と、相関ID不一致などの拒否も確認した。正式リリースは保留。 [ローカルProviderの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)

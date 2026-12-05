@@ -191,8 +191,7 @@ def _prepare_clip_scope(source, request, limit, *, request_class, part, note_cou
     meters = _rows(timeline["meterChanges"])
     if len(meters) != 1 or tuple(meters[0].get(key) for key in ("at", "numerator", "denominator")) != (0, 4, 4):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 4/4.")
-    origin = timeline.get("barOrigin", 0)
-    if (not _tick(origin) or not _tick(end) or start < origin or (start - origin) % (4 * ppq)
+    if (not _tick(end) or start % (4 * ppq)
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected one complete bar within the Score timeline.")
     protected = request.protected_ranges

@@ -44,6 +44,8 @@ Render a static linked compressor with its input as detector. [Portable DSP](gui
 
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
+Both SDKs use the Source Tick grid from 0 for all five generators. A saved `timeline.barOrigin` affects the displayed numbering and is preserved on materialization.
+
 The `offline-harmony-ending` offer covers a tonic, fifth-degree or plagal ending in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the required chord degrees at generation and materialization.
 
 The `offline-harmony-seed` offer selects a repeatable recipe from an unsigned 32-bit seed. The seed is available in the Provider context and checked on materialization. The built-in recipes return engine version `2` for seeded requests.

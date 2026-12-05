@@ -228,3 +228,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。
+
+## Source Tick 与小节编号
+
+生成起点使用从 0 计算的 Source Tick。在 4/4、480 PPQ 下，前两个小节从 0 和 1920 开始。将 `timeline.barOrigin` 设为 1 会改变显示的小节编号。Harmony、Melody、Bass、Rhythm 和 Phrase 均会保留这些位置和已保存的编号设置。

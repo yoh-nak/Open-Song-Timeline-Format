@@ -44,6 +44,36 @@ class PhraseGenerationTests(unittest.TestCase):
                                     rhythm["kickSlotId"], rhythm["snareSlotId"], rhythm["hatSlotId"]),
         )
 
+    def test_source_ticks_preserve_display_bar_numbering(self):
+        harmony_core = json.loads(SOURCE)
+        harmony_core["timeline"]["barOrigin"] = 1
+        harmony_input = json.dumps(harmony_core).encode()
+        request = FIXTURE["offline"]["request"]
+        harmony_request = HarmonyGenerationRequest(id=request["id"], key=request["key"], start_tick=0)
+        harmony = generate_harmony(harmony_input, harmony_request, CAP)
+        self.assertEqual(harmony.chords[0].start, 0)
+        harmony_result = materialize_harmony_candidate(harmony_input, harmony_request, harmony, CAP)
+        self.assertEqual(json.loads(harmony_result.output.copy_bytes())["timeline"]["barOrigin"], 1)
+        with self.assertRaisesRegex(SdkError, "Expected four complete bars"):
+            generate_harmony(harmony_input, replace(harmony_request, start_tick=1), CAP)
+
+        phrase_core = json.loads(PHRASE_SOURCE)
+        phrase_core["timeline"]["barOrigin"] = 1
+        phrase_input = json.dumps(phrase_core).encode()
+        candidate = generate_phrase(phrase_input, self.request, CAP)
+        result = materialize_phrase_candidate(phrase_input, self.request, candidate, CAP)
+        output = result.output.copy_bytes()
+        self.assertEqual(json.loads(output)["timeline"]["barOrigin"], 1)
+        for part in (self.request.melody, self.request.bass, self.request.rhythm):
+            notes = read_core_note_window(output, 1920, 3840, CAP, 100,
+                                          track_id=part.track_id, clip_id=part.clip_id)
+            self.assertEqual(notes[0].start_tick, 1920)
+        shifted = replace(self.request, melody=replace(self.request.melody, start_tick=1921),
+                          bass=replace(self.request.bass, start_tick=1921),
+                          rhythm=replace(self.request.rhythm, start_tick=1921))
+        with self.assertRaisesRegex(SdkError, "Expected one complete bar"):
+            generate_phrase(phrase_input, shifted, CAP)
+
     def test_materialize_exact_phrase_from_one_original(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-phrase")

@@ -149,12 +149,11 @@ export async function prepareClipGenerationScope(source: Uint8Array, request: Cl
   const end = startTick + 4 * ppq;
   const root = row(parseJson(input));
   const timeline = row(root.timeline);
-  const origin = timeline.barOrigin === undefined ? 0 : timeline.barOrigin;
   const meters = rows(timeline.meterChanges);
   if (meters.length !== 1 || meters[0]!.at !== 0 || meters[0]!.numerator !== 4 || meters[0]!.denominator !== 4) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", `${part} generation requires fixed 4/4.`);
   }
-  if (!tick(origin) || !tick(end) || startTick < origin || (startTick - origin) % (4 * ppq) !== 0 ||
+  if (!tick(end) || startTick % (4 * ppq) !== 0 ||
       (timeline.duration !== undefined && (!tick(timeline.duration) || end > timeline.duration))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one complete bar within the Score timeline.");
   }

@@ -27,6 +27,34 @@ const rhythmSource = await readFile(new URL(rhythm.score, root));
 const phrase = JSON.parse(await readFile(new URL("sdk/fixtures/phrase-generation.json", root)));
 const phraseSource = await readFile(new URL(phrase.score, root));
 
+test("Source Tick generation preserves display bar numbering", async () => {
+  const harmonyCore = JSON.parse(source);
+  harmonyCore.timeline.barOrigin = 1;
+  const harmonyInput = encode(harmonyCore);
+  const harmonyRequest = fixture.offline.request;
+  const harmony = await generateHarmony(harmonyInput, harmonyRequest, cap);
+  assert.equal(harmony.chords[0].start, 0);
+  const harmonyResult = await materializeHarmonyCandidate(harmonyInput, harmonyRequest, harmony, cap);
+  assert.equal(JSON.parse(Buffer.from(harmonyResult.output.copyBytes())).timeline.barOrigin, 1);
+  await assert.rejects(generateHarmony(harmonyInput, {...harmonyRequest, startTick: 1}, cap),
+    codeIs("SDK.INVALID_ARGUMENT"));
+
+  const phraseCore = JSON.parse(phraseSource);
+  phraseCore.timeline.barOrigin = 1;
+  const phraseInput = encode(phraseCore);
+  const {request} = phrase;
+  const candidate = await generatePhrase(phraseInput, request, cap);
+  const {output} = await materializePhraseCandidate(phraseInput, request, candidate, cap);
+  assert.equal(JSON.parse(Buffer.from(output.copyBytes())).timeline.barOrigin, 1);
+  for (const part of [request.melody, request.bass, request.rhythm]) {
+    const notes = readCoreNoteWindow(output.copyBytes(), 1920, 3840, cap, 100, part.trackId, part.clipId);
+    assert.equal(notes[0].startTick, 1920);
+  }
+  await assert.rejects(generatePhrase(phraseInput, {...request,
+    melody: {...request.melody, startTick: 1921}, bass: {...request.bass, startTick: 1921},
+    rhythm: {...request.rhythm, startTick: 1921}}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+});
+
 test("Phrase verifies three candidates against the same Core and writes one exact result", async () => {
   const {request} = phrase;
   const profile = inspectImplementationProfile(describeCapabilities(), cap);
