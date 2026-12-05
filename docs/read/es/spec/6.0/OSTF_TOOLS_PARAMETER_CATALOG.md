@@ -47,6 +47,8 @@ Una nueva aplicación o acción de Deshacer publica su revisión una vez. Los re
 
 La referencia guarda cada dispositivo en el mismo punto de control. Deshacer recupera exactamente el ZIP inmediatamente anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+La ruta guardada identifica primero el canal y el dispositivo. Luego valida el formato y el ID del producto antes de restaurar el estado.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

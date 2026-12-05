@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 from ostf_sdk import (
     ArtifactIdentity, ByteSequence, SqliteEfficientCheckpointStorage, replace_ostfp_plugin_state,
 )
-from native_plugin_state_package import LIMITS
+from native_plugin_state_package import LIMITS, fixture_binding
 
 PROJECT = "project/native-gain"
 
@@ -85,10 +85,11 @@ def _write_from_node(directory, database, revision, data, operation):
     return json.loads(receipt)
 
 
-def _stage(base, replacement):
+def _stage(base, replacement, binding=None):
     fmt = replacement.format
+    binding = fixture_binding(fmt) if binding is None else binding
     return replace_ostfp_plugin_state(base.bytes.copy_bytes(), base.bytes.identify(), LIMITS,
-                                     fmt, f"{fmt}-gain", fmt, replacement.plugin_id, replacement.data)
+                                     binding.channel_id, binding.device_id, fmt, replacement.plugin_id, replacement.data)
 
 
 def check_checkpoint(directory, base_package, vst_state, clap_state, original_clap, *, wal=False):

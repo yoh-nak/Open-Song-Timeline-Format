@@ -1,33 +1,36 @@
 """Connect a live reference parameter adapter to one OSTFP checkpoint and Project Sync."""
 
+from functools import partial
 from sqlite3 import Error as SqliteError
 
-from native_plugin_state_package import NativeState, read_states
+from native_plugin_state_package import NativeState, fixture_binding, read_bound_states
 from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
 from ostf_sdk import ProjectSyncHost, SdkError
 from plugin_parameter_host import ReferencePluginSession
 
 
-def open_saved_plugin_session(project_id, natives, store, capture_views, allows_instance, allows_parameter):
-    """Open the fixture's distinct native devices on one durable checkpoint."""
+def open_saved_plugin_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, *, bindings=None):
+    """Open native instances by their channel and device IDs on one durable checkpoint."""
     natives = dict(natives)
-    identities = {(native.format, native.plugin_id): key for key, native in natives.items()}
-    require(natives and len(identities) == len(natives), "the saved fixture needs distinct native identities")
+    bindings = ({key: fixture_binding(native.format) for key, native in natives.items()}
+                if bindings is None else dict(bindings))
+    require(natives and bindings.keys() == natives.keys()
+            and len({binding.device_id for binding in bindings.values()}) == len(natives),
+            "each live instance needs a distinct saved device binding")
     checkpoint = store.read(PROJECT)
     require(checkpoint is not None, "no saved multi-device checkpoint to open")
     archive = checkpoint.bytes.copy_bytes()
 
     def saved_states(data):
-        states = {identities[(state.format, state.plugin_id)]: state for state in read_states(data)
-                  if (state.format, state.plugin_id) in identities}
-        require(states.keys() == natives.keys(), "a native device has no unique saved state")
+        states = read_bound_states(data, bindings)
+        require(all((states[key].format, states[key].plugin_id) == (native.format, native.plugin_id)
+                    for key, native in natives.items()), "saved device identity differs from the live instance")
         return states
 
-    def project_views(data, changed=None, value=None):
+    def project_views(data, _changed=None, value=None, *, active=None):
         states = saved_states(data)
         require(all(native.capture_state() == states[key].data for key, native in natives.items()),
                 "live native device state differs from the checkpoint being projected")
-        active = identities[(changed.format, changed.plugin_id)] if changed else None
         gains = {key: value if key == active else SavedParameterBackend._native_value(native)
                  for key, native in natives.items()}
         return capture_views(data, gains)
@@ -39,7 +42,8 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
             previous.append((native, native.capture_state()))
             SavedParameterBackend._restore_native(native, states[key].data)
         sync = ProjectSyncHost(project_id, project_views(archive))
-        backends = {key: SavedParameterBackend(native, store, sync, project_views, storage_revision=int(checkpoint.revision))
+        backends = {key: SavedParameterBackend(native, store, sync, partial(project_views, active=key),
+                                               storage_revision=int(checkpoint.revision), binding=bindings[key])
                     for key, native in natives.items()}
         session = ReferencePluginSession(project_id, backends, allows_instance, allows_parameter)
         current = store.read(PROJECT)
@@ -57,13 +61,14 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
 class SavedParameterBackend:
     """A serialized reference adapter for one device in an open project."""
 
-    def __init__(self, native, store, sync, project_views, *, storage_revision=1):
+    def __init__(self, native, store, sync, project_views, *, storage_revision=1, binding=None):
         self.format = native.format
         self.plugin_id = native.plugin_id
         self._native = native
         self._store = store
         self._sync = sync
         self._project_views = project_views
+        self._binding = fixture_binding(native.format) if binding is None else binding
         self._revision_offset = storage_revision - sync.project_revision
         self._undo = None
         self._reopen_required = False
@@ -76,12 +81,13 @@ class SavedParameterBackend:
         return self._reopen_required
 
     @classmethod
-    def reopen(cls, native, store, instance_id, project_views):
+    def reopen(cls, native, store, instance_id, project_views, *, binding=None):
         """Open the latest stored project under a fresh Project Sync instance ID."""
         checkpoint = store.read(PROJECT)
         require(checkpoint is not None, "no saved parameter checkpoint to reopen")
         archive = checkpoint.bytes.copy_bytes()
-        state = cls._device_state(archive, native)
+        binding = fixture_binding(native.format) if binding is None else binding
+        state = cls._device_state(archive, native, binding)
         require(state is not None, "the saved checkpoint does not identify one matching native device")
         previous = native.capture_state()
         try:
@@ -94,19 +100,18 @@ class SavedParameterBackend:
         except Exception:
             cls._restore_native(native, previous)
             raise
-        return cls(native, store, sync, project_views, storage_revision=int(checkpoint.revision)), sync
+        return cls(native, store, sync, project_views, storage_revision=int(checkpoint.revision), binding=binding), sync
 
     @staticmethod
-    def _device_state(archive, native):
-        matching = [state for state in read_states(archive)
-                    if (state.format, state.plugin_id) == (native.format, native.plugin_id)]
-        return matching[0] if len(matching) == 1 else None
+    def _device_state(archive, native, binding):
+        state = read_bound_states(archive, {"target": binding})["target"]
+        return state if (state.format, state.plugin_id) == (native.format, native.plugin_id) else None
 
     def _current(self):
         checkpoint = self._store.read(PROJECT)
         if checkpoint is None or int(checkpoint.revision) != self._sync.project_revision + self._revision_offset:
             return None, None
-        state = self._device_state(checkpoint.bytes.copy_bytes(), self._native)
+        state = self._device_state(checkpoint.bytes.copy_bytes(), self._native, self._binding)
         if state is None or state.data != self._native.capture_state():
             return None, None
         return checkpoint, state.data
@@ -141,7 +146,7 @@ class SavedParameterBackend:
         if revision != expected_revision + 1:
             return {"status": "reopen-required"}
         archive = checkpoint.bytes.copy_bytes()
-        state = self._device_state(archive, self._native)
+        state = self._device_state(archive, self._native, self._binding)
         if state is None:
             return {"status": "unsupported"}
         previous = self._native.capture_state()
@@ -172,7 +177,7 @@ class SavedParameterBackend:
             return result
         try:
             replacement = NativeState(self.format, self.plugin_id, self._native.capture_state())
-            staged = _stage(base, replacement)
+            staged = _stage(base, replacement, self._binding)
             views = self._project_views(staged.copy_bytes(), replacement, result["value"])
             operation = f"typed:{self.format}:{base.revision}:{staged.identify().sha256}"
             _prepare(self._store, base, staged, operation)

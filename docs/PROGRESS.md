@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じVST3製品を2つ挿したときの状態を区別する
+
+developのd01ba45dから、保存先をチャンネルIDとデバイスIDで指定できるようにした。同じ製品を同じProductionチャンネルに2つ開き、片方ずつの保存、2つ目のUndo、再オープンを実機で照合した。両SDKが同じ個別参照を解決し、Undoでは1つ目の保存値と元のZIPを保持した。同じ保存先を2つのインスタンスに割り当てる構成は、状態を復元する前に拒否した。既存のVST3・CLAPの保存とオートメーション試験も通過。次は別プロセスが保存した共通チェックポイントを開いている実機すべてに反映する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 ## VST3とCLAPを同じOSTFPに保存する
 
 developの203a1f10から、実VST3とCLAPを同じSQLiteのOSTFPチェックポイントに接続した。VST3を50%、CLAPを37.5%に順に保存し、CLAPのUndoでVST3が50%の直前のZIPを完全に復元した。スコア・WAV・別デバイスの状態を保持し、保存状態の参照先は両SDKで一致した。未保存の別デバイスの値がある場合は同期ビューの発行を止め、確定済みZIPと未保存の値を保持した。再オープン後にも編集とUndoを確認。次は同じ製品を複数挿した場合に、保存先のデバイスIDで状態を識別する。正式リリースは保留。 [2デバイスの実機手順](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)

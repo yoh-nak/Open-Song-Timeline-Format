@@ -47,6 +47,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 参考实现将目标设备保存到同一检查点。撤销最近的编辑会精确恢复上一个 ZIP。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+保存路径先按通道 ID 和设备 ID 定位状态，再核对格式与产品 ID。相同产品的不同实例可分别保存状态。
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## 块内自动化提案

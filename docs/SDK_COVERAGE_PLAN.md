@@ -22,6 +22,8 @@ The two-device reference binds discovery, edit and Undo access to Project Sync s
 
 The Windows saved-project reference opens one VST3 and one CLAP device on a common OSTFP checkpoint. Both SDKs resolve the same bindings after interleaved edits. The latest Undo restores the exact earlier ZIP, including the other device's saved state, and reopening restores both devices. [Shared checkpoint](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+The shared checkpoint also covers two instances of the same VST3 product on one Production channel. The reference routes by channel and device IDs, rejects aliased bindings, and preserves the other instance through save, Undo and reopen. [Same-product test](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
 The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

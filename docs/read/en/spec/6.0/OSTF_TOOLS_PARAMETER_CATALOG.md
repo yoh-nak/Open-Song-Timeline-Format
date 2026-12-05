@@ -59,6 +59,8 @@ A new Apply or Undo publishes its revision once. Replay and rejected requests ad
 
 The shared-checkpoint reference saves each device independently in one project and restores the exact preceding ZIP on Undo. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+Saved routes resolve the channel and device IDs before checking the plug-in format and product ID. Two instances of the same product can have different states.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

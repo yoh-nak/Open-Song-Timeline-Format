@@ -13,7 +13,9 @@ from zipfile import ZipFile
 
 from check_native_parameter import open_native, require
 from native_parameter_sync import _views
-from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
+from native_plugin_state_package import (
+    DeviceBinding, LIMITS, SOURCE_WAV, NativeState, build_package, fixture_binding, read_bound_states, read_states,
+)
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _stage, _store, _write_from_node
 from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, encode_draft_tool_proposal_request
 from parameter_attachment import ParameterAttachment, PluginSessionAttachment
@@ -320,24 +322,25 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
             print(f"{native.format}: both language traces passed the live VST3 Project Sync ABI.")
 
 
-def check_shared_checkpoint(database, devices, initial):
+def check_shared_checkpoint(database, devices, initial, *, device_bindings=None):
     project = "two-saved-devices"
     natives = dict(zip(("channel-a", "channel-b"), devices, strict=True))
-    archive = build_package(initial)
+    bindings = dict(zip(natives, device_bindings or tuple(fixture_binding(state.format) for state in initial), strict=True))
+    archive = build_package(initial, bindings=device_bindings)
     original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
     capabilities = {"revisions": [1], "operations": [
         {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
     ]}
 
     def views(data, gains):
-        states = {state.format: state.receipt() for state in read_states(data)}
-        rows = {key: {"gain": gain, "state": states[natives[key].format]} for key, gain in gains.items()}
+        states = read_bound_states(data, bindings)
+        rows = {key: {"gain": gain, "state": states[key].receipt()} for key, gain in gains.items()}
         return {scope: ByteSequence.capture(json.dumps({key: rows[key] for key in keys}).encode(), 4096)
                 for scope, keys in (("both", natives), ("channel-a", ("channel-a",)), ("channel-b", ("channel-b",)))}
 
     def open_session(store, instance):
         return open_saved_plugin_session(instance, natives, store, views, lambda _key: True,
-                                         lambda _key, _access, _parameter: True)
+                                         lambda _key, _access, _parameter: True, bindings=bindings)
 
     def encode(attachment, key, after):
         catalog = attachment.catalog(key)
@@ -354,6 +357,19 @@ def check_shared_checkpoint(database, devices, initial):
 
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "multi-device seed failed")
+        if device_bindings is not None:
+            preopen = tuple(native.capture_state() for native in devices)
+            aliased = dict.fromkeys(natives, device_bindings[0])
+            try:
+                open_saved_plugin_session(project, natives, store, views, lambda _key: True,
+                                          lambda _key, _access, _parameter: True, bindings=aliased)
+            except RuntimeError as error:
+                require(str(error) == "each live instance needs a distinct saved device binding",
+                        "opening the aliased device map failed for an unexpected reason")
+            else:
+                raise RuntimeError("two live instances shared the same saved binding")
+            require(tuple(native.capture_state() for native in devices) == preopen,
+                    "rejecting an aliased device map modified native state")
         session, sync = open_session(store, project)
         editors = {key: PluginSessionAttachment(sync, session, key, lambda selected, key=key: selected == key,
                                                lambda _key, _access, _parameter: True) for key in natives}
@@ -374,19 +390,21 @@ def check_shared_checkpoint(database, devices, initial):
             require(preserved_members(data) == preserved_members(archive), "the Score or WAV changed")
             fixture = database.with_name(f"two-devices-{revision}.ostfp")
             fixture.write_bytes(data)
+            selection = [[binding.channel_id, binding.device_id, natives[key].format] for key, binding in bindings.items()]
             javascript = subprocess.run(
-                ["node", str(Path(__file__).with_name("read-native-state-package.mjs")), str(fixture)],
+                ["node", str(Path(__file__).with_name("read-native-state-package.mjs")), str(fixture),
+                 "--bindings", json.dumps(selection)],
                 stdout=subprocess.PIPE, check=True, timeout=10,
             )
-            require(json.loads(javascript.stdout) == [state.receipt() for state in read_states(data)],
+            require(json.loads(javascript.stdout) == [state.receipt() for state in read_bound_states(data, bindings).values()],
                     "the SDKs reopened different shared-checkpoint state bindings")
             return data
 
-        vst, clap = editors.values()
+        first, second = editors.values()
         require(devices[1].compare_and_set(1, devices[1].parameter_id, 25, 37.5)["status"] == "applied",
                 "could not precondition an unsaved change on the other device")
         try:
-            vst.propose("channel-a", encode(vst, "channel-a", 50), confirmed=True, request_id="unsaved-peer")
+            first.propose("channel-a", encode(first, "channel-a", 50), confirmed=True, request_id="unsaved-peer")
         except RuntimeError as error:
             require(str(error) == "live native device state differs from the checkpoint being projected",
                     "unexpected failure while checking the unsaved peer")
@@ -397,31 +415,32 @@ def check_shared_checkpoint(database, devices, initial):
                 and devices[1].snapshot()["parameters"][0]["value"] == 37.5,
                 "rejecting a mismatched view modified the checkpoint or the unsaved peer")
         require(devices[1].restore_state(initial[1].data), "could not restore the peer baseline")
-        old_clap = encode(clap, "channel-b", 37.5)
-        vst_request = encode(vst, "channel-a", 50)
-        require(vst.propose("channel-a", vst_request, confirmed=True, request_id="gain") ==
-                {"status": "applied", "revision": 2, "value": 50}, "VST3 save did not advance the common checkpoint")
-        vst_saved = read_commit(2, {"channel-a": 50, "channel-b": 25})
-        vst_written, clap_untouched = read_states(vst_saved)
-        require(vst_written.data == devices[0].capture_state() and clap_untouched == initial[1],
-                "VST3 save changed the untouched CLAP")
-        require(clap.propose("channel-b", old_clap, confirmed=True) == {"status": "stale"},
-                "an earlier CLAP request survived the VST3 save")
-        clap_request = encode(clap, "channel-b", 37.5)
-        result = clap.propose("channel-b", clap_request, confirmed=True, request_id="gain")
+        stale_second = encode(second, "channel-b", 37.5)
+        first_request = encode(first, "channel-a", 50)
+        require(first.propose("channel-a", first_request, confirmed=True, request_id="gain") ==
+                {"status": "applied", "revision": 2, "value": 50}, "first save did not advance the common checkpoint")
+        first_saved = read_commit(2, {"channel-a": 50, "channel-b": 25})
+        first_written, second_untouched = read_bound_states(first_saved, bindings).values()
+        require(first_written.data == devices[0].capture_state() and second_untouched == initial[1],
+                "first save changed the untouched device")
+        require(second.propose("channel-b", stale_second, confirmed=True) == {"status": "stale"},
+                "an earlier proposal survived the first save")
+        second_request = encode(second, "channel-b", 37.5)
+        result = second.propose("channel-b", second_request, confirmed=True, request_id="gain")
         require(result == {"status": "applied", "revision": 3, "value": 37.5}
-                and clap.propose("channel-b", clap_request, confirmed=True, request_id="gain") == result,
-                "CLAP save or receipt replay did not use the shared checkpoint")
+                and second.propose("channel-b", second_request, confirmed=True, request_id="gain") == result,
+                "second save or receipt replay did not use the shared checkpoint")
         mixed = read_commit(3, {"channel-a": 50, "channel-b": 37.5})
-        require(read_states(mixed) == (vst_written, NativeState("clap", devices[1].plugin_id, devices[1].capture_state())),
-                "CLAP save changed the previously saved VST3 state")
-        require(vst.undo("channel-a", confirmed=True) == {"status": "stale"}
-                and sync.notice(watcher.snapshot.subscription_id, 3) is None, "older VST3 Undo overwrote the CLAP save")
-        require(clap.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 4, "value": 25},
-                "latest CLAP Undo failed")
-        require(read_commit(4, {"channel-a": 50, "channel-b": 25}) == vst_saved
-                and tuple(native.capture_state() for native in devices) == (vst_written.data, initial[1].data),
-                "CLAP Undo failed to restore the preceding ZIP and retain native VST3")
+        require(tuple(read_bound_states(mixed, bindings).values()) ==
+                (first_written, NativeState(devices[1].format, devices[1].plugin_id, devices[1].capture_state())),
+                "second save changed the previously saved device state")
+        require(first.undo("channel-a", confirmed=True) == {"status": "stale"}
+                and sync.notice(watcher.snapshot.subscription_id, 3) is None, "older Undo overwrote the second save")
+        require(second.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 4, "value": 25},
+                "latest Undo failed")
+        require(read_commit(4, {"channel-a": 50, "channel-b": 25}) == first_saved
+                and tuple(native.capture_state() for native in devices) == (first_written.data, initial[1].data),
+                "Undo failed to restore the preceding ZIP and retain the first device")
         sync.close()
 
     for native, state in zip(devices, initial, strict=True):
@@ -441,10 +460,10 @@ def check_shared_checkpoint(database, devices, initial):
                 "reopened session did not advance both revision domains")
         require(editor.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 3, "value": 25}
                 and new_sync.project_revision == 3 and store.read(PROJECT).revision == "6"
-                and store.read(PROJECT).bytes.copy_bytes() == vst_saved,
-                "Undo after reopen did not retain the earlier VST3 save")
+                and store.read(PROJECT).bytes.copy_bytes() == first_saved,
+                "Undo after reopen did not retain the earlier device save")
         new_sync.close()
-    print("One OSTFP checkpoint retained VST3, CLAP, Score and WAV across interleaved saves, exact Undo and reopen.")
+    print(f"One OSTFP retained both {devices[0].format}/{devices[1].format} device bindings, Score and WAV across save, Undo and reopen.")
 
 
 def main():
@@ -486,6 +505,11 @@ def main():
             print(f"{device.format}: newer revision 8 stayed intact while historical Apply revision 7 required reopen.")
             print(f"{device.format}: fresh native session reopened revision 8, then saved and undid at 9 and 10.")
         check_shared_checkpoint(Path(directory) / "two-devices.sqlite", devices, initial)
+        with open_native(paths[0], clap=False) as second_vst3:
+            check_shared_checkpoint(
+                Path(directory) / "same-product.sqlite", (vst3, second_vst3), (initial[0], initial[0]),
+                device_bindings=(DeviceBinding("vocal", "gain-a"), DeviceBinding("vocal", "gain-b")),
+            )
 
 
 if __name__ == "__main__":

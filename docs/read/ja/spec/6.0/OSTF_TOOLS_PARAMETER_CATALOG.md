@@ -47,6 +47,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 共通のチェックポイントに対象デバイスの状態を保存します。直近の編集をUndoすると、もう片方の保存結果を含む直前のZIPが復元されます。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+保存先はチャンネルIDとデバイスIDで特定します。フォーマットと製品IDは、取得した状態を読み込める製品かどうかの照合に使います。
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## ブロック単位のオートメーション提案

@@ -29,6 +29,16 @@ class NativeState:
                 "sha256": hashlib.sha256(self.data).hexdigest()}
 
 
+@dataclass(frozen=True)
+class DeviceBinding:
+    channel_id: str
+    device_id: str
+
+
+def fixture_binding(format_name):
+    return DeviceBinding(format_name, f"{format_name}-gain")
+
+
 def _encode(value):
     return json.dumps(value, separators=(",", ":")).encode()
 
@@ -49,10 +59,15 @@ def _zip(members):
     return output.getvalue()
 
 
-def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None) -> bytes:
+def build_package(states: tuple[NativeState, NativeState], *, score_override=None, automation=None, bindings=None) -> bytes:
     """Use the published score bytes and attach original native state bytes."""
-    if tuple(state.format for state in states) != ("vst3", "clap"):
-        raise ValueError("Expected the VST3 and CLAP fixture states in order")
+    default_bindings = bindings is None
+    if default_bindings:
+        if tuple(state.format for state in states) != ("vst3", "clap"):
+            raise ValueError("Expected the VST3 and CLAP fixture states in order")
+        bindings = tuple(fixture_binding(state.format) for state in states)
+    if len(bindings) != len(states) or len({binding.device_id for binding in bindings}) != len(states):
+        raise ValueError("Each fixture state needs its own device binding")
     with ZipFile(TEMPLATE) as original:
         manifest = json.loads(original.read("manifest.json"))
         score_path = manifest["score"]["path"]
@@ -68,15 +83,19 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
                   "channels": [], "devices": [], "assets": []}
     if automation is not None:
         production["automation"] = automation
-    for state, lanes in zip(states, (1, 2), strict=True):
+    channels = {}
+    for state, binding in zip(states, bindings, strict=True):
         format_name = state.format
-        device_id = f"{format_name}-gain"
-        resource_id = f"{format_name}-state"
+        channel_id, device_id = binding.channel_id, binding.device_id
+        resource_id = f"{format_name}-state" if default_bindings else f"{device_id}-state"
         asset_id = f"package-{resource_id}"
         member = f"assets/{resource_id}.bin"
         digest = state.receipt()["sha256"]
 
-        production["channels"].append(_channel(format_name, "audioTrack", lanes, [device_id], "master"))
+        if channel_id not in channels:
+            channels[channel_id] = _channel(channel_id, "audioTrack", 1 if format_name == "vst3" else 2, [], "master")
+            production["channels"].append(channels[channel_id])
+        channels[channel_id]["deviceIds"].append(device_id)
         production["devices"].append(
             {"id": device_id, "role": "effect", "enabled": True, "bypass": False,
              "plugin": {"format": format_name, "pluginId": state.plugin_id, "name": "Gain"},
@@ -117,22 +136,33 @@ def build_package(states: tuple[NativeState, NativeState], *, score_override=Non
     return _zip(members)
 
 
+def _read_device_state(package, binding):
+    slot = next((item for item in package.inspect_production_device_chain(binding.channel_id)
+                 if item.device_id == binding.device_id), None)
+    if (slot is None or not slot.enabled or slot.bypass or slot.plugin is None or slot.state is None
+            or slot.state.status != "bound" or slot.state_bytes is None):
+        raise ValueError(f"Missing or inactive state binding for {binding.channel_id}/{binding.device_id}")
+    bound = package.resolve_resource(PRODUCTION, "productionAsset", slot.state.asset_id).copy_bytes()
+    if bound != slot.state_bytes.copy_bytes():
+        raise ValueError("Device and resource lookups disagree")
+    return NativeState(slot.plugin["format"], slot.plugin["pluginId"], bound)
+
+
+def read_bound_states(source, bindings):
+    package = inspect_edition_ostfp(source, LIMITS)
+    return {key: _read_device_state(package, binding) for key, binding in bindings.items()}
+
+
 def read_states(source):
     package = inspect_edition_ostfp(source, LIMITS)
     states = []
     for format_name in ("vst3", "clap"):
-        chain = package.inspect_production_device_chain(format_name)
-        if len(chain) != 1:
+        if len(package.inspect_production_device_chain(format_name)) != 1:
             raise ValueError(f"Unexpected {format_name} device chain")
-        slot = chain[0]
-        if (slot.device_id != f"{format_name}-gain" or not slot.enabled or slot.bypass or slot.plugin is None
-                or slot.plugin["format"] != format_name or slot.state is None or slot.state.status != "bound"
-                or slot.state_bytes is None):
+        state = _read_device_state(package, fixture_binding(format_name))
+        if state.format != format_name:
             raise ValueError(f"Missing or mismatched {format_name} state binding")
-        bound = package.resolve_resource(PRODUCTION, "productionAsset", slot.state.asset_id).copy_bytes()
-        if bound != slot.state_bytes.copy_bytes():
-            raise ValueError("Device and resource lookups disagree")
-        states.append(NativeState(format_name, slot.plugin["pluginId"], bound))
+        states.append(state)
     return tuple(states)
 
 

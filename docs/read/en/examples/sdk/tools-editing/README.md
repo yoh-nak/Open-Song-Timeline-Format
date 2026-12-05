@@ -209,6 +209,8 @@ With the optional `--vst3-sync` probe, two live VST3 Tools read both languages' 
 
 The same command saves VST3, then CLAP, in one project. The latest CLAP Undo restores the preceding ZIP byte for byte, retaining the VST3 change, Score and WAV. Both SDKs resolve the same saved states, and the host reopens both devices.
 
+The same test inserts two instances of the same VST3 product on one track. Each instance has its own channel and device binding. Undo of the second edit preserves the first, and both states are restored on reopen.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

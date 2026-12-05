@@ -213,6 +213,8 @@ Con la opción `--vst3-sync`, dos Tools VST3 reales leen los bytes exactos de am
 
 La misma prueba guarda VST3 y luego CLAP en un proyecto. Deshacer la última edición de CLAP recupera exactamente el ZIP anterior y conserva el cambio de VST3, la partitura y el WAV. Los dos SDK resuelven los mismos estados y el host reabre ambos dispositivos.
 
+La misma prueba inserta dos instancias del mismo producto VST3 en una pista. El host usa los ID del canal y del dispositivo para resolver cada estado. Deshacer la segunda edición conserva la primera y la reapertura restaura cada instancia.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { inspectEditionOstfp, replaceOstfpPluginState } from "../../../sdk/typescript/dist/index.js";
 
-const [sourcePath, statePath, outputPath, sharedPath] = process.argv.slice(2);
+const [sourcePath, ...options] = process.argv.slice(2);
+const explicitBindings = options[0] === "--bindings" ? JSON.parse(options[1]) : undefined;
+const [statePath, outputPath, sharedPath] = explicitBindings ? [] : options;
 const limits = {
   maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000,
 };
@@ -33,11 +35,12 @@ if (statePath && outputPath) {
   project = await inspectEditionOstfp(await readFile(outputPath), limits);
 }
 const receipts = [];
-for (const format of ["vst3", "clap"]) {
-  const chain = project.inspectProductionDeviceChain(format);
-  assert.equal(chain.length, 1);
-  const [slot] = chain;
-  assert.equal(slot.deviceId, `${format}-gain`);
+const bindings = explicitBindings ?? ["vst3", "clap"].map(format => [format, `${format}-gain`, format]);
+for (const [channelId, deviceId, format] of bindings) {
+  const chain = project.inspectProductionDeviceChain(channelId);
+  if (!explicitBindings) assert.equal(chain.length, 1);
+  const slot = chain.find(item => item.deviceId === deviceId);
+  assert.ok(slot, `Missing state slot ${channelId}/${deviceId}`);
   assert.ok(slot.enabled && !slot.bypass && slot.stateBytes);
   assert.equal(slot.plugin.format, format);
   assert.equal(slot.state.status, "bound");

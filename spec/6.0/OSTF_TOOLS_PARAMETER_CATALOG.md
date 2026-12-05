@@ -54,6 +54,8 @@ In the synchronized in-process reference, a new Apply or Undo publishes its comm
 
 The Windows shared-checkpoint reference stages one device state per Apply, preserves the companion device state and publishes the saved view. The latest Undo restores the exact preceding archive. Reopening restores both devices and starts a fresh sync revision while retaining the durable save baseline. [Shared OSTFP checkpoint](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
+For identical products on a chain, a saved route resolves the channel and device IDs before checking the format and product ID. Those product fields confirm compatibility for restore and do not identify a particular saved device. [Same-product restore](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.
