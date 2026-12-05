@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 確認中に取り消したランプ権限でレンダーを開始しない
+
+developの5ab84e84から、ホストの確認中にランプの権限を取り消すケースを追加した。Windowsの模擬処理では、要求が拒否されてレンダーが始まらず、権限を戻して改めて承認した場合だけ、3種類のカーブそれぞれで1回だけレンダーされた。次は `tools-au-reference` でこのケースを検証し、次ブロックへ続くランプがある場合の新しい提案の扱いを確認する。
+
 ## 共通提案でオフラインの線形ランプを許可する
 
-developの767afabbから、ステップ操作と独立した草案操作 `ramp-typed-plugin-parameter` を追加した。ホストがブロックごとに数値パラメーターを許可し、両SDKが開始位置・長さ・値・重複を検査する。WindowsでTypeScriptビルド、両SDKの判定照合、OSTFP読込、AUv3模擬レンダーの3条件、API索引と読者ガイド4言語を検証した。次はpush先の `tools-au-reference` で実AUv3への接続を検証し、確認中の権限取消しを追加検証する。正式リリースは保留。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+developの767afabbから、ステップ操作と独立した草案操作 `ramp-typed-plugin-parameter` を追加した。ホストがブロックごとに数値パラメーターを許可し、両SDKが開始位置・長さ・値・重複を検査する。Windowsでビルド、両SDKの判定照合、OSTFP読込、模擬レンダー、API索引と読者ガイド4言語を検証した。macOSで5ab84e84の共通提案をAUv3に渡し、一定テンポ、ブロック境界のテンポ変更、ブロック途中のテンポ変更で各1024サンプルが保存曲線と一致した。SQLiteとMCPも通過。正式リリースは保留。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569769465/job/145829663450)
 
 ## 同じAUv3ブロックにテンポ変更前後のランプを予約する
 

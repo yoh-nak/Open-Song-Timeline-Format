@@ -402,6 +402,7 @@ def render_negotiated_ramps(instances, block_start, ramps):
     session = ReferencePluginSession("auv3-linear-offline", instances, lambda _: True, lambda *_: True)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
     dispatched = []
+    revoked = False
 
     def render(parameter_id, points):
         dispatched.append(points)
@@ -412,7 +413,12 @@ def render_negotiated_ramps(instances, block_start, ramps):
         return client.read_catalog("mix")
 
     def allows_ramp(key):
-        return key == LEAD
+        return not revoked and key == LEAD
+
+    def revoke_during_confirmation():
+        nonlocal revoked
+        revoked = True
+        return True
 
     block = {"id": f"auv3-linear-{block_start}", "frameCount": 512, "linearParameterIds": [LEAD]}
     offer = OfflineStepOffer(block, read_catalog, allows_ramp, render, max_points=2, operation=LINEAR_RAMP)
@@ -440,7 +446,9 @@ def render_negotiated_ramps(instances, block_start, ramps):
         assert denied.submit(request) == {"status": "denied"}
         assert offer.submit(request) == {"status": "checked"}
         assert offer.submit(request, confirm=lambda: False) == {"status": "confirmation-declined"}
+        assert offer.submit(request, confirm=revoke_during_confirmation) == {"status": "denied"}
         assert not dispatched
+        revoked = False
         reply = offer.submit(request, confirm=lambda: True)
         assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
         assert len(dispatched) == 1
