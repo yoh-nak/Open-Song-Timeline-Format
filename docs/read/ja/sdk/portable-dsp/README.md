@@ -948,6 +948,22 @@ portable_dsp_sine_voice
 `process_planar(outputs, frames, channels, events, event_count)` は各チャンネルのFloat32バッファーに直接書き込みます。各バッファーに `frames` 個のサンプル領域を用意し、領域は重ねません。インターリーブの `process` と途中で切り替えても位相、ノート、包絡を引き継ぎます。実行例 `portable_dsp_sine_voice --planar` はインターリーブと同じ8フレームを表示します。
 
 <a id="apply-gain-to-a-wav-file"></a>
+<a name="mix-a-voice-with-delay"></a>
+
+#### 音源とディレイの戻りをミックスする
+
+ホストが `SineVoice` のステレオ出力を2経路に分けます。直接音のゲインは0.5。もう片方は `Delay` で2フレーム遅らせてゲインを0.25にし、ホストが両経路を足し合わせます。8フレームをまとめて処理しても、3・3・2フレームに分けても、全サンプルが一致します。フレーム7ではディレイの戻りが左右に0.125ずつ残ります。
+
+```mermaid
+flowchart LR
+    Voice[SineVoice] --> Dry["× 0.5"]
+    Voice --> Delay["2フレーム遅延"] --> Wet["× 0.25"]
+    Dry --> Mix["ステレオで加算"]
+    Wet --> Mix
+```
+
+`./example-build/portable_dsp_voice_delay` [独立C++の実行例](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
+
 ## WAVファイルにゲインを適用する
 
 単体サンプルをビルドすると、 `portable_dsp_wav_gain`が生成されます。入力WAV、未使用の出力先、線形ゲインを指定します。ゲイン `0.5` でサンプルの振幅は半分になります。

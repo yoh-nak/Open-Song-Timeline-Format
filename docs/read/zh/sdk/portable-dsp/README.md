@@ -948,6 +948,22 @@ portable_dsp_sine_voice
 用 `process_planar(outputs, frames, channels, events, event_count)` 写入各声道独立的 Float32 缓冲区。每个缓冲区须容纳 `frames` 个互不重叠的样本。切换 `process` 和 `process_planar` 时相位、音符门控与包络保持连续。运行 `portable_dsp_sine_voice --planar` 会输出相同的八帧。
 
 <a id="apply-gain-to-a-wav-file"></a>
+<a name="mix-a-voice-with-delay"></a>
+
+#### 混合直通音源与延迟发送
+
+宿主将 `SineVoice` 渲染到立体声缓冲区，再分成两路。直通路径的增益为 0.5，另一路用 `Delay` 延迟 2 帧并应用 0.25 增益，最后由宿主叠加。将 8 帧作为一块处理，或分成 3、3、2 帧处理，所得采样完全一致。第 7 帧的延迟路径在每个声道仍输出 0.125。
+
+```mermaid
+flowchart LR
+    Voice[SineVoice] --> Dry["× 0.5"]
+    Voice --> Delay["延迟 2 帧"] --> Wet["× 0.25"]
+    Dry --> Mix["立体声叠加"]
+    Wet --> Mix
+```
+
+`./example-build/portable_dsp_voice_delay` [独立 C++ 示例源码](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
+
 ## 为 WAV 文件应用增益
 
 构建独立示例也会生成 `portable_dsp_wav_gain`。请指定源 WAV、尚未使用的输出路径和线性增益。增益 `0.5` 会将样本振幅减半。

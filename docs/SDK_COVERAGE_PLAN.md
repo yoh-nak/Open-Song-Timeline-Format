@@ -90,6 +90,8 @@ The x86-64 adapter scopes subnormal flushing to audio processing. The Windows ho
 
 The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved or planar Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and matching outputs when switching layouts. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)
 
+The installed-library C++ consumer demonstrates a stereo instrument sent to direct and delayed paths with independent gains. The application sums the paths and verifies equal Float32 output across block partitions. [Instrument and effect routing](../sdk/portable-dsp/README.md#mix-a-voice-with-delay)
+
 The optional C ABI exposes the same instrument for interleaved Float32. The installed C consumer verified preallocated event capacity, note timing, reset and whole-block rejection. Windows retained all 29 previous ABI 1 exports and added four voice functions. [Instrument C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
 
 The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)

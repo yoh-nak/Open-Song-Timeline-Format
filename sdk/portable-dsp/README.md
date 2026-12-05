@@ -913,6 +913,22 @@ portable_dsp_sine_voice
 
 Use `process_planar(outputs, frames, channels, events, event_count)` to write one Float32 buffer per channel. Each channel needs `frames` samples and must be disjoint. `process` and `process_planar` share the same phase, gate and envelope. The installed example `portable_dsp_sine_voice --planar` prints the same eight frames as the interleaved run.
 
+<a name="mix-a-voice-with-delay"></a>
+
+#### Mix the direct sound with a delayed send
+
+The host renders one `SineVoice` into a stereo buffer and copies the buffer into two paths. The direct path uses gain 0.5. The second uses a two-frame `Delay` and gain 0.25. The host sums the paths into the output. The example checks that processing the same eight frames in one block or in blocks of 3, 3 and 2 gives exactly the same samples. At frame 7 the delayed path still contributes 0.125 on each channel.
+
+```mermaid
+flowchart LR
+    Voice[SineVoice] --> Dry["× 0.5"]
+    Voice --> Delay["2-frame delay"] --> Wet["× 0.25"]
+    Dry --> Mix["Stereo sum"]
+    Wet --> Mix
+```
+
+`./example-build/portable_dsp_voice_delay` [Standalone C++ source](examples/standalone/mix_voice_delay.cpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

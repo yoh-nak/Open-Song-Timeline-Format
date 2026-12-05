@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立アプリで音源とディレイをミックスする
+
+developの89400a3aから、インストール済みPortable DSPを使って直接音とディレイの戻りをミックスするC++例を追加した。48 kHzステレオの8フレームを一括と3・3・2フレームで処理し、全サンプルが一致。フレーム3は左右とも−0.375、フレーム7ではディレイの戻りだけが左右に0.125残った。Windows Clang 23.1.6の独立アプリCTestはWAV回帰を含む8件が通過した。他環境のCIは未確認。正式リリースは保留。 [信号経路の図と実行例](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)
+
+次はこの構成をMCPコマンドから拡張する前に、同じ処理をインストール済みC ABIとPythonの既存WAVツールを組み合わせて再現できるか確認する。
+
 ## CLAPリミッターで非正規化数を処理し、ホスト設定を復元する
 
 developのff33986dから、x86-64の音声コールバック内だけでFloat32の非正規化数をゼロとして扱うようにした。Windowsのclap-validator 0.4.1で修正前の5回中1回に3.22倍の警告が再現し、修正後の5回に警告は出なかった。新しいホスト試験は修正前に失敗し、修正後は遅延後の無音と成功・エラー両方での浮動小数点設定の復元を確認した。CLAPのCTest 6件と独立ライブラリのCTest 11件が通過した。別のCPUアーキテクチャと実DAWの負荷は未測定。正式リリースは保留。 [CLAPリミッターの仕様](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)

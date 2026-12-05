@@ -948,6 +948,22 @@ portable_dsp_sine_voice
 Usa `process_planar(outputs, frames, channels, events, event_count)` para escribir un búfer Float32 por canal. Cada búfer debe contener `frames` muestras y ser independiente. `process` y `process_planar` comparten fase, nota y envolvente. El ejemplo `portable_dsp_sine_voice --planar` muestra los mismos ocho cuadros.
 
 <a id="apply-gain-to-a-wav-file"></a>
+<a name="mix-a-voice-with-delay"></a>
+
+#### Mezclar la señal directa con un envío retardado
+
+El anfitrión renderiza `SineVoice` en un búfer estéreo y divide la señal en dos rutas. La ruta directa tiene ganancia 0,5. La otra pasa por un `Delay` de dos cuadros y una ganancia de 0,25. El anfitrión suma las dos rutas. Procesar ocho cuadros de una vez o en bloques de 3, 3 y 2 produce las mismas muestras. En el cuadro 7, la ruta retardada aún aporta 0,125 por canal.
+
+```mermaid
+flowchart LR
+    Voice[SineVoice] --> Dry["× 0.5"]
+    Voice --> Delay["Retardo de 2 cuadros"] --> Wet["× 0.25"]
+    Dry --> Mix["Suma estéreo"]
+    Wet --> Mix
+```
+
+`./example-build/portable_dsp_voice_delay` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/mix_voice_delay.cpp)
+
 ## Aplicar ganancia a un archivo WAV
 
 La compilación del ejemplo independiente también genera `portable_dsp_wav_gain`. Indica el WAV de origen, una ruta de salida nueva y una ganancia lineal. Una ganancia de `0.5` reduce a la mitad la amplitud de cada muestra.

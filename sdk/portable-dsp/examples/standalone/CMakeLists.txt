@@ -15,6 +15,9 @@ target_link_libraries(portable_dsp_stereo_limiter PRIVATE PortableDSP::portable_
 add_executable(portable_dsp_sine_voice play_sine_voice.cpp)
 target_link_libraries(portable_dsp_sine_voice PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_voice_delay mix_voice_delay.cpp)
+target_link_libraries(portable_dsp_voice_delay PRIVATE PortableDSP::portable_dsp)
+
 add_executable(portable_dsp_wav_gain wav_gain.cpp)
 target_link_libraries(portable_dsp_wav_gain PRIVATE PortableDSP::portable_dsp)
 if(MINGW)
@@ -28,6 +31,7 @@ add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
 add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter --lookahead)
 add_test(NAME portable_dsp_standalone_sine COMMAND portable_dsp_sine_voice)
 add_test(NAME portable_dsp_standalone_sine_planar COMMAND portable_dsp_sine_voice --planar)
+add_test(NAME portable_dsp_standalone_voice_delay COMMAND portable_dsp_voice_delay)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME portable_dsp_wav_gain
