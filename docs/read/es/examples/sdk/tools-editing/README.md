@@ -324,6 +324,8 @@ El Tool negocia `insert-saved-device-automation-point` y envía `before: null` p
 
 El Tool VST3 recompilado devuelve la inserción por la interfaz compartida. Los bytes coinciden con ambas codificaciones del SDK. El Tool declina otro carril o un `before` numérico y el host controla el guardado.
 
+Project Sync reproduce 13 estados. El observador VST3 recibe `null`, luego `0.125` y `null` tras Deshacer. Si un guardado concurrente gana el tick, recibe `0.375`. Los rechazos no provocan lecturas. Dos Tools VST3 leen las vistas autorizadas de ambos SDK.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

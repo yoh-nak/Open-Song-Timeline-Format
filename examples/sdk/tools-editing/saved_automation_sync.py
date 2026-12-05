@@ -10,15 +10,15 @@ AT_TICK = 4
 LANES = ("vst3-gain-lane", "clap-gain-lane")
 
 
-def _project_views(archive):
+def _project_views(archive, source_ticks=(AT_TICK, AT_TICK), *, allow_absent=False):
     project = inspect_edition_ostfp(archive, LIMITS)
-    rows = {row.lane_id: row for row in project.inspect_production_automation(AT_TICK)}
     points = []
-    for lane in LANES:
-        point = rows[lane]
-        if point.target_kind != "device" or point.source != "point":
-            raise RuntimeError("Expected an evaluated point in the saved device lane")
-        points.append({"laneId": lane, "atTick": AT_TICK, "normalizedValue": point.value})
+    for lane, tick in zip(LANES, source_ticks, strict=True):
+        point = next((row for row in project.inspect_production_automation(tick) if row.lane_id == lane), None)
+        if (point is None or point.target_kind != "device" or
+                (point.source != "point" and not (allow_absent and point.source in ("held", "unresolved-baseline")))):
+            raise RuntimeError("Expected a saved device lane with an allowed point state")
+        points.append({"laneId": lane, "atTick": tick, "normalizedValue": point.value if point.source == "point" else None})
     score = json.loads(project.score.original.copy_bytes())
     views = {"all": {"points": points}, "vst3": {"points": points[:1]}, "score": {"title": score["song"]["title"]}}
     return {scope: ByteSequence.capture(json.dumps(view, separators=(",", ":")).encode(), 4096)
@@ -57,4 +57,34 @@ def check_saved_automation_sync(directory, checkpoints, *, competing=False, nati
     return check_replay_parity(directory, checkpoints, trace, {
         "savedAutomation": {"atTick": AT_TICK, "laneIds": LANES},
         "narrowAt": narrow_at,
+    }, native)
+
+
+def check_saved_insertion_sync(directory, checkpoints, *, native=None):
+    directory.mkdir()
+    ticks = (2, AT_TICK)
+    trace = replay_views(checkpoints, lambda archive: _project_views(archive, ticks, allow_absent=True), narrow_at=None)
+    expected = {
+        "open": (1, None, .125), "preview": (1, None, .125), "denied": (1, None, .125),
+        "insert": (2, .125, .125), "undo": (3, None, .125), "other-lane": (4, None, .0625),
+        "stale-insert": (4, None, .0625), "rebased-insert": (5, .125, .0625),
+        "rebased-undo": (6, None, .0625), "same-tick-winner": (7, .375, .0625),
+        "conflict": (7, .375, .0625), "stale": (7, .375, .0625), "occupied": (7, .375, .0625),
+    }
+    if [entry["stage"] for entry in trace] != list(expected):
+        raise RuntimeError("Unexpected insertion checkpoint sequence")
+    previous = 1
+    for entry in trace:
+        revision, vst3, clap = expected[entry["stage"]]
+        refreshed = ["editor", "watcher"] if revision != previous else []
+        points = [{"laneId": lane, "atTick": tick, "normalizedValue": value}
+                  for lane, tick, value in zip(LANES, ticks, (vst3, clap), strict=True)]
+        if (entry["revision"], entry["refreshed"], entry["selection"], entry["editor"], entry["watcher"]) != (
+            revision, refreshed, "clap", {"points": points}, {"points": points[:1]}
+        ):
+            raise RuntimeError(f"Unexpected insertion view at {entry['stage']}")
+        previous = revision
+    return check_replay_parity(directory, checkpoints, trace, {
+        "savedAutomation": {"laneIds": LANES, "sourceTicks": ticks, "allowAbsent": True},
+        "narrowAt": None,
     }, native)

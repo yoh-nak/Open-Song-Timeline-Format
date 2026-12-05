@@ -21,7 +21,7 @@ from saved_automation_proposal import (
     CAPABILITIES, FEATURES, INSERT_FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request,
     handle_request, matches_context,
 )
-from saved_automation_sync import check_saved_automation_sync
+from saved_automation_sync import check_saved_automation_sync, check_saved_insertion_sync
 
 
 def render(pair, plan, *, vst3):
@@ -189,7 +189,7 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
     return restored, merged, undo_merged
 
 
-def verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool):
+def verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool, sync_probe):
     lane = "vst3-gain-lane"
     opened = inspect_edition_ostfp(source, LIMITS)
     edited = inspect_edition_ostfp(inserted.copy_bytes(), LIMITS)
@@ -227,14 +227,15 @@ def verify_insert(directory, source, inserted, identity, linear, parameters, pai
     require(render(pairs[1], after["clap"]["input"], vst3=False) == [[1, .5, .5, .25, -1, -.5, -.5, -.25, 25]],
             "inserting a VST3 point changed the CLAP output")
 
-    verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool)
+    verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool, sync_probe)
 
 
-def verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool):
+def verify_insert_proposal(directory, source, inserted, identity, parameters, pairs, native_tool, sync_probe):
     lane = "vst3-gain-lane"
     database = directory / "insert.sqlite"
     original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
     other = replace_ostfp_device_automation_point(source, identity, LIMITS, "clap-gain-lane", 4, .0625)
+    checkpoints = {}
 
     def insertion_fields(revision, base, **changes):
         return {"projectId": PROJECT, "baseRevision": revision, "baseSha256": base.sha256,
@@ -274,8 +275,10 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
 
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
+        checkpoints["open"] = store.read(PROJECT)
         require(handle_request(store, wire, allows, operation_id="preview-insert") == {"state": "checked"},
                 "preview did not check the empty position")
+        checkpoints["preview"] = store.read(PROJECT)
         for changes, expected in (({"before": .5}, "invalid-proposal"), ({"atTick": 3}, "denied"),
                                   ({"baseSha256": "0" * 64}, "stale")):
             rejected = encode_request({**fields, **changes}, operation=INSERT_OPERATION)
@@ -288,33 +291,40 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
         unchanged = store.read(PROJECT)
         require(unchanged.revision == "1" and unchanged.bytes.identify() == identity,
                 "preview or refusal saved an insertion")
+        checkpoints["denied"] = unchanged
         require(handle_request(store, wire, allows, confirmed=True, operation_id="insert") ==
                 {"state": "saved", "revision": "2"}, "authorized insertion did not save")
-        require(store.read(PROJECT).bytes.copy_bytes() == inserted.copy_bytes(),
+        checkpoints["insert"] = store.read(PROJECT)
+        require(checkpoints["insert"].bytes.copy_bytes() == inserted.copy_bytes(),
                 "authorized insertion differs from the staged SDK archive")
     require(_restart_undo(database, "insert") == {"state": "saved", "revision": "3"}, "insert Undo did not save")
     with closing(_store(database)) as store:
         restored = store.read(PROJECT)
+        checkpoints["undo"] = restored
         require(restored.bytes.copy_bytes() == source, "insert Undo did not restore the exact initial ZIP")
         require(render(pairs[0], read_plan(restored.bytes.copy_bytes(), parameters)["vst3"]["input"], vst3=True) ==
                 [[1, .5, .5, .25, 25]], "insert Undo did not restore the original audio")
         with closing(_store(database)) as competing:
             require(competing.replace(PROJECT, "3", other, "other-lane").revision == "4",
                     "the other lane did not commit")
+            checkpoints["other-lane"] = competing.read(PROJECT)
         require(store.replace(PROJECT, "3", inserted, "stale-insert").state == "conflict",
                 "stale insertion overwrote the other lane")
         winner = store.read(PROJECT)
+        checkpoints["stale-insert"] = winner
         require(winner.bytes.copy_bytes() == other.copy_bytes(), "the winning archive changed")
         revised = insertion_wire(insertion_fields(winner.revision, winner.bytes.identify()))
         require(handle_request(store, revised, allows, confirmed=True, operation_id="rebased-insert") ==
                 {"state": "saved", "revision": "5"}, "rebased insertion did not save")
-        rebased = store.read(PROJECT).bytes
+        checkpoints["rebased-insert"] = store.read(PROJECT)
+        rebased = checkpoints["rebased-insert"].bytes
         require(read_plan(rebased.copy_bytes(), parameters)["clap"] == read_plan(other.copy_bytes(), parameters)["clap"],
                 "rebased insertion lost the other lane")
     require(_restart_undo(database, "rebased-insert") == {"state": "saved", "revision": "6"},
             "rebased insertion could not be undone")
     with closing(_store(database)) as store:
         restored = store.read(PROJECT)
+        checkpoints["rebased-undo"] = restored
         require(restored.bytes.copy_bytes() == other.copy_bytes(), "rebased Undo lost the competing lane")
         competing_point = insert_ostfp_device_automation_point(restored.bytes.copy_bytes(), restored.bytes.identify(),
                                                                LIMITS, lane, 2, .375)
@@ -327,6 +337,7 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
                 with closing(_store(database)) as competing:
                     require(competing.replace(PROJECT, restored.revision, competing_point, "same-tick").revision == "7",
                             "the competing point did not commit")
+                    checkpoints["same-tick-winner"] = competing.read(PROJECT)
             return allows(candidate, tick)
 
         offered = insertion_wire(insertion_fields(restored.revision, restored.bytes.identify()))
@@ -334,16 +345,20 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
                                operation_id="lost-insert") == {"state": "conflict"} and counts == 2,
                 "concurrent insertion did not defeat the old proposal")
         committed = store.read(PROJECT)
+        checkpoints["conflict"] = committed
         require(committed.bytes.copy_bytes() == competing_point.copy_bytes(), "the first point was overwritten")
         require(handle_request(store, offered, allows, confirmed=True,
                                operation_id="retry-lost-insert") == {"state": "stale"},
                 "a proposal for the retired revision could still insert")
+        checkpoints["stale"] = store.read(PROJECT)
         occupied = insertion_wire(insertion_fields(committed.revision, committed.bytes.identify()))
         require(handle_request(store, occupied, allows, confirmed=True,
                                operation_id="occupied-insert") == {"state": "occupied-point"},
                 "a current insertion proposal could overwrite an occupied tick")
+        checkpoints["occupied"] = store.read(PROJECT)
     require(_restart_undo(database, "lost-insert") == {"state": "uncommitted"},
             "the losing insertion acquired an Undo")
+    check_saved_insertion_sync(directory / "saved-automation-insertion-sync", checkpoints, native=sync_probe)
 
 
 def verify(paths, sync_probe=None, native_tool=None):
@@ -412,7 +427,7 @@ def verify(paths, sync_probe=None, native_tool=None):
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
         require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
-        verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool)
+        verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool, sync_probe)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
@@ -428,6 +443,7 @@ def verify(paths, sync_probe=None, native_tool=None):
     print("Saved step lane: refreshed proposals committed after external save and Undo; "
           "old revisions were refused and the competing CLAP point and sound were preserved.")
     print("Both SDKs inserted the same point at Source Tick 2. Native audio and both exact Undo paths passed.")
+    print("Both SDKs matched 13 insertion checkpoints and their scoped Project Sync reads.")
     if native_tool:
         print("Live VST3 insertion offers matched both SDK encoders and passed the host transaction checks.")
 

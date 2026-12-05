@@ -79,3 +79,5 @@ Windowsでは保存編集コマンドに同期プローブとフィクスチャ�
 CLAP側の保存が先に確定すると改訂が進みます。その改訂でVST3 Toolから取得し直した提案は、CLAP側の保存を維持します。UndoでCLAP保存時と完全に同じZIPが戻っても、改訂は進むため古い提案は拒否されます。
 
 Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2から5までを再読込し、競合で負けた提案とUndo後の古い再送ではスナップショットを読み取りません。
+
+挿入時の同期ビューでは、指定したTickに保存点がなければ `normalizedValue: null` を返します。挿入とUndo、競合に勝った保存はそれぞれ確定後に値を通知します。 [再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

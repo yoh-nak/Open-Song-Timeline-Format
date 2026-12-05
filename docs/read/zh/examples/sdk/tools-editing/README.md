@@ -324,6 +324,8 @@ Tool 协商 `insert-saved-device-automation-point`，用 `before: null` 表示�
 
 重新编译的 VST3 Tool 通过共用接口返回插入提案，字节与两个 SDK 的编码一致。Tool 会拒绝其他轨道或数值型 `before`，保存由宿主验证并提交。
 
+Project Sync 回放 13 个检查点。VST3 观察者依次收到 `null`、插入后的 `0.125` 和撤销后的 `null`。同一位置的并发写入提交后，观察者收到 `0.375`。被拒提案不会触发读取。两个真实 VST3 Tool 会核对两个 SDK 的授权视图。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## 向 VST3 请求已保存点的编辑提案

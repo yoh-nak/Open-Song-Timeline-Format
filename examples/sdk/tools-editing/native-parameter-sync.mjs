@@ -14,12 +14,14 @@ async function views(path) {
   const project = await inspectEditionOstfp(await readFile(path), limits);
   const score = JSON.parse(new TextDecoder().decode(project.score.original.copyBytes()));
   if (fixture.savedAutomation) {
-    const { atTick, laneIds } = fixture.savedAutomation;
-    const rows = project.inspectProductionAutomation(atTick);
-    const points = laneIds.map(laneId => {
+    const { atTick: defaultTick, laneIds, sourceTicks, allowAbsent } = fixture.savedAutomation;
+    const points = laneIds.map((laneId, index) => {
+      const atTick = sourceTicks?.[index] ?? defaultTick;
+      const rows = project.inspectProductionAutomation(atTick);
       const row = rows.find(entry => entry.laneId === laneId);
-      assert.ok(row && row.targetKind === "device" && row.source === "point");
-      return { laneId, atTick, normalizedValue: row.value };
+      assert.ok(row && row.targetKind === "device" && (row.source === "point" ||
+        (allowAbsent && (row.source === "held" || row.source === "unresolved-baseline"))));
+      return { laneId, atTick, normalizedValue: row.source === "point" ? row.value : null };
     });
     return new Map([["all", bytes({ points })], ["vst3", bytes({ points: points.slice(0, 1) })],
       ["score", bytes({ title: score.song.title })]]);

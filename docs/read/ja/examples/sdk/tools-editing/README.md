@@ -324,6 +324,8 @@ Toolは `insert-saved-device-automation-point` をネゴシエートし、空き
 
 再ビルドした実VST3 Toolに `--vst3-tool` で挿入を依頼できます。返されたバイト列は両SDKのエンコードと一致します。別のレーンや数値の `before` はToolが断り、実際に点を保存するかはホストが照合して決めます。
 
+Project Syncで13段階を照合します。VST3を監視するToolは、空き位置の `null`、挿入後の `0.125`、Undo後の `null` を順に読みます。同じ位置に競合する保存が確定すると `0.375` を受け取ります。拒否された提案では読み込みは増えません。実VST3 Tool 2個でも両SDKの表示データを照合します。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## VST3のToolから保存編集の提案を受け取る

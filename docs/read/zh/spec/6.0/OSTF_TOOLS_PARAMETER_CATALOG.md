@@ -79,3 +79,5 @@ Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由�
 CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤销恢复与 CLAP 保存时完全相同的 ZIP，并再次推进修订号。即使摘要相同，旧提案也依然过期。
 
 Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
+
+插入视图通过 `normalizedValue: null` 表示指定 Tick 没有保存点。插入、撤销和竞争获胜的保存会在提交后同步各自的值。 [回放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

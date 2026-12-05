@@ -76,6 +76,8 @@ The saved insertion reference negotiates a distinct host capability and requires
 
 The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+Both SDKs replay 13 committed and unchanged stages for saved insertion. Two Windows VST3 Tools read the same scoped views, including an explicit empty position after Undo and the winning value after a same-tick save. Rejected proposals and duplicate notifications cause no additional reads. [Insertion synchronization](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 The same replay compares five block origins in both SDKs, covering carried gain, left-boundary changes and an empty window. The first window is rendered in the native fixtures. [Block comparison](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
 The adjacent-window replay renders three blocks in the same native instance for each format and checks the actual carried processor value. It includes a boundary event, an event-free block and rejection of a stale gain on the second block. [Adjacent windows](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

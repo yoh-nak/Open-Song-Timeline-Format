@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 挿入・Undo・競合で確定した点を別Toolに同期する
+
+developのf42987acから、挿入前の空き位置、挿入、Undo、他レーンの保存、同じ位置への競合を含む13段階を、Python・JavaScriptと実VST3 Tool 2個で照合した。VST3を監視するToolは `null → 0.125 → null` を読み、同じ位置に先に保存された値 `0.375` も取得した。プレビュー・拒否・古い提案の再送では読み込みは増えなかった。既存の置換・再提案の同期試験も通過。正式リリースは保留。次は既存点の削除と、削除後に保持される値・Undoを両SDKで確かめる。 [同期の実機例](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
 ## 実VST3 Toolの挿入案で保存とUndoを検証する
 
 developの02d50f5bから、Windowsの実VST3 Toolが空きSource Tickへの挿入を宣言し、共有提案インターフェースで案を返すようにした。戻り値は両SDKとバイト単位で一致し、別レーンと数値の `before` を持つ要求はToolが拒否した。返された案をホストが照合し、SQLiteへの保存、同じTickの競合拒否、ZIPを完全に復元するUndoまで確認した。正式リリースは保留。次は挿入、先に保存された競合、Undoの確定結果を別ToolのProject Syncビューで確かめる。 [実機の再現手順](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

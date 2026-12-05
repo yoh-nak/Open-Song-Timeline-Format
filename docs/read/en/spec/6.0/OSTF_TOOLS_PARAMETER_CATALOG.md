@@ -91,3 +91,5 @@ The host sends the six selection fields through the proposal ABI. The fixture re
 A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.
 
 The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
+
+The insertion view uses `normalizedValue: null` to show that the requested tick has no saved point. Committed insertion, Undo and the winning competing save publish their own values. [Replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

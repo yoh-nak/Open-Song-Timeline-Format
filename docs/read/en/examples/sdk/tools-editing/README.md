@@ -316,6 +316,8 @@ The Tool negotiates `insert-saved-device-automation-point` and sends `before: nu
 
 The rebuilt VST3 Tool returns its insertion over the shared proposal interface. Its bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value, and the host owns commit.
 
+Project Sync replays 13 checkpoints. The VST3 watcher sees `null`, then `0.125`, then `null` after Undo. When the same-tick competitor commits, it sees `0.375`. Refusals trigger no snapshot reads. Two VST3 Tools read both SDKs' scoped views in the optional native replay.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Request a saved point edit from VST3

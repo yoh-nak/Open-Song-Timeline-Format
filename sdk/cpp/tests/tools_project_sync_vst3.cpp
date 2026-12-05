@@ -204,7 +204,7 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
     assert(file);
 }
 
-enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation, savedTypedParameter };
+enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation, savedInsertion, savedTypedParameter };
 
 void replaySavedTypedParameterViews(
     const std::filesystem::path& directory, Vst::IComponent* const (&components)[2],
@@ -297,16 +297,32 @@ void replayNativeParameterViews(
     constexpr uint64 parameterRevisions[]{1, 2, 3, 4, 4, 5, 6, 6};
     constexpr uint64 automationRevisions[]{1, 1, 1, 2, 2, 2, 3};
     constexpr uint64 rebasedRevisions[]{1, 2, 2, 3, 4, 4, 5};
-    const bool savedAutomation = trace == NativeViewTrace::savedAutomation;
-    const bool rebased = trace == NativeViewTrace::rebasedAutomation;
-    const auto* revisions = rebased ? rebasedRevisions : savedAutomation ? automationRevisions : parameterRevisions;
-    const auto stageCount = rebased ? std::size(rebasedRevisions) :
-        savedAutomation ? std::size(automationRevisions) : std::size(parameterRevisions);
-    const std::size_t narrowAt = rebased ? stageCount : savedAutomation ? 4 : 3;
+    constexpr uint64 insertionRevisions[]{1, 1, 1, 2, 3, 4, 4, 5, 6, 7, 7, 7, 7};
+    struct Config {
+        const uint64* revisions;
+        std::size_t stageCount;
+        std::size_t narrowAt;
+        int editorCaptures;
+        int narrowedCaptures;
+        int watcherCaptures;
+        const char* label;
+    };
+    const Config configs[]{
+        {parameterRevisions, std::size(parameterRevisions), 3, 4, 3, 7, "Native parameter views"},
+        {automationRevisions, std::size(automationRevisions), 4, 2, 2, 4, "Native saved automation views"},
+        {rebasedRevisions, std::size(rebasedRevisions), std::size(rebasedRevisions),
+         5, 0, 6, "Native rebased automation views"},
+        {insertionRevisions, std::size(insertionRevisions), std::size(insertionRevisions),
+         7, 0, 8, "Native saved insertion views"},
+    };
+    assert(trace != NativeViewTrace::savedTypedParameter);
+    const auto& config = configs[static_cast<int>(trace)];
+    const auto stageCount = config.stageCount;
+    const auto narrowAt = config.narrowAt;
     for (std::size_t index = 0; index < stageCount; ++index) {
         const auto stem = "stage-" + std::to_string(index);
         const auto revision = readRevision(directory / (stem + "-revision.txt"));
-        assert(revision == revisions[index]);
+        assert(revision == config.revisions[index]);
         const auto editorView = readFixture(directory / (stem + "-editor.json"));
         const auto watcherView = readFixture(directory / (stem + "-watcher.json"));
         const bool advances = revision != current;
@@ -362,16 +378,12 @@ void replayNativeParameterViews(
         readView(1, watcherView);
         assert(editor->captures == editorReads + refreshesEditor && watcher.captures == watcherReads + advances);
     }
-    assert(sources[0].captures == (rebased ? 5 : savedAutomation ? 2 : 4) &&
-           narrowed.captures == (rebased ? 0 : savedAutomation ? 2 : 3) &&
-           watcher.captures == (rebased ? 6 : savedAutomation ? 4 : 7));
+    assert(sources[0].captures == config.editorCaptures && narrowed.captures == config.narrowedCaptures &&
+           watcher.captures == config.watcherCaptures);
     assert(routers[0].attach(nullptr) == kResultOk && editor->refs == 1);
     assert(routers[1].attach(nullptr) == kResultOk && watcher.refs == 1);
-    const auto* label = rebased ? "Native rebased automation views" :
-        savedAutomation ? "Native saved automation views" : "Native parameter views";
-    std::cout << label << ": " << stageCount << " stages, 2 Tool instances, "
-              << (rebased ? "rejected saves and late delivery checked.\n" :
-                            "scope narrowing and late delivery checked.\n");
+    std::cout << config.label << ": " << stageCount << " stages, 2 Tool instances, "
+              << "committed views and late delivery checked.\n";
 }
 
 void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr,
@@ -1356,6 +1368,8 @@ int main(int argc, char** argv) {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::rebasedAutomation);
     } else if (argc == 4 && std::string_view(argv[3]) == "--saved-typed-parameter-sync") {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedTypedParameter);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--saved-insertion-sync") {
+        runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedInsertion);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);

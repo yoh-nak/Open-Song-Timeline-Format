@@ -302,6 +302,8 @@ A Tool negotiates `insert-saved-device-automation-point` with the `saved-automat
 
 With a rebuilt Windows profile fixture, `--vst3-tool $VstHost $VstFixture` requests the insertion through the shared VST3 proposal interface. The returned bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value. The host applies and saves the returned proposal only after its own checks.
 
+The Project Sync replay checks 13 checkpoints. The VST3 watcher's row is `null` at an empty tick, `0.125` after insertion, and `null` again after Undo. A concurrent insertion then wins with `0.375`. The CLAP editor retains its selection and sees authorized background values. Preview and rejected proposals leave both views at their last published revision. With `--vst3-sync`, two native VST3 Tools replay the exact scoped views from both SDKs.
+
 ## Request a saved point edit from VST3
 
 On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.

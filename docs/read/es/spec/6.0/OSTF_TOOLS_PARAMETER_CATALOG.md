@@ -79,3 +79,5 @@ El host envía los seis campos de selección por la ABI. El módulo devuelve una
 Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
 
 La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
+
+La vista de inserción usa `normalizedValue: null` si el tick solicitado está libre. La inserción, Deshacer y el guardado concurrente ganador publican sus valores una vez confirmados. [Reproducción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
