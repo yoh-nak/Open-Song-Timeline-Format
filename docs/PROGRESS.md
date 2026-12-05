@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 8ボイス音源の処理時間を参照ホストで測る
+
+developのe09fcfe1から、48 kHz・256フレームで、独立APIとCLAP経由の同じ音を20,000ブロックずつ測る機能を追加した。WindowsのCore i5-6600で3回実行し、CLAPの8音発音中は中央値23.8〜24.0 µs、99パーセンタイル62.2〜148.3 µsだった。各回29〜34ブロックはバッファ周期5.333 msを超え、発音中のCLAPの最大は17.456 ms。直接APIとCLAPの出力は照合済み。CLAP CTest 8件が通過した。計測は参照ホストの通常スレッドで、実DAWは未検証。正式リリースは保留。 [4言語の再現手順と観測値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)
+
+次はHarmonyの試聴アプリにテンポ変更を含む時計の照合を加え、OSTFのSource Tickと独立DSPのサンプルフレームの対応を検証する。
+
 ## 独立した8ボイスのCLAP音源を追加する
 
 developのc2235cf1から、既存の単音版とは別のCLAP IDで、インストール済みPortable DSPの8ボイスを使うモジュールを追加した。Windowsでは最初のビルドにモジュールの静的リンク指定が足りず、読み込みに失敗した。指定をそろえて再実行し、CLAP CTest 8件が通過した。ホスト試験ではA4とE5の同時発音、片方だけのリリース、9音目を追加した場合の既存波形、ゲイン復元を照合。ポリフォニー版の独立Validatorは33件通過、11件スキップ、失敗・警告は0件。実DAWでの操作・負荷は未測定。正式リリースは保留。 [8ボイス音源の仕様](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)

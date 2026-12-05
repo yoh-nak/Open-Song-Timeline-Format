@@ -3059,6 +3059,19 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 同じビルドで、固有ID `org.ostf.portable-dsp.sine-poly-preview` の `portable_dsp_sine_poly_clap.clap` を生成します。MIDIのチャンネルとキーの組にノートを割り当て、リリース中もボイスを確保します。8ボイス使用中は追加ノートオンを省きます。1ボイスあたりの振幅上限は0.125で、その後に共通の `Output Gain` を適用します。状態ストリームは先頭4バイトが `PDSP` で、残りの配置は単音版と共通です。Windowsのホストでは同時発音、個別ノートオフ、9音目の扱いとゲイン復元を確認しました。
 
+<a name="measure-polyphonic-clap"></a>
+
+### 8ボイスの処理時間を測る
+
+参照ホストで48 kHz、256フレームに設定し、通常のスレッド上で各条件を128ブロックならしてから20,000回測ります。計測対象は1回の処理呼び出しの経過時間です。直接APIとCLAP経由の出力サンプルも照合します。
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-benchmark
+```
+
+WindowsのCore i5-6600で3回実行した結果、8音発音中の中央値は直接処理で24.1〜24.3 µs、CLAPで23.8〜24.0 µsでした。CLAPの99パーセンタイルは62.2〜148.3 µsです。各回で20,000回中29〜34回が、256フレームの周期5.333 msを超えました。実DAWの処理時間は未検証です。
+
 <a id="run-independent-clap-validation"></a>
 ## 独立したCLAP検証を実行する
 

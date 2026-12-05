@@ -3059,6 +3059,19 @@ La versión preliminar acepta de 1 Hz a 768 kHz y procesa hasta 256 mensajes de 
 
 La misma compilación opcional crea `portable_dsp_sine_poly_clap.clap` con el ID independiente `org.ostf.portable-dsp.sine-poly-preview`. Cada par de canal y tecla MIDI identifica una nota. Durante la liberación la voz sigue ocupada. Cuando las ocho están en uso se omite la siguiente nota. Cada voz alcanza como máximo 0,125 antes de `Output Gain`. El estado usa `PDSP` en los primeros cuatro bytes y conserva el resto de la disposición anterior. En Windows se comprobaron las notas simultáneas, la liberación individual, el límite y la recuperación de ganancia.
 
+<a name="measure-polyphonic-clap"></a>
+
+### Medir el procesamiento de ocho voces
+
+El modo de medición usa 48 kHz, bloques de 256 cuadros y un hilo ordinario del anfitrión de referencia. Mide 20 000 llamadas por caso después de 128 bloques de calentamiento. El temporizador mide el tiempo transcurrido por llamada y compara las muestras de la ejecución directa y CLAP.
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-benchmark
+```
+
+En tres ejecuciones de Windows con Core i5-6600, la mediana con ocho voces activas fue de 24,1 a 24,3 µs directamente y de 23,8 a 24,0 µs mediante CLAP. El percentil 99 de CLAP fue de 62,2 a 148,3 µs. De 29 a 34 llamadas de 20 000 por ejecución superaron el periodo de 5,333 ms. La medición en un DAW de producción sigue pendiente.
+
 <a id="run-independent-clap-validation"></a>
 ## Ejecutar la validación independiente de CLAP
 

@@ -2953,6 +2953,19 @@ The preview supports 1 Hz–768 kHz and processes up to 256 MIDI 1.0 note messag
 
 The same optional build also produces `portable_dsp_sine_poly_clap.clap`, under the independent ID `org.ostf.portable-dsp.sine-poly-preview`. Each MIDI channel and key pair addresses its own note. The pool keeps voices reserved through release and skips an incoming note-on if all eight are occupied. Each voice peaks at 0.125 before the shared `Output Gain`. The gain state uses `PDSP` in the first four bytes and the same little-endian layout shown for the single-voice instrument. Windows load tests verified simultaneous notes, individual note-off, an extra note beyond capacity and saved gain recall.
 
+<a name="measure-polyphonic-clap"></a>
+
+### Measure the eight-voice callback
+
+The optional timing mode uses 48 kHz, 256 frames and an ordinary reference host thread. It measures 20,000 calls after 128 warm-up blocks per case. The timer measures elapsed wall time for a single processing call. Comparing the direct pool and CLAP module also checks that their output samples match.
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-benchmark
+```
+
+In three Windows runs on a Core i5-6600, the active-pool median ranged from 24.1 to 24.3 µs directly and 23.8 to 24.0 µs through CLAP. CLAP’s active p99 ranged from 62.2 to 148.3 µs. Between 29 and 34 of 20,000 active CLAP calls per run exceeded the 5.333 ms buffer period. Production DAW timing remains unverified.
+
 ## Run independent CLAP validation
 
 To add the independent validation to CTest, pass the path to the verified executable from the [clap-validator 0.4.1 release](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reuse the configured CLAP build directory.

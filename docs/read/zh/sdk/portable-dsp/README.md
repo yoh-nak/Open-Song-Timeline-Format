@@ -3059,6 +3059,19 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 同一可选构建还生成 `portable_dsp_sine_poly_clap.clap`，其独立 ID 为 `org.ostf.portable-dsp.sine-poly-preview`。MIDI 通道与琴键的组合标识单个音符，声部在释放期间仍占用；八个声部均占用时会跳过额外的 note-on。每个声部的峰值最高为 0.125，再应用全局 `Output Gain`。状态流前四字节为 `PDSP`，其余布局与单声部相同。Windows 宿主验证了同时发声、独立释放、超限音符和增益恢复。
 
+<a name="measure-polyphonic-clap"></a>
+
+### 测量八声部音频回调
+
+可选计时模式在参考宿主的普通线程上运行，采样率为 48 kHz，每块 256 帧。每种情况先预热 128 块，再计量 20,000 次处理调用的实际用时，同时核对直接调用与 CLAP 输出的采样是否一致。
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-benchmark
+```
+
+在搭载 Core i5-6600 的 Windows 上运行三次，八声部直接处理的中位数为 24.1 至 24.3 µs，CLAP 为 23.8 至 24.0 µs。CLAP 的第 99 百分位为 62.2 至 148.3 µs。每次 20,000 个调用中有 29 至 34 次超过 5.333 ms 的缓冲周期。生产 DAW 中的用时尚未验证。
+
 <a id="run-independent-clap-validation"></a>
 ## 运行独立 CLAP 验证
 

@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
 #include <clap/clap.h>
+#include <portable_dsp/sine_voice_pool.hpp>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <future>
 #include <limits>
 #include <memory>
+#include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
 #include <xmmintrin.h>
@@ -625,13 +628,106 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
                        polyphonic ? check_recalled_sine<true> : check_recalled_sine<false>);
 }
 
+struct BlockTiming {
+    double median;
+    double p95;
+    double p99;
+    double maximum;
+    std::size_t over_period;
+};
+
+template <typename Call>
+bool measure_blocks(Call process, double period_us, BlockTiming& result) {
+    constexpr std::size_t count = 20000;
+    for (std::size_t i = 0; i < 128; ++i) if (!process()) return false;
+    std::vector<double> elapsed(count);
+    for (auto& duration : elapsed) {
+        const auto start = std::chrono::steady_clock::now();
+        if (!process()) return false;
+        duration = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count();
+    }
+    std::sort(elapsed.begin(), elapsed.end());
+    result = {(elapsed[count / 2 - 1] + elapsed[count / 2]) / 2, elapsed[count * 95 / 100 - 1],
+              elapsed[count * 99 / 100 - 1], elapsed.back(),
+              static_cast<std::size_t>(elapsed.end() - std::upper_bound(elapsed.begin(), elapsed.end(), period_us))};
+    return true;
+}
+
+bool benchmark_sine_pool(const clap_plugin_entry_t& entry) {
+    constexpr uint32_t frames = 256;
+    constexpr std::size_t voices = 8;
+    constexpr double rate = 48000;
+    constexpr double period_us = frames * 1000000.0 / rate;
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    const auto* descriptor = factory ? factory->get_plugin_descriptor(factory, 0) : nullptr;
+    if (!descriptor || std::strcmp(descriptor->id, "org.ostf.portable-dsp.sine-poly-preview") != 0) return false;
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP timing probe", "OSTF contributors", "", "0.1",
+                           nullptr, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        factory->create_plugin(factory, &host, descriptor->id), destroy);
+    if (!plugin || !plugin->init(plugin.get()) || !plugin->activate(plugin.get(), rate, frames, frames)) return false;
+    if (!plugin->start_processing(plugin.get())) {
+        plugin->deactivate(plugin.get());
+        return false;
+    }
+
+    portable_dsp::SineVoicePool pool;
+    bool passed = pool.prepare({rate, frames, 2}, {{48, 480}, voices, 256, 16384,
+                               portable_dsp::SineVoiceLimitBehavior::drop_note_on});
+    std::array<float, frames> left{}, right{}, direct_left{}, direct_right{};
+    float* outputs[]{left.data(), right.data()};
+    float* direct_outputs[]{direct_left.data(), direct_right.data()};
+    clap_audio_buffer_t stereo{outputs, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.frames_count = frames;
+    block.audio_outputs = &stereo;
+    block.audio_outputs_count = 1;
+    const auto run_plugin = [&] { return plugin->process(plugin.get(), &block) == CLAP_PROCESS_CONTINUE; };
+    const auto run_direct = [&] { return pool.process_planar(direct_outputs, frames, 2); };
+    BlockTiming idle_direct{}, idle_module{}, active_direct{}, active_module{};
+    passed = passed && measure_blocks(run_direct, period_us, idle_direct) && measure_blocks(run_plugin, period_us, idle_module) &&
+        left == direct_left && right == direct_right;
+
+    std::array<clap_event_midi_t, voices> midi{};
+    std::array<portable_dsp::SineVoiceEvent, voices> native{};
+    for (uint8_t channel = 0; channel < voices; ++channel) {
+        midi[channel] = midi_event(0, static_cast<uint8_t>(0x90 | channel), 69, 127);
+        native[channel] = {0, portable_dsp::SineVoiceEventKind::note_on,
+                           static_cast<uint32_t>(channel) * 128 + 69, 440, .125f};
+    }
+    MidiEvents notes{midi.data(), static_cast<uint32_t>(midi.size())};
+    const clap_input_events_t onset{&notes, midi_event_count, midi_event_at};
+    block.in_events = &onset;
+    passed = passed && pool.process_planar(direct_outputs, frames, 2, native.data(), native.size()) &&
+        run_plugin() && left == direct_left && right == direct_right;
+    block.in_events = nullptr;
+    passed = passed && measure_blocks(run_direct, period_us, active_direct) && measure_blocks(run_plugin, period_us, active_module) &&
+        left == direct_left && right == direct_right;
+    plugin->stop_processing(plugin.get());
+    plugin->deactivate(plugin.get());
+    if (!passed) return false;
+
+    std::puts("case,median_us,p95_us,p99_us,max_us,over_period");
+    const auto report = [](const char* name, const BlockTiming& timing) {
+        std::printf("%s,%.3f,%.3f,%.3f,%.3f,%zu\n",
+                    name, timing.median, timing.p95, timing.p99, timing.maximum, timing.over_period);
+    };
+    report("direct-idle", idle_direct);
+    report("clap-idle", idle_module);
+    report("direct-eight-voices", active_direct);
+    report("clap-eight-voices", active_module);
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic) return 1;
+    const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
+    if (argc != 2 && !limiter && !sine && !polyphonic && !timing) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -643,7 +739,8 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
+        if (timing) passed = benchmark_sine_pool(*entry);
+        else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry);
         entry->deinit();

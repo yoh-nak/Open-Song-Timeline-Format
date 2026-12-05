@@ -128,6 +128,8 @@ The instrument exposes a global linear output gain. The host can automate at sam
 
 The separate eight-voice CLAP instrument uses the installed pool and drops only new notes beyond capacity. Windows verified sounding overlap, individual releases, the ninth-note limit and gain-state recall. [Polyphonic CLAP preview](../sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)
 
+The optional timing probe compares the installed DSP directly with the CLAP module using 256-frame buffers. It reports elapsed-time percentiles and counts over the buffer period. Occasional calls in the Windows reference host exceeded that period. [Recorded workload and timing probe](../sdk/portable-dsp/README.md#measure-polyphonic-clap)
+
 ## AI connection for OSTF clients
 
 The [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) defines authorization, scoped submission, disconnection, cancellation and reconnection for DAWs and extensions. TypeScript/JavaScript and Python provide the manager and a Generation Exchange 1.1 adapter for an inspected Submit. A write-ahead journal and a read-only provider lookup support recovery after restarting the client. Both bindings check authorization before reading and again before returning the receipt. The JavaScript SQLite example verifies a fresh grant, revocation, and provider, score scope and requester isolation over loopback HTTP. Live provider authentication and native DAW integration remain open. [API and example](../sdk/API_REFERENCE.md#resume-an-ai-job-after-restarting-the-client)
