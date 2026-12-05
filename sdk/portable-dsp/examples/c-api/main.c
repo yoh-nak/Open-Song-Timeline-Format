@@ -384,6 +384,30 @@ static int check_tanh_saturation(void) {
     return fabsf(samples[0] + .3153985f) < 1e-6f && fabsf(samples[1] - .3153985f) < 1e-6f;
 }
 
+static int check_high_pass_design(void) {
+    portable_dsp_c_biquad_coefficients coefficients = {1, 2, 3, 4, 5};
+    if (portable_dsp_c_design_first_order_high_pass(48000, 24000, &coefficients)
+            != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        coefficients.b0 != 1 || coefficients.b1 != 2 || coefficients.b2 != 3 ||
+        coefficients.a1 != 4 || coefficients.a2 != 5 ||
+        portable_dsp_c_design_first_order_high_pass(48000, 12000, NULL)
+            != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_design_first_order_high_pass(48000, 12000, &coefficients) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_biquad* filter = NULL;
+    if (portable_dsp_c_biquad_create(48000, 2, 2, &coefficients, &filter) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    float samples[] = {.25f, -.125f, .25f, -.125f};
+    const int valid = portable_dsp_c_biquad_process(filter, samples, 1, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_biquad_process(filter, samples + 2, 1, 2) == PORTABLE_DSP_C_OK &&
+        fabsf(samples[0] - .125f) < 1e-7f && fabsf(samples[1] + .0625f) < 1e-7f &&
+        fabsf(samples[2]) < 1e-7f && fabsf(samples[3]) < 1e-7f;
+    portable_dsp_c_biquad_destroy(filter);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -426,6 +450,10 @@ int main(void) {
     }
     if (!check_biquad() || !check_biquad_denominator()) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
+        return 1;
+    }
+    if (!check_high_pass_design()) {
+        fputs("Unexpected first-order high-pass design or output.\n", stderr);
         return 1;
     }
     if (!check_fir()) {

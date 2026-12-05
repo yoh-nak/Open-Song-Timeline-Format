@@ -3096,3 +3096,16 @@ Run `portable_dsp_dc_block` from the installed-library example build to process 
 | --- | ---: | ---: |
 | Left | +0.25 | +8.72965757 × 10⁻⁷ |
 | Right | −0.125 | −4.36482878 × 10⁻⁷ |
+
+An application using the shared C library can call `portable_dsp_c_design_first_order_high_pass` to fill a `portable_dsp_c_biquad_coefficients` record. Pass that record to `portable_dsp_c_biquad_create` at the same sample rate. Existing Biquad handles provide processing, reset and destruction. Invalid cutoff, an unstable design or a null result pointer returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. On failure, a supplied coefficient record is preserved.
+
+```c
+portable_dsp_c_biquad_coefficients coefficients;
+portable_dsp_c_biquad* filter = NULL;
+int32_t status = portable_dsp_c_design_first_order_high_pass(48000, 20, &coefficients);
+if (status == PORTABLE_DSP_C_OK) {
+    status = portable_dsp_c_biquad_create(48000, 1024, 2, &coefficients, &filter);
+}
+```
+
+This is an optional ABI 1 export. When dynamically loading the library, check that the symbol is available before invoking it. [C API](include/portable_dsp/c_api.h) · [Installed C example](examples/c-api/main.c)

@@ -3199,3 +3199,5 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 用 `design_first_order_high_pass` 获取系数，在同一采样率下准备 `Biquad`，并在连续块之间复用。截止处为 −3 dB，直流增益为 0。截止频率须大于 0 且小于奈奎斯特频率。参数无效或舍入后不稳定时返回空 `optional`。独立示例以 48 kHz 处理恒定立体声输入，截止频率为 20 Hz。已有 WAV 工具还可按整个文件的均值去除偏移。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
 
 100 毫秒后，左右声道分别约为 +8.73 × 10⁻⁷ 和 −4.36 × 10⁻⁷。分别用 257 帧和 1024 帧处理，所得采样完全一致。
+
+可选 ABI 1 函数 `portable_dsp_c_design_first_order_high_pass` 为现有 C Biquad 填写系数记录。设计无效时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT` 并保留原记录。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)

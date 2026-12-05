@@ -3199,3 +3199,5 @@ APIはソースプレビューです。利用側と同じコンパイラとラ�
 `design_first_order_high_pass` にサンプルレートとカットオフを渡し、得られた係数で同じサンプルレートの `Biquad` を準備します。カットオフでの振幅は約−3 dB、DCでのゲインは0です。カットオフは0より大きく、ナイキスト周波数より低くします。周波数の指定や丸め後の係数が安定条件を満たさなければ、空の `optional` が返ります。配信やプラグインでは同じインスタンスで連続したブロックを処理できます。WAV全体が手元にある場合は、ファイル全体の平均を引く既存の方法も使えます。例では48 kHz、カットオフ20 Hzで、一定値のステレオ入力を257または1024フレームずつ処理します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
 
 100 ms後の信号は左が約＋8.73×10⁻⁷、右が約−4.36×10⁻⁷でした。処理単位を257と1024フレームで比べ、全サンプルが一致しました。
+
+CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係数を取得し、既存のBiquadに渡せます。不正な指定では `PORTABLE_DSP_C_INVALID_ARGUMENT` が返り、渡した係数の領域は保持されます。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)

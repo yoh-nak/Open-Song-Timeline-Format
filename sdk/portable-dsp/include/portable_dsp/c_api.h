@@ -105,6 +105,13 @@ typedef struct portable_dsp_c_biquad_coefficients {
     double a2;
 } portable_dsp_c_biquad_coefficients;
 
+/* Design a first-order high-pass for this sample rate and its -3 dB cutoff.
+   Pass these coefficients to biquad_create with the same sample rate.
+   Invalid frequencies, a numerically unstable design, or a null result
+   return INVALID_ARGUMENT. On failure a provided record is unchanged. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_design_first_order_high_pass(
+    double sample_rate_hz, double cutoff_hz, portable_dsp_c_biquad_coefficients* result);
+
 typedef struct portable_dsp_c_biquad portable_dsp_c_biquad;
 
 /* Copy the coefficients and prepare a stream off the audio callback.
