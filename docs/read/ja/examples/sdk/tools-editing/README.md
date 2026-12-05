@@ -71,6 +71,12 @@ WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアン�
 
 Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。
 
+別のホストを試すには、操作可能なインスタンスが2つあるテスト専用プロジェクトを開きます。各インスタンスで、読み書き可能なパーセント単位のゲインが25%を受け付け、初期値は25%以外である必要があります。`gain.linearMultiplier` が付いた項目を使うか、`--gain-id INSTANCE PARAMETER` で指定します。`--host-adapter` の後ろにホストの実行ファイルと引数を並べます。変更の承認はホストが行います。チェッカーはクライアントから見える結果とカタログ値の復元を確認します。音声と保存状態はホスト側で別途確認します。
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

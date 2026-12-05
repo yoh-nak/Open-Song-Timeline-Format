@@ -65,6 +65,12 @@ The same replay also runs from a separate Python process over local JSON pipes. 
 
 For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.
 
+To test another host, open a disposable project with exactly two visible instances. Each must expose a readable and writable percentage gain that can accept 25% and starts at a different value. The checker uses a gain marked `gain.linearMultiplier` or one selected with `--gain-id INSTANCE PARAMETER`. Pass the host executable and all its arguments after `--host-adapter`. The host handles confirmation. The checker verifies client-visible results and restoration of the catalog values. Use the host's own measurements to verify audio and persistence.
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+```
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

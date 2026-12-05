@@ -71,6 +71,12 @@ Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客�
 
 如果没有收到 Undo 的响应，可查询其回执，或重新发送原始 Undo 使用的请求 ID 和项目修订号。宿主会返回已保存的结果，无需再次批准或写入，修订号也不会增加。
 
+要测试其他宿主，请打开一个恰好有两个可见实例的临时项目。每个实例都必须公开可读写的百分比增益，支持设为 25%，且初始值不是 25%。检查器使用标记为 `gain.linearMultiplier` 的增益，也可以用 `--gain-id INSTANCE PARAMETER` 指定。把宿主可执行文件及其所有参数放在 `--host-adapter` 之后。变更由宿主确认。检查器验证客户端可见的结果和目录值恢复情况。音频与持久化需要在宿主侧另行验证。
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

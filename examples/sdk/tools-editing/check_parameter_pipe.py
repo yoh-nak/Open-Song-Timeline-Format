@@ -1,6 +1,7 @@
 """Run a separate local client against two live plug-ins and one host session."""
 
 import json
+from argparse import ArgumentParser, REMAINDER
 from pathlib import Path
 import subprocess
 import sys
@@ -23,36 +24,68 @@ def exchange_frame(frame):
 
 
 class PipeReplayClient:
+    def __init__(self, call=exchange):
+        self.call = call
+
     def list_instances(self):
-        return exchange("list-instances")["instances"]
+        return self.call("list-instances")["instances"]
 
     def read_catalog(self, instance_id):
-        return exchange("read-catalog", instanceId=instance_id)["catalog"]
+        return self.call("read-catalog", instanceId=instance_id)["catalog"]
 
     def preview_change(self, instance_id, proposal):
-        return exchange("preview-change", instanceId=instance_id, proposal=proposal.decode("utf-8"))
+        return self.call("preview-change", instanceId=instance_id, proposal=proposal.decode("utf-8"))
 
     def apply_change(self, instance_id, proposal, *, request_id):
-        return exchange("apply-change", instanceId=instance_id, proposal=proposal.decode("utf-8"), requestId=request_id)
+        return self.call("apply-change", instanceId=instance_id, proposal=proposal.decode("utf-8"), requestId=request_id)
 
     def read_change_receipt(self, instance_id, request_id):
-        return exchange("read-change-receipt", instanceId=instance_id, requestId=request_id)
+        return self.call("read-change-receipt", instanceId=instance_id, requestId=request_id)
 
     def undo_change(self, instance_id, *, expected_revision, request_id):
-        return exchange("undo-change", instanceId=instance_id, requestId=request_id, projectRevision=expected_revision)
+        return self.call("undo-change", instanceId=instance_id, requestId=request_id, projectRevision=expected_revision)
 
 
-def run_child(mode, parameter_id=None):
-    descriptor = exchange("describe")
+def check_descriptor(descriptor, *, exact=False):
     require(descriptor["protocol"] == "ostf-tools-parameter-pipe" and descriptor["revision"] == 1
             and descriptor["maxFrameBytes"] == MAX_FRAME_BYTES, "invalid pipe descriptor")
     methods = {row["name"]: row for row in descriptor["methods"]}
-    require(set(methods) == {"describe", "list-instances", "read-catalog", "preview-change", "apply-change",
-                             "read-change-receipt", "undo-change"}, "unexpected methods in the descriptor")
+    expected = {"describe", "list-instances", "read-catalog", "preview-change", "apply-change",
+                "read-change-receipt", "undo-change"}
+    require(expected <= methods.keys() and (not exact or expected == methods.keys()), "unexpected descriptor methods")
     require(methods["apply-change"]["hostConfirmation"] and methods["undo-change"]["hostConfirmation"]
             and not methods["preview-change"]["hostConfirmation"]
-            and methods["apply-change"]["inputSchema"]["required"] == ["method", "instanceId", "proposal", "requestId"],
+            and set(methods["apply-change"]["inputSchema"]["required"]) == {"method", "instanceId", "proposal", "requestId"},
             "descriptor omitted the host approval requirement or Apply inputs")
+
+
+def replay_devices(client, gain_ids, *, require_gain_identity=False):
+    visible = [item["instanceId"] for item in client.list_instances()]
+    require(len(visible) == 2 and len(set(visible)) == 2, "use a fixture with exactly two visible instances")
+    require(gain_ids.keys() <= set(visible), "a configured gain instance was not discovered")
+    selected = {}
+    for target in visible:
+        catalog = client.read_catalog(target)
+        require(catalog is not None, f"no catalog for {target}")
+        rows = catalog["parameters"]
+        if target in gain_ids:
+            rows = [row for row in rows if row["id"] == gain_ids[target]]
+        elif require_gain_identity or len(rows) != 1:
+            rows = [row for row in rows if row.get("semantic", {}).get("id") == "gain.linearMultiplier"]
+        require(len(rows) == 1, f"use --gain-id to identify one gain for {target}")
+        parameter, = rows
+        require(parameter["type"] == "number" and parameter["unit"] == "percent"
+                and parameter["access"]["read"] and parameter["access"]["write"]
+                and parameter["minimum"] <= 25 <= parameter["maximum"] and parameter["value"] != 25,
+                f"use a readable and writable percentage gain for {target}, with 25 in range and a different starting value")
+        selected[target] = parameter["id"]
+    first, second = visible
+    for target, peer in ((first, second), (second, first)):
+        replay_immediate_gain(client, target, peer, selected[target], lambda _: None)
+
+
+def run_child(mode, parameter_id=None):
+    check_descriptor(exchange("describe"), exact=True)
     visible = [item["instanceId"] for item in exchange("list-instances")["instances"]]
     if mode == "restricted":
         require(visible == ["vocal"] and exchange("read-catalog", instanceId="bass") == {"catalog": None},
@@ -70,12 +103,7 @@ def run_child(mode, parameter_id=None):
         return
 
     if mode == "common":
-        client = PipeReplayClient()
-        first, second = visible
-        for target, peer in ((first, second), (second, first)):
-            catalog = client.read_catalog(target)
-            parameter, = [row for row in catalog["parameters"] if parameter_id is None or row["id"] == parameter_id]
-            replay_immediate_gain(client, target, peer, parameter["id"], lambda _: None)
+        replay_devices(PipeReplayClient(), {instance: parameter_id for instance in visible} if parameter_id else {})
         return
     require(visible == ["vocal", "bass"], "the granted devices were not discovered")
     if mode == "abandon":
@@ -175,12 +203,69 @@ def check(vst_paths, clap_paths):
     print("Shared immediate gain replay passed over local JSON pipes with native VST3 and CLAP.")
 
 
+def run_external(command, gain_ids, timeout):
+    require(__debug__, "run the checker without Python optimization so replay assertions are enabled")
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        def call(method, **arguments):
+            request = json.dumps({"method": method, **arguments}).encode("utf-8") + b"\n"
+            process.stdin.write(request)
+            process.stdin.flush()
+            response = process.stdout.readline(MAX_FRAME_BYTES + 1)
+            require(response.endswith(b"\n") and len(response) <= MAX_FRAME_BYTES, f"no complete pipe reply to {method}")
+            result = json.loads(response)
+            require(isinstance(result, dict), f"invalid pipe reply to {method}")
+            return result
+
+        deadline = Timer(timeout, process.kill)
+        deadline.start()
+        try:
+            check_descriptor(call("describe"))
+            replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True)
+            process.stdin.close()
+            require(process.wait(timeout=5) == 0, "the external host did not close cleanly")
+        finally:
+            deadline.cancel()
+            if process.poll() is None:
+                process.kill()
+    print("External host: immediate gain, receipt retries, peer isolation and Undo passed at the JSON pipe boundary.")
+
+
+def serve_native_fixture(paths):
+    with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
+        backends = {"vocal": vst, "bass": clap}
+        session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+        states = {key: backend.capture_state() for key, backend in backends.items()}
+        initial = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
+        serve_parameter_pipe(client, sys.stdin.buffer, sys.stdout.buffer)
+        for key, backend in backends.items():
+            require(backend.applications == [25, initial[key]] and backend.capture_state() == states[key],
+                    "external replay did not restore the native fixture")
+
+
+def external_args(arguments):
+    parser = ArgumentParser(description="Check an external OSTF host using a disposable two-device project.")
+    parser.add_argument("--gain-id", action="append", nargs=2, metavar=("INSTANCE", "PARAMETER"), default=[])
+    parser.add_argument("--timeout", type=int, default=60, help="Total time in seconds, including host confirmation")
+    parser.add_argument("--host-adapter", nargs=REMAINDER, required=True, metavar="ARG",
+                        help="Host executable and all of its arguments. Put this option last.")
+    options = parser.parse_args(arguments)
+    gain_ids = dict(options.gain_id)
+    if not options.host_adapter or options.timeout <= 0 or len(gain_ids) != len(options.gain_id):
+        parser.error("supply a host command, a positive timeout and at most one gain ID per instance")
+    run_external(options.host_adapter, gain_ids, options.timeout)
+
+
 if __name__ == "__main__":
     arguments = sys.argv[1:]
     if arguments[:2] == ["--client", "common"] and len(arguments) in (2, 3):
         run_child(*arguments[1:])
     elif len(arguments) == 2 and arguments[0] == "--client":
         run_child(arguments[1])
+    elif arguments[:1] == ["--serve-native-fixture"] and len(arguments) == 5:
+        serve_native_fixture(arguments[1:])
+    elif "--host-adapter" in arguments or arguments == ["--help"]:
+        external_args(arguments)
     elif len(arguments) == 4:
         check(arguments[:2], arguments[2:])
     else:

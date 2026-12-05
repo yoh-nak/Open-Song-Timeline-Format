@@ -71,6 +71,12 @@ La misma secuencia también se ejecuta desde un proceso Python separado mediante
 
 Si se pierde la respuesta de Undo, consulta su recibo o reenvía el mismo ID de solicitud y la misma revisión del proyecto que usaste en el Undo original. El host devuelve el resultado guardado sin repetir la aprobación o la escritura ni avanzar la revisión.
 
+Para probar otro host, abre un proyecto de prueba desechable con exactamente dos instancias visibles. Cada una debe exponer una ganancia porcentual que se pueda leer y escribir, admita el 25 % y empiece en otro valor. El comprobador usa una ganancia marcada como `gain.linearMultiplier` o seleccionada mediante `--gain-id INSTANCE PARAMETER`. Coloca el ejecutable del host y todos sus argumentos después de `--host-adapter`. El host gestiona la confirmación. El comprobador verifica los resultados visibles para el cliente y la restauración de los valores del catálogo. Usa las mediciones del host para verificar el audio y la persistencia.
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

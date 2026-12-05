@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストを指定して共通ゲイン操作を検証する
+
+developの2e598308から、パイプの共通チェッカーが指定したホストを別プロセスで起動できるようにした。2台の公開カタログを変更前に確認し、意味IDで見つけたゲインと開発者が指定した公開IDの両方をWindowsの実VST3・CLAP参照ホストで照合した。参照ホストは各対象でネイティブの書き込みが2回に収まり、Undo後に元の状態に戻ったことも確認した。次は別実装のホストから同じテスト専用プロジェクトを用意し、クライアントの観測内容とホスト側のPCM・保存状態を突き合わせる。 [外部ホストの実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## JSONパイプとMCPでUndoの再送を照合する
 
-developの45875da0から、ApplyとUndoの結果を同じ接続から再照会する共通手順を追加した。Windowsの実VST3・CLAPを使い、JSONパイプとMCPでUndoの再送が元と同じ値・改訂を返し、追加の承認や書き込みが発生しないことを確認した。次はAUv3の配布試験を確認し、共通の操作を独立したホストが公開できるようクライアント試験の接続先指定を整理する。 [ローカルのMCP試験](../examples/sdk/tools-editing/check_parameter_mcp.py) · [共通手順](../examples/sdk/tools-editing/immediate_parameter_replay.py)
+developの45875da0から、ApplyとUndoの結果を同じ接続から再照会する共通手順を追加した。Windowsの実VST3・CLAPを使い、JSONパイプとMCPでUndoの再送が元と同じ値・改訂を返し、追加の承認や書き込みが発生しないことを確認した。macOSの配布試験では、同じ再送を含むAUv3のパイプ試験で2台のPCMが期待値と一致した。 [ローカルのMCP試験](../examples/sdk/tools-editing/check_parameter_mcp.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579490334/job/145860427208)
 
 ## 別プロセスからAUv3を操作し、2台の音声を照合する
 
