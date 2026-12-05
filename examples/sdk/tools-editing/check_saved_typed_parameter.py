@@ -114,7 +114,28 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         require(native.applications[starting_writes:] == [37.5, 50],
                 "recovering or replaying the saved receipt wrote to the device again")
         no_notice(2)
-        require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}, "live Undo did not commit")
+
+        edited_native = native.capture_state()
+        before_undo = len(native.applications)
+        with patch.object(store, "replace", side_effect=interrupted_save):
+            require(host.undo(True) == {"status": "save-failed"}, "interrupted Undo was reported as committed")
+        require(native.capture_state() == edited_native, "pre-commit interruption lost the applied native state")
+        no_notice(2)
+        with (patch.object(store, "replace", side_effect=lost_save_response) as save,
+              patch.object(store, "read_save_receipt", wraps=store.read_save_receipt) as lookup):
+            require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}, "live Undo did not commit")
+            writes = [call.args for call in save.call_args_list if call.args[0] == PROJECT]
+            require(len(writes) == 1, "recovering Undo retried the checkpoint write")
+            recorded = lookup.call_args.args
+            written = writes[0]
+            require(recorded[:2] == written[:2] and recorded[2].identify() == written[2].identify()
+                    and recorded[3] == written[3] and written[3].startswith("undo:"),
+                    "Undo recovery did not read the exact saved receipt")
+        require(_restart_undo(database, written[3].removeprefix("undo:")) == {
+            "state": "already-saved", "revision": "3",
+        }, "fresh process did not retrieve the original Undo revision")
+        require(host.undo(True) == {"status": "no-undo"} and native.applications[before_undo:] == [25, 25],
+                "recovering or replaying Undo wrote to the device again")
         require(store.read(PROJECT).bytes.copy_bytes() == archive
                 and native.snapshot()["parameters"][0]["value"] == 25, "Undo did not restore the ZIP and native gain")
         refresh(3, 25)
@@ -213,6 +234,7 @@ def main():
         for device, competing, winning_device in zip(devices, reversed(changed), winners):
             check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing, winning_device)
             print(f"{device.format}: exact receipt recovered Apply after the save response was lost.")
+            print(f"{device.format}: exact receipt recovered Undo after the save response was lost.")
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")
             print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
             print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")

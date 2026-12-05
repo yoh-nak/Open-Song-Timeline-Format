@@ -183,6 +183,8 @@ After reloading, both devices show the winning values. The active device returns
 
 An interruption before commit restores the live state. A lost response after commit is recovered from the exact SQLite save receipt. The host publishes the saved revision once without another native write.
 
+Undo uses the same recovery rule. A fresh process can retrieve the committed Undo revision while the original Apply receipt remains available.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

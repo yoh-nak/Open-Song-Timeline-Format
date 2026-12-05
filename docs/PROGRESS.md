@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Undoの保存応答が途切れたときに復元結果を回収する
+
+developの2b928789から、Undoにも同じSQLiteの保存記録の照合を使うようにした。実VST3・CLAPで確定前の中断が直前の編集とUndoの再試行を保つこと、確定後の応答消失では元のZIPに戻った改訂3を一度だけ通知することを確認した。別プロセスでも同じUndo記録を取得でき、最初の適用結果も残った。次は応答を回収する前に別プロセスが後続の保存を行い、古い状態を公開せずに再オープンを求めることを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 型付き編集の保存応答が途切れたときに結果を回収する
 
 developの73f4c0bdから、保存の応答が途切れたときに元の改訂・保存候補のバイト列・操作IDでSQLiteの記録を照合するようにした。実VST3・CLAPでは、保存確定前の中断で状態を戻し、別の提案を確定した後の応答消失では、保存済みの改訂2を返して一度だけ通知した。確定結果の回収と再送でプラグインやSQLiteを書き直さず、Undo、競合、再読込の試験も通過した。次はUndo確定後の応答消失を起こし、復元したZIPと改訂を一度だけ通知する経路を確認する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

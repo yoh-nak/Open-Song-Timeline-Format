@@ -99,33 +99,37 @@ class SavedParameterBackend:
         try:
             saved = self._store.replace(PROJECT, base.revision, staged, operation)
         except (OSError, SqliteError):
-            try:
-                saved = self._store.read_save_receipt(PROJECT, base.revision, staged, operation)
-                current = self._store.read(PROJECT)
-            except (OSError, SqliteError, SdkError):
-                return self._require_reopen(original)
-            if saved is None:
-                self._restore(original)
-                if (current is not None and current.revision == base.revision
-                        and current.bytes.identify() == base.bytes.identify()):
-                    return {"status": "save-failed"}
-                return {"status": "stale"}
-            if (current is None or current.revision != saved.revision
-                    or current.bytes.identify() != staged.identify()):
-                return self._require_reopen(original)
-        if saved.state == "conflict":
-            self._restore(original)
-            return {"status": "stale"}
-        require(saved.state == "saved" and int(saved.revision) == int(base.revision) + 1,
-                "unexpected typed checkpoint result")
+            saved = self._recover_saved_write(base, staged, operation)
+        else:
+            saved = {"state": saved.state, "revision": saved.revision}
+        if saved["state"] != "saved":
+            return self._failed_save(saved["state"], original)
+        require(int(saved["revision"]) == int(base.revision) + 1, "unexpected typed checkpoint revision")
         self._undo = (operation, base.bytes, original)
         self._publish(base.revision, views)
         return result
 
-    def _require_reopen(self, original):
-        self._reopen_required = True
+    def _recover_saved_write(self, base, candidate, operation):
+        try:
+            receipt = self._store.read_save_receipt(PROJECT, base.revision, candidate, operation)
+            current = self._store.read(PROJECT)
+        except (OSError, SqliteError, SdkError):
+            return {"state": "reopen-required"}
+        if receipt is None:
+            if (current is not None and current.revision == base.revision
+                    and current.bytes.identify() == base.bytes.identify()):
+                return {"state": "save-failed"}
+            return {"state": "conflict"}
+        if (current is None or current.revision != receipt.revision
+                or current.bytes.identify() != candidate.identify()):
+            return {"state": "reopen-required"}
+        return {"state": "saved", "revision": receipt.revision}
+
+    def _failed_save(self, state, original):
+        if state == "reopen-required":
+            self._reopen_required = True
         self._restore(original)
-        return {"status": "reopen-required"}
+        return {"status": "stale" if state == "conflict" else state}
 
     def undo_compare_and_set(self, catalog_revision, parameter_id, before, after):
         if self._reopen_required:
@@ -145,12 +149,13 @@ class SavedParameterBackend:
         except Exception:
             self._restore(live)
             raise
-        saved = _undo(self._store, operation)
-        if saved["state"] == "conflict":
-            self._restore(live)
-            return {"status": "stale"}
-        require(saved["state"] == "saved" and int(saved["revision"]) == int(current.revision) + 1,
-                "unexpected typed Undo checkpoint result")
+        try:
+            saved = _undo(self._store, operation)
+        except (OSError, SqliteError):
+            saved = self._recover_saved_write(current, original_zip, f"undo:{operation}")
+        if saved["state"] != "saved":
+            return self._failed_save(saved["state"], live)
+        require(int(saved["revision"]) == int(current.revision) + 1, "unexpected typed Undo checkpoint revision")
         self._undo = None
         self._publish(current.revision, views)
         return result

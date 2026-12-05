@@ -187,6 +187,8 @@ Al recargar el proyecto ganador, el dispositivo activo vuelve al 37,5 % y el otr
 
 Una interrupción antes de confirmar restaura el estado en vivo. Si se pierde la respuesta después de confirmar, el host recupera el resultado mediante el comprobante exacto de SQLite y publica una sola notificación, sin volver a escribir en el dispositivo.
 
+Deshacer usa la misma recuperación. Un proceso nuevo puede recuperar la revisión de Deshacer y el comprobante de la edición original sigue disponible.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

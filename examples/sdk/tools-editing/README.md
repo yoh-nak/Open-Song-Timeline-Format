@@ -177,6 +177,8 @@ Reloading the winning checkpoint restores the saved 37.5% on the active native d
 
 The verifier also interrupts one save before commit, then drops the response to a different save after commit. The first attempt restores the live state without a notice or Undo. For the committed attempt, the host reads the receipt using the exact base revision, archive identity, and operation ID. It returns the committed revision and publishes one view without retrying the SQLite write or writing the native device again.
 
+Undo uses the same receipt check when its save response is lost. A separate process can retrieve the Undo revision after the response is lost. The original Apply receipt stays available, and the restored ZIP is published once.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
