@@ -56,6 +56,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
         claim("offline-bass", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-bass.v1", "One half Note and two quarter Notes from the written root and fifth over a complete fixed 4/4 bar."),
+        claim("offline-rhythm", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-rhythm.v1", "Eighth-note hits for three explicit Sound Slot IDs in one assigned Drum Kit and empty drum Clip."),
         claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
               "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
         claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],

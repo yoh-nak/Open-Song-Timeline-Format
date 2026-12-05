@@ -56,7 +56,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Descubrir herramientas y proponer ediciones](tools.md) | 41 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 54 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 15 |
-| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 113 |
+| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 123 |
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
@@ -146,6 +146,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [HarmonyCandidate](generation.md#harmonycandidate) | Revisar los acordes antes de modificar la canción | Obtén los acordes propuestos para el Core original y la petición. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspeccionar el Core antes y después de generar | Obtén los bytes originales, el Core resultante, la inspección y el candidato. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Mostrar los nombres y posiciones donde se guardarán los acordes | Lee ID, inicio, duración, fundamental e intervalos en formato Core. |
@@ -169,6 +170,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -240,6 +242,14 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | Separa una selección por la toma o pista propietaria. | Obtén las notas y los intervalos de cada propietario antes de editar. |
 | [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
 | [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | Determina qué notas se pueden editar en una pista, toma o selección. | Identifica el intervalo en ticks y las notas a las que se aplicará la propuesta de velocidad MIDI. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspeccionar la batería antes y después de aplicar el candidato verificado | Obtén el original, el Core actualizado, la inspección y el candidato verificado. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Proporcionar a un proveedor externo el alcance y los sonidos | Proporciona la identidad del Score original, la posición, el kit y las ranuras autorizadas. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Elegir el clip, compás, kit y ranuras de batería | Indica la pista, el clip, el kit, los tres Sound Slot ID y la posición inicial. |
+| [RhythmHit](generation.md#rhythmhit) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProvider](generation.md#rhythmprovider) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
 | [ScoreProjection](migrate.md#scoreprojection) | Envía a otra aplicación solo la partitura del proyecto. | Extrae la partitura actual y conserva por separado el OSTFP original. |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
@@ -704,6 +714,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -758,6 +769,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -775,6 +787,14 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
 | [respond_generation_provider_job](generation.md#respond_generation_provider_job) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspeccionar la batería antes y después de aplicar el candidato verificado | Obtén el original, el Core actualizado, la inspección y el candidato verificado. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Proporcionar a un proveedor externo el alcance y los sonidos | Proporciona la identidad del Score original, la posición, el kit y las ranuras autorizadas. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Elegir el clip, compás, kit y ranuras de batería | Indica la pista, el clip, el kit, los tres Sound Slot ID y la posición inicial. |
+| [RhythmHit](generation.md#rhythmhit) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProvider](generation.md#rhythmprovider) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
@@ -1062,6 +1082,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generate_bass](generation.md#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](generation.md#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](generation.md#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -1178,6 +1199,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](generation.md#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -1349,6 +1371,14 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | Accede a los bytes de un fragmento transferido. | Extrae los datos del fragmento recibido para reconstruir el recurso. |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | Recupera el proyecto 5.4 original a partir del resultado de la migración. | Extrae la fuente conservada durante la migración para restaurar el archivo original. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspeccionar la batería antes y después de aplicar el candidato verificado | Obtén el original, el Core actualizado, la inspección y el candidato verificado. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Proporcionar a un proveedor externo el alcance y los sonidos | Proporciona la identidad del Score original, la posición, el kit y las ranuras autorizadas. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Elegir el clip, compás, kit y ranuras de batería | Indica la pista, el clip, el kit, los tres Sound Slot ID y la posición inicial. |
+| [RhythmHit](generation.md#rhythmhit) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProvider](generation.md#rhythmprovider) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Leer un carril de expresión en una posición de la partitura. | Evalúa la pista de automatización compatible según la interpolación guardada antes de aplicar el valor a su destino. |
 | [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | Reanuda una transacción de edición interrumpida. | Lee, escribe o guarda un punto de control. Para SQLite, elige el adaptador de almacenamiento compatible. |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |

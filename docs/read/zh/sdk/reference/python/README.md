@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [发现工具并提出编辑建议](tools.md) | 41 |
 | [交换更改并保存事务](exchange.md) | 54 |
 | [检查与恢复会话](sessions.md) | 15 |
-| [跟踪生成输入、候选与采用](generation.md) | 113 |
+| [跟踪生成输入、候选与采用](generation.md) | 123 |
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
 | [读取 Lite 并转换格式](migrate.md) | 93 |
@@ -145,6 +145,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
@@ -168,6 +169,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -239,6 +241,14 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | 按所属 take 或轨道拆分待编辑选区。 | 取得各所有者对应的音符和时间区间，避免误改其他声部。 |
 | [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
 | [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | 按轨道、take 或选区确定可编辑的音符。 | 定位目标 tick 区间与音符，限定力度提案的作用范围。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | 查看鼓点变更前后与候选核对结果 | 获取原始输入、修改后的 Core、检查结果和已核对候选。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 向外部 Provider 提供节奏选区和音色槽位 | 传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | 选择鼓点片段、小节、鼓组与槽位 | 传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。 |
+| [RhythmHit](generation.md#rhythmhit) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
 | [ScoreProjection](migrate.md#scoreprojection) | 只将含素材项目中的乐谱交给另一应用。 | 提取当前乐谱，同时单独保留原始 OSTFP。 |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
@@ -703,6 +713,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -757,6 +768,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -774,6 +786,14 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
 | [respond_generation_provider_job](generation.md#respond_generation_provider_job) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | 查看鼓点变更前后与候选核对结果 | 获取原始输入、修改后的 Core、检查结果和已核对候选。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 向外部 Provider 提供节奏选区和音色槽位 | 传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | 选择鼓点片段、小节、鼓组与槽位 | 传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。 |
+| [RhythmHit](generation.md#rhythmhit) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
@@ -1061,6 +1081,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -1177,6 +1198,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | 将旋律候选应用到现有项目的片段 | 核对原 OSTFP 与 Core 的标识，并获得保留受支持混音路由和附件的新 OSTFP。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -1348,6 +1370,14 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | 以字节序列使用已传输分片的内容。 | 从收到的片段提取数据，供重建使用。 |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | 从迁移结果中找回原来的 5.4 项目。 | 提取迁移时保留的原始数据，还原迁移前的文件。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | 查看鼓点变更前后与候选核对结果 | 获取原始输入、修改后的 Core、检查结果和已核对候选。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 向外部 Provider 提供节奏选区和音色槽位 | 传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | 选择鼓点片段、小节、鼓组与槽位 | 传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。 |
+| [RhythmHit](generation.md#rhythmhit) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | 在乐谱指定位置读取表情轨。 | 按保存的插值规则计算受支持的控制轨，取得尚未应用到目标的值。 |
 | [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | 在编辑中断后恢复事务。 | 可记录、写入或存储检查点。使用 SQLite 时，选择相应的存储实现。 |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |

@@ -55,6 +55,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [generate_bass](#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generate_rhythm](#generate_rhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationCancellationReply](#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -103,6 +104,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [materialize_bass_candidate](#materialize_bass_candidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materialize_melody_candidate](#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [materialize_rhythm_candidate](#materialize_rhythm_candidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
 | [MelodyCoreOutput](#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
 | [MelodyGeneratedNote](#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -116,6 +118,14 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [read_generation_provider_submission](#read_generation_provider_submission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
 | [respond_generation_provider_job](#respond_generation_provider_job) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
+| [RhythmCandidate](#rhythmcandidate) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmCoreOutput](#rhythmcoreoutput) | Inspeccionar la batería antes y después de aplicar el candidato verificado | Obtén el original, el Core actualizado, la inspección y el candidato verificado. |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | Previsualizar la posición y las ranuras de batería antes de aplicar | Consulta el inicio, la duración y el Sound Slot ID del candidato. |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | Proporcionar a un proveedor externo el alcance y los sonidos | Proporciona la identidad del Score original, la posición, el kit y las ranuras autorizadas. |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | Elegir el clip, compás, kit y ranuras de batería | Indica la pista, el clip, el kit, los tres Sound Slot ID y la posición inicial. |
+| [RhythmHit](#rhythmhit) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProvider](#rhythmprovider) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
+| [RhythmProviderResult](#rhythmproviderresult) | Elegir los golpes del kit con otro generador | Devuelve la posición de corchea y el índice de ranura de cada golpe. |
 | [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | Reanuda un servicio de generación tras una interrupción. | Guarda un punto de control y restaura los registros del servicio al reiniciar. |
 | [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
 | [validate_generation_candidate](#validate_generation_candidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
@@ -1149,7 +1159,29 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Devuelve** `MelodyCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_rhythm
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_rhythm) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_rhythm) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_rhythm)
+
+**Cuándo usarla**　Generar un compás de ritmo para el kit seleccionado.
+
+**Qué se obtiene**　Indica las ranuras de bombo, caja y charles y recibe notas candidatas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone un compás de ritmo para tres ranuras explícitas del kit.
+
+~~~python
+generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length: int, provider: RhythmProvider | None=None) -> RhythmCandidate
+~~~
+
+**Llamada** `generate_rhythm(source, request, max_byte_length, provider)`
+
+**Devuelve** `RhythmCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2367,7 +2399,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Devuelve** `MelodyCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_rhythm_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_rhythm_candidate)
+
+**Cuándo usarla**　Verificar el ritmo candidato y aplicarlo al clip seleccionado.
+
+**Qué se obtiene**　Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica el candidato de ritmo y devuelve un Core separado con el clip seleccionado editado.
+
+~~~python
+materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate, max_byte_length: int) -> RhythmCoreOutput
+~~~
+
+**Llamada** `materialize_rhythm_candidate(source, request, candidate, max_byte_length)`
+
+**Devuelve** `RhythmCoreOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2683,6 +2737,216 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 **Devuelve** `GenerationProviderCheckpoint`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2483) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+
+## RhythmCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmcandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcandidate)
+
+**Cuándo usarla**　Previsualizar la posición y las ranuras de batería antes de aplicar.
+
+**Qué se obtiene**　Consulta el inicio, la duración y el Sound Slot ID del candidato.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `request_id: str` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: tuple[RhythmGeneratedNote, ...]` | — |
+
+**Usado por** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+
+## RhythmCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmcoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcoreoutput)
+
+**Cuándo usarla**　Inspeccionar la batería antes y después de aplicar el candidato verificado.
+
+**Qué se obtiene**　Obtén el original, el Core actualizado, la inspección y el candidato verificado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmCoreOutput
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: RhythmCandidate` | — |
+
+**Usado por** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+
+## RhythmGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgeneratednote)
+
+**Cuándo usarla**　Previsualizar la posición y las ranuras de batería antes de aplicar.
+
+**Qué se obtiene**　Consulta el inicio, la duración y el Sound Slot ID del candidato.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmGeneratedNote
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `sound_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+
+## RhythmGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationcontext)
+
+**Cuándo usarla**　Proporcionar a un proveedor externo el alcance y los sonidos.
+
+**Qué se obtiene**　Proporciona la identidad del Score original, la posición, el kit y las ranuras autorizadas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmGenerationContext
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `kit_id: str` | — |
+| `slot_ids: tuple[str, str, str]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
+
+## RhythmGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationrequest)
+
+**Cuándo usarla**　Elegir el clip, compás, kit y ranuras de batería.
+
+**Qué se obtiene**　Indica la pista, el clip, el kit, los tres Sound Slot ID y la posición inicial.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `kit_id: str` | — |
+| `kick_slot_id: str` | — |
+| `snare_slot_id: str` | — |
+| `hat_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Usado por** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L15)
+
+## RhythmHit
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmhit) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmhit) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmhit)
+
+**Cuándo usarla**　Elegir los golpes del kit con otro generador.
+
+**Qué se obtiene**　Devuelve la posición de corchea y el índice de ranura de cada golpe.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Selecciona una posición de corchea y un índice dentro de las tres funciones asignadas.
+
+~~~python
+RhythmHit
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `step: int` | — |
+| `slot_index: int` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+
+## RhythmProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmprovider)
+
+**Cuándo usarla**　Elegir los golpes del kit con otro generador.
+
+**Qué se obtiene**　Devuelve la posición de corchea y el índice de ranura de cada golpe.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
+~~~
+
+**Usado por** [generate_rhythm](generation.md#generate_rhythm)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+
+## RhythmProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmproviderresult)
+
+**Cuándo usarla**　Elegir los golpes del kit con otro generador.
+
+**Qué se obtiene**　Devuelve la posición de corchea y el índice de ranura de cada golpe.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+RhythmProviderResult
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `hits: tuple[RhythmHit, ...]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
 
 ## save_generation_provider_checkpoint
 

@@ -42,6 +42,7 @@ Track generation inputs, candidates and adoption
 | [generateBass](#generatebass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generateHarmony](#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generateMelody](#generatemelody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
+| [generateRhythm](#generaterhythm) | Generate a one-bar beat for the selected Drum Kit | Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
 | [GenerationProviderJob](#generationproviderjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
@@ -70,6 +71,7 @@ Track generation inputs, candidates and adoption
 | [materializeBassCandidate](#materializebasscandidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materializeMelodyCandidate](#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
+| [materializeRhythmCandidate](#materializerhythmcandidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyGeneratedNote](#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyGenerationContext](#melodygenerationcontext) | I want the provider to see the source identity and allowed pitches | Receive the position, three allowed pitches, PPQ and source Core identity. |
@@ -81,6 +83,13 @@ Track generation inputs, candidates and adoption
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
 | [respondGenerationProviderJob](#respondgenerationproviderjob) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [RhythmCandidate](#rhythmcandidate) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | Supply rhythm scope and sounds to an external provider | Supply the original Score identity, timeline position, kit ID and authorized slot IDs. |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | Choose the drum Clip, bar, kit and slots | Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position. |
+| [RhythmHit](#rhythmhit) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProvider](#rhythmprovider) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProviderResult](#rhythmproviderresult) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
 | [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
 | [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [validateGenerationCandidate](#validategenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
@@ -767,7 +776,29 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **Returns** `Promise<MelodyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L13)
+
+## generateRhythm
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#generaterhythm) · [ES](../../../../es/sdk/reference/typescript/generation.md#generaterhythm) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generaterhythm)
+
+**When to use**　Generate a one-bar beat for the selected Drum Kit.
+
+**What you get**　Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose a one-bar Rhythm for three explicit Drum Kit slots.
+
+~~~typescript
+generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLength: number, provider?: RhythmProvider): Promise<RhythmCandidate>
+~~~
+
+**Call** `await generateRhythm(source, request, maxByteLength, provider)`
+
+**Returns** `Promise<RhythmCandidate>`
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L127) · [Operation contract](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-rhythm.mjs#L10)
 
 ## GenerationCandidateDiagnostic
 
@@ -1430,7 +1461,29 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L241) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializeRhythmCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#materializerhythmcandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializerhythmcandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializerhythmcandidate)
+
+**When to use**　Verify the beat candidate and apply it to the selected Clip.
+
+**What you get**　Check the original Core and get a separate Core with slot Notes added only to the chosen Clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Verify the Rhythm candidate and return a separate Core with its selected Clip edited.
+
+~~~typescript
+materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest, candidate: RhythmCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>
+~~~
+
+**Call** `await materializeRhythmCandidate(source, request, candidate, maxByteLength)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L137) · [Operation contract](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## MelodyCandidate
 
@@ -1457,7 +1510,7 @@ MelodyCandidate
 
 **Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L49)
 
 ## MelodyGeneratedNote
 
@@ -1483,7 +1536,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyGenerationContext
 
@@ -1511,7 +1564,7 @@ MelodyGenerationContext
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
 ## MelodyGenerationRequest
 
@@ -1541,7 +1594,7 @@ MelodyGenerationRequest
 
 **Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L9)
 
 ## MelodyProvider
 
@@ -1559,7 +1612,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **Used by** [generateMelody](generation.md#generatemelody)
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
 
 ## MelodyProviderResult
 
@@ -1583,7 +1636,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | One index into chordPitches per beat. |
 
-[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1692,6 +1745,182 @@ restoreGenerationProviderCheckpoint(serviceNamespace: string, source: Uint8Array
 **Returns** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2104) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
+
+## RhythmCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmcandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmcandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmcandidate)
+
+**When to use**　Preview the drum timing and sound slots before applying.
+
+**What you get**　Read the candidate onset, duration and Sound Slot ID.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+RhythmCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `requestId: string` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: readonly RhythmGeneratedNote[]` | — |
+
+**Used by** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L48)
+
+## RhythmGeneratedNote
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmgeneratednote)
+
+**When to use**　Preview the drum timing and sound slots before applying.
+
+**What you get**　Read the candidate onset, duration and Sound Slot ID.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+RhythmGeneratedNote
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `soundSlotId: string` | — |
+| `velocity?: number` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L40)
+
+## RhythmGenerationContext
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmgenerationcontext)
+
+**When to use**　Supply rhythm scope and sounds to an external provider.
+
+**What you get**　Supply the original Score identity, timeline position, kit ID and authorized slot IDs.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+RhythmGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `kitId: string` | — |
+| `slotIds: readonly [string, string, string]` | Kick, snare, closed hat in this order. |
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L14)
+
+## RhythmGenerationRequest
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmgenerationrequest)
+
+**When to use**　Choose the drum Clip, bar, kit and slots.
+
+**What you get**　Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+RhythmGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `kitId: string` | — |
+| `kickSlotId: string` | — |
+| `snareSlotId: string` | — |
+| `hatSlotId: string` | — |
+
+**Used by** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L7)
+
+## RhythmHit
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmhit) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmhit) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmhit)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Select one eighth-note step and a slot index within the three role assignments.
+
+~~~typescript
+RhythmHit
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `step: number` | Eighth-note position, from zero through seven. |
+| `slotIndex: number` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L26)
+
+## RhythmProvider
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmprovider)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult | Promise<RhythmProviderResult>
+~~~
+
+**Used by** [generateRhythm](generation.md#generaterhythm)
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L38)
+
+## RhythmProviderResult
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#rhythmproviderresult)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+RhythmProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `hits: readonly RhythmHit[]` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/rhythm-generation.ts#L32)
 
 ## saveGenerationProviderCheckpoint
 

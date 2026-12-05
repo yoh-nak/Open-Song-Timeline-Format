@@ -1,4 +1,9 @@
 {
+  "Eighth-note position, from zero through seven.": "0から7までの八分音符位置です。",
+  "Kick, snare, closed hat in this order.": "順にキック、スネア、クローズド・ハイハットです。",
+  "Propose a one-bar Rhythm for three explicit Drum Kit slots.": "明示した3つのキット内スロットで1小節のリズムを提案します。",
+  "Select one eighth-note step and a slot index within the three role assignments.": "八分音符位置と、指定された3つの役割からスロット番号を選びます。",
+  "Verify the Rhythm candidate and return a separate Core with its selected Clip edited.": "リズム候補を照合し、選択したクリップを編集した別のCoreを返します。",
   "A Note with a Clip-local start and duration in ticks.": "開始位置と長さをクリップ内のTickで表すノートです。",
   "One index into bassPitches for each of the three fixed note slots.": "3つの固定ノート枠それぞれに bassPitches のインデックスを1つ指定します。",
   "Propose a half-note root and two quarter Notes in one existing melodic Clip.": "既存のメロディー用クリップにルートの二分音符と四分音符2つを提案します。",

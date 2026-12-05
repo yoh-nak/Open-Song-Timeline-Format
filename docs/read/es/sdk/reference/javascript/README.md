@@ -55,7 +55,7 @@ Ejecutar desde la ruta del repositorio. El inicio y el final de SDK es el lugar 
 | [Descubrir herramientas y proponer ediciones](tools.md) | 30 |
 | [Intercambiar cambios y guardar transacciones](exchange.md) | 30 |
 | [Inspeccionar y reanudar sesiones](sessions.md) | 13 |
-| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 56 |
+| [Seguir las entradas, propuestas y adopciones de una generación](generation.md) | 58 |
 | [Interpretar la expresión y procesar audio](audio.md) | 4 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 21 |
 | [Leer Lite y convertir formatos](migrate.md) | 48 |
@@ -105,6 +105,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generateBass](generation.md#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](generation.md#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](generation.md#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generateRhythm](generation.md#generaterhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [inspectCore](score.md#inspectcore) | Muestra la información básica de una partitura conservando sus bytes originales. | Lee el título, la versión, la resolución PPQ y los bytes originales de una partitura Core compatible. |
 | [inspectCoreMigrationSource](score.md#inspectcoremigrationsource) | Detecta impedimentos antes de migrar una partitura anterior. | Examina el original, su versión, los recursos declarados y los impedimentos. |
 | [inspectDraftCoreCompNoteLinks](tools.md#inspectdraftcorecompnotelinks) | Rastrea una nota del montaje hasta la toma original. | Usa la correspondencia entre toma y salida para identificar la nota que debes editar. |
@@ -119,6 +120,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |
@@ -436,6 +438,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generateBass](generation.md#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](generation.md#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](generation.md#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generateRhythm](generation.md#generaterhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [initializeDraftAdoption](generation.md#initializedraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [inspectCandidateGenerationInput](generation.md#inspectcandidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
@@ -458,6 +461,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | Prepara la revinculación de solicitudes o documentos Context anteriores tras la migración. | Consulta el historial de solicitudes y sus materiales para elegir qué reemitir. |
 | [projectOstfpMusicalSnapshot](generation.md#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [readDraftAdoption](generation.md#readdraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
@@ -628,6 +632,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [generateBass](generation.md#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](generation.md#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](generation.md#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generateRhythm](generation.md#generaterhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [identifyBytes](bytes.md#identifybytes) | Identificar los bytes exactos recibidos de otra aplicación. | Compara las huellas SHA-256. La identidad del artefacto también incluye su longitud total en bytes. |
 | [initializeBaselineSessionHistory](sessions.md#initializebaselinesessionhistory) | Registra los cambios de sesión para recuperarlos al reiniciar. | Inicializa un historial, confirma los eventos aceptados y recupera los cambios registrados. |
@@ -702,6 +707,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | Quiero aplicar un candidato de acordes a una copia de un OSTFP existente | Comprueba las identidades del OSTFP y del Core y devuelve los bytes con las referencias de producción y los hashes del manifiesto actualizados. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Aplicar un candidato de melodía a un clip de un proyecto existente | Verifica las identidades del OSTFP y del Core originales, y recibe un OSTFP nuevo que conserva las rutas compatibles y los adjuntos. |
+| [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | Migra una partitura 5.4 suelta a un formato de borrador 6.0 compatible. | Identifica y conserva tanto el Core migrado como el material 5.4 original. |
 | [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources) | Migrar un archivo antiguo con las grabaciones disponibles | Comprueba cada recurso por ID y recupera el archivo convertido con sus URI relativas y los archivos comprobados. |
 | [migrateDraftCoreToCandidate](migrate.md#migratedraftcoretocandidate) | Migra una partitura o paquete de borrador al formato candidato posterior. | Obtén la salida candidata para el subconjunto compatible. Los miembros del paquete ajenos al cambio conservan sus bytes originales. |

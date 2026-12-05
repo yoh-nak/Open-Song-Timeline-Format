@@ -4,6 +4,7 @@ import { appendValidatedArrayMembers, equalJson, parseJson } from "./json.js";
 import { inspectEditionCore, readCoreNoteWindow } from "./validation.js";
 
 type Row = Record<string, unknown>;
+type ClipPart = "Melody" | "Bass" | "Rhythm";
 
 export interface MelodyGenerationRequest {
   readonly id: string;
@@ -14,6 +15,8 @@ export interface MelodyGenerationRequest {
   readonly velocity?: number;
   readonly protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[];
 }
+
+export type ClipGenerationRequest = Omit<MelodyGenerationRequest, "rootPitch">;
 
 export interface MelodyGenerationContext {
   readonly baseIdentity: Readonly<ArtifactIdentity>;
@@ -57,13 +60,13 @@ const triads = new Set(["0,3,6", "0,3,7", "0,4,7", "0,4,8"]);
 
 function row(value: unknown): Row {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an object in the Melody source.");
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an object in the Clip generation source.");
   }
   return value as Row;
 }
 
 function rows(value: unknown): Row[] {
-  if (!Array.isArray(value)) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an array in the Melody source.");
+  if (!Array.isArray(value)) throw new SdkError("SDK.INVALID_STRUCTURE", "Expected an array in the Clip generation source.");
   return value.map(row);
 }
 
@@ -79,7 +82,7 @@ function range(value: Row): readonly [number, number] {
   return [start, start + duration];
 }
 
-function resolve(array: Row[], id: string, label: string, part: "Melody" | "Bass"): number {
+function resolve(array: Row[], id: string, label: string, part: ClipPart): number {
   const index = array.findIndex(value => value.id === id);
   if (index === -1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", `${part} ${label} does not resolve.`);
   if (array.some((value, otherIndex) => otherIndex !== index && value.id === id)) {
@@ -111,18 +114,18 @@ function chordPitches(harmony: Row, start: number, end: number, rootPitch: numbe
   return Object.freeze(intervals.map(offset => rootPitch + offset));
 }
 
-export async function prepareClipNoteGeneration(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
-  part: "Melody" | "Bass", noteCount: number, expected?: Readonly<ArtifactIdentity>) {
+export async function prepareClipGenerationScope(source: Uint8Array, request: ClipGenerationRequest, maxByteLength: number,
+  part: ClipPart, noteCount: number, expected?: Readonly<ArtifactIdentity>, allowedFields = requestFields) {
   if (!request || typeof request.id !== "string" || request.id.length > 120 || !idPattern.test(request.id) ||
       typeof request.trackId !== "string" || !request.trackId || typeof request.clipId !== "string" || !request.clipId ||
-      !tick(request.startTick) || !tick(request.rootPitch) || request.rootPitch > 127 ||
+      !tick(request.startTick) ||
       (request.velocity !== undefined && (!tick(request.velocity) || request.velocity < 1 || request.velocity > 127))) {
     throw new SdkError("SDK.INVALID_ARGUMENT", `Invalid ${part} request ID, target, timing, pitch or velocity.`);
   }
-  if (Object.keys(request).some(field => !requestFields.has(field))) {
+  if (Object.keys(request).some(field => !allowedFields.has(field))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Unexpected ${part} request field.`);
   }
-  const {id, trackId, clipId, startTick, rootPitch, velocity} = request;
+  const {id, trackId, clipId, startTick, velocity} = request;
   const suppliedRanges = request.protectedRanges === undefined ? [] : request.protectedRanges;
   if (!Array.isArray(suppliedRanges) || suppliedRanges.length > 128) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.");
@@ -168,17 +171,20 @@ export async function prepareClipNoteGeneration(source: Uint8Array, request: Mel
   const clipIndex = resolve(clips, clipId, "Clip", part);
   const clip = clips[clipIndex]!;
   const [clipStartTick, clipEnd] = range(clip);
-  if (track.trackType !== "melodic" || track.enabled === false || clip.enabled === false ||
+  const trackType = part === "Rhythm" ? "drum" : "melodic";
+  if (track.trackType !== trackType || track.enabled === false || clip.enabled === false ||
       clipStartTick > startTick || clipEnd < end || rows(clip.notes).length) {
-    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an enabled empty Clip in an enabled melodic Track spanning the bar.");
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", `Expected an enabled empty Clip in an enabled ${trackType} Track spanning the bar.`);
   }
   // Check all authored note gates, including temporarily disabled Notes.
   readCoreNoteWindow(input, startTick, startTick, maxByteLength, input.byteLength, trackId);
   const noteIds = Array.from({length: noteCount}, (_, index) => `${id}.note.${index + 1}`);
+  const authoredIds = new Set<unknown>();
   for (const owner of tracks) {
     for (const existing of rows(owner.clips)) {
       for (const note of rows(existing.notes)) {
         if (noteIds.includes(note.id as string)) throw new SdkError("SDK.INVALID_ARGUMENT", "A generated Note ID already exists.");
+        if (part === "Rhythm") authoredIds.add(note.id);
         const noteStart = (existing.start as number) + (note.start as number);
         if (owner === track && noteStart < end && startTick < noteStart + (note.duration as number)) {
           throw new SdkError("SDK.UNSUPPORTED_FORMAT", `The target Track has a Note in the ${part} bar.`);
@@ -186,9 +192,20 @@ export async function prepareClipNoteGeneration(source: Uint8Array, request: Mel
       }
     }
   }
-  const context = Object.freeze({baseIdentity: identity, trackId, clipId, startTick,
-    clipStartTick, ppq, chordPitches: chordPitches(row(root.harmony), startTick, end, rootPitch, part)});
-  return {id, velocity, context, original, input, trackIndex, clipIndex, noteIds};
+  const context = Object.freeze({baseIdentity: identity, trackId, clipId, startTick, clipStartTick, ppq});
+  return {id, velocity, context, original, input, trackIndex, clipIndex, noteIds, authoredIds, root, track};
+}
+
+export async function prepareClipNoteGeneration(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number,
+  part: "Melody" | "Bass", noteCount: number, expected?: Readonly<ArtifactIdentity>) {
+  if (!request || !tick(request.rootPitch) || request.rootPitch > 127) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", `Invalid ${part} request ID, target, timing, pitch or velocity.`);
+  }
+  const {rootPitch} = request;
+  const scope = await prepareClipGenerationScope(source, request, maxByteLength, part, noteCount, expected);
+  const {context, root} = scope;
+  const pitches = chordPitches(row(root.harmony), context.startTick, context.startTick + 4 * context.ppq, rootPitch, part);
+  return {...scope, context: Object.freeze({...context, chordPitches: pitches})};
 }
 
 function candidateFrom(scope: Awaited<ReturnType<typeof prepareClipNoteGeneration>>, value: MelodyProviderResult): MelodyCandidate {

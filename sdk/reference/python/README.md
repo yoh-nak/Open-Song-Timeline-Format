@@ -48,7 +48,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 41 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 54 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 15 |
-| [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 113 |
+| [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 123 |
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 93 |
@@ -137,6 +137,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [generate_bass](generation.md#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](generation.md#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
@@ -160,6 +161,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -231,6 +233,14 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 |
 | [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
 | [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | ドラムの変更前後と照合結果を確認したい | 原本、変更したCore、検査結果、照合済み候補を得る。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 外部Providerにリズムの範囲と音色を伝えたい | 元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | ドラムのクリップ、小節、キットと音色を指定したい | トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。 |
+| [RhythmHit](generation.md#rhythmhit) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
 | [ScoreProjection](migrate.md#scoreprojection) | 素材を含むプロジェクトから譜面だけを別アプリへ渡したい | 現在のScoreを取り出し、元のOSTFPを別に保持できる。 |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
@@ -692,6 +702,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [generate_bass](generation.md#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](generation.md#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -746,6 +757,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -763,6 +775,14 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
 | [respond_generation_provider_job](generation.md#respond_generation_provider_job) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | ドラムの変更前後と照合結果を確認したい | 原本、変更したCore、検査結果、照合済み候補を得る。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 外部Providerにリズムの範囲と音色を伝えたい | 元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | ドラムのクリップ、小節、キットと音色を指定したい | トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。 |
+| [RhythmHit](generation.md#rhythmhit) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
@@ -1045,6 +1065,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [generate_bass](generation.md#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](generation.md#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generate_rhythm](generation.md#generate_rhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -1161,6 +1182,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。 |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | メロディー候補を既存プロジェクトのクリップに反映したい | 元のOSTFPとCoreを照合し、対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。 |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](generation.md#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -1332,6 +1354,14 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | 転送されたチャンクの内容をバイト列として利用したい | 受け取った断片からデータを取り出して再構成に回せる。 |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | 変換結果から移行前の5.4プロジェクトを回収したい | 移行時に保存した原本を取り出し、移行前のファイルを復元できる。 |
+| [RhythmCandidate](generation.md#rhythmcandidate) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | ドラムの変更前後と照合結果を確認したい | 原本、変更したCore、検査結果、照合済み候補を得る。 |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | 外部Providerにリズムの範囲と音色を伝えたい | 元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。 |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | ドラムのクリップ、小節、キットと音色を指定したい | トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。 |
+| [RhythmHit](generation.md#rhythmhit) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProvider](generation.md#rhythmprovider) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | あるtickで表情カーブが指している値を読みたい | 対応するレーンを保存された補間規則で評価し、演奏先へ適用する前の値を得られる。 |
 | [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |

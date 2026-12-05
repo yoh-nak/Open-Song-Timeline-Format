@@ -54,6 +54,7 @@ Track generation inputs, candidates and adoption
 | [generate_bass](#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
+| [generate_rhythm](#generate_rhythm) | Generate a one-bar beat for the selected Drum Kit | Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes. |
 | [GenerationCancellationReply](#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -102,6 +103,7 @@ Track generation inputs, candidates and adoption
 | [materialize_bass_candidate](#materialize_bass_candidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
+| [materialize_rhythm_candidate](#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -115,6 +117,14 @@ Track generation inputs, candidates and adoption
 | [read_generation_provider_submission](#read_generation_provider_submission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
 | [respond_generation_provider_job](#respond_generation_provider_job) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [RhythmCandidate](#rhythmcandidate) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmCoreOutput](#rhythmcoreoutput) | Inspect the drum score before and after applying the verified candidate | Get the original, updated Core, inspection result and verified candidate. |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | Supply rhythm scope and sounds to an external provider | Supply the original Score identity, timeline position, kit ID and authorized slot IDs. |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | Choose the drum Clip, bar, kit and slots | Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position. |
+| [RhythmHit](#rhythmhit) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProvider](#rhythmprovider) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProviderResult](#rhythmproviderresult) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
 | [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
 | [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [validate_generation_candidate](#validate_generation_candidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
@@ -1148,7 +1158,29 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Returns** `MelodyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_rhythm
+
+[JA](../../../../ja/sdk/reference/python/generation.md#generate_rhythm) · [ES](../../../../es/sdk/reference/python/generation.md#generate_rhythm) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_rhythm)
+
+**When to use**　Generate a one-bar beat for the selected Drum Kit.
+
+**What you get**　Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose a one-bar Rhythm for three explicit Drum Kit slots.
+
+~~~python
+generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length: int, provider: RhythmProvider | None=None) -> RhythmCandidate
+~~~
+
+**Call** `generate_rhythm(source, request, max_byte_length, provider)`
+
+**Returns** `RhythmCandidate`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [Operation contract](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-rhythm.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2366,7 +2398,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Returns** `MelodyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_rhythm_candidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_rhythm_candidate)
+
+**When to use**　Verify the beat candidate and apply it to the selected Clip.
+
+**What you get**　Check the original Core and get a separate Core with slot Notes added only to the chosen Clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Verify the Rhythm candidate and return a separate Core with its selected Clip edited.
+
+~~~python
+materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate, max_byte_length: int) -> RhythmCoreOutput
+~~~
+
+**Call** `materialize_rhythm_candidate(source, request, candidate, max_byte_length)`
+
+**Returns** `RhythmCoreOutput`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [Operation contract](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2682,6 +2736,216 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 **Returns** `GenerationProviderCheckpoint`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2483) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+
+## RhythmCandidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmcandidate) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcandidate)
+
+**When to use**　Preview the drum timing and sound slots before applying.
+
+**What you get**　Read the candidate onset, duration and Sound Slot ID.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `request_id: str` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: tuple[RhythmGeneratedNote, ...]` | — |
+
+**Used by** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+
+## RhythmCoreOutput
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmcoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcoreoutput)
+
+**When to use**　Inspect the drum score before and after applying the verified candidate.
+
+**What you get**　Get the original, updated Core, inspection result and verified candidate.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmCoreOutput
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: RhythmCandidate` | — |
+
+**Used by** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+
+## RhythmGeneratedNote
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmgeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgeneratednote)
+
+**When to use**　Preview the drum timing and sound slots before applying.
+
+**What you get**　Read the candidate onset, duration and Sound Slot ID.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmGeneratedNote
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `sound_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | Convert job identification information into a dictionary that is easily compatible with other materials. |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+
+## RhythmGenerationContext
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationcontext)
+
+**When to use**　Supply rhythm scope and sounds to an external provider.
+
+**What you get**　Supply the original Score identity, timeline position, kit ID and authorized slot IDs.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `kit_id: str` | — |
+| `slot_ids: tuple[str, str, str]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
+
+## RhythmGenerationRequest
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationrequest)
+
+**When to use**　Choose the drum Clip, bar, kit and slots.
+
+**What you get**　Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `kit_id: str` | — |
+| `kick_slot_id: str` | — |
+| `snare_slot_id: str` | — |
+| `hat_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Used by** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L15)
+
+## RhythmHit
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmhit) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmhit) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmhit)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Select one eighth-note step and a slot index within the three role assignments.
+
+~~~python
+RhythmHit
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `step: int` | — |
+| `slot_index: int` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+
+## RhythmProvider
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmprovider) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmprovider)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
+~~~
+
+**Used by** [generate_rhythm](generation.md#generate_rhythm)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+
+## RhythmProviderResult
+
+[JA](../../../../ja/sdk/reference/python/generation.md#rhythmproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmproviderresult)
+
+**When to use**　Choose the Drum Kit hits in another generator.
+
+**What you get**　Return an eighth-note position and slot index for each hit.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+RhythmProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `hits: tuple[RhythmHit, ...]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
 
 ## save_generation_provider_checkpoint
 

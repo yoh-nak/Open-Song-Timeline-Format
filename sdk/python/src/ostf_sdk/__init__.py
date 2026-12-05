@@ -384,6 +384,14 @@ __all__.extend((
     "BassCandidate", "BassCoreOutput", "BassGeneratedNote", "BassGenerationContext", "BassGenerationRequest",
     "BassProvider", "BassProviderResult", "generate_bass", "materialize_bass_candidate",
 ))
+from ._rhythm_generation import (
+    RhythmCandidate, RhythmCoreOutput, RhythmGeneratedNote, RhythmGenerationContext, RhythmGenerationRequest,
+    RhythmHit, RhythmProvider, RhythmProviderResult, generate_rhythm, materialize_rhythm_candidate,
+)
+__all__.extend((
+    "RhythmCandidate", "RhythmCoreOutput", "RhythmGeneratedNote", "RhythmGenerationContext", "RhythmGenerationRequest",
+    "RhythmHit", "RhythmProvider", "RhythmProviderResult", "generate_rhythm", "materialize_rhythm_candidate",
+))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]

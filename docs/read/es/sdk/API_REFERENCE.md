@@ -105,6 +105,14 @@ Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico va
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Temporización y entrada del bajo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-bass-generator)
 
+<a id="generate-a-drum-pattern-in-an-existing-clip"></a>
+
+## Generar un patrón de batería en un clip existente
+
+Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás de 4/4. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio puede devolver hasta 24 pares distintos de posición de corchea (0–7) e índice de ranura (0–2). Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
+
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Patrón y entrada de ritmo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

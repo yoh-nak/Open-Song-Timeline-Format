@@ -119,7 +119,9 @@ sd   ·   ·   ×   ·   ·   ·   ×   ·
 hh   ×   ×   ×   ×   ×   ×   ×   ×
 ```
 
-Ambos SDK leyeron los 12 eventos del ejemplo preparado a mano, incluidos los simultáneos. El validador de Core aceptó la entrada y la salida. El generador podrá reutilizar los controles de identidad y alcance y verificar pertenencia al kit, subdivisiones exactas y duplicados. El esquema actual admite estos eventos. Quedan pendientes la ejecución y la incorporación de candidatos. Coste medio. [Entrada Core de ritmo](../examples/sdk/rhythm-clip.ostf)
+Ambos SDK leyeron los 12 eventos del ejemplo preparado a mano, incluidos los simultáneos. El validador de Core aceptó la entrada y la salida. El generador reutiliza los controles de identidad y alcance y verifica pertenencia al kit, subdivisiones exactas y duplicados. El esquema actual admite estos eventos. Coste medio. [Entrada Core de ritmo](../examples/sdk/rhythm-clip.ostf)
+
+TypeScript/JavaScript y Python ya implementan este ritmo. Sus proveedores integrados producen los mismos 12 eventos y los mismos bytes. Los proveedores propios pueden elegir posiciones y ranuras de la cuadrícula.
 
 ## Propuesta para la vista general
 

@@ -38,6 +38,7 @@
 | [generateBass](#generatebass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generateHarmony](#generateharmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generateMelody](#generatemelody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generateRhythm](#generaterhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 生成の失敗や候補の問題を画面に表示したい | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 生成交換で参照されたプロジェクト資料を確認したい | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
 | [GenerationProviderJob](#generationproviderjob) | クライアントまたは生成サービスでジョブを追跡したい | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
@@ -66,6 +67,7 @@
 | [materializeBassCandidate](#materializebasscandidate) | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materializeMelodyCandidate](#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
+| [materializeRhythmCandidate](#materializerhythmcandidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyGeneratedNote](#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyGenerationContext](#melodygenerationcontext) | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 |
@@ -77,6 +79,13 @@
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
 | [respondGenerationProviderJob](#respondgenerationproviderjob) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [RhythmCandidate](#rhythmcandidate) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | 外部Providerにリズムの範囲と音色を伝えたい | 元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。 |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | ドラムのクリップ、小節、キットと音色を指定したい | トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。 |
+| [RhythmHit](#rhythmhit) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProvider](#rhythmprovider) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProviderResult](#rhythmproviderresult) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
 | [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
 | [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
 | [validateGenerationCandidate](#validategenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
@@ -703,7 +712,27 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<MelodyCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L215) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L13)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L232) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L13)
+
+## generateRhythm
+
+**使う場面 / When to use**　選んだドラムキットで1小節のビートを作りたい。
+
+**得られるもの / Outcome**　キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Propose a one-bar Rhythm for three explicit Drum Kit slots.
+
+~~~typescript
+generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLength: number, provider?: RhythmProvider): Promise<RhythmCandidate>
+~~~
+
+**呼び出し方 / Call** `await generateRhythm(source, request, maxByteLength, provider)`
+
+**戻り値 / Returns** `Promise<RhythmCandidate>`
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L127) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L10)
 
 ## GenerationCandidateDiagnostic
 
@@ -1310,7 +1339,27 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L224) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L21)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L241) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializeRhythmCandidate
+
+**使う場面 / When to use**　ビート候補を照合し指定クリップに反映したい。
+
+**得られるもの / Outcome**　元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Verify the Rhythm candidate and return a separate Core with its selected Clip edited.
+
+~~~typescript
+materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest, candidate: RhythmCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>
+~~~
+
+**呼び出し方 / Call** `await materializeRhythmCandidate(source, request, candidate, maxByteLength)`
+
+**戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L137) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## MelodyCandidate
 
@@ -1335,7 +1384,7 @@ MelodyCandidate
 
 **この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L46)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L49)
 
 ## MelodyGeneratedNote
 
@@ -1359,7 +1408,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L37)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyGenerationContext
 
@@ -1385,7 +1434,7 @@ MelodyGenerationContext
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L18)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L21)
 
 ## MelodyGenerationRequest
 
@@ -1413,7 +1462,7 @@ MelodyGenerationRequest
 
 **この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L8)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L9)
 
 ## MelodyProvider
 
@@ -1429,7 +1478,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **この型を使う操作 / Used by** [generateMelody](generation.md#generatemelody)
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L35)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L38)
 
 ## MelodyProviderResult
 
@@ -1451,7 +1500,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | One index into chordPitches per beat. |
 
-[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L28)
+[宣言 / Source](../../../sdk/typescript/src/melody-generation.ts#L31)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1550,6 +1599,168 @@ restoreGenerationProviderCheckpoint(serviceNamespace: string, source: Uint8Array
 **戻り値 / Returns** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
 [宣言 / Source](../../../sdk/typescript/src/generation_exchange.ts#L2104) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
+
+## RhythmCandidate
+
+**使う場面 / When to use**　適用前にドラムの位置と音色を確認したい。
+
+**得られるもの / Outcome**　生成候補の開始・長さ・Sound Slot IDを確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+RhythmCandidate
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `requestId: string` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: readonly RhythmGeneratedNote[]` | — |
+
+**この型を使う操作 / Used by** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L48)
+
+## RhythmGeneratedNote
+
+**使う場面 / When to use**　適用前にドラムの位置と音色を確認したい。
+
+**得られるもの / Outcome**　生成候補の開始・長さ・Sound Slot IDを確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+RhythmGeneratedNote
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `soundSlotId: string` | — |
+| `velocity?: number` | — |
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L40)
+
+## RhythmGenerationContext
+
+**使う場面 / When to use**　外部Providerにリズムの範囲と音色を伝えたい。
+
+**得られるもの / Outcome**　元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+RhythmGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `kitId: string` | — |
+| `slotIds: readonly [string, string, string]` | Kick, snare, closed hat in this order. |
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L14)
+
+## RhythmGenerationRequest
+
+**使う場面 / When to use**　ドラムのクリップ、小節、キットと音色を指定したい。
+
+**得られるもの / Outcome**　トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+RhythmGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `kitId: string` | — |
+| `kickSlotId: string` | — |
+| `snareSlotId: string` | — |
+| `hatSlotId: string` | — |
+
+**この型を使う操作 / Used by** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L7)
+
+## RhythmHit
+
+**使う場面 / When to use**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの / Outcome**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Select one eighth-note step and a slot index within the three role assignments.
+
+~~~typescript
+RhythmHit
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `step: number` | Eighth-note position, from zero through seven. |
+| `slotIndex: number` | — |
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L26)
+
+## RhythmProvider
+
+**使う場面 / When to use**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの / Outcome**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult | Promise<RhythmProviderResult>
+~~~
+
+**この型を使う操作 / Used by** [generateRhythm](generation.md#generaterhythm)
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L38)
+
+## RhythmProviderResult
+
+**使う場面 / When to use**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの / Outcome**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~typescript
+RhythmProviderResult
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `hits: readonly RhythmHit[]` | — |
+
+[宣言 / Source](../../../sdk/typescript/src/rhythm-generation.ts#L32)
 
 ## saveGenerationProviderCheckpoint
 

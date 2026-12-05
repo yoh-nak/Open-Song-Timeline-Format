@@ -119,7 +119,9 @@ sd   ·   ·   ×   ·   ·   ·   ×   ·
 hh   ×   ×   ×   ×   ×   ×   ×   ×
 ```
 
-两个 SDK 都读出了手工样例的全部 12 个事件，包括同时开始的音符。Core Validator 接受了输入和输出。生成器将复用标识和范围检查，并验证鼓组成员、精确细分及重复触发。当前 Core 结构即可保存这些事件。Provider 执行及应用仍待实现，两个 SDK 和共享测试的成本为中等。 [节奏 Core 输入](../examples/sdk/rhythm-clip.ostf)
+两个 SDK 都读出了手工样例的全部 12 个事件，包括同时开始的音符。Core Validator 接受了输入和输出。生成器复用标识和范围检查，并验证鼓组成员、精确细分及重复触发。当前 Core 结构即可保存这些事件。两个 SDK 和共享测试的成本为中等。 [节奏 Core 输入](../examples/sdk/rhythm-clip.ostf)
+
+TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内置 Provider 生成相同的 12 个 Core 事件，结果逐字节一致。自定义 Provider 可在同一网格选择位置与槽位。
 
 ## 概览展示建议
 

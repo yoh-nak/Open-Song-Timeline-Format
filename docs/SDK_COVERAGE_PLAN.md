@@ -54,7 +54,7 @@ Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routi
 
 The `offline-bass` offer generates and materializes three Notes in one empty melodic Clip of standalone Core 6.0. Both SDKs verify the written root and fifth and share the 480 PPQ output fixture. A caller-supplied provider can choose from those pitches across the same three slots. [Bass API and runnable examples](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
 
-The first Rhythm Generator design uses an explicit Drum Kit and authored Sound Slot IDs. Both SDKs read the twelve authored Score events, including simultaneous hits on different slots. The provider and candidate adoption are planned. [Rhythm grid and Core sample](MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
+The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
 
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 

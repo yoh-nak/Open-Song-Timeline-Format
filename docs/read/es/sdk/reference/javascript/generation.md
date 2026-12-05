@@ -35,6 +35,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [generateBass](#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
+| [generateRhythm](#generaterhythm) | Generar un compás de ritmo para el kit seleccionado | Indica las ranuras de bombo, caja y charles y recibe notas candidatas. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [initializeDraftAdoption](#initializedraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
@@ -54,6 +55,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [materializeBassCandidate](#materializebasscandidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materializeMelodyCandidate](#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [materializeRhythmCandidate](#materializerhythmcandidate) | Verificar el ritmo candidato y aplicarlo al clip seleccionado | Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [readDraftAdoption](#readdraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
@@ -519,7 +521,27 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **Devuelve** `Promise<MelodyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L13)
+
+## generateRhythm
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#generaterhythm) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generaterhythm) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generaterhythm)
+
+**Cuándo usarla**　Generar un compás de ritmo para el kit seleccionado.
+
+**Qué se obtiene**　Indica las ranuras de bombo, caja y charles y recibe notas candidatas.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone un compás de ritmo para tres ranuras explícitas del kit.
+
+~~~js
+await generateRhythm(source, request, maxByteLength, provider)
+~~~
+
+**Devuelve** `Promise<RhythmCandidate>`
+
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L127) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L10)
 
 ## GenerationSubmissionLedger
 
@@ -911,7 +933,27 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L241) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializeRhythmCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#materializerhythmcandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#materializerhythmcandidate) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#materializerhythmcandidate)
+
+**Cuándo usarla**　Verificar el ritmo candidato y aplicarlo al clip seleccionado.
+
+**Qué se obtiene**　Verifica el Core original y recibe otro Core con notas de ranura añadidas solo al clip elegido.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica el candidato de ritmo y devuelve un Core separado con el clip seleccionado editado.
+
+~~~js
+await materializeRhythmCandidate(source, request, candidate, maxByteLength)
+~~~
+
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
+
+[Declaración](../../../../../../sdk/typescript/src/rhythm-generation.ts#L137) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## projectOstfpMusicalSnapshot
 

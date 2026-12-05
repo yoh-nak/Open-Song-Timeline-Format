@@ -43,6 +43,7 @@
 | [generateBass](#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generateRhythm](#generaterhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
 | [GenerationProviderJob](#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
@@ -71,6 +72,7 @@
 | [materializeBassCandidate](#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [materializeRhythmCandidate](#materializerhythmcandidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyGeneratedNote](#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyGenerationContext](#melodygenerationcontext) | 我想让生成器读取源身份和允许的音高 | 获得位置、三个允许的音高、PPQ 和源 Core 身份。 |
@@ -82,6 +84,13 @@
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
 | [respondGenerationProviderJob](#respondgenerationproviderjob) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [restoreGenerationProviderCheckpoint](#restoregenerationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [RhythmCandidate](#rhythmcandidate) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | 向外部 Provider 提供节奏选区和音色槽位 | 传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。 |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | 选择鼓点片段、小节、鼓组与槽位 | 传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。 |
+| [RhythmHit](#rhythmhit) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProvider](#rhythmprovider) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProviderResult](#rhythmproviderresult) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
 | [saveGenerationProviderCheckpoint](#savegenerationprovidercheckpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
 | [validateBaselineActiveGenerationContext](#validatebaselineactivegenerationcontext) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [validateGenerationCandidate](#validategenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
@@ -768,7 +777,29 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L232) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L13)
+
+## generateRhythm
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generaterhythm) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generaterhythm) · [ES](../../../../es/sdk/reference/typescript/generation.md#generaterhythm)
+
+**使用场景**　用选定鼓组生成一小节节奏。
+
+**可以获得什么**　指定底鼓、军鼓和镲片槽位并获得候选音符。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+使用鼓组内明确指定的三个槽位提议一小节节奏。
+
+~~~typescript
+generateRhythm(source: Uint8Array, request: RhythmGenerationRequest, maxByteLength: number, provider?: RhythmProvider): Promise<RhythmCandidate>
+~~~
+
+**调用方式** `await generateRhythm(source, request, maxByteLength, provider)`
+
+**返回值** `Promise<RhythmCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L127) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L10)
 
 ## GenerationCandidateDiagnostic
 
@@ -1431,7 +1462,29 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L241) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L21)
+
+## materializeRhythmCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializerhythmcandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializerhythmcandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializerhythmcandidate)
+
+**使用场景**　核对节奏候选并应用于选定片段。
+
+**可以获得什么**　核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+核对节奏候选，并返回已编辑选定片段的独立 Core。
+
+~~~typescript
+materializeRhythmCandidate(source: Uint8Array, request: RhythmGenerationRequest, candidate: RhythmCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>
+~~~
+
+**调用方式** `await materializeRhythmCandidate(source, request, candidate, maxByteLength)`
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: RhythmCandidate; }>>`
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L137) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.mjs#L11)
 
 ## MelodyCandidate
 
@@ -1458,7 +1511,7 @@ MelodyCandidate
 
 **使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L49)
 
 ## MelodyGeneratedNote
 
@@ -1484,7 +1537,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
 
 ## MelodyGenerationContext
 
@@ -1512,7 +1565,7 @@ MelodyGenerationContext
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
 ## MelodyGenerationRequest
 
@@ -1542,7 +1595,7 @@ MelodyGenerationRequest
 
 **使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L9)
 
 ## MelodyProvider
 
@@ -1560,7 +1613,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **使用的** [generateMelody](generation.md#generatemelody)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L38)
 
 ## MelodyProviderResult
 
@@ -1584,7 +1637,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | 每拍对应一个 chordPitches 索引。 |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L31)
 
 ## projectOstfpMusicalSnapshot
 
@@ -1693,6 +1746,182 @@ restoreGenerationProviderCheckpoint(serviceNamespace: string, source: Uint8Array
 **返回值** `Promise<Readonly<{ ledger: GenerationSubmissionLedger; jobs: readonly Readonly<{ requester: string; requestPath: string; submit: Readonly<{ original: ByteSequence; requestBytes: ByteSequence; ... 5 more ...; resourceBindings: readonly (Readonly<...> | ... 1 more ... | Readonly<...>)[]; }>; history: Readonly<...>; }>...`
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2104) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai.mjs#L108)
+
+## RhythmCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmcandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmcandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmcandidate)
+
+**使用场景**　应用前预览鼓点位置和音色槽位。
+
+**可以获得什么**　查看候选音符的起点、时长和 Sound Slot ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+RhythmCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `requestId: string` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: readonly RhythmGeneratedNote[]` | — |
+
+**使用的** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L48)
+
+## RhythmGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmgeneratednote) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgeneratednote)
+
+**使用场景**　应用前预览鼓点位置和音色槽位。
+
+**可以获得什么**　查看候选音符的起点、时长和 Sound Slot ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+RhythmGeneratedNote
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `soundSlotId: string` | — |
+| `velocity?: number` | — |
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L40)
+
+## RhythmGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmgenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgenerationcontext)
+
+**使用场景**　向外部 Provider 提供节奏选区和音色槽位。
+
+**可以获得什么**　传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+RhythmGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `kitId: string` | — |
+| `slotIds: readonly [string, string, string]` | 依次为底鼓、军鼓和闭镲。 |
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L14)
+
+## RhythmGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmgenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmgenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmgenerationrequest)
+
+**使用场景**　选择鼓点片段、小节、鼓组与槽位。
+
+**可以获得什么**　传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+RhythmGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `kitId: string` | — |
+| `kickSlotId: string` | — |
+| `snareSlotId: string` | — |
+| `hatSlotId: string` | — |
+
+**使用的** [generateRhythm](generation.md#generaterhythm) · [materializeRhythmCandidate](generation.md#materializerhythmcandidate)
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L7)
+
+## RhythmHit
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmhit) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmhit) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmhit)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+选择一个八分音符位置与三个角色中的槽位索引。
+
+~~~typescript
+RhythmHit
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `step: number` | 八分音符位置，取值为 0 至 7。 |
+| `slotIndex: number` | — |
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L26)
+
+## RhythmProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmprovider) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmprovider)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+type RhythmProvider = (context: RhythmGenerationContext) => RhythmProviderResult | Promise<RhythmProviderResult>
+~~~
+
+**使用的** [generateRhythm](generation.md#generaterhythm)
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L38)
+
+## RhythmProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#rhythmproviderresult) · [JA](../../../../ja/sdk/reference/typescript/generation.md#rhythmproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#rhythmproviderresult)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+RhythmProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `hits: readonly RhythmHit[]` | — |
+
+[声明](../../../../../../sdk/typescript/src/rhythm-generation.ts#L32)
 
 ## saveGenerationProviderCheckpoint
 

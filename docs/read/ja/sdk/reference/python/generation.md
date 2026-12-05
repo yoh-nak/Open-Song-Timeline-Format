@@ -55,6 +55,7 @@
 | [generate_bass](#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
+| [generate_rhythm](#generate_rhythm) | 選んだドラムキットで1小節のビートを作りたい | キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。 | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい。 | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -103,6 +104,7 @@
 | [materialize_bass_candidate](#materialize_bass_candidate) | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
+| [materialize_rhythm_candidate](#materialize_rhythm_candidate) | ビート候補を照合し指定クリップに反映したい | 元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。 |
 | [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
 | [MelodyCoreOutput](#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
 | [MelodyGeneratedNote](#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -116,6 +118,14 @@
 | [read_generation_provider_submission](#read_generation_provider_submission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
 | [respond_generation_provider_job](#respond_generation_provider_job) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
+| [RhythmCandidate](#rhythmcandidate) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmCoreOutput](#rhythmcoreoutput) | ドラムの変更前後と照合結果を確認したい | 原本、変更したCore、検査結果、照合済み候補を得る。 |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | 適用前にドラムの位置と音色を確認したい | 生成候補の開始・長さ・Sound Slot IDを確認できる。 |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | 外部Providerにリズムの範囲と音色を伝えたい | 元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。 |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | ドラムのクリップ、小節、キットと音色を指定したい | トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。 |
+| [RhythmHit](#rhythmhit) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProvider](#rhythmprovider) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
+| [RhythmProviderResult](#rhythmproviderresult) | 別の生成器でキットの発音位置を選びたい | 各発音の八分音符位置とスロットのインデックスを返す。 |
 | [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | 生成サービスの停止後に受付状態やジョブを引き継ぎたい。 | チェックポイントを保存し、再開時にサービスの記録を復元できる。 |
 | [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい。 | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
 | [validate_generation_candidate](#validate_generation_candidate) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
@@ -1149,7 +1159,29 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値** `MelodyCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_rhythm
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_rhythm) · [ES](../../../../es/sdk/reference/python/generation.md#generate_rhythm) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_rhythm)
+
+**使う場面**　選んだドラムキットで1小節のビートを作りたい。
+
+**得られるもの**　キック・スネア・ハイハットのSound Slotを指定してノート候補を得る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+明示した3つのキット内スロットで1小節のリズムを提案します。
+
+~~~python
+generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length: int, provider: RhythmProvider | None=None) -> RhythmCandidate
+~~~
+
+**呼び出し方** `generate_rhythm(source, request, max_byte_length, provider)`
+
+**戻り値** `RhythmCandidate`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [操作の契約](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-rhythm.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2367,7 +2399,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値** `MelodyCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.py#L24)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_rhythm_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_rhythm_candidate)
+
+**使う場面**　ビート候補を照合し指定クリップに反映したい。
+
+**得られるもの**　元Coreを照合し、指定クリップにスロットを参照するノートを追加した別のCoreを得る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+リズム候補を照合し、選択したクリップを編集した別のCoreを返します。
+
+~~~python
+materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate, max_byte_length: int) -> RhythmCoreOutput
+~~~
+
+**呼び出し方** `materialize_rhythm_candidate(source, request, candidate, max_byte_length)`
+
+**戻り値** `RhythmCoreOutput`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [操作の契約](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2683,6 +2737,216 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 **戻り値** `GenerationProviderCheckpoint`
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2483) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+
+## RhythmCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcandidate) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcandidate)
+
+**使う場面**　適用前にドラムの位置と音色を確認したい。
+
+**得られるもの**　生成候補の開始・長さ・Sound Slot IDを確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmCandidate
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `request_id: str` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: tuple[RhythmGeneratedNote, ...]` | — |
+
+**この型を使う操作** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+
+## RhythmCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmcoreoutput)
+
+**使う場面**　ドラムの変更前後と照合結果を確認したい。
+
+**得られるもの**　原本、変更したCore、検査結果、照合済み候補を得る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmCoreOutput
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: RhythmCandidate` | — |
+
+**この型を使う操作** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+
+## RhythmGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgeneratednote)
+
+**使う場面**　適用前にドラムの位置と音色を確認したい。
+
+**得られるもの**　生成候補の開始・長さ・Sound Slot IDを確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmGeneratedNote
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `sound_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+
+## RhythmGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationcontext)
+
+**使う場面**　外部Providerにリズムの範囲と音色を伝えたい。
+
+**得られるもの**　元スコアの識別、時間位置、キットID、許可されたスロットIDを渡す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmGenerationContext
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `kit_id: str` | — |
+| `slot_ids: tuple[str, str, str]` | — |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
+
+## RhythmGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmgenerationrequest)
+
+**使う場面**　ドラムのクリップ、小節、キットと音色を指定したい。
+
+**得られるもの**　トラックとクリップ、キットID、3つのSound Slot ID、開始位置を渡す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmGenerationRequest
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `kit_id: str` | — |
+| `kick_slot_id: str` | — |
+| `snare_slot_id: str` | — |
+| `hat_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**この型を使う操作** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L15)
+
+## RhythmHit
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmhit) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmhit) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmhit)
+
+**使う場面**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+八分音符位置と、指定された3つの役割からスロット番号を選びます。
+
+~~~python
+RhythmHit
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `step: int` | — |
+| `slot_index: int` | — |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+
+## RhythmProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmprovider) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmprovider)
+
+**使う場面**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
+~~~
+
+**この型を使う操作** [generate_rhythm](generation.md#generate_rhythm)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+
+## RhythmProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#rhythmproviderresult)
+
+**使う場面**　別の生成器でキットの発音位置を選びたい。
+
+**得られるもの**　各発音の八分音符位置とスロットのインデックスを返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~python
+RhythmProviderResult
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `hits: tuple[RhythmHit, ...]` | — |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
 
 ## save_generation_provider_checkpoint
 

@@ -1,0 +1,10 @@
+{
+  "score": "examples/sdk/rhythm-clip.ostf",
+  "request": {"id": "backbeat", "trackId": "drums", "clipId": "beat-clip", "startTick": 1920, "kitId": "studio-kit", "kickSlotId": "bd", "snareSlotId": "sd", "hatSlotId": "hh"},
+  "sourceStarts": [1920, 1920, 2160, 2400, 2400, 2640, 2880, 2880, 3120, 3360, 3360, 3600],
+  "slotIds": ["bd", "hh", "hh", "sd", "hh", "hh", "bd", "hh", "hh", "sd", "hh", "hh"],
+  "duration": 120,
+  "materializedCore": {"byteLength": 1919, "sha256": "a5e809d1d0ce33aea981b0567a10d740510372e89ea3a310a62b62e76f34a5db"},
+  "provider": {"engineId": "org.example.rhythm", "engineVersion": "1", "hits": [{"step": 6, "slotIndex": 1}, {"step": 0, "slotIndex": 2}, {"step": 0, "slotIndex": 0}]},
+  "providerSlots": ["bd", "hh", "sd"]
+}

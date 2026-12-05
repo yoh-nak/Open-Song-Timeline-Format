@@ -13,6 +13,7 @@ from ostf_sdk import (ArtifactIdentity, BassGenerationRequest, BassProviderResul
                       generate_bass, generate_melody, inspect_implementation_profile, materialize_bass_candidate, materialize_harmony_candidate,
                       materialize_melody_candidate, materialize_ostfp_harmony_candidate,
                       materialize_ostfp_melody_candidate, open_project,
+                      RhythmGenerationRequest, RhythmHit, RhythmProviderResult, generate_rhythm, materialize_rhythm_candidate,
                       package_score, read_core_note_window)
 
 
@@ -24,6 +25,67 @@ MELODY = json.loads((ROOT / "sdk/fixtures/melody-generation.json").read_bytes())
 MELODY_SOURCE = (ROOT / MELODY["score"]).read_bytes()
 BASS = json.loads((ROOT / "sdk/fixtures/bass-generation.json").read_bytes())
 BASS_SOURCE = (ROOT / BASS["score"]).read_bytes()
+RHYTHM = json.loads((ROOT / "sdk/fixtures/rhythm-generation.json").read_bytes())
+RHYTHM_SOURCE = (ROOT / RHYTHM["score"]).read_bytes()
+
+
+class RhythmGenerationTests(unittest.TestCase):
+    def setUp(self):
+        value = RHYTHM["request"]
+        self.request = RhythmGenerationRequest(
+            value["id"], value["trackId"], value["clipId"], value["startTick"],
+            value["kitId"], value["kickSlotId"], value["snareSlotId"], value["hatSlotId"],
+        )
+
+    def test_exact_core_with_simultaneous_sound_slots(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-rhythm")
+        self.assertEqual(claim["actions"], ("generate",))
+        proposal = generate_rhythm(RHYTHM_SOURCE, self.request, CAP)
+        self.assertEqual(proposal.context.slot_ids, ("bd", "sd", "hh"))
+        self.assertEqual([note.sound_slot_id for note in proposal.notes], RHYTHM["slotIds"])
+        output = materialize_rhythm_candidate(RHYTHM_SOURCE, self.request, proposal, CAP)
+        expected = RHYTHM["materializedCore"]
+        self.assertEqual(output.output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        self.assertEqual(output.original.copy_bytes(), RHYTHM_SOURCE)
+        rows = read_core_note_window(output.output.copy_bytes(), 1920, 3840, CAP, 100,
+                                     track_id="drums", clip_id="beat-clip")
+        self.assertEqual([row.start_tick for row in rows], RHYTHM["sourceStarts"])
+        self.assertEqual([row.sound_slot_id for row in rows], RHYTHM["slotIds"])
+        self.assertTrue(all(row.pitch is None and row.end_tick - row.start_tick == RHYTHM["duration"] for row in rows))
+
+    def test_provider_validation_kit_membership_and_protection(self):
+        value = RHYTHM["provider"]
+        request = replace(self.request, velocity=77)
+        supplied = RhythmProviderResult(value["engineId"], value["engineVersion"],
+                                         tuple(RhythmHit(hit["step"], hit["slotIndex"]) for hit in value["hits"]))
+        candidate = generate_rhythm(RHYTHM_SOURCE, request, CAP, lambda context: supplied)
+        self.assertEqual([note.sound_slot_id for note in candidate.notes], RHYTHM["providerSlots"])
+        self.assertTrue(all(note.velocity == 77 for note in candidate.notes))
+        materialize_rhythm_candidate(RHYTHM_SOURCE, request, candidate, CAP)
+        altered = replace(candidate, notes=(replace(candidate.notes[0], sound_slot_id="ride"), *candidate.notes[1:]))
+        odd_grid = json.loads(RHYTHM_SOURCE)
+        odd_grid["ppq"] = 479
+        odd_grid["tracks"][0]["clips"][0]["start"] = 0
+        duplicate_kit = json.loads(RHYTHM_SOURCE)
+        duplicate_kit["drumKits"].append(duplicate_kit["drumKits"][0])
+        for invoke, args, code in (
+            (materialize_rhythm_candidate, (RHYTHM_SOURCE, request, altered, CAP), "SDK.INVALID_STRUCTURE"),
+            (materialize_rhythm_candidate, (RHYTHM_SOURCE + b" ", request, candidate, CAP), "SDK.STALE_ARTIFACT"),
+            (generate_rhythm, (RHYTHM_SOURCE, replace(request, hat_slot_id="ride"), CAP), "SDK.UNRESOLVED_RESOURCE"),
+            (generate_rhythm, (RHYTHM_SOURCE, replace(request, kit_id="jazz-kit"), CAP), "SDK.UNRESOLVED_RESOURCE"),
+            (generate_rhythm, (RHYTHM_SOURCE, replace(request, hat_slot_id="bd"), CAP), "SDK.INVALID_ARGUMENT"),
+            (generate_rhythm, (json.dumps(odd_grid).encode(), replace(request, start_tick=0), CAP), "SDK.UNSUPPORTED_FORMAT"),
+            (generate_rhythm, (json.dumps(duplicate_kit).encode(), request, CAP), "SDK.INVALID_STRUCTURE"),
+            (generate_rhythm, (RHYTHM_SOURCE, replace(request, protected_ranges=((3839, 3840),)), CAP), "SDK.UNSUPPORTED_FORMAT"),
+        ):
+            with self.assertRaises(SdkError) as error:
+                invoke(*args)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        for hits in ((), (RhythmHit(8, 2),), (RhythmHit(0, 0), RhythmHit(0, 0))):
+            with self.subTest(hits=hits), self.assertRaises(SdkError) as error:
+                generate_rhythm(RHYTHM_SOURCE, request, CAP, lambda context: replace(supplied, hits=hits))
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
 
 
 class BassGenerationTests(unittest.TestCase):

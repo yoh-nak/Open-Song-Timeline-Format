@@ -55,7 +55,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Discover tools and propose edits](tools.md) | 41 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
-| [Track generation inputs, candidates and adoption](generation.md) | 113 |
+| [Track generation inputs, candidates and adoption](generation.md) | 123 |
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
@@ -144,6 +144,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generate a one-bar beat for the selected Drum Kit | Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes. |
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
@@ -167,6 +168,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -238,6 +240,14 @@ You can find in the documents and interoperability contracts that the API deals 
 | [resolve_draft_velocity_owner_spans](tools.md#resolve_draft_velocity_owner_spans) | Split an edit selection by take or track owner. | Get the target notes and time intervals for each owner before editing. |
 | [resolve_draft_velocity_scope](tools.md#resolve_draft_velocity_scope) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
 | [resolve_draft_velocity_target_range](tools.md#resolve_draft_velocity_target_range) | Determine which notes can be edited in a track, take or selection. | Identify the target tick range and notes for a velocity proposal. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspect the drum score before and after applying the verified candidate | Get the original, updated Core, inspection result and verified candidate. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Supply rhythm scope and sounds to an external provider | Supply the original Score identity, timeline position, kit ID and authorized slot IDs. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Choose the drum Clip, bar, kit and slots | Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position. |
+| [RhythmHit](generation.md#rhythmhit) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProvider](generation.md#rhythmprovider) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
 | [ScoreProjection](migrate.md#scoreprojection) | Send only a project's score to another app. | Extract the current score and retain the original OSTFP separately. |
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
@@ -699,6 +709,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generate a one-bar beat for the selected Drum Kit | Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -753,6 +764,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -770,6 +782,14 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_generation_provider_submission](generation.md#read_generation_provider_submission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
 | [respond_generation_provider_job](generation.md#respond_generation_provider_job) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspect the drum score before and after applying the verified candidate | Get the original, updated Core, inspection result and verified candidate. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Supply rhythm scope and sounds to an external provider | Supply the original Score identity, timeline position, kit ID and authorized slot IDs. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Choose the drum Clip, bar, kit and slots | Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position. |
+| [RhythmHit](generation.md#rhythmhit) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProvider](generation.md#rhythmprovider) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [validate_generation_candidate](generation.md#validate_generation_candidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
@@ -1053,6 +1073,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
+| [generate_rhythm](generation.md#generate_rhythm) | Generate a one-bar beat for the selected Drum Kit | Specify the kick, snare and hi-hat Sound Slots and receive candidate Notes. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -1169,6 +1190,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
 | [MelodyCoreOutput](generation.md#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
 | [MelodyGeneratedNote](generation.md#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -1340,6 +1362,14 @@ You can find in the documents and interoperability contracts that the API deals 
 | [restore_efficient_blob_chunk](exchange.md#restore_efficient_blob_chunk) | Use a transferred chunk's payload as bytes. | Extract data from the received fragment for reconstruction. |
 | [restore_generation_provider_checkpoint](generation.md#restore_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |
 | [RestoredDraftMigrationSource](migrate.md#restoreddraftmigrationsource) | Recover the original 5.4 project from a migration result. | Extract the source retained during migration to restore the original file. |
+| [RhythmCandidate](generation.md#rhythmcandidate) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmCoreOutput](generation.md#rhythmcoreoutput) | Inspect the drum score before and after applying the verified candidate | Get the original, updated Core, inspection result and verified candidate. |
+| [RhythmGeneratedNote](generation.md#rhythmgeneratednote) | Preview the drum timing and sound slots before applying | Read the candidate onset, duration and Sound Slot ID. |
+| [RhythmGenerationContext](generation.md#rhythmgenerationcontext) | Supply rhythm scope and sounds to an external provider | Supply the original Score identity, timeline position, kit ID and authorized slot IDs. |
+| [RhythmGenerationRequest](generation.md#rhythmgenerationrequest) | Choose the drum Clip, bar, kit and slots | Supply the Track and Clip, kit ID, three Sound Slot IDs and the start position. |
+| [RhythmHit](generation.md#rhythmhit) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProvider](generation.md#rhythmprovider) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
+| [RhythmProviderResult](generation.md#rhythmproviderresult) | Choose the Drum Kit hits in another generator | Return an eighth-note position and slot index for each hit. |
 | [sample_expression_source_lane](audio.md#sample_expression_source_lane) | Read an expression lane at a score position. | Evaluate the supported lane with its saved interpolation rule before applying the value to its target. |
 | [save_efficient_checkpoint](exchange.md#save_efficient_checkpoint) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
 | [save_generation_provider_checkpoint](generation.md#save_generation_provider_checkpoint) | Resume a generation service after it stops. | Save a checkpoint and restore the service records from it on restart. |

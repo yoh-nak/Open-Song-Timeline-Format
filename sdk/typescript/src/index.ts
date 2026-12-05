@@ -15,6 +15,8 @@ export { generateMelody, materializeMelodyCandidate, type MelodyCandidate, type 
   type MelodyGenerationContext, type MelodyGenerationRequest, type MelodyProvider, type MelodyProviderResult } from "./melody-generation.js";
 export { generateBass, materializeBassCandidate, type BassCandidate, type BassGeneratedNote, type BassGenerationContext,
   type BassGenerationRequest, type BassProvider, type BassProviderResult } from "./bass-generation.js";
+export { generateRhythm, materializeRhythmCandidate, type RhythmCandidate, type RhythmGeneratedNote, type RhythmGenerationContext,
+  type RhythmGenerationRequest, type RhythmHit, type RhythmProvider, type RhythmProviderResult } from "./rhythm-generation.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

@@ -55,6 +55,7 @@
 | [generate_bass](#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
+| [generate_rhythm](#generate_rhythm) | 用选定鼓组生成一小节节奏 | 指定底鼓、军鼓和镲片槽位并获得候选音符。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -103,6 +104,7 @@
 | [materialize_bass_candidate](#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [materialize_rhythm_candidate](#materialize_rhythm_candidate) | 核对节奏候选并应用于选定片段 | 核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
 | [MelodyCoreOutput](#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
 | [MelodyGeneratedNote](#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -116,6 +118,14 @@
 | [read_generation_provider_submission](#read_generation_provider_submission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
 | [respond_generation_provider_job](#respond_generation_provider_job) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [restore_generation_provider_checkpoint](#restore_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
+| [RhythmCandidate](#rhythmcandidate) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmCoreOutput](#rhythmcoreoutput) | 查看鼓点变更前后与候选核对结果 | 获取原始输入、修改后的 Core、检查结果和已核对候选。 |
+| [RhythmGeneratedNote](#rhythmgeneratednote) | 应用前预览鼓点位置和音色槽位 | 查看候选音符的起点、时长和 Sound Slot ID。 |
+| [RhythmGenerationContext](#rhythmgenerationcontext) | 向外部 Provider 提供节奏选区和音色槽位 | 传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。 |
+| [RhythmGenerationRequest](#rhythmgenerationrequest) | 选择鼓点片段、小节、鼓组与槽位 | 传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。 |
+| [RhythmHit](#rhythmhit) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProvider](#rhythmprovider) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
+| [RhythmProviderResult](#rhythmproviderresult) | 使用另一个生成器选择鼓组击打位置 | 为每次击打返回八分音符位置和槽位索引。 |
 | [save_generation_provider_checkpoint](#save_generation_provider_checkpoint) | 生成服务中断后恢复受理状态和任务。 | 保存检查点，重启时恢复服务记录。 |
 | [validate_baseline_active_generation_context](#validate_baseline_active_generation_context) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [validate_generation_candidate](#validate_generation_candidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
@@ -1149,7 +1159,29 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L248) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+
+## generate_rhythm
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_rhythm) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_rhythm) · [ES](../../../../es/sdk/reference/python/generation.md#generate_rhythm)
+
+**使用场景**　用选定鼓组生成一小节节奏。
+
+**可以获得什么**　指定底鼓、军鼓和镲片槽位并获得候选音符。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+使用鼓组内明确指定的三个槽位提议一小节节奏。
+
+~~~python
+generate_rhythm(source: bytes, request: RhythmGenerationRequest, max_byte_length: int, provider: RhythmProvider | None=None) -> RhythmCandidate
+~~~
+
+**调用方式** `generate_rhythm(source, request, max_byte_length, provider)`
+
+**返回值** `RhythmCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L154) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2367,7 +2399,29 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L256) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+
+## materialize_rhythm_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_rhythm_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_rhythm_candidate)
+
+**使用场景**　核对节奏候选并应用于选定片段。
+
+**可以获得什么**　核对原始 Core，获得仅向目标片段添加槽位音符的独立 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+核对节奏候选，并返回已编辑选定片段的独立 Core。
+
+~~~python
+materialize_rhythm_candidate(source: bytes, request: RhythmGenerationRequest, candidate: RhythmCandidate, max_byte_length: int) -> RhythmCoreOutput
+~~~
+
+**调用方式** `materialize_rhythm_candidate(source, request, candidate, max_byte_length)`
+
+**返回值** `RhythmCoreOutput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L162) · [操作约定](../../API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-rhythm.py#L9)
 
 ## MelodyCandidate
 
@@ -2683,6 +2737,216 @@ restore_generation_provider_checkpoint(service_namespace: str, source: bytes | b
 **返回值** `GenerationProviderCheckpoint`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2483) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L150)
+
+## RhythmCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmcandidate) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcandidate)
+
+**使用场景**　应用前预览鼓点位置和音色槽位。
+
+**可以获得什么**　查看候选音符的起点、时长和 Sound Slot ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `request_id: str` | — |
+| `context: RhythmGenerationContext` | — |
+| `provider: RhythmProviderResult` | — |
+| `notes: tuple[RhythmGeneratedNote, ...]` | — |
+
+**使用的** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L73)
+
+## RhythmCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmcoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmcoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmcoreoutput)
+
+**使用场景**　查看鼓点变更前后与候选核对结果。
+
+**可以获得什么**　获取原始输入、修改后的 Core、检查结果和已核对候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmCoreOutput
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: RhythmCandidate` | — |
+
+**使用的** [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L81)
+
+## RhythmGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgeneratednote)
+
+**使用场景**　应用前预览鼓点位置和音色槽位。
+
+**可以获得什么**　查看候选音符的起点、时长和 Sound Slot ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmGeneratedNote
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `sound_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L58)
+
+## RhythmGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationcontext)
+
+**使用场景**　向外部 Provider 提供节奏选区和音色槽位。
+
+**可以获得什么**　传入原 Score 标识、时间位置、鼓组 ID 和允许的槽位 ID。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `kit_id: str` | — |
+| `slot_ids: tuple[str, str, str]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L29)
+
+## RhythmGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmgenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmgenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmgenerationrequest)
+
+**使用场景**　选择鼓点片段、小节、鼓组与槽位。
+
+**可以获得什么**　传入轨道、片段、鼓组 ID、三个 Sound Slot ID 和开始位置。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `kit_id: str` | — |
+| `kick_slot_id: str` | — |
+| `snare_slot_id: str` | — |
+| `hat_slot_id: str` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**使用的** [generate_rhythm](generation.md#generate_rhythm) · [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L15)
+
+## RhythmHit
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmhit) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmhit) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmhit)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+选择一个八分音符位置与三个角色中的槽位索引。
+
+~~~python
+RhythmHit
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `step: int` | — |
+| `slot_index: int` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L41)
+
+## RhythmProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmprovider) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmprovider)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmProvider = Callable[[RhythmGenerationContext], RhythmProviderResult]
+~~~
+
+**使用的** [generate_rhythm](generation.md#generate_rhythm)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L54)
+
+## RhythmProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#rhythmproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#rhythmproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#rhythmproviderresult)
+
+**使用场景**　使用另一个生成器选择鼓组击打位置。
+
+**可以获得什么**　为每次击打返回八分音符位置和槽位索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+RhythmProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `hits: tuple[RhythmHit, ...]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_rhythm_generation.py#L48)
 
 ## save_generation_provider_checkpoint
 

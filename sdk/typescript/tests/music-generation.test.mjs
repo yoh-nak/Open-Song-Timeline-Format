@@ -5,7 +5,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
-const { describeCapabilities, generateBass, generateHarmony, generateMelody, inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate,
+const { describeCapabilities, generateBass, generateHarmony, generateMelody, generateRhythm,
+  inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate, materializeRhythmCandidate,
   materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate,
   openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
@@ -21,6 +22,55 @@ const melody = JSON.parse(await readFile(new URL("sdk/fixtures/melody-generation
 const melodySource = await readFile(new URL(melody.score, root));
 const bass = JSON.parse(await readFile(new URL("sdk/fixtures/bass-generation.json", root)));
 const bassSource = await readFile(new URL(bass.score, root));
+const rhythm = JSON.parse(await readFile(new URL("sdk/fixtures/rhythm-generation.json", root)));
+const rhythmSource = await readFile(new URL(rhythm.score, root));
+
+test("offline Rhythm writes exact simultaneous Sound Slot notes for one assigned Drum Kit", async () => {
+  const {request} = rhythm;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-rhythm").actions, ["generate"]);
+  const candidate = await generateRhythm(rhythmSource, request, cap);
+  assert.deepEqual(candidate.context.slotIds, ["bd", "sd", "hh"]);
+  assert.deepEqual(candidate.notes.map(note => note.soundSlotId), rhythm.slotIds);
+  const {original, output} = await materializeRhythmCandidate(rhythmSource, request, candidate, cap);
+  assert.deepEqual(await output.identify(), rhythm.materializedCore);
+  assert.deepEqual(Buffer.from(original.copyBytes()), rhythmSource);
+  const notes = readCoreNoteWindow(output.copyBytes(), 1920, 3840, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(notes.map(note => note.startTick), rhythm.sourceStarts);
+  assert.deepEqual(notes.map(note => note.soundSlotId), rhythm.slotIds);
+  assert.ok(notes.every(note => note.pitch === undefined && note.endTick - note.startTick === rhythm.duration));
+});
+
+test("Rhythm validates distinct hits, kit membership, bar grid, scope and candidate freshness", async () => {
+  const request = {...rhythm.request, velocity: 77};
+  const candidate = await generateRhythm(rhythmSource, request, cap, context => {
+    assert.equal(context.kitId, request.kitId);
+    return rhythm.provider;
+  });
+  assert.deepEqual(candidate.notes.map(note => note.soundSlotId), rhythm.providerSlots);
+  assert.ok(candidate.notes.every(note => note.velocity === 77));
+  await materializeRhythmCandidate(rhythmSource, request, candidate, cap);
+  const altered = {...candidate, notes: [{...candidate.notes[0], soundSlotId: "ride"}, ...candidate.notes.slice(1)]};
+  await assert.rejects(materializeRhythmCandidate(rhythmSource, request, altered, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(materializeRhythmCandidate(Buffer.concat([rhythmSource, Buffer.from(" ")]), request, candidate, cap),
+    codeIs("SDK.STALE_ARTIFACT"));
+  await assert.rejects(generateRhythm(rhythmSource, {...request, hatSlotId: "ride"}, cap), codeIs("SDK.UNRESOLVED_RESOURCE"));
+  await assert.rejects(generateRhythm(rhythmSource, {...request, kitId: "jazz-kit"}, cap), codeIs("SDK.UNRESOLVED_RESOURCE"));
+  await assert.rejects(generateRhythm(rhythmSource, {...request, hatSlotId: "bd"}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  for (const hits of [[], [{step: 8, slotIndex: 2}], [{step: 0, slotIndex: 0}, {step: 0, slotIndex: 0}]]) {
+    await assert.rejects(generateRhythm(rhythmSource, request, cap, () => ({...rhythm.provider, hits})),
+      codeIs("SDK.INVALID_STRUCTURE"));
+  }
+  const core = JSON.parse(rhythmSource);
+  core.ppq = 479;
+  core.tracks[0].clips[0].start = 0;
+  await assert.rejects(generateRhythm(encode(core), {...request, startTick: 0}, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  await assert.rejects(generateRhythm(rhythmSource, {...request, protectedRanges:[{startTick: 3839, endTick: 3840}]}, cap),
+    codeIs("SDK.UNSUPPORTED_FORMAT"));
+  const duplicateKit = JSON.parse(rhythmSource);
+  duplicateKit.drumKits.push({...duplicateKit.drumKits[0]});
+  await assert.rejects(generateRhythm(encode(duplicateKit), request, cap), codeIs("SDK.INVALID_STRUCTURE"));
+});
 
 test("offline Bass materializes three gates in the designated Clip and preserves the Lead", async () => {
   const {request} = bass;

@@ -125,7 +125,9 @@ sd   ·   ·   ×   ·   ·   ·   ×   ·
 hh   ×   ×   ×   ×   ×   ×   ×   ×
 ```
 
-Both SDKs read all 12 manually authored gates, including coincident starts. The Core Validator accepted the source and output. A Generator can reuse the identity and scope checks and add kit membership, exact subdivisions and duplicate-hit validation. No schema amendment is needed for these events. Provider execution and adoption remain follow-up work. Estimated implementation cost is medium. [Rhythm Core input](../examples/sdk/rhythm-clip.ostf)
+Both SDKs read all 12 manually authored gates, including coincident starts. The Core Validator accepted the source and output. The generator reuses the identity and scope checks and adds kit membership, exact subdivisions and duplicate-hit validation. The current Core schema covers these events. Estimated implementation cost is medium. [Rhythm Core input](../examples/sdk/rhythm-clip.ostf)
+
+TypeScript/JavaScript and Python now implement this bounded Rhythm slice. Both built-in providers produce the same 12 Core events and identical Core bytes. Custom providers can choose valid step and slot pairs on the same grid.
 
 ## Roadmap and tests
 

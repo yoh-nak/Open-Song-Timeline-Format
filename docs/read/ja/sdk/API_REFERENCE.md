@@ -105,6 +105,14 @@ flowchart LR
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースのタイミングと入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
 
+<a id="generate-a-drum-pattern-in-an-existing-clip"></a>
+
+## 既存クリップにドラムパターンを生成する
+
+`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、4/4小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは八分音符位置0〜7とスロット番号0〜2の重複しない組を最大24件返せます。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
+
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

@@ -96,6 +96,12 @@ Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Cl
 
 [JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Bass timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-bass-generator)
 
+## Generate a drum pattern in an existing clip
+
+Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a drum Track and empty Clip, the `kitId` assigned to the track, three distinct Sound Slot IDs and a 4/4 bar-aligned Source Tick. PPQ must be divisible by four. The built-in Provider produces a backbeat and eighth-note closed hats. A custom Provider can supply up to 24 distinct pairs of step (0–7) and slot index (0–2). The result uses `soundSlotId`. `materializeRhythmCandidate` or `materialize_rhythm_candidate` checks the original bytes, kit, scope and candidate before returning a separate Core.
+
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rhythm grid and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
