@@ -3,16 +3,12 @@
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
+#include "../../portable-dsp/examples/common/gain_session.hpp"
 
 #include <algorithm>
 #include <array>
-#include <cmath>
-#include <iomanip>
-#include <iostream>
-#include <limits>
-#include <locale>
 #include <memory>
-#include <sstream>
+#include <optional>
 
 namespace parameter_probe {
 using namespace Steinberg;
@@ -164,45 +160,22 @@ inline const char* session(IComponent& component, std::istream& commands, std::o
     return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
                                   GainBlock& block) -> const char* {
         const auto id = parameter.id;
-        replies << "parameter ready " << id << std::endl;
-        char line[128]{};
-        while (commands.getline(line, sizeof(line))) {
-            std::istringstream command(line);
-            command.imbue(std::locale::classic());
-            std::string verb, extra;
-            command >> verb;
-            if (verb == "quit" && !(command >> extra)) return nullptr;
+        const auto read = [&]() -> std::optional<gain_session::Reading> {
             const auto current = controller.getParamNormalized(id);
-            const auto plain = controller.normalizedParamToPlain(id, current);
-            if (verb == "read" && !(command >> extra)) {
-                if (!block.matches(nullptr, current)) return "controller and audio gain differ on read";
-                replies << "parameter value " << std::setprecision(std::numeric_limits<double>::max_digits10)
-                        << plain << ' ' << block.output.front() << std::endl;
-                continue;
-            }
-            ParamValue before{}, after{};
-            if (verb != "set" || !(command >> before >> after) || (command >> extra) ||
-                !std::isfinite(before) || !std::isfinite(after) || after < 0 || after > 100) {
-                replies << "parameter invalid" << std::endl;
-                continue;
-            }
-            if (plain != before) {
-                replies << "parameter stale" << std::endl;
-                continue;
-            }
+            if (!block.matches(nullptr, current)) return std::nullopt;
+            return gain_session::Reading{controller.normalizedParamToPlain(id, current), block.output.front()};
+        };
+        const auto canSet = [&](double after) {
+            return controller.normalizedParamToPlain(id, controller.plainParamToNormalized(id, after)) == after;
+        };
+        const auto set = [&](double after) -> std::optional<gain_session::Reading> {
             const auto next = controller.plainParamToNormalized(id, after);
-            if (controller.normalizedParamToPlain(id, next) != after) {
-                replies << "parameter invalid" << std::endl;
-                continue;
-            }
             SingleChange change(id, next);
             if (controller.setParamNormalized(id, next) != kResultOk || controller.getParamNormalized(id) != next ||
-                !block.matches(&change, next)) return "native update or audio readback failed";
-            replies << "parameter applied " << std::setprecision(std::numeric_limits<double>::max_digits10)
-                    << controller.normalizedParamToPlain(id, controller.getParamNormalized(id)) << ' '
-                    << block.output.front() << std::endl;
-        }
-        return "parameter session ended before quit";
+                !block.matches(&change, next)) return std::nullopt;
+            return gain_session::Reading{controller.normalizedParamToPlain(id, next), block.output.front()};
+        };
+        return gain_session::run(commands, replies, id, read, canSet, set);
     });
 }
 }

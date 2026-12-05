@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <clap/clap.h>
 #include <portable_dsp/sine_voice_pool.hpp>
+#include "../common/gain_session.hpp"
 
 #include <algorithm>
 #include <array>
@@ -11,6 +12,7 @@
 #include <future>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -261,7 +263,69 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
         *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
 }
 
-bool test_plugin(const clap_plugin_entry_t& entry) {
+bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
+    clap_param_info_t info{};
+    const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
+    clap_audio_port_info_t input_port{}, output_port{};
+    if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
+        params.count(plugin) != 1 || !params.get_info(plugin, 0, &info) ||
+        (info.flags & (CLAP_PARAM_IS_READONLY | CLAP_PARAM_IS_STEPPED)) ||
+        info.min_value != 0 || info.max_value < 1 || !ports ||
+        ports->count(plugin, true) != 1 || ports->count(plugin, false) != 1 ||
+        !ports->get(plugin, 0, true, &input_port) || !ports->get(plugin, 0, false, &output_port) ||
+        input_port.channel_count != 2 || output_port.channel_count != 2) return false;
+
+    const auto process = [&](const clap_input_events_t* events, double expected) -> std::optional<gain_session::Reading> {
+        std::array<float, 4> left{1, -.5f, .25f, 0}, right{-1, .5f, -.25f, 0};
+        std::array<float, 4> out_left{}, out_right{};
+        float* inputs[]{left.data(), right.data()};
+        float* outputs[]{out_left.data(), out_right.data()};
+        const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 0};
+        clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
+        clap_process_t block{};
+        block.frames_count = static_cast<uint32_t>(left.size());
+        block.audio_inputs = &input;
+        block.audio_outputs = &output;
+        block.audio_inputs_count = block.audio_outputs_count = 1;
+        block.in_events = events;
+        double actual{};
+        if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
+            !params.get_value(plugin, info.id, &actual) || actual != expected) return std::nullopt;
+        for (std::size_t frame = 0; frame < left.size(); ++frame) {
+            if (out_left[frame] != left[frame] * static_cast<float>(actual) ||
+                out_right[frame] != right[frame] * static_cast<float>(actual)) return std::nullopt;
+        }
+        return gain_session::Reading{actual * 100, out_left.front()};
+    };
+    const auto read = [&]() -> std::optional<gain_session::Reading> {
+        double current{};
+        if (!params.get_value(plugin, info.id, &current)) return std::nullopt;
+        return process(nullptr, current);
+    };
+    const auto can_set = [](double percent) {
+        return static_cast<double>(static_cast<float>(percent / 100)) * 100 == percent;
+    };
+    const auto set = [&](double percent) {
+        auto change = event(0, percent / 100);
+        change.param_id = info.id;
+        change.cookie = info.cookie;
+        const clap_input_events_t inputs{
+            &change,
+            [](const clap_input_events_t*) -> uint32_t { return 1; },
+            [](const clap_input_events_t* list, uint32_t index) -> const clap_event_header_t* {
+                return index == 0 ? &static_cast<const clap_event_param_value_t*>(list->ctx)->header : nullptr;
+            },
+        };
+        return process(&inputs, change.value);
+    };
+    if (const auto error = gain_session::run(std::cin, std::cout, info.id, read, can_set, set)) {
+        std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
+        return false;
+    }
+    return true;
+}
+
+bool test_plugin(const clap_plugin_entry_t& entry, bool parameter_session = false) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
@@ -274,12 +338,12 @@ bool test_plugin(const clap_plugin_entry_t& entry) {
     if (plugin->init(plugin) && plugin->activate(plugin, 48000, 1, 4)) {
         if (plugin->start_processing(plugin)) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
-            passed = params && check_audio(plugin, *params);
+            passed = params && (parameter_session ? check_gain_session(plugin, *params) : check_audio(plugin, *params));
             plugin->stop_processing(plugin);
         }
         plugin->deactivate(plugin);
     }
-    if (passed) passed = check_state(*factory, host, plugin, 'G', check_loaded_audio);
+    if (passed && !parameter_session) passed = check_state(*factory, host, plugin, 'G', check_loaded_audio);
     plugin->destroy(plugin);
     return passed;
 }
@@ -833,12 +897,13 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    const bool parameter_session = argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !timing && !bend_timing) return 1;
+    if (argc != 2 && !limiter && !sine && !polyphonic && !timing && !bend_timing && !parameter_session) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -853,7 +918,7 @@ int main(int argc, char** argv) {
         if (timing || bend_timing) passed = benchmark_sine_pool(*entry, bend_timing);
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
         else if (limiter) passed = test_limiter_plugin(*entry);
-        else passed = test_plugin(*entry);
+        else passed = test_plugin(*entry, parameter_session);
         entry->deinit();
     }
 #ifdef _WIN32

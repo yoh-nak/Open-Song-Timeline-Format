@@ -51,6 +51,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [Build the Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
+<a id="compare-the-live-vst3-and-clap-gain-controls"></a>
+## Compare the live VST3 and CLAP gain controls
+
+Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
+```
+
+The same logical Gain ID maps to each fixture's native parameter ID. Both hosts use the exact values 37.5% → 25% → 37.5% and return the same receipts. The CLAP adapter converts percent to linear gain and delivers a parameter event at the start of a stereo processing block. It refuses 25.5% in this exact-readback fixture because its Float32 gain cannot return that precise percentage. The VST3-only replay still covers 25.5%.
+
+Both native sessions check that Undo leaves a later 50% manual edit intact. The comparison covers immediate writes to the test modules. Saving their state through OSTFP and testing in independent DAWs are later work.
+
+[Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

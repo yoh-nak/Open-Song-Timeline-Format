@@ -52,6 +52,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [构建 Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
+<a id="compare-the-live-vst3-and-clap-gain-controls"></a>
+## 比较运行中的 VST3 与 CLAP 增益控制
+
+构建独立的 Portable DSP CLAP 增益插件和宿主测试。将生成的宿主程序与增益模块分别设为 `$ClapHost` 和 `$ClapGain`，然后用同一个桥接流程运行两种格式。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
+```
+
+同一逻辑增益 ID 映射到各模块的原生参数 ID。两种格式均应用 37.5% → 25% → 37.5%，并返回相同的结果。CLAP 将百分比转换为线性增益，并在立体声处理块起点传入参数事件。CLAP 的 Float32 增益无法精确回读 25.5%，因此本测试拒绝该值。VST3 单独测试仍覆盖 25.5%。
+
+两个会话均验证过期撤销不会覆盖之后手动设置的 50%。比较范围是测试模块的即时写入。通过 OSTFP 保存状态及独立 DAW 验证仍待完成。
+
+[构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

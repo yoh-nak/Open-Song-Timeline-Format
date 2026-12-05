@@ -52,6 +52,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [Windows試験モジュールのビルド](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
+<a id="compare-the-live-vst3-and-clap-gain-controls"></a>
+## 実VST3とCLAPのゲイン操作を比較する
+
+独立版Portable DSPのCLAPゲインとホスト試験をビルドします。生成されたホスト実行ファイルを ``$ClapHost``、ゲインモジュールを ``$ClapGain`` に指定して、両形式を同じ手順で実行します。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
+```
+
+共通のGain IDを、各モジュール固有のパラメーターIDに対応付けます。両形式で37.5% → 25% → 37.5%を適用し、同じ結果を返します。CLAPアダプターは割合を線形ゲインに変換し、ステレオ処理ブロックの先頭でパラメーターイベントを渡します。CLAPのFloat32ゲインで25.5%を正確に読み戻せないため、この試験では25.5%を拒否します。VST3単独の手順では25.5%も引き続き検証します。
+
+両形式とも、後から手動で設定した50%を古いUndoで上書きしないことを確認します。対象は試験モジュールへの即時変更です。OSTFPでの状態保存と独立DAWでの検証は今後の工程です。
+
+[Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

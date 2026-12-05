@@ -12,6 +12,8 @@ The Windows VST3 fixture verifies a public gain parameter with the native contro
 
 The Python reference host can also drive the native VST3 gain fixture with the identical proposal produced by the JavaScript and Python encoders. The Windows test checks Apply, Undo and preservation of a later manual edit in a single live instance. [Native bridge](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
 
+The same host drives the VST3 fixture and the independently built Portable DSP CLAP gain. On Windows, the matched request and outcomes cover an immediate block-start value, native readback, audio and Undo. The exact-readback session rejects a percentage that the CLAP Float32 gain cannot round-trip. [VST3 and CLAP comparison](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

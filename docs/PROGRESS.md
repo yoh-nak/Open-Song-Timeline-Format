@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ操作でVST3とCLAPの音声を照合する
+
+developの996930ecから、独立版Portable DSPのCLAPゲインを共通の参照ホストへ接続した。Windowsで、VST3のID 17とCLAPのID 0を共通のGainに対応付け、同じ要求と結果で37.5%→25%→37.5%を確認した。別操作の50%は古いUndoで変わらない。CLAPのFloat32で正確に戻せない25.5%は変更前に拒否した。LLVM-MinGWで実行時ライブラリを解決できなかった初回ビルドを静的リンクでやり直し、CLAPのホスト・validator計8件と両形式のブリッジ試験が通過した。独立DAWとOSTFPへの状態保存は未検証。正式リリースは保留。 [比較の再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+次は変更後のプラグイン状態を取得し、同じモジュールの新規インスタンスで値と音声を復元する経路を検証する。
+
 ## 共通の編集要求とUndoを実VST3に接続する
 
 developの4e2c1aa2から、両SDKが同じバイト列で生成した要求をPython参照ホストで検証し、開いたままのWindows VST3に反映した。適用とUndoで35%→25.5%→35%を読み戻し、各処理でモノラルの4サンプルを照合した。権限取り消しと別インスタンスを拒否した。別経路から50%に変更すると古いUndoとネイティブの古い値による書き込みを拒否し、50%を維持した。保存・再読込、タイムラインのオートメーション、独立DAWは今後の工程。正式リリースは保留。 [図解と再現手順](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)

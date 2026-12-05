@@ -52,6 +52,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 [Compilar el módulo de Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
 
+<a id="compare-the-live-vst3-and-clap-gain-controls"></a>
+## Comparar la ganancia de VST3 y CLAP en ejecución
+
+Compila el plug-in de ganancia CLAP y el host de pruebas independientes de Portable DSP. Asigna el ejecutable a `$ClapHost` y el módulo a `$ClapGain`. Ejecuta el mismo puente con los dos formatos.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain
+```
+
+El identificador común de ganancia se asigna al identificador nativo de cada módulo. Ambos aplican 37,5 % → 25 % → 37,5 % y devuelven los mismos resultados. CLAP convierte el porcentaje en ganancia lineal y entrega un evento al comienzo del bloque estéreo. La prueba de lectura exacta rechaza el 25,5 % en CLAP porque la ganancia Float32 no puede devolver ese porcentaje exacto. La prueba individual de VST3 sigue cubriendo el 25,5 %.
+
+Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % ajustado manualmente después. La comparación abarca cambios inmediatos en módulos de prueba. Quedan pendientes el guardado de estado en OSTFP y la prueba en DAW independientes.
+
+[Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

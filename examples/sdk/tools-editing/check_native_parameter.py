@@ -1,4 +1,4 @@
-"""Apply a common OSTF Tools request to a live Windows VST3 reference module."""
+"""Replay a common OSTF Tools request with live VST3 and optional CLAP gain."""
 
 import json
 from pathlib import Path
@@ -24,7 +24,8 @@ class NativeGain:
         ready = self._reply()
         require(len(ready) == 2 and ready[0] == "ready" and ready[1].isascii() and ready[1].isdecimal(),
                 f"invalid readiness reply: {ready}")
-        self.parameter_id = ready[1]
+        self.native_parameter_id = ready[1]
+        self.parameter_id = "gain"
 
     def _receive(self):
         try:
@@ -38,9 +39,9 @@ class NativeGain:
         try:
             reply = self.lines.get(timeout=10)
         except Empty as error:
-            raise RuntimeError("VST3 fixture timed out") from error
+            raise RuntimeError("native gain fixture timed out") from error
         if reply is None:
-            raise RuntimeError("VST3 fixture closed before replying")
+            raise RuntimeError("native gain fixture closed before replying")
         return reply
 
     def _send(self, text):
@@ -84,7 +85,7 @@ def audio_gain(percent):
     return struct.unpack("<f", struct.pack("<f", percent / 100))[0]
 
 
-def replay(backend):
+def replay(backend, initial, edited):
     authorized = True
     host = ReferenceParameterHost("song-session", "vocal-gain", backend,
                                   lambda access, key: key == backend.parameter_id and (access == "read" or authorized))
@@ -95,7 +96,7 @@ def replay(backend):
     ]}
     edit = {
         "projectId": "song-session", "instanceId": "vocal-gain", "parameterId": parameter["id"],
-        "baseRevision": 1, "catalogRevision": 1, "before": parameter["value"], "after": 25.5, "unit": "percent",
+        "baseRevision": 1, "catalogRevision": 1, "before": initial, "after": edited, "unit": "percent",
     }
 
     def input_bytes(value):
@@ -105,10 +106,7 @@ def replay(backend):
         return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, {feature}, OPERATION,
                                                   input_bytes(value))
 
-    # JSON has a single number type. Use the original whole-number spelling
-    # in both SDKs for the cross-language byte comparison.
-    require(edit["before"] == 35, f"unexpected initial fixture gain: {edit['before']}")
-    edit["before"] = 35
+    require(parameter["value"] == initial, f"unexpected initial fixture gain: {parameter['value']}")
     request = subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs")], input=input_bytes(edit),
                              stdout=subprocess.PIPE, check=True, timeout=10).stdout
     require(request == python_request(edit), "JavaScript and Python requests differ")
@@ -120,37 +118,63 @@ def replay(backend):
     require(host.proposal(request, True)["status"] == "denied" and not backend.applications,
             "revoked grant reached the plug-in")
     authorized = True
-    require(host.proposal(request, True) == {"status": "applied", "revision": 2, "value": 25.5},
-            "confirmed request was not applied")
+    applied = host.proposal(request, True)
+    require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
     require(host.proposal(request, True)["status"] == "stale", "replayed request was not rejected")
-    require(host.undo(True) == {"status": "applied", "revision": 3, "value": 35}, "Undo failed")
-    require(backend.applications == [25.5, 35], "native write count or ordering differs")
+    undone = host.undo(True)
+    require(undone == {"status": "applied", "revision": 3, "value": initial}, "Undo failed")
+    require(backend.applications == [edited, initial], "native write count or ordering differs")
 
     follow_up = python_request({**edit, "baseRevision": 3, "after": 62.5})
     require(host.proposal(follow_up, True) == {"status": "applied", "revision": 4, "value": 62.5},
             "Python follow-up was not applied")
     require(backend.compare_and_set(1, parameter["id"], 62.5, 50)["status"] == "applied", "fixture manual edit failed")
-    require(backend.compare_and_set(1, parameter["id"], 62.5, 35)["status"] == "stale",
-            "native compare-and-set accepted an outdated value")
-    require(host.undo(True)["status"] == "stale" and host.catalog()["parameters"][0]["value"] == 50,
+    require(backend.compare_and_set(1, parameter["id"], 62.5, initial)["status"] == "stale",
+            "native compare-and-set did not report a stale expected value")
+    stale_undo = host.undo(True)
+    require(stale_undo["status"] == "stale" and host.catalog()["parameters"][0]["value"] == 50,
             "stale Undo changed the manual edit")
+    return request, applied, undone, stale_undo
 
 
-def main():
-    if len(sys.argv) != 3:
-        raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE")
-    paths = [str(Path(arg).resolve(strict=True)) for arg in sys.argv[1:]]
-    with subprocess.Popen([*paths, "--fixture", "--parameter-session"], text=True, encoding="utf-8",
+def run_reference(paths, initial, edited, *, clap=False, seed=False):
+    executable, module = (str(Path(arg).resolve(strict=True)) for arg in paths)
+    options = ["--parameter-session"] if clap else ["--fixture", "--parameter-session"]
+    with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
-            replay(NativeGain(process))
+            backend = NativeGain(process)
+            if seed:
+                before = backend.snapshot()["parameters"][0]["value"]
+                require(backend.compare_and_set(1, backend.parameter_id, before, initial)["status"] == "applied",
+                        "could not seed reference gain")
+                backend.applications.clear()
+            if clap:
+                require(backend.compare_and_set(1, backend.parameter_id, initial, 25.5)["status"] == "invalid-value"
+                        and backend.snapshot()["parameters"][0]["value"] == initial,
+                        "CLAP accepted a change it cannot round-trip exactly")
+            result = replay(backend, initial, edited)
             process.stdin.write("quit\n")
             process.stdin.flush()
-            require(process.wait(timeout=10) == 0, "VST3 fixture did not close cleanly")
+            require(process.wait(timeout=10) == 0, "native gain fixture did not close cleanly")
+            return backend.native_parameter_id, result
         finally:
             if process.poll() is None:
                 process.kill()
-    print("Identical SDK requests drove native VST3 gain 35 -> 25.5 -> 35; stale Undo preserved 50.")
+
+
+def main():
+    if len(sys.argv) == 3:
+        run_reference(sys.argv[1:3], 35, 25.5)
+        print("Identical SDK requests drove native VST3 gain 35 -> 25.5 -> 35; stale Undo preserved 50.")
+        return
+    if len(sys.argv) != 6 or sys.argv[3] != "--clap":
+        raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE [--clap HOST CLAP_MODULE]")
+    vst_id, vst = run_reference(sys.argv[1:3], 37.5, 25, seed=True)
+    clap_id, clap = run_reference(sys.argv[4:6], 37.5, 25, clap=True, seed=True)
+    require(vst == clap, "VST3 and CLAP requests or receipts differ")
+    print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
+    print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
 
 
 if __name__ == "__main__":
