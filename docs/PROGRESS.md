@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 状態の保存とUndoをSQLiteで競合させる
+
+developの3f4972baから、ネイティブ状態差し替えをSQLiteの条件付き保存に接続した。準備した元ZIPと編集後の識別子を別のチェックポイントに保持し、別プロセスは確定レシートを照会してUndoを行う。WindowsのロールバックジャーナルとWALで、改訂3のUndoは元のOSTFPに完全一致した。別プロセスのCLAP保存が先行した場合は古いVST3保存を拒否し、未確定の編集にUndoを発行しなかった。改訂6へ保存が進んだ後の古いUndoも拒否した。両モードで再読込したZIPが一致し、実モジュールで改訂3の25%・25%と改訂6の62.5%・25%を照合した。独立DAWへの組み込みは未検証。正式リリースは保留。 [保存とUndoの図解](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
+
+次は確定後のプラグイン状態をProject Syncの許可されたビューへ反映し、古い改訂と権限の失効を検証する。
+
 ## 既存OSTFPのVST3状態だけを差し替える
 
 developの1f30a9b2から、TypeScriptとPythonにOSTFP 2.0.0のネイティブ状態を条件付きで差し替えるAPIを追加した。Windowsで両SDKの更新済みZIPは完全一致し、新規インスタンスはVST3を62.5%、CLAPを25%で復元した。Core・関係のないWAV・CLAP状態をバイト単位で保持した。古いZIP識別子と別のプラグインIDは拒否し、同一状態は元のZIPを返し、長さ変更は両宣言へ反映した。正式リリースは保留。 [API契約](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実モジュールの再現手順](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)

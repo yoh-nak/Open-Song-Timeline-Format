@@ -88,6 +88,23 @@ The same replay captures a second VST3 state at 62.5%. Each SDK stages the repla
 
 Reusing the old ZIP identity, or supplying another plug-in ID, is refused. An unchanged state returns the exact ZIP. A different byte length is staged as opaque data and its declarations are updated. The host commits the candidate and owns Undo. [API contract](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
+<a id="save-and-undo-with-a-competing-writer"></a>
+### Save and Undo with a competing writer
+
+The same replay runs SQLite in rollback-journal and WAL modes. The reference host retains the original ZIP and the proposed ZIP identity before saving. Saving the edited ZIP records a receipt in the same transaction. A fresh process uses that receipt to determine if the prepared Undo can run.
+
+```mermaid
+flowchart LR
+  Base["1 · Original"] --> Apply["2 · Save VST3 edit"]
+  Apply --> Undo["3 · Restore original ZIP"]
+  Undo --> Other["4 · Independent CLAP save wins"]
+  Other --> Rebase["5 · Fresh VST3 save"]
+  Rebase --> Latest["6 · Later CLAP save"]
+  Latest --> Reject["Older Undo leaves revision 6 intact"]
+```
+
+An Undo retry returns its original receipt without advancing the revision. A prepared edit that loses its save race cannot be undone. The reopened ZIP at revision 3 restores both gains to 25%. Revision 6 restores VST3 to 62.5% and CLAP to 25%. Both journal modes yield the same ZIP bytes at those revisions.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

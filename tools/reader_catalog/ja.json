@@ -1,4 +1,7 @@
 {
+  "Save and Undo with a competing writer": "保存競合とUndoを照合する",
+  "The same replay runs SQLite in rollback-journal and WAL modes. The reference host retains the original ZIP and the proposed ZIP identity before saving. Saving the edited ZIP records a receipt in the same transaction. A fresh process uses that receipt to determine if the prepared Undo can run.": "同じ試験をSQLiteのロールバックジャーナルとWALで実行します。保存前に元のZIPと編集後のZIPの識別子を保持します。編集済みZIPの保存と確定レシートの記録は同じトランザクションです。別プロセスはレシートから、準備済みUndoを実行できるか判定します。",
+  "An Undo retry returns its original receipt without advancing the revision. A prepared edit that loses its save race cannot be undone. The reopened ZIP at revision 3 restores both gains to 25%. Revision 6 restores VST3 to 62.5% and CLAP to 25%. Both journal modes yield the same ZIP bytes at those revisions.": "Undoの再試行は元のレシートを返し、改訂を進めません。保存競合で確定できなかった編集にはUndoを実行しません。改訂3を再読込すると両方が25%に戻り、改訂6の再読込ではVST3が62.5%、CLAPが25%になります。両モードでそれぞれ同じZIPを取得します。",
   "Restore state in fresh instances": "新規インスタンスで状態を復元する",
   "This replay uses temporary state files. OSTFP packaging and independent DAW recall remain to be verified.": "この試験では状態を一時ファイルに保存します。OSTFPへの梱包と独立DAWでの復元は今後の検証です。",
   "Compare the live VST3 and CLAP gain controls": "実VST3とCLAPのゲイン操作を比較する",

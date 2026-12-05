@@ -1,4 +1,7 @@
 {
+  "Save and Undo with a competing writer": "在写入竞争中保存和撤销",
+  "The same replay runs SQLite in rollback-journal and WAL modes. The reference host retains the original ZIP and the proposed ZIP identity before saving. Saving the edited ZIP records a receipt in the same transaction. A fresh process uses that receipt to determine if the prepared Undo can run.": "同一测试在 SQLite 回滚日志和 WAL 两种模式下运行。宿主在保存前保留原始 ZIP 和拟保存 ZIP 的标识，提交编辑 ZIP 时在同一事务中记录回执。新进程根据回执判断是否可以执行已准备的撤销。",
+  "An Undo retry returns its original receipt without advancing the revision. A prepared edit that loses its save race cannot be undone. The reopened ZIP at revision 3 restores both gains to 25%. Revision 6 restores VST3 to 62.5% and CLAP to 25%. Both journal modes yield the same ZIP bytes at those revisions.": "重试撤销会返回原回执，修订号保持不变。因写入竞争而未提交的编辑无法撤销。重新打开修订 3 时两个增益都是 25%，修订 6 的 VST3 为 62.5%、CLAP 为 25%。在这两个修订上，两种日志模式均返回相同的 ZIP 字节。",
   "Restore state in fresh instances": "在新实例中恢复状态",
   "This replay uses temporary state files. OSTFP packaging and independent DAW recall remain to be verified.": "此次重放使用临时状态文件。通过 OSTFP 打包及在独立 DAW 中恢复仍待验证。",
   "Compare the live VST3 and CLAP gain controls": "比较运行中的 VST3 与 CLAP 增益控制",

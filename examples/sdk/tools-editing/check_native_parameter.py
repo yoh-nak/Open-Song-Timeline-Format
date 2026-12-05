@@ -18,6 +18,7 @@ from ostf_sdk import SdkError, encode_draft_tool_proposal_request, inspect_editi
 from native_plugin_state_package import (
     LIMITS, SOURCE_WAV, NativeState, build_package, check_rejections, read_states, with_shared_vst3_state,
 )
+from native_state_checkpoint import check_checkpoint
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
 
@@ -274,7 +275,7 @@ def main():
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE [--clap HOST CLAP_MODULE]")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)
-    clap_id, clap, clap_state, _ = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
+    clap_id, clap, clap_state, changed_clap = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
@@ -294,10 +295,27 @@ def main():
         updated_vst, untouched_clap = check_package_edit(package_path, package, replacement, clap_state)
         check_reopen(vst_paths, updated_vst, 62.5, untouched_clap.data)
         check_reopen(clap_paths, untouched_clap, 25, updated_vst.data, clap=True)
+        snapshots = []
+        for mode in ("rollback", "wal"):
+            checkpoint_dir = package_path.parent / mode
+            checkpoint_dir.mkdir()
+            snapshots.append(check_checkpoint(checkpoint_dir, package, replacement, changed_clap, clap_state,
+                                              wal=mode == "wal"))
+        require(snapshots[0] == snapshots[1], "SQLite journal modes reopened different bytes")
+        undone, winning = snapshots[1]
+        undone_vst, undone_clap = read_states(undone)
+        winning_vst, winning_clap = read_states(winning)
+        require((undone_vst, undone_clap) == loaded, "persistent Undo restored different device states")
+        require((winning_vst, winning_clap) == (replacement, clap_state), "later checkpoint lost a device edit")
+        check_reopen(vst_paths, undone_vst, 25, undone_clap.data)
+        check_reopen(clap_paths, undone_clap, 25, undone_vst.data, clap=True)
+        check_reopen(vst_paths, winning_vst, 62.5, winning_clap.data)
+        check_reopen(clap_paths, winning_clap, 25, winning_vst.data, clap=True)
     print("OSTFP device bindings reopened in JavaScript and Python; invalid bindings and digests were rejected.")
     print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
     print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
     print("Both SDKs staged identical replacement ZIPs. VST3 reopened at 62.5%, CLAP at 25%; Score and WAV were unchanged.")
+    print("SQLite rollback journal and WAL reopened identical ZIPs. Undo restored revision 3; later saves preserved revision 6.")
 
 
 if __name__ == "__main__":

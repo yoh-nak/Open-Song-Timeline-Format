@@ -89,6 +89,23 @@ JavaScriptとPythonで同じパッケージを開き直し、デバイスごと�
 
 古いZIPの識別子や異なるプラグインIDは拒否します。同じ状態なら元のZIPを返します。バイト数が変わる場合は素材の宣言も更新します。確定とUndoはホストが担当します。 [API契約](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
+<a id="save-and-undo-with-a-competing-writer"></a>
+### 保存競合とUndoを照合する
+
+同じ試験をSQLiteのロールバックジャーナルとWALで実行します。保存前に元のZIPと編集後のZIPの識別子を保持します。編集済みZIPの保存と確定レシートの記録は同じトランザクションです。別プロセスはレシートから、準備済みUndoを実行できるか判定します。
+
+```mermaid
+flowchart LR
+  Base["1 · 元のZIP"] --> Apply["2 · VST3編集を保存"]
+  Apply --> Undo["3 · 元のZIPへUndo"]
+  Undo --> Other["4 · 別プロセスのCLAP保存が先行"]
+  Other --> Rebase["5 · 新しいVST3編集を保存"]
+  Rebase --> Latest["6 · 後続のCLAP編集を保存"]
+  Latest --> Reject["古いUndoでも改訂6を維持"]
+```
+
+Undoの再試行は元のレシートを返し、改訂を進めません。保存競合で確定できなかった編集にはUndoを実行しません。改訂3を再読込すると両方が25%に戻り、改訂6の再読込ではVST3が62.5%、CLAPが25%になります。両モードでそれぞれ同じZIPを取得します。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

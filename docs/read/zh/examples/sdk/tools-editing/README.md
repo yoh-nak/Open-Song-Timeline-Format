@@ -89,6 +89,23 @@ JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参�
 
 过期 ZIP 和不同的插件 ID 会被拒绝。相同状态将返回原始 ZIP。状态长度变化时同步更新资源声明。提交和撤销由宿主管理。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
+<a id="save-and-undo-with-a-competing-writer"></a>
+### 在写入竞争中保存和撤销
+
+同一测试在 SQLite 回滚日志和 WAL 两种模式下运行。宿主在保存前保留原始 ZIP 和拟保存 ZIP 的标识，提交编辑 ZIP 时在同一事务中记录回执。新进程根据回执判断是否可以执行已准备的撤销。
+
+```mermaid
+flowchart LR
+  Base["1 · 原始 ZIP"] --> Apply["2 · 保存 VST3 编辑"]
+  Apply --> Undo["3 · 撤销并恢复原始 ZIP"]
+  Undo --> Other["4 · 独立的 CLAP 写入先提交"]
+  Other --> Rebase["5 · 保存更新后的 VST3 编辑"]
+  Rebase --> Latest["6 · 后续 CLAP 编辑"]
+  Latest --> Reject["过期撤销保留修订 6"]
+```
+
+重试撤销会返回原回执，修订号保持不变。因写入竞争而未提交的编辑无法撤销。重新打开修订 3 时两个增益都是 25%，修订 6 的 VST3 为 62.5%、CLAP 为 25%。在这两个修订上，两种日志模式均返回相同的 ZIP 字节。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

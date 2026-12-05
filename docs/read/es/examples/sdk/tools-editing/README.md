@@ -89,6 +89,23 @@ La misma ejecución guarda el estado del 62,5 % de VST3 en un OSTFP existente. T
 
 Se rechazan un ZIP obsoleto y un ID de plug-in distinto. Un estado idéntico devuelve el ZIP original. Un cambio de tamaño también actualiza las declaraciones. El host confirma el resultado y gestiona Deshacer. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
 
+<a id="save-and-undo-with-a-competing-writer"></a>
+### Guardar y deshacer con un escritor concurrente
+
+La prueba ejecuta SQLite en modo de diario de reversión y WAL. Antes de guardar, el host retiene el ZIP original y la identidad del ZIP propuesto. La revisión editada y su recibo se guardan en una misma transacción. Un proceso nuevo consulta el recibo para decidir si puede ejecutar la reversión preparada.
+
+```mermaid
+flowchart LR
+  Base["1 · ZIP original"] --> Apply["2 · Guardar edición VST3"]
+  Apply --> Undo["3 · Restaurar ZIP original"]
+  Undo --> Other["4 · Gana el guardado CLAP independiente"]
+  Other --> Rebase["5 · Guardar edición VST3 desde la revisión actual"]
+  Rebase --> Latest["6 · Guardado CLAP posterior"]
+  Latest --> Reject["Deshacer una revisión obsoleta conserva la revisión 6"]
+```
+
+Un reintento de deshacer devuelve el recibo original sin avanzar la revisión. Una edición preparada que pierde el guardado no se puede deshacer. La revisión 3 restaura ambas ganancias al 25 %. La revisión 6 restaura el 62,5 % en VST3 y el 25 % en CLAP. En ambas revisiones, los dos modos de diario devuelven los mismos bytes.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 
