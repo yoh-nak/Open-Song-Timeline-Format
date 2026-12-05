@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## tanhサチュレーションをPCM16 WAVに適用する
+
+developの9beb5812から、独立tanh処理をPCM16 WAVに適用するCLIと機械可読の説明を追加した。WindowsでtanhのWAV試験2件、既存ハードクリップWAV 3件、ローカルMCPの回帰試験が通過した。設定drive 2、ceiling 0.5、mix 0.5で±20,439・±10,335・±5,834を測定し、1と2フレームの処理単位で全バイトが一致した。tanhを備える前のDLLや不正な混合比ではWAVを作らなかった。正式リリースは保留。 [tanh WAV CLIの手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)
+
+次は、ライブラリが対応する場合にだけローカルMCPからtanhのWAV処理を利用できるようにする。
+
 ## ハードクリップとtanhの入出力を図で比較する
 
 developの686ed2a8から、同じインストール済みFloat32ライブラリで−1〜＋1の257点を実測し、原音・ハードクリップ・tanhのSVGを作成する手順を追加した。入力0.25はハードクリップで0.375、tanhで約0.315398544だった。tanhの独立した指数式との最大絶対誤差は約2.97×10⁻⁸。Windowsで同じSVGを2回生成して全バイト一致、3本の曲線に各257点を確認した。5つのREADMEから図へのリンクを照合し、レンダリングも確認した。正式リリースは保留。 [実測カーブと再現コマンド](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)

@@ -1016,6 +1016,15 @@ Usa `portable_dsp_c_process_tanh_saturation` con un búfer Float32 en C. La func
 
 Desde Python independiente, usa `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`. El búfer Float32 sigue el mismo contrato que `HardClip`. Las bibliotecas ABI 1 con recorte duro de una revisión anterior informan de que falta la función tanh opcional al crear el efecto. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="standalone-tanh-saturation-wav"></a>
+
+La CLI tanh aplica el efecto a WAV PCM16 mono o estéreo. El descriptor indica `tanh-saturation` como requisito del motor nativo. Con drive 2, ceiling 0,5 y mix 0,5, las muestras PCM16 ±8192 pasan a ±10 335. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_tanh_wav.py --describe
+python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### Curvas medidas

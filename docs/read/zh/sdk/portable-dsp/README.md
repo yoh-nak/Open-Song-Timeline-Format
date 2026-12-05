@@ -1016,6 +1016,15 @@ C 的 Float32 缓冲区可调用 `portable_dsp_c_process_tanh_saturation`。参�
 
 独立 Python 应用可调用 `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`。Float32 缓冲区规则与 `HardClip` 相同。如果 ABI 1 共享库早于 tanh 函数的加入，构造此效果器时会报告可选函数缺失。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="standalone-tanh-saturation-wav"></a>
+
+tanh CLI 可将同一效果应用于单声道或立体声 PCM16 WAV。描述器将所需原生功能标记为 `tanh-saturation`。当 drive 为 2、ceiling 为 0.5、mix 为 0.5 时，PCM16 输入 ±8192 变为 ±10335。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_tanh_wav.py --describe
+python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 实测传输曲线

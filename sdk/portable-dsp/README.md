@@ -982,6 +982,15 @@ Use `portable_dsp_c_process_tanh_saturation` for a C Float32 buffer. The functio
 
 Call `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` from standalone Python. This uses the same Float32 buffer contract as `HardClip`. Preceding ABI 1 libraries that provide hard clipping continue to use that effect, and report a missing optional tanh entry point when the tanh effect is constructed. [Python](examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="standalone-tanh-saturation-wav"></a>
+
+The tanh CLI applies the same effect to mono or stereo PCM16 WAV. Its descriptor lists `tanh-saturation` as the required native backend. At drive 2, ceiling 0.5 and half mix, input samples ±8192 produce ±10335 in PCM16. [WAV CLI](examples/c-api/portable_dsp_tanh_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_tanh_wav.py --describe
+python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### Measured transfer curves

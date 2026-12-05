@@ -1016,6 +1016,15 @@ CのFloat32バッファーでは `portable_dsp_c_process_tanh_saturation` を呼
 
 独立Pythonでは `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` を使います。Float32バッファーの条件は `HardClip` と共通です。tanhの追加前のABI 1ライブラリでは、`TanhSaturator` の初期化時に対応する関数がないことを通知します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
 
+<a name="standalone-tanh-saturation-wav"></a>
+
+tanhのCLIは、同じ処理をモノラル・ステレオのPCM16 WAVに適用します。機械可読の説明では、必要なネイティブ機能を `tanh-saturation` と示します。drive 2、ceiling 0.5、mix 0.5では、PCM16の入力±8,192が±10,335になります。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_wav.py)
+
+```sh
+python examples/c-api/portable_dsp_tanh_wav.py --describe
+python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 実測した入出力カーブ
