@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3とCLAPのゲインを意味IDで見つける
+
+developの9eb0cbe8から、両形式の参照ホストが試験用の線形ゲインを説明・意味ID・来歴付きで公開する。クライアントは許可済みカタログで意味と単位を照合し、その項目IDで提案する。WindowsのVST3 ID 17、CLAP ID 0で同じ要求、25%の音声、読み戻しとUndoを確認した。JavaScript・Pythonのカタログ判定、OSTFP保存・復元、SQLiteとProject Syncの既存試験も通過。共通語彙、外部接続、独立DAW、AUとAAXは未検証。次は同じ意味IDの候補が複数あるときに、対象を選ぶまで書き込まないことを検証する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 固定6/8のBassとPhraseを生成する
 
 developの733912f9から、Bassがルート音と第5音を付点四分音符で1音ずつ生成するようにした。480 PPQの例で開始はSource Tick 1440・2160、長さは各720 tick。独自Providerへの6/8の拍情報、他トラックの保持、メロディー2音・ベース2音・ドラム8打を組み合わせたPhraseの再読込を確認した。両SDKのCoreはバイト単位で一致し、Validatorの診断は各0件。JavaScript 145件とPython 116件が通過。正式リリースは保留。次はマルチプラグイン設計に沿って、参照ホストの形式共通の操作境界を検証する。 [生成ガイド](MUSIC_GENERATION_ENGINE.ja.md) · [OSTF Toolsの設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

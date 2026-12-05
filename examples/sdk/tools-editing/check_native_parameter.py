@@ -70,6 +70,8 @@ class NativeGain:
         require(status == "value" and float(sample) == audio_gain(value), "native readback differs from audio")
         return {"catalogRevision": 1, "parameters": [
             {"id": self.parameter_id, "name": "Gain", "type": "number", "unit": "percent",
+             "description": "Linear gain applied to both audio channels.",
+             "semantic": {"id": "gain.linearMultiplier", "source": "adapter"},
              "minimum": 0, "maximum": 100, "writable": True, "value": value,
              "conversion": {"kind": "linear", "nativeMinimum": 0, "nativeMaximum": 1,
                             "nativeUnit": "normalized" if self.format == "vst3" else "ratio"}},
@@ -397,7 +399,12 @@ def check_multi_plugin_session(vst_paths, clap_paths):
 
         def make_proposal(instance_id, value, *, caller_scope=None):
             catalog = session.catalog(instance_id, caller_scope=caller_scope)
-            parameter, = catalog["parameters"]
+            parameter, = (
+                item for item in catalog["parameters"]
+                if item.get("semantic") == {"id": "gain.linearMultiplier", "source": "adapter"}
+            )
+            require(parameter["description"] == "Linear gain applied to both audio channels."
+                    and parameter["unit"] == "percent", "authorized gain metadata did not match the adapter")
             edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
             edit.update(parameterId=parameter["id"], before=parameter["value"], after=value, unit=parameter["unit"])
             return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],

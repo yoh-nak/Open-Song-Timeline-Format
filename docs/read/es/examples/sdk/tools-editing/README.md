@@ -72,6 +72,8 @@ Las dos sesiones comprueban que deshacer una edición obsoleta conserva el 50 % 
 
 El comando con `--clap` abre ambos módulos en una sesión. El cliente enumera los dispositivos visibles, lee el catálogo, revisa y aplica una propuesta tipada, comprueba el valor y solicita Deshacer. Ambas ganancias llegan al 25 % y Deshacer recupera los bytes originales. Se conserva el estado del otro dispositivo y una edición del proyecto invalida las propuestas anteriores.
 
+En los módulos de prueba, cada adaptador declara la ganancia lineal con `semantic.id: gain.linearMultiplier`, `source: adapter` y `unit: percent`. El cliente localiza el control en el catálogo autorizado y usa el ID de parámetro devuelto para proponer el cambio. Cada adaptador realiza su conversión al valor nativo. Los controles de significado desconocido pueden omitir el ID semántico.
+
 La prueba conecta varios clientes con permisos distintos y una sola revisión del proyecto. Dos editores pueden reutilizar el mismo ID de solicitud y recuperar solo su propio resultado. Cada cliente puede deshacer su propia última edición elegible. Al desconectar un cliente, el otro conserva el acceso al catálogo, los resultados y la edición.
 
 Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.

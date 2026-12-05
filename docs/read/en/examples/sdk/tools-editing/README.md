@@ -71,6 +71,8 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. The 
 
 The `--clap` command also opens both devices in one project session. The client lists visible devices, reads the catalog, previews and applies a typed edit, reads the result, and requests Undo. Both gains reach 25% and Undo restores the original bytes. The other device retains its state, and proposals made before a project edit become stale.
 
+For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.
+
 The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
 
 Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.

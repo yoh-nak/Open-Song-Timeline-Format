@@ -99,8 +99,11 @@ class ReferenceParameterHost:
             if item["type"] != "number":
                 continue
             parameter = {key: item[key] for key in ("id", "name", "type", "unit", "minimum", "maximum", "value")}
-            if "conversion" in item:
-                parameter["conversion"] = item["conversion"]
+            if "description" in item:
+                parameter["description"] = item["description"]
+            for key in ("semantic", "conversion"):
+                if key in item:
+                    parameter[key] = item[key].copy()
             parameter["access"] = {
                 "read": True, "write": item["writable"] and allows("write", item["id"]),
                 "automate": False, "modulate": False,
