@@ -1,5 +1,7 @@
 """Verify the common immediate edit path on a registered AUv3 parameter tree."""
 
+from base64 import b64decode, b64encode
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import subprocess
@@ -8,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from check_native_parameter import make_typed_request
-from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding
+from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
     replace_ostfp_device_automation_point,
@@ -59,18 +61,25 @@ class AudioUnitParameterTree:
         assert reply["status"] == "rendered", reply
         return reply["samples"]
 
+    def capture_state(self):
+        reply = self._send("capture-state")
+        assert reply["status"] == "captured", reply
+        return NativeState(self.format, self.plugin_id, b64decode(reply["data"], validate=True))
 
-def check(probe):
+    def restore_state(self, state):
+        if (state.format, state.plugin_id) != (self.format, self.plugin_id):
+            raise ValueError("The stored state does not match the AUv3 product")
+        reply = self._send("restore-state", b64encode(state.data).decode("ascii"))
+        assert reply == {"status": "state-submitted"}, reply
+
+
+@contextmanager
+def running_instances(probe):
     with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
         try:
             instances = {key: AudioUnitParameterTree(process, key) for key in ("mix", "copy")}
             assert instances["mix"]._read()["status"] == "ready"
-            session = ReferencePluginSession("tree-test", instances, lambda _: True, lambda *_: True)
-            client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
-            try:
-                exercise(client, lambda instance_id: instances[instance_id].render())
-            finally:
-                client.close()
+            yield instances
             process.stdin.write("quit\n")
             process.stdin.flush()
             assert process.wait(timeout=5) == 0
@@ -78,10 +87,54 @@ def check(probe):
             if process.poll() is None:
                 process.kill()
                 process.wait()
+
+
+def check(probe):
+    with running_instances(probe) as instances:
+        session = ReferencePluginSession("tree-test", instances, lambda _: True, lambda *_: True)
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+        try:
+            exercise(client, lambda instance_id: instances[instance_id].render())
+        finally:
+            client.close()
+        # The second parameter distinguishes the saved document state from the opening-gain-only replay.
+        assert instances["mix"].compare_and_set(1, OTHER, 50, 37.5) == {"status": "applied", "value": 37.5}
+        states = {key: instance.capture_state() for key, instance in instances.items()}
+        assert states["mix"].data != states["copy"].data
+    reopened = reopen_native_states(states)
+    with running_instances(probe) as fresh:
+        verify_native_restore(fresh, reopened)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
     print("AUv3 OSTFP: reopened both device opening points and replayed the saved 25% gain on mix only.")
+    print("AUv3 native state: fresh process recalled both mix parameters and its PCM from exact OSTFP member bytes.")
+
+
+def reopen_native_states(states):
+    archive = build_package(tuple(states[key] for key in BINDINGS), bindings=tuple(BINDINGS.values()))
+    with TemporaryDirectory(prefix="ostf-auv3-state-") as directory:
+        path = Path(directory) / "auv3-document-state.ostfp"
+        path.write_bytes(archive)
+        reopened = read_bound_states(path.read_bytes(), BINDINGS)
+    assert reopened == states, "OSTFP must return the exact document-state bytes for both device bindings"
+    return reopened
+
+
+def verify_native_restore(instances, states):
+    def values(instance):
+        return {entry["id"]: entry["value"] for entry in instance.snapshot()["parameters"]}
+
+    baseline = {LEAD: 75, OTHER: 50}
+    for instance in instances.values():
+        assert values(instance) == baseline
+        assert instance.render() == [sample * 0.75 for sample in SOURCE_PCM]
+    instances["mix"].restore_state(states["mix"])
+    observed = values(instances["mix"])
+    pcm = instances["mix"].render()
+    assert (observed, pcm) == ({LEAD: 25, OTHER: 37.5}, [sample * 0.25 for sample in SOURCE_PCM]), (observed, pcm)
+    assert values(instances["copy"]) == baseline
+    assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
 def exercise(client, render):
@@ -186,6 +239,8 @@ if __name__ == "__main__":
             assert str(error) == "The live instance does not match the fixture's device binding"
         else:
             raise AssertionError("The fixture accepted swapped AUv3 instance bindings")
+        states = {key: NativeState(PLUGIN["format"], PLUGIN["pluginId"], key.encode()) for key in BINDINGS}
+        reopen_native_states(states)
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

@@ -143,6 +143,8 @@ La prueba AUv3 procesa una entrada mono Float32 fija a 48 kHz en cada instancia.
 
 El proyecto de prueba AUv3 guarda la misma dirección de parámetro de 64 bits en dos dispositivos de Production distintos en el tick de origen 0. Tras cambiar el punto de mix al 25 %, la prueba reabre el OSTFP y aplica ese valor a la instancia asignada. El punto guardado y la salida del otro dispositivo permanecen al 75 %.
 
+Otra prueba de AUv3 captura fullStateForDocument como una lista de propiedades binaria y recupera esos mismos bytes del recurso de estado del dispositivo en OSTFP. Un proceso nuevo recibe el estado. La prueba compara los dos parámetros, el PCM sin conexión y la salida de la otra instancia.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

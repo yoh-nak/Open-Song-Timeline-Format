@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3固有のドキュメント状態を別プロセスで復元する
+
+developのc2cc4224から、試験用AUv3の `fullStateForDocument` をバイナリ形式のプロパティリストとして保存する試験を追加した。OSTFPの2つのデバイスに状態を紐付け、読み戻したバイト列が保存前と一致することをWindowsの模擬データで確認した。macOSでは別プロセスで新しく開いたユニットに状態を渡し、対象の2つのパラメーターとPCMを照合する。 [Appleのドキュメント状態API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/fullstatefordocument)
+
 ## AUv3の開始ゲインをOSTFPに保存して読み戻す
 
 developのa265bd62をmacOSのジョブ145803270777で検証した。同じ64ビットのパラメーターIDを持つ2個のAUv3を別のProductionデバイスとして保存した。OSTFPを開き直し、Undo後のユニットに開始ゲイン25%を再適用すると対象の音声だけが25%になり、もう片方は75%のままだった。Windowsで対象外メンバーのバイト保持と、入れ替えたインスタンス対応の拒否も確認した。次はAUv3固有のドキュメント状態を取得し、新しいインスタンスで復元を調べる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)

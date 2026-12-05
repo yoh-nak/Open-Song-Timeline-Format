@@ -143,6 +143,8 @@ AUv3の試験では、48 kHz・モノラルFloat32の固定入力を2つのイ�
 
 AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを別々のProductionデバイスのSource Tick 0に保存します。mix側の点を25%に変更してOSTFPを開き直し、対応するインスタンスに適用します。もう片方の保存値と出力は75%のままです。
 
+別のAUv3試験では、fullStateForDocumentをバイナリのプロパティリストとして取得し、OSTFPのデバイス状態素材から同じバイト列を読み戻します。新しいプロセスで状態を渡し、保存した2つのパラメーターとオフラインPCM、もう片方の出力を照合します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

@@ -9538,5 +9538,11 @@
     "ja": "AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを別々のProductionデバイスのSource Tick 0に保存します。mix側の点を25%に変更してOSTFPを開き直し、対応するインスタンスに適用します。もう片方の保存値と出力は75%のままです。",
     "es": "El proyecto de prueba AUv3 guarda la misma dirección de parámetro de 64 bits en dos dispositivos de Production distintos en el tick de origen 0. Tras cambiar el punto de mix al 25 %, la prueba reabre el OSTFP y aplica ese valor a la instancia asignada. El punto guardado y la salida del otro dispositivo permanecen al 75 %.",
     "zh": "AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同的 64 位参数地址。将 mix 侧的点改为 25% 后，测试重新打开 OSTFP，并把该值应用到绑定的原生实例。另一个设备的保存值和输出仍为 75%。"
+  },
+  "A separate AUv3 test captures fullStateForDocument as binary property-list bytes and reopens those exact bytes from the device's OSTFP state asset. A fresh process receives that state. The test compares both saved parameters and offline PCM and checks the other instance's output.": {
+    "en": "A separate AUv3 test captures fullStateForDocument as binary property-list bytes and reopens those exact bytes from the device's OSTFP state asset. A fresh process receives that state. The test compares both saved parameters and offline PCM and checks the other instance's output.",
+    "ja": "別のAUv3試験では、fullStateForDocumentをバイナリのプロパティリストとして取得し、OSTFPのデバイス状態素材から同じバイト列を読み戻します。新しいプロセスで状態を渡し、保存した2つのパラメーターとオフラインPCM、もう片方の出力を照合します。",
+    "es": "Otra prueba de AUv3 captura fullStateForDocument como una lista de propiedades binaria y recupera esos mismos bytes del recurso de estado del dispositivo en OSTFP. Un proceso nuevo recibe el estado. La prueba compara los dos parámetros, el PCM sin conexión y la salida de la otra instancia.",
+    "zh": "另一项 AUv3 测试将 fullStateForDocument 捕获为二进制属性列表，并从 OSTFP 的设备状态素材中读取相同的字节。新的进程接收该状态，测试会比较两个已保存参数、离线 PCM 以及另一实例的输出。"
   }
 }

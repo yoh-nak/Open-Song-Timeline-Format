@@ -139,6 +139,8 @@ The AUv3 fixture renders a fixed 48 kHz mono Float32 input through each instance
 
 The AUv3 package fixture saves the same 64-bit parameter address on two distinct Production devices at Source Tick 0. After changing the mix point to 25%, the probe reopens the OSTFP and replays that value on the bound native instance. The other device's saved point and output stay at 75%.
 
+A separate AUv3 test captures fullStateForDocument as binary property-list bytes and reopens those exact bytes from the device's OSTFP state asset. A fresh process receives that state. The test compares both saved parameters and offline PCM and checks the other instance's output.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

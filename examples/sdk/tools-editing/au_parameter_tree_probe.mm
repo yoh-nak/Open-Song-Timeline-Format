@@ -17,6 +17,7 @@ namespace {
 constexpr AUParameterAddress lead_address = 0x0020000000000001ULL;
 constexpr AUParameterAddress other_address = 1;
 constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
+constexpr NSUInteger max_state_bytes = 64 * 1024;
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
 };
@@ -138,6 +139,44 @@ void set(AUParameterTree* tree, std::istringstream& input) {
     }
 }
 
+void capture(AUAudioUnit* unit) {
+    NSDictionary* state = unit.fullStateForDocument;
+    if (!state) {
+        publish(@{@"status": @"state-unavailable"});
+        return;
+    }
+    NSData* data = [NSPropertyListSerialization dataWithPropertyList:state format:NSPropertyListBinaryFormat_v1_0
+        options:0 error:nullptr];
+    if (!data || data.length > max_state_bytes) {
+        publish(@{@"status": @"invalid-state"});
+        return;
+    }
+    publish(@{@"status": @"captured", @"data": [data base64EncodedStringWithOptions:0]});
+}
+
+void restore(AUAudioUnit* unit, std::istringstream& input) {
+    std::string encoded;
+    std::string trailing;
+    if (!(input >> encoded) || encoded.size() > 4 * ((max_state_bytes + 2) / 3) || input >> trailing) {
+        publish(@{@"status": @"invalid-state"});
+        return;
+    }
+    NSData* data = [[NSData alloc] initWithBase64EncodedString:[NSString stringWithUTF8String:encoded.c_str()] options:0];
+    if (!data || data.length == 0 || data.length > max_state_bytes) {
+        publish(@{@"status": @"invalid-state"});
+        return;
+    }
+    NSPropertyListFormat format = NSPropertyListOpenStepFormat;
+    id state = [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable
+        format:&format error:nullptr];
+    if (format != NSPropertyListBinaryFormat_v1_0 || ![state isKindOfClass:NSDictionary.class]) {
+        publish(@{@"status": @"invalid-state"});
+        return;
+    }
+    unit.fullStateForDocument = state;
+    publish(@{@"status": @"state-submitted"});
+}
+
 struct OfflineRender {
     AURenderBlock render;
     Float64 sample_time = 0;
@@ -199,11 +238,14 @@ int main() {
                     if (operation == "quit") break;
                     std::string key;
                     input >> key;
-                    AUParameterTree* tree = units[[NSString stringWithUTF8String:key.c_str()]].parameterTree;
+                    AUAudioUnit* unit = units[[NSString stringWithUTF8String:key.c_str()]];
+                    AUParameterTree* tree = unit.parameterTree;
                     if (!tree) throw std::runtime_error("unknown AUv3 fixture instance");
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
+                    else if (operation == "capture-state") capture(unit);
+                    else if (operation == "restore-state") restore(unit, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");
                 }
             }
