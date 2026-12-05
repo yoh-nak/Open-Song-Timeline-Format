@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## TypeScript SDKの編集提案をAUv3へ渡す
+
+developの2e946df1から、参照ホストのカタログをNode.jsのTypeScript SDKに渡し、戻ってきた提案を同じホストで適用する試験を追加した。WindowsではAUの読み戻しを模擬し、Python SDKの提案と同じ内容になること、Applyの対象、Undoを確認した。実ユニットへの適用はmacOS CIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## AUv3のパラメーターツリーを共通カタログに接続する
 
 developの87a7ce3aをmacOSのジョブ145799127402で検証した。同じプロセス内に登録した試験用AUv3は、下位32ビットが同じアドレス `9007199254740993` と `1` をグループ内に公開する。Python SDKは両方のIDを文字列で保持し、前者のみ75%から25%へ変更してUndoできた。後者は50%のままだった。初回のビルド引数の誤りは修正済み。次は同じカタログをNode.jsのTypeScript SDKで読み取り、生成された提案を実ユニットに戻す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560092243/job/145799127402) · [AUの登録API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/registersubclass(_:as:name:version:))

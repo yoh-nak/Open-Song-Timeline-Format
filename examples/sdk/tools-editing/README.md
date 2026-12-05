@@ -128,6 +128,8 @@ For this AU fixture, the common catalog permits immediate gain changes and withh
 
 The in-process AUv3 fixture exercises grouped AUParameter addresses through the same common host. The gain at address `9007199254740993` is edited and undone while gain at address `1` stays unchanged. The two addresses share their low 32 bits. The fixture covers parameter control.
 
+The Node.js client reads the AUv3 catalog with the TypeScript SDK and returns an immediate edit proposal to the Python reference host. The host compares the decoded proposal with the Python SDK proposal and applies the Node.js request to the addressed gain.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -135,6 +135,8 @@ Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%
 
 同じプロセス内で登録するAUv3の試験用ユニットも、共通ホストで操作します。下位32ビットが同じ2つのアドレスを使い、`9007199254740993` のゲインだけを変更してUndoし、`1` のゲインが変わらないことを確認します。試験範囲はパラメーター操作です。
 
+Node.jsのクライアントはTypeScript SDKでAUv3カタログを読み、即時変更の提案をPython参照ホストへ返します。ホストはPython SDKで作成した提案と内容を照合し、Node.jsから受け取った提案を対象のゲインに適用します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

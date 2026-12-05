@@ -135,6 +135,8 @@ Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第
 
 进程内注册的 AUv3 测试单元使用相同的共用宿主。测试会编辑并撤销地址 `9007199254740993` 上的增益，同时确认地址 `1` 上的增益保持不变。这两个地址的低 32 位相同。测试范围为参数控制。
 
+Node.js 客户端使用 TypeScript SDK 读取 AUv3 目录，并将即时编辑提案发送给 Python 参考宿主。宿主将解码后的内容与 Python SDK 生成的提案比较，再把 Node.js 的请求应用到指定增益。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

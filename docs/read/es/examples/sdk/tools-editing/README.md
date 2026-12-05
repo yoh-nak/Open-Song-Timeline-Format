@@ -135,6 +135,8 @@ Para esta prueba de AU, el catálogo común permite cambiar la ganancia de inmed
 
 La prueba de AUv3 registra una unidad en el mismo proceso y utiliza el mismo host común. Edita y deshace la ganancia en la dirección `9007199254740993` y comprueba que la de la dirección `1` se mantiene. Ambas comparten los 32 bits inferiores. La prueba cubre el control de parámetros.
 
+El cliente Node.js lee el catálogo de AUv3 con el SDK de TypeScript y devuelve una propuesta de edición inmediata al host de referencia Python. El host compara su contenido con la propuesta del SDK de Python y aplica la solicitud de Node.js a la ganancia indicada.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

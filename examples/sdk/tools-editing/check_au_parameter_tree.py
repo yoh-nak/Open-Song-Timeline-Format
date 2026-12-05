@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 from check_native_parameter import make_typed_request
-from ostf_sdk import parse_draft_tool_parameter_catalog
+from ostf_sdk import parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -63,7 +63,7 @@ def check(probe):
             if process.poll() is None:
                 process.kill()
                 process.wait()
-    print("AUv3 grouped parameters: full 64-bit address survived catalog, Apply, readback and Undo.")
+    print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address through Apply, readback and Undo.")
 
 
 def exercise(client):
@@ -81,7 +81,12 @@ def exercise(client):
     assert all(row["access"] == {"read": True, "write": True, "automate": False, "modulate": False}
                for row in catalog["parameters"])
     lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
-    request = make_typed_request({**catalog, "parameters": [lead]}, 25)
+    python_request = make_typed_request({**catalog, "parameters": [lead]}, 25)
+    request = subprocess.run(
+        ["node", str(Path(__file__).with_name("au-parameter-tree-request.mjs"))],
+        input=json.dumps(catalog).encode(), stdout=subprocess.PIPE, check=True, timeout=15,
+    ).stdout
+    assert parse_draft_tool_proposal_request(request) == parse_draft_tool_proposal_request(python_request)
     assert client.preview_change("mix", request) == {"status": "checked"}
     assert read_catalog()[1] == values
     receipt = {"status": "applied", "revision": 2, "value": 25}

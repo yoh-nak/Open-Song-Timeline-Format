@@ -9514,5 +9514,11 @@
     "ja": "同じプロセス内で登録するAUv3の試験用ユニットも、共通ホストで操作します。下位32ビットが同じ2つのアドレスを使い、`9007199254740993` のゲインだけを変更してUndoし、`1` のゲインが変わらないことを確認します。試験範囲はパラメーター操作です。",
     "es": "La prueba de AUv3 registra una unidad en el mismo proceso y utiliza el mismo host común. Edita y deshace la ganancia en la dirección `9007199254740993` y comprueba que la de la dirección `1` se mantiene. Ambas comparten los 32 bits inferiores. La prueba cubre el control de parámetros.",
     "zh": "进程内注册的 AUv3 测试单元使用相同的共用宿主。测试会编辑并撤销地址 `9007199254740993` 上的增益，同时确认地址 `1` 上的增益保持不变。这两个地址的低 32 位相同。测试范围为参数控制。"
+  },
+  "The Node.js client reads the AUv3 catalog with the TypeScript SDK and returns an immediate edit proposal to the Python reference host. The host compares the decoded proposal with the Python SDK proposal and applies the Node.js request to the addressed gain.": {
+    "en": "The Node.js client reads the AUv3 catalog with the TypeScript SDK and returns an immediate edit proposal to the Python reference host. The host compares the decoded proposal with the Python SDK proposal and applies the Node.js request to the addressed gain.",
+    "ja": "Node.jsのクライアントはTypeScript SDKでAUv3カタログを読み、即時変更の提案をPython参照ホストへ返します。ホストはPython SDKで作成した提案と内容を照合し、Node.jsから受け取った提案を対象のゲインに適用します。",
+    "es": "El cliente Node.js lee el catálogo de AUv3 con el SDK de TypeScript y devuelve una propuesta de edición inmediata al host de referencia Python. El host compara su contenido con la propuesta del SDK de Python y aplica la solicitud de Node.js a la ganancia indicada.",
+    "zh": "Node.js 客户端使用 TypeScript SDK 读取 AUv3 目录，并将即时编辑提案发送给 Python 参考宿主。宿主将解码后的内容与 Python SDK 生成的提案比较，再把 Node.js 的请求应用到指定增益。"
   }
 }
