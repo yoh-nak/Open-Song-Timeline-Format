@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ドラムの確認音を加えて3パートを試聴する
+
+developの9ced72a1から、`--drum-cues` でSound Slot IDに対応する確認音を追加できるようにした。Windowsで試聴試験3件が通過し、3/4の2小節のドラム18打をサンプル位置と照合した。メロディー6音・ベース4音・ドラム18打を含む48 kHzのステレオWAVは、257と4096フレームの処理単位で全バイト一致した。割り当てのないSound Slotは出力を作る前に拒否する。前工程のnpm・wheelを隔離したローカル検証も通過した。正式リリースは保留。 [ドラムの試聴例](MUSIC_GENERATION_ENGINE.ja.md#ドラムを含む3パートを試聴する)
+
+次は、3/4のPhraseを制作セッション付きのOSTFPに反映し、ミキサーのルートと素材の保存結果を照合する。
+
 ## 固定3/4の2小節を生成して試聴する
 
 developのc02091d1から、表示用の小節番号が1の3/4スコアを追加した。Windowsの2小節生成試験と試聴試験で、既存の4/4と新しい3/4を確認。3/4では両SDKが同じCoreを保存し、Validatorの診断は0件。音程のある2パートを48 kHzでレンダリングすると第2小節は77143フレームから始まり、全体は154286フレームだった。257・4096フレームの処理単位でPCM16ステレオWAVが全バイト一致した。正式リリースは保留。 [3/4の入力スコア](../examples/sdk/phrase-two-bars-waltz.ostf)

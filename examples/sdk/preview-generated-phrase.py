@@ -14,9 +14,10 @@ SAMPLE_RATE = 48000
 ATTACK_FRAMES = 240
 RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
+DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
 
 
-def make_program(core):
+def make_program(core, *, drum_cues=False):
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     meters = timeline["meterChanges"]
@@ -29,6 +30,19 @@ def make_program(core):
     events = []
     counts = {}
     note_id = 0
+
+    def add_note(note, frequency, gain):
+        nonlocal note_id
+        start = round(frame_at(note.start_tick))
+        off = round(frame_at(note.end_tick)) - RELEASE_FRAMES
+        if off <= start:
+            raise ValueError("A note is too short for the example release.")
+        note_id += 1
+        events.extend((
+            {"frame": start, "kind": "note-on", "noteId": note_id, "frequencyHz": frequency, "linearGain": gain},
+            {"frame": off, "kind": "note-off", "noteId": note_id},
+        ))
+
     for track_id, gain in (("lead", .25), ("bass", .2)):
         notes = sorted(
             read_core_note_window(core, 0, end_tick, INPUT_LIMIT, 2000, track_id=track_id),
@@ -41,17 +55,19 @@ def make_program(core):
         for note in notes:
             if note.pitch is None or note.probability != 1 or note.start_tick < previous_end or note.end_tick > end_tick:
                 raise ValueError(f"The audition requires fixed, nonoverlapping pitched notes on {track_id}.")
-            start = round(frame_at(note.start_tick))
-            off = round(frame_at(note.end_tick)) - RELEASE_FRAMES
-            if off <= start:
-                raise ValueError("A note is too short for the example release.")
-            note_id += 1
-            events.extend((
-                {"frame": start, "kind": "note-on", "noteId": note_id,
-                 "frequencyHz": 440 * 2 ** ((note.pitch - 69) / 12), "linearGain": gain},
-                {"frame": off, "kind": "note-off", "noteId": note_id},
-            ))
+            add_note(note, 440 * 2 ** ((note.pitch - 69) / 12), gain)
             previous_end = note.end_tick
+
+    if drum_cues:
+        notes = read_core_note_window(core, 0, end_tick, INPUT_LIMIT, 2000, track_id="drums")
+        if not notes:
+            raise ValueError("Expected notes on the drums track for this audition.")
+        counts["drums"] = len(notes)
+        for note in notes:
+            cue = DRUM_CUES.get(note.sound_slot_id)
+            if cue is None or note.probability != 1 or note.end_tick > end_tick:
+                raise ValueError("Expected deterministic in-range drum notes using bd, sd or hh.")
+            add_note(note, *cue)
     events.sort(key=lambda event: (event["frame"], event["kind"] == "note-on"))
     return {"programVersion": 1, "sampleRateHz": SAMPLE_RATE, "channels": 2, "frames": round(frame_at(end_tick)),
             "attackFrames": ATTACK_FRAMES, "releaseFrames": RELEASE_FRAMES, "events": events}, counts
@@ -61,13 +77,14 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence")
     parser.add_argument("program", type=Path, help="Unused path for the independent DSP program")
+    parser.add_argument("--drum-cues", action="store_true", help="Add pitched cue sounds for bd, sd and hh.")
     options = parser.parse_args()
     try:
         with options.score.open("rb") as file:
             core = file.read(INPUT_LIMIT + 1)
         if len(core) > INPUT_LIMIT:
             raise ValueError("The Core exceeds the audition input limit.")
-        program, counts = make_program(core)
+        program, counts = make_program(core, drum_cues=options.drum_cues)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")

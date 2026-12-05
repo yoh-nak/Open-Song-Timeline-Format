@@ -276,3 +276,7 @@ Harmonyは固定3/4にも対応します。Source Tick 0にある拍子から1�
 `offline-phrase` の両言語の例に `--waltz` を付けると、固定3/4の1小節を作ります。480 PPQでは3パートがSource Tick 1440に始まり、メロディー3音、ベース2音、ドラム9打が一度に保存されます。スコアだけを含むOSTFPを編集して開き直す検証でも、同じCoreを得ました。
 
 両言語の2小節生成例に `examples/sdk/phrase-two-bars-waltz.ostf` を渡すと、固定3/4の2小節を生成します。コードCとFの開始位置はSource Tick 0と1440。表示用の小節番号を保持し、メロディー6音、ベース4音、ドラム18打を保存します。音程のある2パートを48 kHzで試聴すると、第2小節は77143フレームから始まり、全体は154286フレームのステレオです。独立レンダラーでは257・4096フレームの処理単位でWAVが全バイト一致しました。 [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)
+
+### ドラムを含む3パートを試聴する
+
+`preview-generated-phrase.py` に `--drum-cues` を付け、独立レンダラーに `--voice-pool 4 4096` を指定します。試聴アプリは `bd` に55 Hz、`sd` に180 Hz、`hh` に1600 Hzの確認音を割り当てます。Coreでは各打音が引き続きSound Slot IDを参照します。3/4の2小節ではメロディー6音、ベース4音、ドラムの確認音18打を再生し、処理単位257と4096のWAVが全バイト一致しました。 [Preview script](../examples/sdk/preview-generated-phrase.py)

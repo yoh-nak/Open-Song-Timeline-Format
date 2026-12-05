@@ -58,6 +58,33 @@ class PhraseAuditionTests(unittest.TestCase):
                              [0, 51429, 77143, 128571])
             self.assertEqual(events[-1]["frame"], 154286 - 2400)
 
+            cues = Path(directory) / "waltz-cues.json"
+            result = subprocess.check_output([sys.executable, self.preview, source, cues, "--drum-cues"], timeout=12)
+            self.assertEqual(json.loads(result), {
+                "tracks": {"lead": 6, "bass": 4, "drums": 18}, "frames": 154286, "eventCount": 56,
+            })
+            cue_events = json.loads(cues.read_bytes())["events"]
+            self.assertEqual([event for event in cue_events if event["noteId"] <= 10], events)
+            for frequency, expected in (
+                (55, [0, 51429, 77143, 128571]),
+                (180, [25714, 102857]),
+                (1600, [0, 12857, 25714, 38571, 51429, 64286, 77143, 90000, 102857, 115714, 128571, 141429]),
+            ):
+                self.assertEqual([event["frame"] for event in cue_events if event.get("frequencyHz") == frequency],
+                                 expected)
+
+            unrecognized = json.loads(completed)
+            unrecognized["soundSlots"].append({"id": "ride", "name": "Ride", "role": "ride"})
+            unrecognized["drumKits"][0]["soundSlotIds"].append("ride")
+            unrecognized["tracks"][2]["clips"][0]["notes"][0]["soundSlotId"] = "ride"
+            source.write_text(json.dumps(unrecognized), encoding="utf-8")
+            invalid = Path(directory) / "unrecognized.json"
+            result = subprocess.run([sys.executable, self.preview, source, invalid, "--drum-cues"],
+                                    capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"using bd, sd or hh", result.stderr)
+            self.assertFalse(invalid.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
