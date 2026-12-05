@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の開始ゲインをOSTFPに保存して読み戻す
+
+developの737635feから、同じ製品と同じ64ビットのパラメーターIDを持つ2個のAUv3を、別のProductionデバイスとして保存する試験を追加した。Windowsでは1本の開始ゲインを25%に更新し、OSTFPを開き直して、他方が75%のまま、対象外のファイルのバイト列が同一、入れ替えたインスタンスの対応付けが拒否されることを確認した。実ユニットへの再適用と音声はmacOS CIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## AUv3の編集とUndoをオフライン音声で照合する
 
 developの7b513f0fをmacOSのジョブ145802106374で検証した。48 kHz・モノラルFloat32の出力は75%時に `[0.375, -0.1875, 0.09375, -0.375]`、確定後の25%時に `[0.125, -0.0625, 0.03125, -0.125]` となった。Undoで元の出力に戻り、プレビュー中ともう片方の出力は変わらなかった。Windowsの模擬試験とAudioToolboxミキサーの回帰試験も通過した。次は64ビットのパラメーターIDをOSTFPに保存し、開き直して出力を再現する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374) · [AppleのレンダーAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/renderblock)

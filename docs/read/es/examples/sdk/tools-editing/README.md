@@ -141,6 +141,8 @@ La misma prueba abre dos instancias con IDs de producto, direcciones y valores i
 
 La prueba AUv3 procesa una entrada mono Float32 fija a 48 kHz en cada instancia. La vista previa conserva ambas salidas al 75 %. La aplicación cambia la salida seleccionada al 25 % y Deshacer restaura el 75 %. La otra salida se mantiene al 75 %.
 
+El proyecto de prueba AUv3 guarda la misma dirección de parámetro de 64 bits en dos dispositivos de Production distintos en el tick de origen 0. Tras cambiar el punto de mix al 25 %, la prueba reabre el OSTFP y aplica ese valor a la instancia asignada. El punto guardado y la salida del otro dispositivo permanecen al 75 %.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

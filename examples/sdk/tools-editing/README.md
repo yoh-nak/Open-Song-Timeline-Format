@@ -134,6 +134,8 @@ The same probe opens two instances with matching product IDs, parameter addresse
 
 The AUv3 fixture renders a fixed 48 kHz mono Float32 input through each instance. Preview leaves both outputs at 75% gain. Apply changes the selected output to 25%, and Undo restores 75%. The other instance's output stays at 75%.
 
+The AUv3 package fixture saves the same 64-bit parameter address on two distinct Production devices at Source Tick 0. After changing the mix point to 25%, the probe reopens the OSTFP and replays that value on the bound native instance. The other device's saved point and output stay at 75%.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

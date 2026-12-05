@@ -9532,5 +9532,11 @@
     "ja": "AUv3の試験では、48 kHz・モノラルFloat32の固定入力を2つのインスタンスに通します。プレビュー中はいずれの出力もゲイン75%です。確定で対象の出力が25%になり、Undoで75%に戻ります。もう片方の出力は75%のままです。",
     "es": "La prueba AUv3 procesa una entrada mono Float32 fija a 48 kHz en cada instancia. La vista previa conserva ambas salidas al 75 %. La aplicación cambia la salida seleccionada al 25 % y Deshacer restaura el 75 %. La otra salida se mantiene al 75 %.",
     "zh": "AUv3 测试将固定的 48 kHz 单声道 Float32 输入分别送入两个实例。预览时两个输出增益均为 75%。应用后目标输出降至 25%，撤销后恢复到 75%。另一个实例的输出始终保持在 75%。"
+  },
+  "The AUv3 package fixture saves the same 64-bit parameter address on two distinct Production devices at Source Tick 0. After changing the mix point to 25%, the probe reopens the OSTFP and replays that value on the bound native instance. The other device's saved point and output stay at 75%.": {
+    "en": "The AUv3 package fixture saves the same 64-bit parameter address on two distinct Production devices at Source Tick 0. After changing the mix point to 25%, the probe reopens the OSTFP and replays that value on the bound native instance. The other device's saved point and output stay at 75%.",
+    "ja": "AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを別々のProductionデバイスのSource Tick 0に保存します。mix側の点を25%に変更してOSTFPを開き直し、対応するインスタンスに適用します。もう片方の保存値と出力は75%のままです。",
+    "es": "El proyecto de prueba AUv3 guarda la misma dirección de parámetro de 64 bits en dos dispositivos de Production distintos en el tick de origen 0. Tras cambiar el punto de mix al 25 %, la prueba reabre el OSTFP y aplica ese valor a la instancia asignada. El punto guardado y la salida del otro dispositivo permanecen al 75 %.",
+    "zh": "AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同的 64 位参数地址。将 mix 侧的点改为 25% 后，测试重新打开 OSTFP，并把该值应用到绑定的原生实例。另一个设备的保存值和输出仍为 75%。"
   }
 }

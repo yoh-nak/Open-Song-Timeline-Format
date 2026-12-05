@@ -4,20 +4,28 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
+from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from check_native_parameter import make_typed_request
-from ostf_sdk import parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request
+from native_plugin_state_package import LIMITS, PRODUCTION, DeviceBinding
+from ostf_sdk import (
+    inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
+    replace_ostfp_device_automation_point,
+)
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
 LEAD = "9007199254740993"
 OTHER = "1"
 SOURCE_PCM = (0.5, -0.25, 0.125, -0.5)
+PLUGIN = {"format": "au", "pluginId": "aufx/osgp/OSTF"}
+BINDINGS = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in ("mix", "copy")}
 
 
 class AudioUnitParameterTree:
-    format = "au"
-    plugin_id = "aufx/osgp/OSTF"
+    format = PLUGIN["format"]
+    plugin_id = PLUGIN["pluginId"]
 
     def __init__(self, process, instance_id):
         self._process = process
@@ -73,6 +81,7 @@ def check(probe):
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
+    print("AUv3 OSTFP: reopened both device opening points and replayed the saved 25% gain on mix only.")
 
 
 def exercise(client, render):
@@ -122,9 +131,61 @@ def exercise(client, render):
     assert read_catalog()[1] == values
     assert read_catalog("copy")[1] == values
     check_audio(baseline_pcm)
+    catalogs = {key: read_catalog(key)[0] for key in BINDINGS}
+    opening = roundtrip_opening_gains(catalogs, receipt["value"])
+    parameter, = [row for row in catalogs["mix"]["parameters"] if row["id"] == opening["mix"]["id"]]
+    restore = make_typed_request({**catalogs["mix"], "parameters": [parameter]}, opening["mix"]["value"])
+    assert client.apply_change("mix", restore, request_id="replay-opening-gain") == {
+        "status": "applied", "revision": 4, "value": 25,
+    }
+    assert read_catalog("copy")[1][opening["copy"]["id"]] == opening["copy"]["value"]
+    check_audio([sample * 0.25 for sample in SOURCE_PCM])
+
+
+def roundtrip_opening_gains(catalogs, applied_value):
+    def read_points(project):
+        points = {}
+        for key, binding in BINDINGS.items():
+            catalog = catalogs[key]
+            if catalog["instanceId"] != key:
+                raise ValueError("The live instance does not match the fixture's device binding")
+            points[key] = read_au_gain_point(project, catalog, 0, binding=binding,
+                                            lane_id=f"{key}-opening-gain", plugin=PLUGIN)
+        return points
+
+    automation = [gain_lane(f"{key}-opening-gain", binding.device_id, LEAD, [{"atTick": 0, "value": 0.75}])
+                  for key, binding in BINDINGS.items()]
+    original = build_au_project("auv3-opening-gains", "AUv3 opening gains", PLUGIN, BINDINGS.values(), automation)
+    assert read_points(original) == {key: {"id": LEAD, "value": 75} for key in BINDINGS}
+    updated = replace_ostfp_device_automation_point(original.original.copy_bytes(), original.original.identify(),
+                                                    LIMITS, "mix-opening-gain", 0, applied_value / 100)
+    with TemporaryDirectory(prefix="ostf-auv3-") as directory:
+        path = Path(directory) / "auv3-opening-gains.ostfp"
+        path.write_bytes(updated.copy_bytes())
+        reopened = inspect_edition_ostfp(path.read_bytes(), LIMITS)
+    assert reopened.member_paths == original.member_paths
+    for name in reopened.member_paths:
+        if name not in {PRODUCTION, "manifest.json"}:
+            assert reopened.read_member(name).copy_bytes() == original.read_member(name).copy_bytes()
+    points = read_points(reopened)
+    assert points == {"mix": {"id": LEAD, "value": applied_value}, "copy": {"id": LEAD, "value": 75}}
+    return points
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: check_au_parameter_tree.py AU_PARAMETER_TREE_PROBE")
-    check(Path(sys.argv[1]).resolve(strict=True))
+        raise SystemExit("usage: check_au_parameter_tree.py AU_PARAMETER_TREE_PROBE | --package-only")
+    if sys.argv[1] == "--package-only":
+        gain = {"id": LEAD, "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
+                "access": {"write": True}}
+        catalogs = {key: {"instanceId": key, "plugin": PLUGIN, "parameters": [gain]} for key in BINDINGS}
+        roundtrip_opening_gains(catalogs, 25)
+        try:
+            roundtrip_opening_gains({key: catalogs[other] for key, other in (("mix", "copy"), ("copy", "mix"))}, 25)
+        except ValueError as error:
+            assert str(error) == "The live instance does not match the fixture's device binding"
+        else:
+            raise AssertionError("The fixture accepted swapped AUv3 instance bindings")
+        print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
+    else:
+        check(Path(sys.argv[1]).resolve(strict=True))

@@ -141,6 +141,8 @@ Node.jsのクライアントはTypeScript SDKでAUv3カタログを読み、即�
 
 AUv3の試験では、48 kHz・モノラルFloat32の固定入力を2つのインスタンスに通します。プレビュー中はいずれの出力もゲイン75%です。確定で対象の出力が25%になり、Undoで75%に戻ります。もう片方の出力は75%のままです。
 
+AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを別々のProductionデバイスのSource Tick 0に保存します。mix側の点を25%に変更してOSTFPを開き直し、対応するインスタンスに適用します。もう片方の保存値と出力は75%のままです。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

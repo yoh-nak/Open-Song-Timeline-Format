@@ -141,6 +141,8 @@ Node.js 客户端使用 TypeScript SDK 读取 AUv3 目录，并将即时编辑�
 
 AUv3 测试将固定的 48 kHz 单声道 Float32 输入分别送入两个实例。预览时两个输出增益均为 75%。应用后目标输出降至 25%，撤销后恢复到 75%。另一个实例的输出始终保持在 75%。
 
+AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同的 64 位参数地址。将 mix 侧的点改为 25% 后，测试重新打开 OSTFP，并把该值应用到绑定的原生实例。另一个设备的保存值和输出仍为 75%。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
