@@ -86,6 +86,22 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前核对档案和内嵌 Score。示例向 `lead-clip` 添加四个音符，并保留 `lead-mixer` 到 `master` 的路由。 [OSTFP 示例](../examples/sdk/melody-routing.ostfp)
 
+<a name="first-bass-generator"></a>
+
+## 首个贝斯生成器提案
+
+应用按 ID 选择轨道和已有空片段，传入对齐 4/4 小节的 Source Tick 和 MIDI 根音。Core 用 `melodic` 轨道的音符表示贝斯，轨道角色由应用在编曲中指定。
+
+初始节奏为一个二分根音、一个所写三和弦的四分五度音、一个四分根音。PPQ 为 480，片段从 1680 开始，片段内部与全曲时间如下。
+
+| Source Tick 区间 | 片段内起点 | 时长（Tick） | MIDI 音高 |
+| --- | ---: | ---: | ---: |
+| 1920–2880 | 240 | 960 | 36 |
+| 2880–3360 | 1200 | 480 | 43 |
+| 3360–3840 | 1680 | 480 | 36 |
+
+可复用 Melody 的检查来核对原始标识、范围、音符 ID 和重叠。外部 Provider 可以在相同三个位置选择根音或五度音。其他节奏和应用到 OSTFP 留待后续。两个 SDK 均能重读手工制作的例子并保留主旋律轨道，Core Validator 接受了输入和例子。两个 SDK 与共享测试的开发成本为中等。 [贝斯 Core 输入](../examples/sdk/bass-clip.ostf)
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

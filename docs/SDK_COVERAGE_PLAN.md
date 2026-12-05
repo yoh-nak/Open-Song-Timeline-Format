@@ -52,6 +52,8 @@ The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4
 
 Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routing-only Production. Windows verified both artifact checks, exact cross-SDK archive bytes, scoped routing and attachment preservation, and rejection when Audio Model requires review. [Existing project example](../examples/sdk/melody-routing.ostfp)
 
+The initial Bass Generator is a design with a verified Core example. Both SDKs can read the authored three-note bass pattern at 480 PPQ. Generation and candidate materialization still need implementation. [Bass proposal and tick mapping](MUSIC_GENERATION_ENGINE.md#first-bass-generator)
+
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

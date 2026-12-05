@@ -92,6 +92,22 @@ The hand-authored output passed the Core Validator and both SDK note readers. Th
 
 The SDK can apply a Melody candidate inside an existing OSTFP with mixer routing and an attachment. The archive and embedded Score are checked before editing. The example writes four notes to `lead-clip` and retains the `lead-mixer` route to `master`. [OSTFP example](../examples/sdk/melody-routing.ostfp)
 
+<a name="first-bass-generator"></a>
+
+## First Bass Generator proposal
+
+The application chooses a Track and an existing empty Clip by ID and supplies a Source Tick aligned to a 4/4 bar and its MIDI root pitch. Core represents the bass notes on a `melodic` Track. The host chooses that track’s role from its own arrangement.
+
+The first pattern uses a half-note root, a quarter-note fifth from the written triad, and a quarter-note root. With 480 PPQ and the Clip starting at 1680, the values below are the ticks stored in the Clip and read on the song clock.
+
+| Source Tick span | Clip-local start | Duration in ticks | MIDI pitch |
+| --- | ---: | ---: | ---: |
+| 1920–2880 | 240 | 960 | 36 |
+| 2880–3360 | 1200 | 480 | 43 |
+| 3360–3840 | 1680 | 480 | 36 |
+
+The same scoped Core checks used by Melody can verify the proposed range, original identity, note IDs and collisions. A caller-supplied provider will choose from the authorized triad root and fifth in the same three slots. New timing patterns and package adoption are later work. The authored witness reopened in both SDKs with the lead Track preserved, and the Core Validator passed the input and the witness. Implementation cost is medium across the two SDKs and the shared vectors. [Bass Core input](../examples/sdk/bass-clip.ostf)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

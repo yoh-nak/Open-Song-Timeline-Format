@@ -86,6 +86,22 @@ El resultado escrito a mano pasó el Validator de Core y los lectores de notas d
 
 El SDK puede incorporar un candidato en un OSTFP existente con rutas de mezcla y un adjunto. Comprueba ambas identidades. El ejemplo añade cuatro notas a `lead-clip` y conserva la ruta entre `lead-mixer` y `master`. [Ejemplo OSTFP](../examples/sdk/melody-routing.ostfp)
 
+<a name="first-bass-generator"></a>
+
+## Primera propuesta del generador de bajo
+
+La aplicación elige una pista y un clip vacío por ID, y pasa el Source Tick inicial de un compás de 4/4 y la fundamental en MIDI. Core guarda el bajo como notas en una pista `melodic`. La aplicación decide la función de esa pista en el arreglo.
+
+El primer patrón usa una blanca en la fundamental, una negra en la quinta de la tríada escrita y una negra en la fundamental. Con PPQ 480 y un inicio de clip en 1680, se guardan y leen los siguientes valores.
+
+| Intervalo en Source Tick | Inicio en el clip | Duración en ticks | Altura MIDI |
+| --- | ---: | ---: | ---: |
+| 1920–2880 | 240 | 960 | 36 |
+| 2880–3360 | 1200 | 480 | 43 |
+| 3360–3840 | 1680 | 480 | 36 |
+
+Se pueden reutilizar las comprobaciones de identidad, ámbito, identificadores y solapes de Melody. Un proveedor externo podrá elegir fundamental o quinta en los mismos tres espacios. Otros patrones y la incorporación al paquete quedan para más adelante. Ambos SDK leyeron el ejemplo preparado a mano y conservaron la pista principal. El validador de Core aceptó la entrada y el ejemplo. El coste es medio entre ambos SDK y las pruebas compartidas. [Entrada Core de bajo](../examples/sdk/bass-clip.ostf)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

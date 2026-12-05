@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オフラインベース生成の最初のスコア構造を確認する
+
+developのaa771dd2から、既存のベース用クリップにルート・第5音・ルートの3音を置く設計を4言語で記録した。PPQ 480の手作業の例を両SDKで読み直し、音高36・43・36と、Source Tickの範囲1920〜2880、2880〜3360、3360〜3840が一致した。クリップに保存する開始位置は240・1200・1680。既存のリードトラックのデータを保持し、Core Validatorは入力と出力を診断0件で読み込んだ。 [設計と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
+
+次は既存のクリップ選択と検証を使い、同じパターンを両SDKのProviderから生成・適用する。Portable DSPは独立したプラグインでの遅延通知を別工程で検証する。正式リリースは保留。
+
 ## ローカルMCPから先読みしたWAVを出力する
 
 developのc9d7c7f8から、既存のローカルPCM16サーバーに先読み用の操作を追加した。Windowsで現在のDLLと旧DLL2種を使って、利用できる操作の一覧を確認した。先読み2フレームのMCP呼び出しと直接CLIは、ブロック長を変えても結果のJSONとWAVの全バイトが一致した。容量不足、無効な先読み、既存ファイルへの上書きを拒否した。 [4言語のMCP引数と応答](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)
