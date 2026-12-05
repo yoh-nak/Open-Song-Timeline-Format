@@ -275,11 +275,54 @@ class SineProgramTests(unittest.TestCase):
                     render_sine_voice_wav(library, target, program=program)
                 self.assertFalse(target.exists())
 
+    def test_frequency_descriptor_and_phase_continuity(self):
+        tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
+        backends = (([], False), ([library], True))
+        if before_frequency is not None:
+            backends += (([before_frequency], False),)
+        for flag in ("--describe", "--describe-delay-send", "--describe-voice-pool"):
+            for backend, expected in backends:
+                with self.subTest(flag=flag, backend=backend):
+                    descriptor = json.loads(subprocess.check_output([sys.executable, "-B", tool, flag, *backend]))
+                    program = descriptor["inputSchema"]["properties"]["program"]
+                    variants = program["properties"]["events"]["items"]["oneOf"]
+                    tuning = [variant for variant in variants
+                              if variant["properties"]["kind"]["const"] == "note-frequency"]
+                    self.assertEqual(bool(tuning), expected)
+                    if expected:
+                        self.assertEqual(set(tuning[0]["required"]), {"frame", "kind", "noteId", "frequencyHz"})
+        program = example()
+        program["events"].insert(1, {"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000})
+        targets = [self.directory / f"frequency-{size}.wav" for size in (1, 8)]
+        for target, size in zip(targets, (1, 8), strict=True):
+            render_sine_voice_wav(library, target, program=program, block_frames=size)
+        self.assertEqual(targets[0].read_bytes(), targets[1].read_bytes())
+        samples = self.samples(targets[0], 2, 8)
+        self.assertEqual(samples[::2], (0, 16384, 17378, 0, -17378, -16384, -5793, 0))
+        self.assertEqual(samples[::2], samples[1::2])
+        if before_frequency is not None:
+            target = self.directory / "unsupported-frequency.wav"
+            with self.assertRaisesRegex(ValueError, "native sine voice rejected"):
+                render_sine_voice_wav(before_frequency, target, program=program, block_frames=1)
+            self.assertFalse(target.exists())
+
+    def test_frequency_rejects_invalid_fields_and_nyquist(self):
+        for fields in ({"frequencyHz": True}, {"frequencyHz": 24000}, {"frequencyHz": 6000, "linearGain": 0}, {}):
+            with self.subTest(fields=fields):
+                program = example()
+                program["events"].insert(1, {"frame": 1, "kind": "note-frequency", "noteId": 7} | fields)
+                target = self.directory / "invalid.wav"
+                with self.assertRaises(ValueError):
+                    render_sine_voice_wav(library, target, program=program)
+                self.assertFalse(target.exists())
+
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3, 4):
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN]]")
+    if not 2 <= len(sys.argv) <= 5:
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY "
+                         "[LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN [LIBRARY_WITHOUT_FREQUENCY]]]")
     library = Path(sys.argv[1]).resolve(strict=True)
     previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 else None
-    before_gain = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) == 4 else None
+    before_gain = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) >= 4 else None
+    before_frequency = Path(sys.argv[4]).resolve(strict=True) if len(sys.argv) == 5 else None
     unittest.main(argv=[sys.argv[0]])

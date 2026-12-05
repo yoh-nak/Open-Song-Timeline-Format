@@ -459,6 +459,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 如果库通过两帧增益探测，描述符也会列出 `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`。将事件插入音符开启与关闭之间即可调整持续音。示例的 PCM16 帧 1 为 8192，释放阶段的帧 5 为 4096。
 
+通过三帧调音探测的库会列出 `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`。频率使用低于奈奎斯特频率的绝对赫兹值。示例在不中断相位的情况下从 12000 Hz 切换，第 2 帧 PCM16 值为 17378。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 将同时发声的音符渲染为 PCM16 WAV

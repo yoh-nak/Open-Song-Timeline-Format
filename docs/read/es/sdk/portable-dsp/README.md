@@ -459,6 +459,8 @@ Pasa la biblioteca instalada a `--describe` para descubrir si el programa JSON a
 
 Si la biblioteca supera la prueba de ganancia de dos fotogramas, el descriptor también muestra `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insértalo entre el inicio y el final de la nota. El ejemplo produce valores PCM16 de 8192 en el fotograma 1 y de 4096 en el 5 durante la liberación.
 
+Si la biblioteca supera la prueba de afinación de tres fotogramas, se muestra `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. El evento ajusta la nota sostenida a una frecuencia absoluta inferior a Nyquist. El ejemplo produce 17378 en PCM16 en el fotograma 2.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Renderizar notas simultáneas en WAV PCM16

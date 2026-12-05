@@ -446,6 +446,8 @@ Pass the installed shared library to `--describe` to discover whether the JSON p
 
 A library that passes the two-frame gain probe also lists `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insert it between note-on and note-off to update the held level. The example records PCM16 values 8192 at frame 1 and 4096 at frame 5 after release starts.
 
+A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. The event retunes the held note to an absolute frequency below Nyquist. The example gives PCM16 value 17378 at frame 2.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

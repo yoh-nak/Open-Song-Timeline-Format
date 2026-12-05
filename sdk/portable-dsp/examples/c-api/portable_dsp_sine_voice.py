@@ -139,26 +139,33 @@ class SineVoicePool(_SineInstrument):
 
 def supports_note_choke(library_path, *, voice_pool=False):
     """Probe an isolated two-frame render with the selected installed instrument."""
-    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-choke", 7), 0)
+    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-choke", 7), (0, 0))
 
 
 def supports_note_gain(library_path, *, voice_pool=False):
     """Check whether the isolated note reaches the specified nonzero gain."""
-    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-gain", 7, linear_gain=.25), .25)
+    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-gain", 7, linear_gain=.25), (0, .25))
+
+
+def supports_note_frequency(library_path, *, voice_pool=False):
+    """Check whether the note keeps its phase and advances at the new frequency."""
+    expected = (0, .5, math.sqrt(.125))
+    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-frequency", 7, 6000), expected)
 
 
 def _supports_sine_event(library_path, voice_pool, event, expected):
     prepare = SineVoicePool if voice_pool else SineVoice
     pool_settings = {"max_voices": 1, "max_storage_bytes": 4096} if voice_pool else {}
-    samples = array("f", [99, 99])
-    with prepare(library_path, sample_rate_hz=48000, max_block_frames=2, channels=1,
+    samples = array("f", [99]) * len(expected)
+    with prepare(library_path, sample_rate_hz=48000, max_block_frames=len(expected), channels=1,
                  max_events=2, **pool_settings) as voice:
         events = (SineEvent(0, "note-on", 7, 12000, .5), event)
         try:
             voice.render(samples, events)
         except ValueError:
             return False
-    return list(samples) == [0, expected]
+    return all(math.isclose(actual, target, rel_tol=0, abs_tol=1e-6)
+               for actual, target in zip(samples, expected, strict=True))
 
 
 if __name__ == "__main__":

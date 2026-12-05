@@ -14,7 +14,8 @@ import wave
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, write_pcm16_samples
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_sine_voice import SineEvent, SineVoice, SineVoicePool, supports_note_choke, supports_note_gain
+from portable_dsp_sine_voice import (SineEvent, SineVoice, SineVoicePool, supports_note_choke, supports_note_frequency,
+                                     supports_note_gain)
 
 
 MAX_EVENTS = 65536
@@ -32,13 +33,14 @@ def _integer_shape(minimum, maximum):
     return {"type": "integer", "minimum": minimum, "maximum": maximum}
 
 
-def describe_sine_voice_wav(*, note_choke=False, note_gain=False):
+def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency=False):
     """Describe an offline instrument and its program and result schemas."""
     frame = _integer_shape(0, MAX_RIFF_FRAMES)
     event = {"frame": frame, "noteId": _integer_shape(0, MAX_NOTE_ID)}
     gain = {"type": "number", "minimum": 0, "maximum": 1}
+    frequency = {"type": "number", "exclusiveMinimum": 0}
     kinds = [
-        event | {"kind": {"const": "note-on"}, "frequencyHz": {"type": "number", "exclusiveMinimum": 0},
+        event | {"kind": {"const": "note-on"}, "frequencyHz": frequency,
                  "linearGain": gain},
         event | {"kind": {"const": "note-off"}},
     ]
@@ -46,6 +48,8 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False):
         kinds.append(event | {"kind": {"const": "note-choke"}})
     if note_gain:
         kinds.append(event | {"kind": {"const": "note-gain"}, "linearGain": gain})
+    if note_frequency:
+        kinds.append(event | {"kind": {"const": "note-frequency"}, "frequencyHz": frequency})
     program = {
         "programVersion": {"const": 1},
         "sampleRateHz": _integer_shape(1, MAX_SAMPLE_RATE), "channels": {"enum": [1, 2]}, "frames": frame,
@@ -74,9 +78,9 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False):
     }
 
 
-def describe_sine_delay_send_wav(*, note_choke=False, note_gain=False):
+def describe_sine_delay_send_wav(*, note_choke=False, note_gain=False, note_frequency=False):
     """Describe the same instrument with direct and delayed output paths."""
-    descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain)
+    descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)
     descriptor["name"] = "portable_dsp_wav_sine_delay_send"
     descriptor["description"] = "Render a sine voice with direct and delayed gains into one PCM16 WAV."
     descriptor["backend"]["requires"] = "sine-voice-and-fixed-delay"
@@ -91,9 +95,9 @@ def describe_sine_delay_send_wav(*, note_choke=False, note_gain=False):
     return descriptor
 
 
-def describe_sine_voice_pool_wav(*, note_choke=False, note_gain=False):
+def describe_sine_voice_pool_wav(*, note_choke=False, note_gain=False, note_frequency=False):
     """Describe a fixed-capacity polyphonic note program renderer."""
-    descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain)
+    descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)
     descriptor["name"] = "portable_dsp_wav_sine_voice_pool"
     descriptor["description"] = "Render simultaneous sine notes from one absolute-frame program to PCM16 WAV."
     descriptor["backend"]["requires"] = "sine-voice-pool"
@@ -123,11 +127,11 @@ def _read_events(rows, frames, rate):
             raise ValueError("Expected a note event object.")
         kind = row.get("kind")
         fields = {"frame", "kind", "noteId"}
-        if kind == "note-on":
-            fields |= {"frequencyHz", "linearGain"}
-        if kind == "note-gain":
+        if kind == "note-on" or kind == "note-frequency":
+            fields.add("frequencyHz")
+        if kind == "note-on" or kind == "note-gain":
             fields.add("linearGain")
-        if kind not in ("note-on", "note-off", "note-choke", "note-gain") or row.keys() != fields:
+        if kind not in ("note-on", "note-off", "note-choke", "note-gain", "note-frequency") or row.keys() != fields:
             raise ValueError("Unexpected fields or kind in a sine voice note event.")
         frame = _integer(row["frame"], previous, frames - 1, "Event frame")
         previous = frame
@@ -140,6 +144,8 @@ def _read_events(rows, frames, rate):
             raise ValueError("Note-on frequency must be below Nyquist and gain must be in [0, 1].")
         if kind == "note-gain" and (type(gain) not in (float, int) or not 0 <= gain <= 1):
             raise ValueError("Note-gain requires a numeric linearGain in [0, 1].")
+        if kind == "note-frequency" and (type(frequency) not in (float, int) or not 0 < frequency < rate / 2):
+            raise ValueError("Note-frequency requires a positive frequencyHz below Nyquist.")
         events.append(SineEvent(frame, kind, note_id, float(frequency), float(gain)))
     return events
 
@@ -238,9 +244,10 @@ def main(argv=None):
         try:
             note_choke = len(argv) == 2 and supports_note_choke(argv[1], voice_pool=voice_pool)
             note_gain = len(argv) == 2 and supports_note_gain(argv[1], voice_pool=voice_pool)
+            note_frequency = len(argv) == 2 and supports_note_frequency(argv[1], voice_pool=voice_pool)
         except (OSError, ValueError, RuntimeError, MemoryError) as error:
             parser.exit(1, f"{error}\n")
-        print(json.dumps(descriptors[argv[0]](note_choke=note_choke, note_gain=note_gain)))
+        print(json.dumps(descriptors[argv[0]](note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)))
         return
     parser.add_argument("library")
     parser.add_argument("program")

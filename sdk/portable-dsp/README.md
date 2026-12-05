@@ -441,6 +441,8 @@ Pass the installed shared library to `--describe` to discover whether the JSON p
 
 The descriptor also includes `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` when the selected instrument reaches the requested amplitude in a two-frame probe. Insert that event between note-on and note-off to change the level of the held note. The PCM16 example produces 8192 at frame 1 and 4096 during release at frame 5. Rendering with one-frame or eight-frame blocks gives identical WAV bytes.
 
+A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. The event uses absolute Hz below Nyquist and the same sample clock as the other note events. In the example, changing from 12000 Hz at frame 1 preserves phase and gives PCM16 value 17378 at frame 2.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

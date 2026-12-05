@@ -459,6 +459,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 2フレームの試験で振幅が指定どおりに変わるライブラリは、`{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` も表示します。ノートオンとノートオフの間に置くと、発音中の振幅が変わります。比較例でPCM16のフレーム1は8192、リリース中のフレーム5は4096です。
 
+3フレームの周波数試験に通ったライブラリでは、`{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}` が表示されます。ナイキスト周波数未満のHzを指定します。12000 Hzから切り替える例では位相が続き、フレーム2のPCM16は17378になります。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 重なるノートをPCM16 WAVにする
