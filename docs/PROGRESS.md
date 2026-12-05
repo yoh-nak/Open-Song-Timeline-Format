@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付きパラメーターの保存・Undoと再読込の手順を再生成する
+
+developの99aa1b89から、保存競合、確定応答の回収、VST3とCLAPを同じOSTFPに保存する手順、外部保存の再読込と失敗処理を4言語で再生成した。対象3節で訳文の不足がなく、見出しへの既存リンクと全28個のコード例を維持している。再生成時に原文と同じ見出しIDが直前にある場合は重複させない。編集ガイドを対象にした未登録翻訳は900件から840件に減った。閲覧版全体は別ページの230件が残る。GitHubの配布試験47545583394はmacOS・Windowsで通過し、Ubuntuは翻訳カタログ確認で停止した。独立DAWでの試験は未実施で、正式リリースは保留。 [保存・Undoの手順](read/ja/examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 外部DAWの同期記録の書き方を翻訳データに登録する
 
 developのb1999626から、外部DAWでのProject Sync検証手順とWindowsでのVST3準備手順を `tools/reader_text.json` に登録した。通知・購読・改訂・編集結果のJSONフィールドを原文どおりに保ち、4言語で再生成した対象部分が掲載内容と一致することと、全28個のコードブロックを照合した。編集ガイドの未登録翻訳は1008件から900件に減った。全閲覧版の構造検証には別ページの230件が残る。独立DAWでの実行と正式リリースは保留。 [同期手順と記録項目](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

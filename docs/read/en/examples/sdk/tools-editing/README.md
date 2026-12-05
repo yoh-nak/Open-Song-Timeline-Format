@@ -238,7 +238,7 @@ The example binds the caller scope to a Project Sync subscription. Detaching, re
 <a id="saved-typed-parameter"></a>
 ## Save a typed parameter edit and publish the committed view
 
-The Windows replay publishes revision 2 after saving the selected native device at 50%, then revision 3 after Undo restores 25% and the original ZIP. The other device stays at 25%. Preview, refusal and retries of existing receipts produce no new notice.
+Run the Windows VST3 and CLAP gain fixtures with the [saved typed edit verifier](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py). The reference backend holds one open live device and one conditional OSTFP checkpoint. It reads and stages the native state, prepares Undo, saves the archive, then publishes the corresponding Project Sync revision. The watcher reads revised gains from saved state witnesses. The other device stays at 25%. Undo restores the original ZIP bytes. A preview, a wrong unit, a stale request, and a retry of an existing receipt produce no new revision.
 
 ```mermaid
 flowchart LR
@@ -254,28 +254,26 @@ Run from the repository root. Use the current Windows loader and fixture built i
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
 ```
 
-[Verifier](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+The verifier also commits competing edits to both devices from a separate SQLite writer while the typed edit is staged. The losing edit restores the live gain and native state bytes, leaves the winning checkpoint in place, and creates no Apply receipt, Undo or notice. The watcher stays on its last published revision until the host reconciles the competing save.
 
-A second SQLite writer wins a competing save. The losing edit restores the live gain and state bytes, and leaves the winner's saved archive intact. The losing edit sends no notification and creates no Undo entry.
+Reloading the winning checkpoint restores the saved 37.5% on the active native device and publishes revision 4 once. The other device retains the winner's 50%. A fresh proposal can then apply at revision 5. Undo publishes revision 6 and restores the exact winning ZIP. The reference reload accepts a single successor revision. It requests a project reopen when multiple saved revisions were missed.
 
-After reloading, both devices show the winning values. The active device returns to 37.5%, the other stays at 50%, and an old proposal cannot write. A new proposal can apply, and its Undo restores the exact winning ZIP.
+The verifier also interrupts one save before commit, then drops the response to a different save after commit. The first attempt restores the live state without a notice or Undo. For the committed attempt, the host reads the receipt using the exact base revision, archive identity, and operation ID. It returns the committed revision and publishes one view without retrying the SQLite write or writing the native device again.
 
-An interruption before commit restores the live state. A lost response after commit is recovered from the exact SQLite save receipt. The host publishes the saved revision once without another native write.
+Undo uses the same receipt check when its save response is lost. A separate process can retrieve the Undo revision after the response is lost. The original Apply receipt stays available, and the restored ZIP is published once.
 
-Undo uses the same recovery rule. A fresh process can retrieve the committed Undo revision while the original Apply receipt remains available.
+If another writer saves a newer checkpoint before the lost response is recovered, the old receipt remains historical. The host preserves the newer ZIP, sends no notice for the superseded revision, restores the prior live state, and asks to reopen the project before another edit.
 
-If a later save supersedes the recovered receipt, the reference preserves that newer ZIP and requires reopening before another edit. It sends no notice for the older revision.
+The verifier reopens the latest SQLite checkpoint in a fresh native plug-in process and starts a new Project Sync instance. The new instance starts at view revision 1 while retaining storage revision 8 as its save baseline. Old-instance requests are rejected. Apply and Undo publish view revisions 2 and 3 and save storage revisions 9 and 10. Undo restores the reopened ZIP exactly.
 
-Reopening loads native state in a fresh plug-in process and starts a new Project Sync instance. Its view revision begins at 1 while saves continue from the latest SQLite revision. Old-instance proposals are rejected.
+The same verifier exports the SQLite checkpoint archives and replays them through JavaScript Project Sync. The live Python session and JavaScript replay agree on archive identity, visible gains, revision numbers and notification delivery across Apply, Undo, failures, the superseded save and the new session.
 
-The verifier checks the same saved archives in JavaScript. The Python and JavaScript Project Sync traces agree on archive identity, visible gains, revisions and notifications through reopen.
-
-With the optional `--vst3-sync` probe, two live VST3 Tools read both languages' exact view bytes. The 17 stages cover replacement of both subscriptions, retired notices, late replies and duplicate delivery.
+Pass `--vst3-sync $SyncProbe $SyncFixture` to replay both languages' exact view bytes through two live VST3 Tools. The native probe checks all 17 stages. It replaces both subscriptions on reopen, rejects delayed notices from the previous attachment and rejects a reply below the requested revision. Rejected edits and repeated notices cause no extra snapshot read. [Probe build](#replay-the-parameter-views-through-vst3)
 
 <a id="save-both-devices-in-one-ostfp"></a>
 ### Save both devices in one OSTFP checkpoint
 
-The same command saves VST3, then CLAP, in one project. The latest CLAP Undo restores the preceding ZIP byte for byte, retaining the VST3 change, Score and WAV. Both SDKs resolve the same saved states, and the host reopens both devices.
+The command above also opens VST3 and CLAP in one saved project. Saving VST3 at 50% preserves CLAP at 25%. Saving CLAP at 37.5% preserves the preceding VST3 save. Undo on the latest CLAP edit restores the exact preceding ZIP. The Score and WAV stay byte-identical. Both SDKs reopen the same state bindings. After reopen, the sync revision starts again at 1 while the next save advances the existing SQLite revision.
 
 ```mermaid
 flowchart LR
@@ -285,18 +283,16 @@ flowchart LR
     D --> E["Reopen · VST3 50% / CLAP 25%"]
 ```
 
-The same test inserts two instances of the same VST3 product on one track. Each instance has its own channel and device binding. Undo of the second edit preserves the first, and both states are restored on reopen.
+The verifier also inserts two instances of the same VST3 product on the same track. It addresses each by the channel and device ID. The second edit can be undone to the exact preceding ZIP while the first instance retains its saved value. Both SDKs resolve the two bindings separately. Opening two live instances on one saved device binding is refused before either instance is modified.
 
 <a id="reload-an-external-multi-device-save"></a>
 ### Reload an external multi-device save
 
-The test restores both devices from a save made by a separate Node process. If the second restore fails, both devices return to their previous state and the view revision stays unchanged. A successful retry publishes one new revision.
+The same verifier saves a successor OSTFP from a separate Node process. It forces the second device to refuse its state after the first has already restored. The host rolls back both live devices and keeps serving the previous Project Sync view. A successful retry restores both devices and publishes one revision. A fresh edit and Undo preserve the exact externally saved ZIP.
 
-A second Node save can overtake the in-progress reload. The two live states roll back, and the earlier view stays visible. Reopen starts a new Project Sync session using the winning ZIP and its storage revision.
+The verifier also commits a newer archive from another Node process between the first and second native restores. The host discards the overtaken reload, restores the previous live states and keeps the previous sync view. The session must reopen because it missed two storage revisions. Reopen loads the latest archive under a fresh Project Sync identity. A new edit starts from the winning storage revision and its Undo restores the winning ZIP byte for byte.
 
-If a device refuses rollback, the host closes the session and revokes all edit and read handles. Reopen restores both devices from the saved ZIP.
-
-<a id="apply-and-undo-a-boolean-clap-switch"></a>
+If a device also refuses the rollback, the host ends the current session. All existing handles lose discovery, catalog, proposal, receipt and Undo access, even without a Project Sync subscription. The saved ZIP stays intact. Reopen restores both devices under a fresh identity and allows editing to resume.
 
 ## Apply and undo a Boolean CLAP switch
 

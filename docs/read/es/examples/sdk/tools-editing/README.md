@@ -241,9 +241,10 @@ El host asigna un ámbito a cada cliente. Dos clientes pueden reutilizar el mism
 El ejemplo vincula el ámbito del cliente a una suscripción de Project Sync. La desconexión, el reemplazo de la suscripción y el cierre del proyecto revocan la ruta anterior de acceso a parámetros. Al reconectar, el cliente recibe un ámbito nuevo.
 
 <a id="saved-typed-parameter"></a>
-## Guardar una edición tipada y publicar su confirmación
+<a id="save-a-typed-parameter-edit-and-publish-the-committed-view"></a>
+## Guardar un cambio de parámetro tipado y publicar la vista confirmada
 
-La prueba de Windows publica la revisión 2 tras guardar el dispositivo elegido al 50 %. Deshacer restaura el ZIP original y el 25 %, y publica la revisión 3. El otro dispositivo queda al 25 %. La vista previa, el rechazo y los reintentos de solicitudes ya registradas no generan avisos nuevos.
+Ejecuta el [verificador de cambios guardados](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py) con los módulos de prueba de ganancia VST3 y CLAP para Windows. El host de referencia mantiene un dispositivo activo y un punto de guardado OSTFP que se actualiza tras comprobar su revisión. Lee y prepara el estado nativo, prepara Undo, guarda el ZIP y publica la revisión correspondiente de Project Sync. El observador consulta la nueva ganancia en los registros del estado guardado. El otro dispositivo conserva el 25%. Undo restaura los bytes originales del ZIP. Una vista previa, una unidad incorrecta, una solicitud obsoleta y la consulta de un resultado ya registrado dejan la revisión intacta.
 
 ```mermaid
 flowchart LR
@@ -259,28 +260,27 @@ Ejecuta el comando desde la raíz del repositorio. Usa el cargador y el módulo 
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
 ```
 
-[Verificador](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+El verificador también confirma cambios competidores en ambos dispositivos desde otro proceso SQLite mientras se prepara el guardado del cambio tipado. La edición que pierde devuelve al dispositivo la ganancia y los bytes de estado anteriores, conserva el punto de guardado que ganó y no crea recibo de Apply, entrada de Undo ni aviso. El observador sigue leyendo la última revisión publicada hasta que el host incorpora el guardado competidor.
 
-Un segundo proceso guarda primero el otro dispositivo en SQLite. La edición que pierde la carrera restaura la ganancia y los bytes de estado, conserva el archivo guardado por el otro proceso y no genera un aviso ni una entrada de Deshacer.
+Al recargar el punto de guardado ganador, el dispositivo activo vuelve al 37,5 % guardado y se publica una sola vez la revisión 4. El otro dispositivo conserva el 50 %. Una propuesta nueva puede aplicarse en la revisión 5. Undo publica la revisión 6 y restaura el ZIP ganador byte por byte. El host de referencia puede recargar la revisión inmediatamente posterior. Si se perdió varias, solicita volver a abrir el proyecto.
 
-Al recargar el proyecto ganador, el dispositivo activo vuelve al 37,5 % y el otro queda al 50 %. Una propuesta antigua no puede escribir. Una propuesta nueva sí se puede aplicar y su operación de Deshacer restaura exactamente el ZIP ganador.
+El verificador interrumpe un guardado antes de confirmarlo y descarta la respuesta de otro después de la confirmación. En el primer caso restaura el estado del dispositivo sin aviso ni Undo. En el segundo, el host recupera el recibo mediante la revisión base, la identidad del ZIP y el ID exacto de la operación. Devuelve la revisión confirmada y publica una vista sin volver a escribir en SQLite ni en el dispositivo.
 
-Una interrupción antes de confirmar restaura el estado en vivo. Si se pierde la respuesta después de confirmar, el host recupera el resultado mediante el comprobante exacto de SQLite y publica una sola notificación, sin volver a escribir en el dispositivo.
+Si se pierde la respuesta de guardado de Undo, se consulta el recibo de la misma forma. Otro proceso puede recuperar la revisión de Undo y el recibo original de Apply sigue disponible. El ZIP restaurado se publica una sola vez.
 
-Deshacer usa la misma recuperación. Un proceso nuevo puede recuperar la revisión de Deshacer y el comprobante de la edición original sigue disponible.
+Si otro proceso guarda un punto más reciente antes de recuperar la respuesta perdida, el recibo anterior queda en el historial. El host conserva el ZIP nuevo y restaura el estado anterior del dispositivo sin publicar la revisión superada. Para volver a editar, pide abrir de nuevo el proyecto.
 
-Si otro guardado sucede al resultado recuperado, se conserva el ZIP más reciente. El host no notifica la revisión anterior y pide reabrir el proyecto antes de editarlo.
+El verificador abre el último punto SQLite en un proceso nuevo del complemento e inicia otra instancia de Project Sync. La revisión de vista comienza en 1 y el guardado conserva la revisión 8 de SQLite como base. Se rechazan las solicitudes de la instancia anterior. Apply y Undo publican las revisiones de vista 2 y 3 y guardan las revisiones 9 y 10 de SQLite. Undo restaura exactamente el ZIP que se volvió a abrir.
 
-La reapertura carga el estado nativo en un nuevo proceso e inicia otra instancia de Project Sync. La revisión de vista comienza en 1 y los guardados continúan desde la última revisión de SQLite. Las propuestas de la instancia anterior se rechazan.
+El verificador exporta los ZIP guardados en SQLite y reproduce la secuencia con Project Sync en JavaScript. La sesión de Python con el dispositivo activo y la reproducción de JavaScript coinciden en la identidad de los ZIP, la ganancia visible, las revisiones y los avisos durante Apply, Undo, fallos, guardados superados y el inicio de otra sesión.
 
-El verificador vuelve a leer los mismos archivos en JavaScript. Los registros de sincronización de Python y JavaScript coinciden en la identidad del ZIP, los valores visibles, las revisiones y los avisos hasta después de reabrir.
-
-Con la opción `--vst3-sync`, dos Tools VST3 reales leen los bytes exactos de ambas implementaciones. Las 17 etapas comprueban el reemplazo de las dos suscripciones, los avisos retirados, las respuestas tardías y la entrega duplicada.
+Usa `--vst3-sync $SyncProbe $SyncFixture` para reproducir los bytes exactos de ambas implementaciones con dos Tools VST3 activos. El verificador nativo comprueba las 17 etapas. Al volver a abrir sustituye ambas suscripciones y rechaza avisos tardíos de la suscripción anterior y respuestas por debajo de la revisión solicitada. Las ediciones rechazadas y los avisos repetidos no causan lecturas adicionales. [Compilación del verificador](#replay-the-parameter-views-through-vst3)
 
 <a id="save-both-devices-in-one-ostfp"></a>
-### Guardar ambos dispositivos en un solo OSTFP
+<a id="save-both-devices-in-one-ostfp-checkpoint"></a>
+### Guardar ambos dispositivos en un mismo punto de guardado OSTFP
 
-La misma prueba guarda VST3 y luego CLAP en un proyecto. Deshacer la última edición de CLAP recupera exactamente el ZIP anterior y conserva el cambio de VST3, la partitura y el WAV. Los dos SDK resuelven los mismos estados y el host reabre ambos dispositivos.
+El comando anterior abre VST3 y CLAP en un proyecto guardado. Guardar VST3 al 50 % mantiene CLAP al 25 %. Guardar después CLAP al 37,5 % conserva el estado VST3 previo. Undo del último cambio CLAP restaura el ZIP anterior byte por byte. El Score y el WAV conservan sus bytes, y ambos SDK resuelven los mismos vínculos de estado. Al volver a abrir, la revisión de sincronización empieza en 1 y el siguiente guardado continúa la numeración de SQLite.
 
 ```mermaid
 flowchart LR
@@ -290,16 +290,16 @@ flowchart LR
     D --> E["Reopen · VST3 50% / CLAP 25%"]
 ```
 
-La misma prueba inserta dos instancias del mismo producto VST3 en una pista. El host usa los ID del canal y del dispositivo para resolver cada estado. Deshacer la segunda edición conserva la primera y la reapertura restaura cada instancia.
+El verificador también inserta dos instancias del mismo producto VST3 en una pista. Usa el canal y el ID de dispositivo para identificar cada instancia. Undo de la segunda edición restaura exactamente el ZIP anterior y conserva el valor guardado de la primera. Ambos SDK resuelven los vínculos por separado. Si dos instancias activas apuntan al mismo vínculo guardado, el host las rechaza antes de modificar ninguna.
 
 <a id="reload-an-external-multi-device-save"></a>
-### Recargar un guardado externo de varios dispositivos
+### Recargar un guardado externo con varios dispositivos
 
-La prueba restaura ambos dispositivos desde un guardado de otro proceso. Si falla el segundo, ambos vuelven al estado anterior y la revisión no cambia. Solo el reintento exitoso publica una nueva revisión.
+El verificador guarda un OSTFP sucesor desde otro proceso Node. Durante la recarga fuerza al segundo dispositivo a rechazar su estado después de restaurar el primero. El host revierte ambos y mantiene la vista anterior de Project Sync. Al reintentar con éxito, restaura ambos y publica una sola revisión. Una edición nueva seguida de Undo restaura exactamente el ZIP guardado por el otro proceso.
 
-Otra escritura de Node puede adelantarse a la recarga. Se restauran los estados en vivo anteriores y se conserva la vista previa a la recarga. Al reabrir se inicia una sesión Project Sync nueva desde el ZIP ganador y su revisión de almacenamiento.
+El verificador también hace que otro proceso Node confirme un ZIP más reciente entre las dos restauraciones. El host descarta la recarga superada, recupera el estado previo de ambos dispositivos y mantiene la vista de sincronización anterior. Como la sesión perdió dos revisiones de guardado, se vuelve a abrir el ZIP más reciente con otra identidad de Project Sync. Una nueva edición parte de esa revisión y Undo restaura el ZIP ganador byte por byte.
 
-Si un dispositivo también rechaza la reversión, el host cierra la sesión y revoca todos los accesos de lectura y edición. Al reabrir se restauran ambos dispositivos desde el ZIP guardado.
+Si un dispositivo también rechaza la reversión, el host termina la sesión actual. Los identificadores de acceso existentes pierden el descubrimiento, el catálogo, las propuestas, la consulta de recibos y Undo, tengan o no suscripción a Project Sync. El ZIP guardado se conserva. Al volver a abrir, el host restaura ambos dispositivos con una identidad nueva y permite reanudar la edición.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 

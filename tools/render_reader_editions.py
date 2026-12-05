@@ -364,9 +364,9 @@ class Reader:
                 num = seen[anchor]
                 seen[anchor] += 1
                 if slug(translated) != anchor:
-                    lines.append(
-                        f'<a id="{anchor + ("-" + str(num) if num else "")}"></a>'
-                    )
+                    anchor_tag = f'<a id="{anchor + ("-" + str(num) if num else "")}"></a>'
+                    if lines[-1:] != [anchor_tag]:
+                        lines.append(anchor_tag)
                 lines.append(h[1] + translated)
                 if (
                     h[1] == "## "
