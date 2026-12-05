@@ -478,10 +478,10 @@ class ReferencePluginSession:
 class ReferenceParameterClient:
     """Bind a local caller to one host grant and a host-owned confirmation prompt."""
 
-    def __init__(self, session, allows_instance, allows_parameter, confirm):
+    def __init__(self, session, allows_instance, allows_parameter, confirm, *, active=None):
         self._session = session
         self._confirm = confirm
-        self._scope = session.open_client(allows_instance, allows_parameter)
+        self._scope = session.open_client(allows_instance, allows_parameter, active=active)
 
     def close(self):
         self._session.close_client(self._scope)

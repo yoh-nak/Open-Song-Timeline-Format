@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスから共通のプラグイン操作を試す
+
+developの9b409bc2から、ホストが起動した別プロセスと1行ずつJSONを交換するローカル参照搬送を追加した。Windowsの実VST3とCLAPへ同じ手順で接続し、ゲイン変更、結果照会、Undo、接続を替えた後の権限と結果の分離を確認した。不正なJSON、クライアントが送った確認フラグ、128 KiB超の行を拒否した。ホストの確認中に対象プロセスを終了させた試験でもプラグインの状態とプロジェクト改訂が保たれた。4言語のガイドを更新した。試験はホストが管理するローカルの子プロセスが対象で、ネットワーク接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は別言語のクライアントから同じ搬送を検証する。 [共通クライアントの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 応答が失われたパラメーター変更を照会する
 
 developの852643d8から、共通のローカル参照クライアントでApplyの確定結果を照会できるようにした。WindowsのVST3・CLAP試験ではApplyの応答を破棄し、同じ操作IDから確定時の値と改訂を回収した。照会と同じ要求の再送で、追加の確認・ネイティブ書き込み・ビュー公開の再試行が発生しないことを照合した。異なるバイト列でのID再利用、他クライアントからの照会、権限失効と切断も確認した。Undo後も確定結果は残り、ビュー公開の保留と復旧が照会に反映される。OSTFP、SQLite、両SDKと実VST3の同期試験も通過した。外部接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は1接続を1つのホスト付与権限に紐付けるローカルのプロセス間搬送を検討する。 [共通操作と結果照会](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

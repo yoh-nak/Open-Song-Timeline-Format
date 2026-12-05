@@ -91,6 +91,8 @@ The Python reference `ReferenceParameterClient` binds a client to its host-grant
 
 To recover a lost Apply response, pass a caller-chosen `request_id` to `apply_change` and call `read_change_receipt(instance_id, request_id)` on the same live client. The receipt records the committed revision and value, including after a later Undo. Lookup does not prompt, apply the proposal again or publish a view. `sync: pending` means the edit committed and the view still needs publication. A retry with the same bytes and ID returns the receipt, and changed bytes produce `request-id-conflict`. A separate client cannot read this receipt, and the original client loses access when its current read or write grant is revoked or it closes.
 
+The local pipe reference runs the client in a separate process. Run `python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the same native fixtures. The host starts the client with a pair of binary pipes and binds the connection to one grant. Each UTF-8 JSON message occupies one line, with a 128 KiB limit including the newline. The client supplies a `method`, the applicable `instanceId` and `requestId`, and the original proposal as a JSON string. It sends `list-instances`, `read-catalog`, `preview-change`, `apply-change`, `read-change-receipt` or `undo-change`. The host alone supplies confirmation. An oversized or incomplete frame closes the connection. A managed process that exits during confirmation loses access before the write. This is a local reference protocol.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

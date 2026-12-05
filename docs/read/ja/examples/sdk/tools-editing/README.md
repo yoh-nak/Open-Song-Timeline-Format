@@ -95,6 +95,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 適用の応答を失った場合は、`apply_change` に呼び出し元が決めた `request_id` を渡し、同じ接続中に `read_change_receipt(instance_id, request_id)` で結果を照会します。確定時の改訂と値は、その後にUndoしても確認できます。照会に伴う確認、再適用、ビュー通知はありません。`sync: pending` は編集が確定し、ビューの公開が保留中であることを示します。同じIDと同じバイト列での再試行では確定結果を返し、バイト列が異なる場合は `request-id-conflict` を返します。別のクライアントからは照会できず、元のクライアントも読み取りか書き込みの権限を失ったり接続を閉じたりすると照会できなくなります。
 
+ローカルのパイプ接続では、クライアントを別プロセスで実行します。同じ実プラグインを指定し、`python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行します。ホストはバイナリのパイプ2本でクライアントを起動し、接続に1つの権限を割り当てます。UTF-8のJSONを1行ずつ交換し、改行込みで1行128 KiBまで受け付けます。`method` と、操作に必要な `instanceId`、`requestId`、元の提案をJSON文字列として渡します。操作は `list-instances`、`read-catalog`、`preview-change`、`apply-change`、`read-change-receipt`、`undo-change` です。変更を確認するのはホストです。上限を超えた行や途中で途切れた行を受け取ると接続を閉じます。ホストが起動したプロセスが確認中に終了した場合は、書き込み前に権限が失効します。これはローカル接続の参照プロトコルです。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

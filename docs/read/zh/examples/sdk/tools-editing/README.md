@@ -95,6 +95,8 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 如果 Apply 的响应丢失，在 `apply_change` 中传入客户端选择的 `request_id`，并通过同一个仍连接的客户端调用 `read_change_receipt(instance_id, request_id)`。回执记录提交时的修订号和值，之后执行撤销也可查询。查询不会再次请求确认、应用提案或发布视图。`sync: pending` 表示编辑已经提交，视图仍待发布。使用相同字节和 ID 重试会返回回执。字节变化时返回 `request-id-conflict`。其他客户端无法读取该回执。原客户端的读权限或写权限被撤销，或者连接关闭后，也无法再查询。
 
+本地管道参考实现将客户端放在独立进程中运行。使用相同的原生模块运行 `python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。宿主通过两条二进制管道启动客户端，并为连接绑定一份授权。每行交换一个 UTF-8 JSON 消息，包含换行符在内最多 128 KiB。客户端提交 `method`，以及操作需要的 `instanceId`、`requestId` 和作为 JSON 字符串的原始提案。支持 `list-instances`、`read-catalog`、`preview-change`、`apply-change`、`read-change-receipt` 和 `undo-change`。确认由宿主提供。超长或不完整的行会关闭连接。若宿主管理的进程在确认期间退出，授权会在写入前失效。这是本地参考协议。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
