@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの保存と外部DAWの同期手順を4言語でそろえる
+
+developの1a774631から、4言語のOSTF Tools編集ガイドに、型付きパラメーターの保存・Undoと、外部DAWでProject Syncを確かめる9段階の手順を補った。Windowsで現行ソースからVST3の試験用ローダーとフィクスチャーをビルドし、VST3・CLAPそれぞれ17段階でPythonとJavaScriptの記録が一致した。2台の再読込と競合、UndoによるZIPの復元も確認した。外部DAW用の検証器は試験用アダプターで4件が通過し、独立DAWでの接続試験は未実施。閲覧版の構造検証は別ページの230件が残る。前回のGitHub配布試験ではUbuntuとmacOSで隔離パッケージとスキーマを検証でき、macOSとWindowsの配布ジョブは完了した。Ubuntuは翻訳カタログの不足17023件で停止した。編集ガイドに絞った集計では、日本語・スペイン語・簡体字中国語に各336件の未登録項目がある。正式リリースは保留。 [4言語の編集ガイド](read/ja/examples/sdk/tools-editing/README.md#saved-typed-parameter) · [前回の配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47544920129)
+
 ## 配布SDKの6/8拍子試験とPortable DSPガイドをそろえる
 
 developの64b2d1b4で、GitHub Actionsの独立Portable DSPとCLAPの試験が通過した。Ubuntu・macOS・WindowsのSDK配布ジョブは、隔離した利用側のディレクトリに6/8拍子のスコア2件がなく、既存の作曲試験で停止した。ステージング処理に2件を加え、Windowsで新しくビルドしたnpmパッケージとwheelを使って、作曲サンプルの試験7件が通過した。4言語のPortable DSPガイドにはノートゲインの例と、ハイパスのC・Python・WAV・MCPの実行例、測定表、OSTFPとの連携図を補った。4言語ともコードブロックの順序と内容が原文に一致し、WindowsでハイパスWAVの3試験が通過した。閲覧版全体の構造検証には別ページの234件が残る。正式リリースは保留。 [Ubuntuの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47544105724/job/145748722760) · [Portable DSPガイド](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)

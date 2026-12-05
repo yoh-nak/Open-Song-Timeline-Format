@@ -12,9 +12,9 @@
 
 ```mermaid
 flowchart LR
-    Read["读取 35%"] --> Check["提议并检查 25%"]
-    Check --> Apply["确认 → 设置并回读 25%"]
-    Apply --> Undo["撤销 → 回读 35%"]
+    Read["Read 35%"] --> Check["Propose and check 25%"]
+    Check --> Apply["Confirm → set and read back 25%"]
+    Apply --> Undo["Undo → read back 35%"]
 ```
 
 示例使用 SDK 的通用请求格式，修订号为 1，操作为 `set-plugin-parameter` and target `plugin-parameter`。输入字段包括 `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` 和 `unit`。确认时，宿主再次检查作用范围、权限、修订号、取值范围和当前值。确认由宿主完成。已经应用的请求如再次提交，将被视为过期。
@@ -38,9 +38,9 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 ```mermaid
 flowchart LR
-  Request["JavaScript 与 Python 的相同请求"] --> Host["Python 宿主 · 权限与修订"]
-  Host --> VST["VST3 加载器 · 设置和回读"]
-  VST --> Audio["音频 · 35% → 25.5% → 35%"]
+  Request["Identical JavaScript and Python requests"] --> Host["Python host · grant and revision"]
+  Host --> VST["VST3 loader · set and read back"]
+  VST --> Audio["Audio · 35% → 25.5% → 35%"]
 ```
 
 重放拒绝权限已撤销的请求以及针对其他实例的编辑。在一次独立编辑将增益设为 50% 后，过期撤销不会覆盖该值。Windows 测试模块验证处理块开头的即时增益变更。项目保存和时间线自动化仍待实现。
@@ -139,10 +139,10 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 ```mermaid
 flowchart LR
-  Apply["应用 25%"] --> Save["捕获原生状态"]
-  Save --> File["OSTFP · Production → Manifest → 状态成员"]
-  File --> Open["两个 SDK 重开 → 校验插件 ID"]
-  Open --> Check["比较增益、音频和重新捕获的状态字节"]
+  Apply["Apply 25%"] --> Save["Capture native bytes"]
+  Save --> File["OSTFP · Production → Manifest → state member"]
+  File --> Open["Reopen in both SDKs → check loaded plug-in ID"]
+  Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
 JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参考宿主检查加载的插件 ID，并仅使用重新读取的字节在新实例中恢复 25%。绑定被交换、缺失或摘要不符会阻止恢复。损坏或其他格式的原生状态不会更改已恢复的增益。省略 `--clap` 时，通过独立文件验证仅 VST3 的 25.5% 用例。独立 DAW 恢复尚待验证。
@@ -161,12 +161,12 @@ JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参�
 
 ```mermaid
 flowchart LR
-  Base["1 · 原始 ZIP"] --> Apply["2 · 保存 VST3 编辑"]
-  Apply --> Undo["3 · 撤销并恢复原始 ZIP"]
-  Undo --> Other["4 · 独立的 CLAP 写入先提交"]
-  Other --> Rebase["5 · 保存更新后的 VST3 编辑"]
-  Rebase --> Latest["6 · 后续 CLAP 编辑"]
-  Latest --> Reject["过期撤销保留修订 6"]
+  Base["1 · Original"] --> Apply["2 · Save VST3 edit"]
+  Apply --> Undo["3 · Restore original ZIP"]
+  Undo --> Other["4 · Independent CLAP save wins"]
+  Other --> Rebase["5 · Fresh VST3 save"]
+  Rebase --> Latest["6 · Later CLAP save"]
+  Latest --> Reject["Older Undo leaves revision 6 intact"]
 ```
 
 重试撤销会返回原回执，修订号保持不变。因写入竞争而未提交的编辑无法撤销。重新打开修订 3 时两个增益都是 25%，修订 6 的 VST3 为 62.5%、CLAP 为 25%。在这两个修订上，两种日志模式均返回相同的 ZIP 字节。
@@ -178,10 +178,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  Commit["已提交的更改／撤销"] --> Notice["通知 · 订阅与修订号"]
-  Notice --> Editor["编辑器 · 保持选择 CLAP，刷新 VST3"]
-  Notice --> Watcher["观察端 · 已授权的 VST3 视图"]
-  Revoke["缩小编辑器授权范围"] --> Score["新订阅 · 仅曲名"]
+  Commit["Committed change / Undo"] --> Notice["Notice · subscription and revision"]
+  Notice --> Editor["Editor · CLAP selected, VST3 view refreshed"]
+  Notice --> Watcher["Watcher · authorized VST3 view"]
+  Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
 ```
 
 通知只携带订阅 ID 与修订号。Tool 收到通知后获取已授权视图。保存被拒绝时不发新通知。编辑器的权限缩小到曲名后，旧订阅无法读取或轮询，迟到的响应和重复通知也无法替换当前视图。该进程内测试使用原生状态检查点，没有新增持久化字段。
@@ -205,9 +205,9 @@ Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分
 
 ```mermaid
 flowchart LR
-  VST["VST3 · 归一化值"] --> Catalog["授权增益 · 百分比"]
-  CLAP["CLAP · 增益比"] --> Catalog
-  Catalog --> Tool["Tool · 取值范围、权限和当前值"]
+  VST["VST3 · normalized"] --> Catalog["Authorized gain · percent"]
+  CLAP["CLAP · ratio"] --> Catalog
+  Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
 [OSTF Tools 参数目录](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API 契约](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
@@ -222,9 +222,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  VST["VST3 · 归一化值"] --> Catalog["授权增益 · 百分比"]
-  CLAP["CLAP · 增益比"] --> Catalog
-  Catalog --> Tool["Tool · 取值范围、权限和当前值"]
+  Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]
+  Catalog["Current authorized catalog"] --> Gate
+  Gate --> Checked["checked · wait for confirmation"]
+  Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
 实机示例将类型化提案的字节直接传给共用的 Python 参考宿主。VST3 和 CLAP 通过同一接口提供当前值，并在当前值相符时写入。宿主检查权限、修订和值，回读实际值后记录撤销。两个 SDK 编码出的请求字节一致。未公开 ID、错误单位、撤销授权和过期提案都会被拒绝。CLAP 的 Float32 增益无法精确回读 25.5% 时也会拒绝写入，保留上一次提交的增益、修订号和状态字节，先前的编辑仍可撤销。
@@ -243,6 +244,22 @@ flowchart LR
 ## 保存类型化编辑并发布已提交视图
 
 Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢复原始 ZIP 和 25% 增益后发布修订 3。另一个设备保持 25%。预览、被拒请求和已有回执的重试均不会产生新通知。
+
+```mermaid
+flowchart LR
+    Apply["Typed Apply or Undo"] --> Native["Live gain and native state"]
+    Native --> Save["Commit OSTFP checkpoint"]
+    Save --> Notice["Project Sync notice"]
+    Notice --> Watcher["Second client reads the saved gain"]
+```
+
+将 `$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` 依次设为 VST3 加载器、VST3 增益测试模块、CLAP 测试宿主和 CLAP 增益测试模块的路径。从仓库根目录运行。
+
+按照 [Windows 构建说明](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test)构建当前的 VST3 加载器和增益测试模块。检查程序使用 `--fixture --parameter-session` 启动加载器。
+
+```powershell
+python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
+```
 
 [验证脚本](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
@@ -267,6 +284,14 @@ Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢�
 
 同一测试在一个项目中先保存 VST3，再保存 CLAP。撤销最近一次 CLAP 编辑会逐字节恢复上一个 ZIP，并保留 VST3 的编辑结果、乐曲数据和 WAV。两个 SDK 解析出相同的状态绑定，宿主可重新打开两个设备。
 
+```mermaid
+flowchart LR
+    A["Open · VST3 25% / CLAP 25%"] --> B["Save VST3 · 50% / 25%"]
+    B --> C["Save CLAP · 50% / 37.5%"]
+    C --> D["Undo CLAP · restore preceding ZIP"]
+    D --> E["Reopen · VST3 50% / CLAP 25%"]
+```
+
 同一测试在一条轨道上插入两个相同的 VST3 产品实例。宿主使用通道 ID 和设备 ID 分别定位状态。撤销第二次编辑会保留第一个实例的保存结果，重新打开时分别恢复两个实例。
 
 <a id="reload-an-external-multi-device-save"></a>
@@ -288,9 +313,9 @@ Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢�
 
 ```mermaid
 flowchart LR
-  A["true · 原始音频"] --> B["false · 静音"]
-  B --> C["撤销 · 恢复音频和状态"]
-  B --> D["重载 · 静音"]
+  A["true · pass stereo audio"] -->|Confirm false| B["false · silence"]
+  B -->|Undo| C["true · original samples and state bytes"]
+  B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
 两个 SDK 核对同一提案。确认 `false` 后两个声道均静音。撤销恢复原始样本和状态字节。将静音状态加载到新实例也会重现静音。数值 0、授权撤销和过期的提案会被拒绝。
@@ -382,6 +407,13 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 
 ## 编辑并撤销已保存的设备自动化点
+
+```mermaid
+flowchart LR
+  Original["OSTFP · VST3 point 0.25"] --> Staged["Stage point 0.125 · update digest"]
+  Staged --> Saved["Host commits · reopen revision 2"]
+  Saved --> Undo["Fresh process · Undo restores original ZIP"]
+```
 
 两个 SDK 都在 VST3 的阶跃轨道上将源 Tick 4 的值从 0.25 改为 0.125。宿主保存后，另一个进程撤销编辑，恢复原始归档和音频。
 
@@ -551,5 +583,28 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 检查员只在每个案例经过后写下证据报告。该报告识别了 SHA-256 的检查器、适配器可执行和 VST3 二进制,并记录了提供的托管结构、输入和观察结果。这是一个集成烟草测试。保留 DAW 侧记录,以便独立索赔。
+
+<a id="verify-project-sync-in-the-same-daw"></a>
+### 在同一个 DAW 中验证 Project Sync
+
+打开同一个 VST3 Tool 的两个实例。适配器会收到含音频的 OSTFP、`mode: "project-sync"`、加载器和 VST3 模块的路径，以及要编辑力度的选区。在 DAW 中完成操作并导出 `project-sync.json`、保存时的 `saved.ostfp` 和重新打开后的 `reopened.ostfp`。检查程序会核对 Score、关联的 WAV，以及 Manifest 和 Production Session 的摘要。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
+```
+
+| 阶段 | 修订号 | 预期结果 |
+|---|---|---|
+| `open` | 1 | 两个 Tool 通过各自的订阅读取力度 100。 |
+| `edit` | 2 | 使用编辑权限应用提案。两个 Tool 均收到通知并读取力度 90。 |
+| `narrow` | 2 | 将观察者的订阅改为仅读取音高，读取音高 77。 |
+| `late` | 2 | 重放旧订阅的通知与音符响应。当前的两个订阅均无操作。 |
+| `save` | 2 | 导出实际保存的工程。两个 Tool 均未收到通知，也未再次读取。 |
+| `undo` | 3 | 两个 Tool 均收到通知。编辑者读取力度 100，观察者读取音高 77。 |
+| `denied` | 3 | 用新的提案 ID 和仅限音高的权限提交提案。两个订阅均无操作。 |
+| `redo` | 4 | 两个 Tool 均收到通知。编辑者读取力度 90，观察者读取音高 77。 |
+| `reopen` | 1 | 重新打开已保存的工程，通过两个新订阅读取视图。 |
+
+记录 DAW 实际产生的通知、读取和编辑结果。检查程序保存跟踪记录、导出的工程和测试程序的摘要。请将 DAW 的记录与编辑配置文件的报告一同保存。 [跟踪字段和适配器参数](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 [OSTF 工具编辑个人资料](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

@@ -232,6 +232,8 @@ flowchart LR
     Notice --> Watcher["Second client reads the saved gain"]
 ```
 
+Run from the repository root. Use the current Windows loader and fixture built in the [native module smoke test](../../../sdk/cpp/README.md#windows-native-module-smoke-test) for `$VstHost` and `$VstGain`. The verifier starts the loader with `--fixture --parameter-session`. Set `$ClapHost` and `$ClapGain` to the CLAP test host and gain module from the build above.
+
 ```powershell
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
 ```

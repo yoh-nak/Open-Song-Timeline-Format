@@ -240,6 +240,22 @@ The example binds the caller scope to a Project Sync subscription. Detaching, re
 
 The Windows replay publishes revision 2 after saving the selected native device at 50%, then revision 3 after Undo restores 25% and the original ZIP. The other device stays at 25%. Preview, refusal and retries of existing receipts produce no new notice.
 
+```mermaid
+flowchart LR
+    Apply["Typed Apply or Undo"] --> Native["Live gain and native state"]
+    Native --> Save["Commit OSTFP checkpoint"]
+    Save --> Notice["Project Sync notice"]
+    Notice --> Watcher["Second client reads the saved gain"]
+```
+
+Set `$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` to the paths of the VST3 loader, VST3 gain fixture, CLAP test host and CLAP gain fixture. Run from the repository root.
+
+Build the current VST3 loader and gain fixture using the [Windows native module instructions](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test). The verifier starts the loader with `--fixture --parameter-session`.
+
+```powershell
+python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
+```
+
 [Verifier](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
 A second SQLite writer wins a competing save. The losing edit restores the live gain and state bytes, and leaves the winner's saved archive intact. The losing edit sends no notification and creates no Undo entry.
@@ -262,6 +278,14 @@ With the optional `--vst3-sync` probe, two live VST3 Tools read both languages' 
 ### Save both devices in one OSTFP checkpoint
 
 The same command saves VST3, then CLAP, in one project. The latest CLAP Undo restores the preceding ZIP byte for byte, retaining the VST3 change, Score and WAV. Both SDKs resolve the same saved states, and the host reopens both devices.
+
+```mermaid
+flowchart LR
+    A["Open · VST3 25% / CLAP 25%"] --> B["Save VST3 · 50% / 25%"]
+    B --> C["Save CLAP · 50% / 37.5%"]
+    C --> D["Undo CLAP · restore preceding ZIP"]
+    D --> E["Reopen · VST3 50% / CLAP 25%"]
+```
 
 The same test inserts two instances of the same VST3 product on one track. Each instance has its own channel and device binding. Undo of the second edit preserves the first, and both states are restored on reopen.
 
@@ -374,6 +398,13 @@ The same replay seeks directly to absolute sample 2. A prepared native state res
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 
 ## Edit and undo a saved device automation point
+
+```mermaid
+flowchart LR
+  Original["OSTFP · VST3 point 0.25"] --> Staged["Stage point 0.125 · update digest"]
+  Staged --> Saved["Host commits · reopen revision 2"]
+  Saved --> Undo["Fresh process · Undo restores original ZIP"]
+```
 
 Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device step lane. The host commits it and a fresh process restores the original archive and audio by Undo.
 
@@ -539,5 +570,28 @@ Print one JSON object to standard output with the observed result and the number
 ```
 
 The checker writes the evidence report only after every case passes. The report identifies the checker, adapter executable and VST3 binary by SHA-256 and records the supplied host build, inputs and observed results. This is an integration smoke test. Preserve the DAW-side records for an independent claim.
+
+<a id="verify-project-sync-in-the-same-daw"></a>
+### Verify Project Sync in the same DAW
+
+Run the checker with two instances of the same VST3 Tool. The adapter receives an OSTFP with audio and a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. Run the operations through the DAW and export `project-sync.json`, `saved.ostfp` at Save, and `reopened.ostfp` after reopening. The checker compares the Score, bound WAV and the Manifest and Production Session digests.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
+```
+
+| Stage | Revision | Expected observation |
+|---|---|---|
+| `open` | 1 | Both Tools read velocity 100 through separate subscriptions. |
+| `edit` | 2 | Apply with the editor grant. Both Tools receive a notice and read velocity 90. |
+| `narrow` | 2 | Replace the observer subscription with pitch-only access. It reads pitch 77. |
+| `late` | 2 | Replay the retired subscription’s notice and note reply. Both current subscriptions stay idle. |
+| `save` | 2 | Export the saved project. Neither Tool receives a notice or reads again. |
+| `undo` | 3 | Both receive a notice. The editor reads velocity 100 and the observer reads pitch 77. |
+| `denied` | 3 | Submit a fresh proposal through the pitch-only grant. Both subscriptions stay idle. |
+| `redo` | 4 | Both receive a notice. The editor reads velocity 90 and the observer reads pitch 77. |
+| `reopen` | 1 | Reopen the saved project and use two fresh subscriptions. |
+
+Record the actual notices, reads and edit results from the host. The checker retains the trace and digests for the exported projects and test binaries. Keep the DAW records with the Editing Profile report. [Trace fields and adapter arguments](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 [OSTF Tools Editing Profile](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

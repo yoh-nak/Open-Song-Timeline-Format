@@ -12,9 +12,9 @@ El host experimental de Node.js enumera los parámetros autorizados de una insta
 
 ```mermaid
 flowchart LR
-    Read["Leer 35 %"] --> Check["Proponer y comprobar 25 %"]
-    Check --> Apply["Confirmar → aplicar y leer 25 %"]
-    Apply --> Undo["Deshacer → leer 35 %"]
+    Read["Read 35%"] --> Check["Propose and check 25%"]
+    Check --> Apply["Confirm → set and read back 25%"]
+    Apply --> Undo["Undo → read back 35%"]
 ```
 
 El ejemplo usa el formato común de solicitud del SDK con la revisión 1, la operación `set-plugin-parameter` and target `plugin-parameter`. La entrada contiene `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` y `unit`. Al confirmar, el host vuelve a verificar el alcance, los permisos, las revisiones, el rango y el valor actual. Solo el host confirma. Una solicitud ya aplicada queda obsoleta.
@@ -38,8 +38,8 @@ Compila el módulo VST3 de prueba y el cargador de Windows y sigue los pasos de 
 
 ```mermaid
 flowchart LR
-  Request["Solicitudes idénticas de JavaScript y Python"] --> Host["Host Python · permisos y revisión"]
-  Host --> VST["Cargador VST3 · aplicar y leer"]
+  Request["Identical JavaScript and Python requests"] --> Host["Python host · grant and revision"]
+  Host --> VST["VST3 loader · set and read back"]
   VST --> Audio["Audio · 35% → 25.5% → 35%"]
 ```
 
@@ -139,10 +139,10 @@ Con `--clap`, el comando guarda en un solo OSTFP los estados nativos de ambos fo
 
 ```mermaid
 flowchart LR
-  Apply["Aplicar 25 %"] --> Save["Capturar estado nativo"]
-  Save --> File["OSTFP · Production → Manifest → miembro"]
-  File --> Open["Reabrir con ambos SDK → verificar el ID"]
-  Open --> Check["Comparar ganancia, audio y bytes recapturados"]
+  Apply["Apply 25%"] --> Save["Capture native bytes"]
+  Save --> File["OSTFP · Production → Manifest → state member"]
+  File --> Open["Reopen in both SDKs → check loaded plug-in ID"]
+  Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
 JavaScript y Python vuelven a abrir el paquete y comprueban el estado de cada dispositivo. El host verifica el identificador del plug-in cargado y restaura el 25 % en una instancia nueva con los bytes recuperados. Los enlaces intercambiados o ausentes y los hashes incorrectos detienen la restauración. Un estado dañado o de otro formato conserva la ganancia restaurada. Sin `--clap`, se verifica el caso VST3 del 25,5 % con un archivo aparte. Falta probar la restauración en DAW independientes.
@@ -161,12 +161,12 @@ La prueba ejecuta SQLite en modo de diario de reversión y WAL. Antes de guardar
 
 ```mermaid
 flowchart LR
-  Base["1 · ZIP original"] --> Apply["2 · Guardar edición VST3"]
-  Apply --> Undo["3 · Restaurar ZIP original"]
-  Undo --> Other["4 · Gana el guardado CLAP independiente"]
-  Other --> Rebase["5 · Guardar edición VST3 desde la revisión actual"]
-  Rebase --> Latest["6 · Guardado CLAP posterior"]
-  Latest --> Reject["Deshacer una revisión obsoleta conserva la revisión 6"]
+  Base["1 · Original"] --> Apply["2 · Save VST3 edit"]
+  Apply --> Undo["3 · Restore original ZIP"]
+  Undo --> Other["4 · Independent CLAP save wins"]
+  Other --> Rebase["5 · Fresh VST3 save"]
+  Rebase --> Latest["6 · Later CLAP save"]
+  Latest --> Reject["Older Undo leaves revision 6 intact"]
 ```
 
 Un reintento de deshacer devuelve el recibo original sin avanzar la revisión. Una edición preparada que pierde el guardado no se puede deshacer. La revisión 3 restaura ambas ganancias al 25 %. La revisión 6 restaura el 62,5 % en VST3 y el 25 % en CLAP. En ambas revisiones, los dos modos de diario devuelven los mismos bytes.
@@ -178,10 +178,10 @@ Ambos hosts Project Sync reproducen los mismos ocho puntos de control SQLite ver
 
 ```mermaid
 flowchart LR
-  Commit["Cambio confirmado o Deshacer"] --> Notice["Aviso · suscripción y revisión"]
-  Notice --> Editor["Editor · CLAP seleccionado, VST3 actualizado"]
-  Notice --> Watcher["Observador · vista VST3 autorizada"]
-  Revoke["Reducir permisos del editor"] --> Score["Nueva suscripción · solo el título"]
+  Commit["Committed change / Undo"] --> Notice["Notice · subscription and revision"]
+  Notice --> Editor["Editor · CLAP selected, VST3 view refreshed"]
+  Notice --> Watcher["Watcher · authorized VST3 view"]
+  Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
 ```
 
 El aviso contiene el ID de suscripción y la revisión. Los Tools recuperan su vista autorizada tras el aviso. Un guardado rechazado no genera un aviso. Al reducir los permisos del editor al título, la suscripción anterior deja de permitir lecturas y consultas. Las respuestas tardías y los avisos repetidos no reemplazan la vista actual. Es una reproducción dentro del mismo proceso con puntos de control nativos y sin campos persistidos adicionales.
@@ -205,9 +205,9 @@ La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la
 
 ```mermaid
 flowchart LR
-  VST["VST3 · valor normalizado"] --> Catalog["Ganancia autorizada · porcentaje"]
-  CLAP["CLAP · ganancia lineal"] --> Catalog
-  Catalog --> Tool["Tool · intervalo, permisos y valor"]
+  VST["VST3 · normalized"] --> Catalog["Authorized gain · percent"]
+  CLAP["CLAP · ratio"] --> Catalog
+  Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
 [Catálogo de parámetros de OSTF Tools](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Contrato de la API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
@@ -222,9 +222,10 @@ Prepare los SDK y ejecute el comando desde el repositorio. Ambas implementacione
 
 ```mermaid
 flowchart LR
-  VST["VST3 · valor normalizado"] --> Catalog["Ganancia autorizada · porcentaje"]
-  CLAP["CLAP · ganancia lineal"] --> Catalog
-  Catalog --> Tool["Tool · intervalo, permisos y valor"]
+  Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]
+  Catalog["Current authorized catalog"] --> Gate
+  Gate --> Checked["checked · wait for confirmation"]
+  Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
 El ejemplo entrega los bytes de la propuesta tipada al host de referencia Python. VST3 y CLAP usan la misma interfaz para exponer valores y escribir cuando coincide el valor esperado. El host comprueba permisos, revisiones y valores y registra Deshacer tras leer el valor aplicado. Ambos SDK codifican la misma solicitud. Se rechazan los ID sin exponer, las unidades incorrectas, los permisos revocados y las propuestas obsoletas. CLAP rechaza el 25,5 % cuando la ganancia Float32 no permite recuperar el valor exacto. Se conservan la ganancia, la revisión y los bytes del estado previo, y sigue disponible Deshacer.
@@ -243,6 +244,22 @@ El ejemplo vincula el ámbito del cliente a una suscripción de Project Sync. La
 ## Guardar una edición tipada y publicar su confirmación
 
 La prueba de Windows publica la revisión 2 tras guardar el dispositivo elegido al 50 %. Deshacer restaura el ZIP original y el 25 %, y publica la revisión 3. El otro dispositivo queda al 25 %. La vista previa, el rechazo y los reintentos de solicitudes ya registradas no generan avisos nuevos.
+
+```mermaid
+flowchart LR
+    Apply["Typed Apply or Undo"] --> Native["Live gain and native state"]
+    Native --> Save["Commit OSTFP checkpoint"]
+    Save --> Notice["Project Sync notice"]
+    Notice --> Watcher["Second client reads the saved gain"]
+```
+
+Asigna a `$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` las rutas del cargador VST3, del módulo de ganancia VST3, del host de pruebas CLAP y del módulo de ganancia CLAP. Ejecuta el comando desde la raíz del repositorio.
+
+Compila el cargador VST3 y el módulo de prueba de ganancia actuales con las [instrucciones para Windows](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test). El verificador inicia el cargador con `--fixture --parameter-session`.
+
+```powershell
+python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
+```
 
 [Verificador](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
@@ -267,6 +284,14 @@ Con la opción `--vst3-sync`, dos Tools VST3 reales leen los bytes exactos de am
 
 La misma prueba guarda VST3 y luego CLAP en un proyecto. Deshacer la última edición de CLAP recupera exactamente el ZIP anterior y conserva el cambio de VST3, la partitura y el WAV. Los dos SDK resuelven los mismos estados y el host reabre ambos dispositivos.
 
+```mermaid
+flowchart LR
+    A["Open · VST3 25% / CLAP 25%"] --> B["Save VST3 · 50% / 25%"]
+    B --> C["Save CLAP · 50% / 37.5%"]
+    C --> D["Undo CLAP · restore preceding ZIP"]
+    D --> E["Reopen · VST3 50% / CLAP 25%"]
+```
+
 La misma prueba inserta dos instancias del mismo producto VST3 en una pista. El host usa los ID del canal y del dispositivo para resolver cada estado. Deshacer la segunda edición conserva la primera y la reapertura restaura cada instancia.
 
 <a id="reload-an-external-multi-device-save"></a>
@@ -288,9 +313,9 @@ Compile el ejemplo CLAP de Portable DSP con `BUILD_TESTING=ON`. Use el ejecutabl
 
 ```mermaid
 flowchart LR
-  A["true · audio original"] --> B["false · silencio"]
-  B --> C["Deshacer · audio y estado"]
-  B --> D["Reabrir · silencio"]
+  A["true · pass stereo audio"] -->|Confirm false| B["false · silence"]
+  B -->|Undo| C["true · original samples and state bytes"]
+  B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
 Los dos SDK comprueban la misma propuesta. Tras confirmar `false`, la salida queda en silencio. Deshacer restaura las muestras y los bytes originales. Otra instancia reproduce el silencio al cargar el estado guardado. Se rechazan el cero numérico, el permiso revocado y la propuesta obsoleta.
@@ -382,6 +407,13 @@ La prueba también salta directamente a la muestra absoluta 2. El estado nativo 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 
 ## Editar y deshacer un punto de automatización guardado
+
+```mermaid
+flowchart LR
+  Original["OSTFP · VST3 point 0.25"] --> Staged["Stage point 0.125 · update digest"]
+  Staged --> Saved["Host commits · reopen revision 2"]
+  Saved --> Undo["Fresh process · Undo restores original ZIP"]
+```
 
 Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del dispositivo VST3. El host guarda el proyecto y otro proceso deshace la edición y recupera el archivo y el audio originales.
 
@@ -551,5 +583,28 @@ Imprimir uno de los objetos JSON a la salida estándar con el resultado observad
 ```
 
 El checker escribe el informe de evidencia sólo después de que cada caso pase. El informe identifica el checker, adaptador ejecutable y VST3 binario por SHA-256 y registra la construcción de host suministrado, las entradas y los resultados observados. Es una prueba de fumaje de integración. Conservar los registros de la parte DAW para una reclamación independiente.
+
+<a id="verify-project-sync-in-the-same-daw"></a>
+### Verificar Project Sync en el mismo DAW
+
+Abre dos instancias del mismo Tool VST3. El adaptador recibe un OSTFP con audio, `mode: "project-sync"`, las rutas del cargador y del módulo y la selección para editar la velocidad. Haz las operaciones en el DAW y exporta `project-sync.json`, `saved.ostfp` al guardar y `reopened.ostfp` al volver a abrir. El verificador comprueba el Score, el WAV vinculado y los resúmenes criptográficos del Manifest y de Production Session.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
+```
+
+| Etapa | Revisión | Resultado esperado |
+|---|---|---|
+| `open` | 1 | Ambas instancias leen velocidad 100 mediante suscripciones distintas. |
+| `edit` | 2 | Aplica la propuesta con el permiso de edición. Ambas reciben un aviso y leen velocidad 90. |
+| `narrow` | 2 | Limita la suscripción del observador a la altura. Lee la nota MIDI 77. |
+| `late` | 2 | Reenvía el aviso y la respuesta de la suscripción anterior. Las suscripciones vigentes no reaccionan. |
+| `save` | 2 | Exporta el proyecto guardado. Ninguna instancia recibe un aviso ni vuelve a leer. |
+| `undo` | 3 | Ambas reciben un aviso. El editor lee velocidad 100 y el observador, altura 77. |
+| `denied` | 3 | Envía una propuesta con un ID nuevo y el permiso limitado a la altura. Las suscripciones no reaccionan. |
+| `redo` | 4 | Ambas reciben un aviso. El editor lee velocidad 90 y el observador, altura 77. |
+| `reopen` | 1 | Vuelve a abrir el proyecto guardado y lee ambas vistas con nuevas suscripciones. |
+
+Registra los avisos, las lecturas y los resultados observados en el DAW. El verificador conserva la traza y las huellas de los proyectos exportados y los binarios de prueba. Guarda los registros del DAW con el informe del perfil de edición. [Campos de la traza y argumentos del adaptador](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 [OSTF herramientas para editar perfiles](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)

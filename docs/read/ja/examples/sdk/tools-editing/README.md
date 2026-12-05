@@ -12,9 +12,9 @@
 
 ```mermaid
 flowchart LR
-    Read["35%を取得"] --> Check["25%を提案・検証"]
-    Check --> Apply["確定 → 25%を反映して読む"]
-    Apply --> Undo["Undo → 35%を読む"]
+    Read["Read 35%"] --> Check["Propose and check 25%"]
+    Check --> Apply["Confirm → set and read back 25%"]
+    Apply --> Undo["Undo → read back 35%"]
 ```
 
 例はSDKの共通要求形式を使います。改訂は1、操作は `set-plugin-parameter` and target `plugin-parameter`。入力項目は `projectId`, `instanceId`, `parameterId`, `baseRevision`, `catalogRevision`, `before`, `after` そして、 `unit`です。確定時にホストが対象範囲、権限、改訂、値域、現在値を再確認します。確定はホストが行い、反映済みの要求の再送は古い要求として扱います。
@@ -38,9 +38,9 @@ Windows用のVST3試験モジュールとローダーをビルドし、下の手
 
 ```mermaid
 flowchart LR
-  Request["JavaScriptとPythonで同じ要求"] --> Host["Pythonホストが権限・改訂を確認"]
-  Host --> VST["VST3ローダーが反映・読み戻し"]
-  VST --> Audio["音声で確認 · 35% → 25.5% → 35%"]
+  Request["Identical JavaScript and Python requests"] --> Host["Python host · grant and revision"]
+  Host --> VST["VST3 loader · set and read back"]
+  VST --> Audio["Audio · 35% → 25.5% → 35%"]
 ```
 
 別インスタンスへの要求や、取り消された権限による要求を拒否します。別操作で50%に変更された後は、古いUndoが50%を維持します。試験対象はWindowsのブロック先頭での即時ゲイン変更です。プロジェクトの保存とタイムラインのオートメーションは今後の工程です。
@@ -139,10 +139,10 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 ```mermaid
 flowchart LR
-  Apply["25%を確定"] --> Save["ネイティブ状態を取得"]
-  Save --> File["OSTFP · Production → Manifest → 素材"]
-  File --> Open["両SDKで再読込 → プラグインIDを照合"]
-  Open --> Check["値・音声・再取得した状態を照合"]
+  Apply["Apply 25%"] --> Save["Capture native bytes"]
+  Save --> File["OSTFP · Production → Manifest → state member"]
+  File --> Open["Reopen in both SDKs → check loaded plug-in ID"]
+  Open --> Check["Compare gain, samples and recaptured bytes"]
 ```
 
 JavaScriptとPythonで同じパッケージを開き直し、デバイスごとの状態を照合します。参照ホストはロードしたプラグインのIDを確認し、取り出した状態だけを使って新規インスタンスで25%を復元します。束縛の入れ替え、欠落、ハッシュ不一致は復元前に拒否します。破損した状態や別形式の状態を渡しても復元済みの値を維持します。`--clap` を省くと、別ファイルを使うVST3単独の25.5%を検証します。独立DAWでの復元は未検証です。
@@ -161,12 +161,12 @@ JavaScriptとPythonで同じパッケージを開き直し、デバイスごと�
 
 ```mermaid
 flowchart LR
-  Base["1 · 元のZIP"] --> Apply["2 · VST3編集を保存"]
-  Apply --> Undo["3 · 元のZIPへUndo"]
-  Undo --> Other["4 · 別プロセスのCLAP保存が先行"]
-  Other --> Rebase["5 · 新しいVST3編集を保存"]
-  Rebase --> Latest["6 · 後続のCLAP編集を保存"]
-  Latest --> Reject["古いUndoでも改訂6を維持"]
+  Base["1 · Original"] --> Apply["2 · Save VST3 edit"]
+  Apply --> Undo["3 · Restore original ZIP"]
+  Undo --> Other["4 · Independent CLAP save wins"]
+  Other --> Rebase["5 · Fresh VST3 save"]
+  Rebase --> Latest["6 · Later CLAP save"]
+  Latest --> Reject["Older Undo leaves revision 6 intact"]
 ```
 
 Undoの再試行は元のレシートを返し、改訂を進めません。保存競合で確定できなかった編集にはUndoを実行しません。改訂3を再読込すると両方が25%に戻り、改訂6の再読込ではVST3が62.5%、CLAPが25%になります。両モードでそれぞれ同じZIPを取得します。
@@ -178,10 +178,10 @@ Undoの再試行は元のレシートを返し、改訂を進めません。保�
 
 ```mermaid
 flowchart LR
-  Commit["確定した変更／Undo"] --> Notice["通知 · 購読IDと改訂"]
-  Notice --> Editor["編集側 · CLAP選択を維持しVST3を更新"]
-  Notice --> Watcher["監視側 · 許可されたVST3ビュー"]
-  Revoke["編集側の権限を絞る"] --> Score["新しい購読 · 曲名だけ"]
+  Commit["Committed change / Undo"] --> Notice["Notice · subscription and revision"]
+  Notice --> Editor["Editor · CLAP selected, VST3 view refreshed"]
+  Notice --> Watcher["Watcher · authorized VST3 view"]
+  Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
 ```
 
 通知に含むのは購読IDと改訂です。Toolは通知後に許可範囲のビューを取得します。拒否された保存は新しい通知を出しません。編集側の権限を曲名に絞ると旧購読から取得できなくなり、遅延応答や重複通知も現在のビューを上書きしません。実プラグイン状態を保存したチェックポイントを使うプロセス内の検証で、保存項目は追加しません。
@@ -205,9 +205,9 @@ Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開�
 
 ```mermaid
 flowchart LR
-  VST["VST3 · 正規化値"] --> Catalog["許可済みゲイン · パーセント"]
-  CLAP["CLAP · ゲイン比"] --> Catalog
-  Catalog --> Tool["Tool · 範囲・権限・現在値"]
+  VST["VST3 · normalized"] --> Catalog["Authorized gain · percent"]
+  CLAP["CLAP · ratio"] --> Catalog
+  Catalog --> Tool["Tool · domain, permission and current value"]
 ```
 
 [OSTF Tools パラメーターカタログ](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API契約](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
@@ -222,9 +222,10 @@ SDKを準備してリポジトリのルートから次のコマンドを実行�
 
 ```mermaid
 flowchart LR
-  VST["VST3 · 正規化値"] --> Catalog["許可済みゲイン · パーセント"]
-  CLAP["CLAP · ゲイン比"] --> Catalog
-  Catalog --> Tool["Tool · 範囲・権限・現在値"]
+  Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]
+  Catalog["Current authorized catalog"] --> Gate
+  Gate --> Checked["checked · wait for confirmation"]
+  Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
 実機例では、型付き提案のバイト列を共通のPython参照ホストに直接渡します。VST3とCLAPは同じ接続口を通じて現在値を返し、現在値が一致する場合に書き込みます。ホストは権限・改訂・提案値を照合し、実プラグインから適用値を読み戻してからUndoを記録します。両SDKの要求バイト列が一致し、未公開ID、誤った単位、取り消された権限、古い提案の再送は拒否されます。CLAPの例ではFloat32のゲインから正確に読み戻せない25.5%も拒否されます。直前に確定したゲイン・改訂・状態バイト列を保ち、その編集をUndoできます。
@@ -243,6 +244,22 @@ flowchart LR
 ## 型付き編集を保存し、確定した値を同期する
 
 実VST3・CLAPの例では、対象だけを50%に変更してOSTFPを保存した後、別クライアントに改訂2を通知します。Undoで元のZIPと25%の音声を復元すると改訂3を通知します。もう一方のデバイスは25%を保ち、プレビュー、拒否、記録済みの要求の再送では新しい通知が出ません。
+
+```mermaid
+flowchart LR
+    Apply["Typed Apply or Undo"] --> Native["Live gain and native state"]
+    Native --> Save["Commit OSTFP checkpoint"]
+    Save --> Notice["Project Sync notice"]
+    Notice --> Watcher["Second client reads the saved gain"]
+```
+
+`$VstHost`, `$VstGain`, `$ClapHost`, `$ClapGain` には順にVST3ローダー、VST3ゲインのフィクスチャー、CLAPテストホスト、CLAPゲインのフィクスチャーのパスを指定します。リポジトリのルートから実行します。
+
+[Windowsのビルド手順](../../../../../../sdk/cpp/README.md#windows-native-module-smoke-test)に沿って現行のVST3ローダーとゲインのフィクスチャーをビルドします。検証器はローダーに `--fixture --parameter-session` を渡します。
+
+```powershell
+python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
+```
 
 [実機の検証スクリプト](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
@@ -267,6 +284,14 @@ Undoでも同じ回復経路を使います。応答が途切れても別プロ�
 
 同じ検証コマンドでVST3を50%、続けてCLAPを37.5%に保存します。直近のCLAP編集をUndoすると、VST3が50%、CLAPが25%の時点のZIPにバイト単位で戻り、スコアとWAVも保持されます。両SDKで保存状態の参照先が一致し、再オープンすると両方のプラグイン状態が復元されます。
 
+```mermaid
+flowchart LR
+    A["Open · VST3 25% / CLAP 25%"] --> B["Save VST3 · 50% / 25%"]
+    B --> C["Save CLAP · 50% / 37.5%"]
+    C --> D["Undo CLAP · restore preceding ZIP"]
+    D --> E["Reopen · VST3 50% / CLAP 25%"]
+```
+
 同じVST3製品を1本のトラックに2つ挿す試験も行います。ホストはチャンネルIDとデバイスIDで状態を特定します。2つ目だけをUndoしても1つ目の保存結果は保たれ、再オープン時は各インスタンスの状態が復元されます。
 
 <a id="reload-an-external-multi-device-save"></a>
@@ -288,9 +313,9 @@ Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドします。検証プ�
 
 ```mermaid
 flowchart LR
-  A["true · 元の音"] --> B["false · 無音"]
-  B --> C["Undo · 元の音と状態"]
-  B --> D["再読込 · 無音"]
+  A["true · pass stereo audio"] -->|Confirm false| B["false · silence"]
+  B -->|Undo| C["true · original samples and state bytes"]
+  B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
 同じ提案を両SDKで照合します。承認後に `false` を適用すると両チャンネルが無音になり、Undoで元の音と状態バイト列が戻ります。無音状態を保存して別インスタンスで読み込むと無音が再現されます。数値の0、権限取り消し後の提案、古い提案は拒否します。
@@ -382,6 +407,13 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_AUTOMATION_FIXTURE` �
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 
 ## 保存したデバイスオートメーションを編集してUndoする
+
+```mermaid
+flowchart LR
+  Original["OSTFP · VST3 point 0.25"] --> Staged["Stage point 0.125 · update digest"]
+  Staged --> Saved["Host commits · reopen revision 2"]
+  Saved --> Undo["Fresh process · Undo restores original ZIP"]
+```
 
 VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に変えます。両SDKの候補を照合してから保存し、別プロセスのUndoで元のOSTFPと音声が戻ることを確認します。
 
@@ -551,5 +583,28 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 ```
 
 全ケースに合格した場合だけ検証器が結果をJSONに出します。検証器、アダプターの実行ファイル、VST3のSHA-256と、DAWのビルド、入力、観測結果を記録します。これは組み込みを確認する試験です。独立実装の適合を示すときはDAW側の記録も保持します。
+
+<a id="verify-project-sync-in-the-same-daw"></a>
+### 同じDAWでProject Syncを検証する
+
+同じVST3 Toolを2つ開きます。アダプターには、音声を含むOSTFP、`mode: "project-sync"`、ローダーとVST3のパス、ベロシティーの編集対象が渡ります。DAWで実際に操作し、実行記録の `project-sync.json`、保存時の `saved.ostfp`、再オープン後の `reopened.ostfp` を出力します。検証器はスコア、参照先のWAV、ManifestとProduction Sessionのダイジェストを照合します。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
+```
+
+| 段階 | 改訂 | 期待される結果 |
+|---|---|---|
+| `open` | 1 | 別々の購読を使い、両方のToolがベロシティー100を読みます。 |
+| `edit` | 2 | 編集権限で提案を適用します。両方に通知が届き、ベロシティー90を読みます。 |
+| `narrow` | 2 | 監視側の購読を音程だけに切り替え、音程77を読みます。 |
+| `late` | 2 | 古い購読の通知と応答を再送しても、現在の購読では何も起こりません。 |
+| `save` | 2 | 実際に保存したプロジェクトを出力します。通知も再読込も発生しません。 |
+| `undo` | 3 | 両方に通知が届きます。編集側はベロシティー100、監視側は音程77を読みます。 |
+| `denied` | 3 | 新しい提案IDで音程だけの権限から編集を試みます。通知も再読込も発生しません。 |
+| `redo` | 4 | 両方に通知が届きます。編集側はベロシティー90、監視側は音程77を読みます。 |
+| `reopen` | 1 | 保存したプロジェクトを開き直し、新しい購読で両方のビューを読みます。 |
+
+ホストが実際に受け取った通知、ビューの読込、編集結果を記録します。検証器は実行記録と出力したプロジェクトや検証用バイナリーのダイジェストを保存します。DAW側の記録も編集プロファイルの報告書と一緒に保管します。 [記録項目とアダプターの引数](../../../../../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
 [OSTF Tools編集プロファイル](../../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
