@@ -1,6 +1,6 @@
 # OSTF Toolsのマルチプラグイン操作設計
 
-**設計提案。** 調査対象は `develop` の `18614e30`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.7.0`。以下では開発ブランチで観測済みの機能と新規提案を区別する。
+**設計提案。** 調査対象は `develop` の `18614e30`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下では開発ブランチで観測済みの機能と新規提案を区別する。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
 ## 1. 現行実装
 
