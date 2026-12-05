@@ -1025,6 +1025,14 @@ python examples/c-api/portable_dsp_tanh_wav.py --describe
 python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-tanh-saturation-over-mcp"></a>
+
+El adaptador MCP local anuncia `portable_dsp_wav_tanh_saturation` cuando la biblioteca instalada exporta tanh. La herramienta devuelve el nombre del WAV generado, los controles aplicados y los recuentos de fotogramas.
+
+```json
+{"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### Curvas medidas

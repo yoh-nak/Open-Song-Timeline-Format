@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPにtanhサチュレーションを追加する
+
+developの2a6b768dから、インストール済みライブラリが提供する場合に `portable_dsp_wav_tanh_saturation` を公開した。Windowsでtanh対応・ハードクリップのみ・両方を備える前の3種類のDLLを使って試験した。新しいtanh経路は、処理単位を変えた直接CLIと全バイト一致。旧ライブラリでの非公開、不正な上限の拒否、既存WAVの非上書きも確認した。正式リリースは保留。 [MCPの呼び出し例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)
+
+次はtanhの出力を独立WAV検査につなぎ、ピークとRMSをPCMの実測値と照合する。
+
 ## tanhサチュレーションをPCM16 WAVに適用する
 
 developの9beb5812から、独立tanh処理をPCM16 WAVに適用するCLIと機械可読の説明を追加した。WindowsでtanhのWAV試験2件、既存ハードクリップWAV 3件、ローカルMCPの回帰試験が通過した。設定drive 2、ceiling 0.5、mix 0.5で±20,439・±10,335・±5,834を測定し、1と2フレームの処理単位で全バイトが一致した。tanhを備える前のDLLや不正な混合比ではWAVを作らなかった。正式リリースは保留。 [tanh WAV CLIの手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)

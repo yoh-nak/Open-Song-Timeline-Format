@@ -1025,6 +1025,14 @@ python examples/c-api/portable_dsp_tanh_wav.py --describe
 python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-tanh-saturation-over-mcp"></a>
+
+已安装的共享库导出 tanh 函数时，本地 MCP 适配器会列出 `portable_dsp_wav_tanh_saturation`。工具返回生成的 WAV 文件名、应用的参数以及输入和输出帧数。
+
+```json
+{"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 实测传输曲线

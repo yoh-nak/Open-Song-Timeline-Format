@@ -1025,6 +1025,14 @@ python examples/c-api/portable_dsp_tanh_wav.py --describe
 python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so input.wav saturated.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-tanh-saturation-over-mcp"></a>
+
+ローカルMCPでは、インストール済みライブラリがtanh関数を提供する場合に `portable_dsp_wav_tanh_saturation` を表示します。新しいWAVの名前、適用した設定、入力・出力のフレーム数が返ります。
+
+```json
+{"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="measured-saturation-curves"></a>
 
 #### 実測した入出力カーブ
