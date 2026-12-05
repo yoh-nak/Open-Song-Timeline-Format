@@ -121,6 +121,8 @@ The same AU command also renders a fixed mono Float32 signal at 48 kHz entirely 
 
 The AU replay also saves the opening gain in an OSTFP. Its Production document targets the AU device and the scoped parameter ID in `automation[]`, with a numeric step point at Source Tick 0. A 25% gain is saved as the normalized value `0.25`. The test reopens the archive, checks the plug-in and parameter identities, and sends the saved value to a fresh mixer. This records an opening automation point. Native plug-in state is optional and the fixture has no `stateAssetId`.
 
+The timed AU fixture reopens a 25% gain point at Source Tick 16 and maps it to exact sample frame 375 at 48 kHz. The native probe schedules it in the pre-render callback and reports the AudioToolbox status, the first actual PCM change and deviations from an immediate step.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

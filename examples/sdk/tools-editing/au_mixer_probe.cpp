@@ -71,20 +71,41 @@ public:
     }
 
     std::array<float, signal.size()> render() {
-        std::array<float, block_frames> output{};
-        AudioBufferList buffer{1, {{1, sizeof(output), output.data()}}};
         // Measure the settled output after a short, fixed set of offline blocks.
-        for (int block = 0; block < 4; ++block) {
-            AudioUnitRenderActionFlags flags = 0;
-            AudioTimeStamp time{};
-            time.mSampleTime = sample_time_;
-            time.mFlags = kAudioTimeStampSampleTimeValid;
-            checked(AudioUnitRender(unit_, &flags, &time, 0, block_frames, &buffer), "render mixer output");
-            sample_time_ += block_frames;
-        }
+        for (int block = 0; block < 3; ++block) render_block();
+        const auto output = render_block();
         std::array<float, signal.size()> samples{};
         std::copy_n(output.end() - samples.size(), samples.size(), samples.begin());
         return samples;
+    }
+
+    void probe_step(UInt32 offset, float value) {
+        AudioUnitParameterEvent event{};
+        event.scope = scope_;
+        event.element = 0;
+        event.parameter = volume;
+        event.eventType = kParameterEvent_Immediate;
+        event.eventValues.immediate.bufferOffset = offset;
+        event.eventValues.immediate.value = value;
+        Schedule schedule{unit_, event};
+        checked(AudioUnitAddRenderNotify(unit_, schedule_step, &schedule), "add step notification");
+        std::array<float, block_frames> output{};
+        try {
+            output = render_block();
+        } catch (...) {
+            AudioUnitRemoveRenderNotify(unit_, schedule_step, &schedule);
+            throw;
+        }
+        checked(AudioUnitRemoveRenderNotify(unit_, schedule_step, &schedule), "remove step notification");
+        if (!schedule.called) throw std::runtime_error("pre-render notification did not run");
+        std::cout << "{\"status\":\"step-probed\",\"scheduleStatus\":" << schedule.status
+                  << ",\"value\":" << read() << ",\"samples\":[";
+        for (UInt32 frame = 0; frame < block_frames; ++frame) {
+            if (frame != 0) std::cout << ',';
+            if (!std::isfinite(output[frame])) throw std::runtime_error("non-finite mixer output");
+            std::cout << output[frame];
+        }
+        std::cout << "]}" << std::endl;
     }
 
     PropertyList capture() const {
@@ -109,6 +130,35 @@ public:
     }
 
 private:
+    struct Schedule {
+        AudioUnit unit;
+        AudioUnitParameterEvent event;
+        bool called = false;
+        OSStatus status = noErr;
+    };
+
+    static OSStatus schedule_step(void* context, AudioUnitRenderActionFlags* flags, const AudioTimeStamp*,
+                                  UInt32, UInt32, AudioBufferList*) {
+        auto& schedule = *static_cast<Schedule*>(context);
+        if ((*flags & kAudioUnitRenderAction_PreRender) && !schedule.called) {
+            schedule.called = true;
+            schedule.status = AudioUnitScheduleParameters(schedule.unit, &schedule.event, 1);
+        }
+        return noErr;
+    }
+
+    std::array<float, block_frames> render_block() {
+        std::array<float, block_frames> output{};
+        AudioBufferList buffer{1, {{1, sizeof(output), output.data()}}};
+        AudioUnitRenderActionFlags flags = 0;
+        AudioTimeStamp time{};
+        time.mSampleTime = sample_time_;
+        time.mFlags = kAudioTimeStampSampleTimeValid;
+        checked(AudioUnitRender(unit_, &flags, &time, 0, block_frames, &buffer), "render mixer output");
+        sample_time_ += block_frames;
+        return output;
+    }
+
     static OSStatus provide_input(void* context, AudioUnitRenderActionFlags*, const AudioTimeStamp* time,
                                   UInt32 bus, UInt32 frames, AudioBufferList* data) {
         if (bus != 0 || !data || data->mNumberBuffers != 1 || frames > block_frames) return kAudio_ParamError;
@@ -205,6 +255,17 @@ int main() {
                 const auto samples = mixer->render();
                 std::cout << "{\"status\":\"rendered\",\"samples\":[" << samples[0] << ',' << samples[1] << ','
                           << samples[2] << ',' << samples[3] << "]}" << std::endl;
+            } else if (operation == "schedule-gain") {
+                unsigned scope = 0;
+                unsigned parameter = 0;
+                UInt32 offset = 0;
+                float value = 0;
+                if (!(input >> scope >> parameter >> offset >> value) || scope != mixer->scope() || parameter != volume
+                    || offset >= block_frames || !std::isfinite(value) || value < 0 || value > 1) {
+                    std::cout << "{\"status\":\"invalid-value\"}" << std::endl;
+                } else {
+                    mixer->probe_step(offset, value);
+                }
             } else if (operation == "set") {
                 float before = 0;
                 float after = 0;

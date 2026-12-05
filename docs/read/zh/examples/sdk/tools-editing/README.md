@@ -125,6 +125,8 @@ DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancell
 
 AU 测试还将开头的增益保存到 OSTFP。Production 文档在 `automation[]` 中指定 AU 设备和带作用域的参数 ID，并在源 Tick 0 保存一个数值阶梯点。25% 的增益以归一化值 `0.25` 保存。测试重新打开 OSTFP，核对插件和参数标识后，把保存值应用到新混音器。这里保存的是开头的自动化点。原生状态是可选的，此示例不使用 `stateAssetId`。
 
+AU 定时测试重新读取源 Tick 16 处的 25% 增益点，并将其映射到 48 kHz 下的第 375 个采样帧。原生测试在渲染前回调中调度该事件，记录 AudioToolbox 状态、PCM 首次变化的采样帧以及与即时阶跃的偏差。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

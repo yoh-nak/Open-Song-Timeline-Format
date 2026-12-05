@@ -8,9 +8,12 @@ import sys
 from tempfile import TemporaryDirectory
 
 from check_native_parameter import make_typed_request, require
-from au_mixer_project import CHANNEL, LANE, PLUGIN, build_au_gain_project, read_au_opening_gain
+from au_mixer_project import CHANNEL, LANE, PLUGIN, build_au_gain_project, read_au_gain_point, read_au_opening_gain
 from native_plugin_state_package import LIMITS, PRODUCTION
-from ostf_sdk import inspect_edition_ostfp, parse_draft_tool_parameter_catalog, replace_ostfp_device_automation_point
+from ostf_sdk import (
+    inspect_edition_ostfp, parse_draft_tool_parameter_catalog, read_core_source_frame_positions,
+    replace_ostfp_device_automation_point,
+)
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -69,6 +72,39 @@ class AudioUnitMixer:
     def replay_volume(self, parameter):
         scope, _element, parameter_id = parameter["id"].split(":")
         return self._send(f'replay-volume {scope} {parameter_id} {parameter["value"] / 100:.17g}')
+
+    def probe_timed_gain(self, catalog):
+        offset, parameter = reopen_timed_gain(catalog)
+        scope, _element, parameter_id = parameter["id"].split(":")
+        reply = self._send(f'schedule-gain {scope} {parameter_id} {offset} {parameter["value"] / 100:.17g}')
+        assert reply["status"] == "step-probed" and len(reply["samples"]) == 512, reply
+        pattern = (0.5, -0.25, 0.125, -0.5)
+        baseline = [pattern[i % len(pattern)] for i in range(512)]
+        target = [sample * 0.25 for sample in baseline]
+
+        def differences(expected):
+            return [i for i, (actual, value) in enumerate(zip(reply["samples"], expected, strict=True))
+                    if not isclose(actual, value, rel_tol=0, abs_tol=1e-6)]
+
+        changed = differences(baseline)
+        deviations = differences(baseline[:offset] + target[offset:])
+        print(f'Audio Unit scheduled gain: expected offset {offset}; OSStatus {reply["scheduleStatus"]}; '
+              f'first changed frame {changed[0] if changed else None}; step deviations {len(deviations)}; '
+              f'control readback {reply["value"]}; samples around step {reply["samples"][offset - 2:offset + 3]}.')
+
+
+def reopen_timed_gain(catalog):
+    initial, = catalog["parameters"]
+    authored = build_au_gain_project(initial["id"], timed=True)
+    with TemporaryDirectory(prefix="ostf-au-timed-") as directory:
+        path = Path(directory) / "au-mixer-timed-gain.ostfp"
+        path.write_bytes(authored.original.copy_bytes())
+        project = inspect_edition_ostfp(path.read_bytes(), LIMITS)
+    assert read_au_opening_gain(project, catalog) == {"id": initial["id"], "value": 100}
+    score = project.read_member(project.score_path).copy_bytes()
+    frame, = read_core_source_frame_positions(score, [16], 48_000, 1_000_000, 100)
+    assert (frame.numerator, frame.denominator, frame.sample_frame) == ("375", "1", 375), frame
+    return frame.sample_frame, read_au_gain_point(project, catalog, frame.source_tick)
 
 
 def save_and_reopen_gain(catalog, applied_value):
@@ -134,6 +170,7 @@ def check(probe):
             assert client.read_change_receipt("mixer", "undo-volume") == undo
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 100
             assert mixer.check_audio(1) == original_audio
+            mixer.probe_timed_gain(catalog)
             client.close()
             process.stdin.write("quit\n")
             process.stdin.flush()
@@ -155,5 +192,7 @@ if __name__ == "__main__":
                                                     "minimum": 0, "maximum": 100, "access": {"write": True}}]}
         assert save_and_reopen_gain(catalog, 25) == {"id": "2:0:0", "value": 25}
         print("AU OSTFP opening gain: saved at Source Tick 0 and reopened with the same target identity.")
+        assert reopen_timed_gain(catalog) == (375, {"id": "2:0:0", "value": 25})
+        print("AU OSTFP timed gain: Source Tick 16 maps to frame 375 at 48 kHz.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

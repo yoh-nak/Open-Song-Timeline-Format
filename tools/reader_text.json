@@ -9484,5 +9484,11 @@
     "ja": "AUの試験では、曲の開始時のゲインをOSTFPにも保存します。Productionの `automation[]` でAUデバイスとスコープ付きのパラメーターIDを指定し、Source Tick 0に数値のステップ点を置きます。25%のゲインは正規化値 `0.25` として保存します。OSTFPを開き直してプラグインとパラメーターの識別子を確認し、新しいミキサーに保存値を適用します。このサンプルが保存するのは曲頭のオートメーション点です。ネイティブ状態は任意で、この例では `stateAssetId` を指定しません。",
     "es": "La prueba de AU también guarda la ganancia inicial en un OSTFP. En `automation[]`, el documento Production identifica el dispositivo AU y el ID de parámetro con su ámbito y guarda un punto escalonado numérico en el tick de origen 0. Una ganancia del 25 % se guarda como el valor normalizado `0.25`. La prueba reabre el paquete, comprueba las identidades del complemento y del parámetro y aplica el valor guardado a un mezclador nuevo. Se guarda un punto de automatización inicial. El estado nativo es opcional y el ejemplo omite `stateAssetId`.",
     "zh": "AU 测试还将开头的增益保存到 OSTFP。Production 文档在 `automation[]` 中指定 AU 设备和带作用域的参数 ID，并在源 Tick 0 保存一个数值阶梯点。25% 的增益以归一化值 `0.25` 保存。测试重新打开 OSTFP，核对插件和参数标识后，把保存值应用到新混音器。这里保存的是开头的自动化点。原生状态是可选的，此示例不使用 `stateAssetId`。"
+  },
+  "The timed AU fixture reopens a 25% gain point at Source Tick 16 and maps it to exact sample frame 375 at 48 kHz. The native probe schedules it in the pre-render callback and reports the AudioToolbox status, the first actual PCM change and deviations from an immediate step.": {
+    "en": "The timed AU fixture reopens a 25% gain point at Source Tick 16 and maps it to exact sample frame 375 at 48 kHz. The native probe schedules it in the pre-render callback and reports the AudioToolbox status, the first actual PCM change and deviations from an immediate step.",
+    "ja": "AUの時刻指定試験では、保存したSource Tick 16のゲイン25%を読み直し、48 kHzのサンプル375に対応付けます。ネイティブ試験ではレンダー直前にイベントを渡し、AudioToolboxの戻り値、実際にPCMが変化した最初のサンプル、即時のステップ変化からのずれを記録します。",
+    "es": "La prueba de AU reabre un punto de ganancia del 25 % en el tick de origen 16 y lo asigna a la muestra exacta 375 a 48 kHz. La prueba nativa programa el evento antes de renderizar e informa del estado de AudioToolbox, del primer cambio de PCM y de las desviaciones con respecto a un escalón inmediato.",
+    "zh": "AU 定时测试重新读取源 Tick 16 处的 25% 增益点，并将其映射到 48 kHz 下的第 375 个采样帧。原生测试在渲染前回调中调度该事件，记录 AudioToolbox 状态、PCM 首次变化的采样帧以及与即时阶跃的偏差。"
   }
 }

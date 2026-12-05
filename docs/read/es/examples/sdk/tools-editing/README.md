@@ -125,6 +125,8 @@ El mismo comando de AU también procesa por completo sin conexión una señal fi
 
 La prueba de AU también guarda la ganancia inicial en un OSTFP. En `automation[]`, el documento Production identifica el dispositivo AU y el ID de parámetro con su ámbito y guarda un punto escalonado numérico en el tick de origen 0. Una ganancia del 25 % se guarda como el valor normalizado `0.25`. La prueba reabre el paquete, comprueba las identidades del complemento y del parámetro y aplica el valor guardado a un mezclador nuevo. Se guarda un punto de automatización inicial. El estado nativo es opcional y el ejemplo omite `stateAssetId`.
 
+La prueba de AU reabre un punto de ganancia del 25 % en el tick de origen 16 y lo asigna a la muestra exacta 375 a 48 kHz. La prueba nativa programa el evento antes de renderizar e informa del estado de AudioToolbox, del primer cambio de PCM y de las desviaciones con respecto a un escalón inmediato.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

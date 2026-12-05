@@ -125,6 +125,8 @@ macOSでは `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.
 
 AUの試験では、曲の開始時のゲインをOSTFPにも保存します。Productionの `automation[]` でAUデバイスとスコープ付きのパラメーターIDを指定し、Source Tick 0に数値のステップ点を置きます。25%のゲインは正規化値 `0.25` として保存します。OSTFPを開き直してプラグインとパラメーターの識別子を確認し、新しいミキサーに保存値を適用します。このサンプルが保存するのは曲頭のオートメーション点です。ネイティブ状態は任意で、この例では `stateAssetId` を指定しません。
 
+AUの時刻指定試験では、保存したSource Tick 16のゲイン25%を読み直し、48 kHzのサンプル375に対応付けます。ネイティブ試験ではレンダー直前にイベントを渡し、AudioToolboxの戻り値、実際にPCMが変化した最初のサンプル、即時のステップ変化からのずれを記録します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する
