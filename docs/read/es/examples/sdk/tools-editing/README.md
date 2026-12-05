@@ -189,6 +189,8 @@ Consulte audioFormat antes de leer el PCM. En el ejemplo CLAP estéreo, planar s
 
 Para los métodos temporizados, el descriptor del canal local y la lista de herramientas MCP exponen el mismo outputSchema. El cliente puede validar la estructura de la oferta y del PCM antes de leer las muestras. La prueba MCP con VST3 y CLAP coteja los esquemas publicados con las respuestas reales.
 
+Cuando el PCM supera el límite de una respuesta, el render devuelve audioArtifact. El cliente lee rangos con read-timed-audio u ostf_read_timed_audio y comprueba el SHA-256 tras unir los fragmentos. El orden de las muestras figura en audioFormat. Ejecute check_timed_audio_mcp.py para verificar un segundo de PCM estéreo desde otro proceso.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

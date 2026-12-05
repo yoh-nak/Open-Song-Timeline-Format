@@ -1,11 +1,15 @@
 """Check that local timing discovery is limited to each active connection."""
 
+from base64 import b64decode
+from hashlib import sha256
 import json
+import struct
 import unittest
 
 from block_automation_host import AUTOMATION, LINEAR_RAMP, OfflineStepOffer
-from parameter_pipe import dispatch_parameter_frame
+from parameter_pipe import MAX_FRAME_BYTES, dispatch_parameter_frame, encode_parameter_reply
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from timed_audio_result import AUDIO_CHUNK_BYTES, AUDIO_RESULT_TTL_SECONDS, TimedAudioResult
 
 
 class GainFixture:
@@ -27,9 +31,9 @@ class TimedOfferTest(unittest.TestCase):
         self.offer = self.make_offer()
 
     def make_offer(self, operation=LINEAR_RAMP, sample_rate=48000, instance="lead", render=None, *,
-                   pcm_channels=1, pcm_layout="planar"):
+                   pcm_channels=1, pcm_layout="planar", frame_count=512):
         return OfflineStepOffer(
-            {"id": "block-1", "frameCount": 512, "linearParameterIds": ["gain"]},
+            {"id": "block-1", "frameCount": frame_count, "linearParameterIds": ["gain"]},
             lambda: self.session.catalog(instance), lambda _: True, render or self.unexpected_edit,
             max_points=2, operation=operation, sample_rate=sample_rate, pcm_channels=pcm_channels, pcm_layout=pcm_layout,
         )
@@ -192,6 +196,83 @@ class TimedOfferTest(unittest.TestCase):
                 else:
                     self.assertEqual(actual, {"status": "invalid-render-result"})
                 self.assertEqual(self.exchange(client, "render-timed", **request), {"status": "stale-block"})
+
+    def test_render_artifact_reconstructs_stereo_and_expires(self):
+        samples = [0, .125, .25, .5] * 12000 + [0, -.125, -.25, -.5] * 12000
+        expected = struct.pack("<96000d", *samples)
+        events = []
+        now = 100
+
+        def render(*_):
+            events.append("render")
+            return {"status": "rendered", "samples": samples, "heldValue": 25}
+
+        self.offer = self.make_offer(render=render, pcm_channels=2, frame_count=48000)
+        client = self.client(confirm=lambda *_: True)
+        client._timed_audio = TimedAudioResult(clock=lambda: now)
+        peer = self.client()
+        route = {"instanceId": "lead"}
+        proposal = self.proposal()
+        self.assertIsNotNone(self.exchange(client, **route)["offer"])
+        rendered = self.exchange(client, "render-timed", proposal=proposal, **route)
+        self.assertEqual(rendered["status"], "rendered")
+        self.assertNotIn("samples", rendered)
+        self.assertEqual(rendered["heldValue"], 25)
+        self.assertEqual(rendered["audioFormat"]["frameCount"], 48000)
+        artifact = rendered["audioArtifact"]
+        self.assertEqual(artifact["encoding"], "f64le")
+        self.assertEqual(artifact["byteLength"], len(expected))
+        self.assertEqual(artifact["maxChunkBytes"], AUDIO_CHUNK_BYTES)
+        self.assertEqual(artifact["ttlSeconds"], AUDIO_RESULT_TTL_SECONDS)
+
+        def read(reader, offset, length, *, instance="lead"):
+            return self.exchange(reader, "read-timed-audio", instanceId=instance,
+                                 artifactId=artifact["id"], byteOffset=offset, byteLength=length)
+
+        self.assertEqual(read(peer, 0, 1), {"status": "not-found"})
+        self.assertEqual(read(client, 0, 1, instance="copy"), {"status": "not-found"})
+        self.assertEqual(read(client, 0, AUDIO_CHUNK_BYTES + 1), {"status": "invalid-range"})
+        self.assertEqual(read(client, len(expected), 1), {"status": "invalid-range"})
+        self.assertEqual(read(client, False, 1), {"status": "invalid-request"})
+        first = read(client, 0, AUDIO_CHUNK_BYTES)
+        self.assertEqual(read(client, 0, AUDIO_CHUNK_BYTES), first)
+        assembled = bytearray()
+        for offset in range(0, len(expected), AUDIO_CHUNK_BYTES):
+            length = min(AUDIO_CHUNK_BYTES, len(expected) - offset)
+            reply = read(client, offset, length)
+            self.assertEqual((reply["status"], reply["byteOffset"], reply["byteLength"]), ("read", offset, length))
+            self.assertLess(len(encode_parameter_reply(reply)), MAX_FRAME_BYTES)
+            assembled += b64decode(reply["dataBase64"], validate=True)
+        self.assertEqual(assembled, expected)
+        self.assertEqual(artifact["sha256"], sha256(assembled).hexdigest())
+        now += AUDIO_RESULT_TTL_SECONDS
+        self.assertEqual(read(client, 0, 1), {"status": "not-found"})
+        self.assertEqual(self.exchange(client, "render-timed", proposal=proposal, **route), {"status": "stale-block"})
+        self.assertEqual(events, ["render"])
+
+    def test_render_artifact_revocation_discards_audio(self):
+        permitted = True
+        self.offer = self.make_offer(
+            render=lambda *_: {"status": "rendered", "samples": [0] * 96000}, pcm_channels=2, frame_count=48000,
+        )
+        client = self.client(allows=lambda *_: permitted, confirm=lambda *_: True)
+        route = {"instanceId": "lead"}
+        self.assertIsNotNone(self.exchange(client, **route)["offer"])
+        report = self.exchange(client, "render-timed", proposal=self.proposal(), **route)
+        args = {**route, "artifactId": report["audioArtifact"]["id"], "byteOffset": 0, "byteLength": 8}
+        self.assertEqual(self.exchange(client, "read-timed-audio", **args)["status"], "read")
+        permitted = False
+        self.assertEqual(self.exchange(client, "read-timed-audio", **args), {"status": "not-found"})
+        permitted = True
+        self.assertEqual(self.exchange(client, "read-timed-audio", **args), {"status": "not-found"})
+        client.close()
+
+    def test_over_capacity_refused_before_confirmation(self):
+        self.offer = self.make_offer(frame_count=1 << 20)
+        client = self.client()
+        self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+        response = self.exchange(client, "render-timed", instanceId="lead", proposal=self.proposal())
+        self.assertEqual(response, {"status": "response-too-large"})
 
 
 if __name__ == "__main__":

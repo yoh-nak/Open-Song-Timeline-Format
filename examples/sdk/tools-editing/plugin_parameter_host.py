@@ -7,6 +7,7 @@ from threading import RLock
 from ostf_sdk import (
     MAX_SAFE_INTEGER, ProjectSyncHost, SdkError, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request,
 )
+from timed_audio_result import AUDIO_RESULT_BYTES, TimedAudioResult
 
 OPERATION = "set-plugin-parameter"
 TYPED_OPERATION = "set-typed-plugin-parameter"
@@ -463,6 +464,9 @@ class ReferencePluginSession:
                 return {"status": "unsupported"}, None
             if not offer.issued_for(caller_scope):
                 return {"status": "denied"}, None
+            audio_bytes = offer.pcm_byte_length
+            if audio_bytes is not None and audio_bytes > AUDIO_RESULT_BYTES:
+                return {"status": "response-too-large"}, None
 
             def authorized(fields):
                 key = fields.get("parameterId")
@@ -471,6 +475,13 @@ class ReferencePluginSession:
 
             confirm = (lambda: True) if confirmed_offer is not None else None
             return offer.submit(source, confirm=confirm, authorize=authorized, before_render=before_render), offer
+
+    def allows_timed_audio(self, instance_id, parameter_id, *, caller_scope):
+        with self._state.lock:
+            host, scope = self._route(instance_id, caller_scope)
+            if host is None or caller_scope is None or (grant := host._typed_scope(scope)) is None:
+                return False
+            return grant[0]("read", parameter_id) and grant[0]("automate", parameter_id)
 
     def poll_catalog_changes(self, *, caller_scope):
         """Observe changes to this client's readable parameters on the host control path."""
@@ -549,6 +560,7 @@ class ReferenceParameterClient:
         self._confirm = confirm
         self._scope = session.open_client(allows_instance, allows_parameter, active=active)
         self._find_timed_offer = find_timed_offer
+        self._timed_audio = TimedAudioResult()
 
     @property
     def supports_timed_discovery(self):
@@ -588,6 +600,19 @@ class ReferenceParameterClient:
 
     def close(self):
         self._session.close_client(self._scope)
+        self._timed_audio.clear()
+
+    def _allows_timed_audio(self, instance_id, parameter_id):
+        return self._session.allows_timed_audio(instance_id, parameter_id, caller_scope=self._scope)
+
+    def retain_timed_audio(self, instance_id, source, result):
+        parameter_id = parse_draft_tool_proposal_request(source)["input"]["parameterId"]
+        if not self._allows_timed_audio(instance_id, parameter_id):
+            return {"status": "denied"}
+        return self._timed_audio.capture(instance_id, parameter_id, result)
+
+    def read_timed_audio(self, instance_id, artifact_id, byte_offset, byte_length):
+        return self._timed_audio.read(instance_id, artifact_id, byte_offset, byte_length, self._allows_timed_audio)
 
     def list_instances(self):
         return self._session.list_instances(caller_scope=self._scope)

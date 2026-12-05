@@ -96,7 +96,13 @@ The same connection can pass an `instanceId` and a proposal JSON string to `prev
 
 The offer and a successful render both carry `audioFormat` with `sampleRate` in Hz, `frameCount`, `channelCount` and `layout`. The flat `samples` array contains finite PCM numbers. With `planar`, the index is `channel * frameCount + frame`. With `interleaved`, it is `frame * channelCount + channel`. Indices start at zero. For the stereo CLAP fixture the samples are planar, so four samples from channel 0 precede four from channel 1. Successful results preserve the adapter's sample order. If the adapter returns an invalid sample count or a nonnumeric or nonfinite sample, the host reports `invalid-render-result` without publishing PCM. The offer remains consumed after dispatch.
 
-For the three timing methods, the reference pipe's `describe` and MCP's `tools/list` publish the same `outputSchema`. Clients can validate the shape of offers, decisions, and successful PCM results using those schemas. The host also enforces relationships that depend on live state or on multiple fields, including sample count, grant freshness, and one-time dispatch.
+For the timing methods, the reference pipe's `describe` and MCP's `tools/list` publish the same `outputSchema`. Clients can validate the shape of offers, decisions, and PCM results using those schemas. The host also enforces relationships that depend on live state or on multiple fields, including sample count, grant freshness, and one-time dispatch.
+
+### PCM that exceeds the inline limit
+
+When a timed result exceeds the inline limit, `render-timed` retains its PCM and returns `audioArtifact` in place of `samples`. The existing `audioFormat` still describes the sample ordering. The descriptor gives an opaque ID, `encoding: "f64le"`, byte length, SHA-256 digest, maximum chunk size and lifetime in seconds. The bytes are little-endian IEEE 754 binary64 samples without a container header. For example, a 48000-frame stereo block occupies 768000 bytes.
+
+The same connection can use `read-timed-audio` or `ostf_read_timed_audio` with `instanceId`, `artifactId`, `byteOffset` and `byteLength`. Successful reads return the requested bytes as `dataBase64` together with the offset and length. Clients can repeat a range read, concatenate the ranges, and verify the SHA-256 digest of the result. The reference allows one retained snapshot per connection, up to 4 MiB, with a 60-second lifetime and chunks up to 16 KiB. A newly retained snapshot replaces the previous one. A closed connection, expired snapshot, or dropped parameter grant yields `not-found`. A read never repeats the render. Offers exceeding the reference PCM capacity are refused before confirmation.
 
 ## Editing a persisted device step point
 

@@ -34,6 +34,13 @@ class OfflineStepOffer:
                 and type(self._pcm_channels) is int and 0 < self._pcm_channels <= MAX_SAFE_INTEGER
                 and self._pcm_layout in ("planar", "interleaved"))
 
+    @property
+    def pcm_byte_length(self):
+        if self._block is None or not self.has_pcm_format:
+            return None
+        frames = self._block["frameCount"]
+        return frames * self._pcm_channels * 8 if type(frames) is int and frames > 0 else None
+
     def _audio_format(self, block):
         return {"sampleRate": self._sample_rate, "frameCount": block["frameCount"],
                 "channelCount": self._pcm_channels, "layout": self._pcm_layout}

@@ -3,6 +3,7 @@
 from ostf_sdk import MAX_SAFE_INTEGER
 
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET
+from timed_audio_result import AUDIO_CHUNK_BYTES, AUDIO_RESULT_BYTES
 
 
 def _object(properties, *, closed=True):
@@ -28,14 +29,32 @@ def timed_output_schemas():
         "maxPoints": positive,
     })
     # A native adapter may add observations such as the held gain to a render reply.
+    rendered_fields = {"status": {"const": "rendered"}, "audioFormat": audio}
     rendered = _object({
-        "status": {"const": "rendered"}, "audioFormat": audio,
+        **rendered_fields,
         "samples": {"type": "array", "items": {"type": "number"}, "minItems": 1},
+    }, closed=False)
+    artifact = _object({
+        **rendered_fields,
+        "audioArtifact": _object({
+            "id": text, "encoding": {"const": "f64le"},
+            "byteLength": {**positive, "maximum": AUDIO_RESULT_BYTES},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "maxChunkBytes": {"const": AUDIO_CHUNK_BYTES}, "ttlSeconds": positive,
+        }),
     }, closed=False)
     failure = _object({"status": {**text, "not": {"const": "rendered"}}}, closed=False)
     found = _object({"offer": {"oneOf": [{"type": "null"}, offer]}})
+    chunk = _object({
+        "status": {"const": "read"}, "artifactId": text,
+        "byteOffset": {"type": "integer", "minimum": 0, "maximum": MAX_SAFE_INTEGER},
+        "byteLength": {**positive, "maximum": AUDIO_CHUNK_BYTES},
+        "dataBase64": {**text, "contentEncoding": "base64"},
+    })
+    chunk_failure = _object({"status": {**text, "not": {"const": "read"}}}, closed=False)
     return {
         "read-timed-offer": {"type": "object", "oneOf": [found, failure]},
         "preview-timed-render": failure,
-        "render-timed": {"type": "object", "oneOf": [rendered, failure]},
+        "render-timed": {"type": "object", "oneOf": [rendered, artifact, failure]},
+        "read-timed-audio": {"type": "object", "oneOf": [chunk, chunk_failure]},
     }

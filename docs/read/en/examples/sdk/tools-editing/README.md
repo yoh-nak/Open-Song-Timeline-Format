@@ -185,6 +185,8 @@ Read audioFormat before reading the PCM array. In the stereo CLAP fixture, plana
 
 For timed methods, the local pipe descriptor and the MCP tool list expose the same outputSchema. A client can validate offers and rendered PCM before reading the samples. The separate VST3 and CLAP MCP replay checks the published schemas against the actual responses.
 
+When PCM is too large for one reply, the timed renderer returns audioArtifact. The client reads byte ranges with read-timed-audio or ostf_read_timed_audio, then verifies SHA-256 after joining the chunks. The sample layout comes from audioFormat. Run check_timed_audio_mcp.py to verify one second of stereo PCM from a separate process.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -9676,5 +9676,11 @@
     "ja": "時間指定の各操作では、ローカルパイプの記述とMCPのツール一覧が同じ outputSchema を公開します。クライアントはサンプルを読む前に、オファーやレンダー結果の構造を検証できます。別プロセスのVST3・CLAP MCP試験で、公開スキーマと実際の応答を照合します。",
     "es": "Para los métodos temporizados, el descriptor del canal local y la lista de herramientas MCP exponen el mismo outputSchema. El cliente puede validar la estructura de la oferta y del PCM antes de leer las muestras. La prueba MCP con VST3 y CLAP coteja los esquemas publicados con las respuestas reales.",
     "zh": "对于带时间信息的操作，本地管道描述与 MCP 工具列表公开相同的 outputSchema。客户端可在读取采样前验证操作许可和 PCM 结果的结构。独立 MCP 进程中的 VST3 和 CLAP 测试将实际响应与公开的模式进行比对。"
+  },
+  "When PCM is too large for one reply, the timed renderer returns audioArtifact. The client reads byte ranges with read-timed-audio or ostf_read_timed_audio, then verifies SHA-256 after joining the chunks. The sample layout comes from audioFormat. Run check_timed_audio_mcp.py to verify one second of stereo PCM from a separate process.": {
+    "en": "When PCM is too large for one reply, the timed renderer returns audioArtifact. The client reads byte ranges with read-timed-audio or ostf_read_timed_audio, then verifies SHA-256 after joining the chunks. The sample layout comes from audioFormat. Run check_timed_audio_mcp.py to verify one second of stereo PCM from a separate process.",
+    "ja": "PCMが1件の応答に収まらないときは、レンダー結果に audioArtifact が返ります。read-timed-audio または ostf_read_timed_audio でバイト範囲を読み出し、結合後にSHA-256を照合します。サンプルの並び順は audioFormat で確認できます。check_timed_audio_mcp.py を実行すると、別プロセスから1秒分のステレオPCMを取得する試験を再現できます。",
+    "es": "Cuando el PCM supera el límite de una respuesta, el render devuelve audioArtifact. El cliente lee rangos con read-timed-audio u ostf_read_timed_audio y comprueba el SHA-256 tras unir los fragmentos. El orden de las muestras figura en audioFormat. Ejecute check_timed_audio_mcp.py para verificar un segundo de PCM estéreo desde otro proceso.",
+    "zh": "PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端调用 read-timed-audio 或 ostf_read_timed_audio 读取字节范围，拼接后校验 SHA-256。采样顺序见 audioFormat。运行 check_timed_audio_mcp.py，可验证独立进程读取一秒立体声 PCM 的流程。"
   }
 }

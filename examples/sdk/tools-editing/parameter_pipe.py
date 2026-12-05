@@ -5,6 +5,7 @@ import json
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 
 from plugin_parameter_host import TARGET, TYPED_OPERATION
+from timed_audio_result import AUDIO_CHUNK_BYTES
 from timed_parameter_schema import timed_output_schemas
 
 
@@ -23,7 +24,9 @@ TIMED_FIELDS = {
     "read-timed-offer": {"instanceId"},
     "preview-timed-render": {"instanceId", "proposal"},
     "render-timed": {"instanceId", "proposal"},
+    "read-timed-audio": {"instanceId", "artifactId", "byteOffset", "byteLength"},
 }
+BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 
 
 def describe_parameter_pipe(*, timed_discovery=False):
@@ -34,6 +37,9 @@ def describe_parameter_pipe(*, timed_discovery=False):
         properties = {"method": {"const": method}}
         for field in sorted(fields):
             properties[field] = {"type": "string", "minLength": 1}
+        if method == "read-timed-audio":
+            properties["byteOffset"] = {"type": "integer", "minimum": 0, "maximum": MAX_SAFE_INTEGER}
+            properties["byteLength"] = {"type": "integer", "minimum": 1, "maximum": AUDIO_CHUNK_BYTES}
         if "proposal" in properties:
             properties["proposal"]["contentMediaType"] = "application/json"
         schema = {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
@@ -86,6 +92,11 @@ def _decode(frame, *, timed_discovery):
             raise ValueError("Invalid Undo fields")
     elif fields is None or request.keys() != fields | {"method"}:
         raise ValueError("Invalid request fields")
+    if request["method"] == "read-timed-audio":
+        offset, length = request["byteOffset"], request["byteLength"]
+        if type(offset) is not int or not 0 <= offset <= MAX_SAFE_INTEGER or type(length) is not int:
+            raise ValueError("Invalid audio byte range")
+        fields = fields - BYTE_RANGE_FIELDS
     if any(not isinstance(request[key], str) or not request[key] for key in fields):
         raise ValueError("All arguments must be nonempty strings")
     for key in fields:
@@ -104,6 +115,8 @@ def _dispatch(client, request, before_write, *, timed_discovery):
         return {"catalog": client.read_catalog(instance)}
     if method == "read-timed-offer":
         return {"offer": client.read_timed_offer(instance)}
+    if method == "read-timed-audio":
+        return client.read_timed_audio(instance, request["artifactId"], request["byteOffset"], request["byteLength"])
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
     if method == "undo-change":
@@ -113,7 +126,12 @@ def _dispatch(client, request, before_write, *, timed_discovery):
     if method == "preview-timed-render":
         return client.preview_timed_render(instance, proposal)
     if method == "render-timed":
-        return client.render_timed(instance, proposal, before_render=before_write)
+        result = client.render_timed(instance, proposal, before_render=before_write)
+        if result["status"] == "rendered" and (
+            len(result["samples"]) * 2 >= MAX_FRAME_BYTES or len(_encode_reply(result)) >= MAX_FRAME_BYTES
+        ):
+            return client.retain_timed_audio(instance, proposal, result)
+        return result
     if method == "preview-change":
         return client.preview_change(instance, proposal)
     return client.apply_change(instance, proposal, request_id=request["requestId"], before_write=before_write)
@@ -133,8 +151,12 @@ def dispatch_parameter_frame(client, frame, before_write=None):
         return {"status": "sdk-error", "code": error.diagnostic.code}
 
 
+def _encode_reply(result):
+    return json.dumps(result, separators=(",", ":"), allow_nan=False)
+
+
 def encode_parameter_reply(result):
-    encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
+    encoded = _encode_reply(result)
     return encoded if len(encoded) < MAX_FRAME_BYTES else '{"status":"response-too-large"}'
 
 

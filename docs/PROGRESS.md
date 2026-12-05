@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 1件の応答に収まらない試聴PCMを分割取得する
+
+developの51bef891から、一時音声IDを同じ接続で分割取得できるようにした。Windowsの別プロセスMCP試験で、48 kHz・ステレオ・1秒分の768000バイトを元どおり結合し、SHA-256を照合した。ローカル試験では、別接続、インスタンス違い、権限の取消し、期限切れと範囲外を拒否し、再読みによってレンダーが繰り返されないことを確認した。既存の実VST3・CLAPと模擬AUv3の短い応答も通過した。次はmacOSの配布試験を確認し、レンダー応答が失われた後の音声ID取得を検証する。 [分割取得の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)
+
 ## 外部クライアントが時間指定操作の応答を検証できるようにする
 
 developのee11b3dfから、時間指定の照会・プレビュー・レンダーの出力スキーマを、ローカルパイプの `describe` とMCPの `tools/list` の両方で公開した。Windowsの実VST3・CLAPを別プロセスから操作し、応答が両経路の同じスキーマに適合し、形式情報を省いたPCM応答は不適合になることを確認した。macOSでも6d461024のAUv3応答を照合した。48 kHz・ステレオ・1秒の無音でもインライン上限を超えることを確認したので、次は `examples/sdk/tools-editing/parameter_pipe.py` を起点に同じ接続で分割取得できる返却方法を検証する。 [出力スキーマの契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572949960/job/145839732615)

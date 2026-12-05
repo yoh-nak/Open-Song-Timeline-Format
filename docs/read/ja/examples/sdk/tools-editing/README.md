@@ -189,6 +189,8 @@ PCM配列を読む前に audioFormat を確認します。CLAPのステレオ例
 
 時間指定の各操作では、ローカルパイプの記述とMCPのツール一覧が同じ outputSchema を公開します。クライアントはサンプルを読む前に、オファーやレンダー結果の構造を検証できます。別プロセスのVST3・CLAP MCP試験で、公開スキーマと実際の応答を照合します。
 
+PCMが1件の応答に収まらないときは、レンダー結果に audioArtifact が返ります。read-timed-audio または ostf_read_timed_audio でバイト範囲を読み出し、結合後にSHA-256を照合します。サンプルの並び順は audioFormat で確認できます。check_timed_audio_mcp.py を実行すると、別プロセスから1秒分のステレオPCMを取得する試験を再現できます。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する
