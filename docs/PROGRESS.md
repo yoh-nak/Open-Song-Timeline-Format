@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3/4と6/8の拍を同じ進行で聞き比べる
+
+developの1d53efb5から、同じC・F・G・Cに3/4または6/8のクリックを付ける例を追加した。Windowsで試聴試験5件が通過。120 BPM、48 kHzで小節は各72000フレーム。3/4は小節内0・24000・48000、6/8は0・36000でクリックが鳴る。各モードの6秒のステレオWAVは257・4096フレームの処理単位で全バイト一致した。正式リリースは保留。 [試聴手順と拍の比較](MUSIC_GENERATION_ENGINE.ja.md)
+
+次はRhythm Generatorで6/8の八分音符位置0・3にキックとスネアを置き、両SDKのProvider文脈とノート保存を照合する。
+
 ## 固定6/8に1小節ずつコードを生成する
 
 developのddfcee59から、両SDKで固定6/8の4小節にコードを生成できるようにした。WindowsでJavaScriptとPythonの生成試験が26件ずつ通過。481 PPQではProviderに1小節1443 Tickが渡り、保存後も6/8を保持した。960 PPQの例ではC・F・G・Cの開始は0・2880・5760・8640。両SDKの807バイトは一致し、Validatorの診断は0件。正式リリースは保留。 [6/8のHarmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

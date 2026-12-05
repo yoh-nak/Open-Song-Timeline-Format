@@ -259,6 +259,14 @@ Harmony también admite 3/4 fijo a partir del compás declarado en el tick 0. Co
 
 Usa `--six-eight` para conservar el compás compuesto en Core. Cada acorde ocupa seis corcheas. A 960 PPQ, sus posiciones coinciden con las del ejemplo 3/4. Melody, Bass, Rhythm y Phrase admiten patrones de notas en 3/4 y 4/4 fijos.
 
+Conserva C–F–G–C y el tempo de negra para escuchar la agrupación. Ejecuta `--waltz --meter-clicks` o `--six-eight --meter-clicks` y pasa el JSON al renderizador con `--voice-pool 4 4096`. Cada compás a 120 BPM y 48 kHz dura 72000 fotogramas. Los pulsos empiezan en 0, 24000 y 48000 en 3/4 y en 0 y 36000 en 6/8. El primero de cada compás se acentúa.
+
+
+| Cuadrícula de corcheas | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3/4 | **●** | · | ● | · | ● | · |
+| 6/8 | **●** | · | · | ● | · | · |
+
 Ejecuta `offline-phrase` con `--waltz` para un compás fijo de 3/4. A 480 PPQ, las tres partes empiezan en el Source Tick 1440 y el Core combina tres notas de melodía, dos de bajo y nueve golpes. Al editar y reabrir un OSTFP con solo el Score se obtuvieron los mismos bytes.
 
 Pasa `examples/sdk/phrase-two-bars-waltz.ostf` a cualquiera de los ejemplos de secuencia para producir dos compases de 3/4. C y F empiezan en los Source Ticks 0 y 1440. Se conservan los números de compás y se generan seis notas de melodía, cuatro de bajo y 18 golpes. La preescucha de las dos partes tonales a 48 kHz inicia el segundo compás en el cuadro 77143 y rende 154286 cuadros estéreo. Ambos tamaños de bloque, 257 y 4096, produjeron el mismo WAV. [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)

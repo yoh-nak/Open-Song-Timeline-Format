@@ -276,6 +276,14 @@ Fixed 3/4 is also supported for Harmony. A single meter declaration at tick 0 su
 
 Use `--six-eight` to keep the compound meter in the saved Core. Each chord covers six eighth notes. At 960 PPQ, the other inputs and output ticks match the 3/4 example. Melody, Bass, Rhythm and Phrase keep their fixed 3/4 and 4/4 note patterns.
 
+Keep the same C–F–G–C and quarter-note tempo, then compare the pulse. Use `--waltz --meter-clicks` or `--six-eight --meter-clicks` and pass the resulting JSON to the independent renderer with `--voice-pool 4 4096`. At 120 BPM and 48 kHz, each bar takes 72000 frames. The 3/4 clicks start at 0, 24000 and 48000 within each bar. In 6/8 they start at 0 and 36000. The first click of each bar is stronger.
+
+
+| Eighth-note grid | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3/4 | **●** | · | ● | · | ● | · |
+| 6/8 | **●** | · | · | ● | · | · |
+
 Run either `offline-phrase` example with `--waltz` for one fixed 3/4 bar. At 480 PPQ, all three parts start at Source Tick 1440. The combined Core contains three Melody notes, two Bass notes and nine Rhythm hits. The verified score-only OSTFP edit reopens the same Score bytes.
 
 Pass `examples/sdk/phrase-two-bars-waltz.ostf` to either sequence example to generate two 3/4 bars. The written C and F chords start at Source Ticks 0 and 1440. The example preserves display bar numbering and returns six Melody notes, four Bass notes and 18 Drum hits. The pitched-part preview starts bar two at sample frame 77143 and renders 154286 stereo frames at 48 kHz. The same installed renderer produced identical WAV bytes with 257- and 4096-frame blocks. [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)

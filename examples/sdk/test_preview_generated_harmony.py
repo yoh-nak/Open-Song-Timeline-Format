@@ -63,6 +63,25 @@ class AuditionClockTests(unittest.TestCase):
             self.assertIn(b"requires chord boundaries on whole sample frames", result.stderr)
             self.assertFalse(output.exists())
 
+    def test_equal_bar_lengths_have_distinct_click_groups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for flag, offsets in (("--waltz", (0, 24000, 48000)), ("--six-eight", (0, 36000))):
+                with self.subTest(meter=flag):
+                    output = Path(directory) / f"{flag[2:]}.json"
+                    result = subprocess.run([*self.command, output, flag, "--meter-clicks"],
+                                            capture_output=True, check=True)
+                    self.assertEqual(json.loads(result.stdout),
+                                     {"chords": ["C", "F", "G", "C"], "frames": 288000,
+                                      "eventCount": 24 + 8 * len(offsets)})
+                    onsets = [row for row in json.loads(output.read_bytes())["events"] if row["kind"] == "note-on"]
+                    click_onsets = [row for row in onsets if row["noteId"] > 12]
+                    self.assertEqual([row["frame"] for row in click_onsets],
+                                     [bar + offset for bar in range(0, 288000, 72000) for offset in offsets])
+                    self.assertEqual([row["linearGain"] for row in click_onsets],
+                                     ([.15] + [.08] * (len(offsets) - 1)) * 4)
+                    self.assertEqual([row["frame"] for row in onsets if row["noteId"] <= 12],
+                                     [bar for bar in range(0, 288000, 72000) for _ in range(3)])
+
     def test_waltz_rejects_a_tempo_change_after_its_final_bar(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "no-preview.json"

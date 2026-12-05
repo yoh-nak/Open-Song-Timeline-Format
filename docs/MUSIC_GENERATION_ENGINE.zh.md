@@ -259,6 +259,14 @@ Harmony 也支持固定 3/4，使用 Source Tick 0 的拍号计算小节长度�
 
 使用 `--six-eight` 在 Core 中保留 6/8 复拍子。每个和弦覆盖六个八分音符。960 PPQ 时，和弦的位置与 3/4 示例一致。Melody、Bass、Rhythm 和 Phrase 的音符模式支持固定 3/4 和 4/4。
 
+保留 C–F–G–C 和四分音符速度，试听两种拍组。选择 `--waltz --meter-clicks` 或 `--six-eight --meter-clicks`，然后将 JSON 传给独立渲染器并指定 `--voice-pool 4 4096`。120 BPM、48 kHz 下每小节为 72000 帧。3/4 的点击位于小节内 0、24000、48000 帧，6/8 位于 0、36000 帧。每小节首拍更强。
+
+
+| 八分音符位置 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3/4 | **●** | · | ● | · | ● | · |
+| 6/8 | **●** | · | · | ● | · | · |
+
 运行 `offline-phrase --waltz` 可生成固定 3/4 的一个小节。在 480 PPQ 下，三个声部从 Source Tick 1440 开始。合并后的 Core 包含三个旋律音符、两个贝斯音符和九个鼓点。编辑并重新打开只包含 Score 的 OSTFP 后，Core 的字节完全一致。
 
 向任一小节序列示例传入 `examples/sdk/phrase-two-bars-waltz.ostf` 可生成两个 3/4 小节。C 和 F 和弦分别从 Source Tick 0 和 1440 开始。小节编号保留，输出六个旋律音符、四个贝斯音符和 18 个鼓点。在 48 kHz 的有音高声部试听中，第二小节从第 77143 帧开始，总长为 154286 个立体声帧。257 帧和 4096 帧分块生成的 WAV 完全一致。 [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)
