@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通提案でオフラインの線形ランプを許可する
+
+developの767afabbから、ステップ操作と独立した草案操作 `ramp-typed-plugin-parameter` を追加した。ホストがブロックごとに数値パラメーターを許可し、両SDKが開始位置・長さ・値・重複を検査する。WindowsでTypeScriptビルド、両SDKの判定照合、OSTFP読込、AUv3模擬レンダーの3条件、API索引と読者ガイド4言語を検証した。次はpush先の `tools-au-reference` で実AUv3への接続を検証し、確認中の権限取消しを追加検証する。正式リリースは保留。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
 ## 同じAUv3ブロックにテンポ変更前後のランプを予約する
 
 developの94bd4343をmacOSのジョブ145826598408で検証した。1ブロック目のサンプル510でテンポが変わる線形ゲインを、506から510、510から512の2本に変換して同時に予約した。1024サンプルが保存曲線に一致し、読み戻しは25%、もう片方の出力は75%だった。2本目が範囲外または重なる入力では一部だけ予約されることもなかった。次は既存のステップ提案と独立した線形ランプの許可条件を共通操作で検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568799687/job/145826598408)

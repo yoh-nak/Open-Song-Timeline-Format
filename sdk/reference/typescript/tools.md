@@ -80,7 +80,7 @@ checkDraftToolParameterProposal(catalog: DraftToolParameterCatalog, request: Too
 
 **戻り値 / Returns** `DraftToolParameterDecision`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L40) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L32)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## DraftClipVelocityEdit
 
@@ -290,6 +290,7 @@ DraftToolParameterBlock
 |---|---|
 | `id: string` | — |
 | `frameCount: number` | — |
+| `linearParameterIds?: readonly string[]` | — |
 
 **この型を使う操作 / Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
 
@@ -341,7 +342,7 @@ type DraftToolParameterDecision = "checked" | "unchanged" | "invalid-proposal" |
 
 **この型を使う操作 / Used by** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L11) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L12) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftToolTake
 
@@ -584,7 +585,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **戻り値 / Returns** `Uint8Array`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L29)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -704,7 +705,7 @@ parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L10)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -724,7 +725,7 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L32)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 

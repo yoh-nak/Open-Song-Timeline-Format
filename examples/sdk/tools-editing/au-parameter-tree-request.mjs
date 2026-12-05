@@ -6,7 +6,8 @@ import {
 } from "../../../sdk/typescript/dist/index.js";
 
 const inputBytes = readFileSync(0);
-const timed = process.argv[2] === "--timed" ? JSON.parse(inputBytes) : undefined;
+const linear = process.argv[2] === "--ramp";
+const timed = (linear || process.argv[2] === "--timed") ? JSON.parse(inputBytes) : undefined;
 const catalog = parseDraftToolParameterCatalog(timed ? Buffer.from(JSON.stringify(timed.catalog)) : inputBytes);
 assert.equal(catalog.plugin.format, "au");
 assert.equal(catalog.plugin.pluginId, "aufx/osgp/OSTF");
@@ -18,8 +19,8 @@ assert.equal(catalog.parameters.find(({ id }) => id === "1")?.value, 50);
 assert.equal(timed ? parameter.access.automate : parameter.access.write, true);
 const { projectId, instanceId, projectRevision, catalogRevision } = catalog;
 const target = "plugin-parameter";
-const operation = timed ? "automate-typed-plugin-parameter" : "set-typed-plugin-parameter";
-const features = new Set(timed ? ["offline-step-render"] : []);
+const operation = linear ? "ramp-typed-plugin-parameter" : timed ? "automate-typed-plugin-parameter" : "set-typed-plugin-parameter";
+const features = new Set(linear ? ["offline-linear-render"] : timed ? ["offline-step-render"] : []);
 const capabilities = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [...features] }] };
 const input = {
   projectId, instanceId, projectRevision, catalogRevision, parameterId,

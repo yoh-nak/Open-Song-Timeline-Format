@@ -175,6 +175,8 @@ La prueba AUv3 lee del OSTFP un carril lineal de ganancia de Production. Con tem
 
 Otra prueba con cambio de tempo inicia las dos rampas dentro del mismo bloque, en las muestras absolutas 506 y 510. La última termina en la muestra 512. La prueba nativa valida todo el lote antes de programarlo y rechaza inicios fuera del bloque o rampas superpuestas.
 
+El ejemplo AUv3 ofrece rampas lineales de ganancia por separado de los saltos. El host autoriza el parámetro para un bloque fuera de línea, comprueba el inicio, la duración y el valor de llegada, y renderiza tras la confirmación. El ejemplo compara las rampas continuas y las divididas por un cambio de tempo con la curva guardada en el OSTFP.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

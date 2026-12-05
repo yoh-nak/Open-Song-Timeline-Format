@@ -78,6 +78,14 @@ For adjacent render blocks, compare the planned starting value with the gain act
 
 A discontinuity requires explicit host preparation. In the saved gain reference, the host derives the held value strictly before the destination, prepares the known fixture using its native parameter and captures the state. A fresh playback instance restores it before processing. A state from a different native format or a state with the wrong starting gain must be refused before rendering the seek block. The prepared state is specific to the fixture and destination. A single held parameter value does not establish the history required by a stateful processor.
 
+## Linear ramps in an issued block
+
+The optional revision 1 operation `ramp-typed-plugin-parameter` uses target `plugin-parameter` and the host feature `offline-linear-render`. Negotiate it separately from steps so the host can advertise the interpolation it can guarantee for the selected instance. The host supplies the block and lists eligible numeric parameter IDs in `linearParameterIds`. The catalog still requires `read` and `automate` for that parameter. A missing grant returns `denied`.
+
+The input uses the same IDs, revisions, `before`, `unit` and `blockId` as the step proposal. Each point has `frameOffset`, `value` and `durationFrames`. A ramp starts at the value held at `frameOffset` and reaches `value` at `frameOffset + durationFrames`. Offsets are in the issued block and durations are whole sample frames from 1 through `frameCount`. Ramps in one request are ordered and their intervals may touch at an endpoint. An invalid point, duration or overlap returns `invalid-point`. A host offers ramps that cross the boundary only when its adapter can carry the active ramp into a following block.
+
+For example, a 512-frame block can start a ramp at frame 508 to 25 percent with duration 8, reaching the target in the following block. The AUv3 fixture rechecks the grant after confirmation and consumes the block on dispatch. This offline render leaves saved automation and the Undo stack untouched. Existing step points keep their two-field shape. This draft adds a runtime operation without changing the published file format. [Reference fixture](../../examples/sdk/tools-editing/check_au_parameter_tree.py)
+
 ## Editing a persisted device step point
 
 The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

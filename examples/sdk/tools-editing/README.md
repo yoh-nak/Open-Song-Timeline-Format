@@ -168,6 +168,8 @@ The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. At c
 
 A second tempo-change fixture starts both ramps in the same block, at absolute frames 506 and 510, with the last ramp ending at frame 512. The native probe validates the complete batch before queuing anything. Out-of-block starts or overlapping ramps are rejected.
 
+The AUv3 example offers linear gain separately from step changes. The host grants the parameter for one offline block, checks the requested start, duration and target, and renders only after confirmation. The example compares both continuous and tempo-split ramps with the saved OSTFP curve.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

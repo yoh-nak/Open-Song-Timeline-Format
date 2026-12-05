@@ -1,7 +1,7 @@
 """Check typed edit proposals against the host's current authorized catalog."""
 
 from math import isfinite
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from . import MAX_SAFE_INTEGER
 from ._tool_negotiation import ToolProposalRequest
@@ -13,6 +13,7 @@ class DraftToolParameterBlock(TypedDict):
 
     id: str
     frameCount: int
+    linearParameterIds: NotRequired[list[str]]
 
 
 DraftToolParameterDecision = Literal[
@@ -46,7 +47,8 @@ def check_draft_tool_parameter_proposal(
 ) -> DraftToolParameterDecision:
     """Check an immediate or block-scoped proposal before confirmation and native dispatch."""
     fields = request["input"]
-    automation = request["operation"] == "automate-typed-plugin-parameter"
+    linear = request["operation"] == "ramp-typed-plugin-parameter"
+    automation = linear or request["operation"] == "automate-typed-plugin-parameter"
     required = _AUTOMATION_FIELDS if automation else _IMMEDIATE_FIELDS
     if (request["revision"] != 1 or (not automation and request["operation"] != "set-typed-plugin-parameter")
             or request["target"] != "plugin-parameter" or not isinstance(fields, dict)
@@ -74,13 +76,24 @@ def check_draft_tool_parameter_proposal(
         if (not isinstance(block, dict) or block.get("id") != fields["blockId"]
                 or not _positive_safe_integer(block.get("frameCount")) or block["frameCount"] > 0xffff_ffff):
             return "stale-block"
+        if linear:
+            allowed = block.get("linearParameterIds")
+            if parameter["type"] != "number" or not isinstance(allowed, list) or parameter["id"] not in allowed:
+                return "denied"
         previous = -1
+        end = 0
+        point_fields = {"frameOffset", "value", "durationFrames"} if linear else {"frameOffset", "value"}
         for point in fields["points"]:
-            if not isinstance(point, dict) or point.keys() != {"frameOffset", "value"}:
+            if not isinstance(point, dict) or point.keys() != point_fields:
                 return "invalid-point"
             frame = point["frameOffset"]
             if type(frame) not in (int, float) or not previous < frame < block["frameCount"] or int(frame) != frame:
                 return "invalid-point"
+            if linear:
+                duration = point["durationFrames"]
+                if not _positive_safe_integer(duration) or duration > block["frameCount"] or frame < end:
+                    return "invalid-point"
+                end = frame + duration
             if not _valid_value(parameter, point["value"]):
                 return "invalid-value"
             previous = frame

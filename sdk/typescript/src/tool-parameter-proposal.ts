@@ -5,6 +5,7 @@ import type { DraftToolParameter, DraftToolParameterCatalog } from "./tool-param
 export interface DraftToolParameterBlock {
   readonly id: string;
   readonly frameCount: number;
+  readonly linearParameterIds?: readonly string[];
 }
 
 /** The decision for a typed proposal before confirmation and native dispatch. */
@@ -43,7 +44,8 @@ export function checkDraftToolParameterProposal(
   block?: DraftToolParameterBlock,
 ): DraftToolParameterDecision {
   const { revision, operation, target, input } = request;
-  const automation = operation === "automate-typed-plugin-parameter";
+  const linear = operation === "ramp-typed-plugin-parameter";
+  const automation = linear || operation === "automate-typed-plugin-parameter";
   const required = automation ? automationFields : immediateFields;
   if (revision !== 1 || (!automation && operation !== "set-typed-plugin-parameter") || target !== "plugin-parameter" ||
       !record(input) || !required.every(key => Object.hasOwn(input, key)) ||
@@ -64,12 +66,20 @@ export function checkDraftToolParameterProposal(
   if (automation) {
     if (!block || block.id !== input.blockId || !positiveSafeInteger(block.frameCount) ||
         block.frameCount > 0xffff_ffff) return "stale-block";
+    if (linear && (parameter.type !== "number" || !Array.isArray(block.linearParameterIds) ||
+        !block.linearParameterIds.includes(parameter.id))) return "denied";
     let previous = -1;
+    let end = 0;
     for (const point of input.points as unknown[]) {
-      if (!record(point) || Object.keys(point).length !== 2 || !Object.hasOwn(point, "value") ||
+      if (!record(point) || Object.keys(point).length !== (linear ? 3 : 2) || !Object.hasOwn(point, "value") ||
           !Object.hasOwn(point, "frameOffset") || typeof point.frameOffset !== "number" ||
           !Number.isSafeInteger(point.frameOffset) || point.frameOffset <= previous ||
           point.frameOffset >= block.frameCount) return "invalid-point";
+      if (linear) {
+        if (!Object.hasOwn(point, "durationFrames") || !positiveSafeInteger(point.durationFrames) ||
+            point.durationFrames > block.frameCount || point.frameOffset < end) return "invalid-point";
+        end = point.frameOffset + point.durationFrames;
+      }
       if (!validValue(parameter, point.value)) return "invalid-value";
       previous = point.frameOffset;
     }

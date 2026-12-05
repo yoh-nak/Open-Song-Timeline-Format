@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
-from block_automation_host import AUTOMATION, TARGET, OfflineStepOffer
+from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
 from check_native_parameter import make_typed_request
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
@@ -388,15 +388,65 @@ def check_native_ramp(instances, *, tempo_tick=None):
         if not starts:
             reply = target._send("render-block")
         else:
-            arguments = " ".join(f"{ramp.offset - block_start} {ramp.duration} {ramp.after}" for ramp in starts)
-            reply = target._send("render-ramps", f"{LEAD} {len(starts)} {arguments}")
+            reply = render_negotiated_ramps(instances, block_start, starts)
         gains = timeline[block_start:block_start + 512]
         assert reply == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, gains, strict=True)]}
         lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
         assert lead["value"] == gains[-1] * 100, lead
     assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
     end = final.offset + final.duration
-    print(f"AUv3 OSTFP linear ramp: {len(ramps)} segment(s), frames {initial.offset} to {end}, matched all 1024 samples.")
+    print(f"AUv3 common OSTFP linear ramp: {len(ramps)} segment(s), frames {initial.offset} to {end}, matched all 1024 samples.")
+
+
+def render_negotiated_ramps(instances, block_start, ramps):
+    session = ReferencePluginSession("auv3-linear-offline", instances, lambda _: True, lambda *_: True)
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+    dispatched = []
+
+    def render(parameter_id, points):
+        dispatched.append(points)
+        arguments = " ".join(f"{offset} {duration} {value}" for offset, duration, value in points)
+        return instances["mix"]._send("render-ramps", f"{parameter_id} {len(points)} {arguments}")
+
+    def read_catalog():
+        return client.read_catalog("mix")
+
+    def allows_ramp(key):
+        return key == LEAD
+
+    block = {"id": f"auv3-linear-{block_start}", "frameCount": 512, "linearParameterIds": [LEAD]}
+    offer = OfflineStepOffer(block, read_catalog, allows_ramp, render, max_points=2, operation=LINEAR_RAMP)
+    points = [{"frameOffset": ramp.offset - block_start, "durationFrames": ramp.duration, "value": ramp.after} for ramp in ramps]
+    features = {"offline-linear-render"}
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": LINEAR_RAMP, "target": TARGET, "requiredHostFeatures": sorted(features)},
+    ]}
+    try:
+        catalog = offer.catalog()
+        lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
+        fields = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+        fields.update(blockId=block["id"], parameterId=LEAD, before=lead["value"], unit=lead["unit"], points=points)
+        python_request = encode_draft_tool_proposal_request(
+            capabilities, capabilities, TARGET, features, LINEAR_RAMP, json.dumps(fields).encode(),
+        )
+        request = subprocess.run(
+            ["node", str(Path(__file__).with_name("au-parameter-tree-request.mjs")), "--ramp"],
+            input=json.dumps({"catalog": catalog, "capabilities": capabilities, "block": block, "points": points}).encode(),
+            stdout=subprocess.PIPE, check=True, timeout=15,
+        ).stdout
+        assert parse_draft_tool_proposal_request(request) == parse_draft_tool_proposal_request(python_request)
+        denied = OfflineStepOffer({"id": block["id"], "frameCount": 512}, read_catalog, allows_ramp, render,
+                                  max_points=2, operation=LINEAR_RAMP)
+        assert denied.submit(request) == {"status": "denied"}
+        assert offer.submit(request) == {"status": "checked"}
+        assert offer.submit(request, confirm=lambda: False) == {"status": "confirmation-declined"}
+        assert not dispatched
+        reply = offer.submit(request, confirm=lambda: True)
+        assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
+        assert len(dispatched) == 1
+        return reply
+    finally:
+        client.close()
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):

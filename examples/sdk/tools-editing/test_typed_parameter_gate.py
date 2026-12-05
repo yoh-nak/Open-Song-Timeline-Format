@@ -108,6 +108,48 @@ class TypedParameterGateTest(unittest.TestCase):
         case("stale-block", block_id="wrong", points=[{"frameOffset": -1, "value": 101}])
         self.compare(cases, expected)
 
+    def test_validate_linear_ramps(self):
+        cases, expected = [], []
+        first = {"frameOffset": 0, "durationFrames": 2, "value": 50}
+        second = {"frameOffset": 2, "durationFrames": 4, "value": 75}
+
+        def case(status, *, linear_ids=None, points=None, operation="ramp-typed-plugin-parameter", parameter_index=0,
+                 grant=True, block_id="block-41", **changes):
+            catalog = deepcopy(CATALOG)
+            parameter = catalog["parameters"][parameter_index]
+            parameter["access"]["automate"] = grant
+            fields = dict(INPUT, blockId="block-41", parameterId=parameter["id"], before=parameter["value"],
+                          points=[first, second] if points is None else points)
+            if parameter["type"] == "number":
+                fields["unit"] = parameter["unit"]
+            fields.update(changes)
+            block = {"id": block_id, "frameCount": 4}
+            if linear_ids is not None:
+                block["linearParameterIds"] = linear_ids
+            cases.append({"catalog": catalog, "block": block, "request": {
+                "revision": 1, "operation": operation, "target": "plugin-parameter", "input": fields,
+            }})
+            expected.append(status)
+
+        case("denied")
+        case("denied", linear_ids=["other"])
+        case("denied", linear_ids="mix")
+        case("denied", linear_ids=["mix"], grant=False)
+        case("denied", linear_ids=["bypass"], parameter_index=1)
+        case("checked", linear_ids=["mix"])
+        case("stale", linear_ids=["mix"], before=30)
+        case("stale-block", linear_ids=["mix"], block_id="block-42")
+        case("invalid-point", linear_ids=["mix"], points=[first, {**second, "frameOffset": 1}])
+        case("invalid-point", linear_ids=["mix"], points=[{**first, "durationFrames": 0}])
+        case("invalid-point", linear_ids=["mix"], points=[{**first, "durationFrames": 5}])
+        case("invalid-point", linear_ids=["mix"], points=[{**first, "durationFrames": 0.5}])
+        case("invalid-point", linear_ids=["mix"], points=[{**first, "durationFrames": True}])
+        case("invalid-point", linear_ids=["mix"], points=[{**first, "frameOffset": 4}])
+        case("invalid-point", linear_ids=["mix"], points=[{"frameOffset": 0, "value": 25}])
+        case("invalid-point", linear_ids=["mix"], operation="automate-typed-plugin-parameter")
+        case("invalid-value", linear_ids=["mix"], points=[{**first, "value": 101}])
+        self.compare(cases, expected)
+
     def compare(self, cases, expected):
         data = json.dumps({"cases": cases}).encode()
         for command in ((sys.executable, "typed_parameter_gate.py"), ("node", "typed-parameter-gate.mjs")):

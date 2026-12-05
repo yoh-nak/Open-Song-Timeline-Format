@@ -4,18 +4,20 @@ from ostf_sdk import SdkError, check_draft_tool_parameter_proposal, parse_draft_
 
 
 AUTOMATION = "automate-typed-plugin-parameter"
+LINEAR_RAMP = "ramp-typed-plugin-parameter"
 TARGET = "plugin-parameter"
 
 
 class OfflineStepOffer:
-    """Authorize bounded native steps in one host-issued block, without saving an edit."""
+    """Authorize one scoped offline step or ramp render without saving an edit."""
 
-    def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1):
+    def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1, operation=AUTOMATION):
         self._block = block.copy()
         self._read_catalog = read_catalog
         self._allows_step = allows_step
         self._render_steps = render_steps
         self._max_points = max_points
+        self._operation = operation
 
     def catalog(self):
         catalog = self._read_catalog()
@@ -46,7 +48,7 @@ class OfflineStepOffer:
             request = parse_draft_tool_proposal_request(source)
         except SdkError:
             return {"status": "invalid-proposal"}
-        if request["operation"] != AUTOMATION:
+        if request["operation"] != self._operation:
             return {"status": "invalid-proposal"}
         decision = self._check(request)
         if decision != "checked" or confirm is None:
@@ -57,6 +59,9 @@ class OfflineStepOffer:
         if decision != "checked":
             return {"status": decision}
         fields = request["input"]
-        points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
+        if self._operation == LINEAR_RAMP:
+            points = [(int(point["frameOffset"]), int(point["durationFrames"]), point["value"]) for point in fields["points"]]
+        else:
+            points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
         self._block = None
         return self._render_steps(fields["parameterId"], points)

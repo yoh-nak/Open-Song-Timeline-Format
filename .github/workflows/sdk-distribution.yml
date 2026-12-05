@@ -36,6 +36,7 @@ jobs:
         run: |
           probe="$RUNNER_TEMP/ostf-au-parameter-tree"
           xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
+          PYTHONPATH="$GITHUB_WORKSPACE/sdk/python/src" python3 examples/sdk/tools-editing/test_typed_parameter_gate.py
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
       - uses: actions/setup-python@v5

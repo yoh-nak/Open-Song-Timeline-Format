@@ -74,7 +74,7 @@ check_draft_tool_parameter_proposal(catalog: DraftToolParameterCatalog, request:
 
 **戻り値 / Returns** `DraftToolParameterDecision`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L44) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L38)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L40)
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
@@ -296,6 +296,7 @@ DraftToolParameterBlock
 |---|---|
 | `id: str` | — |
 | `frameCount: int` | — |
+| `linearParameterIds: NotRequired[list[str]]` | — |
 
 **この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
 
@@ -347,7 +348,7 @@ DraftToolParameterDecision = Literal['checked', 'unchanged', 'invalid-proposal',
 
 **この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L18) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L19) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftVelocityChange
 
@@ -551,7 +552,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L46)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L48)
 
 ## parse_draft_velocity_changes
 
