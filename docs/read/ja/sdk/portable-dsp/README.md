@@ -406,6 +406,8 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 `SineEvent(frame, "note-choke", note_id)` を渡すと、リリース中でも指定フレームで発音を止められます。プールでは同じフレームの後続イベントでボイスを再利用できます。旧ライブラリを使うと `render()` が `ValueError` を返し、サンプルと音源の状態を保持します。
 
+単音やボイスプールに `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` を渡すと、発音中の指定ノートだけがそのフレームで振幅0.25に変わります。イベント追加前のDLLでは `ValueError` が返り、音声バッファーを保持します。
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Cから複数ボイスを使う

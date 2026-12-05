@@ -41,6 +41,9 @@ class SineVoiceTests(unittest.TestCase):
                 (SineEvent(0, "note-on", 9, 12000, 1.0000000001),),
                 (SineEvent(0, "note-off", 9, 1, 0),),
                 (SineEvent(0, "note-choke", 9, 0, 1),),
+                (SineEvent(0, "note-gain", 9, 1, .25),),
+                (SineEvent(0, "note-gain", 9, 0, 1.0000000001),),
+                (SineEvent(0, "note-gain", 9, 0, float("nan")),),
                 (SineEvent(1, "unknown", 9),),
                 (SineEvent(2, "note-off", 9), off),
                 (off, off, off),
@@ -81,6 +84,27 @@ class SineVoiceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "does not expose the sine voice API"):
             self.voice(path=previous)
 
+    def test_gain_replaces_the_held_level_and_preserves_phase(self):
+        output = array("f", [99] * 16)
+        with self.voice(max_events=3) as voice:
+            voice.render(output, (SineEvent(0, "note-on", 1, 12000, 1),
+                                  SineEvent(1, "note-gain", 1, linear_gain=.25),
+                                  SineEvent(4, "note-off", 1)))
+        self.assertEqual(output[::2], output[1::2])
+        self.assertEqual([output[2 * frame] for frame in (1, 3, 5)], [.25, -.25, .125])
+
+    def test_older_c_abi_rejects_gain_without_writing_audio(self):
+        if prior_gain is None:
+            self.skipTest("Requires a sine voice library without note-gain.")
+        output = array("f", [99] * 16)
+        with self.voice(path=prior_gain) as voice:
+            with self.assertRaisesRegex(ValueError, "native sine voice rejected the block"):
+                voice.render(output, (SineEvent(0, "note-on", 1, 12000, 1),
+                                      SineEvent(1, "note-gain", 1, linear_gain=.25)))
+            self.assertEqual(output.tolist(), [99] * 16)
+            voice.render(output)
+            self.assertEqual(output.tolist(), [0] * 16)
+
     def test_older_c_abi_rejects_choke_without_writing_audio(self):
         if prior_sine is None:
             self.skipTest("Requires an ABI 1 library with a sine voice but no note-choke.")
@@ -94,9 +118,11 @@ class SineVoiceTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if not 2 <= len(sys.argv) <= 4:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_VOICE [LIBRARY_WITHOUT_CHOKE]]")
+    if not 2 <= len(sys.argv) <= 5:
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY "
+                         "[LIBRARY_WITHOUT_VOICE [LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN]]]")
     library = Path(sys.argv[1]).resolve(strict=True)
     previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 else None
-    prior_sine = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) == 4 else None
+    prior_sine = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) >= 4 else None
+    prior_gain = Path(sys.argv[4]).resolve(strict=True) if len(sys.argv) == 5 else None
     unittest.main(argv=[sys.argv[0]])

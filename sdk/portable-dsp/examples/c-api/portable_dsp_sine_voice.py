@@ -48,12 +48,15 @@ def _native_event(event, frames):
     gain = float(event.linear_gain)
     if event.kind == "note-on" and math.isfinite(frequency) and frequency > 0 and 0 <= gain <= 1:
         return _NativeEvent(frame, 0, note, frequency, gain)
+    if event.kind == "note-gain" and frequency == 0 and 0 <= gain <= 1:
+        return _NativeEvent(frame, 3, note, 0, gain)
     if frequency == 0 and gain == 0:
         if event.kind == "note-off":
             return _NativeEvent(frame, 1, note, 0, 0)
         if event.kind == "note-choke":
             return _NativeEvent(frame, 2, note, 0, 0)
     raise ValueError("Expected note-on with positive frequency and gain in [0, 1], "
+                     "note-gain with zero frequency and gain in [0, 1], "
                      "or note-off or note-choke with zero frequency and gain.")
 
 

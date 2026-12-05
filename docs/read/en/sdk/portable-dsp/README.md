@@ -393,6 +393,8 @@ The example creates two channels, sets a four-frame attack and release, and prin
 
 Pass `SineEvent(frame, "note-choke", note_id)` to cut the sound at that frame, including during a release. A voice pool can reuse the slot for a later event at the same frame. A library that predates the event raises `ValueError` on render and preserves the samples and instrument state.
 
+Pass `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` to change only that held note at the specified frame in a voice or pool. Libraries predating the event raise `ValueError` and preserve the samples.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Use the voice pool from C

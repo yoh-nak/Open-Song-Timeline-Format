@@ -42,6 +42,20 @@ class SineVoicePoolTests(unittest.TestCase):
             pool.render(output, events)
         self.assertEqual(output.tolist(), [0, 0, .5, .5, 0, 0, .25, .25])
 
+    def test_note_gain_updates_one_slot_across_a_block_boundary(self):
+        notes = (SineEvent(0, "note-on", 10, 12000, .5), SineEvent(0, "note-on", 20, 12000, .5))
+        rendered = array("f", [99] * 16)
+        split = array("f", [99] * 16)
+        with self.pool() as pool, self.pool() as partitioned:
+            pool.render(rendered, (*notes, SineEvent(1, "note-gain", 10, linear_gain=.125),
+                                   SineEvent(3, "note-off", 10)))
+            partitioned.render(memoryview(split)[:2], notes)
+            partitioned.render(memoryview(split)[2:], (SineEvent(0, "note-gain", 10, linear_gain=.125),
+                                                        SineEvent(2, "note-off", 10)))
+        self.assertEqual(rendered, split)
+        self.assertEqual(rendered[2:4].tolist(), [.625, .625])
+        self.assertEqual(rendered[6:8].tolist(), [-.5625, -.5625])
+
     def test_rejected_block_and_preparation_leave_outputs_unchanged(self):
         for options in ({"max_voices": 0}, {"max_events": 65537}, {"max_storage_bytes": 1},
                         {"max_voices": 1 << 100}):

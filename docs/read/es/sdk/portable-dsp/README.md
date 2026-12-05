@@ -406,6 +406,8 @@ El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muest
 
 Pasa `SineEvent(frame, "note-choke", note_id)` para cortar el sonido en ese fotograma, incluso durante la liberación. El conjunto de voces puede reutilizar la voz en un evento posterior del mismo fotograma. Una biblioteca anterior a este evento produce `ValueError` al renderizar y conserva las muestras y el estado del instrumento.
 
+Pasa `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` para cambiar solo esa nota sostenida en el fotograma indicado, tanto en una voz como en un grupo. Las bibliotecas anteriores generan `ValueError` y conservan las muestras.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Usar el conjunto de voces desde C
