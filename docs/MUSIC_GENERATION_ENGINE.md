@@ -302,6 +302,9 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 ```
 
 
+Use `--key Db --ending plagal` for Db–Bbm–Gb–Db or `--key E --mode minor --ending plagal` for Em–C–Am–Em. The app uses the written semitone alteration in each chord root to choose MIDI pitch. A key already declared in the input is checked before any edits.
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## Audition the generated four bars

@@ -75,6 +75,9 @@ class PhraseSequenceTests(unittest.TestCase):
         for arguments, labels, roots in (
             ([], ["C", "F", "G", "C"], [60, 65, 67, 60]),
             (["--seed", "4", "--ending", "plagal"], ["C", "Dm", "F", "C"], [60, 62, 65, 60]),
+            (["--key", "Db", "--ending", "plagal"], ["Db", "Bbm", "Gb", "Db"], [61, 70, 66, 61]),
+            (["--key", "E", "--mode", "minor", "--ending", "plagal"], ["Em", "C", "Am", "Em"], [64, 60, 69, 64]),
+            (["--mode", "minor", "--ending", "plagal"], ["Am", "F", "Dm", "Am"], [69, 65, 62, 69]),
         ):
             with self.subTest(arguments=arguments):
                 outputs = [subprocess.check_output([*command, *arguments], env=self.environment, timeout=12)
@@ -103,6 +106,22 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(result.stdout, b"")
                     self.assertIn(b"enabled empty Clip", result.stderr)
+                    self.assertEqual(path.read_bytes(), original)
+
+    def test_requested_tonic_does_not_override_the_existing_key(self):
+        source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
+        source["song"]["key"] = {"state": "tonal", "tonic": {"step": "G", "alter": 0}, "mode": "major"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "key.ostf"
+            original = json.dumps(source).encode()
+            path.write_bytes(original)
+            for command in self.commands_for("compose-offline"):
+                with self.subTest(executable=command[0]):
+                    result = subprocess.run([*command, path, "--key", "Db"], env=self.environment,
+                                            capture_output=True, timeout=12)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"conflicts with the Score key", result.stderr)
                     self.assertEqual(path.read_bytes(), original)
 
 

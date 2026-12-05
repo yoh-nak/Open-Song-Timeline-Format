@@ -284,6 +284,9 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 ```
 
 
+使用 `--key Db --ending plagal` 得到 Db–Bbm–Gb–Db，或使用 `--key E --mode minor --ending plagal` 得到 Em–C–Am–Em。应用在选择 MIDI 音高时使用和弦根音记录的半音变化。输入声明了调性时，会在编辑前核对。
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## 试听生成的四个小节

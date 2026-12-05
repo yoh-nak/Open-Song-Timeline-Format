@@ -6,7 +6,8 @@ import {
 } from "ostf-sdk-development";
 
 const {positionals, values} = parseArgs({
-  allowPositionals: true, options: {seed: {type: "string"}, ending: {type: "string"}},
+  allowPositionals: true,
+  options: {seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"}},
 });
 if (positionals.length > 1) throw new Error("Pass at most one composition template.");
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
@@ -14,7 +15,8 @@ if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("S
 const limit = 65536;
 const source = await readFile(positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url));
 const harmony = {
-  id: "composition", key: "C", startTick: 0,
+  id: "composition", key: values.key ?? (values.mode === "minor" ? "A" : "C"), startTick: 0,
+  ...(values.mode === undefined ? {} : {mode: values.mode}),
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)}),
   ...(values.ending === undefined ? {} : {ending: values.ending}),
 };

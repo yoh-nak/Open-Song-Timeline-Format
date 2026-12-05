@@ -312,6 +312,9 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 ```
 
 
+`--key Db --ending plagal` ではD♭・B♭m・G♭・D♭、`--key E --mode minor --ending plagal` ではEm・C・Am・Emを生成します。各コードのルートに記録された半音の変化をMIDIノートに反映します。入力スコアに調が指定されている場合は、編集前に照合します。
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## 作曲した4小節を試聴する

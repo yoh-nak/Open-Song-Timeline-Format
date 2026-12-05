@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 主音とモードを指定して4小節を作る
+
+developの4accfa17から、作曲例で `--key` と `--mode` を選べるようにした。Windowsのソースと隔離済みnpm・wheelで各5件が通過。D♭メジャーはD♭・B♭m・G♭・D♭、EナチュラルマイナーはEm・C・Am・Emになり、ルートの変化をMIDI音高で照合した。両SDKで各Coreが全バイト一致し、Validatorの診断は0件。既存の調と衝突する場合は出力を作らず、入力を保持した。正式リリースは保留。 [調を指定する作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)
+
+次は、独立C++ランタイムで発音中のノートだけにゲインを指定できるようにし、他の声部や位相への影響を照合する。
+
 ## 生成した2つのスコアを図で比較する
 
 developのe942586bから、保存済みのCoreを読み、コードと3トラックのイベントを描く例を追加した。Windowsで2回生成したSVGが全バイト一致。両方のコード名8件、メロディーとベースの音名40件、ドラム72打を照合し、第2・第3小節のコードの違いを確認した。実際にレンダリングして表示を確認し、四言語の資料に掲載した。正式リリースは保留。 [比較図と再生成手順](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)

@@ -284,6 +284,9 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 ```
 
 
+Usa `--key Db --ending plagal` para Db–Bbm–Gb–Db o `--key E --mode minor --ending plagal` para Em–C–Am–Em. La aplicación usa la alteración escrita de la fundamental al elegir la altura MIDI. Si la entrada declara una tonalidad, se verifica antes de editar.
+
+
 <a name="audition-four-composed-bars"></a>
 
 ## Escuchar los cuatro compases generados

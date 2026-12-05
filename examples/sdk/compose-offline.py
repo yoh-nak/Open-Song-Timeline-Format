@@ -14,8 +14,9 @@ MIDI_ROOTS = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 LIMIT = 65536
 
 
-def compose(source, *, seed=None, ending=None):
-    harmony = HarmonyGenerationRequest(id="composition", key="C", start_tick=0, seed=seed, ending=ending)
+def compose(source, *, key=None, mode=None, seed=None, ending=None):
+    tonic = ("A" if mode == "minor" else "C") if key is None else key
+    harmony = HarmonyGenerationRequest(id="composition", key=tonic, start_tick=0, mode=mode, seed=seed, ending=ending)
     progression = generate_harmony(source, harmony, LIMIT)
     core = materialize_harmony_candidate(source, harmony, progression, LIMIT).output.copy_bytes()
     for number, chord in enumerate(progression.chords, 1):
@@ -38,9 +39,12 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("score", type=Path, nargs="?", default=Path(__file__).with_name("composition-four-bars.ostf"))
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--key", help="Spelled tonic such as Db or E.")
+    parser.add_argument("--mode", choices=("major", "minor"))
     parser.add_argument("--ending", choices=("tonic", "dominant", "plagal"))
     options = parser.parse_args()
-    sys.stdout.buffer.write(compose(options.score.read_bytes(), seed=options.seed, ending=options.ending))
+    sys.stdout.buffer.write(compose(options.score.read_bytes(), key=options.key, mode=options.mode,
+                                    seed=options.seed, ending=options.ending))
 
 
 if __name__ == "__main__":
