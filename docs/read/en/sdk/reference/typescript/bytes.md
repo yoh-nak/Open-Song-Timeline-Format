@@ -45,7 +45,7 @@ ArtifactIdentity
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L20) · [Operation contract](../../API_REFERENCE.md#identity-value)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L22) · [Operation contract](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -77,7 +77,7 @@ ByteSequence
 
 **Used by** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L39) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L41) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -144,7 +144,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **Returns** `Promise<Readonly<ArtifactIdentity>>`
 
-[Declaration](../../../../../../sdk/typescript/src/index.ts#L117) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[Declaration](../../../../../../sdk/typescript/src/index.ts#L119) · [Operation contract](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [Usage example](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

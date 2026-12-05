@@ -368,6 +368,14 @@ __all__.extend((
     "HarmonyCandidate", "HarmonyCoreOutput", "HarmonyGeneratedChord", "HarmonyGenerationContext",
     "HarmonyGenerationRequest", "HarmonyProvider", "HarmonyProviderResult", "generate_harmony", "materialize_harmony_candidate",
 ))
+from ._melody_generation import (
+    MelodyCandidate, MelodyCoreOutput, MelodyGeneratedNote, MelodyGenerationContext, MelodyGenerationRequest,
+    MelodyProvider, MelodyProviderResult, generate_melody, materialize_melody_candidate,
+)
+__all__.extend((
+    "MelodyCandidate", "MelodyCoreOutput", "MelodyGeneratedNote", "MelodyGenerationContext", "MelodyGenerationRequest",
+    "MelodyProvider", "MelodyProviderResult", "generate_melody", "materialize_melody_candidate",
+))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]

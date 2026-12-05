@@ -5,8 +5,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
-const { describeCapabilities, generateHarmony, inspectImplementationProfile, materializeHarmonyCandidate,
-  materializeOstfpHarmonyCandidate, openProject, packageScore } =
+const { describeCapabilities, generateHarmony, generateMelody, inspectImplementationProfile, materializeHarmonyCandidate,
+  materializeMelodyCandidate, materializeOstfpHarmonyCandidate, openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
 
 const root = new URL("../../../", import.meta.url);
@@ -16,6 +16,63 @@ const cap = 65536;
 const limits = {maxArchiveBytes: cap, maxExpandedBytes: cap, maxMembers: 8};
 const codeIs = code => error => error.diagnostic?.code === code;
 const encode = value => Buffer.from(JSON.stringify(value));
+const melody = JSON.parse(await readFile(new URL("sdk/fixtures/melody-generation.json", root)));
+const melodySource = await readFile(new URL(melody.score, root));
+
+test("offline Melody writes only the authorized notes with clip-local starts", async () => {
+  const {request} = melody;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-melody").actions, ["generate"]);
+  const candidate = await generateMelody(melodySource, request, cap);
+  assert.deepEqual(candidate.notes.map(note => note.start), melody.clipStarts);
+  assert.deepEqual(candidate.notes.map(note => note.pitch), melody.pitches);
+  assert.ok(candidate.notes.every(note => !Object.hasOwn(note, "velocity") && note.duration === 960));
+  const materialized = await materializeMelodyCandidate(melodySource, request, candidate, cap);
+  const expected = melodySource.toString().replace('"notes": []', `"notes": [${candidate.notes.map(note => JSON.stringify(note)).join(",")}]`);
+  assert.equal(Buffer.from(materialized.output.copyBytes()).toString(), expected);
+  assert.deepEqual(Buffer.from(materialized.original.copyBytes()), melodySource);
+  const window = readCoreNoteWindow(materialized.output.copyBytes(), 3840, 7680, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(window.map(note => note.startTick), melody.sourceStarts);
+  assert.deepEqual(window.map(note => note.pitch), melody.pitches);
+  await assert.rejects(materializeMelodyCandidate(materialized.output.copyBytes(), request, candidate, cap),
+    codeIs("SDK.STALE_ARTIFACT"));
+  const supplied = await generateMelody(melodySource, {...request, velocity: 75}, cap, context => {
+    assert.deepEqual(context.chordPitches, [60,64,67]);
+    assert.equal(context.clipStartTick, 3360);
+    return melody.provider;
+  });
+  assert.deepEqual(supplied.notes.map(note => note.pitch), melody.providerPitches);
+  assert.ok(supplied.notes.every(note => note.velocity === 75));
+  await materializeMelodyCandidate(melodySource, {...request, velocity: 75}, supplied, cap);
+});
+
+test("Melody rejects stale, protected and overlapping edits and resolves a later Clip path", async () => {
+  const {request} = melody;
+  const candidate = await generateMelody(melodySource, request, cap);
+  const changed = Buffer.concat([melodySource, Buffer.from(" ")]);
+  await assert.rejects(materializeMelodyCandidate(changed, request, candidate, cap), codeIs("SDK.STALE_ARTIFACT"));
+  const changedNote = {...candidate, notes:[{...candidate.notes[0], pitch:62}, ...candidate.notes.slice(1)]};
+  await assert.rejects(materializeMelodyCandidate(melodySource, request, changedNote, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateMelody(melodySource, {...request, rootPitch:61}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  await assert.rejects(generateMelody(melodySource, {...request, protectedRanges:[{startTick:7679,endTick:7680}]}, cap),
+    codeIs("SDK.UNSUPPORTED_FORMAT"));
+  await generateMelody(melodySource, {...request, protectedRanges:[{startTick:7680,endTick:7681}]}, cap);
+  const core = JSON.parse(melodySource);
+  core.tracks.reverse();
+  const lead = core.tracks[1];
+  lead.clips[0].duration = 4320;
+  lead.clips.unshift({id:"earlier", start:0,duration:960,notes:[]});
+  const nested = encode(core);
+  const next = await generateMelody(nested, request, cap);
+  const output = await materializeMelodyCandidate(nested, request, next, cap);
+  core.tracks[1].clips[1].notes = next.notes;
+  assert.deepEqual(JSON.parse(Buffer.from(output.output.copyBytes())), core);
+  lead.clips[1].notes = [];
+  lead.clips[0] = {id:"overlap",start:3840,duration:960,notes:[{id:"overlap-note",start:0,duration:100,pitch:58}]};
+  await assert.rejects(generateMelody(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  lead.clips[0].notes[0].enabled = false;
+  await assert.rejects(generateMelody(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
 
 function checkChords(chords, config) {
   assert.deepEqual(chords.map(chord => chord.id), [1,2,3,4].map(index => `${config.request.id}.chord.${index}`));

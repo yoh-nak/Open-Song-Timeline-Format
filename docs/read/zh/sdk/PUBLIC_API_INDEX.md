@@ -76,6 +76,7 @@
 | `ExpressionVelocityReview` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L142) |
 | `ExternalOstfSession` | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 | [external-session.ts](../../../../sdk/typescript/src/external-session.ts#L10) |
 | `generateHarmony` | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L197) |
+| `generateMelody` | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L208) |
 | `GenerationCandidateDiagnostic` | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1061) |
 | `GenerationProjectArtifactInspection` | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2019) |
@@ -96,7 +97,14 @@
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
 | `materializeHarmonyCandidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L206) |
+| `materializeMelodyCandidate` | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L217) |
 | `materializeOstfpHarmonyCandidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [package.ts](../../../../sdk/typescript/src/package.ts#L5209) |
+| `MelodyCandidate` | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L46) |
+| `MelodyGeneratedNote` | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L37) |
+| `MelodyGenerationContext` | 我想让生成器读取源身份和允许的音高 | 获得位置、三个允许的音高、PPQ 和源 Core 身份。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L18) |
+| `MelodyGenerationRequest` | 我想指定旋律的片段、位置和音区 | 传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L8) |
+| `MelodyProvider` | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L35) |
+| `MelodyProviderResult` | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 | [melody-generation.ts](../../../../sdk/typescript/src/melody-generation.ts#L28) |
 | `MigratedGenerationSelection` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
 | `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L235) |
@@ -537,6 +545,7 @@
 | `FragmentSelector` | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624) |
 | `FullProjectInventory` | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L168) |
 | `generate_harmony` | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) |
+| `generate_melody` | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L211) |
 | `GenerationCancellationReply` | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153) |
 | `GenerationCandidateBinding` | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336) |
 | `GenerationCandidateCorrelation` | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233) |
@@ -582,7 +591,15 @@
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L65) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
 | `materialize_harmony_candidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) |
+| `materialize_melody_candidate` | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L219) |
 | `materialize_ostfp_harmony_candidate` | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 | [_package.py](../../../../sdk/python/src/ostf_sdk/_package.py#L5764) |
+| `MelodyCandidate` | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67) |
+| `MelodyCoreOutput` | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75) |
+| `MelodyGeneratedNote` | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52) |
+| `MelodyGenerationContext` | 我想让生成器读取源身份和允许的音高 | 获得位置、三个允许的音高、PPQ 和源 Core 身份。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31) |
+| `MelodyGenerationRequest` | 我想指定旋律的片段、位置和音区 | 传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20) |
+| `MelodyProvider` | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48) |
+| `MelodyProviderResult` | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 | [_melody_generation.py](../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42) |
 | `MigratedGenerationContext` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |

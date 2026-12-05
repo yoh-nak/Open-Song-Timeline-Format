@@ -3350,5 +3350,9 @@
   "Return a new OSTFP 2.0 archive after checking a Harmony candidate and its original archive identity.": "和声候補と元のZIPの同一性を照合し、新しいOSTFP 2.0を返します。",
   "Optional final chord degree. Tonic is I and dominant is V.": "最後の度数を指定できます。主和音はI、属和音はVです。",
   "Tonic with explicit spelling, such as \"C\", \"F#\" or \"Db\".": "C、F#、Dbのように綴りを指定する主音です。",
-  "Defaults to major. Minor uses the natural-minor scale.": "既定は長調です。minorは自然短音階を使います。"
+  "Defaults to major. Minor uses the natural-minor scale.": "既定は長調です。minorは自然短音階を使います。",
+  "Propose four Notes within one existing empty melodic Clip.": "既存の空のメロディークリップ内に4ノートを提案します。",
+  "Recheck the candidate and return a separate Core with only the scoped Notes inserted.": "候補を再照合し、選択範囲のノートだけを追加した別のCoreを返します。",
+  "One index into chordPitches per beat.": "各拍に対する chordPitches のインデックスです。",
+  "Clip-local Tick.": "クリップ内のTickです。"
 }

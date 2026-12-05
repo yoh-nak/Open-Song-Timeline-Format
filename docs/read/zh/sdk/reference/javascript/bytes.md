@@ -48,7 +48,7 @@ ByteSequence
 
 **使用的** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L39) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
+[声明](../../../../../../sdk/typescript/src/index.ts#L41) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## identifyBytes
 
@@ -68,7 +68,7 @@ await identifyBytes(source, maxByteLength)
 
 **返回值** `Promise<Readonly<ArtifactIdentity>>`
 
-[声明](../../../../../../sdk/typescript/src/index.ts#L117) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[声明](../../../../../../sdk/typescript/src/index.ts#L119) · [操作约定](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [调用示例](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

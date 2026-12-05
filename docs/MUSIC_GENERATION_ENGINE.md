@@ -88,7 +88,7 @@ The writer would insert only four Notes into the selected Clip’s empty `notes`
 
 This addition would reuse the Core note window and byte-preserving JSON editor. The draft Generation Note-scope verifier already checks Track and time boundaries for a package candidate. The first local implementation would make the Clip and add-only constraints explicit and would keep the published schema unchanged. Estimated cost is medium for both bindings and shared tests.
 
-A hand-authored output passed the Core Validator and both SDK note readers. This verifies the storage and timing example. The proposed Melody API has yet to be implemented. [Core fixture](../examples/sdk/melody-clip.ostf)
+The hand-authored output passed the Core Validator and both SDK note readers. The bounded melody API is now available in TypeScript/JavaScript and Python. It generates and revalidates the same note positions before returning a separate Core. [Core fixture](../examples/sdk/melody-clip.ostf)
 
 ## Roadmap and tests
 

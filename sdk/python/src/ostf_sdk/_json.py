@@ -111,11 +111,15 @@ def _append_validated_root_array_member(source: bytes, key: str, value: object, 
 
 def _append_validated_array_members(source, path, values, max_byte_length):
     decoded = source.decode("utf-8")
-    offset = 0
-    for key in path:
-        opening = _object_field_token(decoded, offset, key)
-        offset = opening.start()
-    if opening[0] != "[":
+    opening = None
+    for part in path:
+        if isinstance(part, int):
+            if opening is None:
+                raise SdkError("SDK.INVALID_STRUCTURE", "A scoped append starts in a JSON object.")
+            opening = _array_item_token(decoded, opening, part)
+        else:
+            opening = _object_field_token(decoded, opening.start() if opening else 0, part)
+    if opening is None or opening[0] != "[":
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.")
     depth = 0
     occupied = False

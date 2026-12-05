@@ -35,6 +35,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
 | [DraftGenerationInput](#draftgenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
 | [generateHarmony](#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
+| [generateMelody](#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Muestra al usuario un fallo de generación o un problema del candidato. | Lee los diagnósticos de la notificación o del candidato y muéstralos junto al trabajo o candidato correspondiente. |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Examina los materiales de proyecto referenciados en un intercambio de generación. | Examina los materiales aportados para cotejarlos con las referencias del candidato o la solicitud. |
 | [GenerationProviderJob](#generationproviderjob) | Sigue un trabajo de generación desde un cliente o servicio. | Conserva la asociación entre solicitudes y trabajos al procesar estados y respuestas. |
@@ -61,6 +62,13 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
+| [materializeMelodyCandidate](#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
+| [MelodyGeneratedNote](#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
+| [MelodyGenerationContext](#melodygenerationcontext) | Quiero que el proveedor vea la identidad de origen y las alturas permitidas | Recibe la posición, tres alturas permitidas, PPQ y la identidad del Core. |
+| [MelodyGenerationRequest](#melodygenerationrequest) | Quiero indicar el clip, la posición y el registro de la melodía | Pasa pista, clip, compás, fundamental MIDI, velocidad opcional y rangos protegidos. |
+| [MelodyProvider](#melodyprovider) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
+| [MelodyProviderResult](#melodyproviderresult) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [readDraftAdoption](#readdraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
@@ -576,6 +584,28 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 **Devuelve** `Promise<HarmonyCandidate>`
 
 [Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+
+## generateMelody
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatemelody) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generatemelody) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatemelody)
+
+**Cuándo usarla**　Quiero proponer un compás de melodía en un clip vacío existente.
+
+**Qué se obtiene**　Recibe cuatro negras a partir del acorde y registro elegidos.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone cuatro notas en un clip melódico vacío existente.
+
+~~~typescript
+generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
+~~~
+
+**Llamada** `await generateMelody(source, request, maxByteLength, provider)`
+
+**Devuelve** `Promise<MelodyCandidate>`
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L7)
 
 ## GenerationCandidateDiagnostic
 
@@ -1195,6 +1225,181 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
 [Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+
+## materializeMelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializemelodycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializemelodycandidate)
+
+**Cuándo usarla**　Quiero verificar una melodía y preparar un Core para revisión.
+
+**Qué se obtiene**　Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Vuelve a comprobar el candidato y devuelve un Core con las notas añadidas en el ámbito seleccionado.
+
+~~~typescript
+materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest, candidate: MelodyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>
+~~~
+
+**Llamada** `await materializeMelodyCandidate(source, request, candidate, maxByteLength)`
+
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L8)
+
+## MelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodycandidate)
+
+**Cuándo usarla**　Quiero ver el tiempo y la altura de la melodía antes de aplicarla.
+
+**Qué se obtiene**　Revisa notas propuestas con ticks locales del clip y alturas MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+MelodyCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `requestId: string` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: readonly MelodyGeneratedNote[]` | — |
+
+**Usado por** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+
+## MelodyGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygeneratednote) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygeneratednote)
+
+**Cuándo usarla**　Quiero ver el tiempo y la altura de la melodía antes de aplicarla.
+
+**Qué se obtiene**　Revisa notas propuestas con ticks locales del clip y alturas MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+MelodyGeneratedNote
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `start: number` | Tick local del clip. |
+| `duration: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+
+## MelodyGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationcontext)
+
+**Cuándo usarla**　Quiero que el proveedor vea la identidad de origen y las alturas permitidas.
+
+**Qué se obtiene**　Recibe la posición, tres alturas permitidas, PPQ y la identidad del Core.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+MelodyGenerationContext
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `chordPitches: readonly number[]` | — |
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+
+## MelodyGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationrequest)
+
+**Cuándo usarla**　Quiero indicar el clip, la posición y el registro de la melodía.
+
+**Qué se obtiene**　Pasa pista, clip, compás, fundamental MIDI, velocidad opcional y rangos protegidos.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+MelodyGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `rootPitch: number` | — |
+| `velocity?: number` | — |
+| `protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[]` | — |
+
+**Usado por** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+
+## MelodyProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyprovider) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodyprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyprovider)
+
+**Cuándo usarla**　Quiero que un proveedor propio elija cuatro notas del compás.
+
+**Qué se obtiene**　Devuelve cuatro índices de alturas permitidas y la identidad del generador.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult | Promise<MelodyProviderResult>
+~~~
+
+**Usado por** [generateMelody](generation.md#generatemelody)
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+
+## MelodyProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyproviderresult) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodyproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyproviderresult)
+
+**Cuándo usarla**　Quiero que un proveedor propio elija cuatro notas del compás.
+
+**Qué se obtiene**　Devuelve cuatro índices de alturas permitidas y la identidad del generador.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~typescript
+MelodyProviderResult
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | Un índice de chordPitches por pulso. |
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
 
 ## projectOstfpMusicalSnapshot
 

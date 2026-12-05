@@ -46,6 +46,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
 | [generate_harmony](#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
+| [generate_melody](#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
 | [GenerationCancellationReply](#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -92,6 +93,14 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspect_generation_submission](#inspect_generation_submission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
+| [materialize_melody_candidate](#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
+| [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
+| [MelodyCoreOutput](#melodycoreoutput) | Quiero acceder al resultado y al Core original | Recibe entrada, Core actualizado, inspección y candidato verificado. |
+| [MelodyGeneratedNote](#melodygeneratednote) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
+| [MelodyGenerationContext](#melodygenerationcontext) | Quiero que el proveedor vea la identidad de origen y las alturas permitidas | Recibe la posición, tres alturas permitidas, PPQ y la identidad del Core. |
+| [MelodyGenerationRequest](#melodygenerationrequest) | Quiero indicar el clip, la posición y el registro de la melodía | Pasa pista, clip, compás, fundamental MIDI, velocidad opcional y rangos protegidos. |
+| [MelodyProvider](#melodyprovider) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
+| [MelodyProviderResult](#melodyproviderresult) | Quiero que un proveedor propio elija cuatro notas del compás | Devuelve cuatro índices de alturas permitidas y la identidad del generador. |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [read_draft_adoption](#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
@@ -916,6 +925,28 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 **Devuelve** `HarmonyCandidate`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L20)
+
+## generate_melody
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_melody) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_melody) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_melody)
+
+**Cuándo usarla**　Quiero proponer un compás de melodía en un clip vacío existente.
+
+**Qué se obtiene**　Recibe cuatro negras a partir del acorde y registro elegidos.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone cuatro notas en un clip melódico vacío existente.
+
+~~~python
+generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
+~~~
+
+**Llamada** `generate_melody(source, request, max_byte_length, provider)`
+
+**Devuelve** `MelodyCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2090,6 +2121,209 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 **Devuelve** `HarmonyCoreOutput`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L24)
+
+## materialize_melody_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_melody_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_melody_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_melody_candidate)
+
+**Cuándo usarla**　Quiero verificar una melodía y preparar un Core para revisión.
+
+**Qué se obtiene**　Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Vuelve a comprobar el candidato y devuelve un Core con las notas añadidas en el ámbito seleccionado.
+
+~~~python
+materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate, max_byte_length: int) -> MelodyCoreOutput
+~~~
+
+**Llamada** `materialize_melody_candidate(source, request, candidate, max_byte_length)`
+
+**Devuelve** `MelodyCoreOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L9)
+
+## MelodyCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodycandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#melodycandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodycandidate)
+
+**Cuándo usarla**　Quiero ver el tiempo y la altura de la melodía antes de aplicarla.
+
+**Qué se obtiene**　Revisa notas propuestas con ticks locales del clip y alturas MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `request_id: str` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: tuple[MelodyGeneratedNote, ...]` | — |
+
+**Usado por** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
+
+## MelodyCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodycoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#melodycoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodycoreoutput)
+
+**Cuándo usarla**　Quiero acceder al resultado y al Core original.
+
+**Qué se obtiene**　Recibe entrada, Core actualizado, inspección y candidato verificado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyCoreOutput
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: MelodyCandidate` | — |
+
+**Usado por** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75)
+
+## MelodyGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygeneratednote)
+
+**Cuándo usarla**　Quiero ver el tiempo y la altura de la melodía antes de aplicarla.
+
+**Qué se obtiene**　Revisa notas propuestas con ticks locales del clip y alturas MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyGeneratedNote
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
+
+## MelodyGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygenerationcontext)
+
+**Cuándo usarla**　Quiero que el proveedor vea la identidad de origen y las alturas permitidas.
+
+**Qué se obtiene**　Recibe la posición, tres alturas permitidas, PPQ y la identidad del Core.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyGenerationContext
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `chord_pitches: tuple[int, ...]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+
+## MelodyGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygenerationrequest)
+
+**Cuándo usarla**　Quiero indicar el clip, la posición y el registro de la melodía.
+
+**Qué se obtiene**　Pasa pista, clip, compás, fundamental MIDI, velocidad opcional y rangos protegidos.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Usado por** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+
+## MelodyProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodyprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#melodyprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodyprovider)
+
+**Cuándo usarla**　Quiero que un proveedor propio elija cuatro notas del compás.
+
+**Qué se obtiene**　Devuelve cuatro índices de alturas permitidas y la identidad del generador.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
+~~~
+
+**Usado por** [generate_melody](generation.md#generate_melody)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48)
+
+## MelodyProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodyproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#melodyproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodyproviderresult)
+
+**Cuándo usarla**　Quiero que un proveedor propio elija cuatro notas del compás.
+
+**Qué se obtiene**　Devuelve cuatro índices de alturas permitidas y la identidad del generador.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+MelodyProviderResult
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42)
 
 ## MusicalSnapshotProjection
 

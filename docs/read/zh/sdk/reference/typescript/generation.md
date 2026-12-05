@@ -35,6 +35,7 @@
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationInput](#draftgenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
 | [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
+| [generateMelody](#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
 | [GenerationProviderJob](#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
@@ -61,6 +62,13 @@
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
+| [materializeMelodyCandidate](#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
+| [MelodyGeneratedNote](#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
+| [MelodyGenerationContext](#melodygenerationcontext) | 我想让生成器读取源身份和允许的音高 | 获得位置、三个允许的音高、PPQ 和源 Core 身份。 |
+| [MelodyGenerationRequest](#melodygenerationrequest) | 我想指定旋律的片段、位置和音区 | 传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。 |
+| [MelodyProvider](#melodyprovider) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
+| [MelodyProviderResult](#melodyproviderresult) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [readDraftAdoption](#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
@@ -576,6 +584,28 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 **返回值** `Promise<HarmonyCandidate>`
 
 [声明](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+
+## generateMelody
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatemelody) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generatemelody) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatemelody)
+
+**使用场景**　我想在已有空片段中生成一小节旋律候选。
+
+**可以获得什么**　按所选和弦与音区返回四个四分音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在一个现有空旋律片段中提出四个音符。
+
+~~~typescript
+generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
+~~~
+
+**调用方式** `await generateMelody(source, request, maxByteLength, provider)`
+
+**返回值** `Promise<MelodyCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L7)
 
 ## GenerationCandidateDiagnostic
 
@@ -1195,6 +1225,181 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
 [声明](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+
+## materializeMelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializemelodycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializemelodycandidate)
+
+**使用场景**　我想验证旋律候选并生成可审查的 Core。
+
+**可以获得什么**　核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+重新核对候选，返回只插入选定范围音符的独立 Core。
+
+~~~typescript
+materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest, candidate: MelodyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>
+~~~
+
+**调用方式** `await materializeMelodyCandidate(source, request, candidate, maxByteLength)`
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L8)
+
+## MelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodycandidate)
+
+**使用场景**　我想在应用旋律之前查看音符位置与音高。
+
+**可以获得什么**　查看采用片段内 Tick 和 MIDI 音高的音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+MelodyCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `requestId: string` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: readonly MelodyGeneratedNote[]` | — |
+
+**使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+
+## MelodyGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygeneratednote) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygeneratednote)
+
+**使用场景**　我想在应用旋律之前查看音符位置与音高。
+
+**可以获得什么**　查看采用片段内 Tick 和 MIDI 音高的音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+MelodyGeneratedNote
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `start: number` | 片段内 Tick。 |
+| `duration: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+
+## MelodyGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationcontext)
+
+**使用场景**　我想让生成器读取源身份和允许的音高。
+
+**可以获得什么**　获得位置、三个允许的音高、PPQ 和源 Core 身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+MelodyGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `chordPitches: readonly number[]` | — |
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+
+## MelodyGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationrequest)
+
+**使用场景**　我想指定旋律的片段、位置和音区。
+
+**可以获得什么**　传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+MelodyGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `rootPitch: number` | — |
+| `velocity?: number` | — |
+| `protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[]` | — |
+
+**使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+
+## MelodyProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyprovider) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyprovider)
+
+**使用场景**　我想让自定义生成器选择小节中的四个音符。
+
+**可以获得什么**　返回四个允许的音高索引和生成器身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult | Promise<MelodyProviderResult>
+~~~
+
+**使用的** [generateMelody](generation.md#generatemelody)
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+
+## MelodyProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyproviderresult) · [JA](../../../../ja/sdk/reference/typescript/generation.md#melodyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyproviderresult)
+
+**使用场景**　我想让自定义生成器选择小节中的四个音符。
+
+**可以获得什么**　返回四个允许的音高索引和生成器身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+MelodyProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | 每拍对应一个 chordPitches 索引。 |
+
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
 
 ## projectOstfpMusicalSnapshot
 

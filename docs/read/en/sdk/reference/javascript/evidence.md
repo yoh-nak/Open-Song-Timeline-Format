@@ -177,7 +177,7 @@ PcmComparisonUnavailableError
 | `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
 | `instance.toAuditRecord({ includePackageIdentity = true })` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L958) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L960) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -315,7 +315,7 @@ selectOffer(source, maxByteLength, request)
 
 **Returns** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1332) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1334) · [Operation contract](../../API_REFERENCE.md#selecting-a-declared-offer) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 
@@ -415,7 +415,7 @@ await verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)
 
 **Returns** `Promise<Readonly<{ resources: readonly Readonly<{ resourceId: string; status: "bound" | "unbound"; }>[]; packageIdentity?: Readonly<ArtifactIdentity>; scope: "pcm-audit-package-origins"; memberPath: string; reportIdentity: Readonly<...>; observationId: string; claimId: string; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1057) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1811)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1059) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1811)
 
 ## verifyPcmAuditRecord
 
@@ -455,4 +455,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **Returns** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1122) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)
+[Declaration](../../../../../../sdk/typescript/src/implementation-profile.ts#L1124) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)

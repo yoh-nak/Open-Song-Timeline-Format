@@ -11,6 +11,8 @@ export { projectOstfpMusicalSnapshot } from "./musical-snapshot.js";
 export { generateHarmony, materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGeneratedChord,
   type HarmonyGenerationContext, type HarmonyGenerationRequest, type HarmonyProvider, type HarmonyProviderResult } from "./music-generation.js";
 export { materializeOstfpHarmonyCandidate } from "./package.js";
+export { generateMelody, materializeMelodyCandidate, type MelodyCandidate, type MelodyGeneratedNote,
+  type MelodyGenerationContext, type MelodyGenerationRequest, type MelodyProvider, type MelodyProviderResult } from "./melody-generation.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

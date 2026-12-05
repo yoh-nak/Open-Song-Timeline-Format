@@ -35,6 +35,7 @@
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationInput](#draftgenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
 | [generateHarmony](#generateharmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
+| [generateMelody](#generatemelody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 生成の失敗や候補の問題を画面に表示したい。 | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 生成交換で参照されたプロジェクト資料を確認したい。 | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
 | [GenerationProviderJob](#generationproviderjob) | クライアントまたは生成サービスでジョブを追跡したい。 | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
@@ -61,6 +62,13 @@
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
+| [materializeMelodyCandidate](#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
+| [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
+| [MelodyGeneratedNote](#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
+| [MelodyGenerationContext](#melodygenerationcontext) | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 |
+| [MelodyGenerationRequest](#melodygenerationrequest) | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 |
+| [MelodyProvider](#melodyprovider) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
+| [MelodyProviderResult](#melodyproviderresult) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい。 | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [readDraftAdoption](#readdraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
@@ -576,6 +584,28 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 **戻り値** `Promise<HarmonyCandidate>`
 
 [宣言](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+
+## generateMelody
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatemelody) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatemelody) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatemelody)
+
+**使う場面**　既存の空のクリップに1小節分のメロディーを提案したい。
+
+**得られるもの**　指定したコードと音域から四分音符4つの候補を受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+既存の空のメロディークリップ内に4ノートを提案します。
+
+~~~typescript
+generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
+~~~
+
+**呼び出し方** `await generateMelody(source, request, maxByteLength, provider)`
+
+**戻り値** `Promise<MelodyCandidate>`
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L7)
 
 ## GenerationCandidateDiagnostic
 
@@ -1195,6 +1225,181 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+
+## materializeMelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializemelodycandidate)
+
+**使う場面**　メロディーの候補を照合して確認用のCoreを作りたい。
+
+**得られるもの**　元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+候補を再照合し、選択範囲のノートだけを追加した別のCoreを返します。
+
+~~~typescript
+materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest, candidate: MelodyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>
+~~~
+
+**呼び出し方** `await materializeMelodyCandidate(source, request, candidate, maxByteLength)`
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L8)
+
+## MelodyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodycandidate)
+
+**使う場面**　適用する前にメロディーの位置と音高を確認したい。
+
+**得られるもの**　クリップ内TickとMIDI音高のノート候補を確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+MelodyCandidate
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `requestId: string` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: readonly MelodyGeneratedNote[]` | — |
+
+**この型を使う操作** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+
+## MelodyGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygeneratednote)
+
+**使う場面**　適用する前にメロディーの位置と音高を確認したい。
+
+**得られるもの**　クリップ内TickとMIDI音高のノート候補を確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+MelodyGeneratedNote
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `start: number` | クリップ内のTickです。 |
+| `duration: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+
+## MelodyGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationcontext)
+
+**使う場面**　Providerに元バイトと使える音高を示したい。
+
+**得られるもの**　位置と許可された3音、PPQ、元Coreの識別が渡る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+MelodyGenerationContext
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `chordPitches: readonly number[]` | — |
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+
+## MelodyGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationrequest)
+
+**使う場面**　メロディーを入れるクリップ、位置、音域を指定したい。
+
+**得られるもの**　トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+MelodyGenerationRequest
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `rootPitch: number` | — |
+| `velocity?: number` | — |
+| `protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[]` | — |
+
+**この型を使う操作** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+
+## MelodyProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyprovider)
+
+**使う場面**　独自の生成器で小節内の4音を選びたい。
+
+**得られるもの**　許可された音高のインデックス4件と生成器の識別を返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult | Promise<MelodyProviderResult>
+~~~
+
+**この型を使う操作** [generateMelody](generation.md#generatemelody)
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+
+## MelodyProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#melodyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyproviderresult)
+
+**使う場面**　独自の生成器で小節内の4音を選びたい。
+
+**得られるもの**　許可された音高のインデックス4件と生成器の識別を返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+MelodyProviderResult
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | 各拍に対する chordPitches のインデックスです。 |
+
+[宣言](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
 
 ## projectOstfpMusicalSnapshot
 

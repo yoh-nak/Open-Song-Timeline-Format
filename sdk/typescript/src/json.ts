@@ -99,14 +99,17 @@ export function appendValidatedRootArrayMember(source: Uint8Array, key: string, 
 }
 
 export function appendValidatedArrayMembers(
-  source: Uint8Array, path: readonly string[], values: readonly object[], maxByteLength: number,
+  source: Uint8Array, path: readonly (string | number)[], values: readonly object[], maxByteLength: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-  let offset = 0;
   let open: RegExpExecArray | undefined;
-  for (const key of path) {
-    open = objectFieldToken(decoded, offset, key);
-    offset = open.index;
+  for (const part of path) {
+    if (typeof part === "number") {
+      if (!open) throw new SdkError("SDK.INVALID_STRUCTURE", "A scoped append starts in a JSON object.");
+      open = arrayItemToken(decoded, open, part);
+    } else {
+      open = objectFieldToken(decoded, open?.index ?? 0, part);
+    }
   }
   if (!open) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an array field path.");
   if (open[0] !== "[") throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a root array for scoped append.");

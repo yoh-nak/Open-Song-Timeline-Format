@@ -213,6 +213,7 @@
       {"id":"offline-harmony","feature":"org.ostf.sdk.offline-harmony.v1","action":"generate","family":"OSTF","versions":["6.0.0"]},
       {"id":"offline-harmony-ending","feature":"org.ostf.sdk.offline-harmony-ending.v1","action":"generate","family":"OSTF","versions":["6.0.0"]},
       {"id":"offline-harmony-minor","feature":"org.ostf.sdk.offline-harmony-minor.v1","action":"generate","family":"OSTF","versions":["6.0.0"]},
+      {"id":"offline-melody","feature":"org.ostf.sdk.offline-melody.v1","action":"generate","family":"OSTF","versions":["6.0.0"]},
       {"id":"expression-source","feature":"org.ostf.sdk.source-lane.v1","action":"read","family":"OSTF-Musical-Expression","versions":["1.0.0","1.1.0"]},
       {"id":"expression-velocity","feature":"org.ostf.sdk.velocity-proposal.v1","action":"render","family":"OSTF-Musical-Expression","versions":["1.0.0","1.1.0"]},
       {"id":"serial-dsp","feature":"org.ostf.sdk.serial-gain-delay.v1","action":"render","family":"OSTF-Portable-DSP","versions":["1.0.0","1.1.0"]},

@@ -96,7 +96,7 @@ Coreが楽曲データを所有し、プロバイダーは候補を返します�
 
 既存のCoreノート読取とバイト保持のJSON編集を再利用できます。草案のGeneration Note範囲の検証は、パッケージ候補のトラックと時間範囲を確認します。最初のローカル実装ではクリップを指定し、変更をノート追加に絞ります。現行スキーマで表現でき、両言語と共有試験を合わせた作業規模は中です。
 
-手作業で作った出力はCore Validatorと両SDKのノート読取を通過しました。この検証はファイル上の位置と音高の例に対するものです。MelodyのAPIは設計段階です。 [Coreのサンプル](../examples/sdk/melody-clip.ostf)
+手作業で作った出力はCore Validatorと両SDKのノート読取を通過しました。この範囲のMelody APIをTypeScript／JavaScriptとPythonに実装し、同じ位置と音高を生成・照合して確認用Coreを返せるようにしました。 [Coreのサンプル](../examples/sdk/melody-clip.ostf)
 
 ## ロードマップとテスト
 

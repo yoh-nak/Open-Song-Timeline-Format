@@ -80,6 +80,14 @@ flowchart LR
 
 Run either example with `--existing-project` to use the [routing project](../../../../examples/sdk/harmony-routing.ostfp).
 
+## Generate a melody in an existing clip
+
+Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melodic track and empty clip IDs, a bar-aligned Source Tick, a MIDI root pitch and a byte limit. The selected 4/4 bar must be covered by one structured triad. The built-in provider plays the root, third, fifth and third in four quarter notes. A custom provider selects four indices from `chordPitches`.
+
+`materializeMelodyCandidate` or `materialize_melody_candidate` rechecks the exact input, selected clip, candidate and protected ranges. Only the selected `notes` array gains new entries. The output is a separate Core artifact. A stale Core returns `SDK.STALE_ARTIFACT`. An occupied or unsupported clip or a required review returns `SDK.UNSUPPORTED_FORMAT`. The examples reopen the four gates on the Source clock.
+
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Input and timing diagram](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-melody-generator)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.

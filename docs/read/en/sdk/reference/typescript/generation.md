@@ -34,6 +34,7 @@ Track generation inputs, candidates and adoption
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationInput](#draftgenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [generateHarmony](#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
+| [generateMelody](#generatemelody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
 | [GenerationProviderJob](#generationproviderjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
@@ -60,6 +61,13 @@ Track generation inputs, candidates and adoption
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
+| [materializeMelodyCandidate](#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
+| [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
+| [MelodyGeneratedNote](#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
+| [MelodyGenerationContext](#melodygenerationcontext) | I want the provider to see the source identity and allowed pitches | Receive the position, three allowed pitches, PPQ and source Core identity. |
+| [MelodyGenerationRequest](#melodygenerationrequest) | I want to indicate the clip, position and register of the melody | Pass a track, clip, bar, MIDI root pitch, optional velocity and protected ranges. |
+| [MelodyProvider](#melodyprovider) | I want a custom provider to choose four notes within the bar | Return four indices of allowed pitches and the engine identity. |
+| [MelodyProviderResult](#melodyproviderresult) | I want a custom provider to choose four notes within the bar | Return four indices of allowed pitches and the engine identity. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [readDraftAdoption](#readdraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
@@ -575,6 +583,28 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 **Returns** `Promise<HarmonyCandidate>`
 
 [Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L16)
+
+## generateMelody
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#generatemelody) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatemelody) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatemelody)
+
+**When to use**　I want to propose a bar of melody in an existing empty clip.
+
+**What you get**　Receive four quarter-note candidates from the chosen chord and register.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose four Notes within one existing empty melodic Clip.
+
+~~~typescript
+generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
+~~~
+
+**Call** `await generateMelody(source, request, maxByteLength, provider)`
+
+**Returns** `Promise<MelodyCandidate>`
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L7)
 
 ## GenerationCandidateDiagnostic
 
@@ -1194,6 +1224,181 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
 [Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+
+## materializeMelodyCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializemelodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializemelodycandidate)
+
+**When to use**　I want to verify a melody proposal and prepare a Core for review.
+
+**What you get**　Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Recheck the candidate and return a separate Core with only the scoped Notes inserted.
+
+~~~typescript
+materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest, candidate: MelodyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>
+~~~
+
+**Call** `await materializeMelodyCandidate(source, request, candidate, maxByteLength)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.mjs#L8)
+
+## MelodyCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodycandidate)
+
+**When to use**　I want to view the timing and pitch of a melody before applying it.
+
+**What you get**　Review proposed notes with clip-local ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+MelodyCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `requestId: string` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: readonly MelodyGeneratedNote[]` | — |
+
+**Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
+
+## MelodyGeneratedNote
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodygeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygeneratednote)
+
+**When to use**　I want to view the timing and pitch of a melody before applying it.
+
+**What you get**　Review proposed notes with clip-local ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+MelodyGeneratedNote
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | Clip-local Tick. |
+| `duration: number` | — |
+| `pitch: number` | — |
+| `velocity?: number` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
+
+## MelodyGenerationContext
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationcontext)
+
+**When to use**　I want the provider to see the source identity and allowed pitches.
+
+**What you get**　Receive the position, three allowed pitches, PPQ and source Core identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+MelodyGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `chordPitches: readonly number[]` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L18)
+
+## MelodyGenerationRequest
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodygenerationrequest)
+
+**When to use**　I want to indicate the clip, position and register of the melody.
+
+**What you get**　Pass a track, clip, bar, MIDI root pitch, optional velocity and protected ranges.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+MelodyGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `rootPitch: number` | — |
+| `velocity?: number` | — |
+| `protectedRanges?: readonly Readonly<{ startTick: number; endTick: number }>[]` | — |
+
+**Used by** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L8)
+
+## MelodyProvider
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyprovider)
+
+**When to use**　I want a custom provider to choose four notes within the bar.
+
+**What you get**　Return four indices of allowed pitches and the engine identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult | Promise<MelodyProviderResult>
+~~~
+
+**Used by** [generateMelody](generation.md#generatemelody)
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L35)
+
+## MelodyProviderResult
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#melodyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#melodyproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#melodyproviderresult)
+
+**When to use**　I want a custom provider to choose four notes within the bar.
+
+**What you get**　Return four indices of allowed pitches and the engine identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+MelodyProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | One index into chordPitches per beat. |
+
+[Declaration](../../../../../../sdk/typescript/src/melody-generation.ts#L28)
 
 ## projectOstfpMusicalSnapshot
 

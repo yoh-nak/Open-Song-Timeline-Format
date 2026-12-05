@@ -45,6 +45,7 @@ Track generation inputs, candidates and adoption
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
 | [generate_harmony](#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
+| [generate_melody](#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCancellationReply](#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -91,6 +92,14 @@ Track generation inputs, candidates and adoption
 | [inspect_generation_submission](#inspect_generation_submission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
+| [materialize_melody_candidate](#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
+| [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
+| [MelodyCoreOutput](#melodycoreoutput) | I want to access the generated result and the original Core | Receive the input, updated Core, inspection and verified candidate. |
+| [MelodyGeneratedNote](#melodygeneratednote) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
+| [MelodyGenerationContext](#melodygenerationcontext) | I want the provider to see the source identity and allowed pitches | Receive the position, three allowed pitches, PPQ and source Core identity. |
+| [MelodyGenerationRequest](#melodygenerationrequest) | I want to indicate the clip, position and register of the melody | Pass a track, clip, bar, MIDI root pitch, optional velocity and protected ranges. |
+| [MelodyProvider](#melodyprovider) | I want a custom provider to choose four notes within the bar | Return four indices of allowed pitches and the engine identity. |
+| [MelodyProviderResult](#melodyproviderresult) | I want a custom provider to choose four notes within the bar | Return four indices of allowed pitches and the engine identity. |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [read_draft_adoption](#read_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
@@ -915,6 +924,28 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 **Returns** `HarmonyCandidate`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L20)
+
+## generate_melody
+
+[JA](../../../../ja/sdk/reference/python/generation.md#generate_melody) · [ES](../../../../es/sdk/reference/python/generation.md#generate_melody) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_melody)
+
+**When to use**　I want to propose a bar of melody in an existing empty clip.
+
+**What you get**　Receive four quarter-note candidates from the chosen chord and register.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose four Notes within one existing empty melodic Clip.
+
+~~~python
+generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
+~~~
+
+**Call** `generate_melody(source, request, max_byte_length, provider)`
+
+**Returns** `MelodyCandidate`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2089,6 +2120,209 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 **Returns** `HarmonyCoreOutput`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.py#L24)
+
+## materialize_melody_candidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#materialize_melody_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_melody_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_melody_candidate)
+
+**When to use**　I want to verify a melody proposal and prepare a Core for review.
+
+**What you get**　Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Recheck the candidate and return a separate Core with only the scoped Notes inserted.
+
+~~~python
+materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate, max_byte_length: int) -> MelodyCoreOutput
+~~~
+
+**Call** `materialize_melody_candidate(source, request, candidate, max_byte_length)`
+
+**Returns** `MelodyCoreOutput`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L9)
+
+## MelodyCandidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodycandidate) · [ES](../../../../es/sdk/reference/python/generation.md#melodycandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodycandidate)
+
+**When to use**　I want to view the timing and pitch of a melody before applying it.
+
+**What you get**　Review proposed notes with clip-local ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `request_id: str` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: tuple[MelodyGeneratedNote, ...]` | — |
+
+**Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
+
+## MelodyCoreOutput
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodycoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#melodycoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodycoreoutput)
+
+**When to use**　I want to access the generated result and the original Core.
+
+**What you get**　Receive the input, updated Core, inspection and verified candidate.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyCoreOutput
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: MelodyCandidate` | — |
+
+**Used by** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75)
+
+## MelodyGeneratedNote
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodygeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#melodygeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygeneratednote)
+
+**When to use**　I want to view the timing and pitch of a melody before applying it.
+
+**What you get**　Review proposed notes with clip-local ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyGeneratedNote
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | Convert job identification information into a dictionary that is easily compatible with other materials. |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
+
+## MelodyGenerationContext
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#melodygenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygenerationcontext)
+
+**When to use**　I want the provider to see the source identity and allowed pitches.
+
+**What you get**　Receive the position, three allowed pitches, PPQ and source Core identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `chord_pitches: tuple[int, ...]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+
+## MelodyGenerationRequest
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#melodygenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodygenerationrequest)
+
+**When to use**　I want to indicate the clip, position and register of the melody.
+
+**What you get**　Pass a track, clip, bar, MIDI root pitch, optional velocity and protected ranges.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+
+## MelodyProvider
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodyprovider) · [ES](../../../../es/sdk/reference/python/generation.md#melodyprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodyprovider)
+
+**When to use**　I want a custom provider to choose four notes within the bar.
+
+**What you get**　Return four indices of allowed pitches and the engine identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
+~~~
+
+**Used by** [generate_melody](generation.md#generate_melody)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48)
+
+## MelodyProviderResult
+
+[JA](../../../../ja/sdk/reference/python/generation.md#melodyproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#melodyproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#melodyproviderresult)
+
+**When to use**　I want a custom provider to choose four notes within the bar.
+
+**What you get**　Return four indices of allowed pitches and the engine identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+MelodyProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42)
 
 ## MusicalSnapshotProjection
 

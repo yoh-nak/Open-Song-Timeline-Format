@@ -47,6 +47,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar fixed-major Harmony with an explicit tonic or dominant final degree. The same ending is checked for a caller's provider."),
     claim("offline-harmony-minor", "generative", "generate", "OSTF", ["6.0.0"],
       "org.ostf.sdk.offline-harmony-minor.v1", "Four-bar diatonic Harmony in a natural-minor key. A dominant ending uses minor degree v."),
+    claim("offline-melody", "generative", "generate", "OSTF", ["6.0.0"],
+      "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
     claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
       "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
     claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],

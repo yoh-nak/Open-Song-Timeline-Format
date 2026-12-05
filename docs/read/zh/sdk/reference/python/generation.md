@@ -46,6 +46,7 @@
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
 | [generate_harmony](#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
+| [generate_melody](#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -92,6 +93,14 @@
 | [inspect_generation_submission](#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
+| [materialize_melody_candidate](#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
+| [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
+| [MelodyCoreOutput](#melodycoreoutput) | 我想同时查看生成结果和原 Core | 获得输入、更新后的 Core、检查结果与已验证的候选。 |
+| [MelodyGeneratedNote](#melodygeneratednote) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
+| [MelodyGenerationContext](#melodygenerationcontext) | 我想让生成器读取源身份和允许的音高 | 获得位置、三个允许的音高、PPQ 和源 Core 身份。 |
+| [MelodyGenerationRequest](#melodygenerationrequest) | 我想指定旋律的片段、位置和音区 | 传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。 |
+| [MelodyProvider](#melodyprovider) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
+| [MelodyProviderResult](#melodyproviderresult) | 我想让自定义生成器选择小节中的四个音符 | 返回四个允许的音高索引和生成器身份。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [read_draft_adoption](#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -916,6 +925,28 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 **返回值** `HarmonyCandidate`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L20)
+
+## generate_melody
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_melody) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_melody) · [ES](../../../../es/sdk/reference/python/generation.md#generate_melody)
+
+**使用场景**　我想在已有空片段中生成一小节旋律候选。
+
+**可以获得什么**　按所选和弦与音区返回四个四分音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在一个现有空旋律片段中提出四个音符。
+
+~~~python
+generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
+~~~
+
+**调用方式** `generate_melody(source, request, max_byte_length, provider)`
+
+**返回值** `MelodyCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L8)
 
 ## GenerationCancellationReply
 
@@ -2090,6 +2121,209 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 **返回值** `HarmonyCoreOutput`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L24)
+
+## materialize_melody_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_melody_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_melody_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_melody_candidate)
+
+**使用场景**　我想验证旋律候选并生成可审查的 Core。
+
+**可以获得什么**　核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+重新核对候选，返回只插入选定范围音符的独立 Core。
+
+~~~python
+materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate, max_byte_length: int) -> MelodyCoreOutput
+~~~
+
+**调用方式** `materialize_melody_candidate(source, request, candidate, max_byte_length)`
+
+**返回值** `MelodyCoreOutput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L9)
+
+## MelodyCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodycandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#melodycandidate) · [ES](../../../../es/sdk/reference/python/generation.md#melodycandidate)
+
+**使用场景**　我想在应用旋律之前查看音符位置与音高。
+
+**可以获得什么**　查看采用片段内 Tick 和 MIDI 音高的音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `request_id: str` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: tuple[MelodyGeneratedNote, ...]` | — |
+
+**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
+
+## MelodyCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodycoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#melodycoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#melodycoreoutput)
+
+**使用场景**　我想同时查看生成结果和原 Core。
+
+**可以获得什么**　获得输入、更新后的 Core、检查结果与已验证的候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyCoreOutput
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: MelodyCandidate` | — |
+
+**使用的** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75)
+
+## MelodyGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#melodygeneratednote)
+
+**使用场景**　我想在应用旋律之前查看音符位置与音高。
+
+**可以获得什么**　查看采用片段内 Tick 和 MIDI 音高的音符候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyGeneratedNote
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
+
+## MelodyGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#melodygenerationcontext)
+
+**使用场景**　我想让生成器读取源身份和允许的音高。
+
+**可以获得什么**　获得位置、三个允许的音高、PPQ 和源 Core 身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `chord_pitches: tuple[int, ...]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+
+## MelodyGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodygenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#melodygenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#melodygenerationrequest)
+
+**使用场景**　我想指定旋律的片段、位置和音区。
+
+**可以获得什么**　传入轨道、片段、小节、MIDI 根音、可选力度和保护范围。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+
+## MelodyProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodyprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#melodyprovider) · [ES](../../../../es/sdk/reference/python/generation.md#melodyprovider)
+
+**使用场景**　我想让自定义生成器选择小节中的四个音符。
+
+**可以获得什么**　返回四个允许的音高索引和生成器身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
+~~~
+
+**使用的** [generate_melody](generation.md#generate_melody)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48)
+
+## MelodyProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#melodyproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#melodyproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#melodyproviderresult)
+
+**使用场景**　我想让自定义生成器选择小节中的四个音符。
+
+**可以获得什么**　返回四个允许的音高索引和生成器身份。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+MelodyProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42)
 
 ## MusicalSnapshotProjection
 

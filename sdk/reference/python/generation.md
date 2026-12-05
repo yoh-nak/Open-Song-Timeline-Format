@@ -41,6 +41,7 @@
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
 | [generate_harmony](#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
+| [generate_melody](#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -87,6 +88,14 @@
 | [inspect_generation_submission](#inspect_generation_submission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
+| [materialize_melody_candidate](#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
+| [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
+| [MelodyCoreOutput](#melodycoreoutput) | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。 |
+| [MelodyGeneratedNote](#melodygeneratednote) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
+| [MelodyGenerationContext](#melodygenerationcontext) | Providerに元バイトと使える音高を示したい | 位置と許可された3音、PPQ、元Coreの識別が渡る。 |
+| [MelodyGenerationRequest](#melodygenerationrequest) | メロディーを入れるクリップ、位置、音域を指定したい | トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。 |
+| [MelodyProvider](#melodyprovider) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
+| [MelodyProviderResult](#melodyproviderresult) | 独自の生成器で小節内の4音を選びたい | 許可された音高のインデックス4件と生成器の識別を返す。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [read_draft_adoption](#read_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
@@ -845,6 +854,26 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 **戻り値 / Returns** `HarmonyCandidate`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L217) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L20)
+
+## generate_melody
+
+**使う場面 / When to use**　既存の空のクリップに1小節分のメロディーを提案したい。
+
+**得られるもの / Outcome**　指定したコードと音域から四分音符4つの候補を受け取る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Propose four Notes within one existing empty melodic Clip.
+
+~~~python
+generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
+~~~
+
+**呼び出し方 / Call** `generate_melody(source, request, max_byte_length, provider)`
+
+**戻り値 / Returns** `MelodyCandidate`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L8)
 
 ## GenerationCancellationReply
 
@@ -1927,6 +1956,193 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 **戻り値 / Returns** `HarmonyCoreOutput`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L227) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L24)
+
+## materialize_melody_candidate
+
+**使う場面 / When to use**　メロディーの候補を照合して確認用のCoreを作りたい。
+
+**得られるもの / Outcome**　元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Recheck the candidate and return a separate Core with only the scoped Notes inserted.
+
+~~~python
+materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, candidate: MelodyCandidate, max_byte_length: int) -> MelodyCoreOutput
+~~~
+
+**呼び出し方 / Call** `materialize_melody_candidate(source, request, candidate, max_byte_length)`
+
+**戻り値 / Returns** `MelodyCoreOutput`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L9)
+
+## MelodyCandidate
+
+**使う場面 / When to use**　適用する前にメロディーの位置と音高を確認したい。
+
+**得られるもの / Outcome**　クリップ内TickとMIDI音高のノート候補を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyCandidate
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `request_id: str` | — |
+| `context: MelodyGenerationContext` | — |
+| `provider: MelodyProviderResult` | — |
+| `notes: tuple[MelodyGeneratedNote, ...]` | — |
+
+**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L67)
+
+## MelodyCoreOutput
+
+**使う場面 / When to use**　メロディー適用結果と元Coreを両方参照したい。
+
+**得られるもの / Outcome**　入力、変更後のCore、読込結果と検証済み候補を得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyCoreOutput
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: MelodyCandidate` | — |
+
+**この型を使う操作 / Used by** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L75)
+
+## MelodyGeneratedNote
+
+**使う場面 / When to use**　適用する前にメロディーの位置と音高を確認したい。
+
+**得られるもの / Outcome**　クリップ内TickとMIDI音高のノート候補を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyGeneratedNote
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `pitch: int` | — |
+| `velocity: int \| None` | — |
+| `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
+
+## MelodyGenerationContext
+
+**使う場面 / When to use**　Providerに元バイトと使える音高を示したい。
+
+**得られるもの / Outcome**　位置と許可された3音、PPQ、元Coreの識別が渡る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `chord_pitches: tuple[int, ...]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+
+## MelodyGenerationRequest
+
+**使う場面 / When to use**　メロディーを入れるクリップ、位置、音域を指定したい。
+
+**得られるもの / Outcome**　トラック、クリップ、小節、MIDIのルート音と任意のベロシティー・保護範囲を渡す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+
+## MelodyProvider
+
+**使う場面 / When to use**　独自の生成器で小節内の4音を選びたい。
+
+**得られるもの / Outcome**　許可された音高のインデックス4件と生成器の識別を返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
+~~~
+
+**この型を使う操作 / Used by** [generate_melody](generation.md#generate_melody)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L48)
+
+## MelodyProviderResult
+
+**使う場面 / When to use**　独自の生成器で小節内の4音を選びたい。
+
+**得られるもの / Outcome**　許可された音高のインデックス4件と生成器の識別を返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+MelodyProviderResult
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L42)
 
 ## MusicalSnapshotProjection
 

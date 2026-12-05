@@ -1,0 +1,9 @@
+{
+  "score": "examples/sdk/melody-clip.ostf",
+  "request": {"id": "motif", "trackId": "lead", "clipId": "lead-clip", "startTick": 3840, "rootPitch": 60},
+  "clipStarts": [480, 1440, 2400, 3360],
+  "sourceStarts": [3840, 4800, 5760, 6720],
+  "pitches": [60, 64, 67, 64],
+  "provider": {"engineId": "org.example.melody", "engineVersion": "1", "pitchIndices": [2, 1, 0, 2]},
+  "providerPitches": [67, 64, 60, 67]
+}

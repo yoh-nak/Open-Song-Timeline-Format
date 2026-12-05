@@ -85,6 +85,16 @@ flowchart LR
 
 Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyecto con enrutamiento](../../../../examples/sdk/harmony-routing.ostfp).
 
+<a id="generate-a-melody-in-an-existing-clip"></a>
+
+## Generar una melodía en un clip existente
+
+Pasa a `generateMelody` o `generate_melody` los bytes Core 6.0, los ID de la pista melódica y del clip vacío, el Source Tick de inicio, una altura MIDI fundamental y un límite de bytes. Una tríada estructurada debe cubrir todo el compás de 4/4. El proveedor interno elige fundamental, tercera, quinta y tercera en negras. Un proveedor propio escoge cuatro índices de `chordPitches`.
+
+`materializeMelodyCandidate` o `materialize_melody_candidate` vuelve a comprobar la fuente exacta, clip, candidato y rangos protegidos. Solo agrega notas al arreglo `notes` seleccionado y devuelve un Core separado. Una fuente antigua devuelve `SDK.STALE_ARTIFACT`. Un clip ocupado o fuera del alcance devuelve `SDK.UNSUPPORTED_FORMAT`. Los ejemplos vuelven a leer las notas en Source Tick.
+
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Coordenadas del clip y del Core](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-melody-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

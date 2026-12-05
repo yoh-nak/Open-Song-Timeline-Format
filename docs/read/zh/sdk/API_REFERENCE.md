@@ -85,6 +85,16 @@ flowchart LR
 
 运行任一示例时加入 `--existing-project` 即可使用[带路由的工程](../../../../examples/sdk/harmony-routing.ostfp)。
 
+<a id="generate-a-melody-in-an-existing-clip"></a>
+
+## 在现有片段中生成旋律
+
+向 `generateMelody` 或 `generate_melody` 传入 Core 6.0 字节、旋律轨与空片段 ID、小节起点的 Source Tick、MIDI 根音和字节上限。一个结构化三和弦须覆盖完整的 4/4 小节。内置生成器按四分音符依次排列根音、三音、五音、三音。自定义生成器从 `chordPitches` 选择四个索引。
+
+`materializeMelodyCandidate` 或 `materialize_melody_candidate` 再次核对精确输入、片段、候选与保护范围，仅向选中片段的 `notes` 追加四个音符并返回独立 Core。原数据过期会返回 `SDK.STALE_ARTIFACT`。片段被占用或需要额外审查时会返回 `SDK.UNSUPPORTED_FORMAT`。示例以 Source Tick 重读音符。
+
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [片段与 Core 的时间坐标](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-melody-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

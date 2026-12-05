@@ -8,15 +8,19 @@ import unittest
 installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
 sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__).resolve().parents[1] / "src"))
 
-from ostf_sdk import (ArtifactIdentity, HarmonyGenerationRequest, HarmonyProviderResult, OstfpLimits, SdkError,
-                      describe_capabilities, generate_harmony, inspect_implementation_profile,
-                      materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
+from ostf_sdk import (ArtifactIdentity, HarmonyGenerationRequest, HarmonyProviderResult, MelodyGenerationRequest,
+                      MelodyProviderResult, OstfpLimits, SdkError, describe_capabilities, generate_harmony,
+                      generate_melody, inspect_implementation_profile, materialize_harmony_candidate,
+                      materialize_melody_candidate, materialize_ostfp_harmony_candidate, open_project,
+                      package_score, read_core_note_window)
 
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = json.loads((ROOT / "sdk/fixtures/harmony-generation.json").read_bytes())
 SOURCE = (ROOT / FIXTURE["score"]).read_bytes()
 CAP = 65536
+MELODY = json.loads((ROOT / "sdk/fixtures/melody-generation.json").read_bytes())
+MELODY_SOURCE = (ROOT / MELODY["score"]).read_bytes()
 
 
 def request_for(config):
@@ -224,6 +228,85 @@ class HarmonyGenerationTests(unittest.TestCase):
         del core["song"]["key"]
         core["timeline"]["meterChanges"][0]["numerator"] = 3
         self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
+
+
+class MelodyGenerationTests(unittest.TestCase):
+    def setUp(self):
+        values = MELODY["request"]
+        self.request = MelodyGenerationRequest(values["id"], values["trackId"], values["clipId"], values["startTick"],
+                                               values["rootPitch"])
+
+    def test_offline_melody_preserves_all_bytes_outside_the_notes(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(row for row in profile["claims"] if row["id"] == "offline-melody")
+        self.assertEqual(claim["actions"], ("generate",))
+        candidate = generate_melody(MELODY_SOURCE, self.request, CAP)
+        self.assertEqual([note.start for note in candidate.notes], MELODY["clipStarts"])
+        self.assertEqual([note.pitch for note in candidate.notes], MELODY["pitches"])
+        fields = [note.as_dict() for note in candidate.notes]
+        self.assertTrue(all("velocity" not in note and note["duration"] == 960 for note in fields))
+        result = materialize_melody_candidate(MELODY_SOURCE, self.request, candidate, CAP)
+        expected = MELODY_SOURCE.replace(b'"notes": []',
+                                         b'"notes": ' + json.dumps(fields, separators=(",", ":")).encode())
+        self.assertEqual(result.output.copy_bytes(), expected)
+        self.assertEqual(result.original.copy_bytes(), MELODY_SOURCE)
+        windows = read_core_note_window(expected, 3840, 7680, CAP, 100, track_id=self.request.track_id,
+                                        clip_id=self.request.clip_id)
+        self.assertEqual([note.start_tick for note in windows], MELODY["sourceStarts"])
+        self.assertEqual([note.pitch for note in windows], MELODY["pitches"])
+        with self.assertRaises(SdkError) as replay:
+            materialize_melody_candidate(expected, self.request, candidate, CAP)
+        self.assertEqual(replay.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+
+        def provider(context):
+            self.assertEqual(context.chord_pitches, (60, 64, 67))
+            self.assertEqual(context.clip_start_tick, 3360)
+            values = MELODY["provider"]
+            return MelodyProviderResult(values["engineId"], values["engineVersion"], tuple(values["pitchIndices"]))
+
+        request = replace(self.request, velocity=75)
+        supplied = generate_melody(MELODY_SOURCE, request, CAP, provider)
+        self.assertEqual([note.pitch for note in supplied.notes], MELODY["providerPitches"])
+        self.assertTrue(all(note.velocity == 75 for note in supplied.notes))
+        materialize_melody_candidate(MELODY_SOURCE, request, supplied, CAP)
+
+    def test_checks_identities_and_scope_with_a_later_clip(self):
+        candidate = generate_melody(MELODY_SOURCE, self.request, CAP)
+        with self.assertRaises(SdkError) as stale:
+            materialize_melody_candidate(MELODY_SOURCE + b" ", self.request, candidate, CAP)
+        self.assertEqual(stale.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        altered = replace(candidate, notes=(replace(candidate.notes[0], pitch=62), *candidate.notes[1:]))
+        with self.assertRaises(SdkError) as bad:
+            materialize_melody_candidate(MELODY_SOURCE, self.request, altered, CAP)
+        self.assertEqual(bad.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
+        for request, code in (
+            (replace(self.request, root_pitch=61), "SDK.INVALID_ARGUMENT"),
+            (replace(self.request, protected_ranges=((7679, 7680),)), "SDK.UNSUPPORTED_FORMAT"),
+        ):
+            with self.subTest(request=request), self.assertRaises(SdkError) as error:
+                generate_melody(MELODY_SOURCE, request, CAP)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        generate_melody(MELODY_SOURCE, replace(self.request, protected_ranges=((7680, 7681),)), CAP)
+        core = json.loads(MELODY_SOURCE)
+        core["tracks"].reverse()
+        clips = core["tracks"][1]["clips"]
+        clips[0]["duration"] = 4320
+        clips.insert(0, dict(id="earlier", start=0, duration=960, notes=[]))
+        source = json.dumps(core).encode()
+        candidate = generate_melody(source, self.request, CAP)
+        out = materialize_melody_candidate(source, self.request, candidate, CAP)
+        clips[1]["notes"] = [note.as_dict() for note in candidate.notes]
+        self.assertEqual(json.loads(out.output.copy_bytes()), core)
+        clips[1]["notes"] = []
+        clips[0] = dict(id="overlap", start=3840, duration=960,
+                        notes=[dict(id="overlap-note", start=0, duration=100, pitch=58)])
+        with self.assertRaises(SdkError) as occupied:
+            generate_melody(json.dumps(core).encode(), self.request, CAP)
+        self.assertEqual(occupied.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
+        clips[0]["notes"][0]["enabled"] = False
+        with self.assertRaises(SdkError) as disabled:
+            generate_melody(json.dumps(core).encode(), self.request, CAP)
+        self.assertEqual(disabled.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
 
 if __name__ == "__main__":

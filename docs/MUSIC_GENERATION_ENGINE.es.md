@@ -82,7 +82,7 @@ El escritor añadiría cuatro notas solo al arreglo `notes` del clip. Conserva l
 
 Reutiliza la lectura por intervalos y el editor JSON que conserva los bytes. El verificador de notas de Generation en borrador ya comprueba pista y límites temporales en paquetes. La versión local añade una selección de clip y limita la operación a agregar notas. El esquema publicado sigue intacto. Coste medio para las dos bibliotecas y sus pruebas compartidas.
 
-Un resultado escrito a mano pasó el Validator de Core y los lectores de notas de ambos SDK. Esto verifica los tiempos y la representación. La API de melodía sigue en diseño. [Core de ejemplo](../examples/sdk/melody-clip.ostf)
+El resultado escrito a mano pasó el Validator de Core y los lectores de notas de ambos SDK. La API acotada ya está disponible en TypeScript/JavaScript y Python. Genera y verifica las mismas posiciones antes de devolver un Core separado. [Core de ejemplo](../examples/sdk/melody-clip.ostf)
 
 ## Propuesta para la vista general
 

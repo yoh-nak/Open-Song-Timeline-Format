@@ -82,7 +82,7 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 复用 Core 的音符范围读取及保留字节的 JSON 编辑。Generation 草案的范围验证已可检查项目候选的轨道与时间边界。本地初版增加片段选择，将操作限定为追加音符。沿用已发布的模式，两个绑定及共享测试的成本为中等。
 
-手工编写的输出已通过 Core Validator 和两个 SDK 的音符读取。这验证了保存结构与时间映射。旋律 API 仍处于设计阶段。 [Core 示例](../examples/sdk/melody-clip.ostf)
+手工编写的输出已通过 Core Validator 和两个 SDK 的音符读取。有限范围内的旋律 API 已在 TypeScript/JavaScript 和 Python 实现。它生成并再次验证相同的音符位置，再返回独立 Core。 [Core 示例](../examples/sdk/melody-clip.ostf)
 
 ## 概览展示建议
 

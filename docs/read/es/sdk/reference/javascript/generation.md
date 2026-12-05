@@ -33,6 +33,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | Enviar una solicitud de Generation Exchange aprobada mediante una conexión de IA compartida. | Crear un adaptador que envíe un Submit fijo y compruebe el estado y la cancelación de la misma solicitud. |
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Averigua por qué no se puede reemitir el informe del candidato de sustitución. | Distingue en el cliente los errores que impidieron la reemisión. |
 | [generateHarmony](#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
+| [generateMelody](#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [initializeDraftAdoption](#initializedraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
@@ -50,6 +51,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
+| [materializeMelodyCandidate](#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [readDraftAdoption](#readdraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recuperar la respuesta perdida después de que el proveedor aceptara la solicitud de generación. | Leer el trabajo guardado que coincide con el solicitante autenticado y los bytes exactos de Submit para recuperar la respuesta sin iniciar otro trabajo. |
@@ -477,6 +479,26 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 [Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L223) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L16)
 
+## generateMelody
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#generatemelody) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generatemelody) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generatemelody)
+
+**Cuándo usarla**　Quiero proponer un compás de melodía en un clip vacío existente.
+
+**Qué se obtiene**　Recibe cuatro negras a partir del acorde y registro elegidos.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone cuatro notas en un clip melódico vacío existente.
+
+~~~js
+await generateMelody(source, request, maxByteLength, provider)
+~~~
+
+**Devuelve** `Promise<MelodyCandidate>`
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L215) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L7)
+
 ## GenerationSubmissionLedger
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#generationsubmissionledger) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generationsubmissionledger) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generationsubmissionledger)
@@ -828,6 +850,26 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
 [Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L233) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L21)
+
+## materializeMelodyCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#materializemelodycandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#materializemelodycandidate) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#materializemelodycandidate)
+
+**Cuándo usarla**　Quiero verificar una melodía y preparar un Core para revisión.
+
+**Qué se obtiene**　Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Vuelve a comprobar el candidato y devuelve un Core con las notas añadidas en el ámbito seleccionado.
+
+~~~js
+await materializeMelodyCandidate(source, request, candidate, maxByteLength)
+~~~
+
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
+
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L224) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L8)
 
 ## projectOstfpMusicalSnapshot
 

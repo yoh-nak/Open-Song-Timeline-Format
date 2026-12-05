@@ -85,6 +85,16 @@ flowchart LR
 
 どちらの実行例でも `--existing-project` を指定すると、[ルーティング付きのサンプル](../../../../examples/sdk/harmony-routing.ostfp)を使います。
 
+<a id="generate-a-melody-in-an-existing-clip"></a>
+
+## 既存クリップにメロディーを生成する
+
+`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。4/4の小節全体を構成音付きの三和音1つが覆う必要があります。内蔵Providerはルート・第3音・第5音・第3音を四分音符で配置します。別のProviderは `chordPitches` から4つのインデックスを選びます。
+
+`materializeMelodyCandidate` または `materialize_melody_candidate` は、元バイト、対象クリップ、候補、保護範囲を再確認し、選択した `notes` だけに4ノートを追加したCoreを返します。元のCoreが変わっていれば `SDK.STALE_ARTIFACT`、クリップが空でない場合や別途確認の必要がある場合は `SDK.UNSUPPORTED_FORMAT` です。実行例は追加したノートをSource Tickで読み直します。
+
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [クリップ内と曲全体の位置関係](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

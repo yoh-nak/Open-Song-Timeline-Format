@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存クリップに1小節のメロディーを作る
+
+developの171369baから、TypeScript／JavaScriptとPythonに1小節分のメロディーを生成・照合するAPIを追加した。例は指定コードからMIDI 60・64・67・64を作り、クリップ内の位置へ書き込む。両SDKの出力Coreは1,401バイトで完全一致し、Validatorは診断0件。別のProvider、保護範囲、古い原本、音高の改変、別クリップの重なるノート、後方のトラック・クリップ、未指定ベロシティーの省略を確認した。WindowsのJavaScript 103件とPython 90件、最終修正後の対象試験は両言語で各8件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+この工程は単体Coreで検証した。次は独立Portable DSPで、プラグイン等から使う先読みリミッターの遅延と終了時の排出方法を確認する。正式リリースは保留。
+
 ## 既存クリップにメロディーを生成する設計を検証する
 
 developの300f434aから、既存のメロディークリップへ一小節分のノートを追加する設計案を4言語で記録した。手作業のCore出力で、クリップ開始3360からの相対位置480・1440・2400・3360が、Source Tick 3840・4800・5760・6720として両SDKで読めることを確認した。Validatorは元と出力を診断0件で読み、伴奏トラックは保持された。SDKの生成APIは次の工程で実装する。正式リリースは保留。 [ファイルの配置と生成案](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [入力Core](../examples/sdk/melody-clip.ostf)
