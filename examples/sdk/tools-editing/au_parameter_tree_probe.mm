@@ -230,6 +230,8 @@ struct OfflineRender {
     AURenderBlock render;
     AUParameterTree* tree;
     Float64 sample_time = 0;
+    // Preserve the scheduled interval across adjacent calls on the offline owner thread.
+    Float64 reserved_ramp_end = 0;
 
     void publish_samples(AUAudioFrameCount frames = signal.size()) {
         std::array<float, timed_frames> output{};
@@ -280,6 +282,7 @@ void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istrings
         auto& point = points[index];
         if (!(input >> point.offset) || (ramps && !(input >> point.duration)) || !(input >> point.value) ||
             point.offset >= timed_frames || (ramps && (point.duration == 0 || point.duration > timed_frames)) ||
+            renderer.sample_time + point.offset < renderer.reserved_ramp_end ||
             (index > 0 && points[index - 1].offset >= point.offset) ||
             (index > 0 && point.offset < points[index - 1].offset + points[index - 1].duration) ||
             !std::isfinite(point.value) || point.value < 0 || point.value > 100) {
@@ -296,6 +299,10 @@ void render_parameters(AUAudioUnit* unit, OfflineRender& renderer, std::istrings
     for (std::size_t index = 0; index < count; ++index) {
         const auto& point = points[index];
         schedule(AUEventSampleTimeImmediate + point.offset, point.duration, address, point.value);
+    }
+    if (ramps) {
+        const auto& last = points[count - 1];
+        renderer.reserved_ramp_end = renderer.sample_time + last.offset + last.duration;
     }
     renderer.publish_samples(timed_frames);
 }

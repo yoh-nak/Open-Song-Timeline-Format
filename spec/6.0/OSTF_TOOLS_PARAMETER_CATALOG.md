@@ -86,6 +86,8 @@ The input uses the same IDs, revisions, `before`, `unit` and `blockId` as the st
 
 For example, a 512-frame block can start a ramp at frame 508 to 25 percent with duration 8, reaching the target in the following block. The AUv3 fixture rechecks the grant after confirmation and consumes the block on dispatch. This offline render leaves saved automation and the Undo stack untouched. Existing step points keep their two-field shape. This draft adds a runtime operation without changing the published file format. [Reference fixture](../../examples/sdk/tools-editing/check_au_parameter_tree.py)
 
+The AUv3 reference adapter reserves the interval through the scheduled end when a ramp extends into a following block. It refuses new scheduled steps or ramps on that parameter before the end, including when they come from another request. A new event at the end is eligible. The adapter checks the whole batch before native scheduling. The SDK's single-request validation does not track the adapter's render position or pending events.
+
 ## Editing a persisted device step point
 
 The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

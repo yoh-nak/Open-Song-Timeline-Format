@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 前のブロックから続くランプの途中に新しい操作を予約しない
+
+developのf5d00d3eから、AUv3参照アダプターがランプの終了位置を保持し、次のブロックで終了より前に始まるステップとランプを拒否するようにした。Windowsの模擬処理では両方を拒否し、終了位置と同じフレームから始まるランプだけを予約して、1024サンプルを照合した。次は `tools-au-reference` の実AUv3結果を確認し、外部ツールに提示できる時間指定操作の情報を調べる。 [草案の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
 ## 確認中に取り消したランプ権限でレンダーを開始しない
 
-developの5ab84e84から、ホストの確認中にランプの権限を取り消すケースを追加した。Windowsの模擬処理では、要求が拒否されてレンダーが始まらず、権限を戻して改めて承認した場合だけ、3種類のカーブそれぞれで1回だけレンダーされた。次は `tools-au-reference` でこのケースを検証し、次ブロックへ続くランプがある場合の新しい提案の扱いを確認する。
+developの5ab84e84から、ホストの確認中にランプの権限を取り消すケースを追加した。Windowsの模擬処理とmacOSの実AUv3試験で、要求が拒否されてレンダーが始まらず、権限を戻して改めて承認した場合だけ、3種類のカーブそれぞれで1回だけレンダーされた。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569976619/job/145830331465)
 
 ## 共通提案でオフラインの線形ランプを許可する
 

@@ -119,6 +119,8 @@ def check(probe):
     for tempo_tick in (None, 512, 510):
         with running_instances(probe) as fresh:
             check_native_ramp(fresh, tempo_tick=tempo_tick)
+    with running_instances(probe) as fresh:
+        check_native_ramp_reservation(fresh)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
@@ -396,6 +398,21 @@ def check_native_ramp(instances, *, tempo_tick=None):
     assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
     end = final.offset + final.duration
     print(f"AUv3 common OSTFP linear ramp: {len(ramps)} segment(s), frames {initial.offset} to {end}, matched all 1024 samples.")
+
+
+def check_native_ramp_reservation(instances):
+    target = instances["mix"]
+    source = SOURCE_PCM * 128
+    first = render_negotiated_ramps(instances, 0, [SavedGainRamp(508, 8, 75, 25)])
+    first_gains = [0.75] * 508 + [0.75, 0.6875, 0.625, 0.5625]
+    assert first == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, first_gains, strict=True)]}
+    assert target._send("render-ramps", f"{LEAD} 1 0 4 100") == {"status": "invalid-ramp"}
+    assert target._send("render-steps", f"{LEAD} 1 3 100") == {"status": "invalid-step"}
+    second = render_negotiated_ramps(instances, 512, [SavedGainRamp(516, 4, 25, 50)])
+    second_gains = [0.5, 0.4375, 0.375, 0.3125, 0.25, 0.3125, 0.375, 0.4375] + [0.5] * 504
+    assert second == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, second_gains, strict=True)]}
+    assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
+    print("AUv3 ramp reservation: rejected an overlapping ramp and step, accepted a ramp at the prior endpoint, matched all 1024 samples.")
 
 
 def render_negotiated_ramps(instances, block_start, ramps):
