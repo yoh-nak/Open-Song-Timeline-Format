@@ -37,6 +37,9 @@ public:
         checked(AudioComponentInstanceNew(component, &unit_), "instantiate mixer");
         try {
             select_volume();
+            // Establish a known fixture value before comparing the original and restored instances.
+            set(1.0F);
+            if (read() != 1.0F) throw std::runtime_error("mixer did not accept the fixture volume");
         } catch (...) {
             AudioComponentInstanceDispose(unit_);
             throw;
