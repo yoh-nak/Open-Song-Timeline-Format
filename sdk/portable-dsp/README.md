@@ -3083,3 +3083,16 @@ The API is a source preview. Build the library with the consumer's compiler and 
 Copy this complete directory to build from source in another project. The core build and installed core package require no OSTF files or plugin SDK. This preview includes gain, a stateful fixed delay and an independent C++ example. Build the optional CLAP example separately. VST3 and AU adapters remain on the roadmap.
 
 The code and example use the MIT license. Keep the license notice when distributing the library or its source. [License](LICENSE)
+
+<a name="streaming-dc-block"></a>
+
+## Remove DC from a live stream
+
+Call `design_first_order_high_pass(sample_rate_hz, cutoff_hz)` outside the audio callback. Pass its `BiquadCoefficients` to `Biquad::prepare` at the same sample rate. The design places a zero at DC, has a −3 dB cutoff and passes Nyquist at unity gain. Supply a positive cutoff below Nyquist. The function returns an empty optional for invalid frequencies or when the pole rounds to the unit circle. Keep one prepared Biquad per stream and process successive blocks in order. The response starts from zero history. For PCM16 WAV with a complete file available, the existing mean-removal tool estimates one offset from the whole file.
+
+Run `portable_dsp_dc_block` from the installed-library example build to process two constant input channels at 48 kHz with a 20 Hz cutoff. The example compares blocks of 257 and 1024 frames. [C++ API](include/portable_dsp/biquad.hpp) · [Standalone example](examples/standalone/remove_dc.cpp)
+
+| Channel | Constant input | Measured last sample after 100 ms |
+| --- | ---: | ---: |
+| Left | +0.25 | +8.72965757 × 10⁻⁷ |
+| Right | −0.125 | −4.36482878 × 10⁻⁷ |

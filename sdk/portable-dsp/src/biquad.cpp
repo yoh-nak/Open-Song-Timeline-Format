@@ -9,6 +9,26 @@
 
 namespace portable_dsp {
 
+std::optional<BiquadCoefficients> design_first_order_high_pass(
+    double sample_rate_hz, double cutoff_hz) noexcept {
+    if (!std::isfinite(sample_rate_hz) || !std::isfinite(cutoff_hz) ||
+        sample_rate_hz <= 0 || cutoff_hz <= 0) {
+        return std::nullopt;
+    }
+    const double ratio = cutoff_hz / sample_rate_hz;
+    if (!(ratio < 0.5)) {
+        return std::nullopt;
+    }
+    constexpr double pi = 3.14159265358979323846;
+    const double pole = 2 / (1 + std::tan(pi * ratio)) - 1;
+    if (!(std::abs(pole) < 1)) {
+        return std::nullopt;
+    }
+    // Normalize using the representable pole, especially close to Nyquist.
+    const double gain = (1 + pole) / 2;
+    return BiquadCoefficients{gain, -gain, 0, -pole, 0};
+}
+
 bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
     const auto magnitude = std::abs(coefficients.a1);
     const auto a2 = coefficients.a2;

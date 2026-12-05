@@ -3191,3 +3191,11 @@ La API se ofrece como versión preliminar del código fuente. Compile la bibliot
 Copie este directorio completo para compilar desde el código fuente en otro proyecto. La compilación y el paquete instalado del núcleo funcionan sin archivos OSTF ni SDK de plugins. La versión preliminar incluye ganancia, un retardo fijo con estado y un ejemplo independiente en C++. Compile por separado el ejemplo opcional de CLAP. Los adaptadores VST3 y AU siguen en la hoja de ruta.
 
 El código y el ejemplo usan la licencia MIT. Incluya el aviso de licencia al distribuir la biblioteca o su código fuente. [License](../../../../../sdk/portable-dsp/LICENSE)
+
+<a name="streaming-dc-block"></a>
+
+## Quitar la componente continua en una señal en directo
+
+Obtén los coeficientes con `design_first_order_high_pass`. El corte está a −3 dB y la ganancia en continua es cero. Prepara un `Biquad` a la misma frecuencia de muestreo y reutilízalo entre bloques. El corte debe estar por encima de 0 y por debajo de Nyquist. Si el diseño es inválido o inestable tras el redondeo, el resultado es un `optional` vacío. El ejemplo usa una entrada estéreo constante a 48 kHz con corte a 20 Hz. La herramienta WAV también permite estimar una media para todo el archivo. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
+
+Tras 100 ms se midieron aproximadamente +8,73 × 10⁻⁷ y −4,36 × 10⁻⁷. Los bloques de 257 y 1024 cuadros produjeron muestras idénticas.

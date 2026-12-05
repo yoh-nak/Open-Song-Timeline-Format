@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ストリーミング音声のDC成分を抑える
+
+developの73939c58から、既存のBiquadで使える一次ハイパスの係数設計を独立C++ APIに追加した。WindowsのClang 23.1.6でネイティブ試験14件と、インストール済みライブラリを使う例が通過。48 kHz、カットオフ20 Hzで一定のステレオ入力を処理し、100 ms後の左右は約8.73×10⁻⁷と−4.36×10⁻⁷だった。257と1024フレームの処理単位で全サンプルが一致した。仕様上のDSPグラフには変更を加えていない。ほかのツールチェーンでの確認は今後の工程。正式リリースは保留。 [C++の使用例](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)
+
+次は係数設計をC ABIの追加関数で公開し、既存のBiquad処理でそのまま利用できることを確認する。
+
 ## 3/4のHarmonyを独立Portable DSPで試聴する
 
 developの0b27a57eから、3/4の第2小節の途中で120 BPMから90 BPMに変わる試聴例を追加した。Windowsで試聴例の試験4件が通過。48 kHzで開始フレーム0・72000・156000・252000を確認し、インストール済みのC ABIで348000フレームのPCM16ステレオWAVを生成した。257と4096フレームの処理単位で全バイトが一致した。他環境での試聴は未確認。正式リリースは保留。 [WAVの再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)

@@ -4,6 +4,7 @@
 #include <portable_dsp/process_spec.hpp>
 
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 namespace portable_dsp {
@@ -17,6 +18,12 @@ struct BiquadCoefficients {
     double a1;
     double a2;
 };
+
+// Designs a first-order high-pass with a -3 dB cutoff and unity gain at
+// Nyquist. Use the same sample rate when preparing Biquad. Returns no
+// coefficients for invalid frequencies or poles rounded to the unit circle.
+std::optional<BiquadCoefficients> design_first_order_high_pass(
+    double sample_rate_hz, double cutoff_hz) noexcept;
 
 class Biquad final {
 public:

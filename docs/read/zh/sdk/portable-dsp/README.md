@@ -3191,3 +3191,11 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 复制整个目录即可在其他项目中从源码构建。核心库的构建与安装包不依赖 OSTF 文件或插件 SDK。预览版包含增益、有状态的固定延迟和独立的 C++ 示例。可选的 CLAP 示例需单独构建。VST3 和 AU 适配器仍在开发计划中。
 
 代码和示例使用 MIT 许可证。分发库或源码时，请保留许可证声明。 [License](../../../../../sdk/portable-dsp/LICENSE)
+
+<a name="streaming-dc-block"></a>
+
+## 抑制实时输入中的直流分量
+
+用 `design_first_order_high_pass` 获取系数，在同一采样率下准备 `Biquad`，并在连续块之间复用。截止处为 −3 dB，直流增益为 0。截止频率须大于 0 且小于奈奎斯特频率。参数无效或舍入后不稳定时返回空 `optional`。独立示例以 48 kHz 处理恒定立体声输入，截止频率为 20 Hz。已有 WAV 工具还可按整个文件的均值去除偏移。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
+
+100 毫秒后，左右声道分别约为 +8.73 × 10⁻⁷ 和 −4.36 × 10⁻⁷。分别用 257 帧和 1024 帧处理，所得采样完全一致。

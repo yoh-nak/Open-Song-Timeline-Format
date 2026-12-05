@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <limits>
 
@@ -84,11 +85,37 @@ bool check_denominator_boundaries() {
            filter.process(signal.data(), 2) && signal == std::array<float, 2>{1, -1};
 }
 
+bool check_first_order_high_pass() {
+    constexpr double rate = 48000;
+    constexpr double cutoff = 1200;
+    constexpr auto inf = std::numeric_limits<double>::infinity();
+    const auto design = portable_dsp::design_first_order_high_pass(rate, cutoff);
+    const auto near_nyquist = portable_dsp::design_first_order_high_pass(rate, 23999.99999);
+    if (!design || !near_nyquist || near_nyquist->b0 - near_nyquist->b1 != 1 - near_nyquist->a1 ||
+        portable_dsp::design_first_order_high_pass(0, cutoff) ||
+        portable_dsp::design_first_order_high_pass(inf, cutoff) ||
+        portable_dsp::design_first_order_high_pass(rate, inf) ||
+        portable_dsp::design_first_order_high_pass(rate, 0) ||
+        portable_dsp::design_first_order_high_pass(rate, rate / 2) ||
+        portable_dsp::design_first_order_high_pass(rate, rate) ||
+        portable_dsp::design_first_order_high_pass(rate, 1e-30)) {
+        return false;
+    }
+    const auto response = [&](std::complex<double> z) {
+        return std::abs((design->b0 + design->b1 * z + design->b2 * z * z) /
+                        (1.0 + design->a1 * z + design->a2 * z * z));
+    };
+    constexpr double tau = 6.28318530717958647692;
+    return response(1.0) == 0 && std::abs(response(-1.0) - 1) < 1e-12 &&
+           std::abs(response(std::polar(1.0, -tau * cutoff / rate)) - std::sqrt(0.5)) < 1e-12;
+}
+
 }  // namespace
 
 int main() {
-    if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries()) {
-        std::fputs("Biquad impulse, transactional block or denominator verification failed.\n", stderr);
+    if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries() ||
+        !check_first_order_high_pass()) {
+        std::fputs("Biquad impulse, transactional block or coefficient verification failed.\n", stderr);
         return 1;
     }
     return 0;

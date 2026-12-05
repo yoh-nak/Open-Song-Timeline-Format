@@ -42,6 +42,8 @@ Render linked sample-peak limiting with bounded positive lookahead.
 
 Render a static linked compressor with its input as detector. [Portable DSP](guides/en/audio.md#linked-compressor)
 
+Design a first-order high-pass for streaming DC removal and process through the installed C++ Biquad. [Standalone Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
+
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 Both SDKs use the Source Tick grid from 0 for all five generators. A saved `timeline.barOrigin` affects the displayed numbering and is preserved on materialization.

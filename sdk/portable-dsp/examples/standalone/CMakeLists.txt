@@ -27,6 +27,9 @@ target_link_libraries(portable_dsp_stereo_hard_clip PRIVATE PortableDSP::portabl
 add_executable(portable_dsp_stereo_tanh_saturator saturate_stereo.cpp)
 target_link_libraries(portable_dsp_stereo_tanh_saturator PRIVATE PortableDSP::portable_dsp)
 
+add_executable(portable_dsp_dc_block remove_dc.cpp)
+target_link_libraries(portable_dsp_dc_block PRIVATE PortableDSP::portable_dsp)
+
 add_executable(portable_dsp_wav_gain wav_gain.cpp)
 target_link_libraries(portable_dsp_wav_gain PRIVATE PortableDSP::portable_dsp)
 if(MINGW)
@@ -44,6 +47,7 @@ add_test(NAME portable_dsp_standalone_voice_delay COMMAND portable_dsp_voice_del
 add_test(NAME portable_dsp_standalone_chord COMMAND portable_dsp_chord)
 add_test(NAME portable_dsp_standalone_hard_clip COMMAND portable_dsp_stereo_hard_clip)
 add_test(NAME portable_dsp_standalone_tanh_saturator COMMAND portable_dsp_stereo_tanh_saturator)
+add_test(NAME portable_dsp_standalone_dc_block COMMAND portable_dsp_dc_block)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME portable_dsp_wav_gain
