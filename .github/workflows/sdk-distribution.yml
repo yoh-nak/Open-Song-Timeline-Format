@@ -46,6 +46,7 @@ jobs:
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture \
+            --host-build "AUv3 distribution fixture" --evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --identify probe "$probe" \
             --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py "$probe"
       - uses: actions/setup-python@v5
         with:

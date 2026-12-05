@@ -108,6 +108,12 @@ PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_che
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+在 `--host-adapter` 前添加 `--evidence FILE --host-build LABEL`，即可将请求、响应、实测 PCM 和 SHA-256 标识写入新的 JSON 文件。使用 `--identify LABEL FILE` 可记录各适配器脚本或插件二进制文件的标识。检查失败时不会生成报告。原生测试会分别记录 SQLite 文件和其中的 OSTFP 的标识。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

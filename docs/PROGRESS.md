@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストのPCMと保存の証跡を出力する
+
+developの60acb564から、保存・再起動チェッカーの証跡オプションを追加した。Windowsで実VST3・CLAPとJavaScript試験ホストを使い、5工程の要求・応答、PCM、保存ファイルの識別情報を記録した。実VST3・CLAPではSQLite内のOSTFPも照合し、再読込とUndoで保存済みデータを復元したことをSHA-256と長さで確認した。失敗時に証跡を作らず、既存の証跡を上書きしないことも確認した。共通化したアダプターの実AUv3試験がmacOSで通過し、次は同じAUv3経路から証跡ファイルを作る試験を確認する。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOSの外部アダプター検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582525454/job/145870043648)
+
 ## VST3とCLAPの保存・再起動後のPCMを照合する
 
 developの2467b16cから、WindowsのVST3・CLAP試験ホストを保存・再起動チェッカーへ接続した。VST3のモノラルとCLAPのステレオについて、各チャンネル4サンプルのFloat32出力を確認した。保存失敗、読み直したあとの値とPCM、古いセッションの拒否、Undoで直前のOSTFPがバイト単位で復元されることを実プラグインで照合した。macOSでは実AUv3の保存失敗直後のPCMも別の配布試験で確認した。次は同じチェッカーの結果を、独立DAW側の出力・保存ログと合わせて記録できるようにする。 [Windowsの再現アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581993082/job/145868310582)

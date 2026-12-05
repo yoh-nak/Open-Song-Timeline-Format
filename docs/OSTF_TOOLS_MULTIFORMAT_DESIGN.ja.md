@@ -89,6 +89,8 @@ AUv3参照アダプターは、2台とも入力 `[0.5, -0.25, 0.125, -0.5]` を�
 
 WindowsのVST3・CLAP参照アダプターは同じOSTFP保存経路を使う。`--vst3-clap-fixture` の観測行では、`pcm.lead` はVST3のモノラル1チャンネル、`pcm.backing` はCLAPの左右2チャンネルの配列を受け取る。プローブは先頭サンプルで照合する従来の応答も維持し、`render-pcm` で各チャンネル4サンプルを返す。 [VST3・CLAPの再起動アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)
 
+`--evidence` と `--host-build` を指定した場合は、全工程に通過してから新規JSONへ出力する。結果には5工程の要求・応答、実測PCM、実行ファイルと指定した入力のSHA-256、保存ファイルを終了後に読み取ったSHA-256が入る。ネイティブ参照アダプターは `OSTF_SAVED ` を付けた行でSQLite内のOSTFPの識別情報を報告する。チェッカーはこれを保存ファイル自体の識別情報と区別し、再読込時とUndo後にOSTFPの識別情報が一致することを照合する。ファイル内容や実行コマンド行は証跡に含めない。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ### 時刻を指定する操作の公開
 
 現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

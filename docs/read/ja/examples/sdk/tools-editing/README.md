@@ -108,6 +108,12 @@ Windowsでは、上のフィクスチャー手順でVST3ローダーとCLAPホ�
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+`--host-adapter` より前に `--evidence FILE --host-build LABEL` を指定すると、要求・応答、実測PCM、SHA-256の識別情報を新規JSONファイルに出力します。アダプタースクリプトやプラグインの識別情報も残すには `--identify LABEL FILE` を追加します。試験が失敗すると証跡は作成されません。ネイティブ試験では、SQLiteファイルとその中のOSTFPの識別情報を別々に記録します。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

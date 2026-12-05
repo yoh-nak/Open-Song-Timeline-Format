@@ -33,6 +33,10 @@ class ObservedClient(ReferenceParameterClient):
         self.pcm = self.measure()
         print("OSTF_PCM " + json.dumps({"phase": phase, "revision": self.sync.project_revision, "pcm": self.pcm}),
               file=sys.stderr, flush=True)
+        checkpoint = self.store.read(PROJECT)
+        print("OSTF_SAVED " + json.dumps({"phase": phase, "storageRevision": int(checkpoint.revision),
+                                          "medium": "memory" if isinstance(self.store, UnwritableCheckpoint) else "sqlite",
+                                          "ostfp": checkpoint.bytes.identify().as_dict()}), file=sys.stderr, flush=True)
 
     def observe(self, action, previous, result):
         if result == {"status": "save-failed"}:

@@ -105,6 +105,12 @@ On Windows, build the VST3 loader and CLAP host probe with the fixture instructi
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+Add `--evidence FILE --host-build LABEL` before `--host-adapter` to record requests, replies, measured PCM, and SHA-256 identities in a new JSON file. Use `--identify LABEL FILE` for each adapter script or plug-in binary you want to identify. Failed checks leave no report. Native fixture reports distinguish the identity of the SQLite file from the OSTFP it contains.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
+```
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
