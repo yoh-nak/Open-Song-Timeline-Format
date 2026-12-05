@@ -2,6 +2,7 @@
 """Check exact tempo projection in the Harmony audition example."""
 
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -29,6 +30,27 @@ class AuditionClockTests(unittest.TestCase):
                                      [frame for frame in starts for _ in range(3)])
                     self.assertEqual([row["frame"] for row in program["events"] if row["kind"] == "note-off"],
                                      [frame - 2400 for frame in [*starts[1:], frames] for _ in range(3)])
+
+    def test_plagal_endings_preserve_major_and_minor_chord_pitches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for mode, labels, final_pitches in (
+                ("major", ["C", "Am", "F", "C"], [65, 69, 72, 60, 64, 67]),
+                ("minor", ["Am", "F", "Dm", "Am"], [62, 65, 69, 69, 72, 76]),
+            ):
+                with self.subTest(mode=mode):
+                    output = Path(directory) / (mode + ".json")
+                    result = subprocess.run(
+                        [*self.command, output, "--mode", mode, "--ending", "plagal"],
+                        capture_output=True, check=True,
+                    )
+                    self.assertEqual(json.loads(result.stdout),
+                                     {"chords": labels, "frames": 384000, "eventCount": 24})
+                    program = json.loads(output.read_bytes())
+                    final_notes = [event for event in program["events"]
+                                   if event["kind"] == "note-on" and event["frame"] >= 192000]
+                    self.assertEqual([event["frame"] for event in final_notes], [192000] * 3 + [288000] * 3)
+                    self.assertEqual([round(69 + 12 * math.log2(event["frequencyHz"] / 440)) for event in final_notes],
+                                     final_pitches)
 
     def test_fractional_boundary_refuses_to_publish(self):
         with tempfile.TemporaryDirectory() as directory:

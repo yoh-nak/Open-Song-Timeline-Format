@@ -108,12 +108,14 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
 ```
 
 La prueba en Windows usó 120 BPM, PPQ 960 y 48 kHz. C, F, G y C empiezan en los cuadros 0, 96 000, 192 000 y 288 000. Cada acorde reserva 2 400 cuadros para la liberación. El WAV estéreo de ocho segundos coincidió byte a byte con bloques de 257 y 4 096 cuadros.
 
 Para cambiar a 90 BPM dentro del segundo compás, ejecuta `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90`. Los acordes empiezan en 0, 96 000, 208 000 y 336 000, y el WAV tiene 464 000 cuadros. Los límites entre muestras se rechazan.
+
+Ejecuta `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` para escuchar C–Am–F–C. En otra ejecución con un nombre de salida distinto, añade `--mode minor` para obtener Am–F–Dm–Am. Pasa el programa resultante al mismo renderizador de Portable DSP. A 48 kHz ambos ejemplos dan ocho segundos de PCM16 estéreo y sus bytes coinciden entre bloques de 257 y 4096 fotogramas. `--ending dominant` permite acabar en el quinto grado.
 
 <a name="first-melody-generator"></a>
 

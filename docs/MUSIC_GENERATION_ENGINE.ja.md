@@ -122,12 +122,14 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
 ```
 
 Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレーム0・96,000・192,000・288,000に始まりました。各コードの終わりには2,400フレームのリリースを確保しています。8秒のステレオWAVは処理単位を257と4,096に変えても全バイトが一致しました。
 
 2小節目の途中で90 BPMへ変える例は `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90` です。コードの開始位置は0・96,000・208,000・336,000フレームで、WAVは464,000フレームになります。コード境界がサンプルの間に来る場合は書き出しを拒否します。
+
+`python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` でC・Am・F・Cを試聴できます。別の出力名で `--mode minor` を加えるとAm・F・Dm・Amになります。どちらのJSONも上のPortable DSPコマンドでWAVにできます。48 kHzで8秒のステレオPCM16となり、257と4,096フレームの処理単位で全バイトが一致しました。第5度で終える進行は `--ending dominant` で選べます。
 
 <a name="first-melody-generator"></a>
 

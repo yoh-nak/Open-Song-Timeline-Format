@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 終止形と調を選んでPortable DSPで試聴する
+
+developの9438ecedから、試聴サンプルに `--ending` と `--mode` を追加した。Windowsの試聴テスト3件が通過し、独立Portable DSPのC ABIでC・Am・F・CとAm・F・Dm・Amをそれぞれ48 kHz、8秒のステレオPCM16 WAVにした。各WAVは257と4,096フレーム処理で全バイト一致し、全小節末で無音を確認した。既定のC・F・G・Cも以前と同じSHA-256だった。旧手順の4,096バイト制限ではこの環境のプール初期化が失敗したため、動作確認した65,536バイトに手順を更新した。他のOSと実DAWは未検証。正式リリースは保留。 [試聴の再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)
+
+次は `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` で、1ブロックに実際に集中するイベント数を求め、長く疎な発音プログラムを同じメモリ制限で処理できるようにする。
+
 ## 和声候補で下属和音から主和音に着地する
 
 developの4225d969から、Harmonyの `ending` に `plagal` を追加した。内蔵の進行はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Am。内蔵・カスタムProviderとも、候補生成時と適用時に第3小節の下属和音、第4小節の主和音を確認する。WindowsでTypeScriptのビルドとJavaScript 112件、Python 99件が通過した。両SDKのCore出力は879バイトで一致し、Validatorの診断は0件。既存OSTFPの実行例でも両言語で同じ和音と位置を再読込した。ライブAI接続と実DAWは未検証。正式リリースは保留。 [和声生成の手順](MUSIC_GENERATION_ENGINE.ja.md)

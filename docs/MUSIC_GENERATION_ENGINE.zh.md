@@ -108,12 +108,14 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
 ```
 
 Windows 测试采用 120 BPM、PPQ 960 和 48 kHz。C、F、G、C 分别从第 0、96,000、192,000、288,000 帧开始，各留出 2,400 帧用于释放。使用 257 帧和 4,096 帧的处理块生成的八秒立体声 WAV 逐字节一致。
 
 运行 `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90` 可在第二小节中途改为 90 BPM。和弦从第 0、96,000、208,000、336,000 帧开始，WAV 总长为 464,000 帧。若和弦边界落在采样之间则拒绝输出。
+
+运行 `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` 可试听 C–Am–F–C。换一个输出文件名并加上 `--mode minor` 可得到 Am–F–Dm–Am。生成的 JSON 可交给同一个 Portable DSP 渲染器输出 WAV。两个示例均生成 48 kHz、8 秒的立体声 PCM16，块大小为 257 和 4096 帧时，各自的输出字节完全一致。可选择 `--ending dominant` 让乐句在第五级和弦结束。
 
 <a name="first-melody-generator"></a>
 

@@ -114,12 +114,14 @@ flowchart LR
 ```sh
 python examples/sdk/preview-generated-harmony.py cadence.json
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
-  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 65536 --block-frames 4096
 ```
 
 The Windows run used 120 BPM, PPQ 960 and 48 kHz. C, F, G and C start at frames 0, 96000, 192000 and 288000. Each chord leaves 2400 frames for release. The eight-second stereo WAV matched byte for byte at processing blocks of 257 and 4096 frames.
 
 For a tempo change inside the second bar, run `python examples/sdk/preview-generated-harmony.py slower.json --tempo-change 5760 90`. The new chord starts are 0, 96000, 208000 and 336000, and the WAV has 464000 frames. The converter refuses a chord boundary that falls between samples.
+
+Run `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` to hear C–Am–F–C. Add `--mode minor` in a separate run for Am–F–Dm–Am. Pass the resulting program to the same Portable DSP renderer. At 48 kHz both examples produce eight seconds of stereo PCM16 and matched byte for byte at block sizes 257 and 4096. `--ending dominant` is also available when the phrase should end on the fifth degree.
 
 <a name="first-melody-generator"></a>
 
