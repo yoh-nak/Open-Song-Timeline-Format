@@ -44,7 +44,7 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
-La cabecera C declara dos funciones. Antes de llamar al procesador, compara la versión de ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión de ABI describe esta interfaz nativa y es independiente de la edición del SDK.
+Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
 ```c
 #include <portable_dsp/c_api.h>
@@ -60,6 +60,31 @@ PORTABLE_DSP_C_OK vale 0. PORTABLE_DSP_C_INVALID_ARGUMENT vale 1 y deja el búfe
 La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la biblioteca para tu arquitectura de destino. Carga los puntos de entrada C de la biblioteca compartida con la convención de llamada C y el size_t nativo. El objetivo C++ sigue disponible en la compilación predeterminada.
 
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
+
+<a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+### Mantener una rampa de ganancia entre bloques en C
+
+Cree un `portable_dsp_c_gain_smoother` por flujo. El tamaño máximo de bloque y el número de eventos determinan los límites y la memoria de trabajo. `portable_dsp_c_gain_smoother_process` aplica eventos a muestras Float32 entrelazadas. La rampa avanza en el cuadro del evento y alcanza el objetivo en el último.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(3, 2, 1, .75f, &gain) != PORTABLE_DSP_C_OK) return 1;
+    float first[] = {1, -1, 1, -1};
+    float next[] = {1, -1, 1, -1, 1, -1};
+    const portable_dsp_c_gain_event ramp = {1, .25f, 4};
+    int32_t status = portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 0);
+    }
+    portable_dsp_c_gain_smoother_destroy(gain);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+El primer bloque usa 0.75 y 0.625. El siguiente continúa en 0.5, 0.375 y 0.25 sin reenviar el evento. Una solicitud inválida conserva las muestras y la rampa. `portable_dsp_c_gain_smoother_reset` cancela la rampa y fija la ganancia del siguiente cuadro. Cree, reinicie y destruya el objeto fuera de la función de audio. Compruebe los cuatro símbolos tras verificar ABI 1. [Declaraciones C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Procesar un retardo fijo entre bloques de audio en C

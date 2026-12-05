@@ -434,6 +434,41 @@ static int check_high_pass_design(void) {
     return valid;
 }
 
+static int check_gain_smoother(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(4, 0, 2, .75f, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_gain_smoother_create(4, 2, 5, .75f, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_gain_smoother_create(4, 2, 2, NAN, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        gain != NULL || portable_dsp_c_gain_smoother_create(4, 2, 2, .75f, &gain) != PORTABLE_DSP_C_OK) {
+        portable_dsp_c_gain_smoother_destroy(gain);
+        return 0;
+    }
+    float first[] = {1, -1, 1, -1};
+    float next[] = {1, -1, 1, -1, 1, -1};
+    float stepped[] = {1, -1, 1, -1};
+    const portable_dsp_c_gain_event ramp = {1, .25f, 4};
+    const portable_dsp_c_gain_event bad[] = {{0, .5f, 1}, {0, 1, 0}};
+    const portable_dsp_c_gain_event step = {1, 1, 0};
+    const int valid =
+        portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1) == PORTABLE_DSP_C_OK &&
+        first[0] == .75f && first[1] == -.75f && first[2] == .625f && first[3] == -.625f &&
+        portable_dsp_c_gain_smoother_process(gain, NULL, 0, 0, NULL, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_gain_smoother_process(gain, next, 3, 5, NULL, 0) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 1) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_gain_smoother_process(gain, next, 3, 6, bad, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        next[0] == 1 && next[1] == -1 && next[2] == 1 && next[3] == -1 && next[4] == 1 && next[5] == -1 &&
+        portable_dsp_c_gain_smoother_reset(gain, NAN) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 0) == PORTABLE_DSP_C_OK &&
+        next[0] == .5f && next[1] == -.5f && next[2] == .375f && next[3] == -.375f &&
+        next[4] == .25f && next[5] == -.25f &&
+        portable_dsp_c_gain_smoother_reset(gain, .5f) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_gain_smoother_process(gain, stepped, 2, 4, &step, 1) == PORTABLE_DSP_C_OK &&
+        stepped[0] == .5f && stepped[1] == -.5f && stepped[2] == 1 && stepped[3] == -1;
+    portable_dsp_c_gain_smoother_destroy(gain);
+    portable_dsp_c_gain_smoother_destroy(NULL);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -451,6 +486,10 @@ int main(void) {
     if (portable_dsp_c_process_gain(stereo, count, 0.5f) != PORTABLE_DSP_C_OK ||
         stereo[0] != 0.25f || stereo[1] != -0.25f || stereo[2] != 0.5f || stereo[3] != -0.125f) {
         fputs("Unexpected output samples.\n", stderr);
+        return 1;
+    }
+    if (!check_gain_smoother()) {
+        fputs("Unexpected gain smoother output or ramp state.\n", stderr);
         return 1;
     }
     portable_dsp_c_delay* delay = NULL;

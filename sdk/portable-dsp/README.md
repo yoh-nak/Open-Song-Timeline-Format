@@ -36,7 +36,7 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
-The C header declares two functions. Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
+Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
 ```c
 #include <portable_dsp/c_api.h>
@@ -52,6 +52,30 @@ PORTABLE_DSP_C_OK is 0. PORTABLE_DSP_C_INVALID_ARGUMENT is 1 and leaves the inpu
 The library is a preview. Build and test the header and library together for your target architecture. Load the shared library's C entry points using the C calling convention and native size_t. The core C++ target remains available with the default build.
 
 If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.
+
+### Carry a gain ramp across C audio blocks
+
+Create one `portable_dsp_c_gain_smoother` per stream. The maximum block size and event count set the processing limits and scratch capacity. `portable_dsp_c_gain_smoother_process` applies block-relative events to interleaved Float32 samples. A ramp takes its first step on the event frame and reaches the target on its last frame.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(3, 2, 1, .75f, &gain) != PORTABLE_DSP_C_OK) return 1;
+    float first[] = {1, -1, 1, -1};
+    float next[] = {1, -1, 1, -1, 1, -1};
+    const portable_dsp_c_gain_event ramp = {1, .25f, 4};
+    int32_t status = portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 0);
+    }
+    portable_dsp_c_gain_smoother_destroy(gain);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+The first block uses gains 0.75 and 0.625. The next block continues at 0.5, 0.375 and 0.25 without sending the event again. Invalid requests preserve the samples and the active ramp. `portable_dsp_c_gain_smoother_reset` cancels the ramp and sets the initial gain for the next frame. Allocate, reset and destroy outside the audio callback. Dynamic clients can check for the four smoother symbols after verifying ABI 1. [C declarations](include/portable_dsp/c_api.h)
 
 ### Process a fixed delay across C audio blocks
 

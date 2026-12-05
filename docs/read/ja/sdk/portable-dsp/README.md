@@ -44,7 +44,7 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
-Cヘッダーは2つの関数を宣言します。処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はこのネイティブインターフェースを表す番号で、SDKの版とは別です。
+処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はネイティブインターフェースを表し、SDKの版とは別です。
 
 ```c
 #include <portable_dsp/c_api.h>
@@ -60,6 +60,31 @@ PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力�
 このライブラリはプレビューです。対象のアーキテクチャー向けにヘッダーとライブラリを同じ版でビルドし、検証してください。共有ライブラリの関数はCの呼び出し規約と環境の size_t を使って呼び出します。既定のビルドでもC++ターゲットを利用できます。
 
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
+
+<a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+### Cの音声ブロックをまたいでゲインを変える
+
+ストリームごとに `portable_dsp_c_gain_smoother` を作成します。最大ブロック幅とイベント数で処理範囲と作業領域を指定します。`portable_dsp_c_gain_smoother_process` は指定フレームのイベントを、チャンネルが交互に並ぶFloat32音声に適用します。指定フレームで補間が始まり、最後のフレームで目標値に達します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(3, 2, 1, .75f, &gain) != PORTABLE_DSP_C_OK) return 1;
+    float first[] = {1, -1, 1, -1};
+    float next[] = {1, -1, 1, -1, 1, -1};
+    const portable_dsp_c_gain_event ramp = {1, .25f, 4};
+    int32_t status = portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 0);
+    }
+    portable_dsp_c_gain_smoother_destroy(gain);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+最初のブロックのゲインは0.75、0.625です。次のブロックはイベントを送り直さずに0.5、0.375、0.25と続きます。不正な要求でも音声とランプの状態は保たれます。`portable_dsp_c_gain_smoother_reset` はランプを解除して次のフレームのゲインを指定します。作成、リセット、破棄は音声コールバックの外で行い、動的に読み込む場合はABI 1の確認後に4つの関数を照会します。 [C宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Cで音声ブロックをまたいで固定ディレイをかける

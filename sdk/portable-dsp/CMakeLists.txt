@@ -35,6 +35,10 @@ if(PORTABLE_DSP_BUILD_C_API)
         target_link_options(portable_dsp_c PRIVATE
             "LINKER:-exported_symbol,_portable_dsp_c_abi_version"
             "LINKER:-exported_symbol,_portable_dsp_c_process_gain"
+            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_create"
+            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_process"
+            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_reset"
+            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_destroy"
             "LINKER:-exported_symbol,_portable_dsp_c_process_hard_clip"
             "LINKER:-exported_symbol,_portable_dsp_c_process_tanh_saturation"
             "LINKER:-exported_symbol,_portable_dsp_c_delay_create"

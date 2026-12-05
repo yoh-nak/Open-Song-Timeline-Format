@@ -29,6 +29,17 @@ struct StreamHandle {
     size_t max_block_frames{};
 };
 
+struct GainStream {
+    portable_dsp::GainSmoother smoother;
+    std::vector<portable_dsp::GainRampEvent> events;
+
+    bool prepare(float initial_gain, size_t max_events) {
+        if (max_events > events.max_size() || !smoother.reset(initial_gain)) return false;
+        events.resize(max_events);
+        return true;
+    }
+};
+
 template <typename Instrument>
 struct SineStream {
     Instrument instrument;
@@ -46,6 +57,7 @@ struct SineStream {
 
 }  // namespace
 
+struct portable_dsp_c_gain_smoother : StreamHandle<GainStream> {};
 struct portable_dsp_c_delay : StreamHandle<portable_dsp::Delay> {};
 struct portable_dsp_c_low_pass : StreamHandle<portable_dsp::OnePoleLowPass> {};
 struct portable_dsp_c_biquad : StreamHandle<portable_dsp::Biquad> {};
@@ -82,7 +94,7 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_tanh_saturation(
 namespace {
 
 template <typename Handle, typename Prepare>
-int32_t create_stream(portable_dsp::ProcessSpec spec, Handle** result, Prepare prepare) noexcept {
+int32_t create_stream(size_t max_block_frames, size_t channels, Handle** result, Prepare prepare) noexcept {
     if (result == nullptr) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
@@ -91,8 +103,8 @@ int32_t create_stream(portable_dsp::ProcessSpec spec, Handle** result, Prepare p
         if (!prepare(handle->stream)) {
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }
-        handle->channels = spec.channels;
-        handle->max_block_frames = spec.max_block_frames;
+        handle->channels = channels;
+        handle->max_block_frames = max_block_frames;
         *result = handle.release();
         return PORTABLE_DSP_C_OK;
     } catch (const std::bad_alloc&) {
@@ -104,7 +116,8 @@ int32_t create_stream(portable_dsp::ProcessSpec spec, Handle** result, Prepare p
 
 template <typename Handle, typename... Settings>
 int32_t prepare_stream(portable_dsp::ProcessSpec spec, Handle** result, Settings... settings) noexcept {
-    return create_stream(spec, result, [&](auto& stream) { return stream.prepare(spec, settings...); });
+    return create_stream(spec.max_block_frames, spec.channels, result,
+                         [&](auto& stream) { return stream.prepare(spec, settings...); });
 }
 
 template <typename Handle>
@@ -134,6 +147,42 @@ int32_t reset_stream(Handle* handle) noexcept {
 }
 
 }  // namespace
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_create(
+    size_t max_block_frames, size_t channels, size_t max_events, float initial_gain,
+    portable_dsp_c_gain_smoother** result) {
+    if (channels == 0 || max_block_frames == 0
+        || max_block_frames > std::numeric_limits<size_t>::max() / channels || max_events > max_block_frames) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    return create_stream(max_block_frames, channels, result,
+                         [&](auto& stream) { return stream.prepare(initial_gain, max_events); });
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_process(
+    portable_dsp_c_gain_smoother* smoother, float* interleaved, size_t frames, size_t sample_count,
+    const portable_dsp_c_gain_event* events, size_t event_count) {
+    if (!valid_block(smoother, interleaved, frames, sample_count)
+        || event_count > smoother->stream.events.size() || (event_count != 0 && events == nullptr)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    auto& scratch = smoother->stream.events;
+    for (size_t index = 0; index < event_count; ++index) {
+        scratch[index] = {events[index].frame_offset, events[index].linear_gain, events[index].ramp_frames};
+    }
+    return smoother->stream.smoother.process(interleaved, frames, smoother->channels, scratch.data(), event_count)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_reset(
+    portable_dsp_c_gain_smoother* smoother, float linear_gain) {
+    return smoother != nullptr && smoother->stream.smoother.reset(linear_gain)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+void PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_destroy(portable_dsp_c_gain_smoother* smoother) {
+    delete smoother;
+}
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_create(double sample_rate_hz, size_t max_block_frames,
                                                        size_t channels, size_t delay_frames,
@@ -288,7 +337,7 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_create_lookahead(
     size_t release_frames, size_t lookahead_frames, size_t max_history_bytes,
     portable_dsp_c_sample_peak_limiter** result) {
     const portable_dsp::ProcessSpec spec{sample_rate_hz, max_block_frames, channels};
-    return create_stream(spec, result, [&](auto& stream) {
+    return create_stream(max_block_frames, channels, result, [&](auto& stream) {
         return stream.prepare_lookahead(spec, {ceiling_db, release_frames}, lookahead_frames, max_history_bytes);
     });
 }

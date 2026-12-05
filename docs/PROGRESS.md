@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのC ABIでランプをブロック間に引き継ぐ
+
+developの10d798f4から、ABI 1に任意の `portable_dsp_c_gain_smoother` を追加した。Windowsでライブラリの14試験と、インストールしたライブラリをリンクするCの試験を実行した。不正なイベントで音声と状態が変わらず、次のブロックで元のランプを完走することを確認した。旧・新のABI 1ライブラリで既存の固定ゲイン試験も通過した。次はLinux・macOSの配布試験を確認し、Pythonの任意シンボル検出とMCPへ接続する。 [Cの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks)
+
 ## Portable DSPの処理ブロック幅を変えてもランプのPCMが一致する
 
 developのbffb582bから、独立C++例で1、257、511、512、1024、48000フレームの処理幅を比較した。WindowsとLinuxのMCP試験でも511と512の両方で、試聴結果の768000バイトを照合した。次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` を起点に、処理状態を維持する任意のC ABIを実装し、ブロックをまたぐ補間と旧ライブラリとの互換性を検証する。 [独立C++例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575605533/job/145848084822)

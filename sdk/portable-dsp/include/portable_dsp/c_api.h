@@ -42,6 +42,44 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(
     float* samples, size_t sample_count, float linear_gain);
 
+/* One smoother owns the gain state of one interleaved stream. Serialize
+   all calls per handle. Applications loading ABI 1 dynamically can check
+   for the smoother symbols before using this optional interface. */
+typedef struct portable_dsp_c_gain_smoother portable_dsp_c_gain_smoother;
+
+typedef struct portable_dsp_c_gain_event {
+    size_t frame_offset;
+    float linear_gain;
+    size_t ramp_frames;
+} portable_dsp_c_gain_event;
+
+/* Allocate a smoother and its event scratch space off the audio callback.
+   Block width and channel count must be positive. max_events may be zero
+   and must be at most max_block_frames. initial_gain must be finite.
+   On failure, leave result untouched. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_create(
+    size_t max_block_frames, size_t channels, size_t max_events, float initial_gain,
+    portable_dsp_c_gain_smoother** result);
+
+/* Process interleaved Float32 samples in place without allocation.
+   sample_count equals frames * channels. Event offsets strictly increase
+   within [0, frames). A zero-length ramp applies the target immediately.
+   Otherwise the event frame takes the first step and the last ramp frame
+   applies the target. Incomplete ramps continue into the next block.
+   Empty blocks accept no events, permit a null buffer and keep state.
+   Invalid calls preserve audio and ramp state. Supply finite samples and
+   gains that keep output finite. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_process(
+    portable_dsp_c_gain_smoother* smoother, float* interleaved, size_t frames, size_t sample_count,
+    const portable_dsp_c_gain_event* events, size_t event_count);
+
+/* Cancel the ramp and set the gain for the next frame. Invalid gain leaves
+   the state untouched. Destroy off the audio callback; null is allowed. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_reset(
+    portable_dsp_c_gain_smoother* smoother, float linear_gain);
+PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_destroy(
+    portable_dsp_c_gain_smoother* smoother);
+
 /* Hard-clip the driven wet path to +/-ceiling and blend it with the dry path.
    The buffer holds sample_count Float32 samples. Drive is 0..64, ceiling is
    in (0, 16], and mix is 0..1. A zero count permits NULL. Invalid arguments

@@ -44,7 +44,7 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
-C 头文件声明两个函数。调用处理函数前，比较已加载库的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION。ABI 版本描述此原生接口，与 SDK 版本独立。
+调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
 ```c
 #include <portable_dsp/c_api.h>
@@ -60,6 +60,31 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 该库为预览版。请针对目标架构使用配套的头文件和库进行构建和测试。使用 C 调用约定和原生 size_t 调用共享库的 C 入口。默认构建仍可使用核心 C++ 目标。
 
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
+
+<a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+### 在 C 音频块之间延续增益渐变
+
+每个音频流创建一个 `portable_dsp_c_gain_smoother`。最大块大小和事件数决定处理上限及预分配空间。`portable_dsp_c_gain_smoother_process` 将基于块内帧位置的事件应用于交错 Float32 采样。渐变在事件帧开始推进，在最后一帧达到目标值。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int main(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(3, 2, 1, .75f, &gain) != PORTABLE_DSP_C_OK) return 1;
+    float first[] = {1, -1, 1, -1};
+    float next[] = {1, -1, 1, -1, 1, -1};
+    const portable_dsp_c_gain_event ramp = {1, .25f, 4};
+    int32_t status = portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1);
+    if (status == PORTABLE_DSP_C_OK) {
+        status = portable_dsp_c_gain_smoother_process(gain, next, 3, 6, NULL, 0);
+    }
+    portable_dsp_c_gain_smoother_destroy(gain);
+    return status == PORTABLE_DSP_C_OK ? 0 : 1;
+}
+```
+
+第一块的增益为 0.75 和 0.625。下一块无需重发事件，增益继续变化为 0.5、0.375 和 0.25。无效请求会保留采样与当前渐变状态。`portable_dsp_c_gain_smoother_reset` 取消渐变并设置下一帧的增益。请在音频回调之外创建、重置和销毁句柄。动态客户端确认 ABI 1 后可检查四个渐变符号。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### 在 C 中跨音频块处理固定延迟
