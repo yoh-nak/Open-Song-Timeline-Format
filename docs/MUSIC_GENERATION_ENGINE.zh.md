@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**提案，待批准。** 首个用例是在没有网络连接时为四个空小节生成和弦，并使用同一套候选审查与采纳流程处理外部 AI 的结果。
+**方向已批准。** 已规划首个受限实现。 首个用例是在没有网络连接时为四个空小节生成和弦，并使用同一套候选审查与采纳流程处理外部 AI 的结果。
 
 ## 现有行为和新增范围
 

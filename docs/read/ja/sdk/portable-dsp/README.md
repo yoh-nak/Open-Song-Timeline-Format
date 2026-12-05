@@ -301,6 +301,32 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 <a name="python-fir"></a>
 
+<a name="python-compressor"></a>
+
+<a id="compress-a-stereo-buffer-from-python"></a>
+#### Pythonからステレオバッファをコンプレッサーに通す
+
+単体のCompressorコンテキストマネージャーはインストール済みC ABIを使います。書き込み可能なインターリーブのネイティブFloat32バッファをその場で処理し、コンテキスト終了時にハンドルを解放します。処理に失敗したブロックでは、バッファと内部の検出レベルを維持します。
+
+```sh
+python examples/c-api/portable_dsp_compressor.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
+                sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2) as compressor:
+    frames = array("f", [4, -2, 0.5, -2])
+    compressor.process(frames)
+    print(list(frames))
+```
+
+最初の出力は(2, −1)、次は約(0.3535534, −1.4142135)です。設定やサイズの不正はValueError、書き込めないバッファや形式の不一致はTypeError、数値異常はArithmeticErrorになります。以前のバージョン1にシンボルがなければ、コンプレッサーAPIを利用できないことをローダーが報告します。
+
+[Pythonクライアント](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C APIと設定](#c-abi-compressor)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

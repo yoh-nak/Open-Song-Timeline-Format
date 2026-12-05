@@ -1,4 +1,9 @@
 {
+  "C API and settings": "C APIと設定",
+  "Compress a stereo buffer from Python": "Pythonからステレオバッファをコンプレッサーに通す",
+  "Python client": "Pythonクライアント",
+  "The first pair becomes (2, −1). The second becomes approximately (0.3535534, −1.4142135). Invalid settings or block sizes raise ValueError. A non-writable or incompatible buffer raises TypeError. A numerical failure raises ArithmeticError. The loader reports a missing compressor API if an older version 1 library lacks its symbols.": "最初の出力は(2, −1)、次は約(0.3535534, −1.4142135)です。設定やサイズの不正はValueError、書き込めないバッファや形式の不一致はTypeError、数値異常はArithmeticErrorになります。以前のバージョン1にシンボルがなければ、コンプレッサーAPIを利用できないことをローダーが報告します。",
+  "The standalone Compressor context manager uses the installed C ABI. It takes a writable native interleaved Float32 buffer, modifies it in place and releases the handle when the context ends. A block failure preserves both the buffer and the detector envelope.": "単体のCompressorコンテキストマネージャーはインストール済みC ABIを使います。書き込み可能なインターリーブのネイティブFloat32バッファをその場で処理し、コンテキスト終了時にハンドルを解放します。処理に失敗したブロックでは、バッファと内部の検出レベルを維持します。",
   "C ABI for stereo compression": "ステレオコンプレッサーのC ABI",
   "Compress a stereo block through the C ABI": "C ABIからステレオをコンプレッサーに通す",
   "Installed C example": "インストール済みライブラリを使うCの例",

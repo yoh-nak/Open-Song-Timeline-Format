@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**提案・承認待ち**。Portable DSPの開発と並行する設計資料です。最初の利用場面は、ネット接続なしで空いた4小節にコード進行を提案し、開発者が同じ候補表示と適用処理を外部AIにも使うことです。
+**方向性承認済み**。初期実装の設計です。Portable DSPの開発と並行する設計資料です。最初の利用場面は、ネット接続なしで空いた4小節にコード進行を提案し、開発者が同じ候補表示と適用処理を外部AIにも使うことです。
 
 ## 現在の設計と追加範囲
 

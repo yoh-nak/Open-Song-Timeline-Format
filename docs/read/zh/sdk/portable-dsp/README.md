@@ -301,6 +301,32 @@ with Biquad("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000,
 
 <a name="python-fir"></a>
 
+<a name="python-compressor"></a>
+
+<a id="compress-a-stereo-buffer-from-python"></a>
+#### 从 Python 压缩立体声缓冲区
+
+独立 Compressor 上下文管理器使用已安装的 C ABI。它原地处理可写的本机交错 Float32 缓冲区，并在上下文结束时释放句柄。块处理失败会保留缓冲区和检测包络。
+
+```sh
+python examples/c-api/portable_dsp_compressor.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
+                sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2) as compressor:
+    frames = array("f", [4, -2, 0.5, -2])
+    compressor.process(frames)
+    print(list(frames))
+```
+
+第一对输出为 (2, −1)，第二对约为 (0.3535534, −1.4142135)。设置或块尺寸无效时抛出 ValueError。缓冲区不可写或布局不兼容时抛出 TypeError。数值错误抛出 ArithmeticError。较早的版本 1 库若缺少符号，加载器会报告压缩器 API 不可用。
+
+[Python 客户端](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API 与设置](#c-abi-compressor)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**Propuesta pendiente de aprobación.** El primer objetivo es generar acordes en cuatro compases vacíos sin conexión y usar el mismo proceso de revisión y adopción para candidatos de una IA externa.
+**Dirección aprobada.** La implementación inicial está planificada. El primer objetivo es generar acordes en cuatro compases vacíos sin conexión y usar el mismo proceso de revisión y adopción para candidatos de una IA externa.
 
 ## Diseño actual y alcance
 

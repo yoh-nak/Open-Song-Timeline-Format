@@ -1,4 +1,9 @@
 {
+  "C API and settings": "C API 与设置",
+  "Compress a stereo buffer from Python": "从 Python 压缩立体声缓冲区",
+  "Python client": "Python 客户端",
+  "The first pair becomes (2, −1). The second becomes approximately (0.3535534, −1.4142135). Invalid settings or block sizes raise ValueError. A non-writable or incompatible buffer raises TypeError. A numerical failure raises ArithmeticError. The loader reports a missing compressor API if an older version 1 library lacks its symbols.": "第一对输出为 (2, −1)，第二对约为 (0.3535534, −1.4142135)。设置或块尺寸无效时抛出 ValueError。缓冲区不可写或布局不兼容时抛出 TypeError。数值错误抛出 ArithmeticError。较早的版本 1 库若缺少符号，加载器会报告压缩器 API 不可用。",
+  "The standalone Compressor context manager uses the installed C ABI. It takes a writable native interleaved Float32 buffer, modifies it in place and releases the handle when the context ends. A block failure preserves both the buffer and the detector envelope.": "独立 Compressor 上下文管理器使用已安装的 C ABI。它原地处理可写的本机交错 Float32 缓冲区，并在上下文结束时释放句柄。块处理失败会保留缓冲区和检测包络。",
   "C ABI for stereo compression": "立体声压缩的 C ABI",
   "Compress a stereo block through the C ABI": "通过 C ABI 压缩立体声音频块",
   "Installed C example": "使用已安装库的 C 示例",

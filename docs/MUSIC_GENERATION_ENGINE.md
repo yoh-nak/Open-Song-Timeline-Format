@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**Proposal pending approval.** The first use case is to propose chords for four empty bars without a network connection and use the same candidate review and adoption workflow for external AI.
+**Direction approved.** The scoped first implementation is planned. The first use case is to propose chords for four empty bars without a network connection and use the same candidate review and adoption workflow for external AI.
 
 ## Current contracts and proposed work
 

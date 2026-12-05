@@ -289,6 +289,31 @@ A block with a non-finite sample or a result outside the finite Float32 range ra
 
 <a name="python-fir"></a>
 
+<a name="python-compressor"></a>
+
+#### Compress a stereo buffer from Python
+
+The standalone Compressor context manager uses the installed C ABI. It takes a writable native interleaved Float32 buffer, modifies it in place and releases the handle when the context ends. A block failure preserves both the buffer and the detector envelope.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
+                sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2) as compressor:
+    frames = array("f", [4, -2, 0.5, -2])
+    compressor.process(frames)
+    print(list(frames))
+```
+
+The first pair becomes (2, −1). The second becomes approximately (0.3535534, −1.4142135). Invalid settings or block sizes raise ValueError. A non-writable or incompatible buffer raises TypeError. A numerical failure raises ArithmeticError. The loader reports a missing compressor API if an older version 1 library lacks its symbols.
+
+[Python client](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API and settings](#c-abi-compressor)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

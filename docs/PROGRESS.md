@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonから使う独立コンプレッサー
+
+developのaa68a121から、インストール済みPortable DSPのCライブラリを標準ライブラリのctypesで呼ぶPython例を追加した。Windowsの5件で、左右共通ゲインとリリース、無効な設定・バッファ、数値異常での原状保持、使用後の解放、コンプレッサーを持たない旧ABI 1のDLLを確認した。実行例と4言語ガイドも確認した。 [Pythonガイド](read/ja/sdk/portable-dsp/README.md#python-compressor)
+
+Music Generation Engineの方向性が承認されたため、最初は4小節の和声候補とCoreへの限定保存を検証する。Portable DSPは次にPythonクライアントでPCM16 WAVを加工する。正式リリースは保留。
+
 ## C ABIから使う独立コンプレッサー
 
 developのfd77dc54から、外部アプリがFloat32を処理できるコンプレッサー用の4関数を既存ABIバージョン1に追加した。Windows Clangで独立ソースのネイティブ・C計9件と、インストール済みDLLを使う独立Cプロジェクトの1件が通過。設定のコピー、失敗時の出力先ポインターとバッファ・内部状態の保持、リセット、空ブロックを照合した。4言語ガイドのCコードをビルドして出力が2と−1であること、DLLの既存18シンボルと追加4シンボルを確認した。 [C ABIガイド](read/ja/sdk/portable-dsp/README.md#c-abi-compressor)

@@ -301,6 +301,32 @@ Un bloque con una muestra no finita o con un resultado fuera del rango finito de
 
 <a name="python-fir"></a>
 
+<a name="python-compressor"></a>
+
+<a id="compress-a-stereo-buffer-from-python"></a>
+#### Comprimir un búfer estéreo desde Python
+
+El gestor de contexto Compressor usa la ABI de C instalada. Procesa in situ un búfer Float32 nativo intercalado y escribible, y libera el identificador al salir del contexto. Un fallo de bloque conserva el búfer y la envolvente.
+
+```sh
+python examples/c-api/portable_dsp_compressor.py ./c-abi-install/lib/libportable_dsp_c.so
+```
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
+                sample_rate_hz=48000, max_block_frames=2, channels=2, ratio=2) as compressor:
+    frames = array("f", [4, -2, 0.5, -2])
+    compressor.process(frames)
+    print(list(frames))
+```
+
+El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, −1.4142135). Los ajustes o tamaños inválidos lanzan ValueError. Un búfer incompatible o de solo lectura lanza TypeError. Un fallo numérico lanza ArithmeticError. Si una biblioteca anterior de versión 1 carece de los símbolos, el cargador indica que falta la API del compresor.
+
+[Cliente en Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [API de C y ajustes](#c-abi-compressor)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

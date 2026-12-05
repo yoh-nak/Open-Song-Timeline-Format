@@ -1,4 +1,9 @@
 {
+  "C API and settings": "API de C y ajustes",
+  "Compress a stereo buffer from Python": "Comprimir un búfer estéreo desde Python",
+  "Python client": "Cliente en Python",
+  "The first pair becomes (2, −1). The second becomes approximately (0.3535534, −1.4142135). Invalid settings or block sizes raise ValueError. A non-writable or incompatible buffer raises TypeError. A numerical failure raises ArithmeticError. The loader reports a missing compressor API if an older version 1 library lacks its symbols.": "El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, −1.4142135). Los ajustes o tamaños inválidos lanzan ValueError. Un búfer incompatible o de solo lectura lanza TypeError. Un fallo numérico lanza ArithmeticError. Si una biblioteca anterior de versión 1 carece de los símbolos, el cargador indica que falta la API del compresor.",
+  "The standalone Compressor context manager uses the installed C ABI. It takes a writable native interleaved Float32 buffer, modifies it in place and releases the handle when the context ends. A block failure preserves both the buffer and the detector envelope.": "El gestor de contexto Compressor usa la ABI de C instalada. Procesa in situ un búfer Float32 nativo intercalado y escribible, y libera el identificador al salir del contexto. Un fallo de bloque conserva el búfer y la envolvente.",
   "C ABI for stereo compression": "ABI de C para compresión estéreo",
   "Compress a stereo block through the C ABI": "Comprimir un bloque estéreo con la ABI de C",
   "Installed C example": "Ejemplo de C con la biblioteca instalada",
