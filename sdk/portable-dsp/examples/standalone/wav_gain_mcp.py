@@ -264,7 +264,7 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         for name in ("targetPeakLinear", "sourcePeakLinear", "outputPeakLinear"):
             result[name] = {"type": "number", "minimum": 0, "maximum": 1}
     audio_result = object_schema(result)
-    if method in ("extract", "reverse", "padSilence", "concatenate") and pcm24:
+    if method in ("extract", "reverse", "padSilence", "concatenate", "selectChannel", "joinStereo") and pcm24:
         audio_result["properties"]["sampleBits"] = {"const": 24}
     if method == "removeDcOffset":
         audio_result["allOf"] = [

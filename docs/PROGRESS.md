@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットステレオWAVを左右に分けて再結合する
+
+developの0eb0bac0から、独立WAVツールのチャンネル選択とステレオ結合が3バイトPCM24に対応。Windows CLIでは4,103フレームと空入力、MCPでは奇数長の3フレームで、左右を分離して再結合すると元WAVと全バイト一致した。CLIで出力バイトレート上限とビット深度の混在を検査し、既存のPCM16解析・加工もCLIとMCPで回帰確認した。次はゲイン処理でPCM24幅を維持するため、丸めと飽和および処理結果の報告範囲を確認する。正式リリースは保留。 [左右の分離と結合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
 ## 24ビットWAVをサンプル値を保って連結する
 
 developのb8c58313から、独立WAVツールが同じ形式のPCM24同士を再生順に連結する。Windows CLIでモノラルの奇数・偶数バイト、複数ブロックのステレオ、空入力を確認し、連結後の2区間を切り出して両入力と全バイト一致した。ビット深度が異なる入力はどちらの順でも出力前に拒否した。MCPで出力スキーマとバイト列を照合。次は左右チャンネルの分離と結合をPCM24で検証する。正式リリースは保留。 [WAV連結の手順](../sdk/portable-dsp/README.md#append-one-wav-after-another)

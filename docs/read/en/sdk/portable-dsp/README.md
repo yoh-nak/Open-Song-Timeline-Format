@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal, silence padding and concatenation also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1888,7 +1888,7 @@ The local MCP server offers `portable_dsp_wav_downmix` when the executable suppo
 
 ### Export one channel of a stereo WAV
 
-Select the left or right channel to make a mono PCM16 WAV from a stereo recording. The output copies the selected channel's PCM samples and keeps the sample rate and frame count.
+Select the left or right channel of a stereo PCM16 or packed PCM24 WAV. The mono output keeps the selected samples, sample width, sample rate and frame count. A PCM24 result includes `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
@@ -1914,7 +1914,7 @@ Pass the same arguments to `portable_dsp_wav_select_channel` over MCP. The resul
 
 ### Join two mono WAV files as stereo
 
-Use two mono PCM16 WAV files with the same sample rate and frame count. The first input becomes the left channel and the second becomes the right. The output copies each sample to its channel and keeps the original timing.
+Use two mono PCM16 WAVs or two packed PCM24 WAVs with the same sample rate, frame count and sample width. The first input becomes the left channel and the second becomes the right. Samples retain their original timing and width. A PCM24 result includes `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
@@ -1927,7 +1927,7 @@ right.wav     -4096    1024
 stereo.wav    (8192, -4096)   (-8192, 1024)
 ```
 
-The command returns the output sample rate, channel count and frame count. Different input rates or frame counts return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
+The command returns the output sample rate, channel count and frame count. Different input rates, frame counts or sample widths return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
 
 For the local JSON adapter, send `describe_stereo_join` to read the input schema or send the following request to process two files.
 
@@ -1980,7 +1980,7 @@ second.wav                  [0  …  5]
 combined.wav   [0  …  4096][4097 … 4102]
 ```
 
-The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates or channel counts return `incompatible_waves`.
+The response reports the two input frame counts and the total. The first frame of the second file begins at output frame 4097 in this example. Different sample rates, channel counts or sample widths return `incompatible_waves`.
 
 For the local JSON adapter, send `describe_concatenation` to read the input schema or send the following request to process two files.
 

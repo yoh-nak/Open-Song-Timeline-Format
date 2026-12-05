@@ -165,6 +165,7 @@ async def check_protocol(executable, directory):
         inspect_schema.check_schema(inspect_schema.schema)
         gain_schema.check_schema(gain_schema.schema)
         await check_pcm24(process, tools, executable, directory)
+        await check_pcm24_channels(process, tools, directory)
         source = directory / "入力.wav"
         original_source = source.read_bytes()
         measured = await exchange(process, "tools/call", {
@@ -975,6 +976,45 @@ async def check_channel_selection(process, directory, tool, source):
             assert audio.readframes(4) == struct.pack("<4h", *samples)
     assert source.read_bytes() == original
     return artifacts
+
+
+async def check_pcm24_channels(process, tools, directory):
+    stereo = directory / "24bit-stereo.wav"
+    joined = directory / "24bit-rejoined.wav"
+    left, right = [-8388608, 1, -2], [8388607, -3, 4]
+    write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
+    originals = [stereo, joined]
+    selector = tools["portable_dsp_wav_select_channel"]
+    join = tools["portable_dsp_wav_join_stereo"]
+    assert all("PCM24" in tool["description"] for tool in (selector, join))
+    try:
+        channels = {}
+        for request_id, side, samples in ((510, "left", left), (511, "right", right)):
+            output = directory / f"24bit-{side}.wav"
+            originals.append(output)
+            reply = await exchange(process, "tools/call", {
+                "name": selector["name"], "arguments": {
+                    "source": stereo.name, "destination": output.name, "sourceChannel": side,
+                },
+            }, request_id)
+            assert not reply.get("isError"), reply
+            data = reply["structuredContent"]
+            Draft202012Validator(selector["outputSchema"]).validate(data)
+            assert data["audioResult"]["sampleBits"] == 24 and data["audioResult"]["sourceChannel"] == side
+            with wave.open(str(output), "rb") as audio:
+                assert audio.getparams()[:4] == (1, 3, 48000, 3)
+                assert audio.readframes(3) == b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
+            channels[side] = output.name
+        reply = await exchange(process, "tools/call", {
+            "name": join["name"], "arguments": channels | {"destination": joined.name},
+        }, 512)
+        assert not reply.get("isError"), reply
+        data = reply["structuredContent"]
+        Draft202012Validator(join["outputSchema"]).validate(data)
+        assert data["audioResult"]["sampleBits"] == 24 and joined.read_bytes() == stereo.read_bytes()
+    finally:
+        for file in originals:
+            file.unlink(missing_ok=True)
 
 
 async def check_stereo_join(process, directory, tool, source, mono_names):

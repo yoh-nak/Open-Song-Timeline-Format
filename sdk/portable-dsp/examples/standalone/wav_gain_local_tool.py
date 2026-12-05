@@ -229,9 +229,10 @@ def describe_downmix(descriptor):
 
 def describe_channel_selection(descriptor):
     channel = descriptor["parameters"]["sourceChannel"]
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_select_channel",
-        "Copy one channel of a stereo PCM16 WAV into a new mono WAV in the audio directory.",
+        f"Copy one channel of a stereo {widths} WAV into a new mono WAV in the audio directory.",
         {"sourceChannel": {"type": "string", "enum": channel["enum"]}},
     ) | {"outputAudio": descriptor["outputAudio"]}
 
@@ -245,9 +246,10 @@ def describe_polarity(descriptor):
 
 
 def describe_stereo_join(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_join_stereo",
-        "Join two mono PCM16 WAV files of the same rate and length into a new stereo WAV in the audio directory.",
+        f"Join two mono {widths} WAV files with matching rate, frame count and sample width into a stereo WAV.",
         {},
         sources={
             "left": "Name of the mono WAV for the left channel.",

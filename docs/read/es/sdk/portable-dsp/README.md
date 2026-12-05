@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La extracción, la inversión temporal, la adición de silencio y la concatenación también admiten PCM24. El recuento de extremos PCM16 y el procesamiento de señal con salida WAV requieren una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 y el procesamiento de señal con salida WAV requieren una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1944,7 +1944,7 @@ El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admi
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### Exportar un canal de un WAV estéreo
 
-Selecciona el canal izquierdo o derecho de una grabación estéreo para crear un WAV PCM16 mono. La salida copia las muestras PCM del canal elegido y conserva la frecuencia de muestreo y el número de fotogramas.
+Selecciona el canal izquierdo o derecho de un WAV estéreo PCM16 o PCM24 empaquetado. La salida mono conserva las muestras elegidas, su profundidad de bits, la frecuencia de muestreo y el número de tramas. El resultado PCM24 incluye `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
@@ -1971,7 +1971,7 @@ Pasa los mismos argumentos a `portable_dsp_wav_select_channel` por MCP. La respu
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### Combinar dos WAV mono en un archivo estéreo
 
-Usa dos WAV PCM16 mono con la misma frecuencia de muestreo y el mismo número de fotogramas. La primera entrada pasa al canal izquierdo y la segunda al derecho. Cada muestra se copia a su canal y conserva su posición temporal.
+Combina dos WAV mono PCM16 o dos PCM24 empaquetados con la misma frecuencia de muestreo, profundidad de bits y número de tramas. La primera entrada va al canal izquierdo y la segunda al derecho. Las muestras conservan su profundidad y su posición temporal. El resultado PCM24 incluye `sampleBits: 24`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
@@ -1984,7 +1984,7 @@ right.wav     -4096    1024
 stereo.wav    (8192, -4096)   (-8192, 1024)
 ```
 
-El comando devuelve la frecuencia de muestreo, el número de canales y el número de fotogramas. Si las entradas tienen frecuencias de muestreo o longitudes distintas, devuelve `incompatible_waves`. Una entrada estéreo devuelve `unsupported_wave`. El comando usa un destino nuevo y devuelve `output_limit` si el resultado estéreo excede un límite del encabezado RIFF.
+El comando devuelve la frecuencia de muestreo, el número de canales y el número de fotogramas. Si las entradas difieren en frecuencia de muestreo, número de tramas o profundidad de bits, devuelve `incompatible_waves`. Una entrada estéreo devuelve `unsupported_wave`. El comando usa un destino nuevo y devuelve `output_limit` si el resultado estéreo excede un límite del encabezado RIFF.
 
 En el adaptador JSON local, envía `describe_stereo_join` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.
 
@@ -2039,7 +2039,7 @@ second.wav                  [0  …  5]
 combined.wav   [0  …  4096][4097 … 4102]
 ```
 
-La respuesta indica el número de fotogramas de cada entrada y el total. En este ejemplo, el segundo archivo empieza en el fotograma 4097 de la salida. Si las frecuencias de muestreo o los números de canales son distintos, se devuelve `incompatible_waves`.
+La respuesta indica el número de fotogramas de cada entrada y el total. En este ejemplo, el segundo archivo empieza en el fotograma 4097 de la salida. Si difieren la frecuencia de muestreo, el número de canales o la profundidad de bits, se devuelve `incompatible_waves`.
 
 En el adaptador JSON local, envía `describe_concatenation` para consultar el esquema de entrada, o envía la siguiente solicitud para procesar dos archivos.
 

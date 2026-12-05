@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出し、逆再生用の書き出し、前後の無音追加、連結にも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1944,7 +1944,7 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### ステレオWAVの片側を取り出す
 
-ステレオ録音の左か右を指定し、モノラルPCM16 WAVを書き出します。選んだチャンネルのPCMサンプルをコピーし、元のサンプルレートとフレーム数を引き継ぎます。
+ステレオのPCM16または1サンプル3バイトのPCM24から、左か右を指定してモノラルWAVを書き出します。選んだチャンネルのサンプル値、ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
@@ -1971,7 +1971,7 @@ MCPでも同じ引数を `portable_dsp_wav_select_channel` に渡します。結
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### モノラルWAV 2本をステレオに組み立てる
 
-同じサンプルレートとフレーム数のモノラルPCM16 WAVを2本使います。1本目を左、2本目を右に配置します。サンプル値と再生位置を保ったまま、対応するチャンネルにコピーします。
+サンプルレート、フレーム数、ビット深度が同じモノラルWAVを2本使います。PCM16同士または1サンプル3バイトのPCM24同士を、1本目を左、2本目を右として結合します。サンプル値と再生位置を保ち、PCM24の結果には `sampleBits: 24` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
@@ -1984,7 +1984,7 @@ right.wav     -4096    1024
 stereo.wav    (8192, -4096)   (-8192, 1024)
 ```
 
-出力のサンプルレート、チャンネル数、フレーム数を返します。入力のサンプルレートまたはフレーム数が異なる場合は `incompatible_waves`を返します。ステレオのWAVを入力した場合は `unsupported_wave`を返します。出力先には未使用のファイル名を指定します。ステレオ出力がRIFFヘッダーの上限を超える場合は `output_limit` を返します。
+出力のサンプルレート、チャンネル数、フレーム数を返します。入力のサンプルレート、フレーム数、ビット深度のいずれかが異なる場合は `incompatible_waves`を返します。ステレオのWAVを入力した場合は `unsupported_wave`を返します。出力先には未使用のファイル名を指定します。ステレオ出力がRIFFヘッダーの上限を超える場合は `output_limit` を返します。
 
 ローカルJSONアダプターには `describe_stereo_join` を送ると入力スキーマを取得できます。2本を結合するには、以下のリクエストを送ります。
 
@@ -2039,7 +2039,7 @@ second.wav                  [0  …  5]
 combined.wav   [0  …  4096][4097 … 4102]
 ```
 
-結果には両方の入力と出力全体のフレーム数が含まれます。この例では、出力のフレーム番号4097から2本目が始まります。入力のサンプルレートやチャンネル数が異なる場合は `incompatible_waves`.
+結果には両方の入力と出力全体のフレーム数が含まれます。この例では、出力のフレーム番号4097から2本目が始まります。入力のサンプルレート、チャンネル数、ビット深度のいずれかが異なる場合は `incompatible_waves`.
 
 ローカルJSONアダプターには `describe_concatenation` を送ると入力スキーマを取得できます。2本を結合するには、以下のリクエストを送ります。
 

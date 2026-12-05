@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序、首尾添加静音和拼接也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1944,7 +1944,7 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### 导出立体声 WAV 的单个声道
 
-从立体声录音中选择左声道或右声道，生成单声道 PCM16 WAV。输出复制所选声道的 PCM 采样值，并保留采样率和帧数。
+从立体声 PCM16 或三字节 PCM24 WAV 中选取左声道或右声道。单声道输出保留选中的样本值、位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --select-channel stereo.wav left.wav left
@@ -1971,7 +1971,7 @@ right.wav      -4096            1024
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### 将两个单声道 WAV 合并为立体声
 
-使用两个采样率和帧数相同的单声道 PCM16 WAV。第一路输入成为左声道，第二路成为右声道。输出将每个采样值复制到其对应的声道并保留原来的时间位置。
+将两个单声道 PCM16 WAV 或两个三字节 PCM24 WAV 合并为立体声。采样率、帧数和位深必须一致。第一路输入成为左声道，第二路成为右声道。样本保留原来的位深和时间位置。PCM24 结果包含 `sampleBits: 24`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
@@ -1984,7 +1984,7 @@ right.wav     -4096    1024
 stereo.wav    (8192, -4096)   (-8192, 1024)
 ```
 
-命令返回输出的采样率、声道数和帧数。若输入采样率或帧数不同，则返回 `incompatible_waves`。若输入为立体声，则返回 `unsupported_wave`。该命令使用新的输出文件名，并在立体声输出超出 RIFF 文件头限制时返回 `output_limit` 。
+命令返回输出的采样率、声道数和帧数。若输入采样率、帧数或位深不同，则返回 `incompatible_waves`。若输入为立体声，则返回 `unsupported_wave`。该命令使用新的输出文件名，并在立体声输出超出 RIFF 文件头限制时返回 `output_limit` 。
 
 对于本地 JSON 适配器，发送 `describe_stereo_join` 可查看输入架构，也可以发送以下请求来处理两个文件。
 
@@ -2039,7 +2039,7 @@ second.wav                  [0  …  5]
 combined.wav   [0  …  4096][4097 … 4102]
 ```
 
-结果报告两个输入各自的帧数和总帧数。本例中，第二个文件从输出第 4097 帧开始。若输入采样率或声道数不同，则返回 `incompatible_waves`.
+结果报告两个输入各自的帧数和总帧数。本例中，第二个文件从输出第 4097 帧开始。若输入采样率、声道数或位深不同，则返回 `incompatible_waves`.
 
 对于本地 JSON 适配器，发送 `describe_concatenation` 可查看输入架构，也可以发送以下请求来处理两个文件。
 

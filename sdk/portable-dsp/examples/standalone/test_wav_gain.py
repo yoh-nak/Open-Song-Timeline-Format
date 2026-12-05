@@ -17,9 +17,9 @@ def chunk(tag, payload):
     return tag + struct.pack("<I", len(payload)) + payload + bytes(len(payload) % 2)
 
 
-def write_pcm24(path, channels, samples):
+def write_pcm24(path, channels, samples, rate=48000):
     align = channels * 3
-    fmt = struct.pack("<HHIIHH", 1, channels, 48000, 48000 * align, align, 24)
+    fmt = struct.pack("<HHIIHH", 1, channels, rate, rate * align, align, 24)
     pcm = b"".join(sample.to_bytes(3, "little", signed=True) for sample in samples)
     path.write_bytes(chunk(b"RIFF", b"WAVE" + chunk(b"fmt ", fmt) + chunk(b"data", pcm)))
 
@@ -1636,6 +1636,53 @@ def check_stereo_join(tool, root):
         assert audio.getparams()[:4] == (2, 2, 48000, 0)
 
 
+def check_pcm24_stereo_round_trip(tool, root):
+    for flag in ("--describe-channel-selection", "--describe-stereo-join"):
+        descriptor = json.loads(subprocess.check_output([tool, flag]))
+        for stream in ("audio", "outputAudio"):
+            assert descriptor[stream]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    full = 2**23
+    for count in (0, 4103):
+        source = root / f"stereo24-{count}.wav"
+        values = {
+            "left": [index - full for index in range(count)],
+            "right": [full - 1 - 2 * index for index in range(count)],
+        }
+        write_pcm24(source, 2, (sample for pair in zip(values["left"], values["right"]) for sample in pair))
+        original = source.read_bytes()
+        outputs = []
+        for channel, samples in values.items():
+            out = root / f"mono24-{count}-{channel}.wav"
+            reference = out.with_suffix(".reference.wav")
+            write_pcm24(reference, 1, samples)
+            report = json.loads(subprocess.check_output([tool, "--select-channel", source, out, channel]))
+            assert report == {
+                "operation": "selectChannel", "resultVersion": 1, "sampleRateHz": 48000, "sourceChannels": 2,
+                "channels": 1, "frames": count, "sourceChannel": channel, "sampleBits": 24,
+                "outputPeakLinear": max(map(abs, samples), default=0) / full,
+            }
+            assert out.read_bytes() == reference.read_bytes()
+            outputs.append(out)
+        restored = source.with_suffix(".restored.wav")
+        report = json.loads(subprocess.check_output([tool, "--join-stereo", *outputs, restored]))
+        assert report == {"operation": "joinStereo", "resultVersion": 1, "sampleRateHz": 48000,
+                          "channels": 2, "frames": count, "sampleBits": 24}
+        assert restored.read_bytes() == original == source.read_bytes()
+
+    fast = root / "mono24-rate-limit.wav"
+    write_pcm24(fast, 1, (), rate=(2**32 - 1) // 6 + 1)
+    refused = root / "join24-refused.wav"
+    rate_denied = subprocess.run([tool, "--json-errors", "--join-stereo", fast, fast, refused], capture_output=True)
+    assert rate_denied.returncode == 1 and json.loads(rate_denied.stderr)["code"] == "output_limit"
+    mono16 = root / "mono16-width-mismatch.wav"
+    with wave.open(str(mono16), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+    mono24 = root / "mono24-0-left.wav"
+    mixed = subprocess.run([tool, "--json-errors", "--join-stereo", mono16, mono24, refused], capture_output=True)
+    assert mixed.returncode == 1 and json.loads(mixed.stderr)["code"] == "incompatible_waves"
+    assert not refused.exists()
+
+
 def check_concatenation(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-concatenation"]))
     assert descriptor["operation"] == "concatenate" and descriptor["resultVersion"] == 1
@@ -2019,6 +2066,7 @@ if __name__ == "__main__":
         check_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)
         check_stereo_join(sys.argv[1], root)
+        check_pcm24_stereo_round_trip(sys.argv[1], root)
         check_concatenation(sys.argv[1], root)
         check_pcm24_concatenation(sys.argv[1], root)
         check_reverse(sys.argv[1], root)
