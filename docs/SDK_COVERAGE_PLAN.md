@@ -10,6 +10,8 @@ Standalone reversal reorders packed PCM24 frames while retaining their sample by
 
 Standalone silence padding also supports packed PCM24, including the RIFF limit when the data chunk needs an alignment byte. Windows CLI and MCP verify the padded samples and restore the original audio through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
+The standalone WAV tool also concatenates two packed PCM24 files with matching sample rate, channel count and sample width. Windows CLI and MCP checks verify the output sample order and rejection of mixed sample widths. The CLI extracts both sides and compares them with the original WAV bytes. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 
 Aligned Portable DSP WAV comparisons can include before, after and difference crest factors for the full range and individual windows. Windows CLI and MCP checks covered gain scaling, clipping and undefined deltas for silence. [Crest factor comparison](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)

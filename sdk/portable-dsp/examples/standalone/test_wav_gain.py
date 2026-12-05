@@ -1690,6 +1690,50 @@ def check_concatenation(tool, root):
         assert audio.readframes(4103) == first_pcm + second_pcm
 
 
+def check_pcm24_concatenation(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-concatenation"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    for label, channels, first_samples, second_samples in (
+        ("odd-total", 1, (-8388608,), (1, 8388607)),
+        ("even-total", 1, (-8388608,), (8388607,)),
+        ("stereo", 2, (-8388608, 8388607) * 4097, (256, -257)),
+        ("empty", 2, (), (8388607, -8388608)),
+    ):
+        files = [root / f"concat24-{label}-{role}.wav" for role in ("first", "second", "joined", "expected")]
+        first, second, joined, expected = files
+        write_pcm24(first, channels, first_samples)
+        write_pcm24(second, channels, second_samples)
+        write_pcm24(expected, channels, first_samples + second_samples)
+        originals = first.read_bytes(), second.read_bytes()
+        first_frames = len(first_samples) // channels
+        second_frames = len(second_samples) // channels
+        report = json.loads(subprocess.check_output([tool, "--concatenate", first, second, joined]))
+        assert report == {
+            "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": first_frames + second_frames, "firstFrames": first_frames, "secondFrames": second_frames,
+            "sampleBits": 24,
+        }
+        assert joined.read_bytes() == expected.read_bytes()
+        for index, (start, count) in enumerate(((0, first_frames), (first_frames, second_frames))):
+            restored = joined.with_suffix(f".restored-{index}.wav")
+            subprocess.check_output([tool, "--extract", joined, restored, str(start), str(count)])
+            assert restored.read_bytes() == originals[index]
+        assert (first.read_bytes(), second.read_bytes()) == originals
+
+    mono16 = root / "concat16-format-mismatch.wav"
+    with wave.open(str(mono16), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<h", 1))
+    mono24 = root / "concat24-odd-total-first.wav"
+    refused = root / "mixed-width-refused.wav"
+    originals = mono16.read_bytes(), mono24.read_bytes()
+    for left, right in ((mono16, mono24), (mono24, mono16)):
+        denied = subprocess.run([tool, "--json-errors", "--concatenate", left, right, refused], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "incompatible_waves"
+        assert not refused.exists()
+    assert (mono16.read_bytes(), mono24.read_bytes()) == originals
+
+
 def check_reverse(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-reverse"]))
     assert descriptor["operation"] == "reverse" and descriptor["resultVersion"] == 1
@@ -1976,6 +2020,7 @@ if __name__ == "__main__":
         check_channel_selection(sys.argv[1], root)
         check_stereo_join(sys.argv[1], root)
         check_concatenation(sys.argv[1], root)
+        check_pcm24_concatenation(sys.argv[1], root)
         check_reverse(sys.argv[1], root)
         check_pcm24_reverse(sys.argv[1], root)
         check_padding(sys.argv[1], root)

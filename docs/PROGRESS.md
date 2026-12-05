@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVをサンプル値を保って連結する
+
+developのb8c58313から、独立WAVツールが同じ形式のPCM24同士を再生順に連結する。Windows CLIでモノラルの奇数・偶数バイト、複数ブロックのステレオ、空入力を確認し、連結後の2区間を切り出して両入力と全バイト一致した。ビット深度が異なる入力はどちらの順でも出力前に拒否した。MCPで出力スキーマとバイト列を照合。次は左右チャンネルの分離と結合をPCM24で検証する。正式リリースは保留。 [WAV連結の手順](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
 ## 24ビットWAVの前後に無音を追加する
 
 developのea1a79e0から、独立WAVツールでPCM24の前後に任意の長さの無音を追加できる。Windows CLIで奇数長のモノラル、複数ブロックの無音を含むステレオ、空入力、追加0フレームを照合し、再抽出で元のWAVを復元した。データだけが上限内でRIFFのパディングを含めると超える要求も拒否した。MCPで無音付き出力と再抽出のバイト列を確認し、CLI・MCPの回帰試験も通過。次は同じサンプル幅のPCM24を連結し、両入力の各区間が元ファイルと一致することを検証する。正式リリースは保留。 [無音追加の手順](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)

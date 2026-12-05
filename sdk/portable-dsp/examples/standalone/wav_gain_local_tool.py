@@ -257,9 +257,10 @@ def describe_stereo_join(descriptor):
 
 
 def describe_concatenation(descriptor):
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_concatenate",
-        "Append two PCM16 WAV files with the same sample rate and channel count in playback order.",
+        f"Append two {widths} WAV files in playback order with matching sample rate, channel count and sample width.",
         {},
         sources={
             "first": "Name of the WAV that plays first.",

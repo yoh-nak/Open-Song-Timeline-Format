@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序和首尾添加静音也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序、首尾添加静音和拼接也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2026,7 +2026,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 <a id="append-one-wav-after-another"></a>
 ### 按播放顺序拼接 WAV
 
-按播放顺序拼接两个 PCM16 WAV 文件。这两个输入必须具有相同的采样率和声道数。每个输出声道包含第一个文件的采样值，随后是第二个文件的采样值。
+按播放顺序拼接两个 PCM16 WAV 或两个三字节 PCM24 WAV。两个输入的采样率、声道数和位深必须一致。样本字节直接复制，PCM24 结果包含 `sampleBits: 24`。`firstFrames` 表示第二段的起始帧。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

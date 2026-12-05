@@ -186,7 +186,7 @@ void describe_stereo_join() {
 void describe_concatenation() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ",\"parameters\":{}}\n";
+              << ',' << packed_pcm_audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_reverse() {
@@ -929,28 +929,33 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
 }
 
 void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::filesystem::path& destination) {
-    const auto first_wave = inspect_wave(first);
-    const auto second_wave = inspect_wave(second);
-    if (first_wave.rate != second_wave.rate || first_wave.channels != second_wave.channels) {
-        throw WaveError{"incompatible_waves", "Both inputs need the same sample rate and channel count."};
+    const auto first_wave = inspect_wave(first, true);
+    const auto second_wave = inspect_wave(second, true);
+    if (first_wave.rate != second_wave.rate || first_wave.channels != second_wave.channels ||
+        first_wave.sample_bytes != second_wave.sample_bytes) {
+        throw WaveError{"incompatible_waves", "Both inputs need the same sample rate, channel count and sample width."};
     }
     const auto size = std::uint64_t{first_wave.data_size} + second_wave.data_size;
-    if (size > std::numeric_limits<std::uint32_t>::max() - 36) {
+    if (size + (size & 1u) > std::numeric_limits<std::uint32_t>::max() - 36) {
         throw WaveError{"output_limit", "The concatenated output exceeds a RIFF WAVE header limit."};
     }
-    const Wave combined{first_wave.channels, first_wave.rate, static_cast<std::uint32_t>(size)};
-    const auto frame_size = 2 * combined.channels;
+    auto combined = first_wave;
+    combined.data_size = static_cast<std::uint32_t>(size);
+    const auto frame_size = combined.sample_bytes * combined.channels;
     const auto frames = write_new_wave(destination, [&](std::FILE* output) {
         write_wave_header(output, combined);
         copy_pcm(first, output, first_wave.data_size);
         copy_pcm(second, output, second_wave.data_size);
+        write_data_padding(output, combined.data_size);
         return combined.data_size / frame_size;
     });
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << concatenate_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << combined.rate << ",\"channels\":" << combined.channels
               << ",\"frames\":" << frames << ",\"firstFrames\":" << first_wave.data_size / frame_size
-              << ",\"secondFrames\":" << second_wave.data_size / frame_size << "}\n";
+              << ",\"secondFrames\":" << second_wave.data_size / frame_size;
+    if (combined.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {

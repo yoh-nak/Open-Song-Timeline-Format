@@ -34,6 +34,8 @@ async def check_pcm24(process, tools, executable, directory):
     expected_clip = directory / "pcm24-cli-excerpt.wav"
     padded = directory / "pcm24-padded.wav"
     restored = directory / "pcm24-restored.wav"
+    joined = directory / "pcm24-joined.wav"
+    mixed_width = directory / "pcm24-mixed-width-refused.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -91,8 +93,29 @@ async def check_pcm24(process, tools, executable, directory):
             },
         }, 507)
         assert not restored_reply.get("isError") and restored.read_bytes() == source.read_bytes()
+        concat = tools["portable_dsp_wav_concatenate"]
+        concat_reply = await exchange(process, "tools/call", {
+            "name": concat["name"], "arguments": {
+                "first": source.name, "second": padded.name, "destination": joined.name,
+            },
+        }, 508)
+        assert "PCM24" in concat["description"] and not concat_reply.get("isError"), concat_reply
+        concat_output = concat_reply["structuredContent"]
+        Draft202012Validator(concat["outputSchema"]).validate(concat_output)
+        assert concat_output["audioResult"] == {
+            "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+            "frames": 8, "firstFrames": 3, "secondFrames": 5, "sampleBits": 24,
+        }
+        write_pcm24(expected_clip, 1, (positive, positive, positive, 0, positive, positive, positive, 0))
+        assert joined.read_bytes() == expected_clip.read_bytes()
+        refused = await exchange(process, "tools/call", {
+            "name": concat["name"], "arguments": {
+                "first": source16.name, "second": padded.name, "destination": mixed_width.name,
+            },
+        }, 509)
+        assert refused["isError"] and not mixed_width.exists()
     finally:
-        for path in (source, source16, extracted, expected_clip, padded, restored):
+        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width):
             path.unlink(missing_ok=True)
 
 

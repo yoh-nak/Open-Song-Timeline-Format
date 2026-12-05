@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出し、逆再生用の書き出し、前後の無音追加にも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24は区間の切り出し、逆再生用の書き出し、前後の無音追加、連結にも使えます。PCM16の端点カウントと、信号を加工してWAVを出力する操作にはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2026,7 +2026,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 <a id="append-one-wav-after-another"></a>
 ### WAVを再生順につなぐ
 
-2つのPCM16 WAVを再生順に連結します。入力のサンプルレートとチャンネル数は同じにします。各チャンネルでは、1本目のサンプルに続けて2本目のサンプルを並べます。
+PCM16同士、または1サンプル3バイトのPCM24同士を再生順に連結します。入力はサンプルレート、チャンネル数、ビット深度が同じものを指定します。サンプルのバイト列をそのままコピーし、PCM24の結果には `sampleBits: 24` が入ります。`firstFrames` が2本目の開始フレームです。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

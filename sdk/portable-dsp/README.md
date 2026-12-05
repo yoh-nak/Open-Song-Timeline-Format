@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal and silence padding also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal, silence padding and concatenation also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1967,7 +1967,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 
 ### Append one WAV after another
 
-Concatenate two PCM16 WAV files in playback order. Both inputs must have the same sample rate and channel count. Each output channel contains the samples from the first file followed by the samples from the second.
+Append two PCM16 or two packed PCM24 WAVs in playback order. Both inputs need the same sample rate, channel count and bit depth. The output copies samples without conversion and includes `sampleBits: 24` for PCM24. Use `firstFrames` to find the first frame of the second clip.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav
