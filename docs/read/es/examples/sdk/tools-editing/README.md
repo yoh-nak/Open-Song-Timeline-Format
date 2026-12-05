@@ -149,6 +149,8 @@ Las mismas llamadas de sustitución de estado admiten el formato `au`. La prueba
 
 La prueba de guardado de AUv3 usa los modos DELETE y WAL de SQLite. Otra conexión comprueba el OSTFP guardado tras Aplicar y el archivo original exacto tras Deshacer. El host renderiza ambos dispositivos al preparar la vista de Project Sync para comprobar el PCM de cada revisión guardada.
 
+La prueba de interrupción detiene Aplicar cuando el audio llega al 25 % y se guarda el plan de Deshacer, y detiene Deshacer cuando el audio vuelve al 75 %. Ambas interrupciones recuperan el último audio confirmado, conservan el proyecto guardado y no publican un recibo nuevo. Después, se vuelve a intentar cada operación con su ID original.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

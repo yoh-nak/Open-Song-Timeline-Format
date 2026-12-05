@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のApplyとUndoを確定前に中断する
+
+developの74f65d06から、実行途中で確定を中断するケースを追加した。Applyは音声が25%に変わりUndo計画が保存された後、プロジェクト保存の直前で止める。Undoは音声が75%に戻った直後に止める。Windowsの模擬試験では、どちらも直近の確定済みPCM、OSTFP、改訂へ戻り、中断した要求の確定記録が現れず、同じ要求IDで再試行できた。macOS CIで実ユニットを確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## AUv3の保存とUndoをSQLiteで照合する
 
 developの59d9d56bをmacOSのジョブ145807082618で検証した。SQLiteのDELETE・WAL両モードで、別接続から改訂2の変更済みOSTFPを読み、Undo後の改訂3では原本と同じバイト列を確認した。Project Syncのビュー生成時に実際のAUv3出力を測定し、対象は75%から25%になった後に75%へ戻り、もう片方は75%のままだった。Windowsの模擬試験も通過。次は実ユニットへの値変更後、SQLite確定前に中断した場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562598306/job/145807082618)

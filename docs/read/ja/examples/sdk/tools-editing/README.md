@@ -149,6 +149,8 @@ AUv3のOSTFP試験では、同じ64ビットのパラメーターアドレスを
 
 AUv3の保存試験ではSQLiteのDELETEとWALを使います。別の接続からApply後のOSTFPを確認し、Undo後は元のOSTFPとバイト単位で照合します。参照ホストはProject Syncビューの生成時に両方のデバイスをレンダーし、保存された改訂ごとにPCMを確認します。
 
+中断試験では、音声が25%になりUndo計画が保存された後にApplyを止め、音声が75%に戻った後にUndoを止めます。直近の確定済み音声に戻り、保存済みOSTFPと確定結果を保持した状態で、同じ要求IDを再試行します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

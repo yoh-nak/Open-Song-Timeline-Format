@@ -16,6 +16,28 @@ from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
 
 
+class CommitInterrupted(Exception):
+    """Stop a test operation after observing its tentative native output."""
+
+
+def interrupt_commit(operation, instance, tentative_gain, *, checkpoint):
+    calls = 0
+
+    def guard():
+        nonlocal calls
+        calls += 1
+        if calls == checkpoint:
+            expected = [sample * (tentative_gain / 100) for sample in SOURCE_PCM]
+            assert instance.render() == expected
+            raise CommitInterrupted
+
+    try:
+        operation(guard)
+    except CommitInterrupted:
+        return
+    raise AssertionError("operation did not reach the requested commit boundary")
+
+
 def read_checkpoint(database, revision):
     with closing(_store(database)) as reader:
         checkpoint = reader.read(PROJECT)
@@ -49,14 +71,31 @@ def check_saved_instances(database, journal, instances):
             request = make_typed_request({**catalog, "parameters": [lead]}, 25)
             assert client.preview_change("mix", request) == {"status": "checked"}
             assert read_checkpoint(database, 1) == original
+            # The third guard runs after the durable Undo plan is prepared and before the project save.
+            interrupt_commit(lambda guard: client.apply_change("mix", request, request_id="apply-au", before_write=guard),
+                             instances["mix"], 25, checkpoint=3)
+            assert sync.project_revision == 1
+            assert read_checkpoint(database, 1) == original
+            assert client.read_change_receipt("mix", "apply-au") == {"status": "not-found"}
+            assert all(native.capture_state() == states[key].data for key, native in instances.items())
+            capture_views(original, {"mix": 75, "copy": 75})
             applied = {"status": "applied", "revision": 2, "value": 25}
             assert client.apply_change("mix", request, request_id="apply-au") == applied
             assert client.read_change_receipt("mix", "apply-au") == applied
-            changed = read_bound_states(read_checkpoint(database, 2), BINDINGS)
+            committed = read_checkpoint(database, 2)
+            changed = read_bound_states(committed, BINDINGS)
             assert changed["mix"].data == instances["mix"].capture_state() != states["mix"].data
             assert changed["copy"] == states["copy"]
             assert sync.project_revision == 2
             assert client.undo_change("copy", request_id="wrong-undo", expected_revision=2) == {"status": "no-undo"}
+            interrupt_commit(lambda guard: client.undo_change("mix", request_id="undo-au", expected_revision=2,
+                                                               before_write=guard),
+                             instances["mix"], 75, checkpoint=2)
+            assert sync.project_revision == 2
+            assert read_checkpoint(database, 2) == committed
+            assert client.read_change_receipt("mix", "undo-au") == {"status": "not-found"}
+            assert all(native.capture_state() == changed[key].data for key, native in instances.items())
+            capture_views(committed, {"mix": 25, "copy": 75})
             undone = {"status": "applied", "revision": 3, "value": 75}
             assert client.undo_change("mix", request_id="undo-au", expected_revision=2) == undone
             assert client.read_change_receipt("mix", "undo-au") == undone
@@ -65,7 +104,8 @@ def check_saved_instances(database, journal, instances):
             assert all(native.capture_state() == states[key].data for key, native in instances.items())
         finally:
             client.close()
-    print(f"AUv3 {journal} journal: revisions 1 to 3 preserved the other device and Undo restored exact OSTFP and PCM.")
+    print(f"AUv3 {journal} journal: interrupted Apply and Undo preserved the committed archive, receipts and PCM; "
+          "both retries succeeded and Undo restored the exact original OSTFP.")
 
 
 def check(probe):

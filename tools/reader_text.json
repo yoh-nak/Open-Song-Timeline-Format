@@ -9556,5 +9556,11 @@
     "ja": "AUv3の保存試験ではSQLiteのDELETEとWALを使います。別の接続からApply後のOSTFPを確認し、Undo後は元のOSTFPとバイト単位で照合します。参照ホストはProject Syncビューの生成時に両方のデバイスをレンダーし、保存された改訂ごとにPCMを確認します。",
     "es": "La prueba de guardado de AUv3 usa los modos DELETE y WAL de SQLite. Otra conexión comprueba el OSTFP guardado tras Aplicar y el archivo original exacto tras Deshacer. El host renderiza ambos dispositivos al preparar la vista de Project Sync para comprobar el PCM de cada revisión guardada.",
     "zh": "AUv3 保存测试使用 SQLite 的 DELETE 和 WAL 模式。另一条连接验证应用后保存的 OSTFP，并在撤销后逐字节比较原始文件。宿主准备 Project Sync 视图时会渲染两个设备，以检查每个已保存修订的 PCM。"
+  },
+  "The interrupted replay stops Apply once the native audio reaches 25% and the Undo plan is prepared, and stops Undo after the audio reaches 75%. Both interruptions restore the last committed audio, preserve the checkpoint and publish no new receipt. The test then retries both operations with their original request IDs.": {
+    "en": "The interrupted replay stops Apply once the native audio reaches 25% and the Undo plan is prepared, and stops Undo after the audio reaches 75%. Both interruptions restore the last committed audio, preserve the checkpoint and publish no new receipt. The test then retries both operations with their original request IDs.",
+    "ja": "中断試験では、音声が25%になりUndo計画が保存された後にApplyを止め、音声が75%に戻った後にUndoを止めます。直近の確定済み音声に戻り、保存済みOSTFPと確定結果を保持した状態で、同じ要求IDを再試行します。",
+    "es": "La prueba de interrupción detiene Aplicar cuando el audio llega al 25 % y se guarda el plan de Deshacer, y detiene Deshacer cuando el audio vuelve al 75 %. Ambas interrupciones recuperan el último audio confirmado, conservan el proyecto guardado y no publican un recibo nuevo. Después, se vuelve a intentar cada operación con su ID original.",
+    "zh": "中断测试在音频达到 25% 且撤销计划写入后中止应用，在音频返回 75% 后中止撤销。两次中断均恢复上次确认的音频，保留检查点且不发布新的回执。随后使用原请求 ID 重试两项操作。"
   }
 }

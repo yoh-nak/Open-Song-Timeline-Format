@@ -149,6 +149,8 @@ AUv3 项目测试在两个不同的 Production 设备的源 Tick 0 保存相同�
 
 AUv3 保存测试使用 SQLite 的 DELETE 和 WAL 模式。另一条连接验证应用后保存的 OSTFP，并在撤销后逐字节比较原始文件。宿主准备 Project Sync 视图时会渲染两个设备，以检查每个已保存修订的 PCM。
 
+中断测试在音频达到 25% 且撤销计划写入后中止应用，在音频返回 75% 后中止撤销。两次中断均恢复上次确认的音频，保留检查点且不发布新的回执。随后使用原请求 ID 重试两项操作。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知
