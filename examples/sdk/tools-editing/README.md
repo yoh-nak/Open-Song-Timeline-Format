@@ -188,6 +188,8 @@ If a completed render reply is lost, call read-timed-audio-result or ostf_read_t
 
 Pass the AUv3 parameter-tree probe to check_timed_audio_mcp.py to exercise a 49152-frame mono render. The long audition spans 96 native blocks, with gain changes near its beginning and end. The client compares every recovered PCM byte and the host checks that the second plug-in instance stays at its initial gain.
 
+Use check_timed_audio_mcp.py --portable-dsp with an installed Portable DSP C-ABI library. It applies fixed gain to three stereo spans, then verifies all 768000 bytes after cancelling the original MCP reply. The standalone library is called through its existing C ABI.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

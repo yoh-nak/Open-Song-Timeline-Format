@@ -195,6 +195,8 @@ PCM 无法放入一条响应时，渲染结果返回 audioArtifact。客户端�
 
 向 check_timed_audio_mcp.py 传入 AUv3 参数树探针可验证 49152 帧的单声道渲染。试听跨越 96 个原生处理块，在开头和结尾附近改变增益。客户端核对恢复出的全部 PCM 字节，宿主确认另一插件实例的增益保持初始值。
 
+将已安装的 Portable DSP C ABI 库传给 check_timed_audio_mcp.py 的 --portable-dsp 参数。测试为三个立体声区段应用固定增益，并在取消原始 MCP 响应后核对全部 768000 字节。处理调用独立库现有的 C ABI。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

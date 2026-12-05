@@ -195,6 +195,8 @@ PCMが1件の応答に収まらないときは、レンダー結果に audioArti
 
 check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡すと、49152フレームのモノ音声を検証できます。試聴には96個のネイティブブロックがあり、冒頭付近と末尾付近でゲインを変えます。クライアントが回復したPCMを全バイト照合し、ホストはもう一方のプラグインのゲインが初期値のままであることを確認します。
 
+インストール済みのPortable DSP C ABIライブラリを、check_timed_audio_mcp.py の --portable-dsp に指定します。ステレオ音声を3区間に分けて固定ゲインを適用し、元のMCP応答を取り消した後に768000バイトすべてを照合します。独立ライブラリの既存C ABIを使います。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

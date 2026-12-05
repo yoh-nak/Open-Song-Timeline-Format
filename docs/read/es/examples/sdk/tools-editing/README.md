@@ -195,6 +195,8 @@ Si se pierde la respuesta de un render completado, llame a read-timed-audio-resu
 
 Pase la sonda del árbol de parámetros AUv3 a check_timed_audio_mcp.py para probar un render mono de 49152 cuadros. La escucha abarca 96 bloques nativos y cambia la ganancia cerca del principio y del final. El cliente compara todos los bytes PCM recuperados y el host verifica que la otra instancia conserve su ganancia inicial.
 
+Use check_timed_audio_mcp.py --portable-dsp con una biblioteca C ABI de Portable DSP instalada. Aplica ganancia fija a tres tramos estéreo y verifica los 768000 bytes tras cancelar la respuesta MCP original. Se usa la C ABI de la biblioteca autónoma.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

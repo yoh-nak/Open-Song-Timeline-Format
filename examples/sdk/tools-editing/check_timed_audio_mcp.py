@@ -1,5 +1,7 @@
-"""Read oversized stereo reference and native AUv3 auditions through MCP stdio."""
+"""Read oversized reference, AUv3, and Portable DSP auditions through MCP stdio."""
 
+from argparse import ArgumentParser
+from array import array
 import asyncio
 from base64 import b64decode
 from contextlib import nullcontext
@@ -24,11 +26,20 @@ from test_timed_offer import GainFixture
 SAMPLES = [0.125] * 48000 + [-0.25] * 48000
 NATIVE_BLOCK_FRAMES = 512
 NATIVE_FRAMES = NATIVE_BLOCK_FRAMES * 96
+PORTABLE_FRAMES = 48000
+PORTABLE_INPUT = (0.5, -0.25)
 
 
-def fixture_settings(native):
+class PortableGainFixture(GainFixture):
+    format = "portable-dsp"
+    plugin_id = "org.ostf.portable-dsp.fixed-gain"
+
+
+def fixture_settings(native, portable):
     if native:
         return NATIVE_FRAMES, 1, LEAD, [(1, 25), (NATIVE_FRAMES - 3, 50)]
+    if portable:
+        return PORTABLE_FRAMES, 2, "gain", [(1, 25), (PORTABLE_FRAMES - 3, 50)]
     return 48000, 2, "gain", [(1, 25)]
 
 
@@ -46,25 +57,48 @@ def render_native(native, key, points):
     return samples
 
 
-async def serve(acknowledged, probe):
+def render_portable(gain, points):
+    samples = array("f", PORTABLE_INPUT) * PORTABLE_FRAMES
+    view = memoryview(samples)
+    start, value = 0, 75
+    for end, next_value in [*points, (PORTABLE_FRAMES, 0)]:
+        gain.apply(view[2 * start:2 * end], value / 100)
+        start, value = end, next_value
+    return list(samples)
+
+
+async def serve(acknowledged, probe, library):
+    gain = None
+    if library:
+        examples = Path(__file__).resolve().parents[3] / "sdk" / "portable-dsp" / "examples" / "c-api"
+        sys.path.insert(0, str(examples))
+        from portable_dsp_gain import FixedGain
+
+        gain = FixedGain(library)
     with running_instances(probe) if probe else nullcontext(None) as instances:
-        await serve_audition(acknowledged, instances)
+        await serve_audition(acknowledged, instances, gain)
 
 
-async def serve_audition(acknowledged, instances):
+async def serve_audition(acknowledged, instances, gain):
     native = instances["mix"] if instances else None
-    session = ReferencePluginSession("song", {"lead": native or GainFixture()}, lambda _: True, lambda *_: True)
-    frames, channels, parameter, expected_points = fixture_settings(native is not None)
+    backend = native or (PortableGainFixture() if gain else GainFixture())
+    session = ReferencePluginSession("song", {"lead": backend}, lambda _: True, lambda *_: True)
+    frames, channels, parameter, expected_points = fixture_settings(native is not None, gain is not None)
     runs = []
 
     def render(key, points):
         runs.append((key, points))
-        samples = render_native(native, key, points) if native else SAMPLES
+        if native:
+            samples = render_native(native, key, points)
+        elif gain:
+            samples = render_portable(gain, points)
+        else:
+            samples = SAMPLES
         return {"status": "rendered", "samples": samples}
 
     offer = OfflineStepOffer({"id": "long-audition", "frameCount": frames}, lambda: session.catalog("lead"),
                              lambda key: key == parameter, render, max_points=2, sample_rate=48000,
-                             pcm_channels=channels)
+                             pcm_channels=channels, pcm_layout="interleaved" if gain else "planar")
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True,
                                       find_timed_offer=lambda _: offer)
 
@@ -85,9 +119,10 @@ async def serve_audition(acknowledged, instances):
         assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
 
 
-async def check(acknowledged, probe):
+async def check(acknowledged, probe, library):
+    renderer_args = [str(probe)] if probe else ["--portable-dsp", str(library)] if library else []
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
-                                                   str(acknowledged), *((str(probe),) if probe else ()),
+                                                   str(acknowledged), *renderer_args,
                                                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
     try:
         await exchange(process, "initialize", {
@@ -106,13 +141,17 @@ async def check(acknowledged, probe):
             response = await exchange(process, "tools/call", {"name": name, "arguments": arguments}, sequence)
             assert response["isError"] is error, response
             result = response["structuredContent"]
-            schemas[name].validate(result)
+            if name in schemas:
+                schemas[name].validate(result)
             return result
 
         offer = (await call("read_timed_offer", instanceId="lead"))["offer"]
-        frames, channels, parameter, points = fixture_settings(probe is not None)
+        frames, channels, parameter, points = fixture_settings(probe is not None, library is not None)
         assert offer["audioFormat"] == {"sampleRate": 48000, "frameCount": frames,
-                                        "channelCount": channels, "layout": "planar"}
+                                        "channelCount": channels, "layout": "interleaved" if library else "planar"}
+        if library:
+            instance, = (await call("list_instances"))["instances"]
+            assert instance["plugin"] == {"format": "portable-dsp", "pluginId": PortableGainFixture.plugin_id}
         fields = {key: offer[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
         fields.update(blockId=offer["block"]["id"], parameterId=parameter, before=75, unit="percent",
                       points=[{"frameOffset": frame, "value": value} for frame, value in points])
@@ -145,6 +184,9 @@ async def check(acknowledged, probe):
         if probe:
             gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
             expected = [sample * gain for sample, gain in zip(SOURCE_PCM * (frames // 4), gains, strict=True)]
+        elif library:
+            gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
+            expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
         assert collected == struct.pack(f"<{len(expected)}d", *expected)
         assert sha256(collected).hexdigest() == artifact["sha256"]
         assert await call("render_timed", error=True, instanceId="lead", proposal=proposal) == {"status": "stale-block"}
@@ -154,17 +196,23 @@ async def check(acknowledged, probe):
         if process.returncode is None:
             process.kill()
             await process.wait()
-    label = "native AUv3" if probe else "synthetic stereo"
+    label = "native AUv3" if probe else "Portable DSP C ABI" if library else "synthetic stereo"
     print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
           f"and verified all {len(collected)} PCM bytes.")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) in {3, 4} and sys.argv[1] == "--serve":
-        asyncio.run(serve(Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) == 4 else None))
-    elif len(sys.argv) in {1, 2}:
-        probe = Path(sys.argv[1]).resolve(strict=True) if len(sys.argv) == 2 else None
-        with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
-            asyncio.run(check(Path(directory) / "retained", probe))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("probe", nargs="?", type=Path, help="AUv3 parameter-tree probe")
+    parser.add_argument("--portable-dsp", type=Path, help="Installed Portable DSP C-ABI shared library")
+    parser.add_argument("--serve", type=Path, help="Internal acknowledgement path for the MCP subprocess")
+    args = parser.parse_args()
+    if args.probe and args.portable_dsp:
+        parser.error("choose one renderer")
+    probe = args.probe.resolve(strict=True) if args.probe else None
+    library = args.portable_dsp.resolve(strict=True) if args.portable_dsp else None
+    if args.serve:
+        asyncio.run(serve(args.serve, probe, library))
     else:
-        raise SystemExit("usage: check_timed_audio_mcp.py [AU_PARAMETER_TREE_PROBE]")
+        with TemporaryDirectory(prefix="ostf-timed-audio-") as directory:
+            asyncio.run(check(Path(directory) / "retained", probe, library))

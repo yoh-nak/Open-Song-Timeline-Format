@@ -9694,5 +9694,11 @@
     "ja": "check_timed_audio_mcp.py にAUv3のパラメーターツリープローブを渡すと、49152フレームのモノ音声を検証できます。試聴には96個のネイティブブロックがあり、冒頭付近と末尾付近でゲインを変えます。クライアントが回復したPCMを全バイト照合し、ホストはもう一方のプラグインのゲインが初期値のままであることを確認します。",
     "es": "Pase la sonda del árbol de parámetros AUv3 a check_timed_audio_mcp.py para probar un render mono de 49152 cuadros. La escucha abarca 96 bloques nativos y cambia la ganancia cerca del principio y del final. El cliente compara todos los bytes PCM recuperados y el host verifica que la otra instancia conserve su ganancia inicial.",
     "zh": "向 check_timed_audio_mcp.py 传入 AUv3 参数树探针可验证 49152 帧的单声道渲染。试听跨越 96 个原生处理块，在开头和结尾附近改变增益。客户端核对恢复出的全部 PCM 字节，宿主确认另一插件实例的增益保持初始值。"
+  },
+  "Use check_timed_audio_mcp.py --portable-dsp with an installed Portable DSP C-ABI library. It applies fixed gain to three stereo spans, then verifies all 768000 bytes after cancelling the original MCP reply. The standalone library is called through its existing C ABI.": {
+    "en": "Use check_timed_audio_mcp.py --portable-dsp with an installed Portable DSP C-ABI library. It applies fixed gain to three stereo spans, then verifies all 768000 bytes after cancelling the original MCP reply. The standalone library is called through its existing C ABI.",
+    "ja": "インストール済みのPortable DSP C ABIライブラリを、check_timed_audio_mcp.py の --portable-dsp に指定します。ステレオ音声を3区間に分けて固定ゲインを適用し、元のMCP応答を取り消した後に768000バイトすべてを照合します。独立ライブラリの既存C ABIを使います。",
+    "es": "Use check_timed_audio_mcp.py --portable-dsp con una biblioteca C ABI de Portable DSP instalada. Aplica ganancia fija a tres tramos estéreo y verifica los 768000 bytes tras cancelar la respuesta MCP original. Se usa la C ABI de la biblioteca autónoma.",
+    "zh": "将已安装的 Portable DSP C ABI 库传给 check_timed_audio_mcp.py 的 --portable-dsp 参数。测试为三个立体声区段应用固定增益，并在取消原始 MCP 响应后核对全部 768000 字节。处理调用独立库现有的 C ABI。"
   }
 }

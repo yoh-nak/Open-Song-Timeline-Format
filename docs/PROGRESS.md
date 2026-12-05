@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立したPortable DSPの試聴音声をMCPで回復する
+
+developの6ebafd1cから、既存の固定ゲインC ABIをOSTF Toolsの参照ホストで使用した。Windowsの実DLLを別プロセスのMCPサーバーに読み込み、48 kHz・ステレオの48000フレームで、フレーム1と47997のゲイン変化を検証した。応答を取り消した後に再レンダーせず、インターリーブされた768000バイトとSHA-256を照合した。次はLinuxの配布試験を確認し、同じホストでPortable DSPのランプを扱うための既存APIを調べる。 [再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+
 ## 長い試聴結果をAUv3の連続ブロックで生成する
 
 developのd093e39dから、49152フレームの試聴を96個のAUv3ブロックに分けて生成する試験を追加した。macOSの実AUv3で、冒頭と最終ブロックのゲイン変化、別インスタンスの出力、元の応答を取り消した後に取得した393216バイトとSHA-256を照合した。Windowsで独立Portable DSPのC ABIにも48000フレームのステレオを渡し、位置1と47997のゲイン変化を照合した。次は固定ゲインのC ABI例を `examples/sdk/tools-editing/check_timed_audio_mcp.py` のホスト側へ接続し、MCPでPCMを回復できることを確認する。 [長い試聴の再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574272185/job/145843937062)
