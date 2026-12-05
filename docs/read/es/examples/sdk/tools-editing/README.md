@@ -90,6 +90,12 @@ Para comprobar el guardado y la reapertura, ejecuta el ejemplo siguiente. Usa un
 python examples/sdk/tools-editing/check_parameter_checkpoint.py
 ```
 
+Pasa `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` para probar el reinicio con otro host. El comprobador suministra `--checkpoint` y `--reopen`, obtiene los identificadores del proyecto y de ganancia del catálogo y compara las muestras PCM medidas por el adaptador. `--alternate-identity` permite probar con otros identificadores y otra revisión inicial en el host de JavaScript.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

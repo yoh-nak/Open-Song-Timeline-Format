@@ -90,6 +90,12 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 python examples/sdk/tools-editing/check_parameter_checkpoint.py
 ```
 
+別のホストで再起動を試すには、`--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` を渡します。チェッカーは `--checkpoint` と `--reopen` を付けて起動し、カタログからプロジェクトとゲインのIDを取得し、アダプターが報告する実測PCMを照合します。JavaScriptの試験ホストは `--alternate-identity` でプロジェクトID、パラメーターID、開始改訂を変えて検証できます。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

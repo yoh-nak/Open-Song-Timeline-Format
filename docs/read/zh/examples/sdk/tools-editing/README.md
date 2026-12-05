@@ -90,6 +90,12 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 python examples/sdk/tools-editing/check_parameter_checkpoint.py
 ```
 
+传入 `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` 可使用其他宿主运行重启场景。检查器会添加 `--checkpoint` 和 `--reopen`，从目录获取项目与增益 ID，并核对适配器报告的实测 PCM 样本。JavaScript 测试宿主可使用 `--alternate-identity` 切换项目 ID、参数 ID 和起始修订号。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

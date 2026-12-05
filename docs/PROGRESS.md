@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部アダプターの保存と再起動を共通手順で照合する
+
+developのaa5e1ec8から、保存・再起動チェッカーが指定したアダプターを起動できるようにした。保存先を渡し、ゲインの公開ID・プロジェクトID・開始改訂は各カタログから取得する。WindowsのJavaScript試験ホストでIDと開始改訂を変え、再起動時にカタログ改訂も更新した。再読込後のカタログで新しい変更提案を作り、2台のPCMを確認した。次は独立DAW側で同じ2台の信号を用意し、実際の保存とPCMの記録を比較する。 [アダプターの要求と観測項目](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#別プロセスから即時変更を再現する)
+
 ## JavaScript試験ホストを再起動して保存値と音声を照合する
 
-developのb083499cから、JavaScript試験ホストに保存と再読込を追加した。変更とUndoの保存結果を別プロセスで読み、2台のゲイン・改訂・Float32 PCMが一致することをWindowsで確認した。保存先が使えない場合、改訂・ゲイン・結果照会は変化しない。接続が変わると以前の操作結果とUndo履歴は失効し、古い提案も拒否する。保存には試験用JSONを使用した。次はmacOSの試験を確認し、独立DAWと照合する保存・再読込の観測項目を詰める。 [再現コード](../examples/sdk/tools-editing/check_parameter_checkpoint.py)
+developのb083499cから、JavaScript試験ホストに保存と再読込を追加した。変更とUndoの保存結果を別プロセスで読み、2台のゲイン・改訂・Float32 PCMが一致することをWindowsとmacOSで確認した。保存先が使えない場合、改訂・ゲイン・結果照会は変化しない。接続が変わると以前の操作結果とUndo履歴は失効し、古い提案も拒否する。保存には試験用JSONを使用した。 [再現コード](../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580689410/job/145864194431)
 
 ## JavaScriptの別実装へ共通ゲイン要求を送る
 

@@ -87,6 +87,12 @@ To check saving and reopening, run the checkpoint example below. It uses its own
 python examples/sdk/tools-editing/check_parameter_checkpoint.py
 ```
 
+Pass `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` to run the restart scenario against another host. The checker supplies `--checkpoint` and `--reopen`, discovers project and gain IDs from the catalog, and compares actual PCM samples reported by the adapter. The JavaScript fixture can exercise a different project ID, parameter IDs, and starting revision with `--alternate-identity`.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
+```
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

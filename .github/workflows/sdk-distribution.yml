@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
       - name: Compile the Apple Audio Unit mixer host and verify OSTF Tools control
         run: |
           probe="$RUNNER_TEMP/ostf-au-mixer"

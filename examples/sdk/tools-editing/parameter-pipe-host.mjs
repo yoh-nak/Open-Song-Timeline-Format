@@ -8,13 +8,18 @@ import {
 } from "../../../sdk/typescript/dist/index.js";
 
 const maxFrameBytes = 128 * 1024;
-const projectId = "javascript-gain-project";
-const { values: options } = parseArgs({ options: { checkpoint: { type: "string" }, reopen: { type: "boolean" } } });
+const { values: options } = parseArgs({ options: {
+  checkpoint: { type: "string" }, reopen: { type: "boolean" }, "alternate-identity": { type: "boolean" },
+} });
 assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
+assert(!options["alternate-identity"] || options.checkpoint, "--alternate-identity requires --checkpoint");
+const alternate = options["alternate-identity"];
+const projectId = alternate ? "other-gain-project" : "javascript-gain-project";
+const catalogRevision = alternate && options.reopen ? 2 : 1;
 const plugin = { format: "fixture", pluginId: "org.ostf.example.linear-gain" };
 const devices = new Map([
-  ["lead", { id: "output-gain", value: 75, signal: Float32Array.of(0.5, -0.25, 0.125, 0), writes: [] }],
-  ["backing", { id: "gain-control", value: 50, signal: Float32Array.of(-0.5, 0.125, 0, 0.25), writes: [] }],
+  ["lead", { id: alternate ? "level-a" : "output-gain", value: 75, signal: Float32Array.of(0.5, -0.25, 0.125, 0), writes: [] }],
+  ["backing", { id: alternate ? "level-b" : "gain-control", value: 50, signal: Float32Array.of(-0.5, 0.125, 0, 0.25), writes: [] }],
 ]);
 const fields = new Map([
   ["describe", []], ["list-instances", []], ["read-catalog", ["instanceId"]],
@@ -22,7 +27,7 @@ const fields = new Map([
   ["read-change-receipt", ["instanceId", "requestId"]], ["undo-change", ["instanceId"]],
 ]);
 const encoder = new TextEncoder();
-let revision = 1;
+let revision = alternate ? 12 : 1;
 let undo;
 const receipts = new Map([...devices.keys()].map(id => [id, new Map()]));
 
@@ -97,7 +102,7 @@ function catalog(instanceId) {
   const device = devices.get(instanceId);
   if (!device) return null;
   return {
-    revision: 1, projectId, instanceId, projectRevision: revision, catalogRevision: 1, plugin,
+    revision: 1, projectId, instanceId, projectRevision: revision, catalogRevision, plugin,
     parameters: [{
       id: device.id, name: "Output gain", type: "number", unit: "percent", minimum: 0, maximum: 100,
       semantic: { id: "gain.linearMultiplier", source: "host" },
@@ -112,7 +117,7 @@ function render(device) {
 
 function reportAudio(phase) {
   const pcm = Object.fromEntries([...devices].map(([key, device]) => [key, [...render(device)]]));
-  process.stderr.write(`${JSON.stringify({ phase, revision, pcm })}\n`);
+  process.stderr.write(`OSTF_PCM ${JSON.stringify({ phase, revision, pcm })}\n`);
 }
 
 const originalAudio = new Map([...devices].map(([key, device]) => [key, render(device)]));
