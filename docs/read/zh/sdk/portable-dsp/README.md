@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1811,7 +1811,7 @@ portable_dsp_wav_extract
 ./example-build/portable_dsp_wav_gain --describe-normalization
 ```
 
-结果包括所请求的目标峰值、实测的输入和输出峰值、增益以及削波的样本数。静音或空输入使用 1 倍增益，输出峰值为零。目标为 1 时，PCM16 的正样本最大为 32767，负样本最小为 −32768。
+结果包括所请求的目标峰值、实测的输入和输出峰值、增益以及削波的样本数。静音或空输入使用 1 倍增益，输出峰值为零。单声道或立体声的 PCM16 和三字节 PCM24 输出均保留原位深。目标为 1 时，PCM16 的边界是 −32,768 和 +32,767，PCM24 的边界是 −8,388,608 和 +8,388,607。只有正样本的 PCM24 文件即使目标为 1，实际输出峰值最高也只有 1 − 2⁻²³。PCM24 结果包含 `sampleBits: 24`。
 
 ```json
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}

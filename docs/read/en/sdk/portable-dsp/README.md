@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1760,7 +1760,7 @@ The standalone command measures the highest absolute PCM sample across all chann
 ./example-build/portable_dsp_wav_gain --describe-normalization
 ```
 
-The result reports the requested peak, the measured input and output peaks, the gain and the number of clipped samples. Silent or empty inputs use unity gain and have an output peak of zero. At a target of 1, positive PCM16 samples can reach 32767 while negative samples can reach −32768.
+The result reports the requested peak, the measured input and output peaks, the gain and the number of clipped samples. Silent or empty inputs use unity gain and have an output peak of zero. The output keeps the bit depth for mono or stereo PCM16 and packed PCM24. At a target of 1, PCM16 saturates to −32,768 or +32,767 and PCM24 to −8,388,608 or +8,388,607. In a positive-only PCM24 file, the highest reported output peak is 1 − 2⁻²³, even when the requested target is 1. PCM24 results include `sampleBits: 24`.
 
 ```json
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}

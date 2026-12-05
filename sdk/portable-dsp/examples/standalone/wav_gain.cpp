@@ -145,7 +145,7 @@ void describe_extraction() {
 void describe_normalization() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << normalization_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format
+              << ',' << packed_pcm_audio_format
               << R"(,"parameters":{"targetPeakLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
               << '\n';
 }
@@ -809,18 +809,23 @@ WriteResult write_wave(std::ifstream& input, const std::filesystem::path& path, 
 
 void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination, double target) {
     std::int32_t peak = 0;
-    std::array<Byte, 4096 * 4> bytes{};
+    std::array<Byte, 4096 * 6> bytes{};
+    const auto sample_bytes = wave.sample_bytes;
+    const bool pcm24 = sample_bytes == 3;
+    const auto read_sample = pcm24 ? read_pcm24 : read_pcm16;
+    const double scale = pcm24 ? 8388608.0 : 32768.0;
+    const auto frame_size = sample_bytes * wave.channels;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
-        const auto size = std::min(remaining, bytes.size());
+        const auto size = std::min(remaining, std::size_t{4096} * frame_size);
         read_exact(input, bytes.data(), size);
-        for (std::size_t offset = 0; offset < size; offset += 2) {
-            peak = std::max(peak, std::abs(read_pcm16(bytes.data() + offset)));
+        for (std::size_t offset = 0; offset < size; offset += sample_bytes) {
+            peak = std::max(peak, std::abs(read_sample(bytes.data() + offset)));
         }
         remaining -= size;
     }
-    const auto source_peak = peak / 32768.0;
+    const auto source_peak = peak / scale;
     const auto gain = peak ? static_cast<float>(target / source_peak) : 1.0f;
-    const auto frames = wave.data_size / (2 * wave.channels);
+    const auto frames = wave.data_size / frame_size;
     seek_frame_range(input, wave, {0, frames});
     const auto result = write_wave(input, destination, wave, gain);
     std::cout.imbue(std::locale::classic());
@@ -828,8 +833,10 @@ void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesyste
               << "{\"operation\":\"" << normalization_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << frames
               << ",\"targetPeakLinear\":" << target << ",\"sourcePeakLinear\":" << source_peak
-              << ",\"outputPeakLinear\":" << result.peak / 32768.0 << ",\"linearGain\":" << gain
-              << ",\"clippedSamples\":" << result.clipped_samples << "}\n";
+              << ",\"outputPeakLinear\":" << result.peak / scale << ",\"linearGain\":" << gain
+              << ",\"clippedSamples\":" << result.clipped_samples;
+    if (pcm24) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
@@ -1491,7 +1498,7 @@ int main(int argc, char** argv) {
             const auto target = parse_unit_amplitude(
                 argv[4], "invalid_target_peak", "Expected a finite linear target peak from 0 to 1.");
             auto input = open_wave(argv[2]);
-            normalize_wave(input, inspect_wave(input), argv[3], target);
+            normalize_wave(input, inspect_wave(input, true), argv[3], target);
             return 0;
         }
         if (extract) {

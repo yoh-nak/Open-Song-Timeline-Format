@@ -169,7 +169,7 @@ def describe_tool(descriptor, *, normalize=False):
     return {
         "toolVersion": 1,
         "name": "portable_dsp_wav_normalize" if normalize else "portable_dsp_wav_gain",
-        "description": ("Normalize a PCM16 WAV to a target peak and create a new WAV in the audio directory."
+        "description": (f"Normalize a {widths} WAV to a target peak and create a new WAV at the original sample width."
                         if normalize else
                         f"Apply linear gain to a {widths} WAV and create a new WAV at the original sample width."),
         "audio": audio,

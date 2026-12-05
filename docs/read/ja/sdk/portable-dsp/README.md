@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、ピーク正規化、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1811,7 +1811,7 @@ portable_dsp_wav_extract
 ./example-build/portable_dsp_wav_gain --describe-normalization
 ```
 
-結果には目標ピーク、実測した入力と出力のピーク、ゲイン、クリップしたサンプル数が入ります。無音や空の入力ではゲインを1とし、出力ピークは0です。目標を1にした場合、PCM16の正側は32767、負側は−32768まで表現できます。
+結果には目標ピーク、実測した入力と出力のピーク、ゲイン、クリップしたサンプル数が入ります。無音や空の入力ではゲインを1とし、出力ピークは0です。モノラル・ステレオのPCM16と1サンプル3バイトのPCM24に対応し、出力も同じビット深度です。目標を1にした場合、PCM16の端点は −32,768 と +32,767、PCM24の端点は −8,388,608 と +8,388,607 です。正のサンプルだけのPCM24では、目標が1でも実測ピークの上限は 1 − 2⁻²³ です。PCM24の結果には `sampleBits: 24` が入ります。
 
 ```json
 {"operation":"normalize","resultVersion":1,"sampleRateHz":48000,"channels":2,"frames":4100,"targetPeakLinear":0.75,"sourcePeakLinear":0.5,"outputPeakLinear":0.75,"linearGain":1.5,"clippedSamples":0}

@@ -38,6 +38,8 @@ async def check_pcm24(process, tools, executable, directory):
     mixed_width = directory / "pcm24-mixed-width-refused.wav"
     gained = directory / "pcm24-gained.wav"
     cli_gain = directory / "pcm24-cli-gained.wav"
+    normalized = directory / "pcm24-normalized.wav"
+    normalized_reference = directory / "pcm24-cli-normalized.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -129,8 +131,25 @@ async def check_pcm24(process, tools, executable, directory):
         assert gain_output["audioResult"] == expected_gain
         assert expected_gain["sampleBits"] == 24 and expected_gain["clippedSamples"] == 3
         assert gained.read_bytes() == cli_gain.read_bytes() == source.read_bytes()
+        normalize = tools["portable_dsp_wav_normalize"]
+        normalized_reply = await exchange(process, "tools/call", {
+            "name": normalize["name"], "arguments": {
+                "source": source.name, "destination": normalized.name, "targetPeakLinear": 1,
+            },
+        }, 514)
+        assert "PCM24" in normalize["description"] and not normalized_reply.get("isError"), normalized_reply
+        normalized_output = normalized_reply["structuredContent"]
+        Draft202012Validator(normalize["outputSchema"]).validate(normalized_output)
+        expected_normalize = json.loads(subprocess.check_output(
+            [executable, "--normalize", source, normalized_reference, "1"],
+        ))
+        assert normalized_output["audioResult"] == expected_normalize
+        assert expected_normalize["sampleBits"] == 24 and expected_normalize["clippedSamples"] == 3
+        assert expected_normalize["outputPeakLinear"] == positive / 2**23
+        assert normalized.read_bytes() == normalized_reference.read_bytes() == source.read_bytes()
     finally:
-        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained, cli_gain):
+        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
+                     cli_gain, normalized, normalized_reference):
             path.unlink(missing_ok=True)
 
 

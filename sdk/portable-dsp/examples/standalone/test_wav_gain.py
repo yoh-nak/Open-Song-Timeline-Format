@@ -142,6 +142,35 @@ def check_pcm24_gain(tool, root):
     assert stereo.read_bytes() == rendered.read_bytes()
 
 
+def check_pcm24_normalization(tool, root):
+    full = 2**23
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-normalization"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    for label, channels, samples, target, expected_samples, gain, clips in (
+        ("positive", 1, (full // 2,), 1, (full - 1,), 2, 1),
+        ("negative", 1, (-full // 2,), 1, (-full,), 2, 0),
+        ("silent", 1, (0,), 0.75, (0,), 1, 0),
+        ("empty", 2, (), 0.75, (), 1, 0),
+        ("stereo", 2, (1, 0) * 4096 + (-full // 2, full // 4), 0.25,
+         (1, 0) * 4096 + (-full // 4, full // 8), 0.5, 0),
+    ):
+        source = root / f"normalize24-{label}.wav"
+        output = source.with_suffix(".output.wav")
+        expected = source.with_suffix(".expected.wav")
+        write_pcm24(source, channels, samples)
+        write_pcm24(expected, channels, expected_samples)
+        original = source.read_bytes()
+        report = json.loads(subprocess.check_output([tool, "--normalize", source, output, str(target)]))
+        assert report == {
+            "operation": "normalize", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": len(samples) // channels, "targetPeakLinear": target, "sampleBits": 24,
+            "sourcePeakLinear": max(map(abs, samples), default=0) / full,
+            "outputPeakLinear": max(map(abs, expected_samples), default=0) / full,
+            "linearGain": gain, "clippedSamples": clips,
+        }
+        assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+
 def check_gain(tool, root, descriptor):
     source = root / "入力.wav"
     output = root / "出力.wav"
@@ -2080,6 +2109,7 @@ if __name__ == "__main__":
         check_pcm24_inspection(sys.argv[1], root)
         check_pcm24_extraction(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
+        check_pcm24_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
