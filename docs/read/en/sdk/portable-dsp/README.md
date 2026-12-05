@@ -367,6 +367,12 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 The first stereo pair becomes (0.5, −1). The second becomes approximately (0.136276, −0.272551). A layout or setting error raises `ValueError`, an incompatible buffer raises `TypeError`, and non-finite input raises `ArithmeticError` while preserving the block and gain. The loader raises `RuntimeError` if the ABI version 1 library lacks limiter symbols. [Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
 
+<a name="python-limiter-lookahead"></a>
+
+#### Use lookahead from standalone Python
+
+Run `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` in the C example directory. `LookaheadSamplePeakLimiter` requires a positive `lookahead_frames` and an explicit `max_history_bytes`. Read the delay from `latency_frames`, call `process(samples)` for input, then call `drain(samples)` with writable interleaved Float32 buffers. Each drain returns the number of frames written. After a drain writes audio, reset the limiter before supplying more input. The example reports two frames of latency and two frames of tail. Older ABI 1 libraries can still use `SamplePeakLimiter` when the zero-lookahead symbols are present. [Standalone Python code](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

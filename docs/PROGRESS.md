@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立したPythonアプリから先読みリミッターを使う
+
+developの310b18e6から、インストール済みのCライブラリをPython標準のctypesで呼ぶ先読みの実行例を加えた。Windowsの対象試験7件はすべて通過。実行例では遅延・排出とも2フレームで、C++の出力と一致した。旧DLLでは従来のゼロ先読みを使用でき、先読みのシンボルがなければその理由を明示する。既存コンプレッサーは4件通過し、コンプレッサー以前のDLLを使う任意試験は未実施。 [4言語の説明とPythonの実行例](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)
+
+PCM16 WAVの先読みには冒頭の遅延の除去と末尾の排出を組み込む必要がある。次のMusic Generation工程では、既存OSTFPにメロディーを反映する際の参照と補助文書を確認する。正式リリースは保留。
+
 ## 独立したCアプリから先読みリミッターを使う
 
 developのe1a5fd5eから、C ABI 1に先読み設定での作成、遅延取得、残りの音の排出を加えた。Windows Clang 23.1.6でライブラリのCTest 10件と、インストール済みライブラリだけを使うCのCTest 1件が通過。先読み2フレームと分割排出、失敗時のバッファ保持、リセット後の再処理を確認した。DLLの従来26シンボルを保持し、3つを追加した。 [4言語のC API説明](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)

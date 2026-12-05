@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Use zero-lookahead sample-peak limiting from standalone Python."""
+"""Use sample-peak limiting from standalone Python."""
 
 from array import array
 import ctypes
@@ -7,7 +7,14 @@ import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream
+from portable_dsp_native import PreparedStream, float_storage, positive_size
+
+
+def _release_frames(value):
+    frames = operator.index(value)
+    if not 0 <= frames <= 16777216:
+        raise ValueError("Release must be between 0 and 16777216 frames.")
+    return frames
 
 
 class SamplePeakLimiter(PreparedStream):
@@ -15,21 +22,85 @@ class SamplePeakLimiter(PreparedStream):
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
                  ceiling_db=0, release_frames=0):
-        release_frames = operator.index(release_frames)
-        if not 0 <= release_frames <= 16777216:
-            raise ValueError("Release must be between 0 and 16777216 frames.")
         super().__init__(
             library_path, name="sample-peak limiter", symbol="sample_peak_limiter",
             sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
-            settings=((ctypes.c_double, ceiling_db), (ctypes.c_size_t, release_frames)),
+            settings=((ctypes.c_double, ceiling_db), (ctypes.c_size_t, _release_frames(release_frames))),
         )
 
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {Path(sys.argv[0]).name} SHARED_LIBRARY")
-    with SamplePeakLimiter(sys.argv[1], sample_rate_hz=48000, max_block_frames=2,
-                           channels=2, release_frames=2) as limiter:
-        samples = array("f", [2, -4, 0.25, -0.5])
+class LookaheadSamplePeakLimiter(PreparedStream):
+    """Own a linked limiter with explicit startup latency and a drainable tail."""
+
+    def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
+                 lookahead_frames, max_history_bytes, ceiling_db=0, release_frames=0):
+        lookahead_frames = operator.index(lookahead_frames)
+        if not 1 <= lookahead_frames <= 16777216:
+            raise ValueError("Lookahead must be between 1 and 16777216 frames.")
+        super().__init__(
+            library_path, name="lookahead sample-peak limiter", symbol="sample_peak_limiter",
+            sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames, channels=channels,
+            create_suffix="create_lookahead",
+            settings=((ctypes.c_double, ceiling_db), (ctypes.c_size_t, _release_frames(release_frames)),
+                      (ctypes.c_size_t, lookahead_frames), (ctypes.c_size_t, positive_size(max_history_bytes))),
+        )
+        try:
+            self._latency = self._library.portable_dsp_c_sample_peak_limiter_latency_frames
+            self._drain = self._library.portable_dsp_c_sample_peak_limiter_drain
+        except AttributeError as error:
+            self.close()
+            raise RuntimeError("The loaded Portable DSP library does not expose the lookahead sample-peak limiter API.") from error
+        self._latency.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t)]
+        self._latency.restype = ctypes.c_int32
+        self._drain.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t,
+                                ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+        self._drain.restype = ctypes.c_int32
+
+    @property
+    def latency_frames(self):
+        """Return the configured startup delay in frames."""
+        result = ctypes.c_size_t()
+        status = self._latency(self._open_handle(), ctypes.byref(result))
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+        return result.value
+
+    def drain(self, samples):
+        """Write the tail into a caller-owned interleaved buffer and return frames written."""
+        handle = self._open_handle()
+        count, storage = float_storage(samples)
+        frames, remainder = divmod(count, self._channels)
+        if remainder:
+            raise ValueError("The sample count must be a multiple of the channel count.")
+        written = ctypes.c_size_t()
+        status = self._drain(handle, storage, frames, count, ctypes.byref(written))
+        if status == 1:
+            raise ValueError("The drain buffer exceeds the configured maximum frame count.")
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+        return written.value
+
+
+def _lookahead_example(library):
+    with LookaheadSamplePeakLimiter(library, sample_rate_hz=48000, max_block_frames=3, channels=2,
+                                    lookahead_frames=2, max_history_bytes=1024) as limiter:
+        samples = array("f", [0.5, 0.25, 0.5, -0.25, 4, 2])
         limiter.process(samples)
-        print(list(samples))
+        tail = array("f", [0] * 4)
+        written = limiter.drain(tail)
+        print(f"latency {limiter.latency_frames}, tail {written}")
+        print(f"prefix {list(samples)}")
+        print(f"tail {list(tail)}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[2] == "--lookahead":
+        _lookahead_example(sys.argv[1])
+    elif len(sys.argv) == 2:
+        with SamplePeakLimiter(sys.argv[1], sample_rate_hz=48000, max_block_frames=2,
+                               channels=2, release_frames=2) as limiter:
+            samples = array("f", [2, -4, 0.25, -0.5])
+            limiter.process(samples)
+            print(list(samples))
+    else:
+        raise SystemExit(f"Usage: {Path(sys.argv[0]).name} SHARED_LIBRARY [--lookahead]")

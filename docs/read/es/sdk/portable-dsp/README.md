@@ -380,6 +380,12 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 El primer par estéreo pasa a (0.5, −1). El segundo pasa aproximadamente a (0.136276, −0.272551). Un ajuste o una disposición inválida produce `ValueError`, un búfer incompatible produce `TypeError` y una entrada no finita produce `ArithmeticError` y conserva el bloque y la ganancia. Una biblioteca ABI 1 sin los símbolos del limitador produce `RuntimeError`. [Ejemplo Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
 
+<a name="python-limiter-lookahead"></a>
+
+#### Usar anticipación desde Python autónomo
+
+Ejecuta `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` en el directorio del ejemplo en C. Especifica un `lookahead_frames` positivo y un `max_history_bytes` explícito en `LookaheadSamplePeakLimiter`. Consulta `latency_frames`, pasa la entrada a `process(samples)` y recupera la cola con `drain(samples)` en búferes Float32 entrelazados y modificables. El retorno indica cuántos cuadros se escribieron. Una vez obtenida la cola, reinicia el limitador antes de procesar más entrada. El ejemplo informa dos cuadros de latencia y dos de cola. Las bibliotecas ABI 1 anteriores con los símbolos sin anticipación siguen admitiendo `SamplePeakLimiter`. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

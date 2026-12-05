@@ -380,6 +380,12 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 第一对立体声样本变为 (0.5, −1)，第二对约为 (0.136276, −0.272551)。设置或布局错误引发 `ValueError`，缓冲区不兼容引发 `TypeError`，非有限输入引发 `ArithmeticError` 并保留缓冲区和增益。旧 ABI 1 库缺少限制器符号时，加载会引发 `RuntimeError`。 [Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
 
+<a name="python-limiter-lookahead"></a>
+
+#### 通过独立 Python 使用前瞻
+
+在 C 示例目录中运行 `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead`。创建 `LookaheadSamplePeakLimiter` 时指定正值 `lookahead_frames` 和字节预算 `max_history_bytes`。通过 `latency_frames` 查询延迟，通过 `process(samples)` 处理输入，最后用可写的交错 Float32 缓冲区调用 `drain(samples)`。返回值是写入的帧数。排出音频后，继续输入前需要重置。示例报告两帧延迟和两帧尾部。保留零前瞻符号的旧 ABI 1 库仍可使用 `SamplePeakLimiter`。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

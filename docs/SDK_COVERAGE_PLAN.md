@@ -64,6 +64,8 @@ The optional C ABI exposes the independent limiter for interleaved buffers. An i
 
 The standalone Python example uses the same installed library via ctypes. Windows tests check release across successive buffers, reset, late numerical errors, and an older version-1 library without the limiter functions. [Python limiter example](../sdk/portable-dsp/README.md#python-sample-peak-limiter)
 
+The standalone Python example can also report startup latency and drain the tail through caller-owned Float32 buffers. Windows tests cover the partial tail, reset, invalid capacities, and a previous ABI 1 library that still supports zero lookahead. [Python lookahead example](../sdk/portable-dsp/README.md#python-limiter-lookahead)
+
 The WAV limiter applies the ceiling after PCM16 quantization as well. Windows verified a fractional PCM16 ceiling at −1 dBFS, identical outputs across block sizes, empty and truncated inputs, and existing file protection. [WAV command and descriptor](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
 
 The optional local MCP server discovers the WAV limiter on libraries exporting its C ABI. Windows verified identical output bytes with the direct CLI and absence of the tool with older libraries. [MCP arguments and result](../sdk/portable-dsp/README.md#limit-wav-over-mcp)

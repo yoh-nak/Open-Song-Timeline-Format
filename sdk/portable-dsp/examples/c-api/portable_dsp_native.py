@@ -47,13 +47,13 @@ class PreparedStream:
     """Internal owner of a prepared interleaved C processor."""
 
     def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
-                 channels, settings):
+                 channels, settings, create_suffix="create"):
         self._name = name
         self._channels = positive_size(channels)
         capacity = positive_size(max_block_frames)
         self._library = load_library(library_path)
         try:
-            create = getattr(self._library, f"portable_dsp_c_{symbol}_create")
+            create = getattr(self._library, f"portable_dsp_c_{symbol}_{create_suffix}")
             self._process = getattr(self._library, f"portable_dsp_c_{symbol}_process")
             self._reset = getattr(self._library, f"portable_dsp_c_{symbol}_reset")
             self._destroy = getattr(self._library, f"portable_dsp_c_{symbol}_destroy")
@@ -95,7 +95,7 @@ class PreparedStream:
             raise ValueError("The sample count must be a multiple of the channel count.")
         status = self._process(handle, storage, frames, count)
         if status == 1:
-            raise ValueError("The block exceeds the configured maximum frame count.")
+            raise ValueError("The block exceeds the configured maximum frame count or the stream needs a reset.")
         if status == 4:
             raise ArithmeticError(f"The Portable DSP {self._name} rejected a non-finite or out-of-range sample.")
         if status != 0:

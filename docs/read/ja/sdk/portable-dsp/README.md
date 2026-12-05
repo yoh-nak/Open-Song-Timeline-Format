@@ -380,6 +380,12 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 最初の左右サンプルは (0.5, −1)、次は約 (0.136276, −0.272551) になります。設定や配置の不正は `ValueError`、配列形式の不一致は `TypeError` です。有限でない入力は `ArithmeticError` となり、ブロックとゲインを保持します。以前のABIバージョン1のライブラリにリミッターが含まれていない場合、読み込み時に `RuntimeError` を返します。 [Pythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py) · [SamplePeakLimiter](#sample-peak-limiter)
 
+<a name="python-limiter-lookahead"></a>
+
+#### 独立したPythonアプリから先読みを使う
+
+Cの実行例のディレクトリで `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` を実行します。`LookaheadSamplePeakLimiter` には正の `lookahead_frames` と履歴容量 `max_history_bytes` を指定します。`latency_frames` で遅延を読み、`process(samples)` で入力を処理し、最後に書き込み可能なインターリーブFloat32バッファを `drain(samples)` に渡します。戻り値は書き込んだフレーム数です。排出で音を取り出した後、新しく入力する前にリセットします。例では遅延も排出も2フレームです。以前のABI 1でも、ゼロ先読みのシンボルがあれば `SamplePeakLimiter` を使えます。 [独立したPythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>
