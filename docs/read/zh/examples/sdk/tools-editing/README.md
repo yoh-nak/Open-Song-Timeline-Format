@@ -92,27 +92,30 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求，会返回已提交结果及 `sync: pending`，不会再次写入。新的确认编辑和确认 Undo 要等待发布。发布后可获得同一回执，不再带等待标记。
 
 <a id="clap-value-rescan"></a>
-### 读取 CLAP 数值通知
+<a id="read-a-clap-value-notification"></a>
+### 读取 CLAP 值更新通知
 
-构建 CLAP 测试宿主与增益模块后运行检查。成功恢复状态会触发一次原生 `CLAP_PARAM_RESCAN_VALUES` 回调。参考宿主读取新值并保持目录修订号，拒绝恢复前预览的提案。对新编辑执行撤销可精确恢复此前读取的状态。恢复失败时不会发送通知。
+构建 CLAP 测试宿主与增益模块并运行值扫描试验。成功恢复有效状态会触发一次原生 `CLAP_PARAM_RESCAN_VALUES` 回调。参考宿主读取新值，同时保留目录与工程修订。恢复前预览的提案因其预期当前值已不匹配而返回 `stale`。对基于新值的编辑执行 Undo 会逐字节恢复刚载入的状态。恢复失败时不发送通知。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
 <a id="clap-metadata-rescan"></a>
-### 读取 CLAP 元数据通知
+<a id="read-a-clap-metadata-notification"></a>
+### 读取 CLAP 元数据更新通知
 
-构建 `portable_dsp_metadata_clap_fixture` 并指定模块路径。首次成功恢复状态会将 `Gain` 改为 `Recalled gain`，同时发出元数据和数值通知。参考宿主读取新名称，仅增加目录修订号。即使增益相同，也会拒绝旧提案。第二次恢复只发出数值通知。应用新提案后执行撤销，可恢复原始状态字节。
+构建 `portable_dsp_metadata_clap_fixture` 并传入其模块路径。首次成功恢复把 `Gain` 改为 `Recalled gain`，并同时发送信息和值通知。宿主重新读取名称，只推进目录修订。即使增益相同，旧提案也会被拒绝。第二次恢复只发送值通知。应用新提案并 Undo 会恢复原状态字节。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
 ```
 
 <a id="vst3-metadata-rescan"></a>
+<a id="read-a-vst3-title-notification"></a>
 ### 读取 VST3 参数名称变更通知
 
-使用 `-DOSTF_VST3_METADATA_FIXTURE` 构建 Windows 测试模块。首次成功恢复状态时，控制器调用 `IComponentHandler::restartComponent(kParamTitlesChanged)`。参考宿主重新读取名称 `Recalled gain`，只更新目录修订号并拒绝旧提案。应用新提案后撤销可精确恢复原始状态字节。
+使用 `-DOSTF_VST3_METADATA_FIXTURE` 构建 Windows 测试模块。首次成功恢复状态时，控制器调用 `IComponentHandler::restartComponent(kParamTitlesChanged)`。参考宿主重新读取名称 `Recalled gain`，仅推进目录修订并拒绝旧提案。应用新提案再 Undo 会精确恢复状态字节。
 
 ```powershell
 clang++ -std=c++17 -static -shared -DOSTF_VST3_METADATA_FIXTURE -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/vst3-metadata.vst3
@@ -121,17 +124,18 @@ python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-resc
 ```
 
 <a id="multi-metadata-rescan"></a>
-### 验证按设备更新目录
+<a id="verify-device-scoped-catalog-updates"></a>
+### 验证仅更新通知来源设备的目录
 
-在同一个参考项目中打开两个元数据测试模块。参数名称通知只更新发送通知的设备目录。另一个设备已经预览的提案仍可应用。该编辑提交后，项目共享修订号增加，基于旧项目修订号的提案会失效。
+在同一参考工程中打开两个元数据测试模块。名称变更回调仅更新发出通知的设备目录，另一设备已经预览的提案仍可应用。另一设备提交编辑后，共享工程修订推进，基于旧工程修订的提案随即失效。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
-`PluginSessionAttachment.poll_catalog_changes()` 首次返回当前可读取的目录。后续返回可读参数、数值或权限有变化的目录，以及先前可见但已不可用的目录 ID。项目修订号单独变化时不会生成目录更新。替换订阅或断开连接会关闭旧查询，重连后从当前获准读取的目录开始。
+`PluginSessionAttachment.poll_catalog_changes()` 首次返回当前可读的目录。之后返回可读参数、值或授权发生变化的目录，以及无法继续读取的目录 ID。比较的是可读字段，因此仅工程修订改变不会产生目录更新。替换订阅或断开连接会关闭旧轮询。重新连接从当时授权的目录开始。
 
-如果某个设备读取失败，查询返回 `unavailable`，并保留上次成功读取的基准。查询不会返回部分目录，重试可获得待处理的更新。如果读取期间订阅失效，则返回 `closed`。新连接从当前获准读取的目录开始。
+设备读取失败时返回 `unavailable`，并保留上次成功结果作为比较基准。不返回部分目录，重试可获得待处理变更。读取期间订阅终止时返回 `closed`，新连接从当前授权目录开始。
 
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态

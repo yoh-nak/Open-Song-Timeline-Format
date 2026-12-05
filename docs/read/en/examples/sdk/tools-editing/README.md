@@ -90,7 +90,7 @@ When Project Sync publication is pending, resending the same confirmed request I
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
-Build the CLAP test host and gain module, then run the value rescan check. A valid state recall produces one native `CLAP_PARAM_RESCAN_VALUES` callback. The reference reads the new value and retains the catalog revision. A proposal previewed before recall is stale, and a fresh edit can be undone to the exact recalled state. A failed recall produces no notification.
+Build the CLAP test host and gain module, then run the value rescan check. A valid state recall produces one native `CLAP_PARAM_RESCAN_VALUES` callback. The reference reads the new value and retains both the catalog and project revisions. A proposal previewed before recall returns `stale` because its expected current value differs, and a fresh edit can be undone to the exact recalled state. A failed recall produces no notification.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain

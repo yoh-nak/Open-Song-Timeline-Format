@@ -116,6 +116,8 @@ The project reference exposes a subscription-scoped catalog poll. Real VST3 and 
 
 If a device read becomes unavailable midway through a catalog poll, the reference retains the previous successful baseline and returns the pending change after recovery. Revocation wins even when the in-flight read fails. [Catalog poll recovery](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
 
+The reader walkthrough distinguishes CLAP value-only recall, which keeps both revisions, from a metadata or title callback, which advances only the notifying device's catalog revision. [Native notification checks](read/en/examples/sdk/tools-editing/README.md#clap-value-rescan)
+
 The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

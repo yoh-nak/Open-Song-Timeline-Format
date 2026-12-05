@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPとVST3の値・メタデータ通知を照合する
+
+developの66c7650eから、CLAPの値とメタデータの通知、VST3の名前変更通知、デバイスごとのカタログ照会を4言語で再生成した。WindowsでVST3のメタデータ試験モジュールを現行ソースからビルドし、両形式の4試験が通過した。値だけを復元すると両改訂は変わらず、現在値の前提がずれた提案は拒否される。名前が変わると通知元デバイスのカタログ改訂だけが進み、他方の提案は引き続き適用できる。読み取り失敗後の再試行と購読切り替えも照合した。編集ガイドの未登録翻訳は267件から216件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [値とメタデータの通知試験](read/ja/examples/sdk/tools-editing/README.md#clap-value-rescan)
+
 ## 最初のパラメーター編集とVST3・CLAPの共通クライアントを照合する
 
 developの2fcf7e69から、最初のパラメーター編集とVST3・CLAP共通クライアントの手順を4言語で再生成した。JavaScriptとPythonで共通の19工程を照合した。WindowsのVST3単体では25.5%を新しいインスタンスで復元し、両形式では37.5%から25%への適用と37.5%へのUndo、カタログ改訂後の古いUndoの拒否、読み取り中に切断したクライアントの拒否、Project Syncの公開保留からの復旧を確認した。編集ガイドの未登録翻訳は327件から267件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [最初の編集](read/ja/examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit) · [1つのクライアントで両形式を操作](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

@@ -92,27 +92,30 @@ ApplyとUndoは通常の結果を返す前に確定したゲインを公開し�
 Project Syncの公開が保留されている間に、確定した要求と同じID・バイト列を再送すると、適用済みの結果と `sync: pending` が返ります。再書き込みは発生しません。新しい編集の確定とUndoの確定は公開を待ちます。公開後は同じ確定結果を保留表示なしで取得できます。
 
 <a id="clap-value-rescan"></a>
+<a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する
 
-CLAPの試験ホストとゲインモジュールをビルドし、次の手順を実行します。有効な状態を復元すると、実機が `CLAP_PARAM_RESCAN_VALUES` を1回通知します。参照ホストは新しい値を読み、カタログ改訂を維持します。復元前にプレビューした編集案は拒否され、最新の値で行った編集のUndoは復元直後の状態に戻ります。復元に失敗した場合は通知されません。
+CLAPのテストホストとゲインモジュールをビルドし、値更新の試験を実行します。有効な状態を復元すると、実機が `CLAP_PARAM_RESCAN_VALUES` を1回通知します。参照ホストは新しい値を読み、カタログ改訂とプロジェクト改訂を維持します。復元前にプレビューした提案は、前提としていた現在値と合わなくなったため `stale` が返ります。新しい値で編集してUndoすると、復元直後の状態に全バイト一致で戻ります。失敗した復元では通知は発生しません。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
 <a id="clap-metadata-rescan"></a>
+<a id="read-a-clap-metadata-notification"></a>
 ### CLAPのメタデータ更新通知を確認する
 
-`portable_dsp_metadata_clap_fixture` をビルドし、そのモジュールを指定します。最初の有効な状態復元で `Gain` が `Recalled gain` に変わり、メタデータと値の更新が同時に通知されます。参照ホストは名前を読み直し、カタログ改訂のみを進めます。ゲインが同じでも古い編集案は拒否します。2回目の復元は値の通知だけです。最新の案で編集してUndoすると、元の状態バイト列に戻ります。
+`portable_dsp_metadata_clap_fixture` をビルドし、そのモジュールのパスを指定します。最初の有効な復元で `Gain` が `Recalled gain` に変わり、メタデータと値が同時に通知されます。参照ホストは名前を読み直し、カタログ改訂のみを進めます。ゲインが同じでも古い提案は拒否されます。2回目の復元は値だけを通知します。新しい提案のApplyとUndoで、元の状態バイト列を復元します。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
 ```
 
 <a id="vst3-metadata-rescan"></a>
+<a id="read-a-vst3-title-notification"></a>
 ### VST3のパラメーター名変更通知を確認する
 
-Windows用の試験モジュールを `-DOSTF_VST3_METADATA_FIXTURE` 付きでビルドします。最初の正常な状態復元で、コントローラーが `IComponentHandler::restartComponent(kParamTitlesChanged)` を呼びます。参照ホストは表示名 `Recalled gain` を読み直してカタログ改訂だけを進め、古い提案を拒否します。最新の案を適用してUndoすると元の状態バイト列に戻ります。
+Windows用フィクスチャーを `-DOSTF_VST3_METADATA_FIXTURE` 付きでビルドします。最初の有効な状態復元でコントローラーは `IComponentHandler::restartComponent(kParamTitlesChanged)` を呼びます。参照ホストは表示名 `Recalled gain` を読み直し、カタログ改訂のみを進めて古い提案を拒否します。新しい提案でApplyとUndoを行うと状態を全バイト復元します。
 
 ```powershell
 clang++ -std=c++17 -static -shared -DOSTF_VST3_METADATA_FIXTURE -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/vst3-metadata.vst3
@@ -121,17 +124,18 @@ python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-resc
 ```
 
 <a id="multi-metadata-rescan"></a>
-### 2つのデバイスのカタログ更新を照合する
+<a id="verify-device-scoped-catalog-updates"></a>
+### 通知を出したデバイスだけのカタログを更新する
 
-2つのメタデータ試験用プラグインを1つの参照プロジェクトで開きます。パラメーター名の変更は、通知を出したデバイスのカタログにだけ反映されます。もう片方のプレビュー済みの案はそのまま適用できます。その編集が確定すると共通のプロジェクト改訂が進み、古いプロジェクト改訂で作った案は拒否されます。
+2つのメタデータ試験用モジュールを1つの参照プロジェクトで開きます。名前の変更通知は、通知元のデバイスのカタログだけを更新します。もう一方でプレビュー済みの提案はそのまま適用できます。その編集を確定すると共有のプロジェクト改訂が進み、古いプロジェクト改訂で準備した提案は失効します。
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
-`PluginSessionAttachment.poll_catalog_changes()` の初回は閲覧可能なカタログを返します。次回以降は、閲覧できる項目や値、権限が変わったカタログと、取得できなくなったカタログのIDを返します。プロジェクト改訂だけが進んでもカタログの更新としては通知しません。購読を置き換えるか切断すると、旧接続での照会は終了します。再接続時は、その時点で閲覧可能なカタログを取得します。
+`PluginSessionAttachment.poll_catalog_changes()` の初回は、現在読み取れるカタログを返します。次回以降は、読み取れるパラメーター・値・権限が変わったカタログと、読み取れなくなったカタログのIDを返します。比較するのは読み取り可能な項目なので、プロジェクト改訂だけではカタログ更新は発生しません。購読の差し替えや切断で古い照会は終了し、再接続時はその時点で許可されているカタログから読み始めます。
 
-デバイスの読込に失敗した場合は `unavailable` を返し、前回成功時の状態を比較の基準にし続けます。途中まで読めたカタログは返しません。再試行すると未取得の変更を受け取れます。読込中に購読が失効した場合は `closed` を返し、再接続後はその時点で許可されたカタログから取得を始めます。
+デバイスの読み取りが失敗した場合は `unavailable` を返し、最後に成功した結果を次の比較の基準にします。途中まで読めたカタログは返さず、再試行で保留中の変更を反映できます。読み取り中に購読が失効した場合は `closed` を返し、新しい接続ではその時点で許可されたカタログを基準にします。
 
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する

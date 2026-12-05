@@ -92,27 +92,30 @@ Si el cliente se desconecta durante una lectura nativa, la referencia descarta l
 Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos bytes confirmados devuelve el resultado aplicado con `sync: pending`, sin una segunda escritura. Los cambios nuevos y Undo confirmado esperan la publicación. Tras publicar, el mismo recibo vuelve sin el indicador de espera.
 
 <a id="clap-value-rescan"></a>
-### Leer una notificación de valor de CLAP
+<a id="read-a-clap-value-notification"></a>
+### Leer un aviso de valor de CLAP
 
-Compila el host de prueba y el módulo de ganancia CLAP y ejecuta la comprobación. Una restauración válida emite una notificación nativa `CLAP_PARAM_RESCAN_VALUES`. El host lee el valor nuevo y conserva la revisión del catálogo. Rechaza la propuesta previsualizada antes de la restauración. El deshacer de una edición nueva recupera el estado restaurado. Una restauración fallida no emite una notificación.
+Compila el host de pruebas CLAP y el módulo de ganancia. Al recuperar un estado válido, el módulo emite una llamada nativa `CLAP_PARAM_RESCAN_VALUES`. La referencia lee el valor nuevo y mantiene las revisiones del catálogo y del proyecto. La propuesta previsualizada antes de recuperar el estado devuelve `stale` porque cambió el valor actual esperado. Undo de una edición nueva restaura byte por byte el estado recuperado. Una recuperación fallida no emite avisos.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
 <a id="clap-metadata-rescan"></a>
-### Leer una notificación de metadatos CLAP
+<a id="read-a-clap-metadata-notification"></a>
+### Leer un aviso de metadatos de CLAP
 
-Compila `portable_dsp_metadata_clap_fixture` y usa la ruta del módulo. La primera restauración válida cambia `Gain` a `Recalled gain` y notifica los metadatos y el valor. El host actualiza el nombre y solo incrementa la revisión del catálogo. Rechaza la propuesta antigua aunque la ganancia sea igual. La segunda restauración solo notifica el valor. Una propuesta nueva y su deshacer recuperan exactamente el estado original.
+Compila `portable_dsp_metadata_clap_fixture` y usa la ruta de su módulo. La primera recuperación válida cambia `Gain` por `Recalled gain` y envía un aviso combinado de información y valor. La referencia relee el nombre y avanza solo la revisión del catálogo. La propuesta anterior se rechaza aunque la ganancia coincida. La segunda recuperación solo avisa del valor. Apply y Undo de una propuesta nueva restauran los bytes originales.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
 ```
 
 <a id="vst3-metadata-rescan"></a>
-### Leer una notificación de título VST3
+<a id="read-a-vst3-title-notification"></a>
+### Leer un aviso de cambio de nombre de VST3
 
-Compila el módulo de prueba para Windows con `-DOSTF_VST3_METADATA_FIXTURE`. Al restaurar un estado válido por primera vez, su controlador llama a `IComponentHandler::restartComponent(kParamTitlesChanged)`. El host vuelve a leer `Recalled gain`, solo incrementa la revisión del catálogo y rechaza la propuesta anterior. Una nueva edición y su deshacer recuperan exactamente el estado anterior.
+Compila el módulo de prueba para Windows con `-DOSTF_VST3_METADATA_FIXTURE`. En la primera recuperación válida, el controlador llama a `IComponentHandler::restartComponent(kParamTitlesChanged)`. La referencia relee el nombre `Recalled gain`, avanza solo la revisión del catálogo y rechaza la propuesta obsoleta. Apply y Undo de una propuesta nueva restauran exactamente los bytes del estado.
 
 ```powershell
 clang++ -std=c++17 -static -shared -DOSTF_VST3_METADATA_FIXTURE -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/vst3-metadata.vst3
@@ -121,17 +124,18 @@ python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-resc
 ```
 
 <a id="multi-metadata-rescan"></a>
-### Verificar la actualización por dispositivo
+<a id="verify-device-scoped-catalog-updates"></a>
+### Verificar las actualizaciones del catálogo por dispositivo
 
-Abre los dos módulos de prueba en un solo proyecto. La notificación de título modifica solo el catálogo del dispositivo que la emite. La propuesta ya revisada del otro dispositivo sigue siendo válida. Al confirmar esa edición, avanza la revisión compartida del proyecto y se rechazan las propuestas preparadas para la revisión anterior.
+Abre los dos módulos de prueba de metadatos en un proyecto de referencia. El aviso de cambio de nombre modifica solo el catálogo del dispositivo emisor. La propuesta previsualizada del otro dispositivo sigue siendo aplicable. Al confirmarla avanza la revisión compartida del proyecto y quedan obsoletas las propuestas preparadas contra la revisión anterior.
 
 ```powershell
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
-`PluginSessionAttachment.poll_catalog_changes()` devuelve primero los catálogos legibles. Después devuelve los catálogos cuyos parámetros visibles, valores o permisos cambian, y los ID de los catálogos que dejan de estar disponibles. Un cambio aislado de revisión del proyecto no genera una actualización de catálogo. Reemplazar la suscripción o cerrar la conexión cancela la consulta anterior. Una conexión nueva empieza con sus catálogos actuales.
+La primera llamada a `PluginSessionAttachment.poll_catalog_changes()` devuelve los catálogos que se pueden leer. Las siguientes devuelven los catálogos cuyos parámetros, valores o permisos legibles cambiaron y los ID de los catálogos que dejaron de estar disponibles. El cambio exclusivo en la revisión del proyecto no produce una actualización de catálogo. Sustituir la suscripción o desconectar cierra las consultas anteriores. Una conexión nueva empieza con los catálogos que puede leer en ese momento.
 
-Si falla la lectura de un dispositivo, la consulta devuelve `unavailable` y conserva la última vista obtenida correctamente. No devuelve catálogos parciales, y un reintento puede entregar los cambios pendientes. Si la suscripción termina durante la lectura, devuelve `closed`. Una conexión nueva comienza con los catálogos autorizados en ese momento.
+Si falla una lectura del dispositivo, la consulta devuelve `unavailable` y conserva el último resultado correcto como base de comparación. No devuelve catálogos parciales. Al reintentar puede entregar el cambio pendiente. Si la suscripción termina durante la lectura, devuelve `closed` y la conexión nueva parte de los catálogos que puede leer.
 
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
