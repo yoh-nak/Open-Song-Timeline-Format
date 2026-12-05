@@ -68,8 +68,10 @@ def _replay(stages, observed):
             _require(client.accept(view), "Tool did not accept its current authorized view")
             _require(not client.notify(notice), "a duplicate notice invalidated the refreshed view")
             refreshed.append(label)
+        retiring_view = None
         if name == "external-clap":
             former = editor.snapshot
+            retiring_view = json.loads(former.view.copy_bytes())
             retired = former
             replacement = host.replace_subscription(former.subscription_id, "score")
             editor.disconnect()
@@ -98,12 +100,26 @@ def _replay(stages, observed):
             _require(list(editor_view) == ["title"], "narrowed view leaked plug-in state")
         expected_refresh = [] if name in ("open", "stale-save", "stale-undo") else ["editor", "watcher"]
         _require(refreshed == expected_refresh, "committed and rejected edits notified the wrong Tools")
-        trace.append({"stage": name, "revision": revision, "selection": selected_device, "refreshed": refreshed,
-                      "editor": editor_view, "watcher": watcher_view})
+        entry = {"stage": name, "revision": revision, "selection": selected_device, "refreshed": refreshed,
+                 "editor": editor_view, "watcher": watcher_view}
+        if retiring_view is not None:
+            entry["retiringEditor"] = retiring_view
+        trace.append(entry)
     return trace
 
 
-def check_parameter_sync(directory, stages, witnesses):
+def _export_native_trace(directory, trace):
+    directory.mkdir()
+    for index, step in enumerate(trace):
+        stem = directory / f"stage-{index}"
+        stem.with_name(stem.name + "-revision.txt").write_text(str(step["revision"]), encoding="ascii")
+        for field, suffix in (("editor", "editor"), ("watcher", "watcher"), ("retiringEditor", "retiring-editor")):
+            if field in step:
+                stem.with_name(f"{stem.name}-{suffix}.json").write_text(
+                    json.dumps(step[field], separators=(",", ":")), encoding="utf-8")
+
+
+def check_parameter_sync(directory, stages, witnesses, native=None):
     observed = {f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}": value for state, value in witnesses}
     trace = _replay(stages, observed)
     inputs = []
@@ -113,7 +129,19 @@ def check_parameter_sync(directory, stages, witnesses):
         inputs.append({"name": name, "revision": int(checkpoint.revision), "path": str(path)})
     fixture = directory / "parameter-sync.json"
     fixture.write_text(json.dumps({"stages": inputs, "observed": observed, "expected": trace}), encoding="utf-8")
-    js = subprocess.run(["node", str(HERE / "native-parameter-sync.mjs"), str(fixture)],
+    js_dir = directory / "javascript-parameter-views"
+    args = ["node", str(HERE / "native-parameter-sync.mjs"), str(fixture)]
+    if native:
+        args.append(str(js_dir))
+    js = subprocess.run(args,
                         stdout=subprocess.PIPE, timeout=20, check=True)
     _require(json.loads(js.stdout) == trace, "the SDKs published different authorized Project Sync views")
+    if native:
+        py_dir = directory / "python-parameter-views"
+        _export_native_trace(py_dir, trace)
+        for projections in (py_dir, js_dir):
+            replay = subprocess.run([*native, str(projections), "--parameter-sync"],
+                                    stdout=subprocess.PIPE, timeout=20, check=True, text=True)
+            _require("Native parameter views: 8 stages, 2 Tool instances" in replay.stdout,
+                     "native probe did not check the parameter views")
     return trace

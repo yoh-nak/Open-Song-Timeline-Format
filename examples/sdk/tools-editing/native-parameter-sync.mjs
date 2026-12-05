@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ByteSequence, ProjectSyncClient, ProjectSyncHost, inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
 
 const fixture = JSON.parse(await readFile(process.argv[2], "utf8"));
@@ -51,8 +52,10 @@ for (const { name, revision, path } of fixture.stages) {
     assert.equal(client.notify(notice), false);
     refreshed.push(label);
   }
+  let retiringEditor;
   if (name === "external-clap") {
     const former = editor.snapshot;
+    retiringEditor = decode(former);
     retired = former;
     const replacement = host.replaceSubscription(former.subscriptionId, "score");
     editor.disconnect();
@@ -65,7 +68,18 @@ for (const { name, revision, path } of fixture.stages) {
     assert.throws(() => host.read(former.subscriptionId, revision), stale);
   }
   trace.push({ stage: name, revision, selection, refreshed, editor: decode(editor.snapshot),
-    watcher: decode(watcher.snapshot) });
+    watcher: decode(watcher.snapshot), ...(retiringEditor ? { retiringEditor } : {}) });
 }
 assert.deepEqual(trace, fixture.expected);
+const output = process.argv[3];
+if (output) {
+  await mkdir(output);
+  for (const [index, step] of trace.entries()) {
+    const prefix = join(output, `stage-${index}`);
+    await writeFile(`${prefix}-revision.txt`, String(step.revision));
+    for (const [field, name] of [["editor", "editor"], ["watcher", "watcher"], ["retiringEditor", "retiring-editor"]]) {
+      if (field in step) await writeFile(`${prefix}-${name}.json`, JSON.stringify(step[field]));
+    }
+  }
+}
 process.stdout.write(JSON.stringify(trace));

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグイン状態ビューをVST3の同期インターフェースで届ける
+
+developの27360adeから、JavaScriptとPythonが別々に記録した8工程のビューを、Windowsの実VST3 Toolインスタンス2個でそれぞれ再生した。取得したバイト列、古い改訂の応答の拒否、権限を絞る前にキューへ入った通知の拒否、重複や保存競合時に追加読込がないことを確認した。通常のVST3同期試験も通過。独立DAWでの動作は未検証。正式リリースは保留。 [VST3再現手順](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
+
+次はプラグインが公開するパラメーターの型、範囲、単位、変換と操作可否を、ホスト形式に依存しないカタログとして定義し、両SDKで検証する。
+
 ## 別のToolへ許可範囲内でプラグイン状態を同期する
 
 developのb040f67fから、実プラグインの状態を保存したSQLiteの8工程を両SDKのProject Syncへ接続した。CLAPを選択中のToolは選択を維持しながらVST3の25%→62.5%とUndoを背景で読み直し、もう一方のToolはVST3だけを取得した。通知は購読IDと改訂だけを渡す。権限を曲名だけに絞った後の旧購読の読み取りと遅延応答、重複通知、競合で拒否された保存を検証した。現在の確認範囲はプロセス内の参照実装。正式リリースは保留。 [同期の図解](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)

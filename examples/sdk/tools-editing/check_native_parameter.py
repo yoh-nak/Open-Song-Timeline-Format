@@ -272,9 +272,12 @@ def main():
             digest = check_reopen(paths, NativeState(state.format, state.plugin_id, saved_file.read_bytes()), 25.5)
         print(f"VST3 applied 25.5%, survived a fresh instance, and recaptured state SHA-256 {digest}.")
         return
-    if len(sys.argv) != 6 or sys.argv[3] != "--clap":
-        raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE [--clap HOST CLAP_MODULE]")
+    if (len(sys.argv) not in (6, 9) or sys.argv[3] != "--clap"
+            or (len(sys.argv) == 9 and sys.argv[6] != "--vst3-sync")):
+        raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE "
+                         "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
+    native_sync = tuple(str(Path(path).resolve(strict=True)) for path in sys.argv[7:9])
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)
     clap_id, clap, clap_state, changed_clap = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
@@ -313,13 +316,16 @@ def main():
         check_reopen(vst_paths, winning_vst, 62.5, winning_clap.data)
         check_reopen(clap_paths, winning_clap, 25, winning_vst.data, clap=True)
         trace = check_parameter_sync(package_path.parent, sync_stages,
-                                     [(vst_state, 25), (clap_state, 25), (replacement, 62.5), (changed_clap, 62.5)])
+                                     [(vst_state, 25), (clap_state, 25), (replacement, 62.5), (changed_clap, 62.5)],
+                                     native_sync)
     print("OSTFP device bindings reopened in JavaScript and Python; invalid bindings and digests were rejected.")
     print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
     print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
     print("Both SDKs staged identical replacement ZIPs. VST3 reopened at 62.5%, CLAP at 25%; Score and WAV were unchanged.")
     print("SQLite rollback journal and WAL reopened identical ZIPs. Undo restored revision 3; later saves preserved revision 6.")
     print(f"Both Project Sync hosts matched {len(trace)} stages, including grant narrowing and late-delivery rejection.")
+    if native_sync:
+        print("Both projection sets passed the VST3 Project Sync ABI replay with two live Tool instances.")
 
 
 if __name__ == "__main__":

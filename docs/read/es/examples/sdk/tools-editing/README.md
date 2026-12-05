@@ -121,6 +121,17 @@ flowchart LR
 
 El aviso contiene el ID de suscripción y la revisión. Los Tools recuperan su vista autorizada tras el aviso. Un guardado rechazado no genera un aviso. Al reducir los permisos del editor al título, la suscripción anterior deja de permitir lecturas y consultas. Las respuestas tardías y los avisos repetidos no reemplazan la vista actual. Es una reproducción dentro del mismo proceso con puntos de control nativos y sin campos persistidos adicionales.
 
+<a id="replay-the-parameter-views-through-vst3"></a>
+### Reproducir las vistas de parámetros a través de VST3
+
+Sigue los [pasos de compilación nativa](#verify-the-native-project-sync-binding) para compilar la sonda Windows de Project Sync y el módulo VST3 con `OSTF_TOOLS_PROFILE_FIXTURE`. Asigna sus rutas a `$SyncProbe` y `$SyncFixture`.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
+```
+
+El verificador exporta ocho pares de vistas de cada SDK. El host nativo reproduce cada conjunto con dos instancias VST3 Tool. Comprueba los bytes exactos, una respuesta con revisión antigua, un aviso encolado antes de reducir los permisos y la ausencia de lecturas adicionales ante duplicados o guardados rechazados. Las instancias VST3 Tool son módulos de prueba. Queda pendiente la prueba en un DAW independiente.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

@@ -121,6 +121,17 @@ flowchart LR
 
 通知只携带订阅 ID 与修订号。Tool 收到通知后获取已授权视图。保存被拒绝时不发新通知。编辑器的权限缩小到曲名后，旧订阅无法读取或轮询，迟到的响应和重复通知也无法替换当前视图。该进程内测试使用原生状态检查点，没有新增持久化字段。
 
+<a id="replay-the-parameter-views-through-vst3"></a>
+### 通过 VST3 重放参数视图
+
+按照[原生构建步骤](#verify-the-native-project-sync-binding)构建 Windows Project Sync 探针和启用 `OSTF_TOOLS_PROFILE_FIXTURE` 的 VST3 测试模块。分别将路径设为 `$SyncProbe` 和 `$SyncFixture`。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
+```
+
+检查器从每个 SDK 导出八对视图。原生宿主用两个正在运行的 VST3 Tool 实例重放每组视图，检查返回的精确字节、旧修订响应、缩小授权前排队的通知，以及重复通知或保存被拒绝时没有额外读取。这里使用的是测试 Tool 实例，独立 DAW 仍待验证。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

@@ -121,6 +121,17 @@ flowchart LR
 
 通知に含むのは購読IDと改訂です。Toolは通知後に許可範囲のビューを取得します。拒否された保存は新しい通知を出しません。編集側の権限を曲名に絞ると旧購読から取得できなくなり、遅延応答や重複通知も現在のビューを上書きしません。実プラグイン状態を保存したチェックポイントを使うプロセス内の検証で、保存項目は追加しません。
 
+<a id="replay-the-parameter-views-through-vst3"></a>
+### VST3経由でプラグインのビューを再生する
+
+[Windowsのビルド手順](#verify-the-native-project-sync-binding)に従い、同期検証プログラムと `OSTF_TOOLS_PROFILE_FIXTURE` を有効にしたVST3モジュールをビルドします。それぞれのパスを `$SyncProbe` と `$SyncFixture` に指定します。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
+```
+
+両SDKから8工程のビューを出力します。ネイティブホストは各工程を2つのVST3 Toolインスタンスで再生します。戻ったビューの正確なバイト列、古い改訂の応答、権限を絞る前にキューへ入った通知、重複や保存拒否で追加の読み取りがないことを検査します。使用したToolは試験用モジュールです。独立DAWでの実行は未検証です。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

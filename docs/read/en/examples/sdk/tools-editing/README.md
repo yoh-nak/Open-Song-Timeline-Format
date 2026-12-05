@@ -120,6 +120,17 @@ flowchart LR
 
 The notice carries the subscription ID and revision. Tools fetch their authorized views after notification. Rejected writes issue no new notice. After the editor grant is narrowed to the score title, the retired subscription cannot read or poll. Its delayed responses and duplicate notices cannot replace the current view. This is an in-process replay against native-state checkpoints. It has no new persisted fields.
 
+<a id="replay-the-parameter-views-through-vst3"></a>
+### Replay the parameter views through VST3
+
+Build the Windows Project Sync probe and the VST3 fixture with `OSTF_TOOLS_PROFILE_FIXTURE` as in the [native build steps](#verify-the-native-project-sync-binding). Pass their paths as `$SyncProbe` and `$SyncFixture`:
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3 --clap $ClapHost $ClapGain --vst3-sync $SyncProbe $SyncFixture
+```
+
+The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 
