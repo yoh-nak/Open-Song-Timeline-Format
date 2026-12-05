@@ -4,7 +4,7 @@
 
 ## AUv3のOSTFP保存を外部チェッカーに接続する
 
-developのb8b815deから、実AUv3を使う参照ホストを保存・再起動チェッカーにつないだ。保存時はネイティブ状態をOSTFPに格納し、SQLiteの改訂とProject Syncの改訂を別々に追う。Windowsでは代替DSPと実際のSQLite・OSTFPで、保存失敗、再起動時の新しいセッション、古い提案の拒否、2台のPCMとUndo後のOSTFPの一致を確認した。macOSの配布試験で実AUv3に接続して同じ手順を確認する。 [アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)
+developのb8b815deから、実AUv3を使う参照ホストを保存・再起動チェッカーにつないだ。ネイティブ状態をOSTFPに格納し、SQLiteの改訂とProject Syncの改訂を別々に追う。macOSで実AUv3を2台使い、保存・再起動、古い提案の拒否、2台のPCM、Undo後のOSTFPのバイト一致を確認した。保存失敗時はゲイン・改訂・操作結果を保持し、失敗直後に2台の音声を直接照合する確認もWindowsの代替DSPで通過した。次はVST3・CLAPのネイティブ参照経路で、保存・再起動後の音声を同じように測る。 [アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581791624/job/145867670213)
 
 ## 外部アダプターの保存と再起動を共通手順で照合する
 

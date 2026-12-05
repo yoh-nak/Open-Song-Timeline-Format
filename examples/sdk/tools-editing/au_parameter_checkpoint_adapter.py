@@ -41,14 +41,19 @@ class ObservedClient(ReferenceParameterClient):
         self.saved_revision = int(store.read(PROJECT).revision)
         self.report("open")
 
+    def measure(self):
+        return {key: instance.render() for key, instance in self.instances.items()}
+
     def report(self, phase):
-        pcm = {key: instance.render() for key, instance in self.instances.items()}
-        print("OSTF_PCM " + json.dumps({"phase": phase, "revision": self.sync.project_revision, "pcm": pcm}),
+        self.pcm = self.measure()
+        print("OSTF_PCM " + json.dumps({"phase": phase, "revision": self.sync.project_revision, "pcm": self.pcm}),
               file=sys.stderr, flush=True)
 
     def observe(self, action, previous, result):
         if result == {"status": "save-failed"}:
-            assert self.store.read(PROJECT).bytes.identify() == previous.bytes.identify()
+            current = self.store.read(PROJECT)
+            assert current.revision == previous.revision and current.bytes.identify() == previous.bytes.identify()
+            assert self.measure() == self.pcm
             return {"status": "checkpoint-failed"}
         saved = self.store.read(PROJECT)
         if int(saved.revision) != self.saved_revision:
