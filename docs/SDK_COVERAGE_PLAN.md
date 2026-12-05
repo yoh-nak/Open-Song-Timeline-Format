@@ -558,6 +558,8 @@ The local and MCP clients can also attach an operation ID and expected project r
 
 The macOS `tools-au-reference` job verified catalog discovery, a 25% output volume edit, explicit replay of that scoped value in a fresh Apple Multichannel Mixer and Undo through the common reference host. Offline mono Float32 at 48 kHz confirmed that the edited and replayed output matched and Undo restored the original samples. Loading the native property list alone left that mixer at 100%. Third-party AU and timed automation remain open. [AU reference procedure](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS audio job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
+The AU reference also stores the 25% gain as a normalized Production device step point at Source Tick 0. The macOS replay restores the expected samples using the reopened OSTFP and refuses product or scoped parameter mismatches. This covers the opening point and leaves timed AU automation open. [macOS OSTFP job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47558519598/job/145794180770)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

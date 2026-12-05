@@ -4,7 +4,7 @@
 
 ## AUの開始ゲインをOSTFPで保持する
 
-developのf459f625から、Productionの数値ステップ点を使用してAudio Unitの開始時ゲインを保存する参照例を追加した。新規スキーマは使わない。Windowsのパッケージ試験ではSource Tick 0の点を0.25に更新し、OSTFPを開き直してデバイスとスコープ付きパラメーターIDを照合した。異なる製品とスコープは拒否し、スコアを含む他のメンバーは保持された。次はmacOSで開き直した値が実際の出力に反映されることを照合する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developのf459f625から、既存のProduction数値ステップ点を使用してAudio Unitの開始時ゲインを保存する参照例を追加した。Windowsのパッケージ試験ではSource Tick 0の点を0.25に更新し、OSTFPを開き直してデバイスとスコープ付きパラメーターIDを照合した。異なる製品とスコープは拒否し、スコアを含む他のメンバーは保持された。macOSのジョブ145794180770では、音声デバイスを使わずに、OSTFPから読み戻した値を新しいApple標準ミキサーに適用した。出力は変更直後と一致し、Undo後は初期出力に戻った。次は開始点より後のAUオートメーションを、保存したイベント位置と実際のオフライン出力に照らして検証する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47558519598/job/145794180770)
 
 ## macOSのAudio Unitでオフライン出力を照合する
 
