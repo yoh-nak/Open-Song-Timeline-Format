@@ -978,6 +978,8 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 Cからは `portable_dsp_c_process_hard_clip` にFloat32のサンプル数、drive、ceiling、mixを渡します。不正な設定や非有限値を含むと `PORTABLE_DSP_C_INVALID_ARGUMENT` を返し、バッファーを保持します。ABI 1への追加で、新しくリンクする場合はこの宣言を含む共有ライブラリを使います。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Pythonでは、書き込み可能で連続したFloat32バッファーを `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` に渡します。新しいC関数を備える前のライブラリを使うと初期化で `RuntimeError` が発生します。実行例はC++と同じ3組のステレオサンプルを表示します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

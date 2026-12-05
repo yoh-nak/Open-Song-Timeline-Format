@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Pythonからハードクリップを使う
+
+developの675b2d3fから、Python標準ライブラリだけでインストール済みPortable DSPのハードクリップを呼ぶ例を追加した。Windowsのハードクリップ3件・ゲイン4件が通過した。Float32バッファーの指定部分だけが変わり、不正な入力では書き換えず、既存DLLでは関数がないことを明示して、従来のゲインは使えた。正式リリースは保留。 [Pythonの利用例](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)
+
+次はPCM16 WAVを処理するCLIを追加し、同じ処理の出力と説明を外部ツールから利用できるようにする。
+
 ## 独立C APIにハードクリップを追加する
 
 developの4e14884cから、Cの `portable_dsp_c_process_hard_clip` を追加した。WindowsでネイティブCTest 13件と、独立インストールしたCコンシューマーのCTest 1件が通過した。ステレオ出力、不正な上限、非有限値を含むときの入力保持を確認した。既存の37公開関数を維持し、新関数だけを追加した。ABIは引き続き1。PythonバインディングとホストCIは別途確認する。正式リリースは保留。 [C APIと設定](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)

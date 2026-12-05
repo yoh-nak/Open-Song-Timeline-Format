@@ -949,6 +949,8 @@ Run the portable_dsp_stereo_compressor target from the installed-library example
 
 C consumers call `portable_dsp_c_process_hard_clip` with the Float32 sample count, drive, ceiling and mix. Return code `PORTABLE_DSP_C_INVALID_ARGUMENT` covers invalid parameters and non-finite samples. The optional entry point is additive in ABI 1. Use the shared library built with this declaration when linking a new caller. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Python applications can call `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` on a writable contiguous Float32 buffer. A library predating the optional C entry point raises `RuntimeError` when constructing the effect. The included example prints the same three stereo pairs as the installed C++ example. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

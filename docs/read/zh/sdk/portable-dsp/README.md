@@ -978,6 +978,8 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 在 C 中调用 `portable_dsp_c_process_hard_clip`，传入 Float32 采样数、drive、ceiling 和 mix。参数无效或采样含非有限值时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，缓冲区保持原样。此函数是 ABI 1 的新增入口。请将新调用方链接到包含该声明的共享库。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+在 Python 中，可将连续、可写的 Float32 缓冲区传给 `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`。若共享库早于此可选 C 函数，构造效果器时会抛出 `RuntimeError`。示例打印与安装后的 C++ 示例相同的三组立体声采样。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

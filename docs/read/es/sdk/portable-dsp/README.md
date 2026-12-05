@@ -978,6 +978,8 @@ Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa
 
 En C, llama a `portable_dsp_c_process_hard_clip` con el número de muestras Float32, drive, ceiling y mix. `PORTABLE_DSP_C_INVALID_ARGUMENT` indica parámetros no válidos o muestras no finitas. La función es una incorporación al ABI 1. Vincula los nuevos clientes con una biblioteca construida con esta declaración. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+En Python, pasa un búfer Float32 contiguo y escribible a `HardClip(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`. Una biblioteca anterior a la función opcional de C genera `RuntimeError` al crear el efecto. El ejemplo imprime los mismos tres pares estéreo que el ejemplo C++ instalado. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_hard_clip.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente
