@@ -160,7 +160,11 @@ class ReferenceParameterHost:
             write = getattr(self._backend, "undo_compare_and_set", write)
         if before_write is not None:
             before_write()
-        result = write(catalog_revision, parameter_id, before, after)
+        guarded_write = getattr(self._backend, "write_with_commit_guard", None)
+        if before_write is not None and guarded_write is not None:
+            result = guarded_write(catalog_revision, parameter_id, before, after, undo=undo, before_commit=before_write)
+        else:
+            result = write(catalog_revision, parameter_id, before, after)
         if result["status"] != "applied":
             return result
         self._revision += 1

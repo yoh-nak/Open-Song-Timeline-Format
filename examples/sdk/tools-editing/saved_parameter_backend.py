@@ -215,7 +215,11 @@ class SavedParameterBackend:
         self._undo = None
         return {"status": "reconciled", "revision": revision, "value": value}
 
-    def compare_and_set(self, catalog_revision, parameter_id, before, after):
+    def write_with_commit_guard(self, catalog_revision, parameter_id, before, after, *, undo, before_commit):
+        write = self.undo_compare_and_set if undo else self.compare_and_set
+        return write(catalog_revision, parameter_id, before, after, before_commit=before_commit)
+
+    def compare_and_set(self, catalog_revision, parameter_id, before, after, *, before_commit=None):
         if self._reopen_required:
             return {"status": "reopen-required"}
         base, original = self._current()
@@ -229,8 +233,13 @@ class SavedParameterBackend:
             staged = _stage(base, replacement, self._binding)
             views = self._project_views(staged.copy_bytes(), replacement, result["value"])
             operation = f"typed:{self.format}:{base.revision}:{staged.identify().sha256}"
+            if before_commit is not None:
+                before_commit()
             _prepare(self._store, base, staged, operation)
-        except Exception:
+            if before_commit is not None:
+                before_commit()
+        except BaseException:
+            # The plug-in already changed, but the project checkpoint has not committed.
             self._restore(original)
             raise
         try:
@@ -268,7 +277,7 @@ class SavedParameterBackend:
         self._restore(original)
         return {"status": "stale" if state == "conflict" else state}
 
-    def undo_compare_and_set(self, catalog_revision, parameter_id, before, after):
+    def undo_compare_and_set(self, catalog_revision, parameter_id, before, after, *, before_commit=None):
         if self._reopen_required:
             return {"status": "reopen-required"}
         current, live = self._current()
@@ -283,7 +292,9 @@ class SavedParameterBackend:
             require(restored == original_state, "inverse write did not restore the saved device state")
             state = NativeState(self.format, self.plugin_id, restored)
             views = self._project_views(original_zip.copy_bytes(), state, result["value"])
-        except Exception:
+            if before_commit is not None:
+                before_commit()
+        except BaseException:
             self._restore(live)
             raise
         try:

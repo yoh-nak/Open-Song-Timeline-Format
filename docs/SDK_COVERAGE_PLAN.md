@@ -552,6 +552,8 @@ The Windows MCP lifecycle replay checks cancellation and disconnect before a nat
 
 A consuming host can supply a control-thread runner for the MCP reference. Windows fixtures assert that native reads and writes, confirmation and connection closure run on that thread. The same lifecycle cases also pass on the default worker. [Scheduled lifecycle replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+The Windows saved MCP replay exercises this runner with the OSTFP checkpoint backend. Cancellation observed before the conditional save restores staged native changes, and cancellation after commit preserves a recoverable Apply result. Both SQLite journal modes reopen the same native state and support exact-archive Undo. [Saved MCP replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.

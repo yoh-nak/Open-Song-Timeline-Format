@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPからOSTFPに保存し、取り消しとUndoを照合する
+
+developのa1f44a88から、MCPでの取り消しを保存アダプターにも伝え、ネイティブ側で変更を準備した後でもSQLiteの保存を開始する前なら元に戻せるようにした。WindowsのVST3・CLAPで、保存開始前のApplyとUndoの取り消し、確定後のApply結果の照会、両形式の25%への再読込とUndoでのアーカイブ完全復元を照合した。スコアとWAVは元と一致し、同じ入力からロールバックジャーナルとWALで同じOSTFPを生成した。既存の保存・同期とMCP制御スレッドの試験も通過した。次はUndoの確定後に応答を失った場合の照会を実装する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [MCPと保存の再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## MCPの操作をホスト指定の制御スレッドで実行する
 
 developのc2948f47から、利用側のDAWが `run_on_host(operation, is_cancelled)` を渡して、MCPの操作と接続終了処理を自分の制御スレッドに割り当てられるようにした。専用スレッドの参照試験は、カタログ用の読み取り、ネイティブ状態の取得、書き込み、確認、接続終了が指定スレッドで実行されたことを検証した。WindowsのVST3・CLAPで待機中の要求、書き込み前、確定後、Undoの取り消しと、並行する同じ要求、適用前の切断を照合した。6ケースは従来のMCPワーカー経路でも通過した。次はこの接続と既存のOSTFP・SQLite保存を組み合わせ、MCPからの変更が実際の保存とUndoに反映されることを照合する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [制御スレッドでの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

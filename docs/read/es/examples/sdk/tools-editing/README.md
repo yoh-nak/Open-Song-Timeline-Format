@@ -115,6 +115,8 @@ Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3
 
 Una integración con un DAW puede pasar `run_on_host(operation, is_cancelled)` a `serve_parameter_mcp`. El ejecutor programa `operation()` en el hilo de control del DAW y devuelve el resultado al finalizar. Un diálogo de confirmación del host puede consultar `is_cancelled()` para cerrar una solicitud cancelada. El adaptador comprueba la cancelación antes de la escritura nativa y programa el cierre de la sesión en el mismo hilo. Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar el contrato con un hilo de control de referencia.
 
+Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar también los puntos de guardado de OSTFP desde el mismo hilo de control. Se comprueban el diario de reversión y WAL de SQLite. Cancelar después de preparar un cambio y antes de guardarlo restaura el estado nativo provisional y conserva el archivo anterior. Si se cancela después del guardado confirmado, el archivo se conserva y el resultado se puede consultar en la misma conexión MCP. Ambos módulos vuelven a abrirse al 25 % y los bytes del Score y del WAV permanecen intactos. Cancelar una reversión preparada conserva la edición guardada. Una reversión confirmada restaura el archivo exacto anterior a esa edición.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

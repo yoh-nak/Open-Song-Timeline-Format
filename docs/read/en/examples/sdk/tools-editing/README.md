@@ -111,6 +111,8 @@ Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOS
 
 A DAW integration can pass `run_on_host(operation, is_cancelled)` to `serve_parameter_mcp`. The runner schedules `operation()` on the DAW's control thread and returns its result after completion. A host confirmation dialog can watch `is_cancelled()` so it can dismiss a cancelled request. The adapter checks cancellation before calling the host's native write and queues session closure on the same host thread. Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to exercise this contract with a dedicated reference control thread.
 
+Run `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to use the same host thread with saved OSTFP checkpoints. The replay uses SQLite rollback journal and WAL. Cancellation after staging and before saving restores the tentative native change and leaves the previous archive in place. Cancellation after a confirmed save preserves the committed archive and its result can be recovered on the same MCP connection. Both plug-ins reopen at 25% while the Score and WAV bytes remain exact. Cancelling a staged Undo preserves the saved edit. A confirmed Undo restores the exact archive preceding that edit.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

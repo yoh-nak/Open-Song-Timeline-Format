@@ -115,6 +115,8 @@ flowchart LR
 
 DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancelled)`。该函数将 `operation()` 调度到 DAW 的控制线程，等待完成并返回结果。宿主确认窗口可以查询 `is_cancelled()`，以便关闭已取消请求的确认窗口。适配器在原生写入前检查取消状态，并将会话关闭也交给同一宿主线程。运行 `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` 可使用专门的参考控制线程测试此契约。
 
+运行 `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`，在同一宿主控制线程上验证 OSTFP 保存检查点。测试覆盖 SQLite 回滚日志和 WAL。宿主在准备变更后、开始保存前检测到取消时，会恢复临时修改的原生状态并保留原来的存档。保存提交后取消会保留已提交的存档，同一 MCP 连接仍可查询结果。两个插件都能在新实例中恢复到 25%，Score 与 WAV 的字节保持一致。取消暂存的撤销会保留已保存的编辑。确认撤销后，恢复到该编辑之前完全相同的 OSTFP 字节。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

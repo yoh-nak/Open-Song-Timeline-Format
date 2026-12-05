@@ -115,6 +115,8 @@ flowchart LR
 
 DAWへの組み込み時は、`serve_parameter_mcp` に `run_on_host(operation, is_cancelled)` を渡せます。この関数は `operation()` をDAWの制御スレッドへ渡し、処理後に結果を返します。ホストの確認画面は `is_cancelled()` を参照し、取り消された要求の確認を閉じられます。アダプターはネイティブ書き込み前に取り消しを確認し、接続終了時の処理も同じ制御スレッドへ渡します。専用の参照制御スレッドを使った試験は `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で実行できます。
 
+`python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で、同じホスト制御スレッドを使い、OSTFPへの保存まで確認できます。SQLiteのロールバックジャーナルとWALで試験します。保存候補を作った後、保存を開始する前にホストが取り消しを検知すると、プラグインを元に戻し、直前のアーカイブを保ちます。保存の確定後に取り消しても、確定したアーカイブは残り、同じMCP接続から結果を照会できます。新しいインスタンスで両形式とも25%に復元され、スコアとWAVは元のバイト列と一致します。Undoの保存を開始する前に取り消すと、保存済みの編集が残り、Undoを確定すると編集直前のOSTFPと完全に同じバイト列が戻ります。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する
