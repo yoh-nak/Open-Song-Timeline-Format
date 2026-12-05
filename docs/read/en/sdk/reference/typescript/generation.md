@@ -50,8 +50,8 @@ Track generation inputs, candidates and adoption
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [HarmonyCandidate](#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | I want the provider to read the requested key, bar position and final chord | Receive the read-only key, PPQ, range, source identity and requested ending. |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | I want to specify the key, starting position, protected ranges and the function of the final chord | Request four bars in major or natural minor, with a tonic or fifth-degree ending if desired. |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [initializeDraftAdoption](#initializedraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
@@ -759,7 +759,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Returns** `Promise<HarmonyCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L226) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
 
 ## generateMelody
 
@@ -968,7 +968,7 @@ HarmonyCandidate
 
 **Used by** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L50)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L53)
 
 ## HarmonyGeneratedChord
 
@@ -995,15 +995,15 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L41)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L44)
 
 ## HarmonyGenerationContext
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationcontext)
 
-**When to use**　I want the provider to read the requested key, bar position and final chord.
+**When to use**　Read the requested key, bar positions and ending in a Provider.
 
-**What you get**　Receive the read-only key, PPQ, range, source identity and requested ending.
+**What you get**　Receives the read-only key, PPQ, range, original byte identity, ending and seed.
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
@@ -1022,16 +1022,17 @@ HarmonyGenerationContext
 | `ticksPerBar: number` | — |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
+| `seed?: number` | — |
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L22)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L24)
 
 ## HarmonyGenerationRequest
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationrequest)
 
-**When to use**　I want to specify the key, starting position, protected ranges and the function of the final chord.
+**When to use**　Set the key, start, protected ranges and ending.
 
-**What you get**　Request four bars in major or natural minor, with a tonic or fifth-degree ending if desired.
+**What you get**　Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed.
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
@@ -1049,6 +1050,7 @@ HarmonyGenerationRequest
 | `mode?: "major" \| "minor"` | Defaults to major. Minor uses the natural-minor scale. |
 | `protectedRanges?: readonly Range[]` | — |
 | `ending?: "tonic" \| "dominant" \| "plagal"` | Optional ending. Tonic is I, dominant is V, and plagal requires IV to I. |
+| `seed?: number` | Optional unsigned 32-bit seed for deterministic recipe selection. |
 
 **Used by** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
@@ -1070,7 +1072,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **Used by** [generateHarmony](generation.md#generateharmony)
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L39) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L42) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1094,7 +1096,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | Four diatonic triad degrees, in source-bar order. |
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L32)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L35)
 
 ## initializeDraftAdoption
 
@@ -1466,7 +1468,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
 
 ## materializeMelodyCandidate
 

@@ -1,4 +1,10 @@
 {
+  "Providerが依頼された調と小節位置、終止形を確認したい": "Read the requested key, bar positions and ending in a Provider",
+  "Providerが依頼された調と小節位置、終止形を確認したい。": "Read the requested key, bar positions and ending in a Provider.",
+  "生成する調、開始位置、保護区間と終止形を指定したい": "Set the key, start, protected ranges and ending",
+  "生成する調、開始位置、保護区間と終止形を指定したい。": "Set the key, start, protected ranges and ending.",
+  "読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。": "Receives the read-only key, PPQ, range, original byte identity, ending and seed.",
+  "長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。": "Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed.",
   "元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。": "Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments.",
   "3パートのフレーズを一度に既存プロジェクトへ反映したい。": "Apply a three-part Phrase to an existing project in one edit.",
   "3パートのフレーズを一度に既存プロジェクトへ反映したい": "Apply a three-part Phrase to an existing project in one edit",

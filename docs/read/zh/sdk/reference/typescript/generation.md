@@ -51,8 +51,8 @@
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -760,7 +760,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L226) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L54)
 
 ## generateMelody
 
@@ -969,7 +969,7 @@ HarmonyCandidate
 
 **使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L50)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L53)
 
 ## HarmonyGeneratedChord
 
@@ -996,15 +996,15 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L41)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L44)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext)
 
-**使用场景**　我想让生成器查看调性、小节起点和最后一个和弦的要求。
+**使用场景**　在 Provider 中读取要求的调性、小节位置和终止方式。
 
-**可以获得什么**　收到只读的调性、PPQ、范围、原数据标识和指定的结尾。
+**可以获得什么**　接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1023,16 +1023,17 @@ HarmonyGenerationContext
 | `ticksPerBar: number` | — |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
+| `seed?: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L22)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L24)
 
 ## HarmonyGenerationRequest
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest)
 
-**使用场景**　我想指定调性、起点、保护范围和最后一个和弦的功能。
+**使用场景**　指定调性、起点、保护区间和终止方式。
 
-**可以获得什么**　请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。
+**可以获得什么**　请求四小节的大调或自然小调候选。用种子选择可重复的走向。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1050,6 +1051,7 @@ HarmonyGenerationRequest
 | `mode?: "major" \| "minor"` | 默认为大调。小调使用自然小调音阶。 |
 | `protectedRanges?: readonly Range[]` | — |
 | `ending?: "tonic" \| "dominant" \| "plagal"` | 可选终止方式。tonic 结束于主和弦，dominant 结束于第五级和弦，plagal 要求从下属和弦进行到主和弦。 |
+| `seed?: number` | 可选的 32 位无符号种子，用于确定性地选择配方。 |
 
 **使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
@@ -1071,7 +1073,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **使用的** [generateHarmony](generation.md#generateharmony)
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L39) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L42) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1095,7 +1097,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | 按小节排列的四个调内三和弦级数。 |
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L32)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L35)
 
 ## initializeDraftAdoption
 
@@ -1467,7 +1469,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L237) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L55)
 
 ## materializeMelodyCandidate
 

@@ -83,8 +83,8 @@
 | [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initialize_draft_adoption](#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L219) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L72)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L72)
 
 ## generate_melody
 
@@ -1881,7 +1881,7 @@ HarmonyCandidate
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L76)
 
 ## HarmonyCoreOutput
 
@@ -1908,7 +1908,7 @@ HarmonyCoreOutput
 
 **使用的** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L77)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L84)
 
 ## HarmonyGeneratedChord
 
@@ -1936,15 +1936,15 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 使用既有 JSON 字段名返回 Core 和弦。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L54)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationcontext)
 
-**使用场景**　我想让生成器查看调性、小节起点和最后一个和弦的要求。
+**使用场景**　在 Provider 中读取要求的调性、小节位置和终止方式。
 
-**可以获得什么**　收到只读的调性、PPQ、范围、原数据标识和指定的结尾。
+**可以获得什么**　接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1963,16 +1963,17 @@ HarmonyGenerationContext
 | `ticks_per_bar: int` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
+| `seed: int \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L33)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L39)
 
 ## HarmonyGenerationRequest
 
 [EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationrequest)
 
-**使用场景**　我想指定调性、起点、保护范围和最后一个和弦的功能。
+**使用场景**　指定调性、起点、保护区间和终止方式。
 
-**可以获得什么**　请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。
+**可以获得什么**　请求四小节的大调或自然小调候选。用种子选择可重复的走向。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1990,10 +1991,11 @@ HarmonyGenerationRequest
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor'] \| None` | — |
+| `seed: int \| None` | — |
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L23)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L28)
 
 ## HarmonyProvider
 
@@ -2011,7 +2013,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **使用的** [generate_harmony](generation.md#generate_harmony)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L50) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L57) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -2035,7 +2037,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L44)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L51)
 
 ## initialize_draft_adoption
 
@@ -2405,7 +2407,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L229) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L73)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L242) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L73)
 
 ## materialize_melody_candidate
 

@@ -1,19 +1,29 @@
 import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 import { generateHarmony, materializeHarmonyCandidate, materializeOstfpHarmonyCandidate,
   packageScore, openProject } from "ostf-sdk-development";
 
-const minor = process.argv.includes("--minor");
-const endings = [["--dominant-ending", "dominant"], ["--plagal-ending", "plagal"]]
-  .filter(([option]) => process.argv.includes(option));
+const {values} = parseArgs({options: {
+  minor: {type: "boolean"},
+  "dominant-ending": {type: "boolean"},
+  "plagal-ending": {type: "boolean"},
+  "existing-project": {type: "boolean"},
+  seed: {type: "string"},
+}});
+const minor = values.minor;
+const endings = [["dominant-ending", "dominant"], ["plagal-ending", "plagal"]]
+  .filter(([option]) => values[option]);
 if (endings.length > 1) throw new Error("Choose one Harmony ending.");
+if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
 const request = {id: "cadence", key: minor ? "A" : "C", startTick: 0,
   ...(minor ? {mode: "minor"} : {}),
-  ...(endings.length ? {ending: endings[0][1]} : {})};
+  ...(endings.length ? {ending: endings[0][1]} : {}),
+  ...(values.seed === undefined ? {} : {seed: Number(values.seed)})};
 const maxBytes = 65536;
 const limits = {maxArchiveBytes: maxBytes, maxExpandedBytes: maxBytes, maxMembers: 8};
 
 async function prepareProject() {
-  if (process.argv.includes("--existing-project")) {
+  if (values["existing-project"]) {
     const archive = await readFile(new URL("./harmony-routing.ostfp", import.meta.url));
     const project = await openProject(archive, limits);
     const proposal = await generateHarmony(project.score.original.copyBytes(), request, maxBytes);

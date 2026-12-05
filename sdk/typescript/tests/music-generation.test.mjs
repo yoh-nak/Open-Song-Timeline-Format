@@ -440,6 +440,36 @@ test("a plagal Harmony ending requires degree four followed by the tonic", async
   }
 });
 
+test("a Harmony seed selects a stable recipe and binds the candidate", async () => {
+  const {request, variants} = fixture.seeded;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(value => value.id === "offline-harmony-seed").actions, ["generate"]);
+  const unseeded = await generateHarmony(source, request, cap);
+  assert.equal(unseeded.provider.engineVersion, "1");
+  assert.equal(Object.hasOwn(unseeded.context, "seed"), false);
+  assert.equal((await generateHarmony(source, {...request, seed: -0}, cap)).context.seed, 0);
+  for (const {seed, degrees, labels} of variants) {
+    const seeded = {...request, seed};
+    const candidate = await generateHarmony(source, seeded, cap);
+    assert.equal(candidate.provider.engineVersion, "2");
+    assert.equal(candidate.context.seed, seed);
+    assert.deepEqual(candidate.provider.degrees, degrees);
+    assert.deepEqual(await generateHarmony(source, seeded, cap), candidate);
+    const written = await materializeHarmonyCandidate(source, seeded, candidate, cap);
+    assert.deepEqual(JSON.parse(Buffer.from(written.output.copyBytes())).harmony.chords.map(chord => chord.label), labels);
+    await assert.rejects(materializeHarmonyCandidate(source, {...seeded, seed: seed === 0 ? 1 : 0}, candidate, cap),
+      codeIs("SDK.INVALID_STRUCTURE"));
+  }
+  const custom = await generateHarmony(source, {...request, seed: 9}, cap, context => {
+    assert.equal(context.seed, 9);
+    return {...fixture.external.provider, degrees: [1, 2, 4, 1]};
+  });
+  await materializeHarmonyCandidate(source, {...request, seed: 9}, custom, cap);
+  for (const bad of [-1, 1.25, 2 ** 32, true]) {
+    await assert.rejects(generateHarmony(source, {...request, seed: bad}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  }
+});
+
 test("natural minor follows the authored key and timed Scale", async () => {
   const config = fixture.minor;
   const {request} = config;

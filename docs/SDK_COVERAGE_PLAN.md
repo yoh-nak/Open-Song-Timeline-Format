@@ -46,6 +46,8 @@ The approved first SDK slice implements offline four-bar Harmony on standalone C
 
 The `offline-harmony-ending` offer covers a tonic, fifth-degree or plagal ending in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the required chord degrees at generation and materialization.
 
+The `offline-harmony-seed` offer selects a repeatable recipe from an unsigned 32-bit seed. The seed is available in the Provider context and checked on materialization. The built-in recipes return engine version `2` for seeded requests.
+
 The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The SDK derives diatonic chord intervals and checks the requested mode against the authored Key and intersecting Harmony Scale. The fifth-degree chord is minor under this offer.
 
 The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4/4 bar with a structured triad. The TypeScript and Python SDKs can use local or caller-supplied pitch choices. They verify the exact Core and keep all data outside the selected Note array byte-identical. [Melody API and runnable examples](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)

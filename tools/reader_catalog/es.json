@@ -1,4 +1,11 @@
 {
+  "Optional unsigned 32-bit seed for deterministic recipe selection.": "Semilla opcional de 32 bits sin signo para elegir la receta de forma determinista.",
+  "Providerが依頼された調と小節位置、終止形を確認したい": "Leer la tonalidad, la posición de los compases y el final en el proveedor",
+  "Providerが依頼された調と小節位置、終止形を確認したい。": "Leer la tonalidad, la posición de los compases y el final en el proveedor.",
+  "生成する調、開始位置、保護区間と終止形を指定したい": "Indicar la tonalidad, el inicio, los rangos protegidos y el final",
+  "生成する調、開始位置、保護区間と終止形を指定したい。": "Indicar la tonalidad, el inicio, los rangos protegidos y el final.",
+  "読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。": "Recibe la tonalidad, el PPQ, el rango, la identidad de los bytes originales, el final y la semilla en modo de solo lectura.",
+  "長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。": "Pide un candidato de cuatro compases en mayor o menor natural. Usa una semilla para elegir una progresión repetible.",
   "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "Final opcional. tonic termina en la tónica, dominant en el quinto grado y plagal va de la subdominante a la tónica.",
   "Run either example with": "Ejecuta cualquiera de los ejemplos con",
   "to apply the candidate to": "para aplicar la propuesta a",

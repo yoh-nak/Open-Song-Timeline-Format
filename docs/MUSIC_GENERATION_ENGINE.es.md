@@ -65,6 +65,8 @@ Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cua
 
 El campo opcional `ending` admite `tonic` (I), `dominant` (V) y `plagal` (IV–I, o iv–i en menor natural). Con el proveedor integrado, `plagal` da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural. Prueba `--plagal-ending` en cualquiera de los ejemplos. El SDK comprueba los grados requeridos al generar y aplicar candidatos de cualquier proveedor. Si no coinciden, devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue dando C–F–G–C en do mayor y un proveedor externo puede terminar en cualquier grado diatónico.
 
+Asigna a `seed` un entero entre 0 y 4294967295 para obtener una receta repetible con el final solicitado. En do mayor, `--plagal-ending --seed 4` da C–Dm–F–C. Las recetas integradas con semilla usan la versión de motor `2`. El SDK entrega la semilla a los proveedores y comprueba su coincidencia al preparar el Core para adoptar el candidato. Los acordes se guardan en los campos existentes de Core.
+
 <a name="local-harmony-provider"></a>
 
 ## Llamar a un proveedor armónico en otro proceso local

@@ -421,6 +421,39 @@ class HarmonyGenerationTests(unittest.TestCase):
                 self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, SOURCE,
                                  request, replace(external, provider=result), CAP)
 
+    def test_harmony_seed_selects_a_stable_recipe_and_binds_the_candidate(self):
+        config = FIXTURE["seeded"]
+        request = request_for(config)
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-seed")
+        self.assertEqual(claim["actions"], ("generate",))
+        unseeded = generate_harmony(SOURCE, request, CAP)
+        self.assertEqual(unseeded.provider.engine_version, "1")
+        self.assertIsNone(unseeded.context.seed)
+        for variant in config["variants"]:
+            seeded = replace(request, seed=variant["seed"])
+            with self.subTest(seed=seeded.seed):
+                candidate = generate_harmony(SOURCE, seeded, CAP)
+                self.assertEqual(candidate.provider.engine_version, "2")
+                self.assertEqual(candidate.context.seed, seeded.seed)
+                self.assertEqual(list(candidate.provider.degrees), variant["degrees"])
+                self.assertEqual(generate_harmony(SOURCE, seeded, CAP), candidate)
+                written = materialize_harmony_candidate(SOURCE, seeded, candidate, CAP)
+                self.assertEqual([chord["label"] for chord in json.loads(written.output.copy_bytes())["harmony"]["chords"]],
+                                 variant["labels"])
+                self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, SOURCE,
+                                 replace(seeded, seed=0 if seeded.seed else 1), candidate, CAP)
+
+        def provider(context):
+            self.assertEqual(context.seed, 9)
+            return HarmonyProviderResult("org.example.harmony", "3", (1, 2, 4, 1))
+
+        seeded = replace(request, seed=9)
+        custom = generate_harmony(SOURCE, seeded, CAP, provider)
+        materialize_harmony_candidate(SOURCE, seeded, custom, CAP)
+        for seed in (-1, 1.25, 1 << 32, True):
+            self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, SOURCE, replace(request, seed=seed), CAP)
+
     def test_natural_minor_follows_the_authored_key_and_scale(self):
         config = FIXTURE["minor"]
         request = request_for(config)

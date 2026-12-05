@@ -1,24 +1,26 @@
+from argparse import ArgumentParser
 import json
 from pathlib import Path
-import sys
 
 from ostf_sdk import (HarmonyGenerationRequest, OstfpLimits, generate_harmony,
                       materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
 
-minor = "--minor" in sys.argv
-endings = [ending for option, ending in (("--dominant-ending", "dominant"), ("--plagal-ending", "plagal"))
-           if option in sys.argv]
-if len(endings) > 1:
-    raise SystemExit("Choose one Harmony ending.")
-request = HarmonyGenerationRequest(id="cadence", key="A" if minor else "C", start_tick=0,
-                                   mode="minor" if minor else None,
-                                   ending=endings[0] if endings else None)
+parser = ArgumentParser(description="Generate and reopen four bars of Harmony.")
+parser.add_argument("--minor", action="store_true")
+parser.add_argument("--existing-project", action="store_true")
+parser.add_argument("--seed", type=int, help="Unsigned 32-bit seed for selecting a recipe")
+ending = parser.add_mutually_exclusive_group()
+ending.add_argument("--dominant-ending", dest="ending", action="store_const", const="dominant")
+ending.add_argument("--plagal-ending", dest="ending", action="store_const", const="plagal")
+options = parser.parse_args()
+request = HarmonyGenerationRequest(id="cadence", key="A" if options.minor else "C", start_tick=0,
+                                   mode="minor" if options.minor else None, ending=options.ending, seed=options.seed)
 max_bytes = 65536
 limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
 
 
 def prepare_project():
-    if "--existing-project" in sys.argv:
+    if options.existing_project:
         archive = Path(__file__).with_name("harmony-routing.ostfp").read_bytes()
         project = open_project(archive, limits)
         proposal = generate_harmony(project.score.original.copy_bytes(), request, max_bytes)

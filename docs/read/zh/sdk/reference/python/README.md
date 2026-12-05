@@ -150,8 +150,8 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
 | [inspect_core](score.md#inspect_core) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [inspect_core_migration_source](score.md#inspect_core_migration_source) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
 | [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
@@ -749,8 +749,8 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
@@ -1124,8 +1124,8 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调或自然小调的四小节和弦，并可指定以主和弦或第五级和弦结束。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |

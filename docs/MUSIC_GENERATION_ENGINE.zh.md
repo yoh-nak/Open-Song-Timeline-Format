@@ -65,6 +65,8 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 可选字段 `ending` 支持主和弦结尾 `tonic`（I）、第五级结尾 `dominant`（V），以及从下属和弦到主和弦的 `plagal`（IV–I，自然小调中为 iv–i）。内置 Provider 的 `plagal` 在 C 大调中生成 C–Am–F–C，在 A 自然小调中生成 Am–F–Dm–Am。两个示例都可以使用 `--plagal-ending`。SDK 在生成和应用候选时核对所要求的级数，任何 Provider 的候选如果不符合要求，都会返回 `SDK.INVALID_STRUCTURE`。省略该字段时，C 大调内置走向仍为 C–F–G–C，自定义 Provider 可以在任意调内级数结束。
 
+把 `seed` 设为 0 到 4294967295 之间的整数，即可为指定终止方式选择可重复的走向。在 C 大调中，`--plagal-ending --seed 4` 得到 C–Dm–F–C。使用种子的内置配方返回引擎版本 `2`。SDK 将种子传给自定义 Provider，并在准备采纳候选时核对种子是否相同。采用的和弦使用现有 Core 字段保存。
+
 <a name="local-harmony-provider"></a>
 
 ## 在本地进程中调用和声 Provider

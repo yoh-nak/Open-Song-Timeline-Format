@@ -1,4 +1,11 @@
 {
+  "Optional unsigned 32-bit seed for deterministic recipe selection.": "可选的 32 位无符号种子，用于确定性地选择配方。",
+  "Providerが依頼された調と小節位置、終止形を確認したい": "在 Provider 中读取要求的调性、小节位置和终止方式",
+  "Providerが依頼された調と小節位置、終止形を確認したい。": "在 Provider 中读取要求的调性、小节位置和终止方式。",
+  "生成する調、開始位置、保護区間と終止形を指定したい": "指定调性、起点、保护区间和终止方式",
+  "生成する調、開始位置、保護区間と終止形を指定したい。": "指定调性、起点、保护区间和终止方式。",
+  "読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。": "接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。",
+  "長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。": "请求四小节的大调或自然小调候选。用种子选择可重复的走向。",
   "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "可选终止方式。tonic 结束于主和弦，dominant 结束于第五级和弦，plagal 要求从下属和弦进行到主和弦。",
   "Run either example with": "为任一示例传入",
   "to apply the candidate to": "即可将候选应用到",

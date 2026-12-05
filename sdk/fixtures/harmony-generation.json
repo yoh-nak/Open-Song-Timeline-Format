@@ -37,6 +37,16 @@
     "materializedCore": {"sha256": "c9788a94daf58d01da4c48004d9f89110cdb2dcae43977568de6fec10ad00786", "byteLength": 879},
     "materializedCoreCrlf": {"sha256": "f7876e36c98302e16f2627a721ecce6b5768161a040a68fde851e47b8328a26f", "byteLength": 895}
   },
+  "seeded": {
+    "request": {"id": "seeded", "startTick": 0, "key": "C", "ending": "plagal"},
+    "variants": [
+      {"seed": 0, "degrees": [1, 6, 4, 1], "labels": ["C", "Am", "F", "C"]},
+      {"seed": 4, "degrees": [1, 2, 4, 1], "labels": ["C", "Dm", "F", "C"]},
+      {"seed": 1, "degrees": [1, 5, 4, 1], "labels": ["C", "G", "F", "C"]},
+      {"seed": 3, "degrees": [1, 3, 4, 1], "labels": ["C", "Em", "F", "C"]},
+      {"seed": 4294967295, "degrees": [1, 5, 4, 1], "labels": ["C", "G", "F", "C"]}
+    ]
+  },
   "minor": {
     "request": {"id": "minor", "startTick": 0, "key": "A", "ending": "dominant", "mode": "minor"},
     "labels": ["Am", "F", "Bdim", "Em"],

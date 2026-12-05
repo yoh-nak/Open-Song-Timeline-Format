@@ -17,6 +17,8 @@ export interface HarmonyGenerationRequest {
   readonly protectedRanges?: readonly Range[];
   /** Optional ending. Tonic is I, dominant is V, and plagal requires IV to I. */
   readonly ending?: "tonic" | "dominant" | "plagal";
+  /** Optional unsigned 32-bit seed for deterministic recipe selection. */
+  readonly seed?: number;
 }
 
 export interface HarmonyGenerationContext {
@@ -27,6 +29,7 @@ export interface HarmonyGenerationContext {
   readonly ticksPerBar: number;
   readonly mode?: HarmonyGenerationRequest["mode"];
   readonly ending?: HarmonyGenerationRequest["ending"];
+  readonly seed?: number;
 }
 
 export interface HarmonyProviderResult {
@@ -59,6 +62,11 @@ const harmonyModes = {
     scale: [0, 2, 4, 5, 7, 9, 11] },
   minor: { keys: new Set("Ab Eb Bb F C G D A E B F# C# G# D# A#".split(" ")),
     scale: [0, 2, 3, 5, 7, 8, 10] },
+} as const;
+const harmonyRecipes = {
+  tonic: [[1, 4, 5, 1], [1, 2, 5, 1], [1, 6, 5, 1], [1, 6, 4, 1]],
+  dominant: [[1, 6, 2, 5], [1, 4, 2, 5], [1, 6, 4, 5], [1, 2, 7, 5]],
+  plagal: [[1, 6, 4, 1], [1, 2, 4, 1], [1, 5, 4, 1], [1, 3, 4, 1]],
 } as const;
 const steps = "CDEFGAB";
 const natural = [0, 2, 4, 5, 7, 9, 11] as const;
@@ -124,16 +132,19 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
       !tick(request.startTick) || typeof request.key !== "string") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and spelled tonic.");
   }
-  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges", "ending", "mode"].includes(field))) {
+  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges", "ending", "mode", "seed"].includes(field))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unexpected Harmony request field.");
   }
-  const { id, startTick, key, ending, mode: suppliedMode } = request;
+  const { id, startTick, key, ending, seed, mode: suppliedMode } = request;
   const mode = suppliedMode === undefined ? "major" : suppliedMode;
   if ((mode !== "major" && mode !== "minor") || !harmonyModes[mode].keys.has(key)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.");
   }
   if (ending !== undefined && ending !== "tonic" && ending !== "dominant" && ending !== "plagal") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.");
+  }
+  if (seed !== undefined && (!tick(seed) || seed > 0xffffffff)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Harmony seed must be an unsigned 32-bit integer.");
   }
   const protectedRanges = request.protectedRanges === undefined ? [] : request.protectedRanges;
   if (!Array.isArray(protectedRanges) || protectedRanges.length > 128) {
@@ -182,7 +193,8 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
     }
   }
   const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar,
-    ...(ending === undefined ? {} : { ending }), ...(suppliedMode === undefined ? {} : { mode }) });
+    ...(ending === undefined ? {} : { ending }), ...(suppliedMode === undefined ? {} : { mode }),
+    ...(seed === undefined ? {} : { seed: seed >>> 0 }) });
   return { id, original, bytes, root, context, ids };
 }
 
@@ -226,10 +238,12 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
 export async function generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number,
   provider?: HarmonyProvider): Promise<HarmonyCandidate> {
   const prepared = await readContext(source, request, maxByteLength);
-  const recipes = { tonic: [1, 4, 5, 1], dominant: [1, 6, 2, 5], plagal: [1, 6, 4, 1] };
+  const { ending, seed } = prepared.context;
+  // Fold the seed's upper bits into the lower bits and take the top two bits of a 32-bit product.
+  const index = seed === undefined ? 0 : Math.imul(seed ^ (seed >>> 16), 0x9e3779b9) >>> 30;
   const result = provider ? await provider(prepared.context) :
-    { engineId: "org.ostf.harmony.diatonic", engineVersion: "1",
-      degrees: recipes[prepared.context.ending ?? "tonic"] };
+    { engineId: "org.ostf.harmony.diatonic", engineVersion: seed === undefined ? "1" : "2",
+      degrees: harmonyRecipes[ending ?? "tonic"][index]! };
   return candidateFrom(prepared, result);
 }
 
@@ -247,7 +261,7 @@ export async function materializeHarmonyCandidate(source: Uint8Array, request: H
   if (candidate.requestId !== expected.requestId || context.key !== expected.context.key ||
       context.startTick !== expected.context.startTick || context.ppq !== expected.context.ppq ||
       context.ticksPerBar !== expected.context.ticksPerBar || context.ending !== expected.context.ending ||
-      context.mode !== expected.context.mode ||
+      context.mode !== expected.context.mode || context.seed !== expected.context.seed ||
       !Array.isArray(candidate.chords) || candidate.chords.length !== expected.chords.length ||
       expected.chords.some((chord, i) => {
         const actual = candidate.chords[i];

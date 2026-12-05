@@ -52,6 +52,8 @@ def describe_capabilities() -> bytes:
               "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar diatonic Harmony with an explicit tonic, fifth-degree or plagal ending. The same ending is checked for a caller's Provider."),
         claim("offline-harmony-minor", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-harmony-minor.v1", "Four-bar diatonic Harmony in a natural-minor key. A dominant ending uses minor degree v."),
+        claim("offline-harmony-seed", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-harmony-seed.v1", "An unsigned 32-bit seed selects a repeatable built-in diatonic Harmony recipe for the requested ending."),
         claim("offline-melody", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-melody.v1", "Four quarter Notes from one structured triad over a complete fixed 4/4 bar in an existing empty melodic Clip."),
         claim("offline-bass", "generative", "generate", "OSTF", ["6.0.0"],

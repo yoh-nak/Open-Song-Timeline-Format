@@ -57,6 +57,7 @@ def main():
                         help="Select the ending for the four-bar progression.")
     parser.add_argument("--mode", choices=("major", "minor"), default="major",
                         help="Use C major or A natural minor for the audition.")
+    parser.add_argument("--seed", type=int, help="Select a repeatable alternative for the requested ending.")
     parser.add_argument("--tempo-change", nargs=2, metavar=("SOURCE_TICK", "BPM"), type=int,
                         help="Add a step tempo change to the four-bar audition fixture.")
     options = parser.parse_args()
@@ -69,7 +70,8 @@ def main():
         score["timeline"]["tempoChanges"].append({"at": tick, "bpm": bpm})
         source = json.dumps(score).encode("utf-8")
     tonic = "C" if options.mode == "major" else "A"
-    request = HarmonyGenerationRequest("audition-cadence", 0, tonic, ending=options.ending, mode=options.mode)
+    request = HarmonyGenerationRequest("audition-cadence", 0, tonic, ending=options.ending, mode=options.mode,
+                                       seed=options.seed)
     limit = 65536
     candidate = generate_harmony(source, request, limit)
     reviewed = materialize_harmony_candidate(source, request, candidate, limit)

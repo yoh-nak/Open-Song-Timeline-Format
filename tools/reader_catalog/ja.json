@@ -1,4 +1,5 @@
 {
+  "Optional unsigned 32-bit seed for deterministic recipe selection.": "レシピを決定的に選ぶための任意の符号なし32ビット整数。",
   "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。",
   "Run either example with": "両言語の例に",
   "to apply the candidate to": "を付けて、候補を適用する先は",

@@ -16,6 +16,11 @@ _MODES = {
     "major": (frozenset("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split()), _NATURAL_NOTES),
     "minor": (frozenset("Ab Eb Bb F C G D A E B F# C# G# D# A#".split()), (0, 2, 3, 5, 7, 8, 10)),
 }
+_RECIPES = {
+    "tonic": ((1, 4, 5, 1), (1, 2, 5, 1), (1, 6, 5, 1), (1, 6, 4, 1)),
+    "dominant": ((1, 6, 2, 5), (1, 4, 2, 5), (1, 6, 4, 5), (1, 2, 7, 5)),
+    "plagal": ((1, 6, 4, 1), (1, 2, 4, 1), (1, 5, 4, 1), (1, 3, 4, 1)),
+}
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", re.ASCII)
 
 
@@ -27,6 +32,7 @@ class HarmonyGenerationRequest:
     protected_ranges: tuple[tuple[int, int], ...] = ()
     ending: Literal["tonic", "dominant", "plagal"] | None = None
     mode: Literal["major", "minor"] | None = None
+    seed: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +44,7 @@ class HarmonyGenerationContext:
     ticks_per_bar: int
     ending: Literal["tonic", "dominant", "plagal"] | None = None
     mode: Literal["major", "minor"] | None = None
+    seed: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +153,9 @@ def _read_context(source, request, max_byte_length):
     ending = request.ending
     if ending not in (None, "tonic", "dominant", "plagal"):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.")
+    seed = request.seed
+    if seed is not None and (type(seed) is not int or not 0 <= seed <= 0xffffffff):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Harmony seed must be an unsigned 32-bit integer.")
     protected = request.protected_ranges
     if not isinstance(protected, (list, tuple)) or len(protected) > 128:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.")
@@ -184,7 +194,7 @@ def _read_context(source, request, max_byte_length):
         ids.add(chord_id)
         if at < end and start < at + duration:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
-    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode)
+    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending, request.mode, seed)
     return identifier, original, data, root, context, ids
 
 
@@ -221,8 +231,11 @@ def generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_
     """Propose four Chords using the built-in offline recipe or a caller's provider."""
     prepared = _read_context(source, request, max_byte_length)
     context = prepared[4]
-    degrees = {"dominant": (1, 6, 2, 5), "plagal": (1, 6, 4, 1)}.get(context.ending, (1, 4, 5, 1))
-    result = provider(context) if provider is not None else HarmonyProviderResult("org.ostf.harmony.diatonic", "1", degrees)
+    seed = context.seed
+    index = 0 if seed is None else (((seed ^ (seed >> 16)) * 0x9e3779b9) & 0xffffffff) >> 30
+    degrees = _RECIPES[context.ending or "tonic"][index]
+    version = "1" if seed is None else "2"
+    result = provider(context) if provider is not None else HarmonyProviderResult("org.ostf.harmony.diatonic", version, degrees)
     return _candidate_from(prepared, result)
 
 
