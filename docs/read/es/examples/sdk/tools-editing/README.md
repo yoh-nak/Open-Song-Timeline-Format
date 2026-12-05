@@ -174,6 +174,13 @@ El host asigna un ámbito a cada cliente. Dos clientes pueden reutilizar el mism
 
 El ejemplo vincula el ámbito del cliente a una suscripción de Project Sync. La desconexión, el reemplazo de la suscripción y el cierre del proyecto revocan la ruta anterior de acceso a parámetros. Al reconectar, el cliente recibe un ámbito nuevo.
 
+<a id="saved-typed-parameter"></a>
+## Guardar una edición tipada y publicar su confirmación
+
+La prueba de Windows publica la revisión 2 tras guardar el dispositivo elegido al 50 %. Deshacer restaura el ZIP original y el 25 %, y publica la revisión 3. El otro dispositivo queda al 25 %. La vista previa, el rechazo y los reintentos de solicitudes ya registradas no generan avisos nuevos.
+
+[Verificador](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

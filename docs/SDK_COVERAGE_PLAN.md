@@ -40,6 +40,8 @@ The reference host isolates receipts by local caller scope. Windows VST3 and CLA
 
 The Python parameter attachment links caller access to a Project Sync subscription. Windows VST3 and CLAP tests verify that detach, subscription replacement and project closure revoke access through the old parameter route. When the first client detaches, the second client's subscription and receipt remain available. [Attachment example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

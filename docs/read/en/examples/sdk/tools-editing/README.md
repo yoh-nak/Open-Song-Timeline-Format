@@ -170,6 +170,13 @@ Each client has a host-issued scope. Two clients can reuse the same request ID i
 
 The example binds the caller scope to a Project Sync subscription. Detaching, replacing the subscription, or closing the project stops access through the old parameter route. A reattached client gets a fresh scope.
 
+<a id="saved-typed-parameter"></a>
+## Save a typed parameter edit and publish the committed view
+
+The Windows replay publishes revision 2 after saving the selected native device at 50%, then revision 3 after Undo restores 25% and the original ZIP. The other device stays at 25%. Preview, refusal and retries of existing receipts produce no new notice.
+
+[Verifier](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

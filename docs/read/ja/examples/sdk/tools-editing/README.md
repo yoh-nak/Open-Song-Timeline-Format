@@ -174,6 +174,13 @@ flowchart LR
 
 この例では、呼び出し元の権限をProject Syncの購読に結び付けます。切断、閲覧範囲の変更に伴う購読の差し替え、プロジェクトの終了で、古い接続からのパラメーター照会と編集が無効になります。再接続したクライアントには新しい範囲が割り当てられます。
 
+<a id="saved-typed-parameter"></a>
+## 型付き編集を保存し、確定した値を同期する
+
+実VST3・CLAPの例では、対象だけを50%に変更してOSTFPを保存した後、別クライアントに改訂2を通知します。Undoで元のZIPと25%の音声を復元すると改訂3を通知します。もう一方のデバイスは25%を保ち、プレビュー、拒否、記録済みの要求の再送では新しい通知が出ません。
+
+[実機の検証スクリプト](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## CLAPの真偽値を適用してUndoする

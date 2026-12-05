@@ -174,6 +174,13 @@ flowchart LR
 
 此示例将调用方作用域绑定到 Project Sync 订阅。断开连接、替换订阅或关闭项目都会撤销旧的参数访问路径。重新连接的客户端会获得新的作用域。
 
+<a id="saved-typed-parameter"></a>
+## 保存类型化编辑并发布已提交视图
+
+Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢复原始 ZIP 和 25% 增益后发布修订 3。另一个设备保持 25%。预览、被拒请求和已有回执的重试均不会产生新通知。
+
+[验证脚本](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## 应用和撤销 CLAP 布尔开关

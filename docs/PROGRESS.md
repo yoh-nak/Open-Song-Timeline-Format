@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付きパラメーターの適用とUndoを保存・同期する
+
+developのc4b31e7bから、実プラグインで確定した値をOSTFPのデバイス状態として保存してからProject Syncに通知する参照経路を追加した。WindowsのVST3・CLAPで対象のゲインを25%から50%に変えて改訂2を保存し、別クライアントが50%を取得した。もう一方のデバイスは25%を維持し、Undoでは元のZIPと25%を復元して改訂3を通知した。プレビュー、単位違い、古い要求、確定済みの再送では新しい通知なし。次はSQLiteの競合保存を実際に起こし、負けた編集が音声を戻し、通知とUndoを作らないことを確認する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 接続解除と同時にパラメーター操作の権限を閉じる
 
 developのb36ded60から、参照ホストのパラメーター操作をProject Syncの購読に関連付けた。Windowsの実VST3・CLAPで、一方を切断するとそのクライアントだけがカタログ・結果・編集と同期購読にアクセスできなくなった。購読をスコア専用に差し替えた場合とプロジェクトを閉じた場合にも、古い操作経路は失効した。再接続時は新しい範囲を使う。既存の保存・再読込・SQLiteと実VST3同期8工程も通過。正式リリースは保留。次は、型付きApply・Undoを保存済みデバイス状態のチェックポイントへつなぎ、別接続が確定した値だけを受け取ることを確認する。 [参照ホストの再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

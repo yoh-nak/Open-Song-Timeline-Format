@@ -1,0 +1,91 @@
+"""Connect a live reference parameter adapter to one OSTFP checkpoint and Project Sync."""
+
+from native_plugin_state_package import NativeState, read_states
+from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
+
+
+class SavedParameterBackend:
+    """A serialized reference adapter for one device in an open project."""
+
+    def __init__(self, native, store, sync, project_views):
+        self.format = native.format
+        self.plugin_id = native.plugin_id
+        self._native = native
+        self._store = store
+        self._sync = sync
+        self._project_views = project_views
+        self._undo = None
+
+    def snapshot(self):
+        return self._native.snapshot()
+
+    def _current(self):
+        checkpoint = self._store.read(PROJECT)
+        if checkpoint is None or int(checkpoint.revision) != self._sync.project_revision:
+            return None, None
+        archive = checkpoint.bytes.copy_bytes()
+        matching = [state for state in read_states(archive)
+                    if (state.format, state.plugin_id) == (self.format, self.plugin_id)]
+        if len(matching) != 1 or matching[0].data != self._native.capture_state():
+            return None, None
+        return checkpoint, matching[0].data
+
+    def _restore(self, state):
+        require(self._native.restore_state(state) and self._native.capture_state() == state,
+                "native state could not be rolled back")
+
+    def _publish(self, previous, views):
+        revision = self._sync.publish_committed(int(previous), views)
+        require(revision == int(previous) + 1, "published revision differs from the saved checkpoint")
+
+    def compare_and_set(self, catalog_revision, parameter_id, before, after):
+        base, original = self._current()
+        if base is None:
+            return {"status": "stale"}
+        result = self._native.compare_and_set(catalog_revision, parameter_id, before, after)
+        if result["status"] != "applied":
+            return result
+        operation = f"typed:{self.format}:{base.revision}"
+        try:
+            replacement = NativeState(self.format, self.plugin_id, self._native.capture_state())
+            staged = _stage(base, replacement)
+            views = self._project_views(staged.copy_bytes(), replacement, result["value"])
+            _prepare(self._store, base, staged, operation)
+        except Exception:
+            self._restore(original)
+            raise
+        saved = self._store.replace(PROJECT, base.revision, staged, operation)
+        if saved.state == "conflict":
+            self._restore(original)
+            return {"status": "stale"}
+        require(saved.state == "saved" and int(saved.revision) == int(base.revision) + 1,
+                "unexpected typed checkpoint result")
+        self._undo = (operation, base.bytes, original)
+        self._publish(base.revision, views)
+        return result
+
+    def undo_compare_and_set(self, catalog_revision, parameter_id, before, after):
+        current, live = self._current()
+        if current is None or self._undo is None:
+            return {"status": "stale"}
+        operation, original_zip, original_state = self._undo
+        result = self._native.compare_and_set(catalog_revision, parameter_id, before, after)
+        if result["status"] != "applied":
+            return result
+        try:
+            restored = self._native.capture_state()
+            require(restored == original_state, "inverse write did not restore the saved device state")
+            state = NativeState(self.format, self.plugin_id, restored)
+            views = self._project_views(original_zip.copy_bytes(), state, result["value"])
+        except Exception:
+            self._restore(live)
+            raise
+        saved = _undo(self._store, operation)
+        if saved["state"] == "conflict":
+            self._restore(live)
+            return {"status": "stale"}
+        require(saved["state"] == "saved" and int(saved["revision"]) == int(current.revision) + 1,
+                "unexpected typed Undo checkpoint result")
+        self._undo = None
+        self._publish(current.revision, views)
+        return result

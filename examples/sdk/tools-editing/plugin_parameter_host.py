@@ -98,7 +98,7 @@ class ReferenceParameterHost:
             "parameters": parameters,
         }
 
-    def _write(self, edit, confirmed, allows):
+    def _write(self, edit, confirmed, allows, *, undo=False):
         if edit["projectId"] != self._project_id or edit["instanceId"] != self._instance_id:
             return {"status": "wrong-target"}
         parameter_id = edit["parameterId"]
@@ -126,7 +126,10 @@ class ReferenceParameterHost:
         if confirmed is not True:
             return {"status": "checked", "before": before, "after": after, "unit": unit}
 
-        result = self._backend.compare_and_set(catalog_revision, parameter_id, before, after)
+        write = self._backend.compare_and_set
+        if undo:
+            write = getattr(self._backend, "undo_compare_and_set", write)
+        result = write(catalog_revision, parameter_id, before, after)
         if result["status"] != "applied":
             return result
         self._revision += 1
@@ -193,7 +196,7 @@ class ReferenceParameterHost:
         with self._lock:
             if self._undo is None:
                 return {"status": "no-undo"}
-            result = self._write(self._undo, confirmed, self._allows)
+            result = self._write(self._undo, confirmed, self._allows, undo=True)
             if result["status"] == "applied":
                 self._undo = None
             return result

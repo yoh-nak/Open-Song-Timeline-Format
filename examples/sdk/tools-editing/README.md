@@ -154,6 +154,23 @@ The host can issue a separate `caller_scope` for each attached client. The clien
 
 The example's `ParameterAttachment` binds that scope to an existing Project Sync subscription. Detaching removes both routes. Replacing the subscription with a score-only view, or closing the project, also invalidates the old parameter route. A replacement attachment starts with a fresh scope and its own receipts. This example connects access lifetime. Parameter revisions and saved Project Sync projections are exercised separately.
 
+<a id="saved-typed-parameter"></a>
+## Save a typed parameter edit and publish the committed view
+
+Run the Windows VST3 and CLAP gain fixtures with the [saved typed edit verifier](check_saved_typed_parameter.py). The reference backend holds one open live device and one conditional OSTFP checkpoint. It reads and stages the native state, prepares Undo, saves the archive, then publishes the corresponding Project Sync revision. The watcher reads revised gains from saved state witnesses. The other device stays at 25%. Undo restores the original ZIP bytes. A preview, a wrong unit, a stale request, and a retry of an existing receipt produce no new revision.
+
+```mermaid
+flowchart LR
+    Apply["Typed Apply or Undo"] --> Native["Live gain and native state"]
+    Native --> Save["Commit OSTFP checkpoint"]
+    Save --> Notice["Project Sync notice"]
+    Notice --> Watcher["Second client reads the saved gain"]
+```
+
+```powershell
+python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
+```
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
