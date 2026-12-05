@@ -1,4 +1,8 @@
 {
+  "Apply the same request to a live VST3": "将同一请求应用到运行中的 VST3",
+  "Build the Windows VST3 fixture and loader, then run the bridge below. Both SDKs encode the same proposal bytes. The Python reference host checks the grant and revision before sending a compare-and-set to the native loader. The loader keeps the same plug-in instance active and verifies four rendered samples on each change.": "构建 Windows VST3 测试模块和加载器，再执行下方命令。两个 SDK 编码的提案字节一致。Python 参考宿主检查权限和修订号，然后要求原生加载器比较并更新当前值。加载器保持同一插件实例运行，每次更改后校验四个音频样本。",
+  "The replay refuses a revoked grant and an edit for another instance. After a separate edit sets 50%, stale Undo leaves the audio at 50%. The Windows fixture tests immediate gain changes at block start. Project files and timeline automation are separate work.": "重放拒绝权限已撤销的请求以及针对其他实例的编辑。在一次独立编辑将增益设为 50% 后，过期撤销不会覆盖该值。Windows 测试模块验证处理块开头的即时增益变更。项目保存和时间线自动化仍待实现。",
+  "Build the Windows fixture": "构建 Windows 测试模块",
   "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo.": "两个参考宿主重放同一组 19 步。请求字节一致，且两个宿主应用后的读数均为 25.5%，撤销后均为 35%。",
   "Shared cases": "共用用例",
   "Try one plug-in parameter edit": "试改一个插件参数",

@@ -27,6 +27,26 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo. [Shared cases](plugin-parameter-vectors.json)
 
+## Apply the same request to a live VST3
+
+Build the Windows VST3 fixture and loader, then run the bridge below. Both SDKs encode the same proposal bytes. The Python reference host checks the grant and revision before sending a compare-and-set to the native loader. The loader keeps the same plug-in instance active and verifies four rendered samples on each change.
+
+```mermaid
+flowchart LR
+  Request["Identical JavaScript and Python requests"] --> Host["Python host · grant and revision"]
+  Host --> VST["VST3 loader · set and read back"]
+  VST --> Audio["Audio · 35% → 25.5% → 35%"]
+```
+
+The replay refuses a revoked grant and an edit for another instance. After a separate edit sets 50%, stale Undo leaves the audio at 50%. The Windows fixture tests immediate gain changes at block start. Project files and timeline automation are separate work.
+
+```powershell
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3
+```
+
+[Build the Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

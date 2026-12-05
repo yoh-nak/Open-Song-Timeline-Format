@@ -6,7 +6,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <locale>
 #include <memory>
+#include <sstream>
 
 namespace parameter_probe {
 using namespace Steinberg;
@@ -69,7 +75,41 @@ auto query(IComponent& component, const TUID iid) {
     return std::unique_ptr<Interface, Release>(status == kResultOk ? static_cast<Interface*>(raw) : nullptr);
 }
 
-inline const char* check(IComponent& component) {
+class GainBlock {
+public:
+    explicit GainBlock(IAudioProcessor& processor) : processor_(processor) {
+        in_.numChannels = out_.numChannels = 1;
+        in_.channelBuffers32 = inputChannels_;
+        out_.channelBuffers32 = outputChannels_;
+        data_.numSamples = static_cast<int32>(input_.size());
+        data_.numInputs = data_.numOutputs = 1;
+        data_.inputs = &in_;
+        data_.outputs = &out_;
+    }
+
+    tresult render(IParameterChanges* changes) {
+        data_.inputParameterChanges = changes;
+        return processor_.process(data_);
+    }
+    bool matches(IParameterChanges* changes, ParamValue gain) {
+        return render(changes) == kResultOk &&
+            std::equal(input_.begin(), input_.end(), output.begin(), [gain](Sample32 a, Sample32 b) {
+                return a * static_cast<Sample32>(gain) == b;
+            });
+    }
+    std::array<Sample32, 4> output{};
+
+private:
+    IAudioProcessor& processor_;
+    std::array<Sample32, 4> input_{1.0f, -0.5f, 0.25f, 0.0f};
+    Sample32* inputChannels_[1]{input_.data()};
+    Sample32* outputChannels_[1]{output.data()};
+    AudioBusBuffers in_, out_;
+    ProcessData data_;
+};
+
+template <class Run>
+const char* withGain(IComponent& component, Run run) {
     const auto controller = query<IEditController>(component, INLINE_UID_OF(IEditController));
     const auto processor = query<IAudioProcessor>(component, INLINE_UID_OF(IAudioProcessor));
     if (!controller || !processor) return "missing controller or processor";
@@ -77,11 +117,6 @@ inline const char* check(IComponent& component) {
     if (controller->getParameterCount() != 1 || controller->getParameterInfo(0, parameter) != kResultOk ||
         parameter.stepCount != 0 || (parameter.flags & ParameterInfo::kIsReadOnly) ||
         parameter.units[0] != u'%' || parameter.units[1] != 0) return "unexpected gain descriptor";
-    const auto id = parameter.id;
-    const auto initial = controller->getParamNormalized(id);
-    const auto edited = controller->plainParamToNormalized(id, 25.5);
-    if (initial != parameter.defaultNormalizedValue || controller->normalizedParamToPlain(id, initial) != 35 ||
-        controller->normalizedParamToPlain(id, edited) != 25.5) return "unexpected gain conversion";
     SpeakerArrangement mono = SpeakerArr::kMono;
     ProcessSetup setup{kRealtime, kSample32, 4, 48000};
     if (processor->setBusArrangements(&mono, 1, &mono, 1) != kResultOk ||
@@ -93,45 +128,81 @@ inline const char* check(IComponent& component) {
         return "could not start processing";
     }
 
-    const auto render = [&]() -> const char* {
-        std::array<Sample32, 4> input{1.0f, -0.5f, 0.25f, 0.0f}, output{};
-        Sample32* inputChannels[] = {input.data()};
-        Sample32* outputChannels[] = {output.data()};
-        AudioBusBuffers in, out;
-        in.numChannels = out.numChannels = 1;
-        in.channelBuffers32 = inputChannels;
-        out.channelBuffers32 = outputChannels;
-        ProcessData block;
-        block.numSamples = 4;
-        block.numInputs = block.numOutputs = 1;
-        block.inputs = &in;
-        block.outputs = &out;
-        const auto blockMatches = [&](IParameterChanges* changes, ParamValue gain) {
-            block.inputParameterChanges = changes;
-            return processor->process(block) == kResultOk &&
-                std::equal(input.begin(), input.end(), output.begin(), [gain](Sample32 a, Sample32 b) {
-                    return a * static_cast<Sample32>(gain) == b;
-                });
-        };
-        if (!blockMatches(nullptr, initial)) return "initial audio gain differs";
-        if (controller->setParamNormalized(id, edited) != kResultOk || controller->getParamNormalized(id) != edited ||
-            !blockMatches(nullptr, initial)) return "controller value and processor gain did not stay separate";
-        SingleChange apply(id, edited);
-        if (!blockMatches(&apply, edited) || !blockMatches(nullptr, edited)) return "queued gain did not reach audio";
-        SingleChange invalid(id, initial, 1);
-        const auto previous = output;
-        block.inputParameterChanges = &invalid;
-        if (processor->process(block) != kInvalidArgument || output != previous ||
-            !blockMatches(nullptr, edited)) return "rejected offset changed audio or retained gain";
-        SingleChange restore(id, initial);
-        if (controller->setParamNormalized(id, initial) != kResultOk || controller->getParamNormalized(id) != initial ||
-            !blockMatches(&restore, initial) || !blockMatches(nullptr, initial)) return "restore did not reach audio";
-        return nullptr;
-    };
-    const auto error = render();
+    GainBlock block(*processor);
+    const auto error = run(*controller, parameter, block);
     const auto stopped = processor->setProcessing(false);
     const auto deactivated = component.setActive(false);
     if (error) return error;
     return stopped == kResultOk && deactivated == kResultOk ? nullptr : "could not stop processing";
+}
+
+inline const char* check(IComponent& component) {
+    return withGain(component, [](IEditController& controller, const ParameterInfo& parameter,
+                                  GainBlock& block) -> const char* {
+        const auto id = parameter.id;
+        const auto initial = controller.getParamNormalized(id);
+        const auto edited = controller.plainParamToNormalized(id, 25.5);
+        if (initial != parameter.defaultNormalizedValue || controller.normalizedParamToPlain(id, initial) != 35 ||
+            controller.normalizedParamToPlain(id, edited) != 25.5) return "unexpected gain conversion";
+        if (!block.matches(nullptr, initial)) return "initial audio gain differs";
+        if (controller.setParamNormalized(id, edited) != kResultOk || controller.getParamNormalized(id) != edited ||
+            !block.matches(nullptr, initial)) return "controller value and processor gain did not stay separate";
+        SingleChange apply(id, edited);
+        if (!block.matches(&apply, edited) || !block.matches(nullptr, edited)) return "queued gain did not reach audio";
+        SingleChange invalid(id, initial, 1);
+        const auto previous = block.output;
+        if (block.render(&invalid) != kInvalidArgument || block.output != previous ||
+            !block.matches(nullptr, edited)) return "rejected offset changed audio or retained gain";
+        SingleChange restore(id, initial);
+        if (controller.setParamNormalized(id, initial) != kResultOk || controller.getParamNormalized(id) != initial ||
+            !block.matches(&restore, initial) || !block.matches(nullptr, initial)) return "restore did not reach audio";
+        return nullptr;
+    });
+}
+
+inline const char* session(IComponent& component, std::istream& commands, std::ostream& replies) {
+    return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
+                                  GainBlock& block) -> const char* {
+        const auto id = parameter.id;
+        replies << "parameter ready " << id << std::endl;
+        char line[128]{};
+        while (commands.getline(line, sizeof(line))) {
+            std::istringstream command(line);
+            command.imbue(std::locale::classic());
+            std::string verb, extra;
+            command >> verb;
+            if (verb == "quit" && !(command >> extra)) return nullptr;
+            const auto current = controller.getParamNormalized(id);
+            const auto plain = controller.normalizedParamToPlain(id, current);
+            if (verb == "read" && !(command >> extra)) {
+                if (!block.matches(nullptr, current)) return "controller and audio gain differ on read";
+                replies << "parameter value " << std::setprecision(std::numeric_limits<double>::max_digits10)
+                        << plain << ' ' << block.output.front() << std::endl;
+                continue;
+            }
+            ParamValue before{}, after{};
+            if (verb != "set" || !(command >> before >> after) || (command >> extra) ||
+                !std::isfinite(before) || !std::isfinite(after) || after < 0 || after > 100) {
+                replies << "parameter invalid" << std::endl;
+                continue;
+            }
+            if (plain != before) {
+                replies << "parameter stale" << std::endl;
+                continue;
+            }
+            const auto next = controller.plainParamToNormalized(id, after);
+            if (controller.normalizedParamToPlain(id, next) != after) {
+                replies << "parameter invalid" << std::endl;
+                continue;
+            }
+            SingleChange change(id, next);
+            if (controller.setParamNormalized(id, next) != kResultOk || controller.getParamNormalized(id) != next ||
+                !block.matches(&change, next)) return "native update or audio readback failed";
+            replies << "parameter applied " << std::setprecision(std::numeric_limits<double>::max_digits10)
+                    << controller.normalizedParamToPlain(id, controller.getParamNormalized(id)) << ' '
+                    << block.output.front() << std::endl;
+        }
+        return "parameter session ended before quit";
+    });
 }
 }

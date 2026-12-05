@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通の編集要求とUndoを実VST3に接続する
+
+developの4e2c1aa2から、両SDKが同じバイト列で生成した要求をPython参照ホストで検証し、開いたままのWindows VST3に反映した。適用とUndoで35%→25.5%→35%を読み戻し、各処理でモノラルの4サンプルを照合した。権限取り消しと別インスタンスを拒否した。別経路から50%に変更すると古いUndoとネイティブの古い値による書き込みを拒否し、50%を維持した。保存・再読込、タイムラインのオートメーション、独立DAWは今後の工程。正式リリースは保留。 [図解と再現手順](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
+
+次は独立Portable DSPのCLAPゲインを同じ要求で操作し、CLAPのパラメーターと音声の読み戻しをVST3の結果と照合する。
+
 ## VST3の設定変更が音声に届くことを確認する
 
 developの88eff80fから、VST3試験モジュールの通常のエフェクトにGainを公開した。Windowsでコントローラー値の変更だけでは処理が変わらず、ブロック先頭のキューに値を渡すと4サンプルが35%→25.5%→35%と変わることを確認した。オフセット1は出力と処理値を維持したまま拒否した。既存Toolの発見とベロシティ提案も通過した。両SDKの提案との接続、保存・再読込、独立DAWでの検証は残る。正式リリースは保留。 [Windows再現手順](../sdk/cpp/README.md#windows-native-module-smoke-test)

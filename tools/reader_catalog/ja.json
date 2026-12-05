@@ -1,4 +1,8 @@
 {
+  "Apply the same request to a live VST3": "同じ編集要求を実VST3に適用する",
+  "Build the Windows VST3 fixture and loader, then run the bridge below. Both SDKs encode the same proposal bytes. The Python reference host checks the grant and revision before sending a compare-and-set to the native loader. The loader keeps the same plug-in instance active and verifies four rendered samples on each change.": "Windows用のVST3試験モジュールとローダーをビルドし、下の手順を実行します。両SDKは同じバイト列の提案を生成します。Python参照ホストが権限と改訂を確認し、現在値と照合してから書き込む要求をネイティブローダーへ送ります。ローダーは同じインスタンスを開いたまま、変更ごとに処理済みの4サンプルを照合します。",
+  "The replay refuses a revoked grant and an edit for another instance. After a separate edit sets 50%, stale Undo leaves the audio at 50%. The Windows fixture tests immediate gain changes at block start. Project files and timeline automation are separate work.": "別インスタンスへの要求や、取り消された権限による要求を拒否します。別操作で50%に変更された後は、古いUndoが50%を維持します。試験対象はWindowsのブロック先頭での即時ゲイン変更です。プロジェクトの保存とタイムラインのオートメーションは今後の工程です。",
+  "Build the Windows fixture": "Windows試験モジュールのビルド",
   "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo.": "両方の参照ホストが共通の19工程を実行します。要求のバイト列は一致し、両ホストで確定後は25.5%、Undo後は35%になります。",
   "Shared cases": "共通の試験ケース",
   "Try one plug-in parameter edit": "プラグインのパラメーターを1つ変更する",

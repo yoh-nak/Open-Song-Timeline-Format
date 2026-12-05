@@ -31,6 +31,27 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 两个参考宿主重放同一组 19 步。请求字节一致，且两个宿主应用后的读数均为 25.5%，撤销后均为 35%。 [共用用例](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
+<a id="apply-the-same-request-to-a-live-vst3"></a>
+## 将同一请求应用到运行中的 VST3
+
+构建 Windows VST3 测试模块和加载器，再执行下方命令。两个 SDK 编码的提案字节一致。Python 参考宿主检查权限和修订号，然后要求原生加载器比较并更新当前值。加载器保持同一插件实例运行，每次更改后校验四个音频样本。
+
+```mermaid
+flowchart LR
+  Request["JavaScript 与 Python 的相同请求"] --> Host["Python 宿主 · 权限与修订"]
+  Host --> VST["VST3 加载器 · 设置和回读"]
+  VST --> Audio["音频 · 35% → 25.5% → 35%"]
+```
+
+重放拒绝权限已撤销的请求以及针对其他实例的编辑。在一次独立编辑将增益设为 50% 后，过期撤销不会覆盖该值。Windows 测试模块验证处理块开头的即时增益变更。项目保存和时间线自动化仍待实现。
+
+```powershell
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3
+```
+
+[构建 Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

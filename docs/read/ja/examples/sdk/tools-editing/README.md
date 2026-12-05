@@ -31,6 +31,27 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 両方の参照ホストが共通の19工程を実行します。要求のバイト列は一致し、両ホストで確定後は25.5%、Undo後は35%になります。 [共通の試験ケース](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
+<a id="apply-the-same-request-to-a-live-vst3"></a>
+## 同じ編集要求を実VST3に適用する
+
+Windows用のVST3試験モジュールとローダーをビルドし、下の手順を実行します。両SDKは同じバイト列の提案を生成します。Python参照ホストが権限と改訂を確認し、現在値と照合してから書き込む要求をネイティブローダーへ送ります。ローダーは同じインスタンスを開いたまま、変更ごとに処理済みの4サンプルを照合します。
+
+```mermaid
+flowchart LR
+  Request["JavaScriptとPythonで同じ要求"] --> Host["Pythonホストが権限・改訂を確認"]
+  Host --> VST["VST3ローダーが反映・読み戻し"]
+  VST --> Audio["音声で確認 · 35% → 25.5% → 35%"]
+```
+
+別インスタンスへの要求や、取り消された権限による要求を拒否します。別操作で50%に変更された後は、古いUndoが50%を維持します。試験対象はWindowsのブロック先頭での即時ゲイン変更です。プロジェクトの保存とタイムラインのオートメーションは今後の工程です。
+
+```powershell
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3
+```
+
+[Windows試験モジュールのビルド](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

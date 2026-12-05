@@ -31,6 +31,27 @@ python examples/sdk/tools-editing/test_plugin_parameter.py
 
 Los dos hosts de referencia ejecutan los mismos 19 pasos. Los bytes de las solicitudes coinciden y ambos hosts devuelven un 25,5 % al aplicar y un 35 % al deshacer. [Casos compartidos](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
+<a id="apply-the-same-request-to-a-live-vst3"></a>
+## Aplicar la misma solicitud a un VST3 activo
+
+Compila el módulo VST3 de prueba y el cargador de Windows y sigue los pasos de abajo. Ambos SDK codifican los mismos bytes. El host de referencia de Python comprueba el permiso y la revisión antes de pedir al cargador que compare el valor actual y lo cambie. El cargador mantiene activa la misma instancia y verifica cuatro muestras procesadas por cambio.
+
+```mermaid
+flowchart LR
+  Request["Solicitudes idénticas de JavaScript y Python"] --> Host["Host Python · permisos y revisión"]
+  Host --> VST["Cargador VST3 · aplicar y leer"]
+  VST --> Audio["Audio · 35% → 25.5% → 35%"]
+```
+
+La prueba rechaza las solicitudes para otra instancia o con permisos revocados. Tras otro cambio al 50 %, una solicitud de deshacer obsoleta conserva ese valor. El módulo de Windows comprueba cambios de ganancia al inicio del bloque. Guardar proyectos y automatizar la línea de tiempo son tareas pendientes.
+
+```powershell
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools-vst3-loader.exe artifacts/curve-editor-fixture.vst3
+```
+
+[Compilar el módulo de Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

@@ -10,6 +10,8 @@ The JavaScript and Python reference hosts replay the same 19 steps and match the
 
 The Windows VST3 fixture verifies a public gain parameter with the native controller and audio processor. A block-start write affects four mono Float32 samples. The native fixture and the JavaScript and Python reference hosts are separate test runs. [Native probe](../sdk/cpp/README.md#windows-native-module-smoke-test)
 
+The Python reference host can also drive the native VST3 gain fixture with the identical proposal produced by the JavaScript and Python encoders. The Windows test checks Apply, Undo and preservation of a later manual edit in a single live instance. [Native bridge](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)
