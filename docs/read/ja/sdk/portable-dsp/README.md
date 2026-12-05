@@ -402,6 +402,20 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 例は左右2チャンネルで、アタック・リリース各4フレームの出力から左8サンプルを表示します。以前のABI 1ライブラリに音源がなければ、作成時にその旨を報告します。 [Pythonの音源実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="sine-voice-program-wav"></a>
+
+#### JSONの発音リストからPCM16 WAVを書き出す
+
+発音位置は0起点の整数サンプルフレームです。`programVersion` はこの独立音源の入力契約を識別します。サンプルレート、チャンネル、出力の総フレーム数、アタックとリリース、フレーム順のイベントを指定します。ノートオンはノートID、周波数、リニアゲインを持ち、ノートオフは同じIDを使います。出力の総フレーム数にはリリースを収める長さも含めます。
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice.wav
+```
+
+実行例は48 kHzステレオ、48,000フレームに4イベントを反映します。検証した2つのブロック長で同じWAVになりました。コマンドは音声の寸法とイベント数を返し、処理が完了したファイルを出力します。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

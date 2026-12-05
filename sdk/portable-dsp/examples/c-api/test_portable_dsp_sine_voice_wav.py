@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import wave
+
+from portable_dsp_sine_voice_wav import render_sine_voice_wav
+
+
+def example():
+    return {
+        "programVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 8,
+        "attackFrames": 4, "releaseFrames": 4, "events": [
+            {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": 1},
+            {"frame": 4, "kind": "note-off", "noteId": 7},
+        ],
+    }
+
+
+class SineProgramTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.directory = Path(workspace.name)
+
+    def samples(self, path, channels, frames):
+        with wave.open(str(path), "rb") as sound:
+            self.assertEqual(sound.getparams()[:4], (channels, 2, 48000, frames))
+            pcm = sound.readframes(frames + 1)
+        return struct.unpack(f"<{channels * frames}h", pcm)
+
+    def test_exact_pcm_independent_of_block_partition(self):
+        files = []
+        for width in (1, 2, 3, 8, 13):
+            output = self.directory / f"voice-{width}.wav"
+            report = render_sine_voice_wav(library, output, program=example(), block_frames=width)
+            self.assertEqual(report, {"sampleRateHz": 48000, "channels": 2, "outputFrames": 8, "eventCount": 2})
+            expected = (0, 16384, 0, -32768, 0, 16384, 0, 0)
+            samples = self.samples(output, 2, 8)
+            self.assertEqual(samples[::2], expected)
+            self.assertEqual(samples[1::2], expected)
+            files.append(output.read_bytes())
+        self.assertTrue(all(payload == files[0] for payload in files))
+
+    def test_same_frame_order_and_empty_program(self):
+        program = example() | {"channels": 1}
+        on = {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": 1}
+        off = {"frame": 0, "kind": "note-off", "noteId": 7}
+        mute = self.directory / "on-before-off.wav"
+        sounding = self.directory / "off-before-on.wav"
+        render_sine_voice_wav(library, mute, program=program | {"events": [on, off]})
+        render_sine_voice_wav(library, sounding, program=program | {"events": [off, on]})
+        self.assertEqual(self.samples(mute, 1, 8), (0,) * 8)
+        self.assertEqual(self.samples(sounding, 1, 8)[1], 16384)
+        empty = self.directory / "empty.wav"
+        result = render_sine_voice_wav(library, empty, program=program | {"frames": 0, "events": []})
+        self.assertEqual(result["outputFrames"], 0)
+        self.assertEqual(result["eventCount"], 0)
+        self.assertEqual(self.samples(empty, 1, 0), ())
+
+    def test_invalid_schedule_never_publishes_a_partial_output(self):
+        destination = self.directory / "result.wav"
+        program = example()
+        for change in (
+            {"channels": True}, {"frames": 0}, {"frames": 1 << 31},
+            {"events": list(reversed(program["events"]))},
+            {"events": [program["events"][0] | {"frequencyHz": 24000}]},
+            {"events": [program["events"][0], program["events"][1] | {"frame": 8}]},
+            {"events": [program["events"][1] | {"frequencyHz": 0}]},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                render_sine_voice_wav(library, destination, program=program | change, block_frames=1)
+            self.assertEqual(list(self.directory.iterdir()), [])
+        destination.write_bytes(b"existing")
+        with self.assertRaises(FileExistsError):
+            render_sine_voice_wav(library, destination, program=program)
+        self.assertEqual(destination.read_bytes(), b"existing")
+
+    def test_cli_descriptor_duplicate_keys_and_output_report(self):
+        tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
+        invocation = [sys.executable, "-B", tool]
+        descriptor = json.loads(subprocess.check_output([*invocation, "--describe"]))
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_sine_voice")
+        program = self.directory / "events.json"
+        output = self.directory / "output.wav"
+        program.write_text('{"programVersion":1,"programVersion":1}', encoding="utf-8")
+        call = [*invocation, library, program, output, "--block-frames", "3"]
+        result = subprocess.run(call, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b"Duplicate key", result.stderr)
+        self.assertFalse(output.exists())
+        program.write_text(json.dumps(example()), encoding="utf-8")
+        report = json.loads(subprocess.check_output(call))
+        self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(report["outputFrames"], 8)
+        self.assertEqual(self.samples(output, 2, 8)[2:4], (16384, 16384))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
+    library = Path(sys.argv.pop()).resolve(strict=True)
+    unittest.main()

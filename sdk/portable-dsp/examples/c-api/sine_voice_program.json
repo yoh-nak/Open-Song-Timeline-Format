@@ -1,0 +1,14 @@
+{
+  "programVersion": 1,
+  "sampleRateHz": 48000,
+  "channels": 2,
+  "frames": 48000,
+  "attackFrames": 240,
+  "releaseFrames": 2400,
+  "events": [
+    {"frame": 0, "kind": "note-on", "noteId": 1, "frequencyHz": 440, "linearGain": 0.25},
+    {"frame": 19200, "kind": "note-off", "noteId": 1},
+    {"frame": 24000, "kind": "note-on", "noteId": 2, "frequencyHz": 523.2511306011972, "linearGain": 0.25},
+    {"frame": 43200, "kind": "note-off", "noteId": 2}
+  ]
+}

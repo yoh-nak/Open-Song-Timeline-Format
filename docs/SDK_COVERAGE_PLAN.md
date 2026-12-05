@@ -90,6 +90,8 @@ The optional C ABI exposes the same instrument for interleaved Float32. The inst
 
 The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)
 
+A standalone PCM16 WAV command reads a JSON program with absolute sample-frame note events and exposes its input and output description without loading a library. Windows verified byte equality across block partitions, strict program validation and no partial output. [JSON program and WAV command](../sdk/portable-dsp/README.md#sine-voice-program-wav)
+
 The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
 ## AI connection for OSTF clients

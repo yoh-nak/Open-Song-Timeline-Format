@@ -402,6 +402,20 @@ Ejecuta `python portable_dsp_sine_voice.py SHARED_LIBRARY` en el directorio de l
 
 El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muestra ocho muestras del canal izquierdo. Las bibliotecas ABI 1 anteriores indican que el instrumento no está disponible si faltan sus símbolos. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="sine-voice-program-wav"></a>
+
+#### Renderizar un programa de notas JSON a WAV PCM16
+
+Usa fotogramas de muestra enteros desde cero. `programVersion` identifica el contrato de ejemplo. Indica la frecuencia, canales, duración total, ataque, liberación y eventos en orden. Cada note-on contiene ID, frecuencia y ganancia lineal. El note-off usa el mismo ID. Incluye en la duración el espacio para la liberación.
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice.wav
+```
+
+El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

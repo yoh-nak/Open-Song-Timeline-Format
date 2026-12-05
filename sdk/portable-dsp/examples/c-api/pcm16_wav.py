@@ -2,6 +2,7 @@
 """Bounded PCM16 WAV I/O for the standalone native processor examples."""
 
 from array import array
+from contextlib import contextmanager
 import math
 import operator
 import os
@@ -64,29 +65,17 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = source_frames + tail_frames
         bytes_per_frame = 2 * channels
-        if output_frames > (0xFFFFFFFF - 36) // bytes_per_frame:
-            raise ValueError("The output exceeds the PCM16 RIFF size limit.")
-
-        with tempfile.TemporaryDirectory(prefix=".portable-dsp-", dir=destination.parent) as stage:
-            candidate = Path(stage) / "output.wav"
+        with new_pcm16_wav(destination, channels=channels, rate=rate, frames=output_frames) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
-                with wave.open(str(candidate), "wb") as output:
-                    output.setparams((channels, 2, rate, output_frames, "NONE", "not compressed"))
-                    blocks = _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames)
-                    if compensate_latency:
-                        _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
-                    else:
-                        for block in blocks:
-                            write_pcm16_block(processor, output, block, sample_limit)
-                    for start in range(0, tail_frames, block_frames):
-                        frames = min(block_frames, tail_frames - start)
-                        write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
-
-            # Publish a complete file in the same filesystem without replacing an existing path.
-            if os.name == "nt":
-                candidate.rename(destination)
-            else:
-                os.link(candidate, destination)
+                blocks = _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames)
+                if compensate_latency:
+                    _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
+                else:
+                    for block in blocks:
+                        write_pcm16_block(processor, output, block, sample_limit)
+                for start in range(0, tail_frames, block_frames):
+                    frames = min(block_frames, tail_frames - start)
+                    write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
     return {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
             "outputFrames": output_frames, "tailFrames": tail_frames}
@@ -94,7 +83,26 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
 
 def write_pcm16_block(processor, output, block, sample_limit):
     processor.process(block)
-    _write_pcm16_samples(output, block, sample_limit)
+    write_pcm16_samples(output, block, sample_limit)
+
+
+@contextmanager
+def new_pcm16_wav(destination, *, channels, rate, frames):
+    """Publish a WAV only after the writer completes, without replacing a path."""
+    destination = Path(destination)
+    if os.path.lexists(destination):
+        raise FileExistsError(f"Destination already exists: {destination}")
+    if frames > (0xFFFFFFFF - 36) // (2 * channels):
+        raise ValueError("The output exceeds the PCM16 RIFF size limit.")
+    with tempfile.TemporaryDirectory(prefix=".portable-dsp-", dir=destination.parent) as stage:
+        candidate = Path(stage) / "output.wav"
+        with wave.open(str(candidate), "wb") as output:
+            output.setparams((channels, 2, rate, frames, "NONE", "not compressed"))
+            yield output
+        if os.name == "nt":
+            candidate.rename(destination)
+        else:
+            os.link(candidate, destination)
 
 
 def _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames):
@@ -117,7 +125,7 @@ def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, blo
         skip = min(discard, len(block) // channels)
         discard -= skip
         if skip * channels < len(block):
-            _write_pcm16_samples(output, memoryview(block)[skip * channels:], sample_limit)
+            write_pcm16_samples(output, memoryview(block)[skip * channels:], sample_limit)
 
     for block in blocks:
         processor.process(block)
@@ -130,7 +138,7 @@ def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, blo
         write_aligned(tail)
 
 
-def _write_pcm16_samples(output, block, sample_limit):
+def write_pcm16_samples(output, block, sample_limit=32768):
     # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
     upper = min(32767, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)

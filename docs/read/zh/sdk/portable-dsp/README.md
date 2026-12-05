@@ -402,6 +402,20 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 示例设置双声道、四帧起音与释放，并输出左声道的八个样本。较早的 ABI 1 库缺少音源符号时，会在创建时报告。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="sine-voice-program-wav"></a>
+
+#### 将 JSON 发音列表渲染为 PCM16 WAV
+
+事件位置用从零开始的整数采样帧。`programVersion` 标识示例输入协议。指定采样率、声道、总帧数、起音、释放及按帧排序的事件。发音事件包含标识、频率与线性增益，释放事件使用相同标识。总帧数需留出希望保留的释放时长。
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice.wav
+```
+
+示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

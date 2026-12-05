@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JSONの発音リストを単独でWAVに書き出す
+
+developの6d2b2353から、絶対サンプルフレームの発音イベントを受け取り、PCM16 WAVと機械可読の結果を返す独立CLIを追加した。Windowsの対象試験4件、既存PCM16処理27件、MCPの回帰が通過。1秒のサンプルは48 kHzステレオ、48,000フレーム、4イベント、192,044バイトで、ブロック長257と4,096で同じWAVになった。イベントの順序、空WAV、不正な計画、JSONキーの重複、既存ファイルを保持することを確認した。 [4言語のコマンドとJSON例](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)
+
+次は同じJSONをローカルMCPの引数から渡せるようにし、CLIと同じバイト列になるか検証する。正式リリースは保留。
+
 ## 独立したPythonアプリで単音音源を使う
 
 developのf8658da6から、Python標準のctypesでPortable DSPの単音音源を呼び出す実行例を追加した。Windowsの音源試験4件が通過し、旧ABI 1で音源シンボルを見つけられない場合の通知も確認した。インストール済みDLLから8フレームを生成し、想定した振幅と一致した。共通ラッパーを使う既存エフェクト31件とMCPの回帰試験が通過。別の旧DLL向け任意試験2件をスキップした。 [PythonのAPIと実行手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)

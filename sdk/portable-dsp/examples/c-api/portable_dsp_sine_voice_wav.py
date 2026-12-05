@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: MIT
+"""Render a machine-readable instrument program to standalone PCM16 WAV."""
+
+import argparse
+from array import array
+import json
+from pathlib import Path
+import sys
+import wave
+
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, write_pcm16_samples
+from portable_dsp_native import ABI_VERSION
+from portable_dsp_sine_voice import SineEvent, SineVoice
+
+
+MAX_EVENTS = 65536
+MAX_BLOCK_FRAMES = 65536
+MAX_PROGRAM_BYTES = 8 * 1024 * 1024
+MAX_RIFF_FRAMES = (0xFFFFFFFF - 36) // 2
+MAX_RAMP_FRAMES = 16777216
+MAX_SAMPLE_RATE = 768000
+MAX_NOTE_ID = 0xFFFFFFFF
+
+
+def _integer_shape(minimum, maximum):
+    return {"type": "integer", "minimum": minimum, "maximum": maximum}
+
+
+def describe_sine_voice_wav():
+    """Describe an offline instrument and its program and result schemas."""
+    frame = _integer_shape(0, MAX_RIFF_FRAMES)
+    event = {"frame": frame, "noteId": _integer_shape(0, MAX_NOTE_ID)}
+    kinds = [
+        event | {"kind": {"const": "note-on"}, "frequencyHz": {"type": "number", "exclusiveMinimum": 0},
+                 "linearGain": {"type": "number", "minimum": 0, "maximum": 1}},
+        event | {"kind": {"const": "note-off"}},
+    ]
+    program = {
+        "programVersion": {"const": 1},
+        "sampleRateHz": _integer_shape(1, MAX_SAMPLE_RATE), "channels": {"enum": [1, 2]}, "frames": frame,
+        "attackFrames": _integer_shape(0, MAX_RAMP_FRAMES), "releaseFrames": _integer_shape(0, MAX_RAMP_FRAMES),
+        "events": {"type": "array", "maxItems": MAX_EVENTS, "items": {"oneOf": [
+            {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+            for fields in kinds
+        ]}},
+    }
+    output = {"sampleRateHz": program["sampleRateHz"], "channels": program["channels"],
+              "outputFrames": frame, "eventCount": _integer_shape(0, MAX_EVENTS)}
+    return {
+        "descriptorVersion": 1, "name": "portable_dsp_wav_sine_voice",
+        "description": "Render a sine voice from absolute sample-frame note events to an unused PCM16 WAV path.",
+        "backend": {"abiVersion": ABI_VERSION, "requires": "sine-voice"},
+        "inputSchema": {
+            "type": "object", "required": ["program", "destination"], "additionalProperties": False,
+            "properties": {
+                "program": {"type": "object", "properties": program, "required": list(program),
+                            "additionalProperties": False},
+                "destination": {"type": "string", "minLength": 1, "description": "Unused output WAV path."},
+                "blockFrames": _integer_shape(1, MAX_BLOCK_FRAMES) | {"default": DEFAULT_BLOCK_FRAMES},
+            },
+        },
+        "outputSchema": {"type": "object", "properties": output, "required": list(output), "additionalProperties": False},
+    }
+
+
+def _integer(value, minimum, maximum, name):
+    if type(value) not in (int, float) or not minimum <= value <= maximum or value % 1 != 0:
+        raise ValueError(f"{name} must be an integer in [{minimum}, {maximum}].")
+    return int(value)
+
+
+def _read_events(rows, frames, rate):
+    if not isinstance(rows, list) or len(rows) > MAX_EVENTS:
+        raise ValueError(f"Expected at most {MAX_EVENTS} note events.")
+    events = []
+    previous = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Expected a note event object.")
+        kind = row.get("kind")
+        fields = {"frame", "kind", "noteId"}
+        if kind == "note-on":
+            fields |= {"frequencyHz", "linearGain"}
+        if kind not in ("note-on", "note-off") or row.keys() != fields:
+            raise ValueError("Unexpected fields or kind in a sine voice note event.")
+        frame = _integer(row["frame"], previous, frames - 1, "Event frame")
+        previous = frame
+        note_id = _integer(row["noteId"], 0, MAX_NOTE_ID, "Note ID")
+        frequency, gain = row.get("frequencyHz", 0), row.get("linearGain", 0)
+        if kind == "note-on" and (
+            type(frequency) not in (float, int) or not 0 < frequency < rate / 2
+            or type(gain) not in (float, int) or not 0 <= gain <= 1
+        ):
+            raise ValueError("Note-on frequency must be below Nyquist and gain must be in [0, 1].")
+        events.append(SineEvent(frame, kind, note_id, float(frequency), float(gain)))
+    return events
+
+
+def render_sine_voice_wav(library_path, destination, *, program, block_frames=DEFAULT_BLOCK_FRAMES):
+    """Write a duration-bounded PCM16 asset and return its written frame count."""
+    block_frames = _integer(block_frames, 1, MAX_BLOCK_FRAMES, "Block frames")
+    fields = {"programVersion", "sampleRateHz", "channels", "frames", "attackFrames", "releaseFrames", "events"}
+    if not isinstance(program, dict) or program.keys() != fields:
+        raise ValueError("Expected the sine voice program fields.")
+    _integer(program["programVersion"], 1, 1, "Program version")
+    rate = _integer(program["sampleRateHz"], 1, MAX_SAMPLE_RATE, "Sample rate")
+    channels = _integer(program["channels"], 1, 2, "Channels")
+    frames = _integer(program["frames"], 0, MAX_RIFF_FRAMES // channels, "Output frames")
+    attack = _integer(program["attackFrames"], 0, MAX_RAMP_FRAMES, "Attack")
+    release = _integer(program["releaseFrames"], 0, MAX_RAMP_FRAMES, "Release")
+    events = _read_events(program["events"], frames, rate)
+    with new_pcm16_wav(destination, channels=channels, rate=rate, frames=frames) as output:
+        with SineVoice(library_path, sample_rate_hz=rate, max_block_frames=block_frames, channels=channels,
+                       attack_frames=attack, release_frames=release, max_events=len(events)) as voice:
+            event_index = 0
+            for start in range(0, frames, block_frames):
+                length = min(block_frames, frames - start)
+                block_events = []
+                while event_index < len(events) and events[event_index].frame_offset < start + length:
+                    event = events[event_index]
+                    block_events.append(SineEvent(event.frame_offset - start, event.kind, event.note_id,
+                                                  event.frequency_hz, event.linear_gain))
+                    event_index += 1
+                block = array("f", [0]) * (length * channels)
+                voice.render(block, block_events)
+                write_pcm16_samples(output, block)
+    return {"sampleRateHz": rate, "channels": channels, "outputFrames": frames, "eventCount": len(events)}
+
+
+def _read_program(path):
+    with Path(path).open("rb") as source:
+        raw = source.read(MAX_PROGRAM_BYTES + 1)
+    if len(raw) > MAX_PROGRAM_BYTES:
+        raise ValueError("The sine program file exceeds the byte limit.")
+
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("Duplicate key in a sine voice program.")
+        return obj
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv == ["--describe"]:
+        print(json.dumps(describe_sine_voice_wav()))
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library")
+    parser.add_argument("program")
+    parser.add_argument("destination")
+    parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    options = parser.parse_args(argv)
+    try:
+        result = render_sine_voice_wav(options.library, options.destination, program=_read_program(options.program),
+                                       block_frames=options.block_frames)
+    except (OSError, ValueError, TypeError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
+        parser.exit(1, f"{error}\n")
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

@@ -389,6 +389,20 @@ Run `python portable_dsp_sine_voice.py SHARED_LIBRARY` from the C examples direc
 
 The example creates two channels, sets a four-frame attack and release, and prints eight left-channel samples using the installed C library. Older ABI 1 libraries report missing sine-voice support when this class is opened. [Standalone Python source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice.py)
 
+<a name="sine-voice-program-wav"></a>
+
+#### Render a JSON note program to PCM16 WAV
+
+Use integer sample-frame positions starting at zero. `programVersion` identifies this instrument example’s program contract. Give the sample rate, channels, full output duration in `frames`, attack and release lengths, and an ordered `events` list. Each note-on has a note ID, frequency and linear gain. A note-off uses the same ID. The declared duration includes the time you want to reserve for release.
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice.wav
+```
+
+The supplied program renders a 48 kHz stereo file with 48,000 frames and four events. Both tested block widths produced the same WAV. The command returns audio dimensions and the event count, and publishes the file only after rendering succeeds. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV
