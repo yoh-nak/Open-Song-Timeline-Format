@@ -1,0 +1,34 @@
+{
+  "requestStreamSha256": "11742c5eb04bfc9816ce6776c781a3cd7a00de741edb3ab066008bb0bf563943",
+  "input": {
+    "projectId": "song-session",
+    "instanceId": "vocal-reverb",
+    "parameterId": "wet",
+    "baseRevision": 1,
+    "catalogRevision": 1,
+    "before": 35,
+    "after": 25.5,
+    "unit": "percent"
+  },
+  "steps": [
+    {"action":"catalog","expected":{"ids":["wet"],"revision":1,"catalogRevision":1,"value":35}},
+    {"action":"proposal","expected":{"status":"checked","before":35,"after":25.5,"unit":"percent"}},
+    {"action":"proposal","change":{"baseRevision":true},"confirm":true,"expected":{"status":"invalid-proposal"}},
+    {"action":"proposal","change":{"after":true},"confirm":true,"expected":{"status":"invalid-proposal"}},
+    {"action":"proposal","change":{"instanceId":"guitar-reverb"},"confirm":true,"expected":{"status":"wrong-target"}},
+    {"action":"proposal","change":{"parameterId":"private"},"confirm":true,"expected":{"status":"denied"}},
+    {"action":"proposal","change":{"after":101},"confirm":true,"expected":{"status":"invalid-value"}},
+    {"action":"proposal","change":{"unit":"dB"},"confirm":true,"expected":{"status":"invalid-value"}},
+    {"action":"proposal","change":{"after":35},"confirm":true,"expected":{"status":"unchanged"}},
+    {"action":"proposal","controls":{"writable":false},"confirm":true,"expected":{"status":"unsupported"}},
+    {"action":"proposal","controls":{"writable":true,"allowed":false},"confirm":true,"expected":{"status":"denied"}},
+    {"action":"proposal","controls":{"allowed":true,"catalogRevision":2},"confirm":true,"expected":{"status":"catalog-changed"}},
+    {"action":"proposal","change":{"catalogRevision":2},"confirm":true,"expected":{"status":"applied","revision":2,"value":25.5}},
+    {"action":"proposal","change":{"catalogRevision":2},"confirm":true,"expected":{"status":"stale"}},
+    {"action":"undo","expected":{"status":"checked","before":25.5,"after":35,"unit":"percent"}},
+    {"action":"undo","controls":{"allowed":false},"confirm":true,"expected":{"status":"denied"}},
+    {"action":"undo","controls":{"allowed":true},"confirm":true,"expected":{"status":"applied","revision":3,"value":35}},
+    {"action":"undo","confirm":true,"expected":{"status":"no-undo"}},
+    {"action":"catalog","expected":{"ids":["wet"],"revision":3,"catalogRevision":2,"value":35}}
+  ]
+}

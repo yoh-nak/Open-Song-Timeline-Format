@@ -1,4 +1,6 @@
 {
+  "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo.": "両方の参照ホストが共通の19工程を実行します。要求のバイト列は一致し、両ホストで確定後は25.5%、Undo後は35%になります。",
+  "Shared cases": "共通の試験ケース",
   "Try one plug-in parameter edit": "プラグインのパラメーターを1つ変更する",
   "Compare score edits": "スコア編集を比較する",
   "Reference host": "参照ホスト",

@@ -1,0 +1,98 @@
+"""Reference host for one synchronous plug-in parameter edit."""
+
+from math import isfinite
+
+from ostf_sdk import MAX_SAFE_INTEGER, parse_draft_tool_proposal_request
+
+OPERATION = "set-plugin-parameter"
+TARGET = "plugin-parameter"
+TEXT_FIELDS = ("projectId", "instanceId", "parameterId", "unit")
+REVISION_FIELDS = ("baseRevision", "catalogRevision")
+VALUE_FIELDS = ("before", "after")
+INPUT_FIELDS = {*TEXT_FIELDS, *REVISION_FIELDS, *VALUE_FIELDS}
+
+
+def _number(value):
+    return type(value) in (int, float) and isfinite(value)
+
+
+def _revision(value):
+    return _number(value) and 0 < value <= MAX_SAFE_INTEGER and int(value) == value
+
+
+class ReferenceParameterHost:
+    """Bind one open project and plug-in to an atomic mock backend."""
+
+    def __init__(self, project_id, instance_id, backend, allows):
+        self._project_id = project_id
+        self._instance_id = instance_id
+        self._backend = backend
+        self._allows = allows
+        self._revision = 1
+        self._undo = None
+
+    def catalog(self):
+        snapshot = self._backend.snapshot()
+        return {
+            "projectId": self._project_id, "instanceId": self._instance_id,
+            "revision": self._revision, "catalogRevision": snapshot["catalogRevision"],
+            "parameters": [p for p in snapshot["parameters"] if self._allows("read", p["id"])],
+        }
+
+    def _write(self, edit, confirmed):
+        if edit["projectId"] != self._project_id or edit["instanceId"] != self._instance_id:
+            return {"status": "wrong-target"}
+        parameter_id = edit["parameterId"]
+        if not self._allows("read", parameter_id) or not self._allows("write", parameter_id):
+            return {"status": "denied"}
+        if edit["baseRevision"] != self._revision:
+            return {"status": "stale"}
+
+        snapshot = self._backend.snapshot()
+        catalog_revision = snapshot["catalogRevision"]
+        if edit["catalogRevision"] != catalog_revision:
+            return {"status": "catalog-changed"}
+        parameter = next((p for p in snapshot["parameters"] if p["id"] == parameter_id), None)
+        if parameter is None or not parameter["writable"]:
+            return {"status": "unsupported"}
+
+        before, after, unit = (edit[name] for name in ("before", "after", "unit"))
+        if (unit != parameter["unit"] or not _number(before) or not _number(after)
+                or not parameter["minimum"] <= after <= parameter["maximum"]):
+            return {"status": "invalid-value"}
+        if parameter["value"] != before:
+            return {"status": "stale"}
+        if before == after:
+            return {"status": "unchanged"}
+        if confirmed is not True:
+            return {"status": "checked", "before": before, "after": after, "unit": unit}
+
+        result = self._backend.compare_and_set(catalog_revision, parameter_id, before, after)
+        if result["status"] != "applied":
+            return result
+        self._revision += 1
+        return {"status": "applied", "revision": self._revision, "value": result["value"]}
+
+    def proposal(self, source, confirmed=False):
+        request = parse_draft_tool_proposal_request(source)
+        edit = request["input"]
+        if (request["revision"] != 1 or request["operation"] != OPERATION or request["target"] != TARGET
+                or not isinstance(edit, dict) or edit.keys() != INPUT_FIELDS
+                or not all(isinstance(edit[k], str) and edit[k] for k in TEXT_FIELDS)
+                or not all(_revision(edit[k]) for k in REVISION_FIELDS)
+                or not all(_number(edit[k]) for k in VALUE_FIELDS)):
+            return {"status": "invalid-proposal"}
+        result = self._write(edit, confirmed)
+        if result["status"] == "applied":
+            self._undo = {
+                **edit, "baseRevision": result["revision"], "before": result["value"], "after": edit["before"],
+            }
+        return result
+
+    def undo(self, confirmed=False):
+        if self._undo is None:
+            return {"status": "no-undo"}
+        result = self._write(self._undo, confirmed)
+        if result["status"] == "applied":
+            self._undo = None
+        return result

@@ -24,9 +24,12 @@ flowchart LR
 ```sh
 npm --prefix sdk/typescript run build
 node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+python examples/sdk/tools-editing/test_plugin_parameter.py
 ```
 
 [参考宿主](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [可运行的测试](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+两个参考宿主重放同一组 19 步。请求字节一致，且两个宿主应用后的读数均为 25.5%，撤销后均为 35%。 [共用用例](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑

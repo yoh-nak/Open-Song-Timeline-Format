@@ -1,0 +1,76 @@
+"""Replay the shared OSTF Tools request sequence against the Python SDK."""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
+
+from ostf_sdk import encode_draft_tool_proposal_request
+from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
+
+
+class SimulatedReverb:
+    def __init__(self):
+        self.controls = {"catalogRevision": 1, "allowed": True, "writable": True}
+        self.value = 35
+
+    def snapshot(self):
+        descriptor = {
+            "id": "wet", "name": "Wet mix", "semanticId": "reverb.wetMix",
+            "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
+            "writable": self.controls["writable"], "value": self.value,
+        }
+        return {"catalogRevision": self.controls["catalogRevision"],
+                "parameters": [descriptor, {**descriptor, "id": "private"}]}
+
+    def compare_and_set(self, revision, parameter_id, before, after):
+        if revision != self.controls["catalogRevision"]:
+            return {"status": "catalog-changed"}
+        if parameter_id != "wet" or self.value != before:
+            return {"status": "stale"}
+        self.value = after
+        return {"status": "applied", "value": self.value}
+
+
+class ParameterReferenceTest(unittest.TestCase):
+    def test_shared_request_and_receipt_vectors(self):
+        fixture = json.loads((HERE / "plugin-parameter-vectors.json").read_text(encoding="utf-8"))
+        reverb = SimulatedReverb()
+        host = ReferenceParameterHost("song-session", "vocal-reverb", reverb,
+                                      lambda access, key: key == "wet" and (access == "read" or reverb.controls["allowed"]))
+        requests = hashlib.sha256()
+        features = {"parameter-edit"}
+        capability = {"revisions": [1], "operations": [
+            {"operation": OPERATION, "target": TARGET, "requiredHostFeatures": ["parameter-edit"]},
+        ]}
+        for index, step in enumerate(fixture["steps"], start=1):
+            with self.subTest(step=index):
+                reverb.controls.update(step.get("controls", {}))
+                if step["action"] == "catalog":
+                    catalog = host.catalog()
+                    observed = {
+                        "ids": [parameter["id"] for parameter in catalog["parameters"]],
+                        "revision": catalog["revision"], "catalogRevision": catalog["catalogRevision"],
+                        "value": catalog["parameters"][0]["value"],
+                    }
+                elif step["action"] == "proposal":
+                    edit = {**fixture["input"], **step.get("change", {})}
+                    wire = encode_draft_tool_proposal_request(
+                        capability, capability, TARGET, features, OPERATION,
+                        json.dumps(edit, separators=(",", ":")).encode(),
+                    )
+                    requests.update(wire + b"\n")
+                    observed = host.proposal(wire, step.get("confirm"))
+                else:
+                    self.assertEqual(step["action"], "undo")
+                    observed = host.undo(step.get("confirm"))
+                self.assertEqual(observed, step["expected"])
+        self.assertEqual(requests.hexdigest(), fixture["requestStreamSha256"])
+
+
+if __name__ == "__main__":
+    unittest.main()

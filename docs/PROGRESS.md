@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2つの参照ホストでプラグインの操作結果を照合する
+
+developの62b298f5から、Python参照ホストを追加した。JavaScriptとPythonで同じ19工程を再生し、照会・確定・拒否・Undoの結果と要求バイト列のSHA-256が一致した。確定したミックス値は25.5%、Undo後は35%。WindowsでJavaScriptは18試験、Pythonは既存12試験に加え共通19工程の試験を通過した。検証対象は模擬バックエンド。正式リリースは保留。 [共通試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+次はVST3試験用モジュールに公開パラメーターを加え、ホストの操作を実際の処理ブロックで照合する。
+
 ## 模擬プラグインの公開パラメーターを操作する
 
 developの78a30599から、既存のOSTF Tools提案を使い、Node.js参照ホストでリバーブのミックスを35%から25%に変更してUndoで35%へ戻した。Windowsで参照試験3件と既存の交渉・編集試験14件が通過した。ネイティブ接続と保存・再読込は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)

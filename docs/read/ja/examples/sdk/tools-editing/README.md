@@ -24,9 +24,12 @@ flowchart LR
 ```sh
 npm --prefix sdk/typescript run build
 node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+python examples/sdk/tools-editing/test_plugin_parameter.py
 ```
 
 [参照ホスト](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [実行できる試験](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+両方の参照ホストが共通の19工程を実行します。要求のバイト列は一致し、両ホストで確定後は25.5%、Undo後は35%になります。 [共通の試験ケース](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する

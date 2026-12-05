@@ -1,4 +1,6 @@
 {
+  "Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo.": "Los dos hosts de referencia ejecutan los mismos 19 pasos. Los bytes de las solicitudes coinciden y ambos hosts devuelven un 25,5 % al aplicar y un 35 % al deshacer.",
+  "Shared cases": "Casos compartidos",
   "Try one plug-in parameter edit": "Probar la edición de un parámetro de un plug-in",
   "Compare score edits": "Comparar las ediciones de la partitura",
   "Reference host": "Host de referencia",

@@ -24,9 +24,12 @@ El backend de referencia admite un valor numérico continuo, lectura posterior s
 ```sh
 npm --prefix sdk/typescript run build
 node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+python examples/sdk/tools-editing/test_plugin_parameter.py
 ```
 
 [Host de referencia](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [Pruebas ejecutables](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+Los dos hosts de referencia ejecutan los mismos 19 pasos. Los bytes de las solicitudes coinciden y ambos hosts devuelven un 25,5 % al aplicar y un 35 % al deshacer. [Casos compartidos](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura

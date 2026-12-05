@@ -23,9 +23,12 @@ This reference backend supports one continuous numeric value, synchronous readba
 ```sh
 npm --prefix sdk/typescript run build
 node --test examples/sdk/tools-editing/plugin-parameter.test.mjs
+python examples/sdk/tools-editing/test_plugin_parameter.py
 ```
 
 [Reference host](../../../../../../examples/sdk/tools-editing/plugin-parameter-host.mjs) · [Runnable checks](../../../../../../examples/sdk/tools-editing/plugin-parameter.test.mjs)
+
+Both reference hosts replay the same 19 steps. The shared request stream is byte-identical, and both hosts report 25.5% after Apply and 35% after Undo. [Shared cases](../../../../../../examples/sdk/tools-editing/plugin-parameter-vectors.json)
 
 <a id="compare-score-edits"></a>
 ## Compare score edits

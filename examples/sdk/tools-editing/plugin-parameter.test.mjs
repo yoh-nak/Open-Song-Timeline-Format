@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { encodeDraftToolProposalRequest } from "../../../sdk/typescript/dist/index.js";
 import { ReferenceParameterHost, operation, target } from "./plugin-parameter-host.mjs";
 
-function setup() {
+function setup(baseInput = {}) {
   const parameter = { id: "wet", name: "Wet mix", semanticId: "reverb.wetMix",
     type: "number", unit: "percent", minimum: 0, maximum: 100, writable: true, value: 35 };
   const controls = { catalogRevision: 1, allowed: true, writable: true };
@@ -25,10 +27,33 @@ function setup() {
   const proposal = (changes = {}) => encodeDraftToolProposalRequest(capability, capability, target,
     new Set(["parameter-edit"]), operation, new TextEncoder().encode(JSON.stringify({
       projectId: "song-session", instanceId: "vocal-reverb", parameterId: "wet",
-      baseRevision: 1, catalogRevision: 1, before: 35, after: 25, unit: "percent", ...changes,
+      baseRevision: 1, catalogRevision: 1, before: 35, after: 25, unit: "percent", ...baseInput, ...changes,
     })));
   return { host, proposal, parameter, controls };
 }
+
+test("plays the shared request and receipt vectors", () => {
+  const fixture = JSON.parse(readFileSync(new URL("plugin-parameter-vectors.json", import.meta.url), "utf8"));
+  const { host, proposal, controls } = setup(fixture.input);
+  const requests = createHash("sha256");
+  for (const [index, step] of fixture.steps.entries()) {
+    Object.assign(controls, step.controls);
+    let observed;
+    if (step.action === "catalog") {
+      const { revision, catalogRevision, parameters } = host.catalog();
+      observed = { ids: parameters.map(({ id }) => id), revision, catalogRevision, value: parameters[0].value };
+    } else if (step.action === "proposal") {
+      const request = proposal(step.change);
+      requests.update(request).update("\n");
+      observed = host.proposal(request, step.confirm);
+    } else {
+      assert.equal(step.action, "undo");
+      observed = host.undo(step.confirm);
+    }
+    assert.deepEqual(observed, step.expected, `step ${index + 1}`);
+  }
+  assert.equal(requests.digest("hex"), fixture.requestStreamSha256);
+});
 
 test("lists the granted catalog and applies once with readback and Undo", () => {
   const { host, proposal } = setup();
