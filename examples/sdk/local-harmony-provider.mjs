@@ -56,5 +56,6 @@ const reviewed = await materializeHarmonyCandidate(source, request, candidate, l
 const score = JSON.parse(new TextDecoder().decode(reviewed.output.copyBytes()));
 console.log(JSON.stringify({
   engine: candidate.provider.engineId,
+  scoreSha256: (await reviewed.output.identify()).sha256,
   chords: score.harmony.chords.map(({label, start}) => ({label, start})),
 }));

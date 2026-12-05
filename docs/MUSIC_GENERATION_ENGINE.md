@@ -73,11 +73,11 @@ Start with one candidate for four contiguous empty bars in an explicit major key
 
 ## Call a Harmony Provider in a local process
 
-Run the JavaScript example with a locally installed Python executable. The SDK prepares a read-only Harmony context. The app sends the key, mode, ending, PPQ and Source Tick placement to the worker. The message leaves the original Score, its identity and protected ranges inside the host. The worker replies with the correlation ID, its engine ID and version, and four diatonic degrees.
+Run either the JavaScript or Python host example using a local Python worker. The SDK prepares a read-only Harmony context. The app sends the key, mode, ending, PPQ and Source Tick placement to the worker. The message leaves the original Score, its identity and protected ranges inside the host. The worker replies with the correlation ID, its engine ID and version, and four diatonic degrees.
 
 ```mermaid
 flowchart LR
-    Context["HarmonyGenerationContext"] --> Host["JavaScript app"]
+    Context["HarmonyGenerationContext"] --> Host["JavaScript / Python app"]
     Host -->|"JSON · stdin"| Worker["Python worker"]
     Worker -->|"4 degrees · stdout"| Host
     Host -->|"HarmonyProviderResult"| Sdk["generateHarmony → materializeHarmonyCandidate"]
@@ -86,12 +86,13 @@ flowchart LR
 
 ```sh
 node examples/sdk/local-harmony-provider.mjs /path/to/python
+python examples/sdk/local-harmony-provider.py
 python examples/sdk/test_local_harmony_provider.py
 ```
 
-The example’s version 1 message is specific to this adapter. The host limits the exchange to 4 KiB per stream and 3 seconds. On success it passes the degrees to the existing Harmony candidate verifier and then prepares a separate Core. The Windows example produced C, F, Dm and G at Source Ticks 0, 3840, 7680 and 11520. A wrong reply ID, a mismatched ending, oversized output and timeout were separately rejected.
+The example’s version 1 message is specific to this adapter. The host limits the exchange to 4 KiB per stream and 3 seconds. On success it passes the degrees to the existing Harmony candidate verifier and then prepares a separate Core. Both Windows hosts produced C, F, Dm and G at Source Ticks 0, 3840, 7680 and 11520, and the resulting Core bytes matched. The same tests covered an incorrect reply ID, an incompatible final chord, oversized output and timeout.
 
-This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript](../examples/sdk/local-harmony-provider.mjs) · [Python](../examples/sdk/local-harmony-worker.py)
+This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
 <a name="first-melody-generator"></a>
 

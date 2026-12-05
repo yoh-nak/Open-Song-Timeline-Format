@@ -10,12 +10,18 @@ import unittest
 
 
 class LocalHarmonyProviderTests(unittest.TestCase):
-    command = ["node", Path(__file__).with_name("local-harmony-provider.mjs"), sys.executable]
+    commands = (
+        ["node", Path(__file__).with_name("local-harmony-provider.mjs"), sys.executable],
+        [sys.executable, Path(__file__).with_name("local-harmony-provider.py")],
+    )
 
     def test_review_four_chords(self):
-        reply = subprocess.run(self.command, capture_output=True, check=True, timeout=12)
-        result = json.loads(reply.stdout)
+        results = [json.loads(subprocess.run(command, capture_output=True, check=True, timeout=12).stdout)
+                   for command in self.commands]
+        self.assertEqual(*results)
+        result = results[0]
         self.assertEqual(result["engine"], "org.ostf.example.local-harmony")
+        self.assertEqual(result["scoreSha256"], "b9df672c00c49764bfea0107aa34ca0ed98b7798e79ab70ac3d447597e1ac5ff")
         self.assertEqual(result["chords"], [
             {"label": "C", "start": 0},
             {"label": "F", "start": 3840},
@@ -35,18 +41,19 @@ class LocalHarmonyProviderTests(unittest.TestCase):
         cases = (
             ('reply("stale", [1, 4, 2, 5])', b"Unexpected Harmony worker reply"),
             ('reply(request["requestId"], [1, 4, 2, 1])', b"does not end on the requested degree"),
-            ('print("x" * 5000)', b"exceeded its output limit"),
+            ('print("x" * 500000)', b"exceeded its output limit"),
             ("time.sleep(6)", b"timed out"),
         )
         with tempfile.TemporaryDirectory() as directory:
             worker = Path(directory) / "worker.py"
             for statement, diagnostic in cases:
-                with self.subTest(statement=statement):
-                    worker.write_text(prelude + statement + "\n", encoding="utf-8")
-                    reply = subprocess.run([*self.command, worker], capture_output=True, timeout=12)
-                    self.assertNotEqual(reply.returncode, 0)
-                    self.assertEqual(reply.stdout, b"")
-                    self.assertIn(diagnostic, reply.stderr)
+                worker.write_text(prelude + statement + "\n", encoding="utf-8")
+                for command in self.commands:
+                    with self.subTest(host=command[0], statement=statement):
+                        reply = subprocess.run([*command, worker], capture_output=True, timeout=12)
+                        self.assertNotEqual(reply.returncode, 0)
+                        self.assertEqual(reply.stdout, b"")
+                        self.assertIn(diagnostic, reply.stderr)
 
 
 if __name__ == "__main__":

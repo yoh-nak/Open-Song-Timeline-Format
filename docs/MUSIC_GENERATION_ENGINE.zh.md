@@ -67,11 +67,11 @@ API 提案。用 `GenerationProvider.describeCapabilities()` 或 `describe_capab
 
 ## 在本地进程中调用和声 Provider
 
-用本机安装的 Python 可执行文件运行 JavaScript 示例。SDK 准备只读上下文，应用将调性、调式、结束和弦要求、PPQ 和 Source Tick 位置发给工作进程。原始乐曲、其标识及受保护区间由宿主保管。工作进程返回关联 ID、引擎 ID 和版本以及四个音阶级数。
+JavaScript 和 Python 宿主均可调用同一个本地 Python 工作进程。SDK 准备只读上下文，应用将调性、调式、结束和弦要求、PPQ 和 Source Tick 位置发给工作进程。原始乐曲、其标识及受保护区间由宿主保管。工作进程返回关联 ID、引擎 ID 和版本以及四个音阶级数。
 
 ```mermaid
 flowchart LR
-    Context["HarmonyGenerationContext"] --> Host["JavaScript app"]
+    Context["HarmonyGenerationContext"] --> Host["JavaScript / Python app"]
     Host -->|"JSON · stdin"| Worker["Python worker"]
     Worker -->|"4 degrees · stdout"| Host
     Host -->|"HarmonyProviderResult"| Sdk["generateHarmony → materializeHarmonyCandidate"]
@@ -80,12 +80,13 @@ flowchart LR
 
 ```sh
 node examples/sdk/local-harmony-provider.mjs /path/to/python
+python examples/sdk/local-harmony-provider.py
 python examples/sdk/test_local_harmony_provider.py
 ```
 
-版本 1 消息用于这个本地适配器示例。每个流限制为 4 KiB，等待上限为 3 秒。SDK 使用现有和声校验，再生成一个独立 Core。Windows 实例在 Source Tick 0、3840、7680 和 11520 得到 C、F、Dm、G，并拒绝了关联 ID 错误、末尾和弦不符、输出超限及超时。
+版本 1 消息用于这个本地适配器示例。每个流限制为 4 KiB，等待上限为 3 秒。SDK 使用现有和声校验，再生成一个独立 Core。Windows 上的两个宿主均在 Source Tick 0、3840、7680 和 11520 得到 C、F、Dm、G，且生成的 Core 逐字节一致。两者都会拒绝错误关联 ID、末尾和弦不符、输出超限和超时。
 
-这个小型适配器复用 Provider 契约。Core 和 Generation Exchange 模式沿用现有定义。Generation Exchange 管理作业提交和取消。连接外部模型还需要管理范围、授权和作业生命周期。 [JavaScript](../examples/sdk/local-harmony-provider.mjs) · [Python](../examples/sdk/local-harmony-worker.py)
+这个小型适配器复用 Provider 契约。Core 和 Generation Exchange 模式沿用现有定义。Generation Exchange 管理作业提交和取消。连接外部模型还需要管理范围、授权和作业生命周期。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
 <a name="first-melody-generator"></a>
 

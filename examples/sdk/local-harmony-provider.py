@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT
+"""Review a Harmony proposal from the same local worker as the JavaScript example."""
+
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from time import monotonic
+from uuid import uuid4
+
+from ostf_sdk import HarmonyGenerationRequest, HarmonyProviderResult, generate_harmony, materialize_harmony_candidate
+
+
+WIRE_LIMIT = 4096
+TIMEOUT_SECONDS = 3
+
+
+def exchange(worker, request):
+    payload = json.dumps(request).encode("utf-8")
+    if len(payload) > WIRE_LIMIT:
+        raise ValueError("Harmony provider request exceeds its byte limit.")
+    env = {"SystemRoot": os.environ["SystemRoot"]} if os.name == "nt" and "SystemRoot" in os.environ else {}
+    deadline = monotonic() + TIMEOUT_SECONDS
+    with ThreadPoolExecutor(max_workers=1) as io, subprocess.Popen(
+        [sys.executable, "-I", "-B", worker], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL, env=env,
+    ) as child:
+        def read_reply():
+            with child.stdin:
+                child.stdin.write(payload)
+            return child.stdout.read(WIRE_LIMIT + 1)
+
+        transfer = io.submit(read_reply)
+        try:
+            output = transfer.result(timeout=max(0, deadline - monotonic()))
+            if len(output) > WIRE_LIMIT:
+                raise ValueError("Local Harmony worker exceeded its output limit.")
+            if child.wait(timeout=max(0, deadline - monotonic())) != 0:
+                raise ValueError("Local Harmony worker failed.")
+        except (TimeoutError, subprocess.TimeoutExpired) as error:
+            raise ValueError("Local Harmony worker timed out.") from error
+        finally:
+            if child.poll() is None:
+                child.kill()
+    return json.loads(output.decode("utf-8"))
+
+
+def prepare_example(worker):
+    def provider(context):
+        request_id = str(uuid4())
+        request_context = {
+            "key": context.key, "mode": context.mode or "major", "ending": context.ending, "ppq": context.ppq,
+            "startTick": context.start_tick, "ticksPerBar": context.ticks_per_bar,
+        }
+        reply = exchange(worker, {"version": 1, "operation": "harmony-degrees",
+                                  "requestId": request_id, "context": request_context})
+        if (not isinstance(reply, dict) or reply.keys() != {"version", "requestId", "result"}
+                or type(reply["version"]) not in (int, float) or reply["version"] != 1
+                or reply["requestId"] != request_id):
+            raise ValueError("Unexpected Harmony worker reply.")
+        result = reply["result"]
+        if (not isinstance(result, dict) or result.keys() != {"engineId", "engineVersion", "degrees"}
+                or not isinstance(result["degrees"], list)):
+            raise ValueError("Unexpected Harmony worker reply.")
+        return HarmonyProviderResult(result["engineId"], result["engineVersion"], tuple(result["degrees"]))
+
+    source = Path(__file__).with_name("empty-score.ostf").read_bytes()
+    request = HarmonyGenerationRequest("review-local", 0, "C", ending="dominant")
+    limit = 65536
+    candidate = generate_harmony(source, request, limit, provider)
+    reviewed = materialize_harmony_candidate(source, request, candidate, limit)
+    score = json.loads(reviewed.output.copy_bytes())
+    return {"engine": candidate.provider.engine_id, "scoreSha256": reviewed.output.identify().sha256,
+            "chords": [{"label": chord["label"], "start": chord["start"]} for chord in score["harmony"]["chords"]]}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        raise SystemExit("Usage: python local-harmony-provider.py [WORKER_PATH]")
+    worker_path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).with_name("local-harmony-worker.py")
+    print(json.dumps(prepare_example(worker_path)))

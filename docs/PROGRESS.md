@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 2言語のホストから同じHarmony Providerを使う
+
+developのf9e9cef3から、Pythonホストでも別プロセスの同じHarmony Providerを利用できるようにした。Windowsのホスト間試験2件が通過。C・F・Dm・Gの候補を採用したCoreは両言語で同じSHA-256になった。返信IDの不一致、異なる終止、上限を超える出力、タイムアウトを各ホストで拒否した。Pythonは別プロセスの標準出力を上限まで読み、超過時にプロセスを終了する。実AI接続と他OSの実行は未検証。正式リリースは保留。 [4言語の実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)
+
+次は独立Portable DSPの複数の音源をC++アプリで組み合わせ、和音の発音とノートオフを個別に扱う手順を検証する。
+
 ## CLAP音源の出力ゲインを保存・復元する
 
 developの954ab220から、独立CLAP音源が出力ゲインを12バイトの状態ストリームに保存し、別インスタンスに復元できるようにした。短い読み書き、途中で切れた入力、別モジュールの識別、値の異常と余分な末尾を照合。処理中のオートメーションが復元値を上書きしないことと、再度発音したA4に復元値が反映されることを確認した。既存ゲインエフェクトの状態バイトも元どおり一致。WindowsのCLAP CTestは6件通過。独立Validatorは33件通過、11件スキップ、失敗・警告0件だった。実DAWへの保存は未検証。正式リリースは保留。 [4言語の状態形式](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)
