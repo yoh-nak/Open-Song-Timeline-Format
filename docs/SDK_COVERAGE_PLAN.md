@@ -44,6 +44,8 @@ The saved typed parameter reference applies one live numeric device value, saves
 
 A separate SQLite writer wins a checkpoint race in both Windows formats. The losing typed edit restores its live state and produces no notice or active Undo. The reference host reloads the winning successor, publishes its saved values once, and accepts a fresh edit and exact ZIP Undo. When several revisions were missed, it requires reopening. [Conflicting save and reload example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
+The saved typed Apply recovers a deliberately dropped SQLite response using the exact checkpoint receipt. Windows VST3 and CLAP each verify one write and one published revision for the committed attempt. An interruption before commit restores the native state without creating an Undo or notice. [Save recovery example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

@@ -181,6 +181,8 @@ A second SQLite writer wins a competing save. The losing edit restores the live 
 
 After reloading, both devices show the winning values. The active device returns to 37.5%, the other stays at 50%, and an old proposal cannot write. A new proposal can apply, and its Undo restores the exact winning ZIP.
 
+An interruption before commit restores the live state. A lost response after commit is recovered from the exact SQLite save receipt. The host publishes the saved revision once without another native write.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

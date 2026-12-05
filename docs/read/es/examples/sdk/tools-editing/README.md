@@ -185,6 +185,8 @@ Un segundo proceso guarda primero el otro dispositivo en SQLite. La edición que
 
 Al recargar el proyecto ganador, el dispositivo activo vuelve al 37,5 % y el otro queda al 50 %. Una propuesta antigua no puede escribir. Una propuesta nueva sí se puede aplicar y su operación de Deshacer restaura exactamente el ZIP ganador.
 
+Una interrupción antes de confirmar restaura el estado en vivo. Si se pierde la respuesta después de confirmar, el host recupera el resultado mediante el comprobante exacto de SQLite y publica una sola notificación, sin volver a escribir en el dispositivo.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

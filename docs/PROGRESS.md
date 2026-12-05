@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付き編集の保存応答が途切れたときに結果を回収する
+
+developの73f4c0bdから、保存の応答が途切れたときに元の改訂・保存候補のバイト列・操作IDでSQLiteの記録を照合するようにした。実VST3・CLAPでは、保存確定前の中断で状態を戻し、別の提案を確定した後の応答消失では、保存済みの改訂2を返して一度だけ通知した。確定結果の回収と再送でプラグインやSQLiteを書き直さず、Undo、競合、再読込の試験も通過した。次はUndo確定後の応答消失を起こし、復元したZIPと改訂を一度だけ通知する経路を確認する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 競合に勝った保存を再読込して編集を再開する
 
 developのbef6c84bから、保存の競合後に参照ホストが確定済みの次の改訂を読み直せるようにした。実VST3・CLAPで対象を37.5%、もう一方を50%とする改訂4を一度だけ通知し、負けた古い提案は拒否した。新しい提案を62.5%で改訂5に保存し、Undoで勝ったZIPとネイティブ状態をそのまま復元して改訂6を通知した。複数改訂を見逃した場合は再オープンを要求し、表示と音声を更新しなかった。次は保存確定後に応答が失われる事例を起こし、SQLiteの適用結果から改訂を一度だけ反映する経路を検証する。正式リリースは保留。 [再読込の手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

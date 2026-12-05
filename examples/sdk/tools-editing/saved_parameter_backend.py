@@ -1,7 +1,10 @@
 """Connect a live reference parameter adapter to one OSTFP checkpoint and Project Sync."""
 
+from sqlite3 import Error as SqliteError
+
 from native_plugin_state_package import NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _stage, _undo, require
+from ostf_sdk import SdkError
 
 
 class SavedParameterBackend:
@@ -15,6 +18,7 @@ class SavedParameterBackend:
         self._sync = sync
         self._project_views = project_views
         self._undo = None
+        self._reopen_required = False
 
     def snapshot(self):
         return self._native.snapshot()
@@ -43,6 +47,8 @@ class SavedParameterBackend:
 
     def reconcile_checkpoint(self, expected_revision):
         """Reload and publish one externally committed successor."""
+        if self._reopen_required:
+            return {"status": "reopen-required"}
         checkpoint = self._store.read(PROJECT)
         if checkpoint is None or self._sync.project_revision != expected_revision:
             return {"status": "stale"}
@@ -73,22 +79,40 @@ class SavedParameterBackend:
         return {"status": "reconciled", "revision": revision, "value": value}
 
     def compare_and_set(self, catalog_revision, parameter_id, before, after):
+        if self._reopen_required:
+            return {"status": "reopen-required"}
         base, original = self._current()
         if base is None:
             return {"status": "stale"}
         result = self._native.compare_and_set(catalog_revision, parameter_id, before, after)
         if result["status"] != "applied":
             return result
-        operation = f"typed:{self.format}:{base.revision}"
         try:
             replacement = NativeState(self.format, self.plugin_id, self._native.capture_state())
             staged = _stage(base, replacement)
             views = self._project_views(staged.copy_bytes(), replacement, result["value"])
+            operation = f"typed:{self.format}:{base.revision}:{staged.identify().sha256}"
             _prepare(self._store, base, staged, operation)
         except Exception:
             self._restore(original)
             raise
-        saved = self._store.replace(PROJECT, base.revision, staged, operation)
+        try:
+            saved = self._store.replace(PROJECT, base.revision, staged, operation)
+        except (OSError, SqliteError):
+            try:
+                saved = self._store.read_save_receipt(PROJECT, base.revision, staged, operation)
+                current = self._store.read(PROJECT)
+            except (OSError, SqliteError, SdkError):
+                return self._require_reopen(original)
+            if saved is None:
+                self._restore(original)
+                if (current is not None and current.revision == base.revision
+                        and current.bytes.identify() == base.bytes.identify()):
+                    return {"status": "save-failed"}
+                return {"status": "stale"}
+            if (current is None or current.revision != saved.revision
+                    or current.bytes.identify() != staged.identify()):
+                return self._require_reopen(original)
         if saved.state == "conflict":
             self._restore(original)
             return {"status": "stale"}
@@ -98,7 +122,14 @@ class SavedParameterBackend:
         self._publish(base.revision, views)
         return result
 
+    def _require_reopen(self, original):
+        self._reopen_required = True
+        self._restore(original)
+        return {"status": "reopen-required"}
+
     def undo_compare_and_set(self, catalog_revision, parameter_id, before, after):
+        if self._reopen_required:
+            return {"status": "reopen-required"}
         current, live = self._current()
         if current is None or self._undo is None:
             return {"status": "stale"}

@@ -71,8 +71,36 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         require(editor.proposal(wire()) == {"status": "checked"}, "valid preview was rejected")
         require(editor.proposal(wire(unit="ratio"), True) == {"status": "invalid-value"}, "wrong unit was accepted")
         no_notice(1)
+        replace_checkpoint = store.replace
+        original_native = native.capture_state()
+        starting_writes = len(native.applications)
+
+        def interrupted_save(namespace, expected, candidate, operation=None):
+            if namespace == PROJECT:
+                raise TimeoutError("save request interrupted before commit")
+            return replace_checkpoint(namespace, expected, candidate, operation)
+
+        with patch.object(store, "replace", side_effect=interrupted_save):
+            require(editor.proposal(wire(after=37.5), True, request_id="gain") == {"status": "save-failed"},
+                    "a save without a receipt was reported as committed")
+        require(native.capture_state() == original_native and host.undo(True) == {"status": "no-undo"},
+                "interrupted save without a receipt retained an edit")
+        no_notice(1)
+
+        def lost_save_response(namespace, expected, candidate, operation=None):
+            saved = replace_checkpoint(namespace, expected, candidate, operation)
+            if namespace == PROJECT:
+                require(saved.state == "saved", "lost-response fixture did not commit")
+                raise TimeoutError("SQLite committed but the caller lost the response")
+            return saved
+
         request = wire()
-        applied = editor.proposal(request, True, request_id="gain")
+        with (patch.object(store, "replace", side_effect=lost_save_response) as save,
+              patch.object(store, "read_save_receipt", wraps=store.read_save_receipt) as lookup):
+            applied = editor.proposal(request, True, request_id="gain")
+            project_saves = [call.args for call in save.call_args_list if call.args[0] == PROJECT]
+            require(len(project_saves) == 1 and lookup.call_count == 1 and lookup.call_args.args == project_saves[0],
+                    "recovery must read the exact save receipt without retrying the write")
         require(applied == {"status": "applied", "revision": 2, "value": 50}, "live Apply did not commit")
         committed = store.read(PROJECT)
         require(committed.revision == "2" and native.snapshot()["parameters"][0]["value"] == 50
@@ -83,6 +111,8 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         refresh(2, 50)
         require(editor.proposal(request, True, request_id="gain") == applied, "replay lost the receipt")
         require(editor.proposal(request, True) == {"status": "stale"}, "previous revision could still write")
+        require(native.applications[starting_writes:] == [37.5, 50],
+                "recovering or replaying the saved receipt wrote to the device again")
         no_notice(2)
         require(host.undo(True) == {"status": "applied", "revision": 3, "value": 25}, "live Undo did not commit")
         require(store.read(PROJECT).bytes.copy_bytes() == archive
@@ -96,8 +126,11 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         old_native_state = native.capture_state()
         prior_writes = len(native.applications)
 
+        losing_operations = []
+
         def prepare_with_competing_save(storage, checkpoint, candidate, operation):
             _prepare(storage, checkpoint, candidate, operation)
+            losing_operations.append(operation)
             require(native.snapshot()["parameters"][0]["value"] == 50,
                     "the losing edit did not reach native staging before the competing save")
             competing = _write_from_node(database.parent, database, base.revision, winner,
@@ -114,7 +147,7 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
         require(native.snapshot()["parameters"][0]["value"] == 25 and native.capture_state() == old_native_state,
                 "the losing typed edit did not restore its live device")
         require(host.undo(True) == {"status": "no-undo"}
-                and _restart_undo(database, f"typed:{native.format}:3") == {"state": "uncommitted"},
+                and _restart_undo(database, losing_operations[0]) == {"state": "uncommitted"},
                 "the losing typed edit created an active Undo")
         require(editor.proposal(later, True, request_id="losing") == {"status": "stale"}
                 and native.applications[prior_writes:] == [50], "retry wrote again or created an Apply receipt")
@@ -179,6 +212,7 @@ def main():
             require(device.restore_state(original.data), "could not restore the baseline after capture")
         for device, competing, winning_device in zip(devices, reversed(changed), winners):
             check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing, winning_device)
+            print(f"{device.format}: exact receipt recovered Apply after the save response was lost.")
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")
             print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
             print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")

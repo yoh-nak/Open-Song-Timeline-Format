@@ -175,6 +175,8 @@ The verifier also commits competing edits to both devices from a separate SQLite
 
 Reloading the winning checkpoint restores the saved 37.5% on the active native device and publishes revision 4 once. The other device retains the winner's 50%. A fresh proposal can then apply at revision 5. Undo publishes revision 6 and restores the exact winning ZIP. The reference reload accepts a single successor revision. It requests a project reopen when multiple saved revisions were missed.
 
+The verifier also interrupts one save before commit, then drops the response to a different save after commit. The first attempt restores the live state without a notice or Undo. For the committed attempt, the host reads the receipt using the exact base revision, archive identity, and operation ID. It returns the committed revision and publishes one view without retrying the SQLite write or writing the native device again.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.
