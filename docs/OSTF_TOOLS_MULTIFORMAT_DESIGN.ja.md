@@ -79,6 +79,8 @@ Windowsでは別プロセスのPythonクライアントを参照ホストに接�
 
 同じチェッカーは `--host-adapter` で別のホスト実行ファイルを起動できる。対象を2台に限定したテスト専用プロジェクトで、カタログ、誤った宛先の拒否、Apply・Undoと再送を検証する。パーセント単位のゲインは、`gain.linearMultiplier` が付いた項目か、開発者が指定した公開IDから特定する。PCMと保存前後の状態はホスト側の観測も使って照合する。 [実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
+JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・提案検証を使い、改訂、Undo、再送結果を管理する。Pythonの外部チェッカーから異なる公開IDを持つ2台へ変更を送り、ホスト側で適用後とUndo後のFloat32 PCMを照合した。各デバイスへの書き込みは2回だった。この例の処理はソフトウェアゲインで、DAWやネイティブのプラグインは起動しない。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)
+
 ### 時刻を指定する操作の公開
 
 現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

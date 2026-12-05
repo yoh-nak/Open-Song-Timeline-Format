@@ -77,6 +77,13 @@ Undoの応答を受け取れなかった場合は、結果を照会するか、�
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
 ```
 
+DAWなしでチェッカーを試すには、TypeScript SDKをビルドして下のJavaScriptゲイン試験を起動します。ホストは2台分のFloat32出力を照合し、各デバイスでApplyとUndoが1回ずつ実行されたことを確認します。
+
+```console
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JavaScriptの別実装へ共通ゲイン要求を送る
+
+developの2f40ceaeから、TypeScript SDKを使うJavaScriptの別実装を追加した。Pythonの外部チェッカーから互いに異なる公開IDのゲインを操作し、誤った宛先の拒否、適用とUndoの再送、カタログの復元を照合した。Windowsで各デバイスへの書き込みが2回で、適用・Undoの全段階で2台のFloat32音声が期待値と一致した。macOSの配布試験にも追加した。次は状態を保存して再起動する手順を、DAWの実装と照合できる形に進める。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)
+
 ## 外部ホストを指定して共通ゲイン操作を検証する
 
 developの2e598308から、パイプの共通チェッカーが指定したホストを別プロセスで起動できるようにした。2台の公開カタログを変更前に確認し、意味IDで見つけたゲインと開発者が指定した公開IDの両方をWindowsの実VST3・CLAP参照ホストで照合した。参照ホストは各対象でネイティブの書き込みが2回に収まり、Undo後に元の状態に戻ったことも確認した。次は別実装のホストから同じテスト専用プロジェクトを用意し、クライアントの観測内容とホスト側のPCM・保存状態を突き合わせる。 [外部ホストの実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

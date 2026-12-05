@@ -77,6 +77,13 @@ Para probar otro host, abre un proyecto de prueba desechable con exactamente dos
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
 ```
 
+Para probar el comprobador sin un DAW, compila el SDK de TypeScript y ejecuta el host de prueba de ganancia en JavaScript. El host compara ambas salidas Float32 y comprueba que cada dispositivo recibe un Apply y un Undo.
+
+```console
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

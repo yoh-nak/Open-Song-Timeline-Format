@@ -9119,6 +9119,12 @@
     "es": "Para probar otro host, abre un proyecto de prueba desechable con exactamente dos instancias visibles. Cada una debe exponer una ganancia porcentual que se pueda leer y escribir, admita el 25 % y empiece en otro valor. El comprobador usa una ganancia marcada como `gain.linearMultiplier` o seleccionada mediante `--gain-id INSTANCE PARAMETER`. Coloca el ejecutable del host y todos sus argumentos después de `--host-adapter`. El host gestiona la confirmación. El comprobador verifica los resultados visibles para el cliente y la restauración de los valores del catálogo. Usa las mediciones del host para verificar el audio y la persistencia.",
     "zh": "要测试其他宿主，请打开一个恰好有两个可见实例的临时项目。每个实例都必须公开可读写的百分比增益，支持设为 25%，且初始值不是 25%。检查器使用标记为 `gain.linearMultiplier` 的增益，也可以用 `--gain-id INSTANCE PARAMETER` 指定。把宿主可执行文件及其所有参数放在 `--host-adapter` 之后。变更由宿主确认。检查器验证客户端可见的结果和目录值恢复情况。音频与持久化需要在宿主侧另行验证。"
   },
+  "To try the checker without a DAW, build the TypeScript SDK and launch the JavaScript gain fixture below. The host measures both Float32 outputs and checks that each device gets only one Apply and one Undo.": {
+    "en": "To try the checker without a DAW, build the TypeScript SDK and launch the JavaScript gain fixture below. The host measures both Float32 outputs and checks that each device gets only one Apply and one Undo.",
+    "ja": "DAWなしでチェッカーを試すには、TypeScript SDKをビルドして下のJavaScriptゲイン試験を起動します。ホストは2台分のFloat32出力を照合し、各デバイスでApplyとUndoが1回ずつ実行されたことを確認します。",
+    "es": "Para probar el comprobador sin un DAW, compila el SDK de TypeScript y ejecuta el host de prueba de ganancia en JavaScript. El host compara ambas salidas Float32 y comprueba que cada dispositivo recibe un Apply y un Undo.",
+    "zh": "若要在没有 DAW 的情况下试用检查器，请构建 TypeScript SDK，然后运行下面的 JavaScript 增益测试宿主。宿主会核对两路 Float32 输出，并确认每个设备只执行一次 Apply 和一次 Undo。"
+  },
   "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.": {
     "en": "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.",
     "ja": "Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。",

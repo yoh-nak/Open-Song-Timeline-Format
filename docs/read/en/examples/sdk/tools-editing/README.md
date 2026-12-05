@@ -74,6 +74,13 @@ To test another host, open a disposable project with exactly two visible instanc
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
 ```
 
+To try the checker without a DAW, build the TypeScript SDK and launch the JavaScript gain fixture below. The host measures both Float32 outputs and checks that each device gets only one Apply and one Undo.
+
+```console
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+```
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

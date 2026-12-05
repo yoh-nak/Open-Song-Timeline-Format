@@ -77,6 +77,13 @@ Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客�
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
 ```
 
+若要在没有 DAW 的情况下试用检查器，请构建 TypeScript SDK，然后运行下面的 JavaScript 增益测试宿主。宿主会核对两路 Float32 输出，并确认每个设备只执行一次 Apply 和一次 Undo。
+
+```console
+npm --prefix sdk/typescript run build
+python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
