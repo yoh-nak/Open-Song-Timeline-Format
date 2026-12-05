@@ -63,6 +63,30 @@ Las pruebas cubren otras resoluciones PPQ, posiciones de compás, grafías enarm
 
 Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cuatro acordes escritos a mano. Devolvieron cero diagnósticos y el mismo SHA-256 (09360225a9acaa24809b59e77fa3af65c1ad1a03293c1f3edf7bc09fb352d7a3). La prueba verifica la representación en Core. Quedan por verificar la ejecución del motor, el selector de armonía y la adopción en paquetes.
 
+<a name="local-harmony-provider"></a>
+
+## Llamar a un proveedor armónico en otro proceso local
+
+Ejecuta el ejemplo JavaScript con un ejecutable Python instalado. El SDK prepara un contexto de solo lectura y la aplicación pasa tonalidad, modo, final, PPQ y posición en Source Tick. La partitura original, su identidad y los intervalos protegidos quedan en el anfitrión. El proceso devuelve el identificador de correlación, el identificador y la versión del motor y cuatro grados diatónicos.
+
+```mermaid
+flowchart LR
+    Context["HarmonyGenerationContext"] --> Host["JavaScript app"]
+    Host -->|"JSON · stdin"| Worker["Python worker"]
+    Worker -->|"4 degrees · stdout"| Host
+    Host -->|"HarmonyProviderResult"| Sdk["generateHarmony → materializeHarmonyCandidate"]
+    Sdk --> Core["Core"]
+```
+
+```sh
+node examples/sdk/local-harmony-provider.mjs /path/to/python
+python examples/sdk/test_local_harmony_provider.py
+```
+
+El mensaje de versión 1 pertenece a este ejemplo de adaptador. La aplicación limita el intercambio a 4 KiB por flujo y 3 segundos. El SDK valida los grados antes de producir otro Core. En Windows, el ejemplo obtuvo C, F, Dm y G en Source Tick 0, 3840, 7680 y 11520. Se rechazaron un identificador de respuesta incorrecto, un final incompatible, una respuesta demasiado grande y el tiempo agotado.
+
+Este pequeño adaptador reutiliza el contrato de proveedores. Conserva los esquemas de Core y Generation Exchange. Generation Exchange gestiona el ciclo de vida de los trabajos y sus cancelaciones. Una conexión con modelos externos requiere gestionar alcance, autorización y ciclo de vida. [JavaScript](../examples/sdk/local-harmony-provider.mjs) · [Python](../examples/sdk/local-harmony-worker.py)
+
 <a name="first-melody-generator"></a>
 
 ## Primera propuesta del generador de melodías

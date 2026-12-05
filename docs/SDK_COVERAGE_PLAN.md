@@ -56,6 +56,8 @@ The `offline-bass` offer generates and materializes three Notes in one empty mel
 
 The `offline-rhythm` offer generates and materializes hits for three declared Sound Slot IDs in one existing Drum Track and empty Clip. Both SDKs verify kit membership, uniqueness and candidate freshness. The shared example has 12 events, including simultaneous hits on different slots. [Rhythm API and runnable examples](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
 
+The JavaScript Harmony example can call an independent Python worker with a bounded local JSON exchange. The app keeps the original Core and verifies the worker’s degrees through the same SDK Provider path used for offline generation. [Local Harmony Provider example](MUSIC_GENERATION_ENGINE.md#local-harmony-provider)
+
 The `offline-phrase` offer generates and jointly materializes three Melody, Bass and Rhythm candidates across distinct Tracks in one authored bar. Both SDKs verify each candidate against the same original Core and return one combined result. A failed check or byte bound leaves the original intact. [Phrase API and runnable examples](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
 
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)

@@ -69,6 +69,30 @@ The app injects the Provider. Offline engines and external adapters share the re
 
 Start with one candidate for four contiguous empty bars in an explicit major key and fixed 4/4. Use the degree recipe I–IV–V–I, derive spelled roots and triad intervals and preserve tempo. For C major at PPQ 960 starting at tick 0, propose C–F–G–C with starts 0, 3840, 7680 and 11520 and four durations of 3840. These are expected test values. Return a diagnostic for unsupported meters, ambiguous context or unknown required conditions. Rule weights, probabilities, grammar libraries, substitutions and transformations can grow inside a Provider.
 
+<a name="local-harmony-provider"></a>
+
+## Call a Harmony Provider in a local process
+
+Run the JavaScript example with a locally installed Python executable. The SDK prepares a read-only Harmony context. The app sends the key, mode, ending, PPQ and Source Tick placement to the worker. The message leaves the original Score, its identity and protected ranges inside the host. The worker replies with the correlation ID, its engine ID and version, and four diatonic degrees.
+
+```mermaid
+flowchart LR
+    Context["HarmonyGenerationContext"] --> Host["JavaScript app"]
+    Host -->|"JSON · stdin"| Worker["Python worker"]
+    Worker -->|"4 degrees · stdout"| Host
+    Host -->|"HarmonyProviderResult"| Sdk["generateHarmony → materializeHarmonyCandidate"]
+    Sdk --> Core["Core"]
+```
+
+```sh
+node examples/sdk/local-harmony-provider.mjs /path/to/python
+python examples/sdk/test_local_harmony_provider.py
+```
+
+The example’s version 1 message is specific to this adapter. The host limits the exchange to 4 KiB per stream and 3 seconds. On success it passes the degrees to the existing Harmony candidate verifier and then prepares a separate Core. The Windows example produced C, F, Dm and G at Source Ticks 0, 3840, 7680 and 11520. A wrong reply ID, a mismatched ending, oversized output and timeout were separately rejected.
+
+This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript](../examples/sdk/local-harmony-provider.mjs) · [Python](../examples/sdk/local-harmony-worker.py)
+
 <a name="first-melody-generator"></a>
 
 ## First Melody Generator proposal

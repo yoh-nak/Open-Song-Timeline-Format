@@ -77,6 +77,30 @@ Coreが楽曲データを所有し、プロバイダーは候補を返します�
 3. Cメジャー、PPQ 960、開始0なら、`C–F–G–C` を開始 `0 / 3840 / 7680 / 11520`、各 `3840` Tickで提案する。結果を表示し、採用時に実ファイルを検証してリロードする。ここに示した数値は計画上の試験値。
 4. パターン選択に乱数を追加する場合だけ、seedの既定値・表現、選択順とバージョン、上限を候補のメタデータに結ぶ。異なるProviderの結果が同じになることは前提にしない。
 
+<a name="local-harmony-provider"></a>
+
+## 別プロセスからコード進行の候補を受け取る
+
+JavaScript実行例にインストール済みのPython実行ファイルを渡します。SDKが読み取り専用のHarmonyコンテキストを作り、アプリが調、モード、終止先、PPQとSource Tickを別プロセスに送ります。元スコア、その識別情報、保護範囲はホスト内で管理します。別プロセスは照合用ID、エンジンIDと版、4小節分の音階の度数を返します。
+
+```mermaid
+flowchart LR
+    Context["HarmonyGenerationContext"] --> Host["JavaScript app"]
+    Host -->|"JSON · stdin"| Worker["Python worker"]
+    Worker -->|"4 degrees · stdout"| Host
+    Host -->|"HarmonyProviderResult"| Sdk["generateHarmony → materializeHarmonyCandidate"]
+    Sdk --> Core["Core"]
+```
+
+```sh
+node examples/sdk/local-harmony-provider.mjs /path/to/python
+python examples/sdk/test_local_harmony_provider.py
+```
+
+この例のメッセージ版1は、ローカル連携例で使います。各ストリームは4 KiB、待ち時間は3秒に制限します。結果は既存のHarmony検証に通し、別のCoreを作ります。Windowsの例ではSource Tick 0・3840・7680・11520にC・F・Dm・Gを得ました。返信IDの相違、終止先の不一致、出力超過、タイムアウトはそれぞれ拒否されます。
+
+既存のProvider契約を再利用する小規模な工程です。CoreとGeneration Exchangeのスキーマは現行のまま利用できます。ジョブの受付や取消はGeneration Exchangeで扱います。外部モデルとの接続には、別途スコープ、承認、処理中の状態管理が必要です。 [JavaScript](../examples/sdk/local-harmony-provider.mjs) · [Python](../examples/sdk/local-harmony-worker.py)
+
 <a name="first-melody-generator"></a>
 
 ## Melody Generatorの最初の設計案
