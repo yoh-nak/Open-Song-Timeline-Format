@@ -235,10 +235,51 @@ class SineProgramTests(unittest.TestCase):
             variants = program_schema["properties"]["events"]["items"]["oneOf"]
             self.assertEqual([v["properties"]["kind"]["const"] for v in variants], ["note-on", "note-off"])
 
+    def test_gain_descriptors_and_pcm_across_block_boundaries(self):
+        tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
+        backends = (([], False), ([library], True))
+        if before_gain is not None:
+            backends += (([before_gain], False),)
+        for flag in ("--describe", "--describe-delay-send", "--describe-voice-pool"):
+            for backend, expected in backends:
+                with self.subTest(flag=flag, backend=backend):
+                    descriptor = json.loads(subprocess.check_output([sys.executable, "-B", tool, flag, *backend]))
+                    program = descriptor["inputSchema"]["properties"]["program"]
+                    variants = program["properties"]["events"]["items"]["oneOf"]
+                    gain = [variant for variant in variants if variant["properties"]["kind"]["const"] == "note-gain"]
+                    self.assertEqual(bool(gain), expected)
+                    if expected:
+                        self.assertEqual(set(gain[0]["required"]), {"frame", "kind", "noteId", "linearGain"})
+        program = example()
+        program["events"].insert(1, {"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": .25})
+        targets = [self.directory / f"gain-{size}.wav" for size in (1, 8)]
+        for target, size in zip(targets, (1, 8), strict=True):
+            render_sine_voice_wav(library, target, program=program, block_frames=size)
+        self.assertEqual(targets[0].read_bytes(), targets[1].read_bytes())
+        samples = self.samples(targets[0], 2, 8)
+        self.assertEqual(samples[::2], (0, 8192, 0, -8192, 0, 4096, 0, 0))
+        self.assertEqual(samples[::2], samples[1::2])
+        if before_gain is not None:
+            target = self.directory / "unsupported.wav"
+            with self.assertRaisesRegex(ValueError, "native sine voice rejected"):
+                render_sine_voice_wav(before_gain, target, program=program, block_frames=1)
+            self.assertFalse(target.exists())
+
+    def test_gain_rejects_incorrect_fields_and_values(self):
+        for fields in ({"linearGain": True}, {"linearGain": 1.01}, {"linearGain": .25, "frequencyHz": 0}, {}):
+            with self.subTest(fields=fields):
+                program = example()
+                program["events"].insert(1, {"frame": 1, "kind": "note-gain", "noteId": 7} | fields)
+                target = self.directory / "invalid.wav"
+                with self.assertRaises(ValueError):
+                    render_sine_voice_wav(library, target, program=program)
+                self.assertFalse(target.exists())
+
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_CHOKE]")
+    if len(sys.argv) not in (2, 3, 4):
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN]]")
     library = Path(sys.argv[1]).resolve(strict=True)
-    previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
+    previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 else None
+    before_gain = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) == 4 else None
     unittest.main(argv=[sys.argv[0]])

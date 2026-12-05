@@ -453,6 +453,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 向 `--describe` 传入安装好的共享库路径，可查询 JSON 程序是否支持 `{"frame": 3, "kind": "note-choke", "noteId": 7}`。命令使用独立的两帧测试音源，确认能切断音符后才公布该事件。渲染时使用同一共享库。`--describe-voice-pool LIBRARY` 检测声部池，`--describe-delay-send LIBRARY` 检测延迟发送所使用的单声部。省略共享库时，描述器列出通用的 note-on 和 note-off 事件。
 
+如果库通过两帧增益探测，描述符也会列出 `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`。将事件插入音符开启与关闭之间即可调整持续音。示例的 PCM16 帧 1 为 8192，释放阶段的帧 5 为 4096。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 将同时发声的音符渲染为 PCM16 WAV

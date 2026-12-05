@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ゲインの変更をWAVのJSONプログラムで指定する
+
+developのbdd982acから、`note-gain` をWAVレンダラーの3つの記述モードに追加した。Windowsで新旧3種類のライブラリを使い、12件が通過した。対応ライブラリのPCM16はフレーム1で8192、リリース中のフレーム5で4096。1フレームと8フレームの処理単位でWAVは全バイト一致した。旧ライブラリや不正なイベントではWAVを公開しない。正式リリースは保留。 [WAVプログラムの説明](read/ja/sdk/portable-dsp/README.md)
+
+次はローカルMCPにも同じ対応確認をつなぎ、ツール一覧と実行結果を新旧ライブラリで比較する。
+
 ## 独立Pythonから発音中のノートのゲインを変える
 
 developの1d9e5949から、単音とボイスプールで `SineEvent(..., "note-gain", ..., linear_gain=.25)` を使えるようにした。Windowsで単音8件、プール5件、既存WAV9件が通過。オプションの旧ライブラリを用いるWAV比較1件は今回の実行では省略。変更フレームで処理を分割してもプールのFloat32が完全に一致した。イベント追加前のDLLでは拒否後も音声と発音状態を保持した。正式リリースは保留。 [PythonのStandaloneガイド](read/ja/sdk/portable-dsp/README.md)

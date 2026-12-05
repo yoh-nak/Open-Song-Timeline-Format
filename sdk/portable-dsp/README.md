@@ -435,6 +435,8 @@ The supplied program renders a 48 kHz stereo file with 48,000 frames and four ev
 
 Pass the installed shared library to `--describe` to discover whether the JSON program can contain `{"frame": 3, "kind": "note-choke", "noteId": 7}`. The command probes a separate two-frame instrument and advertises the event only if it cuts the test note. Use the same library for rendering. `--describe-voice-pool LIBRARY` probes the pool, and `--describe-delay-send LIBRARY` probes the voice used in the send. The library-free descriptors list the common note-on and note-off events.
 
+The descriptor also includes `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` when the selected instrument reaches the requested amplitude in a two-frame probe. Insert that event between note-on and note-off to change the level of the held note. The PCM16 example produces 8192 at frame 1 and 4096 during release at frame 5. Rendering with one-frame or eight-frame blocks gives identical WAV bytes.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

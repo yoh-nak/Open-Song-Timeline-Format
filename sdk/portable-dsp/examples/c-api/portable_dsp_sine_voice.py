@@ -136,17 +136,26 @@ class SineVoicePool(_SineInstrument):
 
 def supports_note_choke(library_path, *, voice_pool=False):
     """Probe an isolated two-frame render with the selected installed instrument."""
+    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-choke", 7), 0)
+
+
+def supports_note_gain(library_path, *, voice_pool=False):
+    """Check whether the isolated note reaches the specified nonzero gain."""
+    return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-gain", 7, linear_gain=.25), .25)
+
+
+def _supports_sine_event(library_path, voice_pool, event, expected):
     prepare = SineVoicePool if voice_pool else SineVoice
     pool_settings = {"max_voices": 1, "max_storage_bytes": 4096} if voice_pool else {}
     samples = array("f", [99, 99])
     with prepare(library_path, sample_rate_hz=48000, max_block_frames=2, channels=1,
                  max_events=2, **pool_settings) as voice:
-        events = (SineEvent(0, "note-on", 7, 12000, .5), SineEvent(1, "note-choke", 7))
+        events = (SineEvent(0, "note-on", 7, 12000, .5), event)
         try:
             voice.render(samples, events)
         except ValueError:
             return False
-    return list(samples) == [0, 0]
+    return list(samples) == [0, expected]
 
 
 if __name__ == "__main__":

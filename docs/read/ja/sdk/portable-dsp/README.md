@@ -453,6 +453,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 `--describe` にインストール済み共有ライブラリのパスを渡すと、JSONに `{"frame": 3, "kind": "note-choke", "noteId": 7}` を書けるか確認できます。コマンドは別の2フレームの試験用音源で停止を確認してからイベントを公開します。WAV書き出しにも同じライブラリを使います。`--describe-voice-pool LIBRARY` は複音のプール、`--describe-delay-send LIBRARY` はセンド付き処理が使う単音を確認します。ライブラリの指定を省略した場合は共通のノートオンとノートオフを表示します。
 
+2フレームの試験で振幅が指定どおりに変わるライブラリは、`{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` も表示します。ノートオンとノートオフの間に置くと、発音中の振幅が変わります。比較例でPCM16のフレーム1は8192、リリース中のフレーム5は4096です。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### 重なるノートをPCM16 WAVにする

@@ -453,6 +453,8 @@ El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro event
 
 Pasa la biblioteca instalada a `--describe` para descubrir si el programa JSON admite `{"frame": 3, "kind": "note-choke", "noteId": 7}`. El comando prueba un instrumento separado de dos fotogramas y anuncia el evento si logra cortar la nota. Usa la misma biblioteca al renderizar. `--describe-voice-pool LIBRARY` prueba el conjunto de voces y `--describe-delay-send LIBRARY` prueba la voz usada por el envío. Sin una biblioteca, los descriptores enumeran los eventos comunes de inicio y fin de nota.
 
+Si la biblioteca supera la prueba de ganancia de dos fotogramas, el descriptor también muestra `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insértalo entre el inicio y el final de la nota. El ejemplo produce valores PCM16 de 8192 en el fotograma 1 y de 4096 en el 5 durante la liberación.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Renderizar notas simultáneas en WAV PCM16
