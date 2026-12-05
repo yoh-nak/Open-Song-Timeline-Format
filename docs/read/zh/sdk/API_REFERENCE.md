@@ -123,6 +123,8 @@ flowchart LR
 
 为任一语言的示例传入 `--existing-project`，即可将候选应用到 `phrase-routing.ostfp`。调用 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 时传入原归档的标识、限制、请求和候选。SDK 校验原 ZIP 和 Core，更新 Production 与 Manifest 的哈希值，再返回一个独立的归档。三条混音路由和已绑定的附件均会保留。带有 Audio Model、Expression、DSP 或插件状态的项目需要另行审核。 [OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
 
+在任一 `offline-phrase` 示例中加入 `--waltz --existing-project` 可使用带路由的 3/4 工程。两个 SDK 重新打开了相同的 6219 字节 OSTFP，保留了通往主输出的三条路由和附件。 [带路由的 3/4 工程](../../../../examples/sdk/phrase-routing-waltz.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [乐句时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>

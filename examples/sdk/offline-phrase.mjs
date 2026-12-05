@@ -4,7 +4,6 @@ import { generatePhrase, materializeOstfpPhraseCandidate, materializePhraseCandi
 
 const waltz = process.argv.includes("--waltz");
 const existing = process.argv.includes("--existing-project");
-if (waltz && existing) throw new Error("--waltz uses the standalone example.");
 const bar = waltz ? 1440 : 1920;
 const request = {
   id: "one-bar-band",
@@ -20,7 +19,7 @@ const maxBytes = 65536;
 async function prepareScore() {
   if (existing) {
     const limits = {maxArchiveBytes: maxBytes, maxExpandedBytes: maxBytes, maxMembers: 8};
-    const archive = await readFile(new URL("./phrase-routing.ostfp", import.meta.url));
+    const archive = await readFile(new URL(waltz ? "./phrase-routing-waltz.ostfp" : "./phrase-routing.ostfp", import.meta.url));
     const project = await openProject(archive, limits);
     const candidate = await generatePhrase(project.score.original.copyBytes(), request, maxBytes);
     const output = await materializeOstfpPhraseCandidate(archive, await project.original.identify(), limits, request, candidate);

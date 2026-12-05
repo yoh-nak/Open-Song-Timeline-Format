@@ -113,6 +113,32 @@ test("3/4 Rhythm and Phrase share a six-step grid and one verified Core", async 
   }), codeIs("SDK.INVALID_STRUCTURE"));
 });
 
+test("3/4 Phrase keeps mixer routes and the bound asset in an existing project", async () => {
+  const input = await readFile(new URL(phrase.waltzProject, root));
+  const original = await openProject(input, limits);
+  const score = original.score.original.copyBytes();
+  const request = {...phrase.request, melody: {...phrase.request.melody, startTick: 1440},
+    bass: {...phrase.request.bass, startTick: 1440}, rhythm: {...phrase.request.rhythm, startTick: 1440}};
+  const candidate = await generatePhrase(score, request, cap);
+  const result = await materializeOstfpPhraseCandidate(input, await original.original.identify(), limits, request, candidate);
+  assert.deepEqual(await result.identify(), phrase.waltzMaterializedProject);
+  const project = await openProject(result.copyBytes(), limits);
+  const expected = await materializePhraseCandidate(score, request, candidate, cap);
+  assert.deepEqual(project.score.original.copyBytes(), expected.output.copyBytes());
+  assert.deepEqual(project.memberPaths, original.memberPaths);
+  assert.deepEqual(project.readMember("settings.txt").copyBytes(), original.readMember("settings.txt").copyBytes());
+  const readJson = (pkg, name) => JSON.parse(Buffer.from(pkg.readMember(name).copyBytes()));
+  const production = readJson(original, "production.json");
+  const manifest = readJson(original, "manifest.json");
+  const digest = (await project.score.original.identify()).sha256;
+  production.score.sha256 = digest;
+  manifest.score.sha256 = digest;
+  manifest.documents[0].sha256 = (await project.readMember("production.json").identify()).sha256;
+  assert.deepEqual(readJson(project, "production.json"), production);
+  assert.deepEqual(readJson(project, "manifest.json"), manifest);
+  assert.deepEqual(input, await readFile(new URL(phrase.waltzProject, root)));
+});
+
 test("Phrase verifies three candidates against the same Core and writes one exact result", async () => {
   const {request} = phrase;
   const profile = inspectImplementationProfile(describeCapabilities(), cap);

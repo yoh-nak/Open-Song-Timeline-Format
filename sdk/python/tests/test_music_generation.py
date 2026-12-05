@@ -112,6 +112,34 @@ class PhraseGenerationTests(unittest.TestCase):
             generate_rhythm(source, request.rhythm, CAP, beyond_bar)
         self.assertEqual(invalid.exception.diagnostic.code, "SDK.INVALID_STRUCTURE")
 
+    def test_three_four_phrase_preserves_existing_production(self):
+        path = ROOT / PHRASE["waltzProject"]
+        source = path.read_bytes()
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        original = open_project(source, limits)
+        score = original.score.original.copy_bytes()
+        request = replace(self.request, melody=replace(self.request.melody, start_tick=1440),
+                          bass=replace(self.request.bass, start_tick=1440),
+                          rhythm=replace(self.request.rhythm, start_tick=1440))
+        candidate = generate_phrase(score, request, CAP)
+        result = materialize_ostfp_phrase_candidate(source, original.original.identify(), limits, request, candidate)
+        identity = PHRASE["waltzMaterializedProject"]
+        self.assertEqual(result.identify(), ArtifactIdentity(identity["sha256"], identity["byteLength"]))
+        project = open_project(result.copy_bytes(), limits)
+        expected = materialize_phrase_candidate(score, request, candidate, CAP)
+        self.assertEqual(project.score.original.copy_bytes(), expected.output.copy_bytes())
+        self.assertEqual(project.member_paths, original.member_paths)
+        self.assertEqual(project.read_member("settings.txt").copy_bytes(), original.read_member("settings.txt").copy_bytes())
+        production = json.loads(original.read_member("production.json").copy_bytes())
+        manifest = json.loads(original.read_member("manifest.json").copy_bytes())
+        digest = project.score.original.identify().sha256
+        production["score"]["sha256"] = digest
+        manifest["score"]["sha256"] = digest
+        manifest["documents"][0]["sha256"] = project.read_member("production.json").identify().sha256
+        self.assertEqual(json.loads(project.read_member("production.json").copy_bytes()), production)
+        self.assertEqual(json.loads(project.read_member("manifest.json").copy_bytes()), manifest)
+        self.assertEqual(source, path.read_bytes())
+
     def test_materialize_exact_phrase_from_one_original(self):
         profile = inspect_implementation_profile(describe_capabilities(), CAP)
         claim = next(value for value in profile["claims"] if value["id"] == "offline-phrase")

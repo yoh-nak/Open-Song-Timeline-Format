@@ -123,6 +123,8 @@ flowchart LR
 
 両言語の例に `--existing-project` を付けると、`phrase-routing.ostfp` のリード・ベース・ドラムをまとめて更新できます。`materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に元のZIPの識別情報、処理上限、依頼と候補を渡します。SDKはZIPとCoreの原本を照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と紐付け済みの添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態があるプロジェクトは別途検討が必要です。 [OSTFPサンプル](../../../../examples/sdk/phrase-routing.ostfp)
 
+`offline-phrase` の両言語の例に `--waltz --existing-project` を付けると、ルーティング付きの3/4サンプルを使います。両SDKが同じ6219バイトのOSTFPを再読込し、マスターへの3ルートと添付ファイルを保持しました。 [ルーティング付き3/4プロジェクト](../../../../examples/sdk/phrase-routing-waltz.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [3パートの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>

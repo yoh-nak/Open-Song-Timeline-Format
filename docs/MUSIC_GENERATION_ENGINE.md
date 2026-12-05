@@ -213,6 +213,8 @@ The apply operation first checks each candidate against the original Core. It th
 
 Both SDKs reopened the assembled witness and read 4 lead notes, 3 bass notes and 12 drum notes from Source Tick 1920. The Core Validator accepted both files. The design reuses the individual rules and adds a shared identity and atomic output. Estimated implementation cost is medium. Both SDKs now reuse the package edit path to apply the three parts to an OSTFP with routing-only Production. The resulting archive preserves the three mixer routes and the attachment. Transport to an external provider remains a later milestone. [Phrase Core input](../examples/sdk/phrase-clips.ostf) [OSTFP example](../examples/sdk/phrase-routing.ostfp)
 
+Run either offline Phrase example with `--waltz --existing-project` to use the routed 3/4 sample. Both SDKs reopened the same 6219-byte project, preserved the three mixer routes to master and retained the bound attachment. [Routed 3/4 project](../examples/sdk/phrase-routing-waltz.ostfp)
+
 TypeScript/JavaScript and Python can now generate and apply the three candidates in one Core. The examples produce the same 2,891 bytes. The tests cover a rejected part, stale input and a byte-limit failure after the parts have been checked.
 
 <a name="sequence-two-phrase-bars"></a>

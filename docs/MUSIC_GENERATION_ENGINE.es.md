@@ -207,6 +207,8 @@ Primero se verifica cada candidato contra el Core original. Luego se reúnen sol
 
 Ambos SDK leyeron 4 notas de melodía, 3 de bajo y 12 golpes desde Source Tick 1920. El validador de Core aceptó la entrada y el ejemplo combinado. Se reutilizan las comprobaciones individuales y se añade un resultado atómico. Coste medio. Ambos SDK reutilizan la edición de paquetes para aplicar las tres partes a un OSTFP con Production limitada al enrutamiento. Conservan las tres rutas y el adjunto. El transporte externo queda pendiente. [Entrada Core de frase](../examples/sdk/phrase-clips.ostf) [Ejemplo OSTFP](../examples/sdk/phrase-routing.ostfp)
 
+Ejecuta cualquiera de los ejemplos `offline-phrase` con `--waltz --existing-project` para usar el proyecto en 3/4 con enrutamiento. Los dos SDK reabrieron el mismo proyecto de 6219 bytes, con las tres rutas al máster y el adjunto intactos. [Proyecto en 3/4 con enrutamiento](../examples/sdk/phrase-routing-waltz.ostfp)
+
 TypeScript/JavaScript y Python ya generan y aplican los tres candidatos en un Core. Los ejemplos producen los mismos 2.891 bytes. Las pruebas cubren una parte inválida, una entrada obsoleta y el límite de tamaño del resultado.
 
 <a name="sequence-two-phrase-bars"></a>

@@ -8,8 +8,6 @@ from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimit
 
 waltz = "--waltz" in sys.argv
 existing = "--existing-project" in sys.argv
-if waltz and existing:
-    raise SystemExit("--waltz uses the standalone example.")
 bar = 1440 if waltz else 1920
 request = PhraseGenerationRequest(
     "one-bar-band",
@@ -24,7 +22,7 @@ def prepare_score():
     directory = Path(__file__).parent
     if existing:
         limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
-        archive = (directory / "phrase-routing.ostfp").read_bytes()
+        archive = (directory / ("phrase-routing-waltz.ostfp" if waltz else "phrase-routing.ostfp")).read_bytes()
         project = open_project(archive, limits)
         candidate = generate_phrase(project.score.original.copy_bytes(), request, max_bytes)
         output = materialize_ostfp_phrase_candidate(archive, project.original.identify(), limits, request, candidate)

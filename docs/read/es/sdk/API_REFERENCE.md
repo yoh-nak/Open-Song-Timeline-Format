@@ -123,6 +123,8 @@ Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas dis
 
 Ejecuta cualquiera de los ejemplos con `--existing-project` para aplicar la propuesta a `phrase-routing.ostfp`. Pasa la identidad del archivo original, los límites, la solicitud y la propuesta a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas del mezclador y el adjunto vinculado. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión por separado. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
 
+Ejecuta cualquiera de los ejemplos `offline-phrase` con `--waltz --existing-project` para usar el proyecto en 3/4 con enrutamiento. Los dos SDK reabrieron el mismo proyecto de 6219 bytes, con las tres rutas al máster y el adjunto intactos. [Proyecto en 3/4 con enrutamiento](../../../../examples/sdk/phrase-routing-waltz.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Temporización y entrada](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>

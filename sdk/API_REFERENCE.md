@@ -105,6 +105,8 @@ Use `generatePhrase` or `generate_phrase` with the three part requests on distin
 
 Run either example with `--existing-project` to apply the candidate to `phrase-routing.ostfp`. Pass the original archive identity, limits, request and candidate to `materializeOstfpPhraseCandidate` or `materialize_ostfp_phrase_candidate`. The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review. [OSTFP example](../examples/sdk/phrase-routing.ostfp)
 
+Run either offline Phrase example with `--waltz --existing-project` to use the routed 3/4 sample. Both SDKs reopened the same 6219-byte project, preserved the three mixer routes to master and retained the bound attachment. [Routed 3/4 project](../examples/sdk/phrase-routing-waltz.ostfp)
+
 [JavaScript](../examples/sdk/offline-phrase.mjs) · [Python](../examples/sdk/offline-phrase.py) · [Phrase timing and input](../docs/MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
 
 ## Share an external OSTF session
