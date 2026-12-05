@@ -418,6 +418,8 @@ C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destr
 
 `PORTABLE_DSP_C_SINE_NOTE_GAIN` の周波数を0にし、`linear_gain` を0〜1で渡すと、発音中のノートの振幅が指定フレームで変わります。Cの実行例ではフレーム1で0.250、リリース中のフレーム5で0.125になります。イベント追加前のABI 1ライブラリはこのイベントを拒否して、出力を保持します。
 
+`PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` に0より大きくナイキスト周波数未満の周波数とゲイン0を渡します。Cの実行例ではフレーム1で6000 Hzに切り替わり、フレーム2で0.5303301になります。追加前のABI 1ライブラリはこのイベントを拒否して、出力を保持します。
+
 <a name="python-sine-voice-pool"></a>
 
 #### Pythonから同時発音する

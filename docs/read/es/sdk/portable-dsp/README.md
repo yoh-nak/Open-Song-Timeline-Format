@@ -418,6 +418,8 @@ Asigna `PORTABLE_DSP_C_SINE_NOTE_CHOKE` a `portable_dsp_c_sine_event.kind` para 
 
 Usa `PORTABLE_DSP_C_SINE_NOTE_GAIN` con frecuencia cero y `linear_gain` entre 0 y 1 para cambiar la amplitud de una nota sostenida en ese fotograma. El ejemplo C instalado comprueba 0.250 en el fotograma 1 y 0.125 en el 5 durante la fase de liberación. Las bibliotecas ABI 1 anteriores rechazan el evento y conservan la salida.
 
+Usa `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` con ganancia cero y una frecuencia superior a cero e inferior a Nyquist. El ejemplo C cambia la frecuencia en el fotograma 1 y comprueba 0.5303301 en el 2. Las bibliotecas ABI 1 anteriores rechazan el evento y conservan la salida.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Usar varias voces desde Python independiente

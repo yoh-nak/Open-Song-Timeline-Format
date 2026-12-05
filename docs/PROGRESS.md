@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Cから発音中のノートを調律する
+
+developのe1aa94e7から、従来のCイベントに `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` を追加した。Windowsでランタイム14件とインストール済みCの実行例1件が通過。単音と複音プールで周波数変更後のサンプルを照合した。新旧のDLLの公開関数40件は一致。旧DLLは種別4を拒否してバッファーと発音状態を保持した。正式リリースは保留。 [Cイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
+次は独立Pythonから周波数を変更し、分割実行と旧DLLの拒否時の動作を照合する。
+
 ## 独立C++音源で発音中のノートの周波数を変える
 
 developのb5167bf6から、発音中のノートに `note_frequency` を適用できるようにした。Windowsでランタイム14件とインストール済みC++の音源例4件が通過。48 kHzでフレーム1から12000 Hzを6000 Hzに切り替え、位相と立ち上がりを保った。フレーム1・2・5は左右とも0.500・0.530・−0.500。処理単位による差はなく、ポリフォニック試験では指定したボイスだけが変化した。正式リリースは保留。 [独立C++の周波数変更例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)

@@ -346,6 +346,9 @@ int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t 
         case PORTABLE_DSP_C_SINE_NOTE_GAIN:
             kind = portable_dsp::SineVoiceEventKind::note_gain;
             break;
+        case PORTABLE_DSP_C_SINE_NOTE_FREQUENCY:
+            kind = portable_dsp::SineVoiceEventKind::note_frequency;
+            break;
         default:
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }

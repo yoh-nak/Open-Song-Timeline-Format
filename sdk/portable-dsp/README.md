@@ -400,6 +400,8 @@ Set `portable_dsp_c_sine_event.kind` to `PORTABLE_DSP_C_SINE_NOTE_CHOKE` to stop
 
 Use `PORTABLE_DSP_C_SINE_NOTE_GAIN` with zero frequency and `linear_gain` in [0, 1] to set a held note's amplitude at the event frame. The installed C example checks frame 1 at 0.250 after gain and frame 5 at 0.125 during release. The pool example changes only the addressed voice. ABI 1 libraries predating this event reject it with `PORTABLE_DSP_C_INVALID_ARGUMENT` and leave output intact.
 
+Use `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` with a frequency above zero and below Nyquist, and zero gain. It retunes the held note at its event frame while continuing phase and the envelope. The installed C example uses 6000 Hz and verifies 0.5303301 at frame 2. Earlier ABI 1 libraries reject kind 4 while preserving the output.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Use multiple voices from standalone Python
