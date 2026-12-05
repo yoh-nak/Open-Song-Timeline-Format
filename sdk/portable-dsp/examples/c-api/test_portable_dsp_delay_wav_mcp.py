@@ -15,7 +15,7 @@ import wave
 from jsonschema import Draft202012Validator
 
 
-async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter):
+async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter, without_lookahead):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -56,6 +56,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             expected_tools.add("portable_dsp_wav_compressor")
         if not without_limiter:
             expected_tools.add("portable_dsp_wav_sample_peak_limiter")
+        lookahead_name = "portable_dsp_wav_sample_peak_limiter_lookahead"
+        if not without_lookahead:
+            expected_tools.add(lookahead_name)
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -142,6 +145,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_limiter(call, tools["portable_dsp_wav_sample_peak_limiter"], library, directory, source))
+        if without_lookahead:
+            reply = await call("tools/call", {"name": lookahead_name, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_lookahead_limiter(call, tools[lookahead_name], library, directory))
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -225,6 +233,44 @@ async def check_limiter(call, tool, library, directory, source):
 async def render_cli(script, library, source, destination, *options):
     command = [sys.executable, "-B", Path(__file__).with_name(script), library, source, destination, *options]
     return json.loads(await asyncio.to_thread(subprocess.check_output, command, timeout=10))
+
+
+async def check_lookahead_limiter(call, tool, library, directory):
+    source = directory / "transient.wav"
+    output = directory / "anticipatory.wav"
+    cli_output = directory / "anticipatory-cli.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<3h", 8192, -8192, -32768))
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": output.name, "ceilingDb": -1,
+                 "lookaheadFrames": 2, "maxHistoryBytes": 1024, "blockFrames": 1}
+    Draft202012Validator.check_schema(tool["inputSchema"])
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator.check_schema(tool["outputSchema"])
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    assert payload["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    cli = await render_cli("portable_dsp_sample_peak_limiter_wav.py", library, source, cli_output,
+                           "--ceiling-db=-1", "--lookahead-frames", "2", "--max-history-bytes", "1024",
+                           "--block-frames", "3")
+    assert payload["audioResult"] == cli
+    assert (cli["latencyFrames"], cli["sourceFrames"], cli["outputFrames"], cli["tailFrames"]) == (2, 3, 3, 0)
+    written = output.read_bytes()
+    assert written == cli_output.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert struct.unpack("<3h", audio.readframes(3)) == (7301, -7301, -29204)
+    for changes, code in (
+        ({}, "output_open"),
+        ({"destination": "bad.wav", "lookaheadFrames": 0}, "invalid_request"),
+        ({"destination": "bad.wav", "maxHistoryBytes": 1}, "invalid_input"),
+    ):
+        response = await call("tools/call", {"name": tool["name"], "arguments": arguments | changes})
+        assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
+    assert output.read_bytes() == written and source.read_bytes() == original
+    return {source.name, output.name, cli_output.name}
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor):
@@ -336,16 +382,19 @@ if __name__ == "__main__":
     parser.add_argument("--without-fir", action="store_true")
     parser.add_argument("--without-compressor", action="store_true")
     parser.add_argument("--without-limiter", action="store_true")
+    parser.add_argument("--without-lookahead", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
     with tempfile.TemporaryDirectory() as folder:
         library = options.library.resolve(strict=True)
         directory = Path(folder)
+        without_limiter = options.without_limiter or options.without_compressor or options.delay_only
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,
-                          without_limiter=options.without_limiter or options.without_compressor or options.delay_only))
+                          without_limiter=without_limiter,
+                          without_lookahead=options.without_lookahead or without_limiter))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

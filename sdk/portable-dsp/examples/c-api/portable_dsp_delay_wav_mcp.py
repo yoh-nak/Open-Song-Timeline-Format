@@ -64,6 +64,12 @@ def available_operations(library):
         operations.append((describe_sample_peak_limiter_wav(), process_sample_peak_limiter_wav, {
             "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
         }))
+    lookahead_symbols = ("create_lookahead", "latency_frames", "drain", "process", "reset", "destroy")
+    if all(hasattr(backend, f"portable_dsp_c_sample_peak_limiter_{name}") for name in lookahead_symbols):
+        operations.append((describe_sample_peak_limiter_wav(lookahead=True), process_sample_peak_limiter_wav, {
+            "ceiling_db": "ceilingDb", "release_frames": "releaseFrames", "block_frames": "blockFrames",
+            "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
+        }))
     return operations
 
 

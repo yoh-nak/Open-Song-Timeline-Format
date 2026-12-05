@@ -480,6 +480,27 @@ Run the existing PCM16 stdio server with the installed shared library and the au
 
 The result gives `artifact.name` and an `audioResult` with `ceilingPcm16`, frame counts and settings. This call uses the same renderer as the CLI and preserves existing files.
 
+<a name="limit-wav-lookahead-over-mcp"></a>
+
+#### Limit a WAV with lookahead over local MCP
+
+The local PCM16 server lists `portable_dsp_wav_sample_peak_limiter_lookahead` when its library provides positive-lookahead creation, latency and draining. The earlier zero-lookahead tool is still available on libraries that support it.
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter_lookahead",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "lookaheadFrames": 2,
+    "maxHistoryBytes": 1024
+  }
+}
+```
+
+The artifact names the WAV written in the configured audio directory. In `audioResult`, `latencyFrames` reports the compensated delay, `sourceFrames` equals `outputFrames`, and `tailFrames` is 0. The same settings produce exactly the same WAV bytes as the CLI in the test. [MCP server](examples/c-api/portable_dsp_delay_wav_mcp.py)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

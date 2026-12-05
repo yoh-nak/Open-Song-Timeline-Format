@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPから先読みしたWAVを出力する
+
+developのc9d7c7f8から、既存のローカルPCM16サーバーに先読み用の操作を追加した。Windowsで現在のDLLと旧DLL2種を使って、利用できる操作の一覧を確認した。先読み2フレームのMCP呼び出しと直接CLIは、ブロック長を変えても結果のJSONとWAVの全バイトが一致した。容量不足、無効な先読み、既存ファイルへの上書きを拒否した。 [4言語のMCP引数と応答](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)
+
+プラグインホストへの遅延通知とリアルタイム性能は未検証。4言語のガイドは今回の機能を掲載済み。カタログからの再生成には未登録の翻訳がある。次のMusic Generation工程では、独立したベーストラックに4/4の1小節を置く仕様を既存Coreで検証する。正式リリースは保留。
+
 ## PCM16 WAVの先読み遅延を補正する
 
 developのcb1903e8から、独立WAVコマンドに先読みの指定を加えた。処理冒頭の無音を取り除き、入力終了後の音をファイル末尾に収める。Windowsで対象試験7件と共通WAV入出力の既存試験20件が通過。ステレオ試験は1・2・3・5フレームの分割で同じWAVになった。空入力と入力が遅延より短い場合も元の長さを保持し、途中で切れたWAV、容量不足、既存の出力先を拒否した。 [4言語のWAVコマンドと出力例](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)

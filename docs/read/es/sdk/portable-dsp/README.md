@@ -499,6 +499,27 @@ Inicia el servidor PCM16 estándar con la biblioteca compartida instalada y el d
 
 El resultado incluye `artifact.name` y un `audioResult` con `ceilingPcm16`, los recuentos de fotogramas y los ajustes. Usa el mismo procesamiento que el CLI y conserva los archivos existentes.
 
+<a name="limit-wav-lookahead-over-mcp"></a>
+
+#### Limitar un WAV con anticipación mediante MCP local
+
+El servidor local PCM16 ofrece `portable_dsp_wav_sample_peak_limiter_lookahead` cuando la biblioteca admite la creación con anticipación, la consulta de latencia y el vaciado. La operación sin anticipación sigue disponible en las bibliotecas compatibles.
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter_lookahead",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "lookaheadFrames": 2,
+    "maxHistoryBytes": 1024
+  }
+}
+```
+
+El resultado identifica el WAV en la carpeta de audio configurada. En `audioResult`, `latencyFrames` indica el retraso compensado, `sourceFrames` coincide con `outputFrames` y `tailFrames` vale 0. La prueba obtuvo el mismo WAV byte por byte desde MCP y la CLI. [Servidor MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

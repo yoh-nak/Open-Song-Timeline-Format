@@ -499,6 +499,27 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 結果の `artifact.name` に出力名、`audioResult` に `ceilingPcm16`、フレーム数、設定が入ります。音声処理はCLIと共通で、既存ファイルを保持します。
 
+<a name="limit-wav-lookahead-over-mcp"></a>
+
+#### ローカルMCPで先読みリミッターを使う
+
+先読みでの作成・遅延取得・排出に対応するライブラリを使うと、ローカルPCM16サーバーの一覧に `portable_dsp_wav_sample_peak_limiter_lookahead` が表示されます。ゼロ先読みは対応ライブラリで引き続き使えます。
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter_lookahead",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "lookaheadFrames": 2,
+    "maxHistoryBytes": 1024
+  }
+}
+```
+
+結果は設定した音声フォルダ内のWAV名を返します。`audioResult` の `latencyFrames` は補正した遅延で、`sourceFrames` と `outputFrames` は同じ、`tailFrames` は0です。試験では設定をそろえるとCLIとWAVのバイト列が一致しました。 [MCPサーバーのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

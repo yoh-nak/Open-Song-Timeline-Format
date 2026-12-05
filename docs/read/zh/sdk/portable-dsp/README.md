@@ -499,6 +499,27 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 结果包含 `artifact.name` 和 `audioResult`。后者提供 `ceilingPcm16`、帧数和设置。音频处理与 CLI 共用，现有文件保持原样。
 
+<a name="limit-wav-lookahead-over-mcp"></a>
+
+#### 通过本地 MCP 前瞻限制 WAV 峰值
+
+库支持创建前瞻限制器、查询延迟及排出时，本地 PCM16 服务会列出 `portable_dsp_wav_sample_peak_limiter_lookahead`。支持零前瞻的旧库仍可使用对应工具。
+
+```json
+{
+  "name": "portable_dsp_wav_sample_peak_limiter_lookahead",
+  "arguments": {
+    "source": "dry.wav",
+    "destination": "limited.wav",
+    "ceilingDb": -1,
+    "lookaheadFrames": 2,
+    "maxHistoryBytes": 1024
+  }
+}
+```
+
+结果返回配置的音频目录中的 WAV 名称。 `audioResult` 的 `latencyFrames` 为已补偿的延迟，`sourceFrames` 与 `outputFrames` 相等，`tailFrames` 为 0。测试中，相同参数经 MCP 和 CLI 得到逐字节一致的 WAV。 [MCP 服务源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 
