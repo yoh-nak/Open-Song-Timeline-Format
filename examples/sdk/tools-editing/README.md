@@ -126,6 +126,8 @@ Over a 4096-frame render with one scheduled event, the output matched the 25% wa
 
 For this AU fixture, the common catalog permits immediate gain changes and withholds the automation grant. The proposal gate checks an immediate 25% edit and denies the same edit at frame 375.
 
+The in-process AUv3 fixture exercises grouped AUParameter addresses through the same common host. The gain at address `9007199254740993` is edited and undone while gain at address `1` stays unchanged. The two addresses share their low 32 bits. The fixture covers parameter control.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

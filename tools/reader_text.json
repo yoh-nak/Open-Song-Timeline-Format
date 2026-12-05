@@ -9508,5 +9508,11 @@
     "ja": "このAU参照例の共通カタログでは即時ゲイン変更を許可しています。共通の提案検証は25%への即時変更を受け付け、サンプル375を指定した同じ変更を拒否します。",
     "es": "Para esta prueba de AU, el catálogo común permite cambiar la ganancia de inmediato. La validación acepta un cambio inmediato al 25 % y deniega el mismo cambio programado en la muestra 375.",
     "zh": "在此 AU 参考测试中，共用目录允许立即更改增益。提案检查允许将增益立即改为 25%，并拒绝在第 375 帧执行相同的改动。"
+  },
+  "The in-process AUv3 fixture exercises grouped AUParameter addresses through the same common host. The gain at address `9007199254740993` is edited and undone while gain at address `1` stays unchanged. The two addresses share their low 32 bits. The fixture covers parameter control.": {
+    "en": "The in-process AUv3 fixture exercises grouped AUParameter addresses through the same common host. The gain at address `9007199254740993` is edited and undone while gain at address `1` stays unchanged. The two addresses share their low 32 bits. The fixture covers parameter control.",
+    "ja": "同じプロセス内で登録するAUv3の試験用ユニットも、共通ホストで操作します。下位32ビットが同じ2つのアドレスを使い、`9007199254740993` のゲインだけを変更してUndoし、`1` のゲインが変わらないことを確認します。試験範囲はパラメーター操作です。",
+    "es": "La prueba de AUv3 registra una unidad en el mismo proceso y utiliza el mismo host común. Edita y deshace la ganancia en la dirección `9007199254740993` y comprueba que la de la dirección `1` se mantiene. Ambas comparten los 32 bits inferiores. La prueba cubre el control de parámetros.",
+    "zh": "进程内注册的 AUv3 测试单元使用相同的共用宿主。测试会编辑并撤销地址 `9007199254740993` 上的增益，同时确认地址 `1` 上的增益保持不变。这两个地址的低 32 位相同。测试范围为参数控制。"
   }
 }

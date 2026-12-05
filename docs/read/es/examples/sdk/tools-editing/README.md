@@ -133,6 +133,8 @@ En un renderizado de 4096 muestras con un solo evento, la salida coincidió con 
 
 Para esta prueba de AU, el catálogo común permite cambiar la ganancia de inmediato. La validación acepta un cambio inmediato al 25 % y deniega el mismo cambio programado en la muestra 375.
 
+La prueba de AUv3 registra una unidad en el mismo proceso y utiliza el mismo host común. Edita y deshace la ganancia en la dirección `9007199254740993` y comprueba que la de la dirección `1` se mantiene. Ambas comparten los 32 bits inferiores. La prueba cubre el control de parámetros.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

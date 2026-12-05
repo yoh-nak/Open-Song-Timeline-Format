@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のパラメーターツリーを共通カタログに接続する
+
+developの8aa3f99eから、Appleの `AUAudioUnit.registerSubclass` に相当する登録APIで同じプロセス内に試験用AUを登録する。グループ内のアドレス `9007199254740993` と `1` は下位32ビットが同じ。共通カタログでは文字列で扱い、前者だけのApplyとUndoで後者が変わらないことを確認する。Pythonの構文確認は通過。ネイティブ試験はmacOS CIで実行する。 [AUのAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/registersubclass(_:as:name:version:))
+
 ## AUゲインの即時変更と時刻指定を区別する
 
 developのfa321eedをmacOSのジョブ145797702785で検証した。実際のミキサーから得たカタログでは、25%への即時変更の提案が通り、サンプル375を指定した変更は拒否された。オートメーション権限だけを有効にした対照カタログでは、同じ時刻指定の提案が通った。OSTFPの読み戻し、平滑化の再計測、Undoも通過した。次はAUv3のパラメーターツリーを検証できる再現可能な試験用ユニットとmacOSのビルド手順を絞る。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559643775/job/145797702785)
