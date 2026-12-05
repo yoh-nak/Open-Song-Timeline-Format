@@ -195,6 +195,19 @@ Ambos SDK leyeron 4 notas de melodía, 3 de bajo y 12 golpes desde Source Tick 1
 
 TypeScript/JavaScript y Python ya generan y aplican los tres candidatos en un Core. Los ejemplos producen los mismos 2.891 bytes. Las pruebas cubren una parte inválida, una entrada obsoleta y el límite de tamaño del resultado.
 
+<a name="sequence-two-phrase-bars"></a>
+
+### Generar un arreglo de dos compases
+
+La aplicación genera un compás de do en tres clips vacíos y lo comprueba en memoria. Usa ese Core intermedio como entrada para generar un compás de fa en otros tres clips vacíos. Ambas etapas llaman a la API de un compás. La aplicación escribe un único Core completo en la salida estándar cuando las dos etapas tienen éxito. Si un clip del segundo compás está deshabilitado, el proceso se detiene antes de emitir el Core.
+
+```sh
+node examples/sdk/offline-phrase-sequence.mjs
+python examples/sdk/offline-phrase-sequence.py
+```
+
+Con PPQ 480, un compás tiene 1920 Source Ticks. El segundo clip melódico empieza en 1680. Su primera nota se guarda en el Tick 240 del clip y suena en el Source Tick 1920. Cada compás contiene cuatro notas de melodía, tres de bajo y doce golpes de batería. [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

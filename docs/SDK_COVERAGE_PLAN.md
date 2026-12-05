@@ -64,6 +64,8 @@ The `offline-phrase` offer generates and jointly materializes three Melody, Bass
 
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 
+The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)
+
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

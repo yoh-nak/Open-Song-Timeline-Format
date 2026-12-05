@@ -201,6 +201,19 @@ Both SDKs reopened the assembled witness and read 4 lead notes, 3 bass notes and
 
 TypeScript/JavaScript and Python can now generate and apply the three candidates in one Core. The examples produce the same 2,891 bytes. The tests cover a rejected part, stale input and a byte-limit failure after the parts have been checked.
 
+<a name="sequence-two-phrase-bars"></a>
+
+### Sequence two arranged bars
+
+The app generates a C bar into three empty Clips, reviews it in memory, then uses that exact intermediate Core as the input for an F bar in three other empty Clips. Both stages use the existing one-bar API. The app writes a single complete Core to standard output after both stages succeed. A disabled target in the second bar stops the sequence before any Core bytes are printed.
+
+```sh
+node examples/sdk/offline-phrase-sequence.mjs
+python examples/sdk/offline-phrase-sequence.py
+```
+
+At PPQ 480 each bar is 1920 Source Ticks. The second lead Clip starts at 1680, so its first generated note is saved at Clip Tick 240 and plays at Source Tick 1920. The resulting Core contains 4 lead notes, 3 bass notes and 12 drum hits per bar. The input fixture and both SDK examples are included. [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

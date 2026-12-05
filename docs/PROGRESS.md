@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 1小節のPhraseを2小節のアレンジにつなぐ
+
+developの14891bd2から、CとFの小節を順に生成するCore用の実行例を追加した。各小節のリード・ベース・ドラムは別の空クリップに入り、1小節目の検証済みCoreから2小節目を生成する。Windowsで両SDKの出力は4,311バイトで一致し、Core Validatorは診断0件。両言語を使う試験2件で、合計38イベントの位置と、2小節目の無効なクリップでは途中のCoreが出力されないことを確認した。複数小節のOSTFPトランザクションとライブ外部Providerは別工程。正式リリースは保留。 [2小節の実行例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)
+
+次はWindowsのCLAP・SDK配布CIを確認し、2小節の作例を独立インストールしたSDKでも検証する。
+
 ## WindowsのCLAPビルドとHarmonyの改行別照合を修正する
 
 developのcebae3aeで、GitHub ActionsのUbuntu・Windows・macOSの独立WAVジョブがすべて成功した。以前のWindows CIで見つかったCLAP参照ホストのコンパイル失敗は、Windowsヘッダーのマクロ展開を無効にして修正した。手元のWindows ClangでCLAP CTest 8件と、8ボイス音源の独立検証33件が通過し、独立検証は11件スキップ、警告0件。Harmonyのバイト照合は、改行を保存するSDKの動作に合わせ、LFの879バイトとCRLFの895バイトを両方確認するようにした。JavaScriptとPythonの対象試験は各17件通過した。修正後のホストCIは確認中。別の全言語資料チェックには未翻訳項目が残る。正式リリースは保留。 [独立WAVのCI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)

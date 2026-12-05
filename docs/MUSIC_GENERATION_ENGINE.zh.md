@@ -195,6 +195,19 @@ TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内�
 
 TypeScript／JavaScript 与 Python 现可生成并将三个候选应用到同一个 Core。两个示例输出的 2,891 字节完全一致。测试覆盖拒绝无效声部、过期输入和超出输出限制的情况。
 
+<a name="sequence-two-phrase-bars"></a>
+
+### 依次生成两个小节的编配
+
+应用先在三个空片段中生成 C 和弦小节，并在内存中验证。随后用这份中间 Core 作为输入，在另外三个空片段中生成 F 和弦小节。两个步骤都使用现有的单小节 API。两步均成功后，应用才向标准输出写入完整 Core。如果第二小节的目标片段被禁用，程序会在输出 Core 前停止。
+
+```sh
+node examples/sdk/offline-phrase-sequence.mjs
+python examples/sdk/offline-phrase-sequence.py
+```
+
+PPQ 为 480 时，一小节有 1920 Source Tick。第二个主旋律片段从 1680 开始，因此首个生成音符保存在片段 Tick 240，并在 Source Tick 1920 播放。每个小节包含 4 个主旋律音符、3 个贝斯音符和 12 个鼓击。 [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

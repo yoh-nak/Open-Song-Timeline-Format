@@ -209,6 +209,19 @@ TypeScript／JavaScriptとPythonにこのRhythmを実装しました。内蔵Pro
 
 TypeScript／JavaScriptとPythonで、3候補を生成し一つのCoreに反映できるようにしました。実行例の2,891バイトは両SDKで一致し、不正なパート、古い入力、出力の容量超過で適用全体を止めることを検証しました。
 
+<a name="sequence-two-phrase-bars"></a>
+
+### 2小節のアレンジを順番に生成する
+
+アプリはCの小節を3つの空クリップに生成してメモリ内で検証し、そのCoreを次の入力として、Fの小節を別の3つの空クリップに生成します。両工程で既存の1小節用APIを使い、両方が成功してから完成したCoreを標準出力に書きます。2小節目の対象クリップが無効なら、Coreを出力する前に止まります。
+
+```sh
+node examples/sdk/offline-phrase-sequence.mjs
+python examples/sdk/offline-phrase-sequence.py
+```
+
+PPQ 480では1小節が1,920 Source Tickです。2小節目のリードクリップは1,680から始まるため、最初のノートをクリップ内のTick 240に保存し、曲全体ではSource Tick 1,920に鳴ります。各小節にリード4音、ベース3音、ドラム12打が入ります。 [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
+
 ## ロードマップとテスト
 
 | 段階 | 到達条件 | コスト |
