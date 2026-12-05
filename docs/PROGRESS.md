@@ -4,7 +4,7 @@
 
 ## 長い試聴結果をAUv3の連続ブロックで生成する
 
-developのd093e39dから、49152フレームの試聴を96個のAUv3ブロックに分けて生成する試験を追加した。Windowsの模擬プローブで、冒頭と最終ブロックのゲイン変化、別インスタンスの出力が維持されること、元の応答を取り消した後に取得した393216バイトを照合した。次はmacOSで実AUv3を検証し、独立したPortable DSPでも長い結果の返却を再利用できるかを確認する。 [長い試聴の再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py)
+developのd093e39dから、49152フレームの試聴を96個のAUv3ブロックに分けて生成する試験を追加した。macOSの実AUv3で、冒頭と最終ブロックのゲイン変化、別インスタンスの出力、元の応答を取り消した後に取得した393216バイトとSHA-256を照合した。Windowsで独立Portable DSPのC ABIにも48000フレームのステレオを渡し、位置1と47997のゲイン変化を照合した。次は固定ゲインのC ABI例を `examples/sdk/tools-editing/check_timed_audio_mcp.py` のホスト側へ接続し、MCPでPCMを回復できることを確認する。 [長い試聴の再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574272185/job/145843937062)
 
 ## レンダー完了後に失われた音声IDを照会し直す
 
