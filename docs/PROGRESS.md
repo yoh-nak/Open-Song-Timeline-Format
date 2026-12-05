@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 8音に対する128件のPitch Bendを測定する
+
+developの49d14ee4から、CLAP参照ホストに密なベンドの測定を追加した。Windows x64のReleaseビルドで8件のCLAP試験が通過。48 kHzの256フレームに8音で計128件のベンドを送り、独立DSPとCLAPのステレオFloat32は一致した。2万回の測定で中央値とP99は独立DSPが26.2・130.7 µs、CLAPが43.9・308.1 µs。約5333 µsの周期を超えたのはそれぞれ9回と11回。正式リリースは保留。 [測定手順と値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)
+
+次はオフラインHarmonyに固定6/8を追加し、拍子を保持したまま4小節の位置と長さを照合する。
+
 ## 独立CLAP音源でMIDI Pitch Bendを再生する
 
 developの50e4d314から、単音と複音のCLAP音源にチャンネル別のPitch Bendを追加した。Windowsの参照ホスト4件、clap-validator 0.4.1の4件が通過。第1チャンネルの周波数を約493.88・440・392.00 Hzへ変え、第2チャンネルの440 Hzを保持した出力が独立DSPと一致した。最初の適合検査では複音のイベント展開で上限に達した。展開用の領域を事前に確保した後、全検査と複音の再検査3回が通過した。実DAWと密なベンドの処理時間は未検証。正式リリースは保留。 [独立CLAPの資料](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)

@@ -3259,6 +3259,19 @@ CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係
 
 Pythonの連携例は、独立ライブラリで設計した係数をOSTFの `biquad` ノードに入れ、48 kHzで4800ステレオフレームを処理します。JavaScriptも同じプロジェクトと入力を読み、Float64の出力が全バイト一致しました。Float32に丸めると、独立ネイティブ版の結果とも一致しました。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a name="measure-polyphonic-clap-bends"></a>
+
+## 1ブロック128件のPitch Bendを測る
+
+同じ実行例に `--sine-poly-bend-benchmark` を指定します。48 kHzの256フレームごとに、8チャンネルへ各16件のPitch Bendを送ります。ウォームアップ後に各経路の2万回の処理時間を測り、独立DSPとCLAPのFloat32出力が一致することを確認します。
+
+Windows x64、Clang 23.1.6のReleaseビルドでの測定です。スレッドの待ち時間も含みます。1ブロックの周期は約5333 µsです。
+
+| 処理経路 | 中央値 µs | P99 µs | 最大 µs | 周期超過 |
+| --- | ---: | ---: | ---: | ---: |
+| Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
+| CLAP | 43.9 | 308.1 | 7653.6 | 11 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## CoreのPitch Bendを独立DSPで試聴する

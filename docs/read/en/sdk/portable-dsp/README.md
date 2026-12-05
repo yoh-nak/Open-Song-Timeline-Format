@@ -3156,6 +3156,19 @@ Use the two-server client with `--high-pass-hz 20 --frames-per-window 1200`. On 
 
 The Python example stores the designed coefficients in an OSTF `biquad` node and measures 4800 stereo frames at 48 kHz. The JavaScript example reads the same project and input. Their Float64 bytes match, and rounding to Float32 matches the native Biquad. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a name="measure-polyphonic-clap-bends"></a>
+
+## Measure 128 pitch bends per block
+
+Use `--sine-poly-bend-benchmark` with the same executable and module. Eight channels each receive 16 alternating bend points per 256-frame block at 48 kHz. The test measures 20000 callbacks after warm-up and checks exact Float32 equality with direct DSP.
+
+Windows x64, Clang 23.1.6, Release build. These wall-clock measurements include scheduling delays. The block period is 5333 µs.
+
+| Path | Median µs | P99 µs | Max µs | Over period |
+| --- | ---: | ---: | ---: | ---: |
+| Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
+| CLAP | 43.9 | 308.1 | 7653.6 | 11 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## Audition a saved Score pitch bend

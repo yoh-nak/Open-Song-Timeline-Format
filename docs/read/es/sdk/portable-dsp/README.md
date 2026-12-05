@@ -3259,6 +3259,19 @@ Usa el cliente de dos servidores con `--high-pass-hz 20 --frames-per-window 1200
 
 El ejemplo Python guarda los coeficientes en un nodo OSTF `biquad` y mide 4800 cuadros estéreo a 48 kHz. El ejemplo JavaScript lee el mismo proyecto y entrada. Los bytes Float64 coinciden, y al redondear a Float32 se obtiene la salida del Biquad nativo. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a name="measure-polyphonic-clap-bends"></a>
+
+## Medir 128 cambios de Pitch Bend por bloque
+
+Usa `--sine-poly-bend-benchmark` con el mismo ejecutable y módulo. Cada bloque de 256 fotogramas a 48 kHz recibe 16 cambios en cada uno de ocho canales. La prueba mide 20000 llamadas tras el calentamiento y compara las muestras Float32 con el DSP directo.
+
+Windows x64, compilación Release con Clang 23.1.6. El tiempo transcurrido incluye la planificación del sistema. El período del bloque es de 5333 µs.
+
+| Ruta | Mediana µs | P99 µs | Máximo µs | Supera el período |
+| --- | ---: | ---: | ---: | ---: |
+| Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
+| CLAP | 43.9 | 308.1 | 7653.6 | 11 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## Escuchar un Pitch Bend guardado en Core

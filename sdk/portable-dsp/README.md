@@ -3241,6 +3241,19 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 Run from the repository root with the respective SDKs available. On the 4800-frame stereo input at 48 kHz, the two SDKs agreed on every Float64 byte. Rounding that result to Float32 matched the independent native output. [Python design and render](../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a name="measure-polyphonic-clap-bends"></a>
+
+## Measure 128 pitch bends per block
+
+Add `--sine-poly-bend-benchmark` to the same executable and module invocation. Each 256-frame block at 48 kHz contains 16 bend points on each of eight channels. Wheel values alternate between both endpoints. After 128 warm-up blocks, the test measures 20000 callbacks per case and checks for exact Float32 equality between direct and CLAP output.
+
+Windows x64, Clang 23.1.6, Release build. Wall-clock elapsed time includes host scheduling. On this run, direct DSP exceeded the 5333 µs block period 9 times and CLAP exceeded it 11 times.
+
+| Path | Median µs | P99 µs | Max µs | Over period |
+| --- | ---: | ---: | ---: | ---: |
+| Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
+| CLAP | 43.9 | 308.1 | 7653.6 | 11 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## Audition a saved Score pitch bend

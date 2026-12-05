@@ -3259,6 +3259,19 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 
 Python 示例将系数保存到 OSTF 的 `biquad` 节点，并以 48 kHz 处理 4800 个立体声帧。JavaScript 读取同一工程和输入。两者的 Float64 字节完全一致，舍入为 Float32 后也与原生 Biquad 相同。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
 
+<a name="measure-polyphonic-clap-bends"></a>
+
+## 测量每块 128 个 Pitch Bend 事件
+
+为同一测试程序和模块使用 `--sine-poly-bend-benchmark`。48 kHz 下，每个 256 帧块的八个通道分别收到 16 个交替弯音事件。预热后测量每种路径的 20000 次回调，并逐采样比较直接 DSP 与 CLAP 的 Float32 输出。
+
+Windows x64，Clang 23.1.6 的 Release 构建。实测用时包含线程调度延迟。块周期为 5333 µs。
+
+| 路径 | 中位数 µs | P99 µs | 最大值 µs | 超过周期 |
+| --- | ---: | ---: | ---: | ---: |
+| Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
+| CLAP | 43.9 | 308.1 | 7653.6 | 11 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## 试听 Core 中保存的 Pitch Bend
