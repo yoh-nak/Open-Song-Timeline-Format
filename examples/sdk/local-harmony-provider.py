@@ -48,7 +48,7 @@ def exchange(worker, request):
     return json.loads(output.decode("utf-8"))
 
 
-def prepare_example(worker, seed=None, *, waltz=False):
+def prepare_example(worker, seed=None, *, waltz=False, harmonic_minor=False):
     def provider(context):
         request_id = str(uuid4())
         request_context = {
@@ -74,7 +74,8 @@ def prepare_example(worker, seed=None, *, waltz=False):
         score = json.loads(source)
         score["timeline"]["meterChanges"][0]["numerator"] = 3
         source = json.dumps(score, separators=(",", ":")).encode("utf-8")
-    request = HarmonyGenerationRequest("review-local", 0, "C", ending="dominant", seed=seed)
+    request = HarmonyGenerationRequest("review-local", 0, "A" if harmonic_minor else "C", ending="dominant",
+                                       mode="harmonic-minor" if harmonic_minor else None, seed=seed)
     limit = 65536
     candidate = generate_harmony(source, request, limit, provider)
     reviewed = materialize_harmony_candidate(source, request, candidate, limit)
@@ -82,7 +83,11 @@ def prepare_example(worker, seed=None, *, waltz=False):
     result = {"engine": candidate.provider.engine_id, "scoreSha256": reviewed.output.identify().sha256,
               "chords": [{"label": chord["label"], "start": chord["start"]} for chord in score["harmony"]["chords"]]}
     if seed is not None:
-        result.update(seed=seed, engineVersion=candidate.provider.engine_version)
+        result["seed"] = seed
+    if harmonic_minor:
+        result["mode"] = request.mode
+    if seed is not None or harmonic_minor:
+        result["engineVersion"] = candidate.provider.engine_version
     return result
 
 
@@ -91,5 +96,7 @@ if __name__ == "__main__":
     parser.add_argument("worker", type=Path, nargs="?", default=Path(__file__).with_name("local-harmony-worker.py"))
     parser.add_argument("--seed", type=int)
     parser.add_argument("--waltz", action="store_true")
+    parser.add_argument("--harmonic-minor", action="store_true")
     options = parser.parse_args()
-    print(json.dumps(prepare_example(options.worker, options.seed, waltz=options.waltz)))
+    print(json.dumps(prepare_example(options.worker, options.seed, waltz=options.waltz,
+                                     harmonic_minor=options.harmonic_minor)))

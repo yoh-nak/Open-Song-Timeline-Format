@@ -98,6 +98,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 版本 1 消息用于这个本地适配器示例。每个流限制为 4 KiB，等待上限为 3 秒。SDK 使用现有和声校验，再生成一个独立 Core。Windows 上的两个宿主均在 Source Tick 0、3840、7680 和 11520 得到 C、F、Dm、G，且生成的 Core 逐字节一致。两者都会拒绝错误关联 ID、末尾和弦不符、输出超限和超时。
 
+两个宿主示例都可以使用 `--harmonic-minor --waltz --seed 9`。工作进程接收和声小调及 2880 Tick 的小节长度，返回包含第七级的四个级数和引擎版本 3。两个宿主都在 Source Tick 0、2880、5760、8640 写入 Am、Bdim、G♯dim、E，Core 的 SHA-256 一致。
+
 这个小型适配器复用 Provider 契约。Core 和 Generation Exchange 模式沿用现有定义。Generation Exchange 管理作业提交和取消。连接外部模型还需要管理范围、授权和作业生命周期。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
 在任一宿主命令中加入 `--seed 9` 可将种子传给本地工作进程。该进程的种子配方返回 C–Dm–F–G。两个宿主都会显示种子、引擎版本、和弦位置和 Core 的哈希。JSON 请求在指定种子时才包含该字段。

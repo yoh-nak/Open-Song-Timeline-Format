@@ -94,6 +94,22 @@ class LocalHarmonyProviderTests(unittest.TestCase):
             {"label": "G", "start": 8640},
         ])
 
+    def test_harmonic_minor_uses_the_external_raised_seventh(self):
+        results = [json.loads(subprocess.check_output(
+            [*command, "--harmonic-minor", "--waltz", "--seed", "9"], timeout=12,
+        )) for command in self.commands]
+        self.assertEqual(*results)
+        result = results[0]
+        self.assertEqual(result["mode"], "harmonic-minor")
+        self.assertEqual(result["seed"], 9)
+        self.assertEqual(result["engineVersion"], "3")
+        self.assertEqual(result["chords"], [
+            {"label": "Am", "start": 0},
+            {"label": "Bdim", "start": 2880},
+            {"label": "G#dim", "start": 5760},
+            {"label": "E", "start": 8640},
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

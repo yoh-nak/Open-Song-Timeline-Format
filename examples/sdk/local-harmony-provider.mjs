@@ -7,11 +7,12 @@ import { parseArgs } from "node:util";
 import { generateHarmony, materializeHarmonyCandidate } from "ostf-sdk-development";
 
 const {positionals, values} = parseArgs({
-  allowPositionals: true, options: {seed: {type: "string"}, waltz: {type: "boolean"}},
+  allowPositionals: true,
+  options: {seed: {type: "string"}, waltz: {type: "boolean"}, "harmonic-minor": {type: "boolean"}},
 });
 const [executable, script = fileURLToPath(new URL("./local-harmony-worker.py", import.meta.url))] = positionals;
 if (!executable || positionals.length > 2) {
-  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32] [--waltz]");
+  console.error("Usage: node local-harmony-provider.mjs PYTHON_EXECUTABLE [WORKER_PATH] [--seed UINT32] [--waltz] [--harmonic-minor]");
   process.exit(2);
 }
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
@@ -59,7 +60,9 @@ if (values.waltz) {
   score.timeline.meterChanges[0].numerator = 3;
   source = Buffer.from(JSON.stringify(score));
 }
-const request = {id: "review-local", key: "C", startTick: 0, ending: "dominant",
+const harmonicMinor = values["harmonic-minor"];
+const request = {id: "review-local", key: harmonicMinor ? "A" : "C", startTick: 0, ending: "dominant",
+  ...(harmonicMinor ? {mode: "harmonic-minor"} : {}),
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)})};
 const limit = 65536;
 const candidate = await generateHarmony(source, request, limit, provider);
@@ -67,7 +70,9 @@ const reviewed = await materializeHarmonyCandidate(source, request, candidate, l
 const score = JSON.parse(new TextDecoder().decode(reviewed.output.copyBytes()));
 console.log(JSON.stringify({
   engine: candidate.provider.engineId,
-  ...(request.seed === undefined ? {} : {seed: request.seed, engineVersion: candidate.provider.engineVersion}),
+  ...(request.seed === undefined ? {} : {seed: request.seed}),
+  ...(harmonicMinor ? {mode: request.mode} : {}),
+  ...(request.seed !== undefined || harmonicMinor ? {engineVersion: candidate.provider.engineVersion} : {}),
   scoreSha256: (await reviewed.output.identify()).sha256,
   chords: score.harmony.chords.map(({label, start}) => ({label, start})),
 }));

@@ -112,6 +112,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 この例のメッセージ版1は、ローカル連携例で使います。各ストリームは4 KiB、待ち時間は3秒に制限します。結果は既存のHarmony検証に通し、別のCoreを作ります。Windowsでは両ホストがSource Tick 0・3840・7680・11520にC・F・Dm・Gを生成し、Coreの全バイトが一致しました。返信IDの相違、終止先の不一致、出力超過、タイムアウトは両方で拒否しました。
 
+両ホストの実行例に `--harmonic-minor --waltz --seed 9` を付けられます。ワーカーは和声的短音階と小節長2880 Tickを受け取り、第7度を含む4つの度数をエンジン版3として返します。両ホストはSource Tick 0・2880・5760・8640にAm・Bdim・G♯dim・Eを保存し、CoreのSHA-256が一致します。
+
 既存のProvider契約を再利用する小規模な工程です。CoreとGeneration Exchangeのスキーマは現行のまま利用できます。ジョブの受付や取消はGeneration Exchangeで扱います。外部モデルとの接続には、別途スコープ、承認、処理中の状態管理が必要です。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
 どちらのホストにも `--seed 9` を付けると、シードをワーカーに渡せます。このワーカーのシード付きレシピはC・Dm・F・Gを返します。両ホストがシード、エンジン版、コードの位置、Coreのハッシュを表示します。JSONにシードが入るのは指定した場合です。

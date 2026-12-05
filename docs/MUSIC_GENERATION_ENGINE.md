@@ -104,6 +104,8 @@ python examples/sdk/test_local_harmony_provider.py
 
 The example’s version 1 message is specific to this adapter. The host limits the exchange to 4 KiB per stream and 3 seconds. On success it passes the degrees to the existing Harmony candidate verifier and then prepares a separate Core. Both Windows hosts produced C, F, Dm and G at Source Ticks 0, 3840, 7680 and 11520, and the resulting Core bytes matched. The same tests covered an incorrect reply ID, an incompatible final chord, oversized output and timeout.
 
+Pass `--harmonic-minor --waltz --seed 9` to either host. The worker receives the harmonic-minor mode and a 2880-Tick bar. It returns four degrees including degree seven and reports engine version 3. Both hosts save Am, Bdim, G♯dim and E at Source Ticks 0, 2880, 5760 and 8640, with the same Core SHA-256.
+
 This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
 Add `--seed 9` to either host command to send a seed to the worker. The example worker's own seeded recipe returns C–Dm–F–G. Both hosts report the selected seed, engine version, chord positions and Core hash. The new field appears in the JSON request only when it was supplied.

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスのProviderで和声的短音階を生成する
+
+developのde211496から、両言語のローカルProvider例に `--harmonic-minor` を追加した。Windowsでプロセス間試験5件が通過。3/4とシード9を渡すと、エンジン版3の第7度を含む応答からAm・Bdim・G♯dim・Eを保存し、CoreのSHA-256が一致した。従来の既定出力、相関ID、サイズ上限、タイムアウトの試験も通過。正式リリースは保留。 [ローカルProviderの説明](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)
+
+次は独立DSPに戻り、発音中のノートの周波数をサンプル位置で変える操作を検証する。
+
 ## 4小節の編曲でGとG♯を聞き比べる
 
 developのc19dc140から、両方の作曲例に和声的短音階を追加した。Windowsで相互試験6件が通過。各モードで両SDKのCoreが全バイト一致し、Validatorの診断は0件。第3小節のEmがEになり、リードの2音目がMIDI 67から68へ移った。ベースとドラムは同一。独立DSPで48 kHzのWAVを257・4096フレームの処理単位で比較して一致を確認した。2つのモード間の出力差はフレーム180002〜205712の範囲内だった。正式リリースは保留。 [4小節の作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)
