@@ -4,7 +4,7 @@
 
 ## AUv3の1ブロックに時刻指定の2点を渡す
 
-developのaee09379から、同じパラメーターの2点を1回のレンダーで実行できるよう試験を拡張した。OSTFPのSource Tick 8は48 kHzで187.5サンプル、丸めた位置は188。Source Tick 16は375で、ゲインは75%から25%、50%の順に変わる。Windowsの模擬試験では逆順、同一位置、上限超過の提案を拒否した。実際のPCMはmacOSで照合する。
+developの6d782465をmacOSのジョブ145816567105で検証した。OSTFPのSource Tick 8を48 kHzのサンプル188、Source Tick 16を375へ変換し、TypeScript SDKの1つの提案で2点を渡した。512サンプルすべてが75%・25%・50%の期待波形と一致し、次のブロックは50%、もう片方は75%を維持した。逆順、同じ位置、上限超過、範囲外の点は拒否された。次は最後のゲインをパラメーターツリーから読み戻し、次のブロックの提案に使う。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565610749/job/145816567105)
 
 ## TypeScript SDKの時刻指定提案をAUv3に渡す
 
