@@ -58,7 +58,9 @@ The workflow client can pass the compressed artifact to the independent local in
 
 The standalone C++ library also applies zero-lookahead sample-peak limiting to interleaved or planar Float32 buffers. Its shared gain and release carry across valid blocks. Windows native and installed-consumer tests cover the sample ceiling, different block layouts, reset and rejected blocks. [Standalone limiter and settings](../sdk/portable-dsp/README.md#sample-peak-limiter)
 
-The optional C ABI exposes the independent limiter for interleaved buffers. An installed C consumer checks creation, block validation, release and reset. Windows DLL verification found the four new exports and preserved all prior ABI version 1 exports. [Limiter through C](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+The standalone C++ library supports positive lookahead with a caller-supplied memory budget and bounded end-of-stream draining. Windows tests cover the delayed prefix, the tail, block partitions, invalid inputs and reset. Plugin latency reporting is unverified. [Lookahead example](../sdk/portable-dsp/README.md#standalone-limiter-lookahead)
+
+The optional C ABI exposes the independent zero-lookahead limiter for interleaved buffers. An installed C consumer checks creation, block validation, release and reset. Windows DLL verification found the four new exports and preserved all prior ABI version 1 exports. [Limiter through C](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
 
 The standalone Python example uses the same installed library via ctypes. Windows tests check release across successive buffers, reset, late numerical errors, and an older version-1 library without the limiter functions. [Python limiter example](../sdk/portable-dsp/README.md#python-sample-peak-limiter)
 

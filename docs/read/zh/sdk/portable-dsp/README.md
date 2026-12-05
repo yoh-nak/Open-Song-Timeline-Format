@@ -809,6 +809,23 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 从链接到已安装库的示例构建中运行 `portable_dsp_stereo_limiter`。上限为 0 dBFS、释放为两帧时，(2, −4) 变为 (0.5, −1)，随后 (0.25, −0.5) 约变为 (0.136276, −0.272551)。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
 
+<a name="standalone-limiter-lookahead"></a>
+
+### 使用前瞻限制采样峰值
+
+初始化时调用 `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)`。前瞻范围为 1 到 16,777,216 帧，字节预算覆盖延迟样本和峰值队列。处理器根据输出帧及其前瞻窗口的峰值，为所有声道应用同一增益。每个块输出的帧数与输入相同，输出开头有 `latency_frames()` 帧静音。
+
+输入结束后，用足以容纳指定帧数和所有声道的交错缓冲区调用 `drain(interleaved, capacity_frames, written)`，直到写入零帧。如果处理过输入，排出的总帧数等于延迟帧数。去掉开头的静音即可恢复输入时长。开始新的音频流前调用 `reset()`。处理和排出均不分配内存。前瞻 API 可在 C++ 中使用。
+
+在使用已安装库构建的示例中运行 `portable_dsp_stereo_limiter --lookahead`。前瞻两帧时，立体声输出如下。
+
+```text
+process  (0, 0)  (0, 0)  (0.125, 0.0625)
+drain    (0.125, -0.0625)  (1, 0.5)
+```
+
+[示例源码](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

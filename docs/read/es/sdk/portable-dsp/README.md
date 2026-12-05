@@ -809,6 +809,23 @@ Configura `ceiling_db` entre −120 y 0 dBFS y `release_frames` entre 0 y 16 777
 
 Ejecuta `portable_dsp_stereo_limiter` desde la compilación de ejemplo que usa la biblioteca instalada. Con un techo de 0 dBFS y dos fotogramas de recuperación, (2, −4) pasa a (0.5, −1). El siguiente par (0.25, −0.5) pasa aproximadamente a (0.136276, −0.272551). [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [Encabezado público](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
 
+<a name="standalone-limiter-lookahead"></a>
+
+### Limitar picos de muestra con anticipación
+
+Durante la preparación, llama a `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)`. La anticipación abarca de 1 a 16 777 216 cuadros. El presupuesto en bytes cubre las muestras retenidas y la cola de picos. El procesador aplica a todos los canales una ganancia basada en el cuadro de salida y en los siguientes. Cada bloque devuelve tantos cuadros como recibe. La salida comienza con `latency_frames()` cuadros silenciosos.
+
+Al terminar la entrada, llama a `drain(interleaved, capacity_frames, written)` hasta que escriba cero cuadros. El búfer debe cubrir la capacidad indicada y todos los canales. Si hubo entrada, se recupera un total de cuadros igual a la latencia. Al quitar el silencio inicial se conserva la duración de entrada. Llama a `reset()` antes de abrir otro flujo. El procesamiento y el vaciado no asignan memoria. La API con anticipación está disponible en C++.
+
+Ejecuta `portable_dsp_stereo_limiter --lookahead` en el ejemplo compilado con la biblioteca instalada. Con dos cuadros de anticipación, la salida estéreo es la siguiente.
+
+```text
+process  (0, 0)  (0, 0)  (0.125, 0.0625)
+drain    (0.125, -0.0625)  (1, 0.5)
+```
+
+[Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

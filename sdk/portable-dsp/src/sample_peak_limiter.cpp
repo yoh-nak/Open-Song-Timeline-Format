@@ -6,17 +6,90 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 namespace portable_dsp {
+namespace {
+
+bool valid_settings(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept {
+    constexpr auto maximum_samples = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(float);
+    return std::isfinite(spec.sample_rate_hz) && spec.sample_rate_hz > 0 &&
+        spec.channels != 0 && spec.max_block_frames != 0 && spec.max_block_frames <= maximum_samples / spec.channels &&
+        settings.ceiling_db >= -120 && settings.ceiling_db <= 0 && settings.release_frames <= 16777216;
+}
+
+struct TailBlock {
+    float* output;
+    std::size_t channels;
+
+    float input(std::size_t, std::size_t) const noexcept { return 0; }
+    float& sample(std::size_t frame, std::size_t channel) const noexcept {
+        return output[frame * channels + channel];
+    }
+};
+
+}  // namespace
+
+SamplePeakLimiter::SamplePeakLimiter(SamplePeakLimiter&& other) noexcept {
+    swap(other);
+}
+
+SamplePeakLimiter& SamplePeakLimiter::operator=(SamplePeakLimiter other) noexcept {
+    swap(other);
+    return *this;
+}
+
+void SamplePeakLimiter::swap(SamplePeakLimiter& other) noexcept {
+    std::swap(channels_, other.channels_);
+    std::swap(max_block_frames_, other.max_block_frames_);
+    std::swap(ceiling_, other.ceiling_);
+    std::swap(output_ceiling_, other.output_ceiling_);
+    std::swap(release_, other.release_);
+    std::swap(gain_, other.gain_);
+    std::swap(lookahead_, other.lookahead_);
+    delay_.swap(other.delay_);
+    peaks_.swap(other.peaks_);
+    std::swap(delay_cursor_, other.delay_cursor_);
+    std::swap(peak_head_, other.peak_head_);
+    std::swap(peak_count_, other.peak_count_);
+    std::swap(position_, other.position_);
+    std::swap(tail_remaining_, other.tail_remaining_);
+    std::swap(draining_, other.draining_);
+}
 
 bool SamplePeakLimiter::prepare(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept {
-    constexpr auto maximum_samples = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(float);
-    if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
-        spec.channels == 0 || spec.max_block_frames == 0 ||
-        spec.max_block_frames > maximum_samples / spec.channels ||
-        !(settings.ceiling_db >= -120 && settings.ceiling_db <= 0) || settings.release_frames > 16777216) {
+    if (!valid_settings(spec, settings)) {
         return false;
     }
+    lookahead_ = 0;
+    std::vector<float>().swap(delay_);
+    std::vector<Peak>().swap(peaks_);
+    configure(spec, settings);
+    return true;
+}
+
+bool SamplePeakLimiter::prepare_lookahead(ProcessSpec spec, SamplePeakLimiterSettings settings,
+                                         std::size_t lookahead_frames, std::size_t max_history_bytes) {
+    if (!valid_settings(spec, settings) || lookahead_frames == 0 || lookahead_frames > 16777216 ||
+        lookahead_frames > delay_.max_size() / spec.channels || lookahead_frames + 1 > peaks_.max_size() ||
+        lookahead_frames > max_history_bytes / sizeof(float) / spec.channels) {
+        return false;
+    }
+    const auto sample_count = lookahead_frames * spec.channels;
+    const auto delay_bytes = sample_count * sizeof(float);
+    if (lookahead_frames + 1 > (max_history_bytes - delay_bytes) / sizeof(Peak)) {
+        return false;
+    }
+    std::vector<float> delay(sample_count);
+    std::vector<Peak> peaks(lookahead_frames + 1);
+    delay_.swap(delay);
+    peaks_.swap(peaks);
+    lookahead_ = lookahead_frames;
+    configure(spec, settings);
+    return true;
+}
+
+void SamplePeakLimiter::configure(ProcessSpec spec, SamplePeakLimiterSettings settings) noexcept {
     channels_ = spec.channels;
     max_block_frames_ = spec.max_block_frames;
     ceiling_ = std::pow(10.0, settings.ceiling_db / 20.0);
@@ -26,15 +99,21 @@ bool SamplePeakLimiter::prepare(ProcessSpec spec, SamplePeakLimiterSettings sett
     }
     release_ = settings.release_frames == 0 ? 0.0 : std::exp(-1.0 / static_cast<double>(settings.release_frames));
     reset();
-    return true;
 }
 
 void SamplePeakLimiter::reset() noexcept {
     gain_ = 1.0;
+    std::fill(delay_.begin(), delay_.end(), 0.0F);
+    delay_cursor_ = 0;
+    peak_head_ = 0;
+    peak_count_ = 0;
+    position_ = 0;
+    tail_remaining_ = 0;
+    draining_ = false;
 }
 
 bool SamplePeakLimiter::process(float* interleaved, std::size_t frames) noexcept {
-    if (channels_ == 0 || frames > max_block_frames_ || (interleaved == nullptr && frames != 0)) {
+    if (channels_ == 0 || (draining_ && frames != 0) || frames > max_block_frames_ || (interleaved == nullptr && frames != 0)) {
         return false;
     }
     return process_block(detail::InterleavedBlock{interleaved, channels_}, frames);
@@ -47,10 +126,24 @@ bool SamplePeakLimiter::process_planar(float* const* buffers, std::size_t frames
 bool SamplePeakLimiter::process_planar(const float* const* inputs, float* const* outputs,
                                        std::size_t frames, std::size_t channels) noexcept {
     const detail::PlanarBlock block{inputs, outputs, channels};
-    if (channels_ == 0 || frames > max_block_frames_ || channels != channels_ || !block.valid_routes(frames)) {
+    if (channels_ == 0 || (draining_ && frames != 0) || frames > max_block_frames_ ||
+        channels != channels_ || !block.valid_routes(frames)) {
         return false;
     }
     return process_block(block, frames);
+}
+
+bool SamplePeakLimiter::drain(float* interleaved, std::size_t capacity_frames, std::size_t& written) noexcept {
+    if (channels_ == 0 || capacity_frames > max_block_frames_ || (interleaved == nullptr && capacity_frames != 0)) {
+        return false;
+    }
+    written = std::min(tail_remaining_, capacity_frames);
+    if (written != 0) {
+        write_block(TailBlock{interleaved, channels_}, written);
+        tail_remaining_ -= written;
+        draining_ = true;
+    }
+    return true;
 }
 
 template <typename Block>
@@ -63,19 +156,53 @@ bool SamplePeakLimiter::process_block(Block block, std::size_t frames) noexcept 
             }
         }
     }
+    write_block(block, frames);
+    if (frames != 0) {
+        tail_remaining_ = lookahead_;
+    }
+    return true;
+}
+
+double SamplePeakLimiter::window_peak(double peak) noexcept {
+    const auto capacity = peaks_.size();
+    // The frame reusing this position is the next input after the entire window.
+    if (peak_count_ != 0 && peaks_[peak_head_].position == position_) {
+        peak_head_ = (peak_head_ + 1) % capacity;
+        --peak_count_;
+    }
+    while (peak_count_ != 0 && peaks_[(peak_head_ + peak_count_ - 1) % capacity].amplitude <= peak) {
+        --peak_count_;
+    }
+    peaks_[(peak_head_ + peak_count_) % capacity] = {peak, position_};
+    ++peak_count_;
+    position_ = (position_ + 1) % capacity;
+    return peaks_[peak_head_].amplitude;
+}
+
+template <typename Block>
+void SamplePeakLimiter::write_block(Block block, std::size_t frames) noexcept {
     for (std::size_t frame = 0; frame < frames; ++frame) {
         double peak = 0.0;
         for (std::size_t channel = 0; channel < channels_; ++channel) {
             peak = std::max(peak, std::abs(static_cast<double>(block.input(frame, channel))));
         }
+        if (lookahead_ != 0) {
+            peak = window_peak(peak);
+        }
         const double target = peak > ceiling_ ? ceiling_ / peak : 1.0;
         gain_ = std::min(target, 1.0 + (gain_ - 1.0) * release_);
         for (std::size_t channel = 0; channel < channels_; ++channel) {
-            const auto sample = static_cast<float>(block.input(frame, channel) * gain_);
+            float input = block.input(frame, channel);
+            if (lookahead_ != 0) {
+                std::swap(input, delay_[delay_cursor_ * channels_ + channel]);
+            }
+            const auto sample = static_cast<float>(input * gain_);
             block.sample(frame, channel) = std::clamp(sample, -output_ceiling_, output_ceiling_);
         }
+        if (lookahead_ != 0) {
+            delay_cursor_ = (delay_cursor_ + 1) % lookahead_;
+        }
     }
-    return true;
 }
 
 }  // namespace portable_dsp

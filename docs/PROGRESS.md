@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Portable DSPで先読みリミッターを使う
+
+developの7a5bb6ceから、C++リミッターに明示的な遅延、準備時の履歴メモリ上限、入力終了後に残った音を取り出すAPIを加えた。Windows Clang 23.1.6でライブラリのCTest 10件とインストール済みライブラリの利用側CTest 4件が通過した。ステレオ実行例では遅延と排出が各2フレームで一致した。分割処理、短い入力、無効な入力からの再試行、既存のゼロ先読みも確認した。 [4言語の説明と実行例](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)
+
+プラグインホストでの遅延通知とリアルタイム性能は未検証。次はC ABIに先読みの作成・遅延取得・排出を追加し、インストール先だけを使うCの利用例で確認する。正式リリースは保留。
+
 ## 既存クリップに1小節のメロディーを作る
 
 developの171369baから、TypeScript／JavaScriptとPythonに1小節分のメロディーを生成・照合するAPIを追加した。例は指定コードからMIDI 60・64・67・64を作り、クリップ内の位置へ書き込む。両SDKの出力Coreは1,401バイトで完全一致し、Validatorは診断0件。別のProvider、保護範囲、古い原本、音高の改変、別クリップの重なるノート、後方のトラック・クリップ、未指定ベロシティーの省略を確認した。WindowsのJavaScript 103件とPython 90件、最終修正後の対象試験は両言語で各8件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)

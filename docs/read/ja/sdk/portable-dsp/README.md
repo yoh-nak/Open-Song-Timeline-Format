@@ -809,6 +809,23 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 インストール済みライブラリを使うビルドで `portable_dsp_stereo_limiter` を実行できます。上限0 dBFS、リリース2フレームの場合、(2, −4) は (0.5, −1) になります。続く (0.25, −0.5) はリリースの途中なので約 (0.136276, −0.272551) になります。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/sample_peak_limiter.hpp)
 
+<a name="standalone-limiter-lookahead"></a>
+
+### 先読みでサンプルピークを抑える
+
+初期設定で `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)` を呼びます。先読みは1〜16,777,216フレームで、保存するサンプルとピークのキューに使えるバイト数を指定します。出力するフレームから先読み区間の末尾までのピークを使って、全チャンネル共通のゲインを決めます。各ブロックの入出力フレーム数は同じで、ストリームの冒頭に `latency_frames()` フレーム分の無音が入ります。
+
+入力が終わったら、容量とチャンネル数に合ったインターリーブバッファで `drain(interleaved, capacity_frames, written)` を呼び、書き込みが0フレームになるまで残りの音を取り出します。入力が1フレーム以上なら、取り出す合計は遅延と同じフレーム数です。冒頭の無音を除くと入力と同じ長さになります。次の入力を処理する前に `reset()` を呼びます。処理と排出ではメモリを確保しません。先読みAPIはC++で利用できます。
+
+インストール済みライブラリを使った実行例で `portable_dsp_stereo_limiter --lookahead` を実行します。2フレーム先読みした場合のステレオ出力は次のとおりです。
+
+```text
+process  (0, 0)  (0, 0)  (0.125, 0.0625)
+drain    (0.125, -0.0625)  (1, 0.5)
+```
+
+[実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/limit_stereo.cpp)
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

@@ -775,6 +775,23 @@ Set `ceiling_db` between −120 and 0 dBFS and `release_frames` between 0 and 16
 
 Run `portable_dsp_stereo_limiter` from the installed-library example build. At 0 dBFS with a two-frame release, (2, −4) becomes (0.5, −1). The next pair (0.25, −0.5) becomes approximately (0.136276, −0.272551) as the gain recovers. [Example source](examples/standalone/limit_stereo.cpp) · [Public header](include/portable_dsp/sample_peak_limiter.hpp)
 
+<a name="standalone-limiter-lookahead"></a>
+
+### Limit sample peaks with lookahead
+
+Call `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)` from setup. The frame count is positive and bounded at 16,777,216. The byte budget covers delayed samples and the peak queue. The processor chooses one gain for all channels from the frame being emitted and its future window. Each processed block returns the same number of frames it receives, with `latency_frames()` initial silent frames.
+
+At the end of input, call `drain(interleaved, capacity_frames, written)` until it writes zero frames. Use buffers sized for the requested capacity and channel count. After a nonempty input, the drain returns a total of one latency window. The caller can discard the initial latency to recover the original duration. Call `reset()` before starting a new stream. Processing and draining allocate no memory. The lookahead API is available in C++.
+
+Run `portable_dsp_stereo_limiter --lookahead` from the installed example build. For a two-frame lookahead, the six samples from `process` and four samples from `drain` represent these stereo frames.
+
+```text
+process  (0, 0)  (0, 0)  (0.125, 0.0625)
+drain    (0.125, -0.0625)  (1, 0.5)
+```
+
+[Example source](examples/standalone/limit_stereo.cpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

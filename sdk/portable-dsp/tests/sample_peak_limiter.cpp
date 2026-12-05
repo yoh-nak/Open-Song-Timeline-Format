@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <utility>
 
 namespace {
 
@@ -74,10 +75,87 @@ bool check_ceiling_and_rejected_blocks() {
            immediate == std::array<float, 4>{0.5F, -1, 0.25F, -0.5F};
 }
 
+bool check_lookahead_and_drain() {
+    constexpr portable_dsp::ProcessSpec spec{48000, 4, 2};
+    portable_dsp::SamplePeakLimiter limiter;
+    std::array<float, 8> frames{0.5F, 0.25F, 0.5F, -0.25F, 4, 2, 0.25F, -0.5F};
+    const auto input = frames;
+    const std::array<float, 8> prefix{0, 0, 0, 0, 0.125F, 0.0625F, 0.125F, -0.0625F};
+    if (!limiter.prepare_lookahead(spec, {0, 0}, 2, 256) || limiter.latency_frames() != 2 ||
+        limiter.prepare_lookahead(spec, {0, 0}, 3, 1) || limiter.latency_frames() != 2 ||
+        !limiter.process(frames.data(), 4) || frames != prefix) {
+        return false;
+    }
+    std::array<float, 4> tail{9, 9, 9, 9};
+    std::size_t written = 100;
+    if (limiter.drain(nullptr, 1, written) || written != 100 ||
+        !limiter.drain(tail.data(), 1, written) || written != 1 ||
+        tail != std::array<float, 4>{1, 0.5F, 9, 9} ||
+        limiter.process(frames.data(), 1) || frames != prefix ||
+        !limiter.drain(tail.data() + 2, 1, written) || written != 1 ||
+        tail != std::array<float, 4>{1, 0.5F, 0.25F, -0.5F} ||
+        !limiter.drain(tail.data(), 1, written) || written != 0) {
+        return false;
+    }
+
+    limiter.reset();
+    frames = input;
+    const float left[]{input[2], input[4], input[6]};
+    const float right[]{input[3], input[5], input[7]};
+    const float* sources[]{left, right};
+    float left_output[]{0, 0, 0};
+    float right_output[]{0, 0, 0};
+    float* outputs[]{left_output, right_output};
+    std::array<float, 4> invalid{8, -16, 0, std::numeric_limits<float>::infinity()};
+    const auto unchanged = invalid;
+    if (!limiter.process(frames.data(), 1) || frames[0] != 0 || frames[1] != 0 ||
+        limiter.process(invalid.data(), 2) || invalid != unchanged ||
+        !limiter.process_planar(sources, outputs, 3, 2) ||
+        !limiter.drain(tail.data(), 2, written) || written != 2 ||
+        tail != std::array<float, 4>{1, 0.5F, 0.25F, -0.5F}) {
+        return false;
+    }
+    for (std::size_t i = 0; i < 3; ++i) {
+        if (left_output[i] != prefix[2 + i * 2] || right_output[i] != prefix[3 + i * 2]) {
+            return false;
+        }
+    }
+    return limiter.prepare(spec, {0, 0}) && limiter.latency_frames() == 0;
+}
+
+bool check_short_lookahead_stream() {
+    portable_dsp::SamplePeakLimiter limiter;
+    std::size_t written = 0;
+    std::array<float, 3> tail{9, 9, 9};
+    float frame = -2;
+    return limiter.prepare_lookahead({48000, 3, 1}, {0, 0}, 3, 256) &&
+           limiter.drain(tail.data(), 3, written) && written == 0 &&
+           limiter.process(&frame, 1) && frame == 0 &&
+           limiter.drain(tail.data(), 3, written) && written == 3 &&
+           tail == std::array<float, 3>{0, 0, -1};
+}
+
+bool check_copy_and_move() {
+    portable_dsp::SamplePeakLimiter original;
+    float first = 2;
+    if (!original.prepare_lookahead({48000, 1, 1}, {0, 0}, 1, 128) ||
+        !original.process(&first, 1) || first != 0) {
+        return false;
+    }
+    portable_dsp::SamplePeakLimiter copy;
+    copy = original;
+    auto moved = std::move(original);
+    float outputs[]{0, 0};
+    std::size_t written = 0;
+    return !original.process(nullptr, 0) && moved.drain(outputs, 1, written) && written == 1 &&
+           copy.drain(outputs + 1, 1, written) && written == 1 && outputs[0] == 1 && outputs[1] == 1;
+}
+
 }  // namespace
 
 int main() {
-    if (!check_linked_release_and_layouts() || !check_ceiling_and_rejected_blocks()) {
+    if (!check_linked_release_and_layouts() || !check_ceiling_and_rejected_blocks() ||
+        !check_lookahead_and_drain() || !check_short_lookahead_stream() || !check_copy_and_move()) {
         std::fputs("Sample peak limiter verification failed.\n", stderr);
         return 1;
     }

@@ -22,6 +22,7 @@ enable_testing()
 add_test(NAME portable_dsp_standalone COMMAND portable_dsp_example)
 add_test(NAME portable_dsp_stereo_compressor COMMAND portable_dsp_stereo_compressor)
 add_test(NAME portable_dsp_stereo_limiter COMMAND portable_dsp_stereo_limiter)
+add_test(NAME portable_dsp_stereo_lookahead COMMAND portable_dsp_stereo_limiter --lookahead)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME portable_dsp_wav_gain
