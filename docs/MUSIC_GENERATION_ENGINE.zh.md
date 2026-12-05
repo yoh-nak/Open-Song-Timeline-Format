@@ -88,6 +88,29 @@ python examples/sdk/test_local_harmony_provider.py
 
 这个小型适配器复用 Provider 契约。Core 和 Generation Exchange 模式沿用现有定义。Generation Exchange 管理作业提交和取消。连接外部模型还需要管理范围、授权和作业生命周期。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+<a name="audition-generated-harmony"></a>
+
+## 用 Portable DSP 试听生成的和弦
+
+应用从已审阅的 Core 读取和弦根音及半音间隔，选择用于试听的音高。示例使用恒定速度与 PPQ，把 Source Tick 换算为整数采样帧。Portable DSP 接收音符程序并渲染三个声部，输出 WAV。
+
+```mermaid
+flowchart LR
+    Harmony["Harmony Provider"] --> Core["已审阅的 Core · harmony.chords"]
+    Core --> App["试听应用 · Source Tick → 采样帧"]
+    App --> Program["JSON · note-on / note-off"]
+    Program --> DSP["独立 Portable DSP · 3 声部"]
+    DSP --> WAV["PCM16 WAV"]
+```
+
+```sh
+python examples/sdk/preview-generated-harmony.py cadence.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+```
+
+Windows 测试采用 120 BPM、PPQ 960 和 48 kHz。C、F、G、C 分别从第 0、96,000、192,000、288,000 帧开始，各留出 2,400 帧用于释放。使用 257 帧和 4,096 帧的处理块生成的八秒立体声 WAV 逐字节一致。
+
 <a name="first-melody-generator"></a>
 
 ## 首个旋律生成器提案

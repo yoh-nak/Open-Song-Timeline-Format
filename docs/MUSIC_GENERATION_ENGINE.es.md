@@ -88,6 +88,29 @@ El mensaje de versión 1 pertenece a este ejemplo de adaptador. La aplicación l
 
 Este pequeño adaptador reutiliza el contrato de proveedores. Conserva los esquemas de Core y Generation Exchange. Generation Exchange gestiona el ciclo de vida de los trabajos y sus cancelaciones. Una conexión con modelos externos requiere gestionar alcance, autorización y ciclo de vida. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+<a name="audition-generated-harmony"></a>
+
+## Escuchar los acordes generados en Portable DSP
+
+La aplicación lee las raíces y los intervalos en semitonos del Core revisado y elige un voicing sencillo de escucha. Convierte Source Tick a cuadros enteros con el tempo constante y el PPQ del ejemplo. Portable DSP recibe los eventos y renderiza tres voces en el WAV.
+
+```mermaid
+flowchart LR
+    Harmony["Harmony Provider"] --> Core["Core revisado · harmony.chords"]
+    Core --> App["Aplicación de escucha · Source Tick → cuadro"]
+    App --> Program["JSON · note-on / note-off"]
+    Program --> DSP["Portable DSP independiente · 3 voces"]
+    DSP --> WAV["PCM16 WAV"]
+```
+
+```sh
+python examples/sdk/preview-generated-harmony.py cadence.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+```
+
+La prueba en Windows usó 120 BPM, PPQ 960 y 48 kHz. C, F, G y C empiezan en los cuadros 0, 96 000, 192 000 y 288 000. Cada acorde reserva 2 400 cuadros para la liberación. El WAV estéreo de ocho segundos coincidió byte a byte con bloques de 257 y 4 096 cuadros.
+
 <a name="first-melody-generator"></a>
 
 ## Primera propuesta del generador de melodías

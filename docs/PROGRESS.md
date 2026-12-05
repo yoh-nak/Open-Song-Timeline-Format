@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成したコード進行を独立DSPで試聴する
+
+developの4dab0eecから、Music Generation Engineで採用したCoreのC・F・G・Cを、アプリ側で試聴用のノートオン・ノートオフ24件にした。120 BPM、PPQ 960、48 kHzの実行例でコード開始位置をサンプルフレームへ正確に換算し、コード末尾の無音を照合した。Windowsで3ボイスの独立DSPが作ったステレオWAVは384,000フレーム、1,536,044バイトで、処理単位257と4,096で完全に一致。変速のある曲と実DAWでの再生は検証範囲外。正式リリースは保留。 [4言語の再生経路と試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)
+
+次は用意した複数ボイスを既存の単音CLAPプレビューと別のモジュールとしてホストへ接続する範囲を検討する。
+
 ## ローカルMCPから複数ボイスで和音を鳴らす
 
 developの97e8bc12から、音源のツール一覧に `portable_dsp_wav_sine_voice_pool` を追加した。Windowsの現行DLLで1秒の和音を作り、直接コマンドとのバイト一致と入出力スキーマを確認した。同時発音数・メモリ不足をエラーにし、上書きの拒否も照合。単音までのDLLと音源のないDLLではこのツールを表示しない。正式リリースは保留。 [MCPの項目と実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)

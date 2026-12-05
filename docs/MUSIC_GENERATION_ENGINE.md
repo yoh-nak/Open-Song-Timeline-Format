@@ -94,6 +94,29 @@ The example’s version 1 message is specific to this adapter. The host limits t
 
 This example reuses the existing Provider contract. No Core or Generation Exchange schema change is needed. Generation Exchange continues to manage submitted jobs and cancellation. A reusable binding for external model APIs would need explicit scope, authorization and lifecycle handling. The local example is a small adapter milestone. [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+<a name="audition-generated-harmony"></a>
+
+## Audition generated chords through Portable DSP
+
+The application reads the reviewed Core chords and chooses a simple audition voicing from each written root and semitone interval list. It maps Source Ticks to integer sample frames using the fixture’s constant tempo and PPQ. The note program holds only events for playback. Portable DSP receives that program and renders three voices to WAV.
+
+```mermaid
+flowchart LR
+    Harmony["Harmony Provider"] --> Core["Reviewed Core · harmony.chords"]
+    Core --> App["Audition app · Source Tick → sample frame"]
+    App --> Program["JSON · note-on / note-off"]
+    Program --> DSP["Independent Portable DSP · 3 voices"]
+    DSP --> WAV["PCM16 WAV"]
+```
+
+```sh
+python examples/sdk/preview-generated-harmony.py cadence.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+```
+
+The Windows run used 120 BPM, PPQ 960 and 48 kHz. C, F, G and C start at frames 0, 96000, 192000 and 288000. Each chord leaves 2400 frames for release. The eight-second stereo WAV matched byte for byte at processing blocks of 257 and 4096 frames.
+
 <a name="first-melody-generator"></a>
 
 ## First Melody Generator proposal

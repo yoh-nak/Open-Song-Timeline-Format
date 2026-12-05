@@ -102,6 +102,29 @@ python examples/sdk/test_local_harmony_provider.py
 
 既存のProvider契約を再利用する小規模な工程です。CoreとGeneration Exchangeのスキーマは現行のまま利用できます。ジョブの受付や取消はGeneration Exchangeで扱います。外部モデルとの接続には、別途スコープ、承認、処理中の状態管理が必要です。 [JavaScript host](../examples/sdk/local-harmony-provider.mjs) · [Python host](../examples/sdk/local-harmony-provider.py) · [Worker](../examples/sdk/local-harmony-worker.py)
 
+<a name="audition-generated-harmony"></a>
+
+## 生成したコード進行をPortable DSPで試聴する
+
+アプリが候補を採用したCoreからコードのルートと半音間隔を読み、試聴用の音高を割り当てます。サンプル曲の一定テンポとPPQを使って、Source Tickを整数のサンプル位置に変換します。Portable DSPは受け取った発音リストから3ボイスのWAVを作ります。
+
+```mermaid
+flowchart LR
+    Harmony["Harmony Provider"] --> Core["採用後のCore · harmony.chords"]
+    Core --> App["試聴アプリ · Source Tick → サンプルフレーム"]
+    App --> Program["JSON · note-on / note-off"]
+    Program --> DSP["独立Portable DSP · 3ボイス"]
+    DSP --> WAV["PCM16 WAV"]
+```
+
+```sh
+python examples/sdk/preview-generated-harmony.py cadence.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so cadence.json cadence.wav --voice-pool 3 4096
+```
+
+Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレーム0・96,000・192,000・288,000に始まりました。各コードの終わりには2,400フレームのリリースを確保しています。8秒のステレオWAVは処理単位を257と4,096に変えても全バイトが一致しました。
+
 <a name="first-melody-generator"></a>
 
 ## Melody Generatorの最初の設計案
