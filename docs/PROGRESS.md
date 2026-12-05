@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## カタログ更新後の古いゲイン編集案を止める
+
+developのec01949eから、VST3・CLAPの試験用アダプターで、プレビュー後とホスト検証後のカタログ更新を再現した。古い改訂はcatalog-changed、許可済みカタログから消えたIDはdeniedを返した。どちらも実機の状態・プロジェクトの改訂・Undoを維持し、同じ要求IDで新しい案を適用してUndoできた。実機音声、OSTFP、SQLiteとProject Syncの8工程が通過。次は適用後にカタログが変わった場合、古いUndoと新しい編集を照合する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 意味IDが同じ複数デバイスから操作先を選ぶ
 
 developの670dafc6から、VST3とCLAPの両方で同じ意味IDのゲインが見つかると、対象を指定するまで参照クライアントが編集案を作らないことを確認した。両デバイスの状態バイト列とプロジェクト改訂1を保持。読取専用と、対象デバイスへの権限がない接続からも提案は作らなかった。対象指定後の実機編集、Undo、OSTFP、SQLite、Project Syncの既存試験が通過した。次は対象選択後にカタログ改訂が変わった場合の再照会と拒否を検証する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

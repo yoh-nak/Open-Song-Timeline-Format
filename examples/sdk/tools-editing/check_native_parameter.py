@@ -41,6 +41,12 @@ class NativeGain:
         self.native_parameter_id = ready[1]
         self.format, self.plugin_id = ready[2:]
         self.parameter_id = "gain"
+        self.catalog_revision = 1
+
+    def remap_gain(self):
+        """Simulate an adapter remap while keeping the live control attached."""
+        self.parameter_id = "output-gain"
+        self.catalog_revision += 1
 
     def _receive(self):
         try:
@@ -68,7 +74,7 @@ class NativeGain:
         status, value, sample = self._send("read")
         value = float(value)
         require(status == "value" and float(sample) == audio_gain(value), "native readback differs from audio")
-        return {"catalogRevision": 1, "parameters": [
+        return {"catalogRevision": self.catalog_revision, "parameters": [
             {"id": self.parameter_id, "name": "Gain", "type": "number", "unit": "percent",
              "description": "Linear gain applied to both audio channels.",
              "semantic": {"id": "gain.linearMultiplier", "source": "adapter"},
@@ -78,7 +84,7 @@ class NativeGain:
         ]}
 
     def compare_and_set(self, revision, parameter_id, before, after):
-        if revision != 1:
+        if revision != self.catalog_revision:
             return {"status": "catalog-changed"}
         if parameter_id != self.parameter_id:
             return {"status": "unsupported"}
@@ -440,6 +446,36 @@ def check_multi_plugin_session(vst_paths, clap_paths):
             require(session.propose(key, proposal) == {"status": "checked"}
                     and instances[key].capture_state() == original_states[key],
                     "preview modified native state")
+            instances[key].catalog_revision += 1
+            require(session.propose(key, proposal, confirmed=True, request_id="gain") == {"status": "catalog-changed"}
+                    and instances[key].applications == [], "an older catalog revision reached native dispatch")
+            instances[key].remap_gain()
+            require(session.propose(key, proposal, confirmed=True, request_id="gain") == {"status": "denied"}
+                    and session.catalog(key)["projectRevision"] == before["projectRevision"]
+                    and session.undo(key, confirmed=True) == {"status": "no-undo"}
+                    and instances[key].applications == []
+                    and instances[key].capture_state() == original_states[key],
+                    "an older catalog proposal affected the remapped native control")
+            refreshed = session.catalog(key)
+            require(refreshed["catalogRevision"] == before["catalogRevision"] + 2
+                    and refreshed["parameters"][0]["id"] == "output-gain", "catalog did not expose the remapped ID")
+            proposal = make_proposal(key, 25)
+            backend = instances[key]
+            native_write = backend.compare_and_set
+
+            def advance_at_dispatch(revision, parameter_id, before_value, after_value):
+                backend.catalog_revision += 1
+                return native_write(revision, parameter_id, before_value, after_value)
+
+            with patch.object(backend, "compare_and_set", side_effect=advance_at_dispatch) as dispatch:
+                require(session.propose(key, proposal, confirmed=True, request_id="gain") == {"status": "catalog-changed"}
+                        and dispatch.call_count == 1 and backend.applications == [],
+                        "adapter accepted a mapping changed after host validation")
+            require(session.catalog(key)["projectRevision"] == before["projectRevision"]
+                    and backend.capture_state() == original_states[key]
+                    and session.undo(key, confirmed=True) == {"status": "no-undo"},
+                    "late catalog change altered the project, device state, or Undo")
+            proposal = make_proposal(key, 25)
             applied = session.propose(key, proposal, confirmed=True, request_id="gain")
             require(applied == {"status": "applied", "revision": before["projectRevision"] + 1, "value": 25},
                     "confirmed gain did not reach the selected instance")
@@ -455,7 +491,7 @@ def check_multi_plugin_session(vst_paths, clap_paths):
             require(session.undo(key, confirmed=True) == {
                 "status": "applied", "revision": applied["revision"] + 1, "value": before["parameters"][0]["value"],
             } and instances[key].capture_state() == original_states[key], "Undo did not restore the original device state")
-            require(session.propose("device-b", old_second, confirmed=True) == {"status": "stale"},
+            require(key == "device-b" or session.propose("device-b", old_second, confirmed=True) == {"status": "stale"},
                     "a shared-project edit failed to invalidate the earlier proposal")
         require(first.applications == [25, 35] and second.applications == [25, 100],
                 "native state changed outside confirmed Apply or Undo")

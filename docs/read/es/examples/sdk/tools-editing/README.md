@@ -76,6 +76,8 @@ En los módulos de prueba, cada adaptador declara la ganancia lineal con `semant
 
 Si coinciden los dos dispositivos, el cliente debe seleccionar una instancia antes de crear una edición. La búsqueda conserva ambos estados nativos y la revisión del proyecto. Un cliente de solo lectura no puede crear una propuesta mediante este flujo.
 
+La prueba simula que el adaptador cambia el ID del catálogo de `gain` a `output-gain` después de la vista previa. El complemento y su ID nativo siguen conectados. El host devuelve `catalog-changed` al cambiar la revisión y `denied` cuando el ID antiguo deja de estar autorizado. En ambos casos se conserva el estado nativo. El adaptador vuelve a comprobar la revisión al ejecutar, incluso si cambió tras la validación del host. El cliente vuelve a leer el catálogo, envía una propuesta nueva y verifica el cambio y su deshacer.
+
 La prueba conecta varios clientes con permisos distintos y una sola revisión del proyecto. Dos editores pueden reutilizar el mismo ID de solicitud y recuperar solo su propio resultado. Cada cliente puede deshacer su propia última edición elegible. Al desconectar un cliente, el otro conserva el acceso al catálogo, los resultados y la edición.
 
 Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.

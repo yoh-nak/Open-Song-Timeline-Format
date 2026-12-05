@@ -70,6 +70,8 @@ For the test fixtures, each adapter explicitly describes its linear gain with `s
 
 If both devices match, the example requires the client to select an instance before creating an edit. Discovery leaves both native states and the project revision intact. A read-only client cannot create a proposal through this workflow.
 
+The replay simulates a host adapter remapping its catalog ID from `gain` to `output-gain` after preview. The live plug-in and its native parameter ID stay attached. The host returns `catalog-changed` when the revision changes and `denied` once the old ID is no longer authorized. Neither result causes a native write. The adapter checks the revision again at dispatch, covering a change after host validation. The client reads the refreshed catalog and submits a fresh proposal, then verifies the edit and Undo.
+
 The same test opens an editor, a mixer and a read-only client. They share one project revision. The editor sees only one device, and the mixer sees both. Both editors can use the same request ID on the same VST3 instance and recover only their own confirmed result. A client can Undo its own latest eligible edit. Disconnecting the restricted editor revokes discovery, catalog, proposal, receipt and Undo access for that handle. The mixer can still read and edit both devices.
 
 The reference also attaches each client to one Project Sync subscription. After the host changes a VST3 editor to a title-only subscription, its former handle can no longer list devices, edit, recover a receipt or Undo. A fresh attachment cannot recover the retired handle's receipt. The other client remains subscribed, sees committed gains and can edit the CLAP device. The example publishes committed revisions through Project Sync on the host control path.
