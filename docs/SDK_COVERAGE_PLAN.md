@@ -2,7 +2,9 @@
 
 The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. While Project Sync publication is pending, an authorized replay recovers its committed result and reports the pending publication; new writes and confirmed Undo wait for publication. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-Standalone Portable DSP WAV inspection and aligned comparison also accept mono or stereo packed PCM24 RIFF WAVE. Windows CLI and MCP checks cover signed sample decoding, normalized range and window measurements, and PCM16-to-PCM24 comparison. Signal-processing writers and PCM16 endpoint counts require PCM16. [WAV inspection](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+Standalone Portable DSP WAV inspection and aligned comparison also accept mono or stereo packed PCM24 RIFF WAVE. Windows CLI and MCP checks cover signed sample decoding, normalized range and window measurements, and PCM16-to-PCM24 comparison. PCM16 endpoint counts require PCM16. [WAV inspection](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+Standalone WAV gain keeps packed PCM24 width and applies the same Portable DSP float32 gain stage before rounding and saturation. Windows CLI tests cover unity, ties, clipping and block boundaries; MCP reports the clipping count and matches the CLI WAV. [WAV gain](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 

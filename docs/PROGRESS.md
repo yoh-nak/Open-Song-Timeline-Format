@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVのゲインを調整する
+
+developのc207b509から、独立WAVツールがPCM24のビット深度を保って固定ゲインを適用する。Windows CLIで等倍のバイト一致、半分にしたときの正負の丸め、2倍時の3サンプルのクリップ、ミュート、最大float32ゲイン、複数ブロックのステレオを検証した。MCPではCLIと結果・WAVの全バイトが一致し、PCM16を含む既存試験も通過。次はPCM24の目標ピークを指定する正規化を同じゲイン処理に接続する。正式リリースは保留。 [ゲイン処理の手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
 ## 24ビットステレオWAVを左右に分けて再結合する
 
 developの0eb0bac0から、独立WAVツールのチャンネル選択とステレオ結合が3バイトPCM24に対応。Windows CLIでは4,103フレームと空入力、MCPでは奇数長の3フレームで、左右を分離して再結合すると元WAVと全バイト一致した。CLIで出力バイトレート上限とビット深度の混在を検査し、既存のPCM16解析・加工もCLIとMCPで回帰確認した。次はゲイン処理でPCM24幅を維持するため、丸めと飽和および処理結果の報告範囲を確認する。正式リリースは保留。 [左右の分離と結合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)

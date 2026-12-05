@@ -1192,7 +1192,7 @@ La compilación del ejemplo independiente también genera `portable_dsp_wav_gain
 ./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
 ```
 
-El programa admite WAV RIFF PCM de 16 bits mono y estéreo, y conserva la frecuencia de muestreo y el número de canales. Crea otro WAV con el audio procesado y una cabecera PCM estándar. Se omiten los bloques auxiliares, como marcadores y metadatos. La ruta de salida debe estar libre.
+El programa admite RIFF WAVE mono y estéreo en PCM16 o PCM24 empaquetado, y conserva la profundidad, la frecuencia de muestreo y el número de canales. El resultado de PCM24 incluye `sampleBits: 24`. Crea otro WAV con el audio procesado y una cabecera PCM estándar. Se omiten los bloques auxiliares, como marcadores y metadatos. La ruta de salida debe estar libre.
 
 Si la operación se completa, el programa escribe un objeto JSON en la salida estándar. En este ejemplo, un fotograma estéreo a 48 kHz pasa de (8192, -4096) a (4096, -2048).
 
@@ -1200,7 +1200,7 @@ Si la operación se completa, el programa escribe un objeto JSON en la salida es
 {"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
 ```
 
-`linearGain` debe ser finito y no negativo. Cada muestra se redondea al entero más próximo y, en caso de empate, se aleja de cero. Los valores fuera del intervalo de PCM16 después del redondeo se limitan y se cuentan en `clippedSamples`. Los errores se escriben en la salida de error estándar y devuelven un código distinto de cero. Si hay Python 3, CTest comprueba los bytes y el JSON mediante una implementación WAV independiente.
+`linearGain` es un valor float32 finito y no negativo. Tras multiplicar en float32, cada muestra se redondea al entero más próximo, alejándose de cero en los empates. Los valores que exceden el intervalo de la profundidad original se limitan y se cuentan en `clippedSamples`. Para PCM24, los límites son −8 388 608 y +8 388 607. Los errores se escriben en la salida de error estándar y devuelven un código distinto de cero. Si hay Python 3, CTest comprueba los bytes y el JSON mediante una implementación WAV independiente.
 
 Ejecuta este comando para consultar la operación antes de proporcionar un archivo. El descriptor JSON indica su propia versión, la versión del resultado, el formato de audio y los números de canales admitidos, así como la unidad, la representación numérica y los límites de la ganancia.
 
@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 y el procesamiento de señal con salida WAV requieren una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms

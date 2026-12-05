@@ -1162,7 +1162,7 @@ The standalone example build also produces `portable_dsp_wav_gain`. Pass a sourc
 ./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
 ```
 
-The tool accepts mono and stereo 16-bit PCM RIFF WAVE and keeps the sample rate and channel count. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.
+The tool accepts mono and stereo RIFF WAVE with PCM16 or packed PCM24, and keeps the sample width, sample rate and channel count. Results for PCM24 include `sampleBits: 24`. It writes a new WAV containing the processed audio and a standard PCM header. Ancillary chunks such as markers and metadata are omitted. The tool refuses an existing output path.
 
 On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).
 
@@ -1170,7 +1170,7 @@ On success it prints one JSON object to standard output. In this example one ste
 {"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
 ```
 
-`linearGain` must be finite and nonnegative. Output samples round to the nearest integer, with ties away from zero. Values outside the PCM16 range after rounding are clamped and counted in `clippedSamples`. Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.
+`linearGain` is a finite nonnegative float32 value. After float32 multiplication, samples round to the nearest integer with ties away from zero. Values outside the source width's integer range after rounding are clamped and counted in `clippedSamples`. For PCM24, the limits are −8,388,608 and +8,388,607. For example, doubling (−4,194,304, +4,194,304) yields (−8,388,608, +8,388,607) with one clipped sample. Errors go to standard error and return a nonzero exit status. When Python 3 is available, CTest also checks the output bytes and JSON with independent WAV I/O.
 
 To discover the operation before supplying a file, run the command below. The JSON descriptor gives its own version, the result version, the accepted audio format and channel counts, and the gain parameter's unit, numeric representation and bounds.
 
@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts and signal processing that writes WAV files require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms

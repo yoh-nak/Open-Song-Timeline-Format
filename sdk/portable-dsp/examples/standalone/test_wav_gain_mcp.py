@@ -36,6 +36,8 @@ async def check_pcm24(process, tools, executable, directory):
     restored = directory / "pcm24-restored.wav"
     joined = directory / "pcm24-joined.wav"
     mixed_width = directory / "pcm24-mixed-width-refused.wav"
+    gained = directory / "pcm24-gained.wav"
+    cli_gain = directory / "pcm24-cli-gained.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -114,8 +116,21 @@ async def check_pcm24(process, tools, executable, directory):
             },
         }, 509)
         assert refused["isError"] and not mixed_width.exists()
+        gain = tools["portable_dsp_wav_gain"]
+        gained_reply = await exchange(process, "tools/call", {
+            "name": gain["name"], "arguments": {
+                "source": source.name, "destination": gained.name, "linearGain": 2,
+            },
+        }, 513)
+        assert "PCM24" in gain["description"] and not gained_reply.get("isError"), gained_reply
+        gain_output = gained_reply["structuredContent"]
+        Draft202012Validator(gain["outputSchema"]).validate(gain_output)
+        expected_gain = json.loads(subprocess.check_output([executable, source, cli_gain, "2"]))
+        assert gain_output["audioResult"] == expected_gain
+        assert expected_gain["sampleBits"] == 24 and expected_gain["clippedSamples"] == 3
+        assert gained.read_bytes() == cli_gain.read_bytes() == source.read_bytes()
     finally:
-        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width):
+        for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained, cli_gain):
             path.unlink(missing_ok=True)
 
 

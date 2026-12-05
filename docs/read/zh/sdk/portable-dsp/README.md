@@ -1192,7 +1192,7 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 ./example-build/portable_dsp_wav_gain input.wav output.wav 0.5
 ```
 
-工具支持单声道和立体声的 16 位整数 PCM RIFF WAVE，并保留采样率和声道数。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。
+工具支持单声道和立体声的 PCM16 或三字节 PCM24 RIFF WAVE，并保留位深、采样率和声道数。PCM24 的结果包含 `sampleBits: 24`。输出文件包含处理后的音频和标准 PCM 头。标记和元数据等附加块会被省略。输出路径必须未被占用。
 
 成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。
 
@@ -1200,7 +1200,7 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 {"operation":"gain","resultVersion":1,"linearGain":0.5,"sampleRateHz":48000,"channels":2,"frames":1,"clippedSamples":0}
 ```
 
-`linearGain` 必须为有限的非负数。输出样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。舍入后超出 PCM16 范围的值会被限制到边界，并计入 `clippedSamples`。错误写入标准错误流，退出码为非零。如果安装了 Python 3，CTest 会使用独立的 WAV 读写实现验证输出字节和 JSON。
+`linearGain` 是有限的非负 float32 值。用 float32 相乘后，样本舍入到最接近的整数，恰好在中间时向远离零的方向舍入。超出输入位深范围的值被限制到边界，并计入 `clippedSamples`。PCM24 边界为 −8,388,608 和 +8,388,607。错误写入标准错误流，退出码为非零。如果安装了 Python 3，CTest 会使用独立的 WAV 读写实现验证输出字节和 JSON。
 
 在提供文件之前，可运行以下命令查询处理操作。JSON 描述包含描述版本、结果版本、支持的音频格式和声道数，以及增益参数的单位、数值表示和范围。
 
@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数和输出 WAV 的信号处理要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms

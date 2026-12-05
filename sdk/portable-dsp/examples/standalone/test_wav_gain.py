@@ -42,7 +42,7 @@ def check_pcm24_inspection(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     out = root / "unsupported-render.wav"
-    for command in ((source, out, "1"), ("--fade", source, out, "1", "0"),
+    for command in (("--fade", source, out, "1", "0"),
                     ("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
@@ -111,6 +111,37 @@ def check_pcm24_extraction(tool, root):
         assert not missing.exists() and source.read_bytes() == original
 
 
+def check_pcm24_gain(tool, root):
+    full = 2**23
+    source = root / "gain24-mono.wav"
+    samples = (-full, full - 1, -1, 1, 0, full // 2, -full // 2)
+    write_pcm24(source, 1, samples)
+    original = source.read_bytes()
+    for label, gain, clipped, expected_samples in (
+        ("unity", "1", 0, samples),
+        ("half", "0.5", 0, (-4194304, 4194304, -1, 1, 0, 2097152, -2097152)),
+        ("double", "2", 3, (-full, full - 1, -2, 2, 0, full - 1, -full)),
+        ("mute", "0", 0, (0,) * len(samples)),
+        ("maximum", "3.4028234663852886e38", 6, (-full, full - 1, -full, full - 1, 0, full - 1, -full)),
+    ):
+        output = root / f"gain24-{label}.wav"
+        reference = output.with_suffix(".reference.wav")
+        write_pcm24(reference, 1, expected_samples)
+        report = json.loads(subprocess.check_output([tool, source, output, gain]))
+        assert struct.pack("<f", report.pop("linearGain")) == struct.pack("<f", float(gain))
+        assert report == {"operation": "gain", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+                          "frames": len(samples), "clippedSamples": clipped, "sampleBits": 24}
+        assert output.read_bytes() == reference.read_bytes()
+        assert source.read_bytes() == original
+
+    stereo = root / "gain24-stereo.wav"
+    rendered = root / "gain24-stereo-out.wav"
+    write_pcm24(stereo, 2, (-full, full - 1, 1, -1) * 4097)
+    result = json.loads(subprocess.check_output([tool, stereo, rendered, "1"]))
+    assert result["frames"] == 8194 and result["clippedSamples"] == 0 and result["sampleBits"] == 24
+    assert stereo.read_bytes() == rendered.read_bytes()
+
+
 def check_gain(tool, root, descriptor):
     source = root / "入力.wav"
     output = root / "出力.wav"
@@ -157,7 +188,8 @@ def check_descriptor(tool, root):
     }
     assert descriptor == {
         "descriptorVersion": 1, "operation": "gain", "resultVersion": 1, "errorVersion": 1,
-        "audio": {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [1, 2]},
+        "audio": {"container": "riff-wave", "encoding": "pcm-s16le",
+                  "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]},
         "parameters": {"linearGain": parameter},
     }
     source = root / "limits.wav"
@@ -2040,6 +2072,7 @@ if __name__ == "__main__":
         root = Path(directory)
         descriptor = check_descriptor(sys.argv[1], root)
         check_gain(sys.argv[1], root, descriptor)
+        check_pcm24_gain(sys.argv[1], root)
         check_clipping(sys.argv[1], root)
         check_external_client(sys.argv[1], root, descriptor)
         check_local_tool(sys.argv[1], root, descriptor)

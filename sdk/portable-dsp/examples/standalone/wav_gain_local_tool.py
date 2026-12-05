@@ -165,12 +165,13 @@ def describe_tool(descriptor, *, normalize=False):
             raise ValueError
     except (KeyError, TypeError, ValueError) as error:
         raise ToolError("incompatible_descriptor") from error
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in audio.get("encodings", ()) else "PCM16"
     return {
         "toolVersion": 1,
         "name": "portable_dsp_wav_normalize" if normalize else "portable_dsp_wav_gain",
         "description": ("Normalize a PCM16 WAV to a target peak and create a new WAV in the audio directory."
                         if normalize else
-                        "Apply linear gain to a WAV file and create a new WAV in the configured audio directory."),
+                        f"Apply linear gain to a {widths} WAV and create a new WAV at the original sample width."),
         "audio": audio,
         "inputSchema": {
             "type": "object",

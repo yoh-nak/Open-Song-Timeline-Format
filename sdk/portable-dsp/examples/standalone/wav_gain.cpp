@@ -103,7 +103,7 @@ void describe() {
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format << ','
+              << ',' << packed_pcm_audio_format << ','
               << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
               << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
               << ",\"maximum\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
@@ -732,19 +732,24 @@ struct FadeProcessor {
 };
 
 template <typename Process>
-void process_pcm(Byte* bytes, std::size_t count, float* samples, WriteResult& result, Process process) {
+void process_pcm(Byte* bytes, std::size_t count, std::uint32_t sample_bytes, float* samples, WriteResult& result,
+                 Process process) {
+    const auto read_sample = sample_bytes == 3 ? read_pcm24 : read_pcm16;
+    const float scale = sample_bytes == 3 ? 8388608.0f : 32768.0f;
+    const double minimum = -scale;
+    const double maximum = static_cast<double>(scale) - 1;
     for (std::size_t i = 0; i < count; ++i) {
-        samples[i] = read_pcm16(bytes + 2 * i) / 32768.0f;
+        samples[i] = read_sample(bytes + sample_bytes * i) / scale;
     }
     if (!process(samples)) {
         throw WaveError{"processing_failed", "Portable DSP rejected gain processing."};
     }
     for (std::size_t i = 0; i < count; ++i) {
-        const double rounded = std::round(static_cast<double>(samples[i]) * 32768.0);
-        result.clipped_samples += rounded < -32768 || rounded > 32767;
-        const auto pcm = static_cast<std::int32_t>(std::clamp(rounded, -32768.0, 32767.0));
+        const double rounded = std::round(static_cast<double>(samples[i]) * scale);
+        result.clipped_samples += rounded < minimum || rounded > maximum;
+        const auto pcm = static_cast<std::int32_t>(std::clamp(rounded, minimum, maximum));
         result.peak = std::max(result.peak, std::abs(pcm));
-        write_le(bytes + 2 * i, 2, static_cast<std::uint32_t>(pcm));
+        write_le(bytes + sample_bytes * i, sample_bytes, static_cast<std::uint32_t>(pcm));
     }
 }
 
@@ -756,20 +761,22 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
         write_data_padding(output, wave.data_size);
         return {};
     }
-    std::array<Byte, 4096 * 4> bytes{};
+    std::array<Byte, 4096 * 6> bytes{};
     std::array<float, 4096 * 2> samples{};
     WriteResult result;
-    const std::size_t frame_size = 2 * wave.channels;
+    const std::size_t frame_size = wave.sample_bytes * wave.channels;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
         const auto size = std::min(remaining, 4096 * frame_size);
         read_exact(input, bytes.data(), size);
-        process_pcm(bytes.data(), size / 2, samples.data(), result, [&](float* block) {
+        const auto count = size / wave.sample_bytes;
+        process_pcm(bytes.data(), count, wave.sample_bytes, samples.data(), result, [&](float* block) {
             if (fade) return fade->process(block, size / frame_size, wave.channels);
-            return portable_dsp::process_gain(block, size / 2, *gain);
+            return portable_dsp::process_gain(block, count, *gain);
         });
         write_exact(output, bytes.data(), size);
         remaining -= size;
     }
+    write_data_padding(output, wave.data_size);
     return result;
 }
 
@@ -1535,14 +1542,16 @@ int main(int argc, char** argv) {
             throw WaveError{"invalid_gain", "Gain must be a finite nonnegative linear multiplier."};
         }
         auto input = open_wave(argv[1]);
-        const auto wave = inspect_wave(input);
+        const auto wave = inspect_wave(input, true);
         const auto written = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
         std::cout << "{\"operation\":\"" << operation << "\",\"resultVersion\":" << result_version << ",\"linearGain\":"
                   << std::setprecision(std::numeric_limits<float>::max_digits10) << gain
                   << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
-                  << ",\"frames\":" << wave.data_size / (2 * wave.channels)
-                  << ",\"clippedSamples\":" << written.clipped_samples << "}\n";
+                  << ",\"frames\":" << wave.data_size / (wave.sample_bytes * wave.channels)
+                  << ",\"clippedSamples\":" << written.clipped_samples;
+        if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+        std::cout << "}\n";
     } catch (const WaveError& error) {
         report_error(json_errors, error);
         return 1;
