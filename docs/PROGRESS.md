@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既定とシード付きの4小節を試聴する
+
+developの206ed578から、試聴例に `--bars 4` を追加した。Windowsで試聴試験4件が通過。既定・シード付きとも、3パートの計112イベントを48 kHzの308571ステレオフレームに書き出した。各バージョンを257と4096フレームの処理単位で比較し、WAVが全バイト一致した。各小節の末尾1フレームはPCM16で無音。正式リリースは保留。 [4小節をWAVにする手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
+
+次は、実際に生成した2つのCoreからコード・メロディー・ベース・ドラムの位置を読み、変わった小節を図で比較する。
+
 ## コード進行から4小節をオフラインで編曲する
 
 developの7204ddfdから、Harmonyが生成したコードを保存し、その位置とルートをMelody・Bass・Rhythmに渡す例を追加した。関連試験4件はWindowsでソースと隔離済みnpm・wheelのそれぞれで通過。既定ではC・F・G・C、`--seed 4 --ending plagal` ではC・Dm・F・C。どちらも両SDKでCoreが全バイト一致し、Validatorの診断は0件。最後のドラムクリップを無効にした場合は途中結果を出さず、入力も保持した。正式リリースは保留。 [4小節の作曲例と処理図](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)

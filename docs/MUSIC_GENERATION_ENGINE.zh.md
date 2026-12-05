@@ -274,3 +274,14 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 ```
 
 默认进行是 C–F–G–C。指定 `--seed 4 --ending plagal` 得到 C–Dm–F–C。三条轨道包含 12 个旋律音符、8 个贝斯音符和 36 个鼓点。 [Core 模板](../examples/sdk/composition-four-bars.ostf)
+
+<a name="audition-four-composed-bars"></a>
+
+## 试听生成的四个小节
+
+使用 `--bars 4 --drum-cues` 将音符程序送给独立四声部渲染器。12 个旋律音符、8 个贝斯音符和 36 个鼓点提示音共对应 112 个事件。112 BPM、48 kHz 时，四小节从 0、77143、154286 和 231429 帧开始，总长 308571 个立体声帧。默认与指定种子的两个版本各自在两种分块大小下获得完全相同的 WAV 字节。
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --bars 4 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
+```

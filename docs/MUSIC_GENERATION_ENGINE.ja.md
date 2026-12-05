@@ -302,3 +302,14 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 ```
 
 既定はC・F・G・Cです。`--seed 4 --ending plagal` ではC・Dm・F・Cになります。保存結果にはメロディー12音、ベース8音、ドラム36打が入ります。 [テンプレートのCore](../examples/sdk/composition-four-bars.ostf)
+
+<a name="audition-four-composed-bars"></a>
+
+## 作曲した4小節を試聴する
+
+`--bars 4 --drum-cues` を指定して、独立レンダラーに4音同時発音のプログラムを渡します。メロディー12音、ベース8音、ドラム確認音36打の開始と終了は計112イベントです。112 BPM、48 kHzで、4小節の開始は0・77143・154286・231429フレーム、全体は308571ステレオフレーム。既定とシード付きはそれぞれ、処理単位257と4096でWAVが全バイト一致しました。
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --bars 4 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
+```

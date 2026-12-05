@@ -274,3 +274,14 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 ```
 
 La progresión predeterminada es C–F–G–C. Con `--seed 4 --ending plagal` pasa a C–Dm–F–C. Las tres pistas contienen 12 notas de melodía, 8 de bajo y 36 golpes. [Plantilla Core](../examples/sdk/composition-four-bars.ostf)
+
+<a name="audition-four-composed-bars"></a>
+
+## Escuchar los cuatro compases generados
+
+Usa `--bars 4 --drum-cues` y el renderizador independiente de cuatro voces. El programa contiene 112 eventos para 12 notas de melodía, 8 de bajo y 36 golpes guía. A 112 BPM y 48 kHz, los compases empiezan en los cuadros 0, 77143, 154286 y 231429. El total es de 308571 cuadros estéreo. Cada versión produjo los mismos bytes con ambos tamaños de bloque.
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --bars 4 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
+```

@@ -292,3 +292,14 @@ python examples/sdk/compose-offline.py --seed 4 --ending plagal > seeded.ostf
 ```
 
 The default progression is C–F–G–C. With `--seed 4 --ending plagal` the result is C–Dm–F–C. The three tracks contain 12 lead notes, 8 bass notes and 36 drum hits. [Core template](../examples/sdk/composition-four-bars.ostf)
+
+<a name="audition-four-composed-bars"></a>
+
+## Audition the generated four bars
+
+Use `--bars 4 --drum-cues` to pass the result to the independent four-voice renderer. The note program has 112 events for 12 lead notes, 8 bass notes and 36 drum cues. At 112 BPM and 48 kHz, the four bars start at sample frames 0, 77143, 154286 and 231429. The output contains 308571 stereo frames. Both the default and seeded compositions gave identical bytes across block sizes within each version.
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --bars 4 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
+```

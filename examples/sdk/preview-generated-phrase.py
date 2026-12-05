@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Build an independent DSP audition program for the two-bar Phrase example."""
+"""Build an independent DSP audition program for reviewed Phrase or composition examples."""
 
 from argparse import ArgumentParser
 from decimal import Decimal
@@ -17,7 +17,9 @@ INPUT_LIMIT = 65536
 DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
 
 
-def make_program(core, *, drum_cues=False):
+def make_program(core, *, bar_count=2, drum_cues=False):
+    if type(bar_count) is not int or bar_count <= 0:
+        raise ValueError("The audition bar count must be positive.")
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     meters = timeline["meterChanges"]
@@ -25,7 +27,7 @@ def make_program(core, *, drum_cues=False):
             or meters[0].get("numerator") not in (3, 4)):
         raise ValueError("The Phrase audition expects fixed 3/4 or 4/4 from Source Tick zero.")
     ppq = score["ppq"]
-    end_tick = 2 * int(meters[0]["numerator"]) * ppq
+    end_tick = bar_count * int(meters[0]["numerator"]) * ppq
     frame_at = source_frame_clock(timeline["tempoChanges"], ppq, SAMPLE_RATE)
     events = []
     counts = {}
@@ -75,8 +77,9 @@ def make_program(core, *, drum_cues=False):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence")
+    parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
     parser.add_argument("program", type=Path, help="Unused path for the independent DSP program")
+    parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from Source Tick zero.")
     parser.add_argument("--drum-cues", action="store_true", help="Add pitched cue sounds for bd, sd and hh.")
     options = parser.parse_args()
     try:
@@ -84,7 +87,7 @@ def main():
             core = file.read(INPUT_LIMIT + 1)
         if len(core) > INPUT_LIMIT:
             raise ValueError("The Core exceeds the audition input limit.")
-        program, counts = make_program(core, drum_cues=options.drum_cues)
+        program, counts = make_program(core, bar_count=options.bars, drum_cues=options.drum_cues)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")

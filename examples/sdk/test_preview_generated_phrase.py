@@ -85,6 +85,30 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"using bd, sd or hh", result.stderr)
             self.assertFalse(invalid.exists())
 
+    def test_audition_four_composed_bars(self):
+        composition = subprocess.check_output([
+            sys.executable, self.directory / "compose-offline.py", "--seed", "4", "--ending", "plagal",
+        ], timeout=12)
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "composed.ostf"
+            score.write_bytes(composition)
+            program = Path(directory) / "composed.json"
+            result = subprocess.check_output([
+                sys.executable, self.preview, score, program, "--bars", "4", "--drum-cues",
+            ], timeout=12)
+            self.assertEqual(json.loads(result), {
+                "tracks": {"lead": 12, "bass": 8, "drums": 36}, "frames": 308571, "eventCount": 112,
+            })
+            events = json.loads(program.read_bytes())["events"]
+            lead = [event for event in events if event.get("linearGain") == .25]
+            self.assertEqual([event["frame"] for event in lead[::3]], [0, 77143, 154286, 231429])
+            invalid = Path(directory) / "invalid.json"
+            result = subprocess.run([sys.executable, self.preview, score, invalid, "--bars", "0"],
+                                    capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"bar count must be positive", result.stderr)
+            self.assertFalse(invalid.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
