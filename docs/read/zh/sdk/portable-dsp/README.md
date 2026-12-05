@@ -1014,6 +1014,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 C 的 Float32 缓冲区可调用 `portable_dsp_c_process_tanh_saturation`。参数范围和拒绝不合法输入的规则与硬削波相同。这是 ABI 1 的新增入口，安装后的 C 示例可验证其行为。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+独立 Python 应用可调用 `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`。Float32 缓冲区规则与 `HardClip` 相同。如果 ABI 1 共享库早于 tanh 函数的加入，构造此效果器时会报告可选函数缺失。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

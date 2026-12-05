@@ -985,6 +985,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 Use `portable_dsp_c_process_tanh_saturation` for a C Float32 buffer. The function shares the drive, ceiling, mix and rejection rules of the hard clip. It is an additive entry point in ABI 1 and is included in the installed C example. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Call `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` from standalone Python. This uses the same Float32 buffer contract as `HardClip`. Preceding ABI 1 libraries that provide hard clipping continue to use that effect, and report a missing optional tanh entry point when the tanh effect is constructed. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

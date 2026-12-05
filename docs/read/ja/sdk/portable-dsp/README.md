@@ -1014,6 +1014,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 CのFloat32バッファーでは `portable_dsp_c_process_tanh_saturation` を呼びます。drive、ceiling、mixの範囲と不正入力時の扱いはハードクリップと共通です。ABI 1の追加関数で、インストール先からCの実行例で確認できます。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+独立Pythonでは `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)` を使います。Float32バッファーの条件は `HardClip` と共通です。tanhの追加前のABI 1ライブラリでは、`TanhSaturator` の初期化時に対応する関数がないことを通知します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

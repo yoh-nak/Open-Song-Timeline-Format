@@ -118,6 +118,7 @@ jobs:
           python -B "$work/c-consumer/test_portable_dsp_gain.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_hard_clip.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_hard_clip_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
+          python -B "$work/c-consumer/test_portable_dsp_tanh_saturator.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_delay.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_delay_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
           python -B "$work/c-consumer/test_portable_dsp_low_pass.py" "$work/c-abi-install/lib/libportable_dsp_c.so"

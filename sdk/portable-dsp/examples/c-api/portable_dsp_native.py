@@ -43,6 +43,29 @@ def positive_size(value):
     return count
 
 
+class StatelessSaturation:
+    """Internal Float32 binding shared by the two standalone saturation effects."""
+
+    def __init__(self, library_path, *, symbol, name):
+        self._library = load_library(library_path)
+        try:
+            self._process = getattr(self._library, symbol)
+        except AttributeError as error:
+            raise RuntimeError(f"The loaded Portable DSP library does not expose the {name} API.") from error
+        self._process.argtypes = [ctypes.POINTER(ctypes.c_float), ctypes.c_size_t,
+                                  ctypes.c_float, ctypes.c_float, ctypes.c_float]
+        self._process.restype = ctypes.c_int32
+
+    def apply(self, samples, *, drive=1, ceiling=1, mix=1):
+        """Change writable contiguous Float32 samples in place."""
+        count, storage = float_storage(samples)
+        status = self._process(storage, count, drive, ceiling, mix)
+        if status == 1:
+            raise ValueError("Expected finite samples, drive in [0, 64], ceiling in (0, 16] and mix in [0, 1].")
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+
+
 class PreparedHandle:
     """Internal owner of a prepared C processor."""
 

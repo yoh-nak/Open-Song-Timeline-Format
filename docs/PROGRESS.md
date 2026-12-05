@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Pythonからtanhサチュレーションを使う
+
+developの6baa8c43から、Pythonの `TanhSaturator` を追加した。Windowsで新旧のインストール済みDLLを使い、tanh 3件・ハードクリップ3件・WAV 3件が通過した。作例の設定で入力±0.25に対して約±0.315398544を確認。旧DLLではtanhを利用できないことを通知し、ハードクリップは実行できた。GitHub Actions 47485400039の独立DSPとCLAPジョブも成功している。全資料チェックには別途未翻訳が残る。正式リリースは保留。 [Pythonの利用方法](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)
+
+次は同じインストール済みライブラリで両処理の入出力を測り、カーブをSVGで比較できるようにする。
+
 ## 独立C APIからtanhサチュレーションを呼ぶ
 
 developの0ba6b21eから、`portable_dsp_c_process_tanh_saturation` をABI 1へ追加した。WindowsでネイティブCTest 14件と、独立インストールしたCのCTest 1件が通過。入力±0.25の対称性、空バッファーの扱い、非有限値を含むときの入力保持を確認した。既存の38公開関数を維持し、新関数だけを追加した。正式リリースは保留。 [Cで使う手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)

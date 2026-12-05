@@ -1014,6 +1014,8 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 Usa `portable_dsp_c_process_tanh_saturation` con un búfer Float32 en C. La función comparte con el recorte duro los controles y el rechazo de argumentos inválidos. Es un nuevo punto de entrada de ABI 1 y está incluido en el ejemplo C instalado. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Desde Python independiente, usa `TanhSaturator(library_path).apply(samples, drive=2, ceiling=0.5, mix=0.5)`. El búfer Float32 sigue el mismo contrato que `HardClip`. Las bibliotecas ABI 1 con recorte duro de una revisión anterior informan de que falta la función tanh opcional al crear el efecto. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_tanh_saturator.py)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente
