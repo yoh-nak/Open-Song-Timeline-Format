@@ -12301,5 +12301,13 @@
   "Remove a saved device automation point": "删除已保存的设备自动化点",
   "Request an insertion at an empty Source Tick": "请求在空闲的 Source Tick 插入点",
   "Request removal of a saved device point": "请求删除已保存的设备自动化点",
-  "Synchronize removal and Undo": "同步删除和 Undo"
+  "Synchronize removal and Undo": "同步删除和 Undo",
+  "Request a saved point edit from VST3": "通过 VST3 请求编辑已保存的自动化点",
+  "The host verifies that the Tool returned the same context, then uses the native reply for the grant, save, audio and Undo tests. The fixture declines the CLAP lane and the host rejects a substituted base revision. The Tool has no archive write access.": "宿主核对 Tool 返回的上下文，再用原生响应验证授权、保存、音频和 Undo。测试模块拒绝 CLAP 轨道，宿主拒绝基础修订被替换的响应。只有宿主能写入 ZIP。",
+  "The same command tests a competing CLAP save followed by a fresh VST3 proposal. The host discards the old proposal and obtains a new one from the current revision and archive digest.": "同一命令还会测试竞争的 CLAP 保存完成后，重新请求 VST3 提案。宿主丢弃旧提案，并用当前修订与 ZIP 摘要获取新提案。",
+  "Revision 4 restores the exact ZIP from revision 2. The proposal issued at revision 2 is stale even though the ZIP digest matches. The reference verifies the surviving CLAP sound with the real module and compares the scoped Project Sync views in both SDKs.": "修订 4 逐字节恢复修订 2 的 ZIP。即使 ZIP 摘要一致，在修订 2 发出的提案仍然已经过期。验证器使用实际模块确认保留 CLAP 音频，并比较两套 SDK 中授权范围内的 Project Sync 视图。",
+  "Sync saved automation after commit": "保存提交后同步自动化",
+  "The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.": "同一编辑重放会把 SQLite 中已提交的检查点载入两套 SDK 的 Project Sync 宿主。编辑端保留 CLAP 选区，同时在后台视图中更新 VST3 在 Source Tick 4 的点。",
+  "An independent replay verifies that the winning CLAP edit sends one notice and the competing VST3 edit sends no additional notice. Old responses, retired subscription IDs and duplicate notices are rejected. This test runs the SDK hosts and clients in the reference processes.": "另一项重放确认，胜出的 CLAP 编辑只发送一次通知，竞争失败的 VST3 编辑不另发通知。过期响应、已停用的订阅 ID 和重复通知都会被拒绝。测试中的 SDK 宿主和客户端在参考进程中运行。",
+  "Run both native checks together with the following command. Set the PowerShell variables to the executable and module paths from the respective builds.": "用下面的命令同时执行两项原生检查。将各次构建得到的可执行文件与模块路径赋给相应的 PowerShell 变量。"
 }

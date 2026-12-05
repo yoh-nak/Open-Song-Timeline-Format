@@ -453,36 +453,46 @@ El Tool VST3 de referencia anuncia `remove-saved-device-automation-point` y devu
 Con el comando de guardado anterior y las opciones `--vst3-tool` y `--vst3-sync`, dos Tools VST3 activos reproducen 12 puntos de guardado de cada SDK. La eliminación guardada aparece como `null`, Undo restaura el punto y un cambio competidor ganador aparece como `0.75`. El editor CLAP conserva su selección. La vista previa, la revocación, las propuestas obsoletas o competidoras y el rechazo al eliminar el último punto no provocan lecturas adicionales.
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
+## Solicitar una edición de un punto guardado desde VST3
 
-## Solicitar una edición guardada a VST3
+En Windows, añade `--vst3-tool TOOL_LOADER TOOL_FIXTURE` al comando de edición guardada. Sigue la [compilación del cargador VST3 y del módulo de prueba de perfil](#run-the-windows-vst3-comparison). El host descubre la operación y envía el proyecto, la revisión, el resumen del ZIP, el carril, el Tick y el valor actual. El módulo VST3 en ejecución propone la mitad del valor actual. Los bytes de su respuesta coinciden con la propuesta codificada en ambos SDK.
 
-El host envía los seis campos de selección por la ABI. El módulo devuelve una propuesta con el valor nuevo. Los dos SDK y la respuesta nativa producen los mismos bytes. El host verifica el contexto, autoriza y guarda la edición aceptada.
+El host comprueba que el Tool devolvió el contexto original y usa su respuesta para las comprobaciones de permiso, guardado, audio y Undo. El módulo de prueba rechaza las solicitudes para el carril CLAP y el host rechaza una respuesta con la revisión base sustituida. El host controla la escritura del ZIP.
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+El mismo comando prueba un guardado competidor de CLAP y una propuesta nueva de VST3. El host descarta la propuesta antigua y solicita otra con la revisión actual y el resumen del ZIP.
 
-[Intercambio de propuestas con VST3](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
-
-Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
-
-| Revisión | Cambio guardado | VST3 | CLAP |
+| Revisión de guardado | Cambio guardado | Ganancia VST3 | Ganancia CLAP |
 |---:|---|---:|---:|
-| 1 | Abrir | 25% | 25% |
-| 2 | Guardar CLAP | 25% | 12.5% |
-| 3 | Nueva propuesta VST3 | 12.5% | 12.5% |
-| 4 | Deshacer VST3 | 25% | 12.5% |
-| 5 | Nueva propuesta tras deshacer | 12.5% | 12.5% |
+| 1 | Abrir el proyecto | 25% | 25% |
+| 2 | Guardado competidor de CLAP | 25% | 12.5% |
+| 3 | Confirmar una propuesta nueva de VST3 | 12.5% | 12.5% |
+| 4 | Deshacer la edición de VST3 | 25% | 12.5% |
+| 5 | Confirmar la propuesta VST3 tras Undo | 12.5% | 12.5% |
+
+La revisión 4 restaura byte por byte el ZIP de la revisión 2. Aunque el resumen del ZIP coincide, la propuesta emitida en la revisión 2 quedó obsoleta. El verificador comprueba con el módulo real que se conserva el audio CLAP y compara las vistas autorizadas de Project Sync en ambos SDK.
 
 <a id="sync-saved-automation-after-commit"></a>
+## Sincronizar la automatización guardada tras confirmar
 
-## Sincronizar la automatización tras guardar
+La misma reproducción carga los puntos de guardado confirmados en SQLite en los hosts de Project Sync de ambos SDK. El editor mantiene su selección CLAP mientras se actualiza en segundo plano el punto de VST3 en el Source Tick 4.
 
-Los dos SDK extraen puntos con permisos limitados de los estados confirmados en SQLite. La edición y su reversión notifican las revisiones 2 y 3. Una vista previa, una denegación o una propuesta obsoleta no generan avisos. Si hay conflicto, solo se notifica el guardado ganador. Reducir el alcance invalida las respuestas anteriores. [Actualizar los puntos después de confirmar](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+| Punto de guardado | Valor observado de VST3 | Alcance del editor | Revisión notificada |
+|---|---:|---|---|
+| Apertura, vista previa y edición denegada | 0.25 | Ambos carriles | Ninguna |
+| Edición confirmada | 0.125 | Ambos carriles | 2 |
+| Alcance reducido y solicitud obsoleta rechazada | 0.125 | Título del Score | Ninguna |
+| Undo confirmado | 0.25 | Título del Score | 3 |
 
-En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos instancias VST3 reproducen las siete etapas de cada SDK y comprueban los datos exactos, las respuestas tardías y las suscripciones revocadas.
+Otra reproducción confirma que el cambio CLAP ganador genera un solo aviso y que el cambio competidor de VST3 no genera otro. Se rechazan respuestas antiguas, ID de suscripción retirados y avisos duplicados. La prueba ejecuta los hosts y los clientes de los SDK en procesos de referencia.
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+En Windows, añade `--vst3-sync SYNC_HOST SYNC_FIXTURE` al comando de edición guardada. Compila la [sonda ABI de Project Sync y el módulo de prueba de perfil](#verify-the-native-project-sync-binding). La sonda reproduce dos trazas de siete etapas de cada SDK con dos Tools VST3 activos. Comprueba los bytes exactos de las vistas, qué revisión causa cada actualización, la revocación de la fuente al reducir el alcance y el rechazo de una respuesta tardía. En la traza de guardados competidores, la edición perdedora y el reintento obsoleto tras Undo no provocan lecturas de la vista. Cada revisión nueva confirmada sí provoca una lectura.
 
-La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
+Usa el siguiente comando para ejecutar conjuntamente las dos comprobaciones nativas. Asigna a las variables de PowerShell las rutas de los ejecutables y módulos de cada compilación.
+
+```powershell
+python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAutomation $ClapHost $ClapGain `
+  --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
+```
 
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura

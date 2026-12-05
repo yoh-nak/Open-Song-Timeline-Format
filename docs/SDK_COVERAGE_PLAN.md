@@ -178,6 +178,8 @@ The saved point reference negotiates a separate persisted operation, compares en
 
 Both SDK Project Sync references replay the authorized saved-point views of committed SQLite checkpoints. The editor can retain a CLAP selection, refresh a VST3 point in the background and revoke that view. Commit and Undo notify, and a losing edit issues no extra notice. [Saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
+The Windows reference command runs native VST3 proposal and Project Sync probes together. The four reader editions show the saved revisions and gains separately from the observed Project Sync notices. [Combined verification command](read/en/examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 The Windows VST3 ABI probe replays each SDK's seven-stage saved-point trace in two Tool instances. It verifies exact view bytes, scope revocation, delayed replies and the number of snapshot reads. [Native saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 The Windows profile fixture produces a saved edit proposal over the shared VST3 Tool ABI. Its response matches both SDK encoders and is used in the host's save, audio and Undo tests. [VST3 proposal replay](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)

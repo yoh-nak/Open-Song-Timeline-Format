@@ -438,36 +438,45 @@ The reference VST3 Tool advertises `remove-saved-device-automation-point` and re
 With the saved-edit command above and both `--vst3-tool` and `--vst3-sync`, two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Preview, revoked access, stale or conflicting proposals, and refusal to remove the last point add no snapshot reads.
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
-
 ## Request a saved point edit from VST3
 
-The host sends the six selection fields through the proposal ABI. The fixture returns the proposal with an added value. Both SDKs and the native reply produce the same bytes. The host verifies the context, handles authorization and commits the accepted edit.
+On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+The host verifies that the Tool returned the same context, then uses the native reply for the grant, save, audio and Undo tests. The fixture declines the CLAP lane and the host rejects a substituted base revision. The Tool has no archive write access.
 
-[VST3 proposal round trip](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
+The same command tests a competing CLAP save followed by a fresh VST3 proposal. The host discards the old proposal and obtains a new one from the current revision and archive digest.
 
-A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.
-
-| Revision | Saved change | VST3 | CLAP |
+| Revision | Saved change | VST3 gain | CLAP gain |
 |---:|---|---:|---:|
 | 1 | Open | 25% | 25% |
-| 2 | CLAP save | 25% | 12.5% |
+| 2 | Competing CLAP save | 25% | 12.5% |
 | 3 | Fresh VST3 proposal | 12.5% | 12.5% |
-| 4 | Undo VST3 | 25% | 12.5% |
-| 5 | New proposal after Undo | 12.5% | 12.5% |
+| 4 | Undo the VST3 edit | 25% | 12.5% |
+| 5 | New VST3 proposal after Undo | 12.5% | 12.5% |
 
-<a id="sync-saved-automation-after-commit"></a>
+Revision 4 restores the exact ZIP from revision 2. The proposal issued at revision 2 is stale even though the ZIP digest matches. The reference verifies the surviving CLAP sound with the real module and compares the scoped Project Sync views in both SDKs.
 
 ## Sync saved automation after commit
 
-Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Refreshing saved point views after commit](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.
 
-On Windows append the two Sync probe paths to the edit command. Two VST3 Tool instances replay each SDK's seven stages and compare the exact views, late replies and revoked subscriptions.
+| Checkpoint | VST3 watcher value | Editor scope | Revision notice |
+|---|---:|---|---|
+| Open, preview and denied edit | 0.25 | Both lanes | None |
+| Committed edit | 0.125 | Both lanes | 2 |
+| Scope narrowed and stale request refused | 0.125 | Score title | None |
+| Committed Undo | 0.25 | Score title | 3 |
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+An independent replay verifies that the winning CLAP edit sends one notice and the competing VST3 edit sends no additional notice. Old responses, retired subscription IDs and duplicate notices are rejected. This test runs the SDK hosts and clients in the reference processes.
 
-The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
+On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays two seven-stage traces from each SDK in two real VST3 Tool instances. It checks exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. In the competing-writer trace, the losing save and stale retry after Undo cause no snapshot reads. Each new confirmed revision does.
+
+Run both native checks together with the following command. Set the PowerShell variables to the executable and module paths from the respective builds.
+
+```powershell
+python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAutomation $ClapHost $ClapGain `
+  --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
+```
 
 <a id="compare-score-edits"></a>
 ## Compare score edits

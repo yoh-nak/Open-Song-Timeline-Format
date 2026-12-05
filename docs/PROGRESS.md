@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3の保存編集提案とProject Syncを一度に検証する
+
+developの710ca34bから、VST3から保存編集の提案を受け取る手順と、保存確定後のProject Sync通知を4言語で再生成した。各表の改訂、ゲイン、監視側の値、通知を照合し、両方を一度に確認するWindowsコマンドを追加した。参照ホストで実行し、Undo後にZIPが以前と同一でも古い提案が拒否されること、先に確定したCLAPの値と音声が残ること、実VST3 Toolが許可範囲内のビューを再生することを確認した。編集ガイドの未登録翻訳は732件から639件に減り、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [保存編集と同期の手順](read/ja/examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 ## 保存済みオートメーション点の変更・挿入・削除を4言語で照合する
 
 developのeb04c623から、保存済みの点の変更・挿入・削除、提案、Undo後の同期を4言語で再生成した。検証では通常のVST3ゲイン試験モジュールがオートメーションのセッションを拒否したため、`OSTF_VST3_AUTOMATION_FIXTURE` を有効にして現行ソースからビルドし直した。この準備条件をガイドに明記した。WindowsでVST3・CLAPの実音声とZIPの復元、挿入時の13段階、競合した削除後の再提案、実VST3の提案・同期経路を照合した。編集ガイドの未登録翻訳は840件から732件に減り、全体の構造検証には別ページの230件が残る。GitHubの配布試験47545902566はWindows・macOSで完了し、Ubuntuは翻訳カタログの確認で停止した。独立DAWでの試験は未実施。正式リリースは保留。 [保存済みオートメーションの実行例](read/ja/examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

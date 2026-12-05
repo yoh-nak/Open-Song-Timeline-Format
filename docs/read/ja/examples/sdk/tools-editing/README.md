@@ -453,36 +453,46 @@ Project Syncで13個のチェックポイントを照合します。VST3の監�
 上の保存編集コマンドに `--vst3-tool` と `--vst3-sync` を両方指定すると、各SDKのチェックポイント12件を実VST3 Tool 2個で再生できます。保存した削除は `null` として現れ、Undoで点が戻ります。別の編集が先に確定した場合は `0.75` が見えます。CLAPの編集側は選択を維持します。プレビュー、権限取り消し、古い提案や競合した提案、最後の点の削除拒否で追加の読み取りは発生しません。
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
+## VST3のToolから保存済みの点の編集を提案する
 
-## VST3のToolから保存編集の提案を受け取る
+Windowsでは保存編集コマンドに `--vst3-tool TOOL_LOADER TOOL_FIXTURE` を追加します。[VST3ローダーとプロファイル試験モジュールのビルド手順](#run-the-windows-vst3-comparison)を使います。ホストは操作を検出し、プロジェクト、改訂、ダイジェスト、レーン、Tick、現在の値を送ります。実VST3の試験モジュールは現在値の半分を提案します。応答のバイト列は両SDKでエンコードした提案と一致します。
 
-ホストは対象を示す6項目を提案ABIで渡します。VST3フィクスチャーは変更後の値を加えて返し、その提案は両SDKの提案とバイト単位で一致します。ホストが対象の一致と権限を照合し、承認済みの編集だけを保存します。
+ホストはToolから返されたコンテキストが要求と一致するか確認し、その応答で権限、保存、音声、Undoを試します。試験モジュールはCLAPレーンへの要求を断り、ホストは基準の改訂が差し替えられた応答を拒否します。ZIPを書き込めるのはホストです。
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+同じコマンドで、CLAPの競合編集が先に保存された後に、VST3へ再提案を求める手順も試します。ホストは古い提案を破棄し、現在の改訂とZIPのダイジェストで新しい提案を取得します。
 
-[VST3の提案の往復](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
-
-CLAP側の保存が先に確定すると改訂が進みます。その改訂でVST3 Toolから取得し直した提案は、CLAP側の保存を維持します。UndoでCLAP保存時と完全に同じZIPが戻っても、改訂は進むため古い提案は拒否されます。
-
-| 改訂 | 確定した操作 | VST3 | CLAP |
+| 保存改訂 | 確定した操作 | VST3ゲイン | CLAPゲイン |
 |---:|---|---:|---:|
-| 1 | 開く | 25% | 25% |
-| 2 | CLAP側の保存 | 25% | 12.5% |
-| 3 | VST3の新しい提案 | 12.5% | 12.5% |
-| 4 | VST3のUndo | 25% | 12.5% |
-| 5 | Undo後の新しい提案 | 12.5% | 12.5% |
+| 1 | プロジェクトを開く | 25% | 25% |
+| 2 | 別のCLAP編集が先に保存される | 25% | 12.5% |
+| 3 | 新しいVST3提案を確定する | 12.5% | 12.5% |
+| 4 | VST3の編集をUndoする | 25% | 12.5% |
+| 5 | Undo後のVST3提案を確定する | 12.5% | 12.5% |
+
+改訂4では改訂2のZIPを全バイト復元します。ZIPのダイジェストが一致しても、改訂2で発行した提案は古いため拒否されます。CLAPの音声が保持されていることを実モジュールで確認し、両SDKで権限内のProject Syncビューを照合します。
 
 <a id="sync-saved-automation-after-commit"></a>
+## オートメーションを保存確定後に同期する
 
-## 保存したオートメーションを確定後に同期する
+同じ編集の再生手順では、SQLiteに確定したチェックポイントを両SDKのProject Syncホストへ読み込みます。編集側はCLAPの選択を保ったまま、バックグラウンドのビューでVST3のSource Tick 4の点を読みます。
 
-両SDKのホストがSQLiteの確定済み改訂から閲覧範囲に応じたポイントを読み出します。編集とUndoは改訂2と3を通知します。プレビュー、拒否、古い提案では通知しません。保存競合では確定した側の改訂だけを通知します。閲覧範囲を曲名に狭めた後は以前の応答を拒否します。 [保存確定後にポイントの表示を更新する](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+| チェックポイント | VST3監視側の値 | 編集側の閲覧範囲 | 通知された改訂 |
+|---|---:|---|---|
+| オープン・プレビュー・編集拒否 | 0.25 | 両方のレーン | なし |
+| 編集を確定 | 0.125 | 両方のレーン | 2 |
+| 閲覧範囲を絞り、古い要求を拒否 | 0.125 | スコアの曲名 | なし |
+| Undoを確定 | 0.25 | スコアの曲名 | 3 |
 
-Windowsでは保存編集コマンドに同期プローブとフィクスチャーのパスを追加します。各SDKの7工程を2つのVST3 Toolインスタンスで再生し、閲覧データのバイト列、遅延応答、解除済み購読を照合します。
+別の再生試験では、先に確定したCLAPの編集が1回だけ通知され、競合に負けたVST3編集から追加の通知が出ないことを確認します。古い応答、解約済みの購読ID、重複通知は拒否されます。この試験でSDKのホストとクライアントは参照プロセス内で動きます。
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+Windowsでは保存編集コマンドに `--vst3-sync SYNC_HOST SYNC_FIXTURE` を追加します。[Project Sync ABIプローブとプロファイル試験モジュール](#verify-the-native-project-sync-binding)をビルドします。プローブは各SDKの7段階の記録2組を、実VST3 Tool 2個で再生します。ビューの正確なバイト列、更新の原因となった改訂、閲覧範囲を絞った後の旧参照先の失効、遅延した改訂応答の拒否を検証します。保存競合の記録では、負けた保存とUndo後の古い再試行による読み取りはありません。新しく確定した改訂では読み取りが発生します。
 
-Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2から5までを再読込し、競合で負けた提案とUndo後の古い再送ではスナップショットを読み取りません。
+次のコマンドで、VST3の提案と同期の両方を一度に確認できます。PowerShell変数には、各ビルドで出力された実行ファイルとモジュールのパスを指定します。
+
+```powershell
+python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAutomation $ClapHost $ClapGain `
+  --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
+```
 
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する

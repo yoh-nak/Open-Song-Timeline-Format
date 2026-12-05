@@ -3455,5 +3455,13 @@
   "Remove a saved device automation point": "保存済みのオートメーション点を削除する",
   "Request an insertion at an empty Source Tick": "空いているSource Tickへの挿入を提案する",
   "Request removal of a saved device point": "保存済みの点の削除をToolから提案する",
-  "Synchronize removal and Undo": "削除とUndoを同期する"
+  "Synchronize removal and Undo": "削除とUndoを同期する",
+  "Request a saved point edit from VST3": "VST3のToolから保存済みの点の編集を提案する",
+  "The host verifies that the Tool returned the same context, then uses the native reply for the grant, save, audio and Undo tests. The fixture declines the CLAP lane and the host rejects a substituted base revision. The Tool has no archive write access.": "ホストはToolから返されたコンテキストが要求と一致するか確認し、その応答で権限、保存、音声、Undoを試します。試験モジュールはCLAPレーンへの要求を断り、ホストは基準の改訂が差し替えられた応答を拒否します。ZIPを書き込めるのはホストです。",
+  "The same command tests a competing CLAP save followed by a fresh VST3 proposal. The host discards the old proposal and obtains a new one from the current revision and archive digest.": "同じコマンドで、CLAPの競合編集が先に保存された後に、VST3へ再提案を求める手順も試します。ホストは古い提案を破棄し、現在の改訂とZIPのダイジェストで新しい提案を取得します。",
+  "Revision 4 restores the exact ZIP from revision 2. The proposal issued at revision 2 is stale even though the ZIP digest matches. The reference verifies the surviving CLAP sound with the real module and compares the scoped Project Sync views in both SDKs.": "改訂4では改訂2のZIPを全バイト復元します。ZIPのダイジェストが一致しても、改訂2で発行した提案は古いため拒否されます。CLAPの音声が保持されていることを実モジュールで確認し、両SDKで権限内のProject Syncビューを照合します。",
+  "Sync saved automation after commit": "オートメーションを保存確定後に同期する",
+  "The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.": "同じ編集の再生手順では、SQLiteに確定したチェックポイントを両SDKのProject Syncホストへ読み込みます。編集側はCLAPの選択を保ったまま、バックグラウンドのビューでVST3のSource Tick 4の点を読みます。",
+  "An independent replay verifies that the winning CLAP edit sends one notice and the competing VST3 edit sends no additional notice. Old responses, retired subscription IDs and duplicate notices are rejected. This test runs the SDK hosts and clients in the reference processes.": "別の再生試験では、先に確定したCLAPの編集が1回だけ通知され、競合に負けたVST3編集から追加の通知が出ないことを確認します。古い応答、解約済みの購読ID、重複通知は拒否されます。この試験でSDKのホストとクライアントは参照プロセス内で動きます。",
+  "Run both native checks together with the following command. Set the PowerShell variables to the executable and module paths from the respective builds.": "次のコマンドで、VST3の提案と同期の両方を一度に確認できます。PowerShell変数には、各ビルドで出力された実行ファイルとモジュールのパスを指定します。"
 }

@@ -453,36 +453,46 @@ Project Sync 重放检查 13 个检查点。VST3 观察方在空闲 Tick 读到 
 在上面的保存编辑命令中同时传入 `--vst3-tool` 和 `--vst3-sync`，两个运行中的 VST3 Tool 会重放每套 SDK 的 12 个检查点。已保存的删除显示为 `null`，Undo 恢复自动化点，胜出的竞争编辑显示为 `0.75`。CLAP 编辑端保留选区。预览、撤销权限、过期或冲突的提案，以及删除最后一个点遭拒，均不会增加视图读取。
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
+## 通过 VST3 请求编辑已保存的自动化点
 
-## 向 VST3 请求已保存点的编辑提案
+在 Windows 上，将 `--vst3-tool TOOL_LOADER TOOL_FIXTURE` 追加到保存编辑命令。按 [VST3 加载器和配置文件测试模块的构建说明](#run-the-windows-vst3-comparison) 操作。宿主发现操作并发送工程、修订、摘要、轨道、Tick 和当前值。运行中的 VST3 测试模块提议将当前值减半，返回字节与两套 SDK 编码的提案一致。
 
-宿主通过提案 ABI 发送六项选择上下文。VST3 测试模块返回添加新值的提案。两个 SDK 与原生回复的字节一致。宿主核对上下文和权限，只保存已获批准的编辑。
+宿主核对 Tool 返回的上下文，再用原生响应验证授权、保存、音频和 Undo。测试模块拒绝 CLAP 轨道，宿主拒绝基础修订被替换的响应。只有宿主能写入 ZIP。
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+同一命令还会测试竞争的 CLAP 保存完成后，重新请求 VST3 提案。宿主丢弃旧提案，并用当前修订与 ZIP 摘要获取新提案。
 
-[VST3 提案往返](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
-
-CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤销恢复与 CLAP 保存时完全相同的 ZIP，并再次推进修订号。即使摘要相同，旧提案也依然过期。
-
-| 修订 | 已保存变更 | VST3 | CLAP |
+| 保存修订 | 已保存的变更 | VST3 增益 | CLAP 增益 |
 |---:|---|---:|---:|
-| 1 | 打开 | 25% | 25% |
-| 2 | 保存 CLAP | 25% | 12.5% |
-| 3 | 新的 VST3 提案 | 12.5% | 12.5% |
-| 4 | 撤销 VST3 | 25% | 12.5% |
-| 5 | 撤销后的新提案 | 12.5% | 12.5% |
+| 1 | 打开工程 | 25% | 25% |
+| 2 | 竞争的 CLAP 编辑先保存 | 25% | 12.5% |
+| 3 | 确认新的 VST3 提案 | 12.5% | 12.5% |
+| 4 | 撤销 VST3 编辑 | 25% | 12.5% |
+| 5 | 确认 Undo 后的新 VST3 提案 | 12.5% | 12.5% |
+
+修订 4 逐字节恢复修订 2 的 ZIP。即使 ZIP 摘要一致，在修订 2 发出的提案仍然已经过期。验证器使用实际模块确认保留 CLAP 音频，并比较两套 SDK 中授权范围内的 Project Sync 视图。
 
 <a id="sync-saved-automation-after-commit"></a>
+## 保存提交后同步自动化
 
-## 保存后同步自动化
+同一编辑重放会把 SQLite 中已提交的检查点载入两套 SDK 的 Project Sync 宿主。编辑端保留 CLAP 选区，同时在后台视图中更新 VST3 在 Source Tick 4 的点。
 
-两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后刷新自动化点视图](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
+| 检查点 | VST3 观察端的值 | 编辑端的读取范围 | 通知的修订 |
+|---|---:|---|---|
+| 打开、预览和编辑遭拒 | 0.25 | 两条轨道 | 无 |
+| 编辑已提交 | 0.125 | 两条轨道 | 2 |
+| 缩小范围并拒绝过期请求 | 0.125 | Score 标题 | 无 |
+| Undo 已提交 | 0.25 | Score 标题 | 3 |
 
-在 Windows 上向保存编辑命令添加同步探针和测试模块的路径。两个 VST3 Tool 实例重放每个 SDK 的七个阶段，并核对视图字节、延迟响应和已撤销的订阅。
+另一项重放确认，胜出的 CLAP 编辑只发送一次通知，竞争失败的 VST3 编辑不另发通知。过期响应、已停用的订阅 ID 和重复通知都会被拒绝。测试中的 SDK 宿主和客户端在参考进程中运行。
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+在 Windows 上，将 `--vst3-sync SYNC_HOST SYNC_FIXTURE` 追加到保存编辑命令。构建 [Project Sync ABI 探针和配置文件测试模块](#verify-the-native-project-sync-binding)。探针使用两个运行中的 VST3 Tool，重放每套 SDK 的两条七阶段跟踪记录。它会核对视图的精确字节、每次刷新对应的修订、缩小范围后旧来源已撤销，以及延迟修订响应遭拒。在保存竞争记录中，落败的保存和 Undo 后的过期重试均不会触发快照读取，每个新提交的修订会触发读取。
 
-Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
+用下面的命令同时执行两项原生检查。将各次构建得到的可执行文件与模块路径赋给相应的 PowerShell 变量。
+
+```powershell
+python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAutomation $ClapHost $ClapGain `
+  --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
+```
 
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑

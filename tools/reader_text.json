@@ -8800,5 +8800,83 @@
     "ja": "上の保存編集コマンドに `--vst3-tool` と `--vst3-sync` を両方指定すると、各SDKのチェックポイント12件を実VST3 Tool 2個で再生できます。保存した削除は `null` として現れ、Undoで点が戻ります。別の編集が先に確定した場合は `0.75` が見えます。CLAPの編集側は選択を維持します。プレビュー、権限取り消し、古い提案や競合した提案、最後の点の削除拒否で追加の読み取りは発生しません。",
     "es": "Con el comando de guardado anterior y las opciones `--vst3-tool` y `--vst3-sync`, dos Tools VST3 activos reproducen 12 puntos de guardado de cada SDK. La eliminación guardada aparece como `null`, Undo restaura el punto y un cambio competidor ganador aparece como `0.75`. El editor CLAP conserva su selección. La vista previa, la revocación, las propuestas obsoletas o competidoras y el rechazo al eliminar el último punto no provocan lecturas adicionales.",
     "zh": "在上面的保存编辑命令中同时传入 `--vst3-tool` 和 `--vst3-sync`，两个运行中的 VST3 Tool 会重放每套 SDK 的 12 个检查点。已保存的删除显示为 `null`，Undo 恢复自动化点，胜出的竞争编辑显示为 `0.75`。CLAP 编辑端保留选区。预览、撤销权限、过期或冲突的提案，以及删除最后一个点遭拒，均不会增加视图读取。"
+  },
+  "On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.": {
+    "en": "On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.",
+    "ja": "Windowsでは保存編集コマンドに `--vst3-tool TOOL_LOADER TOOL_FIXTURE` を追加します。[VST3ローダーとプロファイル試験モジュールのビルド手順](#run-the-windows-vst3-comparison)を使います。ホストは操作を検出し、プロジェクト、改訂、ダイジェスト、レーン、Tick、現在の値を送ります。実VST3の試験モジュールは現在値の半分を提案します。応答のバイト列は両SDKでエンコードした提案と一致します。",
+    "es": "En Windows, añade `--vst3-tool TOOL_LOADER TOOL_FIXTURE` al comando de edición guardada. Sigue la [compilación del cargador VST3 y del módulo de prueba de perfil](#run-the-windows-vst3-comparison). El host descubre la operación y envía el proyecto, la revisión, el resumen del ZIP, el carril, el Tick y el valor actual. El módulo VST3 en ejecución propone la mitad del valor actual. Los bytes de su respuesta coinciden con la propuesta codificada en ambos SDK.",
+    "zh": "在 Windows 上，将 `--vst3-tool TOOL_LOADER TOOL_FIXTURE` 追加到保存编辑命令。按 [VST3 加载器和配置文件测试模块的构建说明](#run-the-windows-vst3-comparison) 操作。宿主发现操作并发送工程、修订、摘要、轨道、Tick 和当前值。运行中的 VST3 测试模块提议将当前值减半，返回字节与两套 SDK 编码的提案一致。"
+  },
+  "| Revision | Saved change | VST3 gain | CLAP gain |": {
+    "en": "| Revision | Saved change | VST3 gain | CLAP gain |",
+    "ja": "| 保存改訂 | 確定した操作 | VST3ゲイン | CLAPゲイン |",
+    "es": "| Revisión de guardado | Cambio guardado | Ganancia VST3 | Ganancia CLAP |",
+    "zh": "| 保存修订 | 已保存的变更 | VST3 增益 | CLAP 增益 |"
+  },
+  "| 1 | Open | 25% | 25% |": {
+    "en": "| 1 | Open | 25% | 25% |",
+    "ja": "| 1 | プロジェクトを開く | 25% | 25% |",
+    "es": "| 1 | Abrir el proyecto | 25% | 25% |",
+    "zh": "| 1 | 打开工程 | 25% | 25% |"
+  },
+  "| 2 | Competing CLAP save | 25% | 12.5% |": {
+    "en": "| 2 | Competing CLAP save | 25% | 12.5% |",
+    "ja": "| 2 | 別のCLAP編集が先に保存される | 25% | 12.5% |",
+    "es": "| 2 | Guardado competidor de CLAP | 25% | 12.5% |",
+    "zh": "| 2 | 竞争的 CLAP 编辑先保存 | 25% | 12.5% |"
+  },
+  "| 3 | Fresh VST3 proposal | 12.5% | 12.5% |": {
+    "en": "| 3 | Fresh VST3 proposal | 12.5% | 12.5% |",
+    "ja": "| 3 | 新しいVST3提案を確定する | 12.5% | 12.5% |",
+    "es": "| 3 | Confirmar una propuesta nueva de VST3 | 12.5% | 12.5% |",
+    "zh": "| 3 | 确认新的 VST3 提案 | 12.5% | 12.5% |"
+  },
+  "| 4 | Undo the VST3 edit | 25% | 12.5% |": {
+    "en": "| 4 | Undo the VST3 edit | 25% | 12.5% |",
+    "ja": "| 4 | VST3の編集をUndoする | 25% | 12.5% |",
+    "es": "| 4 | Deshacer la edición de VST3 | 25% | 12.5% |",
+    "zh": "| 4 | 撤销 VST3 编辑 | 25% | 12.5% |"
+  },
+  "| 5 | New VST3 proposal after Undo | 12.5% | 12.5% |": {
+    "en": "| 5 | New VST3 proposal after Undo | 12.5% | 12.5% |",
+    "ja": "| 5 | Undo後のVST3提案を確定する | 12.5% | 12.5% |",
+    "es": "| 5 | Confirmar la propuesta VST3 tras Undo | 12.5% | 12.5% |",
+    "zh": "| 5 | 确认 Undo 后的新 VST3 提案 | 12.5% | 12.5% |"
+  },
+  "| Checkpoint | VST3 watcher value | Editor scope | Revision notice |": {
+    "en": "| Checkpoint | VST3 watcher value | Editor scope | Revision notice |",
+    "ja": "| チェックポイント | VST3監視側の値 | 編集側の閲覧範囲 | 通知された改訂 |",
+    "es": "| Punto de guardado | Valor observado de VST3 | Alcance del editor | Revisión notificada |",
+    "zh": "| 检查点 | VST3 观察端的值 | 编辑端的读取范围 | 通知的修订 |"
+  },
+  "| Open, preview and denied edit | 0.25 | Both lanes | None |": {
+    "en": "| Open, preview and denied edit | 0.25 | Both lanes | None |",
+    "ja": "| オープン・プレビュー・編集拒否 | 0.25 | 両方のレーン | なし |",
+    "es": "| Apertura, vista previa y edición denegada | 0.25 | Ambos carriles | Ninguna |",
+    "zh": "| 打开、预览和编辑遭拒 | 0.25 | 两条轨道 | 无 |"
+  },
+  "| Committed edit | 0.125 | Both lanes | 2 |": {
+    "en": "| Committed edit | 0.125 | Both lanes | 2 |",
+    "ja": "| 編集を確定 | 0.125 | 両方のレーン | 2 |",
+    "es": "| Edición confirmada | 0.125 | Ambos carriles | 2 |",
+    "zh": "| 编辑已提交 | 0.125 | 两条轨道 | 2 |"
+  },
+  "| Scope narrowed and stale request refused | 0.125 | Score title | None |": {
+    "en": "| Scope narrowed and stale request refused | 0.125 | Score title | None |",
+    "ja": "| 閲覧範囲を絞り、古い要求を拒否 | 0.125 | スコアの曲名 | なし |",
+    "es": "| Alcance reducido y solicitud obsoleta rechazada | 0.125 | Título del Score | Ninguna |",
+    "zh": "| 缩小范围并拒绝过期请求 | 0.125 | Score 标题 | 无 |"
+  },
+  "| Committed Undo | 0.25 | Score title | 3 |": {
+    "en": "| Committed Undo | 0.25 | Score title | 3 |",
+    "ja": "| Undoを確定 | 0.25 | スコアの曲名 | 3 |",
+    "es": "| Undo confirmado | 0.25 | Título del Score | 3 |",
+    "zh": "| Undo 已提交 | 0.25 | Score 标题 | 3 |"
+  },
+  "On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays two seven-stage traces from each SDK in two real VST3 Tool instances. It checks exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. In the competing-writer trace, the losing save and stale retry after Undo cause no snapshot reads. Each new confirmed revision does.": {
+    "en": "On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays two seven-stage traces from each SDK in two real VST3 Tool instances. It checks exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. In the competing-writer trace, the losing save and stale retry after Undo cause no snapshot reads. Each new confirmed revision does.",
+    "ja": "Windowsでは保存編集コマンドに `--vst3-sync SYNC_HOST SYNC_FIXTURE` を追加します。[Project Sync ABIプローブとプロファイル試験モジュール](#verify-the-native-project-sync-binding)をビルドします。プローブは各SDKの7段階の記録2組を、実VST3 Tool 2個で再生します。ビューの正確なバイト列、更新の原因となった改訂、閲覧範囲を絞った後の旧参照先の失効、遅延した改訂応答の拒否を検証します。保存競合の記録では、負けた保存とUndo後の古い再試行による読み取りはありません。新しく確定した改訂では読み取りが発生します。",
+    "es": "En Windows, añade `--vst3-sync SYNC_HOST SYNC_FIXTURE` al comando de edición guardada. Compila la [sonda ABI de Project Sync y el módulo de prueba de perfil](#verify-the-native-project-sync-binding). La sonda reproduce dos trazas de siete etapas de cada SDK con dos Tools VST3 activos. Comprueba los bytes exactos de las vistas, qué revisión causa cada actualización, la revocación de la fuente al reducir el alcance y el rechazo de una respuesta tardía. En la traza de guardados competidores, la edición perdedora y el reintento obsoleto tras Undo no provocan lecturas de la vista. Cada revisión nueva confirmada sí provoca una lectura.",
+    "zh": "在 Windows 上，将 `--vst3-sync SYNC_HOST SYNC_FIXTURE` 追加到保存编辑命令。构建 [Project Sync ABI 探针和配置文件测试模块](#verify-the-native-project-sync-binding)。探针使用两个运行中的 VST3 Tool，重放每套 SDK 的两条七阶段跟踪记录。它会核对视图的精确字节、每次刷新对应的修订、缩小范围后旧来源已撤销，以及延迟修订响应遭拒。在保存竞争记录中，落败的保存和 Undo 后的过期重试均不会触发快照读取，每个新提交的修订会触发读取。"
   }
 }

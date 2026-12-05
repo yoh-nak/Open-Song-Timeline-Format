@@ -444,6 +444,13 @@ An independent replay verifies that the winning CLAP edit sends one notice and t
 
 On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays two seven-stage traces from each SDK in two real VST3 Tool instances. It checks exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. In the competing-writer trace, the losing save and stale retry after Undo cause no snapshot reads. Each new confirmed revision does.
 
+Run both native checks together with the following command. Set the PowerShell variables to the executable and module paths from the respective builds.
+
+```powershell
+python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAutomation $ClapHost $ClapGain `
+  --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
+```
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.
