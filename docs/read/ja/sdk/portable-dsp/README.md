@@ -1099,6 +1099,13 @@ portable_dsp_sine_voice
 
 [音源の実行例](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-note-gain"></a>
+
+### 発音中のノートのゲインを変える
+
+`SineVoiceEventKind::note_gain` に発音中のノートID、周波数0、0〜1のゲインを渡します。指定フレームで音量が切り替わり、立ち上がりは終了します。オシレーターの位相は連続し、リリースは変更後の音量から始まります。`portable_dsp_sine_voice --note-gain` の例ではフレーム1で0.25、フレーム5で0.125になります。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
+
 <a name="standalone-sine-planar"></a>
 
 #### 音源をチャンネル別バッファーに出力する

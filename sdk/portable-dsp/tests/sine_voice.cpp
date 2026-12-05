@@ -14,6 +14,7 @@ using portable_dsp::SineVoiceEventKind;
 constexpr auto on = SineVoiceEventKind::note_on;
 constexpr auto off = SineVoiceEventKind::note_off;
 constexpr auto choke = SineVoiceEventKind::note_choke;
+constexpr auto gain = SineVoiceEventKind::note_gain;
 
 bool close(float actual, float expected) {
     return std::abs(actual - expected) < 1e-6f;
@@ -119,9 +120,28 @@ bool planar_shares_the_interleaved_clock() {
         left[7] == expected[14] && right[7] == expected[15] && left[3] == 99 && right[3] == 99;
 }
 
+bool note_gain_keeps_phase_and_starts_release_from_the_new_level() {
+    SineVoice whole, split;
+    if (!whole.prepare({48000, 8, 1}, {4, 4}) || !split.prepare({48000, 4, 1}, {4, 4})) return false;
+    constexpr SineVoiceEvent events[]{
+        {0, on, 7, 12000, 1}, {1, gain, 7, 0, .25f}, {3, gain, 99, 0, 0},
+        {4, off, 7}, {5, gain, 7, 0, 1},
+    };
+    constexpr SineVoiceEvent tail[]{{0, off, 7}, {1, gain, 7, 0, 1}};
+    constexpr SineVoiceEvent invalid[]{tail[0], {1, gain, 7, 12000, 1}};
+    std::array<float, 8> continuous{}, blocks{};
+    if (!whole.process(continuous.data(), 8, events, std::size(events)) ||
+        !split.process(blocks.data(), 4, events, 3) ||
+        split.process(blocks.data() + 4, 4, invalid, std::size(invalid)) || blocks[5] != 0 ||
+        !split.process(blocks.data() + 4, 4, tail, std::size(tail))) return false;
+    return continuous == blocks && close(continuous[1], .25f) && close(continuous[3], -.25f) &&
+        close(continuous[5], .125f) && close(continuous[7], 0);
+}
+
 }  // namespace
 
 int main() {
     return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() &&
-        choke_ends_only_the_matching_release() && planar_shares_the_interleaved_clock() ? 0 : 1;
+        choke_ends_only_the_matching_release() && planar_shares_the_interleaved_clock() &&
+        note_gain_keeps_phase_and_starts_release_from_the_new_level() ? 0 : 1;
 }

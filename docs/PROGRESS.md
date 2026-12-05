@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 発音中のノートのゲインをサンプル位置で変える
+
+developの3950f536から、独立C++のSine VoiceとVoice Poolに `note_gain` を追加した。指定したノートの振幅を発音中に変更し、他の声部と発振器の位相を保持する。Windowsでランタイム14件とインストール済みC++サンプル3件が通過。実測はフレーム1・3・5で0.250・−0.250・0.125。従来の4小節の試聴WAVも全バイト一致した。正式リリースは保留。 [独立C++の実測例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)
+
+次はC ABIから同じイベントを送り、インストール済みCの例とDLLの公開シンボルを照合する。
+
 ## 主音とモードを指定して4小節を作る
 
 developの4accfa17から、作曲例で `--key` と `--mode` を選べるようにした。Windowsのソースと隔離済みnpm・wheelで各5件が通過。D♭メジャーはD♭・B♭m・G♭・D♭、EナチュラルマイナーはEm・C・Am・Emになり、ルートの変化をMIDI音高で照合した。両SDKで各Coreが全バイト一致し、Validatorの診断は0件。既存の調と衝突する場合は出力を作らず、入力を保持した。正式リリースは保留。 [調を指定する作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)

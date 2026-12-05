@@ -1099,6 +1099,13 @@ portable_dsp_sine_voice
 
 [音源示例源码](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-note-gain"></a>
+
+### 调整持续发音的音符增益
+
+向 `SineVoiceEventKind::note_gain` 传入持续发音的音符 ID、频率 0 和 [0, 1] 内的线性增益。增益在指定帧生效，同时结束起音阶段并保持振荡器相位。释音从新的电平开始。`portable_dsp_sine_voice --note-gain` 示例在第 1 帧获得 0.25，第 5 帧获得 0.125。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
+
 <a name="standalone-sine-planar"></a>
 
 #### 将音源输出到分离声道

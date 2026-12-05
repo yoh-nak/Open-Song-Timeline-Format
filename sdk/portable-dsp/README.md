@@ -1065,6 +1065,18 @@ portable_dsp_sine_voice
 
 [Instrument source](examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-note-gain"></a>
+
+### Change a held note's gain at a sample frame
+
+Send a `SineVoiceEventKind::note_gain` event at the required frame offset with the held note's ID. Supply zero for `frequency_hz` and a gain between 0 and 1. The voice uses that gain immediately, ends the current attack ramp and continues from the current oscillator phase. Release starts from the updated level. Events for a different ID or a releasing note leave the current sound intact. A voice pool applies the gain to the matching held voice and keeps its slot assigned.
+
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
+```
+
+In the installed-library example, run `portable_dsp_sine_voice --note-gain`. The example sets the amplitude at frame 1 to 0.25 and releases the note at frame 4. At the positive peak in frame 5 the reconstructed stereo sample is 0.125 in each channel. [Example source](examples/standalone/play_sine_voice.cpp) · [C++ event API](include/portable_dsp/sine_voice.hpp)
+
 <a name="standalone-sine-planar"></a>
 
 #### Render an instrument to separate channels

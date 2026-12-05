@@ -114,9 +114,24 @@ bool drops_only_new_note_ons_when_requested() {
     return pool.dropped_note_ons() == 0;
 }
 
+bool note_gain_updates_only_the_matched_voice_and_keeps_its_slot() {
+    SineVoicePool pool;
+    if (!pool.prepare(spec, {{0, 4}, 2, 8, 4096})) return false;
+    constexpr auto gain = SineVoiceEventKind::note_gain;
+    constexpr SineVoiceEvent attack[]{on(0, 10), on(0, 20), {1, gain, 10, 0, .125f}, {3, gain, 99, 0, 0}};
+    std::array<float, 8> first{}, second{};
+    constexpr auto extra = on(2, 30);
+    constexpr SineVoiceEvent release[]{off(0, 10), {1, gain, 10, 0, 1}};
+    if (!pool.process(first.data(), 4, attack, std::size(attack)) || first[2] != .625f || first[6] != -.625f ||
+        pool.process(second.data(), 4, &extra, 1) || second[4] != 0 ||
+        !pool.process(second.data(), 4, release, std::size(release))) return false;
+    return second[2] == .5625f && second[3] == .5625f && second[6] == -.5f && second[7] == -.5f;
+}
+
 }  // namespace
 
 int main() {
     return matches_independent_voices() && overflow_preserves_state() && immediate_reuse_and_retrigger() &&
-        choke_reuses_a_releasing_slot_at_the_same_frame() && drops_only_new_note_ons_when_requested() ? 0 : 1;
+        choke_reuses_a_releasing_slot_at_the_same_frame() && drops_only_new_note_ons_when_requested() &&
+        note_gain_updates_only_the_matched_voice_and_keeps_its_slot() ? 0 : 1;
 }

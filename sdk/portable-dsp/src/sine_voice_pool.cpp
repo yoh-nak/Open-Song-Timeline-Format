@@ -74,7 +74,9 @@ bool SineVoicePool::route(std::size_t frames, const SineVoiceEvent* events, std:
         } else if (voice != none && event.kind == SineVoiceEventKind::note_choke) {
             staged_[voice] = {};
         } else if (voice != none && staged_[voice].phase == Phase::held) {
-            staged_[voice] = {event.note_id, Phase::release, event.frame_offset + release_frames_};
+            if (event.kind == SineVoiceEventKind::note_off) {
+                staged_[voice] = {event.note_id, Phase::release, event.frame_offset + release_frames_};
+            }
         } else {
             voice = none;
         }

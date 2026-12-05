@@ -1099,6 +1099,13 @@ portable_dsp_sine_voice
 
 [Código del instrumento](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-note-gain"></a>
+
+### Cambiar la ganancia en una nota sostenida
+
+Usa `SineVoiceEventKind::note_gain` con el ID de la nota, frecuencia cero y ganancia lineal entre 0 y 1. La ganancia se aplica en ese cuadro, termina el ataque y conserva la fase. La relajación parte del nuevo nivel. El ejemplo `portable_dsp_sine_voice --note-gain` mide 0,25 en el cuadro 1 y 0,125 en el 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
+
 <a name="standalone-sine-planar"></a>
 
 #### Renderizar el instrumento en canales separados

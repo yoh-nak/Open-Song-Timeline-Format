@@ -1070,6 +1070,13 @@ portable_dsp_sine_voice
 
 [Instrument source](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-note-gain"></a>
+
+### Change gain on a held note
+
+Use `SineVoiceEventKind::note_gain` with the held note ID, zero frequency and linear gain in [0, 1]. The gain applies at the event frame. The oscillator phase continues, the attack ends and release starts from the new amplitude. The installed example `portable_dsp_sine_voice --note-gain` measures 0.25 at frame 1 and 0.125 at frame 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+
+
 <a name="standalone-sine-planar"></a>
 
 #### Render an instrument to separate channels
