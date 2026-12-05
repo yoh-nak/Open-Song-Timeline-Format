@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単体ソースZIPからCLAPのビルドまで検証する
+
+developの7b9e8d47から作った単体ZIPは107ファイル。収録ファイルのチェックサムとREADMEの31種類のローカルリンクを展開先で照合した。Windowsでチェックアウト外のソースからライブラリと任意のCLAPモジュールをビルドし、ライブラリ11件、CLAP 8件のCTestが通過した。Ubuntuの独立ビルドCIも、作業ツリーのコピーから単体ZIPの生成・展開・チェックサム照合へ切り替えた。変更後のUbuntu CIは未確認。正式リリースは保留。 [単体ZIPとビルド手順](read/ja/sdk/portable-dsp/README.md)
+
+次はMusic Generation Engineの和声候補に、既存の終止指定と互換性を保ちながら下属和音から主和音に着地する終止を加える。
+
 ## Portable DSPの単体ソースZIPを作る
 
 developの9ee7d19fから、`python tools/package_source.py --portable-dsp` でコミット済みPortable DSPのソース、MITライセンス、実行例を単体ZIPにまとめられるようにした。同じコミットから2回作ったZIPのハッシュは一致。Windowsでチェックアウト外へ展開し、ライブラリCTest 12件、独立C++のCTest 8件、独立CのCTest 1件が通過した。同じコミットの既存 `--edition` ZIPも変更前のパッケージャーと全バイト一致。単体READMEのローカルリンク38件を照合した。今回の作成先はローカルのみ。正式リリースは保留。 [単体ビルドの手順](read/ja/sdk/portable-dsp/README.md)

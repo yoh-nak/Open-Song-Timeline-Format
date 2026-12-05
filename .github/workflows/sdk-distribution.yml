@@ -83,11 +83,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Build and consume Portable DSP outside the checkout
         run: |
           work="$RUNNER_TEMP/portable-dsp"
           mkdir -p "$work"
-          cp -R sdk/portable-dsp "$work/source"
+          stage=$(python tools/package_source.py --portable-dsp)
+          python -m zipfile -e "$stage"/Portable-DSP-source-*.zip "$work"
+          mv "$work"/Portable-DSP-source-* "$work/source"
+          (cd "$work/source" && sha256sum --quiet -c SHA256SUMS.txt)
           cmake -S "$work/source" -B "$work/build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_TESTS=ON
           cmake --build "$work/build" --config Release
           ctest --test-dir "$work/build" -C Release --output-on-failure
@@ -106,9 +112,6 @@ jobs:
           cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
           cmake --build "$work/c-consumer-build" --config Release
           ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Load the installed C ABI from Python
         run: |
           work="$RUNNER_TEMP/portable-dsp"
