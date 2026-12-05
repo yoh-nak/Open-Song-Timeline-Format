@@ -110,6 +110,8 @@ The next AUv3 offline block uses the native parameter tree's 50% readback as the
 
 The authored AUv3 fixture also processes a native gain ramp from frame 508 to 516 across two offline blocks. All 1024 PCM samples and final parameter-tree readback matched after refreshing the fixture cache on the offline owner thread. The common typed automation proposal still carries discrete points. [Native AUv3 ramp](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727)
 
+The AUv3 fixture reads a saved linear Production lane and converts it to offline native ramps. At a tempo change on the block boundary, it divides the source curve into two ramps and verifies all 1024 samples and both device outputs. Fractional endpoints and multiple ramp starts inside a block remain outside the verified scope. [Tempo-split AUv3 ramp](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568344087/job/145825181873)
+
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
