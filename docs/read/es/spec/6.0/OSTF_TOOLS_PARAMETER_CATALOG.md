@@ -59,3 +59,5 @@ Ambos SDK codifican la misma edición. El host comprueba la pista y el tick auto
 ### Actualizar los puntos después de confirmar
 
 Los dos SDK extraen puntos con permisos limitados de los estados confirmados en SQLite. La edición y su reversión notifican las revisiones 2 y 3. Una vista previa, una denegación o una propuesta obsoleta no generan avisos. Si hay conflicto, solo se notifica el guardado ganador. Reducir el alcance invalida las respuestas anteriores. [Sincronizar la automatización tras guardar](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos instancias VST3 reproducen las siete etapas de cada SDK y comprueban los datos exactos, las respuestas tardías y las suscripciones revocadas.

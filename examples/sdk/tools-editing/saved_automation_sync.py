@@ -25,7 +25,7 @@ def _project_views(archive):
             for scope, view in views.items()}
 
 
-def check_saved_automation_sync(directory, checkpoints, *, competing=False):
+def check_saved_automation_sync(directory, checkpoints, *, competing=False, native=None):
     directory.mkdir()
     narrow_at = None if competing else "narrow"
     trace = replay_views(checkpoints, _project_views, narrow_at=narrow_at)
@@ -55,4 +55,4 @@ def check_saved_automation_sync(directory, checkpoints, *, competing=False):
     return check_replay_parity(directory, checkpoints, trace, {
         "savedAutomation": {"atTick": AT_TICK, "laneIds": LANES},
         "narrowAt": narrow_at,
-    })
+    }, native)

@@ -277,6 +277,10 @@ Both SDKs encode the same saved edit. The host checks the permitted lane and tic
 
 Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Refreshing saved point views after commit](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
 
+On Windows append the two Sync probe paths to the edit command. Two VST3 Tool instances replay each SDK's seven stages and compare the exact views, late replies and revoked subscriptions.
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

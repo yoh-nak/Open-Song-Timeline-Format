@@ -285,6 +285,10 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后刷新自动化点视图](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#refreshing-saved-point-views-after-commit)
 
+在 Windows 上向保存编辑命令添加同步探针和测试模块的路径。两个 VST3 Tool 实例重放每个 SDK 的七个阶段，并核对视图字节、延迟响应和已撤销的订阅。
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

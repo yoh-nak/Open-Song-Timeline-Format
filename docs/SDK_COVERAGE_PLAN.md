@@ -58,6 +58,8 @@ The saved point reference negotiates a separate persisted operation, compares en
 
 Both SDK Project Sync references replay the authorized saved-point views of committed SQLite checkpoints. The editor can retain a CLAP selection, refresh a VST3 point in the background and revoke that view. Commit and Undo notify, and a losing edit issues no extra notice. [Saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
+The Windows VST3 ABI probe replays each SDK's seven-stage saved-point trace in two Tool instances. It verifies exact view bytes, scope revocation, delayed replies and the number of snapshot reads. [Native saved-point synchronization](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

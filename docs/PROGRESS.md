@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みポイントの同期を実VST3 Toolに届ける
+
+developの39fd196fから、両SDKの7工程の保存ポイント履歴をWindowsのVST3 Project Sync ABIで再生した。各履歴に対して実Toolインスタンス2個を使い、保存・Undo時の閲覧データのバイト列、古い応答と解除済み購読の拒否、再読込回数を照合した。既存の8工程のネイティブ同期とSQLite・実音声の回帰試験も通過した。競合試験はSDK参照ホスト内で確認。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_profile_fixture.hpp` から保存ポイントの編集提案自体をVST3のTool要求ABIへつなぐ。 [実Toolでの再現手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 ## 保存とUndoを購読中のToolへ同期する
 
 developのc33613a3から、保存済みオートメーション点の確定済みチェックポイントを両SDKのProject Syncへ渡した。7工程と競合試験の3工程で閲覧内容と通知が一致した。保存の改訂2でVST3の値が0.125、Undoの改訂3で0.25に戻った。閲覧範囲を曲名だけに狭めると以前の購読からの応答と通知を拒否した。プレビュー、拒否、古い提案、競合で負けた提案は追加通知を発行せず、競合で確定したCLAP側だけ通知した。既存の8工程のVST3 ABI同期試験も通過した。保存ポイントの同期はSDK参照ホスト内で検証した。正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` でこの7工程を実VST3 Toolに渡す。 [通知と閲覧範囲の再現手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

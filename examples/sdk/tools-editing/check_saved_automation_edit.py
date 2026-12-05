@@ -1,10 +1,10 @@
 """Verify the package writer and durable Undo with real native fixture states."""
 
+import argparse
 from contextlib import closing
 import json
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 from check_native_automation import automation_command, encode_plan, rendered_blocks
@@ -23,7 +23,7 @@ def render(pair, plan, *, vst3):
     return rendered_blocks(result.stdout, vst3=vst3)
 
 
-def verify_proposal(directory, original, edited):
+def verify_proposal(directory, original, edited, sync_probe):
     operation = "edit-vst3-automation"
     lane = "vst3-gain-lane"
     database = directory / "automation.sqlite"
@@ -77,7 +77,7 @@ def verify_proposal(directory, original, edited):
     with closing(_store(database)) as reopened:
         checkpoints["undo"] = reopened.read(PROJECT)
         restored = checkpoints["undo"].bytes.copy_bytes()
-    check_saved_automation_sync(directory / "saved-automation-sync", checkpoints)
+    check_saved_automation_sync(directory / "saved-automation-sync", checkpoints, native=sync_probe)
 
     race_db = directory / "automation-race.sqlite"
     winning = replace_ostfp_device_automation_point(original.copy_bytes(), original.identify(), LIMITS,
@@ -108,7 +108,7 @@ def verify_proposal(directory, original, edited):
     return restored
 
 
-def verify(paths):
+def verify(paths, sync_probe=None):
     parameters, states = {}, []
     pairs = (paths[:2], paths[2:])
     for format_name, pair in zip(FORMATS, pairs, strict=True):
@@ -172,7 +172,7 @@ def verify(paths):
                         str(linear_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
-        restored = verify_proposal(directory, original, edited)
+        restored = verify_proposal(directory, original, edited, sync_probe)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
                 "Undo did not recover original sound")
@@ -181,6 +181,8 @@ def verify(paths):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
-        raise SystemExit("usage: check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
-    verify(sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", nargs=4, metavar="HOST_OR_MODULE")
+    parser.add_argument("--vst3-sync", nargs=2, metavar=("HOST", "MODULE"))
+    args = parser.parse_args()
+    verify(args.paths, args.vst3_sync)

@@ -206,7 +206,7 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
 
 void replayNativeParameterViews(
     const std::filesystem::path& directory, Vst::IComponent* const (&components)[2],
-    ProjectNoticeRouter (&routers)[2], Source (&sources)[2], std::string_view request) {
+    ProjectNoticeRouter (&routers)[2], Source (&sources)[2], std::string_view request, bool savedAutomation) {
     Source narrowed;
     Source* editor = &sources[0];
     auto& watcher = sources[1];
@@ -217,22 +217,27 @@ void replayNativeParameterViews(
         assert(draft::readToolProposal(*components[tool], request, observed) == kResultOk);
         assert(observed == expected);
     };
-    constexpr uint64 revisions[]{1, 2, 3, 4, 4, 5, 6, 6};
-    for (std::size_t index = 0; index < std::size(revisions); ++index) {
+    constexpr uint64 parameterRevisions[]{1, 2, 3, 4, 4, 5, 6, 6};
+    constexpr uint64 automationRevisions[]{1, 1, 1, 2, 2, 2, 3};
+    const auto* revisions = savedAutomation ? automationRevisions : parameterRevisions;
+    const auto stageCount = savedAutomation ? std::size(automationRevisions) : std::size(parameterRevisions);
+    const std::size_t narrowAt = savedAutomation ? 4 : 3;
+    for (std::size_t index = 0; index < stageCount; ++index) {
         const auto stem = "stage-" + std::to_string(index);
         const auto revision = readRevision(directory / (stem + "-revision.txt"));
         assert(revision == revisions[index]);
         const auto editorView = readFixture(directory / (stem + "-editor.json"));
         const auto watcherView = readFixture(directory / (stem + "-watcher.json"));
+        const bool advances = revision != current;
         if (index == 0) {
             editor->json = editorView;
             watcher.json = watcherView;
             assert(routers[0].attach(editor) == kResultOk);
             assert(routers[1].attach(&watcher) == kResultOk);
-        } else if (revision != current) {
+        } else if (advances) {
             assert(revision == current + 1);
             editor->revision = watcher.revision = revision;
-            editor->json = index == 3 ? readFixture(directory / (stem + "-retiring-editor.json")) : editorView;
+            editor->json = index == narrowAt ? readFixture(directory / (stem + "-retiring-editor.json")) : editorView;
             watcher.json = watcherView;
             const auto beforeEditor = editor->captures;
             const auto beforeWatcher = watcher.captures;
@@ -242,7 +247,7 @@ void replayNativeParameterViews(
             assert(routers[1].deliver(editorNotice) == kResultFalse);
             assert(routers[0].deliver(editorNotice) == kResultOk && routers[1].deliver(watcherNotice) == kResultOk);
             assert(editor->captures == beforeEditor && watcher.captures == beforeWatcher);
-            if (index == 1) {
+            if (revision == 2) {
                 // A late snapshot labelled with the previous revision cannot
                 // fill the pending view, even when the source already has new bytes.
                 watcher.staleReply = true;
@@ -251,40 +256,42 @@ void replayNativeParameterViews(
                 assert(unchanged == "unread");
                 watcher.staleReply = false;
             }
-            if (index == 3) {
-                readView(0, editor->json);
-                retiredNotice = editorNotice;
-                editor->active = false;
-                assert(routers[0].attach(&narrowed) == kResultOk && editor->refs == 1);
-                draft::IProjectSyncView* denied = nullptr;
-                assert(editor->capture(revision, &denied) == kResultFalse && !denied);
-                editor = &narrowed;
-                narrowed.revision = revision;
-                narrowed.json = editorView;
-            }
+        }
+        if (index == narrowAt) {
+            readView(0, readFixture(directory / (stem + "-retiring-editor.json")));
+            retiredNotice = routers[0].stamp(revision);
+            editor->active = false;
+            assert(routers[0].attach(&narrowed) == kResultOk && editor->refs == 1);
+            draft::IProjectSyncView* denied = nullptr;
+            assert(editor->capture(revision, &denied) == kResultFalse && !denied);
+            editor = &narrowed;
+            narrowed.revision = revision;
+            narrowed.json = editorView;
         }
         current = revision;
-        if (index >= 3) assert(routers[0].deliver(retiredNotice) == kResultFalse);
+        if (index >= narrowAt) assert(routers[0].deliver(retiredNotice) == kResultFalse);
         const auto editorReads = editor->captures;
         const auto watcherReads = watcher.captures;
         readView(0, editorView);
         readView(1, watcherView);
-        const auto advances = index != 4 && index != 7;
-        assert(editor->captures == editorReads + advances && watcher.captures == watcherReads + advances);
+        const auto refreshesEditor = advances || index == narrowAt;
+        assert(editor->captures == editorReads + refreshesEditor && watcher.captures == watcherReads + advances);
         for (auto& router : routers) assert(router.deliver(router.stamp(revision)) == kResultOk);
         readView(0, editorView);
         readView(1, watcherView);
-        assert(editor->captures == editorReads + advances && watcher.captures == watcherReads + advances);
+        assert(editor->captures == editorReads + refreshesEditor && watcher.captures == watcherReads + advances);
     }
-    assert(sources[0].captures == 4 && narrowed.captures == 3 && watcher.captures == 7);
+    assert(sources[0].captures == (savedAutomation ? 2 : 4) && narrowed.captures == (savedAutomation ? 2 : 3) &&
+           watcher.captures == (savedAutomation ? 4 : 7));
     assert(routers[0].attach(nullptr) == kResultOk && narrowed.refs == 1);
     assert(routers[1].attach(nullptr) == kResultOk && watcher.refs == 1);
-    std::cout << "Native parameter views: 8 stages, 2 Tool instances, scope narrowing and late delivery checked.\n";
+    std::cout << (savedAutomation ? "Native saved automation views: " : "Native parameter views: ") << stageCount
+              << " stages, 2 Tool instances, scope narrowing and late delivery checked.\n";
 }
 
 void runNative(const char* path, const SavedViews& views, const char* reloadDirectory = nullptr,
                const char* redoDirectory = nullptr, const char* walDirectory = nullptr, bool retryConflict = false,
-               const char* parameterDirectory = nullptr) {
+               const char* parameterDirectory = nullptr, bool savedAutomation = false) {
     assert(views.initialHarmony != views.savedHarmony && views.initialHarmony == views.undoneHarmony);
     HMODULE module = LoadLibraryA(path);
     assert(module);
@@ -328,7 +335,7 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         FreeLibrary(module);
     };
     if (parameterDirectory) {
-        replayNativeParameterViews(parameterDirectory, components, routers, sources, request);
+        replayNativeParameterViews(parameterDirectory, components, routers, sources, request, savedAutomation);
         finish();
         return;
     }
@@ -1254,6 +1261,8 @@ int main(int argc, char** argv) {
         runNative(argv[1], {}, nullptr, nullptr, argv[2], true);
     } else if (argc == 4 && std::string_view(argv[3]) == "--parameter-sync") {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2]);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--saved-automation-sync") {
+        runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], true);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);
