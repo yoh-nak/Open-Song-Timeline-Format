@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 138 |
+| [Open packages and resolve resources](archive.md) | 139 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -169,6 +169,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -359,6 +360,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [migrate_draft_ostfp_to_candidate](migrate.md#migrate_draft_ostfp_to_candidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrate_ostfp_to_native_draft](migrate.md#migrate_ostfp_to_native_draft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. |
@@ -771,6 +773,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -1203,6 +1206,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materialize_phrase_candidate](generation.md#materialize_phrase_candidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materialize_rhythm_candidate](generation.md#materialize_rhythm_candidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [MelodyCandidate](generation.md#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |

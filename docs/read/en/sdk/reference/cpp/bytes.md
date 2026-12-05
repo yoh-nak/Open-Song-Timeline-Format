@@ -98,7 +98,7 @@ class ByteSequence final
 
 **Used by** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
-[Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [Operation contract](../../API_REFERENCE.md#byte-and-identity-apis)
+[Declaration](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## IProjectSyncSource
 

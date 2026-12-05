@@ -803,7 +803,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **Returns** `Promise<PhraseCandidate>`
 
-[Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.mjs#L15)
+[Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.mjs#L21)
 
 ## generateRhythm
 
@@ -1510,7 +1510,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.mjs#L16)
+[Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.mjs#L29)
 
 ## materializeRhythmCandidate
 
@@ -1711,7 +1711,7 @@ PhraseCandidate
 | `bass: BassCandidate` | — |
 | `rhythm: RhythmCandidate` | — |
 
-**Used by** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**Used by** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L23)
 
@@ -1738,7 +1738,7 @@ PhraseGenerationRequest
 | `bass: BassGenerationRequest` | — |
 | `rhythm: RhythmGenerationRequest` | — |
 
-**Used by** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**Used by** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [Declaration](../../../../../../sdk/typescript/src/phrase-generation.ts#L10)
 

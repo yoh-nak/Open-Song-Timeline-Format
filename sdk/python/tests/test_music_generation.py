@@ -12,7 +12,7 @@ from ostf_sdk import (ArtifactIdentity, BassGenerationRequest, BassProviderResul
                       MelodyProviderResult, OstfpLimits, SdkError, describe_capabilities, generate_harmony,
                       generate_bass, generate_melody, inspect_implementation_profile, materialize_bass_candidate, materialize_harmony_candidate,
                       materialize_melody_candidate, materialize_ostfp_harmony_candidate,
-                      materialize_ostfp_melody_candidate, open_project,
+                      materialize_ostfp_melody_candidate, materialize_ostfp_phrase_candidate, open_project,
                       RhythmGenerationRequest, RhythmHit, RhythmProviderResult, generate_rhythm, materialize_rhythm_candidate,
                       PhraseGenerationRequest, PhraseProviders, generate_phrase, materialize_phrase_candidate,
                       package_score, read_core_note_window)
@@ -61,6 +61,46 @@ class PhraseGenerationTests(unittest.TestCase):
                                           track_id=part.track_id, clip_id=part.clip_id)
             self.assertEqual(len(notes), count)
             self.assertEqual(notes[0].start_tick, 1920)
+
+    def test_materialize_ostfp_preserves_three_routes_and_attachment(self):
+        archive = (ROOT / PHRASE["project"]).read_bytes()
+        reviewed = (ROOT / PHRASE["companionReviewProject"]).read_bytes()
+        limits = OstfpLimits(max_archive_bytes=CAP, max_expanded_bytes=CAP, max_members=8)
+        project = open_project(archive, limits)
+        identity = project.original.identify()
+        score = project.score.original.copy_bytes()
+        candidate = generate_phrase(score, self.request, CAP)
+        output = materialize_ostfp_phrase_candidate(archive, identity, limits, self.request, candidate)
+        expected = PHRASE["materializedProject"]
+        self.assertEqual(output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        reopened = open_project(output.copy_bytes(), limits)
+        core = PHRASE["materializedCore"]
+        self.assertEqual(reopened.score.original.identify(), ArtifactIdentity(core["sha256"], core["byteLength"]))
+        self.assertEqual(reopened.member_paths, project.member_paths)
+        self.assertEqual(reopened.read_member("settings.txt").copy_bytes(), project.read_member("settings.txt").copy_bytes())
+        production = json.loads(project.read_member("production.json").copy_bytes())
+        self.assertEqual([(row["trackId"], row["outputChannelId"]) for row in production["channels"][:3]],
+                         [("lead", "master"), ("bass", "master"), ("drums", "master")])
+        production["score"]["sha256"] = core["sha256"]
+        self.assertEqual(json.loads(reopened.read_member("production.json").copy_bytes()), production)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        manifest["score"]["sha256"] = core["sha256"]
+        manifest["documents"][0]["sha256"] = reopened.read_member("production.json").identify().sha256
+        self.assertEqual(json.loads(reopened.read_member("manifest.json").copy_bytes()), manifest)
+        stale = generate_phrase(score + b" ", self.request, CAP)
+        invalid = replace(candidate, rhythm=replace(candidate.rhythm, notes=candidate.rhythm.notes[1:]))
+        review_identity = open_project(reviewed, limits).original.identify()
+        for source, pin, proposal, code in (
+            (reviewed, identity, candidate, "SDK.STALE_ARTIFACT"),
+            (archive, identity, stale, "SDK.STALE_ARTIFACT"),
+            (archive, identity, invalid, "SDK.INVALID_STRUCTURE"),
+            (reviewed, review_identity, candidate, "SDK.UNSUPPORTED_FORMAT"),
+        ):
+            with self.assertRaises(SdkError) as error:
+                materialize_ostfp_phrase_candidate(source, pin, limits, self.request, proposal)
+            self.assertEqual(error.exception.diagnostic.code, code)
+        self.assertEqual(archive, (ROOT / PHRASE["project"]).read_bytes())
+        self.assertEqual(reviewed, (ROOT / PHRASE["companionReviewProject"]).read_bytes())
 
     def test_provider_snapshot_and_atomic_rejection(self):
         mutable = bytearray(PHRASE_SOURCE)

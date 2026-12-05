@@ -804,7 +804,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **Devuelve** `Promise<PhraseCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L15)
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L21)
 
 ## generateRhythm
 
@@ -1511,7 +1511,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L16)
+[Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L29)
 
 ## materializeRhythmCandidate
 
@@ -1712,7 +1712,7 @@ PhraseCandidate
 | `bass: BassCandidate` | — |
 | `rhythm: RhythmCandidate` | — |
 
-**Usado por** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**Usado por** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L23)
 
@@ -1739,7 +1739,7 @@ PhraseGenerationRequest
 | `bass: BassGenerationRequest` | — |
 | `rhythm: RhythmGenerationRequest` | — |
 
-**Usado por** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**Usado por** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [Declaración](../../../../../../sdk/typescript/src/phrase-generation.ts#L10)
 

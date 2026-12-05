@@ -151,7 +151,7 @@ TypeScript／JavaScriptとPythonにこのRhythmを実装しました。内蔵Pro
 | Bass | 1440 | 480 | 3 |
 | Rhythm | 1440 | 480 | 12 |
 
-組み合わせた作例を両SDKで開き、Source Tick 1920からリード4音、ベース3音、ドラム12打を読み出しました。Core Validatorは入力と作例を受理しています。既存のパート別の検証を再利用し、共通の識別と一括出力を追加する中規模の工程です。OSTFPへの採用と外部への接続は後続です。 [Phrase用のCore入力](../examples/sdk/phrase-clips.ostf)
+組み合わせた作例を両SDKで開き、Source Tick 1920からリード4音、ベース3音、ドラム12打を読み出しました。Core Validatorは入力と作例を受理しています。既存のパート別の検証を再利用し、共通の識別と一括出力を追加する中規模の工程です。両SDKで、同じ候補をルーティングのみのProductionがあるOSTFPへまとめて反映できます。既存のOSTFP編集経路を再利用し、3本のルーティングと添付ファイルを保持します。外部Providerとの通信は後続です。 [Phrase用のCore入力](../examples/sdk/phrase-clips.ostf) [OSTFPサンプル](../examples/sdk/phrase-routing.ostfp)
 
 TypeScript／JavaScriptとPythonで、3候補を生成し一つのCoreに反映できるようにしました。実行例の2,891バイトは両SDKで一致し、不正なパート、古い入力、出力の容量超過で適用全体を止めることを検証しました。
 

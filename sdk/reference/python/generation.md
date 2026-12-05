@@ -1096,7 +1096,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `PhraseCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L23)
 
 ## generate_rhythm
 
@@ -2258,7 +2258,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **戻り値 / Returns** `PhraseCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L15)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L30)
 
 ## materialize_rhythm_candidate
 
@@ -2493,7 +2493,7 @@ PhraseCandidate
 | `bass: BassCandidate` | — |
 | `rhythm: RhythmCandidate` | — |
 
-**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L33)
 
@@ -2543,7 +2543,7 @@ PhraseGenerationRequest
 | `bass: BassGenerationRequest` | — |
 | `rhythm: RhythmGenerationRequest` | — |
 
-**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+**この型を使う操作 / Used by** [generate_phrase](generation.md#generate_phrase) · [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18)
 

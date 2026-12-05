@@ -1,4 +1,13 @@
 {
+  "Run either example with": "为任一示例传入",
+  "to apply the candidate to": "即可将候选应用到",
+  ". Pass the original archive identity, limits, request and candidate to": "。将原归档标识、限制、请求和候选传给",
+  ". The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review.": "。SDK 校验原 ZIP 和 Core，更新 Production 与 Manifest 的哈希，再返回独立归档。三条路由和附件均会保留。Audio Model、Expression、DSP 或插件状态需要另行审核。",
+  "OSTFP example": "OSTFP 示例",
+  "元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。": "校验原 OSTFP 和 Core，将三个候选一并采用，再返回保留受支持混音路由及绑定附件的独立 OSTFP。",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい。": "一次将三个声部的乐句应用到现有项目。",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい": "一次将三个声部的乐句应用到现有项目",
+  "Return one OSTFP 2.0 with three verified Phrase parts and rebind routing-only Production.": "返回包含三个已校验声部的 OSTFP 2.0，并更新仅含路由配置的 Production 引用。",
   "Generate Melody, Bass and Rhythm candidates over one shared authored bar.": "在同一现有小节中生成旋律、贝斯和节奏候选。",
   "Verify all three candidates against the original Core, then return one combined Core.": "基于原始 Core 验证三个候选，然后返回一个合并后的 Core。",
   "1パートだけ生成器を差し替えたい": "仅替换一个声部的生成器",

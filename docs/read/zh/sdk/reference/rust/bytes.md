@@ -80,7 +80,7 @@ pub struct ByteSequence(Vec<u8>)
 
 **使用的** [elapsed_sample_frames](score.md#elapsed_sample_frames) · [inspect_score_overview](score.md#inspect_score_overview) · [inspect_score_performance_plan_route](score.md#inspect_score_performance_plan_route) · [inspect_supplied_core_resource](score.md#inspect_supplied_core_resource)
 
-[声明](../../../../../../sdk/rust/src/lib.rs#L71) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
+[声明](../../../../../../sdk/rust/src/lib.rs#L71) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## sha256
 

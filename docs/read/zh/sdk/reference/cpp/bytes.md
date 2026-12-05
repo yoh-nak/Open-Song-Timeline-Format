@@ -99,7 +99,7 @@ class ByteSequence final
 
 **使用的** [decodeOstfpManifestJson](archive.md#decodeostfpmanifestjson) · [identifyOstfScoreVersion](archive.md#identifyostfscoreversion) · [inspectOstfpPrefix](archive.md#inspectostfpprefix) · [inspectOstfpReadOnly](archive.md#inspectostfpreadonly) · [inspectOstfpStoredZip](archive.md#inspectostfpstoredzip)
 
-[声明](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [操作约定](../../API_REFERENCE.md#byte-and-identity-apis)
+[声明](../../../../../../sdk/cpp/include/ostf/byte_sequence.hpp#L25) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## IProjectSyncSource
 

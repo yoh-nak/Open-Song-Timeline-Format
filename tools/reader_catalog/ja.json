@@ -1,4 +1,10 @@
 {
+  "Run either example with": "両言語の例に",
+  "to apply the candidate to": "を付けて、候補を適用する先は",
+  ". Pass the original archive identity, limits, request and candidate to": "です。元のZIPの識別情報、処理上限、依頼と候補を渡すAPIは",
+  ". The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review.": "です。SDKはZIPとCoreを照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態は別途検討が必要です。",
+  "OSTFP example": "OSTFPサンプル",
+  "Return one OSTFP 2.0 with three verified Phrase parts and rebind routing-only Production.": "検証済みの3パートを含むOSTFP 2.0を返し、ルーティングのみのProductionの参照を更新します。",
   "Generate Melody, Bass and Rhythm candidates over one shared authored bar.": "同じ小節にMelody、Bass、Rhythmの候補を生成します。",
   "Verify all three candidates against the original Core, then return one combined Core.": "3つの候補を元のCoreと照合して、一つにまとめたCoreを返します。",
   "Eighth-note position, from zero through seven.": "0から7までの八分音符位置です。",

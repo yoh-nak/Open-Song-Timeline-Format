@@ -58,7 +58,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Interpret expression and process audio](audio.md) | 4 |
 | [Check capabilities and reproducibility](evidence.md) | 21 |
 | [Read Lite and convert formats](migrate.md) | 48 |
-| [Open packages and resolve resources](archive.md) | 64 |
+| [Open packages and resolve resources](archive.md) | 65 |
 | [Read scores, notes, timing and history](score.md) | 30 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -119,6 +119,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materializePhraseCandidate](generation.md#materializephrasecandidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
@@ -236,6 +237,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [migrateDraftOstfpToCandidate](migrate.md#migratedraftostfptocandidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [migrateOstfpToNativeDraft](migrate.md#migrateostfptonativedraft) | Create a draft-format package from a 5.4 project. | Get a migrated ZIP for a supported version and trace it back to its source. |
 | [openProject](archive.md#openproject) | Open a score or project while retaining its original bytes. | Detect format and version from the bytes. Access the standalone score or use a package handle to reach its score and assets. |
@@ -459,6 +461,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materializePhraseCandidate](generation.md#materializephrasecandidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [planOstfpGenerationReissue](migrate.md#planostfpgenerationreissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
@@ -703,6 +706,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
 | [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate) | Apply a Melody candidate to a clip in an existing project | Check the original OSTFP and Core identities and receive a new OSTFP that preserves supported mixer routing and attachments. |
+| [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) | Apply a three-part Phrase to an existing project in one edit | Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments. |
 | [materializePhraseCandidate](generation.md#materializephrasecandidate) | Apply three reviewed parts to the Score in one edit | Check all parts against the same original bytes and receive a separate Core with notes in all three Clips. |
 | [materializeRhythmCandidate](generation.md#materializerhythmcandidate) | Verify the beat candidate and apply it to the selected Clip | Check the original Core and get a separate Core with slot Notes added only to the chosen Clip. |
 | [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |

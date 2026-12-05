@@ -42,6 +42,7 @@ from ._tool_scale import write_draft_core_scale_additions
 from ._tool_note_split import write_draft_core_note_splits
 from ._music_generation import HarmonyCandidate, HarmonyGenerationRequest, materialize_harmony_candidate
 from ._melody_generation import MelodyCandidate, MelodyGenerationRequest, materialize_melody_candidate
+from ._phrase_generation import PhraseCandidate, PhraseGenerationRequest, materialize_phrase_candidate
 
 _DRAFT_COMPANION_VERSIONS = {"productionSession": "0.8.0-draft.1", "expression": "1.1.0-draft.1", "dsp": "1.1.0-draft.1"}
 _DRAFT_AUTHORED_DSP_EXAMPLE = "OSTF-Authored-DSP-Example"
@@ -5785,7 +5786,21 @@ def materialize_ostfp_melody_candidate(
         return materialize_melody_candidate(score, request, candidate, max_bytes).output
 
     output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
-                                         replace_score=replace_score, edit_kind="melody", candidate=True)
+                                         replace_score=replace_score, edit_kind="add-notes", candidate=True)
+    inspect_native_ostfp_candidate(output.copy_bytes(), limits)
+    return output
+
+
+def materialize_ostfp_phrase_candidate(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    request: PhraseGenerationRequest, candidate: PhraseCandidate,
+) -> ByteSequence:
+    """Return one OSTFP 2.0 with three verified Phrase parts and rebind routing-only Production."""
+    def replace_score(score, _identity, _value, max_bytes):
+        return materialize_phrase_candidate(score, request, candidate, max_bytes).output
+
+    output = _replace_ostfp_score_string(source, expected, "", limits, allow_assets=True,
+                                         replace_score=replace_score, edit_kind="add-notes", candidate=True)
     inspect_native_ostfp_candidate(output.copy_bytes(), limits)
     return output
 
@@ -5806,7 +5821,7 @@ def _replace_ostfp_score_string(
     manifest = _record(parse_json(inspection.read_member("manifest.json").copy_bytes()))
     documents = _records(manifest.get("documents"))
     if edit_kind is not None:
-        reviews = _collect_musical_score_edit_reviews(inspection, documents, routing_only=edit_kind == "melody")
+        reviews = _collect_musical_score_edit_reviews(inspection, documents, routing_only=edit_kind == "add-notes")
         if reviews:
             if edit_kind == "velocity":
                 raise OstfpVelocityEditReviewError(reviews)

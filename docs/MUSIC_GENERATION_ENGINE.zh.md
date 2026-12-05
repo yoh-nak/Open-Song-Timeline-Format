@@ -137,7 +137,7 @@ TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内�
 | Bass | 1440 | 480 | 3 |
 | Rhythm | 1440 | 480 | 12 |
 
-两个 SDK 重读组合样例，在 Source Tick 1920 处开始读取 4 个主旋律音符、3 个贝斯音符和 12 个鼓点。Core Validator 接受了输入与结果。此设计复用各声部验证，并增加共同标识和原子输出。实现成本中等。写入 OSTFP 和外部传输留待后续。 [乐句 Core 输入](../examples/sdk/phrase-clips.ostf)
+两个 SDK 重读组合样例，在 Source Tick 1920 处开始读取 4 个主旋律音符、3 个贝斯音符和 12 个鼓点。Core Validator 接受了输入与结果。此设计复用各声部验证，并增加共同标识和原子输出。实现成本中等。两个 SDK 复用项目编辑流程，将三个声部一起写入只含路由配置的 Production 项目，并保留三条路由和附件。外部传输留待后续。 [乐句 Core 输入](../examples/sdk/phrase-clips.ostf) [OSTFP 示例](../examples/sdk/phrase-routing.ostfp)
 
 TypeScript／JavaScript 与 Python 现可生成并将三个候选应用到同一个 Core。两个示例输出的 2,891 字节完全一致。测试覆盖拒绝无效声部、过期输入和超出输出限制的情况。
 

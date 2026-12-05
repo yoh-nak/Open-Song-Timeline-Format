@@ -1,5 +1,8 @@
 {
   "score": "examples/sdk/phrase-clips.ostf",
+  "project": "examples/sdk/phrase-routing.ostfp",
+  "companionReviewProject": "sdk/fixtures/phrase-companion-review.ostfp",
+  "materializedProject": {"byteLength": 5975, "sha256": "6582936b50d2f08565b13bacab03d012a23b90637368a86a1c488edc8916a1be"},
   "request": {
     "id": "one-bar-band",
     "melody": {"id": "phrase-lead", "trackId": "lead", "clipId": "lead-clip", "startTick": 1920, "rootPitch": 60},

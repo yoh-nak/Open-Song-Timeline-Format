@@ -1,4 +1,13 @@
 {
+  "Run either example with": "Ejecuta cualquiera de los ejemplos con",
+  "to apply the candidate to": "para aplicar la propuesta a",
+  ". Pass the original archive identity, limits, request and candidate to": ". Pasa la identidad original, los límites, la solicitud y la propuesta a",
+  ". The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review.": ". El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas y el adjunto. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión adicional.",
+  "OSTFP example": "Ejemplo OSTFP",
+  "元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。": "Comprueba el OSTFP y el Core originales, adopta las tres propuestas y devuelve otro OSTFP que conserva las rutas del mezclador compatibles y los adjuntos vinculados.",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい。": "Aplicar una frase de tres partes a un proyecto existente en una sola edición.",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい": "Aplicar una frase de tres partes a un proyecto existente en una sola edición",
+  "Return one OSTFP 2.0 with three verified Phrase parts and rebind routing-only Production.": "Devuelve un OSTFP 2.0 con las tres partes verificadas y actualiza la referencia de Production cuando solo contiene enrutamiento.",
   "Generate Melody, Bass and Rhythm candidates over one shared authored bar.": "Genera candidatos de melodía, bajo y ritmo en el mismo compás escrito.",
   "Verify all three candidates against the original Core, then return one combined Core.": "Verifica los tres candidatos contra el Core original y devuelve un Core combinado.",
   "1パートだけ生成器を差し替えたい": "Cambiar el generador de una sola parte",

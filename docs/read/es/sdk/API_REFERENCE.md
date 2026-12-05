@@ -119,6 +119,8 @@ Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un
 
 Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
 
+Ejecuta cualquiera de los ejemplos con `--existing-project` para aplicar la propuesta a `phrase-routing.ostfp`. Pasa la identidad del archivo original, los límites, la solicitud y la propuesta a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas del mezclador y el adjunto vinculado. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión por separado. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Temporización y entrada](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>

@@ -119,6 +119,8 @@ flowchart LR
 
 `generatePhrase` または `generate_phrase` に、同じ小節の異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
 
+両言語の例に `--existing-project` を付けると、`phrase-routing.ostfp` のリード・ベース・ドラムをまとめて更新できます。`materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に元のZIPの識別情報、処理上限、依頼と候補を渡します。SDKはZIPとCoreの原本を照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と紐付け済みの添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態があるプロジェクトは別途検討が必要です。 [OSTFPサンプル](../../../../examples/sdk/phrase-routing.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [3パートの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>

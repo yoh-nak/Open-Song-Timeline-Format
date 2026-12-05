@@ -23,6 +23,7 @@ import { writeDraftCoreScaleAdditions } from "./tool-scale.js";
 import { writeDraftCoreNoteSplits } from "./tool-note-split.js";
 import { materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGenerationRequest } from "./music-generation.js";
 import { materializeMelodyCandidate, type MelodyCandidate, type MelodyGenerationRequest } from "./melody-generation.js";
+import { materializePhraseCandidate, type PhraseCandidate, type PhraseGenerationRequest } from "./phrase-generation.js";
 import { zipPathKey } from "./zip-path.js";
 import { inspectNotation, inspectCoreVocalReferences, createDraftEntityResolver, inspectDraftEntityRefs, inspectInterchange, inspectInterchangeTargets } from "./core-references.js";
 
@@ -5227,7 +5228,20 @@ export async function materializeOstfpMelodyCandidate(
   const output = await replaceOstfpScoreString(source, expected, "", limits, true,
     async (score, _identity, _value, maxBytes) =>
       (await materializeMelodyCandidate(score, request, candidate, maxBytes)).output,
-    "melody", inspectNativeOstfpCandidate);
+    "add-notes", inspectNativeOstfpCandidate);
+  await inspectNativeOstfpCandidate(output.copyBytes(), limits);
+  return output;
+}
+
+/** Return one OSTFP 2.0 with three verified Phrase parts and rebind routing-only Production. */
+export async function materializeOstfpPhraseCandidate(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  request: PhraseGenerationRequest, candidate: PhraseCandidate,
+): Promise<ByteSequence> {
+  const output = await replaceOstfpScoreString(source, expected, "", limits, true,
+    async (score, _identity, _value, maxBytes) =>
+      (await materializePhraseCandidate(score, request, candidate, maxBytes)).output,
+    "add-notes", inspectNativeOstfpCandidate);
   await inspectNativeOstfpCandidate(output.copyBytes(), limits);
   return output;
 }
@@ -5249,7 +5263,7 @@ export async function writeOstfpNoteSplits(
 
 async function replaceOstfpScoreString(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, value: string, limits: OstfpLimits, allowAssets: boolean,
-  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony" | "melody",
+  replaceScore = replaceCoreTitle, editKind?: "velocity" | "scale" | "split" | "harmony" | "add-notes",
   inspect: (source: Uint8Array, limits: OstfpLimits) => Promise<OstfpInspection<CoreReadVersion>> = inspectOstfp,
 ): Promise<ByteSequence> {
   if (expected === null || typeof expected !== "object") {
@@ -5269,7 +5283,7 @@ async function replaceOstfpScoreString(
   const manifest = record(parseJson(manifestBytes));
   const documents = records(manifest.documents);
   if (editKind !== undefined) {
-    const reviews = collectMusicalScoreEditReviews(inspection, documents, editKind === "melody");
+    const reviews = collectMusicalScoreEditReviews(inspection, documents, editKind === "add-notes");
     if (reviews.length) {
       if (editKind === "velocity") throw new OstfpVelocityEditReviewError(reviews);
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "OSTFP Score edit requires separate companion review.");

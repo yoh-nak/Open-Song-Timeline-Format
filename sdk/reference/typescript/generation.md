@@ -737,7 +737,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **戻り値 / Returns** `Promise<PhraseCandidate>`
 
-[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.mjs#L15)
+[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.mjs#L21)
 
 ## generateRhythm
 
@@ -1384,7 +1384,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **戻り値 / Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.mjs#L16)
+[宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.mjs#L29)
 
 ## materializeRhythmCandidate
 
@@ -1569,7 +1569,7 @@ PhraseCandidate
 | `bass: BassCandidate` | — |
 | `rhythm: RhythmCandidate` | — |
 
-**この型を使う操作 / Used by** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**この型を使う操作 / Used by** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L23)
 
@@ -1594,7 +1594,7 @@ PhraseGenerationRequest
 | `bass: BassGenerationRequest` | — |
 | `rhythm: RhythmGenerationRequest` | — |
 
-**この型を使う操作 / Used by** [generatePhrase](generation.md#generatephrase) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
+**この型を使う操作 / Used by** [generatePhrase](generation.md#generatephrase) · [materializeOstfpPhraseCandidate](archive.md#materializeostfpphrasecandidate) · [materializePhraseCandidate](generation.md#materializephrasecandidate)
 
 [宣言 / Source](../../../sdk/typescript/src/phrase-generation.ts#L10)
 

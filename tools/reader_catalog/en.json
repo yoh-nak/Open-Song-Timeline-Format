@@ -1,4 +1,7 @@
 {
+  "元のOSTFPとCoreを照合し、3つの候補をまとめて採用する。対応するミキサー経路と添付素材を保持した別のOSTFPを受け取る。": "Check the original OSTFP and Core, then adopt all three candidates together. Return a separate OSTFP that preserves supported mixer routing and bound attachments.",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい。": "Apply a three-part Phrase to an existing project in one edit.",
+  "3パートのフレーズを一度に既存プロジェクトへ反映したい": "Apply a three-part Phrase to an existing project in one edit",
   "1パートだけ生成器を差し替えたい": "Replace the generator for one part",
   "1パートだけ生成器を差し替えたい。": "Replace the generator for one part.",
   "1小節に3パートをまとめて提案したい": "Propose three parts together in one bar",

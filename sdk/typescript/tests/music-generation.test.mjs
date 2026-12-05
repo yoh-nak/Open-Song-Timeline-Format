@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
 const { describeCapabilities, generateBass, generateHarmony, generateMelody, generatePhrase, generateRhythm,
   inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate, materializePhraseCandidate, materializeRhythmCandidate,
-  materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate,
+  materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate, materializeOstfpPhraseCandidate,
   openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
 
@@ -44,6 +44,45 @@ test("Phrase verifies three candidates against the same Core and writes one exac
     assert.equal(notes.length, phrase.counts[index]);
     assert.equal(notes[0].startTick, 1920);
   }
+});
+
+test("Phrase writes one OSTFP and preserves all three mixer routes and the bound attachment", async () => {
+  const archive = await readFile(new URL(phrase.project, root));
+  const reviewed = await readFile(new URL(phrase.companionReviewProject, root));
+  const project = await openProject(archive, limits);
+  const identity = await project.original.identify();
+  const score = project.score.original.copyBytes();
+  const {request} = phrase;
+  const candidate = await generatePhrase(score, request, cap);
+  const output = await materializeOstfpPhraseCandidate(archive, identity, limits, request, candidate);
+  assert.deepEqual(await output.identify(), phrase.materializedProject);
+  const reopened = await openProject(output.copyBytes(), limits);
+  assert.deepEqual(await reopened.score.original.identify(), phrase.materializedCore);
+  assert.deepEqual(reopened.memberPaths, project.memberPaths);
+  assert.deepEqual(reopened.readMember("settings.txt").copyBytes(), project.readMember("settings.txt").copyBytes());
+  const readJson = (pkg, name) => JSON.parse(Buffer.from(pkg.readMember(name).copyBytes()));
+  const production = readJson(project, "production.json");
+  assert.deepEqual(production.channels.slice(0, 3).map(channel => [channel.trackId, channel.outputChannelId]),
+    [["lead", "master"], ["bass", "master"], ["drums", "master"]]);
+  production.score.sha256 = phrase.materializedCore.sha256;
+  assert.deepEqual(readJson(reopened, "production.json"), production);
+  const manifest = readJson(project, "manifest.json");
+  manifest.score.sha256 = phrase.materializedCore.sha256;
+  manifest.documents[0].sha256 = (await reopened.readMember("production.json").identify()).sha256;
+  assert.deepEqual(readJson(reopened, "manifest.json"), manifest);
+  const stale = await generatePhrase(Buffer.concat([score, Buffer.from(" ")]), request, cap);
+  const invalid = {...candidate, rhythm: {...candidate.rhythm, notes: candidate.rhythm.notes.slice(1)}};
+  const reviewIdentity = await (await openProject(reviewed, limits)).original.identify();
+  for (const [input, pin, proposal, code] of [
+    [reviewed, identity, candidate, "SDK.STALE_ARTIFACT"],
+    [archive, identity, stale, "SDK.STALE_ARTIFACT"],
+    [archive, identity, invalid, "SDK.INVALID_STRUCTURE"],
+    [reviewed, reviewIdentity, candidate, "SDK.UNSUPPORTED_FORMAT"],
+  ]) {
+    await assert.rejects(materializeOstfpPhraseCandidate(input, pin, limits, request, proposal), codeIs(code));
+  }
+  assert.deepEqual(archive, await readFile(new URL(phrase.project, root)));
+  assert.deepEqual(reviewed, await readFile(new URL(phrase.companionReviewProject, root)));
 });
 
 test("Phrase snapshots its inputs and refuses a stale, invalid, or oversized complete edit", async () => {

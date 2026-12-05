@@ -106,6 +106,8 @@ Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a 
 
 Use `generatePhrase` or `generate_phrase` with the three part requests on distinct Tracks in the same bar. Each part has its own request ID. Supply an optional Melody, Bass or Rhythm Provider to replace just that part. The candidate binds all three results to the same original Core. `materializePhraseCandidate` or `materialize_phrase_candidate` verifies all three before returning one detached Core. A stale input, rejected part or output over the byte limit halts the whole edit.
 
+Run either example with `--existing-project` to apply the candidate to `phrase-routing.ostfp`. Pass the original archive identity, limits, request and candidate to `materializeOstfpPhraseCandidate` or `materialize_ostfp_phrase_candidate`. The SDK checks the original Core as well as the ZIP, updates the Production and Manifest digests and returns one detached archive. The three mixer routes and bound attachment are preserved. Projects with Audio Model, Expression, DSP or plug-in state require separate review. [OSTFP example](../../../../examples/sdk/phrase-routing.ostfp)
+
 [JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Phrase timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
 
 ## Share an external OSTF session

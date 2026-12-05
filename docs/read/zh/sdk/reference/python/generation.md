@@ -1187,7 +1187,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **返回值** `PhraseCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L23)
 
 ## generate_rhythm
 
@@ -2449,7 +2449,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **返回值** `PhraseCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L15)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L30)
 
 ## materialize_rhythm_candidate
 
@@ -2704,7 +2704,7 @@ PhraseCandidate
 | `bass: BassCandidate` | — |
 | `rhythm: RhythmCandidate` | — |
 
-**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L33)
 
@@ -2758,7 +2758,7 @@ PhraseGenerationRequest
 | `bass: BassGenerationRequest` | — |
 | `rhythm: RhythmGenerationRequest` | — |
 
-**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
+**使用的** [generate_phrase](generation.md#generate_phrase) · [materialize_ostfp_phrase_candidate](archive.md#materialize_ostfp_phrase_candidate) · [materialize_phrase_candidate](generation.md#materialize_phrase_candidate)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L18)
 
