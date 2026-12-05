@@ -70,7 +70,7 @@ def _decode(frame):
     return request
 
 
-def _dispatch(client, request):
+def _dispatch(client, request, before_write):
     method = request["method"]
     if method == "describe":
         return describe_parameter_pipe()
@@ -82,14 +82,14 @@ def _dispatch(client, request):
     if method == "read-change-receipt":
         return client.read_change_receipt(instance, request["requestId"])
     if method == "undo-change":
-        return client.undo_change(instance)
+        return client.undo_change(instance, before_write=before_write)
     proposal = request["proposal"].encode("utf-8")
     if method == "preview-change":
         return client.preview_change(instance, proposal)
-    return client.apply_change(instance, proposal, request_id=request["requestId"])
+    return client.apply_change(instance, proposal, request_id=request["requestId"], before_write=before_write)
 
 
-def dispatch_parameter_frame(client, frame):
+def dispatch_parameter_frame(client, frame, before_write=None):
     if len(frame) > MAX_FRAME_BYTES or not frame.endswith(b"\n"):
         return {"status": "invalid-frame"}
     try:
@@ -97,7 +97,7 @@ def dispatch_parameter_frame(client, frame):
     except (ValueError, RecursionError):
         return {"status": "invalid-request"}
     try:
-        return _dispatch(client, request)
+        return _dispatch(client, request, before_write)
     except SdkError as error:
         return {"status": "sdk-error", "code": error.diagnostic.code}
 

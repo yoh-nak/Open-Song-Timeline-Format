@@ -121,7 +121,7 @@ class ReferenceParameterHost:
             "parameters": parameters,
         }
 
-    def _write(self, edit, confirmed, allows, *, undo=False):
+    def _write(self, edit, confirmed, allows, *, undo=False, before_write=None):
         if edit["projectId"] != self._project_id or edit["instanceId"] != self._instance_id:
             return {"status": "wrong-target"}
         parameter_id = edit["parameterId"]
@@ -158,6 +158,8 @@ class ReferenceParameterHost:
         write = self._backend.compare_and_set
         if undo:
             write = getattr(self._backend, "undo_compare_and_set", write)
+        if before_write is not None:
+            before_write()
         result = write(catalog_revision, parameter_id, before, after)
         if result["status"] != "applied":
             return result
@@ -176,7 +178,8 @@ class ReferenceParameterHost:
         with self._lock:
             return self._apply(edit, confirmed, self._allows)
 
-    def typed_proposal(self, source, confirmed=False, *, request_id=None, caller_scope=None, before_apply=None):
+    def typed_proposal(self, source, confirmed=False, *, request_id=None, caller_scope=None, before_apply=None,
+                       before_write=None):
         """A confirmed request ID can recover its Apply result in this host session."""
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}
@@ -192,9 +195,10 @@ class ReferenceParameterHost:
                 return {"status": "denied"}
             allows, receipts, _ = scope
             return self._dispatch_typed(request, source, confirmed, request_id, allows, receipts, caller_scope,
-                                        before_apply)
+                                        before_apply, before_write)
 
-    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope, before_apply):
+    def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope, before_apply,
+                        before_write):
         catalog = self._typed_catalog(allows)
         if self._typed_scope(caller_scope) is None:
             return {"status": "denied"}
@@ -212,7 +216,7 @@ class ReferenceParameterHost:
             return blocked
         edit = dict(request["input"])
         edit["baseRevision"] = edit.pop("projectRevision")
-        result = self._apply(edit, confirmed, allows, caller_scope=caller_scope)
+        result = self._apply(edit, confirmed, allows, caller_scope=caller_scope, before_write=before_write)
         if request_id is not None and result["status"] == "applied":
             receipts[request_id] = (edit["parameterId"], source, result.copy())
         return result
@@ -242,8 +246,8 @@ class ReferenceParameterHost:
                 return {"status": "denied"}
             return self._receipt_result(receipt, catalog, source)
 
-    def _apply(self, edit, confirmed, allows, *, caller_scope=None):
-        result = self._write(edit, confirmed, allows)
+    def _apply(self, edit, confirmed, allows, *, caller_scope=None, before_write=None):
+        result = self._write(edit, confirmed, allows, before_write=before_write)
         if result["status"] == "applied":
             self._undo = (caller_scope, {
                 **edit, "baseRevision": result["revision"], "before": result["value"], "after": edit["before"],
@@ -262,7 +266,7 @@ class ReferenceParameterHost:
                 self._undo = None
             return result
 
-    def undo(self, confirmed=False, *, caller_scope=None):
+    def undo(self, confirmed=False, *, caller_scope=None, before_write=None):
         with self._lock:
             scope = self._typed_scope(caller_scope)
             if scope is None:
@@ -272,7 +276,7 @@ class ReferenceParameterHost:
             owner, edit = self._undo
             if caller_scope is not None and caller_scope is not owner:
                 return {"status": "no-undo"}
-            result = self._write(edit, confirmed, scope[0], undo=True)
+            result = self._write(edit, confirmed, scope[0], undo=True, before_write=before_write)
             if result["status"] == "applied":
                 self._undo = None
             return result
@@ -447,13 +451,14 @@ class ReferencePluginSession:
             previous.update(captured)
             return {"status": "active", "updated": updated, "removed": removed}
 
-    def propose(self, instance_id, source, *, confirmed=False, request_id=None, caller_scope=None):
+    def propose(self, instance_id, source, *, confirmed=False, request_id=None, caller_scope=None, before_write=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
                 return {"status": "denied"}
             return self._dispatch(lambda: host.typed_proposal(
                 source, confirmed, request_id=request_id, caller_scope=scope, before_apply=self._pending_edit,
+                before_write=before_write,
             ))
 
     def read_receipt(self, instance_id, request_id, *, caller_scope, source=None):
@@ -463,7 +468,7 @@ class ReferencePluginSession:
                 return {"status": "denied"}
             return self._with_sync_status(host.typed_receipt(request_id, caller_scope=scope, source=source))
 
-    def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None):
+    def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None, before_write=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
             if host is None:
@@ -472,7 +477,7 @@ class ReferencePluginSession:
                 return {"status": "stale"}
             if confirmed is True and (blocked := self._pending_edit()) is not None:
                 return blocked
-            return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope))
+            return self._dispatch(lambda: host.undo(confirmed, caller_scope=scope, before_write=before_write))
 
 
 class ReferenceParameterClient:
@@ -498,7 +503,7 @@ class ReferenceParameterClient:
     def read_change_receipt(self, instance_id, request_id):
         return self._session.read_receipt(instance_id, request_id, caller_scope=self._scope)
 
-    def apply_change(self, instance_id, source, *, request_id=None):
+    def apply_change(self, instance_id, source, *, request_id=None, before_write=None):
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}
         source = bytes(source)
@@ -511,9 +516,10 @@ class ReferenceParameterClient:
             return preview
         if self._confirm("apply", instance_id, source) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.propose(instance_id, source, confirmed=True, request_id=request_id, caller_scope=self._scope)
+        return self._session.propose(instance_id, source, confirmed=True, request_id=request_id,
+                                     caller_scope=self._scope, before_write=before_write)
 
-    def undo_change(self, instance_id):
+    def undo_change(self, instance_id, *, before_write=None):
         catalog = self.read_catalog(instance_id)
         if catalog is None:
             return {"status": "denied"}
@@ -523,4 +529,5 @@ class ReferenceParameterClient:
             return preview
         if self._confirm("undo", instance_id, preview) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.undo(instance_id, confirmed=True, caller_scope=self._scope, expected_revision=revision)
+        return self._session.undo(instance_id, confirmed=True, caller_scope=self._scope, expected_revision=revision,
+                                  before_write=before_write)

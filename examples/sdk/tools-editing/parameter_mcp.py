@@ -3,7 +3,8 @@
 import asyncio
 import json
 
-from anyio import to_thread
+from anyio import from_thread, to_thread
+from anyio.lowlevel import checkpoint
 from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
@@ -68,7 +69,9 @@ async def serve_parameter_mcp(client):
         except (ValueError, RecursionError):
             return _call_result({"status": "invalid-request"})
         async with gate:
-            result = await to_thread.run_sync(dispatch_parameter_frame, client, frame)
+            result = await to_thread.run_sync(dispatch_parameter_frame, client, frame, from_thread.check_cancelled)
+            # The worker finishes a committed edit, but a cancelled MCP call must not send a second response.
+            await checkpoint()
         return _call_result(result)
 
     try:

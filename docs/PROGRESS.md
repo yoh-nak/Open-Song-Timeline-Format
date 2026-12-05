@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPの取り消しと重複要求を照合する
+
+developの0e8a8899から、ホストがネイティブ書き込みの直前にMCPの取り消しと切断を確認するようにした。WindowsのVST3では確認中のApply・Undoの取り消し、CLAPではApply前の切断と確定後の取り消しを照合した。確定後の取り消しを初めて試した際に同じMCP要求への重複応答が見つかり、アダプターが結果を返す直前にも取り消し状態を確認するよう修正した。確定済みの値は変わらず、元の接続で結果を照会できた。同じID・提案バイト列の並行呼び出しは1回の書き込みを共有した。次は実DAWが自分の制御スレッドに処理を渡すための接続点を検証する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [取り消しと並行要求の再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## MCPからVST3・CLAPの共通操作を試す
 
 developの4a80eb5aから、OSTF Toolsの操作をMCPの標準入出力で公開する任意の参照アダプターを追加した。別プロセスのJSON-RPCクライアントがMCP 2025-11-25で接続し、VST3・CLAPで操作発見、プレビュー、ホスト確認、適用と結果照会、Undoを確認した。ホストの拒否、読み取り専用権限、確認フラグの混入、操作IDと異なる提案の再送を拒否し、Undo後のネイティブ状態は元のバイト列と一致した。MCP終了後は接続の権限が失効し、既存のPython・Node.jsパイプ試験も通過した。4言語の資料に接続図を加えた。独立DAW、実エージェント製品、ネットワーク、AU、AAXは未検証。正式リリースは保留。次は確認中や確定直後の切断を含む、実ホスト連携に向けた境界を検証する。 [MCPの参照試験](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

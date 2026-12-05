@@ -33,16 +33,28 @@ async def serve_fixture(mode, paths):
         assert client.list_instances() == [] and client.read_change_receipt("vocal", "gain") == {"status": "denied"}
 
 
-async def exchange(process, method, params, request_id=None):
+async def send(process, method, params, request_id=None):
     message = {"jsonrpc": "2.0", "method": method, "params": params}
     if request_id is not None:
         message["id"] = request_id
     process.stdin.write(json.dumps(message).encode("utf-8") + b"\n")
     await process.stdin.drain()
+
+
+async def receive(process):
+    raw = await asyncio.wait_for(process.stdout.readline(), timeout=10)
+    assert raw, "MCP process closed before responding"
+    reply = json.loads(raw)
+    assert reply["jsonrpc"] == "2.0", reply
+    return reply
+
+
+async def exchange(process, method, params, request_id=None):
+    await send(process, method, params, request_id)
     if request_id is None:
         return None
-    reply = json.loads(await asyncio.wait_for(process.stdout.readline(), timeout=10))
-    assert reply["jsonrpc"] == "2.0" and reply["id"] == request_id, reply
+    reply = await receive(process)
+    assert reply["id"] == request_id, reply
     return reply["result"]
 
 

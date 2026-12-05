@@ -548,6 +548,8 @@ The reference pipe's `describe` method advertises the framing limit, request JSO
 
 An optional MCP stdio adapter uses the same input schemas and validation for the host-granted client. An independent JSON-RPC client verified both native Windows fixtures, host confirmation, structured receipts, Undo and read-only denial. Production DAWs and hosted agent integrations remain open. [MCP reference replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
+The Windows MCP lifecycle replay checks cancellation and disconnect before a native write, receipt recovery after a committed edit is cancelled, and overlapping same-ID/same-bytes Apply requests. The reference prevents duplicate native writes and duplicate MCP responses. [Cancellation replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
 In the separate WAL Undo case, each reopened host restores its title and note views and saves an OSTFP byte-identical to the earlier checkpoint. The first Save and the saved Undo have separate operation IDs and storage revisions. A conditional write against the earlier storage revision conflicts even when its original OSTFP bytes match the current file.
