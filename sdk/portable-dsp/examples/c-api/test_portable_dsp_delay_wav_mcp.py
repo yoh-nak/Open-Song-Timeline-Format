@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
-                without_lookahead, without_sine):
+                without_lookahead, without_sine, without_voice_pool):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -64,6 +64,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         send_name = "portable_dsp_wav_sine_delay_send"
         if not without_sine:
             expected_tools.update((sine_name, send_name))
+        pool_name = "portable_dsp_wav_sine_voice_pool"
+        if not without_voice_pool:
+            expected_tools.add(pool_name)
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -162,6 +165,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             for name in (sine_name, send_name):
                 reply = await call("tools/call", {"name": name, "arguments": {}})
                 assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        if without_voice_pool:
+            reply = await call("tools/call", {"name": pool_name, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_sine_pool(call, tools[pool_name], library, directory))
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -357,6 +365,39 @@ async def check_sine_send(call, tool, library, directory):
     return {output.name, cli_output.name}
 
 
+async def check_sine_pool(call, tool, library, directory):
+    program_path = Path(__file__).with_name("sine_chord_program.json")
+    program = json.loads(program_path.read_bytes())
+    output = directory / "和音.wav"
+    cli_output = directory / "chord-cli.wav"
+    arguments = {"program": program, "destination": output.name, "blockFrames": 257,
+                 "maxVoices": 3, "maxStorageBytes": 4096}
+    Draft202012Validator.check_schema(tool["inputSchema"])
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator.check_schema(tool["outputSchema"])
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    expected = await render_cli("portable_dsp_sine_voice_wav.py", library, program_path, cli_output,
+                                "--block-frames", "4096", "--voice-pool", "3", "4096")
+    written = output.read_bytes()
+    assert result["audioResult"] == expected == {"sampleRateHz": 48000, "channels": 2, "outputFrames": 48000,
+                                                "eventCount": 6, "maxVoices": 3, "maxStorageBytes": 4096}
+    assert written == cli_output.read_bytes()
+    for changes, code in (
+        ({}, "output_open"),
+        ({"destination": "bad.wav", "maxVoices": 2}, "invalid_input"),
+        ({"destination": "bad.wav", "maxStorageBytes": 1}, "invalid_input"),
+        ({"destination": "bad.wav", "maxVoices": 0}, "invalid_request"),
+    ):
+        failure = await call("tools/call", {"name": tool["name"], "arguments": arguments | changes})
+        assert failure.get("isError") and failure["structuredContent"] == {"errorVersion": 1, "code": code}
+    assert output.read_bytes() == written
+    return {output.name, cli_output.name}
+
+
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")
     command = [sys.executable, script, library, inspect_adapter, wav_tool, directory]
@@ -487,6 +528,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-limiter", action="store_true")
     parser.add_argument("--without-lookahead", action="store_true")
     parser.add_argument("--without-sine", action="store_true")
+    parser.add_argument("--without-voice-pool", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -501,7 +543,7 @@ if __name__ == "__main__":
                           without_compressor=options.without_compressor or options.delay_only,
                           without_limiter=without_limiter,
                           without_lookahead=without_lookahead,
-                          without_sine=without_sine))
+                          without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

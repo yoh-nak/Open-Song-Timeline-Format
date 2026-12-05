@@ -458,6 +458,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 Call `portable_dsp_wav_sine_voice` with `destination` set to an unused WAV basename in the configured audio directory and `program` set to the JSON object from the linked example. The optional `blockFrames` is a processing size. The tool is listed when the loaded C library exports the sine-voice API. The structured result returns the artifact name and `audioResult.outputFrames` and `audioResult.eventCount`. The Windows stdio test compared the output byte for byte with the direct WAV command using different block sizes. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-over-mcp"></a>
+
+#### Render a chord through local MCP
+
+The `portable_dsp_wav_sine_voice_pool` tool accepts an inline `program`, an unused WAV `destination`, `maxVoices` and `maxStorageBytes`. It appears in tool discovery when the installed C library exposes the pool functions. The Windows stdio test confirmed that the one-second chord matched the direct WAV command byte for byte.
+
 <a name="mix-sine-delay-send-over-mcp"></a>
 
 #### Mix a delayed send through local MCP

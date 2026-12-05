@@ -471,6 +471,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 `portable_dsp_wav_sine_voice` の `destination` に設定済みの音声フォルダ内で未使用のWAVファイル名を指定し、`program` に下記の例のJSONオブジェクトを直接渡します。`blockFrames` で処理単位を指定できます。読み込んだCライブラリが単音音源のAPIを公開している場合に、ツール一覧に表示されます。結果にはWAVファイル名と `audioResult.outputFrames`（フレーム数）、`audioResult.eventCount`（イベント数）が入ります。WindowsではMCPと直接実行で処理単位を変え、WAVの全バイトが一致することを確認しました。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-over-mcp"></a>
+
+#### ローカルMCPで和音をWAVにする
+
+`portable_dsp_wav_sine_voice_pool` に `program` を直接渡し、未使用のWAV名 `destination`、最大同時発音数 `maxVoices`、メモリ上限 `maxStorageBytes` を指定します。Cライブラリが複数ボイスのAPIを公開している場合にツール一覧に表示されます。Windowsでは、1秒の和音のWAVが直接コマンドの出力と全バイト一致しました。
+
 <a name="mix-sine-delay-send-over-mcp"></a>
 
 #### ローカルMCPでディレイをミックスする

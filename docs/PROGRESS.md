@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPから複数ボイスで和音を鳴らす
+
+developの97e8bc12から、音源のツール一覧に `portable_dsp_wav_sine_voice_pool` を追加した。Windowsの現行DLLで1秒の和音を作り、直接コマンドとのバイト一致と入出力スキーマを確認した。同時発音数・メモリ不足をエラーにし、上書きの拒否も照合。単音までのDLLと音源のないDLLではこのツールを表示しない。正式リリースは保留。 [MCPの項目と実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)
+
+次はMusic Generation Engineのコード進行をアプリ側で発音イベントへ変換して、独立DSPで試聴できる経路を検証する。
+
 ## JSONの複数ノートを一つのPCM16 WAVにする
 
 developのab8aca1fから、絶対フレームの発音リストを `--voice-pool` で複数ボイスとして処理できるようにした。48 kHzステレオの1秒例はC・E・Gのノートオン3件と個別のノートオフ3件を含む。Windowsでは257フレームと4,096フレームの処理でWAVが全バイト一致した。直接WAV試験7件と現行MCP回帰が通過し、3音目の割当が途中で失敗した場合にも出力ファイルが残らないことを確認した。正式リリースは保留。 [JSONとコマンドの実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)

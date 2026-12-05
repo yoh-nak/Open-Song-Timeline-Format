@@ -104,6 +104,8 @@ The optional Python ctypes example exposes the same pool using the existing sine
 
 The standalone renderer accepts overlapping note events in the same absolute-frame JSON program. Windows verified exact PCM across block sizes and atomic publication even when a later block exceeds capacity. [Polyphonic WAV example](../sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
 
+The optional local MCP adapter advertises the pool as its own tool based on the installed C library. Windows verified byte equality with the CLI and omitted discovery with an earlier single-voice DLL. [Polyphonic WAV over MCP](../sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)
+
 The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
 
 The local stdio adapter exposes the combined renderer as a distinct tool with one inline program and bounded send settings. The Windows probe confirmed descriptor validation, CLI byte identity, and absence on older libraries without voice exports. [Composed rendering over MCP](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)
