@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { encodeDraftToolProposalRequest, parseDraftToolParameterCatalog } from "../../../sdk/typescript/dist/index.js";
+
+const MAX_FRAME_BYTES = 128 * 1024;
+const operation = "set-typed-plugin-parameter";
+const target = "plugin-parameter";
+const capability = { revisions: [1], operations: [{ operation, target, requiredHostFeatures: [] }] };
+const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
+const replies = input[Symbol.asyncIterator]();
+
+async function exchange(method, arguments_ = {}) {
+  const frame = `${JSON.stringify({ method, ...arguments_ })}\n`;
+  assert.ok(Buffer.byteLength(frame) <= MAX_FRAME_BYTES);
+  if (!process.stdout.write(frame)) await once(process.stdout, "drain");
+  const reply = await replies.next();
+  assert.equal(reply.done, false, "Host closed before replying");
+  assert.ok(Buffer.byteLength(reply.value) < MAX_FRAME_BYTES);
+  return JSON.parse(reply.value);
+}
+
+async function catalogFor(instanceId) {
+  const { catalog } = await exchange("read-catalog", { instanceId });
+  return parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(catalog)));
+}
+
+function makeProposal(catalog, parameter, after) {
+  const { projectId, instanceId, projectRevision, catalogRevision } = catalog;
+  const payload = {
+    projectId, instanceId, projectRevision, catalogRevision,
+    parameterId: parameter.id, before: parameter.value, after, unit: parameter.unit,
+  };
+  return Buffer.from(encodeDraftToolProposalRequest(
+    capability, capability, target, new Set(), operation, Buffer.from(JSON.stringify(payload)),
+  )).toString("utf8");
+}
+
+try {
+  const { instances } = await exchange("list-instances");
+  assert.deepEqual(instances.map(({ instanceId, plugin }) => [instanceId, plugin.format]), [
+    ["vocal", "vst3"], ["bass", "clap"],
+  ]);
+  for (const { instanceId, plugin } of instances) {
+    const catalog = await catalogFor(instanceId);
+    assert.deepEqual(catalog.plugin, plugin);
+    const gain = catalog.parameters.filter((parameter) => parameter.type === "number"
+      && parameter.semantic?.id === "gain.linearMultiplier" && parameter.unit === "percent"
+      && parameter.access.read && parameter.access.write);
+    assert.equal(gain.length, 1);
+    const [parameter] = gain;
+    const requestId = "gain";
+    const request = { instanceId, requestId, proposal: makeProposal(catalog, parameter, 25) };
+    const receiptRequest = { instanceId, requestId };
+    assert.deepEqual(await exchange("read-change-receipt", receiptRequest), { status: "not-found" });
+    assert.deepEqual(await exchange("preview-change", { instanceId, proposal: request.proposal }), { status: "checked" });
+    assert.deepEqual(await exchange("apply-change", { ...request, confirmed: true }), { status: "invalid-request" });
+    assert.deepEqual(await exchange("apply-change", request), { status: "confirmation-declined" });
+    assert.deepEqual(await exchange("read-change-receipt", receiptRequest), { status: "not-found" });
+    const receipt = { status: "applied", revision: catalog.projectRevision + 1, value: 25 };
+    assert.deepEqual(await exchange("apply-change", request), receipt);
+    assert.deepEqual(await exchange("read-change-receipt", receiptRequest), receipt);
+    assert.deepEqual(await exchange("apply-change", request), receipt);
+    assert.deepEqual(await exchange("apply-change", { ...request, proposal: makeProposal(catalog, parameter, 50) }), {
+      status: "request-id-conflict",
+    });
+    const changed = await catalogFor(instanceId);
+    assert.equal(changed.projectRevision, receipt.revision);
+    assert.equal(changed.parameters.find(({ id }) => id === parameter.id).value, 25);
+    assert.deepEqual(await exchange("undo-change", { instanceId }), {
+      status: "applied", revision: receipt.revision + 1, value: parameter.value,
+    });
+    assert.deepEqual(await exchange("read-change-receipt", receiptRequest), receipt);
+  }
+} finally {
+  input.close();
+  process.stdin.pause();
+}

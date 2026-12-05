@@ -93,6 +93,8 @@ To recover a lost Apply response, pass a caller-chosen `request_id` to `apply_ch
 
 The local pipe reference runs the client in a separate process. Run `python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the same native fixtures. The host starts the client with a pair of binary pipes and binds the connection to one grant. Each UTF-8 JSON message occupies one line, with a 128 KiB limit including the newline. The client supplies a `method`, the applicable `instanceId` and `requestId`, and the original proposal as a JSON string. It sends `list-instances`, `read-catalog`, `preview-change`, `apply-change`, `read-change-receipt` or `undo-change`. The host alone supplies confirmation. An oversized or incomplete frame closes the connection. A managed process that exits during confirmation loses access before the write. This is a local reference protocol.
 
+The same command replays the edit from a Node.js process on the same host. Build the TypeScript SDK with `npm run build` in `sdk/typescript` first. Node.js parses both typed catalogs and encodes its own proposals with the SDK. Python and Node.js each reuse the request ID `gain` on the same project with separate grants and receipts. The Node.js client checks that replaying the same bytes recovers its own result, changed bytes conflict, and Undo restores the native state in both formats.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

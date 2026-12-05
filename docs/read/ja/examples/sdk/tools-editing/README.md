@@ -97,6 +97,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 ローカルのパイプ接続では、クライアントを別プロセスで実行します。同じ実プラグインを指定し、`python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行します。ホストはバイナリのパイプ2本でクライアントを起動し、接続に1つの権限を割り当てます。UTF-8のJSONを1行ずつ交換し、改行込みで1行128 KiBまで受け付けます。`method` と、操作に必要な `instanceId`、`requestId`、元の提案をJSON文字列として渡します。操作は `list-instances`、`read-catalog`、`preview-change`、`apply-change`、`read-change-receipt`、`undo-change` です。変更を確認するのはホストです。上限を超えた行や途中で途切れた行を受け取ると接続を閉じます。ホストが起動したプロセスが確認中に終了した場合は、書き込み前に権限が失効します。これはローカル接続の参照プロトコルです。
 
+このコマンドは、同じホストに Node.js の別プロセスを接続して、同じ編集を再現します。先に `sdk/typescript` で `npm run build` を実行します。Node.js は TypeScript SDK で両形式の型付きカタログを読み、提案を組み立てます。Python と Node.js は同じプロジェクトで操作ID `gain` を使いますが、権限と確定結果は接続ごとに管理されます。Node.js側の試験では、同じバイト列を再送すると自分の確定結果が戻り、異なるバイト列では競合になり、Undoで両形式のネイティブ状態が戻ることを確認します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

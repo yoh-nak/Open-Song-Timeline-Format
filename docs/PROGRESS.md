@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Node.jsから同じVST3・CLAPセッションを操作する
+
+developのaf5faf0bから、PythonとNode.jsの別プロセスを同一のホスト・VST3・CLAPに順に接続した。Node.jsはTypeScript SDKでカタログを解釈し、25%への変更提案を作成した。両クライアントの確認拒否・適用・Undoの順序とネイティブの書き込み回数が一致し、Undoで双方の元の状態バイト列を復元した。操作IDは両者で共通に使った。Node.jsからは自分の応答だけを回収し、同じ提案を再送しても追加適用せず、内容の異なる再送は競合になった。TypeScriptの交渉・カタログ試験33件が通過し、4言語の資料を更新した。ネットワーク接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は汎用クライアントが操作と入力を機械可読で発見できるようにする。 [共通クライアントの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 別プロセスから共通のプラグイン操作を試す
 
 developの9b409bc2から、ホストが起動した別プロセスと1行ずつJSONを交換するローカル参照搬送を追加した。Windowsの実VST3とCLAPへ同じ手順で接続し、ゲイン変更、結果照会、Undo、接続を替えた後の権限と結果の分離を確認した。不正なJSON、クライアントが送った確認フラグ、128 KiB超の行を拒否した。ホストの確認中に対象プロセスを終了させた試験でもプラグインの状態とプロジェクト改訂が保たれた。4言語のガイドを更新した。試験はホストが管理するローカルの子プロセスが対象で、ネットワーク接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は別言語のクライアントから同じ搬送を検証する。 [共通クライアントの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

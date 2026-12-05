@@ -97,6 +97,8 @@ Para recuperar una respuesta de Apply perdida, pasa un `request_id` elegido por 
 
 La referencia con tuberías locales ejecuta el cliente en un proceso separado. Ejecuta `python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` con los mismos módulos nativos. El host inicia el cliente con dos tuberías binarias y vincula la conexión a un permiso. Se intercambia un mensaje JSON UTF-8 por línea, con un límite de 128 KiB incluida la nueva línea. El cliente envía `method` y, según la operación, `instanceId`, `requestId` y la propuesta original como cadena JSON. Las operaciones son `list-instances`, `read-catalog`, `preview-change`, `apply-change`, `read-change-receipt` y `undo-change`. El host proporciona la confirmación. Una línea incompleta o demasiado larga cierra la conexión. Si el proceso gestionado termina durante la confirmación, se revoca el permiso antes de escribir. Es un protocolo local de referencia.
 
+El mismo comando repite la edición desde un proceso Node.js conectado al mismo host. Primero compila el SDK TypeScript con `npm run build` en `sdk/typescript`. Node.js analiza ambos catálogos tipados y codifica sus propias propuestas con el SDK. Python y Node.js usan el ID de petición `gain` en el mismo proyecto, con permisos y recibos separados por conexión. El cliente Node.js comprueba que repetir los mismos bytes recupera su propio resultado, que cambiar los bytes produce un conflicto y que deshacer restaura el estado nativo en ambos formatos.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

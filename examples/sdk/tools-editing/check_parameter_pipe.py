@@ -61,7 +61,10 @@ def run_child(mode):
 
 
 def run_connection(session, mode, approvals):
-    with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--client", mode],
+    script = Path(__file__).resolve()
+    command = (["node", str(script.with_name("check-parameter-pipe-client.mjs"))] if mode == "node" else
+               [sys.executable, str(script), "--client", mode])
+    with subprocess.Popen(command,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
         def confirm(action, instance, _details):
             if mode == "abandon":
@@ -100,16 +103,19 @@ def check(vst_paths, clap_paths):
         session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
         states = {key: backend.capture_state() for key, backend in backends.items()}
         initial = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
-        approvals = []
-        for mode in ("editor", "restricted", "abandon"):
+        for mode in ("editor", "node", "restricted", "abandon"):
+            approvals = []
             run_connection(session, mode, approvals)
+            if mode in {"editor", "node"}:
+                require(approvals == [(action, key) for key in backends for action in ("apply", "apply", "undo")],
+                        f"{mode} approval sequence differed")
+            else:
+                require(not approvals, f"{mode} unexpectedly prompted for an edit")
         for key, backend in backends.items():
-            require(backend.applications == [25, initial[key]] and backend.capture_state() == states[key],
+            require(backend.applications == [25, initial[key], 25, initial[key]] and backend.capture_state() == states[key],
                     "a rejected or disconnected request changed native state")
-            require(approvals.count(("apply", key)) == 2 and approvals.count(("undo", key)) == 1,
-                    "an invalid request or receipt lookup prompted the host")
-        require(session.catalog("vocal")["projectRevision"] == 5, "an unexpected edit changed the revision")
-    print("Separate client processes verified VST3 and CLAP proposals, receipts, Undo, input limits and disconnect.")
+        require(session.catalog("vocal")["projectRevision"] == 9, "an unexpected edit changed the revision")
+    print("Separate Python and Node.js clients verified VST3 and CLAP proposals, receipts, Undo and scope isolation.")
 
 
 if __name__ == "__main__":
