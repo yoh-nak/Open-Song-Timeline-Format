@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成した2小節のメロディーとベースを試聴する
+
+developの5542fba9から、生成後のCoreのリード8音・ベース6音をサンプル位置に変換し、独立Portable DSPでWAVにする作例を追加した。112 BPMで2小節目は102,857フレームから始まり、48 kHzステレオPCM16で全205,714フレーム。257・4,096フレームの処理単位で全バイトが一致し、各小節末は無音だった。WindowsでHarmonyとPhraseの試聴テスト5件が通過し、空のCoreでは出力しないことを確認した。実DAWと他のOSは未検証。正式リリースは保留。 [2パートの試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-phrase)
+
+次は独立Portable DSPのハードクリップを実装し、Float32のしきい値と分割処理を検証する。
+
 ## MCPがライブラリごとに即時停止を公開する
 
 developのfeb5940cから、ローカルMCPの単音・ディレイセンド・複音のツールが、共有ライブラリの実際の停止動作を調べて `note-choke` を公開する。Windowsで新DLL、停止イベント追加前の複音DLL、単音のみの旧DLLを照合した。新DLLの3ツールはフレーム3から無音のPCM16を返し、旧DLLではスキーマに出さず、要求を `invalid_request` としてWAVを作らず拒否した。リモート接続、実DAW、他OSは未検証。正式リリースは保留。 [ローカルMCPの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)

@@ -222,6 +222,19 @@ python examples/sdk/offline-phrase-sequence.py
 
 PPQ 480では1小節が1,920 Source Tickです。2小節目のリードクリップは1,680から始まるため、最初のノートをクリップ内のTick 240に保存し、曲全体ではSource Tick 1,920に鳴ります。各小節にリード4音、ベース3音、ドラム12打が入ります。 [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
 
+<a name="audition-generated-phrase"></a>
+
+### メロディーとベースを試聴する
+
+試聴アプリがメロディーとベースのノートをSource Tickで読み、サンプルフレームに変換して、独立Portable DSPの2ボイスに渡します。112 BPMでは位置を分数で求めてから48 kHzの最寄りのフレームに丸め、ちょうど中間なら偶数側を選びます。2小節目は102,857フレームから始まり、WAVは205,714フレームのステレオPCM16です。
+
+```sh
+python examples/sdk/offline-phrase-sequence.py > phrase.ostf
+python examples/sdk/preview-generated-phrase.py phrase.ostf phrase.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so phrase.json phrase.wav --voice-pool 2 4096 --block-frames 4096
+```
+
 ## ロードマップとテスト
 
 | 段階 | 到達条件 | コスト |

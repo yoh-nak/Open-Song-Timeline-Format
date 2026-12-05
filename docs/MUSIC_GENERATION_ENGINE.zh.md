@@ -208,6 +208,19 @@ python examples/sdk/offline-phrase-sequence.py
 
 PPQ 为 480 时，一小节有 1920 Source Tick。第二个主旋律片段从 1680 开始，因此首个生成音符保存在片段 Tick 240，并在 Source Tick 1920 播放。每个小节包含 4 个主旋律音符、3 个贝斯音符和 12 个鼓击。 [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
 
+<a name="audition-generated-phrase"></a>
+
+### 试听主旋律和贝斯
+
+试听应用按 Source Tick 读取主旋律和贝斯的音符，把位置转换为采样帧，再将双声部程序交给独立渲染器。在 112 BPM 下，用分数计算位置，再舍入到 48 kHz 最近的采样帧；恰好居中时取偶数。第二小节从第 102857 帧开始，WAV 包含 205714 帧立体声 PCM16。
+
+```sh
+python examples/sdk/offline-phrase-sequence.py > phrase.ostf
+python examples/sdk/preview-generated-phrase.py phrase.ostf phrase.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so phrase.json phrase.wav --voice-pool 2 4096 --block-frames 4096
+```
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

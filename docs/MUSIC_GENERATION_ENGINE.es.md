@@ -208,6 +208,19 @@ python examples/sdk/offline-phrase-sequence.py
 
 Con PPQ 480, un compás tiene 1920 Source Ticks. El segundo clip melódico empieza en 1680. Su primera nota se guarda en el Tick 240 del clip y suena en el Source Tick 1920. Cada compás contiene cuatro notas de melodía, tres de bajo y doce golpes de batería. [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
 
+<a name="audition-generated-phrase"></a>
+
+### Escuchar la melodía y el bajo
+
+La aplicación lee las notas de melodía y bajo en Source Ticks, convierte sus posiciones a fotogramas de audio y envía un programa de dos voces al renderizador independiente. A 112 BPM redondea cada posición racional al fotograma más cercano a 48 kHz y al par en caso de empate. El segundo compás empieza en el fotograma 102857. El WAV tiene 205714 fotogramas PCM16 estéreo.
+
+```sh
+python examples/sdk/offline-phrase-sequence.py > phrase.ostf
+python examples/sdk/preview-generated-phrase.py phrase.ostf phrase.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so phrase.json phrase.wav --voice-pool 2 4096 --block-frames 4096
+```
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

@@ -2,13 +2,12 @@
 """Make an independent Portable DSP note program from a reviewed Harmony candidate."""
 
 from argparse import ArgumentParser
-from bisect import bisect_right
 from decimal import Decimal
-from fractions import Fraction
 import json
 from pathlib import Path
 
 from ostf_sdk import HarmonyGenerationRequest, generate_harmony, materialize_harmony_candidate
+from portable_dsp_preview_clock import source_frame_clock
 
 
 SAMPLE_RATE = 48000
@@ -17,37 +16,22 @@ RELEASE_FRAMES = 2400
 NATURAL_PITCHES = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 
 
-def frame_clock(tempos, ppq):
-    starts = [change["at"] for change in tempos]
-    if not starts or starts[0] != 0 or any(left >= right for left, right in zip(starts, starts[1:])):
-        raise ValueError("Expected increasing tempo changes starting at Source Tick zero.")
-    bpms = [Fraction(change["bpm"]) for change in tempos]
-    if ppq <= 0 or any(bpm <= 0 for bpm in bpms):
-        raise ValueError("PPQ and every tempo must be positive.")
-    rates = [Fraction(60 * SAMPLE_RATE, ppq) / bpm for bpm in bpms]
-    offsets = [Fraction(0)]
-    for index, (left, right) in enumerate(zip(starts, starts[1:])):
-        offsets.append(offsets[-1] + (right - left) * rates[index])
+def make_program(core):
+    score = json.loads(core, parse_float=Decimal)
+    frame_at = source_frame_clock(score["timeline"]["tempoChanges"], score["ppq"], SAMPLE_RATE)
 
-    def frame_at(tick):
-        index = bisect_right(starts, tick) - 1
-        frame = offsets[index] + (tick - starts[index]) * rates[index]
+    def whole_frame(tick):
+        frame = frame_at(tick)
         if frame.denominator != 1:
             raise ValueError("The audition example requires chord boundaries on whole sample frames.")
         return frame.numerator
 
-    return frame_at
-
-
-def make_program(core):
-    score = json.loads(core, parse_float=Decimal)
-    frame_at = frame_clock(score["timeline"]["tempoChanges"], score["ppq"])
     events = []
     note_id = 0
     end = 0
     for chord in score["harmony"]["chords"]:
-        start = frame_at(chord["start"])
-        end = frame_at(chord["start"] + chord["duration"])
+        start = whole_frame(chord["start"])
+        end = whole_frame(chord["start"] + chord["duration"])
         # Leave room inside each chord for its release before reusing the voices.
         off = end - RELEASE_FRAMES
         if off <= start:

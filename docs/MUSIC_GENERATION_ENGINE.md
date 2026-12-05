@@ -214,6 +214,19 @@ python examples/sdk/offline-phrase-sequence.py
 
 At PPQ 480 each bar is 1920 Source Ticks. The second lead Clip starts at 1680, so its first generated note is saved at Clip Tick 240 and plays at Source Tick 1920. The resulting Core contains 4 lead notes, 3 bass notes and 12 drum hits per bar. The input fixture and both SDK examples are included. [Core](../examples/sdk/phrase-two-bars.ostf) · [JavaScript](../examples/sdk/offline-phrase-sequence.mjs) · [Python](../examples/sdk/offline-phrase-sequence.py)
 
+<a name="audition-generated-phrase"></a>
+
+### Audition the lead and bass
+
+The audition app reads the lead and bass Notes on the Source Tick clock, converts their positions to sample frames, and hands a two-voice program to the independent renderer. At 112 BPM it rounds each rational position to the nearest 48 kHz frame, with ties rounded to even. Bar 2 starts at frame 102857. The WAV contains 205714 stereo PCM16 frames.
+
+```sh
+python examples/sdk/offline-phrase-sequence.py > phrase.ostf
+python examples/sdk/preview-generated-phrase.py phrase.ostf phrase.json
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py \
+  /path/to/libportable_dsp_c.so phrase.json phrase.wav --voice-pool 2 4096 --block-frames 4096
+```
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.
