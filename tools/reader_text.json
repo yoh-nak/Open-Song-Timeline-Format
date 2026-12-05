@@ -9598,5 +9598,11 @@
     "ja": "Node.jsのクライアントは許可済みAUv3カタログとホスト発行のブロックを読み、TypeScript SDKで時刻指定提案を作って検証します。PythonホストはPython SDKで作った提案と照合し、Node.jsの提案を使って実ユニットを1回レンダーします。",
     "es": "El cliente Node.js lee el catálogo AUv3 autorizado y el bloque emitido por el host, y usa el SDK de TypeScript para codificar y validar la propuesta programada. El host Python la compara con la propuesta del SDK de Python y usa la solicitud de Node.js para el renderizado nativo de un solo uso.",
     "zh": "Node.js 客户端读取已授权的 AUv3 目录和宿主签发的渲染块，再使用 TypeScript SDK 编码并检查定时提案。Python 宿主将其与 Python SDK 提案比较，并使用 Node.js 的请求执行一次原生渲染。"
+  },
+  "The two-point AUv3 replay reads Source Ticks 8 and 16 from OSTFP, rounding 187.5 to the even sample 188 and keeping exact sample 375. The expected gain is 75%, then 25%, then 50%. The offer refuses duplicate, reversed or excess points and the native probe checks the whole list before scheduling it.": {
+    "en": "The two-point AUv3 replay reads Source Ticks 8 and 16 from OSTFP, rounding 187.5 to the even sample 188 and keeping exact sample 375. The expected gain is 75%, then 25%, then 50%. The offer refuses duplicate, reversed or excess points and the native probe checks the whole list before scheduling it.",
+    "ja": "AUv3の2点試験では、OSTFPのSource Tick 8と16を読み、187.5サンプルを偶数の188へ丸め、もう片方の375は正確な値を使います。ゲインは75%、25%、50%の順に変わります。同じ位置、逆順、上限超過の点を拒否し、ネイティブ試験も予約前に点の一覧をすべて検証します。",
+    "es": "La prueba AUv3 de dos puntos lee los ticks de origen 8 y 16 del OSTFP. Redondea 187,5 a la muestra par 188 y conserva la muestra exacta 375. La ganancia esperada pasa del 75 % al 25 % y luego al 50 %. La oferta rechaza puntos duplicados, invertidos o excesivos, y la prueba nativa valida toda la lista antes de programarla.",
+    "zh": "AUv3 双点测试从 OSTFP 读取源 Tick 8 和 16，将 187.5 舍入至偶数采样帧 188，并保留精确的第 375 帧。预期增益依次为 75%、25% 和 50%。授权检查拒绝重复、逆序或超限的点，原生测试在调度前会验证完整列表。"
   }
 }

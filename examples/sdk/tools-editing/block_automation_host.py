@@ -8,13 +8,14 @@ TARGET = "plugin-parameter"
 
 
 class OfflineStepOffer:
-    """Authorize one native step in one host-issued block, without saving an edit."""
+    """Authorize bounded native steps in one host-issued block, without saving an edit."""
 
-    def __init__(self, block, read_catalog, allows_step, render_step):
+    def __init__(self, block, read_catalog, allows_step, render_steps, *, max_points=1):
         self._block = block.copy()
         self._read_catalog = read_catalog
         self._allows_step = allows_step
-        self._render_step = render_step
+        self._render_steps = render_steps
+        self._max_points = max_points
 
     def catalog(self):
         catalog = self._read_catalog()
@@ -35,7 +36,7 @@ class OfflineStepOffer:
         if catalog is None:
             return "denied"
         decision = check_draft_tool_parameter_proposal(catalog, request, self._block)
-        if decision == "checked" and len(request["input"]["points"]) != 1:
+        if decision == "checked" and len(request["input"]["points"]) > self._max_points:
             return "unsupported"
         return decision
 
@@ -56,6 +57,6 @@ class OfflineStepOffer:
         if decision != "checked":
             return {"status": decision}
         fields = request["input"]
-        point, = fields["points"]
+        points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
         self._block = None
-        return self._render_step(fields["parameterId"], int(point["frameOffset"]), point["value"])
+        return self._render_steps(fields["parameterId"], points)

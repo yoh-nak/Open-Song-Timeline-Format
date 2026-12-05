@@ -119,18 +119,23 @@ def check(probe):
           "fresh process recalled both mix parameters and PCM.")
 
 
-def read_timed_point(catalog):
+def read_timed_points(catalog):
     binding = BINDINGS["mix"]
     lane = "mix-timed-gain"
-    points = [{"atTick": 0, "value": 0.75}, {"atTick": 16, "value": 0.25}]
+    points = [{"atTick": 0, "value": 0.75}, {"atTick": 8, "value": 0.25}, {"atTick": 16, "value": 0.5}]
     authored = build_au_project("auv3-timed-gain", "AUv3 timed gain", PLUGIN, (binding,),
                                 [gain_lane(lane, binding.device_id, LEAD, points)])
     project = inspect_edition_ostfp(authored.original.copy_bytes(), LIMITS)
     score = project.read_member(project.score_path).copy_bytes()
-    frame, = read_core_source_frame_positions(score, [16], 48_000, 1_000_000, 100)
-    assert (frame.numerator, frame.denominator, frame.sample_frame) == ("375", "1", 375)
-    return frame.sample_frame, read_au_gain_point(project, catalog, frame.source_tick, binding=binding,
-                                                   lane_id=lane, plugin=PLUGIN)
+    frames = read_core_source_frame_positions(score, [8, 16], 48_000, 1_000_000, 100)
+    assert [(frame.numerator, frame.denominator, frame.sample_frame) for frame in frames] == [
+        ("375", "2", 188), ("375", "1", 375),
+    ]
+    values = [read_au_gain_point(project, catalog, frame.source_tick, binding=binding, lane_id=lane, plugin=PLUGIN)
+              for frame in frames]
+    assert [point["id"] for point in values] == [LEAD, LEAD]
+    return [{"frameOffset": frame.sample_frame, "value": point["value"]}
+            for frame, point in zip(frames, values, strict=True)]
 
 
 def check_timed_render(instances):
@@ -138,34 +143,35 @@ def check_timed_render(instances):
     session = ReferencePluginSession("auv3-render", instances, lambda _: True, lambda *_: True)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
     try:
-        offset, point = read_timed_point(client.read_catalog("mix"))
-        exercise_timed_offer(client, target, offset, point)
+        points = read_timed_points(client.read_catalog("mix"))
+        exercise_timed_offer(client, target, points)
     finally:
         client.close()
     baseline = [sample * 0.75 for sample in SOURCE_PCM]
-    assert target.render() == [sample * 0.25 for sample in SOURCE_PCM]
+    assert target.render() == [sample * 0.5 for sample in SOURCE_PCM]
     assert instances["copy"].render() == baseline
-    print(f"AUv3 Node.js timed proposal: Source Tick 16 -> frame {offset}; all PCM matched and block reuse was denied.")
+    print("AUv3 Node.js timed proposal: Source Ticks 8 and 16 -> frames 188 and 375; all 512 samples matched.")
 
 
-def exercise_timed_offer(client, target, offset, point):
-    assert target._send("render-step", f'{point["id"]} 512 {point["value"]}') == {"status": "invalid-step"}
+def exercise_timed_offer(client, target, points):
+    assert target._send("render-steps", f"{LEAD} 2 0 25 512 50") == {"status": "invalid-step"}
     revoked = False
     rendered_steps = []
 
-    def render_step(parameter_id, frame_offset, value):
-        rendered_steps.append((parameter_id, frame_offset, value))
-        return target._send("render-step", f"{parameter_id} {frame_offset} {value}")
+    def render_steps(parameter_id, steps):
+        rendered_steps.append((parameter_id, steps))
+        arguments = " ".join(f"{offset} {value}" for offset, value in steps)
+        return target._send("render-steps", f"{parameter_id} {len(steps)} {arguments}")
 
     block = {"id": "auv3-offline-0", "frameCount": 512}
-    offer = OfflineStepOffer(block, lambda: client.read_catalog("mix"), lambda key: not revoked and key == LEAD, render_step)
+    offer = OfflineStepOffer(block, lambda: client.read_catalog("mix"), lambda key: not revoked and key == LEAD,
+                             render_steps, max_points=2)
     catalog = offer.catalog()
     assert parse_draft_tool_parameter_catalog(json.dumps(catalog).encode()) == catalog
     assert {item["id"]: item["access"]["automate"] for item in catalog["parameters"]} == {LEAD: True, OTHER: False}
     assert not any(item["access"]["automate"] for item in client.read_catalog("copy")["parameters"])
     fields = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-    fields.update(blockId=block["id"], parameterId=point["id"], before=75, unit="percent",
-                  points=[{"frameOffset": offset, "value": point["value"]}])
+    fields.update(blockId=block["id"], parameterId=LEAD, before=75, unit="percent", points=points)
     capabilities = {"revisions": [1], "operations": [
         {"operation": AUTOMATION, "target": TARGET, "requiredHostFeatures": ["offline-step-render"]},
     ]}
@@ -183,6 +189,9 @@ def exercise_timed_offer(client, target, offset, point):
     assert offer.submit(proposal(blockId="old")) == {"status": "stale-block"}
     assert offer.submit(proposal(parameterId=OTHER, before=50)) == {"status": "denied"}
     assert offer.submit(proposal(points=[{"frameOffset": 512, "value": 25}])) == {"status": "invalid-point"}
+    assert offer.submit(proposal(points=list(reversed(points)))) == {"status": "invalid-point"}
+    assert offer.submit(proposal(points=[points[0], points[0]])) == {"status": "invalid-point"}
+    assert offer.submit(proposal(points=[{"frameOffset": 0, "value": 75}, *points])) == {"status": "unsupported"}
     assert offer.submit(request) == {"status": "checked"}
     assert offer.submit(request, confirm=lambda: False) == {"status": "confirmation-declined"}
 
@@ -195,11 +204,12 @@ def exercise_timed_offer(client, target, offset, point):
     revoked = False
     assert rendered_steps == []
     reply = offer.submit(request, confirm=lambda: True)
-    expected = [SOURCE_PCM[index % len(SOURCE_PCM)] * (0.75 if index < offset else 0.25)
-                for index in range(512)]
-    assert reply == {"status": "rendered", "samples": expected}, reply["samples"][offset - 2:offset + 3]
+    first, second = [point["frameOffset"] for point in points]
+    gains = [0.75] * first + [0.25] * (second - first) + [0.5] * (512 - second)
+    expected = [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
+    assert reply == {"status": "rendered", "samples": expected}
     assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
-    assert rendered_steps == [(point["id"], offset, point["value"])]
+    assert rendered_steps == [(LEAD, [(188, 25), (375, 50)])]
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):
@@ -355,7 +365,7 @@ if __name__ == "__main__":
         states = {key: NativeState(PLUGIN["format"], PLUGIN["pluginId"], key.encode()) for key in BINDINGS}
         reopen_native_states(states, NativeState(PLUGIN["format"], PLUGIN["pluginId"], b"updated-mix-state"),
                              verify_typescript=True)
-        assert read_timed_point(catalogs["mix"]) == (375, {"id": LEAD, "value": 25})
+        assert read_timed_points(catalogs["mix"]) == [{"frameOffset": 188, "value": 25}, {"frameOffset": 375, "value": 50}]
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))

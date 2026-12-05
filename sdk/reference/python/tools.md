@@ -74,7 +74,7 @@ check_draft_tool_parameter_proposal(catalog: DraftToolParameterCatalog, request:
 
 **戻り値 / Returns** `DraftToolParameterDecision`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L44) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L37)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L44) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L38)
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
@@ -411,7 +411,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L174)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L180)
 
 ## inspect_draft_core_comp_note_links
 
@@ -551,7 +551,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L45)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/block_automation_host.py#L46)
 
 ## parse_draft_velocity_changes
 

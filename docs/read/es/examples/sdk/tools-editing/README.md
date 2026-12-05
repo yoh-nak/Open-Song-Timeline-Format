@@ -163,6 +163,8 @@ El host AUv3 sin conexión puede ofrecer un bloque de renderizado y autorizar la
 
 El cliente Node.js lee el catálogo AUv3 autorizado y el bloque emitido por el host, y usa el SDK de TypeScript para codificar y validar la propuesta programada. El host Python la compara con la propuesta del SDK de Python y usa la solicitud de Node.js para el renderizado nativo de un solo uso.
 
+La prueba AUv3 de dos puntos lee los ticks de origen 8 y 16 del OSTFP. Redondea 187,5 a la muestra par 188 y conserva la muestra exacta 375. La ganancia esperada pasa del 75 % al 25 % y luego al 50 %. La oferta rechaza puntos duplicados, invertidos o excesivos, y la prueba nativa valida toda la lista antes de programarla.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

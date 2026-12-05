@@ -163,6 +163,8 @@ AUv3 离线参考宿主可以为通过验证的增益地址授权调度一个渲
 
 Node.js 客户端读取已授权的 AUv3 目录和宿主签发的渲染块，再使用 TypeScript SDK 编码并检查定时提案。Python 宿主将其与 Python SDK 提案比较，并使用 Node.js 的请求执行一次原生渲染。
 
+AUv3 双点测试从 OSTFP 读取源 Tick 8 和 16，将 187.5 舍入至偶数采样帧 188，并保留精确的第 375 帧。预期增益依次为 75%、25% 和 50%。授权检查拒绝重复、逆序或超限的点，原生测试在调度前会验证完整列表。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

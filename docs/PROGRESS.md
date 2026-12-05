@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の1ブロックに時刻指定の2点を渡す
+
+developのaee09379から、同じパラメーターの2点を1回のレンダーで実行できるよう試験を拡張した。OSTFPのSource Tick 8は48 kHzで187.5サンプル、丸めた位置は188。Source Tick 16は375で、ゲインは75%から25%、50%の順に変わる。Windowsの模擬試験では逆順、同一位置、上限超過の提案を拒否した。実際のPCMはmacOSで照合する。
+
 ## TypeScript SDKの時刻指定提案をAUv3に渡す
 
 developの46f5e087をmacOSのジョブ145815430212で検証した。Node.jsのクライアントが許可済みカタログとホスト発行のブロックを読み、TypeScript SDKで作った時刻指定提案はPython SDKの提案と内容が一致した。PythonホストはNode.jsの提案で実ユニットをレンダーし、サンプル375の切り替えと全PCMを照合した。ブロックの再利用は拒否。次は同じブロック内の2点を渡し、順序と衝突の処理を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565253237/job/145815430212)

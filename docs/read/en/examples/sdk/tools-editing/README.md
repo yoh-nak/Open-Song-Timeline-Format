@@ -159,6 +159,8 @@ The AUv3 offline host can explicitly offer one render block and grant automate a
 
 The Node.js client reads the authorized AUv3 catalog and host-issued block, then uses the TypeScript SDK to encode and check the timed proposal. The Python host compares it with the Python SDK proposal and uses the Node.js request for the one-shot native render.
 
+The two-point AUv3 replay reads Source Ticks 8 and 16 from OSTFP, rounding 187.5 to the even sample 188 and keeping exact sample 375. The expected gain is 75%, then 25%, then 50%. The offer refuses duplicate, reversed or excess points and the native probe checks the whole list before scheduling it.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

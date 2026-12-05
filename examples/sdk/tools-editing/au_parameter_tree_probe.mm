@@ -18,6 +18,7 @@ constexpr AUParameterAddress lead_address = 0x0020000000000001ULL;
 constexpr AUParameterAddress other_address = 1;
 constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
 constexpr AUAudioFrameCount timed_frames = 512;
+constexpr std::size_t timed_point_limit = 2;
 constexpr NSUInteger max_state_bytes = 64 * 1024;
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
@@ -221,18 +222,37 @@ struct OfflineRender {
     }
 };
 
-void render_step(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
+void render_steps(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
+    struct Step {
+        AUAudioFrameCount offset = 0;
+        AUValue value = 0;
+    };
+    std::array<Step, timed_point_limit> points{};
     AUParameterAddress address = 0;
-    AUAudioFrameCount offset = 0;
-    AUValue value = 0;
+    std::size_t count = 0;
+    if (!(input >> address >> count) || address != lead_address || count == 0 || count > points.size()) {
+        publish(@{@"status": @"invalid-step"});
+        return;
+    }
+    for (std::size_t index = 0; index < count; ++index) {
+        auto& point = points[index];
+        if (!(input >> point.offset >> point.value) || point.offset >= timed_frames ||
+            (index > 0 && points[index - 1].offset >= point.offset) ||
+            !std::isfinite(point.value) || point.value < 0 || point.value > 100) {
+            publish(@{@"status": @"invalid-step"});
+            return;
+        }
+    }
     std::string trailing;
-    if (!(input >> address >> offset >> value) || input >> trailing || address != lead_address ||
-        offset >= timed_frames || !std::isfinite(value) || value < 0 || value > 100) {
+    if (input >> trailing) {
         publish(@{@"status": @"invalid-step"});
         return;
     }
     AUScheduleParameterBlock schedule = unit.scheduleParameterBlock;
-    schedule(AUEventSampleTimeImmediate + offset, 0, address, value);
+    for (std::size_t index = 0; index < count; ++index) {
+        const auto& point = points[index];
+        schedule(AUEventSampleTimeImmediate + point.offset, 0, address, point.value);
+    }
     renderer.publish_samples(timed_frames);
 }
 }
@@ -276,7 +296,7 @@ int main() {
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
-                    else if (operation == "render-step") render_step(unit, renders.at(key), input);
+                    else if (operation == "render-steps") render_steps(unit, renders.at(key), input);
                     else if (operation == "capture-state") capture(unit);
                     else if (operation == "restore-state") restore(unit, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");
