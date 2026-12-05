@@ -410,6 +410,8 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 可选 C ABI 1 库新增 `portable_dsp_c_sine_voice_pool_create`、`render`、`reset` 和 `destroy`。传入 `portable_dsp_c_sine_voice_pool_settings` 与单声部共用的 `portable_dsp_c_sine_event`。内存预算也包含 C 事件转换缓冲区。处理被拒绝时保留交错输出和音符状态。C 示例验证两个音符同时发声，并在其中一个释放后接收第三个音符。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+将 `portable_dsp_c_sine_event.kind` 设为 `PORTABLE_DSP_C_SINE_NOTE_CHOKE`，可在指定帧立即停止 ID 匹配的音符。频率和增益设为零。C 示例也验证了在同一帧重用空出的声部。旧版 ABI 1 库对此事件返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，并保留原输出。
+
 <a name="python-sine-voice-pool"></a>
 
 #### 在独立 Python 程序中同时发出多个音符

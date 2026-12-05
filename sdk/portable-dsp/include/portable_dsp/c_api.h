@@ -193,6 +193,7 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
 typedef struct portable_dsp_c_sine_voice portable_dsp_c_sine_voice;
 #define PORTABLE_DSP_C_SINE_NOTE_ON UINT32_C(0)
 #define PORTABLE_DSP_C_SINE_NOTE_OFF UINT32_C(1)
+#define PORTABLE_DSP_C_SINE_NOTE_CHOKE UINT32_C(2)
 
 typedef struct portable_dsp_c_sine_event {
     size_t frame_offset;
@@ -211,7 +212,9 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
 
 /* Overwrite interleaved Float32 with frames * channels samples. Events are
    sorted by frame offset and break ties in supplied order. Note-on frequency
-   is in (0, Nyquist) with gain in [0, 1]. Note-off frequency and gain are zero.
+   is in (0, Nyquist) with gain in [0, 1]. Note-off and note-choke require zero
+   frequency and gain. A matching note-choke cuts the sound immediately.
+   Older ABI 1 binaries reject the new event kind as invalid input.
    Keep events separate from samples. A rejected call leaves the complete
    audio block and voice state unchanged. Rendering performs no allocation. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
@@ -238,7 +241,8 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_cr
     const portable_dsp_c_sine_voice_pool_settings* settings, portable_dsp_c_sine_voice_pool** result);
 
 /* Render with the same layout and event rules as the single voice. An
-   event follows its note ID. When no voice is available, return
+   event follows its note ID. A note-choke makes its slot available at that frame.
+   When no voice is available, return
    PORTABLE_DSP_C_INVALID_ARGUMENT and preserve state and output. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render(
     portable_dsp_c_sine_voice_pool* pool, float* output, size_t frames, size_t sample_count,

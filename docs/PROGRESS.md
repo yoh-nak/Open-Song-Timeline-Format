@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIからもノートを即時停止する
+
+developのc5acbae0から、Cの単音・複音音源に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を追加した。WindowsでネイティブCTest 12件とPythonの既存WAV試験8件が通過した。Cの例で指定位置からの無音化、同じフレームでの空きボイス再利用、ゲインが0以外の入力の拒否を確認した。新旧DLLの公開関数37個は一致した。以前のDLLは新イベントを出力を書き換えずに拒否し、更新版では3フレーム目から停止した。PythonラッパーとCLAPアダプターへの接続、他OSの検証は後続。正式リリースは保留。 [Cで音源を使う手順](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)
+
+次は独立Pythonラッパーに同じイベントを追加する。
+
 ## 独立C++音源にノートの即時停止を追加する
 
 developのf3e9f611から、音源の `note_choke` で指定したノートを発音中・リリース中ともサンプルフレーム単位で即座に止められる。プールは空いたボイスを同じフレームの後続イベントで再利用する。WindowsのClang 23.1.6でC ABIの既存例を含むCTest 12件が通過し、停止位置、別IDの扱い、不正入力時の保持、1ボイスの再利用を確認した。C ABIとCLAPでの即時停止、他OSの結果は別工程。正式リリースは保留。 [独立C++ APIの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)

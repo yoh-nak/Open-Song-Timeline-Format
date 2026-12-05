@@ -410,6 +410,8 @@ El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muest
 
 La biblioteca opcional C ABI 1 añade `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` y `destroy`. Usa `portable_dsp_c_sine_voice_pool_settings` y los mismos eventos `portable_dsp_c_sine_event` que para una sola voz. El presupuesto incluye la conversión de eventos de C. Un bloque rechazado conserva tanto la salida intercalada como las notas activas. El ejemplo verifica dos notas simultáneas y una tercera tras finalizar una liberación. [Declaración de C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Asigna `PORTABLE_DSP_C_SINE_NOTE_CHOKE` a `portable_dsp_c_sine_event.kind` para cortar en ese fotograma la nota que coincide con su ID. Usa frecuencia y ganancia cero. El ejemplo de C también comprueba que se pueda reutilizar la voz en el mismo fotograma. Las bibliotecas ABI 1 anteriores devuelven `PORTABLE_DSP_C_INVALID_ARGUMENT` y conservan la salida.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Usar varias voces desde Python independiente

@@ -305,11 +305,20 @@ int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t 
     auto& scratch = handle->stream.events;
     for (size_t index = 0; index < event_count; ++index) {
         const auto& event = events[index];
-        if (event.kind != PORTABLE_DSP_C_SINE_NOTE_ON && event.kind != PORTABLE_DSP_C_SINE_NOTE_OFF) {
+        portable_dsp::SineVoiceEventKind kind;
+        switch (event.kind) {
+        case PORTABLE_DSP_C_SINE_NOTE_ON:
+            kind = portable_dsp::SineVoiceEventKind::note_on;
+            break;
+        case PORTABLE_DSP_C_SINE_NOTE_OFF:
+            kind = portable_dsp::SineVoiceEventKind::note_off;
+            break;
+        case PORTABLE_DSP_C_SINE_NOTE_CHOKE:
+            kind = portable_dsp::SineVoiceEventKind::note_choke;
+            break;
+        default:
             return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }
-        const auto kind = event.kind == PORTABLE_DSP_C_SINE_NOTE_ON
-            ? portable_dsp::SineVoiceEventKind::note_on : portable_dsp::SineVoiceEventKind::note_off;
         scratch[index] = {event.frame_offset, kind, event.note_id, event.frequency_hz, event.linear_gain};
     }
     return handle->stream.instrument.process(output, frames, scratch.data(), event_count)

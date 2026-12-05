@@ -410,6 +410,8 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destroy` を追加しました。設定には `portable_dsp_c_sine_voice_pool_settings`、イベントには単音と共通の `portable_dsp_c_sine_event` を渡します。メモリ上限にはCイベント変換用の領域も含みます。ブロックを拒否した場合、インターリーブ音声と発音状態を保持します。Cの実行例では2音を同時発音し、片方のリリース後に次の音を受け付けます。 [Cの宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+`portable_dsp_c_sine_event.kind` に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を指定すると、ノートIDに一致する音を指定フレームで即座に止められます。周波数とゲインは0です。Cの実行例では、同じフレームで空きボイスを再利用することも確認します。以前のABI 1ライブラリはこのイベントを `PORTABLE_DSP_C_INVALID_ARGUMENT` として拒否し、出力を保持します。
+
 <a name="python-sine-voice-pool"></a>
 
 #### Pythonから同時発音する

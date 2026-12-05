@@ -397,6 +397,8 @@ The example creates two channels, sets a four-frame attack and release, and prin
 
 The optional C ABI 1 library adds `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` and `destroy`. Pass a `portable_dsp_c_sine_voice_pool_settings` and the same `portable_dsp_c_sine_event` array used by the single voice. The byte budget covers both the pool and C event conversion storage. A rejected render leaves the interleaved output and note state intact. The installed C example tests two simultaneous notes and admits a third once a release ends. [C declaration](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Set `portable_dsp_c_sine_event.kind` to `PORTABLE_DSP_C_SINE_NOTE_CHOKE` to stop the matching note at its frame. Use zero frequency and gain. The C example also checks same-frame reuse of the freed slot. Earlier ABI 1 libraries return `PORTABLE_DSP_C_INVALID_ARGUMENT` for this event and preserve the output.
+
 <a name="python-sine-voice-pool"></a>
 
 #### Use multiple voices from standalone Python
