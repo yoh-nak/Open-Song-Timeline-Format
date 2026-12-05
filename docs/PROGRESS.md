@@ -4,7 +4,7 @@
 
 ## AUv3の時刻指定を連続する2ブロックで検証する
 
-developの909ca56aから、最初の512サンプル後にAUv3のパラメーターツリーから50%を読み戻し、次の提案の前提に使う試験を追加した。2ブロック目は50%で始まり、曲頭からのサンプル516と1008で87.5%、12.5%へ変わる。Windowsの模擬試験では古い75%を前提にした提案を拒否し、1024サンプルを照合した。実ユニットの読み戻しと音声はmacOS CIで確認する。 [Appleの値読み戻しAPI](https://developer.apple.com/documentation/AudioToolbox/AUParameterNode/implementorValueProvider)
+developのde969d41をmacOSのジョブ145817965317で検証した。最初の512サンプル後にAUv3のパラメーターツリーから50%を読み戻し、次のTypeScript提案の前提に使った。古い75%を前提にした提案を拒否した。2ブロック目は50%で始まり、曲頭からのサンプル516と1008で87.5%、12.5%へ変わった。1024サンプルはすべて期待波形と一致し、最後の読み戻しは12.5%、もう片方は75%だった。Windowsの模擬試験、TypeScript回帰33件、API索引照合も通過した。次は前ブロック末尾と次の先頭にある点、および丸め後に同じ位置となる点を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566064106/job/145817965317)
 
 ## AUv3の1ブロックに時刻指定の2点を渡す
 
