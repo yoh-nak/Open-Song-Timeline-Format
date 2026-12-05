@@ -441,6 +441,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-wav"></a>
+
+#### 将同时发声的音符渲染为 PCM16 WAV
+
+用 `--voice-pool` 设置最大声部数和原生内存预算。程序沿用绝对采样帧和音符 ID，各声部可以独立释放。即使后续块才超过声部容量，也会拒绝整次渲染。全部处理成功后才发布 WAV。 [三音符程序](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-voice-pool
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
+```
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### 将音源和延迟发送写入同一个 WAV

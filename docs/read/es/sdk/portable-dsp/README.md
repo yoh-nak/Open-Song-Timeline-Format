@@ -441,6 +441,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-wav"></a>
+
+#### Renderizar notas simultáneas en WAV PCM16
+
+Usa `--voice-pool` para indicar el máximo de voces y el presupuesto de memoria nativa. El programa conserva las posiciones absolutas y los identificadores de nota. Cada nota tiene su propia liberación. Si falta capacidad incluso en un bloque posterior, el renderizado se rechaza. Solo se publica el WAV al terminar con éxito. [Programa de tres notas](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-voice-pool
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
+```
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### Guardar la voz y el envío retardado en un WAV

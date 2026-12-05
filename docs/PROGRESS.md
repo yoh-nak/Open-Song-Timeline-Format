@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JSONの複数ノートを一つのPCM16 WAVにする
+
+developのab8aca1fから、絶対フレームの発音リストを `--voice-pool` で複数ボイスとして処理できるようにした。48 kHzステレオの1秒例はC・E・Gのノートオン3件と個別のノートオフ3件を含む。Windowsでは257フレームと4,096フレームの処理でWAVが全バイト一致した。直接WAV試験7件と現行MCP回帰が通過し、3音目の割当が途中で失敗した場合にも出力ファイルが残らないことを確認した。正式リリースは保留。 [JSONとコマンドの実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
+
+次はポリフォニー対応DLLをローカルMCPが見分けられるようにし、既存の単音コマンドと別のツールとして公開する。
+
 ## Pythonの独立アプリから複数ボイスを呼び出す
 
 developのeff80eb7から、Python標準のctypesで `SineVoicePool` を利用できるようにした。Windowsではプール試験3件、単音試験4件、WAV試験6件と現行DLLのローカルMCP回帰が通過。2音が発音中に片方をリリースしてボイスを再利用でき、空き不足で拒否したブロックでは出力と状態を保持した。単音のみの旧ABI 1 DLLで単音を利用でき、プール機能の不在を明示することも確認した。正式リリースは保留。 [4言語のPython実行例](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)

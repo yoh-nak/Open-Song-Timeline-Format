@@ -13,7 +13,7 @@ import wave
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, write_pcm16_samples
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_sine_voice import SineEvent, SineVoice
+from portable_dsp_sine_voice import SineEvent, SineVoice, SineVoicePool
 
 
 MAX_EVENTS = 65536
@@ -24,6 +24,7 @@ MAX_RAMP_FRAMES = 16777216
 MAX_SAMPLE_RATE = 768000
 MAX_NOTE_ID = 0xFFFFFFFF
 MAX_SEND_DELAY_FRAMES = 65536
+MAX_JSON_STORAGE_BYTES = min(sys.maxsize, (1 << 53) - 1)
 
 
 def _integer_shape(minimum, maximum):
@@ -84,6 +85,22 @@ def describe_sine_delay_send_wav():
     return descriptor
 
 
+def describe_sine_voice_pool_wav():
+    """Describe a fixed-capacity polyphonic note program renderer."""
+    descriptor = describe_sine_voice_wav()
+    descriptor["name"] = "portable_dsp_wav_sine_voice_pool"
+    descriptor["description"] = "Render simultaneous sine notes from one absolute-frame program to PCM16 WAV."
+    descriptor["backend"]["requires"] = "sine-voice-pool"
+    controls = {
+        "maxVoices": _integer_shape(1, MAX_JSON_STORAGE_BYTES),
+        "maxStorageBytes": _integer_shape(1, MAX_JSON_STORAGE_BYTES),
+    }
+    for path in ("inputSchema", "outputSchema"):
+        descriptor[path]["properties"].update(controls)
+        descriptor[path]["required"].extend(controls)
+    return descriptor
+
+
 def _integer(value, minimum, maximum, name):
     if type(value) not in (int, float) or not minimum <= value <= maximum or value % 1 != 0:
         raise ValueError(f"{name} must be an integer in [{minimum}, {maximum}].")
@@ -134,7 +151,18 @@ def render_sine_delay_send_wav(library_path, destination, *, program, delay_fram
     return audio | {"delayFrames": delay, "dryGain": dry_gain, "sendGain": send_gain}
 
 
-def _render_sine_wav(library_path, destination, program, block_frames, prepare_send=None, dry_gain=1, send_gain=0):
+def render_sine_voice_pool_wav(library_path, destination, *, program, max_voices, max_storage_bytes,
+                               block_frames=DEFAULT_BLOCK_FRAMES):
+    """Write concurrent voices to PCM16 and publish only on full success."""
+    voices = _integer(max_voices, 1, MAX_JSON_STORAGE_BYTES, "Voice capacity")
+    storage = _integer(max_storage_bytes, 1, MAX_JSON_STORAGE_BYTES, "Native storage budget")
+    prepare_voice = partial(SineVoicePool, max_voices=voices, max_storage_bytes=storage)
+    audio = _render_sine_wav(library_path, destination, program, block_frames, prepare_voice=prepare_voice)
+    return audio | {"maxVoices": voices, "maxStorageBytes": storage}
+
+
+def _render_sine_wav(library_path, destination, program, block_frames, prepare_send=None, dry_gain=1, send_gain=0,
+                     *, prepare_voice=SineVoice):
     block_frames = _integer(block_frames, 1, MAX_BLOCK_FRAMES, "Block frames")
     fields = {"programVersion", "sampleRateHz", "channels", "frames", "attackFrames", "releaseFrames", "events"}
     if not isinstance(program, dict) or program.keys() != fields:
@@ -149,8 +177,8 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
     stream = {"sample_rate_hz": rate, "max_block_frames": block_frames, "channels": channels}
     with ExitStack() as stack:
         output = stack.enter_context(new_pcm16_wav(destination, channels=channels, rate=rate, frames=frames))
-        voice = stack.enter_context(SineVoice(library_path, **stream, attack_frames=attack,
-                                             release_frames=release, max_events=len(events)))
+        voice = stack.enter_context(prepare_voice(library_path, **stream, attack_frames=attack,
+                                                  release_frames=release, max_events=len(events)))
         send = stack.enter_context(prepare_send(**stream)) if prepare_send is not None else None
         event_index = 0
         for start in range(0, frames, block_frames):
@@ -194,24 +222,35 @@ def main(argv=None):
     if argv == ["--describe-delay-send"]:
         print(json.dumps(describe_sine_delay_send_wav()))
         return
+    if argv == ["--describe-voice-pool"]:
+        print(json.dumps(describe_sine_voice_pool_wav()))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library")
     parser.add_argument("program")
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
-    parser.add_argument("--delay-send", nargs=3, metavar=("FRAMES", "DRY", "SEND"),
-                        help="Mix a fixed-delay send and the direct sound with linear gains.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--delay-send", nargs=3, metavar=("FRAMES", "DRY", "SEND"),
+                      help="Mix a fixed-delay send and the direct sound with linear gains.")
+    mode.add_argument("--voice-pool", nargs=2, type=int, metavar=("VOICES", "BYTES"),
+                      help="Render simultaneous notes with a fixed voice and memory budget.")
     options = parser.parse_args(argv)
     try:
         program = read_sine_voice_program(options.program)
-        if options.delay_send is None:
-            result = render_sine_voice_wav(options.library, options.destination, program=program,
-                                           block_frames=options.block_frames)
-        else:
+        if options.delay_send is not None:
             delay, dry, send = options.delay_send
             result = render_sine_delay_send_wav(options.library, options.destination, program=program,
                                                 delay_frames=int(delay), dry_gain=float(dry), send_gain=float(send),
                                                 block_frames=options.block_frames)
+        elif options.voice_pool is not None:
+            voices, storage = options.voice_pool
+            result = render_sine_voice_pool_wav(options.library, options.destination, program=program,
+                                                max_voices=voices, max_storage_bytes=storage,
+                                                block_frames=options.block_frames)
+        else:
+            result = render_sine_voice_wav(options.library, options.destination, program=program,
+                                           block_frames=options.block_frames)
     except (OSError, ValueError, TypeError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

@@ -102,6 +102,8 @@ The C ABI 1 pool uses the existing sine event layout for interleaved Float32. Th
 
 The optional Python ctypes example exposes the same pool using the existing sine event type. Windows checked the older single-voice DLL feature boundary, parallel notes, release-boundary reuse and atomic rejection. [Python voice pool](../sdk/portable-dsp/README.md#python-sine-voice-pool)
 
+The standalone renderer accepts overlapping note events in the same absolute-frame JSON program. Windows verified exact PCM across block sizes and atomic publication even when a later block exceeds capacity. [Polyphonic WAV example](../sdk/portable-dsp/README.md#render-sine-voice-pool-wav)
+
 The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
 
 The local stdio adapter exposes the combined renderer as a distinct tool with one inline program and bounded send settings. The Windows probe confirmed descriptor validation, CLI byte identity, and absence on older libraries without voice exports. [Composed rendering over MCP](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)

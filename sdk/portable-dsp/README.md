@@ -423,6 +423,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 The supplied program renders a 48 kHz stereo file with 48,000 frames and four events. Both tested block widths produced the same WAV. The command returns audio dimensions and the event count, and publishes the file only after rendering succeeds. [Program example](examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-wav"></a>
+
+#### Render overlapping notes to PCM16 WAV
+
+Use `--voice-pool` to set the maximum number of voices and native storage budget. The program keeps its absolute sample-frame events and note IDs. Each note can release independently. The renderer rejects a program that exceeds its voice capacity even if the conflict occurs after earlier blocks. It publishes a WAV only after the complete render succeeds. [Three-note program](examples/c-api/sine_chord_program.json)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-voice-pool
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
+```
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### Write the voice and its delayed send to WAV

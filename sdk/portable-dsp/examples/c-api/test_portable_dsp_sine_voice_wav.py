@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import wave
 
-from portable_dsp_sine_voice_wav import render_sine_delay_send_wav, render_sine_voice_wav
+from portable_dsp_sine_voice_wav import render_sine_delay_send_wav, render_sine_voice_pool_wav, render_sine_voice_wav
 
 
 def example():
@@ -19,6 +19,15 @@ def example():
             {"frame": 4, "kind": "note-off", "noteId": 7},
         ],
     }
+
+
+def chord_example():
+    return example() | {"attackFrames": 0, "releaseFrames": 2, "events": [
+        {"frame": 0, "kind": "note-on", "noteId": 10, "frequencyHz": 12000, "linearGain": .5},
+        {"frame": 0, "kind": "note-on", "noteId": 20, "frequencyHz": 12000, "linearGain": .5},
+        {"frame": 2, "kind": "note-off", "noteId": 10},
+        {"frame": 4, "kind": "note-on", "noteId": 30, "frequencyHz": 12000, "linearGain": .25},
+    ]}
 
 
 class SineProgramTests(unittest.TestCase):
@@ -111,6 +120,29 @@ class SineProgramTests(unittest.TestCase):
             render_sine_voice_wav(library, destination, program=program)
         self.assertEqual(destination.read_bytes(), b"existing")
 
+    def test_pool_matches_partitioned_wav_and_refuses_late_exhaustion(self):
+        program = chord_example()
+        settings = {"max_voices": 2, "max_storage_bytes": 4096}
+        outputs = []
+        for width in (1, 3, 8):
+            output = self.directory / f"chord-{width}.wav"
+            result = render_sine_voice_pool_wav(library, output, program=program, block_frames=width, **settings)
+            self.assertEqual(result, {"sampleRateHz": 48000, "channels": 2, "outputFrames": 8, "eventCount": 4,
+                                      "maxVoices": 2, "maxStorageBytes": 4096})
+            samples = self.samples(output, 2, 8)
+            self.assertEqual(samples[::2], (0, 32767, 0, -16384, 0, 24576, 0, -24576))
+            self.assertEqual(samples[::2], samples[1::2])
+            outputs.append(output.read_bytes())
+        self.assertTrue(all(output == outputs[0] for output in outputs))
+
+        extra_note = program["events"][-1] | {"frame": 6, "noteId": 40}
+        exceeded = program | {"events": [*program["events"], extra_note]}
+        failing = self.directory / "discard.wav"
+        with self.assertRaises(ValueError):
+            render_sine_voice_pool_wav(library, failing, program=exceeded, block_frames=3, **settings)
+        self.assertFalse(failing.exists())
+        self.assertEqual(len(list(self.directory.iterdir())), 3)
+
     def test_cli_descriptor_duplicate_keys_and_output_report(self):
         tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
         invocation = [sys.executable, "-B", tool]
@@ -137,6 +169,15 @@ class SineProgramTests(unittest.TestCase):
         report = json.loads(subprocess.check_output([*invocation, library, program, mixed, *options]))
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(self.samples(mixed, 2, 8)[-2:], (4096, 4096))
+        chord = self.directory / "chord.wav"
+        program.write_text(json.dumps(chord_example()), encoding="utf-8")
+        descriptor = json.loads(subprocess.check_output([*invocation, "--describe-voice-pool"]))
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_sine_voice_pool")
+        report = json.loads(subprocess.check_output([
+            *invocation, library, program, chord, "--voice-pool", "2", "4096",
+        ]))
+        self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(self.samples(chord, 2, 8)[-2:], (-24576, -24576))
 
 
 if __name__ == "__main__":

@@ -441,6 +441,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 実行例は48 kHzステレオ、48,000フレームに4イベントを反映します。検証した2つのブロック長で同じWAVになりました。コマンドは音声の寸法とイベント数を返し、処理が完了したファイルを出力します。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-voice-pool-wav"></a>
+
+#### 重なるノートをPCM16 WAVにする
+
+`--voice-pool` に最大同時発音数とネイティブメモリの上限を指定します。JSONの絶対サンプル位置とノートIDは単音と共通です。各音を個別にリリースでき、後半で同時発音数を超えた場合も処理全体を拒否します。全ブロックの処理に成功した時点でWAVを書き出します。 [3音の発音リスト](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-voice-pool
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_chord_program.json chord.wav --voice-pool 3 4096
+```
+
 <a name="render-sine-delay-send-wav"></a>
 
 #### 直接音とディレイの戻りを一つのWAVにする
