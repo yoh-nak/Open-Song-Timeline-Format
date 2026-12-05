@@ -390,6 +390,25 @@ The example creates two channels, sets a four-frame attack and release, and prin
 
 The optional C ABI 1 library adds `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` and `destroy`. Pass a `portable_dsp_c_sine_voice_pool_settings` and the same `portable_dsp_c_sine_event` array used by the single voice. The byte budget covers both the pool and C event conversion storage. A rejected render leaves the interleaved output and note state intact. The installed C example tests two simultaneous notes and admits a third once a release ends. [C declaration](include/portable_dsp/c_api.h)
 
+<a name="python-sine-voice-pool"></a>
+
+#### Use multiple voices from standalone Python
+
+`SineVoicePool` takes writable interleaved Float32 and the same `SineEvent` type as `SineVoice`. Set `max_voices`, `max_events` and `max_storage_bytes` before rendering. Older ABI 1 libraries with single-voice support report that the pool API is unavailable.
+
+```python
+from array import array
+from portable_dsp_sine_voice import SineEvent, SineVoicePool
+
+samples = array("f", [0]) * 16
+with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frames=8,
+                   channels=2, max_voices=2, max_events=2, max_storage_bytes=4096) as instrument:
+    instrument.render(samples, (
+        SineEvent(0, "note-on", 1, 440, .25),
+        SineEvent(0, "note-on", 2, 660, .25),
+    ))
+```
+
 <a name="sine-voice-program-wav"></a>
 
 #### Render a JSON note program to PCM16 WAV

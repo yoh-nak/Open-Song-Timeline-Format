@@ -32,6 +32,11 @@ class _NativeEvent(ctypes.Structure):
     ]
 
 
+class _NativePoolSettings(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_size_t) for name in
+                ("attack_frames", "release_frames", "max_voices", "max_events", "max_storage_bytes")]
+
+
 def _native_event(event, frames):
     if not isinstance(event, SineEvent):
         raise TypeError("Expected a SineEvent.")
@@ -55,25 +60,18 @@ def _bounded_count(value, maximum, label):
     return count
 
 
-class SineVoice(PreparedHandle):
-    """Own a native monophonic sine voice and render into caller buffers."""
+class _SineInstrument(PreparedHandle):
+    def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames, channels, capacity, settings):
+        self._capacity = capacity
+        super().__init__(library_path, name=name, symbol=symbol, sample_rate_hz=sample_rate_hz,
+                         max_block_frames=max_block_frames, channels=channels, settings=settings)
 
-    def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
-                 attack_frames=0, release_frames=0, max_events=256):
-        self._capacity = _bounded_count(max_events, 65536, "Event capacity")
-        attack = _bounded_count(attack_frames, 16777216, "Attack")
-        release = _bounded_count(release_frames, 16777216, "Release")
-        super().__init__(
-            library_path, name="sine voice", symbol="sine_voice", sample_rate_hz=sample_rate_hz,
-            max_block_frames=max_block_frames, channels=channels,
-            settings=((ctypes.c_size_t, attack), (ctypes.c_size_t, release), (ctypes.c_size_t, self._capacity)),
-        )
         try:
-            self._render = self._library.portable_dsp_c_sine_voice_render
+            self._render = getattr(self._library, f"portable_dsp_c_{symbol}_render")
             self._events = (_NativeEvent * self._capacity)()
         except AttributeError as error:
             self.close()
-            raise RuntimeError("The loaded Portable DSP library does not expose the sine voice API.") from error
+            raise RuntimeError(f"The loaded Portable DSP library does not expose the {name} API.") from error
         except MemoryError:
             self.close()
             raise
@@ -89,14 +87,44 @@ class SineVoice(PreparedHandle):
             raise TypeError("Expected a sequence of SineEvents.")
         count = len(events)
         if count > self._capacity:
-            raise ValueError("The number of events exceeds this voice's prepared capacity.")
+            raise ValueError("The number of events exceeds the prepared capacity.")
         for index in range(count):
             self._events[index] = _native_event(events[index], frames)
         status = self._render(handle, storage, frames, samples, self._events, count)
         if status == 1:
-            raise ValueError("The native sine voice rejected the block or its events.")
+            raise ValueError(f"The native {self._name} rejected the block or its events.")
         if status != 0:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+
+
+class SineVoice(_SineInstrument):
+    """Own a native monophonic sine voice and render into caller buffers."""
+
+    def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
+                 attack_frames=0, release_frames=0, max_events=256):
+        capacity = _bounded_count(max_events, 65536, "Event capacity")
+        attack = _bounded_count(attack_frames, 16777216, "Attack")
+        release = _bounded_count(release_frames, 16777216, "Release")
+        super().__init__(library_path, name="sine voice", symbol="sine_voice", sample_rate_hz=sample_rate_hz,
+                         max_block_frames=max_block_frames, channels=channels, capacity=capacity,
+                         settings=((ctypes.c_size_t, attack), (ctypes.c_size_t, release), (ctypes.c_size_t, capacity)))
+
+
+class SineVoicePool(_SineInstrument):
+    """Own a fixed-capacity native voice pool and route note IDs into it."""
+
+    def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels, max_voices,
+                 max_storage_bytes, attack_frames=0, release_frames=0, max_events=256):
+        capacity = _bounded_count(max_events, 65536, "Event capacity")
+        attack = _bounded_count(attack_frames, 16777216, "Attack")
+        release = _bounded_count(release_frames, 16777216, "Release")
+        size_limit = ctypes.c_size_t(-1).value
+        voices = _bounded_count(max_voices, size_limit, "Voice capacity")
+        storage = _bounded_count(max_storage_bytes, size_limit, "Native storage budget")
+        settings = _NativePoolSettings(attack, release, voices, capacity, storage)
+        super().__init__(library_path, name="sine voice pool", symbol="sine_voice_pool", sample_rate_hz=sample_rate_hz,
+                         max_block_frames=max_block_frames, channels=channels, capacity=capacity,
+                         settings=((ctypes.POINTER(_NativePoolSettings), ctypes.byref(settings)),))
 
 
 if __name__ == "__main__":

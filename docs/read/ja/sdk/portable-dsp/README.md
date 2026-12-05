@@ -408,6 +408,25 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destroy` を追加しました。設定には `portable_dsp_c_sine_voice_pool_settings`、イベントには単音と共通の `portable_dsp_c_sine_event` を渡します。メモリ上限にはCイベント変換用の領域も含みます。ブロックを拒否した場合、インターリーブ音声と発音状態を保持します。Cの実行例では2音を同時発音し、片方のリリース後に次の音を受け付けます。 [Cの宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a name="python-sine-voice-pool"></a>
+
+#### Pythonから同時発音する
+
+`SineVoicePool` に書き込み可能なインターリーブFloat32と、単音と同じ `SineEvent` を渡します。準備時に `max_voices`、`max_events`、`max_storage_bytes` を指定します。単音のみ対応する旧ABI 1ライブラリを選んだ場合は、複数ボイスのAPIが利用できないことが通知されます。
+
+```python
+from array import array
+from portable_dsp_sine_voice import SineEvent, SineVoicePool
+
+samples = array("f", [0]) * 16
+with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frames=8,
+                   channels=2, max_voices=2, max_events=2, max_storage_bytes=4096) as instrument:
+    instrument.render(samples, (
+        SineEvent(0, "note-on", 1, 440, .25),
+        SineEvent(0, "note-on", 2, 660, .25),
+    ))
+```
+
 <a name="sine-voice-program-wav"></a>
 
 #### JSONの発音リストからPCM16 WAVを書き出す

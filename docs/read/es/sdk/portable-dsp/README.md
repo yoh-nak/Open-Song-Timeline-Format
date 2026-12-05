@@ -408,6 +408,25 @@ El ejemplo configura dos canales y cuatro cuadros de ataque y liberación. Muest
 
 La biblioteca opcional C ABI 1 añade `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` y `destroy`. Usa `portable_dsp_c_sine_voice_pool_settings` y los mismos eventos `portable_dsp_c_sine_event` que para una sola voz. El presupuesto incluye la conversión de eventos de C. Un bloque rechazado conserva tanto la salida intercalada como las notas activas. El ejemplo verifica dos notas simultáneas y una tercera tras finalizar una liberación. [Declaración de C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a name="python-sine-voice-pool"></a>
+
+#### Usar varias voces desde Python independiente
+
+`SineVoicePool` recibe audio Float32 intercalado y escribible y los mismos `SineEvent` que `SineVoice`. Define `max_voices`, `max_events` y `max_storage_bytes` al preparar el instrumento. Las bibliotecas ABI 1 anteriores que solo ofrecen voz única notifican que la API del conjunto de voces no está disponible.
+
+```python
+from array import array
+from portable_dsp_sine_voice import SineEvent, SineVoicePool
+
+samples = array("f", [0]) * 16
+with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frames=8,
+                   channels=2, max_voices=2, max_events=2, max_storage_bytes=4096) as instrument:
+    instrument.render(samples, (
+        SineEvent(0, "note-on", 1, 440, .25),
+        SineEvent(0, "note-on", 2, 660, .25),
+    ))
+```
+
 <a name="sine-voice-program-wav"></a>
 
 #### Renderizar un programa de notas JSON a WAV PCM16

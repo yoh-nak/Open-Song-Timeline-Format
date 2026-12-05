@@ -408,6 +408,25 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 可选 C ABI 1 库新增 `portable_dsp_c_sine_voice_pool_create`、`render`、`reset` 和 `destroy`。传入 `portable_dsp_c_sine_voice_pool_settings` 与单声部共用的 `portable_dsp_c_sine_event`。内存预算也包含 C 事件转换缓冲区。处理被拒绝时保留交错输出和音符状态。C 示例验证两个音符同时发声，并在其中一个释放后接收第三个音符。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a name="python-sine-voice-pool"></a>
+
+#### 在独立 Python 程序中同时发出多个音符
+
+`SineVoicePool` 接受可写的交错 Float32 缓冲区，以及与 `SineVoice` 共用的 `SineEvent`。渲染前设置 `max_voices`、`max_events` 和 `max_storage_bytes`。仅支持单声部的旧 ABI 1 库会提示多声部 API 不可用。
+
+```python
+from array import array
+from portable_dsp_sine_voice import SineEvent, SineVoicePool
+
+samples = array("f", [0]) * 16
+with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frames=8,
+                   channels=2, max_voices=2, max_events=2, max_storage_bytes=4096) as instrument:
+    instrument.render(samples, (
+        SineEvent(0, "note-on", 1, 440, .25),
+        SineEvent(0, "note-on", 2, 660, .25),
+    ))
+```
+
 <a name="sine-voice-program-wav"></a>
 
 #### 将 JSON 发音列表渲染为 PCM16 WAV
