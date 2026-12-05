@@ -890,6 +890,12 @@ portable_dsp_sine_voice
 
 [音源示例源码](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-planar"></a>
+
+#### 将音源输出到分离声道
+
+用 `process_planar(outputs, frames, channels, events, event_count)` 写入各声道独立的 Float32 缓冲区。每个缓冲区须容纳 `frames` 个互不重叠的样本。切换 `process` 和 `process_planar` 时相位、音符门控与包络保持连续。运行 `portable_dsp_sine_voice --planar` 会输出相同的八帧。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## 为 WAV 文件应用增益
 

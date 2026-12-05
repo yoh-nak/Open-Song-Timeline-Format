@@ -890,6 +890,12 @@ portable_dsp_sine_voice
 
 [Código del instrumento](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-planar"></a>
+
+#### Renderizar el instrumento en canales separados
+
+Usa `process_planar(outputs, frames, channels, events, event_count)` para escribir un búfer Float32 por canal. Cada búfer debe contener `frames` muestras y ser independiente. `process` y `process_planar` comparten fase, nota y envolvente. El ejemplo `portable_dsp_sine_voice --planar` muestra los mismos ocho cuadros.
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## Aplicar ganancia a un archivo WAV
 

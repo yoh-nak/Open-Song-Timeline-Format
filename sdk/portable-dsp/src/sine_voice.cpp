@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/sine_voice.hpp>
 
-#include <algorithm>
+#include "audio_block.hpp"
+
 #include <cmath>
 #include <limits>
 
@@ -67,10 +68,9 @@ float SineVoice::next_sample() noexcept {
     return value;
 }
 
-bool SineVoice::process(float* output, std::size_t frames, const SineVoiceEvent* events,
-                        std::size_t event_count) noexcept {
+bool SineVoice::valid_block(std::size_t frames, const SineVoiceEvent* events, std::size_t event_count) const noexcept {
     constexpr auto max_events = static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(SineVoiceEvent);
-    if (spec_.channels == 0 || frames > spec_.max_block_frames || (!output && frames != 0) ||
+    if (spec_.channels == 0 || frames > spec_.max_block_frames ||
         (event_count != 0 && (!events || frames == 0)) || event_count > max_events) {
         return false;
     }
@@ -80,13 +80,35 @@ bool SineVoice::process(float* output, std::size_t frames, const SineVoiceEvent*
             return false;
         }
     }
+    return true;
+}
+
+template <typename Block>
+void SineVoice::render(Block block, std::size_t frames, const SineVoiceEvent* events, std::size_t event_count) noexcept {
     std::size_t event_index = 0;
     for (std::size_t frame = 0; frame < frames; ++frame) {
         while (event_index < event_count && events[event_index].frame_offset == frame) {
             apply_event(events[event_index++]);
         }
-        std::fill_n(output + frame * spec_.channels, spec_.channels, next_sample());
+        const auto value = next_sample();
+        for (std::size_t channel = 0; channel < spec_.channels; ++channel) {
+            block.sample(frame, channel) = value;
+        }
     }
+}
+
+bool SineVoice::process(float* output, std::size_t frames, const SineVoiceEvent* events,
+                        std::size_t event_count) noexcept {
+    if ((!output && frames != 0) || !valid_block(frames, events, event_count)) return false;
+    render(detail::InterleavedBlock{output, spec_.channels}, frames, events, event_count);
+    return true;
+}
+
+bool SineVoice::process_planar(float* const* outputs, std::size_t frames, std::size_t channels,
+                               const SineVoiceEvent* events, std::size_t event_count) noexcept {
+    const detail::PlanarBlock block{outputs, outputs, channels};
+    if (channels != spec_.channels || !valid_block(frames, events, event_count) || !block.valid_routes(frames)) return false;
+    render(block, frames, events, event_count);
     return true;
 }
 

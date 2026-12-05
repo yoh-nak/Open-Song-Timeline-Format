@@ -856,6 +856,12 @@ portable_dsp_sine_voice
 
 [Instrument source](examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-planar"></a>
+
+#### Render an instrument to separate channels
+
+Use `process_planar(outputs, frames, channels, events, event_count)` to write one Float32 buffer per channel. Each channel needs `frames` samples and must be disjoint. `process` and `process_planar` share the same phase, gate and envelope. The installed example `portable_dsp_sine_voice --planar` prints the same eight frames as the interleaved run.
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

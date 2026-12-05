@@ -72,8 +72,40 @@ bool bad_call_keeps_audio_and_state() {
     return voice.process(block.data(), 4) && block == std::array<float, 4>{};
 }
 
+bool planar_shares_the_interleaved_clock() {
+    SineVoice voice, control;
+    if (!voice.prepare({48000, 8, 2}, {2, 4}) || !control.prepare({48000, 8, 2}, {2, 4})) return false;
+    constexpr SineVoiceEvent note{1, on, 3, 12000, 1};
+    constexpr SineVoiceEvent release{0, off, 3};
+    constexpr std::array<SineVoiceEvent, 2> events{{note, {3, off, 3}}};
+    std::array<float, 8> left{}, right{};
+    left.fill(99);
+    right.fill(99);
+    float* channels[]{left.data(), right.data()};
+    float* overlap[]{left.data(), left.data() + 1};
+    float* missing[]{left.data(), nullptr};
+    std::array<float, 16> expected{};
+    std::array<float, 6> middle{};
+    if (!control.process(expected.data(), 8, events.data(), events.size()) ||
+        voice.process_planar(overlap, 3, 2, &note, 1) ||
+        voice.process_planar(missing, 3, 2, &note, 1) ||
+        voice.process_planar(channels, 3, 1, &note, 1) ||
+        left[0] != 99 || left[1] != 99 || left[2] != 99 || right[0] != 99 ||
+        !voice.process_planar(nullptr, 0, 2) ||
+        !voice.process_planar(channels, 3, 2, &note, 1) ||
+        !voice.process(middle.data(), 3, &release, 1)) return false;
+    for (std::size_t i = 0; i < 3; ++i) {
+        if (left[i] != expected[2 * i] || right[i] != expected[2 * i + 1] ||
+            middle[2 * i] != expected[6 + 2 * i] || middle[2 * i + 1] != expected[7 + 2 * i]) return false;
+    }
+    float* tail[]{left.data() + 6, right.data() + 6};
+    return voice.process_planar(tail, 2, 2) && left[6] == expected[12] && right[6] == expected[13] &&
+        left[7] == expected[14] && right[7] == expected[15] && left[3] == 99 && right[3] == 99;
+}
+
 }  // namespace
 
 int main() {
-    return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() ? 0 : 1;
+    return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() &&
+        planar_shares_the_interleaved_clock() ? 0 : 1;
 }

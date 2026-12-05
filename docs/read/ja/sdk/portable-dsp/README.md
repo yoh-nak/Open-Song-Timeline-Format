@@ -890,6 +890,12 @@ portable_dsp_sine_voice
 
 [音源の実行例](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+<a name="standalone-sine-planar"></a>
+
+#### 音源をチャンネル別バッファーに出力する
+
+`process_planar(outputs, frames, channels, events, event_count)` は各チャンネルのFloat32バッファーに直接書き込みます。各バッファーに `frames` 個のサンプル領域を用意し、領域は重ねません。インターリーブの `process` と途中で切り替えても位相、ノート、包絡を引き継ぎます。実行例 `portable_dsp_sine_voice --planar` はインターリーブと同じ8フレームを表示します。
+
 <a id="apply-gain-to-a-wav-file"></a>
 ## WAVファイルにゲインを適用する
 

@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 単音音源をチャンネル別バッファーに出力する
+
+developの81811b6eから、`SineVoice` にチャンネル別Float32出力を追加した。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 6件が通過。2種類のレイアウトで出力が一致し、ブロック間で切り替えても位相と発音・リリースを引き継いだ。重複バッファー、チャンネル数の不一致、ヌルチャンネルを拒否して出力を保持した。 [チャンネル別出力の実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)
+
+次はこの出力を使う独立CLAPインストラメントを作り、ホストからのMIDIイベントで発音を検証する。正式リリースは保留。
+
 ## 独立C++アプリでサイン波の単音音源を使う
 
 developのcf3010cbから、Portable DSPにノートイベントで発音する単音の `SineVoice` を加えた。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 5件が通過。左右8サンプルは 0、0.5、0、−1、0、0.5、0、0 で一致した。分割処理、発音中の周波数変更、前のノートオフの無視、リセット、不正イベント時の状態保持を確認した。 [4言語の音源APIと実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)
