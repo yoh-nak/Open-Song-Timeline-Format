@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別のToolへ許可範囲内でプラグイン状態を同期する
+
+developのb040f67fから、実プラグインの状態を保存したSQLiteの8工程を両SDKのProject Syncへ接続した。CLAPを選択中のToolは選択を維持しながらVST3の25%→62.5%とUndoを背景で読み直し、もう一方のToolはVST3だけを取得した。通知は購読IDと改訂だけを渡す。権限を曲名だけに絞った後の旧購読の読み取りと遅延応答、重複通知、競合で拒否された保存を検証した。現在の確認範囲はプロセス内の参照実装。正式リリースは保留。 [同期の図解](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
+
+次は既存のVST3 Project Sync搬送でこのビューをネイティブToolインスタンスへ届け、権限を絞った後も旧ビューが復活しないことを確認する。
+
 ## 状態の保存とUndoをSQLiteで競合させる
 
 developの3f4972baから、ネイティブ状態差し替えをSQLiteの条件付き保存に接続した。準備した元ZIPと編集後の識別子を別のチェックポイントに保持し、別プロセスは確定レシートを照会してUndoを行う。WindowsのロールバックジャーナルとWALで、改訂3のUndoは元のOSTFPに完全一致した。別プロセスのCLAP保存が先行した場合は古いVST3保存を拒否し、未確定の編集にUndoを発行しなかった。改訂6へ保存が進んだ後の古いUndoも拒否した。両モードで再読込したZIPが一致し、実モジュールで改訂3の25%・25%と改訂6の62.5%・25%を照合した。独立DAWへの組み込みは未検証。正式リリースは保留。 [保存とUndoの図解](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)

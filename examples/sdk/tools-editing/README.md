@@ -97,6 +97,20 @@ flowchart LR
 
 An Undo retry returns its original receipt without advancing the revision. A prepared edit that loses its save race cannot be undone. The reopened ZIP at revision 3 restores both gains to 25%. Revision 6 restores VST3 to 62.5% and CLAP to 25%. Both journal modes yield the same ZIP bytes at those revisions.
 
+### Refresh authorized plug-in views in another Tool
+
+Both Project Sync hosts replay the same eight verified SQLite checkpoints. The editor keeps CLAP selected while its authorized background view reads the VST3 gain change from 25% to 62.5% and the Undo back to 25%. A second Tool receives only the VST3 view. Gain values come from the observed native state identities in this fixture.
+
+```mermaid
+flowchart LR
+  Commit["Committed change / Undo"] --> Notice["Notice · subscription and revision"]
+  Notice --> Editor["Editor · CLAP selected, VST3 view refreshed"]
+  Notice --> Watcher["Watcher · authorized VST3 view"]
+  Revoke["Narrow editor grant"] --> Score["New subscription · score title only"]
+```
+
+The notice carries the subscription ID and revision. Tools fetch their authorized views after notification. Rejected writes issue no new notice. After the editor grant is narrowed to the score title, the retired subscription cannot read or poll. Its delayed responses and duplicate notices cannot replace the current view. This is an in-process replay against native-state checkpoints. It has no new persisted fields.
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

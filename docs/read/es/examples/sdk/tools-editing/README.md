@@ -106,6 +106,21 @@ flowchart LR
 
 Un reintento de deshacer devuelve el recibo original sin avanzar la revisión. Una edición preparada que pierde el guardado no se puede deshacer. La revisión 3 restaura ambas ganancias al 25 %. La revisión 6 restaura el 62,5 % en VST3 y el 25 % en CLAP. En ambas revisiones, los dos modos de diario devuelven los mismos bytes.
 
+<a id="refresh-authorized-plug-in-views-in-another-tool"></a>
+### Actualizar la vista autorizada de otro Tool
+
+Ambos hosts Project Sync reproducen los mismos ocho puntos de control SQLite verificados. El editor mantiene seleccionado CLAP y actualiza en segundo plano el cambio de VST3 del 25 % al 62,5 %, y su reversión al 25 %. Un segundo Tool recibe solo la vista de VST3. Los valores corresponden a estados observados en los módulos nativos de esta prueba.
+
+```mermaid
+flowchart LR
+  Commit["Cambio confirmado o Deshacer"] --> Notice["Aviso · suscripción y revisión"]
+  Notice --> Editor["Editor · CLAP seleccionado, VST3 actualizado"]
+  Notice --> Watcher["Observador · vista VST3 autorizada"]
+  Revoke["Reducir permisos del editor"] --> Score["Nueva suscripción · solo el título"]
+```
+
+El aviso contiene el ID de suscripción y la revisión. Los Tools recuperan su vista autorizada tras el aviso. Un guardado rechazado no genera un aviso. Al reducir los permisos del editor al título, la suscripción anterior deja de permitir lecturas y consultas. Las respuestas tardías y los avisos repetidos no reemplazan la vista actual. Es una reproducción dentro del mismo proceso con puntos de control nativos y sin campos persistidos adicionales.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

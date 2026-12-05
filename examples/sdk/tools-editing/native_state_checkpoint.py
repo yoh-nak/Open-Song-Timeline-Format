@@ -92,7 +92,8 @@ def _stage(base, replacement):
 
 
 def check_checkpoint(directory, base_package, vst_state, clap_state, original_clap, *, wal=False):
-    """Return the two archives reopened after durable Undo and a refused stale Undo."""
+    """Return reopened archives and the checkpoints actually observed by the host."""
+    stages = {}
     database = directory / "native-gain.sqlite"
     if wal:
         with closing(sqlite3.connect(database)) as connection:
@@ -102,11 +103,16 @@ def check_checkpoint(directory, base_package, vst_state, clap_state, original_cl
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
         base = store.read(PROJECT)
+        stages["open"] = base
         vst_edit = _stage(base, vst_state)
         _prepare(store, base, vst_edit, "vst-first")
         # Simulate losing the result after the transaction. The child must
         # recover the revision from the stored receipt.
         store.replace(PROJECT, base.revision, vst_edit, "vst-first")
+        committed = store.read(PROJECT)
+        require(committed.revision == "2" and committed.bytes.copy_bytes() == vst_edit.copy_bytes(),
+                "first native edit was not committed")
+        stages["apply"] = committed
 
     require(_restart_undo(database, "vst-first") == {"state": "saved", "revision": "3"},
             "fresh process did not reconcile the save and persist Undo")
@@ -116,10 +122,12 @@ def check_checkpoint(directory, base_package, vst_state, clap_state, original_cl
         restored = store.read(PROJECT)
         require(restored.revision == "3" and restored.bytes.copy_bytes() == base_package,
                 "Undo did not restore the original ZIP exactly")
+        stages["undo"] = restored
         _prepare(store, restored, vst_edit, "vst-lost-race")
         competing = _stage(restored, clap_state)
         require(_write_from_node(directory, database, restored.revision, competing, "clap-first") ==
                 {"state": "saved", "revision": "4"}, "independent writer did not win the stale-save case")
+        stages["external-clap"] = store.read(PROJECT)
         require(store.replace(PROJECT, restored.revision, vst_edit, "vst-lost-race").state == "conflict",
                 "older candidate overwrote the competing writer")
         require(_restart_undo(database, "vst-lost-race") == {"state": "uncommitted"},
@@ -127,14 +135,17 @@ def check_checkpoint(directory, base_package, vst_state, clap_state, original_cl
         won = store.read(PROJECT)
         require(won.revision == "4" and won.bytes.copy_bytes() == competing.copy_bytes(),
                 "older write changed the winning checkpoint")
+        stages["stale-save"] = won
         vst_rebased = _stage(won, vst_state)
         _prepare(store, won, vst_rebased, "vst-rebased")
         require(store.replace(PROJECT, won.revision, vst_rebased, "vst-rebased").revision == "5",
                 "fresh VST3 save did not advance the checkpoint")
         saved = store.read(PROJECT)
+        stages["rebased-vst3"] = saved
         latest = _stage(saved, original_clap)
         require(_write_from_node(directory, database, saved.revision, latest, "clap-second") ==
                 {"state": "saved", "revision": "6"}, "independent writer did not advance the checkpoint")
+        stages["later-clap"] = store.read(PROJECT)
     require(_restart_undo(database, "vst-rebased") == {"state": "conflict"},
             "stale Undo overwrote a later edit")
     require(_restart_undo(database, "vst-first") == {"state": "already-saved", "revision": "3"},
@@ -143,7 +154,8 @@ def check_checkpoint(directory, base_package, vst_state, clap_state, original_cl
         reopened = store.read(PROJECT)
         require(reopened.revision == "6" and reopened.bytes.copy_bytes() == latest.copy_bytes(),
                 "reopen did not recover the winning checkpoint byte for byte")
-    return restored.bytes.copy_bytes(), reopened.bytes.copy_bytes()
+        stages["stale-undo"] = reopened
+    return restored.bytes.copy_bytes(), reopened.bytes.copy_bytes(), stages
 
 
 if __name__ == "__main__":

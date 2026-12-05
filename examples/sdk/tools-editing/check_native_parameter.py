@@ -18,6 +18,7 @@ from ostf_sdk import SdkError, encode_draft_tool_proposal_request, inspect_editi
 from native_plugin_state_package import (
     LIMITS, SOURCE_WAV, NativeState, build_package, check_rejections, read_states, with_shared_vst3_state,
 )
+from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
@@ -302,7 +303,7 @@ def main():
             snapshots.append(check_checkpoint(checkpoint_dir, package, replacement, changed_clap, clap_state,
                                               wal=mode == "wal"))
         require(snapshots[0] == snapshots[1], "SQLite journal modes reopened different bytes")
-        undone, winning = snapshots[1]
+        undone, winning, sync_stages = snapshots[1]
         undone_vst, undone_clap = read_states(undone)
         winning_vst, winning_clap = read_states(winning)
         require((undone_vst, undone_clap) == loaded, "persistent Undo restored different device states")
@@ -311,11 +312,14 @@ def main():
         check_reopen(clap_paths, undone_clap, 25, undone_vst.data, clap=True)
         check_reopen(vst_paths, winning_vst, 62.5, winning_clap.data)
         check_reopen(clap_paths, winning_clap, 25, winning_vst.data, clap=True)
+        trace = check_parameter_sync(package_path.parent, sync_stages,
+                                     [(vst_state, 25), (clap_state, 25), (replacement, 62.5), (changed_clap, 62.5)])
     print("OSTFP device bindings reopened in JavaScript and Python; invalid bindings and digests were rejected.")
     print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
     print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
     print("Both SDKs staged identical replacement ZIPs. VST3 reopened at 62.5%, CLAP at 25%; Score and WAV were unchanged.")
     print("SQLite rollback journal and WAL reopened identical ZIPs. Undo restored revision 3; later saves preserved revision 6.")
+    print(f"Both Project Sync hosts matched {len(trace)} stages, including grant narrowing and late-delivery rejection.")
 
 
 if __name__ == "__main__":
