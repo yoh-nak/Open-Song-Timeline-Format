@@ -434,6 +434,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="mix-sine-delay-send-over-mcp"></a>
+
+#### 通过本地 MCP 混合延迟发送
+
+使用 `portable_dsp_wav_sine_delay_send` 可以一次生成并混合。传入相同的 `program` 对象、未占用的 WAV 文件名 `destination`，以及 `delayFrames`、`dryGain` 和 `sendGain`。结果返回文件名、输出帧数和三项混音设置。Windows 测试验证了输出与直接命令逐字节一致。
+
 <a name="inspect-sine-voice-over-mcp"></a>
 
 #### 测量渲染后的音符程序

@@ -61,8 +61,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not without_lookahead:
             expected_tools.add(lookahead_name)
         sine_name = "portable_dsp_wav_sine_voice"
+        send_name = "portable_dsp_wav_sine_delay_send"
         if not without_sine:
-            expected_tools.add(sine_name)
+            expected_tools.update((sine_name, send_name))
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -154,11 +155,13 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_lookahead_limiter(call, tools[lookahead_name], library, directory))
-        if without_sine:
-            reply = await call("tools/call", {"name": sine_name, "arguments": {}})
-            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
-        else:
+        if not without_sine:
             expected_files.update(await check_sine_program(call, tools[sine_name], library, directory))
+            expected_files.update(await check_sine_send(call, tools[send_name], library, directory))
+        else:
+            for name in (sine_name, send_name):
+                reply = await call("tools/call", {"name": name, "arguments": {}})
+                assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -318,6 +321,40 @@ async def check_sine_program(call, tool, library, directory):
         assert failure.get("isError") and failure["structuredContent"] == {"errorVersion": 1, "code": code}
     assert output.read_bytes() == written
     return {output.name, cli_output.name, program_path.name}
+
+
+async def check_sine_send(call, tool, library, directory):
+    program_path = directory / "voice.json"
+    output = directory / "ディレイ音源.wav"
+    cli_output = directory / "voice-send-cli.wav"
+    arguments = {"destination": output.name, "program": json.loads(program_path.read_bytes()), "blockFrames": 1,
+                 "delayFrames": 2, "dryGain": .5, "sendGain": .25}
+    Draft202012Validator.check_schema(tool["inputSchema"])
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator.check_schema(tool["outputSchema"])
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    expected = await render_cli("portable_dsp_sine_voice_wav.py", library, program_path, cli_output,
+                                "--block-frames", "3", "--delay-send", "2", ".5", ".25")
+    written = output.read_bytes()
+    assert expected == result["audioResult"]
+    assert written == cli_output.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert struct.unpack("<16h", audio.readframes(8))[::2] == (0, 8192, 0, -12288, 0, 0, 0, 4096)
+    for changes, code in (
+        ({}, "output_open"),
+        ({"destination": "../voice.wav"}, "invalid_audio_name"),
+        ({"destination": "bad.wav", "delayFrames": 0}, "invalid_request"),
+        ({"destination": "bad.wav", "sendGain": 2}, "invalid_request"),
+        ({"destination": "bad.wav", "source": "source.wav"}, "invalid_request"),
+    ):
+        failure = await call("tools/call", {"name": tool["name"], "arguments": arguments | changes})
+        assert failure.get("isError") and failure["structuredContent"] == {"errorVersion": 1, "code": code}
+    assert output.read_bytes() == written
+    return {output.name, cli_output.name}
 
 
 def check_chain(library, inspect_adapter, wav_tool, directory, *, delay_only, without_fir, without_compressor):

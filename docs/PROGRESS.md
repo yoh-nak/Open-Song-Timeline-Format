@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPで音源とディレイを一度に処理する
+
+developの3107789bから、ローカルMCPで発音リストとディレイ設定をまとめて渡せる `portable_dsp_wav_sine_delay_send` を追加した。Windowsで現行DLLのstdio回帰と独立WAV検査、旧DLL2種類の試験が通過した。8フレームの例で、1フレームずつ処理するMCPと3フレームずつ処理する直接コマンドのWAVが全バイト一致。範囲外の遅延・ゲイン、出力先の上書き、音声フォルダ外へのパスを拒否し、旧ライブラリではツールを表示しないことを確認した。正式リリースは保留。 [4言語の引数と実行手順](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)
+
+次はMusic Generation Engineの外部Providerについて、既存の生成・候補検証を再利用できるローカルプロセス接続の範囲を調べる。
+
 ## Pythonから音源とディレイを一つのWAVへ書き出す
 
 developのff5b2ca3から、C ABIの音源と固定ディレイを使い、直接音と戻りを加算してからPCM16に書き出せるようにした。Windowsの直接レンダー試験6件と既存のMCP回帰が通過。8フレームの出力をC++実行例の値と照合し、加算後のクリップ処理、不正なゲインと上書きの拒否を確認した。1,920フレーム遅延の1秒ステレオ例は、処理単位257と4,096で同じWAVになった。別OSのCIは未確認。正式リリースは保留。 [機械可読の入出力と実行手順](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)

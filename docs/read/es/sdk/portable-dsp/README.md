@@ -434,6 +434,12 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="mix-sine-delay-send-over-mcp"></a>
+
+#### Mezclar un envío retardado mediante MCP local
+
+Selecciona `portable_dsp_wav_sine_delay_send` para generar y mezclar en una sola llamada. Indica el mismo objeto `program`, un nombre WAV sin usar en `destination`, `delayFrames`, `dryGain` y `sendGain`. El resultado devuelve el nombre, el número de cuadros y los tres ajustes de mezcla. En Windows, el WAV coincidió byte a byte con el del comando directo.
+
 <a name="inspect-sine-voice-over-mcp"></a>
 
 #### Medir el programa renderizado

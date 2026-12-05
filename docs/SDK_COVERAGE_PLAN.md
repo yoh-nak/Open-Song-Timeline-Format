@@ -94,6 +94,8 @@ The installed-library C++ consumer demonstrates a stereo instrument sent to dire
 
 The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
 
+The local stdio adapter exposes the combined renderer as a distinct tool with one inline program and bounded send settings. The Windows probe confirmed descriptor validation, CLI byte identity, and absence on older libraries without voice exports. [Composed rendering over MCP](../sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)
+
 The optional C ABI exposes the same instrument for interleaved Float32. The installed C consumer verified preallocated event capacity, note timing, reset and whole-block rejection. Windows retained all 29 previous ABI 1 exports and added four voice functions. [Instrument C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
 
 The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)
