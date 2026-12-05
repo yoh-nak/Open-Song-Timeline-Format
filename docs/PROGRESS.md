@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP音源で1ブロックに128件の音量変更を処理する
+
+developの45804d58から、独立DSPと8音のCLAP音源に同じ音量イベントを渡し、48 kHz・256フレームの連続128ブロックで出力が一致することを確認した。Windowsの参照ホストで3回測り、各経路1回あたり2万コールバックを記録した。CLAPの中央値は30.4〜31.8 µs、P99は108.7〜157.2 µs。5.33 msを超えた回数は4・4・1回だった。既存のピッチベンド測定とCLAP全10試験も通過。次はオフラインMelody Generatorで固定6/8を扱う。正式リリースは保留。 [測定条件と再現方法](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
+
 ## 独立CLAP音源で発音中のノートの音量を変える
 
 developのea4a1c59から、単音・8音のCLAP参照音源で、MIDIのチャンネルとキーを明示したノート音量イベントを既存の `note_gain` に接続した。ベロシティーから求めたゲインに0.5倍・2倍・0.5倍を順に適用し、別チャンネルの同じキーは音量を維持した。128フレーム一括と64フレームずつの出力が、独立DSPとサンプル単位で一致した。不正値を含むブロックでは出力と発音状態を保持した。Windowsの10件のCLAP試験が通過。次は多数のノート音量イベントを渡す場合の処理時間と出力を測る。正式リリースは保留。 [実機試験](../sdk/portable-dsp/README.md#clap-sine-note-volume)

@@ -3279,6 +3279,23 @@ Windows x64，Clang 23.1.6 的 Release 构建。实测用时包含线程调度�
 | Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
+<a id="measure-polyphonic-clap-note-volume"></a>
+## 测量每个块的 128 个音符音量事件
+
+每个 48 kHz、256 帧的块向八个不同音高的音符各发送 16 个音量事件。连续 128 个立体声块与直接 DSP 输出一致，预热后分别测量两条路径的 20,000 次回调。
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-volume-benchmark
+```
+
+在 Core i5-6600 的 Windows x64 Release 环境中测量三次。经过时间包含操作系统调度，缓冲周期为 5.33 ms。
+
+| 路径 | 中位数 µs | P99 µs | 超过 5.33 ms 的次数 |
+| --- | ---: | ---: | ---: |
+| Portable DSP | 29.8–31.1 | 104.8–142.6 | 5、0、1 |
+| CLAP | 30.4–31.8 | 108.7–157.2 | 4、4、1 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## 试听 Core 中保存的 Pitch Bend

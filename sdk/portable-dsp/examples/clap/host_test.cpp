@@ -574,6 +574,11 @@ clap_event_midi_t midi_event(uint32_t frame, uint8_t status, uint8_t key, uint8_
             0, {status, key, velocity}};
 }
 
+clap_event_note_expression_t note_volume_event(uint32_t frame, double ratio, int16_t channel, int16_t key) {
+    return {{sizeof(clap_event_note_expression_t), frame, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_EXPRESSION, 0},
+            CLAP_NOTE_EXPRESSION_VOLUME, -1, 0, channel, key, ratio};
+}
+
 struct MidiEvents {
     const clap_event_midi_t* events{};
     uint32_t count{};
@@ -724,9 +729,8 @@ bool check_sine_note_volume(const clap_plugin_t* plugin, bool polyphonic) {
     const float velocity_level = level * 95.0f / 127.0f;
     const auto note = midi_event(0, 0x90, 69, 95);
     const auto other = midi_event(0, polyphonic ? 0x91 : 0x81, 69, 127);
-    const auto volume = [](uint32_t frame, double ratio, int16_t key = 69) -> clap_event_note_expression_t {
-        return {{sizeof(clap_event_note_expression_t), frame, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_EXPRESSION, 0},
-                CLAP_NOTE_EXPRESSION_VOLUME, -1, 0, 0, key, ratio};
+    const auto volume = [](uint32_t frame, double ratio, int16_t key = 69) {
+        return note_volume_event(frame, ratio, 0, key);
     };
     const auto half = volume(56, .5);
     const auto double_gain = volume(64, 2);
@@ -993,7 +997,9 @@ bool measure_blocks(Call process, double period_us, BlockTiming& result) {
     return true;
 }
 
-bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
+enum class SineBenchmark { active, bends, note_volume };
+
+bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenario) {
     constexpr uint32_t frames = 256;
     constexpr std::size_t voices = 8;
     constexpr double rate = 48000;
@@ -1031,10 +1037,13 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
 
     std::array<clap_event_midi_t, voices> midi{};
     std::array<portable_dsp::SineVoiceEvent, voices> native{};
+    std::array<uint8_t, voices> keys{};
     for (uint8_t channel = 0; channel < voices; ++channel) {
-        midi[channel] = midi_event(0, static_cast<uint8_t>(0x90 | channel), 69, 127);
+        keys[channel] = scenario == SineBenchmark::note_volume ? static_cast<uint8_t>(69 + channel) : 69;
+        midi[channel] = midi_event(0, static_cast<uint8_t>(0x90 | channel), keys[channel], 127);
+        const auto frequency = 440.0 * std::exp2((static_cast<double>(keys[channel]) - 69.0) / 12.0);
         native[channel] = {0, portable_dsp::SineVoiceEventKind::note_on,
-                           static_cast<uint32_t>(channel) * 128 + 69, 440, .125f};
+                           static_cast<uint32_t>(channel) * 128 + keys[channel], frequency, .125f};
     }
     MidiEvents notes{midi.data(), static_cast<uint32_t>(midi.size())};
     const clap_input_events_t onset{&notes, midi_event_count, midi_event_at};
@@ -1044,8 +1053,22 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
     block.in_events = nullptr;
     passed = passed && measure_blocks(run_direct, period_us, active_direct) && measure_blocks(run_plugin, period_us, active_module) &&
         left == direct_left && right == direct_right;
-    BlockTiming bend_direct{}, bend_module{};
-    if (passed && with_bends) {
+    BlockTiming event_direct{}, event_module{};
+    const auto compare_and_measure = [&](const clap_input_events_t& event_input, const auto& expected) {
+        block.in_events = &event_input;
+        const auto run_direct_events = [&] {
+            return pool.process_planar(direct_outputs, frames, 2, expected.data(), expected.size());
+        };
+        bool matches = true;
+        for (uint32_t i = 0; i < 128 && matches; ++i) {
+            matches = run_direct_events() && run_plugin() && left == direct_left && right == direct_right;
+        }
+        const bool measured = matches && measure_blocks(run_direct_events, period_us, event_direct) &&
+            measure_blocks(run_plugin, period_us, event_module) && left == direct_left && right == direct_right;
+        block.in_events = nullptr;
+        return measured;
+    };
+    if (passed && scenario == SineBenchmark::bends) {
         constexpr uint32_t bend_interval = 16;
         constexpr auto bend_count = (frames / bend_interval) * voices;
         std::array<clap_event_midi_t, bend_count> pitch_bends{};
@@ -1062,14 +1085,31 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
         }
         MidiEvents bends{pitch_bends.data(), static_cast<uint32_t>(pitch_bends.size())};
         const clap_input_events_t bend_input{&bends, midi_event_count, midi_event_at};
-        block.in_events = &bend_input;
-        const auto run_direct_bends = [&] {
-            return pool.process_planar(direct_outputs, frames, 2, retune.data(), retune.size());
+        passed = compare_and_measure(bend_input, retune);
+    }
+    if (passed && scenario == SineBenchmark::note_volume) {
+        constexpr uint32_t volume_interval = 16;
+        constexpr auto volume_count = (frames / volume_interval) * voices;
+        using VolumeEvents = std::array<clap_event_note_expression_t, volume_count>;
+        VolumeEvents volume{};
+        std::array<portable_dsp::SineVoiceEvent, volume_count> gain{};
+        std::size_t index = 0;
+        for (uint32_t frame = 0; frame < frames; frame += volume_interval) {
+            for (uint32_t channel = 0; channel < voices; ++channel) {
+                const float ratio = (frame / volume_interval + channel) % 2 == 0 ? .5f : 2.0f;
+                volume[index] = note_volume_event(frame, ratio, static_cast<int16_t>(channel), keys[channel]);
+                gain[index++] = {frame, portable_dsp::SineVoiceEventKind::note_gain, channel * 128 + keys[channel],
+                                 0, .125f * ratio};
+            }
+        }
+        const clap_input_events_t volume_input{
+            &volume,
+            [](const clap_input_events_t*) -> uint32_t { return volume_count; },
+            [](const clap_input_events_t* list, uint32_t i) -> const clap_event_header_t* {
+                return &(*static_cast<const VolumeEvents*>(list->ctx))[i].header;
+            },
         };
-        passed = run_direct_bends() && run_plugin() && left == direct_left && right == direct_right &&
-            measure_blocks(run_direct_bends, period_us, bend_direct) && measure_blocks(run_plugin, period_us, bend_module) &&
-            left == direct_left && right == direct_right;
-        block.in_events = nullptr;
+        passed = compare_and_measure(volume_input, gain);
     }
     plugin->stop_processing(plugin.get());
     plugin->deactivate(plugin.get());
@@ -1084,9 +1124,12 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, bool with_bends) {
     report("clap-idle", idle_module);
     report("direct-eight-voices", active_direct);
     report("clap-eight-voices", active_module);
-    if (with_bends) {
-        report("direct-eight-voices-128-bends", bend_direct);
-        report("clap-eight-voices-128-bends", bend_module);
+    if (scenario == SineBenchmark::bends) {
+        report("direct-eight-voices-128-bends", event_direct);
+        report("clap-eight-voices-128-bends", event_module);
+    } else if (scenario == SineBenchmark::note_volume) {
+        report("direct-eight-voices-128-volumes", event_direct);
+        report("clap-eight-voices-128-volumes", event_module);
     }
     return true;
 }
@@ -1106,7 +1149,9 @@ int main(int argc, char** argv) {
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;
     const bool timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-benchmark") == 0;
     const bool bend_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-bend-benchmark") == 0;
-    if (argc != 2 && !limiter && !sine && !polyphonic && !timing && !bend_timing && session == GainSession::off) return 1;
+    const bool volume_timing = argc == 3 && std::strcmp(argv[2], "--sine-poly-volume-benchmark") == 0;
+    if (argc != 2 && !limiter && !sine && !polyphonic && !timing && !bend_timing && !volume_timing &&
+        session == GainSession::off) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -1118,7 +1163,11 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        if (timing || bend_timing) passed = benchmark_sine_pool(*entry, bend_timing);
+        if (timing || bend_timing || volume_timing) {
+            const auto scenario = volume_timing ? SineBenchmark::note_volume :
+                bend_timing ? SineBenchmark::bends : SineBenchmark::active;
+            passed = benchmark_sine_pool(*entry, scenario);
+        }
         else if (sine || polyphonic) passed = test_sine_plugin(*entry, polyphonic);
         else if (limiter) passed = test_limiter_plugin(*entry);
         else passed = test_plugin(*entry, session);

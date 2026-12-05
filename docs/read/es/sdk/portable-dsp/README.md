@@ -3279,6 +3279,23 @@ Windows x64, compilación Release con Clang 23.1.6. El tiempo transcurrido inclu
 | Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
+<a id="measure-polyphonic-clap-note-volume"></a>
+## Medir 128 eventos de volumen de nota por bloque
+
+Cada bloque de 256 cuadros a 48 kHz contiene 16 eventos de volumen para cada una de ocho notas. Tras comparar 128 bloques estéreo con el DSP directo, se miden 20 000 llamadas por ruta.
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-volume-benchmark
+```
+
+Tres ejecuciones de Windows x64 Release en un Core i5-6600. El tiempo transcurrido incluye la planificación del sistema y el período del búfer fue de 5,33 ms.
+
+| Ruta | Mediana µs | P99 µs | Veces por encima de 5,33 ms |
+| --- | ---: | ---: | ---: |
+| Portable DSP | 29.8–31.1 | 104.8–142.6 | 5, 0, 1 |
+| CLAP | 30.4–31.8 | 108.7–157.2 | 4, 4, 1 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## Escuchar un Pitch Bend guardado en Core

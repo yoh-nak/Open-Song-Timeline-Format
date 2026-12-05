@@ -3279,6 +3279,23 @@ Windows x64、Clang 23.1.6のReleaseビルドでの測定です。スレッド�
 | Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
+<a id="measure-polyphonic-clap-note-volume"></a>
+## 1ブロックあたり128件のノート音量イベントを測る
+
+48 kHzの256フレームに、異なる音程の8ノートへ16件ずつ音量イベントを送ります。倍率は0.5と2を交互に使います。独立DSPとCLAPで連続128ブロックのステレオ出力が一致することを確認し、ウォームアップ後に各経路2万回の処理時間を測ります。
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-volume-benchmark
+```
+
+Windows x64、Core i5-6600、Clang 23.1.6のReleaseビルドで3回測定しました。経過時間にはOSのスケジューリングが含まれ、バッファ時間は5.33 msです。
+
+| 経路 | 中央値 µs | P99 µs | 5.33 ms超過の回数 |
+| --- | ---: | ---: | ---: |
+| Portable DSP | 29.8–31.1 | 104.8–142.6 | 5、0、1 |
+| CLAP | 30.4–31.8 | 108.7–157.2 | 4、4、1 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## CoreのPitch Bendを独立DSPで試聴する

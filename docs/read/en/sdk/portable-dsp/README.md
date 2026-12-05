@@ -3176,6 +3176,23 @@ Windows x64, Clang 23.1.6, Release build. These wall-clock measurements include 
 | Portable DSP | 26.2 | 130.7 | 27710.1 | 9 |
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
+<a id="measure-polyphonic-clap-note-volume"></a>
+## Measure 128 held-note volume events per block
+
+The host compares 128 consecutive stereo blocks with direct DSP, then measures 20,000 callbacks per path after warm-up. Each block contains 16 addressed volume events for each of eight notes.
+
+```sh
+./clap-build/portable_dsp_clap_test \
+  ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-volume-benchmark
+```
+
+Three Windows x64 Release runs on a Core i5-6600 used an ordinary host thread. Elapsed time includes scheduling. The buffer period was 5.33 ms.
+
+| Path | Median µs | P99 µs | Calls over 5.33 ms |
+| --- | ---: | ---: | ---: |
+| Portable DSP | 29.8–31.1 | 104.8–142.6 | 5, 0, 1 |
+| CLAP | 30.4–31.8 | 108.7–157.2 | 4, 4, 1 |
+
 <a name="score-pitch-bend-audition"></a>
 
 ## Audition a saved Score pitch bend

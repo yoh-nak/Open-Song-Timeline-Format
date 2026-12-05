@@ -6,6 +6,8 @@
 
 The optional standalone Portable DSP CLAP sine examples support volume expression for an explicitly addressed held MIDI note. Windows reference hosts verify per-note isolation, whole and split block equality, and unchanged output and receiver state after a rejected event. [CLAP note volume](../sdk/portable-dsp/README.md#clap-sine-note-volume)
 
+The optional eight-voice timing probe verifies identical direct and CLAP samples over 128 consecutive stereo blocks with 128 addressed volume events per block. The documented Windows timings include OS scheduling. [Dense note-volume benchmark](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
+
 The Node.js OSTF Tools reference host checks one plug-in parameter edit and Undo on a simulated backend. This example reuses the SDK proposal envelope. Native adapters and saved project interoperability remain open. [Scope and example](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 The JavaScript and Python reference hosts replay the same 19 steps and match the request bytes and observed results for a simulated reverb edit. [Shared cases](../examples/sdk/tools-editing/plugin-parameter-vectors.json)
