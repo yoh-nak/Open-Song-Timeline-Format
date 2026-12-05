@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 既存OSTFPのVST3状態だけを差し替える
+
+developの1f30a9b2から、TypeScriptとPythonにOSTFP 2.0.0のネイティブ状態を条件付きで差し替えるAPIを追加した。Windowsで両SDKの更新済みZIPは完全一致し、新規インスタンスはVST3を62.5%、CLAPを25%で復元した。Core・関係のないWAV・CLAP状態をバイト単位で保持した。古いZIP識別子と別のプラグインIDは拒否し、同一状態は元のZIPを返し、長さ変更は両宣言へ反映した。正式リリースは保留。 [API契約](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実モジュールの再現手順](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+次は永続化済みのプロジェクトで、状態差し替えを他の編集と競合させ、確定・Undo・再読込の結果を照合する。
+
 ## OSTFPからプラグイン状態と音声を復元する
 
 developのed10fb12から、実VST3とCLAPの状態を同じOSTFPに保存し、Productionの各デバイスからManifest経由で解決した。JavaScriptとPythonの読込でプラグインID、バイト数、SHA-256が一致した。新規インスタンスへ読み込んだ後は両方とも25%となり、音声と再取得したバイト列も一致した。束縛の入れ替え、欠落、ZIP内のバイト改変は復元前に拒否した。現行の6.0スキーマでManifest・Production・Coreはエラー0件。WindowsのCLAPホストとvalidator計8件も通過した。独立DAW間でのプロジェクト復元は未検証。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

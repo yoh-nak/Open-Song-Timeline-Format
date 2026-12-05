@@ -5671,6 +5671,79 @@ async function prepareAudioCompSelection(
     auditBaselineAudioModel };
 }
 
+/** Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0. */
+export async function replaceOstfpPluginState(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  channelId: string, deviceId: string, pluginFormat: "vst3" | "clap", pluginId: string, state: Uint8Array,
+): Promise<ByteSequence> {
+  const next = ByteSequence.capture(state, limits.maxExpandedBytes);
+  if (!next.byteLength || !channelId || !deviceId || !pluginId || !["vst3", "clap"].includes(pluginFormat)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, native device identity and nonempty plug-in state.");
+  }
+  const pin = { ...expected };
+  const project = await inspectEditionOstfp(source, limits);
+  const original = await project.original.identify();
+  if (original.sha256 !== pin.sha256 || original.byteLength !== pin.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the plug-in state edit.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const value = record(parseJson(manifest.copyBytes()));
+  const documents = records(value.documents);
+  if (documents.length !== 1 || documents[0]!.role !== "productionSession" ||
+      manifestNeedsScoreReview(value) || value.history !== undefined) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Plug-in state edits require an OSTFP with only a Production companion and no opaque dependencies.");
+  }
+  const slot = project.inspectProductionDeviceChain(channelId).find(device => device.deviceId === deviceId);
+  if (!slot?.stateBytes || slot.state?.status !== "bound") {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing bound state for the selected Production device.");
+  }
+  if (slot.plugin?.format !== pluginFormat || slot.plugin.pluginId !== pluginId) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Plug-in identity differs from the saved device.");
+  }
+  const path = requiredString(documents[0]!.path);
+  const production = project.readMember(path);
+  const productionValue = record(parseJson(production.copyBytes()));
+  const resourceId = slot.state.assetId;
+  const assets = records(value.assets);
+  const resources = records(productionValue.assets);
+  const bindings = records(value.bindings);
+  const binding = bindings.find(item => item.documentPath === path && item.resourceKind === "productionAsset" &&
+    item.resourceId === resourceId);
+  const resourceIndex = resources.findIndex(item => item.id === resourceId);
+  const assetIndex = assets.findIndex(item => item.id === binding?.assetId);
+  const resource = resources[resourceIndex];
+  const asset = assets[assetIndex];
+  if (productionValue.audioModel !== undefined || records(productionValue.hostExtensions ?? []).length ||
+      !resource || resource.purpose !== "pluginState" || typeof resource.sha256 !== "string" ||
+      typeof resource.byteLength !== "number" || !asset || asset.purpose !== "pluginState" ||
+      records(productionValue.devices).filter(item => item.stateAssetId === resourceId).length !== 1 ||
+      bindings.filter(item => item.assetId === asset.id).length !== 1) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Plug-in state must be exclusively bound without opaque Production dependencies.");
+  }
+  const nextId = await next.identify();
+  const previousId = await slot.stateBytes.identify();
+  if (nextId.sha256 === previousId.sha256 && nextId.byteLength === previousId.byteLength) return project.original;
+
+  const limit = limits.maxExpandedBytes;
+  let updatedProduction = replaceValidatedArrayScalars(production.copyBytes(), "assets", "sha256",
+    new Map([[resourceIndex, nextId.sha256]]), limit);
+  updatedProduction = replaceValidatedArrayScalars(updatedProduction.copyBytes(), "assets", "byteLength",
+    new Map([[resourceIndex, nextId.byteLength]]), limit);
+  let updatedManifest = replaceValidatedArrayScalars(manifest.copyBytes(), "assets", "sha256",
+    new Map([[assetIndex, nextId.sha256]]), limit);
+  updatedManifest = replaceValidatedArrayScalars(updatedManifest.copyBytes(), "assets", "sizeBytes",
+    new Map([[assetIndex, nextId.byteLength]]), limit);
+  updatedManifest = replaceValidatedNestedString(updatedManifest.copyBytes(), "documents", "sha256",
+    (await updatedProduction.identify()).sha256, limit, 0);
+  const memberPath = requiredString(asset.path);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === memberPath ? next : member === path ? updatedProduction : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  return (await inspectEditionOstfp(output.copyBytes(), limits)).original;
+}
+
 /** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */
 export async function replaceCandidateProductionHostExtension(
   source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,

@@ -589,7 +589,7 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-host.mjs#L59)
 
 ## parseDraftVelocityChanges
 

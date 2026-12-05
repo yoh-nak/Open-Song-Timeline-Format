@@ -289,7 +289,7 @@ export function replaceValidatedRootArrayMember(
 /** Replace existing scalar fields of validated root array rows in one pass. */
 export function replaceValidatedArrayScalars(
   source: Uint8Array, arrayKey: string, field: string,
-  replacements: ReadonlyMap<number, string | boolean | null>, maxByteLength: number,
+  replacements: ReadonlyMap<number, string | number | boolean | null>, maxByteLength: number,
 ): ByteSequence {
   const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
   const array = objectFieldToken(decoded, 0, arrayKey);

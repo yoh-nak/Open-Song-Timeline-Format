@@ -1405,6 +1405,9 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 结果是 `inspectionScope` / `inspection_scope` 是 `package` 批准 OSTFP 1.4 和候选人路径。看《 [主持扩展编辑例子](../examples/sdk/candidate-production-host-extension.md)是的对于 OSTFP 1.1.0 与核心 5.1.0 和生产 0.4.0 它是 `legacy-production`是的此路径检查了有限的 ZIP 和 Score 和 Production 排泄物、版本和 Score 连接。完整的包验证和编辑/保存支持仍然分开。
 
 
+
+
+
 阅读“readDraftScaleContext” /“read_draft_scale_context”的和谐范围。Harmony 背景的阅读结果包括原始、PPQ、要求区和半开放间隔交叉的 Chord Scale。保持原始顺序和各个项目的所有字段。拒绝重复同类ID和不合法时刻,包括区域外。确认时的ID测试适用于整个Score。
 
 
@@ -1533,3 +1536,10 @@ const updated = await writeCandidateAudioCompSelection(
 C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制摘要。声明中缺少的摘要表示为 std::nullopt。调用前应按各自的上限读取两个输入。
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="replace-saved-vst3-or-clap-state"></a>
+## 替换已保存的 VST3 或 CLAP 状态
+
+`replaceOstfpPluginState` 与 `replace_ostfp_plugin_state` 接收原始 ZIP 的精确标识、通道与设备 ID、插件格式与 ID，以及宿主捕获的字节。TypeScript 返回 `Promise<ByteSequence>`，Python 返回 `ByteSequence`。支持只含一个 Production 伴随文档且 `pluginState` 为独占本地资源的 OSTFP 2.0.0。生成后重新打开 ZIP 校验，保留其他成员与绑定。状态相同时返回原始 ZIP。
+
+ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空时返回 `SDK.INVALID_ARGUMENT`，目标或绑定缺失时返回 `SDK.UNRESOLVED_RESOURCE`，共享素材或其他依赖返回 `SDK.UNSUPPORTED_FORMAT`。提交与撤销由宿主管理。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)

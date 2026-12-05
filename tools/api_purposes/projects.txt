@@ -2,6 +2,7 @@ openProject | core project | 利用者が選んだ.ostfまたは.ostfpを編集�
 packageScore | core project | 手元の単体譜面をプロジェクト形式で渡したい | 譜面の原本をそのまま収め、Manifestを作って読み直したOSTFPが得られる。
 inspectOstfp OstfpInspection | project | プロジェクト内の譜面と素材をたどりたい | 原本を保持したまま、内包Score、メンバー、資源参照を調べられる。版に応じた入口でハンドルを取得する。
 inspectEditionOstfp | project | 正式版の6.0プロジェクトを、関連文書を含めて開きたい | Manifest 2.0.0と対応する各文書の結び付きを検査したプロジェクトを参照できる。
+replaceOstfpPluginState | project production | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。
 inspectNativeOstfpCandidate inspectNativeOstfpDraft | project | 特定の候補版・初期草案のプロジェクトを版指定で読みたい | 該当する草案の対応範囲で保存内容を検査し、パッケージ原本と内包文書にアクセスできる。
 inspectOstfpPrefix OstfpPrefixInspection | project | ファイル種別を調べる初期段階でOSTFPの先頭配置を識別したい | 先頭のmimetypeとManifestに関する認識結果を得る。全メンバーの整合性検査は後段で行う。
 OstfpLimits OstfpReadOnlyLimits | project | 大きすぎるプロジェクトを開く際のメモリ使用を制限したい | アーカイブのサイズ、メンバー数、展開量などに、呼び出し側で扱える上限を指定する。

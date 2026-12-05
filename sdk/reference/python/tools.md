@@ -296,7 +296,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L181)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L122)
 
 ## inspect_draft_core_comp_note_links
 
@@ -416,7 +416,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L54)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L77)
 
 ## parse_draft_velocity_changes
 

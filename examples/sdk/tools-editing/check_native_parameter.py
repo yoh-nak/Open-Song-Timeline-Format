@@ -14,8 +14,10 @@ from threading import Thread
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import encode_draft_tool_proposal_request
-from native_plugin_state_package import NativeState, build_package, check_rejections, read_states
+from ostf_sdk import SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp, replace_ostfp_plugin_state
+from native_plugin_state_package import (
+    LIMITS, SOURCE_WAV, NativeState, build_package, check_rejections, read_states, with_shared_vst3_state,
+)
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
 
@@ -145,13 +147,14 @@ def replay(backend, initial, edited):
     follow_up = python_request({**edit, "baseRevision": 3, "after": 62.5})
     require(host.proposal(follow_up, True) == {"status": "applied", "revision": 4, "value": 62.5},
             "Python follow-up was not applied")
+    follow_up_state = backend.capture_state()
     require(backend.compare_and_set(1, parameter["id"], 62.5, 50)["status"] == "applied", "fixture manual edit failed")
     require(backend.compare_and_set(1, parameter["id"], 62.5, initial)["status"] == "stale",
             "native compare-and-set did not report a stale expected value")
     stale_undo = host.undo(True)
     require(stale_undo["status"] == "stale" and host.catalog()["parameters"][0]["value"] == 50,
             "stale Undo changed the manual edit")
-    return (request, applied, undone, stale_undo), edited_state
+    return (request, applied, undone, stale_undo), edited_state, follow_up_state
 
 
 @contextmanager
@@ -183,8 +186,9 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
             require(backend.compare_and_set(1, backend.parameter_id, initial, 25.5)["status"] == "invalid-value"
                     and backend.snapshot()["parameters"][0]["value"] == initial,
                     "CLAP accepted a change it cannot round-trip exactly")
-        result, state = replay(backend, initial, edited)
-        return backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state)
+        result, state, follow_up = replay(backend, initial, edited)
+        return (backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state),
+                NativeState(backend.format, backend.plugin_id, follow_up))
 
 
 def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):
@@ -207,10 +211,59 @@ def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):
     return hashlib.sha256(saved).hexdigest()
 
 
+def check_package_edit(package_path, package, replacement, clap_state):
+    original = inspect_edition_ostfp(package, LIMITS)
+    before = original.original.identify()
+
+    def edit(source, expected, state, plugin_id=replacement.plugin_id):
+        return replace_ostfp_plugin_state(source, expected, LIMITS, "vst3", "vst3-gain", "vst3", plugin_id, state)
+
+    staged = edit(package, before, replacement.data)
+    shared = with_shared_vst3_state(package)
+    shared_id = inspect_edition_ostfp(shared, LIMITS).original.identify()
+    for args, reason in (
+        ((staged.copy_bytes(), before, replacement.data), "SDK.STALE_ARTIFACT"),
+        ((package, before, replacement.data, "different-class"), "SDK.INVALID_ARGUMENT"),
+        ((shared, shared_id, replacement.data), "SDK.UNSUPPORTED_FORMAT"),
+    ):
+        try:
+            edit(*args)
+        except SdkError as error:
+            require(error.diagnostic.code == reason, f"unexpected state write error: {error.diagnostic.code}")
+        else:
+            raise RuntimeError(f"state write should fail with {reason}")
+    require(edit(staged.copy_bytes(), staged.identify(), replacement.data).copy_bytes() == staged.copy_bytes(),
+            "unchanged plug-in state rewrote the archive")
+    different_size = replacement.data + b"\x00"
+    require(read_states(edit(package, before, different_size).copy_bytes())[0].data == different_size,
+            "opaque state with a different length did not round-trip")
+    directory = package_path.parent
+    native_state = directory / "changed-state.bin"
+    output = directory / "javascript-edited.ostfp"
+    shared_path = directory / "shared.ostfp"
+    native_state.write_bytes(replacement.data)
+    shared_path.write_bytes(shared)
+    javascript = subprocess.run(["node", str(HERE / "read-native-state-package.mjs"), str(package_path),
+                                 str(native_state), str(output), str(shared_path)], stdout=subprocess.PIPE, check=True, timeout=10)
+    require(json.loads(javascript.stdout) == [replacement.receipt(), clap_state.receipt()],
+            "JS readback did not find the updated device and untouched state")
+    require(output.read_bytes() == staged.copy_bytes(), "JavaScript and Python staged different package bytes")
+    updated = inspect_edition_ostfp(output.read_bytes(), LIMITS)
+    require(updated.member_paths == original.member_paths, "member order differs after replacement")
+    mutable = {"manifest.json", "production.json", "assets/vst3-state.bin"}
+    for path in original.member_paths:
+        if path not in mutable:
+            require(updated.read_member(path).copy_bytes() == original.read_member(path).copy_bytes(),
+                    f"unrelated member changed: {path}")
+    require(updated.resolve_resource("production.json", "productionAsset", "reference-audio").copy_bytes() ==
+            original.read_member(SOURCE_WAV).copy_bytes(), "unrelated audio binding changed")
+    return read_states(output.read_bytes())
+
+
 def main():
     if len(sys.argv) == 3:
         paths = sys.argv[1:3]
-        _, _, state = run_reference(paths, 35, 25.5)
+        _, _, state, _ = run_reference(paths, 35, 25.5)
         with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
             saved_file = Path(directory) / "gain.vst3-state"
             saved_file.write_bytes(state.data)
@@ -220,8 +273,8 @@ def main():
     if len(sys.argv) != 6 or sys.argv[3] != "--clap":
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE [--clap HOST CLAP_MODULE]")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
-    vst_id, vst, vst_state = run_reference(vst_paths, 37.5, 25, seed=True)
-    clap_id, clap, clap_state = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
+    vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)
+    clap_id, clap, clap_state, _ = run_reference(clap_paths, 37.5, 25, clap=True, seed=True)
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
@@ -238,9 +291,13 @@ def main():
         check_rejections(package)
         vst_digest = check_reopen(vst_paths, loaded[0], 25, loaded[1].data)
         clap_digest = check_reopen(clap_paths, loaded[1], 25, loaded[0].data, clap=True)
+        updated_vst, untouched_clap = check_package_edit(package_path, package, replacement, clap_state)
+        check_reopen(vst_paths, updated_vst, 62.5, untouched_clap.data)
+        check_reopen(clap_paths, untouched_clap, 25, updated_vst.data, clap=True)
     print("OSTFP device bindings reopened in JavaScript and Python; invalid bindings and digests were rejected.")
     print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
     print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
+    print("Both SDKs staged identical replacement ZIPs. VST3 reopened at 62.5%, CLAP at 25%; Score and WAV were unchanged.")
 
 
 if __name__ == "__main__":

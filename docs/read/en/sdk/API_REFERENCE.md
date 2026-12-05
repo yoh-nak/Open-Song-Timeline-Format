@@ -1338,6 +1338,8 @@ For a 6.0.0 candidate, the Scale context reader and standalone writer accept can
 The result's `inspectionScope` / `inspection_scope` is `package` for the validated OSTFP 1.4 and candidate paths. See the [host extension editing example](../examples/sdk/candidate-production-host-extension.md). For OSTFP 1.1.0 with Core 5.1.0 and Production 0.4.0 it is `legacy-production`. This path checks the bounded ZIP and the Score and Production digests, versions and Score binding. Full package validation and edit/save support remain separate.
 
 
+
+
 Read the harmony range "readDraftScaleContext" / "read_draft_scale_context". The readings in the harmony context include the original, PPQ, demand zone and the Chord Scale that crosses the half-open interval. Keep the original order and all fields of each item. Refuse the same type of ID repeat and unlawful times, including outside the area. Identification testing is aimed at the whole score.
 
 
@@ -1461,3 +1463,12 @@ Pass two ByteSequence snapshots with separate byte limits and the exact resource
 C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIdentity values. An absent declared digest is represented by std::nullopt. Capture each input with its own limit before calling the operation.
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="replace-saved-vst3-or-clap-state"></a>
+## Replace saved VST3 or CLAP state
+
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, `vst3` or `clap`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
+
+The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
+
+A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)

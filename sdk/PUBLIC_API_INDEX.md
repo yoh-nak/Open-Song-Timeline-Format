@@ -177,7 +177,7 @@
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L6) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L17) |
 | `UnboundOstfpResource` | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 | [package.ts](typescript/src/package.ts#L83) |
-| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5683) |
+| `addCandidateProductionHostExtension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5756) |
 | `addCoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [core.ts](typescript/src/core.ts#L269) |
 | `addOstfpScoreSubtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [package.ts](typescript/src/package.ts#L5199) |
 | `adoptDraftDspFallbackReplacement` | DSPの代替レンダーを用いる生成候補を採用したい | 代替素材とその結び付きを確認して、対応する採用処理を進められる。 | [native-adoption.ts](typescript/src/native-adoption.ts#L91) |
@@ -362,19 +362,20 @@
 | `recomputePackagedObservation` | パッケージ内の観測結果を、指定した根拠資料を使って追試したい | パッケージの参照と明示的に渡した外部資料に基づく再計算結果を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L810) |
 | `reconstructEfficientBlobRecipe` | 分割転送した素材を受信側で復元したい | 断片の集合または再構成レシピから、検査した素材のバイト列を得られる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L834) |
 | `recordPackagedEqualityObservation` | ローカル素材の一致を検証し、今回の観測として記録したい | 固定版の対応条件について比較を実行し、その結果を記録できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L909) |
-| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5713) |
+| `removeCandidateProductionHostExtension` | プロジェクトから指定したホスト拡張だけを外したい | 一意に特定した拡張を取り除いたパッケージを得られる。 | [package.ts](typescript/src/package.ts#L5786) |
 | `removeCoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [core.ts](typescript/src/core.ts#L276) |
 | `removeOstfpScoreSubtitle` | 保存済みの副題を取り除きたい | 副題のフィールドを削除した出力を得られる。 | [package.ts](typescript/src/package.ts#L5206) |
 | `renderPortableDspSerial` | 音声に保存済みのゲイン、ディレイ、ハードクリップ、ソフトサチュレーションをかけたい | サンプルレート・チャンネル数を合わせた浮動小数点PCMから、処理後のPCMと補正・テール長を得られる。部分出力の場合は完了フレーム数も確認する。 | [dsp-render.ts](typescript/src/dsp-render.ts#L323) |
 | `replaceCandidateCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L193) |
 | `replaceCandidatePackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3207) |
-| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5675) |
+| `replaceCandidateProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5748) |
 | `replaceCandidateScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L3226) |
 | `replaceCoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [core.ts](typescript/src/core.ts#L262) |
 | `replaceCoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [core.ts](typescript/src/core.ts#L186) |
 | `replaceDraftPackageTitleAndReissueEvidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [package.ts](typescript/src/package.ts#L3191) |
 | `replaceDraftScoreTitleAndReissueEvidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [package.ts](typescript/src/package.ts#L3198) |
 | `replaceMinimalOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5178) |
+| `replaceOstfpPluginState` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [package.ts](typescript/src/package.ts#L5675) |
 | `replaceOstfpScoreSubtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [package.ts](typescript/src/package.ts#L5192) |
 | `replaceOstfpScoreTitle` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [package.ts](typescript/src/package.ts#L5185) |
 | `resolveDraftCoreCompOutputNotes` | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L92) |
@@ -405,7 +406,7 @@
 | `stageDraftTrackRerender` | フリーズ中のトラックを新しいレンダー音声に切り替えたい | 古いWAVと他トラックを保持し、選択トラックのフリーズ音声を差し替えたOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L208) |
 | `stageDraftTrackUnfreeze` | 現在のミキサー設定を保ってトラックのフリーズを解除したい | 対象の記録だけを外し、レンダー素材と他のフリーズを保持したOSTFPの保存候補を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L302) |
 | `stageDraftTrackUnfreezeAll` | プロジェクト内の全フリーズを一度で解除したい | 全対象の元の入力を検査し、レンダー素材とミキサー設定を保持した解除候補と解除対象一覧を得る。 | [track-freeze.ts](typescript/src/track-freeze.ts#L313) |
-| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5691) |
+| `transferReviewedProductionHostExtension` | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 | [package.ts](typescript/src/package.ts#L5764) |
 | `validateBaselineActiveGenerationContext` | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L335) |
 | `validateBaselineAudioRenderProjections` | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 | [conversion.ts](typescript/src/conversion.ts#L1110) |
 | `validateCandidateAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3142) |
@@ -944,6 +945,7 @@
 | `replace_draft_package_title_and_reissue_evidence` | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L3519) |
 | `replace_draft_score_title_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3548) |
 | `replace_minimal_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5699) |
+| `replace_ostfp_plugin_state` | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L6245) |
 | `replace_ostfp_score_subtitle` | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L5713) |
 | `replace_ostfp_score_title` | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 | [_package.py](python/src/ostf_sdk/_package.py#L5706) |
 | `resolve_draft_core_comp_output_notes` | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L83) |

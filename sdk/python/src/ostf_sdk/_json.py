@@ -300,7 +300,7 @@ def _replace_validated_nested_string(
 
 
 def _replace_validated_array_scalars(
-    source: bytes, array_key: str, field: str, replacements: dict[int, str | bool | None], max_byte_length: int,
+    source: bytes, array_key: str, field: str, replacements: dict[int, str | int | bool | None], max_byte_length: int,
 ) -> ByteSequence:
     """Replace existing scalar fields in validated root array rows in one pass."""
     decoded = source.decode("utf-8")

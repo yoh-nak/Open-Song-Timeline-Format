@@ -75,6 +75,12 @@ flowchart LR
 
 JavaScript and Python reopen the package and check the state bytes for each device. The reference host checks the loaded plug-in ID and restores 25% in a fresh instance using only the reopened bytes. Swapped or missing bindings and a wrong member digest stop before restore. Malformed and foreign native state cannot change the restored gain. Leaving out `--clap` verifies the VST3-only 25.5% case with a separate state file. Independent DAW recall remains to be verified.
 
+### Replace one saved device state
+
+The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.
+
+Reusing the old ZIP identity, or supplying another plug-in ID, is refused. An unchanged state returns the exact ZIP. A different byte length is staged as opaque data and its declarations are updated. The host commits the candidate and owns Undo. [API contract](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

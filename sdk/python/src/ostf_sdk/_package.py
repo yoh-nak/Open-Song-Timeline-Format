@@ -6242,6 +6242,76 @@ def remove_candidate_production_host_extension(
     return _edit_candidate_production_host_extension(source, expected, limits, namespace, version, "remove")
 
 
+def replace_ostfp_plugin_state(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    channel_id: str, device_id: str, plugin_format: Literal["vst3", "clap"], plugin_id: str,
+    state: bytes | bytearray,
+) -> ByteSequence:
+    """Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0."""
+    replacement = ByteSequence.capture(state, limits.max_expanded_bytes)
+    if not replacement.byte_length or not channel_id or not device_id or not plugin_id or plugin_format not in ("vst3", "clap"):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a channel, native device identity and nonempty plug-in state.")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the plug-in state edit.")
+    manifest = project.read_member("manifest.json")
+    value = _record(parse_json(manifest.copy_bytes()))
+    documents = _records(value["documents"])
+    if (len(documents) != 1 or documents[0]["role"] != "productionSession"
+            or _manifest_needs_score_review(value) or "history" in value):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT",
+                       "Plug-in state edits require an OSTFP with only a Production companion and no opaque dependencies.")
+    slot = next((item for item in project.inspect_production_device_chain(channel_id)
+                 if item.device_id == device_id), None)
+    if slot is None or slot.state_bytes is None or slot.state is None or slot.state.status != "bound":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing bound state for the selected Production device.")
+    if slot.plugin is None or slot.plugin.get("format") != plugin_format or slot.plugin.get("pluginId") != plugin_id:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Plug-in identity differs from the saved device.")
+    path = _string(documents[0]["path"])
+    production = project.read_member(path)
+    production_value = _record(parse_json(production.copy_bytes()))
+    resource_id = slot.state.asset_id
+    bindings = _records(value["bindings"])
+    binding = next((row for row in bindings if row["documentPath"] == path
+                    and row["resourceKind"] == "productionAsset" and row["resourceId"] == resource_id), None)
+    resource_match = next(((index, row) for index, row in enumerate(_records(production_value["assets"]))
+                           if row["id"] == resource_id), None)
+    asset_match = next(((index, row) for index, row in enumerate(_records(value["assets"]))
+                        if binding is not None and row["id"] == binding["assetId"]), None)
+    if ("audioModel" in production_value or _records(production_value.get("hostExtensions", []))
+            or resource_match is None or asset_match is None):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Plug-in state lacks a supported exclusive binding.")
+    resource_index, resource = resource_match
+    asset_index, asset = asset_match
+    if (resource["purpose"] != "pluginState" or not isinstance(resource.get("sha256"), str)
+            or type(resource.get("byteLength")) is not float or asset["purpose"] != "pluginState"
+            or sum(row.get("stateAssetId") == resource_id for row in _records(production_value["devices"])) != 1
+            or sum(row["assetId"] == asset["id"] for row in bindings) != 1):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Plug-in state must be exclusively bound without opaque Production dependencies.")
+    next_id = replacement.identify()
+    if next_id == slot.state_bytes.identify():
+        return project.original
+
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_array_scalars(production.copy_bytes(), "assets", "sha256",
+                                              {resource_index: next_id.sha256}, limit)
+    updated = _replace_validated_array_scalars(updated.copy_bytes(), "assets", "byteLength",
+                                              {resource_index: next_id.byte_length}, limit)
+    updated_manifest = _replace_validated_array_scalars(manifest.copy_bytes(), "assets", "sha256",
+                                                       {asset_index: next_id.sha256}, limit)
+    updated_manifest = _replace_validated_array_scalars(updated_manifest.copy_bytes(), "assets", "sizeBytes",
+                                                       {asset_index: next_id.byte_length}, limit)
+    updated_manifest = _replace_validated_nested_string(updated_manifest.copy_bytes(), "documents", "sha256",
+                                                       updated.identify().sha256, limit, index=0)
+    member_path = _string(asset["path"])
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, replacement if member == member_path else updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                               project.score.original, trailing, limits)
+    return inspect_edition_ostfp(output.copy_bytes(), limits).original
+
+
 def _edit_candidate_production_host_extension(source, expected, limits, namespace, version, action, payload=None):
     if re.fullmatch(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9-]+)+", namespace) is None or not version:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a host namespace and version.")

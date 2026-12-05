@@ -1405,6 +1405,9 @@ Para un candidato 6.0.0, el lector de contexto de escala y el escritor independi
 El resultado es `inspectionScope` / `inspection_scope` Es `package` para el OSTFP 1.4 validado y los caminos candidatos. Ver el [Exemplos de extension Editar](../examples/sdk/candidate-production-host-extension.md). Para OSTFP 1.1.0 con Core 5.1.0 y Producción 0.4.0 es `legacy-production`. Este camino verifica el ZIP vinculado y los digestos de puntuación y producción, las versiones y la vinculación de puntuación. La validación completa del paquete y el soporte de edición/salva permanecen separados.
 
 
+
+
+
 La línea de armonía se encuentra en el "readDraftScaleContext" / "read_draft_scale_context". Los resultados de la lectura en el contexto de armonía incluyen el original, PPQ, la zona de solicitud y la escala de Chord que cruza el intervalo medio abierto. Mantener el orden original y todos los campos de cada elemento. Rejeitar el mismo tipo de repetición de identidad y momentos ilegales, incluyendo fuera de la zona. La prueba de identificación se refiere a todo el Score.
 
 
@@ -1533,3 +1536,10 @@ Pasa dos instantáneas ByteSequence con límites de bytes independientes y el ID
 C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos valores ArtifactIdentity. Un resumen ausente se representa con std::nullopt. Captura cada entrada con su propio límite antes de llamar a la operación.
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="replace-saved-vst3-or-clap-state"></a>
+## Reemplazar el estado guardado de VST3 o CLAP
+
+`replaceOstfpPluginState` y `replace_ostfp_plugin_state` toman la identidad exacta del ZIP, los identificadores del canal y del dispositivo, el formato y el ID del plug-in y los bytes capturados por el host. TypeScript devuelve `Promise<ByteSequence>` y Python devuelve `ByteSequence`. La operación admite OSTFP 2.0.0 con un solo documento Production y un recurso local `pluginState` exclusivo. El ZIP se vuelve a abrir para verificarlo; los demás miembros y vínculos se conservan. Un estado idéntico devuelve el ZIP original.
+
+Un ZIP obsoleto devuelve `SDK.STALE_ARTIFACT`; un ID de plug-in distinto o un estado vacío, `SDK.INVALID_ARGUMENT`; un objetivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`; y un recurso compartido u otra dependencia, `SDK.UNSUPPORTED_FORMAT`. El host confirma el resultado y gestiona Deshacer. [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)

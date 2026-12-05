@@ -122,6 +122,7 @@
 | [replace_draft_package_title_and_reissue_evidence](#replace_draft_package_title_and_reissue_evidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replace_draft_score_title_and_reissue_evidence](#replace_draft_score_title_and_reissue_evidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
 | [replace_minimal_ostfp_score_title](#replace_minimal_ostfp_score_title) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replace_ostfp_plugin_state](#replace_ostfp_plugin_state) | 既存のプラグインスロットに編集後の状態を保存したい | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 |
 | [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | 保存済みの副題を新しい表記に直したい | 対象の副題を置き換えた出力を得られる。 |
 | [replace_ostfp_score_title](#replace_ostfp_score_title) | 譜面の曲名を書き換えて保存したい | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [set_candidate_score_subtitle](#set_candidate_score_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
@@ -658,7 +659,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L215)
 
 ## inspect_native_ostfp_candidate
 
@@ -2756,6 +2757,26 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 **戻り値 / Returns** `ByteSequence`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L5699) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_ostfp_plugin_state
+
+**使う場面 / When to use**　既存のプラグインスロットに編集後の状態を保存したい。
+
+**得られるもの / Outcome**　元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。
+
+**仕様分野 / Area**　[OSTFP](../../../docs/OVERVIEW.md#project) · [Production](../../../docs/OVERVIEW.md#production)
+
+Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.
+
+~~~python
+replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, channel_id: str, device_id: str, plugin_format: Literal['vst3', 'clap'], plugin_id: str, state: bytes | bytearray) -> ByteSequence
+~~~
+
+**呼び出し方 / Call** `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)`
+
+**戻り値 / Returns** `ByteSequence`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L219)
 
 ## replace_ostfp_score_subtitle
 

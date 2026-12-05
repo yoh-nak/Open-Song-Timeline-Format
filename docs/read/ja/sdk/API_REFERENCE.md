@@ -1395,6 +1395,9 @@ VST3 ホストの場合、C++ SDK `readVelocityProposal` これらのバイト�
 結果は `inspectionScope` / `inspection_scope` は、 `package` OSTFP 1.4と候補者パスについての認定見る The [ホスト拡張編集例](../examples/sdk/candidate-production-host-extension.md)」OSTFP 1.1.0 で Core 5.1.0 と Production 0.4.0 では、 `legacy-production`」このパスは、結びついたZIPとスコアと生産の消化器、バージョン、スコアの結びつきをチェックします。完全パッケージ認証および編集/保存サポートは別々に残ります。
 
 
+
+
+
 和声範囲の読み取り "readDraftScaleContext" / "read_draft_scale_context"。和声文脈の読取結果は原本、PPQ、要求区間と、半開区間に交差するChord・Scaleを含む。元の順序と各項目の全フィールドを保つ。区間外を含め同種のID重複と不正な時刻を拒否する。確定時のID検査はScore全体を対象とする。
 
 
@@ -1521,3 +1524,10 @@ const updated = await writeCandidateAudioCompSelection(
 C++はスコアと素材それぞれのバイト数と小文字の16進ハッシュをArtifactIdentityで返します。スコアにハッシュがなければdeclaredSha256はstd::nulloptです。呼び出し前に各入力をそれぞれの上限で取り込みます。
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="replace-saved-vst3-or-clap-state"></a>
+## 保存済みのVST3・CLAPの状態を差し替える
+
+`replaceOstfpPluginState` と `replace_ostfp_plugin_state` は、元のOSTFPの識別子、チャンネルID、デバイスID、プラグイン形式とID、ホストが採取した状態を受け取ります。TypeScriptは `Promise<ByteSequence>`、Pythonは `ByteSequence` を返します。Production文書が1つで、対象の `pluginState` が専用のローカル素材であるOSTFP 2.0.0が対象です。編集後のZIPを読み直して確認し、他のメンバーと束縛を保持します。同じ状態なら元のZIPを返します。
+
+元のZIPが変わっていれば `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、対象や束縛がなければ `SDK.UNRESOLVED_RESOURCE`、共有素材や他の依存関係があれば `SDK.UNSUPPORTED_FORMAT` です。確定とUndoはホストが担当します。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)

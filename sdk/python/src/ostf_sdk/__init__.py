@@ -310,6 +310,8 @@ from ._package import OstfpManifestAssetStructureInspection, validate_ostfp_mani
 from ._package import OstfpManifestStructureInspection, validate_ostfp_manifest_structure
 
 from ._package import OstfpValidationReport, validate_ostfp
+from ._package import replace_ostfp_plugin_state
+__all__ += ["replace_ostfp_plugin_state"]
 
 from ._validation import CoreInterchangeInspection, validate_core_interchange
 

@@ -82,6 +82,13 @@ flowchart LR
 
 JavaScript y Python vuelven a abrir el paquete y comprueban el estado de cada dispositivo. El host verifica el identificador del plug-in cargado y restaura el 25 % en una instancia nueva con los bytes recuperados. Los enlaces intercambiados o ausentes y los hashes incorrectos detienen la restauración. Un estado dañado o de otro formato conserva la ganancia restaurada. Sin `--clap`, se verifica el caso VST3 del 25,5 % con un archivo aparte. Falta probar la restauración en DAW independientes.
 
+<a id="replace-one-saved-device-state"></a>
+### Reemplazar el estado guardado de un dispositivo
+
+La misma ejecución guarda el estado del 62,5 % de VST3 en un OSTFP existente. TypeScript y Python verifican el ZIP y el ID guardado del plug-in y generan los mismos bytes. Instancias nuevas restauran VST3 al 62,5 % y CLAP al 25 %. Core, el WAV independiente y el estado CLAP conservan sus bytes originales.
+
+Se rechazan un ZIP obsoleto y un ID de plug-in distinto. Un estado idéntico devuelve el ZIP original. Un cambio de tamaño también actualiza las declaraciones. El host confirma el resultado y gestiona Deshacer. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

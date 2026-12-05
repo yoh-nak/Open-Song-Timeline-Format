@@ -82,6 +82,13 @@ flowchart LR
 
 JavaScript 和 Python 重新打开项目包并校验每个设备的状态。参考宿主检查加载的插件 ID，并仅使用重新读取的字节在新实例中恢复 25%。绑定被交换、缺失或摘要不符会阻止恢复。损坏或其他格式的原生状态不会更改已恢复的增益。省略 `--clap` 时，通过独立文件验证仅 VST3 的 25.5% 用例。独立 DAW 恢复尚待验证。
 
+<a id="replace-one-saved-device-state"></a>
+### 替换一个设备的已保存状态
+
+同一流程把 VST3 的 62.5% 状态写入现有 OSTFP。TypeScript 与 Python 校验原 ZIP 和已保存的插件 ID，并生成完全相同的 ZIP。新实例分别恢复到 VST3 的 62.5% 和 CLAP 的 25%。Core、无关 WAV 和 CLAP 状态的字节保持一致。
+
+过期 ZIP 和不同的插件 ID 会被拒绝。相同状态将返回原始 ZIP。状态长度变化时同步更新资源声明。提交和撤销由宿主管理。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 
