@@ -4,7 +4,7 @@
 
 ## TypeScript SDKの編集提案をAUv3へ渡す
 
-developの2e946df1から、参照ホストのカタログをNode.jsのTypeScript SDKに渡し、戻ってきた提案を同じホストで適用する試験を追加した。WindowsではAUの読み戻しを模擬し、Python SDKの提案と同じ内容になること、Applyの対象、Undoを確認した。実ユニットへの適用はmacOS CIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの82b2813aをmacOSのジョブ145800053616で検証した。参照ホストのAUv3カタログを読み取ったTypeScript SDKとPython SDKは同じ内容の提案を生成した。Node.jsから受け取った提案で実ユニットのアドレス `9007199254740993` を変更し、読み戻しとUndoを行ってもアドレス `1` は変わらなかった。Windowsの模擬試験とTypeScriptのパラメーターカタログ試験19件も通過。次は同じアドレスを公開するAUv3を2個開き、片方への操作がもう片方に影響しないことを確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
 
 ## AUv3のパラメーターツリーを共通カタログに接続する
 
