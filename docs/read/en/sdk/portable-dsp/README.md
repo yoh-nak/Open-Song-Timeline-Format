@@ -2778,6 +2778,16 @@ The same build creates `portable_dsp_limiter_clap.clap`, a separate stereo Float
 
 During activation, the module prepares the Portable DSP processor, publishes its delay through `clap.latency.get`, and calls the host’s `changed` callback if the value changed. The host can use the reported frames to align other tracks. The dynamic Windows test checked the callback, the stereo output position and reset. clap-validator 0.4.1 reported 18 passed, 26 skipped, zero failures and zero warnings. Validation in a production DAW and real-time performance measurement are pending. [Limiter module source](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
 
+<a name="clap-sine-instrument"></a>
+
+## Build a standalone CLAP sine instrument
+
+The same optional build creates `portable_dsp_sine_clap.clap`. The module has one MIDI 1.0 note input and a stereo Float32 output. It uses the installed Portable DSP `SineVoice` directly.
+
+A MIDI note-on maps key 69 to 440 Hz, with other keys spaced in semitones. Velocity scales amplitude up to 0.25. The newest note replaces the previous note, and only note-off on the matching channel and key releases it. The adapter treats zero-velocity MIDI note-on as note-off. It uses a 1 ms attack and a 10 ms release, both rounded up to whole frames.
+
+The preview supports 1 Hz–768 kHz and processes up to 256 MIDI 1.0 note messages per block. At lower rates, a note whose frequency reaches Nyquist is skipped to avoid aliasing. The test host verifies the precise timing and stereo output at 48 kHz and checks note filtering at 8 kHz. A production DAW and real-time performance are pending. [Sine CLAP source](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
+
 ## Run independent CLAP validation
 
 To add the independent validation to CTest, pass the path to the verified executable from the [clap-validator 0.4.1 release](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reuse the configured CLAP build directory.

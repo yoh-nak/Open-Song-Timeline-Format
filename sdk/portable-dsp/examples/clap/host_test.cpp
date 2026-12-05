@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <future>
 #include <limits>
@@ -349,11 +350,114 @@ bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
     return true;
 }
 
+clap_event_midi_t midi_event(uint32_t frame, uint8_t status, uint8_t key, uint8_t velocity) {
+    return {{sizeof(clap_event_midi_t), frame, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_MIDI, 0},
+            0, {status, key, velocity}};
+}
+
+struct MidiEvents {
+    const clap_event_midi_t* events{};
+    uint32_t count{};
+};
+
+uint32_t CLAP_ABI midi_event_count(const clap_input_events_t* events) {
+    return static_cast<const MidiEvents*>(events->ctx)->count;
+}
+const clap_event_header_t* CLAP_ABI midi_event_at(const clap_input_events_t* events, uint32_t index) {
+    return &static_cast<const MidiEvents*>(events->ctx)->events[index].header;
+}
+
+bool check_sine_audio(const clap_plugin_t* plugin) {
+    std::array<float, 640> left{}, right{};
+    auto run = [&](uint32_t offset, uint32_t frames, const clap_input_events_t* events) {
+        float* buffers[]{left.data() + offset, right.data() + offset};
+        clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 3};
+        clap_process_t block{};
+        block.frames_count = frames;
+        block.audio_outputs = &stereo;
+        block.audio_outputs_count = 1;
+        block.in_events = events;
+        return plugin->process(plugin, &block);
+    };
+    const std::array<clap_event_midi_t, 3> events{midi_event(2, 0x90, 69, 127), midi_event(8, 0x81, 69, 0),
+                                               midi_event(98, 0x90, 69, 0)};
+    auto bad = events;
+    bad[2].data[1] = 128;
+    MidiEvents invalid{bad.data(), static_cast<uint32_t>(bad.size())};
+    const clap_input_events_t invalid_input{&invalid, midi_event_count, midi_event_at};
+    left[0] = right[0] = 99;
+    if (run(0, 128, &invalid_input) != CLAP_PROCESS_ERROR || left[0] != 99 || right[0] != 99) return false;
+    MidiEvents values{events.data(), static_cast<uint32_t>(events.size())};
+    const clap_input_events_t input{&values, midi_event_count, midi_event_at};
+    if (run(0, 128, &input) != CLAP_PROCESS_CONTINUE || run(128, 256, nullptr) != CLAP_PROCESS_CONTINUE ||
+        run(384, 256, nullptr) != CLAP_PROCESS_CONTINUE || left != right) return false;
+    constexpr double tau = 6.2831853071795864769;
+    for (std::size_t i = 0; i < left.size(); ++i) {
+        double expected = 0;
+        if (i >= 2 && i < 577) {
+            const double attack = std::min(1.0, static_cast<double>(i - 1) / 48);
+            const double release = i < 98 ? 1 : static_cast<double>(577 - i) / 480;
+            expected = 0.25 * attack * release * std::sin(tau * 440.0 * static_cast<double>(i - 2) / 48000.0);
+        }
+        if (std::abs(left[i] - expected) > 1e-6) return false;
+    }
+    plugin->reset(plugin);
+    return run(0, 2, nullptr) == CLAP_PROCESS_CONTINUE && left[0] == 0 && right[1] == 0;
+}
+
+bool check_sine_low_rate(const clap_plugin_t* plugin) {
+    const std::array<clap_event_midi_t, 2> events{midi_event(0, 0x90, 127, 127), midi_event(2, 0x90, 69, 127)};
+    MidiEvents values{events.data(), static_cast<uint32_t>(events.size())};
+    const clap_input_events_t input{&values, midi_event_count, midi_event_at};
+    std::array<float, 8> left{}, right{};
+    float* buffers[]{left.data(), right.data()};
+    clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.frames_count = static_cast<uint32_t>(left.size());
+    block.audio_outputs = &stereo;
+    block.audio_outputs_count = 1;
+    block.in_events = &input;
+    return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right &&
+        left[0] == 0 && left[1] == 0 && left[2] == 0 && left[3] > 0;
+}
+
+bool test_sine_plugin(const clap_plugin_entry_t& entry) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    const clap_host_t host{CLAP_VERSION, nullptr, "Portable DSP instrument test", "OSTF contributors", "", "0.1",
+                           nullptr, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+    const auto* audio = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_AUDIO_PORTS));
+    const auto* notes = static_cast<const clap_plugin_note_ports_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_NOTE_PORTS));
+    clap_audio_port_info_t output{};
+    clap_note_port_info_t input{};
+    if (!audio || !notes || audio->count(plugin.get(), true) != 0 || audio->count(plugin.get(), false) != 1 ||
+        !audio->get(plugin.get(), 0, false, &output) || output.channel_count != 2 || output.in_place_pair != CLAP_INVALID_ID ||
+        notes->count(plugin.get(), true) != 1 || notes->count(plugin.get(), false) != 0 ||
+        !notes->get(plugin.get(), 0, true, &input) || input.preferred_dialect != CLAP_NOTE_DIALECT_MIDI) return false;
+    for (double rate : {48000.0, 8000.0}) {
+        if (!plugin->activate(plugin.get(), rate, 1, 256)) return false;
+        bool passed = false;
+        if (plugin->start_processing(plugin.get())) {
+            passed = rate == 48000.0 ? check_sine_audio(plugin.get()) : check_sine_low_rate(plugin.get());
+            plugin->stop_processing(plugin.get());
+        }
+        plugin->deactivate(plugin.get());
+        if (!passed) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
-    if (argc != 2 && !limiter) return 1;
+    const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
+    if (argc != 2 && !limiter && !sine) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -365,7 +469,9 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        passed = limiter ? test_limiter_plugin(*entry) : test_plugin(*entry);
+        if (sine) passed = test_sine_plugin(*entry);
+        else if (limiter) passed = test_limiter_plugin(*entry);
+        else passed = test_plugin(*entry);
         entry->deinit();
     }
 #ifdef _WIN32

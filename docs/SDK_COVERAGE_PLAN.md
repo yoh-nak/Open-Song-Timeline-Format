@@ -84,7 +84,9 @@ The local MCP server discovers the compensated WAV lookahead tool separately. Wi
 
 The optional independent CLAP limiter reports its configured lookahead through the CLAP latency extension. The Windows host test checked 48 and 45 frames at the two sample rates, audio alignment, and reactivation. The independent validator passed all applicable checks for this fixed-settings preview. Production DAW latency compensation remains unverified. [CLAP latency and source](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
 
-The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved or planar Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and matching outputs when switching layouts. The plugin instrument adapter remains pending. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)
+The standalone C++ instrument primitive renders one sine voice from block-relative note events into interleaved or planar Float32. Windows verified event ordering, attack and release across blocks, independent note IDs and matching outputs when switching layouts. [SineVoice API and runnable example](../sdk/portable-dsp/README.md#standalone-sine-voice)
+
+The optional independent CLAP sine module accepts MIDI 1.0 Note On and Note Off and uses the planar Portable DSP output. The Windows host and independent validator checked sample-rate handling, MIDI event timing and stereo rendering. Production DAW integration remains unverified. [CLAP sine instrument](../sdk/portable-dsp/README.md#clap-sine-instrument)
 
 ## AI connection for OSTF clients
 

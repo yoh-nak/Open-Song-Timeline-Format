@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLAPインストラメントでMIDIから発音する
+
+developのd5562c4aから、インストール済みPortable DSPで動く独立ステレオCLAP音源を追加した。Windows Clang 23.1.6とCLAP 1.2.7でCTest 6件が通過。48 kHzのA4、チャンネルの異なるノートオフの無視、ベロシティー0でのリリース、リセットを検証した。最初のValidator検証では音源が低いレートで有効化できなかったため、8 kHzでも利用でき、ナイキスト周波数以上の音だけを省くようにした。修正後の音源はclap-validator 0.4.1で19件通過、25件スキップ、失敗・警告0件。 [4言語のMIDI入力と音源ソース](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)
+
+制作で使うDAWとリアルタイム性能は未検証。既存CLAPリミッターは今回もCTestを通過し、独立Validatorでは非正規化数の入力で遅くなる警告が1件出た。次は独立音源のC ABIを追加し、この速度差は別工程で確認する。正式リリースは保留。
+
 ## 単音音源をチャンネル別バッファーに出力する
 
 developの81811b6eから、`SineVoice` にチャンネル別Float32出力を追加した。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 6件が通過。2種類のレイアウトで出力が一致し、ブロック間で切り替えても位相と発音・リリースを引き継いだ。重複バッファー、チャンネル数の不一致、ヌルチャンネルを拒否して出力を保持した。 [チャンネル別出力の実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)

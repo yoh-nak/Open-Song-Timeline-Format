@@ -2879,6 +2879,16 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 
 激活时模块准备 Portable DSP 处理器，通过 `clap.latency.get` 报告延迟，并在值变化时调用宿主的 `changed`。宿主可据此对齐其他轨道。Windows 测试宿主验证了通知、输出位置和重置。clap-validator 0.4.1 的结果为 18 项通过、26 项跳过、零失败、零警告。制作 DAW 和实时性能尚待验证。 [限制器模块源码](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
 
+<a name="clap-sine-instrument"></a>
+
+## 构建独立 CLAP 正弦音源
+
+同一可选构建会生成 `portable_dsp_sine_clap.clap`。模块提供一个 MIDI 1.0 音符输入及立体声 Float32 输出，直接使用已安装 Portable DSP 的 `SineVoice`。
+
+MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到最高 0.25。较新的音符替换旧音符，只有匹配频道与键的 note-off 才释放当前音符。MIDI 零力度 note-on 也作为 note-off 处理。起音 1 ms，释放 10 ms，均向上取整为整帧。
+
+预览支持 1 Hz 至 768 kHz，每块最多处理 256 个 MIDI 1.0 音符消息。低采样率下跳过达到奈奎斯特频率的音符以避免混叠。测试宿主核验了 48 kHz 的时序与立体声输出，以及 8 kHz 下超出频率范围的音符过滤。制作 DAW 和实时性能尚待验证。 [CLAP 音源源码](../../../../../sdk/portable-dsp/examples/clap/sine_plugin.cpp)
+
 <a id="run-independent-clap-validation"></a>
 ## 运行独立 CLAP 验证
 
