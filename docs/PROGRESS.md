@@ -4,7 +4,7 @@
 
 ## AUv3の開始ゲインをOSTFPに保存して読み戻す
 
-developの737635feから、同じ製品と同じ64ビットのパラメーターIDを持つ2個のAUv3を、別のProductionデバイスとして保存する試験を追加した。Windowsでは1本の開始ゲインを25%に更新し、OSTFPを開き直して、他方が75%のまま、対象外のファイルのバイト列が同一、入れ替えたインスタンスの対応付けが拒否されることを確認した。実ユニットへの再適用と音声はmacOS CIで確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developのa265bd62をmacOSのジョブ145803270777で検証した。同じ64ビットのパラメーターIDを持つ2個のAUv3を別のProductionデバイスとして保存した。OSTFPを開き直し、Undo後のユニットに開始ゲイン25%を再適用すると対象の音声だけが25%になり、もう片方は75%のままだった。Windowsで対象外メンバーのバイト保持と、入れ替えたインスタンス対応の拒否も確認した。次はAUv3固有のドキュメント状態を取得し、新しいインスタンスで復元を調べる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)
 
 ## AUv3の編集とUndoをオフライン音声で照合する
 

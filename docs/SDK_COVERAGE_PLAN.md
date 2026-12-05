@@ -96,6 +96,8 @@ The macOS reference also registers an in-process AUv3 subclass with a grouped pa
 
 Two native instances of the AUv3 fixture expose the same product, IDs and opening values. The reference host rejects an immediate proposal addressed to the other instance and isolates both the edit receipt and Undo. Offline 48 kHz mono Float32 output followed Apply and Undo on the addressed instance. Preview and the other instance preserved their original PCM. [Two-instance replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)
 
+Two device-targeted Production opening points use the same full AUv3 address in one OSTFP. The reference fixture updates one point, reopens the package and explicitly replays the 25% value after Undo. Only the bound instance's offline output changes. Opaque AUv3 state recall and fresh-instance package replay remain open. [OSTFP AUv3 replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)
+
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
