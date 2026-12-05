@@ -109,6 +109,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
 ```
 
+<a id="multi-metadata-rescan"></a>
+### Verify device-scoped catalog updates
+
+Open both metadata fixtures in one reference project. A title callback changes only the originating device’s catalog. The peer’s already-previewed proposal still applies. Once that peer edit commits, the shared project revision advances and proposals prepared against the older project revision are stale.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
+```
+
 ### Restore state in fresh instances
 
 With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.

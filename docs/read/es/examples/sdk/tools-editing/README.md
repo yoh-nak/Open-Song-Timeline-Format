@@ -115,6 +115,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
 ```
 
+<a id="multi-metadata-rescan"></a>
+### Verificar la actualización por dispositivo
+
+Abre los dos módulos de prueba en un solo proyecto. La notificación de título modifica solo el catálogo del dispositivo que la emite. La propuesta ya revisada del otro dispositivo sigue siendo válida. Al confirmar esa edición, avanza la revisión compartida del proyecto y se rechazan las propuestas preparadas para la revisión anterior.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

@@ -842,7 +842,53 @@ def check_metadata_rescan(paths, *, clap):
     print(f"Native {'CLAP' if clap else 'VST3'} metadata callback changed the name and catalog revision; Apply and Undo passed.")
 
 
+def check_multi_metadata_rescan(vst_paths, clap_paths):
+    for changed, peer in (("vst3", "clap"), ("clap", "vst3")):
+        with open_native(vst_paths, clap=False, session="metadata") as vst, \
+                open_native(clap_paths, clap=True, session="metadata") as clap:
+            devices = {"vst3": vst, "clap": clap}
+            session = ReferencePluginSession("mix-metadata", devices, lambda _key: True,
+                                             lambda _key, _access, _parameter: True)
+            client = session.open_client(lambda key: key == peer, lambda _key, _access, _parameter: True)
+            catalogs = {key: session.catalog(key) for key in devices}
+            states = {key: backend.capture_state() for key, backend in devices.items()}
+            proposals = {key: native_catalog_proposal(catalog) for key, catalog in catalogs.items()}
+            require(session.propose(changed, proposals[changed]) == {"status": "checked"}
+                    and session.propose(peer, proposals[peer], caller_scope=client) == {"status": "checked"},
+                    "proposals did not preview before the title update")
+            require(devices[changed].restore_state(states[changed]), "could not recall state for the title callback")
+
+            refreshed = session.catalog(changed)
+            expected = {**catalogs[changed], "catalogRevision": catalogs[changed]["catalogRevision"] + 1,
+                        "parameters": [{**catalogs[changed]["parameters"][0], "name": "Recalled gain"}]}
+            require(refreshed == expected and session.catalog(peer, caller_scope=client) == catalogs[peer]
+                    and session.catalog(changed, caller_scope=client) is None,
+                    "title callback changed the peer catalog, project revision, or access scope")
+            require(session.propose(changed, proposals[changed], confirmed=True) == {"status": "catalog-changed"}
+                    and not any(backend.applications for backend in devices.values())
+                    and all(backend.capture_state() == states[key] for key, backend in devices.items()),
+                    "rejecting the changed device's old catalog modified native state")
+
+            applied = session.propose(peer, proposals[peer], confirmed=True, caller_scope=client, request_id="peer-edit")
+            require(applied == {"status": "applied", "revision": 2, "value": 50}
+                    and devices[peer].applications == [50] and not devices[changed].applications
+                    and devices[changed].capture_state() == states[changed],
+                    "the unaffected device could not apply its original proposal independently")
+            require(session.propose(changed, native_catalog_proposal(refreshed), confirmed=True) == {"status": "stale"},
+                    "a committed peer edit did not invalidate the shared project revision")
+            require(session.undo(peer, confirmed=True, caller_scope=client) == {
+                "status": "applied", "revision": 3, "value": catalogs[peer]["parameters"][0]["value"],
+            } and all(backend.capture_state() == states[key] for key, backend in devices.items())
+                and session.catalog(changed)["catalogRevision"] == expected["catalogRevision"]
+                and session.catalog(peer)["catalogRevision"] == catalogs[peer]["catalogRevision"],
+                "Undo did not restore state while preserving the independent catalogs")
+    print("VST3 and CLAP title callbacks independently invalidated their catalogs in the same project.")
+
+
 def main():
+    if len(sys.argv) == 6 and sys.argv[1] == "--multi-metadata-rescan":
+        check_multi_metadata_rescan(sys.argv[2:4], sys.argv[4:6])
+        return
     if len(sys.argv) == 4 and sys.argv[1] in ("--clap-metadata-rescan", "--vst3-metadata-rescan"):
         check_metadata_rescan(sys.argv[2:4], clap=sys.argv[1] == "--clap-metadata-rescan")
         return
@@ -864,7 +910,8 @@ def main():
                          "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]\n"
                          "       check_native_parameter.py --clap-value-rescan HOST CLAP_MODULE\n"
                          "       check_native_parameter.py --clap-metadata-rescan HOST CLAP_MODULE\n"
-                         "       check_native_parameter.py --vst3-metadata-rescan LOADER VST3_MODULE")
+                         "       check_native_parameter.py --vst3-metadata-rescan LOADER VST3_MODULE\n"
+                         "       check_native_parameter.py --multi-metadata-rescan LOADER VST3_MODULE HOST CLAP_MODULE")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
     native_sync = tuple(str(Path(path).resolve(strict=True)) for path in sys.argv[7:9])
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)

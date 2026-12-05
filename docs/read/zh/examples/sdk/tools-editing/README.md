@@ -115,6 +115,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
 ```
 
+<a id="multi-metadata-rescan"></a>
+### 验证按设备更新目录
+
+在同一个参考项目中打开两个元数据测试模块。参数名称通知只更新发送通知的设备目录。另一个设备已经预览的提案仍可应用。该编辑提交后，项目共享修订号增加，基于旧项目修订号的提案会失效。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

@@ -115,6 +115,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
 ```
 
+<a id="multi-metadata-rescan"></a>
+### 2つのデバイスのカタログ更新を照合する
+
+2つのメタデータ試験用プラグインを1つの参照プロジェクトで開きます。パラメーター名の変更は、通知を出したデバイスのカタログにだけ反映されます。もう片方のプレビュー済みの案はそのまま適用できます。その編集が確定すると共通のプロジェクト改訂が進み、古いプロジェクト改訂で作った案は拒否されます。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 

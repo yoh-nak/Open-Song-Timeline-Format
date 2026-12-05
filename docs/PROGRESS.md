@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 1つのプロジェクトで各デバイスのカタログ改訂を独立に扱う
+
+developのce5457caから、専用のVST3とCLAPを同時に開き、どちらから通知した場合も発行元だけカタログが更新されることを確認した。発行元の旧案は拒否され、もう片方のプレビュー済みの案は適用できた。編集確定後は共通のプロジェクト改訂が進み、古い案を拒否した。Undoで両デバイスの状態バイト列を復元し、別々のカタログ改訂を維持した。OSTFP・SQLite・Project Syncの既存試験も通過。次はプロジェクト改訂と独立に、権限内のカタログ更新をクライアントから検知できるようにする。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
 ## VST3のパラメーター名変更を共通カタログへ反映する
 
 developの2cf5de8eから、専用のVST3試験モジュールが状態復元時にkParamTitlesChangedを通知する。ホストはRecalled gainを読み直し、値とプロジェクト改訂を維持したままカタログ改訂を1つ進めた。古い案を拒否し、新しい編集のUndoで状態バイト列を復元した。CLAPの同じ再現試験、通常VST3の音声、両形式のOSTFP・SQLite・Project Syncが通過。次は同じプロジェクトの2デバイスで、片方の通知がもう片方のカタログ改訂に波及しないことを確認する。正式リリースは保留。 [VST3の再現手順](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
