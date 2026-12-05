@@ -123,6 +123,8 @@ Open both metadata fixtures in one reference project. A title callback changes o
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
+`PluginSessionAttachment.poll_catalog_changes()` returns the current readable catalogs on the first poll. Later calls return updated catalogs when their readable parameters, values or grants change, and the IDs of previously visible catalogs that became unavailable. Comparing the readable fields means a project revision alone does not generate a catalog update. Replacing the subscription or disconnecting closes the old poll. A new connection starts from the catalogs it can read now.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

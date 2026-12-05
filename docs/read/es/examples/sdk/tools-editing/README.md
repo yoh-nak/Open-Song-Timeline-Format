@@ -124,6 +124,8 @@ Abre los dos módulos de prueba en un solo proyecto. La notificación de título
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
+`PluginSessionAttachment.poll_catalog_changes()` devuelve primero los catálogos legibles. Después devuelve los catálogos cuyos parámetros visibles, valores o permisos cambian, y los ID de los catálogos que dejan de estar disponibles. Un cambio aislado de revisión del proyecto no genera una actualización de catálogo. Reemplazar la suscripción o cerrar la conexión cancela la consulta anterior. Una conexión nueva empieza con sus catálogos actuales.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

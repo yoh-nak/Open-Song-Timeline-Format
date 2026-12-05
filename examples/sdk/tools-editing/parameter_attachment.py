@@ -62,6 +62,9 @@ class PluginSessionAttachment(_SyncAttachment):
     def catalog(self, instance_id):
         return self._session.catalog(instance_id, caller_scope=self._scope)
 
+    def poll_catalog_changes(self):
+        return self._session.poll_catalog_changes(caller_scope=self._scope)
+
     def propose(self, instance_id, source, *, confirmed=False, request_id=None):
         return self._session.propose(instance_id, source, confirmed=confirmed, request_id=request_id,
                                      caller_scope=self._scope)

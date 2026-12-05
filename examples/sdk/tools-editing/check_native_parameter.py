@@ -851,6 +851,23 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
                                              lambda _key, _access, _parameter: True)
             client = session.open_client(lambda key: key == peer, lambda _key, _access, _parameter: True)
             catalogs = {key: session.catalog(key) for key in devices}
+            sync = session.enable_project_sync(lambda: {
+                "devices": ByteSequence.capture(b'{"devices":["vst3","clap"]}', 4096),
+                "title": ByteSequence.capture(b'{"title":"Metadata mix"}', 4096),
+            })
+            observer = PluginSessionAttachment(sync, session, "devices", lambda _key: True,
+                                               lambda _key, _access, _parameter: True)
+            peer_observer = PluginSessionAttachment(sync, session, "devices", lambda key: key == peer,
+                                                    lambda _key, _access, _parameter: True)
+            blind = PluginSessionAttachment(sync, session, "devices", lambda _key: True,
+                                            lambda _key, _access, _parameter: False)
+            quiet = {"status": "active", "updated": [], "removed": []}
+            baseline = observer.poll_catalog_changes()
+            require(baseline == {**quiet, "updated": list(catalogs.values())}
+                    and peer_observer.poll_catalog_changes() == {**quiet, "updated": [catalogs[peer]]}
+                    and blind.poll_catalog_changes() == quiet, "initial poll did not honor read and instance grants")
+            baseline["updated"][0]["parameters"].clear()
+            require(observer.poll_catalog_changes() == quiet, "client mutated the stored poll baseline")
             states = {key: backend.capture_state() for key, backend in devices.items()}
             proposals = {key: native_catalog_proposal(catalog) for key, catalog in catalogs.items()}
             require(session.propose(changed, proposals[changed]) == {"status": "checked"}
@@ -861,6 +878,26 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
             refreshed = session.catalog(changed)
             expected = {**catalogs[changed], "catalogRevision": catalogs[changed]["catalogRevision"] + 1,
                         "parameters": [{**catalogs[changed]["parameters"][0], "name": "Recalled gain"}]}
+            require(observer.poll_catalog_changes() == {**quiet, "updated": [expected]}
+                    and observer.poll_catalog_changes() == quiet and peer_observer.poll_catalog_changes() == quiet
+                    and blind.poll_catalog_changes() == quiet
+                    and sync.notice(observer.snapshot.subscription_id, 1) is None,
+                    "a title callback leaked through a grant, repeated, or published a project edit")
+            narrow = sync.replace_subscription(observer.snapshot.subscription_id, "title")
+            require(observer.poll_catalog_changes() == {"status": "closed"}
+                    and narrow.view.copy_bytes() == b'{"title":"Metadata mix"}',
+                    "subscription narrowing retained catalog access")
+            visible = set(devices)
+            reconnected = PluginSessionAttachment(sync, session, "devices", visible.__contains__,
+                                                  lambda _key, _access, _parameter: True)
+            latest = {**catalogs, changed: expected}
+            require(reconnected.poll_catalog_changes() == {**quiet, "updated": list(latest.values())},
+                    "reconnect did not start from the current authorized catalogs")
+            visible.remove(changed)
+            require(reconnected.poll_catalog_changes() == {**quiet, "removed": [changed]}
+                    and reconnected.poll_catalog_changes() == quiet, "visibility loss leaked or retained catalog data")
+            reconnected.disconnect()
+            require(reconnected.poll_catalog_changes() == {"status": "closed"}, "disconnect retained catalog polling")
             require(refreshed == expected and session.catalog(peer, caller_scope=client) == catalogs[peer]
                     and session.catalog(changed, caller_scope=client) is None,
                     "title callback changed the peer catalog, project revision, or access scope")
@@ -874,6 +911,8 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
                     and devices[peer].applications == [50] and not devices[changed].applications
                     and devices[changed].capture_state() == states[changed],
                     "the unaffected device could not apply its original proposal independently")
+            require(peer_observer.poll_catalog_changes() == {**quiet, "updated": [session.catalog(peer)]}
+                    and blind.poll_catalog_changes() == quiet, "a confirmed change did not refresh only the readable value")
             require(session.propose(changed, native_catalog_proposal(refreshed), confirmed=True) == {"status": "stale"},
                     "a committed peer edit did not invalidate the shared project revision")
             require(session.undo(peer, confirmed=True, caller_scope=client) == {
@@ -882,7 +921,7 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
                 and session.catalog(changed)["catalogRevision"] == expected["catalogRevision"]
                 and session.catalog(peer)["catalogRevision"] == catalogs[peer]["catalogRevision"],
                 "Undo did not restore state while preserving the independent catalogs")
-    print("VST3 and CLAP title callbacks independently invalidated their catalogs in the same project.")
+    print("VST3 and CLAP title callbacks updated authorized catalog polls independently of project edits.")
 
 
 def main():

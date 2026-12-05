@@ -1,5 +1,6 @@
 """Reference host for one synchronous plug-in parameter edit."""
 
+from copy import deepcopy
 from math import isfinite
 from threading import RLock
 
@@ -265,7 +266,7 @@ class ReferencePluginSession:
         self._instances = {instance_id: (
             {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
         ) for instance_id, backend in backends.items()}
-        self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None)}
+        self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None, {})}
 
     def reconcile_saved_checkpoint(self):
         """Reload an external checkpoint on the trusted host control path."""
@@ -337,7 +338,7 @@ class ReferencePluginSession:
                 raise SdkError("SDK.STALE_ARTIFACT", "The saved plug-in session must be reopened.")
             self._clients[client] = (visible, {
                 instance_id: bind(instance_id, host) for instance_id, (_, host) in self._instances.items()
-            }, active)
+            }, active, {})
         return client
 
     def close_client(self, client):
@@ -375,6 +376,31 @@ class ReferencePluginSession:
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
             return host.typed_catalog(caller_scope=scope) if host else None
+
+    def poll_catalog_changes(self, *, caller_scope):
+        """Observe changes to this client's readable parameters on the host control path."""
+        with self._state.lock:
+            entry = self._client(caller_scope)
+            if entry is None or caller_scope is None:
+                return {"status": "closed"}
+            visible, scopes, _, previous = entry
+            current = {}
+            updated = []
+            for instance_id, scope in scopes.items():
+                if not visible(instance_id):
+                    continue
+                catalog = self._instances[instance_id][1].typed_catalog(caller_scope=scope)
+                if catalog is None or not catalog["parameters"]:
+                    continue
+                current[instance_id] = catalog["parameters"]
+                if current[instance_id] != previous.get(instance_id):
+                    updated.append(catalog)
+            if self._client(caller_scope) is not entry:
+                return {"status": "closed"}
+            removed = [instance_id for instance_id in previous if instance_id not in current]
+            previous.clear()
+            previous.update(deepcopy(current))
+            return {"status": "active", "updated": updated, "removed": removed}
 
     def propose(self, instance_id, source, *, confirmed=False, request_id=None, caller_scope=None):
         with self._state.lock:

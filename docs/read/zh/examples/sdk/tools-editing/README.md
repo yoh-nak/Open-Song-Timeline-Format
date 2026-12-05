@@ -124,6 +124,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-resc
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
+`PluginSessionAttachment.poll_catalog_changes()` 首次返回当前可读取的目录。后续返回可读参数、数值或权限有变化的目录，以及先前可见但已不可用的目录 ID。项目修订号单独变化时不会生成目录更新。替换订阅或断开连接会关闭旧查询，重连后从当前获准读取的目录开始。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

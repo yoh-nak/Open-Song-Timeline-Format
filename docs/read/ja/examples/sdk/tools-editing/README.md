@@ -124,6 +124,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-resc
 python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3 $ClapHost $MetadataFixture
 ```
 
+`PluginSessionAttachment.poll_catalog_changes()` の初回は閲覧可能なカタログを返します。次回以降は、閲覧できる項目や値、権限が変わったカタログと、取得できなくなったカタログのIDを返します。プロジェクト改訂だけが進んでもカタログの更新としては通知しません。購読を置き換えるか切断すると、旧接続での照会は終了します。再接続時は、その時点で閲覧可能なカタログを取得します。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 
