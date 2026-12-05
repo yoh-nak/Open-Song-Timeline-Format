@@ -4,11 +4,15 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 
+from block_automation_host import OfflineStepOffer
 from check_native_parameter import HERE, require
 from ostf_sdk import (
     check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
 )
+from parameter_pipe import dispatch_parameter_frame
+from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
 def encode(value):
@@ -35,6 +39,68 @@ def rendered_blocks(output, *, vst3=False):
     if vst3:
         lines = [line[len(prefix):] for line in lines if line.startswith(prefix)]
     return [[float(value) for value in line.split()] for line in lines]
+
+
+def render_probe_block(command, fields, *, vst3):
+    result = subprocess.run(command, input=encode_plan(fields), text=True, capture_output=True, check=True, timeout=10)
+    blocks = rendered_blocks(result.stdout, vst3=vst3)
+    require(len(blocks) == 1, "the native probe did not report one rendered block")
+    return blocks[0]
+
+
+def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
+    """Use the shared connection-bound route with the existing native step probe."""
+    parameter, = catalog["parameters"]
+    snapshot = {"catalogRevision": catalog["catalogRevision"], "parameters": [{**parameter, "writable": False}]}
+    backend = SimpleNamespace(format=catalog["plugin"]["format"], plugin_id=catalog["plugin"]["pluginId"],
+                              snapshot=lambda: snapshot)
+    instance = catalog["instanceId"]
+    session = ReferencePluginSession(catalog["projectId"], {instance: backend}, lambda _: True, lambda *_: True)
+    launched = []
+    prompts = []
+
+    def render(_parameter, points):
+        launched.append(points)
+        fields = {"before": parameter["value"], "points": [
+            {"frameOffset": offset, "value": value} for offset, value in points
+        ]}
+        *samples, held = render_probe_block(command, fields, vst3=vst3)
+        return {"status": "rendered", "samples": samples, "heldValue": held}
+
+    def confirm(action, key, _source):
+        prompts.append((action, key))
+        return True
+
+    offer = OfflineStepOffer(block, lambda: session.catalog(instance), lambda key: key == parameter["id"], render,
+                             max_points=2, sample_rate=48000)
+    caller = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
+                                      find_timed_offer=lambda _: offer)
+    other = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
+                                     find_timed_offer=lambda _: offer)
+
+    def exchange(client, method, **fields):
+        return dispatch_parameter_frame(client, encode({"method": method, "instanceId": instance, **fields}) + b"\n")
+
+    try:
+        descriptor = exchange(caller, "read-timed-offer")["offer"]
+        require(descriptor["operation"] == request["operation"] and descriptor["parameterIds"] == [parameter["id"]],
+                "step operation was not discovered")
+        source = encode(request).decode()
+        require(exchange(other, "render-timed", proposal=source) == {"status": "denied"},
+                "the second connection used the issued block")
+        require(exchange(caller, "preview-timed-render", proposal=source) == {"status": "checked"},
+                "timed preview failed")
+        require(not launched and not prompts, "discovery or preview dispatched")
+        response = exchange(caller, "render-timed", proposal=source)
+        require(response == {"status": "rendered", "samples": expected[:-1], "heldValue": expected[-1]},
+                "the shared route returned different PCM or held value")
+        require(exchange(caller, "render-timed", proposal=source) == {"status": "stale-block"},
+                "a consumed offer was accepted twice")
+        require(len(launched) == 1 and prompts == [("render-timed", instance)],
+                "the shared route rendered more than once")
+    finally:
+        caller.close()
+        other.close()
 
 
 def replay(executable, module, *, vst3=False, saved_input=None):
@@ -78,11 +144,7 @@ def replay(executable, module, *, vst3=False, saved_input=None):
         issued_block = None
         launches += 1
         fields = parsed["input"]
-        result = subprocess.run(command, input=encode_plan(fields), text=True, capture_output=True,
-                                check=True, timeout=10)
-        blocks = rendered_blocks(result.stdout, vst3=vst3)
-        require(len(blocks) == 1, "the native probe did not report one rendered block")
-        return blocks[0]
+        return render_probe_block(command, fields, vst3=vst3)
 
     require(check() == "checked" and launches == 0, "preview dispatched")
     grants["automate"] = False
@@ -91,6 +153,7 @@ def replay(executable, module, *, vst3=False, saved_input=None):
     expected = [1, .5, .5, .25, 25] if vst3 else [1, .5, .5, .25, -1, -.5, -.5, -.25, 25]
     require(check(confirmed=True) == expected, "native frames or carried gain differ")
     require(check(confirmed=True) == "stale-block" and launches == 1, "consumed block dispatched again")
+    replay_bound_pipe(command, catalog, block, request, expected, vst3=vst3)
 
     # Verify the adapter's own guard against a mismatch between the view and the real plug-in.
     stale = subprocess.run(command, input="75 1\n1 50\n", text=True, capture_output=True, timeout=10)
@@ -98,7 +161,7 @@ def replay(executable, module, *, vst3=False, saved_input=None):
                       "automation samples " not in stale.stdout) if vst3 else stale.returncode == 3 and not stale.stdout
     require(stale_rejected, "native adapter accepted a stale before value")
     print(f"{'VST3' if vst3 else 'CLAP'} automation: frames 1 and 3 applied; "
-          "both SDKs agreed; replay and native stale gain were refused.")
+          "both SDKs and the bound pipe agreed; replay and native stale gain were refused.")
 
 
 if __name__ == "__main__":

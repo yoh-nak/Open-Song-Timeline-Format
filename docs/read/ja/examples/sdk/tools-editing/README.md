@@ -181,6 +181,8 @@ AUv3の例では、線形ゲインをステップ変更とは別に許可しま�
 
 preview-timed-render でランプ案を検査し、render-timed でオフラインのPCMを要求します。MCPでは ostf_preview_timed_render と ostf_render_timed を使います。どちらもオファーを照会した接続から呼び出します。ホストが確認後に一度だけレンダーを開始します。AUv3の再現試験では512サンプルすべてを照合し、別インスタンスや再送では同じブロックを使えないことを確認します。
 
+WindowsのVST3とCLAPのゲイン試験でも、ステップ操作に同じローカルパイプの契約を使います。形式ごとに check_native_automation.py を実行すると、フレーム1と3のゲイン変更、25%の保持値、別接続と再送を拒否する動作を確認できます。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

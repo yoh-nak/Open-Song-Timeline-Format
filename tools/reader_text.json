@@ -9652,5 +9652,11 @@
     "ja": "preview-timed-render でランプ案を検査し、render-timed でオフラインのPCMを要求します。MCPでは ostf_preview_timed_render と ostf_render_timed を使います。どちらもオファーを照会した接続から呼び出します。ホストが確認後に一度だけレンダーを開始します。AUv3の再現試験では512サンプルすべてを照合し、別インスタンスや再送では同じブロックを使えないことを確認します。",
     "es": "Use preview-timed-render para comprobar la rampa y render-timed para solicitar el PCM fuera de línea. En MCP se llaman ostf_preview_timed_render y ostf_render_timed. Ambas llamadas usan la conexión que leyó la oferta. El host confirma el renderizado y despacha la oferta una sola vez. La prueba AUv3 compara los 512 muestreos y verifica el rechazo de otra instancia y de las peticiones repetidas.",
     "zh": "用 preview-timed-render 检查渐变提案，用 render-timed 请求离线 PCM。在 MCP 中使用 ostf_preview_timed_render 和 ostf_render_timed。两个调用都应使用查询操作许可时的连接。宿主确认后只执行一次渲染。AUv3 测试比对全部 512 个采样，并验证其他实例与重复请求无法使用同一处理块。"
+  },
+  "The Windows VST3 and CLAP gain fixtures use the same local pipe protocol for steps. Run check_native_automation.py for each format to verify the gain changes at frames 1 and 3, the 25 percent held value, and rejection of a second connection or a replay.": {
+    "en": "The Windows VST3 and CLAP gain fixtures use the same local pipe protocol for steps. Run check_native_automation.py for each format to verify the gain changes at frames 1 and 3, the 25 percent held value, and rejection of a second connection or a replay.",
+    "ja": "WindowsのVST3とCLAPのゲイン試験でも、ステップ操作に同じローカルパイプの契約を使います。形式ごとに check_native_automation.py を実行すると、フレーム1と3のゲイン変更、25%の保持値、別接続と再送を拒否する動作を確認できます。",
+    "es": "Las pruebas de ganancia VST3 y CLAP para Windows usan el mismo protocolo local para los saltos. Ejecute check_native_automation.py para cada formato y compruebe los cambios en los cuadros 1 y 3, el valor mantenido del 25 por ciento y el rechazo de otra conexión o un reenvío.",
+    "zh": "Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理阶跃变化。分别运行 check_native_automation.py，验证第 1 帧和第 3 帧的增益变化、25% 的保持值，以及对其他连接和重复请求的拒绝。"
   }
 }

@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3・CLAPのステップを同じ時間指定契約で再生する
+
+developの29a28c8cから、VST3とCLAPの既存ネイティブ試験を、発行した接続だけが使える時間指定パイプにも接続した。Windowsで両形式のゲインがフレーム1と3で変わり、最終値が25%になることを確認した。別接続と再送は実行されず、OSTFPの連続ブロックとサンプル2へのシークも従来どおり照合できた。試験対象はリポジトリのステップ対応プラグイン。次は別プロセスのstdioクライアントから、この形式別のランタイム経路を再現する。 [ステップの再現試験](../examples/sdk/tools-editing/check_native_automation.py)
+
 ## 照会したブロックを別プロセスから一度だけレンダーする
 
-developのa8738030から、参照パイプとMCPに時間指定のプレビューとレンダーを追加した。照会した接続をブロックに結び付け、ホスト確認後に権限とブロックを再検査する。Windowsの試験では、同じオファーを参照する別接続、対象違い、確認中の取消し、再送でレンダーが始まらなかった。模擬AUv3を使った別プロセスのMCPリプレイでは、音声512サンプルが一致した。次は `tools-au-reference` の実AUv3結果を確認し、別のネイティブ形式のステップ経路で同じ接続契約を検証する。 [時間指定の共通契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
+developのa8738030から、参照パイプとMCPに時間指定のプレビューとレンダーを追加した。照会した接続をブロックに結び付け、ホスト確認後に権限とブロックを再検査する。Windowsの試験では、同じオファーを参照する別接続、対象違い、確認中の取消し、再送でレンダーが始まらなかった。macOSの実AUv3でも、別プロセスのMCPから承認付きでレンダーし、音声512サンプルが一致した。 [時間指定の共通契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385)
 
 ## 外部のローカルクライアントが時刻指定の許可を照会する
 

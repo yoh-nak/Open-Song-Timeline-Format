@@ -177,6 +177,8 @@ A host-configured connection can call read-timed-offer over the local pipe or os
 
 Use preview-timed-render to check the proposed ramp and render-timed to request the offline PCM. The MCP names are ostf_preview_timed_render and ostf_render_timed. Both calls use the same connection that read the offer. The host confirms rendering and consumes a successful dispatch once. The AUv3 replay compares all 512 samples and checks that another instance and repeated calls cannot use the block.
 
+The Windows VST3 and CLAP gain fixtures use the same local pipe protocol for steps. Run check_native_automation.py for each format to verify the gain changes at frames 1 and 3, the 25 percent held value, and rejection of a second connection or a replay.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

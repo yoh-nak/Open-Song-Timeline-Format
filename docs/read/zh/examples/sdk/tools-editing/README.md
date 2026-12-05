@@ -181,6 +181,8 @@ AUv3 示例将线性增益渐变与阶跃变化分别授权。宿主只在一个
 
 用 preview-timed-render 检查渐变提案，用 render-timed 请求离线 PCM。在 MCP 中使用 ostf_preview_timed_render 和 ostf_render_timed。两个调用都应使用查询操作许可时的连接。宿主确认后只执行一次渲染。AUv3 测试比对全部 512 个采样，并验证其他实例与重复请求无法使用同一处理块。
 
+Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理阶跃变化。分别运行 check_native_automation.py，验证第 1 帧和第 3 帧的增益变化、25% 的保持值，以及对其他连接和重复请求的拒绝。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

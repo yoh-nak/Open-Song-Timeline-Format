@@ -181,6 +181,8 @@ Una conexión habilitada por el host puede llamar a read-timed-offer por el cana
 
 Use preview-timed-render para comprobar la rampa y render-timed para solicitar el PCM fuera de línea. En MCP se llaman ostf_preview_timed_render y ostf_render_timed. Ambas llamadas usan la conexión que leyó la oferta. El host confirma el renderizado y despacha la oferta una sola vez. La prueba AUv3 compara los 512 muestreos y verifica el rechazo de otra instancia y de las peticiones repetidas.
 
+Las pruebas de ganancia VST3 y CLAP para Windows usan el mismo protocolo local para los saltos. Ejecute check_native_automation.py para cada formato y compruebe los cambios en los cuadros 1 y 3, el valor mantenido del 25 por ciento y el rechazo de otra conexión o un reenvío.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
