@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Rhythm Generator用のキットとノートの形を確認する
+
+developのb5e3a2bcから、明示したドラムキットと3つのSound Slotを使う4/4リズムの設計を4言語で記録した。PPQ 480の手作業の例で、キック2回、スネア2回、ハイハット8回を両SDKが同じ位置とIDで読み取った。キックやスネアとハイハットの同時発音も保持した。Core Validatorは空の入力と作例の両方を診断0件で読み込んだ。 [音の配置図と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
+
+次は、キット外のスロット・重複ヒット・選択範囲を検証するオフラインProviderと適用APIを両SDKに実装する。正式リリースは保留。
+
 ## 独立CLAPリミッターからホストへ先読み遅延を返す
 
 developのc41d789eから、インストール済みPortable DSPだけを使うステレオCLAPリミッターを任意のCLAPビルドに加えた。Windows Clang 23.1.6とCLAP 1.2.7でCTest 4件が通過。48 kHzの48フレームと44.1 kHzの45フレームは、通知・遅延取得・実際の出力で一致した。同じ遅延での再有効化、失敗フレームからの再試行、リセットとインプレース処理も確認した。clap-validator 0.4.1のリミッター結果は18件通過、26件スキップ、失敗・警告は0件。 [4言語の遅延通知と実装](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)

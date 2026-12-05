@@ -1,0 +1,33 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 480,
+  "song": { "title": "One empty drum bar" },
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{ "at": 0, "bpm": 112 }],
+    "meterChanges": [{ "at": 0, "numerator": 4, "denominator": 4 }]
+  },
+  "harmony": { "chords": [], "scales": [] },
+  "tracks": [
+    {
+      "id": "drums",
+      "name": "Drums",
+      "trackType": "drum",
+      "drumKitId": "studio-kit",
+      "clips": [{ "id": "beat-clip", "start": 1680, "duration": 2400, "notes": [] }]
+    }
+  ],
+  "soundSlots": [
+    { "id": "bd", "name": "Kick", "role": "kick" },
+    { "id": "sd", "name": "Snare", "role": "snare" },
+    { "id": "hh", "name": "Closed hat", "role": "closed-hat" },
+    { "id": "ride", "name": "Ride", "role": "ride" }
+  ],
+  "drumKits": [
+    { "id": "studio-kit", "name": "Studio kit", "soundSlotIds": ["bd", "sd", "hh"] },
+    { "id": "jazz-kit", "name": "Jazz kit", "soundSlotIds": ["bd", "sd", "ride"] }
+  ],
+  "lyrics": { "documents": [], "phrases": [], "units": [], "alignments": [] },
+  "resources": []
+}

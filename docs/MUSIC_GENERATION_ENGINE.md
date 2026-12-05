@@ -110,6 +110,23 @@ The same scoped Core checks used by Melody can verify the proposed range, origin
 
 TypeScript/JavaScript and Python now generate and materialize this pattern in standalone Core. The built-in pattern produces byte-identical output. The tests also cover a caller-supplied Provider.
 
+<a name="first-rhythm-generator"></a>
+
+## First Rhythm Generator proposal
+
+Choose an existing `drum` Track and empty Clip by ID. Its `drumKitId` resolves to a declared Drum Kit. The application supplies three distinct global Sound Slot IDs belonging to that kit for kick, snare and closed hat. The names and MIDI mappings can be used for display or export.
+
+The first 4/4 pattern uses kick on beats 1 and 3, snare on 2 and 4, and a closed hat on every eighth note. Notes can start together on different slots. The example uses 480 PPQ, an empty Clip starting at Tick 1680 and a bar starting at Tick 1920. Each event is 120 ticks long. Core stores each event as `soundSlotId` in `notes`.
+
+```text
+     1   &   2   &   3   &   4   &
+bd   ×   ·   ·   ·   ×   ·   ·   ·
+sd   ·   ·   ×   ·   ·   ·   ×   ·
+hh   ×   ×   ×   ×   ×   ×   ×   ×
+```
+
+Both SDKs read all 12 manually authored gates, including coincident starts. The Core Validator accepted the source and output. A Generator can reuse the identity and scope checks and add kit membership, exact subdivisions and duplicate-hit validation. No schema amendment is needed for these events. Provider execution and adoption remain follow-up work. Estimated implementation cost is medium. [Rhythm Core input](../examples/sdk/rhythm-clip.ostf)
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

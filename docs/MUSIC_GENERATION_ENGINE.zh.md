@@ -104,6 +104,23 @@ SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前
 
 TypeScript／JavaScript 与 Python 现可在独立 Core 中生成并应用此模式。两种 SDK 的输出逐字节一致，测试覆盖内置 Provider 和调用方提供的 Provider。
 
+<a name="first-rhythm-generator"></a>
+
+## 首个节奏生成器提案
+
+按 ID 选择已有 `drum` 轨道与空片段。轨道的 `drumKitId` 引用已声明的鼓组。应用为底鼓、军鼓和闭镲分别指定该鼓组中互不相同的全局 Sound Slot ID。
+
+首个 4/4 节奏在第 1、3 拍放底鼓，第 2、4 拍放军鼓，每个八分音符位置放闭镲。不同槽位可同时开始。示例为 480 PPQ，片段起点 1680，小节起点 1920。每个事件长 120 Tick，通过 `notes` 内的 `soundSlotId` 保存。
+
+```text
+     1   &   2   &   3   &   4   &
+bd   ×   ·   ·   ·   ×   ·   ·   ·
+sd   ·   ·   ×   ·   ·   ·   ×   ·
+hh   ×   ×   ×   ×   ×   ×   ×   ×
+```
+
+两个 SDK 都读出了手工样例的全部 12 个事件，包括同时开始的音符。Core Validator 接受了输入和输出。生成器将复用标识和范围检查，并验证鼓组成员、精确细分及重复触发。当前 Core 结构即可保存这些事件。Provider 执行及应用仍待实现，两个 SDK 和共享测试的成本为中等。 [节奏 Core 输入](../examples/sdk/rhythm-clip.ostf)
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

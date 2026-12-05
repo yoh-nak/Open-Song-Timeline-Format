@@ -104,6 +104,23 @@ Se pueden reutilizar las comprobaciones de identidad, ámbito, identificadores y
 
 TypeScript/JavaScript y Python ya generan y aplican este patrón en un Core independiente. Ambas versiones coinciden byte por byte en la salida, y las pruebas cubren el proveedor integrado y uno externo.
 
+<a name="first-rhythm-generator"></a>
+
+## Primera propuesta del generador de ritmo
+
+Selecciona por ID una pista `drum` y un clip vacío. Su `drumKitId` identifica un kit declarado. La aplicación proporciona tres Sound Slot ID globales distintos del kit para bombo, caja y charles cerrado.
+
+El primer patrón de 4/4 coloca bombo en 1 y 3, caja en 2 y 4 y charles en cada corchea. Pueden coincidir notas de ranuras distintas. El ejemplo usa PPQ 480, inicio del clip 1680 e inicio del compás 1920. Cada evento dura 120 ticks y se guarda en `notes` con `soundSlotId`.
+
+```text
+     1   &   2   &   3   &   4   &
+bd   ×   ·   ·   ·   ×   ·   ·   ·
+sd   ·   ·   ×   ·   ·   ·   ×   ·
+hh   ×   ×   ×   ×   ×   ×   ×   ×
+```
+
+Ambos SDK leyeron los 12 eventos del ejemplo preparado a mano, incluidos los simultáneos. El validador de Core aceptó la entrada y la salida. El generador podrá reutilizar los controles de identidad y alcance y verificar pertenencia al kit, subdivisiones exactas y duplicados. El esquema actual admite estos eventos. Quedan pendientes la ejecución y la incorporación de candidatos. Coste medio. [Entrada Core de ritmo](../examples/sdk/rhythm-clip.ostf)
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.
