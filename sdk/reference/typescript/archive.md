@@ -2322,7 +2322,7 @@ replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>
 
 **戻り値 / Returns** `Promise<ByteSequence>`
 
-[宣言 / Source](../../../sdk/typescript/src/package.ts#L5675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/read-native-state-package.mjs#L16)
+[宣言 / Source](../../../sdk/typescript/src/package.ts#L5675) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/read-native-state-package.mjs#L18)
 
 ## replaceOstfpScoreSubtitle
 
