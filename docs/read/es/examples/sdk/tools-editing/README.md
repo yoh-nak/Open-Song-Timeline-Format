@@ -279,6 +279,16 @@ Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del disposit
 
 Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer. [Operación negociada](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="request-a-saved-point-edit-from-vst3"></a>
+
+## Solicitar una edición guardada a VST3
+
+El host envía los seis campos de selección por la ABI. El módulo devuelve una propuesta con el valor nuevo. Los dos SDK y la respuesta nativa producen los mismos bytes. El host verifica el contexto, autoriza y guarda la edición aceptada.
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+
+[Intercambio de propuestas con VST3](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## Sincronizar la automatización tras guardar

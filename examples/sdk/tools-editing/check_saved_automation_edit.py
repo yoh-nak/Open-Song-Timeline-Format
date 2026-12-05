@@ -12,8 +12,11 @@ from check_native_parameter import HERE, open_native, require
 from check_saved_automation import FORMATS, build_fixture, read_plan
 from native_plugin_state_package import LIMITS, PRODUCTION, NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
-from ostf_sdk import ByteSequence, SdkError, inspect_edition_ostfp, replace_ostfp_device_automation_point
-from saved_automation_proposal import encode_request, handle_request
+from ostf_sdk import (
+    ByteSequence, SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_description,
+    replace_ostfp_device_automation_point,
+)
+from saved_automation_proposal import CAPABILITIES, FEATURES, OPERATION, TARGET, encode_request, handle_request, matches_context
 from saved_automation_sync import check_saved_automation_sync
 
 
@@ -23,7 +26,40 @@ def render(pair, plan, *, vst3):
     return rendered_blocks(result.stdout, vst3=vst3)
 
 
-def verify_proposal(directory, original, edited, sync_probe):
+def request_native_proposal(directory, native_tool, fields, reference):
+    command = [*native_tool, "--fixture"]
+
+    def run(*options, check=True):
+        return subprocess.run([*command, *options], capture_output=True, check=check, timeout=15)
+
+    result = run()
+    descriptors = [line for line in result.stdout.splitlines() if line.startswith(b"OSTF Tools descriptor: ")]
+    require(len(descriptors) == 1, "expected one native Tool descriptor")
+    tool = parse_draft_tool_description(descriptors[0].split(b": ", 1)[1])
+    context = {key: value for key, value in fields.items() if key != "after"}
+
+    def payload(selection):
+        data = json.dumps(selection, separators=(",", ":"), allow_nan=False).encode()
+        return encode_draft_tool_proposal_request(CAPABILITIES, tool, TARGET, FEATURES, OPERATION, data)
+
+    path = directory / "saved-automation-context.json"
+    path.write_bytes(payload(context))
+    result = run("--proposal-request", str(path))
+    prefix = b"OSTF Tools shared proposal: "
+    offers = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
+    require(len(offers) == 1 and matches_context(offers[0], context), "native Tool did not keep the requested context")
+    require(offers[0] == reference, "native Tool proposal differs from the two SDK encodings")
+    require(not matches_context(encode_request({**fields, "baseRevision": "2"}), context),
+            "a substituted proposal passed the context check")
+
+    path.write_bytes(payload({**context, "laneId": "clap-gain-lane"}))
+    declined = run("--proposal-request", str(path), "--allow-proposal-decline")
+    require(b"OSTF Tools shared proposal declined" in declined.stdout and prefix not in declined.stdout,
+            "fixed-scope Tool accepted a different lane")
+    return offers[0]
+
+
+def verify_proposal(directory, original, edited, sync_probe, native_tool):
     operation = "edit-vst3-automation"
     lane = "vst3-gain-lane"
     database = directory / "automation.sqlite"
@@ -40,6 +76,8 @@ def verify_proposal(directory, original, edited, sync_probe):
     unsupported = subprocess.run([*command, "--playback-only"], input=raw, capture_output=True, timeout=10)
     require(unsupported.returncode != 0 and not unsupported.stdout and b"SDK.INVALID_ARGUMENT" in unsupported.stderr,
             "block automation support unexpectedly negotiated a persisted edit")
+    if native_tool:
+        wire = request_native_proposal(directory, native_tool, fields, wire)
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed original")
         checkpoints = {"open": store.read(PROJECT)}
@@ -108,7 +146,7 @@ def verify_proposal(directory, original, edited, sync_probe):
     return restored
 
 
-def verify(paths, sync_probe=None):
+def verify(paths, sync_probe=None, native_tool=None):
     parameters, states = {}, []
     pairs = (paths[:2], paths[2:])
     for format_name, pair in zip(FORMATS, pairs, strict=True):
@@ -172,7 +210,7 @@ def verify(paths, sync_probe=None):
                         str(linear_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
-        restored = verify_proposal(directory, original, edited, sync_probe)
+        restored = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
                 "Undo did not recover original sound")
@@ -184,5 +222,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs=4, metavar="HOST_OR_MODULE")
     parser.add_argument("--vst3-sync", nargs=2, metavar=("HOST", "MODULE"))
+    parser.add_argument("--vst3-tool", nargs=2, metavar=("HOST", "MODULE"))
     args = parser.parse_args()
-    verify(args.paths, args.vst3_sync)
+    verify(args.paths, args.vst3_sync, args.vst3_tool)

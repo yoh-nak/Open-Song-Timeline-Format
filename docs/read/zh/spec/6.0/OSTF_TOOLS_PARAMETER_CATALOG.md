@@ -61,3 +61,9 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后同步自动化](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 在 Windows 上向保存编辑命令添加同步探针和测试模块的路径。两个 VST3 Tool 实例重放每个 SDK 的七个阶段，并核对视图字节、延迟响应和已撤销的订阅。
+
+<a id="vst3-proposal-round-trip"></a>
+
+#### VST3 提案往返
+
+宿主通过提案 ABI 发送六项选择上下文。VST3 测试模块返回添加新值的提案。两个 SDK 与原生回复的字节一致。宿主核对上下文和权限，只保存已获批准的编辑。 [向 VST3 请求已保存点的编辑提案](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)

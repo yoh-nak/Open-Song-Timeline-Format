@@ -271,6 +271,16 @@ Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device 
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="request-a-saved-point-edit-from-vst3"></a>
+
+## Request a saved point edit from VST3
+
+The host sends the six selection fields through the proposal ABI. The fixture returns the proposal with an added value. Both SDKs and the native reply produce the same bytes. The host verifies the context, handles authorization and commits the accepted edit.
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+
+[VST3 proposal round trip](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## Sync saved automation after commit

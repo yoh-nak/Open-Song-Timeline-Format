@@ -61,3 +61,9 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 両SDKのホストがSQLiteの確定済み改訂から閲覧範囲に応じたポイントを読み出します。編集とUndoは改訂2と3を通知します。プレビュー、拒否、古い提案では通知しません。保存競合では確定した側の改訂だけを通知します。閲覧範囲を曲名に狭めた後は以前の応答を拒否します。 [保存したオートメーションを確定後に同期する](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 Windowsでは保存編集コマンドに同期プローブとフィクスチャーのパスを追加します。各SDKの7工程を2つのVST3 Toolインスタンスで再生し、閲覧データのバイト列、遅延応答、解除済み購読を照合します。
+
+<a id="vst3-proposal-round-trip"></a>
+
+#### VST3の提案の往復
+
+ホストは対象を示す6項目を提案ABIで渡します。VST3フィクスチャーは変更後の値を加えて返し、その提案は両SDKの提案とバイト単位で一致します。ホストが対象の一致と権限を照合し、承認済みの編集だけを保存します。 [VST3のToolから保存編集の提案を受け取る](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)

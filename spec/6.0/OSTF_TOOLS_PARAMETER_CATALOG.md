@@ -74,6 +74,10 @@ The optional reference operation `edit-saved-device-automation-point` uses envel
 
 The host verifies the saved edit grant for the lane and tick, compares the active revision, archive identity and point value, and stages against those exact bytes. On confirmation it checks the grant again and installs the candidate only if the revision still matches. A preview, unchanged value, denial or stale request leaves the active checkpoint unchanged. Undo requires a committed save receipt and restores the original archive only while the saved revision is still active. The reference uses SQLite for this conditional save.
 
+#### VST3 proposal round trip
+
+The Windows profile fixture advertises the persisted operation in its discovery descriptor. The host uses the existing Tool proposal ABI to send the six context fields without `after`. The Tool returns the proposal envelope and all seven input fields. The host compares the returned envelope and context fields with its request before checking the active grant, revision and archive identity. A Tool may decline a selection. The fixture halves the value of its selected test point and never commits the result. [Native proposal replay](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
 ### Refreshing saved point views after commit
 
 A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.

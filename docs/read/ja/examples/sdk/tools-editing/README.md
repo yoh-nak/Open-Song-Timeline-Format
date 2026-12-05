@@ -279,6 +279,16 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。 [提案の契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
+<a id="request-a-saved-point-edit-from-vst3"></a>
+
+## VST3のToolから保存編集の提案を受け取る
+
+ホストは対象を示す6項目を提案ABIで渡します。VST3フィクスチャーは変更後の値を加えて返し、その提案は両SDKの提案とバイト単位で一致します。ホストが対象の一致と権限を照合し、承認済みの編集だけを保存します。
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-tool TOOL_LOADER TOOL_FIXTURE`
+
+[VST3の提案の往復](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#vst3-proposal-round-trip)
+
 <a id="sync-saved-automation-after-commit"></a>
 
 ## 保存したオートメーションを確定後に同期する

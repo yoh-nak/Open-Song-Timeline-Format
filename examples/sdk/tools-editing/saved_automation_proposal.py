@@ -24,6 +24,18 @@ def encode_request(fields):
     return encode_draft_tool_proposal_request(CAPABILITIES, CAPABILITIES, TARGET, FEATURES, OPERATION, payload)
 
 
+def matches_context(offered_bytes, context):
+    """Bind a returned proposal to the exact selection supplied by the host."""
+    offered = parse_draft_tool_proposal_request(offered_bytes)
+    fields = offered["input"]
+    return (offered["revision"] == 1 and offered["operation"] == OPERATION and offered["target"] == TARGET
+            and isinstance(fields, dict) and fields.keys() == _FIELDS
+            and context.keys() == _FIELDS - {"after"}
+            and all(isinstance(fields[key], str) for key in ("projectId", "baseRevision", "baseSha256", "laneId"))
+            and all(type(fields[key]) in (int, float) for key in ("atTick", "before"))
+            and all(fields[key] == value for key, value in context.items()))
+
+
 def handle_request(store, request_bytes, allows, *, confirmed=False, operation_id):
     """Check a Tool request against live host state and conditionally commit it."""
     request = parse_draft_tool_proposal_request(request_bytes)

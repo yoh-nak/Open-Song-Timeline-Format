@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3 Toolから保存ポイントの編集提案を受け取る
+
+developの5afc7680から、Windowsの実VST3フィクスチャーが保存ポイント編集を宣言し、共通提案ABIで6項目の選択情報を受けて変更値を返すようにした。返却バイト列は両SDKの提案と一致した。別のCLAPレーンはToolが拒否し、改訂が差し替えられた応答はホストが拒否した。実Toolの提案から権限・競合・保存・音声・Undo・Project Syncまで通過。既存の2ホスト比較30組、60結果も通過した。正式リリースは保留。次は外部保存とUndo後に古い提案を拒否し、新しい改訂で取得した提案だけを保存する。 [実Toolからの提案の再現手順](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
 ## 保存済みポイントの同期を実VST3 Toolに届ける
 
 developの39fd196fから、両SDKの7工程の保存ポイント履歴をWindowsのVST3 Project Sync ABIで再生した。各履歴に対して実Toolインスタンス2個を使い、保存・Undo時の閲覧データのバイト列、古い応答と解除済み購読の拒否、再読込回数を照合した。既存の8工程のネイティブ同期とSQLite・実音声の回帰試験も通過した。競合試験はSDK参照ホスト内で確認。正式リリースは保留。次は `sdk/cpp/tests/tools_vst3_profile_fixture.hpp` から保存ポイントの編集提案自体をVST3のTool要求ABIへつなぐ。 [実Toolでの再現手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)

@@ -1,8 +1,31 @@
 #pragma once
 
 #include <jsoncons/json.hpp>
+#include <sstream>
 
 namespace editing_profile_fixture {
+
+inline Steinberg::tresult proposeSavedAutomation(jsoncons::ojson context, char* buffer,
+                                                  Steinberg::uint32 capacity, Steinberg::uint32* size) {
+    if (context.size() != 4 || !context.contains("revision") || context["revision"] != 1 ||
+        !context.contains("target") || context["target"] != "saved-device-automation-point" ||
+        !context.contains("input")) return Steinberg::kResultFalse;
+    auto& input = context["input"];
+    if (!input.is_object() || input.size() != 6 ||
+        !input.contains("projectId") || !input["projectId"].is_string() ||
+        !input.contains("baseRevision") || !input["baseRevision"].is_string() ||
+        !input.contains("baseSha256") || !input["baseSha256"].is_string() ||
+        !input.contains("laneId") || input["laneId"] != "vst3-gain-lane" ||
+        !input.contains("atTick") || input["atTick"] != 4 ||
+        !input.contains("before") || !input["before"].is_number()) return Steinberg::kResultFalse;
+    // The test Tool halves the selected point. Saving and authorization belong to the host.
+    const auto previous = input["before"].as<double>();
+    if (!(previous > 0 && previous <= 1)) return Steinberg::kResultFalse;
+    input["after"] = previous / 2;
+    std::ostringstream proposal;
+    context.dump(proposal);
+    return ostf::tools::vst3_draft::writeToolDescription(proposal.str(), buffer, capacity, size);
+}
 
 // Fixed semantic witnesses from the score used by the two-host example.
 // The fixture parses JSON so object key order and inter-token whitespace are irrelevant.
@@ -33,6 +56,10 @@ inline Steinberg::tresult propose(std::string_view body, char* buffer, Steinberg
     };
     try {
         const auto request = json::parse(body);
+        if (request.is_object() && request.contains("operation") &&
+            request["operation"] == "edit-saved-device-automation-point") {
+            return proposeSavedAutomation(jsoncons::ojson::parse(body), buffer, capacity, size);
+        }
         for (const auto& row : cases) {
             if (request == row.request) {
                 return ostf::tools::vst3_draft::writeToolDescription(row.proposal, buffer, capacity, size);
