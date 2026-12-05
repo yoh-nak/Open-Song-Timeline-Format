@@ -153,6 +153,8 @@ La prueba de interrupción detiene Aplicar cuando el audio llega al 25 % y se gu
 
 La prueba AUv3 también simula la pérdida de la respuesta de SQLite después de que otra conexión vea la revisión confirmada y su recibo. El host recupera de los datos guardados los resultados de Aplicar y Deshacer. Reintentar con los mismos ID mantiene la revisión del archivo y ambas salidas de audio.
 
+Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE para probar el host AUv3 con guardado desde otro proceso. El cliente cancela las respuestas de Aplicar y Deshacer tras confirmar la escritura, y recupera los recibos y reintenta en la misma conexión.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

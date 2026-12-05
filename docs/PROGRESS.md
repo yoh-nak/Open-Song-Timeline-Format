@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部MCPクライアントからAUv3の確定結果を読み直す
+
+developのf5e05efdから、既存のMCP stdioアダプターにAUv3の保存ホストを接続する試験を追加した。外部クライアントはSQLite確定を確認してからApplyとUndoの応答を中断し、同じ接続で確定結果を取得する。WindowsではAUを模擬してMCP、SQLite、同じ要求IDの再送を確認した。macOSでは実ユニットのPCMも照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## AUv3のSQLite確定後に応答が失われた場合を検証する
 
 developの9207961eをmacOSのジョブ145809342418で検証した。別のSQLite接続で確定済みの改訂と保存記録を確認した後、ホスト内部の保存呼び出しで応答消失を模擬した。ApplyとUndoは記録から結果を復旧し、同じ要求IDを送っても改訂と両方の音声は変わらなかった。最終Undoでは元のOSTFPがバイト単位で復元された。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次は外部MCPクライアントとの接続で同様の復旧を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)

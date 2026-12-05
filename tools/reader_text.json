@@ -9568,5 +9568,11 @@
     "ja": "AUv3の保存試験では、別の接続で確定した改訂と保存記録を確認した後、SQLiteからの応答が失われる状況も模擬します。ホストは保存記録からApplyとUndoの結果を復旧します。同じ要求IDを再送しても、OSTFPの保存改訂と両方の音声出力は変わりません。",
     "es": "La prueba AUv3 también simula la pérdida de la respuesta de SQLite después de que otra conexión vea la revisión confirmada y su recibo. El host recupera de los datos guardados los resultados de Aplicar y Deshacer. Reintentar con los mismos ID mantiene la revisión del archivo y ambas salidas de audio.",
     "zh": "AUv3 保存测试还模拟另一条连接已读到已提交修订和回执后 SQLite 调用结果丢失的情况。宿主从持久化记录恢复应用和撤销的结果。使用原请求 ID 重试时，存档修订和两个音频输出保持不变。"
+  },
+  "Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE with the optional MCP dependencies to check the saved AUv3 host from another process. Its MCP client cancels Apply and Undo replies after commit, then reads and replays both receipts on the same connection.": {
+    "en": "Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE with the optional MCP dependencies to check the saved AUv3 host from another process. Its MCP client cancels Apply and Undo replies after commit, then reads and replays both receipts on the same connection.",
+    "ja": "任意のMCP依存関係を入れた環境で python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE を実行すると、別プロセスからAUv3の保存ホストを検証できます。MCPクライアントは確定後にApplyとUndoの応答を中断し、同じ接続で確定結果を読んで要求を再送します。",
+    "es": "Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE para probar el host AUv3 con guardado desde otro proceso. El cliente cancela las respuestas de Aplicar y Deshacer tras confirmar la escritura, y recupera los recibos y reintenta en la misma conexión.",
+    "zh": "安装可选的 MCP 依赖后，运行 python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE，从另一个进程验证 AUv3 保存宿主。MCP 客户端在提交后取消应用与撤销的响应，并在同一连接中读取回执和重试。"
   }
 }

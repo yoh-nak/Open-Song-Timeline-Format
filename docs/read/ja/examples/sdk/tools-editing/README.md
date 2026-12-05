@@ -153,6 +153,8 @@ AUv3の保存試験ではSQLiteのDELETEとWALを使います。別の接続か�
 
 AUv3の保存試験では、別の接続で確定した改訂と保存記録を確認した後、SQLiteからの応答が失われる状況も模擬します。ホストは保存記録からApplyとUndoの結果を復旧します。同じ要求IDを再送しても、OSTFPの保存改訂と両方の音声出力は変わりません。
 
+任意のMCP依存関係を入れた環境で python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE を実行すると、別プロセスからAUv3の保存ホストを検証できます。MCPクライアントは確定後にApplyとUndoの応答を中断し、同じ接続で確定結果を読んで要求を再送します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

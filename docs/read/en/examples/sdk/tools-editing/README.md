@@ -149,6 +149,8 @@ The interrupted replay stops Apply once the native audio reaches 25% and the Und
 
 The AUv3 checkpoint test also simulates a lost return from SQLite after another connection sees the committed revision and its receipt. The host recovers the Apply and Undo results from durable storage. Retrying the original request IDs leaves the archive revision and both audio outputs unchanged.
 
+Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE with the optional MCP dependencies to check the saved AUv3 host from another process. Its MCP client cancels Apply and Undo replies after commit, then reads and replays both receipts on the same connection.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
