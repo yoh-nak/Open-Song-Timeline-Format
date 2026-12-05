@@ -114,6 +114,12 @@ Añade `--evidence FILE --host-build LABEL` antes de `--host-adapter` para regis
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
 ```
 
+Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el host. El comprobador contrasta las solicitudes, las respuestas, el PCM y las identidades de OSTFP registradas con el comportamiento esperado. Para verificar un archivo recibido junto al informe, usa `--identify LABEL FILE` con la etiqueta original.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

@@ -108,6 +108,12 @@ Add `--evidence FILE --host-build LABEL` before `--host-adapter` to record reque
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
 ```
 
+Use `--verify-evidence FILE` to recheck a report without running the host. The checker compares the recorded commands, replies, PCM, and saved OSTFP identities with the fixture's expected behavior. To verify an input file you received with the report, use `--identify LABEL FILE` with the original label.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
+```
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

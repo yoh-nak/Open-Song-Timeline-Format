@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存・再起動の証跡をホストなしで再検証する
+
+developの2fd23d7cから、証跡JSONだけで操作を照合する `--verify-evidence` を追加した。Windowsの実VST3・CLAPとJavaScript試験ホストの証跡が通過し、要求、応答、PCM、OSTFPのSHA-256、工程順、入力実ファイルを意図的に変えた場合は拒否された。macOSの実AUv3でも証跡の生成が通過した。次はmacOSの配布試験で生成直後の証跡を再検証し、独立DAWから受け取る記録にも同じ手順を使う。 [オフライン照合](../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOSの証跡生成](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)
+
 ## 外部ホストのPCMと保存の証跡を出力する
 
 developの60acb564から、保存・再起動チェッカーの証跡オプションを追加した。Windowsで実VST3・CLAPとJavaScript試験ホストを使い、5工程の要求・応答、PCM、保存ファイルの識別情報を記録した。実VST3・CLAPではSQLite内のOSTFPも照合し、再読込とUndoで保存済みデータを復元したことをSHA-256と長さで確認した。失敗時に証跡を作らず、既存の証跡を上書きしないことも確認した。共通化したアダプターの実AUv3試験がmacOSで通過し、次は同じAUv3経路から証跡ファイルを作る試験を確認する。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOSの外部アダプター検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582525454/job/145870043648)

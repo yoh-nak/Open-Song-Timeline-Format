@@ -3,6 +3,7 @@
 from argparse import ArgumentParser, REMAINDER
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 from re import fullmatch
 from shutil import which
@@ -11,11 +12,14 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Timer
 
 from check_parameter_pipe import make_typed_request
+from ostf_sdk import parse_draft_tool_parameter_catalog, SdkError
 
 
 HOST = Path(__file__).with_name("parameter-pipe-host.mjs")
 PROJECT = "javascript-gain-project"
 DEVICES = ("lead", "backing")
+TRACE_KIND = "OSTF-Tools-Parameter-Checkpoint-Trace"
+STAGES = ("discover", "save-failure", "apply-and-retry", "reopen-apply-and-undo", "reopen-after-undo")
 ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, 0], "backing": [-0.25, 0.0625, 0, 0.125]}
 LEAD_LOWERED = {**ORIGINAL, "lead": [0.125, -0.0625, 0.03125, 0]}
 BOTH_LOWERED = {**LEAD_LOWERED, "backing": [-0.125, 0.03125, 0, 0.0625]}
@@ -51,14 +55,19 @@ def file_identity(path):
     return {"sha256": digest.hexdigest(), "byteLength": length}
 
 
+def check_identity(artifact):
+    assert fullmatch("[0-9a-f]{64}", artifact["sha256"]) is not None, "invalid SHA-256"
+    assert type(artifact["byteLength"]) is int and artifact["byteLength"] >= 0, "invalid artifact byte length"
+
+
 def saved_observations(rows, pcm):
     normalized = []
     for row, audio in zip(rows, pcm, strict=True):
         assert row["phase"] == audio["phase"] and row["medium"] in ("memory", "sqlite")
         assert type(row["storageRevision"]) is int and row["storageRevision"] > 0
         artifact = row["ostfp"]
-        assert fullmatch("[0-9a-f]{64}", artifact["sha256"]) is not None
-        assert type(artifact["byteLength"]) is int and artifact["byteLength"] > 0
+        check_identity(artifact)
+        assert artifact["byteLength"] > 0
         normalized.append({"phase": row["phase"], "medium": row["medium"], "storageRevision": row["storageRevision"],
                            "ostfp": {"sha256": artifact["sha256"], "byteLength": artifact["byteLength"]}})
     return normalized
@@ -71,12 +80,12 @@ def check_saved_trace(stages):
     _, first = observations["apply-and-retry"]
     reopened, changed, undone = observations["reopen-apply-and-undo"]
     final, = observations["reopen-after-undo"]
-    assert reopened["ostfp"] == first["ostfp"] == undone["ostfp"] == final["ostfp"]
-    assert changed["ostfp"] != first["ostfp"]
+    assert reopened["ostfp"] == first["ostfp"] == undone["ostfp"] == final["ostfp"], "reopened or undone OSTFP differs"
+    assert changed["ostfp"] != first["ostfp"], "the second Apply did not change the saved OSTFP"
     assert [row["storageRevision"] for row in (reopened, changed, undone, final)] == [
         first["storageRevision"], first["storageRevision"] + 1,
         first["storageRevision"] + 2, first["storageRevision"] + 2,
-    ]
+    ], "saved OSTFP revision sequence differs"
 
 
 def run(adapter, path, requests, *, reopen=False, timeout=60, record=None):
@@ -141,9 +150,9 @@ def check_catalogs(replies, original, revision, lead, backing):
         assert parameter["value"] == value
 
 
-def discover(adapter, directory, timeout, initial_pcm, record):
+def discover(replay, initial_pcm):
     read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
-    replies, pcm = run(adapter, directory / "discovery", read_catalogs, timeout=timeout, record=record)
+    replies, pcm = replay("discover", read_catalogs)
     catalogs = {}
     for reply, key, value in zip(replies, DEVICES, (75, 50), strict=True):
         catalog = reply["catalog"]
@@ -160,18 +169,10 @@ def discover(adapter, directory, timeout, initial_pcm, record):
     return catalogs
 
 
-def check(directory, adapter, timeout, *, reference, fixture="javascript", evidence=None):
-    def record(stage):
-        if evidence is None:
-            return None
-        row = {"stage": stage}
-        evidence.append(row)
-        return row
-
-    path = directory / "project.state"
+def check(replay, fixture):
     initial_pcm, lead_pcm, both_pcm = FIXTURE_PCM[fixture]
     fresh_sessions = fixture != "javascript"
-    original = discover(adapter, directory, timeout, initial_pcm, record("discover"))
+    original = discover(replay, initial_pcm)
     start = original["lead"]["projectRevision"]
     after_lead = start + 1
     read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
@@ -179,20 +180,15 @@ def check(directory, adapter, timeout, *, reference, fixture="javascript", evide
     original_receipt = frame("read-change-receipt", instanceId="lead", requestId="lead-apply")
     missing = {"status": "not-found"}
 
-    replies, pcm = run(adapter, directory / "missing" / "project.state", [original_edit, original_receipt, *read_catalogs],
-                       timeout=timeout, record=record("save-failure"))
+    replies, pcm = replay("save-failure", [original_edit, original_receipt, *read_catalogs])
     assert replies[:2] == [{"status": "checkpoint-failed"}, missing]
     check_catalogs(replies[2:], original, start, 75, 50)
     assert pcm == [observation("open", start, initial_pcm)]
 
-    replies, pcm = run(adapter, path, [original_edit, original_edit, original_receipt, *read_catalogs], timeout=timeout,
-                       record=record("apply-and-retry"))
+    replies, pcm = replay("apply-and-retry", [original_edit, original_edit, original_receipt, *read_catalogs])
     assert replies[:3] == [applied(after_lead, 25)] * 3
     check_catalogs(replies[3:], original, after_lead, 25, 50)
     assert pcm == [observation("open", start, initial_pcm), observation("apply-change", after_lead, lead_pcm)]
-    assert path.exists(), "the adapter did not create the checkpoint at the supplied path"
-    if reference:
-        assert json.loads(path.read_bytes()) == {"projectId": PROJECT, "revision": 2, "gains": {"lead": 25, "backing": 50}}
 
     def backing_edit(reopened):
         backing = reopened[1]["catalog"]
@@ -204,8 +200,8 @@ def check(directory, adapter, timeout, *, reference, fixture="javascript", evide
         return frame("undo-change", instanceId="backing", projectRevision=applied_replies[4]["revision"],
                      requestId="backing-undo")
 
-    replies, pcm = run(adapter, path, [*read_catalogs, original_receipt, original_edit, backing_edit, backing_undo,
-                                      backing_undo], reopen=True, timeout=timeout, record=record("reopen-apply-and-undo"))
+    replies, pcm = replay("reopen-apply-and-undo", [*read_catalogs, original_receipt, original_edit, backing_edit,
+                                                   backing_undo, backing_undo])
     reopened = {key: reply["catalog"] for key, reply in zip(DEVICES, replies[:2], strict=True)}
     reopened_project = reopened["lead"]["projectId"]
     reopened_revision = reopened["lead"]["projectRevision"]
@@ -225,8 +221,7 @@ def check(directory, adapter, timeout, *, reference, fixture="javascript", evide
                    observation("undo-change", after_undo, lead_pcm)]
 
     undo_receipt = frame("read-change-receipt", instanceId="backing", requestId="backing-undo")
-    replies, pcm = run(adapter, path, [*read_catalogs, undo_receipt, frame("undo-change", instanceId="backing")],
-                       reopen=True, timeout=timeout, record=record("reopen-after-undo"))
+    replies, pcm = replay("reopen-after-undo", [*read_catalogs, undo_receipt, frame("undo-change", instanceId="backing")])
     final = replies[0]["catalog"]
     if fresh_sessions:
         assert final["projectId"] not in {reopened_project, original["lead"]["projectId"]}
@@ -237,9 +232,74 @@ def check(directory, adapter, timeout, *, reference, fixture="javascript", evide
     check_catalogs(replies[:2], rebound, final["projectRevision"], 25, 50)
     assert replies[2:] == [missing, {"status": "no-undo"}]
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
+
+
+def check_live(directory, adapter, timeout, *, reference, fixture, evidence):
+    path = directory / "project.state"
+    locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
+
+    def replay(stage, requests):
+        row = None
+        if evidence is not None:
+            row = {"stage": stage}
+            evidence.append(row)
+        replies, pcm = run(adapter, locations.get(stage, path), requests, reopen=stage.startswith("reopen-"),
+                           timeout=timeout, record=row)
+        if stage == "apply-and-retry":
+            assert path.exists(), "the adapter did not create the checkpoint at the supplied path"
+        if reference and stage in ("apply-and-retry", "reopen-after-undo"):
+            revision = 2 if stage == "apply-and-retry" else 4
+            assert json.loads(path.read_bytes()) == {"projectId": PROJECT, "revision": revision,
+                                                    "gains": {"lead": 25, "backing": 50}}
+        return replies, pcm
+
+    check(replay, fixture)
     if reference:
-        assert json.loads(path.read_bytes()) == {"projectId": PROJECT, "revision": 4, "gains": {"lead": 25, "backing": 50}}
         assert list(directory.iterdir()) == [path]
+
+
+def check_pcm_values(samples):
+    if isinstance(samples, list):
+        for sample in samples:
+            check_pcm_values(sample)
+    else:
+        assert type(samples) in (int, float) and isfinite(samples), "invalid PCM sample"
+
+
+def check_evidence(path, files):
+    report = json.loads(path.read_bytes())
+    assert report["kind"] == TRACE_KIND and type(report["version"]) is int and report["version"] == 1, "unsupported trace"
+    assert report["fixture"] in FIXTURE_PCM, "unknown fixture"
+    assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
+    for artifact in (report["checker"], report["adapterExecutable"], *report["inputs"].values()):
+        check_identity(artifact)
+    for label, path in files.items():
+        assert report["inputs"].get(label) == file_identity(path), f"input identity differs: {label}"
+    stages = report["stages"]
+    assert tuple(row["stage"] for row in stages) == STAGES, "missing or out-of-order stages"
+
+    def replay(stage, requests):
+        row = stages[STAGES.index(stage)]
+        recorded = row["replies"]
+        replies = []
+        for expected, supplied, reply in zip(requests, row["requests"], recorded, strict=True):
+            request = expected(replies) if callable(expected) else expected
+            assert json.dumps(request, sort_keys=True) == json.dumps(supplied, sort_keys=True), f"request differs at {stage}"
+            if "catalog" in reply:
+                parse_draft_tool_parameter_catalog(json.dumps(reply["catalog"]).encode())
+            replies.append(reply)
+        for audio in row["pcm"]:
+            assert type(audio["revision"]) is int and audio["revision"] > 0, "invalid PCM revision"
+            for samples in audio["pcm"].values():
+                check_pcm_values(samples)
+        if "checkpointFile" in row:
+            check_identity(row["checkpointFile"])
+        if "adapterSavedObservations" in row:
+            saved_observations(row["adapterSavedObservations"], row["pcm"])
+        return replies, row["pcm"]
+
+    check(replay, report["fixture"])
+    check_saved_trace(stages)
 
 
 if __name__ == "__main__":
@@ -253,12 +313,26 @@ if __name__ == "__main__":
                               help="Use measured mono VST3 and stereo CLAP with fresh Project Sync sessions")
     parser.set_defaults(fixture="javascript")
     parser.add_argument("--timeout", type=int, default=60, help="Deadline per host process in seconds")
-    parser.add_argument("--evidence", type=Path, help="Write a JSON trace to a new file after all checks pass")
+    evidence_args = parser.add_mutually_exclusive_group()
+    evidence_args.add_argument("--evidence", type=Path, help="Write a JSON trace to a new file after all checks pass")
+    evidence_args.add_argument("--verify-evidence", type=Path, help="Recheck a JSON trace without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
     parser.add_argument("--identify", nargs=2, action="append", default=[], metavar=("LABEL", "FILE"),
                         help="Record an input file identity without embedding its path; may be repeated")
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
+    inputs = dict(options.identify)
+    if len(inputs) != len(options.identify) or any(not label for label in inputs):
+        parser.error("each --identify needs a distinct, nonempty label")
+    if options.verify_evidence is not None:
+        if options.host_adapter is not None or options.host_build is not None or options.fixture != "javascript":
+            parser.error("evidence verification reads the fixture from the report and does not start a host")
+        try:
+            check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()})
+        except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
+            parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
+        print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
+        raise SystemExit(0)
     if options.host_adapter == [] or options.timeout <= 0 or (options.fixture != "javascript" and options.host_adapter is None):
         parser.error("supply a host command and a positive timeout")
     if (options.evidence is None and (options.host_build is not None or options.identify)) or (
@@ -268,14 +342,11 @@ if __name__ == "__main__":
     adapter = ["node", str(HOST)] if reference else options.host_adapter
     evidence = None
     if options.evidence is not None:
-        inputs = dict(options.identify)
-        if len(inputs) != len(options.identify) or any(not label for label in inputs):
-            parser.error("each --identify needs a distinct, nonempty label")
         executable = which(adapter[0])
         if executable is None:
             parser.error("cannot identify the host adapter executable")
         evidence = {
-            "kind": "OSTF-Tools-Parameter-Checkpoint-Trace",
+            "kind": TRACE_KIND,
             "version": 1,
             "fixture": options.fixture,
             "hostBuild": options.host_build,
@@ -285,8 +356,8 @@ if __name__ == "__main__":
             "stages": [],
         }
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
-        check(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
-              evidence=evidence["stages"] if evidence is not None else None)
+        check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
+                   evidence=evidence["stages"] if evidence is not None else None)
     if evidence is not None:
         check_saved_trace(evidence["stages"])
         with options.evidence.open("x", encoding="utf-8") as output:

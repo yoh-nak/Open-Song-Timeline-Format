@@ -9155,6 +9155,12 @@
     "es": "Añade `--evidence FILE --host-build LABEL` antes de `--host-adapter` para registrar las solicitudes, las respuestas, el PCM medido y las identidades SHA-256 en un archivo JSON nuevo. Usa `--identify LABEL FILE` para identificar cada script del adaptador o binario del plug-in. Si las comprobaciones fallan, no se crea el informe. Las pruebas nativas distinguen el archivo SQLite del OSTFP que contiene.",
     "zh": "在 `--host-adapter` 前添加 `--evidence FILE --host-build LABEL`，即可将请求、响应、实测 PCM 和 SHA-256 标识写入新的 JSON 文件。使用 `--identify LABEL FILE` 可记录各适配器脚本或插件二进制文件的标识。检查失败时不会生成报告。原生测试会分别记录 SQLite 文件和其中的 OSTFP 的标识。"
   },
+  "Use `--verify-evidence FILE` to recheck a report without running the host. The checker compares the recorded commands, replies, PCM, and saved OSTFP identities with the fixture's expected behavior. To verify an input file you received with the report, use `--identify LABEL FILE` with the original label.": {
+    "en": "Use `--verify-evidence FILE` to recheck a report without running the host. The checker compares the recorded commands, replies, PCM, and saved OSTFP identities with the fixture's expected behavior. To verify an input file you received with the report, use `--identify LABEL FILE` with the original label.",
+    "ja": "`--verify-evidence FILE` を使うと、ホストを起動せずに証跡を再検証できます。操作の要求・応答、PCM、保存したOSTFPの識別情報を試験の期待値と照合します。証跡と一緒に受け取った入力ファイルは、記録時と同じラベルを `--identify LABEL FILE` に渡して照合できます。",
+    "es": "Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el host. El comprobador contrasta las solicitudes, las respuestas, el PCM y las identidades de OSTFP registradas con el comportamiento esperado. Para verificar un archivo recibido junto al informe, usa `--identify LABEL FILE` con la etiqueta original.",
+    "zh": "使用 `--verify-evidence FILE` 可以重新核对报告，无需启动宿主。检查器会将记录中的请求、响应、PCM 和已保存 OSTFP 的标识与测试预期对比。若同时收到输入文件，可使用 `--identify LABEL FILE` 并指定原标签核对该文件。"
+  },
   "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.": {
     "en": "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.",
     "ja": "Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。",

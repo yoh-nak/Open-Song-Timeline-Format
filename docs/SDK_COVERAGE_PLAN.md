@@ -180,6 +180,8 @@ Windows also verified SQLite-backed OSTFP with live VST3 and CLAP. The native pr
 
 The checkpoint checker can write a JSON evidence file after all checks pass. Windows verified recorded protocol replies, PCM, file identities and native-adapter OSTFP identities for VST3/CLAP, plus checkpoint-file identity for the JavaScript fixture. A failed run produced no report and an existing report was preserved. [Checkpoint evidence checker](../examples/sdk/tools-editing/check_parameter_checkpoint.py)
 
+Offline evidence replay runs the same fixture expectations without launching a host. Windows verified the VST3/CLAP and JavaScript reports and rejected changed requests, replies, PCM, checkpoint identities, stage order and mismatched supplied input files. macOS verified native AUv3 evidence generation. [macOS evidence generation](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)
+
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
 The four Tools editing guides document the reference edit and the nine-stage procedure for an external DAW. The reader generator preserves the trace field names and example commands in all four editions. The checker tests cover trace scope and saved project evidence with a test adapter. Independent DAW results require an actual host run. [External DAW procedure](read/en/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

@@ -114,6 +114,12 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence checkpoint-trace.json --host-build javaScript-fixture
 ```
 
+`--verify-evidence FILE` を使うと、ホストを起動せずに証跡を再検証できます。操作の要求・応答、PCM、保存したOSTFPの識別情報を試験の期待値と照合します。証跡と一緒に受け取った入力ファイルは、記録時と同じラベルを `--identify LABEL FILE` に渡して照合できます。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
