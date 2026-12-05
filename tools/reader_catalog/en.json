@@ -1,4 +1,10 @@
 {
+  "Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。": "Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer.",
+  "テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい": "Map Score events through tempo changes to audio sample positions",
+  "テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい。": "Map Score events through tempo changes to audio sample positions.",
+  "元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。": "Integrates frames from the original BPM values and returns exact fractions and rounded positions.",
+  "音声のイベントが半フレームの前後どちらに置かれたか知りたい": "Check the integer placement of an event near a half frame",
+  "音声のイベントが半フレームの前後どちらに置かれたか知りたい。": "Check the integer placement of an event near a half frame.",
   "Providerが依頼された調と小節位置、終止形を確認したい": "Read the requested key, bar positions and ending in a Provider",
   "Providerが依頼された調と小節位置、終止形を確認したい。": "Read the requested key, bar positions and ending in a Provider.",
   "生成する調、開始位置、保護区間と終止形を指定したい": "Set the key, start, protected ranges and ending",

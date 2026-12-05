@@ -3273,4 +3273,4 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 この例は発音中の1音に明示的に結び付いたベンドを試聴します。MIDI受信側の状態やプラグインの再生はホストが扱います。 [Coreの例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Pythonの処理](../../../../../examples/sdk/preview-pitch-bend.py)
 
-JavaScriptの例は整数BPMのテンポマップに対応します。サンプル位置がちょうど半端になるときは偶数フレームに丸めます。このサンプルでは両言語のイベント値とWAVが一致しました。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+両言語でSDKのサンプル位置APIを使い、元の小数BPMから計算します。ちょうど半フレームなら偶数側を選びます。このサンプルでは両言語のイベント値とWAVが一致しました。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

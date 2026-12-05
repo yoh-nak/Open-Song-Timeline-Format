@@ -58,7 +58,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [解释演奏表情与处理音频](audio.md) | 6 |
 | [检查能力与可复现性](evidence.md) | 28 |
 | [读取 Lite 并转换格式](migrate.md) | 61 |
-| [打开工程并解析资源](archive.md) | 119 |
+| [打开工程并解析资源](archive.md) | 121 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 42 |
 | [保留原始字节并查看诊断](bytes.md) | 7 |
 
@@ -109,6 +109,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [convertLiteToCore](migrate.md#convertlitetocore) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
 | [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
@@ -215,6 +216,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [readCoreMidiEventWindow](score.md#readcoremidieventwindow) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
 | [readCoreNoteWindow](score.md#readcorenotewindow) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
 | [readCorePhonemeWindow](score.md#readcorephonemewindow) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [readCoreSourceFramePositions](archive.md#readcoresourceframepositions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
 | [removeCoreSubtitle](score.md#removecoresubtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
@@ -845,6 +847,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [convertOstfpToLite](migrate.md#convertostfptolite) | 检查是否能将包内乐谱作为 Lite 交付。 | 明确指定外层包的处理后尝试转换，同时保留原项目标识。 |
 | [CoreInspection](score.md#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreLyricWindow](score.md#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
@@ -1119,6 +1122,7 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [readCoreMidiEventWindow](score.md#readcoremidieventwindow) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
 | [readCoreNoteWindow](score.md#readcorenotewindow) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
 | [readCorePhonemeWindow](score.md#readcorephonemewindow) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [readCoreSourceFramePositions](archive.md#readcoresourceframepositions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
 | [readDraftAdoption](generation.md#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |

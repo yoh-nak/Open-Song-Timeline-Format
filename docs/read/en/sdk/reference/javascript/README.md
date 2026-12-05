@@ -58,7 +58,7 @@ Run from the Routes of Repository. The SDK returns the start and end of the orig
 | [Interpret expression and process audio](audio.md) | 4 |
 | [Check capabilities and reproducibility](evidence.md) | 21 |
 | [Read Lite and convert formats](migrate.md) | 48 |
-| [Open packages and resolve resources](archive.md) | 65 |
+| [Open packages and resolve resources](archive.md) | 66 |
 | [Read scores, notes, timing and history](score.md) | 30 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 4 |
 
@@ -149,6 +149,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [readCoreMidiEventWindow](score.md#readcoremidieventwindow) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
 | [readCoreNoteWindow](score.md#readcorenotewindow) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [readCorePhonemeWindow](score.md#readcorephonemewindow) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [readCoreSourceFramePositions](archive.md#readcoresourceframepositions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [removeCoreSubtitle](score.md#removecoresubtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
@@ -754,6 +755,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [readCoreMidiEventWindow](score.md#readcoremidieventwindow) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
 | [readCoreNoteWindow](score.md#readcorenotewindow) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [readCorePhonemeWindow](score.md#readcorephonemewindow) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [readCoreSourceFramePositions](archive.md#readcoresourceframepositions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [readCoreVisitNoteWindow](score.md#readcorevisitnotewindow) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [readDraftAdoption](generation.md#readdraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [readDraftScaleContext](tools.md#readdraftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |

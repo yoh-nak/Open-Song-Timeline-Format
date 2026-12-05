@@ -1,4 +1,9 @@
 {
+  "Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate.": "指定したサンプルレートで昇順のSource Tickを正確なフレーム分数と最も近いサンプル位置に変換します。ちょうど半フレームなら偶数側を選びます。",
+  "Map ordered Source Ticks to exact frames and nearest-even sample indices.": "昇順のSource Tickを正確なフレーム分数とサンプル位置に変換します。ちょうど半フレームなら偶数側を選びます。",
+  "Nearest sample index, rounded to the even index at exact half frames.": "最も近いサンプル位置。ちょうど半フレームなら偶数側に丸めます。",
+  "One Source Tick, reduced exact frame fraction and nearest-even index.": "1つのSource Tick、正確なフレームの既約分数、半フレームを偶数側に丸めたサンプル位置です。",
+  "Reduced exact frame numerator and denominator, written as decimal strings.": "正確なフレーム位置の既約分数を表す分子と分母です。10進文字列で返します。",
   "Defaults to major. Use \"minor\" for natural minor and \"harmonic-minor\" for a raised seventh.": "既定は長調。自然短音階は \"minor\"、第7音を上げる和声的短音階は \"harmonic-minor\" を使います。",
   "Optional unsigned 32-bit seed for deterministic recipe selection.": "レシピを決定的に選ぶための任意の符号なし32ビット整数。",
   "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。",

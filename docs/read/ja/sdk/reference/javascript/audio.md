@@ -40,7 +40,7 @@ await interpretExpressionVelocity(project, interpretationId, reportId, maxPoints
 
 **戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; report: { id: string; interpretationId: string; basis: string; evaluations: { value?: number; mappingId: string; status: string; contributingLaneIds: string[]; reasonCodes: string[]; }[]; }; }>`
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L147) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L171)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L147) · [操作の契約](../../API_REFERENCE.md#interpret-a-source-tick-note-velocity) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L191)
 
 ## renderPortableDspSerial
 
@@ -88,7 +88,7 @@ await sampleExpressionSourceLane(project, laneId, atTick, maxPoints)
 
 **戻り値** `Promise<{ archiveIdentity: Readonly<ArtifactIdentity>; expressionSha256: string; path: string; laneId: string; namespace: string; vocabularyVersion: string; dimensionId: string; unit: string; atTick: number; value: number | null; target: Row; }>`
 
-[宣言](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作の契約](../../API_REFERENCE.md#sample-an-expression-source-lane) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L137)
+[宣言](../../../../../../sdk/typescript/src/expression.ts#L50) · [操作の契約](../../API_REFERENCE.md#sample-an-expression-source-lane) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L157)
 
 ## verifyDraftDspFallbackReplacement
 

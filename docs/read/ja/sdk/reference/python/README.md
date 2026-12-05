@@ -59,7 +59,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [演奏表現と信号処理を扱う](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する](migrate.md) | 93 |
-| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 139 |
+| [プロジェクトを開き、宣言・素材・参照をたどる](archive.md) | 141 |
 | [譜面・ノート・時間軸・編集履歴を調べる](score.md) | 52 |
 | [原本のバイト・版・診断を扱う](bytes.md) | 6 |
 
@@ -118,6 +118,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。 | 検査対象のSong参照が解決するかを確認できる。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 専用トラックを開く前に、その参照先を確かめたい。 | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -229,6 +230,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。 | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 |
 | [read_core_note_window](score.md#read_core_note_window) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | 歌唱エディターでノートに先行する子音の位置を表示したい。 | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい。 | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
@@ -998,6 +1000,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 曲情報から指定した旋律トラックや歌詞文書を参照できるか確かめたい。 | 検査対象のSong参照が解決するかを確認できる。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 音声のイベントが半フレームの前後どちらに置かれたか知りたい | Source Tickと既約分数を保持し、ちょうど半フレームなら偶数側の整数位置を返す。 |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 専用トラックを開く前に、その参照先を確かめたい。 | 専用トラックの参照を検査し、対応する声部や文書等を結び付けられるかを判断できる。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -1350,6 +1353,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。 | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 |
 | [read_core_note_window](score.md#read_core_note_window) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | 歌唱エディターでノートに先行する子音の位置を表示したい。 | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
 | [read_draft_adoption](generation.md#read_draft_adoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい。 | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |

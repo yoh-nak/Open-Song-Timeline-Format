@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Coreの小数BPMからサンプル位置を正確に求める
+
+developの8ceb273dから、CoreのSource Tickを分数のフレーム位置と整数のサンプル位置に変換する両SDKのAPIを追加した。既存のAudio Model用の積分を共用し、JSONに保存されたBPMを計算に使う。WindowsでJavaScript 121件、Python 108件、試聴例5件が通過。120.5 BPMの試聴例は両言語でフレーム11950・23900・35851・51851・67851になり、WAVは両言語と異なる処理単位で一致した。Core Validatorの診断は0件。正式リリースは保留。 [サンプル位置API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
+次は独立Portable DSPの周波数変更を任意のCLAPアダプターへつなぎ、MIDI Pitch Bendの受信と音声を参照ホストで照合する。
+
 ## 両SDKで同じPitch Bend試聴用データを作る
 
 developの60124564から、同じCoreをJavaScriptで読み、独立DSP用JSONを作る例を追加した。Windowsで5件が通過。120から90 BPMに変わる例と160 BPMで18112.5フレームを18112に丸める例は、Pythonとイベント値が一致した。JavaScriptの1024フレーム処理とPythonの257・4096フレーム処理でWAVは全バイト一致。JavaScriptの例は整数BPMに対応する。正式リリースは保留。 [両言語の試聴例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)

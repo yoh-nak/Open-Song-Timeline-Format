@@ -1353,6 +1353,84 @@ export function sourceTempos(score: RecordValue, spend?: () => void, source?: By
   return points;
 }
 
+function integrateSampleFrames(
+  tempos: readonly TempoPoint[], ppq: number, rate: number, index: number, tick: number, sourceFrame: number,
+  spend: () => void,
+) {
+  let position: FrameFraction = [BigInt(sourceFrame), 1n];
+  const factor = 60n * BigInt(rate);
+  const pulses = BigInt(ppq);
+  return (target: number): FrameFraction | null => {
+    while (tick < target) {
+      spend();
+      const boundary = tempos[index + 1]?.at;
+      const next = Math.min(target, boundary ?? target);
+      const [n, d] = tempos[index]!.bpm;
+      const termN = factor * BigInt(next - tick) * d;
+      const termD = pulses * n;
+      const result = frameFraction(position[0] * termD + termN * position[1], position[1] * termD);
+      if (result === null) return null;
+      position = result;
+      tick = next;
+      if (tick === boundary) index++;
+    }
+    return position;
+  };
+}
+
+export interface CoreSourceFramePosition {
+  readonly sourceTick: number;
+  /** Reduced exact frame numerator and denominator, written as decimal strings. */
+  readonly numerator: string;
+  readonly denominator: string;
+  /** Nearest sample index, rounded to the even index at exact half frames. */
+  readonly sampleFrame: number;
+}
+
+/** Map ordered Source Ticks to exact frames and nearest-even sample indices at a chosen sample rate. */
+export function readCoreSourceFramePositions(source: Uint8Array, sourceTicks: readonly number[], sampleRateHz: number,
+  maxInputBytes: number, maxChecks: number): readonly CoreSourceFramePosition[] {
+  if (!Array.isArray(sourceTicks) || !integerIn(sampleRateHz, 1, 768000) ||
+      !integerIn(maxChecks, 0, Number.MAX_SAFE_INTEGER)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Source Ticks, a supported sample rate and a check limit.");
+  }
+  let checks = 0;
+  const spend = () => {
+    if (checks >= maxChecks) throw new SdkError("SDK.RESOURCE_LIMIT", "Core source frame check limit exceeded.");
+    checks++;
+  };
+  const original = ByteSequence.capture(source, maxInputBytes);
+  const {ppq} = inspectEditionCore(original);
+  const score = record(parseJson(original.copyBytes()));
+  const tempos = sourceTempos(score, spend, original);
+  if (tempos === null || tempos[0]?.at !== 0) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.");
+  }
+  const integrate = integrateSampleFrames(tempos, ppq, sampleRateHz, 0, 0, 0, spend);
+  let previous = 0;
+  const positions: CoreSourceFramePosition[] = [];
+  for (const sourceTick of sourceTicks) {
+    spend();
+    if (!integerIn(sourceTick, previous, Number.MAX_SAFE_INTEGER)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nondecreasing safe Source Ticks.");
+    }
+    previous = sourceTick;
+    const position = integrate(sourceTick);
+    if (position === null) throw new SdkError("SDK.RESOURCE_LIMIT", "Core source frame precision limit exceeded.");
+    const [numerator, denominator] = position;
+    const whole = numerator / denominator;
+    const remainder = (numerator % denominator) * 2n;
+    const roundUp = remainder > denominator || (remainder === denominator && whole % 2n !== 0n);
+    const sampleFrame = Number(whole + (roundUp ? 1n : 0n));
+    if (!Number.isSafeInteger(sampleFrame)) {
+      throw new SdkError("SDK.RESOURCE_LIMIT", "Rounded source frame exceeds the supported integer range.");
+    }
+    positions.push(Object.freeze({sourceTick, numerator: numerator.toString(), denominator: denominator.toString(),
+      sampleFrame}));
+  }
+  return Object.freeze(positions);
+}
+
 function nativePhase(
   frame: number, count: number, asset: RecordValue | undefined, ppq: number, tempos: TempoPoint[] | null,
   origin: number, start: number, end: number, spend: () => void,
@@ -1371,25 +1449,7 @@ function nativePhase(
     else high = mid;
   }
   if (low === 0) return Object.freeze({ ...base, status: "missing-tempo" });
-  let index = low - 1;
-  let tick = origin;
-  let position: FrameFraction = [BigInt(frame), 1n];
-  const factor = 60n * BigInt(rate);
-  function integrate(target: number): FrameFraction | null {
-    while (tick < target) {
-      spend();
-      const next = Math.min(target, tempos![index + 1]?.at ?? target);
-      const [n, d] = tempos![index]!.bpm;
-      const termN = factor * BigInt(next - tick) * d;
-      const termD = BigInt(ppq) * n;
-      const result = frameFraction(position[0] * termD + termN * position[1], position[1] * termD);
-      if (result === null) return null;
-      position = result;
-      tick = next;
-      if (tick === tempos![index + 1]?.at) index++;
-    }
-    return position;
-  }
+  const integrate = integrateSampleFrames(tempos, ppq, rate, low - 1, origin, frame, spend);
   const entry = integrate(start);
   const exit = entry === null ? null : integrate(end);
   if (entry === null || exit === null) return Object.freeze({ ...base, status: "precision-limit" });

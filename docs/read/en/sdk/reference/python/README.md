@@ -59,7 +59,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 139 |
+| [Open packages and resolve resources](archive.md) | 141 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -117,6 +117,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -228,6 +229,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
@@ -990,6 +992,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Check the melody track or lyrics document referenced by a song. | See whether the inspected Song references resolve. |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | Check the integer placement of an event near a half frame | Carries the Source Tick and reduced fraction, with exact half frames rounded to the even integer. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Check a specialized track's references before opening it. | Determine whether its voice, document or other targets resolve. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -1342,6 +1345,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_adoption](generation.md#read_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { open, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { readCoreMidiEventWindow, readCoreNoteWindow } from "ostf-sdk-development";
+import { readCoreMidiEventWindow, readCoreNoteWindow, readCoreSourceFramePositions } from "ostf-sdk-development";
 
 const sampleRate = 48000;
 const attackFrames = 240;
@@ -10,46 +10,6 @@ const inputLimit = 65536;
 const checkLimit = 5000;
 const sourceEnd = Number.MAX_SAFE_INTEGER;
 const maxWavFrames = Math.floor((0xffffffff - 36) / 4);
-
-function reduce(numerator, denominator) {
-  let a = numerator;
-  let b = denominator;
-  while (b !== 0n) [a, b] = [b, a % b];
-  return [numerator / a, denominator / a];
-}
-
-function sourceFrameClock(tempos, ppq) {
-  if (!tempos.length || tempos[0].at !== 0 || !Number.isSafeInteger(ppq) || ppq <= 0 ||
-      tempos.some(({at, bpm}, index) => !Number.isSafeInteger(at) || !Number.isSafeInteger(bpm) ||
-        bpm <= 0 || (index > 0 && tempos[index - 1].at >= at))) {
-    throw new Error("The audition expects increasing tempo points with whole BPM starting at Source Tick zero.");
-  }
-  const points = [];
-  let numerator = 0n;
-  let denominator = 1n;
-  const frameNumerator = BigInt(60 * sampleRate);
-  for (const [index, tempo] of tempos.entries()) {
-    const rateDenominator = BigInt(ppq) * BigInt(tempo.bpm);
-    points.push({at: tempo.at, numerator, denominator, rateDenominator});
-    if (index + 1 < tempos.length) {
-      const ticks = BigInt(tempos[index + 1].at - tempo.at);
-      [numerator, denominator] = reduce(numerator * rateDenominator + ticks * frameNumerator * denominator,
-        denominator * rateDenominator);
-    }
-  }
-  return tick => {
-    const point = points.findLast(({at}) => at <= tick);
-    const n = point.numerator * point.rateDenominator +
-      BigInt(tick - point.at) * frameNumerator * point.denominator;
-    const d = point.denominator * point.rateDenominator;
-    const whole = n / d;
-    const twiceRemainder = (n % d) * 2n;
-    const roundUp = twiceRemainder > d || (twiceRemainder === d && whole % 2n !== 0n);
-    const frame = Number(whole + (roundUp ? 1n : 0n));
-    if (!Number.isSafeInteger(frame)) throw new Error("The sample frame exceeds the supported integer range.");
-    return frame;
-  };
-}
 
 function makeProgram(core, {track, clip, bendRange}) {
   if (!Number.isFinite(bendRange) || bendRange <= 0) {
@@ -61,21 +21,21 @@ function makeProgram(core, {track, clip, bendRange}) {
     throw new Error("Select a clip with one deterministic pitched note.");
   }
   const messages = readCoreMidiEventWindow(core, track, clip, 0, sourceEnd, inputLimit, checkLimit);
-  const score = JSON.parse(new TextDecoder().decode(core));
-  const frameAt = sourceFrameClock(score.timeline.tempoChanges, score.ppq);
-  const onFrame = frameAt(note.startTick);
-  const offFrame = frameAt(note.endTick);
+  if (messages.some(message => message.type !== "pitchBend" || message.targetNoteId !== note.id ||
+      message.startTick < note.startTick || message.startTick >= note.endTick)) {
+    throw new Error("Every control must be a Pitch Bend point targeting the held note inside its gate.");
+  }
+  const ticks = [note.startTick, ...messages.map(message => message.startTick), note.endTick];
+  const positions = readCoreSourceFramePositions(core, ticks, sampleRate, inputLimit, checkLimit);
+  const onFrame = positions[0].sampleFrame;
+  const offFrame = positions.at(-1).sampleFrame;
   if (offFrame <= onFrame) throw new Error("The selected note needs at least one sample frame.");
   if (offFrame > maxWavFrames - releaseFrames) throw new Error("The audition exceeds the stereo PCM16 WAV size limit.");
   const baseHz = 440 * 2 ** ((note.pitch - 69) / 12);
   const events = [{frame: onFrame, kind: "note-on", noteId: 1, frequencyHz: baseHz,
     linearGain: .25 * (note.velocity ?? 127) / 127}];
-  for (const message of messages) {
-    if (message.type !== "pitchBend" || message.targetNoteId !== note.id ||
-        message.startTick < note.startTick || message.startTick >= note.endTick) {
-      throw new Error("Every control must be a Pitch Bend point targeting the held note inside its gate.");
-    }
-    const frame = frameAt(message.startTick);
+  for (const [index, message] of messages.entries()) {
+    const frame = positions[index + 1].sampleFrame;
     if (frame >= offFrame) throw new Error("The Pitch Bend point rounds to the note-off frame.");
     const offset = message.value14 - 8192;
     const normalized = offset / (offset < 0 ? 8192 : 8191);

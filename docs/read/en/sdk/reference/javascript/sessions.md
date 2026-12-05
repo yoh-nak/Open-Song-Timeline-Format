@@ -44,7 +44,7 @@ await attachDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes, id,
 
 **Returns** `Promise<ByteSequence>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L266) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3755)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L266) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3775)
 
 ## authorBaselinePreparedSession
 
@@ -64,7 +64,7 @@ await authorBaselinePreparedSession(source, limits, snapshot, baselineScore, par
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; sourceArchiveIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L678) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4125)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L678) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4145)
 
 ## authorDraftSessionSnapshot
 
@@ -82,7 +82,7 @@ await authorDraftSessionSnapshot(source, limits, input, maxDocumentBytes)
 
 **Returns** `Promise<Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; profileVersion: "0.1.0-draft.1"; recordType: "snapshot"; ... 8 more ...; stateRevision: 0; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L48) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3753)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L48) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3773)
 
 ## commitBaselineSessionStateEvent
 
@@ -100,7 +100,7 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2112)
+[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2132)
 
 ## ExternalOstfSession
 
@@ -157,7 +157,7 @@ await initializeBaselineSessionHistory(storage, namespace, maxBytes, score, snap
 
 **Returns** `Promise<EfficientCheckpointWrite>`
 
-[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2110)
+[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2130)
 
 ## inspectBaselineSessionStateEvent
 
@@ -177,7 +177,7 @@ await inspectBaselineSessionStateEvent(baselineScore, snapshot, event, maxScoreB
 
 **Returns** `Promise<Readonly<{ acceptedOriginal?: ByteSequence; scope: "baseline-session-state-event-envelope"; original: ByteSequence; originalSnapshot: ByteSequence; ... 4 more ...; replayed: boolean; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L390) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4378)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L390) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4398)
 
 ## inspectScorePerformancePlanRoute
 
@@ -217,7 +217,7 @@ await projectDraftSessionLifecycleToBaseline(source, limits, snapshot, events, b
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; events: readonly Readonly<{ original: ByteSequence; output: ByteSequence; }>[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L605) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4363)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L605) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4383)
 
 ## readBaselineSessionHistory
 
@@ -235,7 +235,7 @@ await readBaselineSessionHistory(storage, namespace, maxBytes, limits, maxDocume
 
 **Returns** `Promise<Readonly<{ revision: string; history: Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>;...`
 
-[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2125)
+[Declaration](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2145)
 
 ## verifyBaselineSessionStateHistory
 
@@ -255,7 +255,7 @@ await verifyBaselineSessionStateHistory(baselineScore, snapshot, events, limits,
 
 **Returns** `Promise<Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L476) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4401)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L476) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4421)
 
 ## verifyDraftSessionLifecycle
 
@@ -275,7 +275,7 @@ await verifyDraftSessionLifecycle(source, limits, snapshot, events, maxDocumentB
 
 **Returns** `Promise<Readonly<{ participants?: readonly BaselineSessionParticipant[]; sessionId: string; stateRevision: number; sessionStatus: "prepared" | "playing" | "stopped"; visitId: string; events: readonly ByteSequence[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L291) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4323)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L291) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4343)
 
 ## verifyDraftSessionSnapshot
 
@@ -293,4 +293,4 @@ await verifyDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes)
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; ... 10 more ...; stateRevision: 0; }>; visits: readonly Readonly<...>[]; visitSegments: readonly Readonly...`
 
-[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L258) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4120)
+[Declaration](../../../../../../sdk/typescript/src/native-session.ts#L258) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4140)

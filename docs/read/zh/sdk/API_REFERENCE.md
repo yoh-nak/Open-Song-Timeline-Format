@@ -272,6 +272,18 @@ DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-core-source-ticks-to-sample-frames"></a>
+
+## 将保存的 Source Tick 换算为采样帧
+
+`readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
+
+提供 Core 5.4.0 或 6.0.0 的字节、非递减 Source Tick、1 至 768000 Hz 采样率，以及字节和工作限额。速度从 Tick 0 开始。SDK 使用 JSON 原有十进制 BPM 按区间积分。每项返回 Source Tick、十进制字符串形式的约分分子分母，以及最接近的整数帧，半帧时取偶数。重复 Tick 的顺序保持一致。
+
+无效参数和无效速度数据分别报告诊断。超出工作、精度或安全整数限额时，返回 `SDK.RESOURCE_LIMIT`，并且没有部分结果。
+
+[JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## 读取提前进入的辅音
 

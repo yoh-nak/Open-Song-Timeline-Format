@@ -3255,4 +3255,4 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 This audition covers one deterministic note and its targeted bends. The MIDI receiver state, channel configuration and plugin playback remain the host's responsibility. [Core example](../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../examples/sdk/preview-pitch-bend.py)
 
-The JavaScript entry point accepts whole BPM tempo maps. It keeps frame arithmetic rational and rounds exact half-frames to the even frame, matching the Python version on shared input. Both emit the same event values for the sample and render the same stereo WAV even with different block sizes. [JavaScript](../../examples/sdk/preview-pitch-bend.mjs)
+Both examples use the SDK source-frame reader, which integrates the original decimal BPM tokens. It rounds exact half-frames to the even index. The event values and stereo WAV match across bindings on the sample. [JavaScript](../../examples/sdk/preview-pitch-bend.mjs)

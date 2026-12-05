@@ -96,6 +96,8 @@ The workflow client can pass the compressed artifact to the independent local in
 
 The standalone C++ library also applies zero-lookahead sample-peak limiting to interleaved or planar Float32 buffers. Its shared gain and release carry across valid blocks. Windows native and installed-consumer tests cover the sample ceiling, different block layouts, reset and rejected blocks. [Standalone limiter and settings](../sdk/portable-dsp/README.md#sample-peak-limiter)
 
+Both SDKs map nondecreasing Core 5.4.0 or 6.0.0 Source Ticks to reduced exact frame fractions and nearest-even sample indices. They use saved step-tempo BPM tokens and the same integration as native audio phase. Windows verified fractional BPM, half-frame ties, and identical Portable DSP audition output across language bindings. [Source-frame API](../sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)
+
 The standalone C++ hard clip applies drive, a symmetric wet ceiling and a dry/wet blend to Float32 buffers. The operation accepts interleaved and planar buffers, keeps no stream state and rejects non-finite samples before writing. Windows tests cover exact thresholds, partitioning and an installed consumer. [Standalone hard clip](../sdk/portable-dsp/README.md#standalone-hard-clip)
 
 The standalone C++ tanh saturator uses the same controls and buffer contract with an independent soft transfer. Windows tests cover the transfer values, exact same-build block partition behavior and installed C++ use. [Standalone tanh saturation](../sdk/portable-dsp/README.md#standalone-tanh-saturation)

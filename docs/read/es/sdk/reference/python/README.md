@@ -60,7 +60,7 @@ Pitch con nota. `pitch`El juego de percussion. `sound_slot_id` Lo leeré.[búsqu
 | [Interpretar la expresión y procesar audio](audio.md) | 5 |
 | [Comprobar capacidades y reproducibilidad](evidence.md) | 22 |
 | [Leer Lite y convertir formatos](migrate.md) | 93 |
-| [Abrir proyectos y resolver recursos](archive.md) | 139 |
+| [Abrir proyectos y resolver recursos](archive.md) | 141 |
 | [Consultar partituras, notas, tiempos e historial](score.md) | 52 |
 | [Conservar los bytes originales y consultar diagnósticos](bytes.md) | 6 |
 
@@ -119,6 +119,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | Comprobar la posición entera de un evento próximo a medio fotograma | Conserva el Source Tick y la fracción reducida, con los empates redondeados al entero par. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
@@ -230,6 +231,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido. | Obtén cada valor MIDI guardado con su posición original dentro del pasaje. |
 | [read_core_note_window](score.md#read_core_note_window) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Convertir eventos de la partitura con cambios de tempo en posiciones de audio | Integra los fotogramas a partir de los BPM originales y devuelve fracciones exactas y posiciones redondeadas. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
@@ -999,6 +1001,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | Muestra dónde fallan las declaraciones de recursos en una partitura suelta. | Examina las entradas de recursos y localiza fallos estructurales mediante los diagnósticos. |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | Comprueba la pista melódica o documento de letra referenciados por una canción. | Comprueba si se resuelven las referencias de Song examinadas. |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | Comprobar la posición entera de un evento próximo a medio fotograma | Conserva el Source Tick y la fracción reducida, con los empates redondeados al entero par. |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | Revisa las referencias de una pista especializada antes de abrirla. | Determina si se pueden resolver la voz, el documento u otros destinos. |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | Revisa la sustitución de un subtítulo existente. | Compara el original con la vista previa del nuevo subtítulo. |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Revisa cómo quedaría la partitura al añadir o quitar el subtítulo. | Compara el campo antes y después del cambio propuesto. |
@@ -1351,6 +1354,7 @@ Se puede encontrar en los documentos y contratos de interconexión tratados por 
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | Mostrar en una pista de control los puntos de CC, presión y bend del clip elegido. | Obtén cada valor MIDI guardado con su posición original dentro del pasaje. |
 | [read_core_note_window](score.md#read_core_note_window) | Buscar las notas guardadas que suenan en una selección del piano roll. | Lee pista, clip, altura o ranura de percusión y ticks inicial y final de cada nota solapada, incluidas las iniciadas antes de la selección. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Mostrar en un editor vocal dónde empieza una consonante antes de la nota. | Obtener el intervalo completo, el desplazamiento en el clip y la unidad de letra de cada fonema. |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Convertir eventos de la partitura con cambios de tempo en posiciones de audio | Integra los fotogramas a partir de los BPM originales y devuelve fracciones exactas y posiciones redondeadas. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Mostrar las notas elegidas en cada pasada por un compás repetido. | Para las notas solapadas, lee el ID de Visit, posición original, altura o ranura de percusión y ticks de inicio y fin de ejecución tras aplicar Parts fijas o silenciosas y sus cortes por pista. |
 | [read_draft_adoption](generation.md#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |

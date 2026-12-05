@@ -59,7 +59,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
 | [读取 Lite 并转换格式](migrate.md) | 93 |
-| [打开工程并解析资源](archive.md) | 139 |
+| [打开工程并解析资源](archive.md) | 141 |
 | [读取乐谱、音符、时间与编辑历史](score.md) | 52 |
 | [保留原始字节并查看诊断](bytes.md) | 6 |
 
@@ -118,6 +118,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -229,6 +230,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
 | [read_core_note_window](score.md#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
@@ -998,6 +1000,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreResourceStructureInspection](score.md#coreresourcestructureinspection) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
 | [CoreSongReferenceInspection](score.md#coresongreferenceinspection) | 核对歌曲信息引用的旋律轨道或歌词文档。 | 查看受检的 Song 引用能否解析。 |
+| [CoreSourceFramePosition](archive.md#coresourceframeposition) | 查看接近半帧的音频事件最终放在哪一帧 | 保存 Source Tick 和约分后的分数，恰好半帧时舍入到偶数。 |
 | [CoreSpecialTrackReferenceInspection](score.md#corespecialtrackreferenceinspection) | 打开专用轨道前核对其引用。 | 检查引用能否解析到对应声部、文档等目标。 |
 | [CoreSubtitleEditPreview](score.md#coresubtitleeditpreview) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -1350,6 +1353,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [read_core_midi_event_window](score.md#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
 | [read_core_note_window](score.md#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
 | [read_draft_adoption](generation.md#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |

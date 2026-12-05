@@ -246,6 +246,18 @@ Use SDK diagnostics to distinguish invalid arguments or stored fields, missing r
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-core-source-ticks-to-sample-frames"></a>
+
+## Map saved Source Ticks to sample frames
+
+`readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
+
+Pass Core 5.4.0 or 6.0.0 bytes, nondecreasing Source Ticks, a sample rate from 1 to 768000 Hz, a byte limit and a work limit. Tempo begins at Tick zero. The SDK integrates step changes using the original decimal BPM tokens. Each result carries the Source Tick, a reduced exact fraction as decimal strings, and a nearest-even integer sample frame. Duplicate ticks retain their positions in the result. The call uses the source timeline clock for all requested ticks.
+
+Invalid request arguments and invalid tempo data have distinct diagnostics. A check, precision or safe frame overflow returns `SDK.RESOURCE_LIMIT` without a partial result.
+
+[JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
+
 ## Read the consonant before a note
 
 SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.

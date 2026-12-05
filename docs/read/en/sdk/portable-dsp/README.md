@@ -3170,4 +3170,4 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 The example covers one deterministic held note. The host handles MIDI receiver state and full playback. [Core example](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../../../../examples/sdk/preview-pitch-bend.py)
 
-The JavaScript example supports whole BPM tempos and rounds exact half-frames to the even frame. The resulting event values and rendered WAV match Python on the sample. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+Both examples use the SDK source-frame reader with the original decimal BPM tokens and nearest-even rounding. The event values and stereo WAV match on the sample. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

@@ -33,6 +33,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.core-phoneme-window.v1", "Authored phoneme events in a selected voice and clip on the Core source clock. Clip Choices excluded."),
     claim("core-midi-event-window", "midi", "read", "OSTF", ["6.0.0"],
       "org.ostf.sdk.core-midi-event-window.v1", "Stored MIDI messages in one Core clip on the source clock. No inherited channel state, Visit expansion or Clip Choices."),
+    claim("core-source-frame-positions", "audio", "read", "OSTF", ["5.4.0", "6.0.0"],
+      "org.ostf.sdk.core-source-frame-positions.v1", "Exact source frame positions and nearest-even sample indices from original step-tempo BPM tokens."),
     claim("core-visit-part-note-window", "midi", "read", "OSTF", ["6.0.0"],
       "org.ostf.sdk.core-visit-part-note-window.v1", "Fixed and silent per-track Visit Parts, resolved defaults and saved Comp selection. Open or unresolved realization and Clip Choices excluded."),
     claim("core-song-metadata-to-lite", "lite", "convert", "OSTF", ["5.4.0"],

@@ -272,6 +272,18 @@ Los diagnósticos distinguen argumentos o campos no válidos, referencias ausent
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-core-source-ticks-to-sample-frames"></a>
+
+## Convertir Source Ticks guardados en fotogramas
+
+`readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
+
+Pasa bytes de Core 5.4.0 o 6.0.0, Source Ticks en orden no decreciente, una frecuencia de 1 a 768000 Hz, un límite de bytes y un límite de trabajo. El tempo empieza en el tick cero. El SDK integra los tramos usando los BPM decimales tal como están escritos en JSON. Devuelve el Source Tick, la fracción exacta reducida como cadenas decimales y el fotograma entero más cercano, hacia el par en los empates. Conserva el orden de los ticks repetidos.
+
+Los argumentos y los tempos inválidos tienen diagnósticos distintos. Si se supera el límite de trabajo, precisión o entero seguro, devuelve `SDK.RESOURCE_LIMIT` sin resultados parciales.
+
+[JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## Leer la consonante que precede a una nota
 

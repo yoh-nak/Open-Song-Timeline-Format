@@ -414,6 +414,8 @@ __all__ += ["DraftCoreVelocityOutput", "DraftVelocityChange", "parse_draft_veloc
 
 from ._lite_note_window import LiteWindowNote, read_lite_note_window
 from ._validation import CoreWindowNote, read_core_note_window, CoreVisitNote, read_core_visit_note_window
+from ._package import CoreSourceFramePosition, read_core_source_frame_positions
+__all__ += ["CoreSourceFramePosition", "read_core_source_frame_positions"]
 from ._validation import CoreLyricWindow, CoreWindowAlignment, read_core_lyric_window
 from ._conversion import migrate_core_with_supplied_resources
 from ._validation import inspect_supplied_core_resource, CoreWindowMidiEvent, read_core_midi_event_window, CoreWindowPhoneme, read_core_phoneme_window

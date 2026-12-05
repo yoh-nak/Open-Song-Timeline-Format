@@ -3273,4 +3273,4 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 El ejemplo cubre una sola nota sostenida y sus eventos asignados. El estado del receptor MIDI y la reproducción completa corresponden al host. [Ejemplo Core](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Código Python](../../../../../examples/sdk/preview-pitch-bend.py)
 
-El ejemplo JavaScript utiliza BPM enteros y redondea los puntos a medio fotograma hacia el par. En la muestra, los valores de evento y el WAV coinciden con Python. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los empates hacia el par. Los eventos y el WAV de la muestra coinciden. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

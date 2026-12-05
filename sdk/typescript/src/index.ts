@@ -150,6 +150,7 @@ export { migrateCoreWithSuppliedResources, migrateDraftCoreToCandidate, migrateD
 export { inspectEditionOstfp, inspectNativeOstfpCandidate, replaceCandidateScoreTitle, setCandidateScoreSubtitle } from "./package.js";
 export { validateCoreInterchange, validateCoreResourceStructure } from "./validation.js";
 export { validateOstfp, validateOstfpCoreResourceStructure, validateOstfpManifestAssetStructure, validateOstfpManifestStructure, validateOstfpResourceStructure } from "./package.js";
+export { readCoreSourceFramePositions, type CoreSourceFramePosition } from "./package.js";
 export { extractOstfpInterchangeOriginal } from "./package.js";
 export { authorMigratedGenerationContext, authorMigratedGenerationRequest, extractOstfpMigrationEvidence, inspectMigratedGenerationLineage, planOstfpGenerationReissue } from "./conversion.js";
 export { appendCandidateHistorySnapshot, authorMigratedReproducibilitySubject, restoreCandidateHistorySnapshot, restoreCandidateMigrationSource, restoreDraftHistorySnapshot, restoreDraftMigrationSource } from "./conversion.js";

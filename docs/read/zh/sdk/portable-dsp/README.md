@@ -3273,4 +3273,4 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 示例只试听一个确定发声的音符及其关联弯音。MIDI 接收端状态和完整插件播放由宿主处理。 [Core 示例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python 源码](../../../../../examples/sdk/preview-pitch-bend.py)
 
-JavaScript 示例支持整数 BPM，并将恰好半帧的时间舍入到偶数帧。示例中的事件值及渲染的 WAV 均与 Python 一致。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+两个示例都使用 SDK 对原有十进制 BPM 进行积分，半帧时取偶数。示例的事件值和 WAV 完全一致。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

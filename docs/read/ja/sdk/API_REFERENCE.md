@@ -272,6 +272,18 @@ SDKの診断コードで、引数や保存フィールドの不正、参照切�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-core-source-ticks-to-sample-frames"></a>
+
+## スコアのSource Tickからサンプル位置を得る
+
+`readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
+
+Core 5.4.0または6.0.0のバイト列、昇順のSource Tick、1〜768000 Hzのサンプルレート、バイト数と検査回数の上限を渡します。テンポはTick 0から始まります。SDKは元のJSONに書かれた小数BPMから区間ごとに積分します。各結果にはSource Tick、既約分数の分子・分母の10進文字列、最も近いサンプルフレームが入ります。ちょうど半フレームなら偶数側に丸めます。同じTickを複数渡した場合も順序を維持します。
+
+不正な引数と不正なテンポデータには別の診断が返ります。検査回数・演算精度・安全な整数フレームの上限を超えた場合は、途中結果を返さず `SDK.RESOURCE_LIMIT` を報告します。
+
+[JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
+
 <a id="read-the-consonant-before-a-note"></a>
 ## ノートより先に始まる子音を読む
 

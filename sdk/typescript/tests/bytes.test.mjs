@@ -89,6 +89,26 @@ test("candidate Source and Performance Tick durations use their own clocks and e
   assert.throws(() => compare(0, 129, "1", dense), errorCode("SDK.RESOURCE_LIMIT"));
 });
 
+test("Core source frames use original decimal tempo and round ties to even", async () => {
+  const source = await readFile(new URL("../../../examples/sdk/decimal-clocks.candidate.ostf", import.meta.url));
+  const decimal = Buffer.from(source.toString().replace("62.5", "62.500000000000001"));
+  const read = sdk.readCoreSourceFramePositions;
+  assert.deepEqual(read(decimal, [0, 480, 960], 48000, 65536, 10), [
+    {sourceTick: 0, numerator: "0", denominator: "1", sampleFrame: 0},
+    {sourceTick: 480, numerator: "1440000000000000000000", denominator: "62500000000000001", sampleFrame: 23040},
+    {sourceTick: 960, numerator: "2880000000000000000000", denominator: "62500000000000001", sampleFrame: 46080},
+  ]);
+  const tied = Buffer.from(source.toString().replace("62.5", "160"));
+  assert.deepEqual(read(tied, [2, 6, 6], 48000, 65536, 10).map(position => position.sampleFrame), [38, 112, 112]);
+  const baseline = await readFile(new URL("../../../reference/ostf-5.4.0/examples/02-expanded-song.ostf", import.meta.url));
+  assert.equal(read(baseline, [0], 48000, 65536, 100)[0].sampleFrame, 0);
+  assert.throws(() => read(decimal, [2,1], 48000, 65536, 10), errorCode("SDK.INVALID_ARGUMENT"));
+  assert.throws(() => read(decimal, [960], 48000, 65536, 2), errorCode("SDK.RESOURCE_LIMIT"));
+  assert.throws(() => read(decimal, [Number.MAX_SAFE_INTEGER], 48000, 65536, 10), errorCode("SDK.RESOURCE_LIMIT"));
+  const missing = Buffer.from(source.toString().replace('"at": 0, "bpm"', '"at": 1, "bpm"'));
+  assert.throws(() => read(missing, [0], 48000, 65536, 10), errorCode("SDK.INVALID_STRUCTURE"));
+});
+
 test("candidate Source Frame duration uses the bound production audio clock", async () => {
   const vector = JSON.parse(await readFile(new URL("../../fixtures/source-frame-limits.json", import.meta.url)));
   const source = await readFile(new URL("../../../reference/ostf-5.4.0/examples/" + vector.source, import.meta.url));

@@ -2,13 +2,11 @@
 """Make a standalone sine audition from one held Score note and its Pitch Bend points."""
 
 from argparse import ArgumentParser
-from decimal import Decimal
 import json
 import math
 from pathlib import Path
 
-from ostf_sdk import SdkError, read_core_midi_event_window, read_core_note_window
-from portable_dsp_preview_clock import source_frame_clock
+from ostf_sdk import SdkError, read_core_midi_event_window, read_core_note_window, read_core_source_frame_positions
 
 
 SAMPLE_RATE = 48000
@@ -28,9 +26,12 @@ def make_program(core, *, track_id, clip_id, bend_range):
         raise ValueError("Select a clip with one deterministic pitched note.")
     note = notes[0]
     messages = read_core_midi_event_window(core, track_id, clip_id, 0, SOURCE_END, INPUT_LIMIT, CHECK_LIMIT)
-    score = json.loads(core, parse_float=Decimal)
-    frame_at = source_frame_clock(score["timeline"]["tempoChanges"], score["ppq"], SAMPLE_RATE)
-    on_frame, off_frame = (round(frame_at(tick)) for tick in (note.start_tick, note.end_tick))
+    if any(message.type != "pitchBend" or message.target_note_id != note.id
+           or not note.start_tick <= message.start_tick < note.end_tick for message in messages):
+        raise ValueError("Every control must be a Pitch Bend point targeting the held note inside its gate.")
+    ticks = [note.start_tick, *(message.start_tick for message in messages), note.end_tick]
+    positions = read_core_source_frame_positions(core, ticks, SAMPLE_RATE, INPUT_LIMIT, CHECK_LIMIT)
+    on_frame, off_frame = positions[0].sample_frame, positions[-1].sample_frame
     if off_frame <= on_frame:
         raise ValueError("The selected note needs at least one sample frame.")
     if off_frame > MAX_WAV_FRAMES - RELEASE_FRAMES:
@@ -39,11 +40,8 @@ def make_program(core, *, track_id, clip_id, bend_range):
     velocity = 127 if note.velocity is None else note.velocity
     events = [{"frame": on_frame, "kind": "note-on", "noteId": 1, "frequencyHz": base_hz,
                "linearGain": .25 * velocity / 127}]
-    for message in messages:
-        if (message.type != "pitchBend" or message.target_note_id != note.id
-                or not note.start_tick <= message.start_tick < note.end_tick):
-            raise ValueError("Every control must be a Pitch Bend point targeting the held note inside its gate.")
-        frame = round(frame_at(message.start_tick))
+    for message, position in zip(messages, positions[1:-1], strict=True):
+        frame = position.sample_frame
         if frame >= off_frame:
             raise ValueError("The Pitch Bend point rounds to the note-off frame.")
         offset = message.value14 - 8192

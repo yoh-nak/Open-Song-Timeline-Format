@@ -62,6 +62,32 @@ VECTORS = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "byte-c
 
 
 class ByteContractTests(unittest.TestCase):
+    def test_core_source_frames_keep_decimal_tempo_and_round_ties_to_even(self):
+        root = Path(__file__).resolve().parents[3]
+        source = (root / "examples/sdk/decimal-clocks.candidate.ostf").read_bytes()
+        decimal = source.replace(b"62.5", b"62.500000000000001")
+        read = ostf_sdk.read_core_source_frame_positions
+        position = ostf_sdk.CoreSourceFramePosition
+        self.assertEqual(read(decimal, [0, 480, 960], 48000, 65536, 10), (
+            position(0, "0", "1", 0),
+            position(480, "1440000000000000000000", "62500000000000001", 23040),
+            position(960, "2880000000000000000000", "62500000000000001", 46080),
+        ))
+        tied = source.replace(b"62.5", b"160")
+        self.assertEqual([point.sample_frame for point in read(tied, [2, 6, 6], 48000, 65536, 10)], [38, 112, 112])
+        baseline = (root / "reference/ostf-5.4.0/examples/02-expanded-song.ostf").read_bytes()
+        self.assertEqual(read(baseline, [0], 48000, 65536, 100)[0].sample_frame, 0)
+        missing = source.replace(b'"at": 0, "bpm"', b'"at": 1, "bpm"')
+        for data, ticks, max_checks, code in (
+            (decimal, [2, 1], 10, "SDK.INVALID_ARGUMENT"),
+            (decimal, [960], 2, "SDK.RESOURCE_LIMIT"),
+            (decimal, [(1 << 53) - 1], 10, "SDK.RESOURCE_LIMIT"),
+            (missing, [0], 10, "SDK.INVALID_STRUCTURE"),
+        ):
+            with self.subTest(ticks=ticks, max_checks=max_checks), self.assertRaises(SdkError) as context:
+                read(data, ticks, 48000, 65536, max_checks)
+            self.assertEqual(context.exception.diagnostic.code, code)
+
     def test_package_score_creates_a_fresh_project_with_exact_score_bytes(self):
         root = Path(__file__).resolve().parents[3]
         limits = ostf_sdk.OstfpLimits(max_archive_bytes=200000, max_expanded_bytes=200000, max_members=3)

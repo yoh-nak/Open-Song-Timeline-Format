@@ -1591,22 +1591,12 @@ def _source_tempos(
     return points
 
 
-def _native_phase(
-    frame: int, count: int, asset: dict[str, object] | None, ppq: int,
-    tempos: list[tuple[int, Fraction]] | None, origin: int, start: int, end: int, spend: Callable[[], None],
-) -> OstfpNativePhase:
-    rate = None if asset is None else asset.get("sampleRateHz")
-    if asset is None or asset.get("purpose") != "audioSource" or not isinstance(rate, float) or not _integer_in(rate, 1, 768000):
-        return OstfpNativePhase(frame, count, "missing-sample-rate")
-    if tempos is None:
-        return OstfpNativePhase(frame, count, "invalid-tempo-map")
-    index = bisect_right(tempos, origin, key=lambda point: point[0]) - 1
-    if index < 0:
-        return OstfpNativePhase(frame, count, "missing-tempo")
-    points = tempos
-    tick = origin
-    position = Fraction(frame)
-    factor = 60 * int(rate)
+def _integrate_sample_frames(
+    points: Sequence[tuple[int, Fraction]], ppq: int, rate: int, index: int, tick: int, source_frame: int,
+    spend: Callable[[], None],
+) -> Callable[[int], Fraction | None]:
+    position = Fraction(source_frame)
+    factor = 60 * rate
 
     def integrate(target: int) -> Fraction | None:
         nonlocal index, tick, position
@@ -1622,6 +1612,72 @@ def _native_phase(
                 index += 1
         return position
 
+    return integrate
+
+
+@dataclass(frozen=True, slots=True)
+class CoreSourceFramePosition:
+    """One Source Tick, reduced exact frame fraction and nearest-even index."""
+
+    source_tick: int
+    numerator: str
+    denominator: str
+    sample_frame: int
+
+
+def read_core_source_frame_positions(
+    source: bytes | bytearray, source_ticks: Sequence[int], sample_rate_hz: int, max_input_bytes: int, max_checks: int,
+) -> tuple[CoreSourceFramePosition, ...]:
+    """Map ordered Source Ticks to exact frames and nearest-even sample indices."""
+    if (not isinstance(source_ticks, Sequence) or isinstance(source_ticks, (str, bytes, bytearray))
+            or type(sample_rate_hz) is not int or not 1 <= sample_rate_hz <= 768000
+            or type(max_checks) is not int or not 0 <= max_checks <= MAX_SAFE_INTEGER):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected Source Ticks, a supported sample rate and a check limit.")
+    checks = 0
+
+    def spend() -> None:
+        nonlocal checks
+        if checks >= max_checks:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Core source frame check limit exceeded.")
+        checks += 1
+
+    original = ByteSequence.capture(source, max_input_bytes)
+    inspection = _inspect_edition_core(original)
+    score = _record(parse_json(original.copy_bytes()))
+    tempos = _source_tempos(score, spend, source=original)
+    if not tempos or tempos[0][0] != 0:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.")
+    integrate = _integrate_sample_frames(tempos, inspection.ppq, sample_rate_hz, 0, 0, 0, spend)
+    previous = 0
+    positions = []
+    for tick in source_ticks:
+        spend()
+        if type(tick) is not int or not previous <= tick <= MAX_SAFE_INTEGER:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nondecreasing safe Source Ticks.")
+        previous = tick
+        position = integrate(tick)
+        if position is None:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Core source frame precision limit exceeded.")
+        frame = round(position)
+        if frame > MAX_SAFE_INTEGER:
+            raise SdkError("SDK.RESOURCE_LIMIT", "Rounded source frame exceeds the supported integer range.")
+        positions.append(CoreSourceFramePosition(tick, str(position.numerator), str(position.denominator), frame))
+    return tuple(positions)
+
+
+def _native_phase(
+    frame: int, count: int, asset: dict[str, object] | None, ppq: int,
+    tempos: list[tuple[int, Fraction]] | None, origin: int, start: int, end: int, spend: Callable[[], None],
+) -> OstfpNativePhase:
+    rate = None if asset is None else asset.get("sampleRateHz")
+    if asset is None or asset.get("purpose") != "audioSource" or not isinstance(rate, float) or not _integer_in(rate, 1, 768000):
+        return OstfpNativePhase(frame, count, "missing-sample-rate")
+    if tempos is None:
+        return OstfpNativePhase(frame, count, "invalid-tempo-map")
+    index = bisect_right(tempos, origin, key=lambda point: point[0]) - 1
+    if index < 0:
+        return OstfpNativePhase(frame, count, "missing-tempo")
+    integrate = _integrate_sample_frames(tempos, ppq, int(rate), index, origin, frame, spend)
     entry = integrate(start)
     exit_position = integrate(end) if entry is not None else None
     if entry is None or exit_position is None:

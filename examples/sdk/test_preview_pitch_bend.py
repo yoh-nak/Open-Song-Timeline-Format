@@ -72,19 +72,19 @@ class PitchBendAuditionTests(unittest.TestCase):
                 if source == tied_source:
                     self.assertEqual(js["events"][1]["frame"], 18112)
 
-    def test_javascript_reports_unsupported_fractional_tempo(self):
+    def test_both_sdks_audition_fractional_tempo(self):
         score = json.loads(SCORE.read_bytes())
         score["timeline"]["tempoChanges"][0]["bpm"] = 120.5
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "fractional-tempo.ostf"
-            output = root / "not-created.json"
+            output = root / "program.json"
             source.write_text(json.dumps(score), encoding="utf-8")
-            result = subprocess.run(["node", JS_SCRIPT, source, output, "--bend-range", "2"],
-                                    capture_output=True, timeout=12)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"whole BPM", result.stderr)
-            self.assertFalse(output.exists())
+            subprocess.run(["node", JS_SCRIPT, source, output, "--bend-range", "2"],
+                           check=True, capture_output=True, timeout=12)
+            program = json.loads(output.read_bytes())
+            self.assertEqual(program, self.make_program(source.read_bytes()))
+            self.assertEqual(program["events"][1]["frame"], 23900)
 
 
 if __name__ == "__main__":
