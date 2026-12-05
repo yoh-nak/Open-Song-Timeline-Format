@@ -8992,5 +8992,53 @@
     "ja": "同じコマンドは準備済みの2つの保存プロセスを同時に開始します。操作ID、基準改訂、候補OSTFPが同じ場合、書き込みは1回で、両プロセスに同じ保存改訂が返ります。次に各実行環境から同じIDで別の有効なOSTFPを送り、`SDK.IDEMPOTENCY_CONFLICT` が返ることと、先に保存されたバイト列と確定記録が維持されることを照合します。",
     "es": "El mismo comando inicia a la vez dos procesos de guardado preparados. Con el mismo ID de operación, revisión base y OSTFP propuesto, una sola escritura devuelve a ambos la misma revisión guardada. Luego envía otros bytes válidos de OSTFP con ese ID desde cada entorno y verifica `SDK.IDEMPOTENCY_CONFLICT`, los bytes guardados exactos y el recibo original.",
     "zh": "同一命令同时放行两个已准备好的保存进程。如果操作 ID、基础修订和候选 OSTFP 完全相同，只需写入一次，两个进程都会收到同一个已保存修订。然后从两种运行时使用该 ID 发送另一份有效 OSTFP，验证返回 `SDK.IDEMPOTENCY_CONFLICT`，并且已保存的字节与原回执保持不变。"
+  },
+  "Add `--adapter-arg VALUE` for each argument that must precede the three test paths. Read `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` and `native` from the case JSON. The two paths in `native` identify the supplied loader and module. Use the module in the DAW's own transport to verify integration. The loader is available for comparison.": {
+    "en": "Add `--adapter-arg VALUE` for each argument that must precede the three test paths. Read `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` and `native` from the case JSON. The two paths in `native` identify the supplied loader and module. Use the module in the DAW's own transport to verify integration. The loader is available for comparison.",
+    "ja": "3つの試験用パスより前にアダプターの引数を渡すには、値ごとに `--adapter-arg VALUE` を指定します。ケースのJSONから `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode`、`native` を読みます。`native` の2つのパスは支給されたローダーとモジュールを指します。DAWへの組み込みを検証するには、DAW自身の経路でそのモジュールを使います。ローダーは比較用です。",
+    "es": "Añade `--adapter-arg VALUE` para cada argumento que deba ir antes de las tres rutas de prueba. Lee `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` y `native` del JSON del caso. Las dos rutas de `native` identifican el cargador y el módulo suministrados. Para verificar la integración, usa el módulo a través del transporte del DAW. El cargador está disponible para comparar.",
+    "zh": "每个需要放在三个测试路径之前的参数，均通过 `--adapter-arg VALUE` 传入。在用例 JSON 中读取 `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode` 和 `native`。`native` 中的两条路径对应提供的加载器与模块。验证集成时，通过 DAW 自己的传输路径使用此模块。加载器用于对照。"
+  },
+  "| Case | Action and expected observation |": {
+    "en": "| Case | Action and expected observation |",
+    "ja": "| ケース | 操作と期待される結果 |",
+    "es": "| Caso | Acción y resultado esperado |",
+    "zh": "| 用例 | 操作与预期观测 |"
+  },
+  "| `commit` | Confirm the proposal, use the DAW's Save and reopen, then invoke one Undo. Return `committed-and-undone`. |": {
+    "en": "| `commit` | Confirm the proposal, use the DAW's Save and reopen, then invoke one Undo. Return `committed-and-undone`. |",
+    "ja": "| `commit` | 提案を確定してDAWで保存し、開き直してからUndoを1回実行します。`committed-and-undone` を返します。 |",
+    "es": "| `commit` | Confirma la propuesta, guarda y vuelve a abrir en el DAW, y ejecuta Undo una vez. Devuelve `committed-and-undone`. |",
+    "zh": "| `commit` | 确认提案，在 DAW 中保存并重新打开，再执行一次 Undo。返回 `committed-and-undone`。 |"
+  },
+  "| `stale` | Publish the valid competing project at `concurrent` after preparing the candidate. Reject the original candidate and return `stale`. |": {
+    "en": "| `stale` | Publish the valid competing project at `concurrent` after preparing the candidate. Reject the original candidate and return `stale`. |",
+    "ja": "| `stale` | 候補を準備した後、`concurrent` にある有効な競合プロジェクトを反映します。古い候補を拒否し、`stale` を返します。 |",
+    "es": "| `stale` | Después de preparar el candidato, publica el proyecto competidor válido de `concurrent`. Rechaza el candidato anterior y devuelve `stale`. |",
+    "zh": "| `stale` | 候选变更准备完成后，发布 `concurrent` 中的有效竞争工程。拒绝原候选变更并返回 `stale`。 |"
+  },
+  "| `undo-conflict` | Save and reopen the tool edit, publish the competing project from `concurrentUndo`, then try Undo. Keep the newer project and return `undo-stale`. |": {
+    "en": "| `undo-conflict` | Save and reopen the tool edit, publish the competing project from `concurrentUndo`, then try Undo. Keep the newer project and return `undo-stale`. |",
+    "ja": "| `undo-conflict` | Toolの編集を保存して開き直し、`concurrentUndo` の競合プロジェクトを反映してからUndoを試します。新しいプロジェクトを保ち、`undo-stale` を返します。 |",
+    "es": "| `undo-conflict` | Guarda y vuelve a abrir la edición del Tool, publica el proyecto competidor de `concurrentUndo` e intenta Undo. Conserva el proyecto más reciente y devuelve `undo-stale`. |",
+    "zh": "| `undo-conflict` | 保存并重新打开 Tool 编辑，发布 `concurrentUndo` 中的竞争工程，再尝试 Undo。保留较新的工程，返回 `undo-stale`。 |"
+  },
+  "| `decline` | Use the supplied selection and record the request. The module declines the proposal. Return `declined`. |": {
+    "en": "| `decline` | Use the supplied selection and record the request. The module declines the proposal. Return `declined`. |",
+    "ja": "| `decline` | 渡された選択を使い、要求を記録します。モジュールが提案を辞退したら `declined` を返します。 |",
+    "es": "| `decline` | Usa la selección suministrada y registra la solicitud. El módulo declina la propuesta. Devuelve `declined`. |",
+    "zh": "| `decline` | 使用提供的选区并记录请求。模块拒绝提出方案，返回 `declined`。 |"
+  },
+  "| `unavailable` | Omit the required host capability and verify that the tool operation is not offered as applicable. Return `unavailable` without contacting the proposal interface. |": {
+    "en": "| `unavailable` | Omit the required host capability and verify that the tool operation is not offered as applicable. Return `unavailable` without contacting the proposal interface. |",
+    "ja": "| `unavailable` | 必須のホスト機能を省き、操作が適用可能として提示されないことを確認します。提案インターフェースを呼び出さずに `unavailable` を返します。 |",
+    "es": "| `unavailable` | Omite la capacidad requerida del host y comprueba que la operación no se ofrezca como aplicable. Devuelve `unavailable` sin invocar la interfaz de propuestas. |",
+    "zh": "| `unavailable` | 省略所需宿主功能，验证不再提供该操作。直接返回 `unavailable`，无需调用提案接口。 |"
+  },
+  "Write the actual request to `request.json` when sent and the received proposal to `proposal.json` when available. For the two cases that save an edit, write the real saved project as `saved.ostf` or `saved.ostfp` and extract the Score after reopen as `reopened.ostf`. Export the final project state back to the working file. The checker compares musical content, package bindings and unrelated members. It accepts a different unique ID for the second stroke of a split.": {
+    "en": "Write the actual request to `request.json` when sent and the received proposal to `proposal.json` when available. For the two cases that save an edit, write the real saved project as `saved.ostf` or `saved.ostfp` and extract the Score after reopen as `reopened.ostf`. Export the final project state back to the working file. The checker compares musical content, package bindings and unrelated members. It accepts a different unique ID for the second stroke of a split.",
+    "ja": "実際に要求を送った場合は `request.json`、提案を受け取った場合は `proposal.json` に記録します。編集を保存する2ケースでは、実際に保存されたプロジェクトを `saved.ostf` または `saved.ostfp` として出力し、開き直した後に取り出したスコアを `reopened.ostf` に保存します。最後のプロジェクト状態を作業ファイルに書き出します。検証器は楽曲データ、パッケージ内の束縛、対象外のメンバーを照合します。分割でできた2音目は、一意であれば別のIDを使えます。",
+    "es": "Guarda la solicitud real en `request.json` si se envió y la propuesta recibida en `proposal.json` cuando exista. En los dos casos que guardan una edición, exporta el proyecto realmente guardado como `saved.ostf` o `saved.ostfp` y extrae el Score tras reabrirlo como `reopened.ostf`. Exporta el estado final al archivo de trabajo. El verificador compara el contenido musical, los vínculos del paquete y los miembros ajenos al cambio. Acepta otro ID único para la segunda nota resultante de una división.",
+    "zh": "如果实际发送了请求，将其写入 `request.json`；如果收到提案，将其写入 `proposal.json`。在需要保存编辑的两个用例中，将实际保存的工程导出为 `saved.ostf` 或 `saved.ostfp`，重新打开后提取 Score 并写入 `reopened.ostf`。把最终工程状态导出到工作文件。检查程序会比对音乐内容、包绑定以及未涉及的成员。拆分后的第二个音符可以使用另一个唯一 ID。"
   }
 }

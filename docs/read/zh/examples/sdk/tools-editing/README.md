@@ -736,33 +736,47 @@ Windows VST3 重放使用读取端重新打开后记录的音符视图与仅音�
 对于新的检查点，使用共享操作 ID 让两个进程同时提交不同 OSTFP。只有一次保存成功。已存 ZIP 与回执均对应胜出的请求，使用落败的包字节查询回执会被拒绝。
 
 <a id="run-a-third-party-host-adapter"></a>
-## 运行第三方主机适配器
+## 验证第三方 DAW 的适配器
 
-使用上面的 Windows 构建。执行一个命令,在任何适配器选项后接收准确的三个跟踪论点:工作项目文件,JSON案例和输出目录。每个案例的目录都是新的。只在提供的项目上进行操作。
+使用上面的 Windows 构建。实现一个命令，在适配器选项之后依次接收三个末尾参数：工作工程文件、用例 JSON 和输出目录。每个用例都会使用新目录，只操作提供的工程。
 
 ```powershell
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
 ```
 
-添加 `--adapter-arg VALUE` 每個論點都必須先於三個測試路徑。阅读 `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` 和 `native` 关于JSON的案例两条道路在 `native` 查找所提供的充电器和模块。在 DAW 自己的运输中使用模块来验证整合。加载器可用于比较。
+每个需要放在三个测试路径之前的参数，均通过 `--adapter-arg VALUE` 传入。在用例 JSON 中读取 `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode` 和 `native`。`native` 中的两条路径对应提供的加载器与模块。验证集成时，通过 DAW 自己的传输路径使用此模块。加载器用于对照。
 
-| Case | 行动和预期观察 |
+| 用例 | 操作与预期观测 |
 |---|---|
-| `commit` | 确认提议,使用 DAW 的保存和重新打开,然后召唤一个 Undo。回归 `committed-and-undone`. |
-| `stale` | 发布有效的竞赛项目 `concurrent` 准备候选人后。拒绝原始候选人和返回 `stale`. |
-| `undo-conflict` | 保存和重新打开工具编辑,发布竞争项目从 `concurrentUndo`然后尝试一下。保持更新的项目和返回 `undo-stale`. |
-| `decline` | 使用所提供的选择,并记录请求。该模块拒绝了该提案。回归 `declined`. |
-| `unavailable` | 忽略所需的托管能力,并确保工具操作不如适用提供。回归 `unavailable` 没有联系提案界面。 |
+| `commit` | 确认提案，在 DAW 中保存并重新打开，再执行一次 Undo。返回 `committed-and-undone`。 |
+| `stale` | 候选变更准备完成后，发布 `concurrent` 中的有效竞争工程。拒绝原候选变更并返回 `stale`。 |
+| `undo-conflict` | 保存并重新打开 Tool 编辑，发布 `concurrentUndo` 中的竞争工程，再尝试 Undo。保留较新的工程，返回 `undo-stale`。 |
+| `decline` | 使用提供的选区并记录请求。模块拒绝提出方案，返回 `declined`。 |
+| `unavailable` | 省略所需宿主功能，验证不再提供该操作。直接返回 `unavailable`，无需调用提案接口。 |
 
-写下实际请求 `request.json` 当发送和收到的提议时 `proposal.json` 当可用时。对于保存编辑的两个案例,请写下真正保存的项目为 `saved.ostf` 或 `saved.ostfp` 再开门后,再开门后再开门。 `reopened.ostf`是的将最终项目状态返回工作文件。检查器将音乐内容、包装链接和与不相关的会员进行比较。它接受了分裂的第二次冲击的不同独特ID。
+如果实际发送了请求，将其写入 `request.json`；如果收到提案，将其写入 `proposal.json`。在需要保存编辑的两个用例中，将实际保存的工程导出为 `saved.ostf` 或 `saved.ostfp`，重新打开后提取 Score 并写入 `reopened.ostf`。把最终工程状态导出到工作文件。检查程序会比对音乐内容、包绑定以及未涉及的成员。拆分后的第二个音符可以使用另一个唯一 ID。
 
-将一个 JSON 对象打印到默认输出,并将观察到的结果和工具编辑输入的数量在主机 Undo 插槽上,在尝试之前,尝试后和 Undo 之后。仅计算测试项目的工具交易。一个成功的承诺,由 Undo 跟随,有这种形状。
+向标准输出写入一个 JSON 对象，包含观测结果以及尝试编辑之前、尝试之后和 Undo 之后的宿主 Undo 栈条目数。只计算受测工程中的 Tool 事务。编辑提交后成功 Undo 的输出如下。
 
 ```json
 {"status":"committed-and-undone","undoDepth":[0,1,0]}
 ```
 
-检查员只在每个案例经过后写下证据报告。该报告识别了 SHA-256 的检查器、适配器可执行和 VST3 二进制,并记录了提供的托管结构、输入和观察结果。这是一个集成烟草测试。保留 DAW 侧记录,以便独立索赔。
+只有在全部用例通过后，检查程序才写出报告。报告用 SHA-256 标识检查程序、适配器可执行文件和 VST3 二进制文件，同时记录宿主构建、输入及观测结果。要证明在独立 DAW 中的集成，需要保留 DAW 自身的运行记录。
+
+<a id="check-the-adapter-command-with-the-reference-host"></a>
+### 使用参考宿主检查适配器命令
+
+使用 Node.js 参考宿主检查适配器的调用方式和报告输出。此项测试使用测试模块，报告记录参考宿主构建。每次运行使用新的报告文件名。
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
+python examples/sdk/tools-editing/check.py `
+  --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
+  --evidence artifacts/daw-tools-reference-evidence.json
+```
 
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync

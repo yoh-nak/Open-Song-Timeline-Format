@@ -736,33 +736,47 @@ El mismo comando inicia a la vez dos procesos de guardado preparados. Con el mis
 Con un punto de guardado nuevo y un ID de operación común, el comando inicia los dos procesos con OSTFP distintos. Solo uno guarda con éxito. El ZIP y el recibo almacenados corresponden a la petición ganadora. Se rechaza la consulta del recibo con los bytes de la petición que perdió.
 
 <a id="run-a-third-party-host-adapter"></a>
-## Descargar un adaptador de host de terceros
+## Probar el adaptador de un DAW externo
 
-Utilice el Windows construido arriba. Implementar un comando que recibe exactamente tres argumentos de seguimiento después de cualquier opción de adaptador: el archivo de proyecto de trabajo, el caso JSON, y un directorio de salida. El directorio es nuevo para cada caso. Sólo en los proyectos suministrados.
+Usa la compilación de Windows descrita arriba. Implementa un comando que reciba exactamente tres argumentos finales después de las opciones del adaptador: el archivo de proyecto de trabajo, el JSON del caso y un directorio de salida. Cada caso recibe un directorio nuevo. Trabaja solo con los proyectos entregados.
 
 ```powershell
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
 ```
 
-Añadir `--adapter-arg VALUE` Para cada argumento que debe preceder los tres caminos de prueba. Leer `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` y `native` En el caso JSON. Los dos caminos en `native` Identificar el cargador y el módulo suministrados. Utilice el módulo en el transporte propio de DAW para verificar la integración. El cargador está disponible para la comparación.
+Añade `--adapter-arg VALUE` para cada argumento que deba ir antes de las tres rutas de prueba. Lee `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` y `native` del JSON del caso. Las dos rutas de `native` identifican el cargador y el módulo suministrados. Para verificar la integración, usa el módulo a través del transporte del DAW. El cargador está disponible para comparar.
 
-| Case | Acción y observación esperada |
+| Caso | Acción y resultado esperado |
 |---|---|
-| `commit` | Confirmar la propuesta, usar el Save y reabre de DAW, luego invocar un Undo. regreso `committed-and-undone`. |
-| `stale` | Publicar el proyecto competitivo en `concurrent` Después de preparar al candidato. Rejee el candidato original y regresa `stale`. |
-| `undo-conflict` | Salva y reabre la herramienta edit, publica el proyecto competitivo de `concurrentUndo`Entonces intenta y no. Mantener el nuevo proyecto y regresar `undo-stale`. |
-| `decline` | Utilice la selección proporcionada y graba la solicitud. El módulo rechaza la propuesta. regreso `declined`. |
-| `unavailable` | Omite la capacidad de alojamiento requerida y verifique que el funcionamiento de la herramienta no se ofrece como aplicable. regreso `unavailable` sin contactar con la interfaz de la propuesta. |
+| `commit` | Confirma la propuesta, guarda y vuelve a abrir en el DAW, y ejecuta Undo una vez. Devuelve `committed-and-undone`. |
+| `stale` | Después de preparar el candidato, publica el proyecto competidor válido de `concurrent`. Rechaza el candidato anterior y devuelve `stale`. |
+| `undo-conflict` | Guarda y vuelve a abrir la edición del Tool, publica el proyecto competidor de `concurrentUndo` e intenta Undo. Conserva el proyecto más reciente y devuelve `undo-stale`. |
+| `decline` | Usa la selección suministrada y registra la solicitud. El módulo declina la propuesta. Devuelve `declined`. |
+| `unavailable` | Omite la capacidad requerida del host y comprueba que la operación no se ofrezca como aplicable. Devuelve `unavailable` sin invocar la interfaz de propuestas. |
 
-Escribe la solicitud real para `request.json` cuando se envían y la propuesta recibida a `proposal.json` Cuando está disponible. Para los dos casos que salvan un edit, escriba el proyecto real salvado como `saved.ostf` o `saved.ostfp` y extraer el puntuación después de reabrir como `reopened.ostf`. Exportar el estado del proyecto final de vuelta al archivo de trabajo. El checker compara el contenido musical, los enlaces de paquetes y los miembros no relacionados. Se acepta un ID diferente único para el segundo golpe de una división.
+Guarda la solicitud real en `request.json` si se envió y la propuesta recibida en `proposal.json` cuando exista. En los dos casos que guardan una edición, exporta el proyecto realmente guardado como `saved.ostf` o `saved.ostfp` y extrae el Score tras reabrirlo como `reopened.ostf`. Exporta el estado final al archivo de trabajo. El verificador compara el contenido musical, los vínculos del paquete y los miembros ajenos al cambio. Acepta otro ID único para la segunda nota resultante de una división.
 
-Imprimir uno de los objetos JSON a la salida estándar con el resultado observado y el número de las entradas de la herramienta de edición en la barra de host Undo antes del intento, después del intento y después de Undo. Cuenta sólo las transacciones de herramientas para el proyecto probado. Un compromiso exitoso seguido por Undo tiene esta forma.
+Escribe en la salida estándar un objeto JSON con el resultado observado y el número de entradas en el historial de Undo del host antes del intento, después del intento y después de Undo. Cuenta solo las transacciones del Tool en el proyecto probado. Una confirmación seguida de un Undo correctos tiene el siguiente formato.
 
 ```json
 {"status":"committed-and-undone","undoDepth":[0,1,0]}
 ```
 
-El checker escribe el informe de evidencia sólo después de que cada caso pase. El informe identifica el checker, adaptador ejecutable y VST3 binario por SHA-256 y registra la construcción de host suministrado, las entradas y los resultados observados. Es una prueba de fumaje de integración. Conservar los registros de la parte DAW para una reclamación independiente.
+El verificador solo escribe el informe si todos los casos pasan. Identifica por SHA-256 el verificador, el ejecutable del adaptador y el binario VST3, y registra la compilación del host, las entradas y los resultados observados. Conserva los registros del DAW para acreditar la integración con un host independiente.
+
+<a id="check-the-adapter-command-with-the-reference-host"></a>
+### Comprobar el comando del adaptador con el host de referencia
+
+Usa el host de referencia Node.js para comprobar la invocación del adaptador y la escritura del informe. Esta prueba usa módulos de prueba y registra la compilación del host de referencia. Usa un nombre nuevo para el informe en cada ejecución.
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
+python examples/sdk/tools-editing/check.py `
+  --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
+  --evidence artifacts/daw-tools-reference-evidence.json
+```
 
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW

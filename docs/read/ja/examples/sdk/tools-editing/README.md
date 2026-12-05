@@ -736,33 +736,47 @@ WindowsのVST3再生は、読み取り側が開き直した後に記録したノ
 新しいチェックポイントでは、同じ操作IDを付けた異なるOSTFPで2つのプロセスを同時に開始します。成功する保存は1件だけです。保存されたZIPと確定記録は成功した要求に対応し、負けた方のバイト列で確定記録を照会しても拒否されます。
 
 <a id="run-a-third-party-host-adapter"></a>
-## 第三者DAWのアダプターで試験する
+## 第三者DAWのアダプターで検証する
 
-上記のWindowsビルドを使います。任意のオプションに続けて、作業プロジェクト、ケースJSON、出力先ディレクトリの3引数を受け取るコマンドを実装します。ケースごとに新しい出力先を使い、渡されたプロジェクトだけを操作します。
+上記のWindowsビルドを使います。アダプターのオプションの後に、作業用プロジェクトファイル、試験ケースのJSON、出力ディレクトリの3引数を受け取るコマンドを実装します。出力先はケースごとに新しいディレクトリです。渡されたプロジェクトだけを操作します。
 
 ```powershell
 python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-tools-evidence.json
 ```
 
-追加 `--adapter-arg VALUE` で3つの試験用パスより前に渡します。ケースJSONから `operation`, `target`, `noteIds`, `startTick`, `endTick`, `mode` そして、 `native` を読み取ります。 `native` の2パスは試験用のローダーとモジュールを指します。DAWへの組み込みを検証するときはDAW自身の搬送経路でモジュールを使います。ローダーは比較用です。
+3つの試験用パスより前にアダプターの引数を渡すには、値ごとに `--adapter-arg VALUE` を指定します。ケースのJSONから `operation`、`target`、`noteIds`、`startTick`、`endTick`、`mode`、`native` を読みます。`native` の2つのパスは支給されたローダーとモジュールを指します。DAWへの組み込みを検証するには、DAW自身の経路でそのモジュールを使います。ローダーは比較用です。
 
-| Case | 操作と確認結果 |
+| ケース | 操作と期待される結果 |
 |---|---|
-| `commit` | 提案を確定し、DAWの保存機能で保存して開き直します。Undoを1回実行し、次の結果を返します。 `committed-and-undone`. |
-| `stale` | 競合する正常なプロジェクトを `concurrent` から、候補を準備した後に反映します。元の候補を拒否し、次の結果を返します。 `stale`. |
-| `undo-conflict` | Toolの編集を保存して開き直し、競合するプロジェクトを `concurrentUndo`から反映してUndoを実行します。新しい状態を保持し、次の結果を返します。 `undo-stale`. |
-| `decline` | 渡された選択で要求を記録します。この選択ではモジュールが提案を辞退します。次の結果を返します。 `declined`. |
-| `unavailable` | 必須ホスト機能を省き、操作が適用可能として提示されないことを確認します。次の結果 `unavailable` を返し、提案インターフェースは呼び出しません。 |
+| `commit` | 提案を確定してDAWで保存し、開き直してからUndoを1回実行します。`committed-and-undone` を返します。 |
+| `stale` | 候補を準備した後、`concurrent` にある有効な競合プロジェクトを反映します。古い候補を拒否し、`stale` を返します。 |
+| `undo-conflict` | Toolの編集を保存して開き直し、`concurrentUndo` の競合プロジェクトを反映してからUndoを試します。新しいプロジェクトを保ち、`undo-stale` を返します。 |
+| `decline` | 渡された選択を使い、要求を記録します。モジュールが提案を辞退したら `declined` を返します。 |
+| `unavailable` | 必須のホスト機能を省き、操作が適用可能として提示されないことを確認します。提案インターフェースを呼び出さずに `unavailable` を返します。 |
 
-実際に送った要求は `request.json` に記録し、提案を受け取った場合は `proposal.json` に記録します。編集を保存する2ケースでは実際に保存されたプロジェクトを `saved.ostf` あるいは `saved.ostfp` に保存し、開き直した後のScoreを `reopened.ostf`とします。最終状態を作業ファイルに書き出します。検証器は楽曲データ、束縛、対象外の内包ファイルを比較します。分割後の2音目には別の一意IDを割り当てられます。
+実際に要求を送った場合は `request.json`、提案を受け取った場合は `proposal.json` に記録します。編集を保存する2ケースでは、実際に保存されたプロジェクトを `saved.ostf` または `saved.ostfp` として出力し、開き直した後に取り出したスコアを `reopened.ostf` に保存します。最後のプロジェクト状態を作業ファイルに書き出します。検証器は楽曲データ、パッケージ内の束縛、対象外のメンバーを照合します。分割でできた2音目は、一意であれば別のIDを使えます。
 
-観測した結果と、編集前・編集の試行後・Undo後の各時点でのTool編集のUndo履歴件数を、標準出力にJSONオブジェクト1件で出します。対象プロジェクトのTool操作だけを数えます。確定後にUndoできた場合の例を示します。
+標準出力に、観測結果とホストのUndo履歴件数を含むJSONオブジェクトを1件出力します。件数は編集を試みる前、試みた後、Undo後の順で、対象プロジェクトのToolによる編集だけを数えます。編集の確定後にUndoが成功した場合は次の形式になります。
 
 ```json
 {"status":"committed-and-undone","undoDepth":[0,1,0]}
 ```
 
-全ケースに合格した場合だけ検証器が結果をJSONに出します。検証器、アダプターの実行ファイル、VST3のSHA-256と、DAWのビルド、入力、観測結果を記録します。これは組み込みを確認する試験です。独立実装の適合を示すときはDAW側の記録も保持します。
+すべてのケースに合格したときだけ、検証器はレポートを書き出します。検証器、アダプターの実行ファイル、VST3バイナリーをSHA-256で識別し、ホストのビルド名、入力、観測結果を記録します。独立DAWでの動作を示すには、DAW側の実行記録も保管します。
+
+<a id="check-the-adapter-command-with-the-reference-host"></a>
+### 参照ホストでアダプターコマンドを確認する
+
+Node.js参照ホストを使って、アダプターの起動と検証レポートの出力を確認します。この試験はフィクスチャーを使い、レポートに参照ホストのビルドを記録します。実行ごとに新しいレポートのファイル名を指定します。
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
+python examples/sdk/tools-editing/check.py `
+  --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
+  --evidence artifacts/daw-tools-reference-evidence.json
+```
 
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する

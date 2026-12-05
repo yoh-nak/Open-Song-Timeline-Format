@@ -709,6 +709,7 @@ The same command starts two prepared save processes from one gate. With an ident
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
 
+<a id="run-a-third-party-host-adapter"></a>
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.
@@ -736,6 +737,19 @@ Print one JSON object to standard output with the observed result and the number
 ```
 
 The checker writes the evidence report only after every case passes. The report identifies the checker, adapter executable and VST3 binary by SHA-256 and records the supplied host build, inputs and observed results. This is an integration smoke test. Preserve the DAW-side records for an independent claim.
+
+### Check the adapter command with the reference host
+
+Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
+python examples/sdk/tools-editing/check.py `
+  --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
+  --evidence artifacts/daw-tools-reference-evidence.json
+```
 
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verify Project Sync in the same DAW

@@ -707,6 +707,19 @@ Print one JSON object to standard output with the observed result and the number
 
 The checker writes the evidence report only after every case passes. The report identifies the checker, adapter executable and VST3 binary by SHA-256 and records the supplied host build, inputs and observed results. This is an integration smoke test. Preserve the DAW-side records for an independent claim.
 
+### Check the adapter command with the reference host
+
+Use the Node.js reference host to check the adapter invocation and evidence output. This run uses fixtures and records a reference host build. Use a new evidence filename for each run.
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$ReferenceHost = (Resolve-Path examples/sdk/tools-editing/host.mjs).Path
+python examples/sdk/tools-editing/check.py `
+  --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $ReferenceHost --host-build "Node.js reference host (fixture)" `
+  --evidence artifacts/daw-tools-reference-evidence.json
+```
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

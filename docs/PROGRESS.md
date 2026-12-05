@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 第三者DAW用の検証コマンドを参照ホストで試す
+
+developのa52fbec8から、アダプターに渡す3つのパス、編集の5つの結果、Undo履歴と保存ファイルの記録方法を4言語でそろえた。Node.js参照ホストをアダプターとして起動するコマンドを追加し、WindowsのVST3で各結果6ケース、計30ケースが通過した。レポートに参照ホストであることが記録され、Undoの件数と保存・再読込ファイルが結果に対応することを照合した。Project Syncの検証器も試験用アダプターで4件が通過した。編集ガイドの未登録翻訳は他の節に405件残る。独立DAWでの試験は未実施。正式リリースは保留。 [参照ホストを使った確認手順](read/ja/examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
+
 ## WALの保存再試行と同じ操作IDの競合を確認する
 
 developのcd8d579aから、WALでの再試行、保存済みベロシティー編集の再オープン、同じ操作IDの保存競合の手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3参照試験を実行し、ロールバック後の再試行、別プロセスの先行保存による古い再試行の拒否、Undo・RedoによるZIPの完全復元を確認した。同じ操作ID・基準改訂・OSTFPを使った要求は1回だけ書き込み、異なるOSTFPを同じ操作IDで同時に要求すると1件だけが確定する。記録は確定したZIPと一致した。編集ガイドの未登録翻訳は459件から405件に減った。前回の配布試験はWindowsとmacOSで完了し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [WALの再試行と操作ID](read/ja/examples/sdk/tools-editing/README.md#recover-a-wal-save-after-rollback-and-retry)
