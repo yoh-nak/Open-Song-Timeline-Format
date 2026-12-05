@@ -32,6 +32,8 @@ The two typed edit references check current grants, revisions and typed values a
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

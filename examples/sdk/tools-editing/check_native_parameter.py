@@ -180,6 +180,17 @@ def replay(backend, initial, edited):
             "catalog did not report the applied gain")
     edited_state = backend.capture_state()
     require(initial_state != edited_state, "native state did not record the confirmed edit")
+    if backend.format == "clap":
+        rounded_edit = {**typed_edit, "projectRevision": applied["revision"], "before": edited, "after": 25.5}
+        rounded_request = typed_wire(rounded_edit)
+        require(host.typed_proposal(rounded_request)["status"] == "checked",
+                "the exposed percent catalog did not accept an in-range value")
+        require(host.typed_proposal(rounded_request, True) == {"status": "invalid-value"},
+                "CLAP accepted a value it cannot round-trip exactly")
+        current = check_live_catalog(host)
+        require(current["projectRevision"] == applied["revision"] and current["parameters"][0]["value"] == edited
+                and backend.capture_state() == edited_state and backend.applications == [edited],
+                "a failed native conversion changed revision, gain, state bytes, or the write log")
     require(host.proposal(request, True)["status"] == "stale", "replayed request was not rejected")
     require(host.typed_proposal(typed_request, True)["status"] == "stale", "replayed typed request was not rejected")
     undone = host.undo(True)
@@ -229,10 +240,6 @@ def run_reference(paths, initial, edited, *, clap=False, seed=False):
             require(backend.compare_and_set(1, backend.parameter_id, before, initial)["status"] == "applied",
                     "could not seed reference gain")
             backend.applications.clear()
-        if clap:
-            require(backend.compare_and_set(1, backend.parameter_id, initial, 25.5)["status"] == "invalid-value"
-                    and backend.snapshot()["parameters"][0]["value"] == initial,
-                    "CLAP accepted a change it cannot round-trip exactly")
         result, state, follow_up = replay(backend, initial, edited)
         return (backend.native_parameter_id, result, NativeState(backend.format, backend.plugin_id, state),
                 NativeState(backend.format, backend.plugin_id, follow_up))
@@ -328,6 +335,7 @@ def main():
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
+    print("CLAP rejected 25.5% without changing its 25% gain, revision, bytes, or pending Undo.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
         package_path = Path(directory) / "native-gain-state.ostfp"
         package_path.write_bytes(build_package((vst_state, clap_state)))

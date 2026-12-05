@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ネイティブ値の精度エラーでも直前のUndoを保つ
+
+developのdd1aea41から、実CLAPの型付き操作で25%から25.5%への変更を試した。公開範囲内のためプレビューは通るが、Float32の値から正確に読み戻せないため、確定時に `invalid-value` を返した。音声は25%、改訂と状態バイト列は直前の確定時のままで、既存のUndoは37.5%へ戻せた。実VST3・CLAPの保存・再読込・SQLite・Project Sync回帰も通過。正式リリースは保留。次は共通の入口で、応答を失ったときの同一要求の再送とUndoの維持を検証する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## 同じ型付き提案でVST3とCLAPのゲインを編集する
 
 developの6e8e4000から、Python参照ホストが型付き提案を直接受け取り、両形式に共通する許可済みカタログと照合して確定・Undoする入口を追加した。Windowsで両SDKの要求バイト列、実プラグインの音声37.5%→25%→37.5%、未公開ID・単位・権限・古い提案の拒否を確認した。状態の再読込、SQLiteと実VST3の同期8工程も通過した。対象は即時の数値変更。AU・AAXと独立DAWは未検証で、正式リリースは保留。次は `check_native_parameter.py` でCLAPの表現精度による拒否をホストの入口から再現し、改訂と既存Undoを照合する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

@@ -162,7 +162,7 @@ flowchart LR
   Catalog --> Tool["Tool · intervalo, permisos y valor"]
 ```
 
-El ejemplo entrega los bytes de la propuesta tipada al host de referencia Python. VST3 y CLAP usan la misma interfaz para exponer valores y escribir cuando coincide el valor esperado. El host comprueba permisos, revisiones y valores y registra Deshacer tras leer el valor aplicado. Ambos SDK codifican la misma solicitud. Se rechazan los ID sin exponer, las unidades incorrectas, los permisos revocados y las propuestas obsoletas.
+El ejemplo entrega los bytes de la propuesta tipada al host de referencia Python. VST3 y CLAP usan la misma interfaz para exponer valores y escribir cuando coincide el valor esperado. El host comprueba permisos, revisiones y valores y registra Deshacer tras leer el valor aplicado. Ambos SDK codifican la misma solicitud. Se rechazan los ID sin exponer, las unidades incorrectas, los permisos revocados y las propuestas obsoletas. CLAP rechaza el 25,5 % cuando la ganancia Float32 no permite recuperar el valor exacto. Se conservan la ganancia, la revisión y los bytes del estado previo, y sigue disponible Deshacer.
 
 [Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 

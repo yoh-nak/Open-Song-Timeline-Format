@@ -162,7 +162,7 @@ flowchart LR
 
 The 20-case test checks decisions before dispatch. Apply and Undo yield 37.5% → 25% → 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
-The live sample passes the typed proposal bytes directly to the shared Python reference host. VST3 and CLAP supply the catalog values and compare-and-set operation through the same backend interface. The host checks permissions, revisions, and the proposed value, then records Undo after native readback. Both SDKs encode the same request. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected.
+The live sample passes the typed proposal bytes directly to the shared Python reference host. VST3 and CLAP supply the catalog values and compare-and-set operation through the same backend interface. The host checks permissions, revisions, and the proposed value, then records Undo after native readback. Both SDKs encode the same request. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. CLAP also rejects 25.5% at native dispatch when the Float32 gain cannot round-trip it. The previous gain, revision, and native state bytes are preserved, and Undo of the earlier edit remains available.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
