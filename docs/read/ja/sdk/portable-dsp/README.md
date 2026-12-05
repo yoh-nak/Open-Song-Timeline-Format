@@ -2641,6 +2641,18 @@ Source frames    Left peak    Left RMS
 2番目の区間のRMSが高く、sustained.wav に書き出されます。その3フレームの左右両チャンネルをコピーします。
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### チャンネルごとにクレストファクターを測る
+
+クレストファクターは、同じ区間のピーク値をRMSで割った比です。無音や長さ0の区間は `null` を返します。`includeCrestFactor` は `levels` の各チャンネルに `crestFactorLinear` を追加します。`includeWindowCrestFactor` は各ウィンドウにチャンネル順の配列を返します。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
+```
+
 ### WAVのMid/Sideピークを測る
 
 左右の平均であるMidと、左右の差に由来するSideに、一瞬だけ大きな振幅があるかを調べます。短い音では、同じ区間でピークが高くてもRMSが低いことがあります。

@@ -2641,6 +2641,18 @@ Source frames    Left peak    Left RMS
 La segunda ventana tiene el RMS más alto y se escribe en sustained.wav. Se copian ambos canales estéreo para esas tres tramas.
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### Medir el factor de cresta por canal
+
+El factor de cresta es el pico de muestra dividido por el RMS del mismo intervalo. El silencio y los intervalos vacíos devuelven `null`. `includeCrestFactor` añade `crestFactorLinear` a cada canal en `levels`. `includeWindowCrestFactor` devuelve una matriz por ventana en el orden de los canales del archivo.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
+```
+
 ### Medir los picos de Mid y Side en un WAV
 
 Usa los picos para detectar amplitudes breves y altas en el promedio de los canales o en su diferencia. Un impulso breve puede tener un pico alto y un RMS bajo en el mismo intervalo.

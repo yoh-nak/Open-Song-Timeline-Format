@@ -85,6 +85,25 @@ async def check_protocol(executable, directory):
         assert math.isclose(details["levels"][0]["rmsLinear"], math.sqrt(0.125), rel_tol=1e-15)
         assert details["levels"][1] == {"peakLinear": 1, "rmsLinear": 0.5}
         assert all("dcOffsetLinear" not in level for level in details["levels"])
+        assert all("crestFactorLinear" not in level for level in details["levels"])
+        crest_args = {"source": source.name, "includeCrestFactor": True, "includeWindowCrestFactor": True}
+        crest_input = Draft202012Validator(inspection["inputSchema"])
+        assert not crest_input.is_valid(crest_args)
+        assert crest_input.is_valid(crest_args | {"framesPerWindow": 2})
+        crest_reply = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": crest_args | {"framesPerWindow": 2},
+        }, 301)
+        assert not crest_reply.get("isError")
+        crest = crest_reply["structuredContent"]
+        inspect_schema.validate(crest)
+        assert [level["crestFactorLinear"] for level in crest["levels"]] == [math.sqrt(2), 2]
+        assert any(None in window["crestFactorLinear"] for window in crest["windows"])
+        actual_cli = await asyncio.create_subprocess_exec(
+            executable, "--inspect", source, "--frames-per-window", "2",
+            "--include-crest-factor", "--include-window-crest-factor", stdout=asyncio.subprocess.PIPE,
+        )
+        output, _ = await asyncio.wait_for(actual_cli.communicate(), timeout=10)
+        assert actual_cli.returncode == 0 and json.loads(output) == crest
         dc_args = {"source": source.name, "startFrame": 0, "frameCount": 1, "framesPerWindow": 1,
                    "includeDcOffset": True}
         dc = await exchange(process, "tools/call", {"name": inspection["name"], "arguments": dc_args}, 31)

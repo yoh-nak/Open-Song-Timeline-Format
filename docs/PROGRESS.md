@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Portable DSPでWAVのクレストファクターを測る
+
+developのd921f7f7から、PCM16 WAVのチャンネルごとのピークとRMSの比を、選択範囲と区間ごとに取得できる。5フレームのステレオで左√5、右√(5/2)を確認。無音、空範囲、短い最終区間を照合し、CLIとMCPのJSONが一致した。既存のCLI・ローカルJSON・MCP試験も通過。次は処理前後の同じ区間で比の変化を取得する。正式リリースは保留。 [Portable DSPの解析ガイド](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
 ## カタログ差分の読込失敗から再取得する
 
 developの5088a122から、実VST3・CLAPのうち先に変更を読めた側と、後から読込に失敗した側を組み合わせた。unavailableは途中の結果を返さず、再取得で未取得の更新を1回だけ返した。2つ目の読込中に購読を切り替えると、読込の成否にかかわらずclosedを返した。両形式のOSTFP・SQLite・Undo・Project Syncの回帰試験が通過。次は独立Portable DSPのWAV解析でピークとRMSからクレストファクターを計測する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)

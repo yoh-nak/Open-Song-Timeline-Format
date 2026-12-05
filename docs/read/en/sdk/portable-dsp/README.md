@@ -2559,6 +2559,18 @@ Source frames    Left peak    Left RMS
 
 The second window has the higher RMS and is written to sustained.wav. Both stereo channels are copied for those three frames.
 
+### Measure per-channel crest factor
+
+Crest factor is the sample peak divided by RMS over the same frames. Silence and empty ranges return `null`. Use `includeCrestFactor` to add `crestFactorLinear` to each channel in `levels`. Use `includeWindowCrestFactor` to obtain an array in file channel order for each window.
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
+```
+
 ### Measure mid and side peaks in a WAV
 
 Use peak levels to find brief high amplitudes in the average of the channels or in the difference between them. A short impulse can have a high peak and a low RMS over the same range.

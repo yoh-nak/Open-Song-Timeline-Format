@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
 [![English](images/nav/lang-en.svg)](read/en/docs/SDK_COVERAGE_PLAN.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/SDK_COVERAGE_PLAN.md) [![Español](images/nav/lang-es.svg)](read/es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/SDK_COVERAGE_PLAN.md)
 
 [Read the MIDI messages under a held note](guides/en/score.md#midi-messages) · [Read the consonant before a note](guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](guides/en/score.md#lyric-window)

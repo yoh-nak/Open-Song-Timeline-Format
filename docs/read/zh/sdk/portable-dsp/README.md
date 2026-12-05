@@ -2641,6 +2641,18 @@ Source frames    Left peak    Left RMS
 第二个窗口的 RMS 较高，写入 sustained.wav。该窗口的三帧会保留两个立体声声道。
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+### 测量每个声道的峰均比
+
+峰均比是同一范围内的采样峰值除以 RMS。静音或空范围返回 `null`。`includeCrestFactor` 为 `levels` 中的每个声道添加 `crestFactorLinear`，`includeWindowCrestFactor` 则为每个窗口返回按文件声道顺序排列的数组。
+
+```sh
+./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor
+```
+
+```json
+{"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
+```
+
 ### 测量 WAV 的 Mid 和 Side 峰值
 
 峰值可用于检测左右声道的平均信号或差值信号中短暂出现的高振幅。同一区间内，短脉冲的峰值可能很高，而 RMS 较低。

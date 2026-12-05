@@ -137,6 +137,9 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
     if method == "inspect":
         amplitude = {"type": "number", "minimum": 0, "maximum": 1}
         level = object_schema({"peakLinear": amplitude, "rmsLinear": amplitude})
+        crest_factor = {"type": ["number", "null"], "minimum": 1}
+        if "includeCrestFactor" in input_properties:
+            level["properties"]["crestFactorLinear"] = crest_factor
         if "includeDcOffset" in input_properties:
             level["properties"]["dcOffsetLinear"] = dc_offset
         count = {"type": "integer", "minimum": 0}
@@ -194,6 +197,10 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
             if "includeWindowRms" in input_properties:
                 window_fields["rmsLinear"] = {
                     "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": amplitude,
+                }
+            if "includeWindowCrestFactor" in input_properties:
+                window_fields["crestFactorLinear"] = {
+                    "type": "array", "minItems": min(channels), "maxItems": max(channels), "items": crest_factor,
                 }
             if "includeWindowDcOffset" in input_properties:
                 window_fields["dcOffsetLinear"] = {

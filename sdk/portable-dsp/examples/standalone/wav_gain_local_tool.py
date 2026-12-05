@@ -13,6 +13,7 @@ from wav_preview import PEAK_COMPARISON_VERSION, compare_peaks
 
 INSPECTION_FLAGS = {
     "includeDcOffset": ("--include-dc-offset", "Include the signed mean linear amplitude for each channel."),
+    "includeCrestFactor": ("--include-crest-factor", "Include the sample peak divided by RMS for each channel."),
     "includePcm16Limits": ("--include-pcm16-limits", "Count samples at each PCM16 limit for each channel."),
     "includeStereoSimilarity": ("--include-stereo-similarity", "Compare aligned stereo samples over the measured range."),
     "includeMidSideRms": ("--include-mid-side-rms", "Measure stereo half-sum and half-difference RMS before rounding."),
@@ -27,6 +28,9 @@ INSPECTION_FLAGS = {
         "--include-window-dc-offset", "Include per-channel DC offset in each window. Requires framesPerWindow.",
     ),
     "includeWindowRms": ("--include-window-rms", "Include per-channel linear RMS in each window. Requires framesPerWindow."),
+    "includeWindowCrestFactor": (
+        "--include-window-crest-factor", "Include per-channel crest factor in each window. Requires framesPerWindow.",
+    ),
     "includeWindowPcm16Limits": (
         "--include-window-pcm16-limits", "Count per-channel PCM16 endpoints in each window. Requires framesPerWindow.",
     ),
@@ -62,7 +66,7 @@ def describe_inspection(descriptor):
             schema["properties"][name] = parameters[name] | {"description": description}
     for name in (
         "includeMidSideWindowPeaks", "includeMidSideWindowRms", "includeStereoWindowSimilarity",
-        "includeWindowDcOffset", "includeWindowRms", "includeWindowPcm16Limits", "includeWindowPeakFrames",
+        "includeWindowDcOffset", "includeWindowRms", "includeWindowCrestFactor", "includeWindowPcm16Limits", "includeWindowPeakFrames",
     ):
         if name in parameters:
             schema.setdefault("dependentSchemas", {})[name] = {

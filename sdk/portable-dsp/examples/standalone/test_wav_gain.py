@@ -1722,6 +1722,24 @@ def check_polarity(tool, root):
         assert not rejected.exists()
 
 
+def check_crest_factor(tool, root):
+    source = root / "crest-factor.wav"
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack("<10h", 16384, 0, 0, 0, 0, -8192, 0, 8192, 0, 0))
+    original = source.read_bytes()
+    flags = ("--frames-per-window", "2", "--include-crest-factor", "--include-window-crest-factor")
+    report = json.loads(subprocess.check_output([tool, "--inspect", source, *flags]))
+    assert [channel["crestFactorLinear"] for channel in report["levels"]] == [math.sqrt(5), math.sqrt(2.5)]
+    assert [window["crestFactorLinear"] for window in report["windows"]] == [[math.sqrt(2), None], [None, 1], [None, None]]
+    assert "rmsLinear" not in report["windows"][0]
+    empty = json.loads(subprocess.check_output([tool, "--inspect", source, "5", "0", *flags]))
+    assert empty["windows"] == [] and all(channel["crestFactorLinear"] is None for channel in empty["levels"])
+    denied = subprocess.run([tool, "--json-errors", "--inspect", source, "--include-window-crest-factor"], capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_window_size"
+    assert source.read_bytes() == original
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -1743,6 +1761,7 @@ if __name__ == "__main__":
         check_window_similarity(sys.argv[1], root)
         check_window_dc_offset(sys.argv[1], root)
         check_channel_window_rms(sys.argv[1], root)
+        check_crest_factor(sys.argv[1], root)
         check_window_pcm16_limits(sys.argv[1], root)
         check_channel_window_peak_frames(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)

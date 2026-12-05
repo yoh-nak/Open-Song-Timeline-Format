@@ -109,6 +109,7 @@ void describe_inspection() {
               << ",\"parameters\":{" << frame_range_parameters
               << R"(,"framesPerWindow":{"type":"integer","unit":"frames","minimum":1,"maximum":4294967295})"
               << R"(,"includeDcOffset":{"type":"boolean","default":false})"
+              << R"(,"includeCrestFactor":{"type":"boolean","default":false})"
               << R"(,"includePcm16Limits":{"type":"boolean","default":false})"
               << R"(,"includeStereoSimilarity":{"type":"boolean","default":false})"
               << R"(,"includeMidSideRms":{"type":"boolean","default":false})"
@@ -119,6 +120,7 @@ void describe_inspection() {
               << R"(,"includeStereoWindowSimilarity":{"type":"boolean","default":false})"
               << R"(,"includeWindowDcOffset":{"type":"boolean","default":false})"
               << R"(,"includeWindowRms":{"type":"boolean","default":false})"
+              << R"(,"includeWindowCrestFactor":{"type":"boolean","default":false})"
               << R"(,"includeWindowPcm16Limits":{"type":"boolean","default":false})"
               << R"(,"includeWindowPeakFrames":{"type":"boolean","default":false}},)"
               << "\"maxWindows\":" << max_inspection_windows << '}'
@@ -310,6 +312,7 @@ double parse_unit_amplitude(const Char* text, const char* error_code, const char
 
 struct InspectionFlags {
     bool dc_offset{};
+    bool crest_factor{};
     bool pcm16_limits{};
     bool stereo_similarity{};
     bool mid_side_rms{};
@@ -320,6 +323,7 @@ struct InspectionFlags {
     bool stereo_window_similarity{};
     bool window_dc_offset{};
     bool window_rms{};
+    bool window_crest_factor{};
     bool window_pcm16_limits{};
     bool window_peak_frames{};
 };
@@ -348,6 +352,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const bool measure_window_peaks = stereo && flags.mid_side_window_peaks;
     const bool measure_window_rms = stereo && flags.mid_side_window_rms;
     const bool measure_window_similarity = stereo && flags.stereo_window_similarity;
+    const bool collect_window_squares = flags.window_rms || flags.window_crest_factor;
     std::int64_t stereo_dot{};
     struct Peak {
         std::int32_t magnitude{};
@@ -382,7 +387,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     std::vector<std::array<Pcm16Limits, 2>> window_limits;
     std::vector<std::array<std::uint32_t, 2>> window_peak_frames;
     if ((flags.mid_side_window_peaks || flags.mid_side_window_rms || flags.stereo_window_similarity
-         || flags.window_dc_offset || flags.window_rms || flags.window_pcm16_limits || flags.window_peak_frames)
+         || flags.window_dc_offset || collect_window_squares || flags.window_pcm16_limits || flags.window_peak_frames)
         && !frames_per_window) {
         throw WaveError{"invalid_window_size", "Optional window measurements require --frames-per-window."};
     }
@@ -398,7 +403,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         if (measure_window_rms) mid_side_window_energy.resize(window_count);
         if (measure_window_similarity) stereo_window_energy.resize(window_count);
         if (flags.window_dc_offset) window_sums.resize(window_count);
-        if (flags.window_rms) window_squares.resize(window_count);
+        if (collect_window_squares) window_squares.resize(window_count);
         if (flags.window_pcm16_limits) window_limits.resize(window_count);
         if (flags.window_peak_frames) window_peak_frames.resize(window_count);
     }
@@ -451,7 +456,7 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                         if (flags.window_peak_frames) window_peak_frames[index][channel] = range.start + position;
                     }
                     if (flags.window_dc_offset) window_sums[index][channel] += sample;
-                    if (flags.window_rms) window_squares[index][channel] += squared;
+                    if (collect_window_squares) window_squares[index][channel] += squared;
                     if (flags.window_pcm16_limits) window_limits[index][channel].observe(sample);
                 }
                 // A RIFF PCM16 stream has fewer than 2^31 frames. The sum fits in 64 bits.
@@ -471,6 +476,15 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     const auto rms_linear = [](std::uint64_t squares, std::uint32_t count) {
         return count ? std::sqrt(static_cast<double>(squares) / count) / 32768.0 : 0.0;
     };
+    const auto print_crest_factor = [](std::int32_t peak, std::uint64_t squares, std::uint32_t count) {
+        if (squares == 0) {
+            std::cout << "null";
+            return;
+        }
+        // PCM16 peak squared times the RIFF frame count fits in 64 bits.
+        const auto peak_energy = static_cast<std::uint64_t>(peak) * peak * count;
+        std::cout << std::sqrt(static_cast<double>(peak_energy) / static_cast<double>(squares));
+    };
     const auto print_limits = [](const Pcm16Limits& limits) {
         std::cout << "{\"negativeSamples\":" << limits.negative_samples
                   << ",\"positiveSamples\":" << limits.positive_samples << '}';
@@ -481,6 +495,10 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
         const auto rms = rms_linear(level.squares, range.count);
         if (channel) std::cout << ',';
         std::cout << "{\"peakLinear\":" << level.peak / 32768.0 << ",\"rmsLinear\":" << rms;
+        if (flags.crest_factor) {
+            std::cout << ",\"crestFactorLinear\":";
+            print_crest_factor(level.peak, level.squares, range.count);
+        }
         if (flags.dc_offset) {
             std::cout << ",\"dcOffsetLinear\":" << mean_linear(level.sum, range.count);
         }
@@ -594,6 +612,14 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
                 for (std::size_t channel = 0; channel < wave.channels; ++channel) {
                     if (channel) std::cout << ',';
                     std::cout << rms_linear(window_squares[index][channel], count);
+                }
+                std::cout << ']';
+            }
+            if (flags.window_crest_factor) {
+                std::cout << ",\"crestFactorLinear\":[";
+                for (std::size_t channel = 0; channel < wave.channels; ++channel) {
+                    if (channel) std::cout << ',';
+                    print_crest_factor(window[channel], window_squares[index][channel], count);
                 }
                 std::cout << ']';
             }
@@ -1123,6 +1149,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto describe_trim_option = L"--describe-trim";
     constexpr auto window_option = L"--frames-per-window";
     constexpr auto dc_offset_option = L"--include-dc-offset";
+    constexpr auto crest_factor_option = L"--include-crest-factor";
     constexpr auto pcm16_limits_option = L"--include-pcm16-limits";
     constexpr auto stereo_similarity_option = L"--include-stereo-similarity";
     constexpr auto mid_side_rms_option = L"--include-mid-side-rms";
@@ -1133,6 +1160,7 @@ int wmain(int argc, wchar_t** argv) {
     constexpr auto stereo_window_similarity_option = L"--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = L"--include-window-dc-offset";
     constexpr auto window_rms_option = L"--include-window-rms";
+    constexpr auto window_crest_factor_option = L"--include-window-crest-factor";
     constexpr auto window_pcm16_limits_option = L"--include-window-pcm16-limits";
     constexpr auto window_peak_frames_option = L"--include-window-peak-frames";
 #else
@@ -1171,6 +1199,7 @@ int main(int argc, char** argv) {
     constexpr auto describe_trim_option = "--describe-trim";
     constexpr auto window_option = "--frames-per-window";
     constexpr auto dc_offset_option = "--include-dc-offset";
+    constexpr auto crest_factor_option = "--include-crest-factor";
     constexpr auto pcm16_limits_option = "--include-pcm16-limits";
     constexpr auto stereo_similarity_option = "--include-stereo-similarity";
     constexpr auto mid_side_rms_option = "--include-mid-side-rms";
@@ -1181,6 +1210,7 @@ int main(int argc, char** argv) {
     constexpr auto stereo_window_similarity_option = "--include-stereo-window-similarity";
     constexpr auto window_dc_offset_option = "--include-window-dc-offset";
     constexpr auto window_rms_option = "--include-window-rms";
+    constexpr auto window_crest_factor_option = "--include-window-crest-factor";
     constexpr auto window_pcm16_limits_option = "--include-window-pcm16-limits";
     constexpr auto window_peak_frames_option = "--include-window-peak-frames";
 #endif
@@ -1264,6 +1294,8 @@ int main(int argc, char** argv) {
         const std::basic_string_view<Char> option(argv[end - 1]);
         if (option == dc_offset_option && !inspection_flags.dc_offset) {
             inspection_flags.dc_offset = true;
+        } else if (option == crest_factor_option && !inspection_flags.crest_factor) {
+            inspection_flags.crest_factor = true;
         } else if (option == pcm16_limits_option && !inspection_flags.pcm16_limits) {
             inspection_flags.pcm16_limits = true;
         } else if (option == stereo_similarity_option && !inspection_flags.stereo_similarity) {
@@ -1284,6 +1316,8 @@ int main(int argc, char** argv) {
             inspection_flags.window_dc_offset = true;
         } else if (option == window_rms_option && !inspection_flags.window_rms) {
             inspection_flags.window_rms = true;
+        } else if (option == window_crest_factor_option && !inspection_flags.window_crest_factor) {
+            inspection_flags.window_crest_factor = true;
         } else if (option == window_pcm16_limits_option && !inspection_flags.window_pcm16_limits) {
             inspection_flags.window_pcm16_limits = true;
         } else if (option == window_peak_frames_option && !inspection_flags.window_peak_frames) {
@@ -1306,6 +1340,7 @@ int main(int argc, char** argv) {
                                              "            [--include-mid-side-peak-frames] [--include-mid-side-window-peaks]\n"
                                              "            [--include-mid-side-window-rms] [--include-stereo-window-similarity]\n"
                                              "            [--include-window-dc-offset] [--include-window-rms]\n"
+                                             "            [--include-crest-factor] [--include-window-crest-factor]\n"
                                              "            [--include-window-pcm16-limits] [--include-window-peak-frames]\n"
                                              "       portable_dsp_wav_gain [--json-errors] --extract INPUT.wav OUTPUT.wav START_FRAME FRAME_COUNT\n"
                                              "       portable_dsp_wav_gain [--json-errors] --normalize INPUT.wav OUTPUT.wav TARGET_PEAK\n"
