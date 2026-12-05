@@ -5,15 +5,18 @@ from math import isclose
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 from check_native_parameter import make_typed_request, require
-from ostf_sdk import parse_draft_tool_parameter_catalog
+from au_mixer_project import CHANNEL, LANE, PLUGIN, build_au_gain_project, read_au_opening_gain
+from native_plugin_state_package import LIMITS, PRODUCTION
+from ostf_sdk import inspect_edition_ostfp, parse_draft_tool_parameter_catalog, replace_ostfp_device_automation_point
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
 class AudioUnitMixer:
-    format = "au"
-    plugin_id = "aumx/mcmx/appl"
+    format = PLUGIN["format"]
+    plugin_id = PLUGIN["pluginId"]
 
     def __init__(self, process):
         self._process = process
@@ -68,6 +71,32 @@ class AudioUnitMixer:
         return self._send(f'replay-volume {scope} {parameter_id} {parameter["value"] / 100:.17g}')
 
 
+def save_and_reopen_gain(catalog, applied_value):
+    initial, = catalog["parameters"]
+    original = build_au_gain_project(initial["id"])
+    assert read_au_opening_gain(original, catalog) == {"id": initial["id"], "value": 100}
+    updated = replace_ostfp_device_automation_point(original.original.copy_bytes(), original.original.identify(), LIMITS,
+                                                    LANE, 0, applied_value / 100)
+    with TemporaryDirectory(prefix="ostf-au-mixer-") as directory:
+        path = Path(directory) / "au-mixer-opening-gain.ostfp"
+        path.write_bytes(updated.copy_bytes())
+        reopened = inspect_edition_ostfp(path.read_bytes(), LIMITS)
+    assert reopened.member_paths == original.member_paths
+    for name in reopened.member_paths:
+        if name not in {PRODUCTION, "manifest.json"}:
+            assert reopened.read_member(name).copy_bytes() == original.read_member(name).copy_bytes()
+    assert reopened.inspect_production_device_chain(CHANNEL)[0].state_bytes is None
+    for wrong in ({**catalog, "plugin": {**PLUGIN, "pluginId": "aumx/other/appl"}},
+                  {**catalog, "parameters": [{**initial, "id": "wrong-scope:0:0"}]}):
+        try:
+            read_au_opening_gain(reopened, wrong)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Saved gain was offered to a mismatched product or scope")
+    return read_au_opening_gain(reopened, catalog)
+
+
 def check(probe):
     with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
         try:
@@ -86,6 +115,8 @@ def check(probe):
             receipt = {"status": "applied", "revision": 2, "value": 25}
             assert client.apply_change("mixer", request, request_id="volume") == receipt
             assert client.read_change_receipt("mixer", "volume") == receipt
+            persisted = save_and_reopen_gain(catalog, receipt["value"])
+            assert persisted == {"id": catalog["parameters"][0]["id"], "value": 25}
             edited = client.read_catalog("mixer")["parameters"][0]
             assert edited["value"] == 25
             edited_audio = mixer.check_audio(0.25)
@@ -95,7 +126,7 @@ def check(probe):
                 assert reopened["value"] == 0.25, reopened
             else:
                 assert reopened["value"] != 0.25, reopened
-            assert mixer.replay_volume(edited) == {"status": "replayed", "value": 0.25}
+            assert mixer.replay_volume(persisted) == {"status": "replayed", "value": 0.25}
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 25
             assert mixer.check_audio(0.25) == edited_audio
             undo = {"status": "applied", "revision": 3, "value": 100}
@@ -113,10 +144,16 @@ def check(probe):
                 process.wait()
     print(f"Apple Multichannel Mixer: catalog, 25% edit, fresh-instance parameter replay, and Undo passed; "
           f"native state recall: {reopened['status']} (gain {reopened['value']}).")
-    print(f"Offline mono Float32 at 48 kHz: {original_audio} -> {edited_audio}; replay and Undo matched.")
+    print(f"Offline mono Float32 at 48 kHz: {original_audio} -> {edited_audio}; OSTFP replay and Undo matched.")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: check_au_mixer.py AU_MIXER_PROBE")
-    check(Path(sys.argv[1]).resolve(strict=True))
+        raise SystemExit("usage: check_au_mixer.py AU_MIXER_PROBE | --package-only")
+    if sys.argv[1] == "--package-only":
+        catalog = {"plugin": PLUGIN, "parameters": [{"id": "2:0:0", "type": "number", "unit": "percent",
+                                                    "minimum": 0, "maximum": 100, "access": {"write": True}}]}
+        assert save_and_reopen_gain(catalog, 25) == {"id": "2:0:0", "value": 25}
+        print("AU OSTFP opening gain: saved at Source Tick 0 and reopened with the same target identity.")
+    else:
+        check(Path(sys.argv[1]).resolve(strict=True))

@@ -123,6 +123,8 @@ macOSでは `xcrun clang++ -std=c++17 examples/sdk/tools-editing/au_mixer_probe.
 
 同じAU試験では48 kHzのモノラルFloat32の固定信号をオフラインで処理します。初期状態、25%に変更した後、新しいミキサーに保存値を再適用した後、Undoした後のサンプルを照合します。macOSの実測では512フレームのブロックを4回処理した後、入力 `[0.5, -0.25, 0.125, -0.5]` に対する25%時の出力は `[0.125, -0.0625, 0.03125, -0.125]` でした。再適用後は変更直後と一致し、Undo後は初期出力に戻りました。 [Apple AudioUnitRender](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
 
+AUの試験では、曲の開始時のゲインをOSTFPにも保存します。Productionの `automation[]` でAUデバイスとスコープ付きのパラメーターIDを指定し、Source Tick 0に数値のステップ点を置きます。25%のゲインは正規化値 `0.25` として保存します。OSTFPを開き直してプラグインとパラメーターの識別子を確認し、新しいミキサーに保存値を適用します。このサンプルが保存するのは曲頭のオートメーション点です。ネイティブ状態は任意で、この例では `stateAssetId` を指定しません。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

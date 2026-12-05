@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUの開始ゲインをOSTFPで保持する
+
+developのf459f625から、Productionの数値ステップ点を使用してAudio Unitの開始時ゲインを保存する参照例を追加した。新規スキーマは使わない。Windowsのパッケージ試験ではSource Tick 0の点を0.25に更新し、OSTFPを開き直してデバイスとスコープ付きパラメーターIDを照合した。異なる製品とスコープは拒否し、スコアを含む他のメンバーは保持された。次はmacOSで開き直した値が実際の出力に反映されることを照合する。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## macOSのAudio Unitでオフライン出力を照合する
 
 developのe7ed6fe5から、Apple標準ミキサーの試験に48 kHz・モノラルFloat32の固定入力を追加した。macOSのジョブ145792404162で、入力 `[0.5, -0.25, 0.125, -0.5]` に対する25%時の出力 `[0.125, -0.0625, 0.03125, -0.125]` を照合した。保存値を別インスタンスに明示的に再適用した後も同じ出力となり、Undoで初期出力に戻った。ネイティブプロパティリストのみを読み込むと、ゲインは100%のままだった。次はProductionのデバイス設定を確認し、AUのパラメーター値と対象をOSTFPに保存できる範囲を検討する。外部AU、独立DAW、時刻指定のオートメーションは未検証。正式リリースは保留。 [AUの試験手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)

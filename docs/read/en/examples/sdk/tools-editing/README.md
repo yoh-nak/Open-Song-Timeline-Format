@@ -119,6 +119,8 @@ On macOS, compile `examples/sdk/tools-editing/au_mixer_probe.cpp` with `xcrun cl
 
 The same AU command also renders a fixed mono Float32 signal at 48 kHz entirely offline. It compares samples at the initial gain, after the 25% edit, after replaying the saved parameter value in a new mixer and after Undo. After four 512-frame blocks, the macOS run measured `[0.125, -0.0625, 0.03125, -0.125]` at 25% for the input `[0.5, -0.25, 0.125, -0.5]`. Explicit replay matched the edited output. Undo matched the initial output. [Apple AudioUnitRender](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
 
+The AU replay also saves the opening gain in an OSTFP. Its Production document targets the AU device and the scoped parameter ID in `automation[]`, with a numeric step point at Source Tick 0. A 25% gain is saved as the normalized value `0.25`. The test reopens the archive, checks the plug-in and parameter identities, and sends the saved value to a fresh mixer. This records an opening automation point. Native plug-in state is optional and the fixture has no `stateAssetId`.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

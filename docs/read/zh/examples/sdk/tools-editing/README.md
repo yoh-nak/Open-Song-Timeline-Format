@@ -123,6 +123,8 @@ DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancell
 
 同一条 AU 测试命令也会完全离线处理 48 kHz 的单声道 Float32 固定信号，并比较初始增益、调整为 25% 后、将保存的参数值重新应用到新混音器后以及撤销后的样本。处理四个 512 帧的块后，macOS 测得输入 `[0.5, -0.25, 0.125, -0.5]` 在 25% 时输出 `[0.125, -0.0625, 0.03125, -0.125]`。重新应用后的输出与编辑后相同，撤销恢复初始输出。 [Apple AudioUnitRender](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
 
+AU 测试还将开头的增益保存到 OSTFP。Production 文档在 `automation[]` 中指定 AU 设备和带作用域的参数 ID，并在源 Tick 0 保存一个数值阶梯点。25% 的增益以归一化值 `0.25` 保存。测试重新打开 OSTFP，核对插件和参数标识后，把保存值应用到新混音器。这里保存的是开头的自动化点。原生状态是可选的，此示例不使用 `stateAssetId`。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

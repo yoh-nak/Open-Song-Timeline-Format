@@ -123,6 +123,8 @@ En macOS, compila el host de prueba con `xcrun clang++ -std=c++17 examples/sdk/t
 
 El mismo comando de AU también procesa por completo sin conexión una señal fija mono Float32 a 48 kHz. Compara las muestras con la ganancia inicial, tras cambiarla al 25 %, tras reaplicar el valor guardado en un nuevo mezclador y al deshacer. Tras cuatro bloques de 512 muestras, macOS midió `[0.125, -0.0625, 0.03125, -0.125]` al 25 % para la entrada `[0.5, -0.25, 0.125, -0.5]`. La reaplicación reprodujo la salida editada y deshacer restauró la salida inicial. [AudioUnitRender de Apple](https://developer.apple.com/documentation/audiotoolbox/audiounitrender%28_%3A_%3A_%3A_%3A_%3A_%3A%29)
 
+La prueba de AU también guarda la ganancia inicial en un OSTFP. En `automation[]`, el documento Production identifica el dispositivo AU y el ID de parámetro con su ámbito y guarda un punto escalonado numérico en el tick de origen 0. Una ganancia del 25 % se guarda como el valor normalizado `0.25`. La prueba reabre el paquete, comprueba las identidades del complemento y del parámetro y aplica el valor guardado a un mezclador nuevo. Se guarda un punto de automatización inicial. El estado nativo es opcional y el ejemplo omite `stateAssetId`.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
