@@ -299,12 +299,9 @@ El verificador también hace que otro proceso Node confirme un ZIP más reciente
 Si un dispositivo también rechaza la reversión, el host termina la sesión actual. Los identificadores de acceso existentes pierden el descubrimiento, el catálogo, las propuestas, la consulta de recibos y Undo, tengan o no suscripción a Project Sync. El ZIP guardado se conserva. Al volver a abrir, el host restaura ambos dispositivos con una identidad nueva y permite reanudar la edición.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
+## Aplicar y deshacer un interruptor booleano de CLAP
 
-## Aplicar y deshacer un interruptor CLAP booleano
-
-Compile el ejemplo CLAP de Portable DSP con `BUILD_TESTING=ON`. Use el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_switch_clap_fixture.clap`.
-
-`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+Compila el ejemplo CLAP de Portable DSP con `BUILD_TESTING=ON`. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE` con el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_switch_clap_fixture.clap`. El interruptor de prueba tiene un ID de CLAP y una cabecera de estado propios. Declara un parámetro por pasos con valores nativos 0 y 1. El catálogo lo presenta a la herramienta como un valor booleano de JSON.
 
 ```mermaid
 flowchart LR
@@ -313,31 +310,24 @@ flowchart LR
   B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
-Los dos SDK comprueban la misma propuesta. Tras confirmar `false`, la salida queda en silencio. Deshacer restaura las muestras y los bytes originales. Otra instancia reproduce el silencio al cargar el estado guardado. Se rechazan el cero numérico, el permiso revocado y la propuesta obsoleta.
+Ambos SDK comprueban la misma propuesta. El host aplica el cambio tras la confirmación. Se rechazan el cero numérico en la propuesta booleana, un permiso de escritura revocado y una propuesta obsoleta. La prueba nativa comprueba cuatro muestras por canal en cada paso.
 
-Para repetir la prueba en VST3, compile el módulo de prueba para Windows con `-DOSTF_VST3_SWITCH_FIXTURE` y un nombre de salida distinto. Compile el cargador con las opciones habituales. El interruptor usa un ID de clase propio, `stepCount: 1` y una cabecera de estado distinta. El cargador comprueba cuatro muestras mono.
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+Para repetir la propuesta con VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_SWITCH_FIXTURE` y un nombre de salida distinto. Compila el cargador con las opciones habituales. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. El interruptor VST3 tiene un ID de clase propio, `stepCount: 1` y una cabecera de estado distinta. El cargador comprueba cuatro muestras mono.
 
 <a id="apply-and-undo-a-clap-choice"></a>
+## Aplicar y deshacer una opción de CLAP
 
-## Aplicar y deshacer una opción CLAP
+Compila los ejemplos CLAP de Portable DSP con `BUILD_TESTING=ON`. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` con `portable_dsp_clap_test` y `portable_dsp_choice_clap_fixture.clap`.
 
-Compile los ejemplos CLAP con `BUILD_TESTING=ON`. Use el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_choice_clap_fixture.clap`.
-
-`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
-
-| ID de propuesta | Etiqueta | Valor CLAP | Ganancia |
+| ID de propuesta | Texto visible | Valor nativo de CLAP | Ganancia |
 |---|---|---:|---:|
 | `double-level` | Double | 2 | 200% |
 | `muted-level` | Muted | 0 | 0% |
 | `unity-level` | Unity | 1 | 100% |
 
-Ambos SDK rechazan la etiqueta `Double`, un ID desconocido y el número 2. La confirmación duplica la ganancia y deshacer restaura las muestras y los bytes originales. La prueba también aplica el silencio y recarga la ganancia doble en otra instancia.
+El adaptador identifica las opciones por su ID con independencia del orden de presentación. Ambos SDK rechazan como valores de propuesta la etiqueta `Double`, un ID desconocido y el número `2`. Al confirmar, se duplica la ganancia. Deshacer restaura las muestras y los bytes de estado originales. La prueba también aplica la opción de silencio y restaura en una instancia nueva el nivel doble guardado.
 
-Para repetir la prueba con VST3, compile el módulo de Windows con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre distinto. Vuelva a compilar el cargador. VST3 usa las posiciones `0`, `0.5` y `1` con `stepCount: 2`. Los ID de propuesta son los mismos.
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+Para VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre de salida distinto. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` con el cargador recompilado. VST3 usa las posiciones normalizadas `0`, `0.5` y `1` con `stepCount: 2`. Los mismos ID de propuesta seleccionan silencio y ganancia unitaria o doble.
 
 <a id="check-a-block-automation-proposal"></a>
 

@@ -299,12 +299,9 @@ flowchart LR
 実機が元の状態への復元も拒否した場合、ホストは現在のセッションを終了します。Project Syncを購読しているかどうかにかかわらず、既存の接続からの検出、カタログ照会、提案、結果の再取得、Undoが失効します。保存済みのZIPは維持されます。開き直すと新しい識別子で両デバイスが復元され、編集を再開できます。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
-
 ## CLAPの真偽値を適用してUndoする
 
-Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドします。検証プログラムには `portable_dsp_clap_test` の実行ファイルと `portable_dsp_switch_clap_fixture.clap` を渡します。
-
-`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+Portable DSPのCLAPサンプルを `BUILD_TESTING=ON` でビルドします。`portable_dsp_clap_test` と `portable_dsp_switch_clap_fixture.clap` を指定し、`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE` を実行します。試験用スイッチには専用のCLAP IDと保存状態ヘッダーがあり、ネイティブ値0と1を段階値として公開します。カタログではToolにJSONの真偽値を公開します。
 
 ```mermaid
 flowchart LR
@@ -313,31 +310,24 @@ flowchart LR
   B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
-同じ提案を両SDKで照合します。承認後に `false` を適用すると両チャンネルが無音になり、Undoで元の音と状態バイト列が戻ります。無音状態を保存して別インスタンスで読み込むと無音が再現されます。数値の0、権限取り消し後の提案、古い提案は拒否します。
+両SDKが同じ提案を検査します。ホストは確認後に適用します。真偽値に数値の0を渡した提案、書き込み権限が失効した提案、古い改訂に基づく提案は拒否します。実プラグインの試験では各段階でチャンネルごとに4サンプルを確認します。
 
-VST3でも同じ提案を試すには、Windows用フィクスチャーに `-DOSTF_VST3_SWITCH_FIXTURE` を指定し、別名でビルドします。ローダーは通常のオプションでビルドします。VST3用スイッチは専用のクラスID、`stepCount: 1`、専用の状態ヘッダーを持ちます。ローダーでモノラル4サンプルを照合します。
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+VST3で同じ提案を試すには、[Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_SWITCH_FIXTURE` 付きで別名のモジュールにビルドします。ローダーは通常のオプションでビルドし、`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE` を実行します。VST3のスイッチには専用のクラスID、`stepCount: 1`、専用の保存状態ヘッダーがあります。ローダーはモノラル4サンプルを確認します。
 
 <a id="apply-and-undo-a-clap-choice"></a>
-
 ## CLAPの選択肢を適用してUndoする
 
-Portable DSPのCLAP例を `BUILD_TESTING=ON` でビルドし、`portable_dsp_clap_test` と `portable_dsp_choice_clap_fixture.clap` を指定します。
+Portable DSPのCLAPサンプルを `BUILD_TESTING=ON` でビルドします。`portable_dsp_clap_test` と `portable_dsp_choice_clap_fixture.clap` を指定し、`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` を実行します。
 
-`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
-
-| 提案ID | 表示名 | CLAP値 | ゲイン |
+| 提案ID | 表示名 | CLAPのネイティブ値 | ゲイン |
 |---|---|---:|---:|
 | `double-level` | Double | 2 | 200% |
 | `muted-level` | Muted | 0 | 0% |
 | `unity-level` | Unity | 1 | 100% |
 
-両SDKは表示名 `Double`、未定義のID、数値の2を拒否します。承認後はゲインが2倍になり、Undoで元のサンプルと状態バイト列に戻ります。無音の選択肢も適用し、保存した2倍の状態は別インスタンスで再現します。
+アダプターは表示順にかかわらずIDで選択肢を解決します。両SDKは表示名 `Double`、未定義のID、数値の `2` を提案値として拒否します。確認後に出力ゲインは2倍になり、Undoで元のサンプルと状態バイト列に戻ります。無音の選択肢も適用し、保存した2倍の状態を新しいインスタンスで復元します。
 
-VST3ではWindows用フィクスチャーを `-DOSTF_VST3_CHOICE_FIXTURE` 付きで別名ビルドし、ローダーも再ビルドします。正規化値は `0`・`0.5`・`1`、`stepCount` は2です。提案IDはCLAPと共通です。
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+VST3では [Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_CHOICE_FIXTURE` 付きで別名のモジュールにビルドします。再ビルドしたローダーを指定して `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` を実行します。VST3の正規化位置は `0`、`0.5`、`1` で、`stepCount: 2` です。同じ提案IDで無音、等倍、2倍のゲインを選択します。
 
 <a id="check-a-block-automation-proposal"></a>
 

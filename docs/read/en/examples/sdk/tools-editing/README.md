@@ -296,11 +296,7 @@ flowchart LR
 
 Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.
 
-To repeat the same proposal with VST3, build the Windows fixture with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
-
-<a id="apply-and-undo-a-clap-choice"></a>
+To repeat the same proposal with VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.
 
 ## Apply and undo a CLAP choice
 
@@ -314,9 +310,7 @@ Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python e
 
 The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.
 
-To run this replay with VST3, compile the Windows fixture with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct filename. Rebuild the loader. The VST3 positions are `0`, `0.5`, and `1` with `stepCount: 2`, while the proposal IDs stay the same.
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct output filename. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` with the rebuilt loader. VST3 uses normalized positions `0`, `0.5` and `1` with `stepCount: 2`. The same proposal IDs select mute, unity and double gain.
 
 <a id="check-a-block-automation-proposal"></a>
 

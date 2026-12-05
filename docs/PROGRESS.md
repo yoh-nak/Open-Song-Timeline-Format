@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3・CLAPの真偽値と選択肢を照合する
+
+developのfda20353から、真偽値スイッチと選択式ゲインの再現手順を4言語で再生成した。Windowsの既存フィクスチャーを使い `examples/sdk/tools-editing/check_native_switch.py` の4実行が通過した。両SDKの判定が一致し、Undoで元のサンプルと状態バイト列が復元された。別インスタンスは保存したスイッチの無音と、選択肢の200%ゲインを再現した。全31件のコードブロックは原文と一致し、ガイド全体の未登録翻訳は117件。次はブロック内オートメーションと保存済みレーンの手順を参照試験と照合する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [真偽値と選択肢の試験](read/ja/examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
 ## OSTFPに保存した実プラグイン状態の復元を照合する
 
 developの69cc2739から、VST3とCLAPの保存状態の復元、VST3だけの差し替え、保存競合後のUndo、別のToolによるビュー更新を4言語で再生成した。Windowsの参照試験では、両SDKが同じ差し替えZIPを生成し、新規インスタンスでVST3は62.5%、CLAPは25%に復元された。スコアとWAVのバイト列は保持された。SQLiteのロールバックジャーナルとWALでUndo後の改訂3と競合後の改訂6のZIPが一致し、別のToolに届く8段階のProject Syncも実VST3で照合した。編集ガイドの未登録翻訳は216件から192件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [状態の復元と差し替え](read/ja/examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

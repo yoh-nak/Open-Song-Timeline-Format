@@ -299,12 +299,9 @@ flowchart LR
 如果设备也拒绝回滚，宿主会结束当前会话。无论是否订阅 Project Sync，所有已有连接的发现、目录查询、提案、回执查询和 Undo 权限都会失效。已保存的 ZIP 保持不变。重新打开后，在新标识下恢复两个设备，即可继续编辑。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
-
 ## 应用和撤销 CLAP 布尔开关
 
-使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例。测试程序接收 `portable_dsp_clap_test` 可执行文件和 `portable_dsp_switch_clap_fixture.clap` 模块。
-
-`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`
+使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例。将 `portable_dsp_clap_test` 可执行文件和 `portable_dsp_switch_clap_fixture.clap` 模块传给 `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`。测试开关有独立的 CLAP ID 和状态文件头，并公开原生值为 0 和 1 的阶梯参数。目录向 Tool 公开的是 JSON 布尔值。
 
 ```mermaid
 flowchart LR
@@ -313,31 +310,24 @@ flowchart LR
   B -->|Save and reopen| D["fresh instance · silence"]
 ```
 
-两个 SDK 核对同一提案。确认 `false` 后两个声道均静音。撤销恢复原始样本和状态字节。将静音状态加载到新实例也会重现静音。数值 0、授权撤销和过期的提案会被拒绝。
+两个 SDK 检查同一份提案。宿主在确认后应用。布尔提案中的数字 0、写权限已撤销的提案和过期提案均被拒绝。原生测试在每一步检查每个声道的四个样本。
 
-要在 VST3 中重放相同提案，请使用 `-DOSTF_VST3_SWITCH_FIXTURE` 构建 Windows 测试模块，使用单独的输出文件名。按常规选项构建加载器。VST3 开关使用独立的类 ID、`stepCount: 1` 和状态头。加载器核对四个单声道样本。
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`
+要在 VST3 中重复同一提案，使用 `-DOSTF_VST3_SWITCH_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出模块另取文件名。按常规选项构建加载器，然后运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`。VST3 开关有独立的类 ID、`stepCount: 1` 和专用的状态文件头。加载器检查四个单声道样本。
 
 <a id="apply-and-undo-a-clap-choice"></a>
-
 ## 应用和撤销 CLAP 选项
 
-使用 `BUILD_TESTING=ON` 构建 CLAP 示例。指定 `portable_dsp_clap_test` 和 `portable_dsp_choice_clap_fixture.clap`。
+使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例，然后将 `portable_dsp_clap_test` 和 `portable_dsp_choice_clap_fixture.clap` 传给 `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`。
 
-`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`
-
-| 提案 ID | 显示名称 | CLAP 值 | 增益 |
+| 提案 ID | 显示文本 | CLAP 原生值 | 增益 |
 |---|---|---:|---:|
 | `double-level` | Double | 2 | 200% |
 | `muted-level` | Muted | 0 | 0% |
 | `unity-level` | Unity | 1 | 100% |
 
-两个 SDK 均拒绝显示名称 `Double`、未知 ID 和数字 2。确认后增益翻倍，撤销恢复原始采样和状态字节。测试也应用静音选项，并在新实例中重载保存的双倍增益。
+适配器按 ID 查找选项，显示顺序可以不同。两个 SDK 均拒绝将标签 `Double`、未知 ID 或数字 `2` 用作提案值。确认后输出增益翻倍，撤销恢复原始样本和状态字节。测试还应用静音选项，并在新实例中恢复保存的双倍增益。
 
-要使用 VST3 重放，请用 `-DOSTF_VST3_CHOICE_FIXTURE` 将 Windows 测试模块构建为单独的文件，并重新构建加载器。VST3 使用归一化位置 `0`、`0.5` 和 `1` 以及 `stepCount: 2`。提案 ID 保持一致。
-
-`python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`
+在 VST3 中，使用 `-DOSTF_VST3_CHOICE_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出另取文件名。使用重新构建的加载器运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`。VST3 使用归一化位置 `0`、`0.5` 和 `1`，并声明 `stepCount: 2`。同一组提案 ID 分别选择静音、单位增益和双倍增益。
 
 <a id="check-a-block-automation-proposal"></a>
 

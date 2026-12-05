@@ -9196,5 +9196,59 @@
     "ja": "古いZIPの識別子や異なるプラグインIDは拒否します。変更がなければ元のZIPをそのまま返します。バイト数が違う状態は中身を解釈せずに差し替え候補に入れ、関連する宣言を更新します。候補の確定とUndoはホストが担当します。 [API契約](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)",
     "es": "Se rechaza una identidad de ZIP antigua o un ID de complemento distinto. Si el estado coincide, se devuelve el ZIP exacto. Un estado de otra longitud se trata como datos opacos y se actualizan sus declaraciones. El host confirma el candidato y gestiona Undo. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)",
     "zh": "复用旧 ZIP 标识或提供不同插件 ID 会被拒绝。状态无变化时返回字节完全相同的 ZIP。字节长度变化时将其作为不透明数据准备替换，并更新相应声明。宿主负责确认候选与 Undo。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)"
+  },
+  "Apply and undo a Boolean CLAP switch": {
+    "en": "Apply and undo a Boolean CLAP switch",
+    "ja": "CLAPの真偽値を適用してUndoする",
+    "es": "Aplicar y deshacer un interruptor booleano de CLAP",
+    "zh": "应用和撤销 CLAP 布尔开关"
+  },
+  "Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.": {
+    "en": "Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.",
+    "ja": "Portable DSPのCLAPサンプルを `BUILD_TESTING=ON` でビルドします。`portable_dsp_clap_test` と `portable_dsp_switch_clap_fixture.clap` を指定し、`python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE` を実行します。試験用スイッチには専用のCLAP IDと保存状態ヘッダーがあり、ネイティブ値0と1を段階値として公開します。カタログではToolにJSONの真偽値を公開します。",
+    "es": "Compila el ejemplo CLAP de Portable DSP con `BUILD_TESTING=ON`. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE` con el ejecutable `portable_dsp_clap_test` y el módulo `portable_dsp_switch_clap_fixture.clap`. El interruptor de prueba tiene un ID de CLAP y una cabecera de estado propios. Declara un parámetro por pasos con valores nativos 0 y 1. El catálogo lo presenta a la herramienta como un valor booleano de JSON.",
+    "zh": "使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例。将 `portable_dsp_clap_test` 可执行文件和 `portable_dsp_switch_clap_fixture.clap` 模块传给 `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`。测试开关有独立的 CLAP ID 和状态文件头，并公开原生值为 0 和 1 的阶梯参数。目录向 Tool 公开的是 JSON 布尔值。"
+  },
+  "Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.": {
+    "en": "Both SDKs check the same proposal. The host dispatches only after confirmation. A numeric zero in the Boolean proposal, a revoked write grant and a stale proposal are rejected. The native probe checks four samples per channel at each step.",
+    "ja": "両SDKが同じ提案を検査します。ホストは確認後に適用します。真偽値に数値の0を渡した提案、書き込み権限が失効した提案、古い改訂に基づく提案は拒否します。実プラグインの試験では各段階でチャンネルごとに4サンプルを確認します。",
+    "es": "Ambos SDK comprueban la misma propuesta. El host aplica el cambio tras la confirmación. Se rechazan el cero numérico en la propuesta booleana, un permiso de escritura revocado y una propuesta obsoleta. La prueba nativa comprueba cuatro muestras por canal en cada paso.",
+    "zh": "两个 SDK 检查同一份提案。宿主在确认后应用。布尔提案中的数字 0、写权限已撤销的提案和过期提案均被拒绝。原生测试在每一步检查每个声道的四个样本。"
+  },
+  "To repeat the same proposal with VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.": {
+    "en": "To repeat the same proposal with VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_SWITCH_FIXTURE` and give its module a separate output filename. Build the loader with the usual options. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. The VST3 switch uses a separate class ID, `stepCount: 1`, and a distinct saved-state header. The loader checks four mono samples.",
+    "ja": "VST3で同じ提案を試すには、[Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_SWITCH_FIXTURE` 付きで別名のモジュールにビルドします。ローダーは通常のオプションでビルドし、`python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE` を実行します。VST3のスイッチには専用のクラスID、`stepCount: 1`、専用の保存状態ヘッダーがあります。ローダーはモノラル4サンプルを確認します。",
+    "es": "Para repetir la propuesta con VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_SWITCH_FIXTURE` y un nombre de salida distinto. Compila el cargador con las opciones habituales. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`. El interruptor VST3 tiene un ID de clase propio, `stepCount: 1` y una cabecera de estado distinta. El cargador comprueba cuatro muestras mono.",
+    "zh": "要在 VST3 中重复同一提案，使用 `-DOSTF_VST3_SWITCH_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出模块另取文件名。按常规选项构建加载器，然后运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3 VST3_HOST SWITCH_MODULE`。VST3 开关有独立的类 ID、`stepCount: 1` 和专用的状态文件头。加载器检查四个单声道样本。"
+  },
+  "Apply and undo a CLAP choice": {
+    "en": "Apply and undo a CLAP choice",
+    "ja": "CLAPの選択肢を適用してUndoする",
+    "es": "Aplicar y deshacer una opción de CLAP",
+    "zh": "应用和撤销 CLAP 选项"
+  },
+  "Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` with the `portable_dsp_clap_test` executable and `portable_dsp_choice_clap_fixture.clap`.": {
+    "en": "Build the Portable DSP CLAP examples with `BUILD_TESTING=ON`, then run `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` with the `portable_dsp_clap_test` executable and `portable_dsp_choice_clap_fixture.clap`.",
+    "ja": "Portable DSPのCLAPサンプルを `BUILD_TESTING=ON` でビルドします。`portable_dsp_clap_test` と `portable_dsp_choice_clap_fixture.clap` を指定し、`python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` を実行します。",
+    "es": "Compila los ejemplos CLAP de Portable DSP con `BUILD_TESTING=ON`. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE` con `portable_dsp_clap_test` y `portable_dsp_choice_clap_fixture.clap`.",
+    "zh": "使用 `BUILD_TESTING=ON` 构建 Portable DSP 的 CLAP 示例，然后将 `portable_dsp_clap_test` 和 `portable_dsp_choice_clap_fixture.clap` 传给 `python examples/sdk/tools-editing/check_native_switch.py --clap-choice CLAP_HOST CHOICE_MODULE`。"
+  },
+  "| Proposal ID | Display text | Native CLAP value | Audio gain |": {
+    "en": "| Proposal ID | Display text | Native CLAP value | Audio gain |",
+    "ja": "| 提案ID | 表示名 | CLAPのネイティブ値 | ゲイン |",
+    "es": "| ID de propuesta | Texto visible | Valor nativo de CLAP | Ganancia |",
+    "zh": "| 提案 ID | 显示文本 | CLAP 原生值 | 增益 |"
+  },
+  "The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.": {
+    "en": "The adapter uses the ID regardless of display order. Both SDKs reject the label `Double`, an unknown ID and the number `2` as proposal values. On confirmation the output doubles, and Undo restores the original samples and state bytes. The replay also applies the mute choice and reloads the saved doubled level in a fresh instance.",
+    "ja": "アダプターは表示順にかかわらずIDで選択肢を解決します。両SDKは表示名 `Double`、未定義のID、数値の `2` を提案値として拒否します。確認後に出力ゲインは2倍になり、Undoで元のサンプルと状態バイト列に戻ります。無音の選択肢も適用し、保存した2倍の状態を新しいインスタンスで復元します。",
+    "es": "El adaptador identifica las opciones por su ID con independencia del orden de presentación. Ambos SDK rechazan como valores de propuesta la etiqueta `Double`, un ID desconocido y el número `2`. Al confirmar, se duplica la ganancia. Deshacer restaura las muestras y los bytes de estado originales. La prueba también aplica la opción de silencio y restaura en una instancia nueva el nivel doble guardado.",
+    "zh": "适配器按 ID 查找选项，显示顺序可以不同。两个 SDK 均拒绝将标签 `Double`、未知 ID 或数字 `2` 用作提案值。确认后输出增益翻倍，撤销恢复原始样本和状态字节。测试还应用静音选项，并在新实例中恢复保存的双倍增益。"
+  },
+  "To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct output filename. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` with the rebuilt loader. VST3 uses normalized positions `0`, `0.5` and `1` with `stepCount: 2`. The same proposal IDs select mute, unity and double gain.": {
+    "en": "To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct output filename. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` with the rebuilt loader. VST3 uses normalized positions `0`, `0.5` and `1` with `stepCount: 2`. The same proposal IDs select mute, unity and double gain.",
+    "ja": "VST3では [Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_CHOICE_FIXTURE` 付きで別名のモジュールにビルドします。再ビルドしたローダーを指定して `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` を実行します。VST3の正規化位置は `0`、`0.5`、`1` で、`stepCount: 2` です。同じ提案IDで無音、等倍、2倍のゲインを選択します。",
+    "es": "Para VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre de salida distinto. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` con el cargador recompilado. VST3 usa las posiciones normalizadas `0`, `0.5` y `1` con `stepCount: 2`. Los mismos ID de propuesta seleccionan silencio y ganancia unitaria o doble.",
+    "zh": "在 VST3 中，使用 `-DOSTF_VST3_CHOICE_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出另取文件名。使用重新构建的加载器运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`。VST3 使用归一化位置 `0`、`0.5` 和 `1`，并声明 `stepCount: 2`。同一组提案 ID 分别选择静音、单位增益和双倍增益。"
   }
 }

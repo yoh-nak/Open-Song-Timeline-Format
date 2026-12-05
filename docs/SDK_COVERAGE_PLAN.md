@@ -88,7 +88,7 @@ The score-editing comparison verifies standalone OSTF and OSTFP through stdio an
 
 The Windows VST3 ABI probe also replays each SDK's exported parameter views in two live fixture Tool instances. Old revision replies and pre-narrowing notices are refused. Duplicate notices and rejected writes consume no extra snapshot. [Native replay](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
 
-TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Native boolean and choice writes, automation, modulation, AU and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Immediate Boolean and choice writes have their own native fixture replays. Automation support depends on the operation and fixture described below. Modulation, AU and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
@@ -155,6 +155,8 @@ The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean p
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows CLAP and VST3 choice fixtures map the same three stable IDs to their native enumeration values. Both SDKs check decisions. The native probes verify stereo output on CLAP and mono output on VST3, Undo and saved-state recall. [Choice replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+The four reader editions carry the same invocation, VST3 build flags, and stable proposal IDs for these Boolean and choice replays. The Windows reference verified zero gain after restoring the saved switch and 200% after restoring the saved choice. [Localized replay](read/en/examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 Both SDKs validate typed step automation for a host-issued render block. The 26 shared cases cover offsets, revision and block identity, and an automation grant independent of write access. This check runs before native dispatch. [Automation proposal](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
 
