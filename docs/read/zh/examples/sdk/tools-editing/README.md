@@ -137,6 +137,8 @@ Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第
 
 Node.js 客户端使用 TypeScript SDK 读取 AUv3 目录，并将即时编辑提案发送给 Python 参考宿主。宿主将解码后的内容与 Python SDK 生成的提案比较，再把 Node.js 的请求应用到指定增益。
 
+同一测试打开两个产品 ID、参数地址和初始值均相同的实例。将第一个实例的提案应用于第二个实例时会被拒绝。第二个实例的值保持不变，其操作结果和撤销记录也与第一个实例隔离。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

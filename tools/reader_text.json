@@ -9520,5 +9520,11 @@
     "ja": "Node.jsのクライアントはTypeScript SDKでAUv3カタログを読み、即時変更の提案をPython参照ホストへ返します。ホストはPython SDKで作成した提案と内容を照合し、Node.jsから受け取った提案を対象のゲインに適用します。",
     "es": "El cliente Node.js lee el catálogo de AUv3 con el SDK de TypeScript y devuelve una propuesta de edición inmediata al host de referencia Python. El host compara su contenido con la propuesta del SDK de Python y aplica la solicitud de Node.js a la ganancia indicada.",
     "zh": "Node.js 客户端使用 TypeScript SDK 读取 AUv3 目录，并将即时编辑提案发送给 Python 参考宿主。宿主将解码后的内容与 Python SDK 生成的提案比较，再把 Node.js 的请求应用到指定增益。"
+  },
+  "The same probe opens two instances with matching product IDs, parameter addresses and starting values. Applying the first instance's proposal to the second is rejected. The second instance retains its values and has neither the first instance's receipt nor its Undo.": {
+    "en": "The same probe opens two instances with matching product IDs, parameter addresses and starting values. Applying the first instance's proposal to the second is rejected. The second instance retains its values and has neither the first instance's receipt nor its Undo.",
+    "ja": "同じ試験では、製品ID、アドレス、初期値が一致するインスタンスを2個開きます。最初のインスタンス宛ての提案をもう片方へ適用すると拒否されます。もう片方の値は変わらず、最初のインスタンスの確定結果やUndoも現れません。",
+    "es": "La misma prueba abre dos instancias con IDs de producto, direcciones y valores iniciales idénticos. Se rechaza aplicar la propuesta de la primera instancia a la segunda, que conserva sus valores y carece del recibo y la operación de deshacer de la primera.",
+    "zh": "同一测试打开两个产品 ID、参数地址和初始值均相同的实例。将第一个实例的提案应用于第二个实例时会被拒绝。第二个实例的值保持不变，其操作结果和撤销记录也与第一个实例隔离。"
   }
 }

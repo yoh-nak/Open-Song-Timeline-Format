@@ -104,13 +104,19 @@ int main() {
         try {
             [AUAudioUnit registerSubclass:[OSTFParameterFixture class] asComponentDescription:component
                 name:@"OSTF: Parameter Tree Fixture" version:1];
-            NSError* error = nil;
-            AUAudioUnit* unit = [[AUAudioUnit alloc] initWithComponentDescription:component
-                options:kAudioComponentInstantiation_LoadInProcess error:&error];
-            AUParameterTree* tree = unit.parameterTree;
-            if (tree.allParameters.count != 2) {
-                const char* detail = error.localizedDescription.UTF8String;
-                throw std::runtime_error(detail ? detail : "fixture parameter tree is incomplete");
+            NSMutableDictionary<NSString*, AUAudioUnit*>* units = [NSMutableDictionary dictionary];
+            for (NSString* key in @[@"mix", @"copy"]) {
+                NSError* error = nil;
+                AUAudioUnit* unit = [[AUAudioUnit alloc] initWithComponentDescription:component
+                    options:kAudioComponentInstantiation_LoadInProcess error:&error];
+                if (unit.parameterTree.allParameters.count != 2) {
+                    const char* detail = error.localizedDescription.UTF8String;
+                    throw std::runtime_error(detail ? detail : "fixture parameter tree is incomplete");
+                }
+                units[key] = unit;
+            }
+            if (units[@"mix"].parameterTree == units[@"copy"].parameterTree) {
+                throw std::runtime_error("fixture instances share the same parameter tree");
             }
             publish(@{@"status": @"ready"});
             for (std::string line; std::getline(std::cin, line);) {
@@ -119,6 +125,10 @@ int main() {
                     std::string operation;
                     input >> operation;
                     if (operation == "quit") break;
+                    std::string key;
+                    input >> key;
+                    AUParameterTree* tree = units[[NSString stringWithUTF8String:key.c_str()]].parameterTree;
+                    if (!tree) throw std::runtime_error("unknown AUv3 fixture instance");
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");

@@ -137,6 +137,8 @@ Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%
 
 Node.jsのクライアントはTypeScript SDKでAUv3カタログを読み、即時変更の提案をPython参照ホストへ返します。ホストはPython SDKで作成した提案と内容を照合し、Node.jsから受け取った提案を対象のゲインに適用します。
 
+同じ試験では、製品ID、アドレス、初期値が一致するインスタンスを2個開きます。最初のインスタンス宛ての提案をもう片方へ適用すると拒否されます。もう片方の値は変わらず、最初のインスタンスの確定結果やUndoも現れません。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

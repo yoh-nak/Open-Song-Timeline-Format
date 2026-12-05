@@ -137,6 +137,8 @@ La prueba de AUv3 registra una unidad en el mismo proceso y utiliza el mismo hos
 
 El cliente Node.js lee el catálogo de AUv3 con el SDK de TypeScript y devuelve una propuesta de edición inmediata al host de referencia Python. El host compara su contenido con la propuesta del SDK de Python y aplica la solicitud de Node.js a la ganancia indicada.
 
+La misma prueba abre dos instancias con IDs de producto, direcciones y valores iniciales idénticos. Se rechaza aplicar la propuesta de la primera instancia a la segunda, que conserva sus valores y carece del recibo y la operación de deshacer de la primera.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

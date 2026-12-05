@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同一のAUv3を2個開いたときの編集先を検証する
+
+developのb69c36c5から、同じAUv3を2個読み込み、両方が同じ製品ID・パラメーターIDと初期値を持つ試験に拡張した。Windowsの模擬試験では誤った対象へのApplyを拒否し、片方の確定結果やUndoがもう片方に現れず、値も変わらないことを確認した。macOSでは同一プロセス内の2つの実ユニットで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## TypeScript SDKの編集提案をAUv3へ渡す
 
 developの82b2813aをmacOSのジョブ145800053616で検証した。参照ホストのAUv3カタログを読み取ったTypeScript SDKとPython SDKは同じ内容の提案を生成した。Node.jsから受け取った提案で実ユニットのアドレス `9007199254740993` を変更し、読み戻しとUndoを行ってもアドレス `1` は変わらなかった。Windowsの模擬試験とTypeScriptのパラメーターカタログ試験19件も通過。次は同じアドレスを公開するAUv3を2個開き、片方への操作がもう片方に影響しないことを確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)

@@ -133,6 +133,8 @@ The in-process AUv3 fixture exercises grouped AUParameter addresses through the 
 
 The Node.js client reads the AUv3 catalog with the TypeScript SDK and returns an immediate edit proposal to the Python reference host. The host compares the decoded proposal with the Python SDK proposal and applies the Node.js request to the addressed gain.
 
+The same probe opens two instances with matching product IDs, parameter addresses and starting values. Applying the first instance's proposal to the second is rejected. The second instance retains its values and has neither the first instance's receipt nor its Undo.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 
