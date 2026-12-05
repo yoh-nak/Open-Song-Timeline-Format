@@ -989,6 +989,14 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-hard-clip-over-mcp"></a>
+
+安装的共享库导出该效果时，本地 MCP 适配器会公布 `portable_dsp_wav_hard_clip`。请使用已配置音频目录中的文件名。工具返回新文件名、输入和输出帧数，以及所用的 drive、ceiling 和 mix。
+
+```json
+{"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

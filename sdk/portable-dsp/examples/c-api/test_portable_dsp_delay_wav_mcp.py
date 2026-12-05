@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
-                without_lookahead, without_sine, without_voice_pool, without_note_choke):
+                without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -67,6 +67,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         pool_name = "portable_dsp_wav_sine_voice_pool"
         if not without_voice_pool:
             expected_tools.add(pool_name)
+        clip_name = "portable_dsp_wav_hard_clip"
+        if not without_hard_clip:
+            expected_tools.add(clip_name)
         assert tools.keys() == expected_tools
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
@@ -96,6 +99,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             rejected = await call("tools/call", {"name": tool["name"], "arguments": params | overrides})
             assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
         expected_files = {source.name, destination.name}
+        if without_hard_clip:
+            reply = await call("tools/call", {"name": clip_name, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.add(await check_hard_clip(call, tools[clip_name], library, directory, source))
         if not delay_only:
             filtered = directory / "filtered.wav"
             cut = tools["portable_dsp_wav_low_pass"]
@@ -298,6 +306,32 @@ async def check_lookahead_limiter(call, tool, library, directory):
         assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
     assert output.read_bytes() == written and source.read_bytes() == original
     return {source.name, output.name, cli_output.name}
+
+
+async def check_hard_clip(call, tool, library, directory, source):
+    destination = "hard-clip.wav"
+    arguments = {"source": source.name, "destination": destination, "drive": 2, "ceiling": .5, "mix": .5,
+                 "blockFrames": 2}
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    result = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not result.get("isError"), result
+    Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
+    output = directory / destination
+    with wave.open(str(output), "rb") as audio:
+        assert struct.unpack("<6h", audio.readframes(3)) == (-24576, 24576, 16384, -1800, 2, -2)
+    cli = Path(__file__).with_name("portable_dsp_hard_clip_wav.py")
+    with tempfile.TemporaryDirectory() as folder:
+        direct = Path(folder) / "direct.wav"
+        report = json.loads(subprocess.check_output([
+            sys.executable, "-B", cli, library, source, direct, "--drive", "2", "--ceiling", ".5", "--mix", ".5",
+            "--block-frames", "1",
+        ]))
+        assert report == result["structuredContent"]["audioResult"]
+        assert direct.read_bytes() == output.read_bytes()
+    for changes, code in (({}, "output_open"), ({"destination": "bad.wav", "ceiling": 0}, "invalid_request")):
+        rejected = await call("tools/call", {"name": tool["name"], "arguments": arguments | changes})
+        assert rejected.get("isError") and rejected["structuredContent"]["code"] == code, rejected
+    return destination
 
 
 async def check_note_choke(call, tool, directory, controls, unsupported):
@@ -562,6 +596,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-sine", action="store_true")
     parser.add_argument("--without-voice-pool", action="store_true")
     parser.add_argument("--without-note-choke", action="store_true")
+    parser.add_argument("--without-hard-clip", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -577,7 +612,8 @@ if __name__ == "__main__":
                           without_limiter=without_limiter,
                           without_lookahead=without_lookahead,
                           without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine,
-                          without_note_choke=options.without_note_choke))
+                          without_note_choke=options.without_note_choke,
+                          without_hard_clip=options.without_hard_clip or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

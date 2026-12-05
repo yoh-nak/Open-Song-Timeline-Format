@@ -18,6 +18,7 @@ from portable_dsp_compressor_wav import describe_compressor_wav, process_compres
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
 from portable_dsp_fir_wav import describe_fir_wav, process_fir_wav
+from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import supports_note_choke
@@ -51,6 +52,10 @@ def available_operations(library):
         "delay_frames": "delayFrames", "block_frames": "blockFrames", "include_tail": "includeTail",
     })]
     backend = load_library(library)
+    if hasattr(backend, "portable_dsp_c_process_hard_clip"):
+        operations.append((describe_hard_clip_wav(), process_hard_clip_wav, {
+            "drive": "drive", "ceiling": "ceiling", "mix": "mix", "block_frames": "blockFrames",
+        }))
     if all(hasattr(backend, f"portable_dsp_c_low_pass_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_low_pass_wav(), process_low_pass_wav, {
             "cutoff_hz": "cutoffHz", "block_frames": "blockFrames",

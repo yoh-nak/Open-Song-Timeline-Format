@@ -960,6 +960,14 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-hard-clip-over-mcp"></a>
+
+The local MCP adapter advertises `portable_dsp_wav_hard_clip` when the installed library exports the effect. Use file names in its configured audio directory. The tool returns the new artifact name, source and output frame counts, and the applied drive, ceiling and mix.
+
+```json
+{"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

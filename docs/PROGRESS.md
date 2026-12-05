@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPからハードクリップを呼ぶ
+
+developのe75a9e06から、独立Cライブラリがハードクリップを提供する場合に、ローカルMCPの `portable_dsp_wav_hard_clip` が使えるようになった。Windowsで新旧3種類のDLLを試し、新DLLは処理単位を変えた直接CLIと同じWAVとメタデータを返した。不正な上限、既存ファイルの上書き拒否、旧DLLでツールを公開しないことも確認した。正式リリースは保留。 [ローカルMCPによる呼び出し](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-over-mcp)
+
+次は処理前後を独立のWAV検査ツールに渡し、ピークとRMSの変化を照合する。
+
 ## PCM16 WAVにハードクリップをかける
 
 developのfb5bc8afから、PCM16 WAVを独立Portable DSPでハードクリップし、設定と結果をJSONで確認できるCLIを追加した。WindowsでWAV試験3件と基礎ラッパー試験3件が通過した。drive 2、ceiling 0.5、mix 0.5で±24,576・±12,288・±6,144のサンプルが、1・2・4,096フレームの3種類の処理単位で一致した。途中で切れたWAVを拒否した場合の出力なし、元ファイルの保持、既存出力の非上書きも確認した。正式リリースは保留。 [WAV CLIの使い方](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav)

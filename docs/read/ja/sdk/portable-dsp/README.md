@@ -989,6 +989,14 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-hard-clip-over-mcp"></a>
+
+ローカルMCPでは、インストール済みライブラリにハードクリップ関数がある場合に `portable_dsp_wav_hard_clip` が表示されます。設定した音声ディレクトリ内のファイル名を使います。新規WAVの名前、入力と出力のフレーム数、適用したdrive・ceiling・mixが返ります。
+
+```json
+{"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

@@ -989,6 +989,14 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+<a name="standalone-hard-clip-over-mcp"></a>
+
+El adaptador MCP local anuncia `portable_dsp_wav_hard_clip` cuando la biblioteca instalada exporta el efecto. Usa nombres de archivo del directorio de audio configurado. La herramienta devuelve el nuevo nombre, las duraciones en fotogramas de entrada y salida y los valores aplicados de drive, ceiling y mix.
+
+```json
+{"name":"portable_dsp_wav_hard_clip","arguments":{"source":"input.wav","destination":"clipped.wav","drive":2,"ceiling":0.5,"mix":0.5}}
+```
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente
