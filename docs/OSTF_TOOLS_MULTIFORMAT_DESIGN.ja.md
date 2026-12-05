@@ -12,7 +12,7 @@
 | 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
 | AI接続 | 接続、権限委譲、切断と再接続には独立した契約がある。外部AIの文章からカタログを引き、ホストのプラグイン操作へつなぐ汎用入口は今回の設計範囲。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) |
 
-独立DAWによる適合検証、AU/AAXの実機アダプター、任意の製品を扱う汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。
+後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557529637/job/145791075705)
 
 ## 2. 共通仕様とアダプターの境界
 
@@ -46,7 +46,7 @@ flowchart LR
 | --- | --- | --- |
 | VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
 | CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |
-| AU | `AUAudioUnit.parameterTree` でアドレス、範囲、単位、フラグ、選択肢を取得。ツリー再構成を検知する。値の即時変更と、時刻指定を別々に検証する。状態復元候補は `fullState`。AUv2固有のID・スコープ・要素は別途照合する。 | 最初の検証環境はmacOSとXcodeのmacOS SDK。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。AUの実機検証は未実施。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
+| AU | 最初の参照試験はAudioToolboxのC APIを使い、スコープ・要素・IDで標準ミキサーの出力音量を解決する。`AUAudioUnit.parameterTree`、ツリー再構成、時刻指定、`fullStateForDocument` を使う経路は別途検証する。 | macOSとXcodeのmacOS SDKで標準ミキサーを検証済み。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
 | AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |
 
 ## 4. AI・外部アプリ共通の操作入口

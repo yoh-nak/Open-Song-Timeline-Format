@@ -556,7 +556,7 @@ The Windows saved MCP replay exercises this runner with the OSTFP checkpoint bac
 
 The local and MCP clients can also attach an operation ID and expected project revision to Undo. After a cancelled response on a committed Undo, receipt lookup and an identical retry recover the prior result while leaving a later saved edit intact. This result is scoped to the originating live connection. [Undo receipt replay](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-The optional Apple AudioToolbox mixer probe implements a native catalog, edit, property-list round trip and Undo using the common reference host. Native verification runs on the `tools-au-reference` macOS job. [AU reference procedure](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+The macOS `tools-au-reference` job verified catalog discovery, a 25% output volume edit, explicit replay of that scoped value in a fresh Apple Multichannel Mixer and Undo through the common reference host. Loading the native property list alone left that mixer at 100%. Audio rendering and third-party AU coverage remain open. [AU reference procedure](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557529637/job/145791075705)
 
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 
