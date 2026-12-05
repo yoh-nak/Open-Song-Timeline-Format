@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3のパラメーター名変更を共通カタログへ反映する
+
+developの2cf5de8eから、専用のVST3試験モジュールが状態復元時にkParamTitlesChangedを通知する。ホストはRecalled gainを読み直し、値とプロジェクト改訂を維持したままカタログ改訂を1つ進めた。古い案を拒否し、新しい編集のUndoで状態バイト列を復元した。CLAPの同じ再現試験、通常VST3の音声、両形式のOSTFP・SQLite・Project Syncが通過。次は同じプロジェクトの2デバイスで、片方の通知がもう片方のカタログ改訂に波及しないことを確認する。正式リリースは保留。 [VST3の再現手順](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
 ## CLAPのメタデータ通知でカタログ改訂を進める
 
 developのe37949f5から、専用のCLAP試験プラグインが状態復元で表示名をGainからRecalled gainへ変更し、メタデータと値の通知を同時に返す。参照ホストは改訂を1つ進め、変わった名前を両SDKで照合した。ゲインとプロジェクト改訂は維持し、旧案を拒否した。再度の値通知ではカタログ改訂を維持し、新しい編集とUndoで元の状態バイト列を確認した。CLAPの試験11件とVST3・CLAPの保存・同期の回帰試験が通過。次はVST3のタイトル変更通知も同じカタログ経路に接続する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)

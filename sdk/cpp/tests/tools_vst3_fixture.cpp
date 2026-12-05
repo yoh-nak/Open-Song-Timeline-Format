@@ -22,6 +22,8 @@ constexpr TUID plainId = INLINE_UID(0xe9754965, 0xf53d4244, 0x90f2fccc, 0x39c443
 constexpr TUID plainId = INLINE_UID(0xdcd7a6ed, 0x1d3140ab, 0xb5685a62, 0xb61efc2c);
 #elif defined(OSTF_VST3_SWITCH_FIXTURE)
 constexpr TUID plainId = INLINE_UID(0x4666f86c, 0x7ee24864, 0xad45ae9a, 0xfdb69845);
+#elif defined(OSTF_VST3_METADATA_FIXTURE)
+constexpr TUID plainId = INLINE_UID(0x84a60b2d, 0xfa3247ce, 0xab48c2d3, 0x1130ed91);
 #else
 constexpr TUID plainId = INLINE_UID(0xcf64f658, 0x08794820, 0x96727c00, 0x48e6faaf);
 #endif
@@ -222,7 +224,8 @@ public:
                           "Audio Module Class", index == 0 ? "Curve Editor" :
                           parameter_fixture::automationFixture ? "Automation Fixture" :
                           parameter_fixture::levelChoice ? "Level Choice Fixture" :
-                          parameter_fixture::signalSwitch ? "Signal Switch Fixture" : "Basic Device");
+                          parameter_fixture::signalSwitch ? "Signal Switch Fixture" :
+                          parameter_fixture::metadataFixture ? "Gain Metadata Fixture" : "Basic Device");
         return kResultOk;
     }
     tresult PLUGIN_API createInstance(FIDString id, FIDString iid, void** out) override {

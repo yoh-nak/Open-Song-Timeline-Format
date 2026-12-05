@@ -105,6 +105,7 @@ int wmain(int argc, wchar_t** argv) {
     bool fixture = false;
     bool parameterAudio = false;
     bool parameterSession = false;
+    bool metadataSession = false;
     bool automationSession = false;
     bool automationSeek = false;
     int parameterSteps = 0;
@@ -117,7 +118,7 @@ int wmain(int argc, wchar_t** argv) {
     const wchar_t* statePath = nullptr;
     const wchar_t* captureStatePath = nullptr;
     const auto usage = [] {
-        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --automation-session | --automation-seek]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
+        std::cerr << "Usage: ostf-tools-vst3-loader MODULE [--fixture [--parameter-audio | --parameter-session | --switch-session | --choice-session | --metadata-session | --automation-session | --automation-seek]] [--velocity-proposal] [--scale-context FILE] [--note-split-selection FILE] [--proposal-request FILE [--allow-proposal-decline]] [--class-id HEX [--state FILE] [--capture-state FILE]]\n";
         return 2;
     };
     if (argc < 2) return usage();
@@ -131,8 +132,9 @@ int wmain(int argc, wchar_t** argv) {
             automationSession = true;
             automationSeek = option == L"--automation-seek";
         } else if ((option == L"--parameter-session" || option == L"--switch-session" ||
-                    option == L"--choice-session") && !parameterSession) {
+                    option == L"--choice-session" || option == L"--metadata-session") && !parameterSession) {
             parameterSession = true;
+            metadataSession = option == L"--metadata-session";
             parameterSteps = option == L"--choice-session" ? 2 : option == L"--switch-session" ? 1 : 0;
         } else if (option == L"--velocity-proposal" && !velocityProposal) {
             velocityProposal = true;
@@ -330,7 +332,7 @@ int wmain(int argc, wchar_t** argv) {
             }
             if (parameterSession) {
                 if (const auto error = parameter_probe::session(*component, std::cin, std::cout, id, capture, restore,
-                                                                 parameterSteps)) {
+                                                                 parameterSteps, metadataSession)) {
                     ++probeErrors;
                     std::cerr << "VST3 parameter session failed: " << error << '\n';
                 }

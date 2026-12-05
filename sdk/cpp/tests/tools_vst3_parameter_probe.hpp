@@ -31,6 +31,27 @@ private:
     uint32 refs_ = 1;
 };
 
+class ParameterTitlesHandler final : public Borrowed<IComponentHandler> {
+public:
+    tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
+        if (!out) return kInvalidArgument;
+        *out = nullptr;
+        if (!iid || (std::memcmp(iid, INLINE_UID_OF(IComponentHandler), sizeof(TUID)) != 0 &&
+                     std::memcmp(iid, INLINE_UID_OF(FUnknown), sizeof(TUID)) != 0)) return kNoInterface;
+        *out = static_cast<IComponentHandler*>(this);
+        addRef();
+        return kResultOk;
+    }
+    tresult PLUGIN_API beginEdit(ParamID) override { return kNotImplemented; }
+    tresult PLUGIN_API performEdit(ParamID, ParamValue) override { return kNotImplemented; }
+    tresult PLUGIN_API endEdit(ParamID) override { return kNotImplemented; }
+    tresult PLUGIN_API restartComponent(int32 flags) override {
+        if (flags & kParamTitlesChanged) ++notices;
+        return kResultOk;
+    }
+    unsigned notices{};
+};
+
 class ParameterQueue final : public Borrowed<IParamValueQueue> {
 public:
     struct Point { int32 offset; ParamValue value; };
@@ -222,7 +243,7 @@ const char* automation(IComponent& component, std::istream& commands, std::ostre
 
 template <class Capture, class Restore>
 const char* session(IComponent& component, std::istream& commands, std::ostream& replies,
-                    std::string_view pluginId, Capture capture, Restore restore, int steps) {
+                    std::string_view pluginId, Capture capture, Restore restore, int steps, bool metadata = false) {
     return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
                                   GainBlock& block) -> const char* {
         const auto id = parameter.id;
@@ -256,9 +277,28 @@ const char* session(IComponent& component, std::istream& commands, std::ostream&
                 !block.matches(&change, next * signalScale)) return std::nullopt;
             return gain_session::Reading{controller.normalizedParamToPlain(id, next) * wireScale, block.output.front()};
         };
-        return gain_session::run(commands, replies, id, "vst3", pluginId, read, canSet, set, capture,
+        ParameterTitlesHandler handler;
+        std::function<std::string()> readInfo;
+        if (metadata) {
+            if (controller.setComponentHandler(&handler) != kResultOk) return "could not attach title callback";
+            readInfo = [&]() -> std::string {
+                ParameterInfo current{};
+                if (controller.getParameterInfo(0, current) != kResultOk || current.id != id) return {};
+                std::string name;
+                for (const auto code : current.title) {
+                    if (code == 0) break;
+                    if (code > 127) return {};
+                    name += static_cast<char>(code);
+                }
+                if (name.empty()) return {};
+                return std::to_string(handler.notices) + " " + gain_session::to_hex(name);
+            };
+        }
+        const auto error = gain_session::run(commands, replies, id, "vst3", pluginId, read, canSet, set, capture,
                                  [&](const std::string& state) { return restore(controller, state); },
-                                 steps == 2 ? 200 : 100);
+                                 steps == 2 ? 200 : 100, nullptr, readInfo);
+        if (metadata && controller.setComponentHandler(nullptr) != kResultOk) return "could not detach title callback";
+        return error;
     }, steps);
 }
 }

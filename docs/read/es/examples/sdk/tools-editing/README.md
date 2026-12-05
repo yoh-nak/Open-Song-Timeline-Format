@@ -104,6 +104,17 @@ Compila `portable_dsp_metadata_clap_fixture` y usa la ruta del módulo. La prime
 python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
 ```
 
+<a id="vst3-metadata-rescan"></a>
+### Leer una notificación de título VST3
+
+Compila el módulo de prueba para Windows con `-DOSTF_VST3_METADATA_FIXTURE`. Al restaurar un estado válido por primera vez, su controlador llama a `IComponentHandler::restartComponent(kParamTitlesChanged)`. El host vuelve a leer `Recalled gain`, solo incrementa la revisión del catálogo y rechaza la propuesta anterior. Una nueva edición y su deshacer recuperan exactamente el estado anterior.
+
+```powershell
+clang++ -std=c++17 -static -shared -DOSTF_VST3_METADATA_FIXTURE -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/vst3-metadata.vst3
+clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/vst3-metadata-probe.exe
+python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

@@ -34,9 +34,15 @@ constexpr bool automationFixture = true;
 #else
 constexpr bool automationFixture = false;
 #endif
+#ifdef OSTF_VST3_METADATA_FIXTURE
+constexpr bool metadataFixture = true;
+#else
+constexpr bool metadataFixture = false;
+#endif
 
 class Gain final : public IComponent, public IEditController, public IAudioProcessor {
 public:
+    ~Gain() { if (handler_) handler_->release(); }
     tresult PLUGIN_API queryInterface(const TUID iid, void** out) override {
         if (!out) return kInvalidArgument;
         const auto is = [iid](const TUID expected) { return iid && std::memcmp(iid, expected, sizeof(TUID)) == 0; };
@@ -60,7 +66,7 @@ public:
         return remaining;
     }
     tresult PLUGIN_API initialize(FUnknown*) override { return kResultOk; }
-    tresult PLUGIN_API terminate() override { return kResultOk; }
+    tresult PLUGIN_API terminate() override { return setComponentHandler(nullptr); }
     tresult PLUGIN_API getControllerClassId(TUID) override { return kResultFalse; }
     tresult PLUGIN_API setIoMode(IoMode) override { return kResultOk; }
     int32 PLUGIN_API getBusCount(MediaType type, BusDirection direction) override {
@@ -85,7 +91,16 @@ public:
         active_ = active;
         return kResultOk;
     }
-    tresult PLUGIN_API setComponentState(IBStream* stream) override { return readState(stream, controllerGain_); }
+    tresult PLUGIN_API setComponentState(IBStream* stream) override {
+        const auto result = readState(stream, controllerGain_);
+        if constexpr (metadataFixture) {
+            if (result == kResultOk && !recalledName_) {
+                recalledName_ = true;
+                if (handler_) handler_->restartComponent(kParamTitlesChanged);
+            }
+        }
+        return result;
+    }
     tresult PLUGIN_API setState(IBStream* stream) override { return readState(stream, processorGain_); }
     tresult PLUGIN_API getState(IBStream* stream) override {
         if (!stream) return kInvalidArgument;
@@ -118,7 +133,8 @@ public:
             info.stepCount = 1;
             std::copy_n(u"Signal enabled", 15, info.title);
         } else {
-            std::copy_n(u"Gain", 5, info.title);
+            const std::u16string_view title = metadataFixture && recalledName_ ? u"Recalled gain" : u"Gain";
+            std::copy(title.begin(), title.end(), info.title);
             std::copy_n(u"%", 2, info.units);
         }
         return kResultOk;
@@ -154,7 +170,14 @@ public:
         controllerGain_ = value;
         return kResultOk;
     }
-    tresult PLUGIN_API setComponentHandler(IComponentHandler*) override { return kResultOk; }
+    tresult PLUGIN_API setComponentHandler(IComponentHandler* handler) override {
+        if constexpr (metadataFixture) {
+            if (handler) handler->addRef();
+            if (handler_) handler_->release();
+            handler_ = handler;
+        }
+        return kResultOk;
+    }
     IPlugView* PLUGIN_API createView(FIDString) override { return nullptr; }
 
     tresult PLUGIN_API setBusArrangements(SpeakerArrangement* inputs, int32 numInputs,
@@ -241,7 +264,7 @@ private:
 
     static_assert(sizeof(ParamValue) == sizeof(uint64) && std::numeric_limits<ParamValue>::is_iec559);
     static constexpr unsigned char stateMagic[]{
-        'V', '3', automationFixture ? 'A' : levelChoice ? 'E' : signalSwitch ? 'B' : 'G', 'P', 1, 0, 0, 0};
+        'V', '3', automationFixture ? 'A' : levelChoice ? 'E' : signalSwitch ? 'B' : metadataFixture ? 'M' : 'G', 'P', 1, 0, 0, 0};
     static tresult readState(IBStream* stream, ParamValue& gain) {
         if (!stream) return kInvalidArgument;
         unsigned char bytes[16]{}, extra{};
@@ -275,6 +298,8 @@ private:
     static constexpr ParamValue plainScale = levelChoice ? 2 : signalSwitch ? 1 : 100;
     static constexpr ParamValue defaultGain = levelChoice ? .5 : signalSwitch || automationFixture ? 1 : 0.35;
     uint32 refs_ = 1;
+    IComponentHandler* handler_{};
+    bool recalledName_{};
     int32 maxSamples_ = 0;
     bool active_ = false;
     bool processing_ = false;

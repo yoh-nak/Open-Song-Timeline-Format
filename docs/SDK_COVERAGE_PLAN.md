@@ -64,6 +64,8 @@ The Windows CLAP reference observes actual value-only rescan callbacks on state 
 
 The dedicated Windows CLAP metadata fixture emits combined info and value notifications when the label changes. Re-reading the descriptor advances the authorized catalog revision while retaining the project revision and value. The old proposal is refused, and the next value-only notification leaves the catalog revision intact. [CLAP metadata replay](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
 
+A dedicated Windows VST3 fixture uses the native title-change callback to drive the same shared catalog path. The reference validates the new title, refuses an old proposal and confirms exact native state recovery after a fresh edit and Undo. [VST3 metadata replay](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
 The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

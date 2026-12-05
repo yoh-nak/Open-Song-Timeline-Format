@@ -77,12 +77,12 @@ class NativeGain:
         if not self._metadata_session:
             return
         status, count, encoded_name = self._send("parameter-info")
-        require(status == "info" and count.isascii() and count.isdecimal(), "invalid CLAP parameter info reply")
+        require(status == "info" and count.isascii() and count.isdecimal(), "invalid native parameter info reply")
         notices = int(count)
         name = bytes.fromhex(encoded_name).decode("utf-8")
         require(name and (notices > self._info_notices or
                           (notices == self._info_notices and name == self._parameter_name)),
-                "CLAP metadata changed without an info notification")
+                "native metadata changed without a notification")
         self.catalog_revision += notices - self._info_notices
         self._info_notices = notices
         self._parameter_name = name
@@ -815,35 +815,36 @@ def check_clap_value_rescan(paths):
     print("Real CLAP value rescans refreshed the authorized gain; stale edit rejected and Undo restored the recalled bytes.")
 
 
-def check_clap_metadata_rescan(paths):
-    with open_native(paths, clap=True, session="metadata") as backend:
+def check_metadata_rescan(paths, *, clap):
+    with open_native(paths, clap=clap, session="metadata") as backend:
         host = ReferenceParameterHost("metadata", "gain", backend, lambda _access, _key: True)
         initial = check_live_catalog(host)
         parameter, = initial["parameters"]
         saved = backend.capture_state()
-        require(parameter["name"] == "Gain" and backend.value_notices() == 0, "unexpected initial CLAP metadata")
+        require(parameter["name"] == "Gain" and (not clap or backend.value_notices() == 0), "unexpected initial metadata")
         older = native_catalog_proposal(initial)
         require(host.typed_proposal(older) == {"status": "checked"}, "proposal did not preview before metadata recall")
         require(not backend.restore_state(b"invalid") and check_live_catalog(host) == initial
-                and backend.value_notices() == 0, "invalid recall changed metadata or emitted a callback")
-        require(backend.restore_state(saved) and backend.value_notices() == 1, "state recall did not emit a value notice")
+                and (not clap or backend.value_notices() == 0), "invalid recall changed metadata or emitted a callback")
+        require(backend.restore_state(saved) and (not clap or backend.value_notices() == 1),
+                "could not recall state or receive the CLAP value notice")
         expected = {**initial, "catalogRevision": initial["catalogRevision"] + 1,
                     "parameters": [{**parameter, "name": "Recalled gain"}]}
         require(check_live_catalog(host) == expected and backend.capture_state() == saved,
                 "metadata notification did not publish exactly one catalog revision and the new display name")
         require(host.typed_proposal(older, True) == {"status": "catalog-changed"} and not backend.applications,
                 "older catalog reached the native write")
-        require(backend.restore_state(saved) and backend.value_notices() == 2 and check_live_catalog(host) == expected,
-                "value-only recall advanced the catalog revision again")
+        require(backend.restore_state(saved) and (not clap or backend.value_notices() == 2)
+                and check_live_catalog(host) == expected, "recall without a title change advanced the catalog revision")
         require(host.typed_proposal(native_catalog_proposal(expected), True) == {"status": "applied", "revision": 2, "value": 50}
                 and host.undo(True) == {"status": "applied", "revision": 3, "value": parameter["value"]}
                 and backend.capture_state() == saved, "fresh proposal or Undo failed after the metadata change")
-    print("Real CLAP metadata rescan changed only the name and catalog revision; fresh Apply and Undo passed.")
+    print(f"Native {'CLAP' if clap else 'VST3'} metadata callback changed the name and catalog revision; Apply and Undo passed.")
 
 
 def main():
-    if len(sys.argv) == 4 and sys.argv[1] == "--clap-metadata-rescan":
-        check_clap_metadata_rescan(sys.argv[2:4])
+    if len(sys.argv) == 4 and sys.argv[1] in ("--clap-metadata-rescan", "--vst3-metadata-rescan"):
+        check_metadata_rescan(sys.argv[2:4], clap=sys.argv[1] == "--clap-metadata-rescan")
         return
     if len(sys.argv) == 4 and sys.argv[1] == "--clap-value-rescan":
         check_clap_value_rescan(sys.argv[2:4])
@@ -862,7 +863,8 @@ def main():
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE "
                          "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]\n"
                          "       check_native_parameter.py --clap-value-rescan HOST CLAP_MODULE\n"
-                         "       check_native_parameter.py --clap-metadata-rescan HOST CLAP_MODULE")
+                         "       check_native_parameter.py --clap-metadata-rescan HOST CLAP_MODULE\n"
+                         "       check_native_parameter.py --vst3-metadata-rescan LOADER VST3_MODULE")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
     native_sync = tuple(str(Path(path).resolve(strict=True)) for path in sys.argv[7:9])
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)

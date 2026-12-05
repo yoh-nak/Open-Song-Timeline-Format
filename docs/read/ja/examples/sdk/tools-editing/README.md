@@ -104,6 +104,17 @@ python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan 
 python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
 ```
 
+<a id="vst3-metadata-rescan"></a>
+### VST3のパラメーター名変更通知を確認する
+
+Windows用の試験モジュールを `-DOSTF_VST3_METADATA_FIXTURE` 付きでビルドします。最初の正常な状態復元で、コントローラーが `IComponentHandler::restartComponent(kParamTitlesChanged)` を呼びます。参照ホストは表示名 `Recalled gain` を読み直してカタログ改訂だけを進め、古い提案を拒否します。最新の案を適用してUndoすると元の状態バイト列に戻ります。
+
+```powershell
+clang++ -std=c++17 -static -shared -DOSTF_VST3_METADATA_FIXTURE -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/vst3-metadata.vst3
+clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_loader_win.cpp -o artifacts/vst3-metadata-probe.exe
+python examples/sdk/tools-editing/check_native_parameter.py --vst3-metadata-rescan artifacts/vst3-metadata-probe.exe artifacts/vst3-metadata.vst3
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 
