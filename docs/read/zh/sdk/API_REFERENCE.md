@@ -1554,6 +1554,15 @@ ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空
 
 [`SDK.INVALID_STRUCTURE` · OSTF Tools 参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [运行示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="check-a-typed-plug-in-parameter-proposal"></a>
+## 检查类型化插件编辑提案
+
+将解析后的授权目录与提案传给 `checkDraftToolParameterProposal` 或 `check_draft_tool_parameter_proposal`。自动化还需要宿主签发的 `DraftToolParameterBlock`，其中包含 `id` 和 `frameCount`。帧数是正的 32 位无符号整数，采样帧偏移须在块内严格递增。数值采用目录中的单位。
+
+返回 `DraftToolParameterDecision`。格式或目标错误为 `invalid-proposal`、`wrong-target`，权限不足为 `denied`，状态过期为 `stale`、`catalog-changed`，值或自动化错误为 `invalid-value`、`stale-block`、`invalid-point`。`checked` 表示通过预检，`unchanged` 表示即时值无需更改。宿主负责确认以及写入前的授权和原生值检查。
+
+[可运行示例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 <a id="replace-a-saved-device-automation-point"></a>
 
 ## 替换已保存的设备自动化点

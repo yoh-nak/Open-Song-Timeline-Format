@@ -1554,6 +1554,15 @@ El host expone la vista autorizada de los parámetros de una instancia en un pro
 
 [`SDK.INVALID_STRUCTURE` · Catálogo de parámetros de OSTF Tools](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="check-a-typed-plug-in-parameter-proposal"></a>
+## Comprobar una propuesta tipada de un plug-in
+
+Pase el catálogo autorizado y la propuesta decodificados a `checkDraftToolParameterProposal` o `check_draft_tool_parameter_proposal`. Para automatización, pase también un `DraftToolParameterBlock` del host con `id` y `frameCount`. El tamaño es un entero positivo de 32 bits sin signo y los eventos usan offsets enteros crecientes dentro del bloque. Los valores numéricos usan la unidad del catálogo.
+
+El resultado `DraftToolParameterDecision` distingue formato o destino inválido (`invalid-proposal`, `wrong-target`), falta de permiso (`denied`), datos anteriores (`stale`, `catalog-changed`) y valores o puntos incorrectos (`invalid-value`, `stale-block`, `invalid-point`). `checked` indica que pasó la revisión y `unchanged` que el valor inmediato coincide. El host confirma y verifica la escritura final.
+
+[Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 <a id="replace-a-saved-device-automation-point"></a>
 
 ## Reemplazar un punto de automatización guardado

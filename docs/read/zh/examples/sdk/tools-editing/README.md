@@ -151,7 +151,7 @@ flowchart LR
 
 ## 应用前核对带类型的提案
 
-准备两个 SDK 后从仓库根目录运行命令。两套实现核对相同的 20 个用例。宿主根据最新的授权目录核对目标、权限、修订号和取值范围。
+准备两个 SDK 后从仓库根目录运行命令。两套实现核对相同的 23 个用例。宿主根据最新的授权目录核对目标、权限、修订号和取值范围。
 
 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`
 
@@ -242,7 +242,7 @@ flowchart LR
 
 ## 核对块内自动化提案
 
-共享测试核对 24 个自动化判定。宿主指定包含四帧的处理块，提案在第 0 帧设为 25.5%，在第 3 帧设为 50%。
+共享测试核对 26 个自动化判定。宿主指定包含四帧的处理块，提案在第 0 帧设为 25.5%，在第 3 帧设为 50%。
 
 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`
 

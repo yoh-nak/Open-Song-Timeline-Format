@@ -20,6 +20,8 @@ Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分
 
 <a id="typed-edit-proposal-reference"></a>
 
+TypeScript 和 Python SDK 可使用解析后的提案与当前授权目录执行同样的预检。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## 应用前核对带类型的提案
 
 `set-typed-plugin-parameter` · `plugin-parameter`

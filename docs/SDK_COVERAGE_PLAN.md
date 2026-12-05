@@ -28,7 +28,7 @@ The Windows VST3 ABI probe also replays each SDK's exported parameter views in t
 
 TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Native boolean and choice writes, automation, modulation, AU and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-The two typed edit references check current grants, revisions and typed values across 20 shared requests via the existing SDK decoders. The reference gate covers validation before native dispatch. [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
@@ -62,7 +62,7 @@ The Windows VST3 switch fixture uses the same Boolean proposal and checks mono a
 
 The Windows CLAP and VST3 choice fixtures map the same three stable IDs to their native enumeration values. Both SDKs check decisions. The native probes verify stereo output on CLAP and mono output on VST3, Undo and saved-state recall. [Choice replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
-The two reference gates validate typed step automation for a host-issued render block. The 24 shared cases cover offsets, revision and block identity, and an automation grant independent of write access. This gate checks proposals before native dispatch. [Automation proposal](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+Both SDKs validate typed step automation for a host-issued render block. The 26 shared cases cover offsets, revision and block identity, and an automation grant independent of write access. This check runs before native dispatch. [Automation proposal](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
 
 The CLAP gain replay dispatches a confirmed two-point plan to a four-frame stereo block. It verifies the sample offsets and final gain. A revoked grant, reused block and stale native gain are checked in the reference. [Native automation replay](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付きパラメーター提案の検証を両SDKで公開する
+
+developのa9f9e054から、参照サンプルにあった型付き提案の検査をTypeScript・JavaScriptとPythonの開発SDKで直接使えるようにした。即時変更23件、オートメーション26件について、拒否理由の順序、値・単位、ブロックとフレーム上限の判定が一致した。実VST3の真偽値・オートメーション、実CLAPの選択肢、両形式の保存・Undo・再オープン17段階も通過。API一覧と4言語の資料を更新した。正式リリースは保留。次は保存済みオートメーションの空いているSource Tickへ点を挿入し、タイミングとUndoを検証する。 [APIの契約](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## 保存履歴17段階を実VST3 Toolで読み直す
 
 developの070ab42cから、実VST3・CLAPの保存履歴それぞれについて、PythonとJavaScriptが出力した表示データを実VST3 Tool 2個に渡し、17段階をバイト単位で照合した。再オープンで両方の購読を差し替え、古い接続の通知と要求改訂を下回る応答を拒否した。重複通知と拒否済みの編集による追加読込もなかった。再ビルドしたプローブで従来のパラメーター同期と保存済みオートメーションの回帰も通過。次は型付き提案の検証を両SDKの公開APIとしてまとめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

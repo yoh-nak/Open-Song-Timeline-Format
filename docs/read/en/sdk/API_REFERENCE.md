@@ -1483,6 +1483,15 @@ The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, acc
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="check-a-typed-plug-in-parameter-proposal"></a>
+## Check a typed plug-in parameter proposal
+
+Pass a decoded catalog and request to `checkDraftToolParameterProposal` or `check_draft_tool_parameter_proposal`. For automation, also pass the host-issued `DraftToolParameterBlock` with `id` and `frameCount`. The block length is a positive uint32. Offsets are strictly increasing whole sample frames within the stated block. A numeric value uses the catalog unit. A Boolean or choice omits the unit.
+
+The result is a `DraftToolParameterDecision`. It reports `invalid-proposal` or `wrong-target` for malformed or mistargeted proposals, `denied` for missing access, `stale` or `catalog-changed` for old state, and `invalid-value`, `stale-block` or `invalid-point` for invalid values or automation. `checked` accepts validation and `unchanged` indicates a no-op. Confirmation and the final permission and native value checks belong to the host.
+
+[Runnable example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 <a id="replace-a-saved-device-automation-point"></a>
 
 ## Replace a saved device automation point

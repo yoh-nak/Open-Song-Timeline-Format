@@ -60,7 +60,9 @@
 | `DraftSplitNote` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L7) |
 | `DraftTimeCoordinate` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L9) |
 | `DraftToolParameter` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [tool-parameter-catalog.ts](typescript/src/tool-parameter-catalog.ts#L18) |
+| `DraftToolParameterBlock` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [tool-parameter-proposal.ts](typescript/src/tool-parameter-proposal.ts#L5) |
 | `DraftToolParameterCatalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [tool-parameter-catalog.ts](typescript/src/tool-parameter-catalog.ts#L28) |
+| `DraftToolParameterDecision` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [tool-parameter-proposal.ts](typescript/src/tool-parameter-proposal.ts#L11) |
 | `DraftToolTake` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L7) |
 | `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L31) |
 | `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L19) |
@@ -203,6 +205,7 @@
 | `authorMigratedGenerationContext` | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 | [conversion.ts](typescript/src/conversion.ts#L151) |
 | `authorMigratedGenerationRequest` | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [conversion.ts](typescript/src/conversion.ts#L236) |
 | `authorMigratedReproducibilitySubject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [conversion.ts](typescript/src/conversion.ts#L767) |
+| `checkDraftToolParameterProposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [tool-parameter-proposal.ts](typescript/src/tool-parameter-proposal.ts#L40) |
 | `checkEfficientProposalResources` | 変更を採用する前に必要な素材がそろっているか知りたい | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [efficient_exchange.ts](typescript/src/efficient_exchange.ts#L1240) |
 | `checkImplementationOffer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L1360) |
 | `collapseToLite` | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 | [lite.ts](typescript/src/lite.ts#L548) |
@@ -571,7 +574,9 @@
 | `DraftSessionSnapshotVerification` | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L251) |
 | `DraftTimeMapEvaluation` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L15) |
 | `DraftToolParameter` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [_tool_parameter_catalog.py](python/src/ostf_sdk/_tool_parameter_catalog.py#L62) |
+| `DraftToolParameterBlock` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [_tool_parameter_proposal.py](python/src/ostf_sdk/_tool_parameter_proposal.py#L11) |
 | `DraftToolParameterCatalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [_tool_parameter_catalog.py](python/src/ostf_sdk/_tool_parameter_catalog.py#L70) |
+| `DraftToolParameterDecision` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [_tool_parameter_proposal.py](python/src/ostf_sdk/_tool_parameter_proposal.py#L18) |
 | `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L33) |
 | `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L23) |
 | `DraftTrackFreezeStaging` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L54) |
@@ -780,6 +785,7 @@
 | `author_migrated_generation_context` | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L263) |
 | `author_migrated_generation_request` | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L352) |
 | `author_migrated_reproducibility_subject` | ファイルの版が変わったあと、再現性の記録を正しく引き継ぎたい | 古い観測を履歴に保持し、新しい対象の主張を未確認の状態で発行できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L1327) |
+| `check_draft_tool_parameter_proposal` | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 | [_tool_parameter_proposal.py](python/src/ostf_sdk/_tool_parameter_proposal.py#L44) |
 | `check_efficient_proposal_resources` | 変更を採用する前に必要な素材がそろっているか知りたい | 提案に必要なリソースを照合し、取得すべき項目を特定できる。 | [_efficient_exchange.py](python/src/ostf_sdk/_efficient_exchange.py#L1406) |
 | `check_implementation_offer` | 必要な操作と条件に合う実装を選びたい | 名前を指定した照合では要件ごとの一致、選択操作では宣言順で最初に全条件に一致する提示を得られる。 | [_implementation_profile.py](python/src/ostf_sdk/_implementation_profile.py#L1381) |
 | `collapse_to_lite` | 通常の譜面を小さなLiteファイルにして共有したい | 再展開で元の論理内容に戻せる譜面からLiteを得る。Coreの値とファイルのバイト列にはそれぞれの入口を使う。 | [_lite.py](python/src/ostf_sdk/_lite.py#L493) |

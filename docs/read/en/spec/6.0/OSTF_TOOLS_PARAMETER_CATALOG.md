@@ -34,6 +34,8 @@ The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. T
 
 <a id="typed-edit-proposal-reference"></a>
 
+Use the TypeScript or Python SDK to run the same checks on the decoded proposal and current authorized catalog before dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## Typed edit proposal reference
 
 The optional draft operation `set-typed-plugin-parameter` on `plugin-parameter` uses proposal envelope revision 1. Its input contains `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, and `after`. Numeric inputs also carry the exact exposed `unit`. Boolean and choice inputs omit `unit`. The existing `set-plugin-parameter` operation retains its original payload.

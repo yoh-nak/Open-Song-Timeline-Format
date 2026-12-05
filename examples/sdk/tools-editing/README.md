@@ -146,7 +146,7 @@ flowchart LR
   Gate --> Rejected["Rejected · skip dispatch"]
 ```
 
-The 20-case test checks decisions before dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) passes the same typed request from both SDKs directly to `ReferenceParameterHost.typed_proposal`. The host creates its current authorized catalog from the backend snapshot, then uses the same compare-and-set and Undo path for both formats. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. Applying the proposal changes both live gains from 37.5% to 25%. CLAP rejects a subsequent 25.5% proposal at native dispatch because its Float32 gain cannot represent that value exactly. Gain, project revision, and native state bytes stay at the successful edit. Undo still restores both formats to 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
+The 23-case test checks decisions before dispatch. The [Windows two-format replay](#compare-the-live-vst3-and-clap-gain-controls) passes the same typed request from both SDKs directly to `ReferenceParameterHost.typed_proposal`. The host creates its current authorized catalog from the backend snapshot, then uses the same compare-and-set and Undo path for both formats. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. Applying the proposal changes both live gains from 37.5% to 25%. CLAP rejects a subsequent 25.5% proposal at native dispatch because its Float32 gain cannot represent that value exactly. Gain, project revision, and native state bytes stay at the successful edit. Undo still restores both formats to 37.5%. [Proposal draft](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 For confirmed edits, the reference host accepts an optional `request_id` alongside the proposal bytes. The host processes catalog reads, Apply and Undo one at a time. The native check pauses the first write and submits two requests together. The identical retry returns the original receipt and the changed proposal conflicts. Resending the identical bytes with the same ID after a lost response recovers the original Apply result, including its original revision after Undo, without another write. Different bytes with the same ID return `request-id-conflict`. Revoked access returns `denied` before the host exposes the receipt. The example retains successful receipts in memory for one host session.
 
@@ -218,7 +218,7 @@ To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/
 
 ## Check a block automation proposal
 
-The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 24 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
+The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
 
 | Frame offset | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|

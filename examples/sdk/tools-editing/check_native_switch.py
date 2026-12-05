@@ -5,8 +5,9 @@ import subprocess
 import sys
 
 from check_native_parameter import HERE, open_native, require
-from ostf_sdk import parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request
-from typed_parameter_gate import check_typed_edit
+from ostf_sdk import (
+    check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
+)
 
 
 def replay(backend, *, choice=False):
@@ -52,7 +53,7 @@ def replay(backend, *, choice=False):
         }
         encode = lambda value: json.dumps(value, allow_nan=False).encode()
         parsed = parse_draft_tool_proposal_request(encode(request))
-        status = check_typed_edit(parse_draft_tool_parameter_catalog(encode(catalog)), parsed)
+        status = check_draft_tool_parameter_proposal(parse_draft_tool_parameter_catalog(encode(catalog)), parsed)
         reference = subprocess.run(
             ["node", str(HERE / "typed-parameter-gate.mjs")],
             input=encode({"cases": [{"catalog": catalog, "request": request}]}),

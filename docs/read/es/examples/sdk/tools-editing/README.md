@@ -151,7 +151,7 @@ flowchart LR
 
 ## Comprobar las propuestas tipadas
 
-Prepare los SDK y ejecute el comando desde el repositorio. Ambas implementaciones comprueban 20 casos. El host coteja destino, permisos, revisiones y dominio con el catálogo autorizado vigente.
+Prepare los SDK y ejecute el comando desde el repositorio. Ambas implementaciones comprueban 23 casos. El host coteja destino, permisos, revisiones y dominio con el catálogo autorizado vigente.
 
 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`
 
@@ -242,7 +242,7 @@ Para repetir la prueba con VST3, compile el módulo de Windows con `-DOSTF_VST3_
 
 ## Comprobar una propuesta de automatización por bloque
 
-La prueba compartida compara 24 decisiones. El host define un bloque de cuatro muestras. La propuesta fija 25,5 % en la posición 0 y 50 % en la posición 3.
+La prueba compartida compara 26 decisiones. El host define un bloque de cuatro muestras. La propuesta fija 25,5 % en la posición 0 y 50 % en la posición 3.
 
 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`
 

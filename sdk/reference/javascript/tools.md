@@ -8,6 +8,7 @@
 
 | API | 使う場面 / When to use | 得られるもの / Outcome |
 |---|---|---|
+| [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftVelocityHost](#draftvelocityhost) | ホスト側で強弱変更のプレビュー、確定、取り消しを管理したい | プロジェクトと改訂に結び付いた編集案を保持し、選択からUndoまでを扱える。 |
 | [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
@@ -39,6 +40,24 @@
 | [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
 | [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
 | [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
+## checkDraftToolParameterProposal
+
+**使う場面 / When to use**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの / Outcome**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Check an immediate or block-scoped proposal against the host's current authorized catalog.
+
+~~~js
+checkDraftToolParameterProposal(catalog, request, block)
+~~~
+
+**戻り値 / Returns** `DraftToolParameterDecision`
+
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L40) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/typed-parameter-gate.mjs#L9)
 
 ## DraftOstfpScaleHost
 
@@ -252,7 +271,7 @@ parseDraftToolParameterCatalog(source)
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-request.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-request.mjs#L12)
 
 ## parseDraftToolProposalRequest
 

@@ -20,6 +20,8 @@ Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開�
 
 <a id="typed-edit-proposal-reference"></a>
 
+解析済みの提案と現在の許可済みカタログを渡すと、TypeScript・PythonのSDKで適用前の判定を実行できます。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## 型付き提案を適用前に照合する
 
 `set-typed-plugin-parameter` · `plugin-parameter`

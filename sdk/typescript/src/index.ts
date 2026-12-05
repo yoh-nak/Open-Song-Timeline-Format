@@ -203,6 +203,8 @@ export { draftVst3ToolDiscoveryId, encodeDraftToolProposalRequest, negotiateDraf
   parseDraftToolProposalRequest } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation, ToolProposalRequest } from "./tool-negotiation.js";
 export { parseDraftToolParameterCatalog } from "./tool-parameter-catalog.js";
+export { checkDraftToolParameterProposal } from "./tool-parameter-proposal.js";
+export type { DraftToolParameterBlock, DraftToolParameterDecision } from "./tool-parameter-proposal.js";
 export type { DraftToolParameter, DraftToolParameterCatalog } from "./tool-parameter-catalog.js";
 export { DraftVelocityHost, inspectDraftCoreCompNoteLinks, parseDraftVelocityChanges, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityScope, resolveDraftVelocityTargetRange,
   writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch } from "./tool-velocity-host.js";

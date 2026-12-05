@@ -1509,6 +1509,22 @@ The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, acc
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+## Check a typed plug-in parameter proposal
+
+`checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` and `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` check a decoded draft proposal against the host's current authorized catalog. Decode wire data with `parseDraftToolParameterCatalog` and `parseDraftToolProposalRequest` or their Python equivalents. The supported operations are `set-typed-plugin-parameter` and `automate-typed-plugin-parameter` on target `plugin-parameter`.
+
+For automation, pass a `DraftToolParameterBlock` with a host-issued `id` and a positive `frameCount` up to 4,294,967,295. Offsets are whole sample frames from zero up to one less than `frameCount`, with strictly increasing offsets. Numeric values require the catalog's unit. Boolean values and choice IDs use their catalog types and omit the unit.
+
+| Result | Condition |
+| --- | --- |
+| `invalid-proposal`, `wrong-target` | The operation, input shape or target is invalid or belongs to a different open project or plug-in instance. |
+| `denied` | The parameter is absent, unreadable or lacks the required write or automation grant. The host checks this before reporting either revision. |
+| `stale`, `catalog-changed` | The project or catalog revision no longer matches, or `before` differs from the current value. |
+| `invalid-value`, `stale-block`, `invalid-point` | A unit or value is outside the declared domain, the automation block is absent or mismatched, or a point has an invalid shape or offset. |
+| `checked`, `unchanged` | The proposal passes validation, or an immediate edit would keep the current value. |
+
+A `checked` result is read-only. The host still confirms the edit, checks its current grants and native value before dispatch, and manages commit and Undo. [Draft contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference) · [Runnable checks](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## Replace a saved device automation point
 
 `replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` and `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` stage an edit to one existing point of a numeric device step lane. Supply the exact base ZIP identity, lane ID, integer Source Tick and a normalized value in [0, 1].

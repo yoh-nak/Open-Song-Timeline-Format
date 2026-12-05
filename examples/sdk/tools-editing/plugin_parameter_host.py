@@ -3,8 +3,7 @@
 from math import isfinite
 from threading import Lock
 
-from ostf_sdk import MAX_SAFE_INTEGER, parse_draft_tool_proposal_request
-from typed_parameter_gate import check_typed_edit
+from ostf_sdk import MAX_SAFE_INTEGER, check_draft_tool_parameter_proposal, parse_draft_tool_proposal_request
 
 OPERATION = "set-plugin-parameter"
 TYPED_OPERATION = "set-typed-plugin-parameter"
@@ -168,7 +167,7 @@ class ReferenceParameterHost:
 
     def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts):
         catalog = self._typed_catalog(allows)
-        status = check_typed_edit(catalog, request)
+        status = check_draft_tool_parameter_proposal(catalog, request)
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
             receipt = receipts.get(request_id)
             if receipt is not None:

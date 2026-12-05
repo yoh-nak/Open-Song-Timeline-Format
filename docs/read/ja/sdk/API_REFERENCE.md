@@ -1542,6 +1542,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 [`SDK.INVALID_STRUCTURE` · OSTF Tools パラメーターカタログ](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
+<a id="check-a-typed-plug-in-parameter-proposal"></a>
+## 型付きプラグイン編集案を検査する
+
+`checkDraftToolParameterProposal` と `check_draft_tool_parameter_proposal` に、解析済みの許可カタログと提案を渡します。オートメーションにはホスト発行の `DraftToolParameterBlock`（`id`、`frameCount`）も渡します。フレーム数は正の32ビット符号なし整数で、点はブロック内の整数サンプルフレームを昇順に並べます。数値はカタログの単位を使い、真偽値と選択肢では単位を省きます。
+
+結果は `DraftToolParameterDecision` です。提案形式と対象は `invalid-proposal`・`wrong-target`、権限は `denied`、改訂や現在値の不一致は `stale`・`catalog-changed`、値とオートメーション点は `invalid-value`・`stale-block`・`invalid-point` で判別します。`checked` は事前検査の通過、`unchanged` は即時値に変更がないことを表します。適用確認と実機への書き込み前の再照合はホストが行います。
+
+[実行例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 <a id="replace-a-saved-device-automation-point"></a>
 
 ## 保存したデバイスオートメーションの1点を置き換える

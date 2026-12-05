@@ -20,6 +20,8 @@ La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la
 
 <a id="typed-edit-proposal-reference"></a>
 
+Los SDK de TypeScript y Python aplican estas comprobaciones sobre la propuesta decodificada y el catálogo autorizado vigente. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## Comprobar las propuestas tipadas
 
 `set-typed-plugin-parameter` · `plugin-parameter`

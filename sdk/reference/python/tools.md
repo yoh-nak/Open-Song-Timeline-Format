@@ -8,6 +8,7 @@
 
 | API | 使う場面 / When to use | 得られるもの / Outcome |
 |---|---|---|
+| [check_draft_tool_parameter_proposal](#check_draft_tool_parameter_proposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | ノート分割を保存する前に、元の単体譜面と編集後の譜面を比較したい | 分割前の原本、分割後の出力、読み直した検査結果を参照できる。 |
@@ -17,7 +18,9 @@
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
 | [DraftScaleContext](#draftscalecontext) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [DraftToolParameter](#drafttoolparameter) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftToolParameterCatalog](#drafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | パラメーター変更案の権限、値、時刻を適用前に検査したい | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftVelocityChange](#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [encode_draft_scale_context](#encode_draft_scale_context) | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 |
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
@@ -52,6 +55,26 @@
 | [write_draft_core_note_velocities](#write_draft_core_note_velocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
 | [write_draft_core_scale_additions](#write_draft_core_scale_additions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
 | [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
+## check_draft_tool_parameter_proposal
+
+**使う場面 / When to use**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの / Outcome**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Check an immediate or block-scoped proposal before confirmation and native dispatch.
+
+~~~python
+check_draft_tool_parameter_proposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block: DraftToolParameterBlock | None=None) -> DraftToolParameterDecision
+~~~
+
+**呼び出し方 / Call** `check_draft_tool_parameter_proposal(catalog, request, block)`
+
+**戻り値 / Returns** `DraftToolParameterDecision`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L44) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_automation.py#L67)
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
@@ -253,6 +276,31 @@ DraftToolParameter = _Number | _Boolean | _Choice
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L62)
 
+## DraftToolParameterBlock
+
+**使う場面 / When to use**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの / Outcome**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+An automation block issued by the host, with a positive uint32 frame count.
+
+~~~python
+DraftToolParameterBlock
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `frameCount: int` | — |
+
+**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L11) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## DraftToolParameterCatalog
 
 **使う場面 / When to use**　許可されたプラグインの設定を、型や単位を確認して表示したい。
@@ -279,9 +327,27 @@ DraftToolParameterCatalog
 | `plugin: _Plugin` | — |
 | `parameters: list[DraftToolParameter]` | — |
 
-**この型を使う操作 / Used by** [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog)
+**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L70) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+**使う場面 / When to use**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの / Outcome**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+The decision for a typed proposal before confirmation and native dispatch.
+
+~~~python
+DraftToolParameterDecision = Literal['checked', 'unchanged', 'invalid-proposal', 'wrong-target', 'denied', 'stale', 'catalog-changed', 'invalid-value', 'stale-block', 'invalid-point']
+~~~
+
+**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L18) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftVelocityChange
 
@@ -345,7 +411,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L153)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_parameter.py#L177)
 
 ## inspect_draft_core_comp_note_links
 
@@ -465,7 +531,7 @@ parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_automation.py#L66)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_automation.py#L68)
 
 ## parse_draft_tool_proposal_request
 
@@ -485,7 +551,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_automation.py#L65)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_automation.py#L66)
 
 ## parse_draft_velocity_changes
 
@@ -895,7 +961,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**この型を使う操作 / Used by** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**この型を使う操作 / Used by** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

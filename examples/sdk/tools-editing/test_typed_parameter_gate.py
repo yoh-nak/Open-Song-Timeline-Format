@@ -51,6 +51,9 @@ class TypedParameterGateTest(unittest.TestCase):
         case("invalid-proposal", "mix", 25.5, 10, operation="set-plugin-parameter")
         case("invalid-proposal", "mix", 25.5, 10, trackId="unrelated")
         case("invalid-proposal", "mix", 25.5, 10, projectRevision=True)
+        case("wrong-target", "unlisted", 25.5, 10, instanceId="other", projectRevision=4)
+        case("denied", "mode", "hall", "plate", projectRevision=4, catalogRevision=1)
+        case("stale", "mix", 25.5, 10, projectRevision=4, catalogRevision=1, unit="ratio")
 
         self.compare(cases, expected)
 
@@ -101,6 +104,8 @@ class TypedParameterGateTest(unittest.TestCase):
         case("stale", before=26)
         case("stale", projectRevision=4)
         case("catalog-changed", catalogRevision=1)
+        case("checked", frame_count=2**32 - 1, points=[{"frameOffset": 2**32 - 2, "value": 50}])
+        case("stale-block", block_id="wrong", points=[{"frameOffset": -1, "value": 101}])
         self.compare(cases, expected)
 
     def compare(self, cases, expected):
