@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUゲインの即時変更と時刻指定を区別する
+
+developの41e16d4bから、AU参照ミキサーのカタログを使う共通提案試験を追加した。Windowsでは値の読み戻しを固定し、同じ25%でも即時変更は通り、サンプル375を指定した変更は拒否されることを確認した。照会上のオートメーション権限だけを有効にした対照カタログでは同じ時刻指定の提案が通った。macOSでは実際のミキサーから得たカタログで照合する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## Audio Unitのゲインが落ち着く位置を測る
 
 developの558a2b51で、macOSのジョブ145796785973が通過した。予約は1回、測定は連続4096サンプル。サンプル375を指定すると376で出力が変化し、1536から測定末尾まで25%の期待波形と絶対誤差100万分の1以内で一致した。WindowsのOSTFP読み戻しも通過。次は共通操作のカタログと提案検証で、即時ゲイン変更を許可し時刻指定を拒否する境界を確かめる。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)

@@ -127,6 +127,8 @@ On the Apple Multichannel Mixer, scheduling succeeded and read-back returned 25%
 
 Over a 4096-frame render with one scheduled event, the output matched the 25% waveform from frame 1536 to the end at absolute PCM tolerance 0.000001. [Extended macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
 
+For this AU fixture, the common catalog permits immediate gain changes and withholds the automation grant. The proposal gate checks an immediate 25% edit and denies the same edit at frame 375.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

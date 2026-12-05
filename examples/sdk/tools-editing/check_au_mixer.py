@@ -11,8 +11,8 @@ from check_native_parameter import make_typed_request, require
 from au_mixer_project import CHANNEL, LANE, PLUGIN, build_au_gain_project, read_au_gain_point, read_au_opening_gain
 from native_plugin_state_package import LIMITS, PRODUCTION
 from ostf_sdk import (
-    inspect_edition_ostfp, parse_draft_tool_parameter_catalog, read_core_source_frame_positions,
-    replace_ostfp_device_automation_point,
+    check_draft_tool_parameter_proposal, inspect_edition_ostfp, parse_draft_tool_parameter_catalog,
+    parse_draft_tool_proposal_request, read_core_source_frame_positions, replace_ostfp_device_automation_point,
 )
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -114,6 +114,25 @@ def reopen_timed_gain(catalog):
     return frame.sample_frame, read_au_gain_point(project, catalog, frame.source_tick)
 
 
+def check_au_gain_access(catalog):
+    """Check the common gate's independent grants for the measured AU control."""
+    initial, = catalog["parameters"]
+    assert initial["access"] == {"read": True, "write": True, "automate": False, "modulate": False}
+    offset, selected = reopen_timed_gain(catalog)
+    immediate = parse_draft_tool_proposal_request(make_typed_request(catalog, selected["value"]))
+    timed_input = immediate["input"].copy()
+    after = timed_input.pop("after")
+    timed_input.update(blockId="first-block", points=[{"frameOffset": offset, "value": after}])
+    block = {"id": "first-block", "frameCount": 512}
+    timed = {**immediate, "operation": "automate-typed-plugin-parameter", "input": timed_input}
+    assert check_draft_tool_parameter_proposal(catalog, immediate) == "checked"
+    assert check_draft_tool_parameter_proposal(catalog, timed, block) == "denied"
+    # A control catalog with the grant isolates the capability check from payload validation.
+    granted = {**catalog, "parameters": [{**initial, "access": {**initial["access"], "automate": True}}]}
+    assert check_draft_tool_parameter_proposal(granted, timed, block) == "checked"
+    print("AU capability check: immediate gain checked; the same gain at frame 375 denied by the common catalog.")
+
+
 def save_and_reopen_gain(catalog, applied_value):
     initial, = catalog["parameters"]
     original = build_au_gain_project(initial["id"])
@@ -151,6 +170,7 @@ def check(probe):
             catalog = client.read_catalog("mixer")
             assert parse_draft_tool_parameter_catalog(json.dumps(catalog).encode()) == catalog
             assert catalog["parameters"][0]["value"] == 100
+            check_au_gain_access(catalog)
             original_audio = mixer.check_audio(1)
             request = make_typed_request(catalog, 25)
             assert client.preview_change("mixer", request) == {"status": "checked"}

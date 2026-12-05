@@ -131,6 +131,8 @@ Apple Multichannel Mixer 接受了事件，参数读回值为 25%。音频从第
 
 仅调度一次事件并连续渲染 4096 帧时，从第 1536 帧至测量结束，PCM 绝对误差在 0.000001 以内，符合 25% 增益的预期波形。 [macOS 扩展测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
 
+在此 AU 参考测试中，共用目录允许立即更改增益。提案检查允许将增益立即改为 25%，并拒绝在第 375 帧执行相同的改动。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

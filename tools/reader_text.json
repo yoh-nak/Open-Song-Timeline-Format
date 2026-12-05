@@ -9502,5 +9502,11 @@
     "ja": "イベントを1回予約し連続4096サンプルを測ると、サンプル1536から測定末尾までPCMは絶対誤差0.000001以内で25%の期待波形と一致しました。 [macOSの追加測定](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
     "es": "En un renderizado de 4096 muestras con un solo evento, la salida coincidió con la forma de onda al 25 % desde la muestra 1536 hasta el final con una tolerancia absoluta PCM de 0,000001. [Medición ampliada en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
     "zh": "仅调度一次事件并连续渲染 4096 帧时，从第 1536 帧至测量结束，PCM 绝对误差在 0.000001 以内，符合 25% 增益的预期波形。 [macOS 扩展测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)"
+  },
+  "For this AU fixture, the common catalog permits immediate gain changes and withholds the automation grant. The proposal gate checks an immediate 25% edit and denies the same edit at frame 375.": {
+    "en": "For this AU fixture, the common catalog permits immediate gain changes and withholds the automation grant. The proposal gate checks an immediate 25% edit and denies the same edit at frame 375.",
+    "ja": "このAU参照例の共通カタログでは即時ゲイン変更を許可しています。共通の提案検証は25%への即時変更を受け付け、サンプル375を指定した同じ変更を拒否します。",
+    "es": "Para esta prueba de AU, el catálogo común permite cambiar la ganancia de inmediato. La validación acepta un cambio inmediato al 25 % y deniega el mismo cambio programado en la muestra 375.",
+    "zh": "在此 AU 参考测试中，共用目录允许立即更改增益。提案检查允许将增益立即改为 25%，并拒绝在第 375 帧执行相同的改动。"
   }
 }

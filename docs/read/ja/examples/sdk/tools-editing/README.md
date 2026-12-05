@@ -131,6 +131,8 @@ Apple標準のMultichannel Mixerはイベントを受理し、読み戻しは25%
 
 イベントを1回予約し連続4096サンプルを測ると、サンプル1536から測定末尾までPCMは絶対誤差0.000001以内で25%の期待波形と一致しました。 [macOSの追加測定](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
 
+このAU参照例の共通カタログでは即時ゲイン変更を許可しています。共通の提案検証は25%への即時変更を受け付け、サンプル375を指定した同じ変更を拒否します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

@@ -131,6 +131,8 @@ El mezclador Multichannel Mixer de Apple aceptó el evento y devolvió un valor 
 
 En un renderizado de 4096 muestras con un solo evento, la salida coincidió con la forma de onda al 25 % desde la muestra 1536 hasta el final con una tolerancia absoluta PCM de 0,000001. [Medición ampliada en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
 
+Para esta prueba de AU, el catálogo común permite cambiar la ganancia de inmediato. La validación acepta un cambio inmediato al 25 % y deniega el mismo cambio programado en la muestra 375.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
