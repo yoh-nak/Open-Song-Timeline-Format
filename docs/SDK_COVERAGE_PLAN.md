@@ -540,7 +540,7 @@ The four reader editions document read-only recovery by operation ID and the ver
 
 The four reader editions also cover restoration in fresh VST3 and CLAP instances, replacing only the VST3 state in a shared OSTFP, and preserving the winning checkpoint when an old Undo conflicts with a concurrent save. [Native state walkthrough](read/en/examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
-An in-process Python reference client discovers and edits Windows VST3 and CLAP gain through the same scoped methods. The host confirms the proposal and checks the reviewed project revision on Undo. External transport and receipt lookup through this client remain open. [Host-confirmed reference client](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+An in-process Python reference client discovers and edits Windows VST3 and CLAP gain through the same scoped methods. The host confirms the proposal and checks the reviewed project revision on Undo. The originating live client can recover the Apply result without another write or prompt. External transport and recovery after restart remain open. [Host-confirmed reference client](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 The original reader stays open across a second committed title edit. A fresh SDK connection verifies both receipts with their exact identities and reads the latest OSTFP. It rejects each receipt lookup with the other package's identity.
 

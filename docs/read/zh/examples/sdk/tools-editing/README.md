@@ -93,6 +93,8 @@ Project Sync 发布尚未完成时，用相同 ID 和字节重发已确认请求
 
 Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权的范围。使用 `list_instances()` 和 `read_catalog(instance_id)` 发现控件。`preview_change(instance_id, proposal)` 检查的提案字节与 `apply_change(instance_id, proposal)` 提交给宿主确认回调的字节相同。拒绝确认时返回 `confirmation-declined`。批准后，宿主重新核对授权和提案。`undo_change(instance_id)` 也请求宿主确认，并要求项目修订仍与确认时一致。若确认窗口打开期间另一项编辑提交，撤销返回 `stale`。`close()` 撤销该客户端的访问权限。`--clap` 测试使用两种格式的原生模块检查这个本地接口。
 
+如果 Apply 的响应丢失，在 `apply_change` 中传入客户端选择的 `request_id`，并通过同一个仍连接的客户端调用 `read_change_receipt(instance_id, request_id)`。回执记录提交时的修订号和值，之后执行撤销也可查询。查询不会再次请求确认、应用提案或发布视图。`sync: pending` 表示编辑已经提交，视图仍待发布。使用相同字节和 ID 重试会返回回执。字节变化时返回 `request-id-conflict`。其他客户端无法读取该回执。原客户端的读权限或写权限被撤销，或者连接关闭后，也无法再查询。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

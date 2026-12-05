@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 応答が失われたパラメーター変更を照会する
+
+developの852643d8から、共通のローカル参照クライアントでApplyの確定結果を照会できるようにした。WindowsのVST3・CLAP試験ではApplyの応答を破棄し、同じ操作IDから確定時の値と改訂を回収した。照会と同じ要求の再送で、追加の確認・ネイティブ書き込み・ビュー公開の再試行が発生しないことを照合した。異なるバイト列でのID再利用、他クライアントからの照会、権限失効と切断も確認した。Undo後も確定結果は残り、ビュー公開の保留と復旧が照会に反映される。OSTFP、SQLite、両SDKと実VST3の同期試験も通過した。外部接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は1接続を1つのホスト付与権限に紐付けるローカルのプロセス間搬送を検討する。 [共通操作と結果照会](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## ホストが確認する共通のパラメーター操作を試す
 
 developのe6f28d6fから、Python参照ホストに `ReferenceParameterClient` を追加した。VST3とCLAPを同じ列挙・カタログ照会・プレビュー・適用・Undoで操作する。確認はホスト側の処理で行い、承認後に権限と提案を再検査する。Windowsの実プラグイン試験では25%への変更、正確な状態復元、確認の拒否、確認中の切断、並行編集後の古いUndoの拒否を照合した。OSTFP・SQLite・両SDKのProject Syncと実VST3の同期試験も通過した。4言語の再現資料を更新した。独立DAW、外部接続、AU、AAXは未検証。正式リリースは保留。次はこのクライアントから操作結果を安全に再照会できるようにする。 [共通のクライアント操作](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

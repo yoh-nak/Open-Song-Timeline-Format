@@ -89,6 +89,8 @@ When Project Sync publication is pending, resending the same confirmed request I
 
 The Python reference `ReferenceParameterClient` binds a client to its host-granted scope. `list_instances()` and `read_catalog(instance_id)` discover controls. `preview_change(instance_id, proposal)` checks the same proposal bytes that `apply_change(instance_id, proposal)` presents to the host's confirmation callback. After a decline the caller gets `confirmation-declined`. The host rechecks its grant and the proposal after approval. `undo_change(instance_id)` also asks the host to confirm and keeps the reviewed project revision as a precondition. A peer commit while the prompt is open makes that Undo `stale`. `close()` revokes this handle. The `--clap` replay checks this local interface with both live fixtures.
 
+To recover a lost Apply response, pass a caller-chosen `request_id` to `apply_change` and call `read_change_receipt(instance_id, request_id)` on the same live client. The receipt records the committed revision and value, including after a later Undo. Lookup does not prompt, apply the proposal again or publish a view. `sync: pending` means the edit committed and the view still needs publication. A retry with the same bytes and ID returns the receipt, and changed bytes produce `request-id-conflict`. A separate client cannot read this receipt, and the original client loses access when its current read or write grant is revoked or it closes.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

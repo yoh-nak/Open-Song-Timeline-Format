@@ -414,25 +414,52 @@ def check_confirmed_client(vst_paths, clap_paths):
         backends = {"vocal": vst, "bass": clap}
         session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
         original = {key: backend.capture_state() for key, backend in backends.items()}
+        publish = Mock(return_value={"score": ByteSequence.capture(b'{"title":"Mix"}', 4096)})
+        session.enable_project_sync(publish)
         confirm = Mock()
-        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm)
+        writable = set(backends)
+        client = ReferenceParameterClient(session, lambda _: True,
+                                          lambda key, access, _: access == "read" or key in writable, confirm)
+        peer = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm)
         reader = ReferenceParameterClient(session, lambda key: key == "vocal",
                                           lambda _key, access, _parameter: access == "read", confirm)
         require([item["instanceId"] for item in client.list_instances()] == ["vocal", "bass"]
                 and reader.read_catalog("bass") is None, "the bound client escaped its discovery grant")
         for key, backend in backends.items():
-            proposal = make_typed_request(client.read_catalog(key), 25)
+            catalog = client.read_catalog(key)
+            proposal = make_typed_request(catalog, 25)
+            request_id = "gain-edit"
+            require(client.read_change_receipt(key, request_id) == {"status": "not-found"},
+                    "an unused request ID recovered a receipt")
             require(client.preview_change(key, proposal) == {"status": "checked"}
                     and backend.capture_state() == original[key], "client preview mutated the device")
             confirm.return_value = False
-            require(client.apply_change(key, proposal) == {"status": "confirmation-declined"}
+            require(client.apply_change(key, proposal, request_id=request_id) == {"status": "confirmation-declined"}
+                    and client.read_change_receipt(key, request_id) == {"status": "not-found"}
                     and backend.capture_state() == original[key], "declined host prompt reached the processor")
             confirm.return_value = True
-            require(client.apply_change(key, proposal)["status"] == "applied"
-                    and client.read_catalog(key)["parameters"][0]["value"] == 25,
-                    "confirmed client change did not reach the processor")
+            publish.side_effect = OSError("view capture interrupted")
+            client.apply_change(key, proposal, request_id=request_id)
+            calls = (confirm.call_count, publish.call_count, len(backend.applications))
+            receipt = {"status": "applied", "revision": catalog["projectRevision"] + 1, "value": 25}
+            require(client.read_change_receipt(key, request_id) == {**receipt, "sync": "pending"}
+                    and peer.read_change_receipt(key, request_id) == {"status": "not-found"}
+                    and client.apply_change(key, proposal, request_id=request_id) == {**receipt, "sync": "pending"}
+                    and client.apply_change(key, make_typed_request(catalog, 50), request_id=request_id) ==
+                    {"status": "request-id-conflict"}
+                    and calls == (confirm.call_count, publish.call_count, len(backend.applications)),
+                    "receipt recovery prompted, wrote, published, or exposed another client's result")
+            writable.remove(key)
+            require(client.read_change_receipt(key, request_id) == {"status": "denied"},
+                    "a revoked write grant retained receipt access")
+            writable.add(key)
+            publish.side_effect = None
+            require(session.flush_project_sync() and client.read_change_receipt(key, request_id) == receipt,
+                    "the receipt did not reflect recovered publication")
             require(client.undo_change(key)["status"] == "applied" and backend.capture_state() == original[key],
                     "confirmed client Undo did not restore native bytes")
+            require(client.read_change_receipt(key, request_id) == receipt,
+                    "Undo erased the historical Apply result")
 
         proposal = make_typed_request(client.read_catalog("vocal"), 25)
         confirm.reset_mock()
@@ -466,10 +493,13 @@ def check_confirmed_client(vst_paths, clap_paths):
 
         confirm.side_effect = disconnect
         require(client.apply_change("vocal", mutable) == {"status": "denied"}
-                and client.list_instances() == [] and vst.applications[-1] == 25,
+                and client.list_instances() == [] and vst.applications[-1] == 25
+                and client.read_change_receipt("vocal", "gain-edit") == {"status": "denied"},
                 "a disconnected client still applied the confirmed edit")
         reader.close()
+        peer.close()
     print("One host-confirmed client applied and undid both formats; stale Undo and revoked clients were refused.")
+    print("Scope-bound receipt lookup recovered lost Apply responses without another prompt, write, or sync attempt.")
 
 
 def check_multi_plugin_session(vst_paths, clap_paths):

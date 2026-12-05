@@ -93,6 +93,8 @@ Project Syncの公開が保留されている間に、確定した要求と同�
 
 Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホストが許可した範囲に紐付けます。`list_instances()` と `read_catalog(instance_id)` で操作対象を調べます。`preview_change(instance_id, proposal)` が検査した提案バイト列を、`apply_change(instance_id, proposal)` はホスト側の確認処理に渡します。確認を断ると `confirmation-declined` が返ります。承認後もホストが権限と提案を再検査します。`undo_change(instance_id)` もホストに確認を求め、確認対象のプロジェクト改訂を前提にします。確認中に別の編集が確定すると、そのUndoは `stale` になります。`close()` でこのクライアントの権限を終了します。`--clap` の再現試験は、両形式の実プラグインでこのローカル操作を確認します。
 
+適用の応答を失った場合は、`apply_change` に呼び出し元が決めた `request_id` を渡し、同じ接続中に `read_change_receipt(instance_id, request_id)` で結果を照会します。確定時の改訂と値は、その後にUndoしても確認できます。照会に伴う確認、再適用、ビュー通知はありません。`sync: pending` は編集が確定し、ビューの公開が保留中であることを示します。同じIDと同じバイト列での再試行では確定結果を返し、バイト列が異なる場合は `request-id-conflict` を返します。別のクライアントからは照会できず、元のクライアントも読み取りか書き込みの権限を失ったり接続を閉じたりすると照会できなくなります。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

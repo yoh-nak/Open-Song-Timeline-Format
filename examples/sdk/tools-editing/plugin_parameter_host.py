@@ -202,10 +202,7 @@ class ReferenceParameterHost:
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
             receipt = receipts.get(request_id)
             if receipt is not None:
-                original_parameter, original_source, result = receipt
-                if not any(p["id"] == original_parameter and p["access"]["write"] for p in catalog["parameters"]):
-                    return {"status": "denied"}
-                return result.copy() if source == original_source else {"status": "request-id-conflict"}
+                return self._receipt_result(receipt, catalog, source)
 
         if status == "checked" and getattr(self._backend, "requires_reopen", False):
             return {"status": "reopen-required"}
@@ -219,6 +216,31 @@ class ReferenceParameterHost:
         if request_id is not None and result["status"] == "applied":
             receipts[request_id] = (edit["parameterId"], source, result.copy())
         return result
+
+    @staticmethod
+    def _receipt_result(receipt, catalog, source):
+        parameter_id, original_source, result = receipt
+        if not any(item["id"] == parameter_id and item["access"]["write"] for item in catalog["parameters"]):
+            return {"status": "denied"}
+        if source is not None and source != original_source:
+            return {"status": "request-id-conflict"}
+        return result.copy()
+
+    def typed_receipt(self, request_id, *, caller_scope, source=None):
+        if not isinstance(request_id, str) or not request_id:
+            return {"status": "invalid-request-id"}
+        with self._lock:
+            scope = self._typed_scope(caller_scope)
+            if scope is None:
+                return {"status": "denied"}
+            allows, receipts, _ = scope
+            receipt = receipts.get(request_id)
+            if receipt is None:
+                return {"status": "not-found"}
+            catalog = self._typed_catalog(allows)
+            if self._typed_scope(caller_scope) is not scope:
+                return {"status": "denied"}
+            return self._receipt_result(receipt, catalog, source)
 
     def _apply(self, edit, confirmed, allows, *, caller_scope=None):
         result = self._write(edit, confirmed, allows)
@@ -332,6 +354,9 @@ class ReferencePluginSession:
         result = operation()
         if self._state.revision != revision:
             self.flush_project_sync()
+        return self._with_sync_status(result)
+
+    def _with_sync_status(self, result):
         if (self._sync is not None and result["status"] == "applied"
                 and result["revision"] > self._published_revision):
             return {**result, "sync": "pending"}
@@ -431,6 +456,13 @@ class ReferencePluginSession:
                 source, confirmed, request_id=request_id, caller_scope=scope, before_apply=self._pending_edit,
             ))
 
+    def read_receipt(self, instance_id, request_id, *, caller_scope, source=None):
+        with self._state.lock:
+            host, scope = self._route(instance_id, caller_scope)
+            if host is None:
+                return {"status": "denied"}
+            return self._with_sync_status(host.typed_receipt(request_id, caller_scope=scope, source=source))
+
     def undo(self, instance_id, *, confirmed=False, caller_scope=None, expected_revision=None):
         with self._state.lock:
             host, scope = self._route(instance_id, caller_scope)
@@ -463,16 +495,23 @@ class ReferenceParameterClient:
     def preview_change(self, instance_id, source):
         return self._session.propose(instance_id, source, caller_scope=self._scope)
 
-    def apply_change(self, instance_id, source):
+    def read_change_receipt(self, instance_id, request_id):
+        return self._session.read_receipt(instance_id, request_id, caller_scope=self._scope)
+
+    def apply_change(self, instance_id, source, *, request_id=None):
         if not isinstance(source, (bytes, bytearray)):
             return {"status": "invalid-proposal"}
         source = bytes(source)
+        if request_id is not None:
+            prior = self._session.read_receipt(instance_id, request_id, caller_scope=self._scope, source=source)
+            if prior["status"] != "not-found":
+                return prior
         preview = self.preview_change(instance_id, source)
         if preview["status"] != "checked":
             return preview
         if self._confirm("apply", instance_id, source) is not True:
             return {"status": "confirmation-declined"}
-        return self._session.propose(instance_id, source, confirmed=True, caller_scope=self._scope)
+        return self._session.propose(instance_id, source, confirmed=True, request_id=request_id, caller_scope=self._scope)
 
     def undo_change(self, instance_id):
         catalog = self.read_catalog(instance_id)

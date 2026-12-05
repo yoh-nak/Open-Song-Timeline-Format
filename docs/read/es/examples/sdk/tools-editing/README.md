@@ -93,6 +93,8 @@ Con una publicación pendiente de Project Sync, repetir el mismo ID y los mismos
 
 La referencia Python `ReferenceParameterClient` vincula al cliente con el ámbito concedido por el host. `list_instances()` y `read_catalog(instance_id)` descubren los controles. `preview_change(instance_id, proposal)` verifica los mismos bytes de la propuesta que `apply_change(instance_id, proposal)` presenta a la función de confirmación del host. Si se rechaza la confirmación, devuelve `confirmation-declined`. Tras la aprobación, el host vuelve a comprobar su permiso y la propuesta. `undo_change(instance_id)` también pide confirmación al host y exige la revisión de proyecto que se revisó. Si otro cliente confirma una edición mientras se muestra la confirmación, la operación de deshacer devuelve `stale`. `close()` revoca el acceso de ese cliente. La prueba `--clap` verifica esta interfaz local con los módulos nativos de ambos formatos.
 
+Para recuperar una respuesta de Apply perdida, pasa un `request_id` elegido por el cliente a `apply_change` y llama a `read_change_receipt(instance_id, request_id)` desde la misma conexión activa. El recibo registra la revisión y el valor confirmados, incluso tras deshacer el cambio. La consulta no pide confirmación, vuelve a aplicar la propuesta ni publica una vista. `sync: pending` indica que la edición se confirmó y falta publicar la vista. Reintentar con los mismos bytes e ID devuelve el recibo. Si cambian los bytes, se devuelve `request-id-conflict`. Otro cliente no puede leer el recibo. El cliente original pierde acceso al revocarse su permiso de lectura o escritura o al cerrarse la conexión.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP
