@@ -188,6 +188,8 @@ The adjacent-window replay renders three blocks in the same native instance for 
 
 The Windows saved-lane replay also starts at sample 2 in a fresh instance after restoring a prepared 50% state. Both formats check audio and reject unprepared, stale and foreign state before rendering. This covers the stateless test gain. [Seek replay](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
 
+The four reader editions document the distinct proposal and native sample timelines, the tempo change at Source Tick 2, and the saved-lane seek. [Automation walkthrough](read/en/examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 TypeScript and Python can stage a change to an existing numeric device step point. The reference verifies exact other member bytes, revised native audio, committed readback and original-byte Undo from a separate process. [Saved point API and example](../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
 The saved point reference negotiates a separate persisted operation, compares encoder bytes, checks live grants and revisions, and tests a competing checkpoint save. The Python host owns the conditional commit and Undo. [Persisted edit negotiation](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)

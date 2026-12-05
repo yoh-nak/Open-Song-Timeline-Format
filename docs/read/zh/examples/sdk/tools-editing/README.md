@@ -330,47 +330,44 @@ flowchart LR
 在 VST3 中，使用 `-DOSTF_VST3_CHOICE_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出另取文件名。使用重新构建的加载器运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`。VST3 使用归一化位置 `0`、`0.5` 和 `1`，并声明 `stepCount: 2`。同一组提案 ID 分别选择静音、单位增益和双倍增益。
 
 <a id="check-a-block-automation-proposal"></a>
-
 ## 核对块内自动化提案
 
-共享测试核对 26 个自动化判定。宿主指定包含四帧的处理块，提案在第 0 帧设为 25.5%，在第 3 帧设为 50%。
+共享测试 `python examples/sdk/tools-editing/test_typed_parameter_gate.py` 在两个 SDK 中核对 26 份自动化提案。宿主的四帧处理块允许偏移 0 到 3。示例在第 0 帧设为 25.5%，在第 3 帧设为 50%。接收变更点前会检查项目和目录修订、当前值、块 ID 及明确授予的自动化权限。
 
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
-
-| Sample frame | 0 | 1 | 2 | 3 |
+| 帧偏移 | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|
-| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+| 提议增益（%） | 25.5 | 25.5 | 25.5 | 50 |
 
-[草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+参考测试拒绝第 4 帧、重复或乱序的偏移、超出参数范围的值以及已过期的块 ID。该测试核对提案验证。 [契约草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
-CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测试核对两个声道，并检查块 ID 的单次使用、当前授权和过期的原生增益。
+CLAP 原生增益测试使用同一套验证。将 `portable_dsp_clap_test` 和 `portable_dsp_gain_clap.clap` 传给 `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`。已确认的提案从 100% 开始，第 1 帧设为 50%，第 3 帧设为 25%。探针检查交接时的增益，排入两个原生事件，并返回每个声道的四个样本。
 
-`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
-
-| Frame | 0 | 1 | 2 | 3 |
+| 采样帧 | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|
-| L | 1 | 0.5 | 0.5 | 0.25 |
-| R | −1 | −0.5 | −0.5 | −0.25 |
+| 左声道输出 | 1 | 0.5 | 0.5 | 0.25 |
+| 右声道输出 | −1 | −0.5 | −0.5 | −0.25 |
 
-对于 VST3，使用 `-DOSTF_VST3_AUTOMATION_FIXTURE` 将 Windows 测试模块构建成独立文件，并重新构建加载器。单声道输出与 CLAP 左声道一致。拒绝含有越界点的队列时保留原有样本和增益。
+测试还确认预览、已撤销的授权和使用过的块 ID 不会触发额外渲染。探针会拒绝与当前值不符的预期增益。
 
-`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+对于 VST3，使用 `-DOSTF_VST3_AUTOMATION_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，另取输出文件名。重新构建加载器并运行 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`。模块在一个 VST3 参数队列中接收两个点。单声道输出与 CLAP 左声道一致。若第二个点越界，探针会保留原有样本和增益。
 
 <a id="render-a-saved-device-automation-lane"></a>
-
 ## 渲染已保存的设备自动化轨道
 
-两个 SDK 重新打开生成的 OSTFP，并计算已保存的归一化点。适配器将值转换为共同的增益百分比，并向 VST3 和 CLAP 测试模块提交计划。第 4 帧属于下一个块。应用前会拒绝因舍入而重合的点。
+将上面的两个测试模块传给 `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。测试生成包含原始原生状态字节和两条 Production 阶梯轨道的 OSTFP。每条轨道使用原生参数 ID。VST3 的归一化上限对应 100% 增益，CLAP 的上限对应 200%。保存的归一化值不同，但提交的增益提案相同。
 
-`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+在 48 kHz、24,000 PPQ 下，生成的 Score 在源 Tick 2 从 120 BPM 变为 240 BPM。两个 SDK 重新打开包，计算已保存的增益点，并比较舍入前后的帧位置。四帧处理块从样本 0 开始。
 
 | 源 Tick | 0 | 1 | 4 | 6 |
 |---|---:|---:|---:|---:|
-| 采样帧 | 0 | 1 | 3 | 4 |
+| 绝对采样帧 | 0 | 1 | 3 | 4 |
+| 在此块中的作用 | 初始增益 | 50% | 25% | 下一个块 |
 
-参考测试也核对非零起始帧的块。保留块开始前的最后增益。位于开始位置的点成为偏移 0 的变更。没有变更点的块无需提案。
+两个原生模块在第一个块的每一帧产生相同增益。另一条已保存的轨道中，精确位置 2 和 2.5 舍入后重合。参考实现会在应用前拒绝这条轨道。该测试覆盖在绝对采样帧 0 有明确初值的数值阶梯轨道。 [契约草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
-| 起始帧 | 初始增益（%） | 变更（偏移 → 增益%） |
+两个 SDK 还会比较后续处理块的计划。各块承接起点之前最后一个增益，并用块内各点减去块的绝对起点来计算偏移。恰好位于起点的变更使用偏移 0。没有变更点的块保持原增益，无需提案。
+
+| 绝对起始帧 | 开始前的增益（%） | 块内变更（偏移 → 增益%） |
 |---:|---:|---|
 | 0 | 100 | 1 → 50, 3 → 25 |
 | 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
@@ -379,15 +376,17 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 | 5 | 0 | 无 |
 | 8 | 0 | 无 |
 
-探针在同一实例中播放三个相邻块。第 4 帧前承接 25% 增益。偏移 0 的点使第二个块从首帧静音。第三个块没有事件，保持静音。若第二个块错误地声明起始增益为 100%，探针会拒绝。
+每种格式都在同一个实例中渲染从 0、4 和 8 开始的相邻处理块。探针比较每个块开始前实际承接的增益。绝对第 4 帧的变更使第二个块从首个样本起静音。第三个块没有事件，保持静音。
 
-| 起始帧 | VST3 单声道 / CLAP 左声道 | 最终增益（%） |
+| 绝对起始帧 | VST3 单声道 / CLAP 左声道输出 | 最终增益（%） |
 |---:|---|---:|
 | 0 | 1, 0.5, 0.5, 0.25 | 25 |
 | 4 | 0, 0, 0, 0 | 0 |
 | 8 | 0, 0, 0, 0 | 0 |
 
-测试也直接跳到绝对采样帧 2。已准备的原生状态在处理前恢复 50% 的保持增益。单声道或左声道输出为 0.5、0.25、0、0。未准备的实例、原始 100% 状态及另一格式的状态在渲染前均被拒绝。
+如果第二个块错误地声明当前增益为 100%，两个探针都会在渲染完第一个块后拒绝第二个块。
+
+同一测试会跳转至绝对采样帧 2。准备实例打开已保存的原生状态，将轨道中保持的增益设为 50%，并捕获准备好的状态。播放实例在处理前恢复该状态。VST3 单声道和 CLAP 左声道输出均为 `0.5, 0.25, 0, 0`。未准备的实例、原始 100% 状态以及另一种格式的状态都会在渲染跳转后的块之前被拒绝。参考测试准备的是一个不依赖信号历史的增益控制。有信号历史的效果器需要各自可复现的跳转准备流程。
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 ## 修改和撤销已保存的设备自动化点

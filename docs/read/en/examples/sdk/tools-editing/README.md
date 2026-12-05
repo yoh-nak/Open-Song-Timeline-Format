@@ -312,48 +312,43 @@ The adapter uses the ID regardless of display order. Both SDKs reject the label 
 
 To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_CHOICE_FIXTURE` and a distinct output filename. Run `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` with the rebuilt loader. VST3 uses normalized positions `0`, `0.5` and `1` with `stepCount: 2`. The same proposal IDs select mute, unity and double gain.
 
-<a id="check-a-block-automation-proposal"></a>
-
 ## Check a block automation proposal
 
-The shared test compares 26 automation decisions. The host specifies a four-frame block. The proposal sets 25.5% at frame 0 and 50% at frame 3.
+The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
 
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
+| Frame offset | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| Proposed gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+
+The references reject frame 4, duplicated or out-of-order offsets, values outside the parameter domain and an expired block ID. This test verifies the proposal gate. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+
+The native replay uses the same gate with a CLAP gain fixture. Run `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` with the built `portable_dsp_clap_test` executable and `portable_dsp_gain_clap.clap` module. Its confirmed proposal starts at 100%, sets 50% at frame 1 and sets 25% at frame 3. The probe checks the gain at handoff, queues two native events, and returns all four samples per channel.
 
 | Sample frame | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|
-| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+| Left output | 1 | 0.5 | 0.5 | 0.25 |
+| Right output | −1 | −0.5 | −0.5 | −0.25 |
 
-[Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+The replay also checks that preview, a revoked grant and reusing the consumed block ID cause zero additional renders. The native probe refuses a stale expected gain.
 
-The native CLAP replay sets gain to 50% at frame 1 and 25% at frame 3. It verifies both channels, a one-use block ID, current authorization and stale native gain.
-
-`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
-
-| Frame | 0 | 1 | 2 | 3 |
-|---|---:|---:|---:|---:|
-| L | 1 | 0.5 | 0.5 | 0.25 |
-| R | −1 | −0.5 | −0.5 | −0.25 |
-
-For VST3 compile the Windows fixture with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a distinct filename. Rebuild the loader. The mono output matches the CLAP left channel. A queue with a point outside the block preserves the previous samples and gain.
-
-`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
-
-<a id="render-a-saved-device-automation-lane"></a>
+For VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a separate output filename. Rebuild the loader and run `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. This fixture accepts the two points in one VST3 parameter queue. The mono output matches the CLAP left channel above. The probe also checks that a queue with an out-of-range second point leaves the previous samples and gain intact.
 
 ## Render a saved device automation lane
 
-Both SDKs reopen the generated OSTFP and evaluate the saved normalized points. The adapters convert the values to common gain percentages and send the plan to the VST3 and CLAP fixtures. Frame 4 belongs to the next block. A rounding collision is refused before dispatch.
+Run `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the two automation fixtures above. The replay creates an OSTFP with the original native state bytes and two Production step lanes. Each lane uses the native parameter ID. The VST3 fixture's normalized range ends at 100% gain and the CLAP fixture's range ends at 200%. The saved normalized values differ while the exposed gain proposals agree.
 
-`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+At 48 kHz and 24,000 PPQ the generated Score changes from 120 to 240 BPM at Source Tick 2. Both SDKs reopen the package, evaluate the saved gain points and compare exact and rounded frame positions. The four-frame block starts at sample 0.
 
 | Source Tick | 0 | 1 | 4 | 6 |
 |---|---:|---:|---:|---:|
-| Sample frame | 0 | 1 | 3 | 4 |
+| Absolute sample frame | 0 | 1 | 3 | 4 |
+| Role in this block | Starting gain | 50% | 25% | Next block |
 
-The reference also checks later block starts. It holds the last gain strictly before the block. A point at the start becomes an offset-0 event. A block with no points needs no proposal.
+Both native fixtures produce the same gain at each frame of the first block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit initial value at absolute sample 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
-| Start frame | Initial gain (%) | Changes (offset → gain %) |
+The reference also compares later block plans in both SDKs. For each one it keeps the gain from the last point before the block, then subtracts the block's absolute start from each point inside it. A point exactly on the left boundary becomes a change at offset 0. A window with no points retains its gain and needs no proposal.
+
+| Absolute block start | Gain immediately before (%) | In-block changes (offset → gain %) |
 |---:|---:|---|
 | 0 | 100 | 1 → 50, 3 → 25 |
 | 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
@@ -362,15 +357,17 @@ The reference also checks later block starts. It holds the last gain strictly be
 | 5 | 0 | None |
 | 8 | 0 | None |
 
-The probes play three adjacent blocks in one instance. The gain carried into sample 4 is 25%. An offset-0 point mutes the second block. The third block remains silent without events. A stale gain of 100% on the second block is refused.
+Each native module also renders the adjacent windows starting at 0, 4 and 8 in a single instance. The probes compare the actual carried gain before each block. A point at absolute frame 4 mutes the second block from its first sample. The third block has no automation events and stays silent.
 
-| Absolute sample | VST3 mono / CLAP left | Final gain (%) |
+| Absolute start | VST3 mono / CLAP left output | Final gain (%) |
 |---:|---|---:|
 | 0 | 1, 0.5, 0.5, 0.25 | 25 |
 | 4 | 0, 0, 0, 0 | 0 |
 | 8 | 0, 0, 0, 0 | 0 |
 
-The same replay seeks directly to absolute sample 2. A prepared native state restores the 50% held gain before processing. The mono or left-channel output is 0.5, 0.25, 0, 0. An unprepared instance, the original 100% state, and state from the other plug-in format are refused before rendering. This test covers the gain fixture.
+If the second window instead claims that the current gain is 100%, both probes refuse it after rendering the first window.
+
+The same test seeks directly to absolute sample 2. A disposable fixture opens the saved native state, sets the held gain from the saved lane to 50%, and captures the prepared native state. The playback instance restores that state before processing. The VST3 mono output and CLAP left output are `0.5, 0.25, 0, 0`. The unprepared instance, the original state still at 100% and the other format's state all fail before rendering the seek block. This reference prepares one stateless gain control. Effects with signal history require their own reproducible seek preparation.
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 ## Edit and undo a saved device automation point

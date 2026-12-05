@@ -9250,5 +9250,161 @@
     "ja": "VST3では [Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_CHOICE_FIXTURE` 付きで別名のモジュールにビルドします。再ビルドしたローダーを指定して `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` を実行します。VST3の正規化位置は `0`、`0.5`、`1` で、`stepCount: 2` です。同じ提案IDで無音、等倍、2倍のゲインを選択します。",
     "es": "Para VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre de salida distinto. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` con el cargador recompilado. VST3 usa las posiciones normalizadas `0`, `0.5` y `1` con `stepCount: 2`. Los mismos ID de propuesta seleccionan silencio y ganancia unitaria o doble.",
     "zh": "在 VST3 中，使用 `-DOSTF_VST3_CHOICE_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，并为输出另取文件名。使用重新构建的加载器运行 `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE`。VST3 使用归一化位置 `0`、`0.5` 和 `1`，并声明 `stepCount: 2`。同一组提案 ID 分别选择静音、单位增益和双倍增益。"
+  },
+  "Check a block automation proposal": {
+    "en": "Check a block automation proposal",
+    "ja": "ブロック単位のオートメーション提案を照合する",
+    "es": "Comprobar una propuesta de automatización por bloque",
+    "zh": "核对块内自动化提案"
+  },
+  "The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.": {
+    "en": "The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.",
+    "ja": "共通テスト `python examples/sdk/tools-editing/test_typed_parameter_gate.py` では、両SDKで26件の提案を照合します。ホストが指定した4フレームのブロックでは、オフセット0〜3が有効です。例ではフレーム0で25.5%、フレーム3で50%に設定します。ポイントを受け付ける前に、プロジェクトとカタログの改訂、現在値、ブロックID、明示的なオートメーション権限を照合します。",
+    "es": "La prueba compartida `python examples/sdk/tools-editing/test_typed_parameter_gate.py` verifica 26 propuestas en ambos SDK. El bloque de cuatro muestras del host admite desplazamientos de 0 a 3. El ejemplo fija un 25,5 % en 0 y un 50 % en 3. Antes de aceptar los puntos comprueba la revisión del proyecto y del catálogo, el valor actual, el ID de bloque y el permiso explícito de automatización.",
+    "zh": "共享测试 `python examples/sdk/tools-editing/test_typed_parameter_gate.py` 在两个 SDK 中核对 26 份自动化提案。宿主的四帧处理块允许偏移 0 到 3。示例在第 0 帧设为 25.5%，在第 3 帧设为 50%。接收变更点前会检查项目和目录修订、当前值、块 ID 及明确授予的自动化权限。"
+  },
+  "| Frame offset | 0 | 1 | 2 | 3 |": {
+    "en": "| Frame offset | 0 | 1 | 2 | 3 |",
+    "ja": "| フレームオフセット | 0 | 1 | 2 | 3 |",
+    "es": "| Desplazamiento de muestra | 0 | 1 | 2 | 3 |",
+    "zh": "| 帧偏移 | 0 | 1 | 2 | 3 |"
+  },
+  "| Proposed gain (%) | 25.5 | 25.5 | 25.5 | 50 |": {
+    "en": "| Proposed gain (%) | 25.5 | 25.5 | 25.5 | 50 |",
+    "ja": "| 提案するゲイン（%） | 25.5 | 25.5 | 25.5 | 50 |",
+    "es": "| Ganancia propuesta (%) | 25.5 | 25.5 | 25.5 | 50 |",
+    "zh": "| 提议增益（%） | 25.5 | 25.5 | 25.5 | 50 |"
+  },
+  "The references reject frame 4, duplicated or out-of-order offsets, values outside the parameter domain and an expired block ID. This test verifies the proposal gate. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)": {
+    "en": "The references reject frame 4, duplicated or out-of-order offsets, values outside the parameter domain and an expired block ID. This test verifies the proposal gate. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "ja": "参照試験では、フレーム4、重複や順序違いのオフセット、範囲外の値、失効したブロックIDを拒否します。この試験は提案の判定を照合します。 [仕様草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "es": "Las referencias rechazan la muestra 4, desplazamientos repetidos o desordenados, valores fuera del dominio y un ID de bloque caducado. Esta prueba comprueba la validación de la propuesta. [Borrador del contrato](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "zh": "参考测试拒绝第 4 帧、重复或乱序的偏移、超出参数范围的值以及已过期的块 ID。该测试核对提案验证。 [契约草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)"
+  },
+  "The native replay uses the same gate with a CLAP gain fixture. Run `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` with the built `portable_dsp_clap_test` executable and `portable_dsp_gain_clap.clap` module. Its confirmed proposal starts at 100%, sets 50% at frame 1 and sets 25% at frame 3. The probe checks the gain at handoff, queues two native events, and returns all four samples per channel.": {
+    "en": "The native replay uses the same gate with a CLAP gain fixture. Run `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` with the built `portable_dsp_clap_test` executable and `portable_dsp_gain_clap.clap` module. Its confirmed proposal starts at 100%, sets 50% at frame 1 and sets 25% at frame 3. The probe checks the gain at handoff, queues two native events, and returns all four samples per channel.",
+    "ja": "CLAPのゲイン用フィクスチャーにも同じ判定を使います。`portable_dsp_clap_test` と `portable_dsp_gain_clap.clap` を指定して `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` を実行します。確定した提案は100%から始まり、フレーム1で50%、フレーム3で25%に変わります。試験は処理開始時のゲインを確認し、ネイティブイベントを2件送り、左右それぞれの4サンプルを取得します。",
+    "es": "La prueba nativa usa la misma validación con el módulo de ganancia CLAP. Ejecuta `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` con `portable_dsp_clap_test` y `portable_dsp_gain_clap.clap`. La propuesta confirmada parte del 100 %, fija un 50 % en la muestra 1 y un 25 % en la 3. La prueba comprueba la ganancia inicial, encola dos eventos nativos y devuelve las cuatro muestras de cada canal.",
+    "zh": "CLAP 原生增益测试使用同一套验证。将 `portable_dsp_clap_test` 和 `portable_dsp_gain_clap.clap` 传给 `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`。已确认的提案从 100% 开始，第 1 帧设为 50%，第 3 帧设为 25%。探针检查交接时的增益，排入两个原生事件，并返回每个声道的四个样本。"
+  },
+  "| Sample frame | 0 | 1 | 2 | 3 |": {
+    "en": "| Sample frame | 0 | 1 | 2 | 3 |",
+    "ja": "| サンプルフレーム | 0 | 1 | 2 | 3 |",
+    "es": "| Muestra | 0 | 1 | 2 | 3 |",
+    "zh": "| 采样帧 | 0 | 1 | 2 | 3 |"
+  },
+  "| Left output | 1 | 0.5 | 0.5 | 0.25 |": {
+    "en": "| Left output | 1 | 0.5 | 0.5 | 0.25 |",
+    "ja": "| 左の出力 | 1 | 0.5 | 0.5 | 0.25 |",
+    "es": "| Salida izquierda | 1 | 0.5 | 0.5 | 0.25 |",
+    "zh": "| 左声道输出 | 1 | 0.5 | 0.5 | 0.25 |"
+  },
+  "| Right output | −1 | −0.5 | −0.5 | −0.25 |": {
+    "en": "| Right output | −1 | −0.5 | −0.5 | −0.25 |",
+    "ja": "| 右の出力 | −1 | −0.5 | −0.5 | −0.25 |",
+    "es": "| Salida derecha | −1 | −0.5 | −0.5 | −0.25 |",
+    "zh": "| 右声道输出 | −1 | −0.5 | −0.5 | −0.25 |"
+  },
+  "The replay also checks that preview, a revoked grant and reusing the consumed block ID cause zero additional renders. The native probe refuses a stale expected gain.": {
+    "en": "The replay also checks that preview, a revoked grant and reusing the consumed block ID cause zero additional renders. The native probe refuses a stale expected gain.",
+    "ja": "プレビュー、失効した権限、使用済みブロックIDの再利用では追加のレンダーが発生しないことも確認します。実プラグインの現在のゲインと合わない要求は拒否します。",
+    "es": "La prueba comprueba que la vista previa, un permiso revocado y un ID de bloque ya consumido no producen renderizados adicionales. También rechaza una ganancia esperada obsoleta.",
+    "zh": "测试还确认预览、已撤销的授权和使用过的块 ID 不会触发额外渲染。探针会拒绝与当前值不符的预期增益。"
+  },
+  "For VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a separate output filename. Rebuild the loader and run `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. This fixture accepts the two points in one VST3 parameter queue. The mono output matches the CLAP left channel above. The probe also checks that a queue with an out-of-range second point leaves the previous samples and gain intact.": {
+    "en": "For VST3, build the [Windows fixture](../../../sdk/cpp/README.md#windows-native-module-smoke-test) with `-DOSTF_VST3_AUTOMATION_FIXTURE` and a separate output filename. Rebuild the loader and run `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. This fixture accepts the two points in one VST3 parameter queue. The mono output matches the CLAP left channel above. The probe also checks that a queue with an out-of-range second point leaves the previous samples and gain intact.",
+    "ja": "VST3では [Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-native-module-smoke-test) を `-DOSTF_VST3_AUTOMATION_FIXTURE` 付きで別名のモジュールにビルドします。ローダーもビルドし直して `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE` を実行します。2点を1本のVST3パラメーターキューで受け取ります。モノラル出力はCLAPの左チャンネルと一致します。2点目が範囲外なら、元のサンプルとゲインが保たれます。",
+    "es": "Para VST3, compila el [módulo de Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_AUTOMATION_FIXTURE` y un nombre distinto. Vuelve a compilar el cargador y ejecuta `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. El módulo recibe ambos puntos en una cola VST3. La salida mono coincide con el canal izquierdo de CLAP. Se conservan las muestras y la ganancia anteriores si el segundo punto queda fuera de rango.",
+    "zh": "对于 VST3，使用 `-DOSTF_VST3_AUTOMATION_FIXTURE` 构建 [Windows 测试模块](../../../sdk/cpp/README.md#windows-native-module-smoke-test)，另取输出文件名。重新构建加载器并运行 `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`。模块在一个 VST3 参数队列中接收两个点。单声道输出与 CLAP 左声道一致。若第二个点越界，探针会保留原有样本和增益。"
+  },
+  "Render a saved device automation lane": {
+    "en": "Render a saved device automation lane",
+    "ja": "保存したデバイスオートメーションを再生する",
+    "es": "Renderizar una pista de automatización guardada",
+    "zh": "渲染已保存的设备自动化轨道"
+  },
+  "Run `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the two automation fixtures above. The replay creates an OSTFP with the original native state bytes and two Production step lanes. Each lane uses the native parameter ID. The VST3 fixture's normalized range ends at 100% gain and the CLAP fixture's range ends at 200%. The saved normalized values differ while the exposed gain proposals agree.": {
+    "en": "Run `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` with the two automation fixtures above. The replay creates an OSTFP with the original native state bytes and two Production step lanes. Each lane uses the native parameter ID. The VST3 fixture's normalized range ends at 100% gain and the CLAP fixture's range ends at 200%. The saved normalized values differ while the exposed gain proposals agree.",
+    "ja": "上記2形式の試験モジュールを使い `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行します。元のネイティブ状態と2本のProductionステップレーンを含むOSTFPを作成します。各レーンはネイティブのパラメーターIDを使います。正規化範囲の上限は、VST3で100%、CLAPで200%のゲインに相当します。保存した正規化値がそれぞれ異なっていても、提案するゲインは一致します。",
+    "es": "Ejecuta `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` con los dos módulos anteriores. La prueba crea un OSTFP con los bytes del estado nativo original y dos pistas escalonadas de Production. Cada pista usa el ID nativo del parámetro. El límite normalizado equivale al 100 % de ganancia en VST3 y al 200 % en CLAP. Los valores normalizados guardados difieren, pero las propuestas de ganancia coinciden.",
+    "zh": "将上面的两个测试模块传给 `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。测试生成包含原始原生状态字节和两条 Production 阶梯轨道的 OSTFP。每条轨道使用原生参数 ID。VST3 的归一化上限对应 100% 增益，CLAP 的上限对应 200%。保存的归一化值不同，但提交的增益提案相同。"
+  },
+  "At 48 kHz and 24,000 PPQ the generated Score changes from 120 to 240 BPM at Source Tick 2. Both SDKs reopen the package, evaluate the saved gain points and compare exact and rounded frame positions. The four-frame block starts at sample 0.": {
+    "en": "At 48 kHz and 24,000 PPQ the generated Score changes from 120 to 240 BPM at Source Tick 2. Both SDKs reopen the package, evaluate the saved gain points and compare exact and rounded frame positions. The four-frame block starts at sample 0.",
+    "ja": "48 kHz、24,000 PPQのスコアで、Source Tick 2に120 BPMから240 BPMへのテンポ変更があります。両SDKでOSTFPを開き直し、保存した点を評価し、丸め前後のフレーム位置を比較します。4フレームのブロックはサンプル0から始まります。",
+    "es": "A 48 kHz y 24 000 PPQ el Score cambia de 120 a 240 BPM en el tick de origen 2. Ambos SDK reabren el paquete, evalúan los puntos guardados y comparan las posiciones exactas y redondeadas. El bloque de cuatro muestras empieza en 0.",
+    "zh": "在 48 kHz、24,000 PPQ 下，生成的 Score 在源 Tick 2 从 120 BPM 变为 240 BPM。两个 SDK 重新打开包，计算已保存的增益点，并比较舍入前后的帧位置。四帧处理块从样本 0 开始。"
+  },
+  "| Source Tick | 0 | 1 | 4 | 6 |": {
+    "en": "| Source Tick | 0 | 1 | 4 | 6 |",
+    "ja": "| Source Tick | 0 | 1 | 4 | 6 |",
+    "es": "| Tick de origen | 0 | 1 | 4 | 6 |",
+    "zh": "| 源 Tick | 0 | 1 | 4 | 6 |"
+  },
+  "| Absolute sample frame | 0 | 1 | 3 | 4 |": {
+    "en": "| Absolute sample frame | 0 | 1 | 3 | 4 |",
+    "ja": "| 絶対サンプルフレーム | 0 | 1 | 3 | 4 |",
+    "es": "| Muestra absoluta | 0 | 1 | 3 | 4 |",
+    "zh": "| 绝对采样帧 | 0 | 1 | 3 | 4 |"
+  },
+  "| Role in this block | Starting gain | 50% | 25% | Next block |": {
+    "en": "| Role in this block | Starting gain | 50% | 25% | Next block |",
+    "ja": "| このブロックでの役割 | 開始時ゲイン | 50% | 25% | 次のブロック |",
+    "es": "| Función en este bloque | Ganancia inicial | 50% | 25% | Bloque siguiente |",
+    "zh": "| 在此块中的作用 | 初始增益 | 50% | 25% | 下一个块 |"
+  },
+  "Both native fixtures produce the same gain at each frame of the first block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit initial value at absolute sample 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)": {
+    "en": "Both native fixtures produce the same gain at each frame of the first block. A separate saved lane exercises a rounding collision between exact frames 2 and 2.5. The reference refuses that lane before dispatch. This replay covers a numeric step lane with an explicit initial value at absolute sample 0. [Draft contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "ja": "両形式で、最初のブロックの各フレームのゲインが一致します。別の保存レーンでは、フレーム2と2.5が丸め後に重なります。このレーンは適用前に拒否します。対象は絶対サンプル0に明示的な初期値がある数値のステップレーンです。 [仕様草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "es": "Los módulos nativos producen la misma ganancia en cada muestra del primer bloque. Otra pista guardada provoca una colisión al redondear las posiciones exactas 2 y 2,5. La referencia la rechaza antes de aplicarla. La prueba cubre una pista numérica escalonada con valor inicial explícito en la muestra absoluta 0. [Borrador del contrato](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)",
+    "zh": "两个原生模块在第一个块的每一帧产生相同增益。另一条已保存的轨道中，精确位置 2 和 2.5 舍入后重合。参考实现会在应用前拒绝这条轨道。该测试覆盖在绝对采样帧 0 有明确初值的数值阶梯轨道。 [契约草案](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)"
+  },
+  "The reference also compares later block plans in both SDKs. For each one it keeps the gain from the last point before the block, then subtracts the block's absolute start from each point inside it. A point exactly on the left boundary becomes a change at offset 0. A window with no points retains its gain and needs no proposal.": {
+    "en": "The reference also compares later block plans in both SDKs. For each one it keeps the gain from the last point before the block, then subtracts the block's absolute start from each point inside it. A point exactly on the left boundary becomes a change at offset 0. A window with no points retains its gain and needs no proposal.",
+    "ja": "後続ブロックの処理計画も両SDKで照合します。開始位置より前の最後のゲインを引き継ぎ、ブロック内の点から絶対開始位置を引いてオフセットを求めます。開始位置と同じ点はオフセット0の変更です。点がないブロックではゲインが続き、提案は不要です。",
+    "es": "Ambos SDK también comparan los bloques posteriores. Cada bloque hereda la última ganancia anterior a su inicio y obtiene el desplazamiento de sus puntos restando el inicio absoluto. Un punto al inicio cambia el valor en el desplazamiento 0. Un bloque sin puntos mantiene la ganancia y no requiere propuesta.",
+    "zh": "两个 SDK 还会比较后续处理块的计划。各块承接起点之前最后一个增益，并用块内各点减去块的绝对起点来计算偏移。恰好位于起点的变更使用偏移 0。没有变更点的块保持原增益，无需提案。"
+  },
+  "| Absolute block start | Gain immediately before (%) | In-block changes (offset → gain %) |": {
+    "en": "| Absolute block start | Gain immediately before (%) | In-block changes (offset → gain %) |",
+    "ja": "| 絶対開始フレーム | 開始直前のゲイン（%） | ブロック内の変更（オフセット → ゲイン%） |",
+    "es": "| Inicio absoluto | Ganancia justo antes (%) | Cambios dentro del bloque (desplazamiento → ganancia %) |",
+    "zh": "| 绝对起始帧 | 开始前的增益（%） | 块内变更（偏移 → 增益%） |"
+  },
+  "| 5 | 0 | None |": {
+    "en": "| 5 | 0 | None |",
+    "ja": "| 5 | 0 | なし |",
+    "es": "| 5 | 0 | Ninguno |",
+    "zh": "| 5 | 0 | 无 |"
+  },
+  "| 8 | 0 | None |": {
+    "en": "| 8 | 0 | None |",
+    "ja": "| 8 | 0 | なし |",
+    "es": "| 8 | 0 | Ninguno |",
+    "zh": "| 8 | 0 | 无 |"
+  },
+  "Each native module also renders the adjacent windows starting at 0, 4 and 8 in a single instance. The probes compare the actual carried gain before each block. A point at absolute frame 4 mutes the second block from its first sample. The third block has no automation events and stays silent.": {
+    "en": "Each native module also renders the adjacent windows starting at 0, 4 and 8 in a single instance. The probes compare the actual carried gain before each block. A point at absolute frame 4 mutes the second block from its first sample. The third block has no automation events and stays silent.",
+    "ja": "各形式の同じインスタンスで、0・4・8から始まる隣接ブロックを再生します。各ブロックの開始前に、直前から引き継いだゲインを確認します。絶対フレーム4の点で、第2ブロックは最初のサンプルから無音になります。イベントがない第3ブロックも無音です。",
+    "es": "Cada módulo nativo renderiza en una instancia los bloques consecutivos que empiezan en 0, 4 y 8. La prueba compara la ganancia heredada antes de cada bloque. El punto de la muestra absoluta 4 silencia el segundo bloque desde su primera muestra. El tercero permanece en silencio sin eventos.",
+    "zh": "每种格式都在同一个实例中渲染从 0、4 和 8 开始的相邻处理块。探针比较每个块开始前实际承接的增益。绝对第 4 帧的变更使第二个块从首个样本起静音。第三个块没有事件，保持静音。"
+  },
+  "| Absolute start | VST3 mono / CLAP left output | Final gain (%) |": {
+    "en": "| Absolute start | VST3 mono / CLAP left output | Final gain (%) |",
+    "ja": "| 絶対開始フレーム | VST3モノラル・CLAP左の出力 | 終了時のゲイン（%） |",
+    "es": "| Inicio absoluto | Salida mono VST3 / izquierda CLAP | Ganancia final (%) |",
+    "zh": "| 绝对起始帧 | VST3 单声道 / CLAP 左声道输出 | 最终增益（%） |"
+  },
+  "If the second window instead claims that the current gain is 100%, both probes refuse it after rendering the first window.": {
+    "en": "If the second window instead claims that the current gain is 100%, both probes refuse it after rendering the first window.",
+    "ja": "第2ブロックの現在ゲインを誤って100%とした場合は、第1ブロックを処理した後に両形式で拒否します。",
+    "es": "Si el segundo bloque declara erróneamente una ganancia actual del 100 %, ambos módulos lo rechazan después de renderizar el primero.",
+    "zh": "如果第二个块错误地声明当前增益为 100%，两个探针都会在渲染完第一个块后拒绝第二个块。"
+  },
+  "The same test seeks directly to absolute sample 2. A disposable fixture opens the saved native state, sets the held gain from the saved lane to 50%, and captures the prepared native state. The playback instance restores that state before processing. The VST3 mono output and CLAP left output are `0.5, 0.25, 0, 0`. The unprepared instance, the original state still at 100% and the other format's state all fail before rendering the seek block. This reference prepares one stateless gain control. Effects with signal history require their own reproducible seek preparation.": {
+    "en": "The same test seeks directly to absolute sample 2. A disposable fixture opens the saved native state, sets the held gain from the saved lane to 50%, and captures the prepared native state. The playback instance restores that state before processing. The VST3 mono output and CLAP left output are `0.5, 0.25, 0, 0`. The unprepared instance, the original state still at 100% and the other format's state all fail before rendering the seek block. This reference prepares one stateless gain control. Effects with signal history require their own reproducible seek preparation.",
+    "ja": "同じ試験で絶対サンプル2にシークします。準備用のインスタンスが保存済みのネイティブ状態を開き、レーン上の保持ゲイン50%を設定して状態を書き出します。再生用インスタンスは処理前にその状態を復元します。VST3のモノラル出力とCLAPの左出力は `0.5, 0.25, 0, 0` です。未準備のインスタンス、元の100%の状態、別形式の状態は再生前に拒否します。今回の対象は信号履歴を持たないゲインです。信号履歴を持つエフェクトでは、別途シーク時の状態を再現する手順が必要です。",
+    "es": "La misma prueba salta a la muestra absoluta 2. Una instancia temporal abre el estado nativo guardado, ajusta al 50 % la ganancia sostenida y captura el estado preparado. La instancia de reproducción lo restaura antes de procesar. La salida mono de VST3 y la izquierda de CLAP son `0.5, 0.25, 0, 0`. Se rechazan antes de renderizar la instancia sin preparar, el estado original del 100 % y el estado del otro formato. La referencia prepara un solo control sin historial de señal. Los efectos con historial requieren su propio procedimiento reproducible para preparar la reproducción desde otra posición.",
+    "zh": "同一测试会跳转至绝对采样帧 2。准备实例打开已保存的原生状态，将轨道中保持的增益设为 50%，并捕获准备好的状态。播放实例在处理前恢复该状态。VST3 单声道和 CLAP 左声道输出均为 `0.5, 0.25, 0, 0`。未准备的实例、原始 100% 状态以及另一种格式的状态都会在渲染跳转后的块之前被拒绝。参考测试准备的是一个不依赖信号历史的增益控制。有信号历史的效果器需要各自可复现的跳转准备流程。"
   }
 }

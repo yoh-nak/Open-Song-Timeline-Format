@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## VST3・CLAPのオートメーションと保存レーンを照合する
+
+developのd360e7aaから、ブロック内の提案、実プラグインの出力、保存レーンの再生とシークの手順を4言語で再生成した。共通提案試験、Windowsの両形式の実プラグイン試験、保存済みOSTFPの試験が通過した。フレーム1と3の変化、隣接ブロックの保持ゲイン、サンプル2へシークしたときの50%の開始値を照合した。編集ガイドの未登録翻訳はゼロで、全31件のコードブロックは原文と一致する。全体の構造検査ではガイド外に230件の既存の指摘が残る。次は参照ホストからクライアントの通信方式に依存しない操作入口を切り出せる範囲を確認する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [オートメーションの再現手順](read/ja/examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 ## VST3・CLAPの真偽値と選択肢を照合する
 
 developのfda20353から、真偽値スイッチと選択式ゲインの再現手順を4言語で再生成した。Windowsの既存フィクスチャーを使い `examples/sdk/tools-editing/check_native_switch.py` の4実行が通過した。両SDKの判定が一致し、Undoで元のサンプルと状態バイト列が復元された。別インスタンスは保存したスイッチの無音と、選択肢の200%ゲインを再現した。全31件のコードブロックは原文と一致し、ガイド全体の未登録翻訳は117件。次はブロック内オートメーションと保存済みレーンの手順を参照試験と照合する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [真偽値と選択肢の試験](read/ja/examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

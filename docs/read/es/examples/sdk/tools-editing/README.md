@@ -330,47 +330,44 @@ El adaptador identifica las opciones por su ID con independencia del orden de pr
 Para VST3, compila el [módulo de prueba para Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_CHOICE_FIXTURE` y un nombre de salida distinto. Ejecuta `python examples/sdk/tools-editing/check_native_switch.py --vst3-choice VST3_HOST CHOICE_MODULE` con el cargador recompilado. VST3 usa las posiciones normalizadas `0`, `0.5` y `1` con `stepCount: 2`. Los mismos ID de propuesta seleccionan silencio y ganancia unitaria o doble.
 
 <a id="check-a-block-automation-proposal"></a>
-
 ## Comprobar una propuesta de automatización por bloque
 
-La prueba compartida compara 26 decisiones. El host define un bloque de cuatro muestras. La propuesta fija 25,5 % en la posición 0 y 50 % en la posición 3.
+La prueba compartida `python examples/sdk/tools-editing/test_typed_parameter_gate.py` verifica 26 propuestas en ambos SDK. El bloque de cuatro muestras del host admite desplazamientos de 0 a 3. El ejemplo fija un 25,5 % en 0 y un 50 % en 3. Antes de aceptar los puntos comprueba la revisión del proyecto y del catálogo, el valor actual, el ID de bloque y el permiso explícito de automatización.
 
-`python examples/sdk/tools-editing/test_typed_parameter_gate.py`
-
-| Sample frame | 0 | 1 | 2 | 3 |
+| Desplazamiento de muestra | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|
-| Gain (%) | 25.5 | 25.5 | 25.5 | 50 |
+| Ganancia propuesta (%) | 25.5 | 25.5 | 25.5 | 50 |
 
-[Borrador](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
+Las referencias rechazan la muestra 4, desplazamientos repetidos o desordenados, valores fuera del dominio y un ID de bloque caducado. Esta prueba comprueba la validación de la propuesta. [Borrador del contrato](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
-La prueba con CLAP fija la ganancia al 50 % en la muestra 1 y al 25 % en la muestra 3. Comprueba ambos canales, el uso único del ID de bloque, el permiso vigente y el valor nativo obsoleto.
+La prueba nativa usa la misma validación con el módulo de ganancia CLAP. Ejecuta `python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE` con `portable_dsp_clap_test` y `portable_dsp_gain_clap.clap`. La propuesta confirmada parte del 100 %, fija un 50 % en la muestra 1 y un 25 % en la 3. La prueba comprueba la ganancia inicial, encola dos eventos nativos y devuelve las cuatro muestras de cada canal.
 
-`python examples/sdk/tools-editing/check_native_automation.py CLAP_HOST GAIN_MODULE`
-
-| Frame | 0 | 1 | 2 | 3 |
+| Muestra | 0 | 1 | 2 | 3 |
 |---|---:|---:|---:|---:|
-| L | 1 | 0.5 | 0.5 | 0.25 |
-| R | −1 | −0.5 | −0.5 | −0.25 |
+| Salida izquierda | 1 | 0.5 | 0.5 | 0.25 |
+| Salida derecha | −1 | −0.5 | −0.5 | −0.25 |
 
-Para VST3, compile el módulo de Windows con `-DOSTF_VST3_AUTOMATION_FIXTURE` y un nombre distinto. Vuelva a compilar el cargador. La salida mono coincide con el canal izquierdo de CLAP. Los puntos fuera del bloque conservan las muestras y la ganancia anteriores.
+La prueba comprueba que la vista previa, un permiso revocado y un ID de bloque ya consumido no producen renderizados adicionales. También rechaza una ganancia esperada obsoleta.
 
-`python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`
+Para VST3, compila el [módulo de Windows](../../../sdk/cpp/README.md#windows-native-module-smoke-test) con `-DOSTF_VST3_AUTOMATION_FIXTURE` y un nombre distinto. Vuelve a compilar el cargador y ejecuta `python examples/sdk/tools-editing/check_native_automation.py --vst3 VST3_HOST GAIN_MODULE`. El módulo recibe ambos puntos en una cola VST3. La salida mono coincide con el canal izquierdo de CLAP. Se conservan las muestras y la ganancia anteriores si el segundo punto queda fuera de rango.
 
 <a id="render-a-saved-device-automation-lane"></a>
-
 ## Renderizar una pista de automatización guardada
 
-Ambos SDK vuelven a abrir el OSTFP generado y evalúan los puntos normalizados guardados. Cada adaptador convierte los valores a porcentajes de ganancia y entrega el plan al módulo VST3 o CLAP. La muestra 4 corresponde al bloque siguiente. Se rechazan las colisiones por redondeo antes de aplicar el plan.
+Ejecuta `python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` con los dos módulos anteriores. La prueba crea un OSTFP con los bytes del estado nativo original y dos pistas escalonadas de Production. Cada pista usa el ID nativo del parámetro. El límite normalizado equivale al 100 % de ganancia en VST3 y al 200 % en CLAP. Los valores normalizados guardados difieren, pero las propuestas de ganancia coinciden.
 
-`python examples/sdk/tools-editing/check_saved_automation.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+A 48 kHz y 24 000 PPQ el Score cambia de 120 a 240 BPM en el tick de origen 2. Ambos SDK reabren el paquete, evalúan los puntos guardados y comparan las posiciones exactas y redondeadas. El bloque de cuatro muestras empieza en 0.
 
 | Tick de origen | 0 | 1 | 4 | 6 |
 |---|---:|---:|---:|---:|
-| Muestra | 0 | 1 | 3 | 4 |
+| Muestra absoluta | 0 | 1 | 3 | 4 |
+| Función en este bloque | Ganancia inicial | 50% | 25% | Bloque siguiente |
 
-La referencia también comprueba bloques posteriores. Conserva la última ganancia estrictamente anterior al bloque. Un punto al inicio tiene desplazamiento 0. Un bloque sin puntos no requiere propuesta.
+Los módulos nativos producen la misma ganancia en cada muestra del primer bloque. Otra pista guardada provoca una colisión al redondear las posiciones exactas 2 y 2,5. La referencia la rechaza antes de aplicarla. La prueba cubre una pista numérica escalonada con valor inicial explícito en la muestra absoluta 0. [Borrador del contrato](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#block-scoped-automation-proposal-reference)
 
-| Muestra inicial | Ganancia inicial (%) | Cambios (desplazamiento → ganancia %) |
+Ambos SDK también comparan los bloques posteriores. Cada bloque hereda la última ganancia anterior a su inicio y obtiene el desplazamiento de sus puntos restando el inicio absoluto. Un punto al inicio cambia el valor en el desplazamiento 0. Un bloque sin puntos mantiene la ganancia y no requiere propuesta.
+
+| Inicio absoluto | Ganancia justo antes (%) | Cambios dentro del bloque (desplazamiento → ganancia %) |
 |---:|---:|---|
 | 0 | 100 | 1 → 50, 3 → 25 |
 | 1 | 100 | 0 → 50, 2 → 25, 3 → 0 |
@@ -379,15 +376,17 @@ La referencia también comprueba bloques posteriores. Conserva la última gananc
 | 5 | 0 | Ninguno |
 | 8 | 0 | Ninguno |
 
-Los módulos reproducen tres bloques adyacentes en una instancia. La ganancia al llegar a la muestra 4 es del 25 %. Un punto con desplazamiento 0 silencia el segundo bloque. El tercero permanece en silencio sin eventos. Se rechaza una ganancia obsoleta del 100 % al inicio del segundo bloque.
+Cada módulo nativo renderiza en una instancia los bloques consecutivos que empiezan en 0, 4 y 8. La prueba compara la ganancia heredada antes de cada bloque. El punto de la muestra absoluta 4 silencia el segundo bloque desde su primera muestra. El tercero permanece en silencio sin eventos.
 
-| Muestra inicial | VST3 mono / CLAP izquierdo | Ganancia final (%) |
+| Inicio absoluto | Salida mono VST3 / izquierda CLAP | Ganancia final (%) |
 |---:|---|---:|
 | 0 | 1, 0.5, 0.5, 0.25 | 25 |
 | 4 | 0, 0, 0, 0 | 0 |
 | 8 | 0, 0, 0, 0 | 0 |
 
-La prueba también salta directamente a la muestra absoluta 2. El estado nativo preparado restaura la ganancia sostenida del 50 % antes del procesamiento. La salida mono o izquierda es 0,5, 0,25, 0, 0. Se rechazan antes de renderizar la instancia sin preparar, el estado original del 100 % y el estado del otro formato.
+Si el segundo bloque declara erróneamente una ganancia actual del 100 %, ambos módulos lo rechazan después de renderizar el primero.
+
+La misma prueba salta a la muestra absoluta 2. Una instancia temporal abre el estado nativo guardado, ajusta al 50 % la ganancia sostenida y captura el estado preparado. La instancia de reproducción lo restaura antes de procesar. La salida mono de VST3 y la izquierda de CLAP son `0.5, 0.25, 0, 0`. Se rechazan antes de renderizar la instancia sin preparar, el estado original del 100 % y el estado del otro formato. La referencia prepara un solo control sin historial de señal. Los efectos con historial requieren su propio procedimiento reproducible para preparar la reproducción desde otra posición.
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
 ## Modificar y deshacer un punto de automatización guardado
