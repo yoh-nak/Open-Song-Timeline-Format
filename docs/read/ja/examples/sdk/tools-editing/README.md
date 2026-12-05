@@ -309,6 +309,8 @@ Windowsでは保存編集コマンドに同期プローブとフィクスチャ�
 
 `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
 
+Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2から5までを再読込し、競合で負けた提案とUndo後の古い再送ではスナップショットを読み取りません。
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

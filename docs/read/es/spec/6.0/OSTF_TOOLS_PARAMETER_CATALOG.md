@@ -69,3 +69,5 @@ En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos ins
 El host envía los seis campos de selección por la ABI. El módulo devuelve una propuesta con el valor nuevo. Los dos SDK y la respuesta nativa producen los mismos bytes. El host verifica el contexto, autoriza y guarda la edición aceptada. [Solicitar una edición guardada a VST3](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
 
 Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
+
+La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.

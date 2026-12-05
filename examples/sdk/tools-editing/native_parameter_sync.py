@@ -146,8 +146,12 @@ def check_replay_parity(directory, stages, trace, projection, native=None):
         py_dir = directory / "python-parameter-views"
         _export_native_trace(py_dir, trace)
         saved = "savedAutomation" in projection
-        flag = "--saved-automation-sync" if saved else "--parameter-sync"
-        label = "Native saved automation views" if saved else "Native parameter views"
+        if saved and projection.get("narrowAt") is None:
+            flag, label = "--rebased-automation-sync", "Native rebased automation views"
+        elif saved:
+            flag, label = "--saved-automation-sync", "Native saved automation views"
+        else:
+            flag, label = "--parameter-sync", "Native parameter views"
         for projections in (py_dir, js_dir):
             replay = subprocess.run([*native, str(projections), flag],
                                     stdout=subprocess.PIPE, timeout=20, check=True, text=True)

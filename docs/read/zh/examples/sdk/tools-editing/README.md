@@ -309,6 +309,8 @@ CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤
 
 `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
 
+Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

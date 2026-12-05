@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存競合と提案の再取得を実VST3 Toolへ同期する
+
+developの3221eae9から、競合保存・提案の再取得・Undoを含む7工程を、両SDKの履歴からWindowsの実VST3 Tool2個へ渡した。閲覧データのバイト列と取得回数が一致し、確定した改訂2〜5は再読込、競合で負けた提案とUndo後の古い再送では取得0回を確認した。既存の閲覧範囲を狭める7工程、パラメーター状態の8工程の実同期も通過した。正式リリースは保留。次は、空いているSource Tickに数値ステップポイントを挿入し、タイミングと元のZIPへのUndoを検証する。 [実Toolでの同期手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 ## 競合保存とUndoの後に実VST3 Toolから提案を取得し直す
 
 developの93d69869から、先に確定したCLAP保存の改訂2に対し、古いVST3提案を拒否し、実Toolに新しい提案を取得して改訂3へ保存した。Undoの改訂4は改訂2と同じZIPで、先に確定したCLAPレーンと12.5%の出力を維持した。同じハッシュでも改訂2の提案を拒否し、取得し直した提案は改訂5で保存できた。両SDKの7工程の競合・再取得同期、ネイティブ状態素材の一致、既存の実VST3 ABI同期も確認した。正式リリースは保留。次はこの競合と再取得の7工程を `sdk/cpp/tests/tools_project_sync_vst3.cpp` の実Toolに渡す。 [改訂別の比較表](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)

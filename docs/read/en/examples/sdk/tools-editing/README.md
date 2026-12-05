@@ -301,6 +301,8 @@ On Windows append the two Sync probe paths to the edit command. Two VST3 Tool in
 
 `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
 
+The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

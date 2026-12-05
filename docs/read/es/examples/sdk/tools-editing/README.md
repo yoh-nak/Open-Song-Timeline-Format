@@ -309,6 +309,8 @@ En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos ins
 
 `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE --vst3-sync SYNC_HOST SYNC_FIXTURE`
 
+La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

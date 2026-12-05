@@ -280,7 +280,7 @@ The same edit replay reads the committed SQLite checkpoints into both SDKs' Proj
 
 An independent replay verifies that the winning CLAP edit sends one notice and the competing VST3 edit sends no additional notice. Old responses, retired subscription IDs and duplicate notices are rejected. This test runs the SDK hosts and clients in the reference processes.
 
-On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays each SDK's seven saved-point stages in two real VST3 Tool instances. It checks the exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. The competing-writer replay runs in the SDK reference hosts.
+On Windows, append `--vst3-sync SYNC_HOST SYNC_FIXTURE` to the saved automation edit command. Build the [Project Sync ABI probe and profile fixture](#verify-the-native-project-sync-binding). The probe replays two seven-stage traces from each SDK in two real VST3 Tool instances. It checks exact view bytes, the revision that causes each refresh, the revoked source after narrowing and rejection of a late revision reply. In the competing-writer trace, the losing save and stale retry after Undo cause no snapshot reads. Each new confirmed revision does.
 
 ## Compare score edits
 

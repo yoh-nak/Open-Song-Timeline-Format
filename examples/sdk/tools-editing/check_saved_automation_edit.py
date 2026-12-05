@@ -173,7 +173,7 @@ def verify_proposal(directory, original, edited, sync_probe, native_tool):
                 {"state": "saved", "revision": "5"}, "a fresh proposal after Undo did not commit")
         race["fresh"] = reopened.read(PROJECT)
         require(race["fresh"].bytes.copy_bytes() == merged, "fresh proposal changed the expected archive")
-    check_saved_automation_sync(directory / "saved-automation-race-sync", race, competing=True)
+    check_saved_automation_sync(directory / "saved-automation-race-sync", race, competing=True, native=sync_probe)
     return restored, merged, undo_merged
 
 
