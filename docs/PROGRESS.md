@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 複数デバイスの操作権限をProject Sync購読に結ぶ
+
+developの393da969から、VST3とCLAPの参照ホストでクライアントの操作権限を購読に結んだ。VST3を扱う購読を曲名だけに置き換えると、旧接続からの列挙・読み取り・編集・確定結果の再取得・Undoが失効した。再接続しても旧結果は取得できず、接続中のクライアントは確定結果を読み、CLAPを編集してUndoできた。従来のOSTFP保存・Undoも両形式で17段階ずつ照合した。今回の例では確定後にホストが明示的にビューを発行する。次は確定とビュー発行を同じ制御経路にまとめ、失敗や再送のときに余分な改訂が出ないことを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 接続ごとにデバイスの表示と編集結果を制限する
 
 developのb7e8ad77から、同じVST3・CLAPプロジェクトに編集者2人と読取専用クライアントを接続した。クライアントごとに表示対象を制限し、同じVST3に同じ要求IDで確定した2件の結果を別々に取得できた。他人のUndo、古い改訂、読取専用の編集を拒否し、切断した側からの列挙・読取・再送・Undoも拒否した。残ったクライアントはVST3の変更をUndoし、CLAPの編集と元の状態への復元を続けられた。従来の単体・OSTFP・SQLite・Project Syncの試験も通過。正式リリースは保留。次は複数デバイスのクライアントをProject Syncの購読に結び、購読範囲の変更と失効を照合する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

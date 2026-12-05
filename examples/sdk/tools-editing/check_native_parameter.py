@@ -25,7 +25,7 @@ from native_plugin_state_package import (
 )
 from native_parameter_sync import check_parameter_sync
 from native_state_checkpoint import check_checkpoint
-from parameter_attachment import ParameterAttachment
+from parameter_attachment import ParameterAttachment, PluginSessionAttachment
 from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceParameterHost, ReferencePluginSession
 
 
@@ -483,7 +483,93 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                 "the still-authorized client could not edit or restore the other format")
         require(first.applications == [25, 35, 25, 50, 25] and second.applications == [25, 100, 25, 100],
                 "unexpected native mutation during the multi-client replay")
+        check_multi_plugin_attachments(instances)
     print("VST3 and CLAP shared one project across scoped clients; discovery, receipts, Undo and disconnect stayed isolated.")
+
+
+def check_multi_plugin_attachments(instances):
+    session = ReferencePluginSession("attached-mix", instances, lambda _key: True,
+                                     lambda _key, _access, _parameter: True)
+    title = ByteSequence.capture(b'{"title":"Mix"}', 4096)
+
+    def views():
+        gain = {key: session.catalog(key)["parameters"][0]["value"] for key in instances}
+        return {
+            "devices": ByteSequence.capture(json.dumps(gain).encode(), 4096),
+            "vst3": ByteSequence.capture(json.dumps({"device-a": gain["device-a"]}).encode(), 4096),
+            "title": title,
+        }
+
+    sync = ProjectSyncHost("attached-mix", views())
+
+    def attach(view, allows_instance):
+        return PluginSessionAttachment(sync, session, view, allows_instance, lambda _key, _access, _parameter: True)
+
+    editor = attach("vst3", lambda key: key == "device-a")
+    mixer = attach("devices", lambda _key: True)
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
+    ]}
+
+    def proposal(attachment, key, after):
+        catalog = attachment.catalog(key)
+        parameter, = catalog["parameters"]
+        edit = {field: catalog[field] for field in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+        edit.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
+        return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
+                                                  json.dumps(edit).encode())
+
+    def send(attachment, key, source):
+        return attachment.propose(key, source, confirmed=True, request_id="gain")
+
+    def denied(attachment, source):
+        return (attachment.list_instances() == [] and attachment.catalog("device-a") is None
+                and send(attachment, "device-a", source) == {"status": "denied"}
+                and attachment.undo("device-a", confirmed=True) == {"status": "denied"})
+
+    def publish(receipt, expected):
+        previous = sync.project_revision
+        subscription_id = mixer.snapshot.subscription_id
+        require(receipt["status"] == "applied"
+                and sync.notice(subscription_id, previous) is None
+                and sync.publish_committed(previous, views()) == receipt["revision"],
+                "only committed edits can publish a matching Project Sync revision")
+        updated = sync.read(subscription_id, receipt["revision"])
+        require(sync.notice(subscription_id, previous) == {
+            "subscriptionId": subscription_id, "projectRevision": receipt["revision"],
+        } and json.loads(updated.view.copy_bytes()) == expected, "attached peer saw the wrong committed gains")
+
+    source = proposal(editor, "device-a", 50)
+    applied = send(editor, "device-a", source)
+    publish(applied, {"device-a": 50, "device-b": 100})
+    editor_view = sync.read(editor.snapshot.subscription_id, applied["revision"])
+    require(json.loads(editor_view.view.copy_bytes()) == {"device-a": 50}
+            and send(editor, "device-a", source) == applied, "attached editor lost its scoped view or receipt")
+
+    narrow = sync.replace_subscription(editor.snapshot.subscription_id, "title")
+    require(narrow.view.copy_bytes() == title.copy_bytes() and denied(editor, source),
+            "replacing the subscription exposed the former device operations")
+    fresh = attach("vst3", lambda key: key == "device-a")
+    require(send(fresh, "device-a", source) == {"status": "stale"}
+            and fresh.undo("device-a", confirmed=True) == {"status": "no-undo"},
+            "a new attachment inherited the retired client's receipt or Undo")
+    fresh.disconnect()
+    require(denied(fresh, source), "disconnect left the reconnect handle active")
+    editor.disconnect()
+    require(sync.read(narrow.subscription_id, 2) == narrow, "retiring the former handle removed the new scope")
+    require(sync.notice(mixer.snapshot.subscription_id, 2) is None, "a lifecycle change published an edit")
+
+    other_source = proposal(mixer, "device-b", 25)
+    other_receipt = send(mixer, "device-b", other_source)
+    publish(other_receipt, {"device-a": 50, "device-b": 25})
+    publish(mixer.undo("device-b", confirmed=True), {"device-a": 50, "device-b": 100})
+    sync.close()
+    require(denied(mixer, source) and send(mixer, "device-b", other_source) == {"status": "denied"},
+            "closing Project Sync retained a route or historical receipt")
+    require(instances["device-a"].applications[-2:] == [25, 50]
+            and instances["device-b"].applications[-2:] == [25, 100],
+            "attachment lifecycle mutated native state outside Apply or Undo")
+    print("Project Sync replacement, reconnect, disconnect and close revoked multi-device routes; the active peer kept editing.")
 
 
 def check_reopen(paths, state, expected, wrong_format=None, *, clap=False):

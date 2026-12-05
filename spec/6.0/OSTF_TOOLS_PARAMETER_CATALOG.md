@@ -48,6 +48,8 @@ The reference project session lists only instances visible to the client. A clie
 
 A local client handle limits both discovery and parameter access. Receipt recovery is scoped to the client and target instance. A client Undo request may only refer to that client's own latest eligible edit, and it still requires the current grant. Closing a handle removes its receipts and access. Other clients keep the same project and revision. The trusted host can still manage its own Undo history.
 
+When the trusted host binds a multi-device client to a Project Sync subscription, the host selects its authorized view and device grants together. Replacing, ending or closing the subscription revokes the old handle. A fresh handle starts with a separate receipt scope. Unrelated subscriptions and their grants remain available.
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.

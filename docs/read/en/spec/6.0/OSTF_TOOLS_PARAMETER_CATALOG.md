@@ -53,6 +53,8 @@ The reference host lists visible instances and checks the proposal against the s
 
 Discovery and receipt recovery are scoped to each local client. A client may request Undo of its own latest eligible edit. Closing a client revokes its access while other clients keep the project and current revision.
 
+The trusted host binds device grants to an authorized Project Sync subscription. Replacing or closing the subscription revokes the old handle. A fresh attachment has a separate receipt scope.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

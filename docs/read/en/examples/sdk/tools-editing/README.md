@@ -73,6 +73,8 @@ The `--clap` command also opens both devices in one project session. The client 
 
 The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
 
+Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

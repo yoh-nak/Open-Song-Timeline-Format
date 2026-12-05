@@ -41,6 +41,8 @@ El host de referencia enumera instancias visibles y comprueba que la propuesta c
 
 El listado y la recuperación de resultados se limitan a cada cliente local. El cliente puede deshacer su última edición elegible. Al cerrar la conexión, sus permisos caducan y los demás clientes conservan el proyecto y la revisión actual.
 
+El host vincula los permisos de los dispositivos con una suscripción autorizada a Project Sync. Sustituir o cerrar la suscripción revoca la conexión anterior. Una conexión nueva tiene sus propios resultados de edición.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

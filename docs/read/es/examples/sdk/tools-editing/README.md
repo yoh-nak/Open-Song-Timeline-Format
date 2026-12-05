@@ -74,6 +74,8 @@ El comando con `--clap` abre ambos módulos en una sesión. El cliente enumera l
 
 La prueba conecta varios clientes con permisos distintos y una sola revisión del proyecto. Dos editores pueden reutilizar el mismo ID de solicitud y recuperar solo su propio resultado. Cada cliente puede deshacer su propia última edición elegible. Al desconectar un cliente, el otro conserva el acceso al catálogo, los resultados y la edición.
 
+Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla o finalizarla, la conexión anterior pierde acceso a los dispositivos y a sus resultados. El otro cliente conserva su suscripción y puede seguir editando.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

@@ -74,6 +74,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 测试还让多个不同权限的客户端共享同一项目修订。两个编辑者可以复用相同的请求 ID，但只能取回自己的结果。客户端只能撤销自己最近一次符合条件的编辑。断开一个客户端后，另一个客户端仍可访问目录和提交结果，也可继续编辑。
 
+每个客户端可绑定到一个 Project Sync 订阅。替换或结束订阅会撤销旧连接对设备及已提交结果的访问。另一个客户端保留订阅并可继续编辑。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

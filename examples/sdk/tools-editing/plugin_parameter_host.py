@@ -253,9 +253,9 @@ class ReferencePluginSession:
         self._instances = {instance_id: (
             {"format": backend.format, "pluginId": backend.plugin_id}, route(instance_id, backend),
         ) for instance_id, backend in backends.items()}
-        self._clients = {None: (allows_instance, dict.fromkeys(self._instances))}
+        self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None)}
 
-    def open_client(self, allows_instance, allows_parameter):
+    def open_client(self, allows_instance, allows_parameter, *, active=None):
         """Create a host-owned handle for a local client's discovery and edits."""
         def visible(instance_id):
             return self._allows_instance(instance_id) and allows_instance(instance_id)
@@ -264,13 +264,13 @@ class ReferencePluginSession:
             def allows(access, parameter_id):
                 return visible(instance_id) and allows_parameter(instance_id, access, parameter_id)
 
-            return host.open_typed_scope(allows)
+            return host.open_typed_scope(allows, active=active)
 
         client = object()
         with self._state.lock:
             self._clients[client] = (visible, {
                 instance_id: bind(instance_id, host) for instance_id, (_, host) in self._instances.items()
-            })
+            }, active)
         return client
 
     def close_client(self, client):
@@ -282,7 +282,13 @@ class ReferencePluginSession:
                         self._instances[instance_id][1].revoke_typed_scope(scope)
 
     def _client(self, caller_scope):
-        return self._clients.get(caller_scope) if caller_scope is None or type(caller_scope) is object else None
+        if caller_scope is not None and type(caller_scope) is not object:
+            return None
+        entry = self._clients.get(caller_scope)
+        if entry is not None and entry[2] is not None and not entry[2]():
+            self.close_client(caller_scope)
+            return None
+        return entry
 
     def _route(self, instance_id, caller_scope):
         entry = self._client(caller_scope)

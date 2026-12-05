@@ -68,6 +68,8 @@ With the same `--clap` command, one project session opens both fixtures. The cli
 
 The same test opens an editor, a mixer and a read-only client. They share one project revision. The editor sees only one device, and the mixer sees both. Both editors can use the same request ID on the same VST3 instance and recover only their own confirmed result. A client can Undo its own latest eligible edit. Disconnecting the restricted editor revokes discovery, catalog, proposal, receipt and Undo access for that handle. The mixer can still read and edit both devices.
 
+The reference also attaches each client to one Project Sync subscription. After the host changes a VST3 editor to a title-only subscription, its former handle can no longer list devices, edit, recover a receipt or Undo. A fresh attachment cannot recover the retired handle's receipt. The other client remains subscribed, sees committed gains and can edit the CLAP device. The example publishes committed revisions through Project Sync on the host control path.
+
 ### Restore state in fresh instances
 
 With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.
