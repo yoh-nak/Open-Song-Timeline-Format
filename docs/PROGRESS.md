@@ -4,7 +4,7 @@
 
 ## AUv3の編集とUndoをオフライン音声で照合する
 
-developのd7f958c1から、同一プロセスのAUv3試験用ユニットに48 kHz・モノラルFloat32の固定入力を通す。TypeScript SDKの提案を確定すると対象の出力が75%から25%になり、Undoで75%に戻ることを検証する。もう片方は全工程で75%の出力を維持する。Windowsの模擬試験は通過。macOSの実測はCIで確認する。 [AppleのレンダーAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/renderblock)
+developの7b513f0fをmacOSのジョブ145802106374で検証した。48 kHz・モノラルFloat32の出力は75%時に `[0.375, -0.1875, 0.09375, -0.375]`、確定後の25%時に `[0.125, -0.0625, 0.03125, -0.125]` となった。Undoで元の出力に戻り、プレビュー中ともう片方の出力は変わらなかった。Windowsの模擬試験とAudioToolboxミキサーの回帰試験も通過した。次は64ビットのパラメーターIDをOSTFPに保存し、開き直して出力を再現する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374) · [AppleのレンダーAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/renderblock)
 
 ## 同一のAUv3を2個開いたときの編集先を検証する
 
