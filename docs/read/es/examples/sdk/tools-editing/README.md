@@ -165,6 +165,8 @@ El cliente Node.js lee el catálogo AUv3 autorizado y el bloque emitido por el h
 
 La prueba AUv3 de dos puntos lee los ticks de origen 8 y 16 del OSTFP. Redondea 187,5 a la muestra par 188 y conserva la muestra exacta 375. La ganancia esperada pasa del 75 % al 25 % y luego al 50 %. La oferta rechaza puntos duplicados, invertidos o excesivos, y la prueba nativa valida toda la lista antes de programarla.
 
+El segundo bloque AUv3 consecutivo comienza en el 50 % leído del árbol nativo de parámetros. La prueba rechaza el 75 % anterior y sitúa los puntos siguientes de OSTFP en las muestras absolutas 516 y 1008, con ganancias del 87,5 % y del 12,5 %. Comprueba ambos bloques completos y la otra instancia.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

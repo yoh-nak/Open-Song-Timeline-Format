@@ -9604,5 +9604,11 @@
     "ja": "AUv3の2点試験では、OSTFPのSource Tick 8と16を読み、187.5サンプルを偶数の188へ丸め、もう片方の375は正確な値を使います。ゲインは75%、25%、50%の順に変わります。同じ位置、逆順、上限超過の点を拒否し、ネイティブ試験も予約前に点の一覧をすべて検証します。",
     "es": "La prueba AUv3 de dos puntos lee los ticks de origen 8 y 16 del OSTFP. Redondea 187,5 a la muestra par 188 y conserva la muestra exacta 375. La ganancia esperada pasa del 75 % al 25 % y luego al 50 %. La oferta rechaza puntos duplicados, invertidos o excesivos, y la prueba nativa valida toda la lista antes de programarla.",
     "zh": "AUv3 双点测试从 OSTFP 读取源 Tick 8 和 16，将 187.5 舍入至偶数采样帧 188，并保留精确的第 375 帧。预期增益依次为 75%、25% 和 50%。授权检查拒绝重复、逆序或超限的点，原生测试在调度前会验证完整列表。"
+  },
+  "A second consecutive AUv3 block uses the native parameter tree readback of 50% as its starting value. The client rejects the old 75% baseline and maps the next OSTFP points to absolute samples 516 and 1008, with output gains of 87.5% and 12.5%. The test checks both complete blocks and the untouched instance.": {
+    "en": "A second consecutive AUv3 block uses the native parameter tree readback of 50% as its starting value. The client rejects the old 75% baseline and maps the next OSTFP points to absolute samples 516 and 1008, with output gains of 87.5% and 12.5%. The test checks both complete blocks and the untouched instance.",
+    "ja": "連続する2ブロック目は、AUv3のパラメーターツリーから読み戻した50%で始まります。古い75%を前提とした提案を拒否し、次のOSTFPの点を曲頭からのサンプル516と1008に対応付け、87.5%と12.5%に切り替えます。2ブロックすべての音声と、もう片方の出力を照合します。",
+    "es": "El segundo bloque AUv3 consecutivo comienza en el 50 % leído del árbol nativo de parámetros. La prueba rechaza el 75 % anterior y sitúa los puntos siguientes de OSTFP en las muestras absolutas 516 y 1008, con ganancias del 87,5 % y del 12,5 %. Comprueba ambos bloques completos y la otra instancia.",
+    "zh": "连续的第二个 AUv3 块使用原生参数树读回的 50% 作为起始增益。测试拒绝旧的 75% 基准，并将 OSTFP 的后续点映射到绝对采样帧 516 和 1008，分别应用 87.5% 和 12.5% 增益。测试检查两个完整块以及未改动的实例。"
   }
 }

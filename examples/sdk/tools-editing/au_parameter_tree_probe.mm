@@ -20,6 +20,10 @@ constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
 constexpr AUAudioFrameCount timed_frames = 512;
 constexpr std::size_t timed_point_limit = 2;
 constexpr NSUInteger max_state_bytes = 64 * 1024;
+struct ParameterValues {
+    std::atomic<AUValue> lead{75};
+    std::atomic<AUValue> other{50};
+};
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
 };
@@ -63,9 +67,14 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
         _fixtureTree = [AUParameterTree createTreeWithChildren:@[group]];
         lead.value = 75;
         other.value = 50;
-        const auto gain = std::make_shared<std::atomic<float>>(0.75F);
+        const auto values = std::make_shared<ParameterValues>();
         _fixtureTree.implementorValueObserver = ^(AUParameter* parameter, AUValue value) {
-            if (parameter.address == lead_address) gain->store(value / 100.0F, std::memory_order_relaxed);
+            auto& current = parameter.address == lead_address ? values->lead : values->other;
+            current.store(value, std::memory_order_relaxed);
+        };
+        _fixtureTree.implementorValueProvider = ^AUValue(AUParameter* parameter) {
+            const auto& current = parameter.address == lead_address ? values->lead : values->other;
+            return current.load(std::memory_order_relaxed);
         };
         _process = ^AUAudioUnitStatus(AudioUnitRenderActionFlags* flags, const AudioTimeStamp* time,
             AUAudioFrameCount frames, NSInteger bus, AudioBufferList* buffers,
@@ -77,7 +86,8 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
             if (!buffer.mData || buffer.mNumberChannels != 1 || buffer.mDataByteSize < frames * sizeof(float)) {
                 return kAudio_ParamError;
             }
-            float multiplier = gain->load(std::memory_order_relaxed);
+            AUValue gain = values->lead.load(std::memory_order_relaxed);
+            float multiplier = gain / 100.0F;
             auto* samples = static_cast<float*>(buffer.mData);
             const auto start = static_cast<AUEventSampleTime>(time->mSampleTime);
             for (AUAudioFrameCount index = 0; index < frames; ++index) {
@@ -86,13 +96,14 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
                         events->parameter.parameterAddress != lead_address) return kAudio_ParamError;
                     const auto value = events->parameter.value;
                     if (!std::isfinite(value) || value < 0 || value > 100) return kAudio_ParamError;
-                    multiplier = value / 100.0F;
+                    gain = value;
+                    multiplier = gain / 100.0F;
                     events = events->head.next;
                 }
                 samples[index] *= multiplier;
             }
             if (events) return kAudio_ParamError;
-            gain->store(multiplier, std::memory_order_relaxed);
+            values->lead.store(gain, std::memory_order_relaxed);
             return noErr;
         };
     }

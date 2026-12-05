@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の時刻指定を連続する2ブロックで検証する
+
+developの909ca56aから、最初の512サンプル後にAUv3のパラメーターツリーから50%を読み戻し、次の提案の前提に使う試験を追加した。2ブロック目は50%で始まり、曲頭からのサンプル516と1008で87.5%、12.5%へ変わる。Windowsの模擬試験では古い75%を前提にした提案を拒否し、1024サンプルを照合した。実ユニットの読み戻しと音声はmacOS CIで確認する。 [Appleの値読み戻しAPI](https://developer.apple.com/documentation/AudioToolbox/AUParameterNode/implementorValueProvider)
+
 ## AUv3の1ブロックに時刻指定の2点を渡す
 
 developの6d782465をmacOSのジョブ145816567105で検証した。OSTFPのSource Tick 8を48 kHzのサンプル188、Source Tick 16を375へ変換し、TypeScript SDKの1つの提案で2点を渡した。512サンプルすべてが75%・25%・50%の期待波形と一致し、次のブロックは50%、もう片方は75%を維持した。逆順、同じ位置、上限超過、範囲外の点は拒否された。次は最後のゲインをパラメーターツリーから読み戻し、次のブロックの提案に使う。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565610749/job/145816567105)
