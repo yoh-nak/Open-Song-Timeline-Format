@@ -543,7 +543,7 @@ await generatePhrase(source, request, maxByteLength, providers)
 
 **戻り値** `Promise<PhraseCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L15)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L22)
 
 ## generateRhythm
 
@@ -975,7 +975,7 @@ await materializePhraseCandidate(source, request, candidate, maxByteLength)
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L16)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L23)
 
 ## materializeRhythmCandidate
 

@@ -2,6 +2,7 @@
 """Write two reviewed bars to standard output after both are valid."""
 
 from argparse import ArgumentParser
+import json
 from pathlib import Path
 import sys
 
@@ -14,7 +15,13 @@ def main():
     parser.add_argument("score", type=Path, nargs="?", default=Path(__file__).with_name("phrase-two-bars.ostf"))
     max_bytes = 65536
     core = parser.parse_args().score.read_bytes()
-    for bar, start_tick, lead_root in ((1, 0, 60), (2, 1920, 65)):
+    score = json.loads(core)
+    meters = score["timeline"]["meterChanges"]
+    if (len(meters) != 1 or meters[0].get("at") != 0 or meters[0].get("denominator") != 4
+            or meters[0].get("numerator") not in (3, 4)):
+        parser.error("The two-bar example expects fixed 3/4 or 4/4 from Source Tick zero.")
+    ticks_per_bar = score["ppq"] * meters[0]["numerator"]
+    for bar, start_tick, lead_root in ((1, 0, 60), (2, ticks_per_bar, 65)):
         lead, bass, drums = f"lead-{bar}", f"bass-{bar}", f"drums-{bar}"
         request = PhraseGenerationRequest(
             f"bar-{bar}",

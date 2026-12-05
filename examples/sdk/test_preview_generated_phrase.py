@@ -40,6 +40,24 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"Expected notes on the lead track", result.stderr)
             self.assertFalse(program.exists())
 
+    def test_fixed_three_four_keeps_display_numbers_out_of_the_sample_clock(self):
+        completed = subprocess.check_output([
+            sys.executable, self.directory / "offline-phrase-sequence.py", self.directory / "phrase-two-bars-waltz.ostf",
+        ], timeout=12)
+        self.assertEqual(json.loads(completed)["timeline"]["barOrigin"], 1)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "waltz.ostf"
+            source.write_bytes(completed)
+            program = Path(directory) / "waltz.json"
+            result = subprocess.check_output([sys.executable, self.preview, source, program], timeout=12)
+            self.assertEqual(json.loads(result), {"tracks": {"lead": 6, "bass": 4}, "frames": 154286, "eventCount": 20})
+            events = json.loads(program.read_bytes())["events"]
+            self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25],
+                             [0, 25714, 51429, 77143, 102857, 128571])
+            self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .2],
+                             [0, 51429, 77143, 128571])
+            self.assertEqual(events[-1]["frame"], 154286 - 2400)
+
 
 if __name__ == "__main__":
     unittest.main()

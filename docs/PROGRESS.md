@@ -2,6 +2,14 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定3/4の2小節を生成して試聴する
+
+developのc02091d1から、表示用の小節番号が1の3/4スコアを追加した。Windowsの2小節生成試験と試聴試験で、既存の4/4と新しい3/4を確認。3/4では両SDKが同じCoreを保存し、Validatorの診断は0件。音程のある2パートを48 kHzでレンダリングすると第2小節は77143フレームから始まり、全体は154286フレームだった。257・4096フレームの処理単位でPCM16ステレオWAVが全バイト一致した。正式リリースは保留。 [3/4の入力スコア](../examples/sdk/phrase-two-bars-waltz.ostf)
+
+同じ2小節生成試験を、作業ツリーのSDKを外して個別にインストールしたnpmパッケージとPython wheelでも実行し、2件の成功を確認した。
+
+次は、生成されたドラム3スロットにデモ用の音を明示的に割り当て、3パートを一緒に確認できる試聴例を作る。
+
 ## 固定3/4のドラムを生成し、3パートを一度に保存する
 
 developの2c89650aから、固定3/4で八分音符6枠のRhythmと、Melody・Bass・RhythmをまとめるPhraseに対応した。WindowsでJavaScript 118件とPython 105件が通過。480 PPQの例を読み直すと、Source Tick 1440にメロディー3音、ベース2音、ドラム9打が始まる。範囲外の8分音符位置6は拒否した。両SDKの出力Coreは2134バイト、スコアのみのOSTFPは2759バイトでそれぞれ一致し、両Validatorの診断は0件。ルーティングを含む3/4のプロジェクトは今回未確認。正式リリースは保留。 [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Phrase API](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)

@@ -1187,7 +1187,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **Returns** `PhraseCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L25)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L32)
 
 ## generate_rhythm
 
@@ -2451,7 +2451,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **Returns** `PhraseCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L26)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L33)
 
 ## materialize_rhythm_candidate
 

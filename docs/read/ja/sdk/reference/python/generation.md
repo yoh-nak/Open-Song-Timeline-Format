@@ -1188,7 +1188,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **戻り値** `PhraseCandidate`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.py#L25)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.py#L32)
 
 ## generate_rhythm
 
@@ -2452,7 +2452,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **戻り値** `PhraseCoreOutput`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.py#L26)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.py#L33)
 
 ## materialize_rhythm_candidate
 

@@ -34,21 +34,27 @@ class PhraseSequenceTests(unittest.TestCase):
             )
 
     def test_both_sdks_write_the_same_two_bars(self):
-        outputs = [subprocess.check_output(command, env=self.environment, timeout=12) for command in self.commands]
-        self.assertEqual(*outputs)
-        source = json.loads(self.source.read_bytes())
-        result = json.loads(outputs[0])
-        for track, events_per_bar, local_start in zip(result["tracks"], (4, 3, 12), (240, 480, 0), strict=True):
-            for clip, bar_start, expected_local in zip(track["clips"], (0, 1920), (0, local_start), strict=True):
-                notes = clip["notes"]
-                self.assertEqual(len(notes), events_per_bar)
-                self.assertEqual(notes[0]["start"], expected_local)
-                for note in notes:
-                    start = clip["start"] + note["start"]
-                    self.assertGreaterEqual(start, bar_start)
-                    self.assertLessEqual(start + note["duration"], bar_start + 1920)
-                clip["notes"] = []
-        self.assertEqual(result, source)
+        waltz = self.directory / "phrase-two-bars-waltz.ostf"
+        for score, arguments, ticks, counts in (
+            (self.source, [], 1920, (4, 3, 12)),
+            (waltz, [waltz], 1440, (3, 2, 9)),
+        ):
+            with self.subTest(score=score.name):
+                outputs = [subprocess.check_output([*command, *arguments], env=self.environment, timeout=12)
+                           for command in self.commands]
+                self.assertEqual(*outputs)
+                source = json.loads(score.read_bytes())
+                result = json.loads(outputs[0])
+                for track, count, offset in zip(result["tracks"], counts, (240, 480, 0), strict=True):
+                    for clip, bar_start, local in zip(track["clips"], (0, ticks), (0, offset), strict=True):
+                        self.assertEqual(len(clip["notes"]), count)
+                        self.assertEqual(clip["notes"][0]["start"], local)
+                        for note in clip["notes"]:
+                            start = clip["start"] + note["start"]
+                            self.assertGreaterEqual(start, bar_start)
+                            self.assertLessEqual(start + note["duration"], bar_start + ticks)
+                        clip["notes"] = []
+                self.assertEqual(result, source)
 
     def test_unavailable_second_bar_emits_no_intermediate_score(self):
         source = json.loads(self.source.read_bytes())

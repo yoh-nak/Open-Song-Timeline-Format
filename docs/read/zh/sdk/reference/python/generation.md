@@ -1188,7 +1188,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **返回值** `PhraseCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L25)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L32)
 
 ## generate_rhythm
 
@@ -2452,7 +2452,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **返回值** `PhraseCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L26)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L33)
 
 ## materialize_rhythm_candidate
 

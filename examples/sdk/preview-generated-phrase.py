@@ -14,16 +14,17 @@ SAMPLE_RATE = 48000
 ATTACK_FRAMES = 240
 RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
-COMMON_METER = {"at": 0, "numerator": 4, "denominator": 4}
 
 
 def make_program(core):
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
-    if timeline["meterChanges"] != [COMMON_METER] or timeline.get("barOrigin", 0) != 0:
-        raise ValueError("The Phrase audition expects two 4/4 bars starting at Source Tick zero.")
+    meters = timeline["meterChanges"]
+    if (len(meters) != 1 or meters[0].get("at") != 0 or meters[0].get("denominator") != 4
+            or meters[0].get("numerator") not in (3, 4)):
+        raise ValueError("The Phrase audition expects fixed 3/4 or 4/4 from Source Tick zero.")
     ppq = score["ppq"]
-    end_tick = 8 * ppq
+    end_tick = 2 * int(meters[0]["numerator"]) * ppq
     frame_at = source_frame_clock(timeline["tempoChanges"], ppq, SAMPLE_RATE)
     events = []
     counts = {}
