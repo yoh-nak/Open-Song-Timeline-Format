@@ -114,6 +114,8 @@ def check(probe):
         check_timed_render(fresh)
     with running_instances(probe) as fresh:
         check_timed_render(fresh, boundary=True)
+    with running_instances(probe) as fresh:
+        check_native_ramp(fresh)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
@@ -282,6 +284,24 @@ def expected_pcm(gain, points):
     first, second = [point["frameOffset"] for point in points]
     gains = [gain] * first + [points[0]["value"] / 100] * (second - first) + [points[1]["value"] / 100] * (512 - second)
     return [sample * gain for sample, gain in zip(SOURCE_PCM * 128, gains, strict=True)]
+
+
+def check_native_ramp(instances):
+    target = instances["mix"]
+    assert target._send("render-ramp", "512 8 25") == {"status": "invalid-ramp"}
+    source = SOURCE_PCM * 128
+    first = target._send("render-ramp", "508 8 25")
+    first_gains = [0.75] * 508 + [0.75, 0.6875, 0.625, 0.5625]
+    assert first == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, first_gains, strict=True)]}
+    lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
+    assert lead["value"] == 56.25, lead
+    second = target._send("render-block")
+    second_gains = [0.5, 0.4375, 0.375, 0.3125] + [0.25] * 508
+    assert second == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, second_gains, strict=True)]}
+    lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
+    assert lead["value"] == 25, lead
+    assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
+    print("AUv3 native ramp: frames 508 to 516 spanned the boundary; 1024 PCM samples and gain readback matched.")
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):

@@ -169,6 +169,8 @@ El segundo bloque AUv3 consecutivo comienza en el 50 % leído del árbol nativo 
 
 La prueba AUv3 de límite cambia el tempo en el tick de origen 512. Comprueba la muestra absoluta 511 al final del primer bloque y la 512 al inicio del segundo. Otra entrada con los ticks 512 y 513 produce dos puntos en la muestra 512 al redondear al par más cercano y se rechaza antes de programar.
 
+La prueba de rampa nativa AUv3 empieza en la muestra 508 y llega al 25 % en la 516. El primer bloque termina al 56,25 % y el siguiente empieza al 50 %. La prueba conserva el estado de la rampa entre llamadas y comprueba la otra instancia. Esta prueba nativa se ejecuta por separado de la propuesta de escalón compartida.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

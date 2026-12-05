@@ -165,6 +165,8 @@ A second consecutive AUv3 block uses the native parameter tree readback of 50% a
 
 The AUv3 boundary fixture uses a tempo change at Source Tick 512. It checks absolute sample 511 at the end of the first block and sample 512 at the start of the second. A separate input with Source Ticks 512 and 513 maps both points to frame 512 after nearest-even rounding and is rejected before scheduling.
 
+A native AUv3 ramp trial starts at sample 508 and reaches 25% at sample 516. Its first block ends at 56.25% and the next starts at 50%. The fixture keeps the ramp state across callbacks and verifies the other instance. This native ramp trial is separate from the shared step proposal.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

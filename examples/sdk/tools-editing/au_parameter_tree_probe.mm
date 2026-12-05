@@ -23,15 +23,23 @@ constexpr NSUInteger max_state_bytes = 64 * 1024;
 struct ParameterValues {
     std::atomic<AUValue> lead{75};
     std::atomic<AUValue> other{50};
+    std::atomic<bool> cancel_ramp{false};
+};
+struct GainRamp {
+    AUValue start = 0;
+    AUValue target = 0;
+    AUAudioFrameCount length = 0;
+    AUAudioFrameCount position = 0;
 };
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
 };
 
 AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAddress address) {
+    const auto flags = kAudioUnitParameterFlag_IsReadable | kAudioUnitParameterFlag_IsWritable |
+        (address == lead_address ? kAudioUnitParameterFlag_CanRamp : 0);
     return [AUParameterTree createParameterWithIdentifier:identifier name:name address:address min:0 max:100
-        unit:kAudioUnitParameterUnit_Percent unitName:nil
-        flags:(kAudioUnitParameterFlag_IsReadable | kAudioUnitParameterFlag_IsWritable)
+        unit:kAudioUnitParameterUnit_Percent unitName:nil flags:flags
         valueStrings:nil dependentParameters:nil];
 }
 }
@@ -68,9 +76,11 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
         lead.value = 75;
         other.value = 50;
         const auto values = std::make_shared<ParameterValues>();
+        const auto ramp = std::make_shared<GainRamp>();
         _fixtureTree.implementorValueObserver = ^(AUParameter* parameter, AUValue value) {
             auto& current = parameter.address == lead_address ? values->lead : values->other;
             current.store(value, std::memory_order_relaxed);
+            if (parameter.address == lead_address) values->cancel_ramp.store(true, std::memory_order_relaxed);
         };
         _fixtureTree.implementorValueProvider = ^AUValue(AUParameter* parameter) {
             const auto& current = parameter.address == lead_address ? values->lead : values->other;
@@ -87,20 +97,31 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
                 return kAudio_ParamError;
             }
             AUValue gain = values->lead.load(std::memory_order_relaxed);
-            float multiplier = gain / 100.0F;
+            if (values->cancel_ramp.exchange(false, std::memory_order_relaxed)) ramp->length = 0;
             auto* samples = static_cast<float*>(buffer.mData);
             const auto start = static_cast<AUEventSampleTime>(time->mSampleTime);
             for (AUAudioFrameCount index = 0; index < frames; ++index) {
+                if (ramp->length != 0) {
+                    const auto fraction = static_cast<AUValue>(ramp->position) / ramp->length;
+                    gain = ramp->start + (ramp->target - ramp->start) * fraction;
+                }
                 while (events && events->head.eventSampleTime == start + index) {
-                    if (events->head.eventType != AURenderEventParameter ||
+                    if ((events->head.eventType != AURenderEventParameter &&
+                         events->head.eventType != AURenderEventParameterRamp) ||
                         events->parameter.parameterAddress != lead_address) return kAudio_ParamError;
                     const auto value = events->parameter.value;
                     if (!std::isfinite(value) || value < 0 || value > 100) return kAudio_ParamError;
-                    gain = value;
-                    multiplier = gain / 100.0F;
+                    const auto duration = events->parameter.rampDurationSampleFrames;
+                    if (events->head.eventType == AURenderEventParameterRamp && duration > 0) {
+                        *ramp = GainRamp{gain, value, duration, 0};
+                    } else {
+                        ramp->length = 0;
+                        gain = value;
+                    }
                     events = events->head.next;
                 }
-                samples[index] *= multiplier;
+                samples[index] *= gain / 100.0F;
+                if (ramp->length != 0 && ramp->position++ == ramp->length) ramp->length = 0;
             }
             if (events) return kAudio_ParamError;
             values->lead.store(gain, std::memory_order_relaxed);
@@ -266,6 +287,21 @@ void render_steps(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream
     }
     renderer.publish_samples(timed_frames);
 }
+
+void render_ramp(AUAudioUnit* unit, OfflineRender& renderer, std::istringstream& input) {
+    AUAudioFrameCount offset = 0;
+    AUAudioFrameCount duration = 0;
+    AUValue value = 0;
+    std::string trailing;
+    if (!(input >> offset >> duration >> value) || input >> trailing || offset >= timed_frames ||
+        duration == 0 || duration > timed_frames || !std::isfinite(value) || value < 0 || value > 100) {
+        publish(@{@"status": @"invalid-ramp"});
+        return;
+    }
+    AUScheduleParameterBlock schedule = unit.scheduleParameterBlock;
+    schedule(AUEventSampleTimeImmediate + offset, duration, lead_address, value);
+    renderer.publish_samples(timed_frames);
+}
 }
 
 int main() {
@@ -307,7 +343,9 @@ int main() {
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
                     else if (operation == "render") renders.at(key).publish_samples();
+                    else if (operation == "render-block") renders.at(key).publish_samples(timed_frames);
                     else if (operation == "render-steps") render_steps(unit, renders.at(key), input);
+                    else if (operation == "render-ramp") render_ramp(unit, renders.at(key), input);
                     else if (operation == "capture-state") capture(unit);
                     else if (operation == "restore-state") restore(unit, input);
                     else throw std::runtime_error("unknown parameter tree probe operation");

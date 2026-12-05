@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のゲインランプを2つのブロックで試す
+
+developのe9ea49fcから、サンプル508で始まる8サンプルのゲインランプを、2ブロックにまたがって処理する試験を追加した。75%から25%まで滑らかに変え、2ブロック目の先頭512では50%、516で25%になることを確認する。Windowsの模擬PCM試験は通過。共通の編集提案は従来のステップ点を扱い、今回のランプはAUv3のネイティブ予約で確認する。 [Appleのランプ予約API](https://developer.apple.com/documentation/audiotoolbox/auscheduleparameterblock)
+
 ## AUv3のブロック境界と丸め後の衝突を検証する
 
 developの50f037d7をmacOSのジョブ145820330487で検証した。テンポが切り替わる試験用OSTFPから、サンプル511を前ブロックの末尾、512を次の先頭に配置した。1024サンプルと値の読み戻しはすべて期待値に一致した。Source Tick 512と513が偶数丸めで同じサンプル512に重なる入力は、予約前に拒否された。Windowsのパッケージ・模擬試験とAPI索引照合も通過。次はブロックをまたぐAUv3のゲインランプを検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566815528/job/145820330487)

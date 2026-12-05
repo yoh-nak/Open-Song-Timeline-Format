@@ -9616,5 +9616,11 @@
     "ja": "AUv3の境界試験はSource Tick 512でテンポが変わります。曲頭からのサンプル511を最初のブロックの末尾、512を次のブロックの先頭に置いて照合します。別の入力ではSource Tick 512と513が偶数丸めにより同じサンプル512に重なるため、予約前に拒否します。",
     "es": "La prueba AUv3 de límite cambia el tempo en el tick de origen 512. Comprueba la muestra absoluta 511 al final del primer bloque y la 512 al inicio del segundo. Otra entrada con los ticks 512 y 513 produce dos puntos en la muestra 512 al redondear al par más cercano y se rechaza antes de programar.",
     "zh": "AUv3 边界测试在源 Tick 512 改变速度，检查第一块末尾的绝对采样帧 511 和第二块起始的第 512 帧。另一组输入中的源 Tick 512 和 513 经最近偶数舍入后落在同一第 512 帧，因此在调度前被拒绝。"
+  },
+  "A native AUv3 ramp trial starts at sample 508 and reaches 25% at sample 516. Its first block ends at 56.25% and the next starts at 50%. The fixture keeps the ramp state across callbacks and verifies the other instance. This native ramp trial is separate from the shared step proposal.": {
+    "en": "A native AUv3 ramp trial starts at sample 508 and reaches 25% at sample 516. Its first block ends at 56.25% and the next starts at 50%. The fixture keeps the ramp state across callbacks and verifies the other instance. This native ramp trial is separate from the shared step proposal.",
+    "ja": "AUv3固有のランプ試験ではサンプル508からゲインを変え、516で25%に到達します。最初のブロック末尾は56.25%、次の先頭は50%です。レンダーの呼び出しをまたいでランプを保持し、もう片方の出力も確認します。この試験は共通のステップ提案とは別の経路です。",
+    "es": "La prueba de rampa nativa AUv3 empieza en la muestra 508 y llega al 25 % en la 516. El primer bloque termina al 56,25 % y el siguiente empieza al 50 %. La prueba conserva el estado de la rampa entre llamadas y comprueba la otra instancia. Esta prueba nativa se ejecuta por separado de la propuesta de escalón compartida.",
+    "zh": "AUv3 原生斜坡测试从第 508 帧开始，到第 516 帧达到 25%。第一块末尾为 56.25%，下一块起始为 50%。测试跨渲染回调保留斜坡状态并检查另一实例。原生斜坡测试与共用阶跃提案采用独立路径。"
   }
 }
