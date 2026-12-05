@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## オフライン和声の最後のコードを指定する
+
+developの33e3e8f0から、TypeScript／JavaScriptとPythonの4小節和声生成に `ending` を追加した。Cメジャーで主和音に着地する進行はC・F・G・C、属和音で次へつなぐ進行はC・Am・Dm・G。明示した指定はProviderに渡り、外部Providerから返った案も最後の度数を照合する。再適用時も同じ指定を確認する。既存OSTFPを開く両言語の例で属和音の出力を確認し、4言語の使用ガイドとAPI索引を更新した。 [和声の例とAPI](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+33e3e8f0のGitHub CIでは、Windows・macOSの配布試験が通過し、修正済みの既存OSTFPテストを隔離配布物で確認した。Ubuntuの独立DSPジョブは2つのMCP接続を含めて通過し、配布ジョブは以前からの翻訳検証で停止した。次はローカルのコンプレッサーとWAV測定をつなぎ、同じ区間のピークとRMSを比較する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47457154798)
+
 ## ローカルMCPからPCM16 WAVを圧縮する
 
 developの764124dfから、独立コンプレッサーをPCM16用のローカルMCPサーバーに追加した。Windowsで、対応ライブラリでのツール発見、旧ABI 1ライブラリでの非掲載、入力・出力スキーマ、既存ファイルと原本の保持を確認した。MCPは1フレーム、直接CLIは3フレームずつ処理し、出力WAVが全バイトで一致した。既存の別プロセスWAV検査サーバーはローカルWindowsで終了時にタイムアウトし、検査までつなぐ試験は保留。 [ローカルMCPの実行例](read/ja/sdk/portable-dsp/README.md#compress-wav-over-mcp)

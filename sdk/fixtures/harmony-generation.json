@@ -20,5 +20,13 @@
     "intervals": [[0,4,7],[0,3,7],[0,3,6],[0,4,7]],
     "starts": [1920,3840,5760,7680],
     "duration": 1920
+  },
+  "dominant": {
+    "request": {"id": "continue", "startTick": 0, "key": "C", "ending": "dominant"},
+    "labels": ["C", "Am", "Dm", "G"],
+    "roots": [{"step":"C","alter":0},{"step":"A","alter":0},{"step":"D","alter":0},{"step":"G","alter":0}],
+    "intervals": [[0,4,7],[0,3,7],[0,3,7],[0,4,7]],
+    "starts": [0,3840,7680,11520],
+    "duration": 3840
   }
 }

@@ -136,8 +136,8 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [generateHarmony](generation.md#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调的四小节和弦，并可指定以主和弦或属和弦结束。 |
 | [inspectCore](score.md#inspectcore) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [inspectCoreMigrationSource](score.md#inspectcoremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
 | [inspectDraftCoreCompNoteLinks](tools.md#inspectdraftcorecompnotelinks) | 追踪 comp 输出音符来自哪条原始 take。 | 根据 take 与输出音符的对应关系找出需编辑的输出音符。 |
@@ -551,8 +551,8 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调的四小节和弦，并可指定以主和弦或属和弦结束。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initializeDraftAdoption](generation.md#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -821,8 +821,8 @@ console.log(identity.byteLength, [...snapshot.copyRange(1, 2, 2)]); // 3 [64, 67
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | 我想让生成器查看调性、小节起点和最后一个和弦的要求 | 收到只读的调性、PPQ、范围、原数据标识和指定的结尾。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 我想指定调性、起点、保护范围和最后一个和弦的功能 | 请求大调的四小节和弦，并可指定以主和弦或属和弦结束。 |
 | [HarmonyProvider](generation.md#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [identifyBytes](bytes.md#identifybytes) | 识别从其他应用收到的确切字节。 | 可比较 SHA-256 摘要；成果物标识还包含总字节数。 |

@@ -12063,5 +12063,13 @@
   "Return a new OSTFP 2.0 after checking the Harmony candidate and archive identity.": "Devuelve un OSTFP 2.0 nuevo tras comprobar el candidato de armonía y la identidad del ZIP original.",
   "Return a new OSTFP 2.0 archive after checking a Harmony candidate and its original archive identity.": "Devuelve un OSTFP 2.0 nuevo tras comprobar el candidato de armonía y la identidad del ZIP original.",
   "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい": "Quiero aplicar un candidato de acordes a una copia de un OSTFP existente",
-  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。": "Quiero aplicar un candidato de acordes a una copia de un OSTFP existente."
+  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。": "Quiero aplicar un candidato de acordes a una copia de un OSTFP existente.",
+  "生成する調、開始位置、保護区間と最後のコードの機能を指定したい": "Quiero indicar la tonalidad, el inicio, los rangos protegidos y la función del último acorde",
+  "生成する調、開始位置、保護区間と最後のコードの機能を指定したい。": "Quiero indicar la tonalidad, el inicio, los rangos protegidos y la función del último acorde.",
+  "メジャーキーで4小節の候補を依頼する。最後は主和音か属和音に指定できる。": "Solicita cuatro compases en una tonalidad mayor y permite terminar en la tónica o la dominante.",
+  "Providerが依頼された調と小節位置、最後のコードの指定を確認したい": "Quiero que el proveedor lea la tonalidad, la posición y la función del último acorde",
+  "Providerが依頼された調と小節位置、最後のコードの指定を確認したい。": "Quiero que el proveedor lea la tonalidad, la posición y la función del último acorde.",
+  "読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。": "Recibe la tonalidad, PPQ, rango, identidad de origen y final solicitado, en solo lectura.",
+  "最後の度数を指定できます。主和音はI、属和音はVです。": "Grado final opcional. La tónica es I y la dominante es V.",
+  "Optional final chord degree. Tonic is I and dominant is V.": "Grado final opcional. La tónica es I y la dominante es V."
 }

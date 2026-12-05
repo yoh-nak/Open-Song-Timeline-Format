@@ -57,6 +57,15 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+You can set the request’s optional `ending` to `tonic` (I) for a resolved ending or `dominant` (V) to lead into the next phrase. The Provider receives the requested ending. The SDK checks the last degree both when it generates the candidate and when it materializes it. An incompatible candidate returns `SDK.INVALID_STRUCTURE`. Without an explicit ending, the built-in progression stays C–F–G–C in C major and a supplied Provider may choose any diatonic final degree.
+
+| Request | Built-in progression in C major | Use |
+| --- | --- | --- |
+| `ending: "tonic"` | C · F · G · C | Close the phrase |
+| `ending: "dominant"` | C · Am · Dm · G | Lead into the next phrase |
+
+Add `--dominant-ending` to either example above. The example prints the chords and their Source Tick positions.
+
 To apply an approved candidate to an existing OSTFP 2.0 with Core 6.0, pass the archive bytes and their SHA-256 and byte length to `materializeOstfpHarmonyCandidate` or `materialize_ostfp_harmony_candidate`, along with the request, candidate and limits. The SDK checks both the archive identity and the Score identity. It updates the Score and Manifest digests and the Score pin in a compatible Production Session. Bound attachments retain their original bytes. A stale input returns `SDK.STALE_ARTIFACT`. An active Audio Model or a companion that requires separate review returns `SDK.UNSUPPORTED_FORMAT`. The returned `ByteSequence` can be reviewed before the host saves it.
 
 ```mermaid

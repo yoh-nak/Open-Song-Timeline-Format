@@ -62,6 +62,15 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+依頼の `ending` で、4小節目を主和音（I）にする `tonic` と、属和音（V）にする `dominant` を選べます。Providerにも指定が渡り、SDKは候補作成時と適用時に最後の度数を照合します。合わない候補は `SDK.INVALID_STRUCTURE` です。指定を省略した場合、内蔵の進行は従来どおりCメジャーでC・F・G・Cです。別のProviderは調内の任意の度数を最後に選べます。
+
+| 指定 | Cメジャーで生成する進行 | 使い方 |
+| --- | --- | --- |
+| `ending: "tonic"` | C · F · G · C | フレーズを区切る |
+| `ending: "dominant"` | C · Am · Dm · G | 次のフレーズにつなぐ |
+
+いずれかの実行例に `--dominant-ending` を付けると、属和音で終わるコード名とSource Tickが表示されます。
+
 確認済みの候補を既存OSTFP 2.0（Core 6.0）に適用するには、`materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に元のZIPとそのSHA-256・バイト長、依頼、候補、処理上限を渡します。SDKはZIPとCoreそれぞれの同一性を照合します。対応するProduction SessionのCore参照と、ManifestのCore・制作文書のハッシュを更新します。紐付いた添付素材のバイト列は保持します。古い入力は `SDK.STALE_ARTIFACT`、使用中のAudio Modelなど別途レビューが必要な文書を含む場合は `SDK.UNSUPPORTED_FORMAT` を返します。ホストは戻り値の `ByteSequence` を確認してから保存できます。
 
 ```mermaid

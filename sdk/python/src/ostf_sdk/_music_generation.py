@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import re
+from typing import Literal
 
 from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection
@@ -21,6 +22,7 @@ class HarmonyGenerationRequest:
     start_tick: int
     key: str
     protected_ranges: tuple[tuple[int, int], ...] = ()
+    ending: Literal["tonic", "dominant"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +32,7 @@ class HarmonyGenerationContext:
     ppq: int
     start_tick: int
     ticks_per_bar: int
+    ending: Literal["tonic", "dominant"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +134,9 @@ def _read_context(source, request, max_byte_length):
             or not isinstance(request.key, str) or request.key not in _MAJOR_KEYS):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.")
     identifier, start, key = request.id, request.start_tick, request.key
+    ending = request.ending
+    if ending not in (None, "tonic", "dominant"):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.")
     protected = request.protected_ranges
     if not isinstance(protected, (list, tuple)) or len(protected) > 128:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.")
@@ -169,7 +175,8 @@ def _read_context(source, request, max_byte_length):
         ids.add(chord_id)
         if at < end and start < at + duration:
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
-    return identifier, original, data, root, HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar), ids
+    context = HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar, ending)
+    return identifier, original, data, root, context, ids
 
 
 def _candidate_from(prepared, result):
@@ -179,6 +186,8 @@ def _candidate_from(prepared, result):
             or len(result.degrees) != 4 or any(type(degree) is not int or not 1 <= degree <= 7 for degree in result.degrees)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected an identified Harmony provider with four diatonic degrees.")
     provider = HarmonyProviderResult(result.engine_id, result.engine_version, tuple(result.degrees))
+    if context.ending is not None and provider.degrees[3] != (1 if context.ending == "tonic" else 5):
+        raise SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.")
     chords = []
     for bar, degree in enumerate(provider.degrees):
         chord_id = f"{identifier}.chord.{bar + 1}"
@@ -198,8 +207,9 @@ def generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_
                      provider: HarmonyProvider | None = None) -> HarmonyCandidate:
     """Propose four Chords using the built-in offline recipe or a caller's provider."""
     prepared = _read_context(source, request, max_byte_length)
-    result = (provider(prepared[4]) if provider is not None else
-              HarmonyProviderResult("org.ostf.harmony.diatonic", "1", (1, 4, 5, 1)))
+    context = prepared[4]
+    degrees = (1, 6, 2, 5) if context.ending == "dominant" else (1, 4, 5, 1)
+    result = provider(context) if provider is not None else HarmonyProviderResult("org.ostf.harmony.diatonic", "1", degrees)
     return _candidate_from(prepared, result)
 
 

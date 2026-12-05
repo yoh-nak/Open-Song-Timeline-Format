@@ -44,6 +44,8 @@ Render a static linked compressor with its input as detector. [Portable DSP](gui
 
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
+The `offline-harmony-ending` offer covers an explicit tonic or dominant final chord in the four-bar scope. Both SDKs pass the requested ending to a custom Provider and verify the final degree before accepting a candidate and before preparing output.
+
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 The optional local PCM16 MCP server exposes the installed standalone compressor and returns the new WAV name and processing metadata. Windows stdio verification matched the complete output of the direct CLI across different block sizes and verified that older libraries omit the operation. [Local PCM16 compressor tool](../sdk/portable-dsp/README.md#compress-wav-over-mcp)

@@ -62,6 +62,15 @@ En la ruta de recuperación del proveedor, identifica al solicitante a partir de
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+El campo opcional `ending` permite terminar en la tónica con `tonic` (I) o en la dominante con `dominant` (V). El proveedor recibe esta elección. El SDK comprueba el último grado al generar el candidato y al aplicarlo. Un candidato incompatible devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue generando C–F–G–C en do mayor y un proveedor externo puede escoger cualquier grado diatónico final.
+
+| Solicitud | Progresión integrada en do mayor | Uso |
+| --- | --- | --- |
+| `ending: "tonic"` | C · F · G · C | Cerrar la frase |
+| `ending: "dominant"` | C · Am · Dm · G | Enlazar con la frase siguiente |
+
+Añade `--dominant-ending` a cualquiera de los ejemplos. El resultado muestra los acordes y sus posiciones en Source Tick.
+
 Para aplicar un candidato revisado a un OSTFP 2.0 existente con Core 6.0, pasa el ZIP original, su SHA-256 y tamaño, la solicitud, el candidato y los límites a `materializeOstfpHarmonyCandidate` o `materialize_ostfp_harmony_candidate`. El SDK comprueba la identidad del ZIP y del Core. Actualiza la referencia al Core en la sesión de producción compatible y los hashes del Core y del documento de producción en el manifiesto. Los adjuntos vinculados conservan sus bytes. Una entrada obsoleta devuelve `SDK.STALE_ARTIFACT`. Un Audio Model activo u otro documento que requiera revisión devuelve `SDK.UNSUPPORTED_FORMAT`. El anfitrión puede revisar el `ByteSequence` resultante antes de guardarlo.
 
 ```mermaid

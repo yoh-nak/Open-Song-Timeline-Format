@@ -451,7 +451,7 @@ await materializeOstfpHarmonyCandidate(source, expected, limits, request, candid
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5209) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L14)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5209) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L15)
 
 ## openProject
 

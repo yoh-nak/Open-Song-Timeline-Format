@@ -13,6 +13,8 @@ export interface HarmonyGenerationRequest {
   /** Major tonic with explicit spelling, such as "C", "F#" or "Db". */
   readonly key: string;
   readonly protectedRanges?: readonly Range[];
+  /** Optional final chord degree. Tonic is I and dominant is V. */
+  readonly ending?: "tonic" | "dominant";
 }
 
 export interface HarmonyGenerationContext {
@@ -21,6 +23,7 @@ export interface HarmonyGenerationContext {
   readonly ppq: number;
   readonly startTick: number;
   readonly ticksPerBar: number;
+  readonly ending?: HarmonyGenerationRequest["ending"];
 }
 
 export interface HarmonyProviderResult {
@@ -113,10 +116,13 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
       !tick(request.startTick) || !majorKeys.has(request.key)) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.");
   }
-  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges"].includes(field))) {
+  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges", "ending"].includes(field))) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unexpected Harmony request field.");
   }
-  const { id, startTick, key } = request;
+  const { id, startTick, key, ending } = request;
+  if (ending !== undefined && ending !== "tonic" && ending !== "dominant") {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic or dominant Harmony ending.");
+  }
   const protectedRanges = request.protectedRanges === undefined ? [] : request.protectedRanges;
   if (!Array.isArray(protectedRanges) || protectedRanges.length > 128) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.");
@@ -163,7 +169,8 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.");
     }
   }
-  const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar });
+  const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar,
+    ...(ending === undefined ? {} : { ending }) });
   return { id, original, bytes, root, context, ids };
 }
 
@@ -178,6 +185,9 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected four numbered diatonic degrees.");
   }
   const { context } = prepared;
+  if (context.ending !== undefined && degrees[3] !== (context.ending === "tonic" ? 1 : 5)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "The Harmony candidate does not end on the requested degree.");
+  }
   const chords = degrees.map((degree, bar) => {
     const id = `${prepared.id}.chord.${bar + 1}`;
     if (prepared.ids.has(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "A generated Chord ID already exists.");
@@ -198,7 +208,8 @@ export async function generateHarmony(source: Uint8Array, request: HarmonyGenera
   provider?: HarmonyProvider): Promise<HarmonyCandidate> {
   const prepared = await readContext(source, request, maxByteLength);
   const result = provider ? await provider(prepared.context) :
-    { engineId: "org.ostf.harmony.diatonic", engineVersion: "1", degrees: [1, 4, 5, 1] };
+    { engineId: "org.ostf.harmony.diatonic", engineVersion: "1",
+      degrees: prepared.context.ending === "dominant" ? [1, 6, 2, 5] : [1, 4, 5, 1] };
   return candidateFrom(prepared, result);
 }
 
@@ -215,7 +226,7 @@ export async function materializeHarmonyCandidate(source: Uint8Array, request: H
   const context = candidate.context;
   if (candidate.requestId !== expected.requestId || context.key !== expected.context.key ||
       context.startTick !== expected.context.startTick || context.ppq !== expected.context.ppq ||
-      context.ticksPerBar !== expected.context.ticksPerBar ||
+      context.ticksPerBar !== expected.context.ticksPerBar || context.ending !== expected.context.ending ||
       !Array.isArray(candidate.chords) || candidate.chords.length !== expected.chords.length ||
       expected.chords.some((chord, i) => {
         const actual = candidate.chords[i];

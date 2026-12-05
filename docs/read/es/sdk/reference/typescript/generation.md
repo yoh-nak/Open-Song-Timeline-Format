@@ -41,8 +41,8 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [HarmonyCandidate](#harmonycandidate) | Revisar los acordes antes de modificar la canción | Obtén los acordes propuestos para el Core original y la petición. |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | Mostrar los nombres y posiciones donde se guardarán los acordes | Lee ID, inicio, duración, fundamental e intervalos en formato Core. |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | Consultar la tonalidad y el inicio de compás desde el proveedor | Recibe tonalidad, PPQ, rango e identidad de bytes en modo de solo lectura. |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | Indicar tonalidad, inicio y rangos protegidos | Solicita cuatro compases con tonalidad mayor y Source Tick. |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Quiero que el proveedor lea la tonalidad, la posición y la función del último acorde | Recibe la tonalidad, PPQ, rango, identidad de origen y final solicitado, en solo lectura. |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | Quiero indicar la tonalidad, el inicio, los rangos protegidos y la función del último acorde | Solicita cuatro compases en una tonalidad mayor y permite terminar en la tónica o la dominante. |
 | [HarmonyProvider](#harmonyprovider) | Usar un motor de reglas o un proveedor externo en el mismo flujo | Sustituye la función que devuelve cuatro grados a partir de una entrada común. |
 | [HarmonyProviderResult](#harmonyproviderresult) | Identificar el motor y los grados propuestos | Indica ID, versión y cuatro grados en orden de compás. |
 | [initializeDraftAdoption](#initializedraftadoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
@@ -575,7 +575,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L13)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L207) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L14)
 
 ## GenerationCandidateDiagnostic
 
@@ -718,7 +718,7 @@ HarmonyCandidate
 
 **Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L47)
 
 ## HarmonyGeneratedChord
 
@@ -745,15 +745,15 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L38)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationcontext)
 
-**Cuándo usarla**　Consultar la tonalidad y el inicio de compás desde el proveedor.
+**Cuándo usarla**　Quiero que el proveedor lea la tonalidad, la posición y la función del último acorde.
 
-**Qué se obtiene**　Recibe tonalidad, PPQ, rango e identidad de bytes en modo de solo lectura.
+**Qué se obtiene**　Recibe la tonalidad, PPQ, rango, identidad de origen y final solicitado, en solo lectura.
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
@@ -770,16 +770,17 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
+| `ending?: HarmonyGenerationRequest["ending"]` | — |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L18)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L20)
 
 ## HarmonyGenerationRequest
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationrequest)
 
-**Cuándo usarla**　Indicar tonalidad, inicio y rangos protegidos.
+**Cuándo usarla**　Quiero indicar la tonalidad, el inicio, los rangos protegidos y la función del último acorde.
 
-**Qué se obtiene**　Solicita cuatro compases con tonalidad mayor y Source Tick.
+**Qué se obtiene**　Solicita cuatro compases en una tonalidad mayor y permite terminar en la tónica o la dominante.
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
@@ -795,8 +796,9 @@ HarmonyGenerationRequest
 | `startTick: number` | — |
 | `key: string` | Tónica mayor con grafía explícita, como C, F# o Db. |
 | `protectedRanges?: readonly Range[]` | — |
+| `ending?: "tonic" \| "dominant"` | Grado final opcional. La tónica es I y la dominante es V. |
 
-**Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+**Usado por** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
 [Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L10)
 
@@ -816,7 +818,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **Usado por** [generateHarmony](generation.md#generateharmony)
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L33) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L36) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -840,7 +842,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | Cuatro grados de tríadas diatónicas en orden de compás. |
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L26)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L29)
 
 ## initializeDraftAdoption
 
@@ -1190,7 +1192,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L217) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.mjs#L19)
 
 ## projectOstfpMusicalSnapshot
 

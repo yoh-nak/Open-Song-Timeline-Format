@@ -41,8 +41,8 @@
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい。 | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [HarmonyCandidate](#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置、最後のコードの指定を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置、保護区間と最後のコードの機能を指定したい | メジャーキーで4小節の候補を依頼する。最後は主和音か属和音に指定できる。 |
 | [HarmonyProvider](#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
@@ -575,7 +575,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **戻り値** `Promise<HarmonyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L13)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L207) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L14)
 
 ## GenerationCandidateDiagnostic
 
@@ -718,7 +718,7 @@ HarmonyCandidate
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L47)
 
 ## HarmonyGeneratedChord
 
@@ -745,15 +745,15 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L38)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationcontext)
 
-**使う場面**　Providerが依頼された調と小節位置を知りたい。
+**使う場面**　Providerが依頼された調と小節位置、最後のコードの指定を確認したい。
 
-**得られるもの**　読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。
+**得られるもの**　読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
@@ -770,16 +770,17 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
+| `ending?: HarmonyGenerationRequest["ending"]` | — |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L18)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L20)
 
 ## HarmonyGenerationRequest
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationrequest)
 
-**使う場面**　生成する調、開始位置と保護する区間を指定したい。
+**使う場面**　生成する調、開始位置、保護区間と最後のコードの機能を指定したい。
 
-**得られるもの**　Source Tickとメジャーキーで4小節の候補を依頼できる。
+**得られるもの**　メジャーキーで4小節の候補を依頼する。最後は主和音か属和音に指定できる。
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
@@ -795,8 +796,9 @@ HarmonyGenerationRequest
 | `startTick: number` | — |
 | `key: string` | C、F#、Dbのように明示的に綴ったメジャーキーの主音。 |
 | `protectedRanges?: readonly Range[]` | — |
+| `ending?: "tonic" \| "dominant"` | 最後の度数を指定できます。主和音はI、属和音はVです。 |
 
-**この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+**この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
 [宣言](../../../../../../sdk/typescript/src/music-generation.ts#L10)
 
@@ -816,7 +818,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **この型を使う操作** [generateHarmony](generation.md#generateharmony)
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L33) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L36) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -840,7 +842,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | 小節順の4つのダイアトニック三和音の度数。 |
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L26)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L29)
 
 ## initializeDraftAdoption
 
@@ -1190,7 +1192,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L18)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L217) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L19)
 
 ## projectOstfpMusicalSnapshot
 

@@ -8698,5 +8698,12 @@
   "：現在の対象バージョン、段階、作業状態、未実施事項。": "Current target version, stage, work status, unrealized things.",
   "OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。": "Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes.",
   "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい": "I want to apply a chord candidate to a copy of an existing OSTFP",
-  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。": "I want to apply a chord candidate to a copy of an existing OSTFP."
+  "既存プロジェクトにコード候補を反映した別のOSTFPを作りたい。": "I want to apply a chord candidate to a copy of an existing OSTFP.",
+  "生成する調、開始位置、保護区間と最後のコードの機能を指定したい": "I want to specify the key, starting position, protected ranges and the function of the final chord",
+  "生成する調、開始位置、保護区間と最後のコードの機能を指定したい。": "I want to specify the key, starting position, protected ranges and the function of the final chord.",
+  "メジャーキーで4小節の候補を依頼する。最後は主和音か属和音に指定できる。": "Request four bars in a major key and optionally end on the tonic or dominant.",
+  "Providerが依頼された調と小節位置、最後のコードの指定を確認したい": "I want the provider to read the requested key, bar position and final chord",
+  "Providerが依頼された調と小節位置、最後のコードの指定を確認したい。": "I want the provider to read the requested key, bar position and final chord.",
+  "読み取り専用の調・PPQ・範囲、元バイトの識別、指定された終止先が渡る。": "Receive the read-only key, PPQ, range, source identity and requested ending.",
+  "最後の度数を指定できます。主和音はI、属和音はVです。": "Optional final chord degree. Tonic is I and dominant is V."
 }

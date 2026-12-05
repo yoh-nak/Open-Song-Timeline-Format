@@ -250,7 +250,7 @@ PcmComparisonUnavailableError
 | `__init__(self, message, verified_evidence, field, subject, reference)` | — |
 | `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | Keep the conditions that are not able to perform the audio comparison in the audit record. Describe this local check without embedding original report or resource bytes. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1004) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1006) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recompute_implementation_observation_equality
 
@@ -518,4 +518,4 @@ verify_pcm_audit_scope(audit: object, source: bytes | bytearray, max_profile_byt
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1157) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2180)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1159) · [Operation contract](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2180)

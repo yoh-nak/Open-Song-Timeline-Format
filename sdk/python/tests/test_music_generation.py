@@ -21,7 +21,8 @@ CAP = 65536
 
 def request_for(config):
     value = config["request"]
-    return HarmonyGenerationRequest(value["id"], value["startTick"], value["key"])
+    options = {"ending": value["ending"]} if "ending" in value else {}
+    return HarmonyGenerationRequest(value["id"], value["startTick"], value["key"], **options)
 
 
 class HarmonyGenerationTests(unittest.TestCase):
@@ -125,6 +126,36 @@ class HarmonyGenerationTests(unittest.TestCase):
                          review_project.original.identify(), bounds, request, candidate)
         self.assertEqual(source, project_path.read_bytes())
         self.assertEqual(reviewed, review_path.read_bytes())
+
+    def test_ending_is_checked_for_offline_and_injected_providers(self):
+        config = FIXTURE["dominant"]
+        request = request_for(config)
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-ending")
+        self.assertEqual(claim["actions"], ("generate",))
+        built_in = generate_harmony(SOURCE, request, CAP)
+        self.assertEqual(built_in.provider.degrees, (1, 6, 2, 5))
+        self.assertEqual(built_in.context.ending, "dominant")
+        self.check_chords([chord.as_dict() for chord in built_in.chords], config)
+        output = materialize_harmony_candidate(SOURCE, request, built_in, CAP)
+        self.check_chords(json.loads(output.output.copy_bytes())["harmony"]["chords"], config)
+
+        def provider(context):
+            self.assertEqual(context.ending, "dominant")
+            return HarmonyProviderResult("org.example.harmony", "3", (1, 6, 7, 5))
+
+        accepted = generate_harmony(SOURCE, request, CAP, provider)
+        self.assertEqual(accepted.chords[-1].label, "G")
+        materialize_harmony_candidate(SOURCE, request, accepted, CAP)
+        bad = replace(accepted.provider, degrees=(1, 4, 5, 1))
+        self.assert_code("SDK.INVALID_STRUCTURE", generate_harmony, SOURCE, request, CAP, lambda _: bad)
+        tonic = replace(request, ending="tonic")
+        closed = generate_harmony(SOURCE, tonic, CAP)
+        self.assertEqual(closed.provider.degrees, (1, 4, 5, 1))
+        self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate, SOURCE, tonic, accepted, CAP)
+        self.assert_code("SDK.INVALID_STRUCTURE", materialize_harmony_candidate,
+                         SOURCE, replace(request, ending=None), closed, CAP)
+        self.assert_code("SDK.INVALID_ARGUMENT", generate_harmony, SOURCE, replace(request, ending="subdominant"), CAP)
 
     def test_rejects_stale_conflicting_and_out_of_scope_edits(self):
         request = request_for(FIXTURE["offline"])

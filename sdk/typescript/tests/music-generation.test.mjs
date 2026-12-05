@@ -104,6 +104,36 @@ test("apply harmony to an existing project with both input identities pinned", a
   assert.deepEqual(reviewed, await readFile(new URL(fixture.companionReviewProject, root)));
 });
 
+test("an explicit Harmony ending is verified for offline and injected providers", async () => {
+  const config = fixture.dominant;
+  const {request} = config;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  const claim = profile.claims.find(value => value.id === "offline-harmony-ending");
+  assert.deepEqual(claim.actions, ["generate"]);
+  const builtIn = await generateHarmony(source, request, cap);
+  assert.deepEqual(builtIn.provider.degrees, [1, 6, 2, 5]);
+  checkChords(builtIn.chords, config);
+  assert.equal(builtIn.context.ending, "dominant");
+  const output = await materializeHarmonyCandidate(source, request, builtIn, cap);
+  checkChords(JSON.parse(Buffer.from(output.output.copyBytes())).harmony.chords, config);
+  const provider = context => {
+    assert.equal(context.ending, "dominant");
+    return fixture.external.provider;
+  };
+  const accepted = await generateHarmony(source, request, cap, provider);
+  assert.equal(accepted.chords[3].label, "G");
+  await materializeHarmonyCandidate(source, request, accepted, cap);
+  await assert.rejects(generateHarmony(source, request, cap, () => ({...accepted.provider, degrees: [1, 4, 5, 1]})),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  const tonic = {...request, ending: "tonic"};
+  const closed = await generateHarmony(source, tonic, cap);
+  assert.deepEqual(closed.provider.degrees, [1, 4, 5, 1]);
+  await assert.rejects(materializeHarmonyCandidate(source, tonic, accepted, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  const unspecified = {id: request.id, startTick: request.startTick, key: request.key};
+  await assert.rejects(materializeHarmonyCandidate(source, unspecified, closed, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateHarmony(source, {...request, ending: "subdominant"}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+});
+
 test("harmony rejects stale, conflicting, out-of-scope and malformed candidates", async () => {
   const request = fixture.offline.request;
   const candidate = await generateHarmony(source, request, cap);

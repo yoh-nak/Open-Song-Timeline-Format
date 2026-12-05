@@ -62,6 +62,15 @@
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
+可选的 `ending` 可让第 4 小节结束于主和弦 `tonic`（I）或属和弦 `dominant`（V）。生成器会收到此选择。SDK 在生成和应用候选时核对最后一个级数。不符合要求的候选返回 `SDK.INVALID_STRUCTURE`。省略此项时，C 大调的内置走向保持 C–F–G–C，调用者提供的生成器仍可选择任意调内级数作为结尾。
+
+| 请求 | C 大调的内置和弦走向 | 用途 |
+| --- | --- | --- |
+| `ending: "tonic"` | C · F · G · C | 结束乐句 |
+| `ending: "dominant"` | C · Am · Dm · G | 衔接下一乐句 |
+
+在任一示例中加入 `--dominant-ending`，即可显示属和弦结尾的和弦与 Source Tick 位置。
+
 要将已审核的候选应用于采用 Core 6.0 的现有 OSTFP 2.0，请向 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate` 传入原 ZIP 及其 SHA-256 和字节数，以及请求、候选和处理限制。SDK 同时核对 ZIP 和 Core 的身份，更新兼容制作会话中的 Core 引用，以及清单中 Core 和制作文档的哈希。已绑定的附件保留原始字节。过期输入返回 `SDK.STALE_ARTIFACT`。使用中的 Audio Model 或其他需要单独审核的文档会返回 `SDK.UNSUPPORTED_FORMAT`。宿主可以审核返回的 `ByteSequence` 后再保存。
 
 ```mermaid

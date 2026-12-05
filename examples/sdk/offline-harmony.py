@@ -5,7 +5,8 @@ import sys
 from ostf_sdk import (HarmonyGenerationRequest, OstfpLimits, generate_harmony,
                       materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
 
-request = HarmonyGenerationRequest(id="cadence", key="C", start_tick=0)
+request = HarmonyGenerationRequest(id="cadence", key="C", start_tick=0,
+                                   ending="dominant" if "--dominant-ending" in sys.argv else None)
 max_bytes = 65536
 limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
 

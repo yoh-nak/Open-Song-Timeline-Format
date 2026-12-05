@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { generateHarmony, materializeHarmonyCandidate, materializeOstfpHarmonyCandidate,
   packageScore, openProject } from "ostf-sdk-development";
 
-const request = {id: "cadence", key: "C", startTick: 0};
+const request = {id: "cadence", key: "C", startTick: 0,
+  ...(process.argv.includes("--dominant-ending") ? {ending: "dominant"} : {})};
 const maxBytes = 65536;
 const limits = {maxArchiveBytes: maxBytes, maxExpandedBytes: maxBytes, maxMembers: 8};
 

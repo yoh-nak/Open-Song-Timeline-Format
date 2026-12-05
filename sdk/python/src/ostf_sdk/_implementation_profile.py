@@ -48,6 +48,8 @@ def describe_capabilities() -> bytes:
           "org.ostf.sdk.lite-note-window.v1", "Standalone Lite melody notes intersecting a half-open song-tick interval at 960 PPQ. Caller supplies byte and event limits."),
         claim("offline-harmony", "generative", "generate", "OSTF", ["6.0.0"],
               "org.ostf.sdk.offline-harmony.v1", "Four one-bar diatonic Chords from an empty source range in fixed 4/4 and a specified major key. Returns a detached Core candidate."),
+        claim("offline-harmony-ending", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar fixed-major Harmony with an explicit tonic or dominant final degree. The same ending is checked for a caller's provider."),
         claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
               "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
         claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
