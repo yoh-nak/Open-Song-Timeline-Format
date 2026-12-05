@@ -2,7 +2,9 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**方向性承認済み**。初期実装の設計です。Portable DSPの開発と並行する設計資料です。最初の利用場面は、ネット接続なしで空いた4小節にコード進行を提案し、開発者が同じ候補表示と適用処理を外部AIにも使うことです。
+**方向性承認済み**。初期実装はdevelopで利用できます。Portable DSPの開発と並行する設計資料です。最初の利用場面は、ネット接続なしで空いた4小節にコード進行を提案し、開発者が同じ候補表示と適用処理を外部AIにも使うことです。
+
+承認された最初のSDK実装では、TypeScript／JavaScriptとPythonで単体Core 6.0.0に対する4小節のコード進行をオフライン生成できます。呼び出し側のProviderにも同じ候補検証を使い、確認用の別Coreを作れます。実AI接続と既存OSTFP内への採用は後続の開発対象です。 [オフライン和声のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## 現在の設計と追加範囲
 

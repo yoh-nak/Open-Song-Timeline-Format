@@ -284,6 +284,8 @@ console.log("PASS fixed session checkpoint exchange using both installed SDKs");
 
 env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
+run(process.execPath, ["--test", join(typescript, "tests", "music-generation.test.mjs")]);
+run(python, ["-I", join(pythonSource, "tests", "test_music_generation.py")]);
 const installedTests = ["Production send IDs identify a send across the entire mixer",
   "strict Lite collapse reports actual output and bounded source-only refusals",
   "openProject reads both editions and retains the exact Score or archive",

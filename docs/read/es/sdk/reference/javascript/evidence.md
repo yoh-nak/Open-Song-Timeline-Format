@@ -178,7 +178,7 @@ PcmComparisonUnavailableError
 | `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
 | `instance.toAuditRecord({ includePackageIdentity = true })` | Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos. |
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L952) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L954) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -316,7 +316,7 @@ selectOffer(source, maxByteLength, request)
 
 **Devuelve** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1326) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1328) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 
@@ -456,4 +456,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **Devuelve** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1116) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)
+[Declaración](../../../../../../sdk/typescript/src/implementation-profile.ts#L1118) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)

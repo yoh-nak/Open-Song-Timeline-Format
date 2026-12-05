@@ -47,6 +47,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 用自身输入触发检测的固定参数联动压缩器进行渲染。 [Portable DSP](../../../guides/zh/audio.md#linked-compressor)
 
+首个获批的 SDK 实现已支持 TypeScript/JavaScript 和 Python 离线生成独立 Core 6.0.0 的四小节和声。调用者提供的 Provider 可使用相同的候选验证并生成供审核的独立 Core。真实 AI 传输和现有 OSTFP 内的采纳属于后续工作。 [离线和声 API 和示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
 可独立安装的 C++ Portable DSP 库还提供 Float32 缓冲区的联动压缩。检测包络在块之间保留，整个块成功后才写入输出。 [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 <a id="ostf-tools-project-sync"></a>

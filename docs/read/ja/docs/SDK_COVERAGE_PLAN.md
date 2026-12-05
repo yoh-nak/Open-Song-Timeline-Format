@@ -47,6 +47,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 [Portable DSP](../../../guides/ja/audio.md#linked-compressor)
 
+承認された最初のSDK実装では、TypeScript／JavaScriptとPythonで単体Core 6.0.0に対する4小節のコード進行をオフライン生成できます。呼び出し側のProviderにも同じ候補検証を使い、確認用の別Coreを作れます。実AI接続と既存OSTFP内への採用は後続の開発対象です。 [オフライン和声のAPIと実行例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
 独立してインストールできるC++のPortable DSPライブラリには、Float32バッファ用の左右共通コンプレッサーもあります。検出レベルはブロックをまたいで引き継ぎ、ブロック全体が成功してから出力に反映します。 [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 <a id="ostf-tools-project-sync"></a>

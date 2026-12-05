@@ -347,6 +347,8 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 Music Generation Engineの設計案では、まずオフラインでコード進行を生成し、外部AIと同じ候補の確認・採用の流れにつなぎます。 [構成図と実装計画](MUSIC_GENERATION_ENGINE.ja.md)
 
+承認された最初のSDK実装では、TypeScript／JavaScriptとPythonで単体Core 6.0.0に対する4小節のコード進行をオフライン生成できます。呼び出し側のProviderにも同じ候補検証を使い、確認用の別Coreを作れます。実AI接続と既存OSTFP内への採用は後続の開発対象です。 [オフライン和声のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
 <a id="tools"></a>
 
 ### OSTF Tools

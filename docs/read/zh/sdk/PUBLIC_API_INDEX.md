@@ -75,10 +75,17 @@
 | `EqualityObserver` | 用实际数据复核可复现性报告的匹配结论。 | 使用已核实的引用评估指定匹配条件。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L844) |
 | `ExpressionVelocityReview` | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 | [expression.ts](../../../../sdk/typescript/src/expression.ts#L142) |
 | `ExternalOstfSession` | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 | [external-session.ts](../../../../sdk/typescript/src/external-session.ts#L10) |
+| `generateHarmony` | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L197) |
 | `GenerationCandidateDiagnostic` | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1061) |
 | `GenerationProjectArtifactInspection` | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L23) |
 | `GenerationProviderJob` | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L2019) |
 | `GenerationSubmissionLedger` | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 | [generation_exchange.ts](../../../../sdk/typescript/src/generation_exchange.ts#L1085) |
+| `HarmonyCandidate` | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L44) |
+| `HarmonyGeneratedChord` | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L35) |
+| `HarmonyGenerationContext` | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L18) |
+| `HarmonyGenerationRequest` | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L10) |
+| `HarmonyProvider` | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L33) |
+| `HarmonyProviderResult` | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L26) |
 | `ImplementationOfferRequest` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1283) |
 | `ImplementationOfferRequirement` | 为所需操作及条件选择合适的实现。 | 对指定能力声明逐项匹配，或按声明顺序选取第一个满足全部要求的选项。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L1274) |
 | `InventoryMemberAvailability` | 确定传输清单中哪些素材需要获取。 | 查看各成员标识与可用情况，选出需获取的条目。 | [efficient_exchange.ts](../../../../sdk/typescript/src/efficient_exchange.ts#L108) |
@@ -88,6 +95,7 @@
 | `LiteConversionLocations` | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L14) |
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [lite.ts](../../../../sdk/typescript/src/lite.ts#L49) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [lite-note-window.ts](../../../../sdk/typescript/src/lite-note-window.ts#L4) |
+| `materializeHarmonyCandidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [music-generation.ts](../../../../sdk/typescript/src/music-generation.ts#L206) |
 | `MigratedGenerationSelection` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [conversion.ts](../../../../sdk/typescript/src/conversion.ts#L182) |
 | `ObservationEvidenceOptions` | 使用指定证据重新验证包内观测。 | 根据包内引用和明确传入的外部资料取得重算结果。 | [implementation-profile.ts](../../../../sdk/typescript/src/implementation-profile.ts#L743) |
 | `OstfpAudioCropCheck` | 检查已采纳 take 的裁切、增益和淡入淡出是否偏移。 | 借助候选区域与输出区域的比对状态、ID 和预期帧范围定位原因。 | [package.ts](../../../../sdk/typescript/src/package.ts#L235) |
@@ -527,6 +535,7 @@
 | `ExternalOstfSession` | 在未集成 OSTF 的 DAW 中让多个扩展共享一首歌。 | 使用同一个管理器处理授权范围内的视图、按修订校验编辑、撤销与条件保存。 | [_external_session.py](../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) |
 | `FragmentSelector` | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L624) |
 | `FullProjectInventory` | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 | [_efficient_exchange.py](../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L168) |
+| `generate_harmony` | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) |
 | `GenerationCancellationReply` | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2153) |
 | `GenerationCandidateBinding` | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L336) |
 | `GenerationCandidateCorrelation` | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L2233) |
@@ -550,6 +559,13 @@
 | `GenerationSubmissionDecision` | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1460) |
 | `GenerationSubmissionLedger` | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L1466) |
 | `GenerationSubmitBinding` | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 | [_generation_exchange.py](../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95) |
+| `HarmonyCandidate` | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61) |
+| `HarmonyCoreOutput` | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69) |
+| `HarmonyGeneratedChord` | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L46) |
+| `HarmonyGenerationContext` | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L27) |
+| `HarmonyGenerationRequest` | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L19) |
+| `HarmonyProvider` | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L42) |
+| `HarmonyProviderResult` | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L36) |
 | `HistoricalGenerationCandidate` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L156) |
 | `HistoricalGenerationContext` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L138) |
 | `HistoricalGenerationRequest` | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L148) |
@@ -564,6 +580,7 @@
 | `LiteExpansion` | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L16) |
 | `LiteOmittedSongField` | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 | [_lite.py](../../../../sdk/python/src/ostf_sdk/_lite.py#L65) |
 | `LiteWindowNote` | 显示 Lite 旋律可见小节中的音符。 | 取得按 960 PPQ 展开的原始起止 tick、音高和明确指定的力度。 | [_lite_note_window.py](../../../../sdk/python/src/ostf_sdk/_lite_note_window.py#L8) |
+| `materialize_harmony_candidate` | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 | [_music_generation.py](../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) |
 | `MigratedGenerationContext` | 将迁移后的歌曲用作新生成请求的输入。 | 创建已同旧快照核对的新 Context。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L256) |
 | `MigratedGenerationRequest` | 为迁移后的 Context 签发生成请求。 | 分别保留新 Request 及其与旧请求的谱系关联。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L345) |
 | `MigratedReproducibilitySubject` | 文件换版后继承其可复现性记录。 | 在历史中保留旧观测，对新对象签发标为尚未验证的声明。 | [_conversion.py](../../../../sdk/python/src/ostf_sdk/_conversion.py#L1320) |

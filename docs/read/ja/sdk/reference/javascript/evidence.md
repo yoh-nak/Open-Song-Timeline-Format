@@ -178,7 +178,7 @@ PcmComparisonUnavailableError
 | `new PcmComparisonUnavailableError(message, verifiedEvidence, mismatch, externallySuppliedResourceIds, packageIdentity)` | — |
 | `instance.toAuditRecord({ includePackageIdentity = true })` | 音声比較を実行できなかった条件を監査記録に残す。 オリジナルのレポートやリソースバイトを入力せずに、この地元チェックを説明します。 |
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L952) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L954) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## pcmWaveS16leDecoder
 
@@ -316,7 +316,7 @@ selectOffer(source, maxByteLength, request)
 
 **戻り値** `Readonly<{ scope: "implementation-offer-selection"; original: ByteSequence; selectedOfferId: string | null; assessments: readonly Readonly<{ offerId: string; status: "unavailable" | "unknown" | "unsupported" | "declared-match"; findings: readonly Readonly<...>[]; }>[]; }>`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1326) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1328) · [操作の契約](../../API_REFERENCE.md#selecting-a-declared-offer) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1190)
 
 ## validateReproducibilityGraph
 
@@ -456,4 +456,4 @@ await verifyPcmAuditScope(audit, source, maxProfileBytes, claimId, evidenceIndex
 
 **戻り値** `Promise<Readonly<{ scope: "pcm-audit-selected-identities"; evidenceScope: Readonly<{ includeDependencies: boolean; includeProcessResources: boolean; includeObservationEnvironmentResources: boolean; }>; reportIdentity: Readonly<...>; observationId: string; claimId: string; verifiedResources: readonly Readonly<...>[];...`
 
-[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1116) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)
+[宣言](../../../../../../sdk/typescript/src/implementation-profile.ts#L1118) · [操作の契約](../../API_REFERENCE.md#implementation-profile-10-declarations) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1746)

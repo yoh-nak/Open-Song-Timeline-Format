@@ -50,6 +50,18 @@
 
 在提供方的恢复路由中，根据经过身份验证的授权确定请求者。将 `authorize` 传给提供方的查询函数，以便在读取存储前和返回结果前检查授权。TypeScript/JavaScript 支持异步回调，Python 接收仅限关键字的同步回调。只有返回 true 才继续查询。如果授权过期或被撤销，则返回 `SDK.STALE_ARTIFACT`。传输层必须验证授权范围，并在发送回执前再次确认授权。 [认证恢复示例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
+<a id="generate-four-bars-of-harmony-offline"></a>
+
+## 离线生成四小节和声
+
+`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的大调及字节上限。可指定最多 128 个保护范围。固定 4/4，C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
+
+`materializeHarmonyCandidate` 或 `materialize_harmony_candidate` 核对同一原始字节及授权请求，只扩展 `harmony.chords` 并返回供审核的新 Core。已有和弦或保护范围重叠、调或拍号不兼容、ID 冲突、过时基准及未经审查的依赖会被拒绝。由应用保存。示例将结果封装为新的 OSTFP 并重新打开。
+
+![PPQ 960 时，四个 C 大调和弦位于 Source Tick 0 至 15360。](../../../images/workshop/offline-harmony.svg)
+
+[JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

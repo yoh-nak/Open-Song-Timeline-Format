@@ -33,10 +33,17 @@ Track generation inputs, candidates and adoption
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationInput](#draftgenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [generateHarmony](#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | Inspect project materials referenced by a generation exchange. | Inspect supplied materials for comparison with candidate or request references. |
 | [GenerationProviderJob](#generationproviderjob) | Track a generation job from a client or service. | Keep requests associated with their jobs when handling state and replies. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
+| [HarmonyCandidate](#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Read the requested key and bar position in a provider | Receive read-only key, PPQ and range along with the source byte identity. |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | Specify the key, start and protected ranges | Request four bars using a major key and Source Tick. |
+| [HarmonyProvider](#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
+| [HarmonyProviderResult](#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [initializeDraftAdoption](#initializedraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
@@ -52,6 +59,7 @@ Track generation inputs, candidates and adoption
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [materializeHarmonyCandidate](#materializeharmonycandidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [readDraftAdoption](#readdraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
@@ -546,6 +554,28 @@ DraftGenerationInput
 
 [Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L11)
 
+## generateHarmony
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#generateharmony) · [ES](../../../../es/sdk/reference/typescript/generation.md#generateharmony) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generateharmony)
+
+**When to use**　Propose a progression for four empty bars offline.
+
+**What you get**　Get four chord proposals in an explicit major key. An injected provider uses the same Core representation.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose four Chords from a standalone Core using the offline recipe or an injected provider.
+
+~~~typescript
+generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number, provider?: HarmonyProvider): Promise<HarmonyCandidate>
+~~~
+
+**Call** `await generateHarmony(source, request, maxByteLength, provider)`
+
+**Returns** `Promise<HarmonyCandidate>`
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L9)
+
 ## GenerationCandidateDiagnostic
 
 [JA](../../../../ja/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [ES](../../../../es/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generationcandidatediagnostic)
@@ -661,6 +691,155 @@ GenerationSubmissionLedger
 **Used by** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1085) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## HarmonyCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonycandidate)
+
+**When to use**　Review chords before changing the song.
+
+**What you get**　Get the proposed chords for the explicit base Score and request.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+HarmonyCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `requestId: string` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: readonly HarmonyGeneratedChord[]` | — |
+
+**Used by** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+
+## HarmonyGeneratedChord
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygeneratedchord)
+
+**When to use**　Display chord names and their saved positions.
+
+**What you get**　Read the ID, start, duration, root and intervals in Core form.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+HarmonyGeneratedChord
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `label: string` | — |
+| `root: Pitch` | — |
+| `intervals: readonly number[]` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+
+## HarmonyGenerationContext
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationcontext)
+
+**When to use**　Read the requested key and bar position in a provider.
+
+**What you get**　Receive read-only key, PPQ and range along with the source byte identity.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+HarmonyGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `key: string` | — |
+| `ppq: number` | — |
+| `startTick: number` | — |
+| `ticksPerBar: number` | — |
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L18)
+
+## HarmonyGenerationRequest
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationrequest)
+
+**When to use**　Specify the key, start and protected ranges.
+
+**What you get**　Request four bars using a major key and Source Tick.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+HarmonyGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `key: string` | Major tonic with explicit spelling, such as "C", "F#" or "Db". |
+| `protectedRanges?: readonly Range[]` | — |
+
+**Used by** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L10)
+
+## HarmonyProvider
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonyprovider)
+
+**When to use**　Use a rule-based or external provider in the same generation workflow.
+
+**What you get**　Provide a function that returns four scale degrees from the common input.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation)
+
+~~~typescript
+type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderResult | Promise<HarmonyProviderResult>
+~~~
+
+**Used by** [generateHarmony](generation.md#generateharmony)
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L33) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#harmonyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonyproviderresult)
+
+**When to use**　Identify the engine and requested scale degrees.
+
+**What you get**　Supply the engine ID, version and four degrees in bar order.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation)
+
+~~~typescript
+HarmonyProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `degrees: readonly number[]` | Four diatonic triad degrees, in source-bar order. |
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L26)
 
 ## initializeDraftAdoption
 
@@ -989,6 +1168,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **Returns** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeHarmonyCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializeharmonycandidate)
+
+**When to use**　Check a chord candidate against the base Score and prepare a Core for review.
+
+**What you get**　Verify scope, candidate and source bytes to obtain a Core with only its chord array extended.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Revalidate a candidate against the exact authorized Core and return a new Score for review.
+
+~~~typescript
+materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>
+~~~
+
+**Call** `await materializeHarmonyCandidate(source, request, candidate, maxByteLength)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L10)
 
 ## projectOstfpMusicalSnapshot
 

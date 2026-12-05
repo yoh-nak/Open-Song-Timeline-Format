@@ -34,10 +34,17 @@
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい。 | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationInput](#draftgenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [generateHarmony](#generateharmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 生成の失敗や候補の問題を画面に表示したい。 | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 生成交換で参照されたプロジェクト資料を確認したい。 | 与えられた資料を検査し、候補や依頼の参照先との照合に利用できる。 |
 | [GenerationProviderJob](#generationproviderjob) | クライアントまたは生成サービスでジョブを追跡したい。 | 依頼とジョブの対応を保ち、状態や返信を一貫して扱える。 |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい。 | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
+| [HarmonyCandidate](#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
+| [HarmonyProvider](#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
+| [HarmonyProviderResult](#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
 | [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい。 | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
@@ -53,6 +60,7 @@
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [materializeHarmonyCandidate](#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | AIへ現在の制作状態から楽曲部分を渡したい。 | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [readDraftAdoption](#readdraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 提供元が受理した後に失われた生成依頼の応答を確認したい | 認証済みの依頼者と元のSubmitの全バイトが一致する保存済みジョブを読み取り、新しい仕事を作らずに応答を復元する。 |
@@ -547,6 +555,28 @@ DraftGenerationInput
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L11)
 
+## generateHarmony
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generateharmony) · [ES](../../../../es/sdk/reference/typescript/generation.md#generateharmony) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generateharmony)
+
+**使う場面**　空いている4小節にオフラインでコード進行を提案したい。
+
+**得られるもの**　明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+単体Coreを入力に、内蔵レシピまたは指定のProviderで4つのコードを提案します。
+
+~~~typescript
+generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number, provider?: HarmonyProvider): Promise<HarmonyCandidate>
+~~~
+
+**呼び出し方** `await generateHarmony(source, request, maxByteLength, provider)`
+
+**戻り値** `Promise<HarmonyCandidate>`
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L9)
+
 ## GenerationCandidateDiagnostic
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [ES](../../../../es/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generationcandidatediagnostic)
@@ -662,6 +692,155 @@ GenerationSubmissionLedger
 **この型を使う操作** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
 [宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L1085) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## HarmonyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonycandidate)
+
+**使う場面**　曲を変える前に提案コードを確認したい。
+
+**得られるもの**　明示された元スコアと依頼に対応するコード候補を取得する。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+HarmonyCandidate
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `requestId: string` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: readonly HarmonyGeneratedChord[]` | — |
+
+**この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+
+## HarmonyGeneratedChord
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygeneratedchord)
+
+**使う場面**　候補のコード名と保存される位置を表示したい。
+
+**得られるもの**　Core形式と同じID、開始位置、長さ、ルートと音程を読む。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+HarmonyGeneratedChord
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `label: string` | — |
+| `root: Pitch` | — |
+| `intervals: readonly number[]` | — |
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+
+## HarmonyGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationcontext)
+
+**使う場面**　Providerが依頼された調と小節位置を知りたい。
+
+**得られるもの**　読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+HarmonyGenerationContext
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `key: string` | — |
+| `ppq: number` | — |
+| `startTick: number` | — |
+| `ticksPerBar: number` | — |
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L18)
+
+## HarmonyGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonygenerationrequest)
+
+**使う場面**　生成する調、開始位置と保護する区間を指定したい。
+
+**得られるもの**　Source Tickとメジャーキーで4小節の候補を依頼できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+HarmonyGenerationRequest
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `key: string` | C、F#、Dbのように明示的に綴ったメジャーキーの主音。 |
+| `protectedRanges?: readonly Range[]` | — |
+
+**この型を使う操作** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L10)
+
+## HarmonyProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonyprovider)
+
+**使う場面**　音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい。
+
+**得られるもの**　共通の入力から4小節の度数候補を返す関数を差し替えられる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation)
+
+~~~typescript
+type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderResult | Promise<HarmonyProviderResult>
+~~~
+
+**この型を使う操作** [generateHarmony](generation.md#generateharmony)
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L33) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#harmonyproviderresult)
+
+**使う場面**　候補を作ったエンジンとコードの度数を示したい。
+
+**得られるもの**　エンジンID・版・小節順の4つの度数を渡す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation)
+
+~~~typescript
+HarmonyProviderResult
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `degrees: readonly number[]` | 小節順の4つのダイアトニック三和音の度数。 |
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L26)
 
 ## initializeDraftAdoption
 
@@ -990,6 +1169,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeHarmonyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializeharmonycandidate)
+
+**使う場面**　コード候補を元のスコアと照合し、確認用のCoreを作りたい。
+
+**得られるもの**　対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+権限のある元Coreと候補を照合して、確認用のCoreを返します。
+
+~~~typescript
+materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>
+~~~
+
+**呼び出し方** `await materializeHarmonyCandidate(source, request, candidate, maxByteLength)`
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.mjs#L10)
 
 ## projectOstfpMusicalSnapshot
 

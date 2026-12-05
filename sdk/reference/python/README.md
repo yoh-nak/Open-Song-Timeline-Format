@@ -39,6 +39,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [open_project](archive.md#open_project) | 利用者が選んだ.ostfまたは.ostfpを編集画面に開きたい | バイト列から版と形式を判別して、単体ならScore、パッケージなら内包Scoreと素材を参照できるハンドルを返す。 |
 | [project_ostfp_musical_snapshot](generation.md#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [verify_draft_generation_note_scope](generation.md#verify_draft_generation_note_scope) | 部分アレンジが許可した範囲だけを変更したか採用前に確認したい | ノート範囲またはパッケージ差分を対象に、候補を採用できるか判断する根拠を得られる。 |
+| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 
 ### 分野別の全項目 / All entries by topic
 
@@ -47,7 +48,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 41 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 54 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 15 |
-| [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 86 |
+| [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 95 |
 | [演奏表現と信号処理を扱う / Interpret expression and process audio](audio.md) | 5 |
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 93 |
@@ -126,6 +127,12 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 |
 | [expand_lite](migrate.md#expand_lite) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
+| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
+| [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
 | [inspect_core](score.md#inspect_core) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [inspect_core_migration_source](score.md#inspect_core_migration_source) | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
 | [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | Compのどの出力ノートが元テイクのノートに由来するか追いたい | テイクと出力ノートの対応をたどり、編集すべき出力側の対象を特定できる。 |
@@ -139,6 +146,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [LiteCoreConversion](migrate.md#litecoreconversion) | Liteの曲をCoreファイルとして他のDAWへ渡したい | 変換元と変換結果を識別し、Coreの出力バイトを保存できる。 |
 | [LiteExpansion](migrate.md#liteexpansion) | 小節数やコード名で書いたLite曲を通常の譜面として扱いたい | 小節とコードがtick上の区間に展開されたCoreを得られる。バイト入力用の操作は元のLiteも保持する。 |
 | [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 曲情報の一部を省略してLiteで交換したい | 明示的に許可したSong項目の省略を伴う投影を扱える。省略を許可しない往復には厳密な変換を選ぶ。 |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |
@@ -652,6 +660,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -675,6 +684,13 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmitBinding](generation.md#generationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
+| [HarmonyProvider](generation.md#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
+| [HarmonyProviderResult](generation.md#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
@@ -694,6 +710,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [inspect_generation_submission](generation.md#inspect_generation_submission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | 移行した曲を新しい生成依頼の入力にしたい | 過去のスナップショットと照合された新しいContextを作成できる。 |
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | 移行後のContextに対応する生成依頼を発行したい | 新しいRequestと以前の依頼への系譜を区別して保持できる。 |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
@@ -976,6 +993,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | 移行後に人のレビューが必要な付随資料を保管したい | 参照を結び直す前に、該当する5.4メンバーを元のバイトで取り出せる。 |
 | [FragmentSelector](exchange.md#fragmentselector) | 譜面から相手が指定した部分だけを返したい | 断片を選ぶ条件と要求の対象を把握できる。 |
 | [FullProjectInventory](exchange.md#fullprojectinventory) | 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい | パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。 |
+| [generate_harmony](generation.md#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -999,6 +1017,13 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmitBinding](generation.md#generationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [HarmonyCandidate](generation.md#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
+| [HarmonyProvider](generation.md#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
+| [HarmonyProviderResult](generation.md#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | 過去のどの依頼・候補から今の生成Contextが派生したか知りたい | 選択した過去の候補と新しいContextの根拠を関連付けて追跡できる。 |
@@ -1080,6 +1105,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [make_full_project_inventory](exchange.md#make_full_project_inventory) | 転送前に、プロジェクトの受け渡しに必要なファイルを列挙したい | パッケージ全体を対象とする目録を組み立て、受信側と所有状況を比較できる。 |
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 生成や共同作業へ渡す楽曲スナップショットの構成を共有したい | 対象を示す転送用目録を用意できる。楽曲スナップショットとプロジェクト全体の扱いを区別する。 |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | 取り出した履歴ファイルが記録どおりの原本か確かめたい | 宣言された識別情報と実際のバイト列との一致を判定できる。 |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | 5.4の単体譜面を6.0草案の対応形式へ移したい | 移行後のCoreと元の5.4資料を識別して保管できる。 |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | 旧版のスコアと手元の録音を一緒に移行したい | すべての素材をIDで照合し、相対URIを保ったスコアと照合した素材を受け取れる。 |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | 草案形式の譜面やパッケージを後続の候補形式へ移したい | 対応する範囲で候補形式の出力を得られる。パッケージでは変更対象外のメンバーのバイトを保持する。 |

@@ -31,6 +31,7 @@ Track generation inputs, candidates and adoption
 | [correlateGenerationOffer](#correlategenerationoffer) | Check a service's offer against a request. | Use the capability match to decide where to send the request. |
 | [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | Send an approved Generation Exchange request through a shared AI connection. | Create an adapter that sends a frozen Submit and correlates the status and cancellation of the same request. |
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
+| [generateHarmony](#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [initializeDraftAdoption](#initializedraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
@@ -47,6 +48,7 @@ Track generation inputs, candidates and adoption
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [materializeHarmonyCandidate](#materializeharmonycandidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
 | [readDraftAdoption](#readdraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | Recover a generation reply lost after the provider accepted the request. | Read the saved job matching the authenticated requester and exact Submit bytes and recover its reply without starting another job. |
@@ -454,6 +456,26 @@ DraftCandidateReportReissueError
 
 [Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
+## generateHarmony
+
+[JA](../../../../ja/sdk/reference/javascript/generation.md#generateharmony) · [ES](../../../../es/sdk/reference/javascript/generation.md#generateharmony) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generateharmony)
+
+**When to use**　Propose a progression for four empty bars offline.
+
+**What you get**　Get four chord proposals in an explicit major key. An injected provider uses the same Core representation.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose four Chords from a standalone Core using the offline recipe or an injected provider.
+
+~~~js
+await generateHarmony(source, request, maxByteLength, provider)
+~~~
+
+**Returns** `Promise<HarmonyCandidate>`
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L9)
+
 ## GenerationSubmissionLedger
 
 [JA](../../../../ja/sdk/reference/javascript/generation.md#generationsubmissionledger) · [ES](../../../../es/sdk/reference/javascript/generation.md#generationsubmissionledger) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generationsubmissionledger)
@@ -785,6 +807,26 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 **Returns** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeHarmonyCandidate
+
+[JA](../../../../ja/sdk/reference/javascript/generation.md#materializeharmonycandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#materializeharmonycandidate) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#materializeharmonycandidate)
+
+**When to use**　Check a chord candidate against the base Score and prepare a Core for review.
+
+**What you get**　Verify scope, candidate and source bytes to obtain a Core with only its chord array extended.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Revalidate a candidate against the exact authorized Core and return a new Score for review.
+
+~~~js
+await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
+~~~
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/offline-harmony.mjs#L10)
 
 ## projectOstfpMusicalSnapshot
 

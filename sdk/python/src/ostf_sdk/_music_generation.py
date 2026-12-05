@@ -1,0 +1,221 @@
+"""Bounded offline Harmony generation for standalone OSTF Core 6.0."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+import re
+
+from . import ArtifactIdentity, ByteSequence, MAX_SAFE_INTEGER, SdkError
+from ._core import CoreInspection
+from ._json import _append_validated_array_members, parse_json
+from ._validation import _inspect_edition_core
+
+_MAJOR_KEYS = frozenset("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split())
+_STEPS = "CDEFGAB"
+_MAJOR_SCALE = (0, 2, 4, 5, 7, 9, 11)
+_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", re.ASCII)
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyGenerationRequest:
+    id: str
+    start_tick: int
+    key: str
+    protected_ranges: tuple[tuple[int, int], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyGenerationContext:
+    base_identity: ArtifactIdentity
+    key: str
+    ppq: int
+    start_tick: int
+    ticks_per_bar: int
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyProviderResult:
+    engine_id: str
+    engine_version: str
+    degrees: tuple[int, ...]
+
+
+HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyGeneratedChord:
+    id: str
+    start: int
+    duration: int
+    label: str
+    root: tuple[str, int]
+    intervals: tuple[int, ...]
+
+    def as_dict(self) -> dict[str, object]:
+        """Return the Core Chord object with its existing JSON field names."""
+        return dict(id=self.id, start=self.start, duration=self.duration, label=self.label,
+                    root=dict(step=self.root[0], alter=self.root[1]), intervals=self.intervals)
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyCandidate:
+    request_id: str
+    context: HarmonyGenerationContext
+    provider: HarmonyProviderResult
+    chords: tuple[HarmonyGeneratedChord, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class HarmonyCoreOutput:
+    original: ByteSequence
+    output: ByteSequence
+    inspection: CoreInspection
+    candidate: HarmonyCandidate
+
+
+def _row(value):
+    if not isinstance(value, dict):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected a Score object.")
+    return value
+
+
+def _tick(value):
+    return type(value) in (int, float) and 0 <= value <= MAX_SAFE_INTEGER and int(value) == value
+
+
+def _identifier(value):
+    return isinstance(value, str) and _ID.fullmatch(value) is not None
+
+
+def _scale_pitch(key, degree):
+    tonic = _STEPS.index(key[0])
+    alter = {"b": -1, "#": 1}.get(key[-1], 0)
+    octave, step = divmod(tonic + degree - 1, 7)
+    pitch = _MAJOR_SCALE[tonic] + alter + _MAJOR_SCALE[degree - 1]
+    return _STEPS[step], pitch - _MAJOR_SCALE[step] - 12 * octave
+
+
+def _matches_pitch(value, tonic):
+    pitch = _row(value)
+    return pitch.get("step") == tonic[0] and type(pitch.get("alter")) in (int, float) and pitch["alter"] == tonic[1]
+
+
+def _validate_key_context(root, timeline, tonic, start, end):
+    key = _row(root["song"]).get("key")
+    changes = timeline.get("keyChanges", [])
+    if not isinstance(changes, list) or any(not _tick(_row(change).get("at")) or not change["at"] or change["at"] < end
+                                             for change in changes):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.")
+    if "key" in _row(root["song"]) and _row(key).get("state") != "unspecified":
+        if (key.get("state") != "tonal" or key.get("mode") != "major"
+                or not _matches_pitch(key.get("tonic"), tonic)):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.")
+    for value in _row(root["harmony"])["scales"]:
+        entry = _row(value)
+        at, duration = entry.get("start"), entry.get("duration")
+        if not _tick(at) or not _tick(duration) or not duration or duration > MAX_SAFE_INTEGER - at:
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid Scale range.")
+        if at >= end or at + duration <= start:
+            continue
+        intervals = entry.get("intervals")
+        if ("targets" in entry or not _matches_pitch(entry.get("tonic"), tonic)
+                or not isinstance(intervals, list) or len(intervals) != len(_MAJOR_SCALE)
+                or any(type(offset) not in (int, float) for offset in intervals)
+                or any(offset not in intervals for offset in _MAJOR_SCALE)):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with an active Scale or its scope.")
+
+
+def _read_context(source, request, max_byte_length):
+    if (not isinstance(request, HarmonyGenerationRequest) or not _identifier(request.id) or len(request.id) > 120
+            or type(request.start_tick) is not int or not _tick(request.start_tick)
+            or not isinstance(request.key, str) or request.key not in _MAJOR_KEYS):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.")
+    identifier, start, key = request.id, request.start_tick, request.key
+    protected = request.protected_ranges
+    if not isinstance(protected, (list, tuple)) or len(protected) > 128:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.")
+    original = ByteSequence.capture(source, max_byte_length)
+    inspection = _inspect_edition_core(original)
+    if inspection.version != "6.0.0":
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 6.0.0.")
+    ppq = inspection.ppq
+    ticks_per_bar = 4 * ppq
+    end = start + 4 * ticks_per_bar
+    data = original.copy_bytes()
+    root = _row(parse_json(data))
+    timeline = _row(root["timeline"])
+    origin = timeline.get("barOrigin", 0)
+    if (not _tick(origin) or not _tick(end) or start < origin or (start - origin) % ticks_per_bar
+            or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.")
+    meters = timeline["meterChanges"]
+    if len(meters) != 1 or any(_row(meters[0]).get(name) != value
+                                  for name, value in (("at", 0), ("numerator", 4), ("denominator", 4))):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The first Harmony Generator requires fixed 4/4.")
+    for value in protected:
+        if (not isinstance(value, (list, tuple)) or len(value) != 2
+                or any(type(edge) is not int or not _tick(edge) for edge in value) or value[1] <= value[0]):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid protected Source Tick range.")
+        if value[0] < end and start < value[1]:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range intersects protected material.")
+    _validate_key_context(root, timeline, _scale_pitch(key, 1), start, end)
+    ids = set()
+    for value in _row(root["harmony"])["chords"]:
+        chord = _row(value)
+        chord_id, at, duration = (chord.get(field) for field in ("id", "start", "duration"))
+        if (not _identifier(chord_id) or chord_id in ids or not _tick(at) or not _tick(duration)
+                or not duration or duration > MAX_SAFE_INTEGER - at):
+            raise SdkError("SDK.INVALID_STRUCTURE", "Invalid or duplicate Chord placement.")
+        ids.add(chord_id)
+        if at < end and start < at + duration:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.")
+    return identifier, original, data, root, HarmonyGenerationContext(original.identify(), key, ppq, start, ticks_per_bar), ids
+
+
+def _candidate_from(prepared, result):
+    identifier, _, _, _, context, ids = prepared
+    if (not isinstance(result, HarmonyProviderResult) or not _identifier(result.engine_id)
+            or not _identifier(result.engine_version) or not isinstance(result.degrees, (list, tuple))
+            or len(result.degrees) != 4 or any(type(degree) is not int or not 1 <= degree <= 7 for degree in result.degrees)):
+        raise SdkError("SDK.INVALID_STRUCTURE", "Expected an identified Harmony provider with four diatonic degrees.")
+    provider = HarmonyProviderResult(result.engine_id, result.engine_version, tuple(result.degrees))
+    chords = []
+    for bar, degree in enumerate(provider.degrees):
+        chord_id = f"{identifier}.chord.{bar + 1}"
+        if chord_id in ids:
+            raise SdkError("SDK.INVALID_ARGUMENT", "A generated Chord ID already exists.")
+        root = _scale_pitch(context.key, degree)
+        minor, diminished = degree in (2, 3, 6), degree == 7
+        accidental = ("b" if root[1] < 0 else "#") * abs(root[1])
+        label = root[0] + accidental + ("dim" if diminished else "m" if minor else "")
+        chords.append(HarmonyGeneratedChord(chord_id, context.start_tick + bar * context.ticks_per_bar,
+                                            context.ticks_per_bar, label, root,
+                                            (0, 3 if minor or diminished else 4, 6 if diminished else 7)))
+    return HarmonyCandidate(identifier, context, provider, tuple(chords))
+
+
+def generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_length: int,
+                     provider: HarmonyProvider | None = None) -> HarmonyCandidate:
+    """Propose four Chords using the built-in offline recipe or a caller's provider."""
+    prepared = _read_context(source, request, max_byte_length)
+    result = (provider(prepared[4]) if provider is not None else
+              HarmonyProviderResult("org.ostf.harmony.diatonic", "1", (1, 4, 5, 1)))
+    return _candidate_from(prepared, result)
+
+
+def materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, candidate: HarmonyCandidate,
+                                  max_byte_length: int) -> HarmonyCoreOutput:
+    """Revalidate an authorized candidate and return a new standalone Score for review."""
+    prepared = _read_context(source, request, max_byte_length)
+    _, original, data, root, context, _ = prepared
+    if (not isinstance(candidate, HarmonyCandidate) or not isinstance(candidate.context, HarmonyGenerationContext)
+            or candidate.context.base_identity != context.base_identity):
+        raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Harmony generation.")
+    expected = _candidate_from(prepared, candidate.provider)
+    if candidate != expected:
+        raise SdkError("SDK.INVALID_STRUCTURE", "Harmony candidate differs from the requested Score change.")
+    if "generation" in root or "extensions" in root:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony changes require review of the existing Score dependencies.")
+    output = _append_validated_array_members(data, ("harmony", "chords"), tuple(chord.as_dict() for chord in expected.chords),
+                                             max_byte_length)
+    return HarmonyCoreOutput(original, output, _inspect_edition_core(output), expected)

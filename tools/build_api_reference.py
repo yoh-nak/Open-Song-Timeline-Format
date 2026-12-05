@@ -22,7 +22,7 @@ TOPICS = [
     ("tools", r"tool[-_]|tools_vst", "ツールを発見し、編集を提案する", "Discover tools and propose edits"),
     ("exchange", r"efficient|checkpoint|sqlite", "差分を交換してトランザクションを保存する", "Exchange changes and persist transactions"),
     ("sessions", r"session", "セッションの参加・同期・再開を扱う", "Inspect and resume sessions"),
-    ("generation", r"generation|adoption|musical.snapshot|ai[-_]connection", "生成の入力・候補・採用を追う", "Track generation inputs, candidates and adoption"),
+    ("generation", r"generation|adoption|musical.snapshot|ai[-_]connection|generate_?harmony|materialize_?harmony|harmony(candidate|provider|generatedchord|coreoutput)", "生成の入力・候補・採用を追う", "Track generation inputs, candidates and adoption"),
     ("audio", r"dsp|expression", "演奏表現と信号処理を扱う", "Interpret expression and process audio"),
     ("evidence", r"profile|evidence", "対応能力・根拠・再現性を確かめる", "Check capabilities and reproducibility"),
     ("migrate", r"conversion|lite", "Liteファイルを読み、版や形式を変換する", "Read Lite and convert formats"),

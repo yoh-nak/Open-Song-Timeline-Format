@@ -93,7 +93,7 @@ CoreInspection
 | `title: string` | — |
 | `ppq: number` | — |
 
-**この型を使う操作 / Used by** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft) · [migrateCoreWithSuppliedResources](migrate.md#migratecorewithsuppliedresources)
+**この型を使う操作 / Used by** [inspectCore](score.md#inspectcore) · [inspectNativeCoreCandidate](score.md#inspectnativecorecandidate) · [inspectNativeCoreDraft](score.md#inspectnativecoredraft) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [migrateCoreToNativeDraft](migrate.md#migratecoretonativedraft)
 
 [宣言 / Source](../../../sdk/typescript/src/core.ts#L16) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#open-a-score-or-project)
 

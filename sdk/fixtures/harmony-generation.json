@@ -1,0 +1,21 @@
+{
+  "score": "examples/sdk/empty-score.ostf",
+  "offline": {
+    "request": {"id": "cadence", "startTick": 0, "key": "C"},
+    "labels": ["C", "F", "G", "C"],
+    "roots": [{"step":"C","alter":0},{"step":"F","alter":0},{"step":"G","alter":0},{"step":"C","alter":0}],
+    "intervals": [[0,4,7],[0,4,7],[0,4,7],[0,4,7]],
+    "starts": [0,3840,7680,11520],
+    "duration": 3840
+  },
+  "external": {
+    "ppq": 480,
+    "request": {"id": "external", "startTick": 1920, "key": "Db"},
+    "provider": {"engineId": "org.example.harmony", "engineVersion": "3", "degrees": [1,6,7,5]},
+    "labels": ["Db", "Bbm", "Cdim", "Ab"],
+    "roots": [{"step":"D","alter":-1},{"step":"B","alter":-1},{"step":"C","alter":0},{"step":"A","alter":-1}],
+    "intervals": [[0,4,7],[0,3,7],[0,3,6],[0,4,7]],
+    "starts": [1920,3840,5760,7680],
+    "duration": 1920
+  }
+}

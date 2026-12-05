@@ -40,6 +40,7 @@
 | [DraftGenerationCandidate](#draftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [generate_harmony](#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 受け取った編曲候補が、依頼していたジョブから来たものか知りたい | 候補の識別情報を読み、元の依頼やジョブとの対応を検査できる。 |
@@ -63,6 +64,13 @@
 | [GenerationSubmissionDecision](#generationsubmissiondecision) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 同じ生成依頼が再送された場合に受付の扱いを決めたい | 受付履歴と判定から、新規の送信と以前の送信を対応付けられる。 |
 | [GenerationSubmitBinding](#generationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [HarmonyCandidate](#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
+| [HarmonyCoreOutput](#harmonycoreoutput) | 変更前と変更後のスコアを確認したい | 元のバイト、和声追加後のバイト、読込結果と候補を取得する。 |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置を知りたい | 読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置と保護する区間を指定したい | Source Tickとメジャーキーで4小節の候補を依頼できる。 |
+| [HarmonyProvider](#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
+| [HarmonyProviderResult](#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [initialize_draft_adoption](#initialize_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
 | [inspect_candidate_generation_input](#inspect_candidate_generation_input) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
 | [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
@@ -78,6 +86,7 @@
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [inspect_generation_submission](#inspect_generation_submission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [materialize_harmony_candidate](#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | AIへ現在の制作状態から楽曲部分を渡したい | 譜面と有効な演奏表現・DSPなどに基づくスナップショットを得られる。プロジェクト全体の転送には全体用の目録を使う。 |
 | [read_draft_adoption](#read_draft_adoption) | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
@@ -817,6 +826,26 @@ DraftGenerationRequestVerification
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_harmony
+
+**使う場面 / When to use**　空いている4小節にオフラインでコード進行を提案したい。
+
+**得られるもの / Outcome**　明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Propose four Chords using the built-in offline recipe or a caller's provider.
+
+~~~python
+generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_length: int, provider: HarmonyProvider | None=None) -> HarmonyCandidate
+~~~
+
+**呼び出し方 / Call** `generate_harmony(source, request, max_byte_length, provider)`
+
+**戻り値 / Returns** `HarmonyCandidate`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L12)
+
 ## GenerationCancellationReply
 
 **使う場面 / When to use**　生成ジョブの状態照会や中止要求に対応したい。
@@ -1416,6 +1445,169 @@ GenerationSubmitBinding
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
+## HarmonyCandidate
+
+**使う場面 / When to use**　曲を変える前に提案コードを確認したい。
+
+**得られるもの / Outcome**　明示された元スコアと依頼に対応するコード候補を取得する。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+HarmonyCandidate
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `request_id: str` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: tuple[HarmonyGeneratedChord, ...]` | — |
+
+**この型を使う操作 / Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
+
+## HarmonyCoreOutput
+
+**使う場面 / When to use**　変更前と変更後のスコアを確認したい。
+
+**得られるもの / Outcome**　元のバイト、和声追加後のバイト、読込結果と候補を取得する。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+HarmonyCoreOutput
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: HarmonyCandidate` | — |
+
+**この型を使う操作 / Used by** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
+
+## HarmonyGeneratedChord
+
+**使う場面 / When to use**　候補のコード名と保存される位置を表示したい。
+
+**得られるもの / Outcome**　Core形式と同じID、開始位置、長さ、ルートと音程を読む。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+HarmonyGeneratedChord
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `label: str` | — |
+| `root: tuple[str, int]` | — |
+| `intervals: tuple[int, ...]` | — |
+| `as_dict(self) -> dict[str, object]` | バイトの識別情報を、他の資料と照合しやすい辞書に変換する。 Return the Core Chord object with its existing JSON field names. |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L46)
+
+## HarmonyGenerationContext
+
+**使う場面 / When to use**　Providerが依頼された調と小節位置を知りたい。
+
+**得られるもの / Outcome**　読み取り専用の調・PPQ・範囲と元バイトの識別が渡る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+HarmonyGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `key: str` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `ticks_per_bar: int` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L27)
+
+## HarmonyGenerationRequest
+
+**使う場面 / When to use**　生成する調、開始位置と保護する区間を指定したい。
+
+**得られるもの / Outcome**　Source Tickとメジャーキーで4小節の候補を依頼できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+HarmonyGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `start_tick: int` | — |
+| `key: str` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**この型を使う操作 / Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L19)
+
+## HarmonyProvider
+
+**使う場面 / When to use**　音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい。
+
+**得られるもの / Outcome**　共通の入力から4小節の度数候補を返す関数を差し替えられる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
+~~~python
+HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
+~~~
+
+**この型を使う操作 / Used by** [generate_harmony](generation.md#generate_harmony)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L42) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+**使う場面 / When to use**　候補を作ったエンジンとコードの度数を示したい。
+
+**得られるもの / Outcome**　エンジンID・版・小節順の4つの度数を渡す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation)
+
+~~~python
+HarmonyProviderResult
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `degrees: tuple[int, ...]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L36)
+
 ## initialize_draft_adoption
 
 **使う場面 / When to use**　生成候補の採用を、元の状態から追跡したい。
@@ -1711,6 +1903,26 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 **戻り値 / Returns** `GenerationSubmitBinding`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L37)
+
+## materialize_harmony_candidate
+
+**使う場面 / When to use**　コード候補を元のスコアと照合し、確認用のCoreを作りたい。
+
+**得られるもの / Outcome**　対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Revalidate an authorized candidate and return a new standalone Score for review.
+
+~~~python
+materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, max_byte_length: int) -> HarmonyCoreOutput
+~~~
+
+**呼び出し方 / Call** `materialize_harmony_candidate(source, request, candidate, max_byte_length)`
+
+**戻り値 / Returns** `HarmonyCoreOutput`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し / Example](../../../examples/sdk/offline-harmony.py#L13)
 
 ## MusicalSnapshotProjection
 

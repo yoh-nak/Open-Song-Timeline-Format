@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 225" role="img" aria-labelledby="title desc">
+  <title id="title">Four bars of generated harmony</title>
+  <desc id="desc">Four 4/4 bars at PPQ 960 with one chord per bar. C begins at tick 0, F at 3840, G at 7680, and C at 11520. The last chord ends at 15360.</desc>
+  <rect width="780" height="225" rx="14" fill="#f3f7f6"/>
+  <g fill="#dcece4" stroke="#b9d4cb">
+    <rect x="47" y="67" width="169" height="75" rx="6"/>
+    <rect x="221" y="67" width="169" height="75" rx="6"/>
+    <rect x="395" y="67" width="169" height="75" rx="6"/>
+    <rect x="569" y="67" width="169" height="75" rx="6"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="#193946" text-anchor="middle">
+    <text x="390" y="35" font-size="19">C major · 4/4 · PPQ 960</text>
+    <g font-size="28" font-weight="700">
+      <text x="131" y="112">C</text><text x="305" y="112">F</text>
+      <text x="479" y="112">G</text><text x="653" y="112">C</text>
+    </g>
+    <g font-size="16">
+      <text x="131" y="134">I</text><text x="305" y="134">IV</text>
+      <text x="479" y="134">V</text><text x="653" y="134">I</text>
+    </g>
+    <path d="M47 151 V163 H738 V151 M218 151 V163 M392 151 V163 M566 151 V163" stroke="#426673" fill="none"/>
+    <g font-size="16">
+      <text x="47" y="188">0</text><text x="218" y="188">3840</text>
+      <text x="392" y="188">7680</text><text x="566" y="188">11520</text><text x="738" y="188">15360</text>
+      <text x="390" y="211">Source Tick</text>
+    </g>
+  </g>
+</svg>

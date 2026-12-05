@@ -84,5 +84,5 @@ TASKS = [
     "readCoreNoteWindow", "readCoreVisitNoteWindow", "readLiteNoteWindow", "writeDraftCoreNoteSplits", "writeDraftCoreNoteVelocities",
     "renderPortableDspSerial", "sampleExpressionSourceLane", "expandLite", "ostfElapsedScoreSeconds", "elapsed_score_seconds", "inspectOstfScoreOverview",
     "inspectScoreOverview", "inspectScorePerformancePlanRoute", "inspectOstfpManifestBindings", "openProject",
-    "projectOstfpMusicalSnapshot", "verifyDraftGenerationNoteScope",
+    "projectOstfpMusicalSnapshot", "verifyDraftGenerationNoteScope", "generateHarmony",
 ]

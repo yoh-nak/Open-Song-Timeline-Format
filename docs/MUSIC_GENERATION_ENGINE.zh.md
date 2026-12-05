@@ -2,7 +2,9 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**方向已批准。** 已规划首个受限实现。 首个用例是在没有网络连接时为四个空小节生成和弦，并使用同一套候选审查与采纳流程处理外部 AI 的结果。
+**方向已批准。** 首个 SDK 实现已在 develop 中提供。 首个用例是在没有网络连接时为四个空小节生成和弦，并使用同一套候选审查与采纳流程处理外部 AI 的结果。
+
+首个获批的 SDK 实现已支持 TypeScript/JavaScript 和 Python 离线生成独立 Core 6.0.0 的四小节和声。调用者提供的 Provider 可使用相同的候选验证并生成供审核的独立 Core。真实 AI 传输和现有 OSTFP 内的采纳属于后续工作。 [离线和声 API 和示例](read/zh/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## 现有行为和新增范围
 

@@ -32,6 +32,7 @@
 | [correlateGenerationOffer](#correlategenerationoffer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
 | [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
@@ -48,6 +49,7 @@
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [readDraftAdoption](#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
@@ -455,6 +457,26 @@ DraftCandidateReportReissueError
 
 [声明](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
+## generateHarmony
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#generateharmony) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generateharmony) · [ES](../../../../es/sdk/reference/javascript/generation.md#generateharmony)
+
+**使用场景**　离线为四个空小节提出和弦进行。
+
+**可以获得什么**　在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+从独立 Core 出发，用内置配方或注入的 Provider 提出四个和弦。
+
+~~~js
+await generateHarmony(source, request, maxByteLength, provider)
+~~~
+
+**返回值** `Promise<HarmonyCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L9)
+
 ## GenerationSubmissionLedger
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#generationsubmissionledger) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generationsubmissionledger) · [ES](../../../../es/sdk/reference/javascript/generation.md#generationsubmissionledger)
@@ -786,6 +808,26 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeHarmonyCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#materializeharmonycandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#materializeharmonycandidate) · [ES](../../../../es/sdk/reference/javascript/generation.md#materializeharmonycandidate)
+
+**使用场景**　对照基础乐曲核验候选，创建供审核的 Core。
+
+**可以获得什么**　验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+对照经授权的原始 Core 核验候选，返回供审核的 Core。
+
+~~~js
+await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
+~~~
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L10)
 
 ## projectOstfpMusicalSnapshot
 

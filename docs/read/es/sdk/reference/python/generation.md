@@ -45,6 +45,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [DraftGenerationCandidate](#draftgenerationcandidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [generate_harmony](#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [GenerationCancellationReply](#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [GenerationCandidateBinding](#generationcandidatebinding) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | Comprueba que un arreglo candidato procede del trabajo esperado. | Compara la identidad del candidato con la solicitud y el trabajo originales. |
@@ -68,6 +69,13 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [GenerationSubmissionDecision](#generationsubmissiondecision) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
 | [GenerationSubmitBinding](#generationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [HarmonyCandidate](#harmonycandidate) | Revisar los acordes antes de modificar la canción | Obtén los acordes propuestos para el Core original y la petición. |
+| [HarmonyCoreOutput](#harmonycoreoutput) | Inspeccionar el Core antes y después de generar | Obtén los bytes originales, el Core resultante, la inspección y el candidato. |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | Mostrar los nombres y posiciones donde se guardarán los acordes | Lee ID, inicio, duración, fundamental e intervalos en formato Core. |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Consultar la tonalidad y el inicio de compás desde el proveedor | Recibe tonalidad, PPQ, rango e identidad de bytes en modo de solo lectura. |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | Indicar tonalidad, inicio y rangos protegidos | Solicita cuatro compases con tonalidad mayor y Source Tick. |
+| [HarmonyProvider](#harmonyprovider) | Usar un motor de reglas o un proveedor externo en el mismo flujo | Sustituye la función que devuelve cuatro grados a partir de una entrada común. |
+| [HarmonyProviderResult](#harmonyproviderresult) | Identificar el motor y los grados propuestos | Indica ID, versión y cuatro grados en orden de compás. |
 | [initialize_draft_adoption](#initialize_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
 | [inspect_candidate_generation_input](#inspect_candidate_generation_input) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
 | [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
@@ -83,6 +91,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [inspect_generation_submission](#inspect_generation_submission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [materialize_harmony_candidate](#materialize_harmony_candidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
 | [read_draft_adoption](#read_draft_adoption) | Sigue la adopción de un candidato generado desde el estado inicial. | Crea un punto de control de adopción y lee después el estado guardado. |
@@ -886,6 +895,28 @@ DraftGenerationRequestVerification
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_harmony
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_harmony) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_harmony) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_harmony)
+
+**Cuándo usarla**　Proponer una progresión sin conexión para cuatro compases vacíos.
+
+**Qué se obtiene**　Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propón cuatro acordes con la receta local o el proveedor del llamador.
+
+~~~python
+generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_length: int, provider: HarmonyProvider | None=None) -> HarmonyCandidate
+~~~
+
+**Llamada** `generate_harmony(source, request, max_byte_length, provider)`
+
+**Devuelve** `HarmonyCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L12)
+
 ## GenerationCancellationReply
 
 [EN](../../../../en/sdk/reference/python/generation.md#generationcancellationreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcancellationreply) · [ZH](../../../../zh/sdk/reference/python/generation.md#generationcancellationreply)
@@ -1531,6 +1562,183 @@ GenerationSubmitBinding
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
+## HarmonyCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonycandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonycandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonycandidate)
+
+**Cuándo usarla**　Revisar los acordes antes de modificar la canción.
+
+**Qué se obtiene**　Obtén los acordes propuestos para el Core original y la petición.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+HarmonyCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `request_id: str` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: tuple[HarmonyGeneratedChord, ...]` | — |
+
+**Usado por** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
+
+## HarmonyCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonycoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonycoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonycoreoutput)
+
+**Cuándo usarla**　Inspeccionar el Core antes y después de generar.
+
+**Qué se obtiene**　Obtén los bytes originales, el Core resultante, la inspección y el candidato.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+HarmonyCoreOutput
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: HarmonyCandidate` | — |
+
+**Usado por** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
+
+## HarmonyGeneratedChord
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygeneratedchord) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygeneratedchord) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonygeneratedchord)
+
+**Cuándo usarla**　Mostrar los nombres y posiciones donde se guardarán los acordes.
+
+**Qué se obtiene**　Lee ID, inicio, duración, fundamental e intervalos en formato Core.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+HarmonyGeneratedChord
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `label: str` | — |
+| `root: tuple[str, int]` | — |
+| `intervals: tuple[int, ...]` | — |
+| `as_dict(self) -> dict[str, object]` | Convertir la información de identificación del empleo en un diccionario fácil de combinar con otros materiales. Devuelve el acorde Core con sus nombres de campo JSON existentes. |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L46)
+
+## HarmonyGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonygenerationcontext)
+
+**Cuándo usarla**　Consultar la tonalidad y el inicio de compás desde el proveedor.
+
+**Qué se obtiene**　Recibe tonalidad, PPQ, rango e identidad de bytes en modo de solo lectura.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+HarmonyGenerationContext
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `key: str` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `ticks_per_bar: int` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L27)
+
+## HarmonyGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonygenerationrequest)
+
+**Cuándo usarla**　Indicar tonalidad, inicio y rangos protegidos.
+
+**Qué se obtiene**　Solicita cuatro compases con tonalidad mayor y Source Tick.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+HarmonyGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `start_tick: int` | — |
+| `key: str` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Usado por** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L19)
+
+## HarmonyProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonyprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonyprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonyprovider)
+
+**Cuándo usarla**　Usar un motor de reglas o un proveedor externo en el mismo flujo.
+
+**Qué se obtiene**　Sustituye la función que devuelve cuatro grados a partir de una entrada común.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
+~~~
+
+**Usado por** [generate_harmony](generation.md#generate_harmony)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L42) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonyproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonyproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonyproviderresult)
+
+**Cuándo usarla**　Identificar el motor y los grados propuestos.
+
+**Qué se obtiene**　Indica ID, versión y cuatro grados en orden de compás.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation)
+
+~~~python
+HarmonyProviderResult
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `degrees: tuple[int, ...]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L36)
+
 ## initialize_draft_adoption
 
 [EN](../../../../en/sdk/reference/python/generation.md#initialize_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#initialize_draft_adoption) · [ZH](../../../../zh/sdk/reference/python/generation.md#initialize_draft_adoption)
@@ -1856,6 +2064,28 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 **Devuelve** `GenerationSubmitBinding`
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
+
+## materialize_harmony_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_harmony_candidate)
+
+**Cuándo usarla**　Comprobar el candidato frente al Core original y preparar un Core para revisar.
+
+**Qué se obtiene**　Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica el candidato autorizado y devuelve un Core independiente para revisión.
+
+~~~python
+materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, max_byte_length: int) -> HarmonyCoreOutput
+~~~
+
+**Llamada** `materialize_harmony_candidate(source, request, candidate, max_byte_length)`
+
+**Devuelve** `HarmonyCoreOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/offline-harmony.py#L13)
 
 ## MusicalSnapshotProjection
 

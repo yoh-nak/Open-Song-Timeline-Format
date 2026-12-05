@@ -45,6 +45,7 @@
 | [DraftGenerationCandidate](#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [generate_harmony](#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [GenerationCandidateBinding](#generationcandidatebinding) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
 | [GenerationCandidateCorrelation](#generationcandidatecorrelation) | 核对候选编曲是否来自预期的任务。 | 读取候选标识，检查其与原请求及任务的对应关系。 |
@@ -68,6 +69,13 @@
 | [GenerationSubmissionDecision](#generationsubmissiondecision) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [GenerationSubmitBinding](#generationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
+| [HarmonyCoreOutput](#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 |
+| [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
+| [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initialize_draft_adoption](#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [inspect_candidate_generation_input](#inspect_candidate_generation_input) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
 | [inspect_draft_candidate_render_dependencies](#inspect_draft_candidate_render_dependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
@@ -83,6 +91,7 @@
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [inspect_generation_submission](#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [materialize_harmony_candidate](#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [MusicalSnapshotProjection](#musicalsnapshotprojection) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [project_ostfp_musical_snapshot](#project_ostfp_musical_snapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [read_draft_adoption](#read_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -886,6 +895,28 @@ DraftGenerationRequestVerification
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_harmony
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_harmony) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_harmony) · [ES](../../../../es/sdk/reference/python/generation.md#generate_harmony)
+
+**使用场景**　离线为四个空小节提出和弦进行。
+
+**可以获得什么**　在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+用内置配方或调用者的 Provider 提出四个和弦。
+
+~~~python
+generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_length: int, provider: HarmonyProvider | None=None) -> HarmonyCandidate
+~~~
+
+**调用方式** `generate_harmony(source, request, max_byte_length, provider)`
+
+**返回值** `HarmonyCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L197) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L12)
+
 ## GenerationCancellationReply
 
 [EN](../../../../en/sdk/reference/python/generation.md#generationcancellationreply) · [JA](../../../../ja/sdk/reference/python/generation.md#generationcancellationreply) · [ES](../../../../es/sdk/reference/python/generation.md#generationcancellationreply)
@@ -1531,6 +1562,183 @@ GenerationSubmitBinding
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L95)
 
+## HarmonyCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonycandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonycandidate) · [ES](../../../../es/sdk/reference/python/generation.md#harmonycandidate)
+
+**使用场景**　修改乐曲前审核和弦。
+
+**可以获得什么**　获得与明确基础乐曲和请求对应的候选和弦。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+HarmonyCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `request_id: str` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: tuple[HarmonyGeneratedChord, ...]` | — |
+
+**使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
+
+## HarmonyCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonycoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonycoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#harmonycoreoutput)
+
+**使用场景**　检查生成前后的乐曲。
+
+**可以获得什么**　获得原始字节、添加和声后的字节、检查结果及候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+HarmonyCoreOutput
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: HarmonyCandidate` | — |
+
+**使用的** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L69)
+
+## HarmonyGeneratedChord
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygeneratedchord) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygeneratedchord) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygeneratedchord)
+
+**使用场景**　显示和弦名称与保存位置。
+
+**可以获得什么**　读取 Core 格式的 ID、开始位置、时长、根音和音程。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+HarmonyGeneratedChord
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `start: int` | — |
+| `duration: int` | — |
+| `label: str` | — |
+| `root: tuple[str, int]` | — |
+| `intervals: tuple[int, ...]` | — |
+| `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 使用既有 JSON 字段名返回 Core 和弦。 |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L46)
+
+## HarmonyGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationcontext)
+
+**使用场景**　在 Provider 中读取请求的大调与小节位置。
+
+**可以获得什么**　接收只读调性、PPQ、范围和原始字节标识。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+HarmonyGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `key: str` | — |
+| `ppq: int` | — |
+| `start_tick: int` | — |
+| `ticks_per_bar: int` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L27)
+
+## HarmonyGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationrequest)
+
+**使用场景**　指定大调、开始位置和保护范围。
+
+**可以获得什么**　用明确大调和 Source Tick 请求四小节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+HarmonyGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `start_tick: int` | — |
+| `key: str` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L19)
+
+## HarmonyProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonyprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonyprovider) · [ES](../../../../es/sdk/reference/python/generation.md#harmonyprovider)
+
+**使用场景**　在同一生成流程使用规则引擎或外部 Provider。
+
+**可以获得什么**　可替换从通用输入返回四个级数的函数。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
+~~~
+
+**使用的** [generate_harmony](generation.md#generate_harmony)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L42) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#harmonyproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonyproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#harmonyproviderresult)
+
+**使用场景**　标识引擎和候选和弦级数。
+
+**可以获得什么**　传入引擎 ID、版本和按小节排列的四个级数。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~python
+HarmonyProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `degrees: tuple[int, ...]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L36)
+
 ## initialize_draft_adoption
 
 [EN](../../../../en/sdk/reference/python/generation.md#initialize_draft_adoption) · [JA](../../../../ja/sdk/reference/python/generation.md#initialize_draft_adoption) · [ES](../../../../es/sdk/reference/python/generation.md#initialize_draft_adoption)
@@ -1856,6 +2064,28 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 **返回值** `GenerationSubmitBinding`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
+
+## materialize_harmony_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_harmony_candidate)
+
+**使用场景**　对照基础乐曲核验候选，创建供审核的 Core。
+
+**可以获得什么**　验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+核验经授权的候选，返回供审核的独立 Core。
+
+~~~python
+materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, max_byte_length: int) -> HarmonyCoreOutput
+~~~
+
+**调用方式** `materialize_harmony_candidate(source, request, candidate, max_byte_length)`
+
+**返回值** `HarmonyCoreOutput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.py#L13)
 
 ## MusicalSnapshotProjection
 

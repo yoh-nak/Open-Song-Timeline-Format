@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import test from "node:test";
+import { pathToFileURL } from "node:url";
+
+const installed = process.env.OSTF_TEST_INSTALLED_NPM;
+const { describeCapabilities, generateHarmony, inspectImplementationProfile, materializeHarmonyCandidate, openProject, packageScore } =
+  await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
+
+const root = new URL("../../../", import.meta.url);
+const fixture = JSON.parse(await readFile(new URL("sdk/fixtures/harmony-generation.json", root)));
+const source = await readFile(new URL(fixture.score, root));
+const cap = 65536;
+const limits = {maxArchiveBytes: cap, maxExpandedBytes: cap, maxMembers: 8};
+const codeIs = code => error => error.diagnostic?.code === code;
+const encode = value => Buffer.from(JSON.stringify(value));
+
+function checkChords(chords, config) {
+  assert.deepEqual(chords.map(chord => chord.id), [1,2,3,4].map(index => `${config.request.id}.chord.${index}`));
+  assert.deepEqual(chords.map(chord => chord.label), config.labels);
+  assert.deepEqual(chords.map(chord => chord.root), config.roots);
+  assert.deepEqual(chords.map(chord => chord.intervals), config.intervals);
+  assert.deepEqual(chords.map(chord => chord.start), config.starts);
+  assert.ok(chords.every(chord => chord.duration === config.duration));
+}
+
+test("offline harmony proposes four chords and reopens the exact materialized Score", async () => {
+  const config = fixture.offline;
+  const candidate = await generateHarmony(source, config.request, cap);
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  const claim = profile.claims.find(value => value.id === "offline-harmony");
+  assert.deepEqual(claim.actions, ["generate"]);
+  assert.deepEqual(claim.families, [{family:"OSTF",versions:["6.0.0"]}]);
+  checkChords(candidate.chords, config);
+  const applied = await materializeHarmonyCandidate(source, config.request, candidate, cap);
+  const originalText = source.toString();
+  const expected = originalText.replace('"chords": []', `"chords": [${candidate.chords.map(chord => JSON.stringify(chord)).join(",")}]`);
+  assert.equal(Buffer.from(applied.output.copyBytes()).toString(), expected);
+  assert.deepEqual(Buffer.from(applied.original.copyBytes()), source);
+
+  const project = await packageScore(applied.output.copyBytes(), limits, "harmony-review", "Harmony review");
+  const reopened = await openProject(project.original.copyBytes(), limits);
+  assert.deepEqual(reopened.score.original.copyBytes(), applied.output.copyBytes());
+  await assert.rejects(materializeHarmonyCandidate(source, config.request, candidate, source.length),
+    codeIs("SDK.RESOURCE_LIMIT"));
+});
+
+test("the same harmony verifier accepts an injected provider at a different PPQ", async () => {
+  const config = fixture.external;
+  const core = JSON.parse(source);
+  core.ppq = config.ppq;
+  const base = encode(core);
+  const candidate = await generateHarmony(base, config.request, cap, async context => {
+    assert.equal(context.key, config.request.key);
+    assert.equal(context.startTick, config.request.startTick);
+    assert.equal(context.ticksPerBar, config.duration);
+    base[0] = 0;
+    return config.provider;
+  });
+  checkChords(candidate.chords, config);
+  assert.deepEqual(candidate.provider, config.provider);
+  const applied = await materializeHarmonyCandidate(encode(core), config.request, candidate, cap);
+  checkChords(JSON.parse(Buffer.from(applied.output.copyBytes())).harmony.chords, config);
+});
+
+test("harmony rejects stale, conflicting, out-of-scope and malformed candidates", async () => {
+  const request = fixture.offline.request;
+  const candidate = await generateHarmony(source, request, cap);
+  const stale = Buffer.concat([source, Buffer.from(" ")]);
+  await assert.rejects(materializeHarmonyCandidate(stale, request, candidate, cap), codeIs("SDK.STALE_ARTIFACT"));
+  const altered = {...candidate, chords: [{...candidate.chords[0], label: "X"}, ...candidate.chords.slice(1)]};
+  await assert.rejects(materializeHarmonyCandidate(source, request, altered, cap), codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(materializeHarmonyCandidate(source, {...request, startTick: 3840}, candidate, cap),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateHarmony(source, {...request, startTick: 1}, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  await assert.rejects(generateHarmony(source, {...request, constraints: [{priority:"required"}]}, cap),
+    codeIs("SDK.UNSUPPORTED_FORMAT"));
+  await assert.rejects(generateHarmony(source, request, cap, () => ({...fixture.external.provider, degrees: [1,2,3,8]})),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateHarmony(source, {...request, protectedRanges: [{startTick:1,endTick:2}]}, cap),
+    codeIs("SDK.UNSUPPORTED_FORMAT"));
+  await generateHarmony(source, {...request, protectedRanges: [{startTick:15360,endTick:15361}]}, cap);
+  const fractionalPpq = Buffer.from(source.toString().replace('"ppq": 960', '"ppq": 960.00000000000001'));
+  await assert.rejects(generateHarmony(fractionalPpq, request, cap), codeIs("SDK.NUMBER_RANGE"));
+
+  const core = JSON.parse(source);
+  core.harmony.chords.push({id:"existing",start:0,duration:1,label:"C"});
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  core.harmony.chords[0].start = 15360;
+  const adjacent = encode(core);
+  const generated = await generateHarmony(adjacent, request, cap);
+  const output = await materializeHarmonyCandidate(adjacent, request, generated, cap);
+  assert.deepEqual(JSON.parse(Buffer.from(output.output.copyBytes())).harmony.chords[0], core.harmony.chords[0]);
+  core.harmony.chords[0].id = candidate.chords[0].id;
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.INVALID_ARGUMENT"));
+  core.harmony.chords = [];
+  core.song.key = {state:"tonal", tonic:{step:"G", alter:0}, mode:"major"};
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+  delete core.song.key;
+  core.timeline.meterChanges[0].numerator = 3;
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});

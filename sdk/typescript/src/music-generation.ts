@@ -1,0 +1,235 @@
+import { ByteSequence, type ArtifactIdentity } from "./index.js";
+import { SdkError } from "./errors.js";
+import { appendValidatedArrayMembers, parseJson } from "./json.js";
+import { inspectEditionCore } from "./validation.js";
+
+type Row = Record<string, unknown>;
+type Range = Readonly<{ startTick: number; endTick: number }>;
+type Pitch = Readonly<{ step: string; alter: number }>;
+
+export interface HarmonyGenerationRequest {
+  readonly id: string;
+  readonly startTick: number;
+  /** Major tonic with explicit spelling, such as "C", "F#" or "Db". */
+  readonly key: string;
+  readonly protectedRanges?: readonly Range[];
+}
+
+export interface HarmonyGenerationContext {
+  readonly baseIdentity: Readonly<ArtifactIdentity>;
+  readonly key: string;
+  readonly ppq: number;
+  readonly startTick: number;
+  readonly ticksPerBar: number;
+}
+
+export interface HarmonyProviderResult {
+  readonly engineId: string;
+  readonly engineVersion: string;
+  /** Four diatonic triad degrees, in source-bar order. */
+  readonly degrees: readonly number[];
+}
+
+export type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderResult | Promise<HarmonyProviderResult>;
+
+export interface HarmonyGeneratedChord {
+  readonly id: string;
+  readonly start: number;
+  readonly duration: number;
+  readonly label: string;
+  readonly root: Pitch;
+  readonly intervals: readonly number[];
+}
+
+export interface HarmonyCandidate {
+  readonly requestId: string;
+  readonly context: HarmonyGenerationContext;
+  readonly provider: HarmonyProviderResult;
+  readonly chords: readonly HarmonyGeneratedChord[];
+}
+
+const majorKeys = new Set("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split(" "));
+const steps = "CDEFGAB";
+const natural = [0, 2, 4, 5, 7, 9, 11] as const;
+const scale = [0, 2, 4, 5, 7, 9, 11] as const;
+const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u;
+
+function row(value: unknown): Row {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected a Score object.");
+  }
+  return value as Row;
+}
+
+function tick(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function spelling(pitch: Pitch): string {
+  return pitch.step + (pitch.alter < 0 ? "b" : "#").repeat(Math.abs(pitch.alter));
+}
+
+function scalePitch(key: string, degree: number): Pitch {
+  const tonic = steps.indexOf(key[0]!);
+  const alter = key.endsWith("b") ? -1 : key.endsWith("#") ? 1 : 0;
+  const target = tonic + degree - 1;
+  const step = target % steps.length;
+  return Object.freeze({ step: steps[step]!,
+    alter: natural[tonic]! + alter + scale[degree - 1]! - natural[step]! - (target >= steps.length ? 12 : 0) });
+}
+
+function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, start: number, end: number): void {
+  const initial = row(root.song).key;
+  const changed = timeline.keyChanges === undefined ? [] : timeline.keyChanges;
+  if (!Array.isArray(changed) || changed.some(value => {
+    const at = row(value).at;
+    return !tick(at) || at === 0 || at < end;
+  })) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.");
+  if (initial !== undefined && row(initial).state !== "unspecified") {
+    const authored = row(initial);
+    if (authored.state !== "tonal" || authored.mode !== "major" ||
+        row(authored.tonic).step !== tonic.step || row(authored.tonic).alter !== tonic.alter) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.");
+    }
+  }
+  for (const value of row(root.harmony).scales as unknown[]) {
+    const entry = row(value);
+    if (!tick(entry.start) || !tick(entry.duration) || entry.duration === 0 ||
+        entry.duration > Number.MAX_SAFE_INTEGER - entry.start) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Scale range.");
+    }
+    if (entry.start >= end || entry.start + entry.duration <= start) continue;
+    const intervals = entry.intervals;
+    if (entry.targets !== undefined || row(entry.tonic).step !== tonic.step ||
+        row(entry.tonic).alter !== tonic.alter || !Array.isArray(intervals) ||
+        intervals.length !== scale.length || !scale.every(offset => intervals.includes(offset))) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with an active Scale or its scope.");
+    }
+  }
+}
+
+async function readContext(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number) {
+  if (!request || typeof request.id !== "string" || request.id.length > 120 || !idPattern.test(request.id) ||
+      !tick(request.startTick) || !majorKeys.has(request.key)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and a supported major key.");
+  }
+  if (Object.keys(request).some(field => !["id", "startTick", "key", "protectedRanges"].includes(field))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Unexpected Harmony request field.");
+  }
+  const { id, startTick, key } = request;
+  const protectedRanges = request.protectedRanges === undefined ? [] : request.protectedRanges;
+  if (!Array.isArray(protectedRanges) || protectedRanges.length > 128) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected at most 128 protected Source Tick ranges.");
+  }
+  const original = ByteSequence.capture(source, maxByteLength);
+  const bytes = original.copyBytes();
+  const inspection = inspectEditionCore(original);
+  if (inspection.version !== "6.0.0") throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected Core 6.0.0.");
+  const { ppq } = inspection;
+  const ticksPerBar = 4 * ppq;
+  const endTick = startTick + 4 * ticksPerBar;
+  const root = row(parseJson(bytes));
+  const timeline = row(root.timeline);
+  const origin = timeline.barOrigin === undefined ? 0 : timeline.barOrigin;
+  if (!tick(origin) || !tick(endTick) || startTick < origin || (startTick - origin) % ticksPerBar !== 0 ||
+      (timeline.duration !== undefined && (!tick(timeline.duration) || endTick > timeline.duration))) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected four complete bars within the Score timeline.");
+  }
+  const meters = timeline.meterChanges as unknown[];
+  if (meters.length !== 1 || row(meters[0]).at !== 0 ||
+      row(meters[0]).numerator !== 4 || row(meters[0]).denominator !== 4) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The first Harmony Generator requires fixed 4/4.");
+  }
+  for (const value of protectedRanges) {
+    if (!value || !tick(value.startTick) || !tick(value.endTick) || value.endTick <= value.startTick ||
+        Object.keys(value).length !== 2) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid protected Source Tick range.");
+    }
+    if (value.startTick < endTick && startTick < value.endTick) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range intersects protected material.");
+    }
+  }
+  validateKeyContext(root, timeline, scalePitch(key, 1), startTick, endTick);
+  const ids = new Set<string>();
+  for (const value of row(root.harmony).chords as unknown[]) {
+    const chord = row(value);
+    if (typeof chord.id !== "string" || !idPattern.test(chord.id) || ids.has(chord.id) ||
+        !tick(chord.start) || !tick(chord.duration) || chord.duration === 0 ||
+        chord.duration > Number.MAX_SAFE_INTEGER - chord.start) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid or duplicate Chord placement.");
+    }
+    ids.add(chord.id);
+    if (chord.start < endTick && startTick < chord.start + chord.duration) {
+      throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range already contains Harmony Chords.");
+    }
+  }
+  const context = Object.freeze({ baseIdentity: await original.identify(), key, ppq, startTick, ticksPerBar });
+  return { id, original, bytes, root, context, ids };
+}
+
+function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result: HarmonyProviderResult): HarmonyCandidate {
+  if (!result || typeof result.engineId !== "string" || !idPattern.test(result.engineId) ||
+      typeof result.engineVersion !== "string" || !idPattern.test(result.engineVersion) ||
+      !Array.isArray(result.degrees) || result.degrees.length !== 4) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Harmony provider result.");
+  }
+  const degrees = [...result.degrees];
+  if (!degrees.every(degree => Number.isInteger(degree) && degree >= 1 && degree <= 7)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected four numbered diatonic degrees.");
+  }
+  const { context } = prepared;
+  const chords = degrees.map((degree, bar) => {
+    const id = `${prepared.id}.chord.${bar + 1}`;
+    if (prepared.ids.has(id)) throw new SdkError("SDK.INVALID_ARGUMENT", "A generated Chord ID already exists.");
+    const root = scalePitch(context.key, degree);
+    const minor = degree === 2 || degree === 3 || degree === 6;
+    const diminished = degree === 7;
+    return Object.freeze({ id, start: context.startTick + bar * context.ticksPerBar, duration: context.ticksPerBar,
+      label: spelling(root) + (diminished ? "dim" : minor ? "m" : ""), root,
+      intervals: Object.freeze([0, minor || diminished ? 3 : 4, diminished ? 6 : 7]) });
+  });
+  return Object.freeze({ requestId: prepared.id, context,
+    provider: Object.freeze({ engineId: result.engineId, engineVersion: result.engineVersion, degrees: Object.freeze(degrees) }),
+    chords: Object.freeze(chords) });
+}
+
+/** Propose four Chords from a standalone Core using the offline recipe or an injected provider. */
+export async function generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number,
+  provider?: HarmonyProvider): Promise<HarmonyCandidate> {
+  const prepared = await readContext(source, request, maxByteLength);
+  const result = provider ? await provider(prepared.context) :
+    { engineId: "org.ostf.harmony.diatonic", engineVersion: "1", degrees: [1, 4, 5, 1] };
+  return candidateFrom(prepared, result);
+}
+
+/** Revalidate a candidate against the exact authorized Core and return a new Score for review. */
+export async function materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationRequest,
+  candidate: HarmonyCandidate, maxByteLength: number) {
+  const prepared = await readContext(source, request, maxByteLength);
+  const identity = prepared.context.baseIdentity;
+  const base = candidate?.context?.baseIdentity;
+  if (!base || base.sha256 !== identity.sha256 || base.byteLength !== identity.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Harmony generation.");
+  }
+  const expected = candidateFrom(prepared, candidate.provider);
+  const context = candidate.context;
+  if (candidate.requestId !== expected.requestId || context.key !== expected.context.key ||
+      context.startTick !== expected.context.startTick || context.ppq !== expected.context.ppq ||
+      context.ticksPerBar !== expected.context.ticksPerBar ||
+      !Array.isArray(candidate.chords) || candidate.chords.length !== expected.chords.length ||
+      expected.chords.some((chord, i) => {
+        const actual = candidate.chords[i];
+        return !actual || Object.keys(actual).length !== 6 || actual.id !== chord.id ||
+          actual.start !== chord.start || actual.duration !== chord.duration || actual.label !== chord.label ||
+          !actual.root || Object.keys(actual.root).length !== 2 || actual.root.step !== chord.root.step ||
+          actual.root.alter !== chord.root.alter || !Array.isArray(actual.intervals) ||
+          actual.intervals.length !== 3 || chord.intervals.some((value, index) => actual.intervals[index] !== value);
+      })) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Harmony candidate differs from the requested Score change.");
+  }
+  if (["generation", "extensions"].some(field => Object.hasOwn(prepared.root, field))) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Harmony changes require review of the existing Score dependencies.");
+  }
+  const output = appendValidatedArrayMembers(prepared.bytes, ["harmony", "chords"], expected.chords, maxByteLength);
+  return Object.freeze({ original: prepared.original, output, inspection: inspectEditionCore(output), candidate: expected });
+}

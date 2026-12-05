@@ -46,6 +46,8 @@ def describe_capabilities() -> bytes:
           "org.ostf.sdk.project-song-metadata-to-lite.v1", "Score-only OSTFP with Core 5.4.0 to Lite 1.0.0. Requires a matching dispensable wrapper ID and title, explicit Song metadata omissions and artifact URIs. Assets, bindings, companions and project metadata prevent export."),
         claim("lite-note-window", "lite", "read", "OSTF-Lite", ["1.0.0"],
           "org.ostf.sdk.lite-note-window.v1", "Standalone Lite melody notes intersecting a half-open song-tick interval at 960 PPQ. Caller supplies byte and event limits."),
+        claim("offline-harmony", "generative", "generate", "OSTF", ["6.0.0"],
+              "org.ostf.sdk.offline-harmony.v1", "Four one-bar diatonic Chords from an empty source range in fixed 4/4 and a specified major key. Returns a detached Core candidate."),
         claim("expression-source", "expression", "read", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],
               "org.ostf.sdk.source-lane.v1", "One inline basic 1.0.0 dimension on the Score clock. Step or linear curves, with a caller-supplied point budget."),
         claim("expression-velocity", "expression", "render", "OSTF-Musical-Expression", ["1.0.0","1.1.0"],

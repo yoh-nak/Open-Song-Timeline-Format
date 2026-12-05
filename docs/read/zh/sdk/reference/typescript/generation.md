@@ -34,10 +34,17 @@
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationInput](#draftgenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
 | [GenerationProjectArtifactInspection](#generationprojectartifactinspection) | 检查生成交换引用的项目资料。 | 检查传入资料，以便与候选或请求中的引用比对。 |
 | [GenerationProviderJob](#generationproviderjob) | 从客户端或生成服务跟踪任务。 | 处理状态和回复时保持请求与任务的对应关系。 |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
+| [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
+| [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取请求的大调与小节位置 | 接收只读调性、PPQ、范围和原始字节标识。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定大调、开始位置和保护范围 | 用明确大调和 Source Tick 请求四小节。 |
+| [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
+| [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [inspectCandidateGenerationInput](#inspectcandidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
 | [inspectDraftCandidateRenderDependencies](#inspectdraftcandidaterenderdependencies) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
@@ -53,6 +60,7 @@
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | 把当前制作状态中的音乐数据交给 AI。 | 取得基于乐谱、有效演奏表情和 DSP 等的快照。若传输整个项目，请使用完整项目清单。 |
 | [readDraftAdoption](#readdraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
 | [readGenerationProviderSubmission](#readgenerationprovidersubmission) | 恢复提供方已接受生成请求后丢失的回复。 | 读取与已认证请求者及原始 Submit 字节完全匹配的已保存任务，以恢复回复而无须创建新任务。 |
@@ -547,6 +555,28 @@ DraftGenerationInput
 
 [声明](../../../../../../sdk/typescript/src/native-generation.ts#L11)
 
+## generateHarmony
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generateharmony) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generateharmony) · [ES](../../../../es/sdk/reference/typescript/generation.md#generateharmony)
+
+**使用场景**　离线为四个空小节提出和弦进行。
+
+**可以获得什么**　在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+从独立 Core 出发，用内置配方或注入的 Provider 提出四个和弦。
+
+~~~typescript
+generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLength: number, provider?: HarmonyProvider): Promise<HarmonyCandidate>
+~~~
+
+**调用方式** `await generateHarmony(source, request, maxByteLength, provider)`
+
+**返回值** `Promise<HarmonyCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L197) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L9)
+
 ## GenerationCandidateDiagnostic
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generationcandidatediagnostic) · [ES](../../../../es/sdk/reference/typescript/generation.md#generationcandidatediagnostic)
@@ -662,6 +692,155 @@ GenerationSubmissionLedger
 **使用的** [restoreGenerationProviderCheckpoint](generation.md#restoregenerationprovidercheckpoint) · [saveGenerationProviderCheckpoint](generation.md#savegenerationprovidercheckpoint)
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1085) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts)
+
+## HarmonyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonycandidate)
+
+**使用场景**　修改乐曲前审核和弦。
+
+**可以获得什么**　获得与明确基础乐曲和请求对应的候选和弦。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+HarmonyCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `requestId: string` | — |
+| `context: HarmonyGenerationContext` | — |
+| `provider: HarmonyProviderResult` | — |
+| `chords: readonly HarmonyGeneratedChord[]` | — |
+
+**使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+
+## HarmonyGeneratedChord
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygeneratedchord) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygeneratedchord)
+
+**使用场景**　显示和弦名称与保存位置。
+
+**可以获得什么**　读取 Core 格式的 ID、开始位置、时长、根音和音程。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+HarmonyGeneratedChord
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `start: number` | — |
+| `duration: number` | — |
+| `label: string` | — |
+| `root: Pitch` | — |
+| `intervals: readonly number[]` | — |
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+
+## HarmonyGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext)
+
+**使用场景**　在 Provider 中读取请求的大调与小节位置。
+
+**可以获得什么**　接收只读调性、PPQ、范围和原始字节标识。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+HarmonyGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `key: string` | — |
+| `ppq: number` | — |
+| `startTick: number` | — |
+| `ticksPerBar: number` | — |
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L18)
+
+## HarmonyGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationrequest)
+
+**使用场景**　指定大调、开始位置和保护范围。
+
+**可以获得什么**　用明确大调和 Source Tick 请求四小节。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+HarmonyGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `startTick: number` | — |
+| `key: string` | 明确拼写的大调主音，例如 C、F# 或 Db。 |
+| `protectedRanges?: readonly Range[]` | — |
+
+**使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate)
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L10)
+
+## HarmonyProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonyprovider) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonyprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyprovider)
+
+**使用场景**　在同一生成流程使用规则引擎或外部 Provider。
+
+**可以获得什么**　可替换从通用输入返回四个级数的函数。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~typescript
+type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderResult | Promise<HarmonyProviderResult>
+~~~
+
+**使用的** [generateHarmony](generation.md#generateharmony)
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L33) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+## HarmonyProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#harmonyproviderresult) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonyproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonyproviderresult)
+
+**使用场景**　标识引擎和候选和弦级数。
+
+**可以获得什么**　传入引擎 ID、版本和按小节排列的四个级数。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation)
+
+~~~typescript
+HarmonyProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `degrees: readonly number[]` | 按小节排列的四个调内三和弦级数。 |
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L26)
 
 ## initializeDraftAdoption
 
@@ -990,6 +1169,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeHarmonyCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializeharmonycandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializeharmonycandidate)
+
+**使用场景**　对照基础乐曲核验候选，创建供审核的 Core。
+
+**可以获得什么**　验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+对照经授权的原始 Core 核验候选，返回供审核的 Core。
+
+~~~typescript
+materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationRequest, candidate: HarmonyCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>
+~~~
+
+**调用方式** `await materializeHarmonyCandidate(source, request, candidate, maxByteLength)`
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
+
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L206) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/offline-harmony.mjs#L10)
 
 ## projectOstfpMusicalSnapshot
 

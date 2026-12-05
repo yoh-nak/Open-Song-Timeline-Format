@@ -8,6 +8,8 @@ export { sampleExpressionSourceLane, interpretExpressionVelocity, type Expressio
 export { recordPackagedEqualityObservation, type EqualityObserver } from "./implementation-profile.js";
 export { renderPortableDspSerial, type SerialDspInvocation } from "./dsp-render.js";
 export { projectOstfpMusicalSnapshot } from "./musical-snapshot.js";
+export { generateHarmony, materializeHarmonyCandidate, type HarmonyCandidate, type HarmonyGeneratedChord,
+  type HarmonyGenerationContext, type HarmonyGenerationRequest, type HarmonyProvider, type HarmonyProviderResult } from "./music-generation.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

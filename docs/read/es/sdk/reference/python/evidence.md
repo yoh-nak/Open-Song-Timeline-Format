@@ -251,7 +251,7 @@ PcmComparisonUnavailableError
 | `__init__(self, message, verified_evidence, field, subject, reference)` | — |
 | `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1002) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1004) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recompute_implementation_observation_equality
 

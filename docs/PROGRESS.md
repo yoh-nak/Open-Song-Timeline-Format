@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 4小節の和声をオフラインで生成する
+
+developのecc97555から、TypeScript／JavaScriptとPythonで、OSTF Core 6.0.0の指定範囲に4小節のコード候補を生成して照合するAPIを追加した。内蔵エンジンはCメジャーでC・F・G・Cを出し、差し替えたProviderは別のPPQでD♭・B♭m・Cdim・A♭の案を返す。両SDKで、元バイトを保持し、harmony.chordsだけを追加したCoreを生成して、新しいOSTFPから読み直した。保護区間、既存コードとの重なり、候補の改変、古い元バイト、ID衝突、未対応条件の拒否を照合した。WindowsでJavaScript全98件、Python全85件と両方の実行例が通過。4言語のAPI索引とOverviewを更新した。 [図解と実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+両SDKが生成したCoreは完全バイトで一致し、SHA-256は `3dfb958ce664c7832a447626b9031731dcd5ea5f24fa4c00164f366700786b68`。Validatorも診断0件で開いた。直前のecc97555はWindows・macOS配布とUbuntu単体が通過し、Ubuntu配布は既存の翻訳検証で停止した。次は独立Portable DSPのPythonクライアントでPCM16 WAVを加工し、入出力とエラー時の原状保持を検証する。その後、既存OSTFPとその付随文書の参照を使って和声候補の適用を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47451248208)
+
 ## Pythonから使う独立コンプレッサー
 
 developのaa68a121から、インストール済みPortable DSPのCライブラリを標準ライブラリのctypesで呼ぶPython例を追加した。Windowsの5件で、左右共通ゲインとリリース、無効な設定・バッファ、数値異常での原状保持、使用後の解放、コンプレッサーを持たない旧ABI 1のDLLを確認した。実行例と4言語ガイドも確認した。 [Pythonガイド](read/ja/sdk/portable-dsp/README.md#python-compressor)

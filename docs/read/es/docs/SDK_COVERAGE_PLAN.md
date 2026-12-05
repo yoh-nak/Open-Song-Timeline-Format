@@ -47,6 +47,8 @@ Limita picos de muestra en todos los canales con anticipación positiva acotada.
 
 Procesa un compresor enlazado con su propia entrada como detector. [Portable DSP](../../../guides/es/audio.md#linked-compressor)
 
+La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. El transporte de IA real y la adopción dentro de un OSTFP existente se tratarán por separado. [API y ejemplos de armonía fuera de línea](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
 La biblioteca C++ Portable DSP de instalación independiente ofrece un compresor enlazado para búferes Float32. Conserva la envolvente entre bloques y publica la salida tras completar el bloque. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 
 <a id="ostf-tools-project-sync"></a>

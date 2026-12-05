@@ -42,6 +42,16 @@ The host owns trusted durable storage, fresh authorization and preservation of t
 
 On a provider recovery route, derive the requester from the authenticated grant. Pass `authorize` to the provider lookup to check the grant before reading storage and again before returning. The TypeScript/JavaScript callback can be asynchronous, while Python takes a synchronous keyword-only callback. Only a result of true allows the lookup to continue. Revocation or expiry reports `SDK.STALE_ARTIFACT`. The transport must enforce scope and recheck authorization before sending the receipt. [Authenticated recovery example](../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
+## Generate four bars of harmony offline
+
+`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled major key and a byte limit. A request may name up to 128 protected ranges. The fixed 4/4 recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
+
+`materializeHarmonyCandidate` and `materialize_harmony_candidate` recheck the exact input and authorized request, then return a new Score, its original bytes, inspection and verified candidate. The only change is to `harmony.chords`. Protected ranges, existing chords in range, invalid key or meter, duplicate IDs, stale input and unreviewed `generation` or `extensions` prevent materialization. File publication belongs to the caller. The example wraps the new Core with `packageScore` or `package_score` and reopens it.
+
+![Four C-major chords occupy 0 to 15360 Source Tick at PPQ 960.](../docs/images/workshop/offline-harmony.svg)
+
+[JavaScript](../examples/sdk/offline-harmony.mjs) · [Python](../examples/sdk/offline-harmony.py)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.

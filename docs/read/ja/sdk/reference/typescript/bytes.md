@@ -46,7 +46,7 @@ ArtifactIdentity
 
 **この型を使う操作** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [adoptDraftDspFallbackReplacement](generation.md#adoptdraftdspfallbackreplacement) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot)
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L17) · [操作の契約](../../API_REFERENCE.md#identity-value)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L19) · [操作の契約](../../API_REFERENCE.md#identity-value)
 
 ## ByteSequence
 
@@ -78,7 +78,7 @@ ByteSequence
 
 **この型を使う操作** [addCandidateProductionHostExtension](archive.md#addcandidateproductionhostextension) · [addCoreSubtitle](score.md#addcoresubtitle) · [addOstfpScoreSubtitle](archive.md#addostfpscoresubtitle) · [appendCandidateHistorySnapshot](migrate.md#appendcandidatehistorysnapshot) · [appendCandidateHistorySnapshotAndReissueEvidence](archive.md#appendcandidatehistorysnapshotandreissueevidence)
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L36) · [操作の契約](../../API_REFERENCE.md#byte-and-identity-apis)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L38) · [操作の契約](../../API_REFERENCE.md#byte-and-identity-apis)
 
 ## Diagnostic
 
@@ -145,7 +145,7 @@ identifyBytes(source: Uint8Array, maxByteLength: number): Promise<Readonly<Artif
 
 **戻り値** `Promise<Readonly<ArtifactIdentity>>`
 
-[宣言](../../../../../../sdk/typescript/src/index.ts#L114) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
+[宣言](../../../../../../sdk/typescript/src/index.ts#L116) · [操作の契約](../../API_REFERENCE.md#check-a-wav-delivered-with-a-core-file) · [実際の呼び出し](../../../../../../examples/sdk/workshop/check-recording.mjs#L22)
 
 ## SDK_VERSION
 

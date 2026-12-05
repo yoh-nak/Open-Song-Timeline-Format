@@ -50,6 +50,18 @@ La aplicación se encarga del almacenamiento duradero y de confianza, de obtener
 
 En la ruta de recuperación del proveedor, identifica al solicitante a partir de la autorización autenticada. Pasa `authorize` a la consulta del proveedor para comprobar la autorización antes de leer el almacenamiento y antes de devolver el resultado. La función de TypeScript/JavaScript puede ser asíncrona. En Python es síncrona y se pasa por nombre. La consulta continúa solo si devuelve true. Si la autorización caduca o se revoca, se devuelve `SDK.STALE_ARTIFACT`. El transporte debe verificar el ámbito permitido y volver a comprobar la autorización justo antes de enviar la confirmación. [Ejemplo de recuperación autenticada](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
+<a id="generate-four-bars-of-harmony-offline"></a>
+
+## Generar cuatro compases de armonía sin conexión
+
+`generateHarmony` y `generate_harmony` reciben los bytes de Core 6.0.0, un ID de hasta 120 caracteres, un Source Tick al comienzo del compás, una tonalidad mayor y un límite de bytes. Admite hasta 128 rangos protegidos. En 4/4 y do mayor propone C, F, G y C. Un HarmonyProvider opcional recibe el contexto y devuelve cuatro grados diatónicos e identidad del motor.
+
+`materializeHarmonyCandidate` y `materialize_harmony_candidate` comprueban los bytes originales y la petición autorizada. Amplían solo `harmony.chords` y devuelven un Core nuevo para revisión. Bloquean solapamientos con acordes o rangos protegidos, tonalidades y compases incompatibles, IDs repetidos, versiones obsoletas y dependencias sin revisar. La aplicación guarda el resultado. El ejemplo crea y vuelve a abrir un OSTFP.
+
+![Cuatro acordes de do mayor ocupan los Source Tick 0 a 15360 con PPQ 960.](../../../images/workshop/offline-harmony.svg)
+
+[JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
+
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa
 

@@ -358,6 +358,14 @@ from ._expression import interpret_expression_velocity, sample_expression_source
 from ._implementation_profile import record_packaged_equality_observation
 from ._dsp_render import render_portable_dsp_serial
 __all__.append("render_portable_dsp_serial")
+from ._music_generation import (
+    HarmonyCandidate, HarmonyCoreOutput, HarmonyGeneratedChord, HarmonyGenerationContext,
+    HarmonyGenerationRequest, HarmonyProvider, HarmonyProviderResult, generate_harmony, materialize_harmony_candidate,
+)
+__all__.extend((
+    "HarmonyCandidate", "HarmonyCoreOutput", "HarmonyGeneratedChord", "HarmonyGenerationContext",
+    "HarmonyGenerationRequest", "HarmonyProvider", "HarmonyProviderResult", "generate_harmony", "materialize_harmony_candidate",
+))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]

@@ -50,6 +50,18 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 提供元の復帰経路では、認証済みの認可から依頼者を特定します。照会関数に `authorize` を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します `SDK.STALE_ARTIFACT`。通信層は許可された範囲を確認し、応答を送る直前にも認可を確認します。 [認証付き復帰の例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
+<a id="generate-four-bars-of-harmony-offline"></a>
+
+## オフラインで4小節のコード進行を作る
+
+`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示したメジャーキー、バイト上限を渡します。保護範囲は最大128件指定できます。固定4/4で、CメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
+
+`materializeHarmonyCandidate` または `materialize_harmony_candidate` は元バイトと権限のある依頼を照合し、`harmony.chords` を追加した確認用Core、原本、読込結果、照合済み候補を返します。保護範囲、既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、依存関係のレビューが必要な `generation` や `extensions` は拒否します。保存は呼び出し側で行います。例では `packageScore` または `package_score` で新しいOSTFPを作り、開き直します。
+
+![PPQ 960でCメジャーの4コードをSource Tick 0〜15360に配置する。](../../../images/workshop/offline-harmony.svg)
+
+[JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

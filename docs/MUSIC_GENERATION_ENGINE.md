@@ -2,7 +2,9 @@
 
 [![English](images/nav/lang-en.svg)](MUSIC_GENERATION_ENGINE.md) [![日本語](images/nav/lang-ja.svg)](MUSIC_GENERATION_ENGINE.ja.md) [![Español](images/nav/lang-es.svg)](MUSIC_GENERATION_ENGINE.es.md) [![简体中文](images/nav/lang-zh.svg)](MUSIC_GENERATION_ENGINE.zh.md)
 
-**Direction approved.** The scoped first implementation is planned. The first use case is to propose chords for four empty bars without a network connection and use the same candidate review and adoption workflow for external AI.
+**Direction approved.** The initial SDK capability is available on develop. The first use case is to propose chords for four empty bars without a network connection and use the same candidate review and adoption workflow for external AI.
+
+The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. Live AI transport and adoption inside an existing OSTFP are separate follow-up work. [Offline Harmony API and examples](read/en/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## Current contracts and proposed work
 

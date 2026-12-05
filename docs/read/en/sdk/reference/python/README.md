@@ -31,6 +31,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | API | When to use | What you get |
 |---|---|---|
+| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_lyric_window](score.md#read_core_lyric_window) | Display the selected track’s lyrics alongside its notes in a vocal editor. | Find overlapping notes and follow the original IDs to see which notes share a syllable. |
 | [read_core_note_window](score.md#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
@@ -133,6 +134,12 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expand_lite](migrate.md#expand_lite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
+| [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key and bar position in a provider | Receive read-only key, PPQ and range along with the source byte identity. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Specify the key, start and protected ranges | Request four bars using a major key and Source Tick. |
 | [inspect_core](score.md#inspect_core) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [inspect_core_migration_source](score.md#inspect_core_migration_source) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
 | [inspect_draft_core_comp_note_links](tools.md#inspect_draft_core_comp_note_links) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
@@ -146,6 +153,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [LiteCoreConversion](migrate.md#litecoreconversion) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
 | [LiteExpansion](migrate.md#liteexpansion) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [LiteOmittedSongField](migrate.md#liteomittedsongfield) | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
@@ -636,6 +644,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -659,6 +668,13 @@ You can find in the documents and interoperability contracts that the API deals 
 | [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [GenerationSubmitBinding](generation.md#generationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key and bar position in a provider | Receive read-only key, PPQ and range along with the source byte identity. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Specify the key, start and protected ranges | Request four bars using a major key and Source Tick. |
+| [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
+| [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
@@ -678,6 +694,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_generation_submission](generation.md#inspect_generation_submission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [MigratedGenerationContext](migrate.md#migratedgenerationcontext) | Use a migrated song as input to another generation request. | Create a new Context checked against the earlier snapshot. |
 | [MigratedGenerationRequest](migrate.md#migratedgenerationrequest) | Issue a generation request for the migrated Context. | Retain the new Request and its link to the earlier request separately. |
 | [MusicalSnapshotProjection](generation.md#musicalsnapshotprojection) | Send musical state from the current production to an AI system. | Get a snapshot based on the score, active expression and DSP. Use the full-project inventory for a complete project transfer. |
@@ -954,6 +971,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | Keep sidecars that need human review after migration. | Extract the relevant 5.4 members as original bytes before rebinding references. |
 | [FragmentSelector](exchange.md#fragmentselector) | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. |
 | [FullProjectInventory](exchange.md#fullprojectinventory) | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. |
+| [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [GenerationCandidateBinding](generation.md#generationcandidatebinding) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
 | [GenerationCandidateCorrelation](generation.md#generationcandidatecorrelation) | Check that a candidate arrangement belongs to the expected job. | Compare the candidate identity with the original request and job. |
@@ -977,6 +995,13 @@ You can find in the documents and interoperability contracts that the API deals 
 | [GenerationSubmissionDecision](generation.md#generationsubmissiondecision) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | Handle a resubmitted generation request. | Use intake history and its decision to relate the new submission to an earlier one. |
 | [GenerationSubmitBinding](generation.md#generationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
+| [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
+| [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key and bar position in a provider | Receive read-only key, PPQ and range along with the source byte identity. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Specify the key, start and protected ranges | Request four bars using a major key and Source Tick. |
+| [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
+| [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
@@ -1056,6 +1081,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [make_full_project_inventory](exchange.md#make_full_project_inventory) | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. |
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
+| [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [migrate_core_to_native_draft](migrate.md#migrate_core_to_native_draft) | Migrate a standalone 5.4 score to a supported 6.0 draft format. | Identify and retain both migrated Core and original 5.4 materials. |
 | [migrate_core_with_supplied_resources](migrate.md#migrate_core_with_supplied_resources) | Upgrade an older score together with locally supplied recordings | Match every resource by ID and recover the converted score with its original relative URIs and the checked files. |
 | [migrate_draft_core_to_candidate](migrate.md#migrate_draft_core_to_candidate) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
