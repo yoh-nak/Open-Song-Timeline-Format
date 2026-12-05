@@ -73,6 +73,8 @@ The `--clap` command also opens both devices in one project session. The client 
 
 For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.
 
+If both devices match, the example requires the client to select an instance before creating an edit. Discovery leaves both native states and the project revision intact. A read-only client cannot create a proposal through this workflow.
+
 The test also connects clients with different permissions to the same project revision. Two editors can use the same request ID and retrieve only their own results. A client can Undo its own latest eligible edit. Disconnecting one client leaves the other client's catalog, receipts and editing access intact.
 
 Each client can attach to one Project Sync subscription. Replacing or ending that subscription revokes device access and receipt recovery for the old handle. The other client stays subscribed and can continue editing.

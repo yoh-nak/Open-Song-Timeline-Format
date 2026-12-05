@@ -397,18 +397,38 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                                for key, backend in instances.items()], "catalog discovery changed native identity")
         original_states = {key: backend.capture_state() for key, backend in instances.items()}
 
+        def gain_matches(*, caller_scope=None, instance_id=None):
+            matches = []
+            for row in session.list_instances(caller_scope=caller_scope):
+                key = row["instanceId"]
+                if instance_id is not None and key != instance_id:
+                    continue
+                catalog = session.catalog(key, caller_scope=caller_scope)
+                if catalog is None:
+                    continue
+                matches.extend((catalog, item) for item in catalog["parameters"]
+                               if item.get("semantic") == {"id": "gain.linearMultiplier", "source": "adapter"}
+                               and item["unit"] == "percent" and item["access"]["write"])
+            return matches
+
         def make_proposal(instance_id, value, *, caller_scope=None):
-            catalog = session.catalog(instance_id, caller_scope=caller_scope)
-            parameter, = (
-                item for item in catalog["parameters"]
-                if item.get("semantic") == {"id": "gain.linearMultiplier", "source": "adapter"}
-            )
+            matches = gain_matches(caller_scope=caller_scope, instance_id=instance_id)
+            if len(matches) != 1:
+                return None
+            (catalog, parameter), = matches
             require(parameter["description"] == "Linear gain applied to both audio channels."
                     and parameter["unit"] == "percent", "authorized gain metadata did not match the adapter")
             edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
             edit.update(parameterId=parameter["id"], before=parameter["value"], after=value, unit=parameter["unit"])
             return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
                                   input=json.dumps(edit).encode(), stdout=subprocess.PIPE, check=True, timeout=10).stdout
+
+        visible_matches = gain_matches()
+        require({catalog["instanceId"] for catalog, _ in visible_matches} == set(instances)
+                and make_proposal(None, 25) is None
+                and all(backend.capture_state() == original_states[key] for key, backend in instances.items())
+                and all(session.catalog(key)["projectRevision"] == 1 for key in instances),
+                "ambiguous gain discovery selected a device or changed the project")
 
         old_second = make_proposal("device-b", 25)
         for key in (row["instanceId"] for row in discovered):
@@ -443,6 +463,9 @@ def check_multi_plugin_session(vst_paths, clap_paths):
         editor = session.open_client(lambda key: key == "device-a", lambda _key, _access, _parameter: True)
         mixer = session.open_client(lambda _key: True, lambda _key, _access, _parameter: True)
         reader = session.open_client(lambda _key: True, lambda _key, access, _parameter: access == "read")
+        require(make_proposal(None, 25, caller_scope=reader) is None
+                and make_proposal("device-b", 25, caller_scope=editor) is None,
+                "semantic discovery produced a proposal for an unauthorized target")
         require([row["instanceId"] for row in session.list_instances(caller_scope=editor)] == ["device-a"]
                 and session.list_instances(caller_scope=mixer) == discovered, "clients did not get distinct directories")
         require(session.catalog("device-b", caller_scope=editor) is None

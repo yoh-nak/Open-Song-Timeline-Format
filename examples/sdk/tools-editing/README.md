@@ -68,6 +68,8 @@ With the same `--clap` command, one project session opens both fixtures. The cli
 
 For the test fixtures, each adapter explicitly describes its linear gain with `semantic.id: gain.linearMultiplier`, `source: adapter` and `unit: percent`. The client finds the control from the authorized catalog using this metadata, then uses the returned parameter ID in the proposal. The adapters supply their own native conversions. This meaning is declared for the fixtures and can be omitted for an unknown control.
 
+If both devices match, the example requires the client to select an instance before creating an edit. Discovery leaves both native states and the project revision intact. A read-only client cannot create a proposal through this workflow.
+
 The same test opens an editor, a mixer and a read-only client. They share one project revision. The editor sees only one device, and the mixer sees both. Both editors can use the same request ID on the same VST3 instance and recover only their own confirmed result. A client can Undo its own latest eligible edit. Disconnecting the restricted editor revokes discovery, catalog, proposal, receipt and Undo access for that handle. The mixer can still read and edit both devices.
 
 The reference also attaches each client to one Project Sync subscription. After the host changes a VST3 editor to a title-only subscription, its former handle can no longer list devices, edit, recover a receipt or Undo. A fresh attachment cannot recover the retired handle's receipt. The other client remains subscribed, sees committed gains and can edit the CLAP device. The example publishes committed revisions through Project Sync on the host control path.

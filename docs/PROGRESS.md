@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 意味IDが同じ複数デバイスから操作先を選ぶ
+
+developの670dafc6から、VST3とCLAPの両方で同じ意味IDのゲインが見つかると、対象を指定するまで参照クライアントが編集案を作らないことを確認した。両デバイスの状態バイト列とプロジェクト改訂1を保持。読取専用と、対象デバイスへの権限がない接続からも提案は作らなかった。対象指定後の実機編集、Undo、OSTFP、SQLite、Project Syncの既存試験が通過した。次は対象選択後にカタログ改訂が変わった場合の再照会と拒否を検証する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## VST3とCLAPのゲインを意味IDで見つける
 
 developの9eb0cbe8から、両形式の参照ホストが試験用の線形ゲインを説明・意味ID・来歴付きで公開する。クライアントは許可済みカタログで意味と単位を照合し、その項目IDで提案する。WindowsのVST3 ID 17、CLAP ID 0で同じ要求、25%の音声、読み戻しとUndoを確認した。JavaScript・Pythonのカタログ判定、OSTFP保存・復元、SQLiteとProject Syncの既存試験も通過。共通語彙、外部接続、独立DAW、AUとAAXは未検証。次は同じ意味IDの候補が複数あるときに、対象を選ぶまで書き込まないことを検証する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
