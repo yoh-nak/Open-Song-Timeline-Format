@@ -139,6 +139,8 @@ El cliente Node.js lee el catálogo de AUv3 con el SDK de TypeScript y devuelve 
 
 La misma prueba abre dos instancias con IDs de producto, direcciones y valores iniciales idénticos. Se rechaza aplicar la propuesta de la primera instancia a la segunda, que conserva sus valores y carece del recibo y la operación de deshacer de la primera.
 
+La prueba AUv3 procesa una entrada mono Float32 fija a 48 kHz en cada instancia. La vista previa conserva ambas salidas al 75 %. La aplicación cambia la salida seleccionada al 25 % y Deshacer restaura el 75 %. La otra salida se mantiene al 75 %.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

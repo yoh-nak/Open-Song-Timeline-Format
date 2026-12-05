@@ -12,6 +12,7 @@ from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSessi
 
 LEAD = "9007199254740993"
 OTHER = "1"
+SOURCE_PCM = (0.5, -0.25, 0.125, -0.5)
 
 
 class AudioUnitParameterTree:
@@ -45,6 +46,11 @@ class AudioUnitParameterTree:
             return {"status": "unsupported"}
         return self._send("set", f"{parameter_id} {before:.17g} {after:.17g}")
 
+    def render(self):
+        reply = self._send("render")
+        assert reply["status"] == "rendered", reply
+        return reply["samples"]
+
 
 def check(probe):
     with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
@@ -54,7 +60,7 @@ def check(probe):
             session = ReferencePluginSession("tree-test", instances, lambda _: True, lambda *_: True)
             client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
             try:
-                exercise(client)
+                exercise(client, lambda instance_id: instances[instance_id].render())
             finally:
                 client.close()
             process.stdin.write("quit\n")
@@ -65,14 +71,22 @@ def check(probe):
                 process.kill()
                 process.wait()
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
+    print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
+          f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
 
 
-def exercise(client):
+def exercise(client, render):
     def read_catalog(instance_id="mix"):
         catalog = client.read_catalog(instance_id)
         assert parse_draft_tool_parameter_catalog(json.dumps(catalog).encode()) == catalog
         values = {entry["id"]: entry["value"] for entry in catalog["parameters"]}
         return catalog, values
+
+    baseline_pcm = [sample * 0.75 for sample in SOURCE_PCM]
+
+    def check_audio(mix_pcm):
+        assert render("mix") == mix_pcm
+        assert render("copy") == baseline_pcm
 
     assert client.list_instances() == [{"instanceId": key, "plugin": {
         "format": "au", "pluginId": AudioUnitParameterTree.plugin_id,
@@ -80,6 +94,7 @@ def exercise(client):
     catalog, values = read_catalog()
     assert values == {LEAD: 75, OTHER: 50}
     assert read_catalog("copy")[1] == values
+    check_audio(baseline_pcm)
     assert all(row["access"] == {"read": True, "write": True, "automate": False, "modulate": False}
                for row in catalog["parameters"])
     lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
@@ -92,6 +107,7 @@ def exercise(client):
     assert client.apply_change("copy", request, request_id="wrong-device") == {"status": "wrong-target"}
     assert client.preview_change("mix", request) == {"status": "checked"}
     assert read_catalog()[1] == values
+    check_audio(baseline_pcm)
     receipt = {"status": "applied", "revision": 2, "value": 25}
     assert client.apply_change("mix", request, request_id="lead-gain") == receipt
     assert client.read_change_receipt("mix", "lead-gain") == receipt
@@ -99,11 +115,13 @@ def exercise(client):
     assert read_catalog()[1] == {LEAD: 25, OTHER: 50}
     assert read_catalog("copy")[1] == values
     assert client.undo_change("copy", request_id="wrong-undo", expected_revision=2) == {"status": "no-undo"}
+    check_audio([sample * 0.25 for sample in SOURCE_PCM])
     assert client.undo_change("mix", request_id="undo-lead-gain", expected_revision=2) == {
         "status": "applied", "revision": 3, "value": 75,
     }
     assert read_catalog()[1] == values
     assert read_catalog("copy")[1] == values
+    check_audio(baseline_pcm)
 
 
 if __name__ == "__main__":

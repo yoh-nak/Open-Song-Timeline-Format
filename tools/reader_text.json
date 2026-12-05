@@ -9526,5 +9526,11 @@
     "ja": "同じ試験では、製品ID、アドレス、初期値が一致するインスタンスを2個開きます。最初のインスタンス宛ての提案をもう片方へ適用すると拒否されます。もう片方の値は変わらず、最初のインスタンスの確定結果やUndoも現れません。",
     "es": "La misma prueba abre dos instancias con IDs de producto, direcciones y valores iniciales idénticos. Se rechaza aplicar la propuesta de la primera instancia a la segunda, que conserva sus valores y carece del recibo y la operación de deshacer de la primera.",
     "zh": "同一测试打开两个产品 ID、参数地址和初始值均相同的实例。将第一个实例的提案应用于第二个实例时会被拒绝。第二个实例的值保持不变，其操作结果和撤销记录也与第一个实例隔离。"
+  },
+  "The AUv3 fixture renders a fixed 48 kHz mono Float32 input through each instance. Preview leaves both outputs at 75% gain. Apply changes the selected output to 25%, and Undo restores 75%. The other instance's output stays at 75%.": {
+    "en": "The AUv3 fixture renders a fixed 48 kHz mono Float32 input through each instance. Preview leaves both outputs at 75% gain. Apply changes the selected output to 25%, and Undo restores 75%. The other instance's output stays at 75%.",
+    "ja": "AUv3の試験では、48 kHz・モノラルFloat32の固定入力を2つのインスタンスに通します。プレビュー中はいずれの出力もゲイン75%です。確定で対象の出力が25%になり、Undoで75%に戻ります。もう片方の出力は75%のままです。",
+    "es": "La prueba AUv3 procesa una entrada mono Float32 fija a 48 kHz en cada instancia. La vista previa conserva ambas salidas al 75 %. La aplicación cambia la salida seleccionada al 25 % y Deshacer restaura el 75 %. La otra salida se mantiene al 75 %.",
+    "zh": "AUv3 测试将固定的 48 kHz 单声道 Float32 输入分别送入两个实例。预览时两个输出增益均为 75%。应用后目标输出降至 25%，撤销后恢复到 75%。另一个实例的输出始终保持在 75%。"
   }
 }

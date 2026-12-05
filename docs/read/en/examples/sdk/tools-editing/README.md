@@ -135,6 +135,8 @@ The Node.js client reads the AUv3 catalog with the TypeScript SDK and returns an
 
 The same probe opens two instances with matching product IDs, parameter addresses and starting values. Applying the first instance's proposal to the second is rejected. The second instance retains its values and has neither the first instance's receipt nor its Undo.
 
+The AUv3 fixture renders a fixed 48 kHz mono Float32 input through each instance. Preview leaves both outputs at 75% gain. Apply changes the selected output to 25%, and Undo restores 75%. The other instance's output stays at 75%.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

@@ -1,9 +1,14 @@
-// Register and host a parameter-only AUv3 fixture inside one macOS process.
+// Register and host a mono gain AUv3 fixture without an audio device.
 #import <AudioToolbox/AudioToolbox.h>
+#import <AVFoundation/AVFoundation.h>
 #import <Foundation/Foundation.h>
 
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <iostream>
+#include <map>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -11,6 +16,7 @@
 namespace {
 constexpr AUParameterAddress lead_address = 0x0020000000000001ULL;
 constexpr AUParameterAddress other_address = 1;
+constexpr std::array<float, 4> signal{0.5F, -0.25F, 0.125F, -0.5F};
 const AudioComponentDescription component{
     kAudioUnitType_Effect, 0x6f736770, 0x4f535446, 0, 0, // osgp, OSTF
 };
@@ -28,6 +34,9 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
 
 @implementation OSTFParameterFixture {
     AUParameterTree* _fixtureTree;
+    AUAudioUnitBusArray* _inputs;
+    AUAudioUnitBusArray* _outputs;
+    AUInternalRenderBlock _process;
 }
 
 - (instancetype)initWithComponentDescription:(AudioComponentDescription)description
@@ -35,6 +44,15 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
                                         error:(NSError**)error {
     self = [super initWithComponentDescription:description options:options error:error];
     if (self) {
+        AVAudioFormat* format = [[AVAudioFormat alloc] initWithCommonFormat:AVAudioPCMFormatFloat32
+            sampleRate:48000 channels:1 interleaved:NO];
+        AUAudioUnitBus* input = [[AUAudioUnitBus alloc] initWithFormat:format error:error];
+        if (!input) return nil;
+        AUAudioUnitBus* output = [[AUAudioUnitBus alloc] initWithFormat:format error:error];
+        if (!output) return nil;
+        _inputs = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeInput busses:@[input]];
+        _outputs = [[AUAudioUnitBusArray alloc] initWithAudioUnit:self busType:AUAudioUnitBusTypeOutput busses:@[output]];
+
         AUParameter* lead = gain_parameter(@"lead", @"Lead gain", lead_address);
         AUParameter* other = gain_parameter(@"other", @"Other gain", other_address);
         AUParameterGroup* group = [AUParameterTree createGroupWithIdentifier:@"mix" name:@"Mix"
@@ -42,6 +60,25 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
         _fixtureTree = [AUParameterTree createTreeWithChildren:@[group]];
         lead.value = 75;
         other.value = 50;
+        const auto gain = std::make_shared<std::atomic<float>>(0.75F);
+        _fixtureTree.implementorValueObserver = ^(AUParameter* parameter, AUValue value) {
+            if (parameter.address == lead_address) gain->store(value / 100.0F, std::memory_order_relaxed);
+        };
+        _process = ^AUAudioUnitStatus(AudioUnitRenderActionFlags* flags, const AudioTimeStamp* time,
+            AUAudioFrameCount frames, NSInteger bus, AudioBufferList* buffers,
+            const AURenderEvent* events, AURenderPullInputBlock pull) {
+            if (bus != 0 || events || !pull || buffers->mNumberBuffers != 1) return kAudio_ParamError;
+            const auto status = pull(flags, time, frames, 0, buffers);
+            if (status != noErr) return status;
+            AudioBuffer& buffer = buffers->mBuffers[0];
+            if (!buffer.mData || buffer.mNumberChannels != 1 || buffer.mDataByteSize < frames * sizeof(float)) {
+                return kAudio_ParamError;
+            }
+            const float multiplier = gain->load(std::memory_order_relaxed);
+            auto* samples = static_cast<float*>(buffer.mData);
+            for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] *= multiplier;
+            return noErr;
+        };
     }
     return self;
 }
@@ -49,6 +86,9 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
 - (AUParameterTree*)parameterTree {
     return _fixtureTree;
 }
+- (AUAudioUnitBusArray*)inputBusses { return _inputs; }
+- (AUAudioUnitBusArray*)outputBusses { return _outputs; }
+- (AUInternalRenderBlock)internalRenderBlock { return _process; }
 @end
 
 namespace {
@@ -97,6 +137,33 @@ void set(AUParameterTree* tree, std::istringstream& input) {
         publish(@{@"status": @"applied", @"value": @(parameter.value)});
     }
 }
+
+struct OfflineRender {
+    AURenderBlock render;
+    Float64 sample_time = 0;
+
+    void publish_samples() {
+        std::array<float, signal.size()> output{};
+        AudioBufferList buffers{1, {{1, sizeof(output), output.data()}}};
+        AudioTimeStamp time{};
+        time.mSampleTime = sample_time;
+        time.mFlags = kAudioTimeStampSampleTimeValid;
+        AudioUnitRenderActionFlags flags = 0;
+        const auto status = render(&flags, &time, static_cast<AUAudioFrameCount>(output.size()), 0, &buffers,
+            ^AUAudioUnitStatus(AudioUnitRenderActionFlags*, const AudioTimeStamp*, AUAudioFrameCount frames,
+                               NSInteger bus, AudioBufferList* input) {
+                if (bus != 0 || frames != signal.size() || input->mNumberBuffers != 1) return kAudio_ParamError;
+                AudioBuffer& buffer = input->mBuffers[0];
+                if (!buffer.mData || buffer.mDataByteSize < sizeof(signal)) return kAudio_ParamError;
+                auto* samples = static_cast<float*>(buffer.mData);
+                for (AUAudioFrameCount index = 0; index < frames; ++index) samples[index] = signal[index];
+                return noErr;
+            });
+        if (status != noErr) throw std::runtime_error("AUv3 offline render returned " + std::to_string(status));
+        sample_time += output.size();
+        publish(@{@"status": @"rendered", @"samples": @[@(output[0]), @(output[1]), @(output[2]), @(output[3])]});
+    }
+};
 }
 
 int main() {
@@ -105,6 +172,7 @@ int main() {
             [AUAudioUnit registerSubclass:[OSTFParameterFixture class] asComponentDescription:component
                 name:@"OSTF: Parameter Tree Fixture" version:1];
             NSMutableDictionary<NSString*, AUAudioUnit*>* units = [NSMutableDictionary dictionary];
+            std::map<std::string, OfflineRender> renders;
             for (NSString* key in @[@"mix", @"copy"]) {
                 NSError* error = nil;
                 AUAudioUnit* unit = [[AUAudioUnit alloc] initWithComponentDescription:component
@@ -113,7 +181,11 @@ int main() {
                     const char* detail = error.localizedDescription.UTF8String;
                     throw std::runtime_error(detail ? detail : "fixture parameter tree is incomplete");
                 }
+                if (![unit allocateRenderResourcesAndReturnError:&error]) {
+                    throw std::runtime_error(error.localizedDescription.UTF8String);
+                }
                 units[key] = unit;
+                renders.emplace(key.UTF8String, OfflineRender{unit.renderBlock});
             }
             if (units[@"mix"].parameterTree == units[@"copy"].parameterTree) {
                 throw std::runtime_error("fixture instances share the same parameter tree");
@@ -131,9 +203,11 @@ int main() {
                     if (!tree) throw std::runtime_error("unknown AUv3 fixture instance");
                     if (operation == "list") list(tree);
                     else if (operation == "set") set(tree, input);
+                    else if (operation == "render") renders.at(key).publish_samples();
                     else throw std::runtime_error("unknown parameter tree probe operation");
                 }
             }
+            for (AUAudioUnit* unit in units.allValues) [unit deallocateRenderResources];
         } catch (const std::exception& error) {
             std::cerr << error.what() << '\n';
             return 1;

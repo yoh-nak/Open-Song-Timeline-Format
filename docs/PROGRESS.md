@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の編集とUndoをオフライン音声で照合する
+
+developのd7f958c1から、同一プロセスのAUv3試験用ユニットに48 kHz・モノラルFloat32の固定入力を通す。TypeScript SDKの提案を確定すると対象の出力が75%から25%になり、Undoで75%に戻ることを検証する。もう片方は全工程で75%の出力を維持する。Windowsの模擬試験は通過。macOSの実測はCIで確認する。 [AppleのレンダーAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/renderblock)
+
 ## 同一のAUv3を2個開いたときの編集先を検証する
 
 developの21b28f90をmacOSのジョブ145800942206で検証した。同じプロセスで開いた2つのAUv3は同じ製品ID・パラメーターIDと初期値を持つ。誤ったインスタンスへのApplyを拒否し、片方の確定結果やUndoがもう片方に現れず、値も変わらなかった。Windowsの模擬試験と従来のAudioToolboxミキサー試験も通過。次は参照AUv3にオフライン音声を通し、確定とUndoが実際の出力に反映されるか照合する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560670324/job/145800942206)
