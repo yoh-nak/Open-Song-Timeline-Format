@@ -4,7 +4,7 @@
 
 ## OSTFPのAU状態素材を両SDKで差し替える
 
-developの0fe73d14から、既存のプラグイン状態置換APIで `au` を受け付けるようにした。Windowsの模擬素材試験では同一製品2個のうち1個だけを更新し、TypeScriptとPythonがバイト単位で同じOSTFPを返すこと、もう片方の状態素材と他のメンバーを保持すること、古いZIP識別子と異なる製品IDを拒否することを確認した。macOSでは実際のAUv3状態素材を置換し、別プロセスでのPCMを照合する。 [API契約](../sdk/API_REFERENCE.md#replace-saved-plug-in-state)
+developの3963e438で既存の状態置換APIが `au` に対応した。macOSのジョブ145805911324では、同一製品2個のうち1個だけを更新し、TypeScriptとPythonがバイト単位で同じOSTFPを返した。別プロセスで対象の2パラメーターとPCMを復元でき、もう片方の状態素材、スコアとWAVを保持した。古いZIP識別子と異なる製品IDの拒否、同じ状態の再指定でZIPを保持するケースも通過。Windowsのパッケージ試験、VST3置換とCLAP保持の模擬試験、API索引の再生成と照合も通過した。次はSQLite保存とホストのUndoを実際のAUv3に接続する。 [API契約](../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562233292/job/145805911324)
 
 ## AUv3固有のドキュメント状態を別プロセスで復元する
 
