@@ -408,6 +408,8 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 単音やボイスプールに `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` を渡すと、発音中の指定ノートだけがそのフレームで振幅0.25に変わります。イベント追加前のDLLでは `ValueError` が返り、音声バッファーを保持します。
 
+`SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` で発音中の該当ノートの周波数を指定できます。位相と音量エンベロープは連続します。イベント追加前のライブラリでは `ValueError` が返り、出力が保持されます。
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Cから複数ボイスを使う

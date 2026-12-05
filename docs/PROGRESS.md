@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立Pythonから発音中のノートを調律する
+
+developの7300ffa4から、単音と複音のPython音源で `note-frequency` を使えるようにした。Windowsで単音10件、プール6件、既存WAV12件が通過。周波数を変える位置で処理を分割してもFloat32が一致した。旧DLLでは音声バッファーと発音状態を維持したまま拒否される。正式リリースは保留。 [独立Pythonのガイド](read/ja/sdk/portable-dsp/README.md)
+
+次はWAVのJSONと機能一覧にこのイベントを追加し、新旧のライブラリで確認する。
+
 ## Cから発音中のノートを調律する
 
 developのe1aa94e7から、従来のCイベントに `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` を追加した。Windowsでランタイム14件とインストール済みCの実行例1件が通過。単音と複音プールで周波数変更後のサンプルを照合した。新旧のDLLの公開関数40件は一致。旧DLLは種別4を拒否してバッファーと発音状態を保持した。正式リリースは保留。 [Cイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)

@@ -395,6 +395,8 @@ Pass `SineEvent(frame, "note-choke", note_id)` to cut the sound at that frame, i
 
 Pass `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` to change only that held note at the specified frame in a voice or pool. Libraries predating the event raise `ValueError` and preserve the samples.
 
+Pass `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` to retune the matching held note while preserving its phase and envelope. Earlier libraries raise `ValueError` and retain the output.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Use the voice pool from C

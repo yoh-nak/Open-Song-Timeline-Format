@@ -56,6 +56,17 @@ class SineVoicePoolTests(unittest.TestCase):
         self.assertEqual(rendered[2:4].tolist(), [.625, .625])
         self.assertEqual(rendered[6:8].tolist(), [-.5625, -.5625])
 
+    def test_frequency_update_targets_one_of_two_held_voices(self):
+        rendered = array("f", [99] * 16)
+        with self.pool() as pool:
+            pool.render(rendered, (SineEvent(0, "note-on", 10, 12000, .5),
+                                   SineEvent(0, "note-on", 20, 12000, .5),
+                                   SineEvent(1, "note-frequency", 10, 6000)))
+        self.assertEqual(rendered[::2], rendered[1::2])
+        self.assertEqual(rendered[2], 1)
+        self.assertAlmostEqual(rendered[4], .3535534)
+        self.assertEqual(rendered[6], -.5)
+
     def test_rejected_block_and_preparation_leave_outputs_unchanged(self):
         for options in ({"max_voices": 0}, {"max_events": 65537}, {"max_storage_bytes": 1},
                         {"max_voices": 1 << 100}):

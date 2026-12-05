@@ -408,6 +408,8 @@ Pasa `SineEvent(frame, "note-choke", note_id)` para cortar el sonido en ese foto
 
 Pasa `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` para cambiar solo esa nota sostenida en el fotograma indicado, tanto en una voz como en un grupo. Las bibliotecas anteriores generan `ValueError` y conservan las muestras.
 
+Pasa `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` para cambiar la frecuencia de la nota sostenida, conservando fase y envolvente. Las bibliotecas anteriores generan `ValueError` y conservan las muestras.
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### Usar el conjunto de voces desde C

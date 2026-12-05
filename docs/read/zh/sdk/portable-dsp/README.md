@@ -408,6 +408,8 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 向单音或音色池传入 `SineEvent(frame, "note-gain", note_id, linear_gain=.25)`，可在指定帧将该持续发声音符的振幅改为 0.25。较早的库会引发 `ValueError` 并保留缓冲区中的采样。
 
+传入 `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` 可改变对应持续音符的频率，同时保持相位和振幅包络。较早的库会引发 `ValueError` 并保留输出。
+
 <a name="c-abi-sine-voice-pool"></a>
 
 #### 从 C 调用多声部音源

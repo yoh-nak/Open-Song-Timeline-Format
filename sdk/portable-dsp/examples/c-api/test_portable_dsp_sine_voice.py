@@ -44,6 +44,8 @@ class SineVoiceTests(unittest.TestCase):
                 (SineEvent(0, "note-gain", 9, 1, .25),),
                 (SineEvent(0, "note-gain", 9, 0, 1.0000000001),),
                 (SineEvent(0, "note-gain", 9, 0, float("nan")),),
+                (SineEvent(0, "note-frequency", 9, 6000, .25),),
+                (SineEvent(0, "note-frequency", 9, 24000),),
                 (SineEvent(1, "unknown", 9),),
                 (SineEvent(2, "note-off", 9), off),
                 (off, off, off),
@@ -105,6 +107,33 @@ class SineVoiceTests(unittest.TestCase):
             voice.render(output)
             self.assertEqual(output.tolist(), [0] * 16)
 
+    def test_frequency_update_keeps_the_phase_and_attack(self):
+        out = array("f", [99] * 16)
+        split = array("f", [99] * 16)
+        on = SineEvent(0, "note-on", 1, 12000, 1)
+        tune = SineEvent(1, "note-frequency", 1, 6000)
+        with self.voice(max_events=3) as voice, self.voice() as partitioned:
+            voice.render(out, (on, tune, SineEvent(4, "note-off", 1)))
+            partitioned.render(memoryview(split)[:2], (on,))
+            partitioned.render(memoryview(split)[2:], (SineEvent(0, "note-frequency", 1, 6000),
+                                                       SineEvent(3, "note-off", 1)))
+        self.assertEqual(out, split)
+        self.assertEqual(out[::2], out[1::2])
+        self.assertAlmostEqual(out[4], .5303301)
+        self.assertEqual(out[10], -.5)
+
+    def test_older_c_abi_rejects_frequency_without_writing_audio(self):
+        if prior_frequency is None:
+            self.skipTest("Requires a sine voice library without note-frequency.")
+        out = array("f", [99] * 16)
+        with self.voice(path=prior_frequency) as voice:
+            with self.assertRaisesRegex(ValueError, "native sine voice rejected the block"):
+                voice.render(out, (SineEvent(0, "note-on", 1, 12000, 1),
+                                   SineEvent(1, "note-frequency", 1, 6000)))
+            self.assertEqual(out.tolist(), [99] * 16)
+            voice.render(out)
+            self.assertEqual(out.tolist(), [0] * 16)
+
     def test_older_c_abi_rejects_choke_without_writing_audio(self):
         if prior_sine is None:
             self.skipTest("Requires an ABI 1 library with a sine voice but no note-choke.")
@@ -118,11 +147,13 @@ class SineVoiceTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if not 2 <= len(sys.argv) <= 5:
+    if not 2 <= len(sys.argv) <= 6:
         raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY "
-                         "[LIBRARY_WITHOUT_VOICE [LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN]]]")
+                         "[LIBRARY_WITHOUT_VOICE [LIBRARY_WITHOUT_CHOKE [LIBRARY_WITHOUT_GAIN "
+                         "[LIBRARY_WITHOUT_FREQUENCY]]]]")
     library = Path(sys.argv[1]).resolve(strict=True)
     previous = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 else None
     prior_sine = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) >= 4 else None
-    prior_gain = Path(sys.argv[4]).resolve(strict=True) if len(sys.argv) == 5 else None
+    prior_gain = Path(sys.argv[4]).resolve(strict=True) if len(sys.argv) >= 5 else None
+    prior_frequency = Path(sys.argv[5]).resolve(strict=True) if len(sys.argv) == 6 else None
     unittest.main(argv=[sys.argv[0]])
