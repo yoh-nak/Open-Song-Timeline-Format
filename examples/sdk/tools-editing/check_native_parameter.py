@@ -30,7 +30,7 @@ from plugin_parameter_host import OPERATION, TARGET, TYPED_OPERATION, ReferenceP
 
 
 class NativeGain:
-    def __init__(self, process):
+    def __init__(self, process, *, metadata_session=False):
         self.process = process
         self.lines = Queue()
         self.applications = []
@@ -42,6 +42,9 @@ class NativeGain:
         self.format, self.plugin_id = ready[2:]
         self.parameter_id = "gain"
         self.catalog_revision = 1
+        self._metadata_session = metadata_session
+        self._info_notices = 0
+        self._parameter_name = "Gain"
 
     def remap_gain(self, parameter_id="output-gain"):
         """Simulate an adapter remap while keeping the live control attached."""
@@ -70,12 +73,27 @@ class NativeGain:
         self.process.stdin.flush()
         return self._reply()
 
+    def _refresh_info(self):
+        if not self._metadata_session:
+            return
+        status, count, encoded_name = self._send("parameter-info")
+        require(status == "info" and count.isascii() and count.isdecimal(), "invalid CLAP parameter info reply")
+        notices = int(count)
+        name = bytes.fromhex(encoded_name).decode("utf-8")
+        require(name and (notices > self._info_notices or
+                          (notices == self._info_notices and name == self._parameter_name)),
+                "CLAP metadata changed without an info notification")
+        self.catalog_revision += notices - self._info_notices
+        self._info_notices = notices
+        self._parameter_name = name
+
     def snapshot(self):
+        self._refresh_info()
         status, value, sample = self._send("read")
         value = float(value)
         require(status == "value" and float(sample) == audio_gain(value), "native readback differs from audio")
         return {"catalogRevision": self.catalog_revision, "parameters": [
-            {"id": self.parameter_id, "name": "Gain", "type": "number", "unit": "percent",
+            {"id": self.parameter_id, "name": self._parameter_name, "type": "number", "unit": "percent",
              "description": "Linear gain applied to both audio channels.",
              "semantic": {"id": "gain.linearMultiplier", "source": "adapter"},
              "minimum": 0, "maximum": 100, "writable": True, "value": value,
@@ -84,6 +102,7 @@ class NativeGain:
         ]}
 
     def compare_and_set(self, revision, parameter_id, before, after):
+        self._refresh_info()
         if revision != self.catalog_revision:
             return {"status": "catalog-changed"}
         if parameter_id != self.parameter_id:
@@ -364,7 +383,7 @@ def open_native(paths, *, clap, session="parameter"):
     with subprocess.Popen([executable, module, *options], text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
-            backend = NativeGain(process)
+            backend = NativeGain(process, metadata_session=session == "metadata")
             require(backend.format == ("clap" if clap else "vst3"), "fixture reported a different plug-in format")
             yield backend
             process.stdin.write("quit\n")
@@ -757,6 +776,14 @@ def check_package_edit(package_path, package, replacement, clap_state):
     return read_states(output.read_bytes())
 
 
+def native_catalog_proposal(catalog):
+    parameter, = catalog["parameters"]
+    edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+    edit.update(parameterId=parameter["id"], before=parameter["value"], after=50, unit=parameter["unit"])
+    return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
+                          input=json.dumps(edit).encode(), stdout=subprocess.PIPE, check=True, timeout=10).stdout
+
+
 def check_clap_value_rescan(paths):
     with open_native(paths, clap=True) as backend:
         host = ReferenceParameterHost("rescan", "gain", backend, lambda _access, _key: True)
@@ -769,14 +796,7 @@ def check_clap_value_rescan(paths):
         require(backend.value_notices() == 0 and backend.restore_state(original) and backend.value_notices() == 1,
                 "successful state recall did not deliver one value notification")
 
-        def proposal(catalog):
-            parameter, = catalog["parameters"]
-            edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-            edit.update(parameterId=parameter["id"], before=parameter["value"], after=50, unit=parameter["unit"])
-            return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
-                                  input=json.dumps(edit).encode(), stdout=subprocess.PIPE, check=True, timeout=10).stdout
-
-        older = proposal(check_live_catalog(host))
+        older = native_catalog_proposal(check_live_catalog(host))
         require(host.typed_proposal(older) == {"status": "checked"}, "proposal did not preview before recall")
         require(not backend.restore_state(b"invalid") and backend.value_notices() == 1
                 and backend.capture_state() == original, "invalid state recall emitted a notice or changed the device")
@@ -788,14 +808,43 @@ def check_clap_value_rescan(paths):
                 and current["parameters"][0]["value"] == 25, "value-only recall changed a revision or missed the new value")
         require(host.typed_proposal(older, True) == {"status": "stale"} and backend.applications == [25]
                 and backend.capture_state() == replacement, "stale proposal wrote after a real CLAP value notice")
-        require(host.typed_proposal(proposal(current), True) == {"status": "applied", "revision": 2, "value": 50}
+        require(host.typed_proposal(native_catalog_proposal(current), True) == {"status": "applied", "revision": 2, "value": 50}
                 and host.undo(True) == {"status": "applied", "revision": 3, "value": 25}
                 and backend.capture_state() == replacement and backend.value_notices() == 2,
                 "fresh Apply and Undo failed to preserve the external state and notification count")
     print("Real CLAP value rescans refreshed the authorized gain; stale edit rejected and Undo restored the recalled bytes.")
 
 
+def check_clap_metadata_rescan(paths):
+    with open_native(paths, clap=True, session="metadata") as backend:
+        host = ReferenceParameterHost("metadata", "gain", backend, lambda _access, _key: True)
+        initial = check_live_catalog(host)
+        parameter, = initial["parameters"]
+        saved = backend.capture_state()
+        require(parameter["name"] == "Gain" and backend.value_notices() == 0, "unexpected initial CLAP metadata")
+        older = native_catalog_proposal(initial)
+        require(host.typed_proposal(older) == {"status": "checked"}, "proposal did not preview before metadata recall")
+        require(not backend.restore_state(b"invalid") and check_live_catalog(host) == initial
+                and backend.value_notices() == 0, "invalid recall changed metadata or emitted a callback")
+        require(backend.restore_state(saved) and backend.value_notices() == 1, "state recall did not emit a value notice")
+        expected = {**initial, "catalogRevision": initial["catalogRevision"] + 1,
+                    "parameters": [{**parameter, "name": "Recalled gain"}]}
+        require(check_live_catalog(host) == expected and backend.capture_state() == saved,
+                "metadata notification did not publish exactly one catalog revision and the new display name")
+        require(host.typed_proposal(older, True) == {"status": "catalog-changed"} and not backend.applications,
+                "older catalog reached the native write")
+        require(backend.restore_state(saved) and backend.value_notices() == 2 and check_live_catalog(host) == expected,
+                "value-only recall advanced the catalog revision again")
+        require(host.typed_proposal(native_catalog_proposal(expected), True) == {"status": "applied", "revision": 2, "value": 50}
+                and host.undo(True) == {"status": "applied", "revision": 3, "value": parameter["value"]}
+                and backend.capture_state() == saved, "fresh proposal or Undo failed after the metadata change")
+    print("Real CLAP metadata rescan changed only the name and catalog revision; fresh Apply and Undo passed.")
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--clap-metadata-rescan":
+        check_clap_metadata_rescan(sys.argv[2:4])
+        return
     if len(sys.argv) == 4 and sys.argv[1] == "--clap-value-rescan":
         check_clap_value_rescan(sys.argv[2:4])
         return
@@ -812,7 +861,8 @@ def main():
             or (len(sys.argv) == 9 and sys.argv[6] != "--vst3-sync")):
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE "
                          "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]\n"
-                         "       check_native_parameter.py --clap-value-rescan HOST CLAP_MODULE")
+                         "       check_native_parameter.py --clap-value-rescan HOST CLAP_MODULE\n"
+                         "       check_native_parameter.py --clap-metadata-rescan HOST CLAP_MODULE")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
     native_sync = tuple(str(Path(path).resolve(strict=True)) for path in sys.argv[7:9])
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)

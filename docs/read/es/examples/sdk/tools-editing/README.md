@@ -95,6 +95,15 @@ Compila el host de prueba y el módulo de ganancia CLAP y ejecuta la comprobaci�
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
+<a id="clap-metadata-rescan"></a>
+### Leer una notificación de metadatos CLAP
+
+Compila `portable_dsp_metadata_clap_fixture` y usa la ruta del módulo. La primera restauración válida cambia `Gain` a `Recalled gain` y notifica los metadatos y el valor. El host actualiza el nombre y solo incrementa la revisión del catálogo. Rechaza la propuesta antigua aunque la ganancia sea igual. La segunda restauración solo notifica el valor. Una propuesta nueva y su deshacer recuperan exactamente el estado original.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

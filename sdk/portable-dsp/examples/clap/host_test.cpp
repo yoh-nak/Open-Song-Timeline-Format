@@ -120,8 +120,12 @@ int64_t CLAP_ABI write_state(const clap_ostream_t* stream, const void* input, ui
     return static_cast<int64_t>(count);
 }
 
+struct ParameterNotices { unsigned values{}; unsigned info{}; };
+
 void CLAP_ABI rescan(const clap_host_t* host, clap_param_rescan_flags flags) {
-    if (flags == CLAP_PARAM_RESCAN_VALUES) ++*static_cast<unsigned*>(host->host_data);
+    auto& notices = *static_cast<ParameterNotices*>(host->host_data);
+    if (flags & CLAP_PARAM_RESCAN_VALUES) ++notices.values;
+    if (flags & CLAP_PARAM_RESCAN_INFO) ++notices.info;
 }
 void CLAP_ABI clear(const clap_host_t*, clap_id, clap_param_clear_flags) {}
 void CLAP_ABI host_request(const clap_host_t*) {}
@@ -239,7 +243,7 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
     double gain = 0;
     if (!restored_state || !params || !restored_state->load(restored.get(), &input) ||
         !params->get_value(restored.get(), 0, &gain) || gain != .5 ||
-        *static_cast<unsigned*>(host.host_data) != 1) {
+        static_cast<ParameterNotices*>(host.host_data)->values != 1) {
         return false;
     }
 
@@ -259,12 +263,12 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
             return false;
         }
     }
-    return *static_cast<unsigned*>(host.host_data) == 1 && check_restored(restored.get()) &&
+    return static_cast<ParameterNotices*>(host.host_data)->values == 1 && check_restored(restored.get()) &&
         check_recall_during_automation(restored.get(), *restored_state, *params, saved, instrument) &&
-        *static_cast<unsigned*>(host.host_data) == 2 && check_restored(restored.get());
+        static_cast<ParameterNotices*>(host.host_data)->values == 2 && check_restored(restored.get());
 }
 
-enum class GainSession { off, gain, signal_switch, level_choice, automation, automation_seek };
+enum class GainSession { off, gain, metadata, signal_switch, level_choice, automation, automation_seek };
 
 bool render_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params,
                              const clap_param_info_t& info, const gain_session::BlockPlan& input_plan,
@@ -339,7 +343,7 @@ bool restore_automation_seek(const clap_plugin_t* plugin, int64_t& start) {
 }
 
 bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode,
-                        const unsigned& value_notices) {
+                        const ParameterNotices& notices) {
     const bool signal_switch = mode == GainSession::signal_switch;
     const bool level_choice = mode == GainSession::level_choice;
     clap_param_info_t info{};
@@ -347,7 +351,8 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
     const auto* state = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, CLAP_EXT_STATE));
     clap_audio_port_info_t input_port{}, output_port{};
     const auto* expected_id = signal_switch ? "org.ostf.portable-dsp.signal-switch-fixture" :
-        level_choice ? "org.ostf.portable-dsp.level-choice-fixture" : "org.ostf.portable-dsp.gain-preview";
+        level_choice ? "org.ostf.portable-dsp.level-choice-fixture" :
+        mode == GainSession::metadata ? "org.ostf.portable-dsp.gain-metadata-fixture" : "org.ostf.portable-dsp.gain-preview";
     if (std::strcmp(plugin->desc->id, expected_id) != 0 ||
         params.count(plugin) != 1 || !params.get_info(plugin, 0, &info) ||
         (info.flags & CLAP_PARAM_IS_READONLY) || bool(info.flags & CLAP_PARAM_IS_STEPPED) != (signal_switch || level_choice) ||
@@ -426,9 +431,14 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         const clap_istream_t input{&bytes, read_state};
         return state->load(plugin, &input);
     };
+    const auto read_info = [&]() -> std::string {
+        clap_param_info_t current{};
+        if (!params.get_info(plugin, 0, &current) || current.id != info.id || current.name[0] == '\0') return {};
+        return std::to_string(notices.info) + " " + gain_session::to_hex(current.name);
+    };
     if (const auto error = gain_session::run(std::cin, std::cout, info.id, "clap", plugin->desc->id,
                                              read, can_set, set, capture, restore, level_choice ? 200 : 100,
-                                             &value_notices)) {
+                                             &notices.values, read_info)) {
         std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
         return false;
     }
@@ -439,7 +449,7 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
-    unsigned notices = 0;
+    ParameterNotices notices;
     const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP test", "OSTF contributors", "", "0.1",
                            host_extension, host_request, host_request, host_request};
     const auto* plugin = descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr;
@@ -930,7 +940,7 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry, bool polyphonic) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
     const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
-    unsigned notices = 0;
+    ParameterNotices notices;
     const clap_host_t host{CLAP_VERSION, &notices, "Portable DSP instrument test", "OSTF contributors", "", "0.1",
                            host_extension, host_request, host_request, host_request};
     const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
@@ -1145,7 +1155,8 @@ int main(int argc, char** argv) {
     const bool automation_seek = argc == 3 && std::strcmp(argv[2], "--automation-seek") == 0;
     const auto session = signal_switch ? GainSession::signal_switch : level_choice ? GainSession::level_choice :
         automation_seek ? GainSession::automation_seek : automation ? GainSession::automation :
-        argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain : GainSession::off;
+        argc == 3 && std::strcmp(argv[2], "--parameter-session") == 0 ? GainSession::gain :
+        argc == 3 && std::strcmp(argv[2], "--metadata-session") == 0 ? GainSession::metadata : GainSession::off;
     const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
     const bool sine = argc == 3 && std::strcmp(argv[2], "--sine") == 0;
     const bool polyphonic = argc == 3 && std::strcmp(argv[2], "--sine-poly") == 0;

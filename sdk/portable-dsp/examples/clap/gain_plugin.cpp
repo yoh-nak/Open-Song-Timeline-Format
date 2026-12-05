@@ -23,6 +23,10 @@ constexpr const char* plugin_name = "Portable DSP Level Choice Fixture";
 constexpr char fixture_kind = 'B';
 constexpr const char* plugin_id = "org.ostf.portable-dsp.signal-switch-fixture";
 constexpr const char* plugin_name = "Portable DSP Signal Switch Fixture";
+#elif defined(PORTABLE_DSP_CLAP_METADATA_FIXTURE)
+constexpr char fixture_kind = 'M';
+constexpr const char* plugin_id = "org.ostf.portable-dsp.gain-metadata-fixture";
+constexpr const char* plugin_name = "Portable DSP Gain Metadata Fixture";
 #else
 constexpr char fixture_kind = 'G';
 constexpr const char* plugin_id = "org.ostf.portable-dsp.gain-preview";
@@ -30,6 +34,7 @@ constexpr const char* plugin_name = "Portable DSP Gain Preview";
 #endif
 constexpr bool switch_fixture = fixture_kind == 'B';
 constexpr bool choice_fixture = fixture_kind == 'E';
+constexpr bool metadata_fixture = fixture_kind == 'M';
 constexpr double max_gain = switch_fixture ? 1.0 : 2.0;
 constexpr const char* choices[]{"Muted", "Unity", "Double"};
 using portable_dsp_clap::GainParameter;
@@ -47,6 +52,7 @@ struct GainPlugin {
     GainParameter gain{1};
     std::vector<portable_dsp::GainRampEvent> scratch;
     uint32_t min_frames{};
+    bool recalled_name{};
 };
 
 GainPlugin& instance(const clap_plugin_t* plugin) noexcept {
@@ -164,7 +170,7 @@ bool CLAP_ABI port_info(const clap_plugin_t*, uint32_t index, bool is_input, cla
 constexpr clap_plugin_audio_ports_t ports{port_count, port_info};
 
 uint32_t CLAP_ABI parameter_count(const clap_plugin_t*) noexcept { return 1; }
-bool CLAP_ABI parameter_info(const clap_plugin_t*, uint32_t index, clap_param_info_t* info) noexcept {
+bool CLAP_ABI parameter_info(const clap_plugin_t* plugin, uint32_t index, clap_param_info_t* info) noexcept {
     if (index != 0 || !info) return false;
     *info = {};
     info->id = gain_id;
@@ -172,7 +178,8 @@ bool CLAP_ABI parameter_info(const clap_plugin_t*, uint32_t index, clap_param_in
     if (switch_fixture || choice_fixture) info->flags |= CLAP_PARAM_IS_STEPPED;
     if (choice_fixture) info->flags |= CLAP_PARAM_IS_ENUM;
     std::snprintf(info->name, sizeof(info->name), "%s",
-                  switch_fixture ? "Signal enabled" : choice_fixture ? "Output level" : "Gain");
+                  switch_fixture ? "Signal enabled" : choice_fixture ? "Output level" :
+                  metadata_fixture && instance(plugin).recalled_name ? "Recalled gain" : "Gain");
     info->max_value = max_gain;
     info->default_value = 1.0;
     return true;
@@ -235,8 +242,13 @@ bool CLAP_ABI load_state(const clap_plugin_t* plugin, const clap_istream_t* stre
     if (!portable_dsp_clap::read_gain_state(stream, state_header, gain) || !valid_gain(gain)) return false;
     auto& self = instance(plugin);
     self.gain.recall(gain);
+    clap_param_rescan_flags notices = CLAP_PARAM_RESCAN_VALUES;
+    if (metadata_fixture && !self.recalled_name) {
+        self.recalled_name = true;
+        notices |= CLAP_PARAM_RESCAN_INFO;
+    }
     if (self.host_params && self.host_params->rescan) {
-        self.host_params->rescan(self.host, CLAP_PARAM_RESCAN_VALUES);
+        self.host_params->rescan(self.host, notices);
     }
     return true;
 }

@@ -95,6 +95,15 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
+<a id="clap-metadata-rescan"></a>
+### 读取 CLAP 元数据通知
+
+构建 `portable_dsp_metadata_clap_fixture` 并指定模块路径。首次成功恢复状态会将 `Gain` 改为 `Recalled gain`，同时发出元数据和数值通知。参考宿主读取新名称，仅增加目录修订号。即使增益相同，也会拒绝旧提案。第二次恢复只发出数值通知。应用新提案后执行撤销，可恢复原始状态字节。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

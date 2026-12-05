@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPのメタデータ通知でカタログ改訂を進める
+
+developのe37949f5から、専用のCLAP試験プラグインが状態復元で表示名をGainからRecalled gainへ変更し、メタデータと値の通知を同時に返す。参照ホストは改訂を1つ進め、変わった名前を両SDKで照合した。ゲインとプロジェクト改訂は維持し、旧案を拒否した。再度の値通知ではカタログ改訂を維持し、新しい編集とUndoで元の状態バイト列を確認した。CLAPの試験11件とVST3・CLAPの保存・同期の回帰試験が通過。次はVST3のタイトル変更通知も同じカタログ経路に接続する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
+
 ## CLAPの状態復元で実機の値更新通知を受け取る
 
 developの560c7e79から、CLAPの試験ホストが実機の値更新通知回数を参照クライアントに返す。有効な復元でCLAP_PARAM_RESCAN_VALUESを1回ずつ受け、壊れた状態では通知も書き込みもなかった。25%への復元後、カタログとプロジェクトの改訂を維持し、古い提案を拒否して新しい50%の編集を適用した。Undoは25%の状態バイト列を復元した。CLAP 10件とVST3・CLAPの保存、SQLite、Project Syncが通過。次はメタデータ変更の通知とカタログ改訂を同じ経路で検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#clap-value-rescan)

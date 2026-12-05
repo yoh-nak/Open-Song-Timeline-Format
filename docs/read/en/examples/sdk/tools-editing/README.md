@@ -94,6 +94,15 @@ Build the CLAP test host and gain module, then run the value rescan check. A val
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
+<a id="clap-metadata-rescan"></a>
+### Read a CLAP metadata notification
+
+Build `portable_dsp_metadata_clap_fixture` and run the check with its module path. The first valid recall renames `Gain` to `Recalled gain` and sends a combined info and value notice. The reference rereads the name and increments only the catalog revision. The old proposal is refused even though the gain is the same. A second recall sends only a value notice. A fresh proposal and Undo restore the original state bytes.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 

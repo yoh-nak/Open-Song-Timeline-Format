@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -86,7 +87,7 @@ template <class Read, class CanSet, class Set, class Capture, class Restore>
 const char* run(std::istream& commands, std::ostream& replies, unsigned id, std::string_view format,
                 std::string_view plugin_id,
                 Read read, CanSet can_set, Set set, Capture capture, Restore restore, double maximum = 100,
-                const unsigned* value_notices = nullptr) {
+                const unsigned* value_notices = nullptr, std::function<std::string()> parameter_info = {}) {
     replies << "parameter ready " << id << ' ' << format << ' ' << plugin_id << std::endl;
     char line[128]{};
     while (commands.getline(line, sizeof(line))) {
@@ -97,6 +98,12 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
         if (verb == "quit" && !(command >> extra)) return nullptr;
         if (verb == "value-notices" && value_notices && !(command >> extra)) {
             replies << "parameter value-notices " << *value_notices << std::endl;
+            continue;
+        }
+        if (verb == "parameter-info" && parameter_info && !(command >> extra)) {
+            const auto info = parameter_info();
+            if (info.empty()) return "parameter metadata read failed";
+            replies << "parameter info " << info << std::endl;
             continue;
         }
         if (verb == "state" && !(command >> extra)) {

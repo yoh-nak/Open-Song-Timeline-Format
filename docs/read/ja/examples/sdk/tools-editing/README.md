@@ -95,6 +95,15 @@ CLAPの試験ホストとゲインモジュールをビルドし、次の手順�
 python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
 ```
 
+<a id="clap-metadata-rescan"></a>
+### CLAPのメタデータ更新通知を確認する
+
+`portable_dsp_metadata_clap_fixture` をビルドし、そのモジュールを指定します。最初の有効な状態復元で `Gain` が `Recalled gain` に変わり、メタデータと値の更新が同時に通知されます。参照ホストは名前を読み直し、カタログ改訂のみを進めます。ゲインが同じでも古い編集案は拒否します。2回目の復元は値の通知だけです。最新の案で編集してUndoすると、元の状態バイト列に戻ります。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-metadata-rescan $ClapHost $MetadataFixture
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 
