@@ -204,7 +204,82 @@ void requestProposal(Vst::IComponent& tool, const std::string& request, const st
     assert(file);
 }
 
-enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation };
+enum class NativeViewTrace { parameter, savedAutomation, rebasedAutomation, savedTypedParameter };
+
+void replaySavedTypedParameterViews(
+    const std::filesystem::path& directory, Vst::IComponent* const (&components)[2],
+    ProjectNoticeRouter (&routers)[2], Source (&initial)[2], std::string_view request) {
+    Source reopened[2];
+    Source* active = initial;
+    ProjectNoticeRouter::Notice retired[2]{};
+    int retiredRequests[2]{};
+    uint64 previous = 0;
+    constexpr std::size_t reopenAt = 14;
+    constexpr uint64 revisions[]{1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6, 6, 1, 2, 3};
+    for (std::size_t index = 0; index < std::size(revisions); ++index) {
+        const auto stem = "stage-" + std::to_string(index);
+        const auto revision = readRevision(directory / (stem + "-revision.txt"));
+        assert(revision == revisions[index]);
+        const auto view = readFixture(directory / (stem + "-view.json"));
+        if (index == reopenAt) {
+            assert(previous == 6 && revision == 1);
+            for (int tool = 0; tool < 2; ++tool) {
+                retired[tool] = routers[tool].stamp(previous);
+                initial[tool].active = false;
+                assert(routers[tool].attach(nullptr) == kResultOk && initial[tool].refs == 1);
+                draft::IProjectSyncView* denied = nullptr;
+                assert(initial[tool].capture(previous, &denied) == kResultFalse && !denied);
+                retiredRequests[tool] = initial[tool].requests;
+            }
+            active = reopened;
+        }
+        const bool opening = index == 0 || index == reopenAt;
+        const bool advances = !opening && revision != previous;
+        for (int tool = 0; tool < 2; ++tool) {
+            auto& source = active[tool];
+            if (opening || advances) {
+                source.revision = revision;
+                source.json = view;
+            }
+            if (opening) {
+                assert(routers[tool].attach(&source) == kResultOk);
+            } else if (advances) {
+                assert(revision == previous + 1);
+                assert(routers[tool].deliver(routers[tool].stamp(revision)) == kResultOk);
+            } else {
+                assert(source.json == view);
+            }
+            if (index >= reopenAt) {
+                assert(routers[tool].deliver(retired[tool]) == kResultFalse);
+                assert(initial[tool].requests == retiredRequests[tool]);
+            }
+            if (index == reopenAt + 1) {
+                source.staleReply = true;
+                std::string observed = "unread";
+                assert(draft::readToolProposal(*components[tool], request, observed) == kInternalError);
+                assert(observed == "unread");
+                source.staleReply = false;
+            }
+            const auto captures = source.captures;
+            const auto requests = source.requests;
+            for (int attempt = 0; attempt < 2; ++attempt) {
+                std::string observed;
+                assert(draft::readToolProposal(*components[tool], request, observed) == kResultOk && observed == view);
+                assert(routers[tool].deliver(routers[tool].stamp(revision)) == kResultOk);
+            }
+            assert(source.captures == captures + (opening || advances));
+            assert(source.requests == requests + (opening || advances));
+            assert(source.requestedRevision == revision);
+        }
+        previous = revision;
+    }
+    for (int tool = 0; tool < 2; ++tool) {
+        assert(initial[tool].captures == 6 && reopened[tool].captures == 4);
+        assert(routers[tool].attach(nullptr) == kResultOk && reopened[tool].refs == 1);
+    }
+    std::cout << "Native saved typed parameter views: " << std::size(revisions)
+              << " stages, 2 Tool instances, reopen and retired notices checked.\n";
+}
 
 void replayNativeParameterViews(
     const std::filesystem::path& directory, Vst::IComponent* const (&components)[2],
@@ -345,7 +420,11 @@ void runNative(const char* path, const SavedViews& views, const char* reloadDire
         FreeLibrary(module);
     };
     if (parameterDirectory) {
-        replayNativeParameterViews(parameterDirectory, components, routers, sources, request, trace);
+        if (trace == NativeViewTrace::savedTypedParameter) {
+            replaySavedTypedParameterViews(parameterDirectory, components, routers, sources, request);
+        } else {
+            replayNativeParameterViews(parameterDirectory, components, routers, sources, request, trace);
+        }
         finish();
         return;
     }
@@ -1275,6 +1354,8 @@ int main(int argc, char** argv) {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedAutomation);
     } else if (argc == 4 && std::string_view(argv[3]) == "--rebased-automation-sync") {
         runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::rebasedAutomation);
+    } else if (argc == 4 && std::string_view(argv[3]) == "--saved-typed-parameter-sync") {
+        runNative(argv[1], {}, nullptr, nullptr, nullptr, false, argv[2], NativeViewTrace::savedTypedParameter);
     } else if (argc >= 2) {
         assert(argc != 4 || std::string_view(argv[3]) == "--discard-reload");
         runNative(argv[1], argc >= 3 ? readSavedViews(argv[2]) : SavedViews{}, argc == 4 ? argv[2] : nullptr);

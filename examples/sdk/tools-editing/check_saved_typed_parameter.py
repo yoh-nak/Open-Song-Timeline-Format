@@ -23,7 +23,7 @@ def witness(state):
     return f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}"
 
 
-def check_saved_edit(native, database, initial, rival_state, winning_device, native_paths):
+def check_saved_edit(native, database, initial, rival_state, winning_device, native_paths, sync_probe):
     archive = build_package(initial)
     observed = {witness(state): 25 for state in initial}
     instance_id = "saved-gain"
@@ -42,7 +42,7 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
         watcher = ProjectSyncClient(sync.subscribe("all"))
         trace_directory = database.with_suffix("")
         trace_directory.mkdir()
-        steps, expected_trace = [], []
+        steps, expected_trace, python_views = [], [], []
 
         def record(stage, event):
             checkpoint = store.read(PROJECT)
@@ -51,9 +51,11 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
             path.write_bytes(checkpoint.bytes.copy_bytes())
             entry = {"stage": stage, "instanceId": instance_id, "storageRevision": checkpoint.revision}
             steps.append({**entry, "event": event, "path": str(path)})
+            view = snapshot.view.copy_bytes()
+            python_views.append(view)
             expected_trace.append({
                 **entry, "identity": checkpoint.bytes.identify().as_dict(), "viewRevision": snapshot.project_revision,
-                "notified": event == "publish", "view": json.loads(snapshot.view.copy_bytes()),
+                "notified": event == "publish", "view": json.loads(view),
             })
 
         record("open", "open")
@@ -295,8 +297,25 @@ def check_saved_edit(native, database, initial, rival_state, winning_device, nat
             ["node", str(Path(__file__).with_name("saved-typed-parameter-sync.mjs")), str(manifest)],
             stdout=subprocess.PIPE, check=True, timeout=20,
         )
-        require(json.loads(replay.stdout) == expected_trace, "JavaScript replay differs from the live session trace")
+        replay_trace = json.loads(replay.stdout)
+        javascript_views = [step.pop("viewJson").encode("utf-8") for step in replay_trace]
+        require(replay_trace == expected_trace, "JavaScript replay differs from the live session trace")
         print(f"{native.format}: Python and JavaScript matched {len(expected_trace)} saved-device stages.")
+        if sync_probe:
+            probe, module = (str(Path(path).resolve(strict=True)) for path in sync_probe)
+            for language, views in (("python", python_views), ("javascript", javascript_views)):
+                native_trace = trace_directory / language
+                native_trace.mkdir()
+                for index, (step, view) in enumerate(zip(expected_trace, views)):
+                    (native_trace / f"stage-{index}-revision.txt").write_text(str(step["viewRevision"]), encoding="ascii")
+                    (native_trace / f"stage-{index}-view.json").write_bytes(view)
+                result = subprocess.run(
+                    [probe, module, str(native_trace), "--saved-typed-parameter-sync"],
+                    stdout=subprocess.PIPE, check=True, timeout=20, text=True,
+                )
+                require(f"Native saved typed parameter views: {len(expected_trace)} stages, 2 Tool instances" in result.stdout,
+                        f"the native probe did not replay all {language} stages")
+            print(f"{native.format}: both language traces passed the live VST3 Project Sync ABI.")
 
 
 def main():
@@ -305,6 +324,7 @@ def main():
     parser.add_argument("vst3_module")
     parser.add_argument("clap_host")
     parser.add_argument("clap_module")
+    parser.add_argument("--vst3-sync", nargs=2, metavar=("PROBE", "MODULE"))
     args = parser.parse_args()
     with (TemporaryDirectory(prefix="ostf-typed-save-") as directory,
           open_native((args.vst3_host, args.vst3_module), clap=False) as vst3,
@@ -328,7 +348,7 @@ def main():
             require(device.restore_state(original.data), "could not restore the baseline after capture")
         for device, competing, winning_device, native_paths in zip(devices, reversed(changed), winners, paths):
             check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite",
-                             initial, competing, winning_device, native_paths)
+                             initial, competing, winning_device, native_paths, args.vst3_sync)
             print(f"{device.format}: exact receipt recovered Apply after the save response was lost.")
             print(f"{device.format}: exact receipt recovered Undo after the save response was lost.")
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")

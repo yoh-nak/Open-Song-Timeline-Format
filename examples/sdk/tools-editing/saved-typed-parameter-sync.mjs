@@ -62,6 +62,7 @@ for (const step of steps) {
       notified = true;
     }
   }
+  const viewJson = Buffer.from(watcher.snapshot.view.copyBytes()).toString("utf8");
   trace.push({
     stage: step.stage,
     instanceId,
@@ -69,7 +70,8 @@ for (const step of steps) {
     identity,
     viewRevision: watcher.snapshot.projectRevision,
     notified,
-    view: JSON.parse(Buffer.from(watcher.snapshot.view.copyBytes()).toString("utf8")),
+    view: JSON.parse(viewJson),
+    viewJson,
   });
   previousCheckpoint = { revision: storageRevision, identity };
 }

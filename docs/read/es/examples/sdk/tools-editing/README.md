@@ -195,6 +195,8 @@ La reapertura carga el estado nativo en un nuevo proceso e inicia otra instancia
 
 El verificador vuelve a leer los mismos archivos en JavaScript. Los registros de sincronización de Python y JavaScript coinciden en la identidad del ZIP, los valores visibles, las revisiones y los avisos hasta después de reabrir.
 
+Con la opción `--vst3-sync`, dos Tools VST3 reales leen los bytes exactos de ambas implementaciones. Las 17 etapas comprueban el reemplazo de las dos suscripciones, los avisos retirados, las respuestas tardías y la entrega duplicada.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

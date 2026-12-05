@@ -195,6 +195,8 @@ Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢�
 
 验证脚本还会在 JavaScript 中重新读取同一批已保存的 OSTFP。Python 和 JavaScript 的同步记录核对 ZIP 标识、可见增益、视图修订和通知，并覆盖重新打开后的操作。
 
+使用 `--vst3-sync` 后，两个实 VST3 Tool 会读取两种语言生成的原始视图字节。17 个阶段覆盖重新订阅、拒绝旧通知和过期响应，以及重复投递。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## 应用和撤销 CLAP 布尔开关

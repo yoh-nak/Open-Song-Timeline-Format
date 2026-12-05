@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存履歴17段階を実VST3 Toolで読み直す
+
+developの070ab42cから、実VST3・CLAPの保存履歴それぞれについて、PythonとJavaScriptが出力した表示データを実VST3 Tool 2個に渡し、17段階をバイト単位で照合した。再オープンで両方の購読を差し替え、古い接続の通知と要求改訂を下回る応答を拒否した。重複通知と拒否済みの編集による追加読込もなかった。再ビルドしたプローブで従来のパラメーター同期と保存済みオートメーションの回帰も通過。次は型付き提案の検証を両SDKの公開APIとしてまとめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 型付き編集の保存と再オープンをJavaScriptでも照合する
 
 developのfb73cc7cから、実VST3・CLAPのPython参照ホストが記録した各17段階のOSTFPをJavaScriptでも読み、ZIPの同一性・表示ゲイン・同期改訂・通知を照合した。編集、Undo、保存競合、再オープン後の編集が一致し、旧インスタンスのスナップショットは拒否された。従来の8段階の実VST3 ABI試験も通過した。次は新しい17段階の履歴を実VST3同期ABIで再生し、再オープン時の購読の差し替えまで確かめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

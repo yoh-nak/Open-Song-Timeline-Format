@@ -185,6 +185,8 @@ The verifier reopens the latest SQLite checkpoint in a fresh native plug-in proc
 
 The same verifier exports the SQLite checkpoint archives and replays them through JavaScript Project Sync. The live Python session and JavaScript replay agree on archive identity, visible gains, revision numbers and notification delivery across Apply, Undo, failures, the superseded save and the new session.
 
+Pass `--vst3-sync $SyncProbe $SyncFixture` to replay both languages' exact view bytes through two live VST3 Tools. The native probe checks all 17 stages. It replaces both subscriptions on reopen, rejects delayed notices from the previous attachment and rejects a reply below the requested revision. Rejected edits and repeated notices cause no extra snapshot read. [Probe build](#replay-the-parameter-views-through-vst3)
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

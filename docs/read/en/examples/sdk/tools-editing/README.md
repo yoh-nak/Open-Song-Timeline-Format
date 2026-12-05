@@ -191,6 +191,8 @@ Reopening loads native state in a fresh plug-in process and starts a new Project
 
 The verifier checks the same saved archives in JavaScript. The Python and JavaScript Project Sync traces agree on archive identity, visible gains, revisions and notifications through reopen.
 
+With the optional `--vst3-sync` probe, two live VST3 Tools read both languages' exact view bytes. The 17 stages cover replacement of both subscriptions, retired notices, late replies and duplicate delivery.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

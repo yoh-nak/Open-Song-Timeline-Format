@@ -54,6 +54,8 @@ Fresh VST3 and CLAP processes reopen SQLite revision 8, start new Project Sync i
 
 The saved typed verifier replays the VST3 and CLAP checkpoint archives in JavaScript. For each device, 17 live Python stages match the JavaScript archive identities, parameter values, view revisions and notice results, including a fresh attachment after reopening. [Cross-language replay](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
+The Windows native VST3 Project Sync probe replays both languages' view bytes for each 17-stage typed history. Two live Tool fixtures replace their subscriptions on reopen and reject retired notices and replies below the requested revision. Duplicate and rejected requests cause no extra snapshot reads. [Native saved typed replay](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
