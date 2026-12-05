@@ -183,6 +183,8 @@ preview-timed-render でランプ案を検査し、render-timed でオフライ�
 
 WindowsのVST3とCLAPのゲイン試験でも、ステップ操作に同じローカルパイプの契約を使います。形式ごとに check_native_automation.py を実行すると、フレーム1と3のゲイン変更、25%の保持値、別接続と再送を拒否する動作を確認できます。
 
+VST3とCLAPのフィクスチャを指定して check_timed_step_mcp.py を実行すると、別プロセスのMCPクライアントからステップ操作を再現できます。照会、プレビュー、ホストの拒否、承認後の1回のレンダー、再送の拒否を検証します。VST3はモノの4サンプル、CLAPは2チャンネル分の各4フレームを返します。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### CLAPの値更新通知を確認する

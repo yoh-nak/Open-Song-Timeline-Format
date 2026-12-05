@@ -176,6 +176,8 @@ Use preview-timed-render to check the proposed ramp and render-timed to request 
 
 The Windows VST3 and CLAP gain fixtures use the same local pipe protocol for steps. Run check_native_automation.py for each format to verify the gain changes at frames 1 and 3, the 25 percent held value, and rejection of a second connection or a replay.
 
+Run check_timed_step_mcp.py with the VST3 and CLAP fixtures to replay timed steps from a separate MCP client. It checks discovery, preview, host refusal, one confirmed render and rejection of replay. The VST3 fixture returns four mono samples and CLAP returns four frames in each of its two channels.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

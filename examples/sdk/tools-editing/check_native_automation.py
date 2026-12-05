@@ -48,16 +48,14 @@ def render_probe_block(command, fields, *, vst3):
     return blocks[0]
 
 
-def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
-    """Use the shared connection-bound route with the existing native step probe."""
+def native_step_offer(command, catalog, block, launched, *, vst3):
+    """Connect the authored gain catalog to the existing offline native probe."""
     parameter, = catalog["parameters"]
     snapshot = {"catalogRevision": catalog["catalogRevision"], "parameters": [{**parameter, "writable": False}]}
     backend = SimpleNamespace(format=catalog["plugin"]["format"], plugin_id=catalog["plugin"]["pluginId"],
                               snapshot=lambda: snapshot)
     instance = catalog["instanceId"]
     session = ReferencePluginSession(catalog["projectId"], {instance: backend}, lambda _: True, lambda *_: True)
-    launched = []
-    prompts = []
 
     def render(_parameter, points):
         launched.append(points)
@@ -67,12 +65,23 @@ def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
         *samples, held = render_probe_block(command, fields, vst3=vst3)
         return {"status": "rendered", "samples": samples, "heldValue": held}
 
+    offer = OfflineStepOffer(block, lambda: session.catalog(instance), lambda key: key == parameter["id"], render,
+                             max_points=2, sample_rate=48000)
+    return session, offer
+
+
+def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
+    """Use the shared connection-bound route with the existing native step probe."""
+    parameter, = catalog["parameters"]
+    instance = catalog["instanceId"]
+    launched = []
+    prompts = []
+    session, offer = native_step_offer(command, catalog, block, launched, vst3=vst3)
+
     def confirm(action, key, _source):
         prompts.append((action, key))
         return True
 
-    offer = OfflineStepOffer(block, lambda: session.catalog(instance), lambda key: key == parameter["id"], render,
-                             max_points=2, sample_rate=48000)
     caller = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
                                       find_timed_offer=lambda _: offer)
     other = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm,
@@ -103,8 +112,7 @@ def replay_bound_pipe(command, catalog, block, request, expected, *, vst3):
         other.close()
 
 
-def replay(executable, module, *, vst3=False, saved_input=None):
-    command = automation_command(executable, module, vst3=vst3)
+def step_fixture(*, vst3):
     context = {"projectId": "song-session", "instanceId": "vocal-gain", "projectRevision": 1, "catalogRevision": 1}
     block = {"id": "reference-block-41", "frameCount": 4}
     grants = {"read": True, "automate": True, "write": False, "modulate": False}
@@ -117,6 +125,14 @@ def replay(executable, module, *, vst3=False, saved_input=None):
         "parameters": [{"id": "gain", "name": "Gain", "type": "number", "unit": "percent", "value": 100,
                         "minimum": 0, "maximum": 100, "access": grants}],
     }
+    return catalog, block
+
+
+def replay(executable, module, *, vst3=False, saved_input=None):
+    command = automation_command(executable, module, vst3=vst3)
+    catalog, block = step_fixture(vst3=vst3)
+    context = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+    grants = catalog["parameters"][0]["access"]
     request = {
         "revision": 1, "target": "plugin-parameter", "operation": "automate-typed-plugin-parameter",
         "input": {**context, "blockId": block["id"], "parameterId": "gain", "unit": "percent", **(

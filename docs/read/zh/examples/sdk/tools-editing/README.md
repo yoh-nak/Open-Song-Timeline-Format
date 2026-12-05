@@ -183,6 +183,8 @@ AUv3 示例将线性增益渐变与阶跃变化分别授权。宿主只在一个
 
 Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理阶跃变化。分别运行 check_native_automation.py，验证第 1 帧和第 3 帧的增益变化、25% 的保持值，以及对其他连接和重复请求的拒绝。
 
+使用 VST3 和 CLAP 测试插件运行 check_timed_step_mcp.py，可从独立的 MCP 客户端重放阶跃操作。它检查能力查询、预览、宿主拒绝、一次确认后的渲染以及拒绝重放。VST3 返回 4 个单声道采样，CLAP 的两个声道各返回 4 帧。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

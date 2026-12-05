@@ -69,6 +69,15 @@ flowchart LR
 
 ホストが時間指定を有効にした接続では、JSONパイプの `read-timed-offer` とMCPの `ostf_read_timed_offer` で、現在の操作名、対象パラメーター、ブロックID、サンプルレートとフレーム数を取得できる。接続に読み取りとオートメーションの両方が許可されたパラメーターだけが返る。同じ接続の `preview-timed-render` と `render-timed` で提案を検査し、ホストが承認して再検査した場合に一度だけオフラインレンダーを実行する。発行先以外の接続、失効済みのブロック、承認中に取り消された権限は拒否する。参照経路は1ブロック分のPCMを返し、実際のDAWの再生と保存済みオートメーションを扱うには個別の接続と検証が必要になる。
 
+| 形式 | 別プロセスのMCPから出力を照合した操作 | 検証範囲 |
+| --- | --- | --- |
+| VST3 | ステップ | Windows・48 kHz・4フレーム・モノ。フレーム1と3の出力、25%の保持値。 |
+| CLAP | ステップ | Windows・48 kHz・4フレーム・ステレオ。両チャンネルのフレーム1と3の出力、25%の保持値。 |
+| AUv3 | 線形ランプ | macOS・48 kHz・512フレーム・モノ。承認後のPCM、別インスタンスと再送の拒否。 |
+| AAX | 未実装・未検証 | Avidの公開SDK一覧はAAXプラグイン開発とPro Toolsのスクリプト操作を別に案内している。独立ホストへのAAX組み込み条件を裏付ける公開資料は確認できていない。 |
+
+[VST3・CLAPの再現試験](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avidの公開SDK一覧](https://developer.avid.com/audio/)
+
 ## 5. Portable DSPとの関係
 
 Portable DSPは独立して音声を処理する。ホストは、対応するPortable DSPノードのカタログを独立した対象として公開できる。元のプラグインが利用できない場合は、比較試聴、候補ノード、対応するパラメーターと未移行項目を示し、利用者が選択した場合に別の処理として適用する。元の状態データや参照は保存し、同じ名前や単位で音の同一性を保証しない。元の音を保持する用途では、利用可能なレンダー素材やフリーズ音声も候補になる。 [独立Portable DSP](../sdk/portable-dsp/README.md)

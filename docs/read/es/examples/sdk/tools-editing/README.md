@@ -183,6 +183,8 @@ Use preview-timed-render para comprobar la rampa y render-timed para solicitar e
 
 Las pruebas de ganancia VST3 y CLAP para Windows usan el mismo protocolo local para los saltos. Ejecute check_native_automation.py para cada formato y compruebe los cambios en los cuadros 1 y 3, el valor mantenido del 25 por ciento y el rechazo de otra conexión o un reenvío.
 
+Ejecute check_timed_step_mcp.py con las pruebas VST3 y CLAP para reproducir saltos desde un cliente MCP separado. Comprueba el descubrimiento, la vista previa, la negativa del host, un render confirmado y el rechazo de la repetición. VST3 devuelve cuatro muestras mono y CLAP devuelve cuatro cuadros por canal estéreo.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

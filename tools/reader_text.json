@@ -9658,5 +9658,11 @@
     "ja": "WindowsのVST3とCLAPのゲイン試験でも、ステップ操作に同じローカルパイプの契約を使います。形式ごとに check_native_automation.py を実行すると、フレーム1と3のゲイン変更、25%の保持値、別接続と再送を拒否する動作を確認できます。",
     "es": "Las pruebas de ganancia VST3 y CLAP para Windows usan el mismo protocolo local para los saltos. Ejecute check_native_automation.py para cada formato y compruebe los cambios en los cuadros 1 y 3, el valor mantenido del 25 por ciento y el rechazo de otra conexión o un reenvío.",
     "zh": "Windows 上的 VST3 和 CLAP 增益测试使用同一个本地管道协议处理阶跃变化。分别运行 check_native_automation.py，验证第 1 帧和第 3 帧的增益变化、25% 的保持值，以及对其他连接和重复请求的拒绝。"
+  },
+  "Run check_timed_step_mcp.py with the VST3 and CLAP fixtures to replay timed steps from a separate MCP client. It checks discovery, preview, host refusal, one confirmed render and rejection of replay. The VST3 fixture returns four mono samples and CLAP returns four frames in each of its two channels.": {
+    "en": "Run check_timed_step_mcp.py with the VST3 and CLAP fixtures to replay timed steps from a separate MCP client. It checks discovery, preview, host refusal, one confirmed render and rejection of replay. The VST3 fixture returns four mono samples and CLAP returns four frames in each of its two channels.",
+    "ja": "VST3とCLAPのフィクスチャを指定して check_timed_step_mcp.py を実行すると、別プロセスのMCPクライアントからステップ操作を再現できます。照会、プレビュー、ホストの拒否、承認後の1回のレンダー、再送の拒否を検証します。VST3はモノの4サンプル、CLAPは2チャンネル分の各4フレームを返します。",
+    "es": "Ejecute check_timed_step_mcp.py con las pruebas VST3 y CLAP para reproducir saltos desde un cliente MCP separado. Comprueba el descubrimiento, la vista previa, la negativa del host, un render confirmado y el rechazo de la repetición. VST3 devuelve cuatro muestras mono y CLAP devuelve cuatro cuadros por canal estéreo.",
+    "zh": "使用 VST3 和 CLAP 测试插件运行 check_timed_step_mcp.py，可从独立的 MCP 客户端重放阶跃操作。它检查能力查询、预览、宿主拒绝、一次确认后的渲染以及拒绝重放。VST3 返回 4 个单声道采样，CLAP 的两个声道各返回 4 帧。"
   }
 }
