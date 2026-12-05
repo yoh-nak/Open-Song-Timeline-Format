@@ -403,8 +403,9 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_AUTOMATION_FIXTURE` �
 同じ検証で絶対サンプル2へシークします。準備済みのネイティブ状態で50%の保持値を復元してから処理し、モノラルまたは左チャンネルの出力が0.5・0.25・0・0になることを確認します。未準備の状態、元の100%の状態、別形式の状態はいずれもレンダー前に拒否します。対象はゲインの検証用モジュールです。
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
+## 保存済みのオートメーション点を変更してUndoする
 
-## 保存したデバイスオートメーションを編集してUndoする
+先ほどのVST3試験モジュールを `-DOSTF_VST3_AUTOMATION_FIXTURE` 付きでビルドし、`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行します。両SDKはVST3のステップレーンでSource Tick 4の正規化値を0.25から0.125へ変更する候補を作ります。両方のパッケージを開き直し、対象外のメンバーが全バイト一致することと、VST3の音声が12.5%、CLAPが元の25%であることを確かめます。
 
 ```mermaid
 flowchart LR
@@ -413,46 +414,43 @@ flowchart LR
   Saved --> Undo["Fresh process · Undo restores original ZIP"]
 ```
 
-VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に変えます。両SDKの候補を照合してから保存し、別プロセスのUndoで元のOSTFPと音声が戻ることを確認します。
+ホストは元の改訂と一致するときにSQLiteへ保存を確定します。チェックポイントを開き直した後でも、Undoで元のZIPを全バイト復元し、VST3のゲインを25%に戻せます。 [API契約](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
-
-[API契約](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
-
-両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。 [提案の契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+TypeScriptとPythonは同じ保存編集をネゴシエートし、同じ提案をエンコードします。ホストは許可されたレーンとTick、基準の改訂、ZIPのダイジェスト、点の変更前の値を照合してから候補を作り、確定時に権限を再確認します。候補を作った後の権限取り消しと、確定前に別のCLAPレーンの保存が先に入る場合を試します。競合に負けた提案には確定記録もUndoもありません。 [操作の契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
 <a id="insert-a-saved-device-automation-point"></a>
-## 保存済みオートメーションに点を挿入する
+## 保存済みのオートメーションに点を挿入する
 
-同じ実機試験で、VST3レーンのSource Tick 2へ0.125を挿入します。サンプルフレーム2のゲインが0.5から0.125へ変わり、CLAPの音声はそのままです。Undoで元のZIPと音声を復元します。CLAPの別編集が先に保存された場合も、そのZIPを基準に挿入し直し、Undoで相手の編集を保持できることを確認します。
+同じ検証器でVST3レーンのSource Tick 2に0.125を挿入します。両SDKが作る試験用ZIPは一致し、サンプルフレーム2でVST3のゲインが0.5から0.125に変わります。CLAPの出力はそのままです。Undoは元のZIPと音を復元します。別のCLAP編集が先に保存された場合は古いZIPを拒否し、新しいZIPに挿入してからUndoしても相手のレーンが保たれることを確認します。
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
-## 保存済みデバイス・オートメーションの点を削除する
+## 保存済みのオートメーション点を削除する
 
-Source Tick 1を削除すると、実VST3・CLAPは次の点まで直前のゲインを保持します。Undoで音声と元のZIPのバイト列まで復元することを確認します。
+[オートメーションの検証器](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py)はSource Tick 1の点を削除します。VST3とCLAPはサンプルフレーム1・2で直前のゲインを保ち、フレーム3で既存の点を適用します。他方のレーンと対象外のZIPメンバーは元のバイト列を保ちます。別の試験で先頭と末尾の点を削除し、参照できる初期値がない場合を照合します。残った最後の1点の削除は拒否されます。
 
-[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+ホストの保存済みUndoで、ZIPの元のバイト列とVST3の音声を復元します。 [SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
 
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### 空いているSource Tickへの挿入を提案する
 
-Toolは `insert-saved-device-automation-point` をネゴシエートし、空き位置を `before: null` で示します。ホストは確認したレーン・Source Tick・改訂・ZIPを照合して条件付きで保存します。別クライアントが先に同じ位置へ点を保存した場合は古い提案を競合で拒否し、Undoを発行しません。最新の改訂で同じ位置へ再提案しても `occupied-point` を返します。
+Toolは `insert-saved-device-automation-point` を、ホスト機能 `saved-automation-insert` と `edit-transaction` を使ってネゴシエートします。確認済みのレーン、Source Tick、ZIPのハッシュ、改訂を指定し、空きを `before: null`、正規化した新しい値を `after` に入れて提案します。検証器は両SDKのエンコードを比べ、プレビュー、権限取り消し、適用、ZIPを正確に復元するUndoを試します。候補作成後に別の保存が同じTickを埋めたとき、元の提案は競合で拒否され、Undoも発行されません。最新の改訂で再提案しても、点があるため `occupied-point` が返ります。
 
-再ビルドした実VST3 Toolに `--vst3-tool` で挿入を依頼できます。返されたバイト列は両SDKのエンコードと一致します。別のレーンや数値の `before` はToolが断り、実際に点を保存するかはホストが照合して決めます。
+再ビルドしたWindowsのプロファイル試験モジュールを使い、`--vst3-tool $VstHost $VstFixture` を渡すと、共通のVST3提案インターフェース経由で挿入を依頼できます。応答のバイト列は両SDKのエンコードと一致します。Toolは対象外のレーンや数値の `before` を拒否します。ホストは照合を通った提案だけを適用して保存します。
 
-Project Syncで13段階を照合します。VST3を監視するToolは、空き位置の `null`、挿入後の `0.125`、Undo後の `null` を順に読みます。同じ位置に競合する保存が確定すると `0.375` を受け取ります。拒否された提案では読み込みは増えません。実VST3 Tool 2個でも両SDKの表示データを照合します。
+Project Syncで13個のチェックポイントを照合します。VST3の監視側は、空きTickで `null`、挿入後に `0.125`、Undo後に `null` を読みます。競合する挿入が先に確定すると `0.375` になります。CLAPの編集側は選択を維持しながら、権限のある値をバックグラウンドで読みます。プレビューや拒否時は、双方とも最後に公開した改訂のままです。`--vst3-sync` で、実VST3 Tool 2個が両SDKの範囲限定ビューをそのまま再生します。
 
 <a id="request-removal-of-a-saved-device-point"></a>
-### Toolから保存済みの点の削除を提案する
+### 保存済みの点の削除をToolから提案する
 
-実VST3 Toolは `remove-saved-device-automation-point` で、確認した値を `before` に、削除を `after: null` に入れて返します。別クライアントが同じ点を0.5から0.75に先に変更した場合、古い削除案は拒否されます。0.75を確認し直した新しい提案は保存でき、そのUndoで競合に勝ったZIPを完全に復元します。
+参照VST3 Toolは `remove-saved-device-automation-point` を宣言し、確認済みの正規化値を `before`、削除の指定を `after: null` に入れて返します。削除確定前に別の保存が点を0.5から0.75へ変更すると、ホストは0.75を保持して古い提案を拒否します。再確認した提案で削除を確定でき、そのUndoでは競合に勝ったZIPを全バイト復元できます。
 
 <a id="sync-removal-of-a-saved-device-point"></a>
-### 削除とUndoを別のToolに同期する
+<a id="synchronize-removal-and-undo"></a>
+### 削除とUndoを同期する
 
-保存編集の例に `--vst3-tool` と `--vst3-sync` を指定すると、両SDKの12段階を実VST3 Tool 2個で照合できます。削除後は `null` になり、Undoで値が戻ります。別の保存が先に確定すると `0.75` が反映され、CLAPの選択は維持されます。プレビューや拒否された提案では追加の読み取りは発生しません。
+上の保存編集コマンドに `--vst3-tool` と `--vst3-sync` を両方指定すると、各SDKのチェックポイント12件を実VST3 Tool 2個で再生できます。保存した削除は `null` として現れ、Undoで点が戻ります。別の編集が先に確定した場合は `0.75` が見えます。CLAPの編集側は選択を維持します。プレビュー、権限取り消し、古い提案や競合した提案、最後の点の削除拒否で追加の読み取りは発生しません。
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
 

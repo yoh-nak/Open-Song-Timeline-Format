@@ -366,7 +366,7 @@ The same test seeks directly to absolute sample 2. A disposable fixture opens th
 
 ## Edit and undo a saved device automation point
 
-Using the same VST3 and CLAP fixtures, run `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Both SDKs stage an edit to Source Tick 4 in the VST3 device step lane. The normalized value changes from 0.25 to 0.125. The test reopens both packages, compares unchanged members byte for byte, and checks VST3 audio at 12.5% and CLAP audio at its original 25%.
+Build the VST3 fixture above with `-DOSTF_VST3_AUTOMATION_FIXTURE`, then run `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Both SDKs stage an edit to Source Tick 4 in the VST3 device step lane. The normalized value changes from 0.25 to 0.125. The test reopens both packages, compares unchanged members byte for byte, and checks VST3 audio at 12.5% and CLAP audio at its original 25%.
 
 ```mermaid
 flowchart LR

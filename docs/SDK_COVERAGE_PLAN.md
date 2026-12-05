@@ -158,6 +158,8 @@ The Windows VST3 Tool fixture negotiates saved-point removal and returns the sam
 
 Both SDKs and two Windows VST3 Tool fixtures reproduced the scoped point views over 12 durable removal checkpoints. Preview and rejected proposals caused no additional snapshot reads. [Removal synchronization replay](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
 
+The Windows saved-automation verifier uses the automation-capable VST3 gain fixture, the CLAP gain module and optional native VST3 proposal and Project Sync probes. The four reader editions retain the exact command and distinguish live audio, saved ZIP and subscriber views. [Saved automation reader guide](read/en/examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
 The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

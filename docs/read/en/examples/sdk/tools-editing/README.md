@@ -390,8 +390,9 @@ The probes play three adjacent blocks in one instance. The gain carried into sam
 The same replay seeks directly to absolute sample 2. A prepared native state restores the 50% held gain before processing. The mono or left-channel output is 0.5, 0.25, 0, 0. An unprepared instance, the original 100% state, and state from the other plug-in format are refused before rendering. This test covers the gain fixture.
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
-
 ## Edit and undo a saved device automation point
+
+Build the VST3 fixture above with `-DOSTF_VST3_AUTOMATION_FIXTURE`, then run `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Both SDKs stage an edit to Source Tick 4 in the VST3 device step lane. The normalized value changes from 0.25 to 0.125. The test reopens both packages, compares unchanged members byte for byte, and checks VST3 audio at 12.5% and CLAP audio at its original 25%.
 
 ```mermaid
 flowchart LR
@@ -400,46 +401,41 @@ flowchart LR
   Saved --> Undo["Fresh process · Undo restores original ZIP"]
 ```
 
-Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device step lane. The host commits it and a fresh process restores the original archive and audio by Undo.
+The host's SQLite commit is conditional on the original revision. After reopening the checkpoint, Undo restores the exact original archive and 25% VST3 gain. [API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
-
-[API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
-
-Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+The replay also negotiates the saved edit with the same TypeScript and Python encoders. The host checks the granted lane and tick, base revision, archive digest and previous point value before staging. It rechecks the grant on confirmation. The example revokes access after staging and makes a competing CLAP-lane save win between staging and commit. The losing proposal has no save receipt and cannot be undone. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
 <a id="insert-a-saved-device-automation-point"></a>
 ## Insert a saved device automation point
 
-The saved-automation verifier inserts 0.125 at Source Tick 2. VST3 changes at frame 2 and CLAP stays unchanged. Undo restores the original ZIP. Rebasing against a competing CLAP save and undoing the insertion preserve that save.
+The same saved-automation verifier inserts 0.125 at Source Tick 2 in the VST3 lane. Both SDKs stage the same fixture ZIP. The VST3 gain at sample frame 2 changes from 0.5 to 0.125, while the CLAP output stays the same. Undo restores the initial ZIP and sound. After an independent CLAP edit wins the save, the reference rejects the old archive, inserts into the winning ZIP, and can Undo without losing the other lane.
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
-<a id="remove-a-saved-device-automation-point"></a>
 ## Remove a saved device automation point
 
-Removing Source Tick 1 makes VST3 and CLAP hold the preceding value until the next point. The verifier checks exact archive and audio Undo.
+The [saved-automation verifier](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py) removes the point at Source Tick 1. VST3 and CLAP retain the preceding gain through frames 1 and 2, then apply the existing point at frame 3. The other lane and unrelated archive members retain their original bytes. The verifier also removes the first and tail points in a separate case, checks the unresolved baseline, and confirms that removing the final point is refused.
 
-[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+The host's saved Undo restores the original ZIP bytes and VST3 audio. [SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
 
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
 ### Request an insertion at an empty Source Tick
 
-The Tool negotiates `insert-saved-device-automation-point` and sends `before: null` for the empty position. The verifier checks both SDK encodings, authorization, exact Undo and a concurrent insertion at that tick. A fresh insertion proposal for the occupied tick is refused.
+A Tool negotiates `insert-saved-device-automation-point` with the `saved-automation-insert` and `edit-transaction` host features. It proposes `before: null` and a normalized `after` against the reviewed lane, Source Tick, archive hash and revision. The existing saved-automation verifier compares both SDK encodings and tests preview, grant revocation, Apply and exact Undo. When an independent save occupies the same tick after staging, the proposal loses without an Undo. A fresh proposal for that now-occupied tick returns `occupied-point`.
 
-The rebuilt VST3 Tool returns its insertion over the shared proposal interface. Its bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value, and the host owns commit.
+With a rebuilt Windows profile fixture, `--vst3-tool $VstHost $VstFixture` requests the insertion through the shared VST3 proposal interface. The returned bytes match both SDK encoders. The Tool declines a different lane or a numeric `before` value. The host applies and saves the returned proposal only after its own checks.
 
-Project Sync replays 13 checkpoints. The VST3 watcher sees `null`, then `0.125`, then `null` after Undo. When the same-tick competitor commits, it sees `0.375`. Refusals trigger no snapshot reads. Two VST3 Tools read both SDKs' scoped views in the optional native replay.
+The Project Sync replay checks 13 checkpoints. The VST3 watcher's row is `null` at an empty tick, `0.125` after insertion, and `null` again after Undo. A concurrent insertion then wins with `0.375`. The CLAP editor retains its selection and sees authorized background values. Preview and rejected proposals leave both views at their last published revision. With `--vst3-sync`, two native VST3 Tools replay the exact scoped views from both SDKs.
 
 <a id="request-removal-of-a-saved-device-point"></a>
 ### Request removal of a saved device point
 
-The VST3 Tool proposes `remove-saved-device-automation-point` with the reviewed value in `before` and `after: null`. A competing save keeps its updated point. A fresh proposal and Undo restore the winning ZIP exactly.
+The reference VST3 Tool advertises `remove-saved-device-automation-point` and returns the reviewed normalized `before` value with `after: null`. A competing save changes the same point from 0.5 to 0.75 before the removal commits. The host keeps 0.75 and refuses the old proposal. After a fresh review, removal can commit, and its Undo restores the competing ZIP bytes exactly.
 
 <a id="sync-removal-of-a-saved-device-point"></a>
 ### Synchronize removal and Undo
 
-Run the saved-edit example with `--vst3-tool` and `--vst3-sync`. Two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Rejected proposals and preview add no snapshot reads.
+With the saved-edit command above and both `--vst3-tool` and `--vst3-sync`, two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Preview, revoked access, stale or conflicting proposals, and refusal to remove the last point add no snapshot reads.
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
 

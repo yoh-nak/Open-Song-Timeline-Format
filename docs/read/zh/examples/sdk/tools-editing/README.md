@@ -403,8 +403,9 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 测试也直接跳到绝对采样帧 2。已准备的原生状态在处理前恢复 50% 的保持增益。单声道或左声道输出为 0.5、0.25、0、0。未准备的实例、原始 100% 状态及另一格式的状态在渲染前均被拒绝。
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
+## 修改和撤销已保存的设备自动化点
 
-## 编辑并撤销已保存的设备自动化点
+使用 `-DOSTF_VST3_AUTOMATION_FIXTURE` 构建上面的 VST3 测试模块，然后运行 `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。两套 SDK 都会在 VST3 设备的阶梯自动化轨道上，准备将 Source Tick 4 的归一化值从 0.25 改为 0.125。测试会重新打开两个包，逐字节比对未改动的成员，并确认 VST3 的音频增益为 12.5%，CLAP 保持原来的 25%。
 
 ```mermaid
 flowchart LR
@@ -413,46 +414,43 @@ flowchart LR
   Saved --> Undo["Fresh process · Undo restores original ZIP"]
 ```
 
-两个 SDK 都在 VST3 的阶跃轨道上将源 Tick 4 的值从 0.25 改为 0.125。宿主保存后，另一个进程撤销编辑，恢复原始归档和音频。
+宿主在原始修订仍有效时才提交 SQLite 保存。重新打开检查点后，Undo 会逐字节恢复原始 ZIP，并将 VST3 增益恢复到 25%。 [API 契约](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
-
-[API 契约](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
-
-两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。 [协商操作](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+TypeScript 与 Python 协商同一项保存编辑，并编码同一提案。宿主在准备变更前核对授权轨道与 Tick、基础修订、ZIP 摘要和该点的原值，确认时再次核对授权。示例验证候选变更准备后撤销权限，以及确认前竞争的 CLAP 轨道保存胜出的情况。落败提案没有保存回执，也无法 Undo。 [协商操作](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
 <a id="insert-a-saved-device-automation-point"></a>
-## 插入已保存的自动化点
+## 向已保存的设备自动化中插入点
 
-验证程序在 Source Tick 2 插入 0.125，VST3 第 2 帧的增益随之改变，CLAP 音频保持原样。撤销可恢复原 ZIP。遇到 CLAP 的并发保存后，基于获胜 ZIP 插入并撤销仍会保留对方的修改。
+同一验证器在 VST3 轨道的 Source Tick 2 插入 0.125。两套 SDK 生成相同的测试 ZIP。VST3 在采样帧 2 的增益从 0.5 变为 0.125，CLAP 输出保持不变。Undo 恢复初始 ZIP 与声音。如果独立的 CLAP 编辑先保存，宿主会拒绝旧 ZIP，改在胜出的 ZIP 中插入点，并允许在保留另一条轨道变更的情况下撤销插入。
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
 ## 删除已保存的设备自动化点
 
-删除 Source Tick 1 后，VST3 与 CLAP 保持前一点增益，直到下一点。验证程序检查撤销能恢复原始 ZIP 字节和音频。
+[自动化验证器](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py)删除 Source Tick 1 处的点。VST3 和 CLAP 在采样帧 1、2 延续此前的增益，并在帧 3 应用已有的点。另一条轨道和无关的 ZIP 成员保留原始字节。验证器还在单独用例中删除起始点和尾部点，检查无法解析基准值的情况，并确认拒绝删除仅剩的最后一个点。
 
-[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+宿主使用已保存的 Undo 恢复原始 ZIP 字节与 VST3 音频。 [SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
 
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
-### 提议在未占用的 Source Tick 插入点
+### 请求在空闲的 Source Tick 插入点
 
-Tool 协商 `insert-saved-device-automation-point`，用 `before: null` 表示目标位置没有保存点。验证程序比较两种 SDK 的编码，并检查权限、原样撤销与同一位置的并发插入。已被占用的位置会拒绝新的插入请求。
+Tool 协商 `insert-saved-device-automation-point`，使用宿主功能 `saved-automation-insert` 和 `edit-transaction`。针对已审阅的轨道、Source Tick、ZIP 哈希与修订，提交 `before: null` 和归一化的 `after`。验证器比较两套 SDK 的编码，并测试预览、撤销授权、Apply 和精确 Undo。如果准备完成后另一次保存占用了同一 Tick，该提案会落败且没有 Undo。针对该位置重新提案时，返回 `occupied-point`。
 
-重新编译的 VST3 Tool 通过共用接口返回插入提案，字节与两个 SDK 的编码一致。Tool 会拒绝其他轨道或数值型 `before`，保存由宿主验证并提交。
+使用重新构建的 Windows 配置文件测试模块时，传入 `--vst3-tool $VstHost $VstFixture`，通过共用 VST3 提案接口请求插入。响应字节与两套 SDK 的编码一致。Tool 会拒绝其他轨道或数值型 `before`。宿主通过自身检查后才应用并保存提案。
 
-Project Sync 回放 13 个检查点。VST3 观察者依次收到 `null`、插入后的 `0.125` 和撤销后的 `null`。同一位置的并发写入提交后，观察者收到 `0.375`。被拒提案不会触发读取。两个真实 VST3 Tool 会核对两个 SDK 的授权视图。
+Project Sync 重放检查 13 个检查点。VST3 观察方在空闲 Tick 读到 `null`，插入后读到 `0.125`，Undo 后再次读到 `null`。竞争插入胜出后，观察方读到 `0.375`。CLAP 编辑端保留原有选区并在后台读取获授权的值。预览和遭拒的提案均保留上次发布的修订。使用 `--vst3-sync` 可让两个运行中的 VST3 Tool 精确重放两套 SDK 的限定视图。
 
 <a id="request-removal-of-a-saved-device-point"></a>
-### 提议删除已保存的设备点
+### 请求删除已保存的设备自动化点
 
-VST3 Tool 通过 `remove-saved-device-automation-point` 提出删除，使用已审阅的 `before` 值和 `after: null`。并发保存更新了同一点时，旧提案会被拒绝。重新审阅后可提交新提案，撤销可精确恢复获胜的 ZIP。
+参考 VST3 Tool 声明 `remove-saved-device-automation-point`，返回已审阅的归一化 `before` 和 `after: null`。如果在删除提交前，竞争保存将该点从 0.5 改为 0.75，宿主保留 0.75 并拒绝旧提案。重新审阅后可以提交删除，Undo 会逐字节恢复竞争中胜出的 ZIP。
 
 <a id="sync-removal-of-a-saved-device-point"></a>
-### 同步删除与撤销
+<a id="synchronize-removal-and-undo"></a>
+### 同步删除和 Undo
 
-运行保存编辑示例时指定 `--vst3-tool` 和 `--vst3-sync`。两个实际 VST3 Tool 实例分别重放两个 SDK 的 12 个阶段。删除后显示 `null`，撤销后恢复原值，并发编辑先提交时显示 `0.75`。CLAP 的选择保持原样。预览和被拒绝的提案不会触发额外读取。
+在上面的保存编辑命令中同时传入 `--vst3-tool` 和 `--vst3-sync`，两个运行中的 VST3 Tool 会重放每套 SDK 的 12 个检查点。已保存的删除显示为 `null`，Undo 恢复自动化点，胜出的竞争编辑显示为 `0.75`。CLAP 编辑端保留选区。预览、撤销权限、过期或冲突的提案，以及删除最后一个点遭拒，均不会增加视图读取。
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
 

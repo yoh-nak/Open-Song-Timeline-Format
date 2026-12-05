@@ -403,8 +403,9 @@ Los módulos reproducen tres bloques adyacentes en una instancia. La ganancia al
 La prueba también salta directamente a la muestra absoluta 2. El estado nativo preparado restaura la ganancia sostenida del 50 % antes del procesamiento. La salida mono o izquierda es 0,5, 0,25, 0, 0. Se rechazan antes de renderizar la instancia sin preparar, el estado original del 100 % y el estado del otro formato.
 
 <a id="edit-and-undo-a-saved-device-automation-point"></a>
+## Modificar y deshacer un punto de automatización guardado
 
-## Editar y deshacer un punto de automatización guardado
+Compila el módulo de prueba VST3 anterior con `-DOSTF_VST3_AUTOMATION_FIXTURE` y ejecuta `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Ambos SDK preparan el cambio del valor normalizado de 0,25 a 0,125 en el Source Tick 4 del carril escalonado de VST3. La prueba vuelve a abrir ambos paquetes, verifica que los miembros ajenos al cambio conservan sus bytes y comprueba la ganancia de audio de VST3 al 12,5 % y de CLAP al 25 % original.
 
 ```mermaid
 flowchart LR
@@ -413,46 +414,43 @@ flowchart LR
   Saved --> Undo["Fresh process · Undo restores original ZIP"]
 ```
 
-Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del dispositivo VST3. El host guarda el proyecto y otro proceso deshace la edición y recupera el archivo y el audio originales.
+El host confirma en SQLite si la revisión original sigue vigente. Después de reabrir el punto de guardado, Undo restaura todos los bytes del ZIP original y la ganancia VST3 del 25 %. [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
-`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
-
-[Contrato de la API](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
-
-Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer. [Operación negociada](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+TypeScript y Python negocian el mismo cambio guardado y codifican la misma propuesta. Antes de prepararla, el host comprueba el carril y el tick autorizados, la revisión base, la huella del ZIP y el valor anterior del punto. Al confirmar vuelve a comprobar el permiso. El ejemplo revoca el permiso después de preparar el cambio y también prueba que un guardado competidor del carril CLAP se adelante a la confirmación. La propuesta que pierde carece de recibo y de Undo. [Operación negociada](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
 
 <a id="insert-a-saved-device-automation-point"></a>
 ## Insertar un punto de automatización guardado
 
-El verificador inserta 0,125 en el Source Tick 2. VST3 cambia en la trama 2 y CLAP mantiene su audio. Deshacer restaura el ZIP inicial. Tras un guardado concurrente de CLAP, se puede insertar y deshacer conservando su cambio.
+El mismo verificador inserta 0,125 en el Source Tick 2 del carril VST3. Ambos SDK preparan el mismo ZIP de prueba. En el cuadro de audio 2, la ganancia VST3 cambia de 0,5 a 0,125 y la salida CLAP se mantiene. Undo restaura el ZIP y el sonido originales. Si se guarda primero otro cambio de CLAP, el host rechaza el ZIP anterior, inserta en el ZIP ganador y permite deshacer la inserción conservando el otro carril.
 
 [SDK API](../../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
 ## Eliminar un punto de automatización guardado
 
-Al borrar el Source Tick 1, VST3 y CLAP mantienen la ganancia anterior hasta el punto siguiente. La prueba comprueba la restauración exacta del ZIP y del audio.
+El [verificador de automatización](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py) elimina el punto en el Source Tick 1. VST3 y CLAP conservan la ganancia anterior en los cuadros 1 y 2 y aplican el punto existente en el cuadro 3. El otro carril y los miembros ajenos al cambio conservan sus bytes. Otras pruebas eliminan puntos iniciales y finales, comprueban el caso sin un valor inicial disponible y verifican que se rechace eliminar el único punto restante.
 
-[SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+El Undo persistente del host restaura los bytes originales del ZIP y el audio VST3. [SDK API](../../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
 
 <a id="request-an-insertion-at-an-empty-source-tick"></a>
-### Proponer una inserción en un Source Tick libre
+### Solicitar una inserción en un Source Tick libre
 
-El Tool negocia `insert-saved-device-automation-point` y envía `before: null` para indicar que el tick está libre. El verificador comprueba que ambos SDK codifican la misma solicitud y que los permisos, Deshacer y una inserción de otro cliente en el mismo tick se gestionan correctamente.
+El Tool negocia `insert-saved-device-automation-point` con las capacidades `saved-automation-insert` y `edit-transaction` del host. Propone `before: null` y un `after` normalizado para el carril, Source Tick, huella y revisión revisados. El verificador compara la codificación de ambos SDK y prueba la vista previa, la revocación del permiso, Apply y Undo exacto. Si otro guardado ocupa el mismo tick después de preparar la propuesta, esta pierde y carece de Undo. Una nueva propuesta para ese tick devuelve `occupied-point`.
 
-El Tool VST3 recompilado devuelve la inserción por la interfaz compartida. Los bytes coinciden con ambas codificaciones del SDK. El Tool declina otro carril o un `before` numérico y el host controla el guardado.
+Con el módulo de perfil para Windows recompilado, `--vst3-tool $VstHost $VstFixture` solicita la inserción por la interfaz de propuestas VST3 compartida. Los bytes de la respuesta coinciden con ambos SDK. El Tool rechaza otro carril o un `before` numérico. El host aplica y guarda la propuesta únicamente tras completar sus propias comprobaciones.
 
-Project Sync reproduce 13 estados. El observador VST3 recibe `null`, luego `0.125` y `null` tras Deshacer. Si un guardado concurrente gana el tick, recibe `0.375`. Los rechazos no provocan lecturas. Dos Tools VST3 leen las vistas autorizadas de ambos SDK.
+La reproducción de Project Sync comprueba 13 puntos de guardado. El observador de VST3 lee `null` en el tick libre, `0.125` tras insertar y `null` después de Undo. Una inserción competidora gana con `0.375`. El editor CLAP conserva su selección y lee en segundo plano los valores autorizados. Las vistas previas y las propuestas rechazadas conservan la última revisión publicada. Con `--vst3-sync`, dos Tools VST3 activos reproducen los bytes exactos de las vistas autorizadas de ambos SDK.
 
 <a id="request-removal-of-a-saved-device-point"></a>
-### Proponer la eliminación de un punto guardado
+### Solicitar la eliminación de un punto guardado
 
-El Tool VST3 propone `remove-saved-device-automation-point`, coloca el valor revisado en `before` y usa `after: null`. El guardado concurrente conserva el punto actualizado. Una propuesta revisada puede aplicarse y Deshacer restaura el ZIP ganador byte por byte.
+El Tool VST3 de referencia anuncia `remove-saved-device-automation-point` y devuelve el valor normalizado revisado en `before`, junto con `after: null`. Si un guardado competidor cambia el punto de 0,5 a 0,75 antes de confirmar la eliminación, el host conserva 0,75 y rechaza la propuesta anterior. Tras revisar de nuevo, se puede confirmar la eliminación y Undo restaura exactamente el ZIP ganador.
 
 <a id="sync-removal-of-a-saved-device-point"></a>
-### Sincronizar la eliminación y Deshacer
+<a id="synchronize-removal-and-undo"></a>
+### Sincronizar la eliminación y Undo
 
-Ejecuta el ejemplo de edición guardada con `--vst3-tool` y `--vst3-sync`. Dos instancias VST3 reproducen 12 etapas de cada SDK. El punto eliminado aparece como `null`, Deshacer restaura el valor y un guardado concurrente ganador se refleja como `0.75`. Se mantiene la selección de CLAP. La vista previa y las propuestas rechazadas no generan nuevas lecturas.
+Con el comando de guardado anterior y las opciones `--vst3-tool` y `--vst3-sync`, dos Tools VST3 activos reproducen 12 puntos de guardado de cada SDK. La eliminación guardada aparece como `null`, Undo restaura el punto y un cambio competidor ganador aparece como `0.75`. El editor CLAP conserva su selección. La vista previa, la revocación, las propuestas obsoletas o competidoras y el rechazo al eliminar el último punto no provocan lecturas adicionales.
 
 <a id="request-a-saved-point-edit-from-vst3"></a>
 

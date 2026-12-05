@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みオートメーション点の変更・挿入・削除を4言語で照合する
+
+developのeb04c623から、保存済みの点の変更・挿入・削除、提案、Undo後の同期を4言語で再生成した。検証では通常のVST3ゲイン試験モジュールがオートメーションのセッションを拒否したため、`OSTF_VST3_AUTOMATION_FIXTURE` を有効にして現行ソースからビルドし直した。この準備条件をガイドに明記した。WindowsでVST3・CLAPの実音声とZIPの復元、挿入時の13段階、競合した削除後の再提案、実VST3の提案・同期経路を照合した。編集ガイドの未登録翻訳は840件から732件に減り、全体の構造検証には別ページの230件が残る。GitHubの配布試験47545902566はWindows・macOSで完了し、Ubuntuは翻訳カタログの確認で停止した。独立DAWでの試験は未実施。正式リリースは保留。 [保存済みオートメーションの実行例](read/ja/examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
 ## 型付きパラメーターの保存・Undoと再読込の手順を再生成する
 
 developの99aa1b89から、保存競合、確定応答の回収、VST3とCLAPを同じOSTFPに保存する手順、外部保存の再読込と失敗処理を4言語で再生成した。対象3節で訳文の不足がなく、見出しへの既存リンクと全28個のコード例を維持している。再生成時に原文と同じ見出しIDが直前にある場合は重複させない。編集ガイドを対象にした未登録翻訳は900件から840件に減った。閲覧版全体は別ページの230件が残る。GitHubの配布試験47545583394はmacOS・Windowsで通過し、Ubuntuは翻訳カタログ確認で停止した。独立DAWでの試験は未実施で、正式リリースは保留。 [保存・Undoの手順](read/ja/examples/sdk/tools-editing/README.md#saved-typed-parameter)
