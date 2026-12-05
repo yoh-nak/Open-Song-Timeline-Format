@@ -4,7 +4,7 @@
 
 ## AUv3の保存とUndoをSQLiteで照合する
 
-developのdc6a996cから、2個のAUv3を既存の参照ホストの保存・Undo経路に接続した。Windowsの模擬試験ではSQLiteのDELETE・WAL両モードで、Apply後の別接続から変更済みOSTFPを読み、Undo後に原本と同じバイト列を読み戻せた。Project Syncのビューを作る時に各インスタンスのPCMも照合する。macOSでは実際のAUv3を使う。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの59d9d56bをmacOSのジョブ145807082618で検証した。SQLiteのDELETE・WAL両モードで、別接続から改訂2の変更済みOSTFPを読み、Undo後の改訂3では原本と同じバイト列を確認した。Project Syncのビュー生成時に実際のAUv3出力を測定し、対象は75%から25%になった後に75%へ戻り、もう片方は75%のままだった。Windowsの模擬試験も通過。次は実ユニットへの値変更後、SQLite確定前に中断した場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562598306/job/145807082618)
 
 ## OSTFPのAU状態素材を両SDKで差し替える
 
