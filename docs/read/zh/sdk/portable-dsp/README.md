@@ -3203,3 +3203,5 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 可选 ABI 1 函数 `portable_dsp_c_design_first_order_high_pass` 为现有 C Biquad 填写系数记录。设计无效时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT` 并保留原记录。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 独立 Python 应用可调用 `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)`，并以相同采样率将返回值传给 `Biquad` 的 `coefficients`。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+用 `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` 处理单声道或立体声 PCM16 WAV。单独传入 `--describe` 可查看 JSON 参数。滤波器状态跨块延续，输出帧数保持不变。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)

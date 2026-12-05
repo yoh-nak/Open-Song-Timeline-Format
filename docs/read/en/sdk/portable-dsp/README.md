@@ -3100,3 +3100,5 @@ After 100 ms, the two channels measured approximately +8.73 × 10⁻⁷ and −4
 The optional ABI 1 function `portable_dsp_c_design_first_order_high_pass` fills a coefficient record for the existing C Biquad. An invalid design returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves the record. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 In an independent Python app, call `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` and pass the return value to `Biquad(..., coefficients=...)` at the same sample rate. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+Use `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` for mono or stereo PCM16 WAV. Use `--describe` alone to read the JSON descriptor. Processing carries filter state across blocks and retains the frame count. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)

@@ -3124,3 +3124,14 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
 ```
 
 A shared library shipped before the design export reports a missing high-pass design function. `Biquad` can still process any valid coefficient set supplied by the caller. [Standalone Python binding](examples/c-api/portable_dsp_biquad.py)
+
+<a name="standalone-high-pass-wav"></a>
+
+### Filter a PCM16 WAV
+
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py --describe
+python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
+```
+
+Use an unused output path and a mono or stereo PCM16 WAV. The command derives coefficients at the input sample rate, keeps filter history across processing blocks and writes the same number of frames. Its JSON result reports sample rate, channel and frame counts, cutoff in hertz and zero appended tail frames. The descriptor can be read without opening a library. [WAV CLI](examples/c-api/portable_dsp_high_pass_wav.py)

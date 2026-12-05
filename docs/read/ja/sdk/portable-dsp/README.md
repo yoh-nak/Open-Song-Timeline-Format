@@ -3203,3 +3203,5 @@ APIはソースプレビューです。利用側と同じコンパイラとラ�
 CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係数を取得し、既存のBiquadに渡せます。不正な指定では `PORTABLE_DSP_C_INVALID_ARGUMENT` が返り、渡した係数の領域は保持されます。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 独立したPythonアプリでは、`design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` の戻り値を、同じサンプルレートで準備する `Biquad` の `coefficients` に渡します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+モノラルまたはステレオのPCM16 WAVは、`portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` で処理できます。`--describe` だけを渡すとJSONで引数を確認できます。ブロック間でフィルターの状態を保持し、フレーム数は変わりません。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
