@@ -161,6 +161,8 @@ Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corr
 
 El host AUv3 sin conexión puede ofrecer un bloque de renderizado y autorizar la automatización en la dirección de ganancia verificada. Valida la propuesta antes y después de confirmar. Un bloque obsoleto, una dirección denegada, un punto fuera de rango o un permiso revocado impiden renderizar. Una solicitud válida consume la oferta y devuelve PCM.
 
+El cliente Node.js lee el catálogo AUv3 autorizado y el bloque emitido por el host, y usa el SDK de TypeScript para codificar y validar la propuesta programada. El host Python la compara con la propuesta del SDK de Python y usa la solicitud de Node.js para el renderizado nativo de un solo uso.
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### Leer un aviso de valor de CLAP

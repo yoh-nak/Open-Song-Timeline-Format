@@ -154,6 +154,8 @@ A separate AUv3 fixture render schedules a saved gain step at source tick 16, wh
 
 The AUv3 offline host can explicitly offer one render block and grant automate access to the verified gain address. It checks the typed proposal before and after confirmation. A stale block, denied address, out-of-range point or revoked grant does not render. A valid request consumes the block offer and returns PCM.
 
+The Node.js client reads the authorized AUv3 catalog and host-issued block, then uses the TypeScript SDK to encode and check the timed proposal. The Python host compares it with the Python SDK proposal and uses the Node.js request for the one-shot native render.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

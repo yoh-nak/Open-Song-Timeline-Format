@@ -57,7 +57,7 @@ checkDraftToolParameterProposal(catalog, request, block)
 
 **戻り値 / Returns** `DraftToolParameterDecision`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L40) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/typed-parameter-gate.mjs#L9)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-proposal.ts#L40) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L31)
 
 ## DraftOstfpScaleHost
 
@@ -163,7 +163,7 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 
 **戻り値 / Returns** `Uint8Array`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L23)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L28)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -271,7 +271,7 @@ parseDraftToolParameterCatalog(source)
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L7)
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L10)
 
 ## parseDraftToolProposalRequest
 
@@ -289,7 +289,7 @@ parseDraftToolProposalRequest(source)
 
 **戻り値 / Returns** `ToolProposalRequest`
 
-[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-host.mjs#L59)
+[宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L31)
 
 ## parseDraftVelocityChanges
 

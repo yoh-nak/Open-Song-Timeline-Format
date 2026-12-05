@@ -9592,5 +9592,11 @@
     "ja": "AUv3のオフライン参照ホストは、確認済みのゲインアドレスに1ブロック分の時刻指定を許可できます。確認の前後で共通提案を照合します。古いブロック、未許可のアドレス、範囲外の点、取り消された権限ではレンダーを実行しません。有効な提案は許可を1回使ってPCMを返します。",
     "es": "El host AUv3 sin conexión puede ofrecer un bloque de renderizado y autorizar la automatización en la dirección de ganancia verificada. Valida la propuesta antes y después de confirmar. Un bloque obsoleto, una dirección denegada, un punto fuera de rango o un permiso revocado impiden renderizar. Una solicitud válida consume la oferta y devuelve PCM.",
     "zh": "AUv3 离线参考宿主可以为通过验证的增益地址授权调度一个渲染块，并在确认前后检查类型化提案。过期的块、未授权的地址、越界的点或已撤销的权限都无法触发渲染。有效请求使用一次授权并返回 PCM。"
+  },
+  "The Node.js client reads the authorized AUv3 catalog and host-issued block, then uses the TypeScript SDK to encode and check the timed proposal. The Python host compares it with the Python SDK proposal and uses the Node.js request for the one-shot native render.": {
+    "en": "The Node.js client reads the authorized AUv3 catalog and host-issued block, then uses the TypeScript SDK to encode and check the timed proposal. The Python host compares it with the Python SDK proposal and uses the Node.js request for the one-shot native render.",
+    "ja": "Node.jsのクライアントは許可済みAUv3カタログとホスト発行のブロックを読み、TypeScript SDKで時刻指定提案を作って検証します。PythonホストはPython SDKで作った提案と照合し、Node.jsの提案を使って実ユニットを1回レンダーします。",
+    "es": "El cliente Node.js lee el catálogo AUv3 autorizado y el bloque emitido por el host, y usa el SDK de TypeScript para codificar y validar la propuesta programada. El host Python la compara con la propuesta del SDK de Python y usa la solicitud de Node.js para el renderizado nativo de un solo uso.",
+    "zh": "Node.js 客户端读取已授权的 AUv3 目录和宿主签发的渲染块，再使用 TypeScript SDK 编码并检查定时提案。Python 宿主将其与 Python SDK 提案比较，并使用 Node.js 的请求执行一次原生渲染。"
   }
 }

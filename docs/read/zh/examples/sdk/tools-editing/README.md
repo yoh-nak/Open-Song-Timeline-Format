@@ -161,6 +161,8 @@ AUv3 的 MCP 测试撤销对已编辑实例的访问权限，并确认另一实�
 
 AUv3 离线参考宿主可以为通过验证的增益地址授权调度一个渲染块，并在确认前后检查类型化提案。过期的块、未授权的地址、越界的点或已撤销的权限都无法触发渲染。有效请求使用一次授权并返回 PCM。
 
+Node.js 客户端读取已授权的 AUv3 目录和宿主签发的渲染块，再使用 TypeScript SDK 编码并检查定时提案。Python 宿主将其与 Python SDK 提案比较，并使用 Node.js 的请求执行一次原生渲染。
+
 <a id="clap-value-rescan"></a>
 <a id="read-a-clap-value-notification"></a>
 ### 读取 CLAP 值更新通知

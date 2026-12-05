@@ -145,7 +145,7 @@ def check_timed_render(instances):
     baseline = [sample * 0.75 for sample in SOURCE_PCM]
     assert target.render() == [sample * 0.25 for sample in SOURCE_PCM]
     assert instances["copy"].render() == baseline
-    print(f"AUv3 negotiated timed step: Source Tick 16 -> frame {offset}; all PCM matched and block reuse was denied.")
+    print(f"AUv3 Node.js timed proposal: Source Tick 16 -> frame {offset}; all PCM matched and block reuse was denied.")
 
 
 def exercise_timed_offer(client, target, offset, point):
@@ -174,25 +174,31 @@ def exercise_timed_offer(client, target, offset, point):
         return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, {"offline-step-render"},
                                                   AUTOMATION, json.dumps({**fields, **changes}).encode())
 
+    request = subprocess.run(
+        ["node", str(Path(__file__).with_name("au-parameter-tree-request.mjs")), "--timed"],
+        input=json.dumps({"catalog": catalog, "capabilities": capabilities, "block": block,
+                          "points": fields["points"]}).encode(), stdout=subprocess.PIPE, check=True, timeout=15,
+    ).stdout
+    assert parse_draft_tool_proposal_request(request) == parse_draft_tool_proposal_request(proposal())
     assert offer.submit(proposal(blockId="old")) == {"status": "stale-block"}
     assert offer.submit(proposal(parameterId=OTHER, before=50)) == {"status": "denied"}
     assert offer.submit(proposal(points=[{"frameOffset": 512, "value": 25}])) == {"status": "invalid-point"}
-    assert offer.submit(proposal()) == {"status": "checked"}
-    assert offer.submit(proposal(), confirm=lambda: False) == {"status": "confirmation-declined"}
+    assert offer.submit(request) == {"status": "checked"}
+    assert offer.submit(request, confirm=lambda: False) == {"status": "confirmation-declined"}
 
     def revoke():
         nonlocal revoked
         revoked = True
         return True
 
-    assert offer.submit(proposal(), confirm=revoke) == {"status": "denied"}
+    assert offer.submit(request, confirm=revoke) == {"status": "denied"}
     revoked = False
     assert rendered_steps == []
-    reply = offer.submit(proposal(), confirm=lambda: True)
+    reply = offer.submit(request, confirm=lambda: True)
     expected = [SOURCE_PCM[index % len(SOURCE_PCM)] * (0.75 if index < offset else 0.25)
                 for index in range(512)]
     assert reply == {"status": "rendered", "samples": expected}, reply["samples"][offset - 2:offset + 3]
-    assert offer.submit(proposal(), confirm=lambda: True) == {"status": "stale-block"}
+    assert offer.submit(request, confirm=lambda: True) == {"status": "stale-block"}
     assert rendered_steps == [(point["id"], offset, point["value"])]
 
 

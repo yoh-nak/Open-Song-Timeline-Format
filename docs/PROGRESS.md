@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## TypeScript SDKの時刻指定提案をAUv3に渡す
+
+developのb850def1から、Node.jsのクライアントが許可済みカタログとホスト発行のブロックを読み、TypeScript SDKで共通の時刻指定提案を作る試験を追加した。Windowsの模擬試験ではPython SDKの提案と内容が一致し、確認・拒否・1回だけのレンダーが通過した。実ユニットでの音声はmacOS CIで照合する。
+
 ## AUv3の時刻指定をホストが発行したブロックへ限定する
 
 developのf9dc791cをmacOSのジョブ145814269214で検証した。共通提案 `automate-typed-plugin-parameter` で許可されたゲインと1ブロックだけを操作し、サンプル375で切り替わるPCMを照合した。違うブロック、範囲外の点、未許可のパラメーター、確認中の権限取り消し、同じブロックの再利用を拒否した。Windowsの模擬試験とAPI索引照合も通過。次はTypeScript SDKが組み立てた時刻指定提案を同じホストで実ユニットに渡す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564884233/job/145814269214)
