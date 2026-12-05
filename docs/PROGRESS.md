@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPからノートの周波数を変える
+
+developのd42d3a94から、単音・ディレイセンド・複音プールのローカルMCPが `note-frequency` を公開する。Windowsで新旧DLLを使い、独立WAV検査まで通過。3つの音源でフレーム3の周波数変更によりフレーム4のPCM16が−11585になった。旧DLLはイベントを一覧に出さず、実行要求を `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの資料](read/ja/sdk/portable-dsp/README.md)
+
+次はOSTFのPitch Bendを読み、曲のTickを独立DSPのフレームに変換する試聴例を検証する。
+
 ## WAVのJSONプログラムで発音中の周波数を指定する
 
 developのac3e2ae9から、3つのWAVプログラム記述に `note-frequency` を追加した。Windowsで新旧のライブラリを使った14件が通過。1・8フレームの処理単位で出力が一致し、フレーム2のPCM16は左右とも17378。旧DLLでは操作が一覧に現れず、要求した場合もWAVを作成せずに拒否した。正式リリースは保留。 [独立WAVプログラムの資料](read/ja/sdk/portable-dsp/README.md)

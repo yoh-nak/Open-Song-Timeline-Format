@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
-                without_high_pass, without_note_gain):
+                without_high_pass, without_note_gain, without_note_frequency):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -225,6 +225,8 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                      (0, 16384, 0, 0, 0, 0, 0, 0)),
                     ({"frame": 3, "kind": "note-gain", "noteId": 7, "linearGain": .25}, without_note_gain,
                      (0, 16384, 0, -8192, 0, 8192, 0, -8192)),
+                    ({"frame": 3, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}, without_note_frequency,
+                     (0, 16384, 0, -16384, -11585, 0, 11585, 16384)),
                 ):
                     expected_files.update(await check_optional_note_event(
                         call, tools[name], directory, controls, event, unsupported, expected))
@@ -708,6 +710,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-voice-pool", action="store_true")
     parser.add_argument("--without-note-choke", action="store_true")
     parser.add_argument("--without-note-gain", action="store_true")
+    parser.add_argument("--without-note-frequency", action="store_true")
     parser.add_argument("--without-hard-clip", action="store_true")
     parser.add_argument("--without-tanh", action="store_true")
     parser.add_argument("--without-high-pass", action="store_true")
@@ -728,6 +731,8 @@ if __name__ == "__main__":
                           without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine,
                           without_note_choke=options.without_note_choke,
                           without_note_gain=options.without_note_gain or options.without_note_choke,
+                          without_note_frequency=(options.without_note_frequency or options.without_note_gain
+                                                  or options.without_note_choke),
                           without_hard_clip=options.without_hard_clip or options.delay_only,
                           without_tanh=options.without_tanh or options.delay_only,
                           without_high_pass=options.without_high_pass or options.delay_only))

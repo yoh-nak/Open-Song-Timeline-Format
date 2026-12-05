@@ -497,6 +497,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 3つの音源ツールは、ライブラリの試験で振幅が指定値に変わる場合に `note-gain` も一覧へ載せます。フレーム、ノートID、`linearGain` を渡すと、WAVのファイル名と音声情報が返ります。イベント追加前のライブラリでは `invalid_request` が返り、指定先にWAVは作られません。
 
+3フレームの周波数試験に通った音源は `note-frequency` も表示します。ノートIDとフレームに加え、Hzで `frequencyHz` を渡します。MCPの例はフレーム3で6 kHzに変更し、フレーム4でPCM16の−11585を確認します。
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### ローカルMCPで和音をWAVにする

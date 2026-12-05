@@ -497,6 +497,8 @@ Al iniciarse, el adaptador hace una prueba de dos fotogramas con el instrumento 
 
 Las tres herramientas de seno anuncian `note-gain` cuando el motor alcanza el nivel indicado en la prueba. Envía el fotograma, el ID y `linearGain` para obtener el archivo WAV y sus metadatos. Una biblioteca anterior devuelve `invalid_request` y deja el destino libre.
 
+Las mismas herramientas anuncian `note-frequency` tras una prueba de afinación de tres fotogramas. Envía ID, fotograma y `frequencyHz` absoluta. La prueba ajusta la frecuencia a 6 kHz en el fotograma 3 y comprueba −11585 en PCM16 en el 4.
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### Renderizar un acorde mediante MCP local

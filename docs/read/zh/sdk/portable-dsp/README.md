@@ -497,6 +497,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 当本地探测确认振幅变化后，三个正弦音源工具会列出 `note-gain`。调用时提供帧、音符 ID 和 `linearGain`，结果包括 WAV 文件及音频信息。较早的库会返回 `invalid_request`，且输出路径保持未使用。
 
+同样的工具在通过三帧调音探测后会列出 `note-frequency`。请提供音符 ID、帧和绝对频率 `frequencyHz`。MCP 测试在帧 3 调至 6 kHz，并验证帧 4 的 PCM16 值为 −11585。
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### 通过本地 MCP 将和弦渲染为 WAV

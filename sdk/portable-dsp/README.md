@@ -479,6 +479,8 @@ At startup the adapter renders a two-frame probe through the installed voice imp
 
 The three sine tools also list `note-gain` when the selected instrument reaches the probe amplitude. Send `linearGain` with the event frame and note ID. A successful call returns the WAV artifact name and its audio metadata. A library that predates this event returns `invalid_request` and leaves the destination unused.
 
+The same tools advertise `note-frequency` after the installed instrument passes a three-frame tuning probe. Supply the note ID, event frame and absolute `frequencyHz`. In the MCP test, the frame 3 change from 12 kHz to 6 kHz keeps phase and yields −11585 in PCM16 at frame 4. The older library keeps the earlier operations available.
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### Render a chord through local MCP
