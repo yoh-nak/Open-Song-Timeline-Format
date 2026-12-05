@@ -476,6 +476,8 @@ Call `portable_dsp_wav_sine_voice` with `destination` set to an unused WAV basen
 
 At startup the adapter renders a two-frame probe through the installed voice implementation. The sine voice, delay send and voice-pool tool schemas advertise `note-choke` only when the corresponding voice can stop the probe note. Check `tools/list` before sending the event. A server whose library does not support it returns `invalid_request` and creates no WAV.
 
+The three sine tools list `note-gain` after the native probe verifies the new level. The call supplies the note ID, frame and `linearGain` and returns a WAV artifact with audio metadata. Libraries that predate the event report `invalid_request` and leave the destination unused.
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### Render a chord through local MCP

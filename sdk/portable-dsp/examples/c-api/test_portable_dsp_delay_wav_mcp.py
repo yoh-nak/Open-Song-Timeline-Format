@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
-                without_high_pass):
+                without_high_pass, without_note_gain):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -220,7 +220,14 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             (pool_name, {"maxVoices": 1, "maxStorageBytes": 4096}),
         ):
             if name in tools:
-                expected_files.update(await check_note_choke(call, tools[name], directory, controls, without_note_choke))
+                for event, unsupported, expected in (
+                    ({"frame": 3, "kind": "note-choke", "noteId": 7}, without_note_choke,
+                     (0, 16384, 0, 0, 0, 0, 0, 0)),
+                    ({"frame": 3, "kind": "note-gain", "noteId": 7, "linearGain": .25}, without_note_gain,
+                     (0, 16384, 0, -8192, 0, 8192, 0, -8192)),
+                ):
+                    expected_files.update(await check_optional_note_event(
+                        call, tools[name], directory, controls, event, unsupported, expected))
         assert source.read_bytes() == original and destination.read_bytes() == written
         assert {entry.name for entry in directory.iterdir()} == expected_files
     finally:
@@ -370,15 +377,15 @@ async def check_saturation(call, tool, library, directory, source, effect, sampl
     return destination
 
 
-async def check_note_choke(call, tool, directory, controls, unsupported):
+async def check_optional_note_event(call, tool, directory, controls, event, unsupported, expected):
     program = {
         "programVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 8,
         "attackFrames": 0, "releaseFrames": 4, "events": [
             {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": .5},
-            {"frame": 3, "kind": "note-choke", "noteId": 7},
+            event,
         ],
     }
-    destination = tool["name"] + "_choke.wav"
+    destination = f"{tool['name']}_{event['kind']}.wav"
     arguments = {"program": program, "destination": destination, "blockFrames": 2} | controls
     validation = Draft202012Validator(tool["inputSchema"])
     assert validation.is_valid(arguments) == (not unsupported)
@@ -391,7 +398,7 @@ async def check_note_choke(call, tool, directory, controls, unsupported):
     Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
     with wave.open(str(directory / destination), "rb") as audio:
         assert audio.getparams()[:4] == (1, 2, 48000, 8)
-        assert struct.unpack("<8h", audio.readframes(8)) == (0, 16384, 0, 0, 0, 0, 0, 0)
+        assert struct.unpack("<8h", audio.readframes(8)) == expected
     return {destination}
 
 
@@ -700,6 +707,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-sine", action="store_true")
     parser.add_argument("--without-voice-pool", action="store_true")
     parser.add_argument("--without-note-choke", action="store_true")
+    parser.add_argument("--without-note-gain", action="store_true")
     parser.add_argument("--without-hard-clip", action="store_true")
     parser.add_argument("--without-tanh", action="store_true")
     parser.add_argument("--without-high-pass", action="store_true")
@@ -719,6 +727,7 @@ if __name__ == "__main__":
                           without_lookahead=without_lookahead,
                           without_sine=without_sine, without_voice_pool=options.without_voice_pool or without_sine,
                           without_note_choke=options.without_note_choke,
+                          without_note_gain=options.without_note_gain or options.without_note_choke,
                           without_hard_clip=options.without_hard_clip or options.delay_only,
                           without_tanh=options.without_tanh or options.delay_only,
                           without_high_pass=options.without_high_pass or options.delay_only))

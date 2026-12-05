@@ -489,6 +489,8 @@ En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV s
 
 Al iniciarse, el adaptador hace una prueba de dos fotogramas con el instrumento instalado. Los esquemas de voz, envío retardado y conjunto de voces anuncian `note-choke` cuando el instrumento correspondiente logra cortar la nota de prueba. Consulta `tools/list` antes de usar el evento. Con una biblioteca sin esta función, el servidor devuelve `invalid_request` y no crea un WAV.
 
+Las tres herramientas de seno anuncian `note-gain` cuando el motor alcanza el nivel indicado en la prueba. Envía el fotograma, el ID y `linearGain` para obtener el archivo WAV y sus metadatos. Una biblioteca anterior devuelve `invalid_request` y deja el destino libre.
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### Renderizar un acorde mediante MCP local

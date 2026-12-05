@@ -489,6 +489,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 アダプターは起動時に、インストール済み音源で2フレームの停止試験を行います。単音、ディレイセンド、複音プールのツールは、それぞれの音源が試験に通った場合に `note-choke` を公開します。呼び出す前に `tools/list` のスキーマで確認できます。未対応のライブラリでは `invalid_request` が返り、WAVは作成されません。
 
+3つの音源ツールは、ライブラリの試験で振幅が指定値に変わる場合に `note-gain` も一覧へ載せます。フレーム、ノートID、`linearGain` を渡すと、WAVのファイル名と音声情報が返ります。イベント追加前のライブラリでは `invalid_request` が返り、指定先にWAVは作られません。
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### ローカルMCPで和音をWAVにする

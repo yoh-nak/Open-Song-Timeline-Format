@@ -489,6 +489,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 适配器启动时会通过已安装的音源运行两帧测试。只有相应音源能切断测试音符时，单声部、延迟发送和声部池工具的模式才公布 `note-choke`。发送该事件前，可通过 `tools/list` 查看是否支持。库不支持时，服务器返回 `invalid_request`，且不会生成 WAV。
 
+当本地探测确认振幅变化后，三个正弦音源工具会列出 `note-gain`。调用时提供帧、音符 ID 和 `linearGain`，结果包括 WAV 文件及音频信息。较早的库会返回 `invalid_request`，且输出路径保持未使用。
+
 <a name="render-sine-voice-pool-over-mcp"></a>
 
 #### 通过本地 MCP 将和弦渲染为 WAV

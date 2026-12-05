@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ローカルMCPから発音中のノートのゲインを変える
+
+developの6035bfe2から、単音・ディレイセンド・ボイスプールのツールが、対応するDLLで `note-gain` を公開する。WindowsのローカルMCPと別プロセスのWAV検査を新旧DLLで完走。新DLLの各ツールでフレーム3は−8192、フレーム5は8192だった。旧DLLは `note-choke` に対応し、ゲイン操作は `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの説明](read/ja/sdk/portable-dsp/README.md)
+
+次はMusic GenerationのHarmonyに和声的短音階を加え、既存の調と音階との整合性を照合する。
+
 ## ゲインの変更をWAVのJSONプログラムで指定する
 
 developのbdd982acから、`note-gain` をWAVレンダラーの3つの記述モードに追加した。Windowsで新旧3種類のライブラリを使い、12件が通過した。対応ライブラリのPCM16はフレーム1で8192、リリース中のフレーム5で4096。1フレームと8フレームの処理単位でWAVは全バイト一致した。旧ライブラリや不正なイベントではWAVを公開しない。正式リリースは保留。 [WAVプログラムの説明](read/ja/sdk/portable-dsp/README.md)

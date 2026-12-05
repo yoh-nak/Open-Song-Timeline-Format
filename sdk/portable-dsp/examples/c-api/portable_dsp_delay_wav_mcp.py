@@ -23,7 +23,7 @@ from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
-from portable_dsp_sine_voice import supports_note_choke
+from portable_dsp_sine_voice import supports_note_choke, supports_note_gain
 from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_sine_voice_pool_wav,
                                          describe_sine_voice_wav, render_sine_delay_send_wav,
                                          render_sine_voice_pool_wav, render_sine_voice_wav)
@@ -89,17 +89,18 @@ def available_operations(library):
             "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
         }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
-        note_choke = supports_note_choke(library)
-        operations.append((describe_sine_voice_wav(note_choke=note_choke), render_sine_voice_wav, {
+        events = {"note_choke": supports_note_choke(library), "note_gain": supports_note_gain(library)}
+        operations.append((describe_sine_voice_wav(**events), render_sine_voice_wav, {
             "program": "program", "block_frames": "blockFrames",
         }))
-        operations.append((describe_sine_delay_send_wav(note_choke=note_choke), render_sine_delay_send_wav, {
+        operations.append((describe_sine_delay_send_wav(**events), render_sine_delay_send_wav, {
             "program": "program", "block_frames": "blockFrames", "delay_frames": "delayFrames",
             "dry_gain": "dryGain", "send_gain": "sendGain",
         }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_pool_{name}") for name in ("create", "render", "reset", "destroy")):
-        note_choke = supports_note_choke(library, voice_pool=True)
-        operations.append((describe_sine_voice_pool_wav(note_choke=note_choke), render_sine_voice_pool_wav, {
+        events = {"note_choke": supports_note_choke(library, voice_pool=True),
+                  "note_gain": supports_note_gain(library, voice_pool=True)}
+        operations.append((describe_sine_voice_pool_wav(**events), render_sine_voice_pool_wav, {
             "program": "program", "block_frames": "blockFrames",
             "max_voices": "maxVoices", "max_storage_bytes": "maxStorageBytes",
         }))
