@@ -92,6 +92,8 @@ TypeScript and Python decode the draft typed parameter catalog. Shared cases cov
 
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The macOS reference also registers an in-process AUv3 subclass with a grouped parameter tree. Python checked two distinct parameter addresses with the same low 32 bits and verified that applying and undoing an immediate edit on address `9007199254740993` left address `1` unchanged. This verifies parameter control for the registered fixture. [macOS test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560092243/job/145799127402)
+
 The four reader editions also describe the Windows VST3 and CLAP catalog replay before Apply, after Apply and after Undo, including caller-scoped receipts and the native Project Sync views. [Typed catalog replay](read/en/examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 The Python reference host receives identical typed proposal bytes from both SDKs and routes one confirmed numeric proposal to either Windows VST3 or CLAP gain. The adapters provide the same current snapshot and compare-and-set interface. An undisclosed ID, a wrong unit, a revoked grant, and a stale replay are rejected. The reference checks live audio and Undo. [Native replay](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

@@ -4,7 +4,7 @@
 
 ## AUv3のパラメーターツリーを共通カタログに接続する
 
-developの8aa3f99eから、Appleの `AUAudioUnit.registerSubclass` に相当する登録APIで同じプロセス内に試験用AUを登録する。グループ内のアドレス `9007199254740993` と `1` は下位32ビットが同じ。共通カタログでは文字列で扱い、前者だけのApplyとUndoで後者が変わらないことを確認する。Pythonの構文確認は通過。ネイティブ試験はmacOS CIで実行する。 [AUのAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/registersubclass(_:as:name:version:))
+developの87a7ce3aをmacOSのジョブ145799127402で検証した。同じプロセス内に登録した試験用AUv3は、下位32ビットが同じアドレス `9007199254740993` と `1` をグループ内に公開する。Python SDKは両方のIDを文字列で保持し、前者のみ75%から25%へ変更してUndoできた。後者は50%のままだった。初回のビルド引数の誤りは修正済み。次は同じカタログをNode.jsのTypeScript SDKで読み取り、生成された提案を実ユニットに戻す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560092243/job/145799127402) · [AUの登録API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/registersubclass(_:as:name:version:))
 
 ## AUゲインの即時変更と時刻指定を区別する
 
