@@ -71,7 +71,8 @@ def check(probe):
             receipt = {"status": "applied", "revision": 2, "value": 25}
             assert client.apply_change("mixer", request, request_id="volume") == receipt
             assert client.read_change_receipt("mixer", "volume") == receipt
-            assert mixer.reopen() == {"status": "restored", "fresh": 1, "value": 0.25}
+            reopened = mixer.reopen()
+            assert reopened == {"status": "restored", "fresh": 1, "value": 0.25}, (mixer.parameter_id, reopened)
             assert client.read_catalog("mixer")["parameters"][0]["value"] == 25
             undo = {"status": "applied", "revision": 3, "value": 100}
             assert client.undo_change("mixer", request_id="undo-volume", expected_revision=2) == undo

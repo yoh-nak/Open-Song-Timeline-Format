@@ -65,13 +65,8 @@ public:
     PropertyList capture() const {
         CFPropertyListRef state = nullptr;
         UInt32 size = sizeof(state);
-        auto status = AudioUnitGetProperty(unit_, kAudioUnitProperty_ClassInfoFromDocument,
-                                          kAudioUnitScope_Global, 0, &state, &size);
-        if (status == kAudioUnitErr_InvalidProperty) {
-            size = sizeof(state);
-            status = AudioUnitGetProperty(unit_, kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0, &state, &size);
-        }
-        checked(status, "capture mixer state");
+        checked(AudioUnitGetProperty(unit_, kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0, &state, &size),
+                "capture mixer state");
         PropertyList captured(state);
         if (!captured || CFGetTypeID(captured.get()) != CFDictionaryGetTypeID()) {
             throw std::runtime_error("mixer did not return a state dictionary");
@@ -82,7 +77,7 @@ public:
     void restore(CFPropertyListRef state) {
         auto status = AudioUnitSetProperty(unit_, kAudioUnitProperty_ClassInfoFromDocument,
                                           kAudioUnitScope_Global, 0, &state, sizeof(state));
-        if (status == kAudioUnitErr_InvalidProperty) {
+        if (status != noErr) {
             status = AudioUnitSetProperty(unit_, kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0, &state, sizeof(state));
         }
         checked(status, "restore mixer state");
@@ -90,7 +85,7 @@ public:
 
 private:
     void select_volume() {
-        for (const auto scope : {kAudioUnitScope_Global, kAudioUnitScope_Output}) {
+        for (const auto scope : {kAudioUnitScope_Output, kAudioUnitScope_Global}) {
             UInt32 size = 0;
             if (AudioUnitGetPropertyInfo(unit_, kAudioUnitProperty_ParameterList, scope, 0, &size, nullptr) != noErr
                 || size == 0 || size % sizeof(AudioUnitParameterID) != 0) continue;
