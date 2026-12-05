@@ -220,6 +220,8 @@ The same verifier saves a successor OSTFP from a separate Node process. It force
 
 The verifier also commits a newer archive from another Node process between the first and second native restores. The host discards the overtaken reload, restores the previous live states and keeps the previous sync view. The session must reopen because it missed two storage revisions. Reopen loads the latest archive under a fresh Project Sync identity. A new edit starts from the winning storage revision and its Undo restores the winning ZIP byte for byte.
 
+If a device also refuses the rollback, the host ends the current session. All existing handles lose discovery, catalog, proposal, receipt and Undo access, even without a Project Sync subscription. The saved ZIP stays intact. Reopen restores both devices under a fresh identity and allows editing to resume.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

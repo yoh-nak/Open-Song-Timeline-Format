@@ -28,6 +28,8 @@ The shared session reloads the next external checkpoint into both devices before
 
 A competing process saves a newer ZIP between the two native restores in the Windows VST3/CLAP and VST3/VST3 replays. The live states roll back without publication, and a reopened session continues editing from the winning durable revision. [Competing save during reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
+If one device rejects the saved state and the first device rejects rollback, the reference closes the session. Windows tests verify revocation of subscriptions, direct local reads, proposals, Undo and past receipts. A fresh instance restores the durable ZIP and resumes editing. [Failed rollback](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 Both native gain fixtures restore their own captured state in fresh Windows instances. The reference checks native readback, rendered samples, original bytes and rejection of malformed or foreign state. This test uses separate temporary files. [State recall](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
 
 The two-format reference authors one OSTFP with both native states. JavaScript and Python reopen its device chains and resolve the declared state bindings before Windows restores fresh instances. Swapped bindings, a missing binding and a modified member are checked before any native restore. [OSTFP state replay](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)

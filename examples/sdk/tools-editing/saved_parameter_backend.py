@@ -108,7 +108,7 @@ def _reconcile_devices(store, sync, offset, natives, backends, saved_states, pro
         for backend in backends.values():
             backend._reopen_required = True
         sync.close()
-        return {"status": "reopen-required"}
+        return {"status": "reopen-required", "sessionClosed": True}
     return {"status": status}
 
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実機を元に戻せないときは旧セッションを終了する
+
+developのe2985587から、2つ目の復元に失敗し、1つ目も元に戻せない状況をVST3・CLAPと同一VST3 2個で再現した。同期通知を発行せず、旧購読だけでなくローカルの参照・編集・確定結果の取得を失効させた。保存改訂14のZIPはそのまま保持し、開き直して両方の状態を復元した。新規セッションで改訂15に編集を保存し、16のUndoで元のZIPを復元した。次は独立Portable DSPのCLAP音源でノート単位の音量表現を検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
 ## 再読込中に確定した新しい保存を保持する
 
 developのa32da9d8から、保存改訂10を復元中に別のNodeプロセスが改訂11を確定する競合を実機で再現した。VST3・CLAP構成とVST3 2個の両方で、ライブ状態を復元前に戻し、改訂11のZIPと以前の同期ビューを保持した。開き直したセッションは改訂11から始め、改訂12の編集と13のUndoで競合に勝ったZIPを完全に復元した。次は、実機のロールバック自体が失敗したときに購読と権限が失効することを検証する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)

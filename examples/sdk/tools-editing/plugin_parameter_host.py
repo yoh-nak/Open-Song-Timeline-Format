@@ -249,6 +249,7 @@ class ReferencePluginSession:
         self._state = _ProjectState()
         self._allows_instance = allows_instance
         self._reconcile_checkpoint = reconcile_checkpoint
+        self._closed = False
         self._sync = None
         self._published_revision = 1
 
@@ -266,10 +267,18 @@ class ReferencePluginSession:
     def reconcile_saved_checkpoint(self):
         """Reload an external checkpoint on the trusted host control path."""
         with self._state.lock:
+            if self._closed:
+                return {"status": "reopen-required", "sessionClosed": True}
             if self._reconcile_checkpoint is None:
                 return {"status": "unsupported"}
             result = self._reconcile_checkpoint(self._state.revision)
-            if result["status"] == "reconciled":
+            if result.get("sessionClosed"):
+                self._closed = True
+                self._clients.clear()
+                for _, host in self._instances.values():
+                    host._typed_scopes.clear()
+                    host._undo = None
+            elif result["status"] == "reconciled":
                 self._state.revision = result["revision"]
                 for _, host in self._instances.values():
                     host._undo = None
@@ -278,7 +287,7 @@ class ReferencePluginSession:
     def enable_project_sync(self, capture_views):
         """Create the local publication channel before the first project edit."""
         with self._state.lock:
-            if self._sync is not None or self._state.revision != 1:
+            if self._closed or self._sync is not None or self._state.revision != 1:
                 raise ValueError("Project Sync must be enabled once at project open")
             self._sync = ProjectSyncHost(self._project_id, capture_views())
             self._capture_views = capture_views
@@ -287,6 +296,8 @@ class ReferencePluginSession:
     def flush_project_sync(self):
         """Retry an unpublished live commit on the host control path."""
         with self._state.lock:
+            if self._closed:
+                return False
             revision = self._state.revision
             if self._sync is None or revision == self._published_revision:
                 return True
@@ -319,6 +330,8 @@ class ReferencePluginSession:
 
         client = object()
         with self._state.lock:
+            if self._closed:
+                raise SdkError("SDK.STALE_ARTIFACT", "The saved plug-in session must be reopened.")
             self._clients[client] = (visible, {
                 instance_id: bind(instance_id, host) for instance_id, (_, host) in self._instances.items()
             }, active)

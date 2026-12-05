@@ -218,6 +218,8 @@ The test restores both devices from a save made by a separate Node process. If t
 
 A second Node save can overtake the in-progress reload. The two live states roll back, and the earlier view stays visible. Reopen starts a new Project Sync session using the winning ZIP and its storage revision.
 
+If a device refuses rollback, the host closes the session and revokes all edit and read handles. Reopen restores both devices from the saved ZIP.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

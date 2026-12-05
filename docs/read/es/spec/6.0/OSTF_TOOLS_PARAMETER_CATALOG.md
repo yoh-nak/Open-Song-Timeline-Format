@@ -53,6 +53,8 @@ En la recarga externa se validan todos los vínculos y se restauran todos los di
 
 Si un guardado más reciente reemplaza al que se estaba restaurando, el host revierte la restauración y no publica la vista superada. La reapertura usa la última revisión guardada.
 
+Si también falla la reversión, se revocan los accesos y la recuperación de resultados de la sesión cerrada. La nueva sesión parte del punto de control guardado.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Propuesta de automatización por bloque

@@ -65,6 +65,8 @@ On external reload the host validates all bindings and restores all devices befo
 
 If a newer checkpoint replaces the one being restored, the host rolls back without publishing the older view. Reopen uses the latest saved revision.
 
+If rollback fails, the closed reference session rejects discovery, reads, edits and historical receipt recovery. Reopen starts from the durable checkpoint.
+
 <a id="block-scoped-automation-proposal-reference"></a>
 
 ## Block-scoped automation proposal reference

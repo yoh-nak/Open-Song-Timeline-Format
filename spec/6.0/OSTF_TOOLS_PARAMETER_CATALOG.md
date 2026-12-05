@@ -60,6 +60,8 @@ The shared saved reference reloads a single external successor checkpoint on the
 
 A writer that saves while the device states are being restored supersedes the open host's prepared checkpoint. The host rolls back the staged live values and issues no notice for the overtaken archive. When multiple storage revisions were missed, reopen the latest checkpoint under a fresh Project Sync identity.
 
+When rollback fails, the closed reference session rejects catalog reads and proposal receipt recovery as well as new edits. This applies to all clients of that session, including trusted local routes. The next valid session opens the current durable checkpoint.
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.

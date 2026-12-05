@@ -222,6 +222,8 @@ La prueba restaura ambos dispositivos desde un guardado de otro proceso. Si fall
 
 Otra escritura de Node puede adelantarse a la recarga. Se restauran los estados en vivo anteriores y se conserva la vista previa a la recarga. Al reabrir se inicia una sesión Project Sync nueva desde el ZIP ganador y su revisión de almacenamiento.
 
+Si un dispositivo también rechaza la reversión, el host cierra la sesión y revoca todos los accesos de lectura y edición. Al reabrir se restauran ambos dispositivos desde el ZIP guardado.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

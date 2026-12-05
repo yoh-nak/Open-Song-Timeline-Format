@@ -17,7 +17,7 @@ from native_plugin_state_package import (
     DeviceBinding, LIMITS, SOURCE_WAV, NativeState, build_package, fixture_binding, read_bound_states, read_states,
 )
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _stage, _store, _write_from_node
-from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, encode_draft_tool_proposal_request
+from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, SdkError, encode_draft_tool_proposal_request
 from parameter_attachment import ParameterAttachment, PluginSessionAttachment
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterHost
 from saved_parameter_backend import SavedParameterBackend, open_saved_plugin_session
@@ -523,26 +523,27 @@ def check_shared_reload(directory, database, store, devices, bindings, session, 
     print(f"{database.stem}: external reload restored both devices, recovered from a failed second restore, and published once.")
 
 
+def stage_shared_gains(base, devices, bindings, gains):
+    staged = base.bytes
+    for native, binding, gain in zip(devices, bindings.values(), gains, strict=True):
+        previous = native.capture_state()
+        try:
+            current = native.snapshot()["parameters"][0]["value"]
+            require(native.compare_and_set(1, native.parameter_id, current, gain)["status"] == "applied",
+                    "could not prepare the external save")
+            state = NativeState(native.format, native.plugin_id, native.capture_state())
+        finally:
+            require(native.restore_state(previous), "could not restore the live state after preparing the external save")
+        staged = _stage(replace(base, bytes=staged), state, binding)
+    return staged
+
+
 def check_shared_reload_race(database, store, devices, bindings, session, sync, editor, encode, open_session):
     watcher = sync.subscribe("both")
     base = store.read(PROJECT)
     before = tuple(native.capture_state() for native in devices)
-
-    def candidate(gains):
-        staged = base.bytes
-        for native, binding, previous, gain in zip(devices, bindings.values(), before, gains, strict=True):
-            try:
-                current = native.snapshot()["parameters"][0]["value"]
-                require(native.compare_and_set(1, native.parameter_id, current, gain)["status"] == "applied",
-                        "could not prepare the racing save")
-                state = NativeState(native.format, native.plugin_id, native.capture_state())
-            finally:
-                require(native.restore_state(previous), "could not restore the native state before the race")
-            staged = _stage(replace(base, bytes=staged), state, binding)
-        return staged
-
-    prepared = candidate((25, 50))
-    winner = candidate((37.5, 62.5))
+    prepared = stage_shared_gains(base, devices, bindings, (25, 50))
+    winner = stage_shared_gains(base, devices, bindings, (37.5, 62.5))
     initial_write = _write_from_node(database.parent, database, base.revision, prepared, f"prepare-{database.stem}")
     require(initial_write["state"] == "saved" and initial_write["revision"] == "10",
             "the archive under restore did not become the immediate next checkpoint")
@@ -587,13 +588,76 @@ def check_shared_reload_race(database, store, devices, bindings, session, sync, 
     require(fresh_editor.propose("channel-b", stale_request, confirmed=True) == {"status": "wrong-target"},
             "an old project proposal reached the new open instance")
     fresh = encode(fresh_editor, "channel-b", 25)
-    require(fresh_editor.propose("channel-b", fresh, confirmed=True) == {"status": "applied", "revision": 2, "value": 25}
+    result = fresh_editor.propose("channel-b", fresh, confirmed=True, request_id="gain")
+    require(result == {"status": "applied", "revision": 2, "value": 25}
             and store.read(PROJECT).revision == "12", "a new edit did not use the winning save baseline")
     require(fresh_editor.undo("channel-b", confirmed=True) == {"status": "applied", "revision": 3, "value": 62.5}
             and store.read(PROJECT).revision == "13" and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(),
             "Undo after reopening did not restore the winning ZIP")
-    current.close()
     print(f"{database.stem}: a write between native restores won; the old view stayed unchanged and reopen resumed revision 11.")
+    check_shared_rollback_failure(database, store, devices, bindings, reopened, current, fresh_editor, fresh, encode, open_session)
+
+
+def check_shared_rollback_failure(database, store, devices, bindings, session, sync, editor, prior, encode, open_session):
+    base = store.read(PROJECT)
+    before = tuple(native.capture_state() for native in devices)
+    staged = stage_shared_gains(base, devices, bindings, (75, 25))
+    targets = tuple(state.data for state in read_bound_states(staged.copy_bytes(), bindings).values())
+    watcher = sync.subscribe("both")
+    local = session.open_client(lambda _key: True, lambda _key, _access, _parameter: True)
+    peer = PluginSessionAttachment(sync, session, "channel-a", lambda key: key == "channel-a",
+                                   lambda _key, _access, _parameter: True)
+    require(editor.propose("channel-b", prior, confirmed=True, request_id="gain") ==
+            {"status": "applied", "revision": 2, "value": 25}, "the earlier receipt was unavailable before failure")
+    written = _write_from_node(database.parent, database, base.revision, staged, f"rollback-failure-{database.stem}")
+    require(written["state"] == "saved" and written["revision"] == "14", "could not save a reload target")
+    restore_first, restore_second = (native.restore_state for native in devices)
+
+    with (patch.object(devices[0], "restore_state", side_effect=lambda state: state != before[0] and restore_first(state)),
+          patch.object(devices[1], "restore_state", side_effect=lambda state: state != targets[1] and restore_second(state))):
+        failed = session.reconcile_saved_checkpoint()
+    require(failed == {"status": "reopen-required", "sessionClosed": True}
+            and tuple(native.capture_state() for native in devices) == (targets[0], before[1])
+            and sync.project_revision == watcher.project_revision
+            and store.read(PROJECT).bytes.copy_bytes() == staged.copy_bytes(),
+            "failed rollback did not preserve the latest ZIP or stop publication")
+
+    for handle in (None, local):
+        require(session.list_instances(caller_scope=handle) == []
+                and session.catalog("channel-a", caller_scope=handle) is None
+                and session.propose("channel-b", prior, confirmed=True, request_id="gain", caller_scope=handle) ==
+                {"status": "denied"} and session.undo("channel-a", confirmed=True, caller_scope=handle) == {"status": "denied"},
+                "terminal session exposed a live route or historical receipt")
+    require(peer.list_instances() == [] and peer.catalog("channel-a") is None
+            and editor.propose("channel-b", prior, confirmed=True, request_id="gain") == {"status": "denied"}
+            and editor.undo("channel-b", confirmed=True) == {"status": "denied"}
+            and session.reconcile_saved_checkpoint() == failed,
+            "the closed project retained an attachment or resumed its incomplete restore")
+    for action in (
+        lambda: sync.read(watcher.subscription_id, watcher.project_revision),
+        lambda: sync.notice(watcher.subscription_id, watcher.project_revision),
+        lambda: session.open_client(lambda _key: True, lambda _key, _access, _parameter: True),
+    ):
+        try:
+            action()
+        except SdkError as error:
+            require(error.diagnostic.code == "SDK.STALE_ARTIFACT", "an invalidated session returned the wrong diagnostic")
+        else:
+            raise RuntimeError("the unrecoverable session still granted access")
+
+    reopened, current = open_session(store, "rollback-failure-reopened")
+    require(current.project_revision == 1 and store.read(PROJECT).revision == "14"
+            and tuple(native.capture_state() for native in devices) == targets,
+            "the fresh session did not restore both saved states")
+    fresh = PluginSessionAttachment(current, reopened, "channel-a", lambda key: key == "channel-a",
+                                    lambda _key, _access, _parameter: True)
+    require(fresh.propose("channel-a", encode(fresh, "channel-a", 50), confirmed=True) ==
+            {"status": "applied", "revision": 2, "value": 50}
+            and fresh.undo("channel-a", confirmed=True) == {"status": "applied", "revision": 3, "value": 75}
+            and store.read(PROJECT).revision == "16" and store.read(PROJECT).bytes.copy_bytes() == staged.copy_bytes(),
+            "the fresh session did not resume Apply and exact Undo from the saved checkpoint")
+    current.close()
+    print(f"{database.stem}: failed native rollback revoked all routes; reopening restored both devices and editing.")
 
 
 def main():
