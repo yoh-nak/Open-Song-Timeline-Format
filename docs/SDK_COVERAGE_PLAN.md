@@ -20,6 +20,8 @@ Standalone DC offset removal keeps packed PCM24 width and subtracts exact channe
 
 Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
+Standalone inspection and extraction also support 24 valid bits in a 32-bit extensible PCM container. Extraction preserves the valid samples in packed PCM24. Windows CLI and MCP checks cover metadata, signed endpoints, ranges and byte equality. CLI rejects nonzero low bytes and removes an interrupted output. [PCM24 import](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
 Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)

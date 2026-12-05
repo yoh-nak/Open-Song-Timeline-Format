@@ -28,9 +28,11 @@ def object_schema(properties):
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
-def output_schema(method, version, channels, max_windows=None, *, input_properties=(), encodings=()):
+def output_schema(method, version, channels, max_windows=None, *, input_properties=(), encodings=(),
+                  input_only_encodings=()):
     operation = {"render": "gain", "compare": "comparePeaks"}.get(method, method)
     pcm24 = "pcm-s24le" in encodings
+    padded_pcm24 = "pcm-s24-in-s32le" in input_only_encodings
     dc_offset = {"type": "number", "minimum": -1, "maximum": 1 - 1 / (2 ** (23 if pcm24 else 15))}
     result = {
         "operation": {"const": operation},
@@ -167,6 +169,8 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         similarity = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
         if pcm24:
             schema["properties"]["sampleBits"] = {"const": 24}
+        if padded_pcm24:
+            schema["properties"]["sourceContainerBits"] = {"const": 32}
         if "includeStereoSimilarity" in input_properties:
             schema["properties"]["stereoSimilarity"] = similarity
         for option, field in (("includeMidSideRms", "midSideRms"), ("includeMidSidePeak", "midSidePeak")):
@@ -267,6 +271,8 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
     if method in ("render", "normalize", "fade", "extract", "trim", "reverse", "padSilence",
                   "concatenate", "downmix", "selectChannel", "joinStereo", "invertPolarity", "removeDcOffset") and pcm24:
         audio_result["properties"]["sampleBits"] = {"const": 24}
+    if method == "extract" and padded_pcm24:
+        audio_result["properties"]["sourceContainerBits"] = {"const": 32}
     if method == "removeDcOffset":
         audio_result["allOf"] = [
             {
@@ -313,6 +319,7 @@ async def serve(executable, directory):
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),
                 input_properties=input_schema["properties"],
                 encodings=output_audio.get("encodings", ()),
+                input_only_encodings=description["audio"].get("inputOnlyEncodings", ()),
             ),
             annotations=types.ToolAnnotations(
                 readOnlyHint=read_only, destructiveHint=False, idempotentHint=read_only, openWorldHint=False,

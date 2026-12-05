@@ -262,6 +262,7 @@ async def check_protocol(executable, directory):
         inspect_schema.check_schema(inspect_schema.schema)
         gain_schema.check_schema(gain_schema.schema)
         await check_pcm24(process, tools, executable, directory)
+        await check_pcm24_in_32(process, tools, directory)
         await check_pcm24_channels(process, tools, directory)
         source = directory / "入力.wav"
         original_source = source.read_bytes()
@@ -1073,6 +1074,39 @@ async def check_channel_selection(process, directory, tool, source):
             assert audio.readframes(4) == struct.pack("<4h", *samples)
     assert source.read_bytes() == original
     return artifacts
+
+
+async def check_pcm24_in_32(process, tools, directory):
+    source = directory / "24bit-in-32.wav"
+    output = directory / "24bit-packed.wav"
+    reference = directory / "24bit-independent.wav"
+    samples = (-8388608, 1, -1)
+    write_pcm24(reference, 1, samples)
+    source.write_bytes(extensible_wav(1, 4, (value * 256 for value in samples), valid_bits=24))
+    try:
+        inspect = tools["portable_dsp_wav_inspect"]
+        response = await exchange(process, "tools/call", {
+            "name": inspect["name"], "arguments": {"source": source.name},
+        }, 522)
+        assert "32-bit container" in inspect["description"] and not response.get("isError")
+        info = response["structuredContent"]
+        Draft202012Validator(inspect["outputSchema"]).validate(info)
+        assert info["sourceContainerBits"] == 32 and info["sampleBits"] == 24
+        assert info["levels"][0]["peakLinear"] == 1
+        extract = tools["portable_dsp_wav_extract"]
+        response = await exchange(process, "tools/call", {
+            "name": extract["name"], "arguments": {
+                "source": source.name, "destination": output.name, "startFrame": 0, "frameCount": 3,
+            },
+        }, 523)
+        assert "32-bit container" in extract["description"] and not response.get("isError")
+        packed = response["structuredContent"]
+        Draft202012Validator(extract["outputSchema"]).validate(packed)
+        assert packed["audioResult"]["sourceContainerBits"] == 32 and packed["audioResult"]["sampleBits"] == 24
+        assert output.read_bytes() == reference.read_bytes()
+    finally:
+        for file in (source, output, reference):
+            file.unlink(missing_ok=True)
 
 
 async def check_pcm24_channels(process, tools, directory):

@@ -87,6 +87,50 @@ def check_extensible_wave(tool, root):
         assert not destination.exists() and rejected.read_bytes() == data
 
 
+def check_pcm24_in_32_import(tool, root):
+    for operation in ("--describe-inspection", "--describe-extraction"):
+        descriptor = json.loads(subprocess.check_output([tool, operation]))
+        assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
+    for label, channels, samples in (
+        ("mono", 1, (-8388608, 8388607, 1, -1, 0)),
+        ("stereo", 2, (-8388608, 8388607, -1, 1) * 2050),
+        ("empty", 1, ()),
+    ):
+        source = root / f"pcm24-in-32-{label}.wav"
+        classic = source.with_suffix(".packed.wav")
+        original = extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24)
+        source.write_bytes(original)
+        write_pcm24(classic, channels, samples)
+        flags = ("--frames-per-window", "4096", "--include-dc-offset", "--include-mid-side-rms")
+        info = json.loads(subprocess.check_output([tool, "--inspect", source, *flags]))
+        assert info.pop("sourceContainerBits") == 32
+        assert info == json.loads(subprocess.check_output([tool, "--inspect", classic, *flags]))
+
+        source_frames = len(samples) // channels
+        for start, count in ((0, source_frames), (source_frames, 0), (1, 3)) if source_frames > 3 else ((0, 0),):
+            output = source.with_suffix(f".{start}-{count}.wav")
+            expected = output.with_suffix(".expected.wav")
+            write_pcm24(expected, channels, samples[start * channels:(start + count) * channels])
+            report = json.loads(subprocess.check_output([tool, "--extract", source, output, str(start), str(count)]))
+            assert report == {
+                "operation": "extract", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+                "frames": count, "startFrame": start, "sourceFrames": source_frames, "sampleBits": 24,
+                "sourceContainerBits": 32,
+            }
+            assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+    source = root / "pcm24-in-32-bad-padding.wav"
+    source.write_bytes(extensible_wav(1, 4, (256,) * 8193 + (-255,), valid_bits=24))
+    out = root / "pcm24-in-32-refused.wav"
+    for operation in (("--inspect", source), ("--extract", source, out, "0", "8194")):
+        denied = subprocess.run([tool, "--json-errors", *operation], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave" and not denied.stdout
+        assert not out.exists()
+    unsupported_gain = subprocess.run([tool, "--json-errors", source, out, "1"], capture_output=True)
+    assert unsupported_gain.returncode == 1 and json.loads(unsupported_gain.stderr)["code"] == "unsupported_wave"
+    assert not out.exists()
+
+
 def check_pcm24_inspection(tool, root):
     source = root / "mono24.wav"
     full = 2**23
@@ -2323,6 +2367,7 @@ if __name__ == "__main__":
         check_inspection(sys.argv[1], root)
         check_pcm24_inspection(sys.argv[1], root)
         check_extensible_wave(sys.argv[1], root)
+        check_pcm24_in_32_import(sys.argv[1], root)
         check_pcm24_extraction(sys.argv[1], root)
         check_normalization(sys.argv[1], root)
         check_pcm24_normalization(sys.argv[1], root)

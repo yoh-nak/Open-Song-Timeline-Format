@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビット幅に格納された24ビットPCMを取り込む
+
+developのc9e6b453から、独立WAVツールで有効24ビット・格納32ビットの拡張WAVを解析し、指定区間を3バイトPCM24に変換できる。Windows CLIで通常のPCM24と同じ解析値、符号付き端点、モノラルの奇数バイト、複数ブロックのステレオ、空区間を照合。読み取ったサンプルの下位バイトが非ゼロなら拒否し、途中の失敗でも出力を残さない。MCPで `sourceContainerBits` と `sampleBits` の両方、および出力の全バイトを検証。次は独立WAVツールのクロスプラットフォーム検証へ同じ入出力ケースを通す。正式リリースは保留。 [対応条件と取り込みの手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
 ## WAVE_FORMAT_EXTENSIBLEのPCMを読み取る
 
 developのcab41422から、独立WAVツールが有効ビット数と格納幅が同じPCM16・PCM24の拡張ヘッダーに対応する。対象は中央モノラルと前方左右ステレオ。Windows CLIで各ビット深度とチャンネル数の組み合わせの解析、等倍書き出し、区間抽出を照合し、非PCM、別配置、格納幅と有効ビットの違い、不正な拡張長を拒否した。MCPのPCM24処理を拡張ヘッダーの入力で確認。出力は従来のPCMヘッダー。次は32ビット格納の有効24ビットPCMを取り込む場合のサンプル配置と書き出し方針を検討する。正式リリースは保留。 [対応条件](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

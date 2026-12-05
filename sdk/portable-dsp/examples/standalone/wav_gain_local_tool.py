@@ -74,6 +74,8 @@ def describe_inspection(descriptor):
                 "then": {"required": ["framesPerWindow"]},
             }
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
+    if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()):
+        widths += " or PCM24 in a 32-bit container"
     tool = {
         "toolVersion": 1,
         "name": "portable_dsp_wav_inspect",
@@ -145,9 +147,12 @@ def describe_extraction(descriptor):
     properties = inspection["inputSchema"]["properties"]
     properties["destination"] = {"type": "string", "description": "Unused name for the output WAV."}
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
+    description = f"Copy a {widths} frame range to a new WAV in the audio directory at the original sample width."
+    if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()):
+        description += " PCM24 in a 32-bit container is written as packed PCM24."
     return inspection | {
         "name": "portable_dsp_wav_extract",
-        "description": f"Copy a {widths} frame range to a new WAV in the audio directory at the original sample width.",
+        "description": description,
         "inputSchema": inspection["inputSchema"] | {"required": ["source", "destination", "startFrame", "frameCount"]},
     }
 
