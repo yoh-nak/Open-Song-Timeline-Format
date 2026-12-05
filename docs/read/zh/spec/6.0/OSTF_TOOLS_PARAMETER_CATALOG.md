@@ -39,3 +39,7 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 `automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
 
 宿主将 ID 绑定到处理块及其时钟和范围。采样帧偏移从零开始，必须是严格递增且小于块长度的整数。每个值持续到下一点或块末尾。宿主检查读取和自动化权限、当前值、修订号和块 ID，并在执行已确认操作前复核。 [共享验证](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+## 替换已保存的设备自动化点
+
+提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。 [重放验证](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

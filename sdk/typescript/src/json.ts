@@ -308,6 +308,19 @@ export function replaceValidatedArrayScalars(
   return ByteSequence.capture(new TextEncoder().encode(fragments.join("")), maxByteLength);
 }
 
+/** Replace a scalar in an existing nested array row, retaining the other JSON tokens. */
+export function replaceValidatedNestedArrayNumber(source: Uint8Array,
+  arrayKey: string, index: number, nestedKey: string, nestedIndex: number,
+  field: string, value: number, maxByteLength: number,
+): ByteSequence {
+  const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+  const row = arrayItemToken(decoded, objectFieldToken(decoded, 0, arrayKey), index);
+  const nested = arrayItemToken(decoded, objectFieldToken(decoded, row.index, nestedKey), nestedIndex);
+  const old = objectFieldToken(decoded, nested.index, field);
+  const updated = decoded.slice(0, old.index) + JSON.stringify(value) + decoded.slice(jsonValueEnd(decoded, old));
+  return ByteSequence.capture(new TextEncoder().encode(updated), maxByteLength);
+}
+
 /** Replace selected Note rows while retaining unrelated Score tokens. */
 export function replaceValidatedClipNoteRows(
   source: Uint8Array, trackIndex: number, clipIndex: number,

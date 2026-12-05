@@ -1553,3 +1553,15 @@ ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空
 宿主提供项目中一个插件实例的授权参数视图。 SDK 最多读取 65,536 字节的 UTF-8 JSON，并拒绝重复键或 ID、未知字段及与类型或权限不符的值。应用前，宿主核对目标、修订号和权限，适配器检查原生范围和精度。
 
 [`SDK.INVALID_STRUCTURE` · OSTF Tools 参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [运行示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+<a id="replace-a-saved-device-automation-point"></a>
+
+## 替换已保存的设备自动化点
+
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+
+提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。
+
+`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
+
+[重放验证](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みのデバイスオートメーションを編集してUndoする
+
+developのdf07b393から、TypeScriptとPythonに既存の数値ステップ1点をSource Tickで更新する保存候補APIを追加した。両SDKの候補ZIPが一致し、対象のProduction値とManifestハッシュ以外のScore・WAV・ネイティブ状態を原本のまま維持した。VST3は25%から12.5%へ変化し、CLAPは25%を維持した。SQLiteの改訂2を再読込し、別プロセスのUndoで改訂3に元のZIPと25%出力を復元した。古いZIP、存在しない点、無効な値と線形レーンも拒否した。正式リリースは保留。次は `examples/sdk/tools-editing/typed_parameter_gate.py` と保存例をつなぎ、Toolの保存済み編集提案を現在の権限と改訂で照合する。 [APIと再現手順](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
 ## シーク先の保持ゲインを復元してから再生する
 
 developの3f4d14d4から、VST3とCLAPの検証用モジュールでサンプル2へのシークを確認した。保存レーンの50%を専用のネイティブ状態として準備し、再生前に復元すると、モノラルまたは左チャンネルで0.5・0.25・0・0になった。未準備のインスタンス、元の100%の状態、別形式の状態ではレンダーを開始しなかった。連続ブロックの再検証とCLAP CTest 10件も通過した。音声履歴が必要な処理は継続課題。正式リリースは保留。次は既存の保存とUndoの経路を用い、保存済みのステップレーン1本をSource Tickで編集し、Scoreとネイティブ状態の原本を維持する。 [シークの再現手順](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

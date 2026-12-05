@@ -1508,3 +1508,9 @@ A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty 
 The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, access flags, values, revisions or duplicate IDs yield `SDK.INVALID_STRUCTURE` with a JSON Pointer. Oversized input, duplicate JSON keys and numeric representation errors use the shared JSON diagnostics. This parser reads descriptions and current values. Applying a value or scheduling automation requires host authorization and an adapter.
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+## Replace a saved device automation point
+
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` and `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` stage an edit to one existing point of a numeric device step lane. Supply the exact base ZIP identity, lane ID, integer Source Tick and a normalized value in [0, 1].
+
+The function preserves the other Production tokens, the Score and other member bytes. It updates the Manifest's Production digest and reopens the resulting OSTFP. An equal value returns the original ZIP. It reports `SDK.INVALID_ARGUMENT` for an invalid argument, `SDK.STALE_ARTIFACT` for a different base ZIP, `SDK.UNRESOLVED_RESOURCE` for a missing lane or point and `SDK.UNSUPPORTED_FORMAT` for an unsupported lane shape, companion arrangement or Production dependency. The host owns authorization, commit and Undo. [Save, audio and Undo example](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

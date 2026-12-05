@@ -39,3 +39,7 @@ Los ID son independientes de los nombres y del orden de presentación. El adapta
 `automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
 
 El host vincula el ID a un bloque de procesamiento, su reloj y su alcance. Los desplazamientos son enteros en muestras, empiezan en cero, aumentan estrictamente y son menores que la longitud del bloque. Cada valor dura hasta el siguiente punto o hasta el fin del bloque. El host comprueba los permisos de lectura y automatización, el valor actual, las revisiones y el ID del bloque, y vuelve a comprobarlos antes de aplicar un cambio confirmado. [Prueba compartida](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+## Reemplazar un punto de automatización guardado
+
+Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos. [Prueba](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

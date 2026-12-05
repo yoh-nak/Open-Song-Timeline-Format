@@ -267,6 +267,16 @@ Los módulos reproducen tres bloques adyacentes en una instancia. La ganancia al
 
 La prueba también salta directamente a la muestra absoluta 2. El estado nativo preparado restaura la ganancia sostenida del 50 % antes del procesamiento. La salida mono o izquierda es 0,5, 0,25, 0, 0. Se rechazan antes de renderizar la instancia sin preparar, el estado original del 100 % y el estado del otro formato.
 
+<a id="edit-and-undo-a-saved-device-automation-point"></a>
+
+## Editar y deshacer un punto de automatización guardado
+
+Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del dispositivo VST3. El host guarda el proyecto y otro proceso deshace la edición y recupera el archivo y el audio originales.
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+[Contrato de la API](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

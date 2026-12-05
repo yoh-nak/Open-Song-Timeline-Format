@@ -267,6 +267,16 @@ VST3ではWindows用フィクスチャーを `-DOSTF_VST3_AUTOMATION_FIXTURE` �
 
 同じ検証で絶対サンプル2へシークします。準備済みのネイティブ状態で50%の保持値を復元してから処理し、モノラルまたは左チャンネルの出力が0.5・0.25・0・0になることを確認します。未準備の状態、元の100%の状態、別形式の状態はいずれもレンダー前に拒否します。対象はゲインの検証用モジュールです。
 
+<a id="edit-and-undo-a-saved-device-automation-point"></a>
+
+## 保存したデバイスオートメーションを編集してUndoする
+
+VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に変えます。両SDKの候補を照合してから保存し、別プロセスのUndoで元のOSTFPと音声が戻ることを確認します。
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+[API契約](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

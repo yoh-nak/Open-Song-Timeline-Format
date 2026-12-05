@@ -17,7 +17,7 @@ FORMATS = ("vst3", "clap")
 FULL_SCALE = {"vst3": 100, "clap": 200}
 
 
-def build_fixture(states, parameter_ids, *, collision=False):
+def build_fixture(states, parameter_ids, *, collision=False, interpolation="step"):
     with ZipFile(TEMPLATE) as bundle:
         manifest = json.loads(bundle.read("manifest.json"))
         score = json.loads(bundle.read(manifest["score"]["path"]))
@@ -34,7 +34,7 @@ def build_fixture(states, parameter_ids, *, collision=False):
               # Production saves normalized values. CLAP's full native range reaches gain 2.
               "points": [{"atTick": point["atTick"], "value": point["value"] * 100 / FULL_SCALE[name]}
                          for point in points],
-              "valueType": "number", "interpolation": "step"}
+              "valueType": "number", "interpolation": interpolation}
              for name in FORMATS]
     return build_package(states, score_override=json.dumps(score).encode(), automation=lanes)
 

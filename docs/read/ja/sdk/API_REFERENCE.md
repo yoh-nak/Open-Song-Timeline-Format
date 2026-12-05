@@ -1541,3 +1541,15 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 ホストが許可した、プロジェクト内のプラグイン1インスタンス分のパラメーターを照会します。 SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、未知の項目、型や権限と合わない値を拒否します。適用直前にホストが対象、改訂、権限を確認し、アダプターが実際の精度と範囲を検証します。
 
 [`SDK.INVALID_STRUCTURE` · OSTF Tools パラメーターカタログ](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+<a id="replace-a-saved-device-automation-point"></a>
+
+## 保存したデバイスオートメーションの1点を置き換える
+
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+
+元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。
+
+`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
+
+[再現手順](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

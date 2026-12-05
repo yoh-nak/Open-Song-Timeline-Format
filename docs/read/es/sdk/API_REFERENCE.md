@@ -1553,3 +1553,15 @@ Un ZIP obsoleto devuelve `SDK.STALE_ARTIFACT`; un ID de plug-in distinto o un es
 El host expone la vista autorizada de los parámetros de una instancia en un proyecto. El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, campos desconocidos y valores incompatibles con el tipo o el permiso. Antes de aplicar el cambio, el host comprueba el destino, las revisiones y los permisos, y el adaptador comprueba el intervalo y la precisión nativos.
 
 [`SDK.INVALID_STRUCTURE` · Catálogo de parámetros de OSTF Tools](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+<a id="replace-a-saved-device-automation-point"></a>
+
+## Reemplazar un punto de automatización guardado
+
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+
+Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos.
+
+`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
+
+[Prueba](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

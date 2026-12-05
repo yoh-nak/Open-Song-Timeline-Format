@@ -39,3 +39,7 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 `automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
 
 ホストはブロックIDを特定のレンダーブロックと時刻基準・範囲に結び付けます。サンプルフレーム位置は0から始まる整数で重複なく昇順に並べ、ブロック長未満にします。値は次のポイントまたはブロック末尾まで有効です。ホストは読取・オートメーション権限、現在値、改訂とブロックIDを照合し、承認後の適用直前に再確認します。 [共通の再現手順](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+## 保存したデバイスオートメーションの1点を置き換える
+
+元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。 [再現手順](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

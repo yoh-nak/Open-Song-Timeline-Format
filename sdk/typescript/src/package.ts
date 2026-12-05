@@ -10,7 +10,7 @@ import { buildPackageEvidence, candidatePackageEvidenceFamily, candidatePackageE
 import { appendValidatedRootArrayMember, validatedDecimalArrayFieldRatios } from "./json.js";
 
 import type { ArtifactIdentity } from "./index.js";
-import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
+import { insertValidatedNestedString, omitValidatedRootArrayItems, parseJson, removeValidatedNestedString, replaceValidatedArrayScalars, replaceValidatedNestedArrayNumber, replaceValidatedNestedString, rewriteValidatedObjectArray } from "./json.js";
 import { finiteVisit, inspectEditionCore, savedVisitCompOverrides, uniqueVisitRecord, visitSourceRanges, visitTickRange } from "./validation.js";
 import { inspectCoreResourceStructure, inspectCoreSpecialTrackReferences, inspectCoreTakeGroups, inspectManifestAssetStructure, inspectManifestStructure, inspectProductionAssetRows, inspectResourceRows } from "./validation.js";
 import { auditClipChoiceDependencies, auditTakeIntervals, coreTakeMigrationBlockers, indexTakes, inspectCoreTakeGroupIdentities, inspectSavedTakeSelection, takeGroupAnchorCheck } from "./validation.js";
@@ -5742,6 +5742,64 @@ export async function replaceOstfpPluginState(
   const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
     project.score.original, trailing, limits);
   return (await inspectEditionOstfp(output.copyBytes(), limits)).original;
+}
+
+/** Stage a normalized value change at an existing Source Tick in one saved device step lane. */
+export async function replaceOstfpDeviceAutomationPoint(
+  source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits,
+  laneId: string, atTick: number, value: number,
+): Promise<ByteSequence> {
+  if (typeof laneId !== "string" || !laneId || !integerIn(atTick, 0, Number.MAX_SAFE_INTEGER) ||
+      typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and normalized value in [0, 1].");
+  }
+  const pin = { ...expected };
+  const project = await inspectEditionOstfp(source, limits);
+  const original = await project.original.identify();
+  if (original.sha256 !== pin.sha256 || original.byteLength !== pin.byteLength) {
+    throw new SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the automation edit.");
+  }
+  const manifest = project.readMember("manifest.json");
+  const root = record(parseJson(manifest.copyBytes()));
+  const documents = records(root.documents);
+  if (documents.length !== 1 || documents[0]!.role !== "productionSession" ||
+      manifestNeedsScoreReview(root) || root.history !== undefined) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The automation edit requires one Production companion without opaque dependencies.");
+  }
+  const path = requiredString(documents[0]!.path);
+  const production = project.readMember(path);
+  const productionRoot = record(parseJson(production.copyBytes()));
+  if (productionRoot.audioModel !== undefined || records(productionRoot.hostExtensions ?? []).length) {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The automation edit cannot reconcile Production dependencies.");
+  }
+  const lanes = records(productionRoot.automation ?? []);
+  const index = lanes.findIndex(lane => lane.id === laneId);
+  if (index < 0) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Saved automation lane is missing.");
+  const lane = lanes[index]!;
+  if (record(lane.target).kind !== "device" || lane.valueType !== "number" || lane.interpolation !== "step") {
+    throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a numeric device step lane.");
+  }
+  const old = project.inspectProductionAutomation(atTick).find(row => row.laneId === laneId);
+  const pointIndex = records(lane.points).findIndex(point => point.atTick === atTick);
+  if (pointIndex < 0 || old?.source !== "point") {
+    throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.");
+  }
+  if (old.value === value) return project.original;
+
+  const limit = limits.maxExpandedBytes;
+  const updated = replaceValidatedNestedArrayNumber(production.copyBytes(), "automation", index,
+    "points", pointIndex, "value", value, limit);
+  const updatedManifest = replaceValidatedNestedString(manifest.copyBytes(), "documents", "sha256",
+    (await updated.identify()).sha256, limit, 0);
+  const reserved = new Set(["mimetype", "manifest.json", project.scorePath]);
+  const trailing = project.memberPaths.filter(member => !reserved.has(member)).map(member =>
+    [member, member === path ? updated : project.readMember(member)] as const);
+  const output = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), updatedManifest,
+    project.score.original, trailing, limits);
+  const reopened = await inspectEditionOstfp(output.copyBytes(), limits);
+  const edited = reopened.inspectProductionAutomation(atTick).find(row => row.laneId === laneId);
+  if (edited?.source !== "point" || edited.value !== value) invalid("Staged automation value did not reopen.");
+  return reopened.original;
 }
 
 /** Replace one existing opaque payload in a candidate OSTFP without rebinding Score. */

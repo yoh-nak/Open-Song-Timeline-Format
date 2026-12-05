@@ -51,3 +51,7 @@ The adapter maps stable choice IDs to native values. Display names and presentat
 `automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
 
 The host binds the ID to one render block and its clock and scope. Offsets are sample-frame integers starting at zero, strictly increasing and less than the block length. A point remains active until the next point or the end of the block. The host checks read and automate privileges, current value, revisions and block identity, and rechecks before confirmed dispatch. [Reference test](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+## Replace a saved device automation point
+
+Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved. [Replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

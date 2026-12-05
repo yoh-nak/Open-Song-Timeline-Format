@@ -1482,3 +1482,15 @@ A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty 
 The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, access flags, values, revisions or duplicate IDs yield `SDK.INVALID_STRUCTURE` with a JSON Pointer. Oversized input, duplicate JSON keys and numeric representation errors use the shared JSON diagnostics. This parser reads descriptions and current values. Applying a value or scheduling automation requires host authorization and an adapter.
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+<a id="replace-a-saved-device-automation-point"></a>
+
+## Replace a saved device automation point
+
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+
+Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved.
+
+`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
+
+[Replay](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

@@ -15,7 +15,7 @@ from typing import Callable, Generic, Iterable, Literal, Mapping, Sequence, Type
 
 from . import ArtifactIdentity, ByteSequence, Diagnostic, MAX_SAFE_INTEGER, SdkError
 from ._core import CoreInspection, CoreSubtitleEditPreview, CoreSubtitlePresenceEditPreview, CoreTitleEditPreview, add_core_subtitle, preview_core_subtitle_addition, preview_core_subtitle_edit, preview_core_subtitle_removal, preview_core_title_edit, remove_core_subtitle, replace_core_subtitle, replace_core_title
-from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
+from ._json import _append_validated_root_array_member, _insert_validated_nested_string, _omit_validated_root_array_items, _remove_validated_nested_string, _replace_validated_array_scalars, _replace_validated_nested_array_number, _replace_validated_nested_string, _rewrite_validated_object_array, parse_json
 from ._json import _validated_decimal_array_field_ratios
 from ._package_evidence import (CANDIDATE_PACKAGE_EVIDENCE_FAMILY, CANDIDATE_PACKAGE_EVIDENCE_VERSION,
                                 PACKAGE_EVIDENCE_FAMILY, PACKAGE_EVIDENCE_VERSION, build_package_evidence,
@@ -6310,6 +6310,61 @@ def replace_ostfp_plugin_state(
     output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
                                project.score.original, trailing, limits)
     return inspect_edition_ostfp(output.copy_bytes(), limits).original
+
+
+def replace_ostfp_device_automation_point(
+    source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits,
+    lane_id: str, at_tick: int, value: float,
+) -> ByteSequence:
+    """Stage a normalized value change at an existing Source Tick in one saved device step lane."""
+    if (not isinstance(lane_id, str) or not lane_id or type(at_tick) is not int or not 0 <= at_tick <= MAX_SAFE_INTEGER
+            or type(value) not in (int, float) or not 0 <= value <= 1):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a lane ID, Source Tick and normalized value in [0, 1].")
+    project = inspect_edition_ostfp(source, limits)
+    if project.original.identify() != expected:
+        raise SdkError("SDK.STALE_ARTIFACT", "Original OSTFP identity does not match the automation edit.")
+    manifest = project.read_member("manifest.json")
+    root = _record(parse_json(manifest.copy_bytes()))
+    documents = _records(root["documents"])
+    if (len(documents) != 1 or documents[0]["role"] != "productionSession"
+            or _manifest_needs_score_review(root) or "history" in root):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The automation edit requires one Production companion without opaque dependencies.")
+    path = _string(documents[0]["path"])
+    production = project.read_member(path)
+    production_root = _record(parse_json(production.copy_bytes()))
+    if "audioModel" in production_root or _records(production_root.get("hostExtensions", [])):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "The automation edit cannot reconcile Production dependencies.")
+    lanes = _records(production_root.get("automation", []))
+    selected = next(((index, lane) for index, lane in enumerate(lanes) if lane.get("id") == lane_id), None)
+    if selected is None:
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "Saved automation lane is missing.")
+    index, lane = selected
+    if (_record(lane["target"]).get("kind") != "device" or lane.get("valueType") != "number"
+            or lane.get("interpolation") != "step"):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a numeric device step lane.")
+    old = next((row for row in project.inspect_production_automation(at_tick) if row.lane_id == lane_id), None)
+    points = _records(lane["points"])
+    point_index = next((index for index, point in enumerate(points) if point["atTick"] == at_tick), None)
+    if point_index is None or old is None or old.source != "point":
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", "The lane has no point at the requested Source Tick.")
+    if old.value == value:
+        return project.original
+
+    limit = limits.max_expanded_bytes
+    updated = _replace_validated_nested_array_number(production.copy_bytes(), "automation", index, "points",
+                                                     point_index, "value", value, limit)
+    updated_manifest = _replace_validated_nested_string(manifest.copy_bytes(), "documents", "sha256",
+                                                       updated.identify().sha256, limit, index=0)
+    reserved = {"mimetype", "manifest.json", project.score_path}
+    trailing = [(member, updated if member == path else project.read_member(member))
+                for member in project.member_paths if member not in reserved]
+    output = _write_stored_ostfp(project.score_path, project.read_member("mimetype"), updated_manifest,
+                               project.score.original, trailing, limits)
+    reopened = inspect_edition_ostfp(output.copy_bytes(), limits)
+    edited = next((row for row in reopened.inspect_production_automation(at_tick) if row.lane_id == lane_id), None)
+    if edited is None or edited.source != "point" or edited.value != value:
+        raise _invalid("Staged automation value did not reopen.")
+    return reopened.original
 
 
 def _edit_candidate_production_host_extension(source, expected, limits, namespace, version, action, payload=None):

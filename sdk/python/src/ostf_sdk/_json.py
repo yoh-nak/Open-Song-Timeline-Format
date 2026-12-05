@@ -320,6 +320,18 @@ def _replace_validated_array_scalars(
     return ByteSequence.capture("".join(fragments).encode("utf-8"), max_byte_length)
 
 
+def _replace_validated_nested_array_number(source, array_key, index, nested_key, nested_index,
+                                          field, value, max_byte_length):
+    decoded = source.decode("utf-8")
+    row = _array_item_token(decoded, _object_field_token(decoded, 0, array_key), index)
+    nested = _array_item_token(decoded, _object_field_token(decoded, row.start(), nested_key), nested_index)
+    old = _object_field_token(decoded, nested.start(), field)
+    if value in (0, 1):
+        value = int(value)
+    updated = decoded[:old.start()] + json.dumps(value) + decoded[_json_value_end(decoded, old):]
+    return ByteSequence.capture(updated.encode("utf-8"), max_byte_length)
+
+
 def _replace_validated_root_array_member(
     source: bytes, array_key: str, index: int, value: object, max_byte_length: int,
 ) -> ByteSequence:

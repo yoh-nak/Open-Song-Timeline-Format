@@ -259,6 +259,16 @@ The probes play three adjacent blocks in one instance. The gain carried into sam
 
 The same replay seeks directly to absolute sample 2. A prepared native state restores the 50% held gain before processing. The mono or left-channel output is 0.5, 0.25, 0, 0. An unprepared instance, the original 100% state, and state from the other plug-in format are refused before rendering. This test covers the gain fixture.
 
+<a id="edit-and-undo-a-saved-device-automation-point"></a>
+
+## Edit and undo a saved device automation point
+
+Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device step lane. The host commits it and a fresh process restores the original archive and audio by Undo.
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+[API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

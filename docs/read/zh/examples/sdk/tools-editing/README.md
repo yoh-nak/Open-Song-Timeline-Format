@@ -267,6 +267,16 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 测试也直接跳到绝对采样帧 2。已准备的原生状态在处理前恢复 50% 的保持增益。单声道或左声道输出为 0.5、0.25、0、0。未准备的实例、原始 100% 状态及另一格式的状态在渲染前均被拒绝。
 
+<a id="edit-and-undo-a-saved-device-automation-point"></a>
+
+## 编辑并撤销已保存的设备自动化点
+
+两个 SDK 都在 VST3 的阶跃轨道上将源 Tick 4 的值从 0.25 改为 0.125。宿主保存后，另一个进程撤销编辑，恢复原始归档和音频。
+
+`python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`
+
+[API 契约](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

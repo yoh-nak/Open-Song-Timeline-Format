@@ -234,6 +234,19 @@ If the second window instead claims that the current gain is 100%, both probes r
 
 The same test seeks directly to absolute sample 2. A disposable fixture opens the saved native state, sets the held gain from the saved lane to 50%, and captures the prepared native state. The playback instance restores that state before processing. The VST3 mono output and CLAP left output are `0.5, 0.25, 0, 0`. The unprepared instance, the original state still at 100% and the other format's state all fail before rendering the seek block. This reference prepares one stateless gain control. Effects with signal history require their own reproducible seek preparation.
 
+## Edit and undo a saved device automation point
+
+Using the same VST3 and CLAP fixtures, run `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Both SDKs stage an edit to Source Tick 4 in the VST3 device step lane. The normalized value changes from 0.25 to 0.125. The test reopens both packages, compares unchanged members byte for byte, and checks VST3 audio at 12.5% and CLAP audio at its original 25%.
+
+```mermaid
+flowchart LR
+  Original["OSTFP · VST3 point 0.25"] --> Staged["Stage point 0.125 · update digest"]
+  Staged --> Saved["Host commits · reopen revision 2"]
+  Saved --> Undo["Fresh process · Undo restores original ZIP"]
+```
+
+The host's SQLite commit is conditional on the original revision. After reopening the checkpoint, Undo restores the exact original archive and 25% VST3 gain. [API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

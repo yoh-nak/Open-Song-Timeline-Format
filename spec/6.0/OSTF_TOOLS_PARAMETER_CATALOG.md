@@ -55,3 +55,7 @@ The saved-lane reference uses Production device targets with native parameter ID
 For adjacent render blocks, compare the planned starting value with the gain actually held by the same processor. An event at offset zero changes the first sample only after this check. An empty native event list allows rendering to continue with the held value.
 
 A discontinuity requires explicit host preparation. In the saved gain reference, the host derives the held value strictly before the destination, prepares the known fixture using its native parameter and captures the state. A fresh playback instance restores it before processing. A state from a different native format or a state with the wrong starting gain must be refused before rendering the seek block. The prepared state is specific to the fixture and destination. A single held parameter value does not establish the history required by a stateful processor.
+
+## Editing a persisted device step point
+
+The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
