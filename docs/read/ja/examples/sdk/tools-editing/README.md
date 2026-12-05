@@ -126,6 +126,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 `PluginSessionAttachment.poll_catalog_changes()` の初回は閲覧可能なカタログを返します。次回以降は、閲覧できる項目や値、権限が変わったカタログと、取得できなくなったカタログのIDを返します。プロジェクト改訂だけが進んでもカタログの更新としては通知しません。購読を置き換えるか切断すると、旧接続での照会は終了します。再接続時は、その時点で閲覧可能なカタログを取得します。
 
+デバイスの読込に失敗した場合は `unavailable` を返し、前回成功時の状態を比較の基準にし続けます。途中まで読めたカタログは返しません。再試行すると未取得の変更を受け取れます。読込中に購読が失効した場合は `closed` を返し、再接続後はその時点で許可されたカタログから取得を始めます。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 

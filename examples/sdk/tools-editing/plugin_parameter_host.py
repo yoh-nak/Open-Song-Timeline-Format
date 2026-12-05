@@ -389,7 +389,10 @@ class ReferencePluginSession:
             for instance_id, scope in scopes.items():
                 if not visible(instance_id):
                     continue
-                catalog = self._instances[instance_id][1].typed_catalog(caller_scope=scope)
+                try:
+                    catalog = self._instances[instance_id][1].typed_catalog(caller_scope=scope)
+                except OSError:
+                    return {"status": "unavailable" if self._client(caller_scope) is entry else "closed"}
                 if catalog is None or not catalog["parameters"]:
                     continue
                 current[instance_id] = catalog["parameters"]
@@ -398,8 +401,9 @@ class ReferencePluginSession:
             if self._client(caller_scope) is not entry:
                 return {"status": "closed"}
             removed = [instance_id for instance_id in previous if instance_id not in current]
+            captured = deepcopy(current)
             previous.clear()
-            previous.update(deepcopy(current))
+            previous.update(captured)
             return {"status": "active", "updated": updated, "removed": removed}
 
     def propose(self, instance_id, source, *, confirmed=False, request_id=None, caller_scope=None):

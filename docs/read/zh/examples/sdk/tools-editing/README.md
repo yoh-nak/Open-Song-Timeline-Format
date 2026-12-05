@@ -126,6 +126,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 `PluginSessionAttachment.poll_catalog_changes()` 首次返回当前可读取的目录。后续返回可读参数、数值或权限有变化的目录，以及先前可见但已不可用的目录 ID。项目修订号单独变化时不会生成目录更新。替换订阅或断开连接会关闭旧查询，重连后从当前获准读取的目录开始。
 
+如果某个设备读取失败，查询返回 `unavailable`，并保留上次成功读取的基准。查询不会返回部分目录，重试可获得待处理的更新。如果读取期间订阅失效，则返回 `closed`。新连接从当前获准读取的目录开始。
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

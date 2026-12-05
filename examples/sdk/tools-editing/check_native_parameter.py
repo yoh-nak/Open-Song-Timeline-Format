@@ -846,7 +846,8 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
     for changed, peer in (("vst3", "clap"), ("clap", "vst3")):
         with open_native(vst_paths, clap=False, session="metadata") as vst, \
                 open_native(clap_paths, clap=True, session="metadata") as clap:
-            devices = {"vst3": vst, "clap": clap}
+            by_format = {"vst3": vst, "clap": clap}
+            devices = {key: by_format[key] for key in (changed, peer)}
             session = ReferencePluginSession("mix-metadata", devices, lambda _key: True,
                                              lambda _key, _access, _parameter: True)
             client = session.open_client(lambda key: key == peer, lambda _key, _access, _parameter: True)
@@ -861,10 +862,13 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
                                                     lambda _key, _access, _parameter: True)
             blind = PluginSessionAttachment(sync, session, "devices", lambda _key: True,
                                             lambda _key, _access, _parameter: False)
+            retiring = PluginSessionAttachment(sync, session, "devices", lambda _key: True,
+                                               lambda _key, _access, _parameter: True)
             quiet = {"status": "active", "updated": [], "removed": []}
             baseline = observer.poll_catalog_changes()
             require(baseline == {**quiet, "updated": list(catalogs.values())}
                     and peer_observer.poll_catalog_changes() == {**quiet, "updated": [catalogs[peer]]}
+                    and retiring.poll_catalog_changes() == baseline
                     and blind.poll_catalog_changes() == quiet, "initial poll did not honor read and instance grants")
             baseline["updated"][0]["parameters"].clear()
             require(observer.poll_catalog_changes() == quiet, "client mutated the stored poll baseline")
@@ -878,15 +882,30 @@ def check_multi_metadata_rescan(vst_paths, clap_paths):
             refreshed = session.catalog(changed)
             expected = {**catalogs[changed], "catalogRevision": catalogs[changed]["catalogRevision"] + 1,
                         "parameters": [{**catalogs[changed]["parameters"][0], "name": "Recalled gain"}]}
+            with patch.object(devices[changed], "snapshot", wraps=devices[changed].snapshot) as captured, \
+                    patch.object(devices[peer], "snapshot", side_effect=OSError("device temporarily unavailable")):
+                require(observer.poll_catalog_changes() == {"status": "unavailable"} and captured.call_count == 1,
+                        "partial capture returned data or did not read the changed device before failing")
             require(observer.poll_catalog_changes() == {**quiet, "updated": [expected]}
                     and observer.poll_catalog_changes() == quiet and peer_observer.poll_catalog_changes() == quiet
                     and blind.poll_catalog_changes() == quiet
                     and sync.notice(observer.snapshot.subscription_id, 1) is None,
                     "a title callback leaked through a grant, repeated, or published a project edit")
-            narrow = sync.replace_subscription(observer.snapshot.subscription_id, "title")
-            require(observer.poll_catalog_changes() == {"status": "closed"}
-                    and narrow.view.copy_bytes() == b'{"title":"Metadata mix"}',
-                    "subscription narrowing retained catalog access")
+            peer_snapshot = devices[peer].snapshot
+
+            def narrow_during_read():
+                narrow = sync.replace_subscription(retiring.snapshot.subscription_id, "title")
+                require(narrow.view.copy_bytes() == b'{"title":"Metadata mix"}', "wrong view after narrowing")
+                if changed == "clap":
+                    raise OSError("device unavailable after narrowing")
+                return peer_snapshot()
+
+            with patch.object(devices[changed], "snapshot", wraps=devices[changed].snapshot) as captured, \
+                    patch.object(devices[peer], "snapshot", side_effect=narrow_during_read):
+                require(retiring.poll_catalog_changes() == {"status": "closed"} and captured.call_count == 1,
+                        "narrowing during the second read exposed the first device's update")
+            require(retiring.poll_catalog_changes() == {"status": "closed"}
+                    and observer.poll_catalog_changes() == quiet, "retired scope retained data or disturbed its peer")
             visible = set(devices)
             reconnected = PluginSessionAttachment(sync, session, "devices", visible.__contains__,
                                                   lambda _key, _access, _parameter: True)

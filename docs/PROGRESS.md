@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## カタログ差分の読込失敗から再取得する
+
+developの5088a122から、実VST3・CLAPのうち先に変更を読めた側と、後から読込に失敗した側を組み合わせた。unavailableは途中の結果を返さず、再取得で未取得の更新を1回だけ返した。2つ目の読込中に購読を切り替えると、読込の成否にかかわらずclosedを返した。両形式のOSTFP・SQLite・Undo・Project Syncの回帰試験が通過。次は独立Portable DSPのWAV解析でピークとRMSからクレストファクターを計測する。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
 ## 閲覧権限のあるカタログだけ差分を取得する
 
 developの918873a2から、参照ホストの購読クライアントがカタログ差分を照会できる。VST3とCLAPの名称変更を、Project Syncの改訂を進めず検知した。権限外の項目は返さず、同じ更新の再取得、購読の置き換え、再接続、閲覧対象の削除、切断を両方向で検証した。両形式のOSTFP・SQLite・Project Syncの回帰試験も通過。次は差分取得中の読込失敗や購読失効と、その後の再取得を検証する。正式リリースは保留。 [差分照会の再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)

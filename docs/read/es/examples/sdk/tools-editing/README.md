@@ -126,6 +126,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 `PluginSessionAttachment.poll_catalog_changes()` devuelve primero los catálogos legibles. Después devuelve los catálogos cuyos parámetros visibles, valores o permisos cambian, y los ID de los catálogos que dejan de estar disponibles. Un cambio aislado de revisión del proyecto no genera una actualización de catálogo. Reemplazar la suscripción o cerrar la conexión cancela la consulta anterior. Una conexión nueva empieza con sus catálogos actuales.
 
+Si falla la lectura de un dispositivo, la consulta devuelve `unavailable` y conserva la última vista obtenida correctamente. No devuelve catálogos parciales, y un reintento puede entregar los cambios pendientes. Si la suscripción termina durante la lectura, devuelve `closed`. Una conexión nueva comienza con los catálogos autorizados en ese momento.
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

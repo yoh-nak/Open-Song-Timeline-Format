@@ -120,6 +120,8 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 `PluginSessionAttachment.poll_catalog_changes()` returns the current readable catalogs on the first poll. Later calls return updated catalogs when their readable parameters, values or grants change, and the IDs of previously visible catalogs that became unavailable. Comparing the readable fields means a project revision alone does not generate a catalog update. Replacing the subscription or disconnecting closes the old poll. A new connection starts from the catalogs it can read now.
 
+If a device read fails, the poll returns `unavailable` and keeps its last successful baseline. No partial catalogs are returned. A retry can deliver the pending change. If the subscription ends during a read, the poll returns `closed`, and a new subscription starts from its current authorized catalogs.
+
 ### Restore state in fresh instances
 
 With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.

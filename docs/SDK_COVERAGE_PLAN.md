@@ -70,6 +70,8 @@ The two native metadata fixtures also share one reference project. Each title ca
 
 The project reference exposes a subscription-scoped catalog poll. Real VST3 and CLAP title changes reached only clients with readable catalogs and did not publish a Project Sync revision. Replacing an attachment closes the old poll, and reconnecting starts with a new authorized baseline. [Catalog poll replay](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
 
+If a device read becomes unavailable midway through a catalog poll, the reference retains the previous successful baseline and returns the pending change after recovery. Revocation wins even when the in-flight read fails. [Catalog poll recovery](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
 The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The Windows replay holds the first native write open while two additional requests arrive. Both adapters commit one Apply and retain one Undo. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
