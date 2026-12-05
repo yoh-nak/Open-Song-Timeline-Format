@@ -1543,3 +1543,13 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 `replaceOstfpPluginState` 与 `replace_ostfp_plugin_state` 接收原始 ZIP 的精确标识、通道与设备 ID、插件格式与 ID，以及宿主捕获的字节。TypeScript 返回 `Promise<ByteSequence>`，Python 返回 `ByteSequence`。支持只含一个 Production 伴随文档且 `pluginState` 为独占本地资源的 OSTFP 2.0.0。生成后重新打开 ZIP 校验，保留其他成员与绑定。状态相同时返回原始 ZIP。
 
 ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空时返回 `SDK.INVALID_ARGUMENT`，目标或绑定缺失时返回 `SDK.UNRESOLVED_RESOURCE`，共享素材或其他依赖返回 `SDK.UNSUPPORTED_FORMAT`。提交与撤销由宿主管理。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+<a id="read-a-typed-plug-in-parameter-catalog"></a>
+
+## 读取带类型的参数目录
+
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+
+宿主提供项目中一个插件实例的授权参数视图。 SDK 最多读取 65,536 字节的 UTF-8 JSON，并拒绝重复键或 ID、未知字段及与类型或权限不符的值。应用前，宿主核对目标、修订号和权限，适配器检查原生范围和精度。
+
+[`SDK.INVALID_STRUCTURE` · OSTF Tools 参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [运行示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)

@@ -1,0 +1,19 @@
+# OSTF Tools パラメーターカタログ
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+**開発草案 · 翻訳支援あり**
+
+ホストが許可した、プロジェクト内のプラグイン1インスタンス分のパラメーターを照会します。
+
+`revision` はカタログ契約の版（1）です。`projectId` と `instanceId` で対象を示し、`projectRevision` と `catalogRevision` でプロジェクトとカタログの現在の改訂を示します。`plugin.format` と `plugin.pluginId` は形式と製品を識別します。
+
+`parameters[]` の各項目は `id`、`name`、任意の `description` を持ちます。任意の `semantic` は意味のIDとその出所（`vendor`、`adapter`、`host`）を示します。`access` の `read`、`write`、`automate`、`modulate` は独立した権限です。現在値 `value` は `read` が有効なときだけ入ります。
+
+`number` は有限の `minimum` と `maximum`、`unit` を持ちます。任意の `conversion` は `kind: "linear"` と `nativeUnit`、`nativeMinimum`、`nativeMaximum` で、ネイティブ値の区間から公開値の区間への線形対応を説明します。`boolean` は真偽値です。`choice` は `choices` にある `id` を使い、`label` は表示用です。
+
+SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、未知の項目、型や権限と合わない値を拒否します。適用直前にホストが対象、改訂、権限を確認し、アダプターが実際の精度と範囲を検証します。
+
+Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開値のパーセントにそろえ、適用前・適用後・Undo後の現在値を両SDKで照合します。真偽値と選択式は共通JSONで検証します。 [実行例](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+[原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

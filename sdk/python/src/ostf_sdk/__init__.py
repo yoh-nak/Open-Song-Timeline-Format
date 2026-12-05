@@ -340,6 +340,8 @@ __all__ += [
     "DRAFT_VST3_TOOL_DISCOVERY_ID", "ToolAgreement", "ToolCapabilities", "ToolOperation", "ToolProposalRequest",
     "encode_draft_tool_proposal_request", "negotiate_draft_tool", "parse_draft_tool_description", "parse_draft_tool_proposal_request",
 ]
+from ._tool_parameter_catalog import DraftToolParameter, DraftToolParameterCatalog, parse_draft_tool_parameter_catalog
+__all__ += ["DraftToolParameter", "DraftToolParameterCatalog", "parse_draft_tool_parameter_catalog"]
 
 from ._tool_velocity import DraftCoreVelocityOutput, DraftVelocityChange, parse_draft_velocity_changes, resolve_draft_velocity_scope, write_draft_core_note_velocities
 from ._tool_velocity import DraftClipVelocityEdit, inspect_draft_core_comp_note_links, plan_draft_velocity_clip_edits, resolve_draft_core_comp_output_notes, resolve_draft_core_velocity_comp_spans, resolve_draft_velocity_comp_spans, resolve_draft_velocity_owner_notes, resolve_draft_velocity_owner_spans, resolve_draft_velocity_target_range, write_draft_core_velocity_batch

@@ -1543,3 +1543,13 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 `replaceOstfpPluginState` y `replace_ostfp_plugin_state` toman la identidad exacta del ZIP, los identificadores del canal y del dispositivo, el formato y el ID del plug-in y los bytes capturados por el host. TypeScript devuelve `Promise<ByteSequence>` y Python devuelve `ByteSequence`. La operación admite OSTFP 2.0.0 con un solo documento Production y un recurso local `pluginState` exclusivo. El ZIP se vuelve a abrir para verificarlo; los demás miembros y vínculos se conservan. Un estado idéntico devuelve el ZIP original.
 
 Un ZIP obsoleto devuelve `SDK.STALE_ARTIFACT`; un ID de plug-in distinto o un estado vacío, `SDK.INVALID_ARGUMENT`; un objetivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`; y un recurso compartido u otra dependencia, `SDK.UNSUPPORTED_FORMAT`. El host confirma el resultado y gestiona Deshacer. [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+<a id="read-a-typed-plug-in-parameter-catalog"></a>
+
+## Leer un catálogo tipado
+
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+
+El host expone la vista autorizada de los parámetros de una instancia en un proyecto. El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, campos desconocidos y valores incompatibles con el tipo o el permiso. Antes de aplicar el cambio, el host comprueba el destino, las revisiones y los permisos, y el adaptador comprueba el intervalo y la precisión nativos.
+
+[`SDK.INVALID_STRUCTURE` · Catálogo de parámetros de OSTF Tools](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)

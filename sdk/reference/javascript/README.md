@@ -44,7 +44,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 
 | 分野 / Topic | API |
 |---|---|
-| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 30 |
+| [ツールを発見し、編集を提案する / Discover tools and propose edits](tools.md) | 31 |
 | [差分を交換してトランザクションを保存する / Exchange changes and persist transactions](exchange.md) | 30 |
 | [セッションの参加・同期・再開を扱う / Inspect and resume sessions](sessions.md) | 13 |
 | [生成の入力・候補・採用を追う / Track generation inputs, candidates and adoption](generation.md) | 60 |
@@ -492,6 +492,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
 | [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Toolの裏側のビューを更新しながら遅延した応答を破棄したい | 最新の通知と購読に一致した完全なビューだけを使い、切断時はビューを無効にできる。 |
@@ -716,6 +717,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [parseDraftNoteSplits](tools.md#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](tools.md#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](tools.md#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
 | [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](tools.md#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [PcmComparisonUnavailableError](evidence.md#pcmcomparisonunavailableerror) | 2つの録音を比較できない理由を表示したい | サンプルレート、チャンネル数、比較フレーム数のどれが異なるかと、両入力の値を取得できる。 |

@@ -121,6 +121,19 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.
 
+### Read a typed parameter catalog
+
+The same native replay asks JavaScript and Python to read the gain catalog before Apply, after Apply and after Undo. Both adapters present percent to the client. VST3 declares a normalized source interval and CLAP declares a linear gain ratio.
+
+```mermaid
+flowchart LR
+  VST["VST3 · normalized"] --> Catalog["Authorized gain · percent"]
+  CLAP["CLAP · ratio"] --> Catalog
+  Catalog --> Tool["Tool · domain, permission and current value"]
+```
+
+Both parsers also validate boolean and choice rows against shared fixtures. The native replay exercises immediate numeric gain edits. It advertises neither automation nor modulation grants. [Catalog contract](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [SDK API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

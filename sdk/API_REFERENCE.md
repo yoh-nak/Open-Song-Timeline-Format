@@ -1500,3 +1500,11 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+## Read a typed plug-in parameter catalog
+
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` and `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validate one draft catalog from the host. The typed parameter rows contain an ID, name, capabilities and a numeric, boolean or choice domain. A readable row supplies its current value. Numeric rows carry a unit and can declare a linear native interval. Semantic metadata is optional and identifies its source.
+
+The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, access flags, values, revisions or duplicate IDs yield `SDK.INVALID_STRUCTURE` with a JSON Pointer. Oversized input, duplicate JSON keys and numeric representation errors use the shared JSON diagnostics. This parser reads descriptions and current values. Applying a value or scheduling automation requires host authorization and an adapter.
+
+[Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)

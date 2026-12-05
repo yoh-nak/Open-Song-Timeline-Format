@@ -59,6 +59,8 @@
 | `DraftSessionInput` | 複数の演奏者が同じ資料で始められるようにしたい | 準備したセッションのスナップショットを作成し、添付操作で他のメンバーを保持したパッケージに保存できる。 | [native-session.ts](typescript/src/native-session.ts#L8) |
 | `DraftSplitNote` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L7) |
 | `DraftTimeCoordinate` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [native-time-map.ts](typescript/src/native-time-map.ts#L9) |
+| `DraftToolParameter` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [tool-parameter-catalog.ts](typescript/src/tool-parameter-catalog.ts#L18) |
+| `DraftToolParameterCatalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [tool-parameter-catalog.ts](typescript/src/tool-parameter-catalog.ts#L28) |
 | `DraftToolTake` | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L7) |
 | `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L31) |
 | `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [track-freeze.ts](typescript/src/track-freeze.ts#L19) |
@@ -320,6 +322,7 @@
 | `parseDraftNoteSplits` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [tool-note-split.ts](typescript/src/tool-note-split.ts#L440) |
 | `parseDraftScaleAdditions` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [tool-scale.ts](typescript/src/tool-scale.ts#L133) |
 | `parseDraftToolDescription` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L58) |
+| `parseDraftToolParameterCatalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [tool-parameter-catalog.ts](typescript/src/tool-parameter-catalog.ts#L122) |
 | `parseDraftToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [tool-negotiation.ts](typescript/src/tool-negotiation.ts#L25) |
 | `parseDraftVelocityChanges` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L349) |
 | `pcmWaveS16leDecoder` | WAVE録音をどのデコーダーで読んだか記録したい | 対象のビット深度に合う識別子をdecodedAudio.decoderDescriptionに記録できる。 | [implementation-profile.ts](typescript/src/implementation-profile.ts#L984) |
@@ -566,6 +569,8 @@
 | `DraftScaleContext` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L20) |
 | `DraftSessionSnapshotVerification` | 演奏開始前にスナップショットが今回のプロジェクトを指しているか点検したい | 渡された資料との結び付きを照合できる。 | [_native_session.py](python/src/ostf_sdk/_native_session.py#L251) |
 | `DraftTimeMapEvaluation` | 草案の譜面またはプロジェクトで、指定した位置を別の時間座標で表したい | 保存された時間マップを評価して、対応する座標を得られる。入力が単体かパッケージかで入口を選ぶ。 | [_native_time_map.py](python/src/ostf_sdk/_native_time_map.py#L15) |
+| `DraftToolParameter` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [_tool_parameter_catalog.py](python/src/ostf_sdk/_tool_parameter_catalog.py#L62) |
+| `DraftToolParameterCatalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [_tool_parameter_catalog.py](python/src/ostf_sdk/_tool_parameter_catalog.py#L70) |
 | `DraftTrackFreezeInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L33) |
 | `DraftTrackFreezeRecordInspection` | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L23) |
 | `DraftTrackFreezeStaging` | 検証済みのレンダーをフリーズ音声として保存したい | 元の素材を保持し、音声・Manifest参照・Productionレコードを含む保存候補のOSTFPを得る。 | [_track_freeze.py](python/src/ostf_sdk/_track_freeze.py#L54) |
@@ -892,6 +897,7 @@
 | `parse_draft_note_splits` | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L455) |
 | `parse_draft_scale_additions` | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L138) |
 | `parse_draft_tool_description` | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L65) |
+| `parse_draft_tool_parameter_catalog` | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 | [_tool_parameter_catalog.py](python/src/ostf_sdk/_tool_parameter_catalog.py#L172) |
 | `parse_draft_tool_proposal_request` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L36) |
 | `parse_draft_velocity_changes` | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L317) |
 | `plan_draft_velocity_clip_edits` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L207) |

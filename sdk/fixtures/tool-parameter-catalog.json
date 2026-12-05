@@ -1,0 +1,51 @@
+{
+  "catalog": {
+    "revision": 1,
+    "projectId": "song-session",
+    "instanceId": "vocal-reverb",
+    "projectRevision": 5,
+    "catalogRevision": 2,
+    "plugin": {"format": "clap", "pluginId": "org.example.reverb"},
+    "parameters": [
+      {
+        "id": "mix", "name": "Wet mix", "description": "Level of the processed signal",
+        "semantic": {"id": "reverb.wetMix", "source": "adapter"},
+        "type": "number", "minimum": 0, "maximum": 100, "unit": "percent", "value": 25.5,
+        "access": {"read": true, "write": true, "automate": true, "modulate": false},
+        "conversion": {"kind": "linear", "nativeMinimum": 0, "nativeMaximum": 1, "nativeUnit": "ratio"}
+      },
+      {
+        "id": "bypass", "name": "Bypass", "type": "boolean", "value": false,
+        "access": {"read": true, "write": true, "automate": false, "modulate": false}
+      },
+      {
+        "id": "mode", "name": "Room mode", "type": "choice", "value": "hall",
+        "choices": [{"id": "hall", "label": "Hall"}, {"id": "plate", "label": "Plate"}],
+        "access": {"read": true, "write": false, "automate": false, "modulate": false}
+      },
+      {
+        "id": "lock", "name": "Lock", "type": "boolean",
+        "access": {"read": false, "write": true, "automate": false, "modulate": false}
+      }
+    ]
+  },
+  "cases": [
+    {"name": "unsupported version", "path": ["revision"], "set": 2, "pointer": ""},
+    {"name": "unsafe catalog revision", "path": ["catalogRevision"], "set": 9007199254740992, "code": "SDK.NUMBER_RANGE"},
+    {"name": "missing instance identity", "path": ["instanceId"], "remove": true, "pointer": ""},
+    {"name": "duplicate parameter id", "path": ["parameters", 1, "id"], "set": "mix", "pointer": "/parameters/1/id"},
+    {"name": "reversed domain", "path": ["parameters", 0, "minimum"], "set": 101, "pointer": "/parameters/0"},
+    {"name": "wrong unit type", "path": ["parameters", 0, "unit"], "set": 1, "pointer": "/parameters/0"},
+    {"name": "value outside range", "path": ["parameters", 0, "value"], "set": 100.25, "pointer": "/parameters/0"},
+    {"name": "missing current readable value", "path": ["parameters", 0, "value"], "remove": true, "pointer": "/parameters/0/value"},
+    {"name": "no read grant", "path": ["parameters", 3, "value"], "set": true, "pointer": "/parameters/3/value"},
+    {"name": "unknown meaning provenance", "path": ["parameters", 0, "semantic", "source"], "set": "inferred", "pointer": "/parameters/0/semantic"},
+    {"name": "reversed native interval", "path": ["parameters", 0, "conversion", "nativeMinimum"], "set": 1, "pointer": "/parameters/0/conversion"},
+    {"name": "unknown conversion kind", "path": ["parameters", 0, "conversion", "kind"], "set": "vendor-curve", "pointer": "/parameters/0/conversion"},
+    {"name": "boolean is not a number", "path": ["parameters", 1, "value"], "set": 1, "pointer": "/parameters/1/value"},
+    {"name": "modulation flag must be boolean", "path": ["parameters", 1, "access", "modulate"], "set": "yes", "pointer": "/parameters/1/access"},
+    {"name": "duplicate choice id", "path": ["parameters", 2, "choices", 1, "id"], "set": "hall", "pointer": "/parameters/2/choices/1"},
+    {"name": "display label is not an id", "path": ["parameters", 2, "value"], "set": "Hall", "pointer": "/parameters/2/value"},
+    {"name": "field for a different type", "path": ["parameters", 1, "unit"], "set": "ratio", "pointer": "/parameters/1"}
+  ]
+}

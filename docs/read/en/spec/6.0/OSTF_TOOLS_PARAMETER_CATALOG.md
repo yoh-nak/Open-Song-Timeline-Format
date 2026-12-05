@@ -1,0 +1,33 @@
+# OSTF Tools parameter catalog
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+**Development draft.** Catalog revision 1 describes a host's authorized view of one loaded plug-in instance. It is an optional runtime exchange alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) and [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Its revision is independent of the Core and OSTFP versions. Existing Tool discovery and edit requests keep their existing contracts.
+
+## Identity and capabilities
+
+| Field | Meaning |
+|---|---|
+| `revision` | Catalog contract revision. This draft accepts 1. |
+| `projectId`, `instanceId` | The current open project and its loaded plug-in instance. The host controls their scope. |
+| `projectRevision`, `catalogRevision` | Positive safe integers. The host changes the project revision on committed edits and the catalog revision when its description or capability mapping changes. A client must re-read and validate against the current grant before proposing a write. |
+| `plugin.format`, `plugin.pluginId` | Opaque format and product identifiers. Parameter IDs are opaque strings unique within this catalog. |
+| `parameters[].id`, `name`, `description` | Stable parameter ID within its catalog, display name and optional description. Human-readable labels can change independently of IDs. |
+| `parameters[].semantic` | Optional `id` and `source`. The source is `vendor`, `adapter` or `host`. The source describes the origin of the claim. Omission represents unknown semantics. A shared semantic ID alone does not establish equivalent sound or authorize substitution. |
+| `parameters[].access` | Four independent boolean flags for this view, `read`, `write`, `automate` and `modulate`. A read grant requires a current value. A view without the read grant omits the value. The host computes effective access from current grants and implemented operations. |
+
+## Values and conversion
+
+| Parameter type | Value and domain |
+|---|---|
+| `number` | A finite number with finite inclusive `minimum` and `maximum` and a nonempty `unit`. The interval width must be finite. A fixed value may have equal minimum and maximum. |
+| `boolean` | JSON `true` or `false`. |
+| `choice` | One of the declared string IDs in `choices`. Each entry has an `id` and a display `label`. Duplicate labels are allowed and duplicate IDs are rejected. |
+
+A numeric parameter may declare `conversion` with `kind: "linear"`, `nativeUnit`, `nativeMinimum` and `nativeMaximum`. The native endpoints must increase with finite width. They map to the increasing published interval `[minimum, maximum]`. For an interior native value, use its fraction along the native interval to find the same fraction along the published interval. Omission advertises only the exposed value domain. An adapter can expose an explicit subset of a native range. It supplies the actual conversion and checks native precision, bounds and current state when applying an edit.
+
+The parser accepts at most 65,536 UTF-8 bytes and rejects duplicate JSON keys, duplicate IDs, unknown fields, invalid revisions and values that disagree with the declared type or grant. An empty parameter array is valid. Catalog data describes available operations. The host still checks authorization and freshness and reports the result of a native action.
+
+The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. The live reference applies only immediate numeric writes. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+[Source](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

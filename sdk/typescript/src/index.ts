@@ -202,6 +202,8 @@ export { compareCandidateFrameDurationLimit, compareCandidateSourceDurationLimit
 export { draftVst3ToolDiscoveryId, encodeDraftToolProposalRequest, negotiateDraftTool, parseDraftToolDescription,
   parseDraftToolProposalRequest } from "./tool-negotiation.js";
 export type { ToolCapabilities, ToolOperation, ToolProposalRequest } from "./tool-negotiation.js";
+export { parseDraftToolParameterCatalog } from "./tool-parameter-catalog.js";
+export type { DraftToolParameter, DraftToolParameterCatalog } from "./tool-parameter-catalog.js";
 export { DraftVelocityHost, inspectDraftCoreCompNoteLinks, parseDraftVelocityChanges, planDraftVelocityClipEdits, resolveDraftCoreCompOutputNotes, resolveDraftCoreVelocityCompSpans, resolveDraftVelocityCompSpans, resolveDraftVelocityOwnerNotes, resolveDraftVelocityOwnerSpans, resolveDraftVelocityScope, resolveDraftVelocityTargetRange,
   writeDraftCoreCompOutputVelocities, writeDraftCoreNoteVelocities, writeDraftCoreVelocityBatch } from "./tool-velocity-host.js";
 export type { DraftClipVelocityEdit, DraftOwnedVelocityChange, DraftToolTake, DraftVelocityChange, DraftVelocityCompRegion, DraftVelocityOwnerNotes, DraftVelocityOwnerSpan, DraftVelocityScopeNote, DraftVelocityWriteTarget } from "./tool-velocity-host.js";

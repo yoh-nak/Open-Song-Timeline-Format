@@ -18,6 +18,7 @@
 | [parseDraftNoteSplits](#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parseDraftToolParameterCatalog](#parsedrafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
@@ -234,6 +235,24 @@ parseDraftToolDescription(source)
 **戻り値 / Returns** `ToolCapabilities`
 
 [宣言 / Source](../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.mjs#L29)
+
+## parseDraftToolParameterCatalog
+
+**使う場面 / When to use**　許可されたプラグインの設定を、型や単位を確認して表示したい。
+
+**得られるもの / Outcome**　値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
+
+**仕様分野 / Area**　[OSTF Tools](../../../docs/OVERVIEW.md#tools)
+
+Read a bounded draft parameter catalog and validate values against the declared domains.
+
+~~~js
+parseDraftToolParameterCatalog(source)
+~~~
+
+**戻り値 / Returns** `DraftToolParameterCatalog`
+
+[宣言 / Source](../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin-parameter-request.mjs#L9)
 
 ## parseDraftToolProposalRequest
 

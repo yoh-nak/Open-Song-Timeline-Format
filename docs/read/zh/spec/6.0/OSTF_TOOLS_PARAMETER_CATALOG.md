@@ -1,0 +1,19 @@
+# OSTF Tools 参数目录
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+**开发草案 · 辅助翻译**
+
+宿主提供项目中一个插件实例的授权参数视图。
+
+`revision` 标识目录契约版本（1）。`projectId` 和 `instanceId` 标识目标。`projectRevision` 和 `catalogRevision` 分别表示项目和目录的当前修订号。`plugin.format` 和 `plugin.pluginId` 标识格式和产品。
+
+`parameters[]` 中的每项都有 `id`、`name` 和可选的 `description`。可选的 `semantic` 记录语义 ID 和来源（`vendor`、`adapter`、`host`）。`access` 具有独立的 `read`、`write`、`automate` 和 `modulate` 权限。有读取权限时才提供当前值 `value`。
+
+`number` 具有有限的 `minimum`、`maximum` 和 `unit`。可选的 `conversion` 用 `kind: "linear"`、`nativeUnit`、`nativeMinimum` 和 `nativeMaximum` 描述线性映射。`boolean` 使用布尔值。`choice` 使用 `choices` 中的 `id`，`label` 用于显示。
+
+SDK 最多读取 65,536 字节的 UTF-8 JSON，并拒绝重复键或 ID、未知字段及与类型或权限不符的值。应用前，宿主核对目标、修订号和权限，适配器检查原生范围和精度。
+
+Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分比。两个 SDK 核对应用前、应用后和撤销后的值。共享 JSON 用例覆盖布尔和选项类型。 [运行示例](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+[源文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

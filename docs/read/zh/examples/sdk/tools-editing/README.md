@@ -132,6 +132,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 检查器从每个 SDK 导出八对视图。原生宿主用两个正在运行的 VST3 Tool 实例重放每组视图，检查返回的精确字节、旧修订响应、缩小授权前排队的通知，以及重复通知或保存被拒绝时没有额外读取。这里使用的是测试 Tool 实例，独立 DAW 仍待验证。
 
+<a id="read-a-typed-parameter-catalog"></a>
+
+## 读取带类型的参数目录
+
+Windows 参考示例把 VST3 归一化值和 CLAP 线性增益比表示为百分比。两个 SDK 核对应用前、应用后和撤销后的值。共享 JSON 用例覆盖布尔和选项类型。
+
+```mermaid
+flowchart LR
+  VST["VST3 · 归一化值"] --> Catalog["授权增益 · 百分比"]
+  CLAP["CLAP · 增益比"] --> Catalog
+  Catalog --> Tool["Tool · 取值范围、权限和当前值"]
+```
+
+[OSTF Tools 参数目录](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API 契约](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

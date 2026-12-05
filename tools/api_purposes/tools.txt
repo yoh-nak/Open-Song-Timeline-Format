@@ -1,4 +1,5 @@
 negotiateDraftTool ToolAgreement ToolCapabilities ToolOperation | tools | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。
+parseDraftToolParameterCatalog DraftToolParameter DraftToolParameterCatalog | tools | 許可されたプラグインの設定を、型や単位を確認して表示したい | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
 parseDraftToolDescription readToolDescription IToolDiscovery writeToolDescription DiscoveryStage discovery_iid draftVst3ToolDiscoveryId max_description_bytes | tools | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。
 encodeDraftToolProposalRequest parseDraftToolProposalRequest ToolProposalRequest readToolProposal IToolProposal tool_proposal_iid | tools | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。
 readNoteSplitProposal INoteSplitProposal note_split_proposal_iid | tools | VST3ツールに選択ノートの刻み方を提案してほしい | ノート分割用の要求を渡し、各打点の区間などを含む提案をホストで受け取れる。

@@ -132,6 +132,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 両SDKから8工程のビューを出力します。ネイティブホストは各工程を2つのVST3 Toolインスタンスで再生します。戻ったビューの正確なバイト列、古い改訂の応答、権限を絞る前にキューへ入った通知、重複や保存拒否で追加の読み取りがないことを検査します。使用したToolは試験用モジュールです。独立DAWでの実行は未検証です。
 
+<a id="read-a-typed-parameter-catalog"></a>
+
+## 型付きカタログを読む
+
+Windowsの参照例では、VST3の正規化値とCLAPのゲイン比を公開値のパーセントにそろえ、適用前・適用後・Undo後の現在値を両SDKで照合します。真偽値と選択式は共通JSONで検証します。
+
+```mermaid
+flowchart LR
+  VST["VST3 · 正規化値"] --> Catalog["許可済みゲイン · パーセント"]
+  CLAP["CLAP · ゲイン比"] --> Catalog
+  Catalog --> Tool["Tool · 範囲・権限・現在値"]
+```
+
+[OSTF Tools パラメーターカタログ](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [API契約](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 

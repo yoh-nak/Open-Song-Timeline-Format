@@ -132,6 +132,21 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 El verificador exporta ocho pares de vistas de cada SDK. El host nativo reproduce cada conjunto con dos instancias VST3 Tool. Comprueba los bytes exactos, una respuesta con revisión antigua, un aviso encolado antes de reducir los permisos y la ausencia de lecturas adicionales ante duplicados o guardados rechazados. Las instancias VST3 Tool son módulos de prueba. Queda pendiente la prueba en un DAW independiente.
 
+<a id="read-a-typed-parameter-catalog"></a>
+
+## Leer un catálogo tipado
+
+La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la ganancia lineal de CLAP. Los dos SDK cotejan los valores antes y después de aplicar el cambio y tras deshacerlo. Un JSON compartido cubre los tipos lógico y de selección.
+
+```mermaid
+flowchart LR
+  VST["VST3 · valor normalizado"] --> Catalog["Ganancia autorizada · porcentaje"]
+  CLAP["CLAP · ganancia lineal"] --> Catalog
+  Catalog --> Tool["Tool · intervalo, permisos y valor"]
+```
+
+[Catálogo de parámetros de OSTF Tools](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Contrato de la API](../../../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

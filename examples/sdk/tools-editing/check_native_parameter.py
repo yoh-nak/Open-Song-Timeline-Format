@@ -14,7 +14,10 @@ from threading import Thread
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp, replace_ostfp_plugin_state
+from ostf_sdk import (
+    SdkError, encode_draft_tool_proposal_request, inspect_edition_ostfp,
+    parse_draft_tool_parameter_catalog, replace_ostfp_plugin_state,
+)
 from native_plugin_state_package import (
     LIMITS, SOURCE_WAV, NativeState, build_package, check_rejections, read_states, with_shared_vst3_state,
 )
@@ -102,11 +105,34 @@ def audio_gain(percent):
     return struct.unpack("<f", struct.pack("<f", percent / 100))[0]
 
 
+def check_live_catalog(host, backend):
+    snapshot = host.catalog()
+    catalog = {
+        "revision": 1,
+        "projectId": snapshot["projectId"], "instanceId": snapshot["instanceId"],
+        "projectRevision": snapshot["revision"], "catalogRevision": snapshot["catalogRevision"],
+        "plugin": {"format": backend.format, "pluginId": backend.plugin_id},
+        "parameters": [{
+            "id": item["id"], "name": item["name"], "type": "number", "unit": "percent",
+            "minimum": item["minimum"], "maximum": item["maximum"], "value": item["value"],
+            "access": {"read": True, "write": item["writable"], "automate": False, "modulate": False},
+            "conversion": {"kind": "linear", "nativeMinimum": 0, "nativeMaximum": 1,
+                           "nativeUnit": "normalized" if backend.format == "vst3" else "ratio"},
+        } for item in snapshot["parameters"]],
+    }
+    wire = json.dumps(catalog, separators=(",", ":")).encode()
+    python = parse_draft_tool_parameter_catalog(wire)
+    javascript = subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--catalog"],
+                                input=wire, stdout=subprocess.PIPE, check=True, timeout=10)
+    require(json.loads(javascript.stdout) == python == catalog, "catalog decoders disagree on the live native gain")
+    return python["parameters"][0]
+
+
 def replay(backend, initial, edited):
     authorized = True
     host = ReferenceParameterHost("song-session", "vocal-gain", backend,
                                   lambda access, key: key == backend.parameter_id and (access == "read" or authorized))
-    parameter = host.catalog()["parameters"][0]
+    parameter = check_live_catalog(host, backend)
     feature = "parameter-edit"
     capabilities = {"revisions": [1], "operations": [
         {"operation": OPERATION, "target": TARGET, "requiredHostFeatures": [feature]},
@@ -138,11 +164,13 @@ def replay(backend, initial, edited):
     authorized = True
     applied = host.proposal(request, True)
     require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
+    require(check_live_catalog(host, backend)["value"] == edited, "catalog did not report the applied gain")
     edited_state = backend.capture_state()
     require(initial_state != edited_state, "native state did not record the confirmed edit")
     require(host.proposal(request, True)["status"] == "stale", "replayed request was not rejected")
     undone = host.undo(True)
     require(undone == {"status": "applied", "revision": 3, "value": initial}, "Undo failed")
+    require(check_live_catalog(host, backend)["value"] == initial, "catalog did not report restored gain")
     require(backend.applications == [edited, initial], "native write count or ordering differs")
     require(backend.capture_state() == initial_state, "Undo changed the original native state bytes")
 
@@ -322,6 +350,7 @@ def main():
     print(f"Fresh instances restored 25% and rejected each other's state. VST3 {len(vst_state.data)} bytes {vst_digest}.")
     print(f"CLAP {len(clap_state.data)} bytes {clap_digest}.")
     print("Both SDKs staged identical replacement ZIPs. VST3 reopened at 62.5%, CLAP at 25%; Score and WAV were unchanged.")
+    print("Both SDKs agreed on live VST3 and CLAP gain catalogs before Apply, after Apply and after Undo.")
     print("SQLite rollback journal and WAL reopened identical ZIPs. Undo restored revision 3; later saves preserved revision 6.")
     print(f"Both Project Sync hosts matched {len(trace)} stages, including grant narrowing and late-delivery rejection.")
     if native_sync:

@@ -1531,3 +1531,13 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 `replaceOstfpPluginState` と `replace_ostfp_plugin_state` は、元のOSTFPの識別子、チャンネルID、デバイスID、プラグイン形式とID、ホストが採取した状態を受け取ります。TypeScriptは `Promise<ByteSequence>`、Pythonは `ByteSequence` を返します。Production文書が1つで、対象の `pluginState` が専用のローカル素材であるOSTFP 2.0.0が対象です。編集後のZIPを読み直して確認し、他のメンバーと束縛を保持します。同じ状態なら元のZIPを返します。
 
 元のZIPが変わっていれば `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、対象や束縛がなければ `SDK.UNRESOLVED_RESOURCE`、共有素材や他の依存関係があれば `SDK.UNSUPPORTED_FORMAT` です。確定とUndoはホストが担当します。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+<a id="read-a-typed-plug-in-parameter-catalog"></a>
+
+## 型付きカタログを読む
+
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+
+ホストが許可した、プロジェクト内のプラグイン1インスタンス分のパラメーターを照会します。 SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、未知の項目、型や権限と合わない値を拒否します。適用直前にホストが対象、改訂、権限を確認し、アダプターが実際の精度と範囲を検証します。
+
+[`SDK.INVALID_STRUCTURE` · OSTF Tools パラメーターカタログ](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)

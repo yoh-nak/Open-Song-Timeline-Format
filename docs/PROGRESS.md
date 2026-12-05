@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグインのパラメーターを共通の型で照会する
+
+developの79f7abaeから、TypeScriptとPythonにパラメーターカタログの読み取りを追加した。数値・真偽値・選択式、範囲・単位、現在値と読み書き・オートメーション・モジュレーションの権限を両SDKで検証した。共通の拒否ケース17件が通過。WindowsではVST3とCLAPのゲインを両SDKで読み取り、37.5%から25%への適用と37.5%へのUndoを確認した。保存競合とVST3 Project Syncの既存試験も通過した。実プラグインでの真偽値・選択式の書き込み、オートメーション、モジュレーション、AU、AAX、独立DAWは未検証。正式リリースは保留。 [カタログの図解](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+次は `sdk/fixtures/tool-parameter-catalog.json` と `examples/sdk/tools-editing/plugin-parameter-host.mjs` を起点に、提案の対象ID、改訂、現在の書き込み権限と値の型をホストで照合する。
+
 ## プラグイン状態ビューをVST3の同期インターフェースで届ける
 
 developの27360adeから、JavaScriptとPythonが別々に記録した8工程のビューを、Windowsの実VST3 Toolインスタンス2個でそれぞれ再生した。取得したバイト列、古い改訂の応答の拒否、権限を絞る前にキューへ入った通知の拒否、重複や保存競合時に追加読込がないことを確認した。通常のVST3同期試験も通過。独立DAWでの動作は未検証。正式リリースは保留。 [VST3再現手順](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)

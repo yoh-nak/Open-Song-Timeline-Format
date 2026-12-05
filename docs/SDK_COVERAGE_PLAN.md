@@ -26,6 +26,8 @@ JavaScript and Python Project Sync reference hosts replay eight native-state che
 
 The Windows VST3 ABI probe also replays each SDK's exported parameter views in two live fixture Tool instances. Old revision replies and pre-narrowing notices are refused. Duplicate notices and rejected writes consume no extra snapshot. [Native replay](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
 
+TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Native boolean and choice writes, automation, modulation, AU and AAX remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
 SDK 0.5.0はCore 6.0.0の有限演奏順検索をトラック別の固定演奏・無音に拡張した。未解決のopen Part、未指定トラック、Clip Choicesを含む照会の診断と、対応する言語・版を記載した。 [API契約](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window) · [譜面と図解](guides/ja/score.md#visit-parts)
 
 SDK 0.4.0のTypeScript/JavaScript・Pythonは、Core 6.0.0の固定・有限プランで、演奏位置に重なるノートを元ノートと対応付ける。Visit別Comp、明示的無音、連続Sectionとカットを対象とする。Part別の実現方式、Clip Choices、ライブ演奏、外部エンジン、C++・Rustの同等APIは継続課題。 [範囲と診断](../sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

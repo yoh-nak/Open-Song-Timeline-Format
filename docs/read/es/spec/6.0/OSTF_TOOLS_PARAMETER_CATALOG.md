@@ -1,0 +1,19 @@
+# Catálogo de parámetros de OSTF Tools
+
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+**Borrador de desarrollo · Traducción asistida**
+
+El host expone la vista autorizada de los parámetros de una instancia en un proyecto.
+
+`revision` identifica el contrato del catálogo (1). `projectId` e `instanceId` identifican el destino. `projectRevision` y `catalogRevision` indican las revisiones actuales. `plugin.format` y `plugin.pluginId` identifican el formato y el producto.
+
+Cada elemento de `parameters[]` tiene `id`, `name` y un `description` opcional. `semantic` puede indicar el ID semántico y su procedencia (`vendor`, `adapter`, `host`). `access` contiene permisos independientes `read`, `write`, `automate` y `modulate`. `value` aparece cuando se autoriza la lectura.
+
+`number` tiene `minimum` y `maximum` finitos y `unit`. Una `conversion` opcional usa `kind: "linear"`, `nativeUnit`, `nativeMinimum` y `nativeMaximum` para describir la correspondencia lineal. `boolean` tiene un valor lógico. `choice` usa un `id` de `choices` y muestra su `label`.
+
+El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, campos desconocidos y valores incompatibles con el tipo o el permiso. Antes de aplicar el cambio, el host comprueba el destino, las revisiones y los permisos, y el adaptador comprueba el intervalo y la precisión nativos.
+
+La referencia de Windows expresa en porcentaje el valor normalizado de VST3 y la ganancia lineal de CLAP. Los dos SDK cotejan los valores antes y después de aplicar el cambio y tras deshacerlo. Un JSON compartido cubre los tipos lógico y de selección. [Ejemplo ejecutable](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+[Texto original](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
