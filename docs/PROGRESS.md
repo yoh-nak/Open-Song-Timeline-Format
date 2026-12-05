@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIでチャンネル別の音声にランプを引き継ぐ
+
+developの5c27793aから、チャンネル別の入出力を扱う `portable_dsp_c_gain_smoother_process_planar` を追加した。Windowsの独立C利用側で、インターリーブ音声で始めたランプがチャンネル別の音声で継続し、入力への書き戻しと別バッファーへの出力が混在できることを確認した。部分的な重複や別チャンネルと共有する出力は音声と状態を保持して拒否された。次は配布環境で同じ呼び出しを照合し、Pythonからのチャンネル別バッファーの渡し方を検証する。 [C ABIの宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 ## PythonでPortable DSPのランプを実行し、MCPで回復する
 
 developの3d610367から独立したctypes例に `GainSmoother` と `GainEvent` を追加した。Windowsで旧ABI 1ライブラリの機能照会、無効なイベントを拒否した後のランプの継続と、ハンドルの解放を検証した。新しいC ABIを使うMCP試験では、511フレームごとに処理し、取消し後に回復したステレオ768000バイトを照合した。次は配布試験でLinux・macOSの共有ライブラリを確認する。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)

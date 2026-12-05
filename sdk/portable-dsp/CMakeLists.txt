@@ -37,6 +37,7 @@ if(PORTABLE_DSP_BUILD_C_API)
             "LINKER:-exported_symbol,_portable_dsp_c_process_gain"
             "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_create"
             "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_process"
+            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_process_planar"
             "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_reset"
             "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_destroy"
             "LINKER:-exported_symbol,_portable_dsp_c_process_hard_clip"

@@ -469,6 +469,37 @@ static int check_gain_smoother(void) {
     return valid;
 }
 
+static int check_gain_smoother_planar(void) {
+    portable_dsp_c_gain_smoother* gain = NULL;
+    if (portable_dsp_c_gain_smoother_create(4, 2, 1, .75f, &gain) != PORTABLE_DSP_C_OK) return 0;
+    const portable_dsp_c_gain_event ramp = {0, .25f, 4};
+    float first[] = {1, -1, 1, -1};
+    float left[] = {1, 1, 1};
+    float right[] = {-1, -1};
+    float wet_right[] = {8, 8};
+    const float* inputs[] = {left, right};
+    float* cross_channel[] = {right, wet_right};
+    float* partial[] = {left + 1, wet_right};
+    float* mixed[] = {left, wet_right};
+    const int valid =
+        portable_dsp_c_gain_smoother_process(gain, first, 2, 4, &ramp, 1) == PORTABLE_DSP_C_OK &&
+        first[0] == .625f && first[1] == -.625f && first[2] == .5f && first[3] == -.5f &&
+        portable_dsp_c_gain_smoother_process_planar(gain, NULL, NULL, 0, 2, NULL, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_gain_smoother_process_planar(gain, inputs, mixed, 2, 1, NULL, 0) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_gain_smoother_process_planar(gain, inputs, cross_channel, 2, 2, NULL, 0) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_gain_smoother_process_planar(gain, inputs, partial, 2, 2, NULL, 0) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        left[0] == 1 && left[1] == 1 && left[2] == 1 && right[0] == -1 && right[1] == -1 &&
+        wet_right[0] == 8 && wet_right[1] == 8 &&
+        portable_dsp_c_gain_smoother_process_planar(gain, inputs, mixed, 2, 2, NULL, 0) == PORTABLE_DSP_C_OK &&
+        left[0] == .375f && left[1] == .25f && left[2] == 1 &&
+        right[0] == -1 && right[1] == -1 && wet_right[0] == -.375f && wet_right[1] == -.25f;
+    portable_dsp_c_gain_smoother_destroy(gain);
+    return valid;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -488,8 +519,8 @@ int main(void) {
         fputs("Unexpected output samples.\n", stderr);
         return 1;
     }
-    if (!check_gain_smoother()) {
-        fputs("Unexpected gain smoother output or ramp state.\n", stderr);
+    if (!check_gain_smoother() || !check_gain_smoother_planar()) {
+        fputs("Unexpected gain smoother output, routing or ramp state.\n", stderr);
         return 1;
     }
     portable_dsp_c_delay* delay = NULL;

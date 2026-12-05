@@ -82,6 +82,8 @@ int main(void) {
 
 The first block uses gains 0.75 and 0.625. The next block continues at 0.5, 0.375 and 0.25 without sending the event again. Invalid requests preserve the samples and the active ramp. `portable_dsp_c_gain_smoother_reset` cancels the ramp and sets the initial gain for the next frame. Allocate, reset and destroy outside the audio callback. Dynamic clients can check for the four smoother symbols after verifying ABI 1. [C declarations](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Use `portable_dsp_c_gain_smoother_process_planar` with input and output pointers for each channel. A channel can write back into its own input, or into a separate buffer. Partial overlap and cross-channel aliasing are rejected before changing samples or ramp state. Interleaved and planar calls can share a handle. For example, start a four-frame ramp in an interleaved block, then finish it using two channel-separated output buffers. The planar symbol is optional on ABI 1. [C consumer](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 ### Carry a gain ramp across Python audio blocks
 
 The standalone ctypes example loads an ABI 1 shared library. Use `supports_gain_smoother` to check for the optional symbols when you support earlier distributions. Use `GainSmoother` as a context manager and pass writable interleaved Float32 samples with ordered `GainEvent` objects. [Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gain_smoother.py)

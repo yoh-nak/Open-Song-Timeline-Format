@@ -86,6 +86,8 @@ int main(void) {
 
 第一块的增益为 0.75 和 0.625。下一块无需重发事件，增益继续变化为 0.5、0.375 和 0.25。无效请求会保留采样与当前渐变状态。`portable_dsp_c_gain_smoother_reset` 取消渐变并设置下一帧的增益。请在音频回调之外创建、重置和销毁句柄。动态客户端确认 ABI 1 后可检查四个渐变符号。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+将各声道的输入和输出指针传给 `portable_dsp_c_gain_smoother_process_planar`。每个声道可以写回自身的输入，也可以写入独立缓冲区。部分重叠或跨声道别名将在更改音频和渐变状态之前被拒绝。交错和分声道调用可以共享同一句柄。例如，在交错块中开始四帧的渐变，然后用两个独立的输出缓冲区完成。分声道函数是 ABI 1 的可选符号。 [C 调用示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="carry-a-gain-ramp-across-python-audio-blocks"></a>
 ### 在 Python 音频块之间延续增益渐变
 

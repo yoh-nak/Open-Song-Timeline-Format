@@ -73,6 +73,16 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_proc
     portable_dsp_c_gain_smoother* smoother, float* interleaved, size_t frames, size_t sample_count,
     const portable_dsp_c_gain_event* events, size_t event_count);
 
+/* Apply the same events to one input and output buffer per channel.
+   channel_count must match creation, and each buffer holds frames Float32
+   samples. A channel may use its exact input as output. Other overlap
+   between input and output, and between outputs, is invalid. Keep pointer
+   arrays separate from sample buffers. Empty blocks may use null arrays.
+   Invalid routes preserve audio and ramp state. No allocation occurs. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_process_planar(
+    portable_dsp_c_gain_smoother* smoother, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const portable_dsp_c_gain_event* events, size_t event_count);
+
 /* Cancel the ramp and set the gain for the next frame. Invalid gain leaves
    the state untouched. Destroy off the audio callback; null is allowed. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_reset(

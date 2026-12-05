@@ -146,6 +146,16 @@ int32_t reset_stream(Handle* handle) noexcept {
     return PORTABLE_DSP_C_OK;
 }
 
+bool copy_gain_events(GainStream& stream, const portable_dsp_c_gain_event* events, size_t count) noexcept {
+    if (count > stream.events.size() || (count != 0 && events == nullptr)) {
+        return false;
+    }
+    for (size_t index = 0; index < count; ++index) {
+        stream.events[index] = {events[index].frame_offset, events[index].linear_gain, events[index].ramp_frames};
+    }
+    return true;
+}
+
 }  // namespace
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_create(
@@ -163,14 +173,23 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_process(
     portable_dsp_c_gain_smoother* smoother, float* interleaved, size_t frames, size_t sample_count,
     const portable_dsp_c_gain_event* events, size_t event_count) {
     if (!valid_block(smoother, interleaved, frames, sample_count)
-        || event_count > smoother->stream.events.size() || (event_count != 0 && events == nullptr)) {
+        || !copy_gain_events(smoother->stream, events, event_count)) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    auto& scratch = smoother->stream.events;
-    for (size_t index = 0; index < event_count; ++index) {
-        scratch[index] = {events[index].frame_offset, events[index].linear_gain, events[index].ramp_frames};
+    return smoother->stream.smoother.process(interleaved, frames, smoother->channels,
+                                             smoother->stream.events.data(), event_count)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_gain_smoother_process_planar(
+    portable_dsp_c_gain_smoother* smoother, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count, const portable_dsp_c_gain_event* events, size_t event_count) {
+    if (smoother == nullptr || frames > smoother->max_block_frames || channel_count != smoother->channels
+        || !copy_gain_events(smoother->stream, events, event_count)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    return smoother->stream.smoother.process(interleaved, frames, smoother->channels, scratch.data(), event_count)
+    return smoother->stream.smoother.process_planar(inputs, outputs, frames, channel_count,
+                                                    smoother->stream.events.data(), event_count)
         ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 

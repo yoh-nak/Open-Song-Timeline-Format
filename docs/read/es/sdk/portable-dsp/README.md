@@ -86,6 +86,8 @@ int main(void) {
 
 El primer bloque usa 0.75 y 0.625. El siguiente continúa en 0.5, 0.375 y 0.25 sin reenviar el evento. Una solicitud inválida conserva las muestras y la rampa. `portable_dsp_c_gain_smoother_reset` cancela la rampa y fija la ganancia del siguiente cuadro. Cree, reinicie y destruya el objeto fuera de la función de audio. Compruebe los cuatro símbolos tras verificar ABI 1. [Declaraciones C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+Use `portable_dsp_c_gain_smoother_process_planar` con un puntero de entrada y otro de salida por canal. Cada canal puede escribir en su propia entrada o en un búfer separado. Se rechazan los solapamientos parciales o entre canales antes de modificar el audio o la rampa. El mismo objeto admite llamadas entrelazadas y planares. Puede empezar una rampa de cuatro cuadros en un bloque entrelazado y terminarla en dos búferes separados. El símbolo planar es opcional en ABI 1. [Ejemplo C](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a id="carry-a-gain-ramp-across-python-audio-blocks"></a>
 ### Mantener una rampa de ganancia entre bloques en Python
 
