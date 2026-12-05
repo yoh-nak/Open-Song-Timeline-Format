@@ -84,7 +84,7 @@
 | [HarmonyCoreOutput](#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
 | [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initialize_draft_adoption](#initialize_draft_adoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -1144,7 +1144,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L228) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L79)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L232) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L20)
 
 ## generate_melody
 
@@ -1188,7 +1188,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **返回值** `PhraseCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L32)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L33)
 
 ## generate_rhythm
 
@@ -1882,7 +1882,7 @@ HarmonyCandidate
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L76)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L78)
 
 ## HarmonyCoreOutput
 
@@ -1909,7 +1909,7 @@ HarmonyCoreOutput
 
 **使用的** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L84)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L86)
 
 ## HarmonyGeneratedChord
 
@@ -1937,7 +1937,7 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 使用既有 JSON 字段名返回 Core 和弦。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L63)
 
 ## HarmonyGenerationContext
 
@@ -1963,10 +1963,10 @@ HarmonyGenerationContext
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
-| `mode: Literal['major', 'minor'] \| None` | — |
+| `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L39)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L41)
 
 ## HarmonyGenerationRequest
 
@@ -1974,7 +1974,7 @@ HarmonyGenerationContext
 
 **使用场景**　指定调性、起点、保护区间和终止方式。
 
-**可以获得什么**　请求四小节的大调或自然小调候选。用种子选择可重复的走向。
+**可以获得什么**　请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1991,12 +1991,12 @@ HarmonyGenerationRequest
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
-| `mode: Literal['major', 'minor'] \| None` | — |
+| `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L28)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L30)
 
 ## HarmonyProvider
 
@@ -2014,7 +2014,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **使用的** [generate_harmony](generation.md#generate_harmony)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L57) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L59) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -2038,7 +2038,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L51)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L53)
 
 ## initialize_draft_adoption
 
@@ -2408,7 +2408,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L241) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.py#L80)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L245) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L21)
 
 ## materialize_melody_candidate
 
@@ -2452,7 +2452,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **返回值** `PhraseCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.py#L33)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L34)
 
 ## materialize_rhythm_candidate
 

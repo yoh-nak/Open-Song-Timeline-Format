@@ -1,4 +1,5 @@
 {
+  "Defaults to major. Use \"minor\" for natural minor and \"harmonic-minor\" for a raised seventh.": "既定は長調。自然短音階は \"minor\"、第7音を上げる和声的短音階は \"harmonic-minor\" を使います。",
   "Optional unsigned 32-bit seed for deterministic recipe selection.": "レシピを決定的に選ぶための任意の符号なし32ビット整数。",
   "Optional ending. Tonic is I, dominant is V, and plagal requires IV to I.": "終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。",
   "Run either example with": "両言語の例に",

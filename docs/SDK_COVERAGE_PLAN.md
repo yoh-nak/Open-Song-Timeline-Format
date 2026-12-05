@@ -58,6 +58,8 @@ The `offline-harmony-seed` offer selects a repeatable recipe from an unsigned 32
 
 The `offline-harmony-minor` offer covers a spelled tonic in natural minor. The SDK derives diatonic chord intervals and checks the requested mode against the authored Key and intersecting Harmony Scale. The fifth-degree chord is minor under this offer.
 
+The `offline-harmony-harmonic-minor` offer uses a raised seventh and a major fifth-degree chord. It shares the four-bar Core materialization and Provider contract. The written Key remains minor, and intersecting Harmony Scale declarations must match the requested pitch collection.
+
 The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4/4 bar with a structured triad. The TypeScript and Python SDKs can use local or caller-supplied pitch choices. They verify the exact Core and keep all data outside the selected Note array byte-identical. [Melody API and runnable examples](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
 
 The `offline-melody-3-4` offer applies the same Clip and Chord checks over one fixed 3/4 bar and returns three quarter Notes. The optional Provider beat count is 3.

@@ -700,7 +700,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **戻り値** `OstfpInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3700) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/reopen_shared_ostfp.py#L31)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3700) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [実際の呼び出し](../../../../../../examples/sdk/compare-high-pass-biquad.py#L64)
 
 ## inspect_native_ostfp_draft
 
@@ -920,7 +920,7 @@ materialize_ostfp_harmony_candidate(source: bytes | bytearray, expected: Artifac
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L30)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5766) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L32)
 
 ## materialize_ostfp_melody_candidate
 
@@ -2653,7 +2653,7 @@ package_score(source: bytes | bytearray, limits: OstfpLimits, project_id: str, t
 
 **戻り値** `OstfpInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L38)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3073) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/offline-harmony.py#L40)
 
 ## preview_ostfp_score_subtitle_addition
 

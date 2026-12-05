@@ -6,7 +6,9 @@ from ostf_sdk import (HarmonyGenerationRequest, OstfpLimits, generate_harmony,
                       materialize_harmony_candidate, materialize_ostfp_harmony_candidate, open_project, package_score)
 
 parser = ArgumentParser(description="Generate and reopen four bars of Harmony.")
-parser.add_argument("--minor", action="store_true")
+scale = parser.add_mutually_exclusive_group()
+scale.add_argument("--minor", dest="mode", action="store_const", const="minor")
+scale.add_argument("--harmonic-minor", dest="mode", action="store_const", const="harmonic-minor")
 parser.add_argument("--existing-project", action="store_true")
 parser.add_argument("--waltz", action="store_true", help="Use 3/4 in the standalone example")
 parser.add_argument("--seed", type=int, help="Unsigned 32-bit seed for selecting a recipe")
@@ -16,8 +18,8 @@ ending.add_argument("--plagal-ending", dest="ending", action="store_const", cons
 options = parser.parse_args()
 if options.waltz and options.existing_project:
     parser.error("--waltz uses the standalone example.")
-request = HarmonyGenerationRequest(id="cadence", key="A" if options.minor else "C", start_tick=0,
-                                   mode="minor" if options.minor else None, ending=options.ending, seed=options.seed)
+request = HarmonyGenerationRequest(id="cadence", key="A" if options.mode else "C", start_tick=0,
+                                   mode=options.mode, ending=options.ending, seed=options.seed)
 max_bytes = 65536
 limits = OstfpLimits(max_archive_bytes=max_bytes, max_expanded_bytes=max_bytes, max_members=8)
 

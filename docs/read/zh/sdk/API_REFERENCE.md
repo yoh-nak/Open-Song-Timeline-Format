@@ -73,7 +73,7 @@
 
 在任一示例中加入 `--dominant-ending`，即可显示属和弦结尾的和弦与 Source Tick 位置。
 
-指定 `mode: "minor"` 即可使用自然小调。A 小调以主和弦结尾时生成 Am–Dm–Em–Am，以第五级和弦结尾时生成 Am–F–Bdim–Em。SDK 会核对 Core 中已写入的主音和调式，并检查与生成范围相交的 Harmony Scale。与和声小调音阶相交时需使用其他生成器。运行示例时加入 `--minor`，也可同时加入 `--dominant-ending`。
+使用 `mode: "minor"` 生成自然小调，使用 `mode: "harmonic-minor"` 将第七级升高半音。两种调式都采用指定的主音拼写并保留 Core 中的小调 Key。与生成范围相交的 Harmony Scale 必须匹配所选半音间隔。`--minor --dominant-ending` 生成 Am–F–Bdim–Em，`--harmonic-minor --dominant-ending` 生成 Am–F–Bdim–E。
 
 要将已审核的候选应用于采用 Core 6.0 的现有 OSTFP 2.0，请向 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate` 传入原 ZIP 及其 SHA-256 和字节数，以及请求、候选和处理限制。SDK 同时核对 ZIP 和 Core 的身份，更新兼容制作会话中的 Core 引用，以及清单中 Core 和制作文档的哈希。已绑定的附件保留原始字节。过期输入返回 `SDK.STALE_ARTIFACT`。使用中的 Audio Model 或其他需要单独审核的文档会返回 `SDK.UNSUPPORTED_FORMAT`。宿主可以审核返回的 `ByteSequence` 后再保存。
 

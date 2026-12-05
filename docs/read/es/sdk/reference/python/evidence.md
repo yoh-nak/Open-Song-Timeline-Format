@@ -78,7 +78,7 @@ check_implementation_offer(source: bytes | bytearray, max_byte_length: int, offe
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1373) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1573)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1375) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1573)
 
 ## describe_capabilities
 
@@ -148,7 +148,7 @@ inspect_implementation_profile(source: bytes | bytearray, max_byte_length: int) 
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L247) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1565)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L249) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1565)
 
 ## inspect_implementation_profile_evidence
 
@@ -170,7 +170,7 @@ inspect_implementation_profile_evidence(source: bytes | bytearray, max_profile_b
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L335) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1833)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L337) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1833)
 
 ## inspect_packaged_observation_availability
 
@@ -192,7 +192,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L420) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1898)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L422) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1898)
 
 ## PCM_WAVE_S16LE_DECODER
 
@@ -208,7 +208,7 @@ inspect_packaged_observation_availability(source: bytes | bytearray, max_profile
 PCM_WAVE_S16LE_DECODER = 'ostf-sdk-riff-wave-s16le-v1'
 ~~~
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1028) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1030) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PCM_WAVE_S24LE_DECODER
 
@@ -226,7 +226,7 @@ Identifica PCM lineal empaquetado de 24 bits con signo en un flujo RIFF/WAVE com
 PCM_WAVE_S24LE_DECODER = 'ostf-sdk-riff-wave-s24le-v1'
 ~~~
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1029) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1031) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## PcmComparisonUnavailableError
 
@@ -251,7 +251,7 @@ PcmComparisonUnavailableError
 | `__init__(self, message, verified_evidence, field, subject, reference)` | — |
 | `to_audit_record(self, *, include_package_identity: bool=True) -> dict[str, object]` | Las condiciones que no pudieron efectuar la comparación sonora se dejan en el registro de auditoría. Describe este cheque local sin incorporar informes originales o bytes de recursos. |
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1045) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1047) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations)
 
 ## recompute_implementation_observation_equality
 
@@ -273,7 +273,7 @@ recompute_implementation_observation_equality(source: bytes | bytearray, max_pro
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L914) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1945)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L916) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1945)
 
 ## recompute_implementation_observation_pcm
 
@@ -299,7 +299,7 @@ recompute_implementation_observation_pcm(source: bytes | bytearray, max_profile_
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1252) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../examples/sdk/pcm-depth/compare.py#L10)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1254) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../examples/sdk/pcm-depth/compare.py#L10)
 
 ## recompute_packaged_observation
 
@@ -321,7 +321,7 @@ recompute_packaged_observation(source: bytes | bytearray, max_profile_bytes: int
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L446) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../examples/sdk/pcm-depth/compare-project.py#L10)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L448) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../examples/sdk/pcm-depth/compare-project.py#L10)
 
 ## record_packaged_equality_observation
 
@@ -343,7 +343,7 @@ record_packaged_equality_observation(project: OstfpInspection, claim_id: str, ac
 
 **Devuelve** `dict`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L955) · [Contrato de la operación](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Ejemplo de uso](../../../../../../examples/sdk/observe_equality.py#L16)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L957) · [Contrato de la operación](../../API_REFERENCE.md#record-a-packaged-equality-observation) · [Ejemplo de uso](../../../../../../examples/sdk/observe_equality.py#L16)
 
 ## select_offer
 
@@ -365,7 +365,7 @@ select_offer(source: bytes | bytearray, max_byte_length: int, request: dict[str,
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1384) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1616)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1386) · [Contrato de la operación](../../API_REFERENCE.md#selecting-a-declared-offer) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1616)
 
 ## validate_reproducibility_graph
 
@@ -387,7 +387,7 @@ validate_reproducibility_graph(source: bytes | bytearray, max_bytes: int, max_fi
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L651) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1744)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L653) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1744)
 
 ## verify_draft_evidence
 
@@ -431,7 +431,7 @@ verify_implementation_observation_bindings(source: bytes | bytearray, max_profil
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L383) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1869)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L385) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1869)
 
 ## verify_packaged_pcm_audit
 
@@ -453,7 +453,7 @@ verify_packaged_pcm_audit(audit: object, source: bytes | bytearray, max_profile_
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1181) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2270)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1183) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2270)
 
 ## verify_packaged_pcm_audit_origins
 
@@ -475,7 +475,7 @@ verify_packaged_pcm_audit_origins(audit: object, project: OstfpInspection, membe
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1148) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2264)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1150) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2264)
 
 ## verify_pcm_audit_record
 
@@ -497,7 +497,7 @@ verify_pcm_audit_record(audit: object, report_source: bytes | bytearray, max_rep
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1122) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2190)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1124) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2190)
 
 ## verify_pcm_audit_scope
 
@@ -519,4 +519,4 @@ verify_pcm_audit_scope(audit: object, source: bytes | bytearray, max_profile_byt
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1204) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2195)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_implementation_profile.py#L1206) · [Contrato de la operación](../../API_REFERENCE.md#implementation-profile-10-declarations) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L2195)

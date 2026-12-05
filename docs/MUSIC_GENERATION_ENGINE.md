@@ -71,6 +71,14 @@ Start with one candidate for four contiguous empty bars in an explicit major key
 
 Set the optional `ending` to `tonic` (I), `dominant` (V) or `plagal` (IV–I, or iv–i in natural minor). The last option produces C–Am–F–C in C major and Am–F–Dm–Am in A natural minor with the built-in Provider. Try `--plagal-ending` in either example. The SDK checks the required degrees at generation and materialization for every Provider. A conflicting candidate returns `SDK.INVALID_STRUCTURE`. When omitted, the built-in recipe still gives C–F–G–C in C major and a custom Provider may end on any diatonic degree.
 
+Use `--harmonic-minor --dominant-ending` with either `offline-harmony` example. In A, it gives Am–F–Bdim–E. The natural-minor version ends on Em. The raised seventh G♯ replaces G in the scale and gives the E chord the intervals [0, 4, 7]. Use `mode: "harmonic-minor"` in the request. The SDK retains the written minor Key and checks overlapping Harmony Scale intervals against [0, 2, 3, 5, 7, 8, 11]. A custom Provider can use the same mode and return chord degrees, including III+ and vii°. The candidate still goes through the existing validation before any Chord is written.
+
+```mermaid
+flowchart LR
+    A["A natural minor · G"] --> B["Em · E G B"]
+    C["A harmonic minor · G♯"] --> D["E · E G♯ B"]
+```
+
 Set `seed` to an integer from 0 to 4294967295 to select a repeatable recipe for the requested ending. In C major, `--plagal-ending --seed 4` gives C–Dm–F–C. The built-in seeded recipes identify themselves as engine version `2`. The SDK passes the seed to custom Providers and checks the same seed when preparing a candidate for adoption. It stores the resulting Chords through the existing Core fields.
 
 <a name="local-harmony-provider"></a>

@@ -146,7 +146,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
 | [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [inspectCore](score.md#inspectcore) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [inspectCoreMigrationSource](score.md#inspectcoremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
 | [inspectDraftCoreCompNoteLinks](tools.md#inspectdraftcorecompnotelinks) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |
@@ -617,7 +617,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
 | [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [initializeDraftAdoption](generation.md#initializedraftadoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
@@ -923,7 +923,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
 | [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
-| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed. |
+| [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [identifyBytes](bytes.md#identifybytes) | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. |

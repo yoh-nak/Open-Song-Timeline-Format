@@ -12,9 +12,11 @@ from ._validation import _inspect_edition_core
 
 _STEPS = "CDEFGAB"
 _NATURAL_NOTES = (0, 2, 4, 5, 7, 9, 11)
+_MINOR_KEYS = frozenset("Ab Eb Bb F C G D A E B F# C# G# D# A#".split())
 _MODES = {
     "major": (frozenset("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split()), _NATURAL_NOTES),
-    "minor": (frozenset("Ab Eb Bb F C G D A E B F# C# G# D# A#".split()), (0, 2, 3, 5, 7, 8, 10)),
+    "minor": (_MINOR_KEYS, (0, 2, 3, 5, 7, 8, 10)),
+    "harmonic-minor": (_MINOR_KEYS, (0, 2, 3, 5, 7, 8, 11)),
 }
 _RECIPES = {
     "tonic": ((1, 4, 5, 1), (1, 2, 5, 1), (1, 6, 5, 1), (1, 6, 4, 1)),
@@ -31,7 +33,7 @@ class HarmonyGenerationRequest:
     key: str
     protected_ranges: tuple[tuple[int, int], ...] = ()
     ending: Literal["tonic", "dominant", "plagal"] | None = None
-    mode: Literal["major", "minor"] | None = None
+    mode: Literal["major", "minor", "harmonic-minor"] | None = None
     seed: int | None = None
 
 
@@ -43,7 +45,7 @@ class HarmonyGenerationContext:
     start_tick: int
     ticks_per_bar: int
     ending: Literal["tonic", "dominant", "plagal"] | None = None
-    mode: Literal["major", "minor"] | None = None
+    mode: Literal["major", "minor", "harmonic-minor"] | None = None
     seed: int | None = None
 
 
@@ -123,7 +125,8 @@ def _validate_key_context(root, timeline, tonic, mode, start, end):
                                              for change in changes):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.")
     if "key" in _row(root["song"]) and _row(key).get("state") != "unspecified":
-        if (key.get("state") != "tonal" or key.get("mode") != mode
+        key_mode = "minor" if mode == "harmonic-minor" else mode
+        if (key.get("state") != "tonal" or key.get("mode") != key_mode
                 or not _matches_pitch(key.get("tonic"), tonic)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.")
     for value in _row(root["harmony"])["scales"]:
@@ -148,8 +151,8 @@ def _read_context(source, request, max_byte_length):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a request ID, start Tick and spelled tonic.")
     identifier, start, key = request.id, request.start_tick, request.key
     mode = "major" if request.mode is None else request.mode
-    if mode not in ("major", "minor") or key not in _MODES[mode][0]:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.")
+    if mode not in ("major", "minor", "harmonic-minor") or key not in _MODES[mode][0]:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major, natural minor or harmonic minor.")
     ending = request.ending
     if ending not in (None, "tonic", "dominant", "plagal"):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.")
@@ -218,7 +221,8 @@ def _candidate_from(prepared, result):
         intervals = tuple(scale[index % 7] + 12 * (index // 7) - scale[degree - 1]
                           for index in (degree - 1, degree + 1, degree + 3))
         accidental = ("b" if root[1] < 0 else "#") * abs(root[1])
-        label = root[0] + accidental + ("dim" if intervals[2] == 6 else "m" if intervals[1] == 3 else "")
+        suffix = "aug" if intervals[2] == 8 else "dim" if intervals[2] == 6 else "m" if intervals[1] == 3 else ""
+        label = root[0] + accidental + suffix
         chords.append(HarmonyGeneratedChord(chord_id, context.start_tick + bar * context.ticks_per_bar,
                                             context.ticks_per_bar, label, root,
                                             intervals))

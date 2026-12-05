@@ -83,7 +83,7 @@ Track generation inputs, candidates and adoption
 | [HarmonyCoreOutput](#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
 | [HarmonyGenerationContext](#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed. |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
 | [initialize_draft_adoption](#initialize_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
@@ -1143,7 +1143,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Returns** `HarmonyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L228) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L79)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L232) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L20)
 
 ## generate_melody
 
@@ -1187,7 +1187,7 @@ generate_phrase(source: bytes, request: PhraseGenerationRequest, max_byte_length
 
 **Returns** `PhraseCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L32)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L69) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L33)
 
 ## generate_rhythm
 
@@ -1881,7 +1881,7 @@ HarmonyCandidate
 
 **Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L76)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L78)
 
 ## HarmonyCoreOutput
 
@@ -1908,7 +1908,7 @@ HarmonyCoreOutput
 
 **Used by** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L84)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L86)
 
 ## HarmonyGeneratedChord
 
@@ -1936,7 +1936,7 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | Convert job identification information into a dictionary that is easily compatible with other materials. Return the Core Chord object with its existing JSON field names. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L61)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L63)
 
 ## HarmonyGenerationContext
 
@@ -1962,10 +1962,10 @@ HarmonyGenerationContext
 | `start_tick: int` | — |
 | `ticks_per_bar: int` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
-| `mode: Literal['major', 'minor'] \| None` | — |
+| `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L39)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L41)
 
 ## HarmonyGenerationRequest
 
@@ -1973,7 +1973,7 @@ HarmonyGenerationContext
 
 **When to use**　Set the key, start, protected ranges and ending.
 
-**What you get**　Request a four-bar candidate in major or natural minor. Select a repeatable progression with a seed.
+**What you get**　Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed.
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
@@ -1990,12 +1990,12 @@ HarmonyGenerationRequest
 | `key: str` | — |
 | `protected_ranges: tuple[tuple[int, int], ...]` | — |
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
-| `mode: Literal['major', 'minor'] \| None` | — |
+| `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
 
 **Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L28)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L30)
 
 ## HarmonyProvider
 
@@ -2013,7 +2013,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **Used by** [generate_harmony](generation.md#generate_harmony)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L57) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L59) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -2037,7 +2037,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L51)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L53)
 
 ## initialize_draft_adoption
 
@@ -2407,7 +2407,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Returns** `HarmonyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L241) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/local-harmony-provider.py#L80)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L245) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L21)
 
 ## materialize_melody_candidate
 
@@ -2451,7 +2451,7 @@ materialize_phrase_candidate(source: bytes, request: PhraseGenerationRequest, ca
 
 **Returns** `PhraseCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase-sequence.py#L33)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_phrase_generation.py#L89) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L34)
 
 ## materialize_rhythm_candidate
 

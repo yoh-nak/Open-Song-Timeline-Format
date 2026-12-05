@@ -638,6 +638,38 @@ class HarmonyGenerationTests(unittest.TestCase):
         core["harmony"]["scales"][0]["intervals"] = [0, 2, 3, 5, 7, 8, 11]
         self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
 
+    def test_harmonic_minor_preserves_the_authored_key_and_raises_degree_seven(self):
+        config = FIXTURE["harmonicMinor"]
+        request = request_for(config)
+        core = json.loads(SOURCE)
+        tonic = {"step": "A", "alter": 0}
+        core["song"]["key"] = {"state": "tonal", "tonic": tonic, "mode": "minor"}
+        core["harmony"]["scales"].append(dict(id="raised-seventh-scale", start=0, duration=15360,
+                                            tonic=tonic, intervals=config["scale"]))
+        source = json.dumps(core).encode()
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-harmony-harmonic-minor")
+        self.assertEqual(claim["actions"], ("generate",))
+        generated = generate_harmony(source, request, CAP)
+        self.check_chords([chord.as_dict() for chord in generated.chords], config)
+        written = json.loads(materialize_harmony_candidate(source, request, generated, CAP).output.copy_bytes())
+        self.assertEqual(written["song"]["key"], core["song"]["key"])
+        self.assertEqual(written["harmony"]["scales"], core["harmony"]["scales"])
+        self.check_chords(written["harmony"]["chords"], config)
+
+        def provider(context):
+            self.assertEqual(context.mode, "harmonic-minor")
+            recipe = config["provider"]
+            return HarmonyProviderResult(recipe["engineId"], recipe["engineVersion"], tuple(recipe["degrees"]))
+
+        supplied = generate_harmony(source, request, CAP, provider)
+        self.assertEqual([chord.label for chord in supplied.chords], config["providerLabels"])
+        self.assertEqual(supplied.chords[1].intervals, (0, 4, 8))
+        self.assertEqual(supplied.chords[2].root, ("G", 1))
+        materialize_harmony_candidate(source, request, supplied, CAP)
+        core["harmony"]["scales"][0]["intervals"] = FIXTURE["minor"]["scale"]
+        self.assert_code("SDK.UNSUPPORTED_FORMAT", generate_harmony, json.dumps(core).encode(), request, CAP)
+
     def test_rejects_stale_conflicting_and_out_of_scope_edits(self):
         request = request_for(FIXTURE["offline"])
         candidate = generate_harmony(SOURCE, request, CAP)

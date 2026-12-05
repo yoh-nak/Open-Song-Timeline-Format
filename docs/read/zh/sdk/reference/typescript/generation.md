@@ -52,7 +52,7 @@
 | [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
 | [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求四小节的大调或自然小调候选。用种子选择可重复的走向。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 从初始状态开始跟踪生成候选的采纳过程。 | 为采纳起点创建检查点，并可在之后读取已存状态。 |
@@ -761,7 +761,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L65)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L23)
 
 ## generateMelody
 
@@ -805,7 +805,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **返回值** `Promise<PhraseCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L22)
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L40)
 
 ## generateRhythm
 
@@ -1034,7 +1034,7 @@ HarmonyGenerationContext
 
 **使用场景**　指定调性、起点、保护区间和终止方式。
 
-**可以获得什么**　请求四小节的大调或自然小调候选。用种子选择可重复的走向。
+**可以获得什么**　请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1049,7 +1049,7 @@ HarmonyGenerationRequest
 | `id: string` | — |
 | `startTick: number` | — |
 | `key: string` | 明确拼写的主音，例如 "C"、"F#" 或 "Db"。 |
-| `mode?: "major" \| "minor"` | 默认为大调。小调使用自然小调音阶。 |
+| `mode?: "major" \| "minor" \| "harmonic-minor"` | 默认为大调。自然小调使用 "minor"，升高第七级使用 "harmonic-minor"。 |
 | `protectedRanges?: readonly Range[]` | — |
 | `ending?: "tonic" \| "dominant" \| "plagal"` | 可选终止方式。tonic 结束于主和弦，dominant 结束于第五级和弦，plagal 要求从下属和弦进行到主和弦。 |
 | `seed?: number` | 可选的 32 位无符号种子，用于确定性地选择配方。 |
@@ -1470,7 +1470,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/local-harmony-provider.mjs#L66)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## materializeMelodyCandidate
 
@@ -1514,7 +1514,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L41)
 
 ## materializeRhythmCandidate
 

@@ -65,6 +65,14 @@ Los dos Validator existentes aceptaron una copia del Core 6.0 vacío con los cua
 
 El campo opcional `ending` admite `tonic` (I), `dominant` (V) y `plagal` (IV–I, o iv–i en menor natural). Con el proveedor integrado, `plagal` da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural. Prueba `--plagal-ending` en cualquiera de los ejemplos. El SDK comprueba los grados requeridos al generar y aplicar candidatos de cualquier proveedor. Si no coinciden, devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue dando C–F–G–C en do mayor y un proveedor externo puede terminar en cualquier grado diatónico.
 
+Usa `--harmonic-minor --dominant-ending` en cualquiera de los ejemplos `offline-harmony` para generar Am–F–Bdim–E. En menor natural el último acorde es Em. El séptimo grado sube de sol a sol♯ y el acorde de mi queda con intervalos [0, 4, 7]. Indica `mode: "harmonic-minor"` en la solicitud. El SDK conserva la tonalidad menor escrita y compara las escalas activas con [0, 2, 3, 5, 7, 8, 11]. Un Provider externo recibe el mismo modo y puede devolver grados como III+ o vii°. Los acordes pasan por la validación antes de guardarse.
+
+```mermaid
+flowchart LR
+    A["La menor natural · G"] --> B["Em · E G B"]
+    C["La menor armónica · G♯"] --> D["E · E G♯ B"]
+```
+
 Asigna a `seed` un entero entre 0 y 4294967295 para obtener una receta repetible con el final solicitado. En do mayor, `--plagal-ending --seed 4` da C–Dm–F–C. Las recetas integradas con semilla usan la versión de motor `2`. El SDK entrega la semilla a los proveedores y comprueba su coincidencia al preparar el Core para adoptar el candidato. Los acordes se guardan en los campos existentes de Core.
 
 <a name="local-harmony-provider"></a>

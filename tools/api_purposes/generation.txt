@@ -40,7 +40,7 @@ MelodyCandidate MelodyGeneratedNote | generation core | 適用する前にメロ
 MelodyCoreOutput | generation core | メロディー適用結果と元Coreを両方参照したい | 入力、変更後のCore、読込結果と検証済み候補を得る。
 materializeHarmonyCandidate | generation core | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。
 materializeOstfpHarmonyCandidate | generation core project | 既存プロジェクトにコード候補を反映した別のOSTFPを作りたい | OSTFPとCore両方の同一性を照合し、対応する制作文書の参照とManifestのハッシュを更新したバイト列を受け取る。
-HarmonyGenerationRequest | generation core | 生成する調、開始位置、保護区間と終止形を指定したい | 長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。
+HarmonyGenerationRequest | generation core | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。
 HarmonyGenerationContext | generation core | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。
 HarmonyProvider | generation | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。
 HarmonyProviderResult | generation | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。

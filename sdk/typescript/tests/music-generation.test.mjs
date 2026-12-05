@@ -664,6 +664,35 @@ test("natural minor follows the authored key and timed Scale", async () => {
   await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
 });
 
+test("harmonic minor uses a raised seventh and preserves the authored minor key", async () => {
+  const config = fixture.harmonicMinor;
+  const {request} = config;
+  const core = JSON.parse(source);
+  core.song.key = {state:"tonal", tonic:{step:"A", alter:0}, mode:"minor"};
+  core.harmony.scales.push({id:"raised-seventh-scale", start:0, duration:15360,
+    tonic:core.song.key.tonic, intervals:config.scale});
+  const input = encode(core);
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(value => value.id === "offline-harmony-harmonic-minor").actions, ["generate"]);
+  const generated = await generateHarmony(input, request, cap);
+  checkChords(generated.chords, config);
+  const output = await materializeHarmonyCandidate(input, request, generated, cap);
+  const written = JSON.parse(Buffer.from(output.output.copyBytes()));
+  assert.deepEqual(written.song.key, core.song.key);
+  assert.deepEqual(written.harmony.scales, core.harmony.scales);
+  checkChords(written.harmony.chords, config);
+  const supplied = await generateHarmony(input, request, cap, context => {
+    assert.equal(context.mode, "harmonic-minor");
+    return config.provider;
+  });
+  assert.deepEqual(supplied.chords.map(chord => chord.label), config.providerLabels);
+  assert.deepEqual(supplied.chords[1].intervals, [0,4,8]);
+  assert.deepEqual(supplied.chords[2].root, {step:"G", alter:1});
+  await materializeHarmonyCandidate(input, request, supplied, cap);
+  core.harmony.scales[0].intervals = fixture.minor.scale;
+  await assert.rejects(generateHarmony(encode(core), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
+
 test("harmony rejects stale, conflicting, out-of-scope and malformed candidates", async () => {
   const request = fixture.offline.request;
   const candidate = await generateHarmony(source, request, cap);

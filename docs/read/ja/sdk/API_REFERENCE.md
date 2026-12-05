@@ -73,7 +73,7 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 
 いずれかの実行例に `--dominant-ending` を付けると、属和音で終わるコード名とSource Tickが表示されます。
 
-自然短音階で生成するには `mode: "minor"` を指定します。Aマイナーでは、主和音で終えるとAm・Dm・Em・Am、第5度の和音で終えるとAm・F・Bdim・Emです。第5度も自然短音階の音から組み立てます。CoreにKeyがあれば主音とモードを確認し、指定範囲と重なるHarmony Scaleも照合します。和声短音階のScaleと重なる場合は別の生成器が必要です。実行例は `--minor` を付けるとAマイナーになり、`--dominant-ending` も併用できます。
+自然短音階には `mode: "minor"`、第7音を半音上げた和声的短音階には `mode: "harmonic-minor"` を指定します。どちらも主音の綴りを使い、スコアに記録された短調のKeyを保持します。生成範囲と重なるHarmony Scaleがあれば、選んだ音階の半音間隔と一致する必要があります。`--minor --dominant-ending` はAm・F・Bdim・Em、`--harmonic-minor --dominant-ending` はAm・F・Bdim・Eを生成します。
 
 確認済みの候補を既存OSTFP 2.0（Core 6.0）に適用するには、`materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に元のZIPとそのSHA-256・バイト長、依頼、候補、処理上限を渡します。SDKはZIPとCoreそれぞれの同一性を照合します。対応するProduction SessionのCore参照と、ManifestのCore・制作文書のハッシュを更新します。紐付いた添付素材のバイト列は保持します。古い入力は `SDK.STALE_ARTIFACT`、使用中のAudio Modelなど別途レビューが必要な文書を含む場合は `SDK.UNSUPPORTED_FORMAT` を返します。ホストは戻り値の `ByteSequence` を確認してから保存できます。
 

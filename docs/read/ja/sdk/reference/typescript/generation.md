@@ -52,7 +52,7 @@
 | [HarmonyCandidate](#harmonycandidate) | 曲を変える前に提案コードを確認したい | 明示された元スコアと依頼に対応するコード候補を取得する。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 候補のコード名と保存される位置を表示したい | Core形式と同じID、開始位置、長さ、ルートと音程を読む。 |
 | [HarmonyGenerationContext](#harmonygenerationcontext) | Providerが依頼された調と小節位置、終止形を確認したい | 読み取り専用の調・PPQ・範囲、元バイトの識別、終止形とシードが渡る。 |
-| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
+| [HarmonyGenerationRequest](#harmonygenerationrequest) | 生成する調、開始位置、保護区間と終止形を指定したい | 長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。 |
 | [HarmonyProvider](#harmonyprovider) | 音楽理論エンジンや外部プロバイダーを同じ生成処理で使いたい | 共通の入力から4小節の度数候補を返す関数を差し替えられる。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 候補を作ったエンジンとコードの度数を示したい | エンジンID・版・小節順の4つの度数を渡す。 |
 | [initializeDraftAdoption](#initializedraftadoption) | 生成候補の採用を、元の状態から追跡したい。 | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 |
@@ -761,7 +761,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **戻り値** `Promise<HarmonyCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L238) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.mjs#L65)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L243) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L23)
 
 ## generateMelody
 
@@ -805,7 +805,7 @@ generatePhrase(source: Uint8Array, request: PhraseGenerationRequest, maxByteLeng
 
 **戻り値** `Promise<PhraseCandidate>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L22)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L62) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L40)
 
 ## generateRhythm
 
@@ -1034,7 +1034,7 @@ HarmonyGenerationContext
 
 **使う場面**　生成する調、開始位置、保護区間と終止形を指定したい。
 
-**得られるもの**　長調または自然短音階で4小節の候補を依頼する。シードで再現可能な進行を選べる。
+**得られるもの**　長調・自然短音階・和声的短音階から選び、4小節の候補を依頼する。シードで再現可能な進行を選べる。
 
 **関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
 
@@ -1049,7 +1049,7 @@ HarmonyGenerationRequest
 | `id: string` | — |
 | `startTick: number` | — |
 | `key: string` | C、F#、Dbのように綴りを指定する主音です。 |
-| `mode?: "major" \| "minor"` | 既定は長調です。minorは自然短音階を使います。 |
+| `mode?: "major" \| "minor" \| "harmonic-minor"` | 既定は長調。自然短音階は "minor"、第7音を上げる和声的短音階は "harmonic-minor" を使います。 |
 | `protectedRanges?: readonly Range[]` | — |
 | `ending?: "tonic" \| "dominant" \| "plagal"` | 終止形は任意です。tonic は主和音、dominant は第5度、plagal は下属和音から主和音への進行です。 |
 | `seed?: number` | レシピを決定的に選ぶための任意の符号なし32ビット整数。 |
@@ -1470,7 +1470,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L251) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/local-harmony-provider.mjs#L66)
+[宣言](../../../../../../sdk/typescript/src/music-generation.ts#L256) · [操作の契約](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## materializeMelodyCandidate
 
@@ -1514,7 +1514,7 @@ materializePhraseCandidate(source: Uint8Array, request: PhraseGenerationRequest,
 
 **戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: Readonly<...>; }>>`
 
-[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase-sequence.mjs#L23)
+[宣言](../../../../../../sdk/typescript/src/phrase-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/compose-offline.mjs#L41)
 
 ## materializeRhythmCandidate
 

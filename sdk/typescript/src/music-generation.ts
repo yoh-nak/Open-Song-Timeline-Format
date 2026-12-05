@@ -12,8 +12,8 @@ export interface HarmonyGenerationRequest {
   readonly startTick: number;
   /** Tonic with explicit spelling, such as "C", "F#" or "Db". */
   readonly key: string;
-  /** Defaults to major. Minor uses the natural-minor scale. */
-  readonly mode?: "major" | "minor";
+  /** Defaults to major. Use "minor" for natural minor and "harmonic-minor" for a raised seventh. */
+  readonly mode?: "major" | "minor" | "harmonic-minor";
   readonly protectedRanges?: readonly Range[];
   /** Optional ending. Tonic is I, dominant is V, and plagal requires IV to I. */
   readonly ending?: "tonic" | "dominant" | "plagal";
@@ -57,11 +57,15 @@ export interface HarmonyCandidate {
   readonly chords: readonly HarmonyGeneratedChord[];
 }
 
+type HarmonyMode = NonNullable<HarmonyGenerationRequest["mode"]>;
+const minorKeys = new Set("Ab Eb Bb F C G D A E B F# C# G# D# A#".split(" "));
 const harmonyModes = {
   major: { keys: new Set("Cb Gb Db Ab Eb Bb F C G D A E B F# C#".split(" ")),
     scale: [0, 2, 4, 5, 7, 9, 11] },
-  minor: { keys: new Set("Ab Eb Bb F C G D A E B F# C# G# D# A#".split(" ")),
+  minor: { keys: minorKeys,
     scale: [0, 2, 3, 5, 7, 8, 10] },
+  "harmonic-minor": { keys: minorKeys,
+    scale: [0, 2, 3, 5, 7, 8, 11] },
 } as const;
 const harmonyRecipes = {
   tonic: [[1, 4, 5, 1], [1, 2, 5, 1], [1, 6, 5, 1], [1, 6, 4, 1]],
@@ -96,7 +100,7 @@ function scalePitch(key: string, degree: number, scale: readonly number[]): Pitc
     alter: natural[tonic]! + alter + scale[degree - 1]! - natural[step]! - (target >= steps.length ? 12 : 0) });
 }
 
-function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, mode: "major" | "minor", start: number, end: number): void {
+function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, mode: HarmonyMode, start: number, end: number): void {
   const scale: readonly number[] = harmonyModes[mode].scale;
   const initial = row(root.song).key;
   const changed = timeline.keyChanges === undefined ? [] : timeline.keyChanges;
@@ -106,7 +110,8 @@ function validateKeyContext(root: Row, timeline: Row, tonic: Pitch, mode: "major
   })) throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The generation range and preceding context need a fixed key.");
   if (initial !== undefined && row(initial).state !== "unspecified") {
     const authored = row(initial);
-    if (authored.state !== "tonal" || authored.mode !== mode ||
+    const keyMode = mode === "harmonic-minor" ? "minor" : mode;
+    if (authored.state !== "tonal" || authored.mode !== keyMode ||
         row(authored.tonic).step !== tonic.step || row(authored.tonic).alter !== tonic.alter) {
       throw new SdkError("SDK.UNSUPPORTED_FORMAT", "The requested key conflicts with the Score key.");
     }
@@ -137,8 +142,8 @@ async function readContext(source: Uint8Array, request: HarmonyGenerationRequest
   }
   const { id, startTick, key, ending, seed, mode: suppliedMode } = request;
   const mode = suppliedMode === undefined ? "major" : suppliedMode;
-  if ((mode !== "major" && mode !== "minor") || !harmonyModes[mode].keys.has(key)) {
-    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major or natural minor.");
+  if ((mode !== "major" && mode !== "minor" && mode !== "harmonic-minor") || !harmonyModes[mode].keys.has(key)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a supported tonic in major, natural minor or harmonic minor.");
   }
   if (ending !== undefined && ending !== "tonic" && ending !== "dominant" && ending !== "plagal") {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a tonic, dominant or plagal Harmony ending.");
@@ -225,7 +230,7 @@ function candidateFrom(prepared: Awaited<ReturnType<typeof readContext>>, result
       return scale[index % 7]! + 12 * Math.floor(index / 7) - scale[degree - 1]!;
     };
     const intervals = Object.freeze([0, interval(2), interval(4)]);
-    const suffix = intervals[2] === 6 ? "dim" : intervals[1] === 3 ? "m" : "";
+    const suffix = intervals[2] === 8 ? "aug" : intervals[2] === 6 ? "dim" : intervals[1] === 3 ? "m" : "";
     return Object.freeze({ id, start: context.startTick + bar * context.ticksPerBar, duration: context.ticksPerBar,
       label: spelling(root) + suffix, root, intervals });
   });

@@ -73,7 +73,7 @@ Asigna a `seed` un entero entre 0 y 4294967295 para obtener una receta repetible
 
 Añade `--dominant-ending` a cualquiera de los ejemplos. El resultado muestra los acordes y sus posiciones en Source Tick.
 
-Usa `mode: "minor"` para generar en la escala menor natural. En la menor, un final de tónica da Am–Dm–Em–Am. Un final de dominante usa el grado v y da Am–F–Bdim–Em. El SDK coteja la tónica y el modo con la tonalidad del Core y comprueba las escalas de armonía que coinciden con el rango. Una escala menor armónica solapada requiere otro generador. Ejecuta los ejemplos con `--minor` y, si lo deseas, `--dominant-ending`.
+Usa `mode: "minor"` para la escala menor natural o `mode: "harmonic-minor"` para subir un semitono el séptimo grado. Ambos modos usan la tónica escrita y conservan la tonalidad menor del Core. Una Harmony Scale que coincida con el rango debe tener los intervalos elegidos. Prueba `--minor --dominant-ending` para Am–F–Bdim–Em o `--harmonic-minor --dominant-ending` para Am–F–Bdim–E.
 
 Para aplicar un candidato revisado a un OSTFP 2.0 existente con Core 6.0, pasa el ZIP original, su SHA-256 y tamaño, la solicitud, el candidato y los límites a `materializeOstfpHarmonyCandidate` o `materialize_ostfp_harmony_candidate`. El SDK comprueba la identidad del ZIP y del Core. Actualiza la referencia al Core en la sesión de producción compatible y los hashes del Core y del documento de producción en el manifiesto. Los adjuntos vinculados conservan sus bytes. Una entrada obsoleta devuelve `SDK.STALE_ARTIFACT`. Un Audio Model activo u otro documento que requiera revisión devuelve `SDK.UNSUPPORTED_FORMAT`. El anfitrión puede revisar el `ByteSequence` resultante antes de guardarlo.
 

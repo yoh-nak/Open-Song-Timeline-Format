@@ -47,6 +47,8 @@ export function describeCapabilities(): Uint8Array {
       "org.ostf.sdk.offline-harmony-ending.v1", "Four-bar diatonic Harmony with an explicit tonic, fifth-degree or plagal ending. The same ending is checked for a caller's Provider."),
     claim("offline-harmony-minor", "generative", "generate", "OSTF", ["6.0.0"],
       "org.ostf.sdk.offline-harmony-minor.v1", "Four-bar diatonic Harmony in a natural-minor key. A dominant ending uses minor degree v."),
+    claim("offline-harmony-harmonic-minor", "generative", "generate", "OSTF", ["6.0.0"],
+      "org.ostf.sdk.offline-harmony-harmonic-minor.v1", "Four-bar Harmony with a raised seventh in a minor key and a major dominant."),
     claim("offline-harmony-seed", "generative", "generate", "OSTF", ["6.0.0"],
       "org.ostf.sdk.offline-harmony-seed.v1", "An unsigned 32-bit seed selects a repeatable built-in diatonic Harmony recipe for the requested ending."),
     claim("offline-harmony-3-4", "generative", "generate", "OSTF", ["6.0.0"],

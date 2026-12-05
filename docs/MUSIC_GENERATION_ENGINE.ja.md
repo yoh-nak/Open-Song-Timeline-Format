@@ -79,6 +79,14 @@ Coreが楽曲データを所有し、プロバイダーは候補を返します�
 
 任意の `ending` には、主和音で終わる `tonic`、第5度で終わる `dominant`、下属和音から主和音に進む `plagal` を指定できます。内蔵Providerの `plagal` はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Amです。どちらの実行例でも `--plagal-ending` を試せます。SDKは内蔵・外部どちらの候補も生成時と適用時に照合し、指定と合わなければ `SDK.INVALID_STRUCTURE` を返します。省略時、内蔵の進行は従来どおりCメジャーでC・F・G・Cです。外部Providerは調内の任意の度数で終えられます。
 
+2つの `offline-harmony` の実行例に `--harmonic-minor --dominant-ending` を付けると、Aの和声的短音階でAm・F・Bdim・Eを生成します。自然短音階では最後がEmです。第7音がGからG♯に上がり、Eの三和音が半音間隔 [0, 4, 7] になります。APIではリクエストに `mode: "harmonic-minor"` を指定します。スコアの短調のKeyは保持し、交差するHarmony Scaleがあれば [0, 2, 3, 5, 7, 8, 11] と照合します。外部Providerも同じモードを受け取り、増三和音のIIIや減三和音のviiを含む度数を返せます。Coreへの保存には従来の候補検証を通します。
+
+```mermaid
+flowchart LR
+    A["A 自然短音階 · G"] --> B["Em · E G B"]
+    C["A 和声的短音階 · G♯"] --> D["E · E G♯ B"]
+```
+
 `seed` に0〜4,294,967,295の整数を指定すると、同じ終止形の候補から再現可能な進行を選べます。Cメジャーの `--plagal-ending --seed 4` ではC・Dm・F・Cになります。シード付きの内蔵レシピはエンジン版 `2` を返します。独自Providerにもシードが渡り、採用用のCoreを作るときにも同じシードかを照合します。採用したコードは従来のCoreのフィールドに保存されます。
 
 <a name="local-harmony-provider"></a>

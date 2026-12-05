@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 和声的短音階のコードを生成する
+
+developの1e76a11dから、両SDKのHarmonyリクエストに `harmonic-minor` を追加した。WindowsでTypeScriptビルド、JavaScript 120件、Python 107件が通過。Aの例を開き直すとAm・F・Bdim・Eになった。外部Providerの度数も同じ検査を通り、CaugとG♯dimの音程を照合した。既存の短調Keyと明示のScaleは保持し、衝突する音階は拒否する。両SDKが保存した1000バイトのCoreは完全に一致し、Validatorの診断は0件。正式リリースは保留。 [Harmonyの操作契約](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+次は4小節の作曲例からこのモードを選び、コードに応じて書き出されたノートとドラムの位置を比較する。
+
 ## ローカルMCPから発音中のノートのゲインを変える
 
 developの6035bfe2から、単音・ディレイセンド・ボイスプールのツールが、対応するDLLで `note-gain` を公開する。WindowsのローカルMCPと別プロセスのWAV検査を新旧DLLで完走。新DLLの各ツールでフレーム3は−8192、フレーム5は8192だった。旧DLLは `note-choke` に対応し、ゲイン操作は `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの説明](read/ja/sdk/portable-dsp/README.md)

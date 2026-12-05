@@ -5,20 +5,22 @@ import { generateHarmony, materializeHarmonyCandidate, materializeOstfpHarmonyCa
 
 const {values} = parseArgs({options: {
   minor: {type: "boolean"},
+  "harmonic-minor": {type: "boolean"},
   "dominant-ending": {type: "boolean"},
   "plagal-ending": {type: "boolean"},
   "existing-project": {type: "boolean"},
   waltz: {type: "boolean"},
   seed: {type: "string"},
 }});
-const minor = values.minor;
+if (values.minor && values["harmonic-minor"]) throw new Error("Choose one minor scale.");
+const mode = values["harmonic-minor"] ? "harmonic-minor" : values.minor ? "minor" : undefined;
 const endings = [["dominant-ending", "dominant"], ["plagal-ending", "plagal"]]
   .filter(([option]) => values[option]);
 if (endings.length > 1) throw new Error("Choose one Harmony ending.");
 if (values.waltz && values["existing-project"]) throw new Error("--waltz uses the standalone example.");
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
-const request = {id: "cadence", key: minor ? "A" : "C", startTick: 0,
-  ...(minor ? {mode: "minor"} : {}),
+const request = {id: "cadence", key: mode ? "A" : "C", startTick: 0,
+  ...(mode ? {mode} : {}),
   ...(endings.length ? {ending: endings[0][1]} : {}),
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)})};
 const maxBytes = 65536;
