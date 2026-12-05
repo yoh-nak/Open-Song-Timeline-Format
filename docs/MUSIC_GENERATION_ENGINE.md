@@ -297,6 +297,8 @@ Run either `offline-phrase` example with `--waltz` for one fixed 3/4 bar. At 480
 
 Pass `examples/sdk/phrase-two-bars-waltz.ostf` to either sequence example to generate two 3/4 bars. The written C and F chords start at Source Ticks 0 and 1440. The example preserves display bar numbering and returns six Melody notes, four Bass notes and 18 Drum hits. The pitched-part preview starts bar two at sample frame 77143 and renders 154286 stereo frames at 48 kHz. The same installed renderer produced identical WAV bytes with 257- and 4096-frame blocks. [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)
 
+Pass `examples/sdk/phrase-two-bars-six-eight.ostf` to the sequence example and use `--drum-cues` for the audition. At 120 BPM and 48 kHz, the lead and bass play together at frames 0, 36000, 72000 and 108000. The two bars contain four lead notes, four bass notes and 16 drum hits. The independent renderer produced identical three-second stereo WAVs with 257- and 4096-frame blocks. [6/8 Core](../examples/sdk/phrase-two-bars-six-eight.ostf)
+
 ### Audition the three drum slots
 
 Add `--drum-cues` to `preview-generated-phrase.py` and render the result with `--voice-pool 4 4096`. The app maps `bd` to 55 Hz, `sd` to 180 Hz and `hh` to 1600 Hz as cue sounds. The input Core still describes the three drum sounds by Sound Slot ID. On the two-bar 3/4 example the native renderer played six lead notes, four bass notes and 18 drum cues, with WAV bytes identical at block sizes 257 and 4096. [Preview script](../examples/sdk/preview-generated-phrase.py)

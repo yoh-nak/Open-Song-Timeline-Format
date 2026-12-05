@@ -1,0 +1,52 @@
+{
+  "format": "OSTF",
+  "version": "6.0.0",
+  "ppq": 480,
+  "song": { "title": "Two arranged six-eight bars", "primaryMelodyTrackId": "lead" },
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [{ "at": 0, "bpm": 120 }],
+    "meterChanges": [{ "at": 0, "numerator": 6, "denominator": 8 }],
+    "barOrigin": 1
+  },
+  "harmony": {
+    "chords": [
+      { "id": "c", "start": 0, "duration": 1440, "label": "C",
+        "root": { "step": "C", "alter": 0 }, "intervals": [0, 4, 7] },
+      { "id": "f", "start": 1440, "duration": 1440, "label": "F",
+        "root": { "step": "F", "alter": 0 }, "intervals": [0, 4, 7] }
+    ],
+    "scales": []
+  },
+  "tracks": [
+    {
+      "id": "lead", "name": "Lead", "trackType": "melodic",
+      "clips": [
+        { "id": "lead-1", "start": 0, "duration": 1440, "notes": [] },
+        { "id": "lead-2", "start": 1200, "duration": 1680, "notes": [] }
+      ]
+    },
+    {
+      "id": "bass", "name": "Bass", "trackType": "melodic",
+      "clips": [
+        { "id": "bass-1", "start": 0, "duration": 1440, "notes": [] },
+        { "id": "bass-2", "start": 960, "duration": 1920, "notes": [] }
+      ]
+    },
+    {
+      "id": "drums", "name": "Drums", "trackType": "drum", "drumKitId": "band-kit",
+      "clips": [
+        { "id": "drums-1", "start": 0, "duration": 1440, "notes": [] },
+        { "id": "drums-2", "start": 1440, "duration": 1440, "notes": [] }
+      ]
+    }
+  ],
+  "soundSlots": [
+    { "id": "bd", "name": "Kick", "role": "kick" },
+    { "id": "sd", "name": "Snare", "role": "snare" },
+    { "id": "hh", "name": "Closed hat", "role": "closed-hat" }
+  ],
+  "drumKits": [{ "id": "band-kit", "name": "Band kit", "soundSlotIds": ["bd", "sd", "hh"] }],
+  "lyrics": { "documents": [], "phrases": [], "units": [], "alignments": [] },
+  "resources": []
+}

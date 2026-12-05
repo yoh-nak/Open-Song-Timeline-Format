@@ -275,6 +275,8 @@ Ejecuta `offline-phrase` con `--waltz` para un compás fijo de 3/4. A 480 PPQ, l
 
 Pasa `examples/sdk/phrase-two-bars-waltz.ostf` a cualquiera de los ejemplos de secuencia para producir dos compases de 3/4. C y F empiezan en los Source Ticks 0 y 1440. Se conservan los números de compás y se generan seis notas de melodía, cuatro de bajo y 18 golpes. La preescucha de las dos partes tonales a 48 kHz inicia el segundo compás en el cuadro 77143 y rende 154286 cuadros estéreo. Ambos tamaños de bloque, 257 y 4096, produjeron el mismo WAV. [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)
 
+Pasa `examples/sdk/phrase-two-bars-six-eight.ostf` al ejemplo de secuencia y usa `--drum-cues` para la preescucha. A 120 BPM y 48 kHz, la melodía y el bajo suenan juntos en los cuadros 0, 36000, 72000 y 108000. Los dos compases contienen cuatro notas melódicas, cuatro de bajo y 16 golpes. El renderizador independiente produjo el mismo WAV estéreo de tres segundos con bloques de 257 y 4096 cuadros. [Core 6/8](../examples/sdk/phrase-two-bars-six-eight.ostf)
+
 ### Escuchar las tres ranuras de batería
 
 Añade `--drum-cues` a `preview-generated-phrase.py` y renderiza con `--voice-pool 4 4096`. La aplicación usa tonos guía de 55 Hz para `bd`, 180 Hz para `sd` y 1600 Hz para `hh`. El Core mantiene los ID de Sound Slot. En los dos compases de 3/4, seis notas de melodía, cuatro de bajo y 18 golpes produjeron el mismo WAV con bloques de 257 y 4096 cuadros. [Preview script](../examples/sdk/preview-generated-phrase.py)

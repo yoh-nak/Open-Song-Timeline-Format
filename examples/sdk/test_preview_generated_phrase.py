@@ -85,6 +85,25 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"using bd, sd or hh", result.stderr)
             self.assertFalse(invalid.exists())
 
+    def test_fixed_six_eight_uses_two_dotted_quarter_beats_per_bar(self):
+        completed = subprocess.check_output([
+            sys.executable, self.directory / "offline-phrase-sequence.py", self.directory / "phrase-two-bars-six-eight.ostf",
+        ], timeout=12)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "six-eight.ostf"
+            source.write_bytes(completed)
+            program = Path(directory) / "six-eight.json"
+            result = subprocess.check_output([sys.executable, self.preview, source, program, "--drum-cues"], timeout=12)
+            self.assertEqual(json.loads(result), {
+                "tracks": {"lead": 4, "bass": 4, "drums": 16}, "frames": 144000, "eventCount": 48,
+            })
+            events = json.loads(program.read_bytes())["events"]
+            for gain in (.25, .2):
+                self.assertEqual([event["frame"] for event in events if event.get("linearGain") == gain],
+                                 [0, 36000, 72000, 108000])
+            for frequency, expected in ((55, [0, 72000]), (180, [36000, 108000]), (1600, list(range(0, 144000, 12000)))):
+                self.assertEqual([event["frame"] for event in events if event.get("frequencyHz") == frequency], expected)
+
     def test_audition_four_composed_bars(self):
         composition = subprocess.check_output([
             sys.executable, self.directory / "compose-offline.py", "--seed", "4", "--ending", "plagal",

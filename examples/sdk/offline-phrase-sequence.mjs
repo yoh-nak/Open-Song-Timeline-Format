@@ -6,11 +6,11 @@ const maxBytes = 65536;
 let core = await readFile(process.argv[2] ?? new URL("./phrase-two-bars.ostf", import.meta.url));
 const score = JSON.parse(core);
 const [meter] = score.timeline.meterChanges;
-if (score.timeline.meterChanges.length !== 1 || meter.at !== 0 || meter.denominator !== 4 ||
-    ![3, 4].includes(meter.numerator)) {
-  throw new Error("The two-bar example expects fixed 3/4 or 4/4 from Source Tick zero.");
+if (score.timeline.meterChanges.length !== 1 || meter.at !== 0 ||
+    !["3/4", "4/4", "6/8"].includes(`${meter.numerator}/${meter.denominator}`)) {
+  throw new Error("The two-bar example expects fixed 3/4, 4/4 or 6/8 from Source Tick zero.");
 }
-const ticksPerBar = score.ppq * meter.numerator;
+const ticksPerBar = score.ppq * 4 * meter.numerator / meter.denominator;
 for (const [bar, startTick, leadRoot] of [[1, 0, 60], [2, ticksPerBar, 65]]) {
   const request = {
     id: `bar-${bar}`,

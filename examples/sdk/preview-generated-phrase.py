@@ -23,11 +23,14 @@ def make_program(core, *, bar_count=2, drum_cues=False):
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     meters = timeline["meterChanges"]
-    if (len(meters) != 1 or meters[0].get("at") != 0 or meters[0].get("denominator") != 4
-            or meters[0].get("numerator") not in (3, 4)):
-        raise ValueError("The Phrase audition expects fixed 3/4 or 4/4 from Source Tick zero.")
+    if (len(meters) != 1 or meters[0].get("at") != 0
+            or (meters[0].get("numerator"), meters[0].get("denominator")) not in ((3, 4), (4, 4), (6, 8))):
+        raise ValueError("The Phrase audition expects fixed 3/4, 4/4 or 6/8 from Source Tick zero.")
     ppq = score["ppq"]
-    end_tick = bar_count * int(meters[0]["numerator"]) * ppq
+    ticks_per_bar, remainder = divmod(ppq * 4 * meters[0]["numerator"], meters[0]["denominator"])
+    if remainder:
+        raise ValueError("Each measure must end on an integer Source Tick.")
+    end_tick = bar_count * ticks_per_bar
     frame_at = source_frame_clock(timeline["tempoChanges"], ppq, SAMPLE_RATE)
     events = []
     counts = {}

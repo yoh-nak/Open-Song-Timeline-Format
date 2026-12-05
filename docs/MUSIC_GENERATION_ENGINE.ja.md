@@ -308,6 +308,8 @@ C・F・G・Cと四分音符のテンポをそろえて、拍のまとまりを�
 
 両言語の2小節生成例に `examples/sdk/phrase-two-bars-waltz.ostf` を渡すと、固定3/4の2小節を生成します。コードCとFの開始位置はSource Tick 0と1440。表示用の小節番号を保持し、メロディー6音、ベース4音、ドラム18打を保存します。音程のある2パートを48 kHzで試聴すると、第2小節は77143フレームから始まり、全体は154286フレームのステレオです。独立レンダラーでは257・4096フレームの処理単位でWAVが全バイト一致しました。 [3/4 Core](../examples/sdk/phrase-two-bars-waltz.ostf)
 
+2小節の6/8を試聴するには、生成例に `examples/sdk/phrase-two-bars-six-eight.ostf` を渡し、試聴例に `--drum-cues` を指定します。四分音符120 BPM・48 kHzでは、リードとベースが0・36000・72000・108000フレームで同時に鳴ります。2小節でリード4音、ベース4音、ドラム16打です。独立レンダラーが出力した3秒のステレオWAVは、処理単位257と4096フレームで全バイト一致しました。 [6/8 Core](../examples/sdk/phrase-two-bars-six-eight.ostf)
+
 ### ドラムを含む3パートを試聴する
 
 `preview-generated-phrase.py` に `--drum-cues` を付け、独立レンダラーに `--voice-pool 4 4096` を指定します。試聴アプリは `bd` に55 Hz、`sd` に180 Hz、`hh` に1600 Hzの確認音を割り当てます。Coreでは各打音が引き続きSound Slot IDを参照します。3/4の2小節ではメロディー6音、ベース4音、ドラムの確認音18打を再生し、処理単位257と4096のWAVが全バイト一致しました。 [Preview script](../examples/sdk/preview-generated-phrase.py)

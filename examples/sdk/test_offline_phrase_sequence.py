@@ -35,9 +35,11 @@ class PhraseSequenceTests(unittest.TestCase):
 
     def test_both_sdks_write_the_same_two_bars(self):
         waltz = self.directory / "phrase-two-bars-waltz.ostf"
+        six_eight = self.directory / "phrase-two-bars-six-eight.ostf"
         for score, arguments, ticks, counts in (
             (self.source, [], 1920, (4, 3, 12)),
             (waltz, [waltz], 1440, (3, 2, 9)),
+            (six_eight, [six_eight], 1440, (2, 2, 8)),
         ):
             with self.subTest(score=score.name):
                 outputs = [subprocess.check_output([*command, *arguments], env=self.environment, timeout=12)

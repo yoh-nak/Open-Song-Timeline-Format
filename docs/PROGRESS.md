@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 固定6/8の2小節を独立Portable DSPで試聴する
+
+developのe6b1798fから、両SDKの2小節生成例と試聴例が固定6/8に対応した。リード4音・ベース4音・ドラム16打を持つ3397バイトのCoreが一致し、両Validatorの診断は0件。48 kHzで144000フレームのステレオWAVを独立C ABIで生成し、257・4096フレームの処理単位で全バイト一致した。生成例6件、試聴例5件の試験が通過。次は4小節のcompose-offlineでコード生成から固定6/8の試聴まで接続する。正式リリースは保留。 [生成と試聴のガイド](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## カタログ更新後に旧Undoの実機書き込みを止める
 
 developの9884d42eから、WindowsのVST3・CLAPが62.5%のゲインを確定したあとで、試験用の割り当てを変更した。旧Undoはcatalog-changedを返し、実機の状態とプロジェクトの改訂を維持した。最新カタログによる12.5%の編集は実行でき、そのUndoで62.5%時点の状態バイト列を完全に復元した。OSTFP・SQLite・Project Syncの既存試験も通過。次は固定6/8の2小節Phraseを両SDKで作り、独立Portable DSPで試聴する。正式リリースは保留。 [参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
