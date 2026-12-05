@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 型付き編集が保存競合に負けたときの音声を復元する
+
+developのa6584c7fから、型付き編集が実プラグインで50%に変わった後、OSTFP保存の直前に別Nodeプロセスで反対側のデバイスをSQLiteへ保存した。実VST3・CLAPの両方で、負けた編集は `stale` を返し、25%の音声とネイティブ状態バイト列を復元した。先に確定した改訂4のZIPが保持され、負けた編集の通知や有効なUndoはなかった。次は、勝った保存を参照ホストに再読込し、旧提案を拒否して新しい改訂から編集できることを検証する。正式リリースは保留。 [競合保存の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 型付きパラメーターの適用とUndoを保存・同期する
 
 developのc4b31e7bから、実プラグインで確定した値をOSTFPのデバイス状態として保存してからProject Syncに通知する参照経路を追加した。WindowsのVST3・CLAPで対象のゲインを25%から50%に変えて改訂2を保存し、別クライアントが50%を取得した。もう一方のデバイスは25%を維持し、Undoでは元のZIPと25%を復元して改訂3を通知した。プレビュー、単位違い、古い要求、確定済みの再送では新しい通知なし。次はSQLiteの競合保存を実際に起こし、負けた編集が音声を戻し、通知とUndoを作らないことを確認する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

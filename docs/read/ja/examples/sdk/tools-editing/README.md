@@ -181,6 +181,8 @@ flowchart LR
 
 [実機の検証スクリプト](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
+別プロセスがもう一方のデバイスを先に保存した場合、競合に負けた編集は、変更しかけたゲインと状態バイト列を元に戻します。先に保存されたOSTFPが残り、負けた編集からの通知やUndoは作られません。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## CLAPの真偽値を適用してUndoする

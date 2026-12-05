@@ -5,11 +5,12 @@ from contextlib import closing
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from check_native_parameter import open_native, require
 from native_parameter_sync import _views
 from native_plugin_state_package import LIMITS, NativeState, build_package, read_states
-from native_state_checkpoint import PROJECT, _store
+from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _stage, _store, _write_from_node
 from ostf_sdk import ByteSequence, ProjectSyncClient, ProjectSyncHost, encode_draft_tool_proposal_request
 from parameter_attachment import ParameterAttachment
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterHost
@@ -20,7 +21,7 @@ def witness(state):
     return f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}"
 
 
-def check_saved_edit(native, database, initial):
+def check_saved_edit(native, database, initial, rival_state):
     archive = build_package(initial)
     observed = {witness(state): 25 for state in initial}
     sync = ProjectSyncHost("saved-gain", _views(archive, observed))
@@ -88,6 +89,36 @@ def check_saved_edit(native, database, initial):
         require(editor.proposal(request, True, request_id="gain") == applied, "Undo lost the historical Apply receipt")
         no_notice(3)
 
+        base = store.read(PROJECT)
+        winner = _stage(base, rival_state)
+        old_native_state = native.capture_state()
+        prior_writes = len(native.applications)
+
+        def prepare_with_competing_save(storage, checkpoint, candidate, operation):
+            _prepare(storage, checkpoint, candidate, operation)
+            require(native.snapshot()["parameters"][0]["value"] == 50,
+                    "the losing edit did not reach native staging before the competing save")
+            competing = _write_from_node(database.parent, database, base.revision, winner,
+                                         f"other-{native.format}")
+            require(competing == {"state": "saved", "revision": "4"}, "competing process did not commit")
+
+        later = wire(projectRevision=3)
+        with patch("saved_parameter_backend._prepare", side_effect=prepare_with_competing_save):
+            require(editor.proposal(later, True, request_id="losing") == {"status": "stale"},
+                    "the losing typed edit did not report the checkpoint conflict")
+        current = store.read(PROJECT)
+        require(current.revision == "4" and current.bytes.copy_bytes() == winner.copy_bytes(),
+                "rejected typed edit changed the competing checkpoint")
+        require(native.snapshot()["parameters"][0]["value"] == 25 and native.capture_state() == old_native_state,
+                "the losing typed edit did not restore its live device")
+        require(host.undo(True) == {"status": "no-undo"}
+                and _restart_undo(database, f"typed:{native.format}:3") == {"state": "uncommitted"},
+                "the losing typed edit created an active Undo")
+        require(editor.proposal(later, True, request_id="losing") == {"status": "stale"}
+                and native.applications[prior_writes:] == [50], "retry wrote again or created an Apply receipt")
+        require(sync.project_revision == 3 and sync.notice(watcher.snapshot.subscription_id, 3) is None,
+                "the losing edit published a Project Sync notice")
+
 
 def main():
     parser = ArgumentParser(description=__doc__)
@@ -105,9 +136,16 @@ def main():
             require(device.compare_and_set(1, device.parameter_id, before, 25)["status"] == "applied",
                     "could not seed the 25 percent native gain")
         initial = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in devices)
-        for device in devices:
-            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial)
+        changed = []
+        for device, original in zip(devices, initial):
+            require(device.compare_and_set(1, device.parameter_id, 25, 50)["status"] == "applied",
+                    "could not capture the competing device edit")
+            changed.append(NativeState(device.format, device.plugin_id, device.capture_state()))
+            require(device.restore_state(original.data), "could not restore the baseline after capture")
+        for device, competing in zip(devices, reversed(changed)):
+            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing)
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3 only.")
+            print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
 
 
 if __name__ == "__main__":

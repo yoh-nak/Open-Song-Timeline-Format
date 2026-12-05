@@ -171,6 +171,8 @@ flowchart LR
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
 ```
 
+The verifier also commits a competing edit to the other device from a separate SQLite writer while the typed edit is staged. The losing edit restores the live gain and native state bytes, leaves the winning checkpoint in place, and creates no Apply receipt, Undo or notice. The watcher stays on its last published revision until the host reconciles the competing save.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

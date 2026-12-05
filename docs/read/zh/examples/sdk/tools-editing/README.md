@@ -181,6 +181,8 @@ Windows 实机回放将目标设备以 50% 保存后发布修订 2。撤销恢�
 
 [验证脚本](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
+另一个 SQLite 进程抢先保存另一设备的编辑。竞争失败的编辑恢复实时增益与状态字节，并保留先保存的项目。失败的编辑不会产生通知或撤销记录。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## 应用和撤销 CLAP 布尔开关

@@ -181,6 +181,8 @@ La prueba de Windows publica la revisión 2 tras guardar el dispositivo elegido 
 
 [Verificador](../../../../../../examples/sdk/tools-editing/check_saved_typed_parameter.py)
 
+Un segundo proceso guarda primero el otro dispositivo en SQLite. La edición que pierde la carrera restaura la ganancia y los bytes de estado, conserva el archivo guardado por el otro proceso y no genera un aviso ni una entrada de Deshacer.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano
