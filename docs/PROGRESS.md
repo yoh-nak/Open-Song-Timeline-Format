@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAP音源にホストから操作できる出力ゲインを追加する
+
+developのc5c8297aから、独立CLAP音源に0〜1の `Output Gain` を公開した。MIDI発音とゲイン変更を同じブロックに送り、左右同じ位置で値が変わること、同位置の最後の値が有効なこと、処理外の値更新、範囲外イベントの拒否、ミュート解除後の位相を動的ホストで確認した。WindowsのCLAP CTestは6件通過。clap-validator 0.4.1では28件通過、16件スキップ、失敗・警告は0件だった。実DAWとプリセット保存は未検証。正式リリースは保留。 [音源と出力ゲイン](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)
+
+次は出力ゲインをCLAPの状態ストリームに保存し、新しい音源インスタンスへの復元を動的ホストで確認する。
+
 ## 別プロセスのHarmony候補を既存のSDKで検証する
 
 developの9a758baaから、JavaScriptホストから独立Pythonプロセスに調・拍の小さなコンテキストを渡し、返った4つの度数を既存のHarmony Providerとして検証する例を追加した。元スコアのバイト、識別情報、保護範囲はホスト内で管理する。Windowsで実行例と回帰試験2件が通過し、C・F・Dm・Gの4コードを生成した。相関IDの不一致、終止先の不一致、4 KiB超の出力、3秒のタイムアウトを拒否した。公開APIや規格スキーマの変更は不要だった。実サービスの接続と別OSでの実行は未検証。正式リリースは保留。 [4言語の設計図と再現手順](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)

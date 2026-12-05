@@ -446,6 +446,59 @@ bool check_sine_low_rate(const clap_plugin_t* plugin) {
         left[0] == 0 && left[1] == 0 && left[2] == 0 && left[3] > 0;
 }
 
+bool check_sine_output_gain(const clap_plugin_t* plugin) {
+    const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+    clap_param_info_t info{};
+    double value = -1;
+    char text[16]{};
+    if (!params || params->count(plugin) != 1 || !params->get_info(plugin, 0, &info) || info.id != 0 ||
+        info.default_value != 1 || info.min_value != 0 || info.max_value != 1 ||
+        !params->get_value(plugin, info.id, &value) || value != 1 ||
+        !params->value_to_text(plugin, info.id, .5, text, sizeof(text)) ||
+        !params->text_to_value(plugin, info.id, text, &value) || value != .5 ||
+        params->text_to_value(plugin, info.id, "nan", &value)) return false;
+    auto flush_values = EventList{event(0, 0), event(0, 1), event(0, .5)};
+    const clap_input_events_t flush_input{&flush_values, event_count, get_event};
+    params->flush(plugin, &flush_input, nullptr);
+
+    const auto note = midi_event(0, 0x90, 69, 127);
+    auto controls = EventList{event(2, .75), event(2, .25), event(5, 0)};
+    using BlockEvents = std::array<const clap_event_header_t*, 4>;
+    BlockEvents events{&note.header, &controls[0].header, &controls[1].header, &controls[2].header};
+    const clap_input_events_t input{&events,
+        [](const clap_input_events_t*) -> uint32_t { return 4; },
+        [](const clap_input_events_t* list, uint32_t i) { return (*static_cast<const BlockEvents*>(list->ctx))[i]; }};
+    std::array<float, 8> left{}, right{};
+    float* buffers[]{left.data(), right.data()};
+    clap_audio_buffer_t stereo{buffers, nullptr, 2, 0, 0};
+    clap_process_t block{};
+    block.frames_count = static_cast<uint32_t>(left.size());
+    block.audio_outputs = &stereo;
+    block.audio_outputs_count = 1;
+    block.in_events = &input;
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE || left != right ||
+        !params->get_value(plugin, info.id, &value) || value != 0) return false;
+
+    constexpr double phase_step = 6.2831853071795864769 * 440.0 / 48000.0;
+    for (std::size_t i = 0; i < left.size(); ++i) {
+        const auto multiplier = i < 2 ? .5 : (i < 5 ? .25 : 0);
+        const double expected = .25 * std::sin(phase_step * i) * (i + 1) / 48 * multiplier;
+        if (std::abs(left[i] - expected) > 1e-6) return false;
+    }
+    controls[2] = event(8, 1);
+    const auto previous = left;
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_ERROR || left != previous || right != previous ||
+        !params->get_value(plugin, info.id, &value) || value != 0) return false;
+    block.in_events = nullptr;
+    if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
+        left != std::array<float, 8>{} || right != left) return false;
+
+    flush_values[2] = event(0, 1);
+    params->flush(plugin, &flush_input, nullptr);
+    return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && left == right &&
+        std::abs(left[0] - .25 * std::sin(phase_step * 16) * 17 / 48) < 1e-6;
+}
+
 bool test_sine_plugin(const clap_plugin_entry_t& entry) {
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
     if (!factory || factory->get_plugin_count(factory) != 1) return false;
@@ -468,7 +521,8 @@ bool test_sine_plugin(const clap_plugin_entry_t& entry) {
         if (!plugin->activate(plugin.get(), rate, 1, 256)) return false;
         bool passed = false;
         if (plugin->start_processing(plugin.get())) {
-            passed = rate == 48000.0 ? check_sine_audio(plugin.get()) : check_sine_low_rate(plugin.get());
+            passed = rate == 48000.0 ? check_sine_audio(plugin.get()) && check_sine_output_gain(plugin.get())
+                                    : check_sine_low_rate(plugin.get());
             plugin->stop_processing(plugin.get());
         }
         plugin->deactivate(plugin.get());
