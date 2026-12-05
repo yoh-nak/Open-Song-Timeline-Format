@@ -1039,7 +1039,9 @@ flowchart LR
 
 #### 按音符 ID 分配声部
 
-`SineVoicePool` 初始化时接收最大声部数、每块事件数和内存预算。新 ID 使用第一个空闲声部，重复 ID 会重新触发同一个声部。note-off 后，声部在释放结束前保持占用。没有空闲声部时，整个输入块会被拒绝，输出和声部原有状态均得以保留。交错与分离声道接口共享状态。
+`SineVoicePool` 初始化时接收最大声部数、每块事件数和内存预算。新 ID 使用第一个空闲声部，重复 ID 会重新触发同一个声部。note-off 后，声部在释放结束前保持占用。默认情况下，没有空闲声部时，整个输入块会被拒绝，输出和声部原有状态均得以保留。交错与分离声道接口共享状态。
+
+实时播放可选择 `SineVoiceLimitBehavior::drop_note_on`。该模式只跳过此时无法分配空闲声部的新 note-on，继续执行其他有效事件，并通过 `dropped_note_ons()` 报告跳过数量。C ABI 保持整块拒绝。
 
 ```cpp
 portable_dsp::SineVoicePool pool;

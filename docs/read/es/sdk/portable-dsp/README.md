@@ -1039,7 +1039,9 @@ El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna 
 
 #### Asignar voces por identificador de nota
 
-`SineVoicePool` prepara una capacidad de voces y eventos con un presupuesto de memoria. Un nuevo ID toma la primera voz libre. Un ID repetido reactiva la misma voz. El note-off mantiene reservada esa voz hasta que termine su liberación. Cuando se necesita una voz sin capacidad disponible, se rechaza todo el bloque y se conservan el estado y la salida. Las llamadas intercaladas y planares comparten estado.
+`SineVoicePool` prepara una capacidad de voces y eventos con un presupuesto de memoria. Un nuevo ID toma la primera voz libre. Un ID repetido reactiva la misma voz. El note-off mantiene reservada esa voz hasta que termine su liberación. De forma predeterminada, cuando se necesita una voz sin capacidad disponible, se rechaza todo el bloque y se conservan el estado y la salida. Las llamadas intercaladas y planares comparten estado.
+
+Para que las voces existentes sigan sonando, usa `SineVoiceLimitBehavior::drop_note_on`. Omite únicamente los note-on de IDs nuevos sin una voz libre y comunica su número mediante `dropped_note_ons()`. La ABI de C mantiene el rechazo del bloque completo.
 
 ```cpp
 portable_dsp::SineVoicePool pool;

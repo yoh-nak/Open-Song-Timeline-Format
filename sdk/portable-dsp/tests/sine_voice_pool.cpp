@@ -77,8 +77,29 @@ bool immediate_reuse_and_retrigger() {
         stereo == std::array<float, 8>{0, 0, .5f, .5f, 0, 0, .5f, .5f};
 }
 
+bool drops_only_new_note_ons_when_requested() {
+    SineVoicePool pool;
+    SineVoice reference;
+    constexpr SineVoiceSettings envelope{0, 2};
+    if (!pool.prepare(spec, {envelope, 1, 5, 4096, SineVoiceLimitBehavior::drop_note_on}) ||
+        !reference.prepare(spec, envelope)) return false;
+    constexpr SineVoiceEvent full[]{on(0, 10), on(1, 20), off(2, 10), on(3, 30), on(4, 40)};
+    constexpr SineVoiceEvent admitted[]{on(0, 10), off(2, 10), on(4, 40)};
+    std::array<float, 16> actual{}, expected{};
+    if (!pool.process(actual.data(), 8, full, 5) || pool.dropped_note_ons() != 2 ||
+        !reference.process(expected.data(), 8, admitted, 3) || actual != expected) return false;
+
+    constexpr auto invalid = on(0, 50, 24000);
+    if (pool.process(actual.data(), 8, &invalid, 1) || pool.dropped_note_ons() != 2 || actual != expected ||
+        !pool.process(actual.data(), 8) || pool.dropped_note_ons() != 0 ||
+        !reference.process(expected.data(), 8) || actual != expected) return false;
+    pool.reset();
+    return pool.dropped_note_ons() == 0;
+}
+
 }  // namespace
 
 int main() {
-    return matches_independent_voices() && overflow_preserves_state() && immediate_reuse_and_retrigger() ? 0 : 1;
+    return matches_independent_voices() && overflow_preserves_state() && immediate_reuse_and_retrigger() &&
+        drops_only_new_note_ons_when_requested() ? 0 : 1;
 }

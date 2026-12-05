@@ -1009,7 +1009,9 @@ The installed-library example prepares one `SineVoice` for each note in C, E and
 
 #### Allocate voices by note ID
 
-`SineVoicePool` prepares a capacity for voices and events with a caller-supplied byte budget. A new ID takes the first free voice. A repeated ID retriggers the same voice. A matching note-off reserves that voice until its full release elapses. If a block needs another voice before any becomes free, the full block is rejected and the previous output and voice state remain available. Interleaved and planar calls share the same state.
+`SineVoicePool` prepares a capacity for voices and events with a caller-supplied byte budget. A new ID takes the first free voice. A repeated ID retriggers the same voice. A matching note-off reserves that voice until its full release elapses. By default, if a block needs another voice before any becomes free, the full block is rejected and the previous output and voice state remain available. Interleaved and planar calls share the same state.
+
+Set `SineVoiceLimitBehavior::drop_note_on` for live playback when existing voices must continue through excess note-ons. The pool drops only new IDs with no free voice, accepts the other valid events, and reports the count through `dropped_note_ons()`. The C ABI keeps strict rejection.
 
 ```cpp
 portable_dsp::SineVoicePool pool;

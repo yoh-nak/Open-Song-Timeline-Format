@@ -10,7 +10,9 @@ namespace portable_dsp {
 
 bool SineVoicePool::prepare(ProcessSpec spec, SineVoicePoolSettings settings) {
     SineVoice initial;
-    if (!initial.prepare(spec, settings.envelope)) return false;
+    if ((settings.on_voice_limit != SineVoiceLimitBehavior::reject_block &&
+         settings.on_voice_limit != SineVoiceLimitBehavior::drop_note_on) ||
+        !initial.prepare(spec, settings.envelope)) return false;
 
     constexpr auto voice_bytes = sizeof(SineVoice) + 2 * sizeof(Binding);
     const auto budget = std::min(settings.max_storage_bytes,
@@ -29,15 +31,19 @@ bool SineVoicePool::prepare(ProcessSpec spec, SineVoicePoolSettings settings) {
     event_voices_.swap(event_voices);
     spec_ = spec;
     release_frames_ = settings.envelope.release_frames;
+    on_voice_limit_ = settings.on_voice_limit;
+    dropped_note_ons_ = 0;
     return true;
 }
 
 void SineVoicePool::reset() noexcept {
     for (auto& voice : voices_) voice.reset();
     std::fill(bindings_.begin(), bindings_.end(), Binding{});
+    dropped_note_ons_ = 0;
 }
 
-bool SineVoicePool::route(std::size_t frames, const SineVoiceEvent* events, std::size_t count) noexcept {
+bool SineVoicePool::route(std::size_t frames, const SineVoiceEvent* events, std::size_t count,
+                          std::size_t& dropped) noexcept {
     if (voices_.empty() || count > event_voices_.size() || !voices_.front().valid_block(frames, events, count)) {
         return false;
     }
@@ -58,8 +64,13 @@ bool SineVoicePool::route(std::size_t frames, const SineVoiceEvent* events, std:
         }
         if (event.kind == SineVoiceEventKind::note_on) {
             if (voice == none) voice = free;
-            if (voice == none) return false;
-            staged_[voice] = {event.note_id, Phase::held, 0};
+            if (voice != none) {
+                staged_[voice] = {event.note_id, Phase::held, 0};
+            } else if (on_voice_limit_ == SineVoiceLimitBehavior::drop_note_on) {
+                ++dropped;
+            } else {
+                return false;
+            }
         } else if (voice != none && staged_[voice].phase == Phase::held) {
             staged_[voice] = {event.note_id, Phase::release, event.frame_offset + release_frames_};
         } else {
@@ -96,16 +107,21 @@ void SineVoicePool::render(Block block, std::size_t frames, const SineVoiceEvent
 
 bool SineVoicePool::process(float* output, std::size_t frames, const SineVoiceEvent* events,
                             std::size_t event_count) noexcept {
-    if ((!output && frames != 0) || !route(frames, events, event_count)) return false;
+    std::size_t dropped = 0;
+    if ((!output && frames != 0) || !route(frames, events, event_count, dropped)) return false;
     render(detail::InterleavedBlock{output, spec_.channels}, frames, events, event_count);
+    dropped_note_ons_ = dropped;
     return true;
 }
 
 bool SineVoicePool::process_planar(float* const* outputs, std::size_t frames, std::size_t channels,
                                    const SineVoiceEvent* events, std::size_t event_count) noexcept {
     const detail::PlanarBlock block{outputs, outputs, channels};
-    if (channels != spec_.channels || !route(frames, events, event_count) || !block.valid_routes(frames)) return false;
+    std::size_t dropped = 0;
+    if (channels != spec_.channels || !route(frames, events, event_count, dropped) ||
+        !block.valid_routes(frames)) return false;
     render(block, frames, events, event_count);
+    dropped_note_ons_ = dropped;
     return true;
 }
 

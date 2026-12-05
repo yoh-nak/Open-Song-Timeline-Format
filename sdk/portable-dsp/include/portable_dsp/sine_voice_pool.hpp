@@ -7,11 +7,14 @@
 
 namespace portable_dsp {
 
+enum class SineVoiceLimitBehavior { reject_block, drop_note_on };
+
 struct SineVoicePoolSettings {
     SineVoiceSettings envelope;
     std::size_t max_voices;
     std::size_t max_events_per_block;
     std::size_t max_storage_bytes;
+    SineVoiceLimitBehavior on_voice_limit{SineVoiceLimitBehavior::reject_block};
 };
 
 // Fixed-capacity polyphonic sine instrument. Callers serialize operations.
@@ -31,13 +34,17 @@ public:
     // its same voice and a matching note-off starts its release. A release
     // reserves the voice for its full duration. Unknown note-offs are ignored.
     // Output is the Float32 sum of all voices on each channel, which may exceed
-    // unity. There is no voice stealing. Invalid events and exhausted capacity
-    // reject the entire block before writing or advancing any voice.
+    // unity. Invalid events always reject the block before writing or advancing
+    // any voice. At capacity, choose rejection or drop only new note-ons.
+    // Neither choice replaces currently sounding voices.
     // SineVoice's event order and disjoint-storage rules also apply here.
     bool process(float* output, std::size_t frames, const SineVoiceEvent* events = nullptr,
                  std::size_t event_count = 0) noexcept;
     bool process_planar(float* const* outputs, std::size_t frames, std::size_t channels,
                         const SineVoiceEvent* events = nullptr, std::size_t event_count = 0) noexcept;
+
+    // Counts dropped note-ons in the last accepted block. Reset clears it.
+    std::size_t dropped_note_ons() const noexcept { return dropped_note_ons_; }
 
 private:
     enum class Phase { idle, held, release };
@@ -51,12 +58,14 @@ private:
         }
     };
 
-    bool route(std::size_t frames, const SineVoiceEvent* events, std::size_t count) noexcept;
+    bool route(std::size_t frames, const SineVoiceEvent* events, std::size_t count, std::size_t& dropped) noexcept;
     template <typename Block>
     void render(Block block, std::size_t frames, const SineVoiceEvent* events, std::size_t count) noexcept;
 
     ProcessSpec spec_{};
     std::size_t release_frames_{};
+    SineVoiceLimitBehavior on_voice_limit_{SineVoiceLimitBehavior::reject_block};
+    std::size_t dropped_note_ons_{};
     std::vector<SineVoice> voices_;
     std::vector<Binding> bindings_;
     std::vector<Binding> staged_;
