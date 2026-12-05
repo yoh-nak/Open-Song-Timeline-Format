@@ -79,8 +79,10 @@ AUParameter* gain_parameter(NSString* identifier, NSString* name, AUParameterAdd
         const auto ramp = std::make_shared<GainRamp>();
         _fixtureTree.implementorValueObserver = ^(AUParameter* parameter, AUValue value) {
             auto& current = parameter.address == lead_address ? values->lead : values->other;
-            current.store(value, std::memory_order_relaxed);
-            if (parameter.address == lead_address) values->cancel_ramp.store(true, std::memory_order_relaxed);
+            const auto before = current.exchange(value, std::memory_order_relaxed);
+            if (parameter.address == lead_address && before != value) {
+                values->cancel_ramp.store(true, std::memory_order_relaxed);
+            }
         };
         _fixtureTree.implementorValueProvider = ^AUValue(AUParameter* parameter) {
             const auto& current = parameter.address == lead_address ? values->lead : values->other;
@@ -226,6 +228,7 @@ void restore(AUAudioUnit* unit, std::istringstream& input) {
 
 struct OfflineRender {
     AURenderBlock render;
+    AUParameterTree* tree;
     Float64 sample_time = 0;
 
     void publish_samples(AUAudioFrameCount frames = signal.size()) {
@@ -248,6 +251,11 @@ struct OfflineRender {
             });
         if (status != noErr) throw std::runtime_error("AUv3 offline render returned " + std::to_string(status));
         sample_time += frames;
+        // A block with no new events may finish an earlier ramp without invalidating the tree's cached value.
+        // Refresh on the offline owner thread from the fixture's renderer state.
+        AUParameter* lead = [tree parameterWithAddress:lead_address];
+        const auto observed = tree.implementorValueProvider(lead);
+        if (lead.value != observed) lead.value = observed;
         NSMutableArray* samples = [NSMutableArray arrayWithCapacity:frames];
         for (AUAudioFrameCount index = 0; index < frames; ++index) [samples addObject:@(output[index])];
         publish(@{@"status": @"rendered", @"samples": samples});
@@ -323,7 +331,7 @@ int main() {
                     throw std::runtime_error(error.localizedDescription.UTF8String);
                 }
                 units[key] = unit;
-                renders.emplace(key.UTF8String, OfflineRender{unit.renderBlock});
+                renders.emplace(key.UTF8String, OfflineRender{unit.renderBlock, unit.parameterTree});
             }
             if (units[@"mix"].parameterTree == units[@"copy"].parameterTree) {
                 throw std::runtime_error("fixture instances share the same parameter tree");
