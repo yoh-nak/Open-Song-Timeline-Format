@@ -86,6 +86,15 @@ Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla
 
 Aplicar y Deshacer publican la vista por la misma ruta del host. Si falla la captura de la vista, se informa que la edición nativa quedó aplicada y la publicación está pendiente. El host puede reintentar la publicación sin repetir el cambio del complemento.
 
+<a id="clap-value-rescan"></a>
+### Leer una notificación de valor de CLAP
+
+Compila el host de prueba y el módulo de ganancia CLAP y ejecuta la comprobación. Una restauración válida emite una notificación nativa `CLAP_PARAM_RESCAN_VALUES`. El host lee el valor nuevo y conserva la revisión del catálogo. Rechaza la propuesta previsualizada antes de la restauración. El deshacer de una edición nueva recupera el estado restaurado. Una restauración fallida no emite una notificación.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restaurar el estado en instancias nuevas
 

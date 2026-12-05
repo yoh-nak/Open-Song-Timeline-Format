@@ -108,6 +108,11 @@ class NativeGain:
     def restore_state(self, state):
         return self._send(f"restore {state.hex()}") == ["restored"]
 
+    def value_notices(self):
+        status, count = self._send("value-notices")
+        require(status == "value-notices" and count.isascii() and count.isdecimal(), "invalid CLAP value notice count")
+        return int(count)
+
 
 def require(condition, message):
     if not condition:
@@ -752,7 +757,48 @@ def check_package_edit(package_path, package, replacement, clap_state):
     return read_states(output.read_bytes())
 
 
+def check_clap_value_rescan(paths):
+    with open_native(paths, clap=True) as backend:
+        host = ReferenceParameterHost("rescan", "gain", backend, lambda _access, _key: True)
+        initial = check_live_catalog(host)
+        original = backend.capture_state()
+        initial_gain = initial["parameters"][0]["value"]
+        require(initial_gain != 25 and backend.compare_and_set(1, backend.parameter_id, initial_gain, 25)["status"] == "applied",
+                "could not prepare an external gain state")
+        replacement = backend.capture_state()
+        require(backend.value_notices() == 0 and backend.restore_state(original) and backend.value_notices() == 1,
+                "successful state recall did not deliver one value notification")
+
+        def proposal(catalog):
+            parameter, = catalog["parameters"]
+            edit = {key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+            edit.update(parameterId=parameter["id"], before=parameter["value"], after=50, unit=parameter["unit"])
+            return subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
+                                  input=json.dumps(edit).encode(), stdout=subprocess.PIPE, check=True, timeout=10).stdout
+
+        older = proposal(check_live_catalog(host))
+        require(host.typed_proposal(older) == {"status": "checked"}, "proposal did not preview before recall")
+        require(not backend.restore_state(b"invalid") and backend.value_notices() == 1
+                and backend.capture_state() == original, "invalid state recall emitted a notice or changed the device")
+        require(backend.restore_state(replacement) and backend.value_notices() == 2,
+                "external state recall did not report the new value")
+        current = check_live_catalog(host)
+        require(current["projectRevision"] == initial["projectRevision"]
+                and current["catalogRevision"] == initial["catalogRevision"]
+                and current["parameters"][0]["value"] == 25, "value-only recall changed a revision or missed the new value")
+        require(host.typed_proposal(older, True) == {"status": "stale"} and backend.applications == [25]
+                and backend.capture_state() == replacement, "stale proposal wrote after a real CLAP value notice")
+        require(host.typed_proposal(proposal(current), True) == {"status": "applied", "revision": 2, "value": 50}
+                and host.undo(True) == {"status": "applied", "revision": 3, "value": 25}
+                and backend.capture_state() == replacement and backend.value_notices() == 2,
+                "fresh Apply and Undo failed to preserve the external state and notification count")
+    print("Real CLAP value rescans refreshed the authorized gain; stale edit rejected and Undo restored the recalled bytes.")
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--clap-value-rescan":
+        check_clap_value_rescan(sys.argv[2:4])
+        return
     if len(sys.argv) == 3:
         paths = sys.argv[1:3]
         _, _, state, _ = run_reference(paths, 35, 25.5)
@@ -765,7 +811,8 @@ def main():
     if (len(sys.argv) not in (6, 9) or sys.argv[3] != "--clap"
             or (len(sys.argv) == 9 and sys.argv[6] != "--vst3-sync")):
         raise SystemExit("Usage: check_native_parameter.py LOADER VST3_MODULE "
-                         "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]")
+                         "[--clap HOST CLAP_MODULE [--vst3-sync PROBE SYNC_MODULE]]\n"
+                         "       check_native_parameter.py --clap-value-rescan HOST CLAP_MODULE")
     vst_paths, clap_paths = sys.argv[1:3], sys.argv[4:6]
     native_sync = tuple(str(Path(path).resolve(strict=True)) for path in sys.argv[7:9])
     vst_id, vst, vst_state, replacement = run_reference(vst_paths, 37.5, 25, seed=True)

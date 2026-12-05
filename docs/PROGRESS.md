@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLAPの状態復元で実機の値更新通知を受け取る
+
+developの560c7e79から、CLAPの試験ホストが実機の値更新通知回数を参照クライアントに返す。有効な復元でCLAP_PARAM_RESCAN_VALUESを1回ずつ受け、壊れた状態では通知も書き込みもなかった。25%への復元後、カタログとプロジェクトの改訂を維持し、古い提案を拒否して新しい50%の編集を適用した。Undoは25%の状態バイト列を復元した。CLAP 10件とVST3・CLAPの保存、SQLite、Project Syncが通過。次はメタデータ変更の通知とカタログ改訂を同じ経路で検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
 ## ローカルHarmonyワーカーへ固定拍子を渡す
 
 developのf933dbf3から、両SDKのローカルワーカー例で明示的に通信形式2を選べるようにした。同じ2880 tickの3/4と6/8を別ワーカーが区別して進行を選ぶことを確認。旧応答の版、拍子と小節長の不一致を拒否した。同梱ワーカーでは新旧の通信形式で6/8のCoreのハッシュが一致し、既存の通信形式1を含む7件の試験が通過した。次はCLAP実機からのカタログ更新通知を参照ホストで確認する。正式リリースは保留。 [ローカルワーカー例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)

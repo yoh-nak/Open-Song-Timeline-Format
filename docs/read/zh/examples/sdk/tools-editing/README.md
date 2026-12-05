@@ -86,6 +86,15 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 应用与撤销由同一宿主流程发布同步视图。如果获取视图失败，结果会说明插件已应用编辑，视图发布待处理。宿主可以重试发布，无需重新修改插件。
 
+<a id="clap-value-rescan"></a>
+### 读取 CLAP 数值通知
+
+构建 CLAP 测试宿主与增益模块后运行检查。成功恢复状态会触发一次原生 `CLAP_PARAM_RESCAN_VALUES` 回调。参考宿主读取新值并保持目录修订号，拒绝恢复前预览的提案。对新编辑执行撤销可精确恢复此前读取的状态。恢复失败时不会发送通知。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 在新实例中恢复状态
 

@@ -86,6 +86,15 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 適用・Undoと同期ビューの発行を同じホスト処理で行います。プレビュー、古い提案、同じ要求の再送では追加の改訂は発行されません。ビューの取得に失敗した場合は、プラグインへの変更が適用済みで、同期のみ保留であることを返します。ホストはプラグインを変更し直さずにビューの発行を再試行できます。
 
+<a id="clap-value-rescan"></a>
+### CLAPの値更新通知を確認する
+
+CLAPの試験ホストとゲインモジュールをビルドし、次の手順を実行します。有効な状態を復元すると、実機が `CLAP_PARAM_RESCAN_VALUES` を1回通知します。参照ホストは新しい値を読み、カタログ改訂を維持します。復元前にプレビューした編集案は拒否され、最新の値で行った編集のUndoは復元直後の状態に戻ります。復元に失敗した場合は通知されません。
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### 新規インスタンスで状態を復元する
 

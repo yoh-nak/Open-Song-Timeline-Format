@@ -338,7 +338,8 @@ bool restore_automation_seek(const clap_plugin_t* plugin, int64_t& start) {
     return state->load(plugin, &input);
 }
 
-bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode) {
+bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t& params, GainSession mode,
+                        const unsigned& value_notices) {
     const bool signal_switch = mode == GainSession::signal_switch;
     const bool level_choice = mode == GainSession::level_choice;
     clap_param_info_t info{};
@@ -426,7 +427,8 @@ bool check_gain_session(const clap_plugin_t* plugin, const clap_plugin_params_t&
         return state->load(plugin, &input);
     };
     if (const auto error = gain_session::run(std::cin, std::cout, info.id, "clap", plugin->desc->id,
-                                             read, can_set, set, capture, restore, level_choice ? 200 : 100)) {
+                                             read, can_set, set, capture, restore, level_choice ? 200 : 100,
+                                             &value_notices)) {
         std::fprintf(stderr, "CLAP gain session failed: %s\n", error);
         return false;
     }
@@ -451,7 +453,7 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
             if (params) {
                 if (session == GainSession::automation || seek) passed = check_automation_sequence(plugin, *params, start);
-                else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session);
+                else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session, notices);
                 else passed = check_audio(plugin, *params);
             }
             plugin->stop_processing(plugin);

@@ -85,7 +85,8 @@ inline std::string read_seek_state(std::istream& commands, std::int64_t& sample)
 template <class Read, class CanSet, class Set, class Capture, class Restore>
 const char* run(std::istream& commands, std::ostream& replies, unsigned id, std::string_view format,
                 std::string_view plugin_id,
-                Read read, CanSet can_set, Set set, Capture capture, Restore restore, double maximum = 100) {
+                Read read, CanSet can_set, Set set, Capture capture, Restore restore, double maximum = 100,
+                const unsigned* value_notices = nullptr) {
     replies << "parameter ready " << id << ' ' << format << ' ' << plugin_id << std::endl;
     char line[128]{};
     while (commands.getline(line, sizeof(line))) {
@@ -94,6 +95,10 @@ const char* run(std::istream& commands, std::ostream& replies, unsigned id, std:
         std::string verb, extra;
         command >> verb;
         if (verb == "quit" && !(command >> extra)) return nullptr;
+        if (verb == "value-notices" && value_notices && !(command >> extra)) {
+            replies << "parameter value-notices " << *value_notices << std::endl;
+            continue;
+        }
         if (verb == "state" && !(command >> extra)) {
             const auto state = capture();
             if (state.empty() || state.size() > 48) return "native state capture failed";

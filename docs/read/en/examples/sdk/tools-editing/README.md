@@ -85,6 +85,15 @@ Each client can attach to one Project Sync subscription. Replacing or ending tha
 
 Apply and Undo now publish through the same host route. If view capture fails, the result reports the native edit as applied with publication pending. The host can retry publishing without replaying the plug-in change.
 
+<a id="clap-value-rescan"></a>
+### Read a CLAP value notification
+
+Build the CLAP test host and gain module, then run the value rescan check. A valid state recall produces one native `CLAP_PARAM_RESCAN_VALUES` callback. The reference reads the new value and retains the catalog revision. A proposal previewed before recall is stale, and a fresh edit can be undone to the exact recalled state. A failed recall produces no notification.
+
+```powershell
+python examples/sdk/tools-editing/check_native_parameter.py --clap-value-rescan $ClapHost $ClapGain
+```
+
 <a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 
