@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## テンポ変更をまたぐ線形ゲインをAUv3で再生する
+
+developの3a06a1edから、OSTFPの線形ゲインをテンポ変更のサンプル512で分割する。元のSource Tick曲線から境界の50%を求め、508から512、512から514に2本のランプを作る。Windowsのパッケージ・模擬試験では、曲線の各TickとPCMが一致し、端数のあるサンプル端点は拒否された。macOSで実ユニットへの予約とPCM読み戻しを確認する。
+
 ## OSTFPの線形ゲイン区間をAUv3のランプへ渡す
 
 developのc1e19069をmacOSのジョブ145823880694で検証した。OSTFPの線形ゲイン区間の両端から、サンプル508から516までのAUv3ランプを組み立てた。各Source Tickの保存値から計算した期待波形と、実機の1024サンプルが一致した。テンポ変更を含む単一ランプと、端数のあるサンプル端点は拒否した。次はテンポ変更位置で区間を分割し、テンポが変わっても保存曲線に沿うことを確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567939033/job/145823880694)

@@ -167,7 +167,7 @@ The AUv3 boundary fixture uses a tempo change at Source Tick 512. It checks abso
 
 A native AUv3 ramp trial starts at sample 508 and reaches 25% at sample 516. Its first block ends at 56.25% and the next starts at 50%. The fixture keeps the ramp state across callbacks and verifies the other instance. This native ramp trial is separate from the shared step proposal.
 
-The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. Its source clock has one sample per Tick, so the saved values at individual Ticks are the PCM oracle. The converter refuses a tempo change inside the segment or a fractional sample endpoint before issuing a native ramp.
+The saved AUv3 ramp fixture reads a linear Production gain lane from OSTFP. At constant tempo it uses one native ramp. When the tempo changes at sample 512, it divides the source interval there and uses two ramps so the gain follows the original Source Tick curve. Fractional sample endpoints are refused before scheduling.
 
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification

@@ -2,6 +2,8 @@
 
 from base64 import b64decode, b64encode
 from contextlib import contextmanager
+from dataclasses import dataclass
+from fractions import Fraction
 import json
 from pathlib import Path
 import subprocess
@@ -116,6 +118,8 @@ def check(probe):
         check_timed_render(fresh, boundary=True)
     with running_instances(probe) as fresh:
         check_native_ramp(fresh)
+    with running_instances(probe) as fresh:
+        check_native_ramp(fresh, changes_tempo=True)
     print("AUv3 grouped parameters: Node.js proposal preserved the full 64-bit address and instance through Apply and Undo.")
     print(f"AUv3 offline 48 kHz mono PCM: {[sample * .75 for sample in SOURCE_PCM]} -> "
           f"{[sample * .25 for sample in SOURCE_PCM]}; Undo restored the baseline, and the second instance stayed at 75%.")
@@ -302,7 +306,15 @@ def build_linear_ramp_project(*, changes_tempo=False, fractional=False):
                             score_override=score_with_fixture_clock(tempo_changes, ppq=48_000 if fractional else 24_000))
 
 
-def read_linear_ramp(project, catalog):
+@dataclass(frozen=True)
+class SavedGainRamp:
+    offset: int
+    duration: int
+    before: float
+    after: float
+
+
+def read_linear_ramps(project, catalog):
     lane_id = "mix-ramp"
     production = json.loads(project.read_member(PRODUCTION).copy_bytes())
     lane, = [row for row in production["automation"] if row["id"] == lane_id]
@@ -311,63 +323,81 @@ def read_linear_ramp(project, catalog):
         raise ValueError("Expected a linear gain segment with an opening point")
     score = project.read_member(project.score_path).copy_bytes()
     tempos = json.loads(score)["timeline"]["tempoChanges"]
-    if any(start < point["at"] < end for point in tempos):
-        raise ValueError("One native ramp cannot cross a tempo change")
-    frames = read_core_source_frame_positions(score, [start, end], 48_000, 1_000_000, 100)
+    cuts = [start, *(point["at"] for point in tempos if start < point["at"] < end), end]
+    frames = read_core_source_frame_positions(score, cuts, 48_000, 1_000_000, 100)
     if any(frame.denominator != "1" for frame in frames):
         raise ValueError("This AU ramp requires integer sample endpoints")
-    first, last = [frame.sample_frame for frame in frames]
-    if last - first != end - start or not 0 <= first < 512 <= last < 1024:
-        raise ValueError("This AU ramp fixture requires one frame per Tick across two render blocks")
-    values = [read_au_gain_point(project, catalog, tick, binding=BINDINGS["mix"], lane_id=lane_id, plugin=PLUGIN)
-              for tick in (opening, start, end)]
-    assert all(value["id"] == LEAD for value in values)
-    before, first_gain, final_gain = [value["value"] for value in values]
-    assert before == first_gain
+    if not 0 <= frames[0].sample_frame < 512 <= frames[-1].sample_frame < 1024:
+        raise ValueError("This AU ramp fixture requires a segment across two render blocks")
+    for tick in (opening, start, end):
+        point = read_au_gain_point(project, catalog, tick, binding=BINDINGS["mix"], lane_id=lane_id, plugin=PLUGIN)
+        assert point["id"] == LEAD
+
+    def value_at(tick):
+        value, = [value for value in project.inspect_production_automation(tick) if value.lane_id == lane_id]
+        return value.value
+
+    assert value_at(opening) == value_at(start)
+    ramps = []
     expected_span = []
-    for tick in range(start, end + 1):
-        sample, = [value for value in project.inspect_production_automation(tick) if value.lane_id == lane_id]
-        expected_span.append(sample.value)
-    return first, last - first, first_gain, final_gain, expected_span
+    for left, right in zip(frames, frames[1:]):
+        length = right.sample_frame - left.sample_frame
+        if length <= 0:
+            raise ValueError("Saved ramp endpoints collapse to one frame")
+        ticks_per_sample = Fraction(right.source_tick - left.source_tick, length)
+        if ticks_per_sample.denominator != 1:
+            raise ValueError("This AU fixture checks PCM at exact source Ticks")
+        ramps.append(SavedGainRamp(left.sample_frame, length, value_at(left.source_tick) * 100,
+                                   value_at(right.source_tick) * 100))
+        expected_span.extend(value_at(left.source_tick + index * ticks_per_sample.numerator) for index in range(length))
+    if len({ramp.offset // 512 for ramp in ramps}) != len(ramps):
+        raise ValueError("This AU fixture can start at most one ramp per block")
+    expected_span.append(value_at(end))
+    return ramps, expected_span
 
 
-def check_linear_ramp_package(catalog):
-    ramp = read_linear_ramp(build_linear_ramp_project(), catalog)
-    assert ramp == (508, 8, 75, 25, [0.75, 0.6875, 0.625, 0.5625, 0.5, 0.4375, 0.375, 0.3125, 0.25])
-    for options, message in [
-        ({"changes_tempo": True}, "One native ramp cannot cross a tempo change"),
-        ({"fractional": True}, "This AU ramp requires integer sample endpoints"),
-    ]:
-        try:
-            read_linear_ramp(build_linear_ramp_project(**options), catalog)
-        except ValueError as error:
-            assert str(error) == message
-        else:
-            raise AssertionError(message)
-    return ramp
+def check_linear_ramp_package(catalog, *, changes_tempo=False):
+    ramps, span = read_linear_ramps(build_linear_ramp_project(changes_tempo=changes_tempo), catalog)
+    if changes_tempo:
+        assert ramps == [SavedGainRamp(508, 4, 75, 50), SavedGainRamp(512, 2, 50, 25)]
+        assert span == [0.75, 0.6875, 0.625, 0.5625, 0.5, 0.375, 0.25]
+    else:
+        assert ramps == [SavedGainRamp(508, 8, 75, 25)]
+        assert span == [0.75, 0.6875, 0.625, 0.5625, 0.5, 0.4375, 0.375, 0.3125, 0.25]
+    try:
+        read_linear_ramps(build_linear_ramp_project(fractional=True), catalog)
+    except ValueError as error:
+        assert str(error) == "This AU ramp requires integer sample endpoints"
+    else:
+        raise AssertionError("Fractional frame endpoints were accepted")
+    return ramps, span
 
 
-def check_native_ramp(instances):
+def check_native_ramp(instances, *, changes_tempo=False):
     target = instances["mix"]
     native_parameters = [{**row, "access": {"write": row["writable"]}}
                          for row in target.snapshot()["parameters"]]
-    offset, duration, start_gain, final_gain, span = check_linear_ramp_package({"plugin": PLUGIN, "parameters": native_parameters})
-    assert next(row["value"] for row in native_parameters if row["id"] == LEAD) == start_gain
+    ramps, span = check_linear_ramp_package({"plugin": PLUGIN, "parameters": native_parameters},
+                                           changes_tempo=changes_tempo)
+    initial, final = ramps[0], ramps[-1]
+    assert next(row["value"] for row in native_parameters if row["id"] == LEAD) == initial.before
     assert target._send("render-ramp", "512 8 25") == {"status": "invalid-ramp"}
     source = SOURCE_PCM * 128
-    timeline = [start_gain / 100] * offset + span + [final_gain / 100] * (1024 - offset - len(span))
-    first = target._send("render-ramp", f"{offset} {duration} {final_gain}")
-    first_gains = timeline[:512]
-    assert first == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, first_gains, strict=True)]}
-    lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
-    assert lead["value"] == 56.25, lead
-    second = target._send("render-block")
-    second_gains = timeline[512:]
-    assert second == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, second_gains, strict=True)]}
-    lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
-    assert lead["value"] == 25, lead
+    timeline = [initial.before / 100] * initial.offset + span + [final.after / 100] * (1024 - initial.offset - len(span))
+    starts = {ramp.offset // 512 * 512: ramp for ramp in ramps}
+    for block_start in (0, 512):
+        ramp = starts.get(block_start)
+        if ramp is None:
+            reply = target._send("render-block")
+        else:
+            reply = target._send("render-ramp", f"{ramp.offset - block_start} {ramp.duration} {ramp.after}")
+        gains = timeline[block_start:block_start + 512]
+        assert reply == {"status": "rendered", "samples": [sample * gain for sample, gain in zip(source, gains, strict=True)]}
+        lead, = [row for row in target.snapshot()["parameters"] if row["id"] == LEAD]
+        assert lead["value"] == gains[-1] * 100, lead
     assert instances["copy"].render() == [sample * 0.75 for sample in SOURCE_PCM]
-    print("AUv3 OSTFP linear ramp: frames 508 to 516 matched the saved lane across 1024 PCM samples.")
+    end = final.offset + final.duration
+    print(f"AUv3 OSTFP linear ramp: {len(ramps)} segment(s), frames 508 to {end}, matched the saved lane across 1024 PCM samples.")
 
 
 def reopen_native_states(states, replacement, *, verify_typescript=False):
@@ -533,6 +563,7 @@ if __name__ == "__main__":
         ]
         check_rounded_collision(catalogs["mix"])
         check_linear_ramp_package(catalogs["mix"])
+        check_linear_ramp_package(catalogs["mix"], changes_tempo=True)
         print("AUv3 OSTFP: both device points survived reopen, and swapped live bindings were rejected.")
     else:
         check(Path(sys.argv[1]).resolve(strict=True))
