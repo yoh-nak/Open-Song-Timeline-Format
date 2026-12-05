@@ -54,7 +54,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [发现工具并提出编辑建议](tools.md) | 30 |
 | [交换更改并保存事务](exchange.md) | 30 |
 | [检查与恢复会话](sessions.md) | 13 |
-| [跟踪生成输入、候选与采用](generation.md) | 54 |
+| [跟踪生成输入、候选与采用](generation.md) | 56 |
 | [解释演奏表情与处理音频](audio.md) | 4 |
 | [检查能力与可复现性](evidence.md) | 21 |
 | [读取 Lite 并转换格式](migrate.md) | 48 |
@@ -101,6 +101,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [evaluateDraftOstfpTimeMap](score.md#evaluatedraftostfptimemap) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
 | [expandLite](migrate.md#expandlite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [expandLiteBytes](migrate.md#expandlitebytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [generateBass](generation.md#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](generation.md#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](generation.md#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [inspectCore](score.md#inspectcore) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
@@ -112,6 +113,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [inspectScorePerformancePlanRoute](sessions.md#inspectscoreperformanceplanroute) | 查看有反复和跳转的歌曲中各小节的演奏顺序。 | 根据已保存有限演奏计划中的 Visit 和区间顺序，将原谱位置与演奏顺序对应起来。 |
 | [inspectSuppliedCoreResource](score.md#inspectsuppliedcoreresource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
 | [interpretExpressionVelocity](audio.md#interpretexpressionvelocity) | 根据表情提出 MIDI 音符力度。 | 在受支持的 Expression 条件下计算力度。修改原音符需另用写入操作。 |
+| [materializeBassCandidate](generation.md#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
@@ -430,6 +432,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [correlateGenerationOffer](generation.md#correlategenerationoffer) | 检查服务提供的条件是否符合请求。 | 根据能力匹配结果选择请求接收方。 |
 | [createGenerationExchangeAiAdapter](generation.md#creategenerationexchangeaiadapter) | 通过共用的 AI 连接发送已批准的 Generation Exchange 请求。 | 创建适配器，发送固定的 Submit 并关联同一请求的状态与取消。 |
 | [DraftCandidateReportReissueError](generation.md#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
+| [generateBass](generation.md#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](generation.md#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](generation.md#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
@@ -449,6 +452,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [inspectGenerationSubmission](generation.md#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectGenerationSubmitBinding](generation.md#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectMigratedGenerationLineage](migrate.md#inspectmigratedgenerationlineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [materializeBassCandidate](generation.md#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
@@ -620,6 +624,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [extractOstfpInterchangeOriginal](archive.md#extractostfpinterchangeoriginal) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
 | [extractOstfpMigrationEvidence](migrate.md#extractostfpmigrationevidence) | 确定哪些既有证据需随迁移重新签发。 | 核对原资料、引用与素材的对应关系，提取 5.4 中记录的证据。 |
 | [extractOstfpMigrationReviewCompanions](migrate.md#extractostfpmigrationreviewcompanions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
+| [generateBass](generation.md#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](generation.md#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](generation.md#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationSubmissionLedger](generation.md#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
@@ -691,6 +696,7 @@ console.log(notes.map(n => n.id)); // ["second-out-note", "pickup", "hit"]
 | [makeFullProjectInventory](exchange.md#makefullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
 | [makeMusicalSnapshotInventory](exchange.md#makemusicalsnapshotinventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
 | [matchesMigrationHistoryMember](migrate.md#matchesmigrationhistorymember) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [materializeBassCandidate](generation.md#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](generation.md#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |

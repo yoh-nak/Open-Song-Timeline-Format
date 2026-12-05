@@ -21,6 +21,13 @@
 | [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
 | [BaselineGenerationContext](#baselinegenerationcontext) | 5.4の生成サービスに、今回の入力曲を明示したい | 指定した楽曲スナップショットに結び付くContext文書を作成できる。 |
 | [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | 作成した5.4生成Contextをプロジェクトと一緒に渡したい | 指定Contextを含むパッケージを得て、他のアプリで読み直せる。 |
+| [BassCandidate](#basscandidate) | 曲に入れる前にベースの位置と音高を確認したい | クリップ内Tickの位置・長さとMIDI音高を確認できる。 |
+| [BassCoreOutput](#basscoreoutput) | ベースを反映したCoreと原本を検査したい | 原本、変更後のCore、検査結果、照合済み候補を得る。 |
+| [BassGeneratedNote](#bassgeneratednote) | 曲に入れる前にベースの位置と音高を確認したい | クリップ内Tickの位置・長さとMIDI音高を確認できる。 |
+| [BassGenerationContext](#bassgenerationcontext) | 外部Providerに選べるベース音を渡したい | 元スコアの識別と、ルート・第5音の音高、小節、クリップ位置、PPQを得る。 |
+| [BassGenerationRequest](#bassgenerationrequest) | ベースを入れる位置とルート音を指定したい | 既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。 |
+| [BassProvider](#bassprovider) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
+| [BassProviderResult](#bassproviderresult) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
 | [CandidateGenerationInput](#candidategenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
 | [CandidateRenderDependency](#candidaterenderdependency) | 生成したレンダーの採用前に、どの素材や文書に依存するか調べたい | 候補が参照する依存資料を列挙し、検証時に渡す対象を決められる。 |
 | [commit_generation_provider_candidate](#commit_generation_provider_candidate) | サービスから返す生成候補をジョブに記録したい | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
@@ -40,6 +47,7 @@
 | [DraftGenerationCandidate](#draftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 生成依頼の結果としてどの候補が返ったか記録したい | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | ある曲への生成依頼を作り、受信側で元の曲を照合したい | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [generate_bass](#generate_bass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generate_harmony](#generate_harmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generate_melody](#generate_melody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
@@ -87,6 +95,7 @@
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | 生成ジョブの状態照会や中止要求に対応したい | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [inspect_generation_submission](#inspect_generation_submission) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 送信済みの生成依頼が何を参照しているか確認したい | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [materialize_bass_candidate](#materialize_bass_candidate) | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -400,6 +409,164 @@ BaselineGenerationContextAttachment
 **この型を使う操作 / Used by** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## BassCandidate
+
+**使う場面 / When to use**　曲に入れる前にベースの位置と音高を確認したい。
+
+**得られるもの / Outcome**　クリップ内Tickの位置・長さとMIDI音高を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassCandidate
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `request_id: str` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: tuple[BassGeneratedNote, ...]` | — |
+
+**この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+
+## BassCoreOutput
+
+**使う場面 / When to use**　ベースを反映したCoreと原本を検査したい。
+
+**得られるもの / Outcome**　原本、変更後のCore、検査結果、照合済み候補を得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassCoreOutput
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: BassCandidate` | — |
+
+**この型を使う操作 / Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+
+## BassGeneratedNote
+
+**使う場面 / When to use**　曲に入れる前にベースの位置と音高を確認したい。
+
+**得られるもの / Outcome**　クリップ内Tickの位置・長さとMIDI音高を確認できる。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+A Note with a Clip-local start and duration in ticks.
+
+~~~python
+BassGeneratedNote
+~~~
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+
+## BassGenerationContext
+
+**使う場面 / When to use**　外部Providerに選べるベース音を渡したい。
+
+**得られるもの / Outcome**　元スコアの識別と、ルート・第5音の音高、小節、クリップ位置、PPQを得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassGenerationContext
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `bass_pitches: tuple[int, int]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+
+## BassGenerationRequest
+
+**使う場面 / When to use**　ベースを入れる位置とルート音を指定したい。
+
+**得られるもの / Outcome**　既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassGenerationRequest
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+
+## BassProvider
+
+**使う場面 / When to use**　3つのベース音を外部の生成器で選びたい。
+
+**得られるもの / Outcome**　生成器を識別し、各枠のルートか第5音を表すインデックスを返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassProvider = Callable[[BassGenerationContext], BassProviderResult]
+~~~
+
+**この型を使う操作 / Used by** [generate_bass](generation.md#generate_bass)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+
+## BassProviderResult
+
+**使う場面 / When to use**　3つのベース音を外部の生成器で選びたい。
+
+**得られるもの / Outcome**　生成器を識別し、各枠のルートか第5音を表すインデックスを返す。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+~~~python
+BassProviderResult
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
 
 ## CandidateGenerationInput
 
@@ -835,6 +1002,26 @@ DraftGenerationRequestVerification
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_bass
+
+**使う場面 / When to use**　選んだクリップに1小節のベースを提案したい。
+
+**得られるもの / Outcome**　指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Propose a half-note root and two quarter Notes in one existing melodic Clip.
+
+~~~python
+generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
+~~~
+
+**呼び出し方 / Call** `generate_bass(source, request, max_byte_length, provider)`
+
+**戻り値 / Returns** `BassCandidate`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L8)
+
 ## generate_harmony
 
 **使う場面 / When to use**　空いている4小節にオフラインでコード進行を提案したい。
@@ -873,7 +1060,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **戻り値 / Returns** `MelodyCandidate`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -1937,6 +2124,26 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
+## materialize_bass_candidate
+
+**使う場面 / When to use**　ベースの候補を照合して別のCoreを作りたい。
+
+**得られるもの / Outcome**　元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。
+
+**仕様分野 / Area**　[Generation](../../../docs/OVERVIEW.md#generation) · [Core](../../../docs/OVERVIEW.md#core)
+
+Verify the candidate and return a separate Core with the selected Clip's Notes inserted.
+
+~~~python
+materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate, max_byte_length: int) -> BassCoreOutput
+~~~
+
+**呼び出し方 / Call** `materialize_bass_candidate(source, request, candidate, max_byte_length)`
+
+**戻り値 / Returns** `BassCoreOutput`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-bass.py#L9)
+
 ## materialize_harmony_candidate
 
 **使う場面 / When to use**　コード候補を元のスコアと照合し、確認用のCoreを作りたい。
@@ -1975,7 +2182,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **戻り値 / Returns** `MelodyCoreOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し / Example](../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 

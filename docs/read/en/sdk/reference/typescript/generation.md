@@ -21,6 +21,12 @@ Track generation inputs, candidates and adoption
 | [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [authorDraftGenerationRequest](#authordraftgenerationrequest) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [BassCandidate](#basscandidate) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGeneratedNote](#bassgeneratednote) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGenerationContext](#bassgenerationcontext) | Supply authorized bass pitches to an external provider | Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ. |
+| [BassGenerationRequest](#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
+| [BassProvider](#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [BassProviderResult](#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
 | [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | Commit progress or termination on a generation service. | Get the committed state update for later queries. |
 | [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | Record a request accepted by a generation service. | Get the committed intake result for subsequent job queries. |
@@ -33,6 +39,7 @@ Track generation inputs, candidates and adoption
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Find why a replacement candidate's report cannot be reissued. | Distinguish the errors that blocked reissue in the caller. |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationInput](#draftgenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
+| [generateBass](#generatebass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generateHarmony](#generateharmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generateMelody](#generatemelody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | Show a generation failure or candidate issue to the user. | Read diagnostics attached to a notification or candidate and display them with the corresponding job or candidate. |
@@ -60,6 +67,7 @@ Track generation inputs, candidates and adoption
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [materializeBassCandidate](#materializebasscandidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materializeMelodyCandidate](#materializemelodycandidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -286,6 +294,139 @@ authorDraftGenerationRequest(source: Uint8Array, limits: OstfpLimits, context: U
 **Returns** `Promise<Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>>`
 
 [Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L54) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/draft-adoption.mjs#L40)
+
+## BassCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#basscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#basscandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#basscandidate)
+
+**When to use**　Preview bass timing and pitch before applying the candidate.
+
+**What you get**　Read Clip-local onset and duration in ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+BassCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `requestId: string` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: readonly BassGeneratedNote[]` | — |
+
+**Used by** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+
+## BassGeneratedNote
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#bassgeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgeneratednote)
+
+**When to use**　Preview bass timing and pitch before applying the candidate.
+
+**What you get**　Read Clip-local onset and duration in ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+A Note with a Clip-local start and duration in ticks.
+
+~~~typescript
+type BassGeneratedNote = MelodyGeneratedNote
+~~~
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L8)
+
+## BassGenerationContext
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#bassgenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgenerationcontext)
+
+**When to use**　Supply authorized bass pitches to an external provider.
+
+**What you get**　Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+BassGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `bassPitches: readonly [number, number]` | Root and written fifth in the requested root's register. |
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
+
+## BassGenerationRequest
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#bassgenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgenerationrequest)
+
+**When to use**　Specify the insertion point and root pitch for bass.
+
+**What you get**　Supply the existing Track, empty Clip, bar start and MIDI root.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+type BassGenerationRequest = MelodyGenerationRequest
+~~~
+
+**Used by** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L7)
+
+## BassProvider
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#bassprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassprovider)
+
+**When to use**　Choose the three bass notes with an external generator.
+
+**What you get**　Identify the generator and return the root or fifth index for each slot.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+type BassProvider = (context: BassGenerationContext) => BassProviderResult | Promise<BassProviderResult>
+~~~
+
+**Used by** [generateBass](generation.md#generatebass)
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+
+## BassProviderResult
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#bassproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassproviderresult)
+
+**When to use**　Choose the three bass notes with an external generator.
+
+**What you get**　Identify the generator and return the root or fifth index for each slot.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~typescript
+BassProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | One index into bassPitches for each of the three fixed note slots. |
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
 
 ## commitGenerationProviderCandidate
 
@@ -561,6 +702,28 @@ DraftGenerationInput
 **Used by** [authorDraftGenerationRequest](generation.md#authordraftgenerationrequest) · [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest)
 
 [Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L11)
+
+## generateBass
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#generatebass) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatebass) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatebass)
+
+**When to use**　Propose one bar of bass in the selected Clip.
+
+**What you get**　Get one half note and two quarter notes from the requested root and the written fifth.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose a half-note root and two quarter Notes in one existing melodic Clip.
+
+~~~typescript
+generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
+~~~
+
+**Call** `await generateBass(source, request, maxByteLength, provider)`
+
+**Returns** `Promise<BassCandidate>`
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.mjs#L7)
 
 ## generateHarmony
 
@@ -1202,6 +1365,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **Returns** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeBassCandidate
+
+[JA](../../../../ja/sdk/reference/typescript/generation.md#materializebasscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializebasscandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializebasscandidate)
+
+**When to use**　Verify the bass candidate and create a separate Core.
+
+**What you get**　Check the original Score and selection and receive Core with Notes added only in the target Clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Verify the candidate and return a separate Core with the selected Clip's Notes inserted.
+
+~~~typescript
+materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, candidate: BassCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>
+~~~
+
+**Call** `await materializeBassCandidate(source, request, candidate, maxByteLength)`
+
+**Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
+
+[Declaration](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 

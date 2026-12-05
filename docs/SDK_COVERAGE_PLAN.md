@@ -52,7 +52,7 @@ The `offline-melody` offer covers one empty existing melodic Clip over a fixed 4
 
 Both SDKs can materialize the same candidate in an existing OSTFP 2.0 with routing-only Production. Windows verified both artifact checks, exact cross-SDK archive bytes, scoped routing and attachment preservation, and rejection when Audio Model requires review. [Existing project example](../examples/sdk/melody-routing.ostfp)
 
-The initial Bass Generator is a design with a verified Core example. Both SDKs can read the authored three-note bass pattern at 480 PPQ. Generation and candidate materialization still need implementation. [Bass proposal and tick mapping](MUSIC_GENERATION_ENGINE.md#first-bass-generator)
+The `offline-bass` offer generates and materializes three Notes in one empty melodic Clip of standalone Core 6.0. Both SDKs verify the written root and fifth and share the 480 PPQ output fixture. A caller-supplied provider can choose from those pitches across the same three slots. [Bass API and runnable examples](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
 
 The independently installable C++ Portable DSP library also provides a linked compressor for Float32 buffers. It keeps the detector envelope across blocks and publishes the output only after a complete block succeeds. [C++ Portable DSP](../sdk/portable-dsp/README.md#stereo-compression)
 

@@ -1,4 +1,9 @@
 {
+  "A Note with a Clip-local start and duration in ticks.": "開始位置と長さをクリップ内のTickで表すノートです。",
+  "One index into bassPitches for each of the three fixed note slots.": "3つの固定ノート枠それぞれに bassPitches のインデックスを1つ指定します。",
+  "Propose a half-note root and two quarter Notes in one existing melodic Clip.": "既存のメロディー用クリップにルートの二分音符と四分音符2つを提案します。",
+  "Root and written fifth in the requested root's register.": "指定したルート音の音域でのルートと、コードに記録された第5音です。",
+  "Verify the candidate and return a separate Core with the selected Clip's Notes inserted.": "候補を照合し、指定クリップにノートを追加した別のCoreを返します。",
   "After explicit confirmation, replace the reviewed revision with a verified saved artifact. Manager only.": "明示的な確認後、確認した改訂を検証済みの保存物に置き換えます。管理側専用です。",
   "After explicit confirmation, replace the reviewed working revision with a verified saved artifact. Manager only.": "明示的な確認後、確認した作業中の改訂を検証済みの保存物に置き換えます。管理側専用です。",
   "Check a freeze draft's embedded render and expected frame count without playing or rewriting the project.": "プロジェクトを再生・書き換えせず、フリーズ草案内のレンダーと期待フレーム数を照合します。",

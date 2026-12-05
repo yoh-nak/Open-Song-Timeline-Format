@@ -26,6 +26,13 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | Comprueba que el Context de generación guardado sigue correspondiendo a la canción. | Consulta el resultado de la comprobación del Context activo y la ubicación de los problemas. |
 | [BaselineGenerationContext](#baselinegenerationcontext) | Identifica la canción de entrada para un servicio de generación 5.4. | Crea un Context vinculado a la instantánea de canción indicada. |
 | [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | Entrega el Context de generación 5.4 junto con el proyecto. | Obtén un paquete con el Context indicado que otra aplicación pueda volver a leer. |
+| [BassCandidate](#basscandidate) | Previsualizar la posición y altura del bajo antes de aplicar el candidato | Consulta el inicio y la duración en ticks del clip y la altura MIDI. |
+| [BassCoreOutput](#basscoreoutput) | Inspeccionar el Core con bajo y la entrada original | Obtén el original, el Core actualizado, la inspección y el candidato verificado. |
+| [BassGeneratedNote](#bassgeneratednote) | Previsualizar la posición y altura del bajo antes de aplicar el candidato | Consulta el inicio y la duración en ticks del clip y la altura MIDI. |
+| [BassGenerationContext](#bassgenerationcontext) | Proporcionar al proveedor externo las alturas de bajo permitidas | Obtén la identidad del Score original, la fundamental y quinta, el compás, la posición del clip y PPQ. |
+| [BassGenerationRequest](#bassgenerationrequest) | Especificar la posición y la fundamental del bajo | Indica la pista existente, el clip vacío, el inicio del compás y la fundamental MIDI. |
+| [BassProvider](#bassprovider) | Elegir las tres notas de bajo con un generador externo | Identifica el generador y devuelve el índice de fundamental o quinta en cada posición. |
+| [BassProviderResult](#bassproviderresult) | Elegir las tres notas de bajo con un generador externo | Identifica el generador y devuelve el índice de fundamental o quinta en cada posición. |
 | [CandidateGenerationInput](#candidategenerationinput) | Comprueba los documentos de entrada y la canción antes de enviar un trabajo de generación. | Examina el Context de la versión indicada o el vínculo de entrada para identificar la canción referenciada. |
 | [CandidateRenderDependency](#candidaterenderdependency) | Comprueba de qué recursos y documentos depende un render candidato. | Enumera las dependencias referenciadas para elegir qué aportar a la verificación. |
 | [commit_generation_provider_candidate](#commit_generation_provider_candidate) | Registra el candidato en el trabajo antes de devolverlo desde el servicio. | Obtén el resultado confirmado y entrega el candidato vinculado a su solicitud. |
@@ -45,6 +52,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [DraftGenerationCandidate](#draftgenerationcandidate) | Comparte un arreglo generado por IA como candidato para compararlo o adoptarlo. | Crea o examina el documento candidato y sus materiales asociados. El programa que llama aporta las notas o el audio generados. |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Registra qué candidato devolvió una solicitud de generación. | Crea un Outcome o verifícalo con la solicitud y los materiales candidatos aportados. |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Solicita generación para una canción y verifica su origen al recibirla. | Crea una Request o comprueba su correspondencia con el Context y el ZIP aportados. |
+| [generate_bass](#generate_bass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generate_harmony](#generate_harmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generate_melody](#generate_melody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
 | [GenerationCancellationReply](#generationcancellationreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
@@ -92,6 +100,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [inspect_generation_submission](#inspect_generation_submission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [materialize_bass_candidate](#materialize_bass_candidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materialize_melody_candidate](#materialize_melody_candidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [MelodyCandidate](#melodycandidate) | Quiero ver el tiempo y la altura de la melodía antes de aplicarla | Revisa notas propuestas con ticks locales del clip y alturas MIDI. |
@@ -431,6 +440,178 @@ BaselineGenerationContextAttachment
 **Usado por** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## BassCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#basscandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#basscandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#basscandidate)
+
+**Cuándo usarla**　Previsualizar la posición y altura del bajo antes de aplicar el candidato.
+
+**Qué se obtiene**　Consulta el inicio y la duración en ticks del clip y la altura MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassCandidate
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `request_id: str` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: tuple[BassGeneratedNote, ...]` | — |
+
+**Usado por** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+
+## BassCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#basscoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#basscoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#basscoreoutput)
+
+**Cuándo usarla**　Inspeccionar el Core con bajo y la entrada original.
+
+**Qué se obtiene**　Obtén el original, el Core actualizado, la inspección y el candidato verificado.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassCoreOutput
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: BassCandidate` | — |
+
+**Usado por** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+
+## BassGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgeneratednote)
+
+**Cuándo usarla**　Previsualizar la posición y altura del bajo antes de aplicar el candidato.
+
+**Qué se obtiene**　Consulta el inicio y la duración en ticks del clip y la altura MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Una nota con inicio y duración en ticks relativos al clip.
+
+~~~python
+BassGeneratedNote
+~~~
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+
+## BassGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgenerationcontext)
+
+**Cuándo usarla**　Proporcionar al proveedor externo las alturas de bajo permitidas.
+
+**Qué se obtiene**　Obtén la identidad del Score original, la fundamental y quinta, el compás, la posición del clip y PPQ.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassGenerationContext
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `bass_pitches: tuple[int, int]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+
+## BassGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgenerationrequest)
+
+**Cuándo usarla**　Especificar la posición y la fundamental del bajo.
+
+**Qué se obtiene**　Indica la pista existente, el clip vacío, el inicio del compás y la fundamental MIDI.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassGenerationRequest
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Usado por** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+
+## BassProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#bassprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassprovider)
+
+**Cuándo usarla**　Elegir las tres notas de bajo con un generador externo.
+
+**Qué se obtiene**　Identifica el generador y devuelve el índice de fundamental o quinta en cada posición.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassProvider = Callable[[BassGenerationContext], BassProviderResult]
+~~~
+
+**Usado por** [generate_bass](generation.md#generate_bass)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+
+## BassProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#bassproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassproviderresult)
+
+**Cuándo usarla**　Elegir las tres notas de bajo con un generador externo.
+
+**Qué se obtiene**　Identifica el generador y devuelve el índice de fundamental o quinta en cada posición.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+~~~python
+BassProviderResult
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
 
 ## CandidateGenerationInput
 
@@ -904,6 +1085,28 @@ DraftGenerationRequestVerification
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_bass
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_bass) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_bass) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_bass)
+
+**Cuándo usarla**　Proponer un compás de bajo en el clip seleccionado.
+
+**Qué se obtiene**　Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone una blanca en la fundamental y dos negras en un clip melódico existente.
+
+~~~python
+generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
+~~~
+
+**Llamada** `generate_bass(source, request, max_byte_length, provider)`
+
+**Devuelve** `BassCandidate`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.py#L8)
+
 ## generate_harmony
 
 [EN](../../../../en/sdk/reference/python/generation.md#generate_harmony) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_harmony) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_harmony)
@@ -946,7 +1149,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Devuelve** `MelodyCandidate`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L17)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2100,6 +2303,28 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
+## materialize_bass_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_bass_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_bass_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_bass_candidate)
+
+**Cuándo usarla**　Verificar el candidato de bajo y crear un Core separado.
+
+**Qué se obtiene**　Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica el candidato y devuelve un Core separado con las notas insertadas en el clip seleccionado.
+
+~~~python
+materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate, max_byte_length: int) -> BassCoreOutput
+~~~
+
+**Llamada** `materialize_bass_candidate(source, request, candidate, max_byte_length)`
+
+**Devuelve** `BassCoreOutput`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.py#L9)
+
 ## materialize_harmony_candidate
 
 [EN](../../../../en/sdk/reference/python/generation.md#materialize_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_harmony_candidate)
@@ -2142,7 +2367,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Devuelve** `MelodyCoreOutput`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 

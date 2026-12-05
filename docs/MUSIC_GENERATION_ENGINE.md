@@ -108,6 +108,8 @@ The first pattern uses a half-note root, a quarter-note fifth from the written t
 
 The same scoped Core checks used by Melody can verify the proposed range, original identity, note IDs and collisions. A caller-supplied provider will choose from the authorized triad root and fifth in the same three slots. New timing patterns and package adoption are later work. The authored witness reopened in both SDKs with the lead Track preserved, and the Core Validator passed the input and the witness. Implementation cost is medium across the two SDKs and the shared vectors. [Bass Core input](../examples/sdk/bass-clip.ostf)
 
+TypeScript/JavaScript and Python now generate and materialize this pattern in standalone Core. The built-in pattern produces byte-identical output. The tests also cover a caller-supplied Provider.
+
 ## Roadmap and tests
 
 1. **A–D.** Inventory and propose module, wire and API boundaries. Verify Harmony selectors and preservation against actual package fixtures before advertising support. Small to medium.

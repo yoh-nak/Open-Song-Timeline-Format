@@ -55,7 +55,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [发现工具并提出编辑建议](tools.md) | 41 |
 | [交换更改并保存事务](exchange.md) | 54 |
 | [检查与恢复会话](sessions.md) | 15 |
-| [跟踪生成输入、候选与采用](generation.md) | 104 |
+| [跟踪生成输入、候选与采用](generation.md) | 113 |
 | [解释演奏表情与处理音频](audio.md) | 5 |
 | [检查能力与可复现性](evidence.md) | 22 |
 | [读取 Lite 并转换格式](migrate.md) | 93 |
@@ -101,6 +101,13 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 |---|---|---|
 | [add_core_subtitle](score.md#add_core_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
 | [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | 为尚未设置副标题的乐谱添加副标题。 | 得到添加了副标题的乐谱或项目字节。 |
+| [BassCandidate](generation.md#basscandidate) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassCoreOutput](generation.md#basscoreoutput) | 检查已加入贝斯的 Core 及原始输入 | 获取原始输入、更新后的 Core、检查结果和已核对候选。 |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | 向外部 Provider 提供允许的贝斯音高 | 读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。 |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
+| [BassProvider](generation.md#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [BassProviderResult](generation.md#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [collapse_to_lite](migrate.md#collapse_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | 把常规乐谱转成较小的 Lite 文件来分享。 | 仅对可重新展开还原逻辑内容的乐谱取得 Lite。按 Core 值或文件字节选择对应接口。 |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
@@ -135,6 +142,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | 将草案乐谱或项目中的位置换算到另一时间坐标。 | 计算保存的时间映射并取得对应坐标；按独立乐谱或项目包选择入口。 |
 | [expand_lite](migrate.md#expand_lite) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
+| [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [HarmonyCandidate](generation.md#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
@@ -155,6 +163,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [LiteCoreConversion](migrate.md#litecoreconversion) | 把 Lite 歌曲作为 Core 文件交给其他 DAW。 | 识别原始 Lite 与转换结果，并保存 Core 的输出字节。 |
 | [LiteExpansion](migrate.md#liteexpansion) | 在读取 Core 的应用中使用精简和弦谱或旋律。 | 得到将小节与和弦展开为 tick 区间的 Core 乐谱。字节输入接口还保留原始 Lite 数据。 |
 | [LiteOmittedSongField](migrate.md#liteomittedsongfield) | 以 Lite 交换时允许省略部分歌曲信息。 | 可显式允许投影时省略特定 Song 字段。需完整往返时选择严格转换。 |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
@@ -665,6 +674,13 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [BaselineGenerationContext](generation.md#baselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
 | [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [BassCandidate](generation.md#basscandidate) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassCoreOutput](generation.md#basscoreoutput) | 检查已加入贝斯的 Core 及原始输入 | 获取原始输入、更新后的 Core、检查结果和已核对候选。 |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | 向外部 Provider 提供允许的贝斯音高 | 读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。 |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
+| [BassProvider](generation.md#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [BassProviderResult](generation.md#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [CandidateGenerationInput](generation.md#candidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
 | [CandidateRenderDependency](generation.md#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
 | [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
@@ -684,6 +700,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
@@ -735,6 +752,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [inspect_generation_submission](generation.md#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | 追溯当前生成 Context 源自哪个请求和候选。 | 将选中的历史候选与新 Context 的依据关联起来。 |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |
@@ -910,6 +928,13 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
 | [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | 让另一位参与者复核面向 5.4 宿主的会话。 | 以 0.7 版重新生成状态历史。验证投影时需另行提供参与者列表。 |
 | [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | 向第三方说明 5.4 投影资料的来源。 | 重现投影后，创建记录其与原始字节对应关系的外部报告。 |
+| [BassCandidate](generation.md#basscandidate) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassCoreOutput](generation.md#basscoreoutput) | 检查已加入贝斯的 Core 及原始输入 | 获取原始输入、更新后的 Core、检查结果和已核对候选。 |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | 向外部 Provider 提供允许的贝斯音高 | 读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。 |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
+| [BassProvider](generation.md#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [BassProviderResult](generation.md#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | 核对收到的清单与本地文件。 | 检查清单与指定资料的对应，确定已核实的范围。 |
 | [ByteSequence](bytes.md#bytesequence) | 检查或编辑文档时保留原始字节。 | 在指定上限内保留原始字节，以后可按区间读取。 |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
@@ -1033,6 +1058,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | 保留迁移后需要人工复核的附属资料。 | 在重新绑定引用前，按原始字节提取相应的 5.4 成员。 |
 | [FragmentSelector](exchange.md#fragmentselector) | 仅返回对方请求的那部分乐谱。 | 识别请求目标和选择片段的条件。 |
 | [FullProjectInventory](exchange.md#fullprojectinventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
+| [generate_bass](generation.md#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](generation.md#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](generation.md#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
@@ -1146,6 +1172,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [make_full_project_inventory](exchange.md#make_full_project_inventory) | 传输前列出交付整个项目所需的文件。 | 创建全包清单，与接收端已持有的内容比对。 |
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | 共享供生成或协作使用的音乐快照组成。 | 为目标范围准备传输清单，区分音乐快照与整个项目。 |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | 核对提取的历史文件是否就是记录的原件。 | 比较声明标识与实际字节，判断是否一致。 |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | 我想把和弦候选应用到现有 OSTFP 的副本 | 核对 OSTFP 和 Core 的身份，并返回更新了制作文档引用和清单哈希的字节。 |

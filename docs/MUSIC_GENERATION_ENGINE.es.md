@@ -102,6 +102,8 @@ El primer patrón usa una blanca en la fundamental, una negra en la quinta de la
 
 Se pueden reutilizar las comprobaciones de identidad, ámbito, identificadores y solapes de Melody. Un proveedor externo podrá elegir fundamental o quinta en los mismos tres espacios. Otros patrones y la incorporación al paquete quedan para más adelante. Ambos SDK leyeron el ejemplo preparado a mano y conservaron la pista principal. El validador de Core aceptó la entrada y el ejemplo. El coste es medio entre ambos SDK y las pruebas compartidas. [Entrada Core de bajo](../examples/sdk/bass-clip.ostf)
 
+TypeScript/JavaScript y Python ya generan y aplican este patrón en un Core independiente. Ambas versiones coinciden byte por byte en la salida, y las pruebas cubren el proveedor integrado y uno externo.
+
 ## Propuesta para la vista general
 
 Bajo Generation, mostrar el motor local y el proveedor externo como entradas al mismo flujo de candidatos. Los acordes adoptados se guardan en Core. Analysis añade observaciones opcionales y Portable DSP actúa durante la preescucha o el renderizado. Etiquetar el motor local como propuesta hasta verificar su ejecución.

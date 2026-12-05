@@ -90,7 +90,7 @@ author_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, ma
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2724)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L27) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2739)
 
 ## BaselinePreparedSession
 
@@ -138,7 +138,7 @@ commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits
 
 **Call** `commit_baseline_session_state_event(storage, namespace, max_bytes, event, limits, max_document_bytes, authenticated_participant_id)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2617)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L75) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2632)
 
 ## DraftSessionSnapshotVerification
 
@@ -202,6 +202,7 @@ ExternalOstfSession
 | `export_snapshot(self) -> tuple[int, ByteSequence]` | Return the complete current revision for explicit export. Manager only. |
 | `save(self) -> int` | Save through the bound, atomic compare-and-replace adapter. Manager only. |
 | `reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | Load a verified saved artifact into a clean session at the expected revision. Manager only. |
+| `discard_and_reload_saved(self, expected_revision: int, artifact: ByteSequence) -> int` | After explicit confirmation, replace the reviewed revision with a verified saved artifact. Manager only. |
 | `close(self) -> None` | Stop the manager and revoke all subscriptions. |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_external_session.py#L13) · [Operation contract](../../API_REFERENCE.md#share-an-external-ostf-session)
@@ -222,7 +223,7 @@ initialize_baseline_session_history(storage, namespace, max_bytes, score, snapsh
 
 **Call** `initialize_baseline_session_history(storage, namespace, max_bytes, score, snapshot, limits, max_document_bytes, authenticated_participant_id)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2615)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2630)
 
 ## inspect_baseline_session_state_event
 
@@ -244,7 +245,7 @@ inspect_baseline_session_state_event(baseline_score: bytes | bytearray, snapshot
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2804)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L452) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2819)
 
 ## inspect_score_performance_plan_route
 
@@ -288,7 +289,7 @@ project_draft_session_lifecycle_to_baseline(source: bytes | bytearray, limits: O
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2792)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L687) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2807)
 
 ## read_baseline_session_history
 
@@ -306,7 +307,7 @@ read_baseline_session_history(storage, namespace, max_bytes, limits, max_documen
 
 **Call** `read_baseline_session_history(storage, namespace, max_bytes, limits, max_document_bytes, authenticated_participant_id)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2625)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_baseline_session_storage.py#L62) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2640)
 
 ## verify_baseline_session_state_history
 
@@ -350,7 +351,7 @@ verify_draft_session_lifecycle(source: bytes | bytearray, limits: OstfpLimits, s
 
 **Returns** `dict[str, object]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2758)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L350) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2773)
 
 ## verify_draft_session_snapshot
 
@@ -370,4 +371,4 @@ verify_draft_session_snapshot(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **Returns** `DraftSessionSnapshotVerification`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2747)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_session.py#L260) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L2762)

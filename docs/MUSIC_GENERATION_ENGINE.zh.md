@@ -102,6 +102,8 @@ SDK 可以在带混音路由和附件的现有 OSTFP 中应用候选。编辑前
 
 可复用 Melody 的检查来核对原始标识、范围、音符 ID 和重叠。外部 Provider 可以在相同三个位置选择根音或五度音。其他节奏和应用到 OSTFP 留待后续。两个 SDK 均能重读手工制作的例子并保留主旋律轨道，Core Validator 接受了输入和例子。两个 SDK 与共享测试的开发成本为中等。 [贝斯 Core 输入](../examples/sdk/bass-clip.ostf)
 
+TypeScript／JavaScript 与 Python 现可在独立 Core 中生成并应用此模式。两种 SDK 的输出逐字节一致，测试覆盖内置 Provider 和调用方提供的 Provider。
+
 ## 概览展示建议
 
 在 Generation 中把离线引擎和外部 AI 指向同一候选流程。采纳的和弦写入 Core，Analysis 提供可选观察，Portable DSP 在预览与渲染中处理音频。SDK 的能力通过实际验证后再标为可用。

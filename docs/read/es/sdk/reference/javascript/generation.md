@@ -32,6 +32,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [correlateGenerationOffer](#correlategenerationoffer) | Coteja las condiciones ofrecidas por un servicio con una solicitud. | Usa el resultado de la comparación de capacidades para elegir el destino. |
 | [createGenerationExchangeAiAdapter](#creategenerationexchangeaiadapter) | Enviar una solicitud de Generation Exchange aprobada mediante una conexión de IA compartida. | Crear un adaptador que envíe un Submit fijo y compruebe el estado y la cancelación de la misma solicitud. |
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | Averigua por qué no se puede reemitir el informe del candidato de sustitución. | Distingue en el cliente los errores que impidieron la reemisión. |
+| [generateBass](#generatebass) | Proponer un compás de bajo en el clip seleccionado | Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita. |
 | [generateHarmony](#generateharmony) | Proponer una progresión sin conexión para cuatro compases vacíos | Obtén cuatro acordes en una tonalidad mayor explícita. Un proveedor externo usa la misma representación Core. |
 | [generateMelody](#generatemelody) | Quiero proponer un compás de melodía en un clip vacío existente | Recibe cuatro negras a partir del acorde y registro elegidos. |
 | [GenerationSubmissionLedger](#generationsubmissionledger) | Gestiona una solicitud de generación reenviada. | Usa el historial de recepción y la decisión registrada para relacionar el envío con uno anterior. |
@@ -50,6 +51,7 @@ Seguir las entradas, propuestas y adopciones de una generación
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | Responde a una consulta de estado o cancelación de un trabajo de generación. | El servicio emite una respuesta. El cliente puede consultar el estado comunicado o la decisión sobre la cancelación. |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | Comprueba qué materiales referencia una solicitud de generación enviada. | Rastrea las identidades del envío y de la solicitud para detectar confusiones entre solicitudes. |
+| [materializeBassCandidate](#materializebasscandidate) | Verificar el candidato de bajo y crear un Core separado | Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo. |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | Comprobar el candidato frente al Core original y preparar un Core para revisar | Comprueba el alcance, el candidato y los bytes para obtener un Core con solo la lista de acordes ampliada. |
 | [materializeMelodyCandidate](#materializemelodycandidate) | Quiero verificar una melodía y preparar un Core para revisión | Verifica la fuente, el ámbito y el candidato, y devuelve un Core con notas añadidas solo al clip seleccionado. |
 | [projectOstfpMusicalSnapshot](#projectostfpmusicalsnapshot) | Envía a una IA el estado musical de la producción actual. | Obtén una instantánea basada en la partitura, la expresión activa y el DSP. Para transferir todo el proyecto, usa el inventario completo. |
@@ -459,6 +461,26 @@ DraftCandidateReportReissueError
 
 [Declaración](../../../../../../sdk/typescript/src/native-generation.ts#L507) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出)
 
+## generateBass
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#generatebass) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generatebass) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generatebass)
+
+**Cuándo usarla**　Proponer un compás de bajo en el clip seleccionado.
+
+**Qué se obtiene**　Recibe una blanca y dos negras a partir de la fundamental indicada y la quinta escrita.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Propone una blanca en la fundamental y dos negras en un clip melódico existente.
+
+~~~js
+await generateBass(source, request, maxByteLength, provider)
+~~~
+
+**Devuelve** `Promise<BassCandidate>`
+
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L7)
+
 ## generateHarmony
 
 [EN](../../../../en/sdk/reference/javascript/generation.md#generateharmony) · [JA](../../../../ja/sdk/reference/javascript/generation.md#generateharmony) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#generateharmony)
@@ -830,6 +852,26 @@ await inspectGenerationSubmitBinding(message, maxMessageBytes, maxRequestBytes, 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [Declaración](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [Contrato de la operación](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Ejemplo de uso](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeBassCandidate
+
+[EN](../../../../en/sdk/reference/javascript/generation.md#materializebasscandidate) · [JA](../../../../ja/sdk/reference/javascript/generation.md#materializebasscandidate) · [ZH](../../../../zh/sdk/reference/javascript/generation.md#materializebasscandidate)
+
+**Cuándo usarla**　Verificar el candidato de bajo y crear un Core separado.
+
+**Qué se obtiene**　Verifica el Score original y la selección y devuelve un Core con notas añadidas solo en el clip objetivo.
+
+**Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
+
+Verifica el candidato y devuelve un Core separado con las notas insertadas en el clip seleccionado.
+
+~~~js
+await materializeBassCandidate(source, request, candidate, maxByteLength)
+~~~
+
+**Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
+
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 

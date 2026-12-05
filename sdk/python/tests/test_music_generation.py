@@ -8,9 +8,9 @@ import unittest
 installed = os.environ.get("OSTF_TEST_INSTALLED_PYTHON")
 sys.path.insert(0, str(Path(installed).resolve() if installed else Path(__file__).resolve().parents[1] / "src"))
 
-from ostf_sdk import (ArtifactIdentity, HarmonyGenerationRequest, HarmonyProviderResult, MelodyGenerationRequest,
+from ostf_sdk import (ArtifactIdentity, BassGenerationRequest, BassProviderResult, HarmonyGenerationRequest, HarmonyProviderResult, MelodyGenerationRequest,
                       MelodyProviderResult, OstfpLimits, SdkError, describe_capabilities, generate_harmony,
-                      generate_melody, inspect_implementation_profile, materialize_harmony_candidate,
+                      generate_bass, generate_melody, inspect_implementation_profile, materialize_bass_candidate, materialize_harmony_candidate,
                       materialize_melody_candidate, materialize_ostfp_harmony_candidate,
                       materialize_ostfp_melody_candidate, open_project,
                       package_score, read_core_note_window)
@@ -22,6 +22,68 @@ SOURCE = (ROOT / FIXTURE["score"]).read_bytes()
 CAP = 65536
 MELODY = json.loads((ROOT / "sdk/fixtures/melody-generation.json").read_bytes())
 MELODY_SOURCE = (ROOT / MELODY["score"]).read_bytes()
+BASS = json.loads((ROOT / "sdk/fixtures/bass-generation.json").read_bytes())
+BASS_SOURCE = (ROOT / BASS["score"]).read_bytes()
+
+
+class BassGenerationTests(unittest.TestCase):
+    def setUp(self):
+        value = BASS["request"]
+        self.request = BassGenerationRequest(value["id"], value["trackId"], value["clipId"],
+                                             value["startTick"], value["rootPitch"])
+
+    def test_materialize_exact_core_with_three_gates(self):
+        profile = inspect_implementation_profile(describe_capabilities(), CAP)
+        claim = next(value for value in profile["claims"] if value["id"] == "offline-bass")
+        self.assertEqual(claim["actions"], ("generate",))
+        proposal = generate_bass(BASS_SOURCE, self.request, CAP)
+        self.assertEqual(proposal.context.bass_pitches, (36, 43))
+        self.assertEqual([note.start for note in proposal.notes], BASS["clipStarts"])
+        self.assertEqual([note.duration for note in proposal.notes], BASS["durations"])
+        self.assertTrue(all(note.velocity is None for note in proposal.notes))
+        result = materialize_bass_candidate(BASS_SOURCE, self.request, proposal, CAP)
+        expected = BASS["materializedCore"]
+        self.assertEqual(result.output.identify(), ArtifactIdentity(expected["sha256"], expected["byteLength"]))
+        self.assertEqual(result.original.copy_bytes(), BASS_SOURCE)
+        output = result.output.copy_bytes()
+        notes = read_core_note_window(output, 1920, 3840, CAP, 100, track_id="bass", clip_id="bass-clip")
+        self.assertEqual([[note.start_tick, note.end_tick, note.pitch] for note in notes], BASS["sourceGates"])
+        self.assertEqual(json.loads(output)["tracks"][0], json.loads(BASS_SOURCE)["tracks"][0])
+
+    def test_provider_scope_and_written_fifth(self):
+        value = BASS["provider"]
+        request = replace(self.request, velocity=82)
+        supplied = BassProviderResult(value["engineId"], value["engineVersion"], tuple(value["pitchIndices"]))
+
+        def choose(context):
+            self.assertEqual(context.bass_pitches, (36, 43))
+            return supplied
+
+        candidate = generate_bass(BASS_SOURCE, request, CAP, choose)
+        self.assertEqual([note.pitch for note in candidate.notes], BASS["providerPitches"])
+        self.assertTrue(all(note.velocity == 82 for note in candidate.notes))
+        materialize_bass_candidate(BASS_SOURCE, request, candidate, CAP)
+        diminished = json.loads(BASS_SOURCE)
+        diminished["harmony"]["chords"][0]["intervals"] = [0, 3, 6]
+        alternate = generate_bass(json.dumps(diminished).encode(), request, CAP)
+        self.assertEqual([note.pitch for note in alternate.notes], [36, 42, 36])
+        occupied = json.loads(BASS_SOURCE)
+        occupied["tracks"][1]["clips"].append({"id": "spill", "start": 1800, "duration": 300,
+                                              "notes": [{"id": "spill-note", "start": 0, "duration": 300,
+                                                         "pitch": 43, "enabled": False}]})
+        for invoke, args, code in (
+            (generate_bass, (BASS_SOURCE, request, CAP, lambda _: replace(supplied, pitch_indices=(0, 2, 1))),
+             "SDK.INVALID_STRUCTURE"),
+            (materialize_bass_candidate, (BASS_SOURCE + b" ", request, candidate, CAP), "SDK.STALE_ARTIFACT"),
+            (materialize_bass_candidate, (BASS_SOURCE, request, replace(candidate, notes=candidate.notes[1:]), CAP),
+             "SDK.INVALID_STRUCTURE"),
+            (generate_bass, (BASS_SOURCE, replace(request, protected_ranges=((3839, 3840),)), CAP),
+             "SDK.UNSUPPORTED_FORMAT"),
+            (generate_bass, (json.dumps(occupied).encode(), request, CAP), "SDK.UNSUPPORTED_FORMAT"),
+        ):
+            with self.assertRaises(SdkError) as error:
+                invoke(*args)
+            self.assertEqual(error.exception.diagnostic.code, code)
 
 
 def request_for(config):

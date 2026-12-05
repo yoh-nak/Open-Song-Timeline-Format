@@ -97,6 +97,14 @@ flowchart LR
 
 `melody-routing.ostfp` の内蔵Coreから候補を作ります。`materializeOstfpMelodyCandidate` または `materialize_ostfp_melody_candidate` に元OSTFPの識別、読込上限、依頼、候補を渡します。元OSTFPと元スコアを照合し、ミキサー経路だけのProduction Sessionのスコア参照とManifestのハッシュを更新した別のOSTFPを返します。添付ファイルのバイト列は保持します。Expression、DSP、Audio Modelやプラグイン状態のある案件は別途確認が必要です。実行例に `--existing-project` を付けると試せます。 [OSTFPの実行例](../../../../examples/sdk/melody-routing.ostfp)
 
+<a id="generate-a-bass-phrase-in-an-existing-clip"></a>
+
+## 既存クリップにベースを生成する
+
+`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、4/4の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍、ルートを1拍に配置します。独自Providerは各枠でルートか第5音を選べます。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に3音を追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
+
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースのタイミングと入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する
 

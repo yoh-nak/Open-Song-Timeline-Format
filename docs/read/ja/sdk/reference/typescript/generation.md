@@ -22,6 +22,12 @@
 | [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | 生成依頼の結果としてどの候補が返ったか記録したい。 | Outcomeを作成でき、検証時に渡された依頼や候補資料と対応付けられる。 |
 | [authorDraftGenerationRequest](#authordraftgenerationrequest) | ある曲への生成依頼を作り、受信側で元の曲を照合したい。 | 作成操作でRequestを得られる。検証操作では提供したContextとZIPに対する依頼の対応を確かめられる。 |
+| [BassCandidate](#basscandidate) | 曲に入れる前にベースの位置と音高を確認したい | クリップ内Tickの位置・長さとMIDI音高を確認できる。 |
+| [BassGeneratedNote](#bassgeneratednote) | 曲に入れる前にベースの位置と音高を確認したい | クリップ内Tickの位置・長さとMIDI音高を確認できる。 |
+| [BassGenerationContext](#bassgenerationcontext) | 外部Providerに選べるベース音を渡したい | 元スコアの識別と、ルート・第5音の音高、小節、クリップ位置、PPQを得る。 |
+| [BassGenerationRequest](#bassgenerationrequest) | ベースを入れる位置とルート音を指定したい | 既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。 |
+| [BassProvider](#bassprovider) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
+| [BassProviderResult](#bassproviderresult) | 3つのベース音を外部の生成器で選びたい | 生成器を識別し、各枠のルートか第5音を表すインデックスを返す。 |
 | [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | サービスから返す生成候補をジョブに記録したい。 | 確定結果を取得し、依頼と結び付いた候補として受け渡せる。 |
 | [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | 生成サービスで進捗や終了状態を確定したい。 | 状態更新の確定結果を取得し、後続の照会に利用できる。 |
 | [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | 生成サービス側で受け付けた依頼を記録したい。 | 受付の確定結果を取得し、その後のジョブ照会に引き継げる。 |
@@ -34,6 +40,7 @@
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 差し替えた候補のレポートを再発行できない原因を調べたい。 | 再発行を妨げたエラーを呼び出し側で区別して扱える。 |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | AIが出した編曲案を、比較や採用のための候補として渡したい。 | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 |
 | [DraftGenerationInput](#draftgenerationinput) | 生成器に渡す入力を確定する前に、対象の文書や曲との対応を調べたい。 | 指定する版の生成Contextや入力の束縛を確認し、参照する楽曲を識別できる。 |
+| [generateBass](#generatebass) | 選んだクリップに1小節のベースを提案したい | 指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。 |
 | [generateHarmony](#generateharmony) | 空いている4小節にオフラインでコード進行を提案したい | 明示したメジャーキーで4つの和音候補を得る。指定したProviderの候補も同じCore表現になる。 |
 | [generateMelody](#generatemelody) | 既存の空のクリップに1小節分のメロディーを提案したい | 指定したコードと音域から四分音符4つの候補を受け取る。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 生成の失敗や候補の問題を画面に表示したい。 | 通知や候補に結び付いた診断を読み、対象のジョブや候補と一緒に提示できる。 |
@@ -61,6 +68,7 @@
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 生成ジョブの状態照会や中止要求に対応したい。 | サービス側で返信し、呼び出し側では返信の状態や中止の扱いを読み取れる。 |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 送信済みの生成依頼が何を参照しているか確認したい。 | 提出内容と依頼の識別情報を追い、別の依頼との取り違えを検出する材料を得られる。 |
+| [materializeBassCandidate](#materializebasscandidate) | ベースの候補を照合して別のCoreを作りたい | 元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | コード候補を元のスコアと照合し、確認用のCoreを作りたい | 対象範囲・候補・元バイトを検証し、コード配列だけを拡張した別のCoreを受け取る。 |
 | [materializeMelodyCandidate](#materializemelodycandidate) | メロディーの候補を照合して確認用のCoreを作りたい | 元バイトと選択範囲・候補を照合し、対象クリップにだけノートを追加したCoreを受け取る。 |
 | [MelodyCandidate](#melodycandidate) | 適用する前にメロディーの位置と音高を確認したい | クリップ内TickとMIDI音高のノート候補を確認できる。 |
@@ -287,6 +295,139 @@ authorDraftGenerationRequest(source: Uint8Array, limits: OstfpLimits, context: U
 **戻り値** `Promise<Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>>`
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L54) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/draft-adoption.mjs#L40)
+
+## BassCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#basscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#basscandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#basscandidate)
+
+**使う場面**　曲に入れる前にベースの位置と音高を確認したい。
+
+**得られるもの**　クリップ内Tickの位置・長さとMIDI音高を確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+BassCandidate
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `requestId: string` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: readonly BassGeneratedNote[]` | — |
+
+**この型を使う操作** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+
+## BassGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgeneratednote) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgeneratednote)
+
+**使う場面**　曲に入れる前にベースの位置と音高を確認したい。
+
+**得られるもの**　クリップ内Tickの位置・長さとMIDI音高を確認できる。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+開始位置と長さをクリップ内のTickで表すノートです。
+
+~~~typescript
+type BassGeneratedNote = MelodyGeneratedNote
+~~~
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L8)
+
+## BassGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationcontext) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgenerationcontext)
+
+**使う場面**　外部Providerに選べるベース音を渡したい。
+
+**得られるもの**　元スコアの識別と、ルート・第5音の音高、小節、クリップ位置、PPQを得る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+BassGenerationContext
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `bassPitches: readonly [number, number]` | 指定したルート音の音域でのルートと、コードに記録された第5音です。 |
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
+
+## BassGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationrequest) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassgenerationrequest)
+
+**使う場面**　ベースを入れる位置とルート音を指定したい。
+
+**得られるもの**　既存トラック、空のクリップ、小節の開始、MIDIのルート音を指定する。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+type BassGenerationRequest = MelodyGenerationRequest
+~~~
+
+**この型を使う操作** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L7)
+
+## BassProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassprovider) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassprovider)
+
+**使う場面**　3つのベース音を外部の生成器で選びたい。
+
+**得られるもの**　生成器を識別し、各枠のルートか第5音を表すインデックスを返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+type BassProvider = (context: BassGenerationContext) => BassProviderResult | Promise<BassProviderResult>
+~~~
+
+**この型を使う操作** [generateBass](generation.md#generatebass)
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+
+## BassProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassproviderresult) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#bassproviderresult)
+
+**使う場面**　3つのベース音を外部の生成器で選びたい。
+
+**得られるもの**　生成器を識別し、各枠のルートか第5音を表すインデックスを返す。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+~~~typescript
+BassProviderResult
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | 3つの固定ノート枠それぞれに bassPitches のインデックスを1つ指定します。 |
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
 
 ## commitGenerationProviderCandidate
 
@@ -562,6 +703,28 @@ DraftGenerationInput
 **この型を使う操作** [authorDraftGenerationRequest](generation.md#authordraftgenerationrequest) · [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest)
 
 [宣言](../../../../../../sdk/typescript/src/native-generation.ts#L11)
+
+## generateBass
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatebass) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatebass) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#generatebass)
+
+**使う場面**　選んだクリップに1小節のベースを提案したい。
+
+**得られるもの**　指定されたルートとコードの第5音から、二分音符1つと四分音符2つの候補を受け取る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+既存のメロディー用クリップにルートの二分音符と四分音符2つを提案します。
+
+~~~typescript
+generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
+~~~
+
+**呼び出し方** `await generateBass(source, request, maxByteLength, provider)`
+
+**戻り値** `Promise<BassCandidate>`
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L7)
 
 ## generateHarmony
 
@@ -1203,6 +1366,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **戻り値** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [宣言](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeBassCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializebasscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializebasscandidate) · [ZH](../../../../zh/sdk/reference/typescript/generation.md#materializebasscandidate)
+
+**使う場面**　ベースの候補を照合して別のCoreを作りたい。
+
+**得られるもの**　元スコアと選択範囲を照合し、対象クリップのノートだけを追加したCoreを得る。
+
+**関連する仕様分野**　[生成](../../../../../OVERVIEW.ja.md#generation) · [Core](../../../../../OVERVIEW.ja.md#core)
+
+候補を照合し、指定クリップにノートを追加した別のCoreを返します。
+
+~~~typescript
+materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, candidate: BassCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>
+~~~
+
+**呼び出し方** `await materializeBassCandidate(source, request, candidate, maxByteLength)`
+
+**戻り値** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
+
+[宣言](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [操作の契約](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 

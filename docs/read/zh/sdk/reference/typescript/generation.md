@@ -22,6 +22,12 @@
 | [authorDraftGenerationCandidate](#authordraftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [authorDraftGenerationOutcome](#authordraftgenerationoutcome) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
 | [authorDraftGenerationRequest](#authordraftgenerationrequest) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [BassCandidate](#basscandidate) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGeneratedNote](#bassgeneratednote) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGenerationContext](#bassgenerationcontext) | 向外部 Provider 提供允许的贝斯音高 | 读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。 |
+| [BassGenerationRequest](#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
+| [BassProvider](#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [BassProviderResult](#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [commitGenerationProviderCandidate](#commitgenerationprovidercandidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
 | [commitGenerationProviderJobState](#commitgenerationproviderjobstate) | 在生成服务中提交进度或结束状态。 | 取得已提交的状态更新，以供后续查询。 |
 | [commitGenerationProviderSubmit](#commitgenerationprovidersubmit) | 记录生成服务已受理的请求。 | 取得已提交的受理结果，供之后查询任务。 |
@@ -34,6 +40,7 @@
 | [DraftCandidateReportReissueError](#draftcandidatereportreissueerror) | 查明为何无法为替换后的候选重新签发报告。 | 调用方可区分阻碍重新签发的错误。 |
 | [DraftGenerationArtifacts](#draftgenerationartifacts) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationInput](#draftgenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
+| [generateBass](#generatebass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generateHarmony](#generateharmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generateMelody](#generatemelody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCandidateDiagnostic](#generationcandidatediagnostic) | 向用户显示生成失败或候选问题。 | 读取通知或候选关联的诊断，与相应任务或候选一起展示。 |
@@ -61,6 +68,7 @@
 | [inspectGenerationStatusReply](#inspectgenerationstatusreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [inspectGenerationSubmission](#inspectgenerationsubmission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspectGenerationSubmitBinding](#inspectgenerationsubmitbinding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [materializeBassCandidate](#materializebasscandidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materializeHarmonyCandidate](#materializeharmonycandidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materializeMelodyCandidate](#materializemelodycandidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -287,6 +295,139 @@ authorDraftGenerationRequest(source: Uint8Array, limits: OstfpLimits, context: U
 **返回值** `Promise<Readonly<{ profile: "OSTF-Draft-Generation-Request"; profileVersion: "0.1.0-draft.1"; id: string; baseContext: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; scope: Readonly<...>; instruction: string; }>>`
 
 [声明](../../../../../../sdk/typescript/src/native-generation.ts#L54) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/draft-adoption.mjs#L40)
+
+## BassCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#basscandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#basscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#basscandidate)
+
+**使用场景**　应用候选前预览贝斯的时间和音高。
+
+**可以获得什么**　查看片段内起点和时长 Tick 以及 MIDI 音高。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+BassCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `requestId: string` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: readonly BassGeneratedNote[]` | — |
+
+**使用的** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+
+## BassGeneratedNote
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgeneratednote) · [JA](../../../../ja/sdk/reference/typescript/generation.md#bassgeneratednote) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgeneratednote)
+
+**使用场景**　应用候选前预览贝斯的时间和音高。
+
+**可以获得什么**　查看片段内起点和时长 Tick 以及 MIDI 音高。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+起点和时长以片段内 Tick 表示的音符。
+
+~~~typescript
+type BassGeneratedNote = MelodyGeneratedNote
+~~~
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L8)
+
+## BassGenerationContext
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#bassgenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationcontext)
+
+**使用场景**　向外部 Provider 提供允许的贝斯音高。
+
+**可以获得什么**　读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+BassGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `baseIdentity: Readonly<ArtifactIdentity>` | — |
+| `trackId: string` | — |
+| `clipId: string` | — |
+| `startTick: number` | — |
+| `clipStartTick: number` | — |
+| `ppq: number` | — |
+| `bassPitches: readonly [number, number]` | 指定根音音区内的根音和所写五度音。 |
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
+
+## BassGenerationRequest
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassgenerationrequest) · [JA](../../../../ja/sdk/reference/typescript/generation.md#bassgenerationrequest) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassgenerationrequest)
+
+**使用场景**　指定贝斯插入位置与根音。
+
+**可以获得什么**　指定已有轨道、空片段、小节起点和 MIDI 根音。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+type BassGenerationRequest = MelodyGenerationRequest
+~~~
+
+**使用的** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L7)
+
+## BassProvider
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassprovider) · [JA](../../../../ja/sdk/reference/typescript/generation.md#bassprovider) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassprovider)
+
+**使用场景**　由外部生成器选择三个贝斯音符。
+
+**可以获得什么**　标识生成器，并为每个位置返回根音或五度音索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+type BassProvider = (context: BassGenerationContext) => BassProviderResult | Promise<BassProviderResult>
+~~~
+
+**使用的** [generateBass](generation.md#generatebass)
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L28)
+
+## BassProviderResult
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#bassproviderresult) · [JA](../../../../ja/sdk/reference/typescript/generation.md#bassproviderresult) · [ES](../../../../es/sdk/reference/typescript/generation.md#bassproviderresult)
+
+**使用场景**　由外部生成器选择三个贝斯音符。
+
+**可以获得什么**　标识生成器，并为每个位置返回根音或五度音索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~typescript
+BassProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engineId: string` | — |
+| `engineVersion: string` | — |
+| `pitchIndices: readonly number[]` | 三个固定音符位置各对应一个 bassPitches 索引。 |
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L21)
 
 ## commitGenerationProviderCandidate
 
@@ -562,6 +703,28 @@ DraftGenerationInput
 **使用的** [authorDraftGenerationRequest](generation.md#authordraftgenerationrequest) · [authorMigratedGenerationRequest](migrate.md#authormigratedgenerationrequest)
 
 [声明](../../../../../../sdk/typescript/src/native-generation.ts#L11)
+
+## generateBass
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#generatebass) · [JA](../../../../ja/sdk/reference/typescript/generation.md#generatebass) · [ES](../../../../es/sdk/reference/typescript/generation.md#generatebass)
+
+**使用场景**　在所选片段中提议一小节贝斯。
+
+**可以获得什么**　根据指定根音与和弦五度音获得一个二分音符和两个四分音符。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在已有旋律片段中提议一个二分根音和两个四分音符。
+
+~~~typescript
+generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
+~~~
+
+**调用方式** `await generateBass(source, request, maxByteLength, provider)`
+
+**返回值** `Promise<BassCandidate>`
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L70) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L7)
 
 ## generateHarmony
 
@@ -1203,6 +1366,28 @@ inspectGenerationSubmitBinding(message: Uint8Array, maxMessageBytes: number, max
 **返回值** `Promise<Readonly<{ original: ByteSequence; requestBytes: ByteSequence; requestIdentity: Readonly<ArtifactIdentity>; project: GenerationProjectArtifactInspection; baseContext: OstfpInspection<...>; activeContextStatus: "unsupported" | ... 1 more ... | "mismatch"; scopeAnchors: readonly Readonly<...>[]; resourceBindin...`
 
 [声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L65) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation-ai-restart.mjs#L118)
+
+## materializeBassCandidate
+
+[EN](../../../../en/sdk/reference/typescript/generation.md#materializebasscandidate) · [JA](../../../../ja/sdk/reference/typescript/generation.md#materializebasscandidate) · [ES](../../../../es/sdk/reference/typescript/generation.md#materializebasscandidate)
+
+**使用场景**　核对贝斯候选并创建独立 Core。
+
+**可以获得什么**　核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+核对候选，并返回已向指定片段插入音符的独立 Core。
+
+~~~typescript
+materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, candidate: BassCandidate, maxByteLength: number): Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>
+~~~
+
+**调用方式** `await materializeBassCandidate(source, request, candidate, maxByteLength)`
+
+**返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
+
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L8)
 
 ## materializeHarmonyCandidate
 

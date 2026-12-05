@@ -26,6 +26,13 @@
 | [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | 核对项目中保存的生成 Context 是否仍对应当前歌曲。 | 查看有效 Context 的核对结果及问题位置。 |
 | [BaselineGenerationContext](#baselinegenerationcontext) | 向 5.4 生成服务明确本次输入的歌曲。 | 创建绑定到指定歌曲快照的 Context 文档。 |
 | [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | 将已创建的 5.4 生成 Context 随项目交付。 | 得到包含指定 Context 的包，供其他应用重新读取。 |
+| [BassCandidate](#basscandidate) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassCoreOutput](#basscoreoutput) | 检查已加入贝斯的 Core 及原始输入 | 获取原始输入、更新后的 Core、检查结果和已核对候选。 |
+| [BassGeneratedNote](#bassgeneratednote) | 应用候选前预览贝斯的时间和音高 | 查看片段内起点和时长 Tick 以及 MIDI 音高。 |
+| [BassGenerationContext](#bassgenerationcontext) | 向外部 Provider 提供允许的贝斯音高 | 读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。 |
+| [BassGenerationRequest](#bassgenerationrequest) | 指定贝斯插入位置与根音 | 指定已有轨道、空片段、小节起点和 MIDI 根音。 |
+| [BassProvider](#bassprovider) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
+| [BassProviderResult](#bassproviderresult) | 由外部生成器选择三个贝斯音符 | 标识生成器，并为每个位置返回根音或五度音索引。 |
 | [CandidateGenerationInput](#candidategenerationinput) | 确定生成任务输入前，核对文档与歌曲。 | 检查指定版本的生成 Context 或输入绑定，识别被引用的歌曲。 |
 | [CandidateRenderDependency](#candidaterenderdependency) | 采纳生成的渲染前检查其依赖哪些素材和文档。 | 列出候选所引用的依赖，据此确定验证输入。 |
 | [commit_generation_provider_candidate](#commit_generation_provider_candidate) | 将服务返回的生成候选记录到任务。 | 取得提交结果，并交付关联到请求的候选。 |
@@ -45,6 +52,7 @@
 | [DraftGenerationCandidate](#draftgenerationcandidate) | 将 AI 编曲作为候选方案交给对方比较或采纳。 | 创建或检查候选文档及相关资料。生成音符或音频由调用方负责。 |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | 记录生成请求返回了哪个候选结果。 | 创建 Outcome，或将其与传入的请求及候选资料核对。 |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | 为一首歌创建生成请求，并在接收端核对来源。 | 可创建 Request，或核对请求与所提供 Context 和 ZIP 的对应关系。 |
+| [generate_bass](#generate_bass) | 在所选片段中提议一小节贝斯 | 根据指定根音与和弦五度音获得一个二分音符和两个四分音符。 |
 | [generate_harmony](#generate_harmony) | 离线为四个空小节提出和弦进行 | 在明确的大调中得到四个和弦，注入的 Provider 使用相同的 Core 表示。 |
 | [generate_melody](#generate_melody) | 我想在已有空片段中生成一小节旋律候选 | 按所选和弦与音区返回四个四分音符候选。 |
 | [GenerationCancellationReply](#generationcancellationreply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
@@ -92,6 +100,7 @@
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | 响应生成任务的状态查询或取消请求。 | 服务生成回复，调用方可查看任务状态或取消处理结果。 |
 | [inspect_generation_submission](#inspect_generation_submission) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | 检查已提交的生成请求引用了哪些内容。 | 追踪提交内容及请求标识，发现与其他请求混淆的情况。 |
+| [materialize_bass_candidate](#materialize_bass_candidate) | 核对贝斯候选并创建独立 Core | 核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。 |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | 对照基础乐曲核验候选，创建供审核的 Core | 验证范围、候选和原始字节，得到仅扩展和弦数组的新 Core。 |
 | [materialize_melody_candidate](#materialize_melody_candidate) | 我想验证旋律候选并生成可审查的 Core | 核对原始字节、范围和候选，并返回仅在目标片段添加音符的 Core。 |
 | [MelodyCandidate](#melodycandidate) | 我想在应用旋律之前查看音符位置与音高 | 查看采用片段内 Tick 和 MIDI 音高的音符候选。 |
@@ -431,6 +440,178 @@ BaselineGenerationContextAttachment
 **使用的** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## BassCandidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#basscandidate) · [JA](../../../../ja/sdk/reference/python/generation.md#basscandidate) · [ES](../../../../es/sdk/reference/python/generation.md#basscandidate)
+
+**使用场景**　应用候选前预览贝斯的时间和音高。
+
+**可以获得什么**　查看片段内起点和时长 Tick 以及 MIDI 音高。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassCandidate
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `request_id: str` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: tuple[BassGeneratedNote, ...]` | — |
+
+**使用的** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+
+## BassCoreOutput
+
+[EN](../../../../en/sdk/reference/python/generation.md#basscoreoutput) · [JA](../../../../ja/sdk/reference/python/generation.md#basscoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#basscoreoutput)
+
+**使用场景**　检查已加入贝斯的 Core 及原始输入。
+
+**可以获得什么**　获取原始输入、更新后的 Core、检查结果和已核对候选。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassCoreOutput
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: BassCandidate` | — |
+
+**使用的** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+
+## BassGeneratedNote
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgeneratednote) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#bassgeneratednote)
+
+**使用场景**　应用候选前预览贝斯的时间和音高。
+
+**可以获得什么**　查看片段内起点和时长 Tick 以及 MIDI 音高。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+起点和时长以片段内 Tick 表示的音符。
+
+~~~python
+BassGeneratedNote
+~~~
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+
+## BassGenerationContext
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#bassgenerationcontext)
+
+**使用场景**　向外部 Provider 提供允许的贝斯音高。
+
+**可以获得什么**　读取原始 Score 标识、根音与五度音、小节、片段位置和 PPQ。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassGenerationContext
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `bass_pitches: tuple[int, int]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+
+## BassGenerationRequest
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassgenerationrequest) · [JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#bassgenerationrequest)
+
+**使用场景**　指定贝斯插入位置与根音。
+
+**可以获得什么**　指定已有轨道、空片段、小节起点和 MIDI 根音。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassGenerationRequest
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**使用的** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+
+## BassProvider
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassprovider) · [JA](../../../../ja/sdk/reference/python/generation.md#bassprovider) · [ES](../../../../es/sdk/reference/python/generation.md#bassprovider)
+
+**使用场景**　由外部生成器选择三个贝斯音符。
+
+**可以获得什么**　标识生成器，并为每个位置返回根音或五度音索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassProvider = Callable[[BassGenerationContext], BassProviderResult]
+~~~
+
+**使用的** [generate_bass](generation.md#generate_bass)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+
+## BassProviderResult
+
+[EN](../../../../en/sdk/reference/python/generation.md#bassproviderresult) · [JA](../../../../ja/sdk/reference/python/generation.md#bassproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#bassproviderresult)
+
+**使用场景**　由外部生成器选择三个贝斯音符。
+
+**可以获得什么**　标识生成器，并为每个位置返回根音或五度音索引。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+~~~python
+BassProviderResult
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
 
 ## CandidateGenerationInput
 
@@ -904,6 +1085,28 @@ DraftGenerationRequestVerification
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_bass
+
+[EN](../../../../en/sdk/reference/python/generation.md#generate_bass) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_bass) · [ES](../../../../es/sdk/reference/python/generation.md#generate_bass)
+
+**使用场景**　在所选片段中提议一小节贝斯。
+
+**可以获得什么**　根据指定根音与和弦五度音获得一个二分音符和两个四分音符。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+在已有旋律片段中提议一个二分根音和两个四分音符。
+
+~~~python
+generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
+~~~
+
+**调用方式** `generate_bass(source, request, max_byte_length, provider)`
+
+**返回值** `BassCandidate`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L8)
+
 ## generate_harmony
 
 [EN](../../../../en/sdk/reference/python/generation.md#generate_harmony) · [JA](../../../../ja/sdk/reference/python/generation.md#generate_harmony) · [ES](../../../../es/sdk/reference/python/generation.md#generate_harmony)
@@ -946,7 +1149,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2100,6 +2303,28 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
+## materialize_bass_candidate
+
+[EN](../../../../en/sdk/reference/python/generation.md#materialize_bass_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_bass_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_bass_candidate)
+
+**使用场景**　核对贝斯候选并创建独立 Core。
+
+**可以获得什么**　核对原始 Score 和选区，获得仅向目标片段添加音符的 Core。
+
+**所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
+
+核对候选，并返回已向指定片段插入音符的独立 Core。
+
+~~~python
+materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate, max_byte_length: int) -> BassCoreOutput
+~~~
+
+**调用方式** `materialize_bass_candidate(source, request, candidate, max_byte_length)`
+
+**返回值** `BassCoreOutput`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L9)
+
 ## materialize_harmony_candidate
 
 [EN](../../../../en/sdk/reference/python/generation.md#materialize_harmony_candidate) · [JA](../../../../ja/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_harmony_candidate)
@@ -2142,7 +2367,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 

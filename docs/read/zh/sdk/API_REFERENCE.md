@@ -97,6 +97,14 @@ flowchart LR
 
 打开 `melody-routing.ostfp`，从内嵌 Core 生成候选。将原档案的准确标识、限制、请求和候选传给 `materializeOstfpMelodyCandidate` 或 `materialize_ostfp_melody_candidate`。SDK 核对两种标识，更新纯混音路由的 Production Session 的 Score 引用与 Manifest 摘要，并逐字节保留附件。Expression、DSP、Audio Model 或插件状态需要单独检查。运行示例时可加上 `--existing-project`。 [OSTFP 示例](../../../../examples/sdk/melody-routing.ostfp)
 
+<a id="generate-a-bass-phrase-in-an-existing-clip"></a>
+
+## 在已有片段中生成贝斯
+
+将 Core 6.0、目标空旋律片段、对齐 4/4 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍，根音放在最后一拍。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
+
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [贝斯时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
+
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话
 

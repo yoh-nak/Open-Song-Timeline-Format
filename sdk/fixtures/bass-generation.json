@@ -1,0 +1,10 @@
+{
+  "score": "examples/sdk/bass-clip.ostf",
+  "request": {"id": "pulse", "trackId": "bass", "clipId": "bass-clip", "startTick": 1920, "rootPitch": 36},
+  "clipStarts": [240, 1200, 1680],
+  "durations": [960, 480, 480],
+  "sourceGates": [[1920, 2880, 36], [2880, 3360, 43], [3360, 3840, 36]],
+  "materializedCore": {"byteLength": 1332, "sha256": "302dbc102b16b8a5d68a05bd67cb1f8ce3d4dd6450fbfbff9e73882cbb04a392"},
+  "provider": {"engineId": "org.example.bass", "engineVersion": "1", "pitchIndices": [1, 0, 1]},
+  "providerPitches": [43, 36, 43]
+}

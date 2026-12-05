@@ -5,7 +5,7 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 
 const installed = process.env.OSTF_TEST_INSTALLED_NPM;
-const { describeCapabilities, generateHarmony, generateMelody, inspectImplementationProfile, materializeHarmonyCandidate,
+const { describeCapabilities, generateBass, generateHarmony, generateMelody, inspectImplementationProfile, materializeBassCandidate, materializeHarmonyCandidate,
   materializeMelodyCandidate, materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate,
   openProject, packageScore, readCoreNoteWindow } =
   await (installed ? import(pathToFileURL(resolve(installed, "dist", "index.js")).href) : import("../dist/index.js"));
@@ -19,6 +19,51 @@ const codeIs = code => error => error.diagnostic?.code === code;
 const encode = value => Buffer.from(JSON.stringify(value));
 const melody = JSON.parse(await readFile(new URL("sdk/fixtures/melody-generation.json", root)));
 const melodySource = await readFile(new URL(melody.score, root));
+const bass = JSON.parse(await readFile(new URL("sdk/fixtures/bass-generation.json", root)));
+const bassSource = await readFile(new URL(bass.score, root));
+
+test("offline Bass materializes three gates in the designated Clip and preserves the Lead", async () => {
+  const {request} = bass;
+  const profile = inspectImplementationProfile(describeCapabilities(), cap);
+  assert.deepEqual(profile.claims.find(claim => claim.id === "offline-bass").actions, ["generate"]);
+  const candidate = await generateBass(bassSource, request, cap);
+  assert.deepEqual(candidate.context.bassPitches, [36, 43]);
+  assert.deepEqual(candidate.notes.map(note => note.start), bass.clipStarts);
+  assert.deepEqual(candidate.notes.map(note => note.duration), bass.durations);
+  assert.ok(candidate.notes.every(note => !Object.hasOwn(note, "velocity")));
+  const {original, output} = await materializeBassCandidate(bassSource, request, candidate, cap);
+  assert.deepEqual(await output.identify(), bass.materializedCore);
+  assert.deepEqual(Buffer.from(original.copyBytes()), bassSource);
+  const reopened = readCoreNoteWindow(output.copyBytes(), 1920, 3840, cap, 100, request.trackId, request.clipId);
+  assert.deepEqual(reopened.map(note => [note.startTick, note.endTick, note.pitch]), bass.sourceGates);
+  assert.deepEqual(JSON.parse(Buffer.from(output.copyBytes())).tracks[0], JSON.parse(bassSource).tracks[0]);
+});
+
+test("Bass checks provider choices, written fifth, stale candidate and protected scope", async () => {
+  const request = {...bass.request, velocity: 82};
+  const choice = await generateBass(bassSource, request, cap, async context => {
+    assert.deepEqual(context.bassPitches, [36, 43]);
+    return bass.provider;
+  });
+  assert.deepEqual(choice.notes.map(note => note.pitch), bass.providerPitches);
+  assert.ok(choice.notes.every(note => note.velocity === 82));
+  await materializeBassCandidate(bassSource, request, choice, cap);
+  await assert.rejects(generateBass(bassSource, request, cap, () => ({...bass.provider, pitchIndices: [0, 2, 1]})),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(materializeBassCandidate(Buffer.concat([bassSource, Buffer.from(" ")]), request, choice, cap),
+    codeIs("SDK.STALE_ARTIFACT"));
+  await assert.rejects(materializeBassCandidate(bassSource, request, {...choice, notes: choice.notes.slice(1)}, cap),
+    codeIs("SDK.INVALID_STRUCTURE"));
+  await assert.rejects(generateBass(bassSource, {...request, protectedRanges: [{startTick: 3839, endTick: 3840}]}, cap),
+    codeIs("SDK.UNSUPPORTED_FORMAT"));
+  const diminished = JSON.parse(bassSource);
+  diminished.harmony.chords[0].intervals = [0, 3, 6];
+  assert.deepEqual((await generateBass(encode(diminished), request, cap)).notes.map(note => note.pitch), [36, 42, 36]);
+  const occupied = JSON.parse(bassSource);
+  occupied.tracks[1].clips.push({id: "spill", start: 1800, duration: 300,
+    notes: [{id: "spill-note", start: 0, duration: 300, pitch: 43, enabled: false}]});
+  await assert.rejects(generateBass(encode(occupied), request, cap), codeIs("SDK.UNSUPPORTED_FORMAT"));
+});
 
 test("apply Melody in an OSTFP and keep the mixer and bound attachment", async () => {
   const archive = await readFile(new URL(melody.project, root));

@@ -96,29 +96,29 @@ def _range(row):
     return int(at), int(at + duration)
 
 
-def _resolve(rows, identifier, label):
+def _resolve(rows, identifier, label, part):
     indices = [i for i, row in enumerate(rows) if row.get("id") == identifier]
     if not indices:
-        raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Melody {label} does not resolve.")
+        raise SdkError("SDK.UNRESOLVED_RESOURCE", f"{part} {label} does not resolve.")
     if len(indices) != 1:
-        raise SdkError("SDK.INVALID_STRUCTURE", f"Duplicate Melody {label} ID.")
+        raise SdkError("SDK.INVALID_STRUCTURE", f"Duplicate {part} {label} ID.")
     return indices[0]
 
 
-def _chord_pitches(harmony, start, end, root_pitch):
+def _chord_pitches(harmony, start, end, root_pitch, part):
     active = []
     for chord in _rows(harmony["chords"]):
         chord_start, chord_end = _range(chord)
         if chord_start < end and start < chord_end:
             active.append((chord, chord_start, chord_end))
     if len(active) != 1:
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "One Chord must cover the Melody bar.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"One Chord must cover the {part} bar.")
     chord, chord_start, chord_end = active[0]
     intervals, root = chord.get("intervals"), chord.get("root")
     if (chord_start > start or chord_end < end or not isinstance(root, dict)
             or not isinstance(intervals, list) or len(intervals) != 3
             or not all(_tick(value) for value in intervals) or tuple(intervals) not in _TRIADS):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Melody requires one structured triad over the complete bar.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} requires one structured triad over the complete bar.")
     step, alter = root.get("step"), root.get("alter")
     if (not isinstance(step, str) or step not in _NATURAL_PITCHES or type(alter) not in (int, float)
             or not -2 <= alter <= 2 or int(alter) != alter
@@ -127,12 +127,12 @@ def _chord_pitches(harmony, start, end, root_pitch):
     return tuple(root_pitch + int(offset) for offset in intervals)
 
 
-def _validate_selection(input_bytes, root, request, start, end, limit):
+def _validate_selection(input_bytes, root, request, start, end, limit, part, note_count):
     tracks = _rows(root["tracks"])
-    track_index = _resolve(tracks, request.track_id, "Track")
+    track_index = _resolve(tracks, request.track_id, "Track", part)
     track = tracks[track_index]
     clips = _rows(track["clips"])
-    clip_index = _resolve(clips, request.clip_id, "Clip")
+    clip_index = _resolve(clips, request.clip_id, "Clip", part)
     clip = clips[clip_index]
     clip_start, clip_end = _range(clip)
     if (track.get("trackType") != "melodic" or track.get("enabled") is False or clip.get("enabled") is False
@@ -140,7 +140,7 @@ def _validate_selection(input_bytes, root, request, start, end, limit):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected an enabled empty Clip in an enabled melodic Track spanning the bar.")
     # Check all authored note gates, including temporarily disabled Notes.
     read_core_note_window(input_bytes, start, start, limit, len(input_bytes), track_id=request.track_id)
-    note_ids = tuple(f"{request.id}.note.{i}" for i in range(1, 5))
+    note_ids = tuple(f"{request.id}.note.{i}" for i in range(1, note_count + 1))
     for owner in tracks:
         for other in _rows(owner["clips"]):
             for note in _rows(other["notes"]):
@@ -148,23 +148,23 @@ def _validate_selection(input_bytes, root, request, start, end, limit):
                     raise SdkError("SDK.INVALID_ARGUMENT", "A generated Note ID already exists.")
                 note_start = other["start"] + note["start"]
                 if owner is track and note_start < end and start < note_start + note["duration"]:
-                    raise SdkError("SDK.UNSUPPORTED_FORMAT", "The target Track has a Note in the Melody bar.")
+                    raise SdkError("SDK.UNSUPPORTED_FORMAT", f"The target Track has a Note in the {part} bar.")
     return track_index, clip_index, clip_start, note_ids
 
 
-def _prepare(source, request, limit, expected=None):
-    if (not isinstance(request, MelodyGenerationRequest) or not isinstance(request.id, str)
+def _prepare_clip_note_generation(source, request, limit, *, request_class, part, note_count, expected=None):
+    if (not isinstance(request, request_class) or not isinstance(request.id, str)
             or len(request.id) > 120 or not _ID.fullmatch(request.id)
             or not isinstance(request.track_id, str) or not request.track_id
             or not isinstance(request.clip_id, str) or not request.clip_id
             or type(request.start_tick) is not int or not _tick(request.start_tick)
             or type(request.root_pitch) is not int or not 0 <= request.root_pitch <= 127
             or (request.velocity is not None and (type(request.velocity) is not int or not 1 <= request.velocity <= 127))):
-        raise SdkError("SDK.INVALID_ARGUMENT", "Invalid Melody request ID, target, timing, pitch or velocity.")
+        raise SdkError("SDK.INVALID_ARGUMENT", f"Invalid {part} request ID, target, timing, pitch or velocity.")
     original = ByteSequence.capture(source, limit)
     identity = original.identify()
     if expected is not None and expected != identity:
-        raise SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Melody generation.")
+        raise SdkError("SDK.STALE_ARTIFACT", f"Core bytes changed since {part} generation.")
     input_bytes = original.copy_bytes()
     inspection = _inspect_edition_core(original)
     if inspection.version != "6.0.0":
@@ -175,7 +175,7 @@ def _prepare(source, request, limit, expected=None):
     timeline = root["timeline"]
     meters = _rows(timeline["meterChanges"])
     if len(meters) != 1 or tuple(meters[0].get(key) for key in ("at", "numerator", "denominator")) != (0, 4, 4):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Melody generation requires fixed 4/4.")
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires fixed 4/4.")
     origin = timeline.get("barOrigin", 0)
     if (not _tick(origin) or not _tick(end) or start < origin or (start - origin) % (4 * ppq)
             or ("duration" in timeline and (not _tick(timeline["duration"]) or end > timeline["duration"]))):
@@ -186,16 +186,22 @@ def _prepare(source, request, limit, expected=None):
     for area in protected:
         if (not isinstance(area, (tuple, list)) or len(area) != 2
                 or any(type(edge) is not int or not _tick(edge) for edge in area) or area[0] >= area[1]):
-            raise SdkError("SDK.INVALID_ARGUMENT", "Invalid protected Melody range.")
+            raise SdkError("SDK.INVALID_ARGUMENT", f"Invalid protected {part} range.")
         if area[0] < end and start < area[1]:
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "The Melody bar intersects protected material.")
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", f"The {part} bar intersects protected material.")
     if any(field in root for field in ("clipChoices", "takeGroups", "generation", "extensions")):
-        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Melody generation requires separate review of Score dependencies.")
-    track_index, clip_index, clip_start, note_ids = _validate_selection(input_bytes, root, request, start, end, limit)
-    pitches = _chord_pitches(root["harmony"], start, end, request.root_pitch)
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", f"{part} generation requires separate review of Score dependencies.")
+    track_index, clip_index, clip_start, note_ids = _validate_selection(input_bytes, root, request, start, end, limit,
+                                                                       part, note_count)
+    pitches = _chord_pitches(root["harmony"], start, end, request.root_pitch, part)
     context = MelodyGenerationContext(identity, request.track_id, request.clip_id, start, clip_start, ppq, pitches)
     path = ("tracks", track_index, "clips", clip_index, "notes")
     return original, context, path, note_ids
+
+
+def _prepare(source, request, limit, expected=None):
+    return _prepare_clip_note_generation(source, request, limit, request_class=MelodyGenerationRequest,
+                                         part="Melody", note_count=4, expected=expected)
 
 
 def _candidate_from(request, context, note_ids, value):

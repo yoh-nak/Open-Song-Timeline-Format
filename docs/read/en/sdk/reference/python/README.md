@@ -55,7 +55,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Discover tools and propose edits](tools.md) | 41 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
-| [Track generation inputs, candidates and adoption](generation.md) | 104 |
+| [Track generation inputs, candidates and adoption](generation.md) | 113 |
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
@@ -100,6 +100,13 @@ You can find in the documents and interoperability contracts that the API deals 
 |---|---|---|
 | [add_core_subtitle](score.md#add_core_subtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
 | [add_ostfp_score_subtitle](archive.md#add_ostfp_score_subtitle) | Add a subtitle to a score that has none. | Get the bytes of the score or project with the subtitle added. |
+| [BassCandidate](generation.md#basscandidate) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassCoreOutput](generation.md#basscoreoutput) | Inspect the Core with bass added and its original input | Get the original, updated Core, inspection and verified candidate. |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | Supply authorized bass pitches to an external provider | Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ. |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
+| [BassProvider](generation.md#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [BassProviderResult](generation.md#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [collapse_to_lite](migrate.md#collapse_to_lite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
 | [convert_core_to_lite](migrate.md#convert_core_to_lite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
 | [convert_lite_to_core](migrate.md#convert_lite_to_core) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
@@ -134,6 +141,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [evaluate_draft_ostfp_time_map](score.md#evaluate_draft_ostfp_time_map) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
 | [expand_lite](migrate.md#expand_lite) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [expand_lite_bytes](migrate.md#expand_lite_bytes) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
+| [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
@@ -154,6 +162,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [LiteCoreConversion](migrate.md#litecoreconversion) | Send a Lite song to another DAW as a Core file. | Identify both source and result, and save the Core bytes. |
 | [LiteExpansion](migrate.md#liteexpansion) | Use a compact chord chart or melody in an application that reads Core. | Get a Core score with bars and chords expanded into tick intervals. The byte-input operation also retains the original Lite file. |
 | [LiteOmittedSongField](migrate.md#liteomittedsongfield) | Allow selected song information to be omitted when exchanging Lite. | Project with explicitly allowed Song omissions. Choose strict conversion for a lossless round trip. |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
@@ -661,6 +670,13 @@ You can find in the documents and interoperability contracts that the API deals 
 | [BaselineActiveGenerationContextValidation](generation.md#baselineactivegenerationcontextvalidation) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [BaselineGenerationContext](generation.md#baselinegenerationcontext) | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. |
 | [BaselineGenerationContextAttachment](generation.md#baselinegenerationcontextattachment) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
+| [BassCandidate](generation.md#basscandidate) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassCoreOutput](generation.md#basscoreoutput) | Inspect the Core with bass added and its original input | Get the original, updated Core, inspection and verified candidate. |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | Supply authorized bass pitches to an external provider | Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ. |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
+| [BassProvider](generation.md#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [BassProviderResult](generation.md#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [CandidateGenerationInput](generation.md#candidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [CandidateRenderDependency](generation.md#candidaterenderdependency) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
 | [commit_generation_provider_candidate](generation.md#commit_generation_provider_candidate) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
@@ -680,6 +696,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftGenerationCandidate](generation.md#draftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationOutcomeVerification](generation.md#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](generation.md#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
@@ -731,6 +748,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [inspect_generation_submission](generation.md#inspect_generation_submission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_generation_submit_binding](generation.md#inspect_generation_submit_binding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_migrated_generation_lineage](migrate.md#inspect_migrated_generation_lineage) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |
@@ -902,6 +920,13 @@ You can find in the documents and interoperability contracts that the API deals 
 | [BaselinePreparedSessionProjection](migrate.md#baselinepreparedsessionprojection) | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. |
 | [BaselinePreparedSessionProjectionVerification](migrate.md#baselinepreparedsessionprojectionverification) | Let another participant verify a session projected for a 5.4 host. | Reissue the state history in version 0.7. Supply the participant list separately to verify the projection. |
 | [BaselineProjectionProvenance](migrate.md#baselineprojectionprovenance) | Show a third party where a 5.4 projection came from. | Reproduce the projection and create an external report linking it to the source bytes. |
+| [BassCandidate](generation.md#basscandidate) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassCoreOutput](generation.md#basscoreoutput) | Inspect the Core with bass added and its original input | Get the original, updated Core, inspection and verified candidate. |
+| [BassGeneratedNote](generation.md#bassgeneratednote) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGenerationContext](generation.md#bassgenerationcontext) | Supply authorized bass pitches to an external provider | Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ. |
+| [BassGenerationRequest](generation.md#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
+| [BassProvider](generation.md#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [BassProviderResult](generation.md#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [BoundInventoryInspection](exchange.md#boundinventoryinspection) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
 | [ByteSequence](bytes.md#bytesequence) | Keep the original bytes while inspecting or editing a document. | Retain the bytes within the specified limit and read ranges from them later. |
 | [CandidateAudioCompRenderReference](archive.md#candidateaudiocomprenderreference) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
@@ -1025,6 +1050,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [extract_ostfp_migration_review_companions](migrate.md#extract_ostfp_migration_review_companions) | Keep sidecars that need human review after migration. | Extract the relevant 5.4 members as original bytes before rebinding references. |
 | [FragmentSelector](exchange.md#fragmentselector) | Return only the portion of a score requested by a peer. | Identify the request target and fragment-selection conditions. |
 | [FullProjectInventory](exchange.md#fullprojectinventory) | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. |
+| [generate_bass](generation.md#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](generation.md#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](generation.md#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCancellationReply](generation.md#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
@@ -1138,6 +1164,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [make_full_project_inventory](exchange.md#make_full_project_inventory) | List the files required to hand over a project. | Build a whole-package inventory and compare it with what the recipient already has. |
 | [make_musical_snapshot_inventory](exchange.md#make_musical_snapshot_inventory) | Share the contents of a musical snapshot for generation or collaboration. | Build a transfer inventory for the selected scope. Musical snapshots and whole projects have distinct scopes. |
 | [matches_migration_history_member](migrate.md#matches_migration_history_member) | Verify that a history file is the recorded original. | Compare the declared identity with the actual bytes. |
+| [materialize_bass_candidate](generation.md#materialize_bass_candidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](generation.md#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate) | I want to apply a chord candidate to a copy of an existing OSTFP | Check both OSTFP and Core identities and return bytes with updated production references and Manifest hashes. |

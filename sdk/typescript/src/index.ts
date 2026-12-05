@@ -13,6 +13,8 @@ export { generateHarmony, materializeHarmonyCandidate, type HarmonyCandidate, ty
 export { materializeOstfpHarmonyCandidate, materializeOstfpMelodyCandidate } from "./package.js";
 export { generateMelody, materializeMelodyCandidate, type MelodyCandidate, type MelodyGeneratedNote,
   type MelodyGenerationContext, type MelodyGenerationRequest, type MelodyProvider, type MelodyProviderResult } from "./melody-generation.js";
+export { generateBass, materializeBassCandidate, type BassCandidate, type BassGeneratedNote, type BassGenerationContext,
+  type BassGenerationRequest, type BassProvider, type BassProviderResult } from "./bass-generation.js";
 
 import { SdkError } from "./errors.js";
 export { SdkError } from "./errors.js";

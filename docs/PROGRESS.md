@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 選んだクリップにオフラインでベースを生成する
+
+developの5349dd4aから、TypeScript／JavaScriptとPythonで、指定クリップにベースを提案・適用するAPIを実装した。PPQ 480の例では二分音符1つと四分音符2つを生成する。両SDKの出力1,332バイトは一致し、Core Validatorの診断は0件。手持ちのProvider、減三和音の第5音、既存の演奏・保護範囲との重なり、古い元スコア、改変した候補の拒否を確認した。Windowsの全SDK試験はJavaScript 106件、Python 93件が通過した。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
+
+このベース生成が扱うのは単体Coreの固定4/4の1小節。次はPortable DSPの先読みフレーム数を独立CLAPアダプターからホストに通知する設計と検証を進める。正式リリースは保留。
+
 ## オフラインベース生成の最初のスコア構造を確認する
 
 developのaa771dd2から、既存のベース用クリップにルート・第5音・ルートの3音を置く設計を4言語で記録した。PPQ 480の手作業の例を両SDKで読み直し、音高36・43・36と、Source Tickの範囲1920〜2880、2880〜3360、3360〜3840が一致した。クリップに保存する開始位置は240・1200・1680。既存のリードトラックのデータを保持し、Core Validatorは入力と出力を診断0件で読み込んだ。 [設計と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)

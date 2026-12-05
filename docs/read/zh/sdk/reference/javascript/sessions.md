@@ -45,7 +45,7 @@ await attachDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes, id,
 
 **返回值** `Promise<ByteSequence>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L266) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3741)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L266) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3755)
 
 ## authorBaselinePreparedSession
 
@@ -65,7 +65,7 @@ await authorBaselinePreparedSession(source, limits, snapshot, baselineScore, par
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; sourceArchiveIdentity: Readonly<...>; anchor: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L678) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4111)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L678) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4125)
 
 ## authorDraftSessionSnapshot
 
@@ -83,7 +83,7 @@ await authorDraftSessionSnapshot(source, limits, input, maxDocumentBytes)
 
 **返回值** `Promise<Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; profileVersion: "0.1.0-draft.1"; recordType: "snapshot"; ... 8 more ...; stateRevision: 0; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L48) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3739)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L48) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3753)
 
 ## commitBaselineSessionStateEvent
 
@@ -101,7 +101,7 @@ await commitBaselineSessionStateEvent(storage, namespace, maxBytes, event, limit
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "unknown"; }> | Readonly<{ state: "replayed"; revision: string; stateRevision: number; }> | Readonly<{ ...; }>>`
 
-[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2098)
+[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L74) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2112)
 
 ## ExternalOstfSession
 
@@ -137,6 +137,7 @@ ExternalOstfSession
 | `instance.exportSnapshot()` | 返回完整的当前修订以供显式导出。仅由管理器执行。 |
 | `instance.save()` | 通过已绑定的存储适配器原子地比较并替换。仅由管理器执行。 |
 | `instance.reloadSaved(expectedRevision, artifact)` | 在预期修订处，将经过验证的已保存数据加载到没有未保存更改的会话中。仅供管理器使用。 |
+| `instance.discardAndReloadSaved(expectedRevision, artifact)` | 明确确认后，用已验证的保存产物替换已审阅的工作修订。仅管理方可执行。 |
 | `instance.close()` | 停止管理器并撤销所有订阅。 |
 
 [声明](../../../../../../sdk/typescript/src/external-session.ts#L10) · [操作约定](../../API_REFERENCE.md#share-an-external-ostf-session)
@@ -157,7 +158,7 @@ await initializeBaselineSessionHistory(storage, namespace, maxBytes, score, snap
 
 **返回值** `Promise<EfficientCheckpointWrite>`
 
-[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2096)
+[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L56) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2110)
 
 ## inspectBaselineSessionStateEvent
 
@@ -177,7 +178,7 @@ await inspectBaselineSessionStateEvent(baselineScore, snapshot, event, maxScoreB
 
 **返回值** `Promise<Readonly<{ acceptedOriginal?: ByteSequence; scope: "baseline-session-state-event-envelope"; original: ByteSequence; originalSnapshot: ByteSequence; ... 4 more ...; replayed: boolean; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L390) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4364)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L390) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4378)
 
 ## inspectScorePerformancePlanRoute
 
@@ -217,7 +218,7 @@ await projectDraftSessionLifecycleToBaseline(source, limits, snapshot, events, b
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; events: readonly Readonly<{ original: ByteSequence; output: ByteSequence; }>[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L605) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4349)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L605) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4363)
 
 ## readBaselineSessionHistory
 
@@ -235,7 +236,7 @@ await readBaselineSessionHistory(storage, namespace, maxBytes, limits, maxDocume
 
 **返回值** `Promise<Readonly<{ revision: string; history: Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>;...`
 
-[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2111)
+[声明](../../../../../../sdk/typescript/src/baseline-session-storage.ts#L63) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2125)
 
 ## verifyBaselineSessionStateHistory
 
@@ -255,7 +256,7 @@ await verifyBaselineSessionStateHistory(baselineScore, snapshot, events, limits,
 
 **返回值** `Promise<Readonly<{ originalSnapshot: ByteSequence; score: ByteSequence; sessionId: unknown; sessionStatus: "prepared" | "playing" | "stopped"; stateRevision: number; position: Readonly<...> | undefined; participants: readonly Readonly<...>[]; events: readonly ByteSequence[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L476) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4387)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L476) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4401)
 
 ## verifyDraftSessionLifecycle
 
@@ -275,7 +276,7 @@ await verifyDraftSessionLifecycle(source, limits, snapshot, events, maxDocumentB
 
 **返回值** `Promise<Readonly<{ participants?: readonly BaselineSessionParticipant[]; sessionId: string; stateRevision: number; sessionStatus: "prepared" | "playing" | "stopped"; visitId: string; events: readonly ByteSequence[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L291) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4309)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L291) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4323)
 
 ## verifyDraftSessionSnapshot
 
@@ -293,4 +294,4 @@ await verifyDraftSessionSnapshot(source, limits, snapshot, maxDocumentBytes)
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ participants?: readonly Readonly<{ participantId: any; kind: any; assignedTrackIds: readonly any[]; }>[]; profile: "OSTF-Draft-Distributed-Session"; ... 10 more ...; stateRevision: 0; }>; visits: readonly Readonly<...>[]; visitSegments: readonly Readonly...`
 
-[声明](../../../../../../sdk/typescript/src/native-session.ts#L258) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4106)
+[声明](../../../../../../sdk/typescript/src/native-session.ts#L258) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4120)

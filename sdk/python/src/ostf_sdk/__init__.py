@@ -376,6 +376,14 @@ __all__.extend((
     "MelodyCandidate", "MelodyCoreOutput", "MelodyGeneratedNote", "MelodyGenerationContext", "MelodyGenerationRequest",
     "MelodyProvider", "MelodyProviderResult", "generate_melody", "materialize_melody_candidate",
 ))
+from ._bass_generation import (
+    BassCandidate, BassCoreOutput, BassGeneratedNote, BassGenerationContext, BassGenerationRequest,
+    BassProvider, BassProviderResult, generate_bass, materialize_bass_candidate,
+)
+__all__.extend((
+    "BassCandidate", "BassCoreOutput", "BassGeneratedNote", "BassGenerationContext", "BassGenerationRequest",
+    "BassProvider", "BassProviderResult", "generate_bass", "materialize_bass_candidate",
+))
 __all__.append("record_packaged_equality_observation")
 __all__.extend(("interpret_expression_velocity", "sample_expression_source_lane"))
 __all__ += ["inspect_ostfp_host_inventory", "inspect_supplied_ostfp_external_asset"]

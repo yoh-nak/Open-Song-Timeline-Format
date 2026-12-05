@@ -1,0 +1,89 @@
+import { type ArtifactIdentity } from "./index.js";
+import { SdkError } from "./errors.js";
+import { appendValidatedArrayMembers, equalJson } from "./json.js";
+import { prepareClipNoteGeneration, type MelodyGeneratedNote, type MelodyGenerationRequest } from "./melody-generation.js";
+import { inspectEditionCore } from "./validation.js";
+
+export type BassGenerationRequest = MelodyGenerationRequest;
+export type BassGeneratedNote = MelodyGeneratedNote;
+
+export interface BassGenerationContext {
+  readonly baseIdentity: Readonly<ArtifactIdentity>;
+  readonly trackId: string;
+  readonly clipId: string;
+  readonly startTick: number;
+  readonly clipStartTick: number;
+  readonly ppq: number;
+  /** Root and written fifth in the requested root's register. */
+  readonly bassPitches: readonly [number, number];
+}
+
+export interface BassProviderResult {
+  readonly engineId: string;
+  readonly engineVersion: string;
+  /** One index into bassPitches for each of the three fixed note slots. */
+  readonly pitchIndices: readonly number[];
+}
+
+export type BassProvider = (context: BassGenerationContext) => BassProviderResult | Promise<BassProviderResult>;
+
+export interface BassCandidate {
+  readonly requestId: string;
+  readonly context: BassGenerationContext;
+  readonly provider: BassProviderResult;
+  readonly notes: readonly BassGeneratedNote[];
+}
+
+const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$(?![\s\S])/u;
+const beats = [[0, 2], [2, 1], [3, 1]] as const;
+
+async function prepare(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number,
+  expected?: Readonly<ArtifactIdentity>) {
+  const scope = await prepareClipNoteGeneration(source, request, maxByteLength, "Bass", beats.length, expected);
+  const {chordPitches, ...selection} = scope.context;
+  const bassPitches = Object.freeze([chordPitches[0]!, chordPitches[2]!] as const);
+  return {...scope, context: Object.freeze({...selection, bassPitches})};
+}
+
+function candidateFrom(scope: Awaited<ReturnType<typeof prepare>>, value: BassProviderResult): BassCandidate {
+  if (!value || typeof value.engineId !== "string" || !idPattern.test(value.engineId) ||
+      typeof value.engineVersion !== "string" || !idPattern.test(value.engineVersion) ||
+      !Array.isArray(value.pitchIndices) || value.pitchIndices.length !== beats.length) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Invalid Bass provider result.");
+  }
+  const pitchIndices = Array.from(value.pitchIndices);
+  if (!pitchIndices.every(index => index === 0 || index === 1)) {
+    throw new SdkError("SDK.INVALID_STRUCTURE", "Expected three choices from the authorized root and fifth.");
+  }
+  const {context, velocity} = scope;
+  const offset = context.startTick - context.clipStartTick;
+  const notes = beats.map(([start, duration], index) => Object.freeze({
+    id: scope.noteIds[index]!, start: offset + start * context.ppq, duration: duration * context.ppq,
+    pitch: context.bassPitches[pitchIndices[index]!]!, ...(velocity === undefined ? {} : {velocity}),
+  }));
+  const provider = Object.freeze({engineId: value.engineId, engineVersion: value.engineVersion,
+    pitchIndices: Object.freeze(pitchIndices)});
+  return Object.freeze({requestId: scope.id, context, provider, notes: Object.freeze(notes)});
+}
+
+/** Propose a half-note root and two quarter Notes in one existing melodic Clip. */
+export async function generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number,
+  provider?: BassProvider): Promise<BassCandidate> {
+  const scope = await prepare(source, request, maxByteLength);
+  const choice = provider ? await provider(scope.context) :
+    {engineId: "org.ostf.bass.root-fifth", engineVersion: "1", pitchIndices: [0, 1, 0]};
+  return candidateFrom(scope, choice);
+}
+
+/** Verify the candidate and return a separate Core with the selected Clip's Notes inserted. */
+export async function materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest,
+  candidate: BassCandidate, maxByteLength: number) {
+  const identity = candidate?.context?.baseIdentity;
+  if (!identity) throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since Bass generation.");
+  const scope = await prepare(source, request, maxByteLength, identity);
+  const expected = candidateFrom(scope, candidate.provider);
+  if (!equalJson(candidate, expected)) throw new SdkError("SDK.INVALID_STRUCTURE", "Bass candidate exceeds its authorized change.");
+  const output = appendValidatedArrayMembers(scope.input, ["tracks", scope.trackIndex, "clips", scope.clipIndex, "notes"],
+    expected.notes, maxByteLength);
+  return Object.freeze({original: scope.original, output, inspection: inspectEditionCore(output), candidate: expected});
+}

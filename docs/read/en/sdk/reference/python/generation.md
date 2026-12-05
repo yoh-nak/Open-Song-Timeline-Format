@@ -25,6 +25,13 @@ Track generation inputs, candidates and adoption
 | [BaselineActiveGenerationContextValidation](#baselineactivegenerationcontextvalidation) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [BaselineGenerationContext](#baselinegenerationcontext) | Specify the input song for a 5.4 generation service. | Create a Context bound to the specified song snapshot. |
 | [BaselineGenerationContextAttachment](#baselinegenerationcontextattachment) | Deliver a generated 5.4 Context with the project. | Get a package that contains the specified Context and can be read by another app. |
+| [BassCandidate](#basscandidate) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassCoreOutput](#basscoreoutput) | Inspect the Core with bass added and its original input | Get the original, updated Core, inspection and verified candidate. |
+| [BassGeneratedNote](#bassgeneratednote) | Preview bass timing and pitch before applying the candidate | Read Clip-local onset and duration in ticks and MIDI pitch. |
+| [BassGenerationContext](#bassgenerationcontext) | Supply authorized bass pitches to an external provider | Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ. |
+| [BassGenerationRequest](#bassgenerationrequest) | Specify the insertion point and root pitch for bass | Supply the existing Track, empty Clip, bar start and MIDI root. |
+| [BassProvider](#bassprovider) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
+| [BassProviderResult](#bassproviderresult) | Choose the three bass notes with an external generator | Identify the generator and return the root or fifth index for each slot. |
 | [CandidateGenerationInput](#candidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [CandidateRenderDependency](#candidaterenderdependency) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
 | [commit_generation_provider_candidate](#commit_generation_provider_candidate) | Record a candidate on the job before returning it from a service. | Obtain the commit result and hand over the candidate linked to its request. |
@@ -44,6 +51,7 @@ Track generation inputs, candidates and adoption
 | [DraftGenerationCandidate](#draftgenerationcandidate) | Share an AI arrangement as a candidate for comparison or adoption. | Create or inspect the candidate document and its evidence. The caller supplies the generated notes or audio. |
 | [DraftGenerationOutcomeVerification](#draftgenerationoutcomeverification) | Record which candidate a generation request returned. | Create an Outcome or validate it against the supplied request and candidate materials. |
 | [DraftGenerationRequestVerification](#draftgenerationrequestverification) | Request generation for a song and verify the source on receipt. | Create a Request or validate its correspondence with the supplied Context and ZIP. |
+| [generate_bass](#generate_bass) | Propose one bar of bass in the selected Clip | Get one half note and two quarter notes from the requested root and the written fifth. |
 | [generate_harmony](#generate_harmony) | Propose a progression for four empty bars offline | Get four chord proposals in an explicit major key. An injected provider uses the same Core representation. |
 | [generate_melody](#generate_melody) | I want to propose a bar of melody in an existing empty clip | Receive four quarter-note candidates from the chosen chord and register. |
 | [GenerationCancellationReply](#generationcancellationreply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
@@ -91,6 +99,7 @@ Track generation inputs, candidates and adoption
 | [inspect_generation_status_reply](#inspect_generation_status_reply) | Answer a generation job status query or cancellation request. | The service produces a reply. The caller can inspect the reported state or cancellation decision. |
 | [inspect_generation_submission](#inspect_generation_submission) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
 | [inspect_generation_submit_binding](#inspect_generation_submit_binding) | Check what a submitted generation request refers to. | Trace the submission and request identities to detect a mix-up with another request. |
+| [materialize_bass_candidate](#materialize_bass_candidate) | Verify the bass candidate and create a separate Core | Check the original Score and selection and receive Core with Notes added only in the target Clip. |
 | [materialize_harmony_candidate](#materialize_harmony_candidate) | Check a chord candidate against the base Score and prepare a Core for review | Verify scope, candidate and source bytes to obtain a Core with only its chord array extended. |
 | [materialize_melody_candidate](#materialize_melody_candidate) | I want to verify a melody proposal and prepare a Core for review | Verify the source bytes, selected scope and candidate, then receive a Core with notes inserted only in the target clip. |
 | [MelodyCandidate](#melodycandidate) | I want to view the timing and pitch of a melody before applying it | Review proposed notes with clip-local ticks and MIDI pitch. |
@@ -430,6 +439,178 @@ BaselineGenerationContextAttachment
 **Used by** [attach_baseline_generation_context](generation.md#attach_baseline_generation_context)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L420)
+
+## BassCandidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#basscandidate) · [ES](../../../../es/sdk/reference/python/generation.md#basscandidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#basscandidate)
+
+**When to use**　Preview bass timing and pitch before applying the candidate.
+
+**What you get**　Read Clip-local onset and duration in ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassCandidate
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `request_id: str` | — |
+| `context: BassGenerationContext` | — |
+| `provider: BassProviderResult` | — |
+| `notes: tuple[BassGeneratedNote, ...]` | — |
+
+**Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L52)
+
+## BassCoreOutput
+
+[JA](../../../../ja/sdk/reference/python/generation.md#basscoreoutput) · [ES](../../../../es/sdk/reference/python/generation.md#basscoreoutput) · [ZH](../../../../zh/sdk/reference/python/generation.md#basscoreoutput)
+
+**When to use**　Inspect the Core with bass added and its original input.
+
+**What you get**　Get the original, updated Core, inspection and verified candidate.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassCoreOutput
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `original: ByteSequence` | — |
+| `output: ByteSequence` | — |
+| `inspection: CoreInspection` | — |
+| `candidate: BassCandidate` | — |
+
+**Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L60)
+
+## BassGeneratedNote
+
+[JA](../../../../ja/sdk/reference/python/generation.md#bassgeneratednote) · [ES](../../../../es/sdk/reference/python/generation.md#bassgeneratednote) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgeneratednote)
+
+**When to use**　Preview bass timing and pitch before applying the candidate.
+
+**What you get**　Read Clip-local onset and duration in ticks and MIDI pitch.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+A Note with a Clip-local start and duration in ticks.
+
+~~~python
+BassGeneratedNote
+~~~
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
+
+## BassGenerationContext
+
+[JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#bassgenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgenerationcontext)
+
+**When to use**　Supply authorized bass pitches to an external provider.
+
+**What you get**　Read the original Score identity, root and fifth pitches, bar, Clip location and PPQ.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassGenerationContext
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `base_identity: ArtifactIdentity` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `clip_start_tick: int` | — |
+| `ppq: int` | — |
+| `bass_pitches: tuple[int, int]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+
+## BassGenerationRequest
+
+[JA](../../../../ja/sdk/reference/python/generation.md#bassgenerationrequest) · [ES](../../../../es/sdk/reference/python/generation.md#bassgenerationrequest) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassgenerationrequest)
+
+**When to use**　Specify the insertion point and root pitch for bass.
+
+**What you get**　Supply the existing Track, empty Clip, bar start and MIDI root.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassGenerationRequest
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `id: str` | — |
+| `track_id: str` | — |
+| `clip_id: str` | — |
+| `start_tick: int` | — |
+| `root_pitch: int` | — |
+| `velocity: int \| None` | — |
+| `protected_ranges: tuple[tuple[int, int], ...]` | — |
+
+**Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+
+## BassProvider
+
+[JA](../../../../ja/sdk/reference/python/generation.md#bassprovider) · [ES](../../../../es/sdk/reference/python/generation.md#bassprovider) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassprovider)
+
+**When to use**　Choose the three bass notes with an external generator.
+
+**What you get**　Identify the generator and return the root or fifth index for each slot.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassProvider = Callable[[BassGenerationContext], BassProviderResult]
+~~~
+
+**Used by** [generate_bass](generation.md#generate_bass)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L43)
+
+## BassProviderResult
+
+[JA](../../../../ja/sdk/reference/python/generation.md#bassproviderresult) · [ES](../../../../es/sdk/reference/python/generation.md#bassproviderresult) · [ZH](../../../../zh/sdk/reference/python/generation.md#bassproviderresult)
+
+**When to use**　Choose the three bass notes with an external generator.
+
+**What you get**　Identify the generator and return the root or fifth index for each slot.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+~~~python
+BassProviderResult
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `engine_id: str` | — |
+| `engine_version: str` | — |
+| `pitch_indices: tuple[int, ...]` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L37)
 
 ## CandidateGenerationInput
 
@@ -903,6 +1084,28 @@ DraftGenerationRequestVerification
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_generation.py#L98)
 
+## generate_bass
+
+[JA](../../../../ja/sdk/reference/python/generation.md#generate_bass) · [ES](../../../../es/sdk/reference/python/generation.md#generate_bass) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_bass)
+
+**When to use**　Propose one bar of bass in the selected Clip.
+
+**What you get**　Get one half note and two quarter notes from the requested root and the written fifth.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Propose a half-note root and two quarter Notes in one existing melodic Clip.
+
+~~~python
+generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
+~~~
+
+**Call** `generate_bass(source, request, max_byte_length, provider)`
+
+**Returns** `BassCandidate`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L98) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L8)
+
 ## generate_harmony
 
 [JA](../../../../ja/sdk/reference/python/generation.md#generate_harmony) · [ES](../../../../es/sdk/reference/python/generation.md#generate_harmony) · [ZH](../../../../zh/sdk/reference/python/generation.md#generate_harmony)
@@ -945,7 +1148,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Returns** `MelodyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L217) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L223) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L17)
 
 ## GenerationCancellationReply
 
@@ -2099,6 +2302,28 @@ inspect_generation_submit_binding(message: bytes | bytearray, max_message_bytes:
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_generation_exchange.py#L106) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/daw-extensions/generation_ai.py#L37)
 
+## materialize_bass_candidate
+
+[JA](../../../../ja/sdk/reference/python/generation.md#materialize_bass_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_bass_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_bass_candidate)
+
+**When to use**　Verify the bass candidate and create a separate Core.
+
+**What you get**　Check the original Score and selection and receive Core with Notes added only in the target Clip.
+
+**Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
+
+Verify the candidate and return a separate Core with the selected Clip's Notes inserted.
+
+~~~python
+materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candidate: BassCandidate, max_byte_length: int) -> BassCoreOutput
+~~~
+
+**Call** `materialize_bass_candidate(source, request, candidate, max_byte_length)`
+
+**Returns** `BassCoreOutput`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L9)
+
 ## materialize_harmony_candidate
 
 [JA](../../../../ja/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ES](../../../../es/sdk/reference/python/generation.md#materialize_harmony_candidate) · [ZH](../../../../zh/sdk/reference/python/generation.md#materialize_harmony_candidate)
@@ -2141,7 +2366,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Returns** `MelodyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L225) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L231) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## MelodyCandidate
 

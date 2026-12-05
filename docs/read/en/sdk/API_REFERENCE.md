@@ -90,6 +90,12 @@ Use `generateMelody` or `generate_melody` with Core 6.0 bytes, the existing melo
 
 Open `melody-routing.ostfp` and generate a candidate from its embedded Core. Pass the exact archive identity, limits, request and candidate to `materializeOstfpMelodyCandidate` or `materialize_ostfp_melody_candidate`. Reopen the new archive before saving it. The SDK checks both identities, updates the routing-only Production Session’s Score reference and the Manifest digests, and preserves bound attachments byte for byte. Expression, DSP, Audio Model and plug-in state require separate review. Run either example with `--existing-project`. [OSTFP example](../../../../examples/sdk/melody-routing.ostfp)
 
+## Generate a bass phrase in an existing clip
+
+Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Clip, a Source Tick aligned to a 4/4 bar and the MIDI root. The internal provider plays the root for two beats, the written fifth for one beat and the root for the last beat. A caller-supplied provider chooses root or fifth for each slot. `materializeBassCandidate` or `materialize_bass_candidate` checks the original bytes and candidate before returning a separate Core. Only the chosen `notes` array changes. The same errors as Melody apply to stale input, protection and overlapping notes.
+
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Bass timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-bass-generator)
+
 ## Share an external OSTF session
 
 Use `ExternalOstfSession` in the trusted manager when multiple DAW extensions must review and update one external Core score without relying on a DAW's OSTF integration. Give each participant a separate subscription and a projection with only the data it may read. The caller validates the input format when opening a file and supplies scope-aware projectors and operation handlers that validate target and scope and return a complete preserved artifact. The manager assigns a unique session instance ID, authorizes participation and transmits invalidation or disconnect events to clients.
