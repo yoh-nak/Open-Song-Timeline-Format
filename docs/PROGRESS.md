@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## JavaScript試験ホストを再起動して保存値と音声を照合する
+
+developのb083499cから、JavaScript試験ホストに保存と再読込を追加した。変更とUndoの保存結果を別プロセスで読み、2台のゲイン・改訂・Float32 PCMが一致することをWindowsで確認した。保存先が使えない場合、改訂・ゲイン・結果照会は変化しない。接続が変わると以前の操作結果とUndo履歴は失効し、古い提案も拒否する。保存には試験用JSONを使用した。次はmacOSの試験を確認し、独立DAWと照合する保存・再読込の観測項目を詰める。 [再現コード](../examples/sdk/tools-editing/check_parameter_checkpoint.py)
+
 ## JavaScriptの別実装へ共通ゲイン要求を送る
 
-developの2f40ceaeから、TypeScript SDKを使うJavaScriptの別実装を追加した。Pythonの外部チェッカーから互いに異なる公開IDのゲインを操作し、誤った宛先の拒否、適用とUndoの再送、カタログの復元を照合した。Windowsで各デバイスへの書き込みが2回で、適用・Undoの全段階で2台のFloat32音声が期待値と一致した。macOSの配布試験にも追加した。次は状態を保存して再起動する手順を、DAWの実装と照合できる形に進める。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)
+developの2f40ceaeから、TypeScript SDKを使うJavaScriptの別実装を追加した。Pythonの外部チェッカーから互いに異なる公開IDのゲインを操作し、誤った宛先の拒否、適用とUndoの再送、カタログの復元を照合した。WindowsとmacOSで各デバイスへの書き込みが2回で、適用・Undoの全段階で2台のFloat32音声が期待値と一致した。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580262620/job/145862861923)
 
 ## 外部ホストを指定して共通ゲイン操作を検証する
 

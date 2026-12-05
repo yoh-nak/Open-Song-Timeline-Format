@@ -27,7 +27,9 @@ jobs:
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
       - name: Check the independent JavaScript gain fixture from the Python client
-        run: python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+        run: |
+          python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py
       - name: Compile the Apple Audio Unit mixer host and verify OSTF Tools control
         run: |
           probe="$RUNNER_TEMP/ostf-au-mixer"

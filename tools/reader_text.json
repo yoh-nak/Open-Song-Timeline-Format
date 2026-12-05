@@ -9125,6 +9125,12 @@
     "es": "Para probar el comprobador sin un DAW, compila el SDK de TypeScript y ejecuta el host de prueba de ganancia en JavaScript. El host compara ambas salidas Float32 y comprueba que cada dispositivo recibe un Apply y un Undo.",
     "zh": "若要在没有 DAW 的情况下试用检查器，请构建 TypeScript SDK，然后运行下面的 JavaScript 增益测试宿主。宿主会核对两路 Float32 输出，并确认每个设备只执行一次 Apply 和一次 Undo。"
   },
+  "To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.": {
+    "en": "To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.",
+    "ja": "保存して開き直す試験は、下のコマンドで実行できます。専用の一時JSONを使い、新しいホストプロセスで2台のゲイン、プロジェクト改訂、音声を照合します。再読込後は古い提案を拒否し、操作結果の再照会は元の接続に限られます。",
+    "es": "Para comprobar el guardado y la reapertura, ejecuta el ejemplo siguiente. Usa un archivo JSON temporal propio y verifica las ganancias, las revisiones y el audio de ambos dispositivos en nuevos procesos del host. Tras reabrir, se rechazan las propuestas antiguas y los recibos permanecen en su conexión original.",
+    "zh": "若要验证保存和重新打开，请运行下面的检查点示例。它使用独立的临时 JSON 文件，并在不同的宿主进程中核对两个设备的增益、项目修订和音频。重新打开后，旧提案会被拒绝，回执仍限于原连接。"
+  },
   "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.": {
     "en": "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.",
     "ja": "Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。",

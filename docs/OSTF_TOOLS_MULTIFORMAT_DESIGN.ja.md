@@ -81,6 +81,8 @@ Windowsでは別プロセスのPythonクライアントを参照ホストに接�
 
 JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・提案検証を使い、改訂、Undo、再送結果を管理する。Pythonの外部チェッカーから異なる公開IDを持つ2台へ変更を送り、ホスト側で適用後とUndo後のFloat32 PCMを照合した。各デバイスへの書き込みは2回だった。この例の処理はソフトウェアゲインで、DAWやネイティブのプラグインは起動しない。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)
 
+保存試験では、ホストが試験用JSONへ次の改訂を保存してからApply・Undoの結果を返す。再起動しても保存されたゲインとPCMを再現できる。操作結果の再照会とUndo履歴は接続単位で管理し、以前の接続からは引き継がない。保存失敗時は改訂とゲインを保持する。この例は試験ホストの保存契約で、DAWの保存形式は実装ごとに検証する。 [再起動の再現試験](../examples/sdk/tools-editing/check_parameter_checkpoint.py)
+
 ### 時刻を指定する操作の公開
 
 現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

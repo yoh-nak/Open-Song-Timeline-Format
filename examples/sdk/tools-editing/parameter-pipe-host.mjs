@@ -1,12 +1,16 @@
 // Independently implement the immediate gain fixture using the JavaScript SDK.
 import assert from "node:assert/strict";
+import { closeSync, existsSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { parseArgs } from "node:util";
 import {
   checkDraftToolParameterProposal, parseDraftToolParameterCatalog, parseDraftToolProposalRequest, SdkError,
 } from "../../../sdk/typescript/dist/index.js";
 
 const maxFrameBytes = 128 * 1024;
 const projectId = "javascript-gain-project";
+const { values: options } = parseArgs({ options: { checkpoint: { type: "string" }, reopen: { type: "boolean" } } });
+assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
 const plugin = { format: "fixture", pluginId: "org.ostf.example.linear-gain" };
 const devices = new Map([
   ["lead", { id: "output-gain", value: 75, signal: Float32Array.of(0.5, -0.25, 0.125, 0), writes: [] }],
@@ -21,6 +25,47 @@ const encoder = new TextEncoder();
 let revision = 1;
 let undo;
 const receipts = new Map([...devices.keys()].map(id => [id, new Map()]));
+
+function openCheckpoint() {
+  const file = options.checkpoint;
+  if (!file) return;
+  if (!options.reopen) {
+    assert(!existsSync(file), "use an empty checkpoint path for a new fixture");
+    return;
+  }
+  const saved = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(saved.projectId, projectId);
+  assert(Number.isSafeInteger(saved.revision) && saved.revision > 0);
+  assert.equal(Object.keys(saved.gains).length, devices.size);
+  for (const [key, device] of devices) {
+    const value = saved.gains[key];
+    assert(Number.isFinite(value) && value >= 0 && value <= 100);
+    device.value = value;
+  }
+  revision = saved.revision;
+}
+
+function saveCheckpoint(instanceId, value, nextRevision) {
+  const path = options.checkpoint;
+  const temporary = `${path}.${process.pid}.tmp`;
+  const gains = Object.fromEntries([...devices].map(([key, device]) => [key, key === instanceId ? value : device.value]));
+  let staged = false;
+  try {
+    const handle = openSync(temporary, "wx");
+    staged = true;
+    try {
+      writeFileSync(handle, JSON.stringify({ projectId, revision: nextRevision, gains }) + "\n");
+    } finally {
+      closeSync(handle);
+    }
+    renameSync(temporary, path);
+    return true;
+  } catch (error) {
+    if (!error.code) throw error;
+    if (staged) unlinkSync(temporary);
+    return false;
+  }
+}
 
 const undoReceiptFields = {
   requestId: { type: "string", minLength: 1 },
@@ -65,6 +110,11 @@ function render(device) {
   return device.signal.map(sample => sample * (device.value / 100));
 }
 
+function reportAudio(phase) {
+  const pcm = Object.fromEntries([...devices].map(([key, device]) => [key, [...render(device)]]));
+  process.stderr.write(`${JSON.stringify({ phase, revision, pcm })}\n`);
+}
+
 const originalAudio = new Map([...devices].map(([key, device]) => [key, render(device)]));
 const quarterAudio = new Map([
   ["lead", Float32Array.of(0.125, -0.0625, 0.03125, 0)],
@@ -73,14 +123,19 @@ const quarterAudio = new Map([
 
 function commit(instanceId, value, action) {
   // Approval is built into this disposable fixture. A DAW supplies its own reviewer.
+  if (options.checkpoint && !saveCheckpoint(instanceId, value, revision + 1)) return { status: "checkpoint-failed" };
   const device = devices.get(instanceId);
   device.value = value;
   device.writes.push(value);
-  for (const [key, participant] of devices) {
-    const expected = action === "apply-change" && key === instanceId ? quarterAudio : originalAudio;
-    assert.deepEqual(render(participant), expected.get(key));
+  revision++;
+  if (options.checkpoint) reportAudio(action);
+  else {
+    for (const [key, participant] of devices) {
+      const expected = action === "apply-change" && key === instanceId ? quarterAudio : originalAudio;
+      assert.deepEqual(render(participant), expected.get(key));
+    }
   }
-  return { status: "applied", revision: ++revision, value };
+  return { status: "applied", revision, value };
 }
 
 function dispatch(request) {
@@ -107,6 +162,7 @@ function dispatch(request) {
     if (undoReceipt && projectRevision !== revision) return { status: "stale" };
     if (undo?.instanceId !== instanceId) return { status: "no-undo" };
     const result = commit(instanceId, undo.before, method);
+    if (result.status !== "applied") return result;
     if (undoReceipt) deviceReceipts.set(requestId, { intent, result });
     undo = undefined;
     return result;
@@ -114,12 +170,15 @@ function dispatch(request) {
   const parsed = parseDraftToolProposalRequest(encoder.encode(proposal));
   const status = checkDraftToolParameterProposal(parseDraftToolParameterCatalog(encoder.encode(JSON.stringify(view))), parsed);
   if (method === "preview-change" || status !== "checked") return { status };
-  undo = { instanceId, before: parsed.input.before };
   const result = commit(instanceId, parsed.input.after, method);
+  if (result.status !== "applied") return result;
+  undo = { instanceId, before: parsed.input.before };
   deviceReceipts.set(requestId, { intent, result });
   return result;
 }
 
+openCheckpoint();
+if (options.checkpoint) reportAudio("open");
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   if (Buffer.byteLength(line) + 1 > maxFrameBytes) {
     process.stdout.write('{"status":"invalid-frame"}\n');
@@ -135,7 +194,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
-assert.equal(revision, 5);
-assert.deepEqual(devices.get("lead").writes, [25, 75]);
-assert.deepEqual(devices.get("backing").writes, [25, 50]);
-process.stderr.write("Independent JavaScript gain fixture matched both PCM streams and restored both baselines.\n");
+if (!options.checkpoint) {
+  assert.equal(revision, 5);
+  assert.deepEqual(devices.get("lead").writes, [25, 75]);
+  assert.deepEqual(devices.get("backing").writes, [25, 50]);
+  process.stderr.write("Independent JavaScript gain fixture matched both PCM streams and restored both baselines.\n");
+}

@@ -84,6 +84,12 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
 ```
 
+Para comprobar el guardado y la reapertura, ejecuta el ejemplo siguiente. Usa un archivo JSON temporal propio y verifica las ganancias, las revisiones y el audio de ambos dispositivos en nuevos procesos del host. Tras reabrir, se rechazan las propuestas antiguas y los recibos permanecen en su conexión original.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
