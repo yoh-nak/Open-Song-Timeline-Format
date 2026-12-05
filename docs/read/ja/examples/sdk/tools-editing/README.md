@@ -96,6 +96,12 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
 ```
 
+macOSのAUv3保存アダプターは、実Audio Unitの試験プログラムを起動し、プラグイン状態をOSTFPに入れてSQLiteに保存します。SDK配布試験のAUv3手順で試験プログラムをビルドしてから、下のコマンドを実行します。開き直すたびにProject Syncのセッションが新しくなり、保存したゲインと音声が復元されます。
+
+```sh
+PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
+```
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

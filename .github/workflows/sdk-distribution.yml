@@ -45,6 +45,8 @@ jobs:
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/test_timed_offer.py
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture \
+            --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py "$probe"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

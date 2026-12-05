@@ -96,6 +96,12 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
 ```
 
+在 macOS 上，AUv3 检查点适配器运行原生 Audio Unit 探针，并通过 SQLite 将插件状态保存到 OSTFP。按 SDK 分发流程的 AUv3 步骤构建探针，再运行下方命令。每次重新打开都会开启新的 Project Sync 会话，并恢复已保存的增益和音频。
+
+```sh
+PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
+```
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

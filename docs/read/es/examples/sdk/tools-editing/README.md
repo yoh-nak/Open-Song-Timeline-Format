@@ -96,6 +96,12 @@ Pasa `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` para probar el reinicio con
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
 ```
 
+En macOS, el adaptador AUv3 usa una sonda Audio Unit nativa y guarda el estado del plug-in en OSTFP mediante SQLite. Compila la sonda siguiendo la tarea AUv3 del flujo de distribución del SDK y ejecuta el comando siguiente. Cada reapertura inicia una sesión nueva de Project Sync y restaura las ganancias y el audio guardados.
+
+```sh
+PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py AU_PARAMETER_TREE_PROBE
+```
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

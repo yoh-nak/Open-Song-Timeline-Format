@@ -16,6 +16,9 @@ DEVICES = ("lead", "backing")
 ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, 0], "backing": [-0.25, 0.0625, 0, 0.125]}
 LEAD_LOWERED = {**ORIGINAL, "lead": [0.125, -0.0625, 0.03125, 0]}
 BOTH_LOWERED = {**LEAD_LOWERED, "backing": [-0.125, 0.03125, 0, 0.0625]}
+AU_ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, -0.375], "backing": [0.25, -0.125, 0.0625, -0.25]}
+AU_LEAD_LOWERED = {**AU_ORIGINAL, "lead": [0.125, -0.0625, 0.03125, -0.125]}
+AU_BOTH_LOWERED = {**AU_LEAD_LOWERED, "backing": AU_LEAD_LOWERED["lead"]}
 
 
 def frame(method, **fields):
@@ -42,7 +45,10 @@ def run(adapter, path, requests, *, reopen=False, timeout=60):
                 child.stdin.write(json.dumps(request).encode("utf-8") + b"\n")
                 child.stdin.flush()
                 line = child.stdout.readline(128 * 1024 + 1)
-                assert line.endswith(b"\n") and len(line) <= 128 * 1024, f"no complete reply to {request['method']}"
+                if not line.endswith(b"\n") or len(line) > 128 * 1024:
+                    observations.seek(0)
+                    detail = observations.read().decode("utf-8", errors="replace")
+                    raise AssertionError(f"no complete reply to {request['method']}\n{detail}")
                 replies.append(json.loads(line))
             child.stdin.close()
             assert child.wait(timeout=5) == 0, "adapter failed after end of input"
@@ -74,7 +80,7 @@ def check_catalogs(replies, original, revision, lead, backing):
         assert parameter["value"] == value
 
 
-def discover(adapter, directory, timeout):
+def discover(adapter, directory, timeout, initial_pcm):
     read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
     replies, pcm = run(adapter, directory / "discovery", read_catalogs, timeout=timeout)
     catalogs = {}
@@ -89,15 +95,17 @@ def discover(adapter, directory, timeout):
     first_revision = catalogs["lead"]["projectRevision"]
     assert catalogs["backing"]["projectRevision"] == first_revision
     assert catalogs["lead"]["projectId"] == catalogs["backing"]["projectId"]
-    assert pcm == [observation("open", first_revision, ORIGINAL)]
+    assert pcm == [observation("open", first_revision, initial_pcm)]
     return catalogs
 
 
-def check(directory, adapter, timeout, *, reference):
+def check(directory, adapter, timeout, *, reference, au_fixture=False):
     path = directory / "project.state"
-    original = discover(adapter, directory, timeout)
+    initial_pcm, lead_pcm, both_pcm = ((AU_ORIGINAL, AU_LEAD_LOWERED, AU_BOTH_LOWERED) if au_fixture else
+                                      (ORIGINAL, LEAD_LOWERED, BOTH_LOWERED))
+    original = discover(adapter, directory, timeout, initial_pcm)
     start = original["lead"]["projectRevision"]
-    after_lead, after_backing, after_undo = range(start + 1, start + 4)
+    after_lead = start + 1
     read_catalogs = [frame("read-catalog", instanceId=key) for key in DEVICES]
     original_edit = edit(original["lead"], "lead-apply")
     original_receipt = frame("read-change-receipt", instanceId="lead", requestId="lead-apply")
@@ -107,12 +115,12 @@ def check(directory, adapter, timeout, *, reference):
                        timeout=timeout)
     assert replies[:2] == [{"status": "checkpoint-failed"}, missing]
     check_catalogs(replies[2:], original, start, 75, 50)
-    assert pcm == [observation("open", start, ORIGINAL)]
+    assert pcm == [observation("open", start, initial_pcm)]
 
     replies, pcm = run(adapter, path, [original_edit, original_edit, original_receipt, *read_catalogs], timeout=timeout)
     assert replies[:3] == [applied(after_lead, 25)] * 3
     check_catalogs(replies[3:], original, after_lead, 25, 50)
-    assert pcm == [observation("open", start, ORIGINAL), observation("apply-change", after_lead, LEAD_LOWERED)]
+    assert pcm == [observation("open", start, initial_pcm), observation("apply-change", after_lead, lead_pcm)]
     assert path.exists(), "the adapter did not create the checkpoint at the supplied path"
     if reference:
         assert json.loads(path.read_bytes()) == {"projectId": PROJECT, "revision": 2, "gains": {"lead": 25, "backing": 50}}
@@ -123,21 +131,43 @@ def check(directory, adapter, timeout, *, reference):
         parameter, = [row for row in backing["parameters"] if row["id"] == parameter_id]
         return edit({**backing, "parameters": [parameter]}, "backing-apply")
 
-    backing_undo = frame("undo-change", instanceId="backing", projectRevision=after_backing, requestId="backing-undo")
+    def backing_undo(applied_replies):
+        return frame("undo-change", instanceId="backing", projectRevision=applied_replies[4]["revision"],
+                     requestId="backing-undo")
+
     replies, pcm = run(adapter, path, [*read_catalogs, original_receipt, original_edit, backing_edit, backing_undo,
-                                       backing_undo], reopen=True, timeout=timeout)
-    check_catalogs(replies[:2], original, after_lead, 25, 50)
-    assert replies[2:] == [missing, {"status": "stale"}, applied(after_backing, 25), applied(after_undo, 50),
+                                      backing_undo], reopen=True, timeout=timeout)
+    reopened = {key: reply["catalog"] for key, reply in zip(DEVICES, replies[:2], strict=True)}
+    reopened_project = reopened["lead"]["projectId"]
+    reopened_revision = reopened["lead"]["projectRevision"]
+    assert reopened["backing"]["projectId"] == reopened_project
+    assert reopened["backing"]["projectRevision"] == reopened_revision
+    if au_fixture:
+        assert reopened_project != original["lead"]["projectId"] and reopened_revision == 1
+    else:
+        assert reopened_project == original["lead"]["projectId"] and reopened_revision == after_lead
+    rebound = {key: {**row, "projectId": reopened_project} for key, row in original.items()}
+    check_catalogs(replies[:2], rebound, reopened_revision, 25, 50)
+    after_backing, after_undo = reopened_revision + 1, reopened_revision + 2
+    assert replies[2:] == [missing, {"status": "wrong-target" if au_fixture else "stale"},
+                           applied(after_backing, 25), applied(after_undo, 50),
                            applied(after_undo, 50)]
-    assert pcm == [observation("open", after_lead, LEAD_LOWERED), observation("apply-change", after_backing, BOTH_LOWERED),
-                   observation("undo-change", after_undo, LEAD_LOWERED)]
+    assert pcm == [observation("open", reopened_revision, lead_pcm), observation("apply-change", after_backing, both_pcm),
+                   observation("undo-change", after_undo, lead_pcm)]
 
     undo_receipt = frame("read-change-receipt", instanceId="backing", requestId="backing-undo")
     replies, pcm = run(adapter, path, [*read_catalogs, undo_receipt, frame("undo-change", instanceId="backing")],
                        reopen=True, timeout=timeout)
-    check_catalogs(replies[:2], original, after_undo, 25, 50)
+    final = replies[0]["catalog"]
+    if au_fixture:
+        assert final["projectId"] not in {reopened_project, original["lead"]["projectId"]}
+        assert final["projectRevision"] == 1
+    else:
+        assert final["projectId"] == original["lead"]["projectId"] and final["projectRevision"] == after_undo
+    rebound = {key: {**row, "projectId": final["projectId"]} for key, row in original.items()}
+    check_catalogs(replies[:2], rebound, final["projectRevision"], 25, 50)
     assert replies[2:] == [missing, {"status": "no-undo"}]
-    assert pcm == [observation("open", after_undo, LEAD_LOWERED)]
+    assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
     if reference:
         assert json.loads(path.read_bytes()) == {"projectId": PROJECT, "revision": 4, "gains": {"lead": 25, "backing": 50}}
         assert list(directory.iterdir()) == [path]
@@ -147,13 +177,14 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("run the checker without Python optimization")
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--au-fixture", action="store_true", help="Use the AUv3 test signal and fresh Project Sync sessions")
     parser.add_argument("--timeout", type=int, default=60, help="Deadline per host process in seconds")
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
-    if options.host_adapter == [] or options.timeout <= 0:
+    if options.host_adapter == [] or options.timeout <= 0 or (options.au_fixture and options.host_adapter is None):
         parser.error("supply a host command and a positive timeout")
     reference = options.host_adapter is None
     adapter = ["node", str(HOST)] if reference else options.host_adapter
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
-        check(Path(temporary), adapter, options.timeout, reference=reference)
+        check(Path(temporary), adapter, options.timeout, reference=reference, au_fixture=options.au_fixture)
     print("Checkpoint replay preserved both PCM streams across restart, rejected stale edits and restored Undo.")

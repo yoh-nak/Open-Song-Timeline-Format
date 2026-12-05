@@ -79,10 +79,10 @@ class AudioUnitParameterTree:
 
 
 @contextmanager
-def running_instances(probe):
+def running_instances(probe, *, adapter=AudioUnitParameterTree):
     with subprocess.Popen([str(probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as process:
         try:
-            instances = {key: AudioUnitParameterTree(process, key) for key in ("mix", "copy")}
+            instances = {key: adapter(process, key) for key in ("mix", "copy")}
             assert instances["mix"]._read()["status"] == "ready"
             yield instances
             process.stdin.write("quit\n")

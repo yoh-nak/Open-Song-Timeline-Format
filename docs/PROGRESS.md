@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3のOSTFP保存を外部チェッカーに接続する
+
+developのb8b815deから、実AUv3を使う参照ホストを保存・再起動チェッカーにつないだ。保存時はネイティブ状態をOSTFPに格納し、SQLiteの改訂とProject Syncの改訂を別々に追う。Windowsでは代替DSPと実際のSQLite・OSTFPで、保存失敗、再起動時の新しいセッション、古い提案の拒否、2台のPCMとUndo後のOSTFPの一致を確認した。macOSの配布試験で実AUv3に接続して同じ手順を確認する。 [アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)
+
 ## 外部アダプターの保存と再起動を共通手順で照合する
 
 developのaa5e1ec8から、保存・再起動チェッカーが指定したアダプターを起動できるようにした。保存先を渡し、ゲインの公開ID・プロジェクトID・開始改訂は各カタログから取得する。WindowsのJavaScript試験ホストでIDと開始改訂を変え、再起動時にカタログ改訂も更新した。再読込後のカタログで新しい変更提案を作り、2台のPCMを確認した。次は独立DAW側で同じ2台の信号を用意し、実際の保存とPCMの記録を比較する。 [アダプターの要求と観測項目](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#別プロセスから即時変更を再現する)

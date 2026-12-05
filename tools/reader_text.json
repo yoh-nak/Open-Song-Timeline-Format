@@ -9137,6 +9137,12 @@
     "es": "Pasa `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` para probar el reinicio con otro host. El comprobador suministra `--checkpoint` y `--reopen`, obtiene los identificadores del proyecto y de ganancia del catálogo y compara las muestras PCM medidas por el adaptador. `--alternate-identity` permite probar con otros identificadores y otra revisión inicial en el host de JavaScript.",
     "zh": "传入 `--host-adapter HOST_EXECUTABLE HOST_ARGUMENTS` 可使用其他宿主运行重启场景。检查器会添加 `--checkpoint` 和 `--reopen`，从目录获取项目与增益 ID，并核对适配器报告的实测 PCM 样本。JavaScript 测试宿主可使用 `--alternate-identity` 切换项目 ID、参数 ID 和起始修订号。"
   },
+  "The macOS AUv3 checkpoint adapter uses a native Audio Unit probe and saves plug-in state in OSTFP through SQLite. Build the probe with the AUv3 step in the SDK distribution workflow, then run the command below. Each reopen starts a fresh Project Sync session while retaining the saved gains and audio.": {
+    "en": "The macOS AUv3 checkpoint adapter uses a native Audio Unit probe and saves plug-in state in OSTFP through SQLite. Build the probe with the AUv3 step in the SDK distribution workflow, then run the command below. Each reopen starts a fresh Project Sync session while retaining the saved gains and audio.",
+    "ja": "macOSのAUv3保存アダプターは、実Audio Unitの試験プログラムを起動し、プラグイン状態をOSTFPに入れてSQLiteに保存します。SDK配布試験のAUv3手順で試験プログラムをビルドしてから、下のコマンドを実行します。開き直すたびにProject Syncのセッションが新しくなり、保存したゲインと音声が復元されます。",
+    "es": "En macOS, el adaptador AUv3 usa una sonda Audio Unit nativa y guarda el estado del plug-in en OSTFP mediante SQLite. Compila la sonda siguiendo la tarea AUv3 del flujo de distribución del SDK y ejecuta el comando siguiente. Cada reapertura inicia una sesión nueva de Project Sync y restaura las ganancias y el audio guardados.",
+    "zh": "在 macOS 上，AUv3 检查点适配器运行原生 Audio Unit 探针，并通过 SQLite 将插件状态保存到 OSTFP。按 SDK 分发流程的 AUv3 步骤构建探针，再运行下方命令。每次重新打开都会开启新的 Project Sync 会话，并恢复已保存的增益和音频。"
+  },
   "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.": {
     "en": "For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.",
     "ja": "Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。",
