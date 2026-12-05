@@ -64,6 +64,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 Windowsの実VST3 Toolも、ネイティブの提案インターフェースから挿入案を返します。保存直前に空き位置を照合するのはホストです。
 
+削除には `remove-saved-device-automation-point` と `saved-automation-remove` を使います。提案は照合済みの数値を `before`、JSONの `null` を `after` に入れます。ホストは保存前に改訂と既存点を確認します。 [再現手順](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存確定後にポイントの表示を更新する

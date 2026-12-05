@@ -333,6 +333,11 @@ El Tool VST3 recompilado devuelve la inserción por la interfaz compartida. Los 
 
 Project Sync reproduce 13 estados. El observador VST3 recibe `null`, luego `0.125` y `null` tras Deshacer. Si un guardado concurrente gana el tick, recibe `0.375`. Los rechazos no provocan lecturas. Dos Tools VST3 leen las vistas autorizadas de ambos SDK.
 
+<a id="request-removal-of-a-saved-device-point"></a>
+### Proponer la eliminación de un punto guardado
+
+El Tool VST3 propone `remove-saved-device-automation-point`, coloca el valor revisado en `before` y usa `after: null`. El guardado concurrente conserva el punto actualizado. Una propuesta revisada puede aplicarse y Deshacer restaura el ZIP ganador byte por byte.
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## Solicitar una edición guardada a VST3

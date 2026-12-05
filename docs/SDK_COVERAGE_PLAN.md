@@ -74,6 +74,8 @@ Both SDKs insert one normalized point at an unoccupied Source Tick while preserv
 
 Both SDKs remove an existing numeric device step point while preserving neighboring tokens. Windows VST3 and CLAP hold the preceding gain after removal, and Undo restores the original ZIP and VST3 sound. The writer rejects deletion of a lane's final point. [Removal example](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
 
+The Windows VST3 Tool fixture negotiates saved-point removal and returns the same scoped offer as both SDKs. A concurrent point modification wins over the previously reviewed removal. A fresh removal can commit, and Undo restores the winning ZIP exactly. [Removal proposal replay](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 The saved insertion reference negotiates a distinct host capability and requires an empty tick in the pinned ZIP. TypeScript and Python produce identical proposal bytes. A same-tick SQLite competitor wins without enabling Undo for the losing insertion, and a fresh request for the occupied tick is rejected. [Insertion proposal replay](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 The Windows VST3 Tool fixture advertises insertion and returns the same scoped proposal bytes as both SDKs. The reference host uses that native offer for SQLite commit, conflict and Undo. The Tool declines an unrelated lane or a replacement-shaped context. [Native insertion offer](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

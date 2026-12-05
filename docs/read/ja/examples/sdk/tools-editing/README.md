@@ -333,6 +333,11 @@ Toolは `insert-saved-device-automation-point` をネゴシエートし、空き
 
 Project Syncで13段階を照合します。VST3を監視するToolは、空き位置の `null`、挿入後の `0.125`、Undo後の `null` を順に読みます。同じ位置に競合する保存が確定すると `0.375` を受け取ります。拒否された提案では読み込みは増えません。実VST3 Tool 2個でも両SDKの表示データを照合します。
 
+<a id="request-removal-of-a-saved-device-point"></a>
+### Toolから保存済みの点の削除を提案する
+
+実VST3 Toolは `remove-saved-device-automation-point` で、確認した値を `before` に、削除を `after: null` に入れて返します。別クライアントが同じ点を0.5から0.75に先に変更した場合、古い削除案は拒否されます。0.75を確認し直した新しい提案は保存でき、そのUndoで競合に勝ったZIPを完全に復元します。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## VST3のToolから保存編集の提案を受け取る

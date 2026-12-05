@@ -94,6 +94,12 @@ The host binds a returned proposal to its issued context, including the insertio
 
 The reference host checks the insertion operation through TypeScript and Python request encodings and the native VST3 proposal ABI. The Windows Tool fixture advertises insertion and returns one proposal for its allowed lane and tick after receiving `before: null`. It declines a different lane or a numeric replacement context. The host independently checks actual point occupancy before staging or saving. [Insertion proposal replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
+### Negotiating a persisted removal
+
+The optional `remove-saved-device-automation-point` operation uses the same envelope revision 1 and target `saved-device-automation-point`. It requires `edit-transaction` and `saved-automation-remove`. The seven fields carry the reviewed normalized value as `before` and JSON `null` as `after`. A request to the Tool omits `after`, and the returned proposal includes it.
+
+The host binds the proposal to the issued context and rechecks the grant, revision, ZIP hash and exact point value. A missing point yields `missing-point` and the last point of a lane yields `last-point`. If another writer commits during staging, conditional save returns `conflict` and preserves the winning point. A new proposal needs the winning revision, ZIP and reviewed value. Undo restores the original archive for the confirmed removal. [Native removal replay](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 ### Refreshing saved point views after commit
 
 A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.

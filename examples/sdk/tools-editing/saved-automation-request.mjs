@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs";
 import { encodeDraftToolProposalRequest } from "../../../sdk/typescript/dist/index.js";
 
 const inserting = process.argv.includes("--insert");
-const operation = inserting ? "insert-saved-device-automation-point" : "edit-saved-device-automation-point";
+const removing = process.argv.includes("--remove");
+if (inserting && removing) throw new Error("Choose either insertion or removal.");
+const action = inserting ? "insert" : removing ? "remove" : "edit";
+const operation = `${action}-saved-device-automation-point`;
 const target = "saved-device-automation-point";
-const requiredHostFeatures = ["edit-transaction", inserting ? "saved-automation-insert" : "saved-automation-edit"];
+const requiredHostFeatures = ["edit-transaction", `saved-automation-${action}`];
 const capabilities = { revisions: [1], operations: [{ operation, target, requiredHostFeatures }] };
 const available = new Set(requiredHostFeatures);
 if (process.argv.includes("--playback-only")) {

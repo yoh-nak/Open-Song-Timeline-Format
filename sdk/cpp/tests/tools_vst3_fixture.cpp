@@ -30,6 +30,7 @@ constexpr char description[] =
 #ifdef OSTF_TOOLS_PROFILE_FIXTURE
     R"(,{"operation":"edit-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-edit"]})"
     R"(,{"operation":"insert-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-insert"]})"
+    R"(,{"operation":"remove-saved-device-automation-point","target":"saved-device-automation-point","requiredHostFeatures":["edit-transaction","saved-automation-remove"]})"
 #endif
     "]}";
 

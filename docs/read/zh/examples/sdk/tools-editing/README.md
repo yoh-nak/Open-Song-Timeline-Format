@@ -333,6 +333,11 @@ Tool 协商 `insert-saved-device-automation-point`，用 `before: null` 表示�
 
 Project Sync 回放 13 个检查点。VST3 观察者依次收到 `null`、插入后的 `0.125` 和撤销后的 `null`。同一位置的并发写入提交后，观察者收到 `0.375`。被拒提案不会触发读取。两个真实 VST3 Tool 会核对两个 SDK 的授权视图。
 
+<a id="request-removal-of-a-saved-device-point"></a>
+### 提议删除已保存的设备点
+
+VST3 Tool 通过 `remove-saved-device-automation-point` 提出删除，使用已审阅的 `before` 值和 `after: null`。并发保存更新了同一点时，旧提案会被拒绝。重新审阅后可提交新提案，撤销可精确恢复获胜的 ZIP。
+
 <a id="request-a-saved-point-edit-from-vst3"></a>
 
 ## 向 VST3 请求已保存点的编辑提案

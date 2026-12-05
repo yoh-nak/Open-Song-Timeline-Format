@@ -76,6 +76,8 @@ Insertion uses `insert-saved-device-automation-point`, the same target, and the 
 
 The Windows reference Tool also returns scoped insertion proposals through the native VST3 interface. The host checks that the tick is still empty before saving.
 
+Removal uses `remove-saved-device-automation-point` and the `saved-automation-remove` feature. The proposal supplies the reviewed numeric `before` and JSON `null` as `after`. The host checks the revision and point before save. [Replay](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Refreshing saved point views after commit

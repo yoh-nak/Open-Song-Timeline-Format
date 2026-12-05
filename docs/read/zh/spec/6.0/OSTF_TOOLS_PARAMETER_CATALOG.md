@@ -64,6 +64,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由宿主确认目标位置仍为空。
 
+删除使用 `remove-saved-device-automation-point` 与 `saved-automation-remove` 能力。提案的 `before` 为已审阅数值，`after` 为 JSON `null`。宿主在保存前核对修订和现有点。 [回放](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### 保存后刷新自动化点视图

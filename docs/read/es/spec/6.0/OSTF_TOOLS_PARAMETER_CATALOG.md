@@ -64,6 +64,8 @@ La inserción usa `insert-saved-device-automation-point`, el mismo destino y las
 
 El Tool VST3 de referencia también devuelve propuestas de inserción por la interfaz nativa. El host comprueba que la posición siga libre antes del guardado.
 
+La eliminación usa `remove-saved-device-automation-point` y `saved-automation-remove`. La propuesta incluye el valor revisado en `before` y JSON `null` en `after`. El host comprueba la revisión y el punto antes del guardado. [Reproducción](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 <a id="refreshing-saved-point-views-after-commit"></a>
 
 ### Actualizar los puntos después de confirmar

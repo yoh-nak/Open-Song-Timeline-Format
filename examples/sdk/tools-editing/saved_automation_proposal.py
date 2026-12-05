@@ -1,4 +1,4 @@
-"""Reference host for one negotiated edit or insertion in saved automation."""
+"""Reference host for one negotiated edit, insertion, or removal in saved automation."""
 
 import json
 import re
@@ -6,17 +6,19 @@ import re
 from native_plugin_state_package import LIMITS
 from native_state_checkpoint import PROJECT, _prepare
 from ostf_sdk import (
-    encode_draft_tool_proposal_request, insert_ostfp_device_automation_point, inspect_edition_ostfp,
-    parse_draft_tool_proposal_request,
+    SdkError, encode_draft_tool_proposal_request, insert_ostfp_device_automation_point, inspect_edition_ostfp,
+    parse_draft_tool_proposal_request, remove_ostfp_device_automation_point,
     replace_ostfp_device_automation_point,
 )
 
 OPERATION = "edit-saved-device-automation-point"
 INSERT_OPERATION = "insert-saved-device-automation-point"
+REMOVE_OPERATION = "remove-saved-device-automation-point"
 TARGET = "saved-device-automation-point"
 FEATURES = {"edit-transaction", "saved-automation-edit"}
 INSERT_FEATURES = {"edit-transaction", "saved-automation-insert"}
-_OPERATION_FEATURES = {OPERATION: FEATURES, INSERT_OPERATION: INSERT_FEATURES}
+REMOVE_FEATURES = {"edit-transaction", "saved-automation-remove"}
+_OPERATION_FEATURES = {OPERATION: FEATURES, INSERT_OPERATION: INSERT_FEATURES, REMOVE_OPERATION: REMOVE_FEATURES}
 CAPABILITIES = {"revisions": [1], "operations": [
     {"operation": operation, "target": TARGET, "requiredHostFeatures": sorted(features)}
     for operation, features in _OPERATION_FEATURES.items()
@@ -59,9 +61,11 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
         return {"state": "invalid-proposal"}
     tick, before, after = (fields[key] for key in ("atTick", "before", "after"))
     inserting = operation == INSERT_OPERATION
+    removing = operation == REMOVE_OPERATION
     before_ok = before is None if inserting else type(before) in (int, float) and 0 <= before <= 1
+    after_ok = after is None if removing else type(after) in (int, float) and 0 <= after <= 1
     if (type(tick) not in (int, float) or not 0 <= tick < 2**53 or int(tick) != tick
-            or not before_ok or type(after) not in (int, float) or not 0 <= after <= 1):
+            or not before_ok or not after_ok):
         return {"state": "invalid-proposal"}
     tick = int(tick)
     if fields["projectId"] != PROJECT:
@@ -89,7 +93,15 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
             return {"state": "missing-point"}
         if current.value != before:
             return {"state": "stale"}
-        staged = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
+        if removing:
+            try:
+                staged = remove_ostfp_device_automation_point(source, identity, LIMITS, lane, tick)
+            except SdkError as error:
+                if error.diagnostic.code == "SDK.INVALID_ARGUMENT":
+                    return {"state": "last-point"}
+                raise
+        else:
+            staged = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
     if staged.identify() == identity:
         return {"state": "unchanged"}
     if not confirmed:

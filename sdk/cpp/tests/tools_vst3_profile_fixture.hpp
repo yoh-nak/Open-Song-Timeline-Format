@@ -11,13 +11,15 @@ inline Steinberg::tresult proposeSavedAutomation(jsoncons::ojson context, char* 
         !context.contains("target") || context["target"] != "saved-device-automation-point" ||
         !context.contains("input")) return Steinberg::kResultFalse;
     const bool inserting = context["operation"] == "insert-saved-device-automation-point";
+    const bool removing = context["operation"] == "remove-saved-device-automation-point";
+    const auto tick = inserting ? 2 : removing ? 1 : 4;
     auto& input = context["input"];
     if (!input.is_object() || input.size() != 6 ||
         !input.contains("projectId") || !input["projectId"].is_string() ||
         !input.contains("baseRevision") || !input["baseRevision"].is_string() ||
         !input.contains("baseSha256") || !input["baseSha256"].is_string() ||
         !input.contains("laneId") || input["laneId"] != "vst3-gain-lane" ||
-        !input.contains("atTick") || input["atTick"] != (inserting ? 2 : 4) ||
+        !input.contains("atTick") || input["atTick"] != tick ||
         !input.contains("before")) return Steinberg::kResultFalse;
     // The fixture proposes values only. The host checks scope, freshness and the current point.
     if (inserting) {
@@ -26,8 +28,13 @@ inline Steinberg::tresult proposeSavedAutomation(jsoncons::ojson context, char* 
     } else {
         if (!input["before"].is_number()) return Steinberg::kResultFalse;
         const auto previous = input["before"].as<double>();
-        if (!(previous > 0 && previous <= 1)) return Steinberg::kResultFalse;
-        input["after"] = previous / 2;
+        if (removing) {
+            if (!(previous >= 0 && previous <= 1)) return Steinberg::kResultFalse;
+            input["after"] = jsoncons::ojson::null();
+        } else {
+            if (!(previous > 0 && previous <= 1)) return Steinberg::kResultFalse;
+            input["after"] = previous / 2;
+        }
     }
     std::ostringstream proposal;
     context.dump(proposal);
@@ -65,7 +72,8 @@ inline Steinberg::tresult propose(std::string_view body, char* buffer, Steinberg
         const auto request = json::parse(body);
         if (request.is_object() && request.contains("operation") &&
             (request["operation"] == "edit-saved-device-automation-point" ||
-             request["operation"] == "insert-saved-device-automation-point")) {
+             request["operation"] == "insert-saved-device-automation-point" ||
+             request["operation"] == "remove-saved-device-automation-point")) {
             return proposeSavedAutomation(jsoncons::ojson::parse(body), buffer, capacity, size);
         }
         for (const auto& row : cases) {

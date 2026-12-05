@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3 Toolから保存済みの点を削除する
+
+developの71aead03から、確認した値を `before`、削除を `after: null` にした実VST3の提案を受け取り、両SDKと同じバイト列で保存できるようにした。別接続が同じ点を0.75に先に保存すると古い削除案は拒否され、最新値を確認した提案のUndoでは勝ったZIPを完全に復元した。権限解除、最後の1点の削除、音声と既存の挿入・置換同期の回帰も確認した。正式リリースは保留。次は削除・Undo・競合の確定結果を別Toolが受け取ることを検証する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
 ## 保存済みオートメーションの点を削除する
 
 developの3ad7636bから、数値のデバイス・ステップレーンの既存点を1つ削除するAPIを両SDKに追加した。Source Tick 1の削除では同じZIPを生成し、実VST3・CLAPがフレーム1・2で直前の値を保持することを確認した。先頭点を削除したときは新しい先頭点まで基準値が未解決で、最後に残った1点の削除は拒否した。別プロセスのUndoで元のZIPとVST3の音声を復元し、既存の挿入・置換・同期も通過。次は削除をToolから提案し、確認した値と元のZIPを照合する。正式リリースは保留。 [APIの契約](../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)

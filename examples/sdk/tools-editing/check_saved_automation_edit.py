@@ -18,7 +18,8 @@ from ostf_sdk import (
     remove_ostfp_device_automation_point, replace_ostfp_device_automation_point,
 )
 from saved_automation_proposal import (
-    CAPABILITIES, FEATURES, INSERT_FEATURES, INSERT_OPERATION, OPERATION, TARGET, encode_request,
+    CAPABILITIES, FEATURES, INSERT_FEATURES, INSERT_OPERATION, OPERATION, REMOVE_FEATURES, REMOVE_OPERATION,
+    TARGET, encode_request,
     handle_request, matches_context,
 )
 from saved_automation_sync import check_saved_automation_sync, check_saved_insertion_sync
@@ -41,7 +42,7 @@ def request_native_proposal(directory, native_tool, fields, reference, *, operat
     require(len(descriptors) == 1, "expected one native Tool descriptor")
     tool = parse_draft_tool_description(descriptors[0].split(b": ", 1)[1])
     context = {key: value for key, value in fields.items() if key != "after"}
-    features = INSERT_FEATURES if operation == INSERT_OPERATION else FEATURES
+    features = {OPERATION: FEATURES, INSERT_OPERATION: INSERT_FEATURES, REMOVE_OPERATION: REMOVE_FEATURES}[operation]
 
     def payload(selection):
         data = json.dumps(selection, separators=(",", ":"), allow_nan=False).encode()
@@ -64,11 +65,11 @@ def request_native_proposal(directory, native_tool, fields, reference, *, operat
     declined = run("--proposal-request", str(path), "--allow-proposal-decline")
     require(b"OSTF Tools shared proposal declined" in declined.stdout and prefix not in declined.stdout,
             "fixed-scope Tool accepted a different lane")
-    if operation == INSERT_OPERATION:
-        path.write_bytes(payload({**context, "before": 0.5}))
+    if operation != OPERATION:
+        path.write_bytes(payload({**context, "before": 0.5 if operation == INSERT_OPERATION else None}))
         declined = run("--proposal-request", str(path), "--allow-proposal-decline")
         require(b"OSTF Tools shared proposal declined" in declined.stdout and prefix not in declined.stdout,
-                "insertion Tool accepted a replacement context")
+                "the Tool accepted a context for the opposite point occupancy")
     return offers[0]
 
 
@@ -361,7 +362,7 @@ def verify_insert_proposal(directory, source, inserted, identity, parameters, pa
     check_saved_insertion_sync(directory / "saved-automation-insertion-sync", checkpoints, native=sync_probe)
 
 
-def verify_removal(directory, source, removed, parameters, pairs):
+def verify_removal(directory, source, removed, parameters, pairs, native_tool):
     lane = "vst3-gain-lane"
     original = ByteSequence.capture(source, LIMITS.max_archive_bytes)
     opened = inspect_edition_ostfp(source, LIMITS)
@@ -406,17 +407,94 @@ def verify_removal(directory, source, removed, parameters, pairs):
             render(pairs[1], clap_plan["clap"]["input"], vst3=False) == [[1, 1, 1, .25, -1, -1, -1, -.25, 25]],
             "CLAP did not hold the previous value or rewrote the VST3 lane")
 
+    verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool)
+
+
+def verify_removal_proposal(directory, original, removed, single, parameters, pairs, native_tool):
+    lane = "vst3-gain-lane"
     database = directory / "remove.sqlite"
+    identity = original.identify()
+    source = original.copy_bytes()
+    command = ["node", str(HERE / "saved-automation-request.mjs"), "--remove"]
+
+    def fields(revision, archive, before):
+        return {"projectId": PROJECT, "baseRevision": revision, "baseSha256": archive.sha256,
+                "laneId": lane, "atTick": 1, "before": before, "after": None}
+
+    def wire(selection):
+        body = json.dumps(selection, separators=(",", ":")).encode()
+        proposal = subprocess.run(command, input=body, stdout=subprocess.PIPE, check=True, timeout=10).stdout
+        require(proposal == encode_request(selection, operation=REMOVE_OPERATION), "removal encoders disagree")
+        if native_tool:
+            return request_native_proposal(directory, native_tool, selection, proposal, operation=REMOVE_OPERATION)
+        return proposal
+
+    def allows(candidate, tick):
+        return candidate == lane and tick == 1
+
+    reviewed = fields("1", identity, .5)
+    request = wire(reviewed)
+    context = {key: value for key, value in reviewed.items() if key != "after"}
+    require(matches_context(request, context, operation=REMOVE_OPERATION)
+            and not matches_context(request, {**context, "before": .75}, operation=REMOVE_OPERATION),
+            "removal proposal is not bound to the reviewed value")
+    unsupported = subprocess.run([*command, "--replace-only"], input=json.dumps(reviewed).encode(),
+                                 capture_output=True, timeout=10)
+    require(unsupported.returncode != 0 and not unsupported.stdout and b"SDK.INVALID_ARGUMENT" in unsupported.stderr,
+            "replace-only host features unexpectedly negotiated removal")
     with closing(_store(database)) as store:
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
-        base = store.read(PROJECT)
-        _prepare(store, base, removed, "remove")
-        require(store.replace(PROJECT, base.revision, removed, "remove").revision == "2", "removal did not save")
+        require(handle_request(store, request, allows, operation_id="preview-remove") == {"state": "checked"},
+                "removal preview did not check the reviewed point")
+        for changes, expected in (({"before": .75}, "stale"), ({"after": 0}, "invalid-proposal")):
+            different = encode_request({**reviewed, **changes}, operation=REMOVE_OPERATION)
+            require(handle_request(store, different, allows, confirmed=True, operation_id="invalid-remove") ==
+                    {"state": expected}, f"expected {expected} from removal")
+        grants = iter((True, False))
+        require(handle_request(store, request, lambda _lane, _tick: next(grants), confirmed=True,
+                               operation_id="revoked-remove") == {"state": "denied"},
+                "revoked removal grant still saved")
+        require(store.read(PROJECT).revision == "1" and store.read(PROJECT).bytes.identify() == identity,
+                "preview or refusal saved a removal")
+        require(handle_request(store, request, allows, confirmed=True, operation_id="remove") ==
+                {"state": "saved", "revision": "2"}, "authorized removal did not save")
+        require(store.read(PROJECT).bytes.copy_bytes() == removed.copy_bytes(), "removal differs from the SDK archive")
     require(_restart_undo(database, "remove") == {"state": "saved", "revision": "3"}, "removal Undo failed")
     with closing(_store(database)) as store:
         restored = store.read(PROJECT).bytes.copy_bytes()
         require(restored == source and render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) ==
                 [[1, .5, .5, .25, 25]], "removal Undo did not recover the exact ZIP and audio")
+        winner = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, 1, .75)
+        retry = wire(fields("3", identity, .5))
+        count = 0
+
+        def competing_writer(candidate, tick):
+            nonlocal count
+            count += 1
+            if count == 2:
+                with closing(_store(database)) as competing:
+                    require(competing.replace(PROJECT, "3", winner, "changed-point").revision == "4",
+                            "the competing point change did not commit")
+            return allows(candidate, tick)
+
+        require(handle_request(store, retry, competing_writer, confirmed=True, operation_id="lost-remove") ==
+                {"state": "conflict"} and count == 2 and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(),
+                "concurrent modification was overwritten by removal")
+        stale_value = encode_request(fields("4", winner.identify(), .5), operation=REMOVE_OPERATION)
+        require(handle_request(store, stale_value, allows, confirmed=True, operation_id="stale-remove") ==
+                {"state": "stale"}, "the previous value still passed against the winning checkpoint")
+        fresh = wire(fields("4", winner.identify(), .75))
+        require(handle_request(store, fresh, allows, confirmed=True, operation_id="rebased-remove") ==
+                {"state": "saved", "revision": "5"}, "freshly reviewed removal did not save")
+    require(_restart_undo(database, "lost-remove") == {"state": "uncommitted"}, "the losing removal acquired an Undo")
+    require(_restart_undo(database, "rebased-remove") == {"state": "saved", "revision": "6"},
+            "rebased removal Undo failed")
+    with closing(_store(database)) as store:
+        require(store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes(), "Undo lost the winning point value")
+        require(store.replace(PROJECT, "6", single, "single-point").revision == "7", "could not seed final-point case")
+        last = wire(fields("7", single.identify(), .5))
+        require(handle_request(store, last, allows, confirmed=True, operation_id="last-remove") == {"state": "last-point"}
+                and store.read(PROJECT).revision == "7", "removing the final point was accepted")
 
 
 def verify(paths, sync_probe=None, native_tool=None):
@@ -488,7 +566,7 @@ def verify(paths, sync_probe=None, native_tool=None):
         require(insert_path.read_bytes() == inserted.copy_bytes(), "the insertion writers disagree on fixture bytes")
         verify_insert(directory, source, inserted, identity, linear, parameters, pairs, native_tool, sync_probe)
         require(remove_path.read_bytes() == removed.copy_bytes(), "the removal writers disagree on fixture bytes")
-        verify_removal(directory, source, removed, parameters, pairs)
+        verify_removal(directory, source, removed, parameters, pairs, native_tool)
         restored, merged, undo_merged = verify_proposal(directory, original, edited, sync_probe, native_tool)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
@@ -508,6 +586,7 @@ def verify(paths, sync_probe=None, native_tool=None):
     print("Both SDKs removed the same point. VST3 and CLAP held the previous value, and Undo restored exact bytes.")
     if native_tool:
         print("Live VST3 insertion offers matched both SDK encoders and passed the host transaction checks.")
+    print("Negotiated removal preserved a competing point, then saved and undid the freshly reviewed removal.")
 
 
 if __name__ == "__main__":
