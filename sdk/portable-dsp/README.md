@@ -957,6 +957,19 @@ The installed-library example prepares one `SineVoice` for each note in C, E and
 
 `./example-build/portable_dsp_chord` [Standalone C++ source](examples/standalone/play_chord.cpp)
 
+<a name="sine-voice-pool"></a>
+
+#### Allocate voices by note ID
+
+`SineVoicePool` prepares a capacity for voices and events with a caller-supplied byte budget. A new ID takes the first free voice. A repeated ID retriggers the same voice. A matching note-off reserves that voice until its full release elapses. If a block needs another voice before any becomes free, the full block is rejected and the previous output and voice state remain available. Interleaved and planar calls share the same state.
+
+```cpp
+portable_dsp::SineVoicePool pool;
+if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
+```
+
+[C++ API](include/portable_dsp/sine_voice_pool.hpp)
+
 ## Apply gain to a WAV file
 
 The standalone example build also produces `portable_dsp_wav_gain`. Pass a source WAV, an unused output path and a linear gain. A gain of `0.5` halves the sample amplitude.

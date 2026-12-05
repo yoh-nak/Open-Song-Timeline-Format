@@ -992,6 +992,19 @@ flowchart LR
 
 `./example-build/portable_dsp_chord` [独立 C++ 源码](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+<a name="sine-voice-pool"></a>
+
+#### 按音符 ID 分配声部
+
+`SineVoicePool` 初始化时接收最大声部数、每块事件数和内存预算。新 ID 使用第一个空闲声部，重复 ID 会重新触发同一个声部。note-off 后，声部在释放结束前保持占用。没有空闲声部时，整个输入块会被拒绝，输出和声部原有状态均得以保留。交错与分离声道接口共享状态。
+
+```cpp
+portable_dsp::SineVoicePool pool;
+if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
+```
+
+[C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/sine_voice_pool.hpp)
+
 ## 为 WAV 文件应用增益
 
 构建独立示例也会生成 `portable_dsp_wav_gain`。请指定源 WAV、尚未使用的输出路径和线性增益。增益 `0.5` 会将样本振幅减半。

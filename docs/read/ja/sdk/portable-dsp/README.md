@@ -992,6 +992,19 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 `./example-build/portable_dsp_chord` [独立C++の実行例](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+<a name="sine-voice-pool"></a>
+
+#### ノートIDに応じて空きボイスを割り当てる
+
+`SineVoicePool` は、同時発音数、ブロックあたりのイベント数、メモリの上限を指定して準備します。新しいIDを最初の空きボイスに割り当て、同じIDなら同じボイスを再発音します。ノートオフを受けたボイスはリリース終了まで使用中です。空きがない状態で新しい発音を要求した場合はブロック全体を拒否し、出力と各ボイスの状態を保持します。インターリーブとチャンネル別の出力は同じ状態を共有します。
+
+```cpp
+portable_dsp::SineVoicePool pool;
+if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
+```
+
+[C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/sine_voice_pool.hpp)
+
 ## WAVファイルにゲインを適用する
 
 単体サンプルをビルドすると、 `portable_dsp_wav_gain`が生成されます。入力WAV、未使用の出力先、線形ゲインを指定します。ゲイン `0.5` でサンプルの振幅は半分になります。

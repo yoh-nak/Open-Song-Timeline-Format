@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include <portable_dsp/sine_voice.hpp>
+#include <portable_dsp/sine_voice_pool.hpp>
 
 #include <algorithm>
 #include <array>
@@ -80,12 +81,31 @@ bool check_mix(const Mix& mix) {
     return true;
 }
 
+bool render_pool(Mix& mix) {
+    portable_dsp::SineVoicePool pool;
+    if (!pool.prepare({rate, frames, channels}, {{attack, release}, chord.size(), chord.size() * 2, 4096})) {
+        return false;
+    }
+    std::array<SineVoiceEvent, chord.size() * 2> events{};
+    for (std::size_t i = 0; i < chord.size(); ++i) {
+        const auto& note = chord[i];
+        events[2 * i] = {note.on, SineVoiceEventKind::note_on, note.id, note.frequency(), voice_level};
+        events[2 * i + 1] = {note.off, SineVoiceEventKind::note_off, note.id};
+    }
+    std::stable_sort(events.begin(), events.end(), [](const auto& left, const auto& right) {
+        return left.frame_offset < right.frame_offset;
+    });
+    return pool.process(mix.data(), frames, events.data(), events.size());
+}
+
 }  // namespace
 
 int main() {
     Mix single{};
     Mix partitioned{};
-    if (!render(frames, single) || !render(17, partitioned) || single != partitioned || !check_mix(single)) return 1;
+    Mix pooled{};
+    if (!render(frames, single) || !render(17, partitioned) || !render_pool(pooled) ||
+        single != partitioned || single != pooled || !check_mix(single)) return 1;
     for (const auto frame : {24, 56, 80, 104}) {
         std::printf("%d  %.6f  %.6f\n", frame, single[frame * channels], single[frame * channels + 1]);
     }

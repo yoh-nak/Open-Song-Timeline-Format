@@ -47,6 +47,7 @@ public:
                         const SineVoiceEvent* events = nullptr, std::size_t event_count = 0) noexcept;
 
 private:
+    friend class SineVoicePool;
     bool valid_block(std::size_t frames, const SineVoiceEvent* events, std::size_t event_count) const noexcept;
     bool valid_event(const SineVoiceEvent& event) const noexcept;
     void apply_event(const SineVoiceEvent& event) noexcept;

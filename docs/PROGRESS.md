@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C++の音源に同時発音数とノートIDによるボイス割当を追加する
+
+developの4bfd664fから、`SineVoicePool` がノートIDで空きボイスを割り当て、リリース終了後に再利用できるようにした。発音数・イベント数・メモリを準備時に指定し、空き不足や不正イベントのブロックは再生状態と出力を変更せず拒否する。WindowsのライブラリCTest 12件、独立インストールを使うアプリのCTest 8件が通過。固定で3声を割り当てた実行例と全サンプルが一致し、チャンネル別出力、ブロックをまたいだリリース、同じIDでの再発音も確認した。処理時間の上限は未測定。正式リリースは保留。 [C++ APIと使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)
+
+次は独立C ABIで同じボイス割当を利用できるようにし、既存のABI 1シンボルを保持していることを確認する。
+
 ## 独立したC++アプリで3音の和音を鳴らす
 
 developのa96cbd0bから、C4・E4・G4を3つの `SineVoice` で発音し、個別のノートIDでリリースさせる実行例を加えた。48 kHzの128フレームで、一括処理と17フレームずつの処理が全サンプルで一致し、各音の振幅とエンベロープ式にも一致した。Windowsの独立アプリCTestは8件通過。今回はWAVの回帰を省略した。音源の自動割当とボイスの再利用は後続。正式リリースは保留。 [和音の発音・リリース図と実行例](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)

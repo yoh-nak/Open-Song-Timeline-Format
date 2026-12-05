@@ -992,6 +992,19 @@ El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna 
 
 `./example-build/portable_dsp_chord` [Código C++ independiente](../../../../../sdk/portable-dsp/examples/standalone/play_chord.cpp)
 
+<a name="sine-voice-pool"></a>
+
+#### Asignar voces por identificador de nota
+
+`SineVoicePool` prepara una capacidad de voces y eventos con un presupuesto de memoria. Un nuevo ID toma la primera voz libre. Un ID repetido reactiva la misma voz. El note-off mantiene reservada esa voz hasta que termine su liberación. Cuando se necesita una voz sin capacidad disponible, se rechaza todo el bloque y se conservan el estado y la salida. Las llamadas intercaladas y planares comparten estado.
+
+```cpp
+portable_dsp::SineVoicePool pool;
+if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
+```
+
+[API de C++](../../../../../sdk/portable-dsp/include/portable_dsp/sine_voice_pool.hpp)
+
 ## Aplicar ganancia a un archivo WAV
 
 La compilación del ejemplo independiente también genera `portable_dsp_wav_gain`. Indica el WAV de origen, una ruta de salida nueva y una ganancia lineal. Una ganancia de `0.5` reduce a la mitad la amplitud de cada muestra.
