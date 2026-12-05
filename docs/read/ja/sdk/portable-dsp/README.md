@@ -465,6 +465,20 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFSでは整数振幅を29,204までに制限し、フルスケールの左右 (32767, −32768) を (29204, −29204) にします。丸めたサンプルにも上限を適用します。0 dBFSではPCM16の最大・最小値を維持し、−120 dBFSでは出力の全サンプルが0です。全処理が成功すると出力ファイルを配置します。 [WAVリミッターのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-lookahead"></a>
+
+#### 先読みの遅延を補正してPCM16 WAVに書き出す
+
+2フレーム先読みすると、処理結果の冒頭に2フレームの無音が入ります。WAVコマンドはこの無音を取り除き、入力終了後に取り出した2フレームをファイル末尾に収めます。サンプルレートと総フレーム数は入力と同じです。`latencyFrames` は補正した遅延、`tailFrames` はファイルに追加したフレーム数で、この操作では0です。
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe-lookahead
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --lookahead-frames 2 --max-history-bytes 1024
+```
+
+上限をフルスケールの半分に設定したステレオ3フレームの試験では、ブロック分割を変えても出力は `(4096, −2048)`、`(2048, −2048)`、`(-16384, 8192)` でした。 [WAVリミッターのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a name="limit-wav-over-mcp"></a>
 
 #### ローカルMCPでPCM16 WAVのピークを制限する

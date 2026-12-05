@@ -41,13 +41,16 @@ def describe_pcm16_wav(name, description, backend, *, required, optional, output
     }
 
 
-def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0, sample_limit=32768):
+def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0, sample_limit=32768,
+                      compensate_latency=False):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
     sample_limit = operator.index(sample_limit)
     if not 0 <= sample_limit <= 32768:
         raise ValueError("PCM16 amplitude limit must be between 0 and 32768.")
+    if compensate_latency and requested_tail_frames:
+        raise ValueError("Latency compensation retains the source duration.")
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
@@ -69,13 +72,12 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 with wave.open(str(candidate), "wb") as output:
                     output.setparams((channels, 2, rate, output_frames, "NONE", "not compressed"))
-                    for start in range(0, source_frames, block_frames):
-                        frames = min(block_frames, source_frames - start)
-                        raw = original.readframes(frames)
-                        if len(raw) != frames * bytes_per_frame:
-                            raise ValueError("The input WAV ends before its declared frame count.")
-                        block = array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
-                        write_pcm16_block(processor, output, block, sample_limit)
+                    blocks = _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames)
+                    if compensate_latency:
+                        _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
+                    else:
+                        for block in blocks:
+                            write_pcm16_block(processor, output, block, sample_limit)
                     for start in range(0, tail_frames, block_frames):
                         frames = min(block_frames, tail_frames - start)
                         write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
@@ -92,6 +94,43 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
 
 def write_pcm16_block(processor, output, block, sample_limit):
     processor.process(block)
+    _write_pcm16_samples(output, block, sample_limit)
+
+
+def _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames):
+    for start in range(0, source_frames, block_frames):
+        frames = min(block_frames, source_frames - start)
+        raw = original.readframes(frames)
+        if len(raw) != frames * bytes_per_frame:
+            raise ValueError("The input WAV ends before its declared frame count.")
+        yield array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
+
+
+def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit):
+    if source_frames == 0:
+        return
+    latency = processor.latency_frames
+    discard = latency
+
+    def write_aligned(block):
+        nonlocal discard
+        skip = min(discard, len(block) // channels)
+        discard -= skip
+        if skip * channels < len(block):
+            _write_pcm16_samples(output, memoryview(block)[skip * channels:], sample_limit)
+
+    for block in blocks:
+        processor.process(block)
+        write_aligned(block)
+    for start in range(0, latency, block_frames):
+        frames = min(block_frames, latency - start)
+        tail = array("f", [0]) * (frames * channels)
+        if processor.drain(tail) != frames:
+            raise RuntimeError("The native processor returned an incomplete latency tail.")
+        write_aligned(tail)
+
+
+def _write_pcm16_samples(output, block, sample_limit):
     # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
     upper = min(32767, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)

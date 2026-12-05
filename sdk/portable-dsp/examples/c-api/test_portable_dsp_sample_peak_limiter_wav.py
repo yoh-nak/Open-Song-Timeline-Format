@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import json
+import math
 from pathlib import Path
 import struct
 import subprocess
@@ -86,6 +87,65 @@ class SamplePeakLimiterWavTests(unittest.TestCase):
         self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]))
         self.assertEqual((result["outputFrames"], result["tailFrames"]), (0, 0))
         self.assertEqual(self.read_output(self.output, 1, 0), ())
+
+    def test_compensates_lookahead_without_shifting_or_lengthening_audio(self):
+        self.write_source(2, (8192, -4096, 4096, -4096, -32768, 16384))
+        before = self.source.read_bytes()
+        expected = (4096, -2048, 2048, -2048, -16384, 8192)
+        outputs = []
+        for width in (1, 2, 3, 5):
+            with self.subTest(block_frames=width):
+                output = self.root / f"lookahead-{width}.wav"
+                result = process_sample_peak_limiter_wav(
+                    library, self.source, output, ceiling_db=20 * math.log10(0.5),
+                    lookahead_frames=2, max_history_bytes=1024, block_frames=width,
+                )
+                self.assertEqual((result["latencyFrames"], result["sourceFrames"], result["outputFrames"],
+                                  result["tailFrames"]), (2, 3, 3, 0))
+                self.assertEqual(self.read_output(output, 2, 3), expected)
+                outputs.append(output.read_bytes())
+        self.assertTrue(all(output == outputs[0] for output in outputs))
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_input_shorter_than_lookahead_and_empty_input(self):
+        for samples in ((), (1234,), (1234, -2345)):
+            with self.subTest(samples=samples):
+                self.write_source(1, samples)
+                output = self.root / f"short-{len(samples)}.wav"
+                result = process_sample_peak_limiter_wav(
+                    library, self.source, output, ceiling_db=0, lookahead_frames=5,
+                    max_history_bytes=1024, block_frames=2,
+                )
+                self.assertEqual(result["outputFrames"], len(samples))
+                self.assertEqual(result["tailFrames"], 0)
+                self.assertEqual(self.read_output(output, 1, len(samples)), samples)
+
+    def test_compensated_cli_schema_and_failed_renders_do_not_publish(self):
+        script = Path(__file__).with_name("portable_dsp_sample_peak_limiter_wav.py")
+        descriptor = json.loads(subprocess.check_output([sys.executable, "-B", script, "--describe-lookahead"]))
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_sample_peak_limiter_lookahead")
+        self.assertIn("maxHistoryBytes", descriptor["inputSchema"]["required"])
+        self.assertIn("lookaheadFrames", descriptor["inputSchema"]["required"])
+        self.write_source(1, (8192, -32768))
+        arguments = [sys.executable, "-B", script, library, self.source, self.output, "--ceiling-db=-1",
+                     "--lookahead-frames", "2"]
+        for additional_args in ([], ["--max-history-bytes", "1"]):
+            failed = subprocess.run([*arguments, *additional_args], capture_output=True)
+            self.assertEqual(failed.returncode, 1)
+            self.assertFalse(self.output.exists())
+        ok = [*arguments, "--max-history-bytes", "1024"]
+        original = self.source.read_bytes()
+        self.source.write_bytes(original[:-1])
+        self.assertEqual(subprocess.run(ok, capture_output=True).returncode, 1)
+        self.assertFalse(self.output.exists())
+        self.source.write_bytes(original)
+        result = json.loads(subprocess.check_output(ok))
+        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(result["latencyFrames"], 2)
+        self.assertEqual(self.read_output(self.output, 1, 2), (7301, -29204))
+        snapshot = self.output.read_bytes()
+        self.assertEqual(subprocess.run(ok, capture_output=True).returncode, 1)
+        self.assertEqual(self.output.read_bytes(), snapshot)
 
 
 if __name__ == "__main__":

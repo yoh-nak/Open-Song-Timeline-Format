@@ -465,6 +465,20 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFS 的整数振幅上限为 29,204。满幅的 (32767, −32768) 变为 (29204, −29204)。取整后的采样也受此上限约束。0 dBFS 保留 PCM16 的正负端点，−120 dBFS 的输出样本全为 0。处理成功后才发布输出文件。 [WAV 峰值限制器源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-lookahead"></a>
+
+#### 在 PCM16 WAV 中补偿前瞻延迟
+
+前瞻两帧时，处理器开始输出两帧静音。WAV 命令跳过这些静音，并把排出的两帧写到文件末尾。输入和输出采样率及帧数一致。`latencyFrames` 表示补偿的延迟，`tailFrames` 为 0，因为文件没有增加帧。
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe-lookahead
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --lookahead-frames 2 --max-history-bytes 1024
+```
+
+在半满幅上限的三帧立体声测试中，各分块大小都获得 `(4096, −2048)`、`(2048, −2048)` 和 `(-16384, 8192)`。 [WAV 限制器源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a name="limit-wav-over-mcp"></a>
 
 #### 通过本地 MCP 限制 PCM16 WAV 峰值

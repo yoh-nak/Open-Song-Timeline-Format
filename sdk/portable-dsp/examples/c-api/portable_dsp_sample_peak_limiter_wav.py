@@ -11,28 +11,41 @@ import wave
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_sample_peak_limiter import SamplePeakLimiter
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter, SamplePeakLimiter
 
 
 CEILING = {"type": "number", "minimum": -120, "maximum": 0}
 RELEASE = {"type": "integer", "minimum": 0, "maximum": 16777216}
+LOOKAHEAD = {"type": "integer", "minimum": 1, "maximum": 16777216}
 
 
-def describe_sample_peak_limiter_wav():
+def describe_sample_peak_limiter_wav(*, lookahead=False):
     """Describe processing and the PCM16 ceiling without loading a library."""
+    required = {"ceilingDb": CEILING | {"description": "Output sample ceiling in dBFS."}}
+    output = {"tailFrames": {"const": 0}, "ceilingDb": CEILING, "releaseFrames": RELEASE,
+              "ceilingPcm16": {"type": "integer", "minimum": 0, "maximum": 32768}}
+    operation = "sample_peak_limiter"
+    backend = "sample-peak-limiter"
+    description = "Limit linked PCM16 sample peaks and write a new WAV."
+    if lookahead:
+        operation += "_lookahead"
+        backend += "-lookahead"
+        description = "Limit with positive lookahead and write a latency-compensated PCM16 WAV."
+        required |= {
+            "lookaheadFrames": LOOKAHEAD | {"description": "Lookahead in sample frames."},
+            "maxHistoryBytes": {"type": "integer", "minimum": 1, "description": "Native history storage byte budget."},
+        }
+        output["latencyFrames"] = LOOKAHEAD | {"description": "Startup delay removed from the file."}
     return describe_pcm16_wav(
-        "portable_dsp_wav_sample_peak_limiter",
-        "Limit linked PCM16 sample peaks and write a new WAV.",
-        {"abiVersion": ABI_VERSION, "requires": "sample-peak-limiter"},
-        required={"ceilingDb": CEILING | {"description": "Output sample ceiling in dBFS."}},
+        f"portable_dsp_wav_{operation}", description, {"abiVersion": ABI_VERSION, "requires": backend},
+        required=required,
         optional={"releaseFrames": RELEASE | {"default": 0, "description": "Release time in sample frames."}},
-        output={"tailFrames": {"const": 0}, "ceilingDb": CEILING, "releaseFrames": RELEASE,
-                "ceilingPcm16": {"type": "integer", "minimum": 0, "maximum": 32768}},
+        output=output,
     )
 
 
 def process_sample_peak_limiter_wav(library_path, source, destination, *, ceiling_db, release_frames=0,
-                                    block_frames=DEFAULT_BLOCK_FRAMES):
+                                    block_frames=DEFAULT_BLOCK_FRAMES, lookahead_frames=None, max_history_bytes=None):
     ceiling_db = float(ceiling_db)
     release_frames = operator.index(release_frames)
     if not CEILING["minimum"] <= ceiling_db <= CEILING["maximum"]:
@@ -40,32 +53,47 @@ def process_sample_peak_limiter_wav(library_path, source, destination, *, ceilin
     if not RELEASE["minimum"] <= release_frames <= RELEASE["maximum"]:
         raise ValueError("Release must be between 0 and 16777216 frames.")
     ceiling_pcm16 = math.floor(32768 * math.pow(10.0, ceiling_db / 20.0))
-    prepare = partial(SamplePeakLimiter, library_path, ceiling_db=ceiling_db, release_frames=release_frames)
+    if (lookahead_frames is None) != (max_history_bytes is None):
+        raise ValueError("Supply both positive lookahead frames and a history byte budget.")
+    settings = {"ceiling_db": ceiling_db, "release_frames": release_frames}
+    report = {"ceilingDb": ceiling_db, "releaseFrames": release_frames, "ceilingPcm16": ceiling_pcm16}
+    if lookahead_frames is not None:
+        lookahead_frames = operator.index(lookahead_frames)
+        settings |= {"lookahead_frames": lookahead_frames, "max_history_bytes": max_history_bytes}
+        prepare = partial(LookaheadSamplePeakLimiter, library_path, **settings)
+        report["latencyFrames"] = lookahead_frames
+    else:
+        prepare = partial(SamplePeakLimiter, library_path, **settings)
     result = process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                               sample_limit=ceiling_pcm16)
-    return result | {"ceilingDb": ceiling_db, "releaseFrames": release_frames, "ceilingPcm16": ceiling_pcm16}
+                               sample_limit=ceiling_pcm16, compensate_latency=lookahead_frames is not None)
+    return result | report
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv == ["--describe"]:
-        print(json.dumps(describe_sample_peak_limiter_wav()))
+    if argv in (["--describe"], ["--describe-lookahead"]):
+        print(json.dumps(describe_sample_peak_limiter_wav(lookahead=argv == ["--describe-lookahead"])))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
+    descriptors = parser.add_mutually_exclusive_group()
+    descriptors.add_argument("--describe", action="store_true", help="Print the JSON descriptor alone.")
+    descriptors.add_argument("--describe-lookahead", action="store_true", help="Print the compensated lookahead descriptor alone.")
     parser.add_argument("library")
     parser.add_argument("source")
     parser.add_argument("destination")
     parser.add_argument("--ceiling-db", type=float, required=True)
     parser.add_argument("--release-frames", type=int, default=0)
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    parser.add_argument("--lookahead-frames", type=int, help="Positive lookahead compensated in the output.")
+    parser.add_argument("--max-history-bytes", type=int, help="Maximum bytes for native lookahead history.")
     options = parser.parse_args(argv)
-    if options.describe:
-        parser.error("--describe must be used on its own")
+    if options.describe or options.describe_lookahead:
+        parser.error("A descriptor flag must be used on its own")
     try:
         result = process_sample_peak_limiter_wav(
             options.library, options.source, options.destination, ceiling_db=options.ceiling_db,
             release_frames=options.release_frames, block_frames=options.block_frames,
+            lookahead_frames=options.lookahead_frames, max_history_bytes=options.max_history_bytes,
         )
     except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")

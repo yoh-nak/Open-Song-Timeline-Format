@@ -465,6 +465,20 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 A −1 dBFS el límite entero es 29 204. Un par a escala completa (32767, −32768) se convierte en (29204, −29204). El límite se aplica también tras redondear. A 0 dBFS se conservan los extremos de PCM16 y a −120 dBFS las muestras salen a cero. El archivo aparece tras procesarlo correctamente. [Código del limitador WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-lookahead"></a>
+
+#### Compensar la anticipación en un WAV PCM16
+
+Con dos cuadros de anticipación, el procesador emite dos cuadros de silencio al principio. El comando los omite e incorpora los dos cuadros vaciados al final del archivo. Entrada y salida mantienen la frecuencia y el número de cuadros. `latencyFrames` indica el retraso compensado y `tailFrames` vale 0 porque la salida conserva su duración.
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe-lookahead
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --lookahead-frames 2 --max-history-bytes 1024
+```
+
+Con un máximo de media escala y tres cuadros estéreo, todos los tamaños de bloque probados produjeron `(4096, −2048)`, `(2048, −2048)` y `(-16384, 8192)`. [Código del limitador WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a name="limit-wav-over-mcp"></a>
 
 #### Limitar picos de muestra PCM16 mediante MCP local

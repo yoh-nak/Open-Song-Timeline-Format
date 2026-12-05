@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVの先読み遅延を補正する
+
+developのcb1903e8から、独立WAVコマンドに先読みの指定を加えた。処理冒頭の無音を取り除き、入力終了後の音をファイル末尾に収める。Windowsで対象試験7件と共通WAV入出力の既存試験20件が通過。ステレオ試験は1・2・3・5フレームの分割で同じWAVになった。空入力と入力が遅延より短い場合も元の長さを保持し、途中で切れたWAV、容量不足、既存の出力先を拒否した。 [4言語のWAVコマンドと出力例](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)
+
+次は任意のローカルMCPに先読み用の操作を追加し、CLIとの出力一致と旧ライブラリでの表示を確認する。正式リリースは保留。
+
 ## 既存OSTFPにメロディーを反映する
 
 developの66a97869から、TypeScript／JavaScriptとPythonで、選択クリップのメロディー候補をミキサー経路と添付ファイルのあるOSTFPへ反映できるようにした。両SDKの出力は3,931バイトで完全一致し、ValidatorのOSTFP 2.0モードは診断0件。対象クリップ以外のスコアを保持し、ProductionとManifestの参照を更新して、添付テキストとミキサー経路を保った。古いOSTFP、古い元スコア、Audio Modelのあるプロジェクトを拒否することも確認した。Windowsの全SDK試験はJavaScript 104件、Python 91件が通過した。 [API・実行例・OSTFPサンプル](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)

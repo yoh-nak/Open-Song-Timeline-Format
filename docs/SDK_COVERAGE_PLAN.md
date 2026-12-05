@@ -70,6 +70,8 @@ The standalone Python example can also report startup latency and drain the tail
 
 The WAV limiter applies the ceiling after PCM16 quantization as well. Windows verified a fractional PCM16 ceiling at −1 dBFS, identical outputs across block sizes, empty and truncated inputs, and existing file protection. [WAV command and descriptor](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
 
+The optional WAV lookahead command removes the native startup delay and uses the drained samples to keep the original duration. Windows verified exact equality across block sizes, short inputs and a selected ceiling that survives PCM16 quantization. Its JSON descriptor lists the positive frame count and required history byte budget. [Compensated WAV command](../sdk/portable-dsp/README.md#limit-wav-lookahead)
+
 The optional local MCP server discovers the WAV limiter on libraries exporting its C ABI. Windows verified identical output bytes with the direct CLI and absence of the tool with older libraries. [MCP arguments and result](../sdk/portable-dsp/README.md#limit-wav-over-mcp)
 
 ## AI connection for OSTF clients

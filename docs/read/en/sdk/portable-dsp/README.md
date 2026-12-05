@@ -451,6 +451,20 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 At −1 dBFS the integer amplitude limit is 29,204. A full-scale pair (32767, −32768) becomes (29204, −29204). The limiter bounds the rounded samples so the file stays within the ceiling. At 0 dBFS it preserves the PCM16 endpoints, and at −120 dBFS the output samples are zero. The file becomes visible after successful processing. [WAV limiter source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+<a name="limit-wav-lookahead"></a>
+
+#### Compensate lookahead in a PCM16 WAV
+
+With two frames of lookahead, the processor emits two silent frames at startup. The WAV command skips them and moves the two drained frames into the end of the file. Input and output keep the same sample rate and frame count. `latencyFrames` reports the compensated delay, and `tailFrames` is 0 because the output has no appended frames.
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe-lookahead
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --lookahead-frames 2 --max-history-bytes 1024
+```
+
+For a three-frame stereo input at a ceiling of half scale, the measured output was `(4096, −2048)`, `(2048, −2048)`, `(-16384, 8192)` across all tested block sizes. [WAV limiter source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a name="limit-wav-over-mcp"></a>
 
 #### Limit PCM16 sample peaks over local MCP
