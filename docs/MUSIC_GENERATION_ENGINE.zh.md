@@ -341,3 +341,10 @@ node examples/sdk/compose-offline.mjs examples/sdk/composition-four-bars-six-eig
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf composed-six-eight.json --bars 4 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed-six-eight.json composed-six-eight.wav --voice-pool 4 4096
 ```
+
+使用 `--start-bar 2 --bars 1` 可以只试听第 2 小节。小节从 Source Tick 0 开始计数，与界面显示的小节编号无关。试听从所选小节的第 0 个采样开始，并保留片段内的速度变化。跨越片段边界的音符会被拒绝，以保留其起音和释放。
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
+```

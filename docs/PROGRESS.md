@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 作曲済みCoreから選んだ小節だけを試聴する
+
+developのd506e582から、Phrase試聴例に `--start-bar` を追加した。選んだ小節の開始時刻を分数計算のまま引いてから、試聴内の位置をフレームに丸める。Windowsで試聴の8試験が通過し、境界をまたぐノートの拒否も確認した。6/8の第2小節途中を120 BPMから90 BPMに変えた例は48 kHzで90000ステレオフレーム。実Portable DSPの257・4096フレーム処理でWAVの全バイトが一致した。macOSの実AUv3証跡を生成後に再検証する試験も通過した。次は選んだ生成区間の試聴を、既存のローカルMCPの発音プログラム経路に接続して照合する。 [生成した4小節の試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [macOSの証跡再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583355349/job/145872644453)
+
 ## 保存・再起動の証跡をホストなしで再検証する
 
 developの2fd23d7cから、証跡JSONだけで操作を照合する `--verify-evidence` を追加した。Windowsの実VST3・CLAPとJavaScript試験ホストの証跡が通過し、要求、応答、PCM、OSTFPのSHA-256、工程順、入力実ファイルを意図的に変えた場合は拒否された。macOSの実AUv3でも証跡の生成が通過した。次はmacOSの配布試験で生成直後の証跡を再検証し、独立DAWから受け取る記録にも同じ手順を使う。 [オフライン照合](../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOSの証跡生成](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)

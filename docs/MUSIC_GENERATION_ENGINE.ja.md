@@ -374,3 +374,10 @@ node examples/sdk/compose-offline.mjs examples/sdk/composition-four-bars-six-eig
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf composed-six-eight.json --bars 4 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed-six-eight.json composed-six-eight.wav --voice-pool 4 4096
 ```
+
+`--start-bar 2 --bars 1` を指定すると、第2小節だけを試聴できます。小節はSource Tickゼロから数えます。選んだ小節の先頭をサンプル0にし、範囲内のテンポ変更も反映します。両端をまたぐノートがある範囲は、アタックやリリースを途中で切らないよう拒否します。
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
+```

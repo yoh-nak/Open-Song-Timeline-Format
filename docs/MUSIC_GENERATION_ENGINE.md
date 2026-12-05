@@ -364,3 +364,10 @@ node examples/sdk/compose-offline.mjs examples/sdk/composition-four-bars-six-eig
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf composed-six-eight.json --bars 4 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed-six-eight.json composed-six-eight.wav --voice-pool 4 4096
 ```
+
+Use `--start-bar 2 --bars 1` to audition only the second bar. The count starts at Source Tick zero, regardless of the displayed bar numbering. The audition clock starts at sample zero for the selected bar and preserves tempo changes inside the selection. Notes that cross either boundary are rejected so their attacks and releases stay intact.
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
+```

@@ -341,3 +341,10 @@ node examples/sdk/compose-offline.mjs examples/sdk/composition-four-bars-six-eig
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf composed-six-eight.json --bars 4 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed-six-eight.json composed-six-eight.wav --voice-pool 4 4096
 ```
+
+Usa `--start-bar 2 --bars 1` para escuchar solo el segundo compás. El recuento empieza en Source Tick cero, independientemente de la numeración que se muestre. El reloj de escucha empieza en la muestra cero del compás elegido y conserva los cambios de tempo del fragmento. Se rechazan las notas que cruzan cualquiera de sus límites para conservar el ataque y la liberación.
+
+```sh
+python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
+python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
+```

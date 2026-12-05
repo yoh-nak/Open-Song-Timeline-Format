@@ -362,6 +362,8 @@ The in-process Harmony Provider context includes the fixed source meter in both 
 
 The four-bar application example feeds each generated Harmony Chord into the existing one-bar Phrase operation. Tests using both installed SDKs cover default and seeded composition, byte parity and failure on the last bar. [Offline composition](MUSIC_GENERATION_ENGINE.md#compose-four-bars-offline)
 
+Phrase auditions accept a one-based Source Bar from the beginning of the Core. The app rebases the rational tempo clock at that bar before rounding to sample frames and refuses notes crossing the selected interval. Windows verified a 6/8 bar containing a tempo change, with the same 90000-frame stereo WAV at 257 and 4096 frames per block. [Audition instructions](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 
 The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)

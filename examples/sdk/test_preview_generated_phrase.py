@@ -127,6 +127,11 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn(b"bar count must be positive", result.stderr)
             self.assertFalse(invalid.exists())
+            result = subprocess.run([sys.executable, self.preview, score, invalid, "--start-bar", "0"],
+                                    capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"start bar must be positive", result.stderr)
+            self.assertFalse(invalid.exists())
 
     def test_audition_four_composed_six_eight_bars(self):
         composition = subprocess.check_output([
@@ -148,6 +153,51 @@ class PhraseAuditionTests(unittest.TestCase):
                              list(range(0, 288000, 36000)))
             self.assertEqual([event["frame"] for event in events if event.get("frequencyHz") == 55],
                              [0, 72000, 144000, 216000])
+
+    def test_second_bar_rebases_the_fractional_frame_clock_and_rejects_crossing_notes(self):
+        composition = subprocess.check_output([sys.executable, self.directory / "compose-offline.py"], timeout=12)
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "source.ostf"
+            score.write_bytes(composition)
+            program = Path(directory) / "second-bar.json"
+            args = [sys.executable, self.preview, score, program, "--start-bar", "2", "--bars", "1", "--drum-cues"]
+            result = subprocess.check_output(args, timeout=12)
+            self.assertEqual(json.loads(result), {
+                "tracks": {"lead": 3, "bass": 2, "drums": 9}, "frames": 77143, "eventCount": 28,
+            })
+            events = json.loads(program.read_bytes())["events"]
+            self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25], [0, 25714, 51429])
+            self.assertEqual(score.read_bytes(), composition)
+
+            crossing = json.loads(composition)
+            lead = next(track for track in crossing["tracks"] if track["id"] == "lead")
+            clip = lead["clips"][0]
+            last = clip["notes"][-1]
+            last["duration"] = clip["duration"] - last["start"] + 1
+            score.write_text(json.dumps(crossing), encoding="utf-8")
+            target = Path(directory) / "rejected.json"
+            args[3] = target
+            result = subprocess.run(args, capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"crosses an audition boundary", result.stderr)
+            self.assertFalse(target.exists())
+
+    def test_excerpt_integrates_a_tempo_change_after_its_start(self):
+        composition = subprocess.check_output([
+            sys.executable, self.directory / "compose-offline.py", self.directory / "composition-four-bars-six-eight.ostf",
+        ], timeout=12)
+        source = json.loads(composition)
+        source["timeline"]["tempoChanges"].append({"at": 1800, "bpm": 90})
+        with tempfile.TemporaryDirectory() as directory:
+            score = Path(directory) / "changing.ostf"
+            score.write_text(json.dumps(source), encoding="utf-8")
+            program = Path(directory) / "changing.json"
+            result = subprocess.check_output([
+                sys.executable, self.preview, score, program, "--start-bar", "2", "--bars", "1",
+            ], timeout=12)
+            self.assertEqual(json.loads(result), {"tracks": {"lead": 2, "bass": 2}, "frames": 90000, "eventCount": 8})
+            events = json.loads(program.read_bytes())["events"]
+            self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25], [0, 42000])
 
 
 if __name__ == "__main__":
