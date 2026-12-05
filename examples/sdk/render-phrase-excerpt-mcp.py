@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: MIT
+"""Render a reviewed Core excerpt through the local Portable DSP MCP voice pool."""
+
+from argparse import ArgumentParser
+import asyncio
+from contextlib import AsyncExitStack
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+HERE = Path(__file__).resolve().parent
+ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
+POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
+
+
+def prepare(score, program_path, *, start_bar, bars, drum_cues):
+    command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path),
+               "--start-bar", str(start_bar), "--bars", str(bars)]
+    if drum_cues:
+        command.append("--drum-cues")
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=30)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or "The Core excerpt could not be prepared.")
+    return json.loads(program_path.read_bytes()), json.loads(result.stdout)
+
+
+async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes):
+    server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(destination.parent)])
+    async with AsyncExitStack() as stack:
+        streams = await stack.enter_async_context(stdio_client(server))
+        session = await stack.enter_async_context(ClientSession(*streams))
+        await session.initialize()
+        tools = await session.list_tools()
+        if not any(tool.name == POOL_TOOL for tool in tools.tools):
+            raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
+        reply = await session.call_tool(POOL_TOOL, {
+            "program": program, "destination": destination.name, "blockFrames": block_frames,
+            "maxVoices": max_voices, "maxStorageBytes": max_storage_bytes,
+        })
+    result = reply.structuredContent
+    if reply.isError or not isinstance(result, dict):
+        code = result.get("code") if isinstance(result, dict) else None
+        raise RuntimeError(f"Portable DSP rendering failed: {code or 'no structured result'}")
+    return result
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path, help="Installed Portable DSP C shared library")
+    parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
+    parser.add_argument("destination", type=Path, help="New WAV in an existing audio directory")
+    parser.add_argument("--start-bar", type=int, default=1)
+    parser.add_argument("--bars", type=int, default=2)
+    parser.add_argument("--drum-cues", action="store_true")
+    parser.add_argument("--block-frames", type=int, default=4096)
+    parser.add_argument("--voice-pool", type=int, nargs=2, metavar=("VOICES", "BYTES"), default=(4, 65536))
+    options = parser.parse_args()
+    try:
+        library = options.library.resolve(strict=True)
+        destination = options.destination.parent.resolve(strict=True) / options.destination.name
+        with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as directory:
+            program, excerpt = prepare(options.score, Path(directory) / "excerpt.json", start_bar=options.start_bar,
+                                       bars=options.bars, drum_cues=options.drum_cues)
+        voices, storage = options.voice_pool
+        result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
+                                    max_voices=voices, max_storage_bytes=storage))
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"{error}\n")
+    print(json.dumps(result | {"excerpt": {"startBar": options.start_bar, "barCount": options.bars, **excerpt}},
+                     ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()

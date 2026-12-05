@@ -348,3 +348,10 @@ Usa `--start-bar 2 --bars 1` para escuchar solo el segundo compás. El recuento 
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
 ```
+
+El fragmento seleccionado también se puede renderizar con el grupo de voces local mediante MCP. Instala las dependencias de MCP del ejemplo en el entorno de Python que contiene el SDK de OSTF. El comando envía el programa a Portable DSP, escribe un WAV nuevo en un directorio de audio existente y devuelve los compases elegidos y los fotogramas de salida.
+
+```sh
+python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
+```

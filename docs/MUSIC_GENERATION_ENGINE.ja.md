@@ -381,3 +381,10 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
 ```
+
+選んだ小節はローカルMCPのボイスプール経由でも試聴できます。OSTF SDKを使うPython環境にサンプルのMCP依存パッケージを入れてください。コマンドは試聴プログラムをPortable DSPに渡し、既存の音声フォルダに新しいWAVを書き出して、小節範囲と出力フレーム数を返します。
+
+```sh
+python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
+```

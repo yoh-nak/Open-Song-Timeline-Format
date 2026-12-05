@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 選んだ小節をローカルMCPでレンダーする
+
+developの9b695f21から、Coreの小節範囲を既存のPortable DSPローカルMCPへ渡すアプリ例を追加した。Windowsで、テンポ変更のある6/8の第2小節をMCPでは257、直接実行では4096フレームずつ処理し、90000フレームのステレオPCM16 WAVが全バイト一致した。再実行で既存WAVが保たれ、空の範囲からはファイルが作られないことも確認した。前回のLinux配布試験では小節範囲の8試験が通過した。総合配布試験を止めていたPython APIリファレンスのAUv3実行例リンク2件を再生成し、索引チェックを通した。ローカルの翻訳カタログ検査は未登録17821件を報告した。次はLinuxのMCP試聴と総合配布試験を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [Linuxの区間試聴試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583775152/job/145873974365)
+
 ## 作曲済みCoreから選んだ小節だけを試聴する
 
 developのd506e582から、Phrase試聴例に `--start-bar` を追加した。選んだ小節の開始時刻を分数計算のまま引いてから、試聴内の位置をフレームに丸める。Windowsで試聴の8試験が通過し、境界をまたぐノートの拒否も確認した。6/8の第2小節途中を120 BPMから90 BPMに変えた例は48 kHzで90000ステレオフレーム。実Portable DSPの257・4096フレーム処理でWAVの全バイトが一致した。macOSの実AUv3証跡を生成後に再検証する試験も通過した。次は選んだ生成区間の試聴を、既存のローカルMCPの発音プログラム経路に接続して照合する。 [生成した4小節の試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [macOSの証跡再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583355349/job/145872644453)

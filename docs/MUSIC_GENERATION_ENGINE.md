@@ -371,3 +371,10 @@ Use `--start-bar 2 --bars 1` to audition only the second bar. The count starts a
 python examples/sdk/preview-generated-phrase.py composed-six-eight.ostf second-bar.json --start-bar 2 --bars 1 --drum-cues
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY second-bar.json second-bar.wav --voice-pool 4 65536
 ```
+
+The same selected-bar audition can render through the local MCP voice pool. Install the example’s MCP requirements in the Python environment that has the OSTF SDK. The command sends the audition program to Portable DSP, writes a new WAV to an existing audio directory, and prints a receipt with the selected bars and output frames.
+
+```sh
+python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
+```
