@@ -416,6 +416,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-delay-send-wav"></a>
+
+#### Guardar la voz y el envío retardado en un WAV
+
+Usa `--delay-send` con un retardo en cuadros completos y dos ganancias lineales de 0 a 1. El comando suma ambas rutas antes de convertir a PCM16. La duración coincide con `frames`, que debe incluir la liberación y la señal retardada que quieras conservar.
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-delay-send
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice-send.wav --delay-send 1920 0.5 0.25
+```
+
 <a name="sine-voice-program-over-mcp"></a>
 
 #### Renderizar el programa de notas mediante MCP local

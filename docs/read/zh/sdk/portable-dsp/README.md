@@ -416,6 +416,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-delay-send-wav"></a>
+
+#### 将音源和延迟发送写入同一个 WAV
+
+为 `--delay-send` 依次指定延迟帧数、直通增益和延迟增益。两个线性增益均为 0 至 1。工具先叠加两路声音，再转换为 PCM16。输出长度由 `frames` 决定，可将需要保留的释放段和延迟余音计入其中。
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-delay-send
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice-send.wav --delay-send 1920 0.5 0.25
+```
+
 <a name="sine-voice-program-over-mcp"></a>
 
 #### 通过本地 MCP 将音符程序渲染为 WAV

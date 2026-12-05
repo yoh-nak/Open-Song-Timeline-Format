@@ -416,6 +416,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 実行例は48 kHzステレオ、48,000フレームに4イベントを反映します。検証した2つのブロック長で同じWAVになりました。コマンドは音声の寸法とイベント数を返し、処理が完了したファイルを出力します。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-delay-send-wav"></a>
+
+#### 直接音とディレイの戻りを一つのWAVにする
+
+`--delay-send` に遅延フレーム数、直接音のゲイン、ディレイ音のゲインを順に渡します。両ゲインは0〜1です。2経路を足し合わせてからPCM16に変換します。出力の長さは `frames` の指定どおりです。発音の余韻とディレイの戻りを残す場合は、その時間も `frames` に含めます。
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-delay-send
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice-send.wav --delay-send 1920 0.5 0.25
+```
+
 <a name="sine-voice-program-over-mcp"></a>
 
 #### ローカルMCPで発音リストをWAVにする

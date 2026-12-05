@@ -403,6 +403,18 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 The supplied program renders a 48 kHz stereo file with 48,000 frames and four events. Both tested block widths produced the same WAV. The command returns audio dimensions and the event count, and publishes the file only after rendering succeeds. [Program example](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
+<a name="render-sine-delay-send-wav"></a>
+
+#### Write the voice and its delayed send to WAV
+
+Add `--delay-send` with a delay in whole audio frames and two linear gains from 0 to 1. The command sums the generated and delayed branches before converting to PCM16. It writes exactly the program’s requested duration. Include time for both the note release and the delayed signal in `frames`.
+
+```sh
+python examples/c-api/portable_dsp_sine_voice_wav.py --describe-delay-send
+python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  examples/c-api/sine_voice_program.json voice-send.wav --delay-send 1920 0.5 0.25
+```
+
 <a name="sine-voice-program-over-mcp"></a>
 
 #### Render the note program through local MCP

@@ -92,6 +92,8 @@ The standalone C++ instrument primitive renders one sine voice from block-relati
 
 The installed-library C++ consumer demonstrates a stereo instrument sent to direct and delayed paths with independent gains. The application sums the paths and verifies equal Float32 output across block partitions. [Instrument and effect routing](../sdk/portable-dsp/README.md#mix-a-voice-with-delay)
 
+The Python WAV example also composes the optional sine voice and fixed delay from the C ABI. It sums the two paths before a single PCM16 quantization, reports the routing parameters and keeps the declared program duration. [Standalone instrument send to PCM16](../sdk/portable-dsp/README.md#render-sine-delay-send-wav)
+
 The optional C ABI exposes the same instrument for interleaved Float32. The installed C consumer verified preallocated event capacity, note timing, reset and whole-block rejection. Windows retained all 29 previous ABI 1 exports and added four voice functions. [Instrument C ABI](../sdk/portable-dsp/README.md#c-abi-sine-voice)
 
 The optional standalone Python example renders the installed instrument through ctypes. Windows verified split-note playback, invalid-event rollback, parameter bounds and detection of an earlier ABI 1 library without voice exports. [Python instrument example](../sdk/portable-dsp/README.md#python-sine-voice)

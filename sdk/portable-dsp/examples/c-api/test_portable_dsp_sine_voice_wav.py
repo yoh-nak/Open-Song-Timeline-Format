@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import wave
 
-from portable_dsp_sine_voice_wav import render_sine_voice_wav
+from portable_dsp_sine_voice_wav import render_sine_delay_send_wav, render_sine_voice_wav
 
 
 def example():
@@ -62,6 +62,37 @@ class SineProgramTests(unittest.TestCase):
         self.assertEqual(result["eventCount"], 0)
         self.assertEqual(self.samples(empty, 1, 0), ())
 
+    def test_send_matches_independent_mix_and_block_partitions(self):
+        controls = {"delay_frames": 2, "dry_gain": .5, "send_gain": .25}
+        expected = (0, 8192, 0, -12288, 0, 0, 0, 4096)
+        outputs = []
+        for width in (1, 3, 8):
+            output = self.directory / f"mix-{width}.wav"
+            report = render_sine_delay_send_wav(library, output, program=example(), block_frames=width, **controls)
+            self.assertEqual(report, {"sampleRateHz": 48000, "channels": 2, "outputFrames": 8, "eventCount": 2,
+                                      "delayFrames": 2, "dryGain": .5, "sendGain": .25})
+            samples = self.samples(output, 2, 8)
+            self.assertEqual(samples[::2], expected)
+            self.assertEqual(samples[1::2], expected)
+            outputs.append(output.read_bytes())
+        self.assertTrue(all(output == outputs[0] for output in outputs))
+
+    def test_send_rejects_invalid_controls_and_clips_only_at_pcm_write(self):
+        output = self.directory / "mix.wav"
+        controls = {"delay_frames": 4, "dry_gain": 1, "send_gain": 1}
+        for invalid in ({"delay_frames": 0}, {"delay_frames": 65537},
+                        {"dry_gain": float("nan")}, {"send_gain": 2}, {"send_gain": True}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                render_sine_delay_send_wav(library, output, program=example(), **(controls | invalid))
+            self.assertFalse(output.exists())
+        program = example() | {"channels": 1, "attackFrames": 0, "events": example()["events"][:1]}
+        render_sine_delay_send_wav(library, output, program=program, **controls)
+        self.assertEqual(self.samples(output, 1, 8), (0, 32767, 0, -32768, 0, 32767, 0, -32768))
+        original = output.read_bytes()
+        with self.assertRaises(FileExistsError):
+            render_sine_delay_send_wav(library, output, program=program, **controls)
+        self.assertEqual(output.read_bytes(), original)
+
     def test_invalid_schedule_never_publishes_a_partial_output(self):
         destination = self.directory / "result.wav"
         program = example()
@@ -98,6 +129,14 @@ class SineProgramTests(unittest.TestCase):
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(report["outputFrames"], 8)
         self.assertEqual(self.samples(output, 2, 8)[2:4], (16384, 16384))
+        options = ["--delay-send", "2", ".5", ".25"]
+        mixed = self.directory / "mixed.wav"
+        descriptor = json.loads(subprocess.check_output([*invocation, "--describe-delay-send"]))
+        self.assertEqual(descriptor["name"], "portable_dsp_wav_sine_delay_send")
+        self.assertEqual(descriptor["backend"]["requires"], "sine-voice-and-fixed-delay")
+        report = json.loads(subprocess.check_output([*invocation, library, program, mixed, *options]))
+        self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(self.samples(mixed, 2, 8)[-2:], (4096, 4096))
 
 
 if __name__ == "__main__":
