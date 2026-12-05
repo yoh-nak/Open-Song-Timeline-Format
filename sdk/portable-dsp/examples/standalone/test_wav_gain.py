@@ -42,7 +42,7 @@ def check_pcm24_inspection(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     out = root / "unsupported-render.wav"
-    for command in (("--fade", source, out, "1", "0"),
+    for command in (("--trim", source, out, "0"),
                     ("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
@@ -1154,6 +1154,41 @@ def check_fade(tool, root):
             assert stream.readframes(frames) == struct.pack(f"<{frames}h", *expected)
 
 
+def check_pcm24_fade(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-fade"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    full = 2**23
+    for label, channels, samples, fade_in, fade_out, expected_samples in (
+        ("mono", 1, (-full,) * 5, 3, 2, (0, -full // 2, -full, -full, 0)),
+        ("empty", 1, (), 0, 0, ()),
+        ("no-fades", 1, (full - 1, -1, 1), 0, 0, (full - 1, -1, 1)),
+        ("cross-block", 2, (-full, full // 2) * 8194, 4097, 4097,
+         tuple(value for step in (*range(4097), *range(4096, -1, -1)) for value in (-2048 * step, 1024 * step))),
+    ):
+        source = root / f"fade24-{label}.wav"
+        faded = source.with_suffix(".faded.wav")
+        expected = source.with_suffix(".expected.wav")
+        write_pcm24(source, channels, samples)
+        write_pcm24(expected, channels, expected_samples)
+        original = source.read_bytes()
+        measured = json.loads(subprocess.check_output(
+            [tool, "--fade", source, faded, str(fade_in), str(fade_out)],
+        ))
+        assert measured == {
+            "operation": "fade", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": len(samples) // channels, "fadeInFrames": fade_in, "fadeOutFrames": fade_out,
+            "outputPeakLinear": max(map(abs, expected_samples), default=0) / full, "sampleBits": 24,
+        }
+        assert faded.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+    rejected = root / "rejected-fade24.wav"
+    for fade_in, fade_out in (("1", "0"), ("4", "2")):
+        failure = subprocess.run([tool, "--json-errors", "--fade", root / "fade24-mono.wav", rejected,
+                                  fade_in, fade_out], capture_output=True)
+        assert failure.returncode == 1 and json.loads(failure.stderr)["code"] == "invalid_fade_frames"
+        assert not rejected.exists()
+
+
 def check_downmix(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-downmix"]))
     stereo = {"container": "riff-wave", "encoding": "pcm-s16le", "channels": [2]}
@@ -2111,6 +2146,7 @@ if __name__ == "__main__":
         check_normalization(sys.argv[1], root)
         check_pcm24_normalization(sys.argv[1], root)
         check_fade(sys.argv[1], root)
+        check_pcm24_fade(sys.argv[1], root)
         check_downmix(sys.argv[1], root)
         check_dc_offset(sys.argv[1], root)
         check_pcm16_limits(sys.argv[1], root)

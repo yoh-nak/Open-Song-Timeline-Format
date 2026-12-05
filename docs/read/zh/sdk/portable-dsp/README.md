@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1856,7 +1856,7 @@ with wave.open("normalize-source.wav", "wb") as output:
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### 对 WAV 的开头和结尾应用淡入淡出
 
-可对单声道或立体声 PCM16 WAV 进行线性淡入或淡出，使声音从静音渐强或渐弱至静音。每帧对两个声道应用相同的增益。
+可对单声道或立体声 PCM16 或三字节 PCM24 WAV 进行线性淡入或淡出。每帧对两个声道应用相同的增益，并保留输出位深。PCM24 结果包含 `sampleBits: 24` 和写入样本的实测峰值。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9

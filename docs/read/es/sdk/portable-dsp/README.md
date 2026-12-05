@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1856,7 +1856,7 @@ En la primera ventana, el pico izquierdo baja de 0.5 a 0.25 y el derecho de 1 a 
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### Aplicar fundidos al inicio y al final de un WAV
 
-Los fundidos lineales permiten iniciar desde el silencio o terminar en silencio un WAV PCM16 mono o estéreo. Se aplica la misma ganancia a ambos canales en cada fotograma.
+Aplica fundidos lineales a un WAV mono o estéreo en PCM16 o PCM24 empaquetado. Ambos canales usan la misma ganancia en cada trama. La salida conserva la profundidad de bits. Un resultado PCM24 incluye `sampleBits: 24` y el pico medido de las muestras escritas.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9

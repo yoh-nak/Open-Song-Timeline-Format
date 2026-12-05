@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24ビットWAVにフェードをかける
+
+developの8e012b8cから、独立WAVツールの線形フェードがPCM24のビット深度を保つ。Windows CLIで奇数長のモノラル、空入力、フェードなしのバイト一致、8,194フレームのステレオを検証した。ステレオは入出の両方が処理ブロックをまたぎ、全サンプルを別の計算結果と照合した。MCPで実測ピーク、スキーマとCLI出力の全バイト一致を確認。次はPCM24の先頭・末尾トリムを追加し、元ファイル上の位置が後続フェードに引き継げることを確認する。正式リリースは保留。 [フェードの手順](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
 ## 24ビットWAVのピークを指定値にそろえる
 
 developのde68e80fから、独立WAVツールでPCM24のビット深度を保ったまま指定ピークへ正規化できる。Windows CLIで正側の上限と負側のフルスケール、無音・空入力、ピークが処理ブロックをまたぐステレオを検証した。MCPで実測ピークとクリップ数を確認し、CLI出力のWAVと全バイト一致した。次は同じPCM24書き出し経路をフェードに接続し、区間の開始・終了とブロック境界を確認する。正式リリースは保留。 [正規化の手順](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)

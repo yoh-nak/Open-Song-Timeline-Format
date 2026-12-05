@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 RIFF WAVのモノラルまたはステレオの整数PCMを解析し、サンプルレート、フレーム数、チャンネル順のピークとRMSを返します。線形振幅はPCM16なら32,768、3バイトで格納されたPCM24なら8,388,608でサンプルを割った値です。空のファイルではピークとRMSは0です。
 
-PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、ピーク正規化、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
+PCM24では `--inspect` と `portable_dsp_wav_inspect` の結果に `sampleBits: 24` が入ります。たとえば −8,388,608 の絶対振幅は1、+8,388,607 は 1 − 2⁻²³ です。範囲指定と区間ごとの測定でも同じ尺度を使います。サンプルレートや区間がそろっていれば、PCM16とPCM24を比較できます。PCM24はゲイン、ピーク正規化、フェード、区間の切り出し、逆再生用の書き出し、前後の無音追加、連結、左右チャンネルの分離・結合にも使えます。PCM16の端点カウントにはPCM16入力が必要です。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1856,7 +1856,7 @@ with wave.open("normalize-source.wav", "wb") as output:
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### WAVの先頭と末尾にフェードをかける
 
-線形フェードで、モノラルまたはステレオのPCM16 WAVを無音から立ち上げたり、無音まで下げたりできます。ステレオでは各フレームで左右に同じゲインを適用します。
+モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24に線形フェードを適用できます。ステレオでは各フレームで左右に同じゲインを適用し、出力のビット深度を保持します。PCM24の結果には `sampleBits: 24` と、書き出したサンプルの実測ピークが入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9

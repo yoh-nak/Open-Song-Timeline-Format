@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -1803,7 +1803,7 @@ In the first window, the left peak drops from 0.5 to 0.25 and the right peak fro
 
 ### Fade the beginning and end of a WAV
 
-Use linear fades to bring a mono or stereo PCM16 WAV in from silence or take it out to silence. Both channels use the same gain at each frame.
+Use linear fades to bring a mono or stereo PCM16 or packed PCM24 WAV in from silence or take it out to silence. Both channels use the same gain at each frame. The output keeps the sample width, and a PCM24 result includes `sampleBits: 24` with the peak measured on the written samples.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --fade input.wav faded.wav 5 9

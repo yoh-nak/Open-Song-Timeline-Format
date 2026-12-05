@@ -40,6 +40,8 @@ async def check_pcm24(process, tools, executable, directory):
     cli_gain = directory / "pcm24-cli-gained.wav"
     normalized = directory / "pcm24-normalized.wav"
     normalized_reference = directory / "pcm24-cli-normalized.wav"
+    faded = directory / "pcm24-faded.wav"
+    faded_reference = directory / "pcm24-cli-faded.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -147,9 +149,25 @@ async def check_pcm24(process, tools, executable, directory):
         assert expected_normalize["sampleBits"] == 24 and expected_normalize["clippedSamples"] == 3
         assert expected_normalize["outputPeakLinear"] == positive / 2**23
         assert normalized.read_bytes() == normalized_reference.read_bytes() == source.read_bytes()
+        fade = tools["portable_dsp_wav_fade"]
+        faded_reply = await exchange(process, "tools/call", {
+            "name": fade["name"], "arguments": {
+                "source": source.name, "destination": faded.name, "fadeInFrames": 3, "fadeOutFrames": 0,
+            },
+        }, 515)
+        assert "PCM24" in fade["description"] and not faded_reply.get("isError"), faded_reply
+        faded_output = faded_reply["structuredContent"]
+        Draft202012Validator(fade["outputSchema"]).validate(faded_output)
+        expected_fade = json.loads(subprocess.check_output([executable, "--fade", source, faded_reference, "3", "0"]))
+        assert faded_output["audioResult"] == expected_fade
+        assert expected_fade["sampleBits"] == 24 and expected_fade["outputPeakLinear"] == positive / 2**23
+        assert faded.read_bytes() == faded_reference.read_bytes()
+        with wave.open(str(faded), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 3)
+            assert audio.readframes(3) == bytes.fromhex("000000 000040 ffff7f")
     finally:
         for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
-                     cli_gain, normalized, normalized_reference):
+                     cli_gain, normalized, normalized_reference, faded, faded_reference):
             path.unlink(missing_ok=True)
 
 
