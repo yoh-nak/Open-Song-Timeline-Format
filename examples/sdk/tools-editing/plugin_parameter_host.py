@@ -55,7 +55,8 @@ class ReferenceParameterHost:
     def open_typed_scope(self, allows, *, active=None):
         """Register a trusted host callback and return the local caller's handle."""
         def effective(access, parameter_id):
-            return self._allows(access, parameter_id) and allows(access, parameter_id)
+            return (self._typed_scope(scope) is not None
+                    and self._allows(access, parameter_id) and allows(access, parameter_id))
 
         scope = object()
         with self._lock:
@@ -72,9 +73,9 @@ class ReferenceParameterHost:
             return None
         entry = self._typed_scopes.get(scope)
         if entry is not None and entry[2] is not None and not entry[2]():
-            del self._typed_scopes[scope]
+            self._typed_scopes.pop(scope, None)
             return None
-        return entry
+        return self._typed_scopes.get(scope)
 
     def catalog(self):
         with self._lock:
@@ -91,7 +92,10 @@ class ReferenceParameterHost:
     def typed_catalog(self, *, caller_scope=None):
         with self._lock:
             scope = self._typed_scope(caller_scope)
-            return self._typed_catalog(scope[0]) if scope is not None else None
+            if scope is None:
+                return None
+            catalog = self._typed_catalog(scope[0])
+            return catalog if self._typed_scope(caller_scope) is scope else None
 
     def _typed_catalog(self, allows):
         snapshot = self._catalog(allows)
@@ -127,6 +131,8 @@ class ReferenceParameterHost:
             return {"status": "stale"}
 
         snapshot = self._backend.snapshot()
+        if not allows("read", parameter_id) or not allows("write", parameter_id):
+            return {"status": "denied"}
         catalog_revision = snapshot["catalogRevision"]
         if edit["catalogRevision"] != catalog_revision:
             return {"status": "catalog-changed"}
@@ -189,6 +195,8 @@ class ReferenceParameterHost:
 
     def _dispatch_typed(self, request, source, confirmed, request_id, allows, receipts, caller_scope):
         catalog = self._typed_catalog(allows)
+        if self._typed_scope(caller_scope) is None:
+            return {"status": "denied"}
         status = check_draft_tool_parameter_proposal(catalog, request)
         if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
             receipt = receipts.get(request_id)

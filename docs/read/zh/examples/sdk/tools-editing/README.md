@@ -86,6 +86,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 应用与撤销由同一宿主流程发布同步视图。如果获取视图失败，结果会说明插件已应用编辑，视图发布待处理。宿主可以重试发布，无需重新修改插件。
 
+如果客户端在读取插件状态期间断开连接，参考宿主将丢弃参数目录，并拒绝预览、应用、重新获取已确认的结果或撤销。被拒绝的写入不会改变插件状态和项目修订号。宿主自身仍可撤销。Windows 上的 VST3 和 CLAP 测试会在读取后模拟断开连接，覆盖应用前的第二次读取。
+
 <a id="clap-value-rescan"></a>
 ### 读取 CLAP 数值通知
 

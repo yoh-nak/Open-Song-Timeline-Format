@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグインの読み取り中に切断された操作を止める
+
+developの668784a3から、共通の参照ホストがプラグイン状態の取得後に接続と権限を再確認する。WindowsのVST3とCLAPで読み取り直後の切断を再現し、カタログ、変更の確認・確定、結果の再取得、Undoを拒否した。拒否時のネイティブ状態とプロジェクト改訂、ホストのUndoを照合した。既存のOSTFP、SQLite、Project Sync試験も通過。次は共通操作入口から確定結果を取得するときに同期通知の保留と適用結果を区別する経路を確認する。独立DAWとリモート接続は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 ## 処理前後のクレストファクターを比較する
 
 developのdf4faf1aから、同じ範囲・ウィンドウのクレストファクターを比較できる。実ファイルで半分のゲインは比を維持し、2倍のゲインで1サンプルがクリップすると約1.8974から1.7888へ下がった。片方が無音の差分はnull。CLIとローカルJSONの結果は一致し、MCPのスキーマ検証を含む既存試験も通過。次は独立WAV読込のPCM24対応範囲を調べる。正式リリースは保留。 [比較手順](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)

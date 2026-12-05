@@ -86,6 +86,8 @@ Cada cliente puede vincularse a una suscripción de Project Sync. Al sustituirla
 
 Aplicar y Deshacer publican la vista por la misma ruta del host. Si falla la captura de la vista, se informa que la edición nativa quedó aplicada y la publicación está pendiente. El host puede reintentar la publicación sin repetir el cambio del complemento.
 
+Si el cliente se desconecta durante una lectura nativa, el host de referencia descarta el catálogo y rechaza la vista previa, la aplicación, la recuperación del resultado o la operación de deshacer. Una escritura rechazada conserva el estado del plug-in y la revisión del proyecto. El host conserva su operación de deshacer. La prueba de VST3 y CLAP en Windows simula la desconexión tras la lectura, incluida la segunda lectura antes de aplicar.
+
 <a id="clap-value-rescan"></a>
 ### Leer una notificación de valor de CLAP
 

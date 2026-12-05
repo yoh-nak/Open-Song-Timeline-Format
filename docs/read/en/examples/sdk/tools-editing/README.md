@@ -85,6 +85,8 @@ Each client can attach to one Project Sync subscription. Replacing or ending tha
 
 Apply and Undo now publish through the same host route. If view capture fails, the result reports the native edit as applied with publication pending. The host can retry publishing without replaying the plug-in change.
 
+If a client disconnects during a native read, the reference drops the catalog response and denies preview, Apply, receipt recovery or Undo. A refused write leaves the plug-in state and project revision unchanged. The trusted host retains its Undo. The Windows VST3 and CLAP replay injects disconnect immediately after a read, including the second read before Apply.
+
 <a id="clap-value-rescan"></a>
 ### Read a CLAP value notification
 

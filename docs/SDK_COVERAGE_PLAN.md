@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 
 Aligned Portable DSP WAV comparisons can include before, after and difference crest factors for the full range and individual windows. Windows CLI and MCP checks covered gain scaling, clipping and undefined deltas for silence. [Crest factor comparison](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)

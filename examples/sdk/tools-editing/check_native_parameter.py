@@ -574,6 +574,8 @@ def check_multi_plugin_session(vst_paths, clap_paths):
         require(first.applications == [25, 35, 25, 50, 25] and second.applications == [25, 100, 25, 100],
                 "unexpected native mutation during the multi-client replay")
         check_multi_plugin_attachments(instances)
+        for backend in instances.values():
+            check_disconnect_during_parameter_capture(backend)
 
         for key, backend in instances.items():
             before_revision = session.catalog(key)["projectRevision"]
@@ -599,6 +601,82 @@ def check_multi_plugin_session(vst_paths, clap_paths):
                     "fresh Undo did not restore the exact state before the fresh edit")
     print("VST3 and CLAP rejected stale Undo after a catalog remap and restored the fresh edit's baseline.")
     print("VST3 and CLAP shared one project across scoped clients; discovery, receipts, Undo and disconnect stayed isolated.")
+
+
+def make_typed_request(catalog, after):
+    capabilities = {"revisions": [1], "operations": [
+        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
+    ]}
+    parameter, = catalog["parameters"]
+    edit = {field: catalog[field] for field in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
+    edit.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
+    return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
+                                              json.dumps(edit).encode())
+
+
+def check_disconnect_during_parameter_capture(backend):
+    session = ReferencePluginSession("disconnect-test", {"device": backend}, lambda _key: True,
+                                     lambda _key, _access, _parameter: True)
+    native_snapshot = backend.snapshot
+
+    def disconnect_on_snapshot(client, index, action):
+        remaining = index
+
+        def snapshot():
+            nonlocal remaining
+            result = native_snapshot()
+            remaining -= 1
+            if remaining == 0:
+                session.close_client(client)
+            return result
+
+        backend.snapshot = snapshot
+        try:
+            result = action()
+            require(remaining == 0, "the test did not disconnect during the intended capture")
+            return result
+        finally:
+            del backend.snapshot
+
+    def open_client():
+        return session.open_client(lambda _key: True, lambda _key, _access, _parameter: True)
+
+    def request(client):
+        catalog = session.catalog("device", caller_scope=client)
+        return make_typed_request(catalog, 62.5)
+
+    client = open_client()
+    require(disconnect_on_snapshot(client, 1, lambda: session.catalog("device", caller_scope=client)) is None,
+            "a disconnected client obtained a catalog read")
+    for confirmed, index in ((False, 1), (True, 2)):
+        client = open_client()
+        source = request(client)
+        before = backend.capture_state()
+        require(disconnect_on_snapshot(client, index, lambda: session.propose(
+            "device", source, confirmed=confirmed, caller_scope=client,
+        )) == {"status": "denied"} and backend.capture_state() == before,
+                "disconnect failed to stop a preview or write")
+        require(session.catalog("device")["projectRevision"] == 1, "a denied edit advanced the project")
+
+    for replay in (True, False):
+        client = open_client()
+        source = request(client)
+        original = backend.capture_state()
+
+        def send():
+            return session.propose("device", source, confirmed=True, request_id="receipt", caller_scope=client)
+
+        applied = send()
+        after = backend.capture_state()
+        require(applied["status"] == "applied", "test setup failed to apply")
+        action = send if replay else lambda: session.undo("device", confirmed=True, caller_scope=client)
+        require(disconnect_on_snapshot(client, 1, action) == {"status": "denied"}
+                and backend.capture_state() == after
+                and session.catalog("device")["projectRevision"] == applied["revision"],
+                "a disconnected client recovered a receipt or changed the committed state")
+        require(session.undo("device", confirmed=True)["status"] == "applied"
+                and backend.capture_state() == original, "the trusted host lost its Undo")
+    print(f"{backend.format}: disconnect during capture blocked read, preview, Apply, receipt replay and Undo.")
 
 
 def check_multi_plugin_attachments(instances):
@@ -627,17 +705,9 @@ def check_multi_plugin_attachments(instances):
 
     editor = attach("vst3", lambda key: key == "device-a")
     mixer = attach("devices", lambda _key: True)
-    capabilities = {"revisions": [1], "operations": [
-        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
-    ]}
 
     def proposal(attachment, key, after):
-        catalog = attachment.catalog(key)
-        parameter, = catalog["parameters"]
-        edit = {field: catalog[field] for field in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
-        edit.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
-        return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
-                                                  json.dumps(edit).encode())
+        return make_typed_request(attachment.catalog(key), after)
 
     def send(attachment, key, source):
         return attachment.propose(key, source, confirmed=True, request_id="gain")
