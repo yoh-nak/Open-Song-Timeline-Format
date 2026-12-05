@@ -4,7 +4,7 @@
 
 ## TypeScript SDKの時刻指定提案をAUv3に渡す
 
-developのb850def1から、Node.jsのクライアントが許可済みカタログとホスト発行のブロックを読み、TypeScript SDKで共通の時刻指定提案を作る試験を追加した。Windowsの模擬試験ではPython SDKの提案と内容が一致し、確認・拒否・1回だけのレンダーが通過した。実ユニットでの音声はmacOS CIで照合する。
+developの46f5e087をmacOSのジョブ145815430212で検証した。Node.jsのクライアントが許可済みカタログとホスト発行のブロックを読み、TypeScript SDKで作った時刻指定提案はPython SDKの提案と内容が一致した。PythonホストはNode.jsの提案で実ユニットをレンダーし、サンプル375の切り替えと全PCMを照合した。ブロックの再利用は拒否。次は同じブロック内の2点を渡し、順序と衝突の処理を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565253237/job/145815430212)
 
 ## AUv3の時刻指定をホストが発行したブロックへ限定する
 
