@@ -306,9 +306,10 @@ def describe_dc_removal(descriptor):
 
 def describe_trim(descriptor):
     threshold = descriptor["parameters"]["thresholdLinear"]
+    widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_trim",
-        "Trim quiet PCM16 WAV edges and write the retained frame range to a new WAV in the audio directory.",
+        f"Trim quiet {widths} WAV edges and write the retained frame range to a new WAV in the audio directory.",
         {"thresholdLinear": {
             "type": "number", "minimum": threshold["minimum"], "maximum": threshold["maximum"],
             "description": "A frame qualifies when any channel's absolute amplitude exceeds this threshold.",

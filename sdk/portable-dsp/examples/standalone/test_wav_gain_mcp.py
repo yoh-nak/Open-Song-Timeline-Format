@@ -42,6 +42,8 @@ async def check_pcm24(process, tools, executable, directory):
     normalized_reference = directory / "pcm24-cli-normalized.wav"
     faded = directory / "pcm24-faded.wav"
     faded_reference = directory / "pcm24-cli-faded.wav"
+    trimmed = directory / "pcm24-trimmed.wav"
+    trimmed_fade = directory / "pcm24-trimmed-fade.wav"
     positive = 2**23 - 1
     write_pcm24(source, 1, (positive,) * 3)
     with wave.open(str(source16), "wb") as audio:
@@ -165,9 +167,31 @@ async def check_pcm24(process, tools, executable, directory):
         with wave.open(str(faded), "rb") as audio:
             assert audio.getparams()[:4] == (1, 3, 48000, 3)
             assert audio.readframes(3) == bytes.fromhex("000000 000040 ffff7f")
+        trim = tools["portable_dsp_wav_trim"]
+        trimmed_reply = await exchange(process, "tools/call", {
+            "name": trim["name"], "arguments": {
+                "source": padded.name, "destination": trimmed.name, "thresholdLinear": 0,
+            },
+        }, 516)
+        assert "PCM24" in trim["description"] and not trimmed_reply.get("isError"), trimmed_reply
+        trimmed_output = trimmed_reply["structuredContent"]
+        Draft202012Validator(trim["outputSchema"]).validate(trimmed_output)
+        coordinates = trimmed_output["audioResult"]
+        assert coordinates == {"operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+                               "frames": 3, "startFrame": 1, "sourceFrames": 5, "thresholdLinear": 0, "sampleBits": 24}
+        assert trimmed.read_bytes() == source.read_bytes()
+        trim_fade = await exchange(process, "tools/call", {
+            "name": fade["name"], "arguments": {
+                "source": trimmed_output["artifact"]["name"], "destination": trimmed_fade.name,
+                "fadeInFrames": 3, "fadeOutFrames": 0,
+            },
+        }, 517)
+        assert not trim_fade.get("isError")
+        assert trim_fade["structuredContent"]["audioResult"] == faded_output["audioResult"]
+        assert trimmed_fade.read_bytes() == faded.read_bytes()
     finally:
         for path in (source, source16, extracted, expected_clip, padded, restored, joined, mixed_width, gained,
-                     cli_gain, normalized, normalized_reference, faded, faded_reference):
+                     cli_gain, normalized, normalized_reference, faded, faded_reference, trimmed, trimmed_fade):
             path.unlink(missing_ok=True)
 
 

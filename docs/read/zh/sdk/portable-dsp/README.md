@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 分析工具接受单声道或立体声 RIFF WAVE 整数 PCM。结果按文件中的声道顺序提供采样率、帧数、峰值和 RMS。PCM16 样本除以 32,768，三字节 PCM24 样本除以 8,388,608。空文件的峰值和 RMS 均为零。
 
-读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
+读取三字节 PCM24 时，`--inspect` 和 `portable_dsp_wav_inspect` 的结果包含 `sampleBits: 24`。−8,388,608 的线性绝对幅度为 1，+8,388,607 的幅度为 1 − 2⁻²³。区间和窗口采用相同的尺度。对齐比较可同时使用 PCM16 和 PCM24。增益、峰值归一化、淡入淡出、首尾裁剪、片段提取、时间倒序、首尾添加静音、拼接、声道选取和立体声合并也支持 PCM24。PCM16 端点计数要求 PCM16 输入。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2877,7 +2877,7 @@ output        -2    -1     1     2
 <a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
 ### 修剪 WAV 两端的低电平音频
 
-明确指定 0 到 1 之间的线性振幅阈值。命令找出任一声道的绝对振幅超过阈值的首帧和末帧，并将包含这两个端点的 PCM 数据复制到新的 WAV 文件。区间内部的低电平帧会保留。
+明确指定 0 到 1 之间的线性振幅阈值。命令找出任一声道的绝对振幅超过阈值的首帧和末帧，并将包含这两个端点的 PCM 数据复制到新的 WAV 文件。区间内部的低电平帧会保留。输出保持 PCM16 或三字节 PCM24 的原位深。PCM24 结果包含 `sampleBits: 24`。用从零开始的 `startFrame` 在原时间线上定位剪出的片段。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125

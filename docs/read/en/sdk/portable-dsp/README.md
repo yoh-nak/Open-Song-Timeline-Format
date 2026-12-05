@@ -1255,7 +1255,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 The inspector accepts mono or stereo integer PCM in RIFF WAVE format. It reports sample rate, frame count, peak and RMS in file channel order. Samples are scaled by 32,768 for PCM16 and 8,388,608 for packed PCM24. Empty files report zero peak and RMS.
 
-For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
+For packed PCM24, `--inspect` and `portable_dsp_wav_inspect` return `sampleBits: 24`. For example, the sample −8,388,608 has linear magnitude 1 and +8,388,607 has magnitude 1 − 2⁻²³. Range and window measurements use the same normalization. Aligned comparisons can mix PCM16 and PCM24. Gain, peak normalization, fades, trimming, extraction, reversal, silence padding, concatenation, channel selection and stereo joining also accept PCM24. PCM16 endpoint counts still require PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2788,7 +2788,7 @@ The local MCP server offers `portable_dsp_wav_remove_dc_offset` when the executa
 
 ### Trim quiet audio from the ends of a WAV
 
-Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies the PCM samples in that range into a new WAV and preserves quiet frames between those endpoints.
+Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies PCM16 or packed PCM24 samples to a new WAV at the source width and preserves quiet frames between those endpoints. PCM24 results include `sampleBits: 24`. Use the reported zero-based `startFrame` to place the output back on the source timeline.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125

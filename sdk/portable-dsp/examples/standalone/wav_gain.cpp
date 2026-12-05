@@ -219,7 +219,7 @@ void describe_dc_removal() {
 void describe_trim() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << trim_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << audio_format
+              << ',' << packed_pcm_audio_format
               << R"(,"parameters":{"thresholdLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
               << '\n';
 }
@@ -1152,19 +1152,23 @@ void remove_dc_offset(std::ifstream& input, const Wave& wave, const std::filesys
 }
 
 void trim_wave(std::ifstream& input, Wave wave, const std::filesystem::path& destination, double threshold) {
-    const std::size_t frame_size = 2 * wave.channels;
+    constexpr std::size_t block_frames = 4096;
+    const auto sample_bytes = wave.sample_bytes;
+    const bool pcm24 = sample_bytes == 3;
+    const auto read_sample = pcm24 ? read_pcm24 : read_pcm16;
+    const std::size_t frame_size = sample_bytes * wave.channels;
     const auto source_frames = static_cast<std::uint32_t>(wave.data_size / frame_size);
-    const auto pcm_threshold = threshold * 32768.0;
+    const auto pcm_threshold = threshold * (pcm24 ? 8388608.0 : 32768.0);
     std::uint32_t first = source_frames;
     std::uint32_t end = source_frames;
     std::uint32_t frame = 0;
-    std::array<Byte, 4096 * 4> block{};
+    std::array<Byte, block_frames * 6> block{};
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
-        const auto size = std::min(remaining, block.size());
+        const auto size = std::min(remaining, block_frames * frame_size);
         read_exact(input, block.data(), size);
         for (std::size_t offset = 0; offset < size; offset += frame_size, ++frame) {
             for (std::size_t channel = 0; channel < wave.channels; ++channel) {
-                if (std::abs(read_pcm16(block.data() + offset + 2 * channel)) > pcm_threshold) {
+                if (std::abs(read_sample(block.data() + offset + sample_bytes * channel)) > pcm_threshold) {
                     first = std::min(first, frame);
                     end = frame + 1;
                     break;
@@ -1182,7 +1186,9 @@ void trim_wave(std::ifstream& input, Wave wave, const std::filesystem::path& des
               << "{\"operation\":\"" << trim_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels << ",\"frames\":" << range.count
               << ",\"startFrame\":" << range.start << ",\"sourceFrames\":" << source_frames
-              << ",\"thresholdLinear\":" << threshold << "}\n";
+              << ",\"thresholdLinear\":" << threshold;
+    if (pcm24) std::cout << ",\"sampleBits\":24";
+    std::cout << "}\n";
 }
 
 }  // namespace
@@ -1460,7 +1466,7 @@ int main(int argc, char** argv) {
             const auto threshold = parse_unit_amplitude(
                 argv[4], "invalid_threshold", "Expected a finite linear threshold from 0 to 1.");
             auto input = open_wave(argv[2]);
-            trim_wave(input, inspect_wave(input), argv[3], threshold);
+            trim_wave(input, inspect_wave(input, true), argv[3], threshold);
             return 0;
         }
         if (dc_removal) {

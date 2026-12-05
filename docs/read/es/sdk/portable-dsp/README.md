@@ -1289,7 +1289,7 @@ python -B examples/standalone/test_wav_gain_mcp.py ./example-build/portable_dsp_
 
 El análisis acepta RIFF WAVE mono o estéreo con PCM entero. Devuelve la frecuencia de muestreo, el número de tramas, el pico y el RMS en el orden de los canales. Las muestras se dividen entre 32 768 para PCM16 y entre 8 388 608 para PCM24 empaquetado. En un archivo vacío, el pico y el RMS son cero.
 
-Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
+Con PCM24 empaquetado, `--inspect` y `portable_dsp_wav_inspect` devuelven `sampleBits: 24`. La magnitud lineal de −8 388 608 es 1 y la de +8 388 607 es 1 − 2⁻²³. Los intervalos y ventanas usan la misma escala. Las comparaciones alineadas admiten PCM16 y PCM24 juntos. La ganancia, la normalización de picos, los fundidos, el recorte de extremos, la extracción, la inversión temporal, el silencio, la concatenación, la selección de canal y la combinación estéreo también admiten PCM24. El recuento de extremos PCM16 requiere una entrada PCM16.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect recording24.wav --frames-per-window 2400 --include-window-rms
@@ -2877,7 +2877,7 @@ El servidor MCP local ofrece `portable_dsp_wav_remove_dc_offset` si el ejecutabl
 <a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
 ### Recortar las partes de bajo volumen de los extremos de un WAV
 
-Especifica un umbral de amplitud lineal entre 0 y 1. El comando conserva el intervalo desde el primer fotograma hasta el último en que algún canal rebasa ese umbral en amplitud absoluta. Copia sus muestras PCM a un WAV nuevo y conserva los fotogramas de bajo volumen dentro del intervalo.
+Especifica un umbral de amplitud lineal entre 0 y 1. El comando conserva el intervalo desde el primer fotograma hasta el último en que algún canal rebasa ese umbral en amplitud absoluta. Copia las muestras PCM16 o PCM24 empaquetado a un WAV nuevo con la profundidad original y conserva las tramas de bajo volumen dentro del intervalo. Un resultado PCM24 incluye `sampleBits: 24`. El campo `startFrame`, que empieza a contar en cero, indica dónde situar el fragmento en la línea temporal de origen.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --trim input.wav trimmed.wav 0.125

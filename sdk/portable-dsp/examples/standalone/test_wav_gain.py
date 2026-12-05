@@ -42,7 +42,7 @@ def check_pcm24_inspection(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-inspection"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
     out = root / "unsupported-render.wav"
-    for command in (("--trim", source, out, "0"),
+    for command in (("--remove-dc-offset", source, out),
                     ("--inspect", source, "--include-pcm16-limits"),
                     ("--inspect", source, "--frames-per-window", "2", "--include-window-pcm16-limits")):
         denied = subprocess.run([tool, "--json-errors", *command], capture_output=True)
@@ -1586,6 +1586,31 @@ def check_dc_removal(tool, root):
         assert source.read_bytes() == original and output.read_bytes() == output_bytes
 
 
+def check_pcm24_trim(tool, root):
+    descriptor = json.loads(subprocess.check_output([tool, "--describe-trim"]))
+    assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    for label, channels, leading, retained, trailing in (
+        ("odd-mono", 1, (-1,), (2, 0, -8388608), (1,)),
+        ("stereo-boundary", 2, (1, -1) * 4096, (0, 2, 0, 0, -2, 1), (0, 1)),
+        ("quiet", 1, (-1, 1, 0), (), ()),
+        ("empty", 1, (), (), ()),
+    ):
+        source = root / f"trim24-{label}.wav"
+        output = source.with_suffix(".out.wav")
+        expected = source.with_suffix(".expected.wav")
+        write_pcm24(source, channels, leading + retained + trailing)
+        write_pcm24(expected, channels, retained)
+        original = source.read_bytes()
+        measured = json.loads(subprocess.check_output([tool, "--trim", source, output, str(1 / 2**23)]))
+        assert measured == {
+            "operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": channels,
+            "frames": len(retained) // channels, "startFrame": len(leading) // channels,
+            "sourceFrames": (len(leading) + len(retained) + len(trailing)) // channels,
+            "thresholdLinear": 1 / 2**23, "sampleBits": 24,
+        }
+        assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+
 def check_trim(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-trim"]))
     assert descriptor["operation"] == "trim" and descriptor["resultVersion"] == 1
@@ -2163,6 +2188,7 @@ if __name__ == "__main__":
         check_channel_window_peak_frames(sys.argv[1], root)
         check_dc_removal(sys.argv[1], root)
         check_trim(sys.argv[1], root)
+        check_pcm24_trim(sys.argv[1], root)
         check_channel_selection(sys.argv[1], root)
         check_stereo_join(sys.argv[1], root)
         check_pcm24_stereo_round_trip(sys.argv[1], root)
