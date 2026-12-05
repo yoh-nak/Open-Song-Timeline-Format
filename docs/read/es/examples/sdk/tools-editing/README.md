@@ -189,6 +189,8 @@ Una interrupción antes de confirmar restaura el estado en vivo. Si se pierde la
 
 Deshacer usa la misma recuperación. Un proceso nuevo puede recuperar la revisión de Deshacer y el comprobante de la edición original sigue disponible.
 
+Si otro guardado sucede al resultado recuperado, se conserva el ZIP más reciente. El host no notifica la revisión anterior y pide reabrir el proyecto antes de editarlo.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 応答の回収より後続の保存が先だった場合に最新のZIPを保つ
+
+developの7ab4bc7aから、実VST3・CLAPのApplyで改訂7を保存したあと、元の応答を返す前に別Nodeプロセスで改訂8を保存した。改訂7の記録はSQLiteから照合できたが、古い通知を出さず、最新のZIPと直前の音声を保った。プレビューと適用は再オープンを求め、以前の確定結果は引き続き取得できた。次は実際に最新の保存から新しいセッションを開き、古い要求を拒否して新しい編集とUndoを確かめる。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## Undoの保存応答が途切れたときに復元結果を回収する
 
 developの2b928789から、Undoにも同じSQLiteの保存記録の照合を使うようにした。実VST3・CLAPで確定前の中断が直前の編集とUndoの再試行を保つこと、確定後の応答消失では元のZIPに戻った改訂3を一度だけ通知することを確認した。別プロセスでも同じUndo記録を取得でき、最初の適用結果も残った。次は応答を回収する前に別プロセスが後続の保存を行い、古い状態を公開せずに再オープンを求めることを検証する。正式リリースは保留。 [実機の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)

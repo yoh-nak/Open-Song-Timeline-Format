@@ -123,6 +123,8 @@ class ReferenceParameterHost:
             return {"status": "stale"}
         if before == after:
             return {"status": "unchanged"}
+        if getattr(self._backend, "requires_reopen", False):
+            return {"status": "reopen-required"}
         if confirmed is not True:
             return {"status": "checked", "before": before, "after": after, "unit": unit}
 
@@ -175,6 +177,8 @@ class ReferenceParameterHost:
                     return {"status": "denied"}
                 return result.copy() if source == original_source else {"status": "request-id-conflict"}
 
+        if status == "checked" and getattr(self._backend, "requires_reopen", False):
+            return {"status": "reopen-required"}
         if status != "checked" or confirmed is not True:
             return {"status": status}
         edit = dict(request["input"])

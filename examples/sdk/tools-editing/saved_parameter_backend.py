@@ -23,6 +23,10 @@ class SavedParameterBackend:
     def snapshot(self):
         return self._native.snapshot()
 
+    @property
+    def requires_reopen(self):
+        return self._reopen_required
+
     def _device_state(self, archive):
         matching = [state for state in read_states(archive)
                     if (state.format, state.plugin_id) == (self.format, self.plugin_id)]

@@ -48,6 +48,8 @@ The saved typed Apply recovers a deliberately dropped SQLite response using the 
 
 The saved typed Undo uses the same exact receipt recovery. Windows VST3 and CLAP each verify one published restoration after loss of the Undo save response, with the original Apply and the persisted Undo receipts both still available. A separate process recovers the Undo revision without writing another checkpoint. [Undo recovery example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
+Both Windows formats also verify a recovered historical Apply superseded by a separate SQLite process. The newer ZIP remains in storage, the old notice is suppressed, and the reference requires reopening before previewing or applying another edit. [Superseded save example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

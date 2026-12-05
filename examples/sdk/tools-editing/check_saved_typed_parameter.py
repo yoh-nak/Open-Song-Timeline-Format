@@ -30,9 +30,10 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
     with closing(_store(database)) as store:
         original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
-        backend = SavedParameterBackend(
-            native, store, sync, lambda data, state, value: _views(data, {**observed, witness(state): value}),
-        )
+        def project_views(data, state, value):
+            return _views(data, {**observed, witness(state): value})
+
+        backend = SavedParameterBackend(native, store, sync, project_views)
         host = ReferenceParameterHost("saved-gain", "device", backend, lambda access, key: key == native.parameter_id)
         editor = ParameterAttachment(sync, host, "all", lambda access, key: True)
         watcher = ProjectSyncClient(sync.subscribe("all"))
@@ -195,14 +196,44 @@ def check_saved_edit(native, database, initial, rival_state, winning_device):
                 and native.capture_state() == winning_device.data, "Undo did not restore the exact winning ZIP")
         refresh(6, 37.5, 50)
         no_notice(6)
-        require(store.replace(PROJECT, "6", original, "external-seven").revision == "7"
-                and store.replace(PROJECT, "7", winner, "external-eight").revision == "8",
-                "could not stage a missed checkpoint interval")
+        before_superseded = len(native.applications)
+        superseded = []
+
+        def lost_response_after_later_save(namespace, expected, candidate, operation=None):
+            saved = replace_checkpoint(namespace, expected, candidate, operation)
+            if namespace == PROJECT:
+                require(saved.state == "saved" and saved.revision == "7", "superseded Apply did not commit first")
+                superseded.append((expected, candidate, operation))
+                competing = _write_from_node(database.parent, database, saved.revision, original,
+                                             f"superseded-{native.format}")
+                require(competing == {"state": "saved", "revision": "8"}, "later independent save did not commit")
+                raise TimeoutError("typed save response was lost after another writer superseded it")
+            return saved
+
+        latest_request = wire(projectRevision=6, before=37.5, after=62.5)
+        with patch.object(store, "replace", side_effect=lost_response_after_later_save):
+            require(editor.proposal(latest_request, True, request_id="superseded") == {"status": "reopen-required"},
+                    "a superseded receipt was reported as the current Apply")
+        expected, candidate, operation = superseded[0]
+        receipt = store.read_save_receipt(PROJECT, expected, candidate, operation)
+        require(receipt is not None and receipt.revision == "7"
+                and candidate.identify() != original.identify(),
+                "the superseded receipt was missing or referred to the newer bytes")
+        require(editor.proposal(latest_request) == {"status": "reopen-required"}
+                and editor.proposal(latest_request, True, request_id="superseded") == {"status": "reopen-required"}
+                and native.applications[before_superseded:] == [62.5],
+                "preview or retry used the old revision after the project required reopening")
+        require(editor.proposal(request, True, request_id="gain") == applied
+                and host.undo(True) == {"status": "no-undo"},
+                "a superseded operation lost a historical receipt or activated its Undo")
         require(host.reconcile_saved_checkpoint() == {"status": "reopen-required"}
                 and sync.project_revision == 6 and sync.notice(watcher.snapshot.subscription_id, 6) is None
                 and native.capture_state() == winning_device.data
-                and store.read(PROJECT).revision == "8",
+                and store.read(PROJECT).revision == "8" and store.read(PROJECT).bytes.copy_bytes() == archive,
                 "a skipped interval rewrote the active view, native state, or saved checkpoint")
+        clean_backend = SavedParameterBackend(native, store, sync, project_views)
+        require(clean_backend.reconcile_checkpoint(6) == {"status": "reopen-required"},
+                "the typed reload accepted a gap without reopening")
 
 
 def main():
@@ -238,6 +269,7 @@ def main():
             print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")
             print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
             print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")
+            print(f"{device.format}: newer revision 8 stayed intact while historical Apply revision 7 required reopen.")
 
 
 if __name__ == "__main__":
