@@ -86,6 +86,25 @@ int main(void) {
 
 最初のブロックのゲインは0.75、0.625です。次のブロックはイベントを送り直さずに0.5、0.375、0.25と続きます。不正な要求でも音声とランプの状態は保たれます。`portable_dsp_c_gain_smoother_reset` はランプを解除して次のフレームのゲインを指定します。作成、リセット、破棄は音声コールバックの外で行い、動的に読み込む場合はABI 1の確認後に4つの関数を照会します。 [C宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a id="carry-a-gain-ramp-across-python-audio-blocks"></a>
+### Pythonの音声ブロックをまたいでゲインを変える
+
+単独のctypes例はABI 1の共有ライブラリを読み込みます。以前の配布物もサポートする場合は `supports_gain_smoother` で任意の関数を照会できます。`GainSmoother` をコンテキストマネージャーとして使い、書き込み可能なインターリーブFloat32と、位置順の `GainEvent` を渡します。 [Python例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gain_smoother.py)
+
+```python
+from array import array
+from portable_dsp_gain_smoother import GainEvent, GainSmoother
+
+with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, initial_gain=.75) as gain:
+    first = array("f", [1, -1] * 2)
+    next_block = array("f", [1, -1] * 3)
+    gain.process(first, [GainEvent(1, .25, 4)])
+    gain.process(next_block)
+    assert list(next_block) == [.5, -.5, .375, -.375, .25, -.25]
+```
+
+ctypesモジュールのあるディレクトリから実行し、`library_path` にインストール済み共有ライブラリを指定します。ラッパーとネイティブ処理は音声を変更する前にサイズとイベントを検査します。同じハンドルの呼び出しは直列化し、Pythonのラッパーはリアルタイム音声コールバックの外で使います。
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Cで音声ブロックをまたいで固定ディレイをかける
 

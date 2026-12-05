@@ -29,6 +29,7 @@ NATIVE_BLOCK_FRAMES = 512
 NATIVE_FRAMES = NATIVE_BLOCK_FRAMES * 96
 PORTABLE_FRAMES = 48000
 PORTABLE_INPUT = (0.5, -0.25)
+PORTABLE_RAMP_MODES = {"portable-ramp", "portable-ramp-cabi"}
 
 
 class PortableGainFixture(GainFixture):
@@ -44,7 +45,7 @@ def fixture_settings(mode):
         return NATIVE_FRAMES, 1, LEAD, [(1, 25), (NATIVE_FRAMES - 3, 50)]
     if mode == "portable-dsp":
         return PORTABLE_FRAMES, 2, "gain", [(1, 25), (PORTABLE_FRAMES - 3, 50)]
-    if mode == "portable-ramp":
+    if mode in PORTABLE_RAMP_MODES:
         return PORTABLE_FRAMES, 2, "gain", [(508, 8, 25), (516, 4, 50)]
     return 48000, 2, "gain", [(1, 25)]
 
@@ -81,11 +82,26 @@ def render_portable_ramp(probe, block_frames, points):
     return [float.fromhex(sample) for sample in reply.stdout.splitlines()]
 
 
+def render_cabi_ramp(library, block_frames, points):
+    from portable_dsp_gain_smoother import GainEvent, GainSmoother
+
+    samples = array("f", PORTABLE_INPUT) * PORTABLE_FRAMES
+    view = memoryview(samples)
+    with GainSmoother(library, max_block_frames=block_frames, channels=2, max_events=2, initial_gain=.75) as gain:
+        for start in range(0, PORTABLE_FRAMES, block_frames):
+            end = min(start + block_frames, PORTABLE_FRAMES)
+            events = [GainEvent(frame + 1 - start, value / 100, duration)
+                      for frame, duration, value in points if start <= frame + 1 < end]
+            gain.process(view[2 * start:2 * end], events)
+    return list(samples)
+
+
 async def serve(acknowledged, renderer, mode, block_frames):
     gain = None
-    if mode == "portable-dsp":
+    if mode in {"portable-dsp", "portable-ramp-cabi"}:
         examples = Path(__file__).resolve().parents[3] / "sdk" / "portable-dsp" / "examples" / "c-api"
         sys.path.insert(0, str(examples))
+    if mode == "portable-dsp":
         from portable_dsp_gain import FixedGain
 
         gain = FixedGain(renderer)
@@ -97,7 +113,7 @@ async def serve(acknowledged, renderer, mode, block_frames):
 async def serve_audition(acknowledged, instances, gain, renderer, mode, block_frames):
     native = instances["mix"] if instances else None
     portable = mode.startswith("portable-")
-    linear = mode == "portable-ramp"
+    linear = mode in PORTABLE_RAMP_MODES
     backend = native or (PortableGainFixture(linear) if portable else GainFixture())
     session = ReferencePluginSession("song", {"lead": backend}, lambda _: True, lambda *_: True)
     frames, channels, parameter, expected_points = fixture_settings(mode)
@@ -107,6 +123,8 @@ async def serve_audition(acknowledged, instances, gain, renderer, mode, block_fr
         runs.append((key, points))
         if native:
             samples = render_native(native, key, points)
+        elif mode == "portable-ramp-cabi":
+            samples = render_cabi_ramp(renderer, block_frames, points)
         elif linear:
             samples = render_portable_ramp(renderer, block_frames, points)
         elif gain:
@@ -148,7 +166,7 @@ async def check(acknowledged, renderer, mode, block_frames):
         renderer_args = [str(renderer)]
     elif renderer:
         renderer_args = [f"--{mode}", str(renderer)]
-    if mode == "portable-ramp":
+    if mode in PORTABLE_RAMP_MODES:
         renderer_args += ["--dsp-block-frames", str(block_frames)]
     process = await asyncio.create_subprocess_exec(sys.executable, str(Path(__file__).resolve()), "--serve",
                                                    str(acknowledged), *renderer_args,
@@ -181,9 +199,9 @@ async def check(acknowledged, renderer, mode, block_frames):
                                         "channelCount": channels, "layout": "interleaved" if portable else "planar"}
         if portable:
             instance, = (await call("list_instances"))["instances"]
-            plugin_id = PortableGainFixture(mode == "portable-ramp").plugin_id
+            plugin_id = PortableGainFixture(mode in PORTABLE_RAMP_MODES).plugin_id
             assert instance["plugin"] == {"format": "portable-dsp", "pluginId": plugin_id}
-        if mode == "portable-ramp":
+        if mode in PORTABLE_RAMP_MODES:
             assert offer["operation"] == LINEAR_RAMP and offer["parameterIds"] == [parameter]
             timed_points = [{"frameOffset": frame, "durationFrames": duration, "value": value}
                             for frame, duration, value in points]
@@ -223,7 +241,7 @@ async def check(acknowledged, renderer, mode, block_frames):
         elif mode == "portable-dsp":
             gains = [0.75] + [0.25] * (frames - 4) + [0.5] * 3
             expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
-        elif mode == "portable-ramp":
+        elif mode in PORTABLE_RAMP_MODES:
             gains = ([0.75] * 509 + [0.75 - i / 16 for i in range(1, 9)]
                      + [0.25 + i / 16 for i in range(1, 5)] + [0.5] * (frames - 521))
             expected = [sample * gain for gain in gains for sample in PORTABLE_INPUT]
@@ -236,9 +254,9 @@ async def check(acknowledged, renderer, mode, block_frames):
         if process.returncode is None:
             process.kill()
             await process.wait()
-    label = {"auv3": "native AUv3", "portable-dsp": "Portable DSP C ABI", "portable-ramp": "Portable DSP ramp",
-             "synthetic": "synthetic stereo"}[mode]
-    if mode == "portable-ramp":
+    label = {"auv3": "native AUv3", "portable-dsp": "Portable DSP C ABI", "portable-ramp": "Portable DSP C++ ramp",
+             "portable-ramp-cabi": "Portable DSP C ABI ramp", "synthetic": "synthetic stereo"}[mode]
+    if mode in PORTABLE_RAMP_MODES:
         label += f", {block_frames}-frame DSP blocks"
     print(f"MCP timed audio ({label}): cancelled the render reply, recovered the descriptor, "
           f"and verified all {len(collected)} PCM bytes.")
@@ -249,19 +267,21 @@ if __name__ == "__main__":
     parser.add_argument("probe", nargs="?", type=Path, help="AUv3 parameter-tree probe")
     parser.add_argument("--portable-dsp", type=Path, help="Installed Portable DSP C-ABI shared library")
     parser.add_argument("--portable-ramp", type=Path, help="Standalone Portable DSP gain-timeline example")
+    parser.add_argument("--portable-ramp-cabi", type=Path, help="Installed Portable DSP gain smoother C ABI")
     parser.add_argument("--dsp-block-frames", type=int, help="Processing block size for the Portable DSP ramp example")
     parser.add_argument("--serve", type=Path, help="Internal acknowledgement path for the MCP subprocess")
     args = parser.parse_args()
     renderers = [(mode, path) for mode, path in
-                 (("auv3", args.probe), ("portable-dsp", args.portable_dsp), ("portable-ramp", args.portable_ramp))
+                 (("auv3", args.probe), ("portable-dsp", args.portable_dsp), ("portable-ramp", args.portable_ramp),
+                  ("portable-ramp-cabi", args.portable_ramp_cabi))
                  if path is not None]
     if len(renderers) > 1:
         parser.error("choose one renderer")
     mode, path = renderers[0] if renderers else ("synthetic", None)
     renderer = path.resolve(strict=True) if path else None
     block_frames = 512 if args.dsp_block_frames is None else args.dsp_block_frames
-    if args.dsp_block_frames is not None and (mode != "portable-ramp" or not 0 < block_frames <= PORTABLE_FRAMES):
-        parser.error("--dsp-block-frames requires --portable-ramp and a value from 1 to 48000")
+    if args.dsp_block_frames is not None and (mode not in PORTABLE_RAMP_MODES or not 0 < block_frames <= PORTABLE_FRAMES):
+        parser.error("--dsp-block-frames requires a Portable DSP ramp renderer and a value from 1 to 48000")
     if args.serve:
         asyncio.run(serve(args.serve, renderer, mode, block_frames))
     else:

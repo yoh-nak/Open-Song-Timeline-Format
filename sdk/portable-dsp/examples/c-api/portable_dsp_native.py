@@ -66,8 +66,42 @@ class StatelessSaturation:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
 
 
-class PreparedHandle:
-    """Internal owner of a prepared C processor."""
+class StreamHandle:
+    """Shared lifecycle and buffer contract for an owned C handle."""
+
+    def _open_handle(self):
+        if self._handle is None:
+            raise RuntimeError(f"The Portable DSP {self._name} is closed.")
+        return self._handle
+
+    def _float_block(self, samples):
+        count, storage = float_storage(samples)
+        frames, remainder = divmod(count, self._channels)
+        if remainder:
+            raise ValueError("The sample count must be a multiple of the channel count.")
+        return count, frames, storage
+
+    def close(self):
+        if self._handle is not None:
+            self._destroy(self._handle)
+            self._handle = None
+
+    def __copy__(self):
+        raise TypeError(f"A Portable DSP {self._name} handle cannot be copied.")
+
+    def __deepcopy__(self, memo):
+        return self.__copy__()
+
+    def __enter__(self):
+        self._open_handle()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
+
+
+class PreparedHandle(StreamHandle):
+    """Internal owner of a sample-rate-dependent C processor."""
 
     def __init__(self, library_path, *, name, symbol, sample_rate_hz, max_block_frames,
                  channels, settings, create_suffix="create"):
@@ -102,41 +136,11 @@ class PreparedHandle:
             raise RuntimeError(f"Portable DSP {name} creation failed with status {status}.")
         self._handle = handle
 
-    def _open_handle(self):
-        if self._handle is None:
-            raise RuntimeError(f"The Portable DSP {self._name} is closed.")
-        return self._handle
-
-    def _float_block(self, samples):
-        count, storage = float_storage(samples)
-        frames, remainder = divmod(count, self._channels)
-        if remainder:
-            raise ValueError("The sample count must be a multiple of the channel count.")
-        return count, frames, storage
-
     def reset(self):
         """Clear history and keep the stream configuration."""
         status = self._reset(self._open_handle())
         if status != 0:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
-
-    def close(self):
-        if self._handle is not None:
-            self._destroy(self._handle)
-            self._handle = None
-
-    def __copy__(self):
-        raise TypeError(f"A Portable DSP {self._name} handle cannot be copied.")
-
-    def __deepcopy__(self, memo):
-        return self.__copy__()
-
-    def __enter__(self):
-        self._open_handle()
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.close()
 
 
 class PreparedStream(PreparedHandle):

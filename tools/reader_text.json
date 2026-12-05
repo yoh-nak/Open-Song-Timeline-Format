@@ -9736,5 +9736,23 @@
     "ja": "処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はネイティブインターフェースを表し、SDKの版とは別です。",
     "es": "Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.",
     "zh": "调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。"
+  },
+  "Carry a gain ramp across Python audio blocks": {
+    "en": "Carry a gain ramp across Python audio blocks",
+    "ja": "Pythonの音声ブロックをまたいでゲインを変える",
+    "es": "Mantener una rampa de ganancia entre bloques en Python",
+    "zh": "在 Python 音频块之间延续增益渐变"
+  },
+  "The standalone ctypes example loads an ABI 1 shared library. Use `supports_gain_smoother` to check for the optional symbols when you support earlier distributions. Use `GainSmoother` as a context manager and pass writable interleaved Float32 samples with ordered `GainEvent` objects. [Python example](examples/c-api/portable_dsp_gain_smoother.py)": {
+    "en": "The standalone ctypes example loads an ABI 1 shared library. Use `supports_gain_smoother` to check for the optional symbols when you support earlier distributions. Use `GainSmoother` as a context manager and pass writable interleaved Float32 samples with ordered `GainEvent` objects. [Python example](examples/c-api/portable_dsp_gain_smoother.py)",
+    "ja": "単独のctypes例はABI 1の共有ライブラリを読み込みます。以前の配布物もサポートする場合は `supports_gain_smoother` で任意の関数を照会できます。`GainSmoother` をコンテキストマネージャーとして使い、書き込み可能なインターリーブFloat32と、位置順の `GainEvent` を渡します。 [Python例](examples/c-api/portable_dsp_gain_smoother.py)",
+    "es": "El ejemplo autónomo de ctypes carga una biblioteca compartida ABI 1. Use `supports_gain_smoother` para detectar los símbolos opcionales en distribuciones anteriores. Use `GainSmoother` como gestor de contexto con muestras Float32 entrelazadas y eventos `GainEvent` ordenados. [Ejemplo Python](examples/c-api/portable_dsp_gain_smoother.py)",
+    "zh": "独立 ctypes 示例加载 ABI 1 共享库。若支持旧发行版，可用 `supports_gain_smoother` 检查可选符号。将 `GainSmoother` 用作上下文管理器，传入可写的交错 Float32 采样和按帧排序的 `GainEvent`。 [Python 示例](examples/c-api/portable_dsp_gain_smoother.py)"
+  },
+  "Run the example from the directory containing the ctypes modules and set `library_path` to the installed shared library. The wrapper and native processor validate sizes and events before changing the audio. Serialize calls on each handle and run the Python wrapper outside a realtime audio callback.": {
+    "en": "Run the example from the directory containing the ctypes modules and set `library_path` to the installed shared library. The wrapper and native processor validate sizes and events before changing the audio. Serialize calls on each handle and run the Python wrapper outside a realtime audio callback.",
+    "ja": "ctypesモジュールのあるディレクトリから実行し、`library_path` にインストール済み共有ライブラリを指定します。ラッパーとネイティブ処理は音声を変更する前にサイズとイベントを検査します。同じハンドルの呼び出しは直列化し、Pythonのラッパーはリアルタイム音声コールバックの外で使います。",
+    "es": "Ejecute el ejemplo desde el directorio de los módulos ctypes y asigne a `library_path` la biblioteca instalada. El wrapper y el procesador nativo verifican los tamaños y eventos antes de cambiar el audio. Serialice las llamadas de cada objeto y ejecute el wrapper fuera de la función de audio en tiempo real.",
+    "zh": "请在 ctypes 模块所在目录中运行示例，并将 `library_path` 指向已安装的共享库。封装和原生处理器会在更改音频前验证大小与事件。请串行调用同一对象，并在实时音频回调之外使用 Python 封装。"
   }
 }

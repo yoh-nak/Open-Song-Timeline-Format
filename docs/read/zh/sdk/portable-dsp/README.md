@@ -86,6 +86,25 @@ int main(void) {
 
 第一块的增益为 0.75 和 0.625。下一块无需重发事件，增益继续变化为 0.5、0.375 和 0.25。无效请求会保留采样与当前渐变状态。`portable_dsp_c_gain_smoother_reset` 取消渐变并设置下一帧的增益。请在音频回调之外创建、重置和销毁句柄。动态客户端确认 ABI 1 后可检查四个渐变符号。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a id="carry-a-gain-ramp-across-python-audio-blocks"></a>
+### 在 Python 音频块之间延续增益渐变
+
+独立 ctypes 示例加载 ABI 1 共享库。若支持旧发行版，可用 `supports_gain_smoother` 检查可选符号。将 `GainSmoother` 用作上下文管理器，传入可写的交错 Float32 采样和按帧排序的 `GainEvent`。 [Python 示例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gain_smoother.py)
+
+```python
+from array import array
+from portable_dsp_gain_smoother import GainEvent, GainSmoother
+
+with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, initial_gain=.75) as gain:
+    first = array("f", [1, -1] * 2)
+    next_block = array("f", [1, -1] * 3)
+    gain.process(first, [GainEvent(1, .25, 4)])
+    gain.process(next_block)
+    assert list(next_block) == [.5, -.5, .375, -.375, .25, -.25]
+```
+
+请在 ctypes 模块所在目录中运行示例，并将 `library_path` 指向已安装的共享库。封装和原生处理器会在更改音频前验证大小与事件。请串行调用同一对象，并在实时音频回调之外使用 Python 封装。
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### 在 C 中跨音频块处理固定延迟
 

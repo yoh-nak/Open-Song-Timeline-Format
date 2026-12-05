@@ -82,6 +82,24 @@ int main(void) {
 
 The first block uses gains 0.75 and 0.625. The next block continues at 0.5, 0.375 and 0.25 without sending the event again. Invalid requests preserve the samples and the active ramp. `portable_dsp_c_gain_smoother_reset` cancels the ramp and sets the initial gain for the next frame. Allocate, reset and destroy outside the audio callback. Dynamic clients can check for the four smoother symbols after verifying ABI 1. [C declarations](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+### Carry a gain ramp across Python audio blocks
+
+The standalone ctypes example loads an ABI 1 shared library. Use `supports_gain_smoother` to check for the optional symbols when you support earlier distributions. Use `GainSmoother` as a context manager and pass writable interleaved Float32 samples with ordered `GainEvent` objects. [Python example](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gain_smoother.py)
+
+```python
+from array import array
+from portable_dsp_gain_smoother import GainEvent, GainSmoother
+
+with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, initial_gain=.75) as gain:
+    first = array("f", [1, -1] * 2)
+    next_block = array("f", [1, -1] * 3)
+    gain.process(first, [GainEvent(1, .25, 4)])
+    gain.process(next_block)
+    assert list(next_block) == [.5, -.5, .375, -.375, .25, -.25]
+```
+
+Run the example from the directory containing the ctypes modules and set `library_path` to the installed shared library. The wrapper and native processor validate sizes and events before changing the audio. Serialize calls on each handle and run the Python wrapper outside a realtime audio callback.
+
 ### Process a fixed delay across C audio blocks
 
 Create one delay handle for each stream. The preparation arguments are sample rate in hertz, maximum block frames, channel count and delay length in frames. Preparation allocates cleared history. Run creation, reset and destruction outside the audio callback, and serialize calls on the same handle.

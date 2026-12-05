@@ -2,9 +2,13 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PythonでPortable DSPのランプを実行し、MCPで回復する
+
+developの3d610367から独立したctypes例に `GainSmoother` と `GainEvent` を追加した。Windowsで旧ABI 1ライブラリの機能照会、無効なイベントを拒否した後のランプの継続と、ハンドルの解放を検証した。新しいC ABIを使うMCP試験では、511フレームごとに処理し、取消し後に回復したステレオ768000バイトを照合した。次は配布試験でLinux・macOSの共有ライブラリを確認する。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks)
+
 ## Portable DSPのC ABIでランプをブロック間に引き継ぐ
 
-developの10d798f4から、ABI 1に任意の `portable_dsp_c_gain_smoother` を追加した。Windowsでライブラリの14試験と、インストールしたライブラリをリンクするCの試験を実行した。不正なイベントで音声と状態が変わらず、次のブロックで元のランプを完走することを確認した。旧・新のABI 1ライブラリで既存の固定ゲイン試験も通過した。次はLinux・macOSの配布試験を確認し、Pythonの任意シンボル検出とMCPへ接続する。 [Cの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks)
+developの10d798f4から、ABI 1に任意の `portable_dsp_c_gain_smoother` を追加した。WindowsとLinuxで、インストールしたライブラリをリンクするCの試験を実行した。不正なイベントで音声と状態が変わらず、次のブロックで元のランプを完走することを確認した。Windowsでは旧・新のABI 1ライブラリで既存の固定ゲイン試験も通過した。 [Cの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47576440187/job/145850704100)
 
 ## Portable DSPの処理ブロック幅を変えてもランプのPCMが一致する
 

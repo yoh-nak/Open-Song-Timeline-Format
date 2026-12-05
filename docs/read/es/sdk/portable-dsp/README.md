@@ -86,6 +86,25 @@ int main(void) {
 
 El primer bloque usa 0.75 y 0.625. El siguiente continúa en 0.5, 0.375 y 0.25 sin reenviar el evento. Una solicitud inválida conserva las muestras y la rampa. `portable_dsp_c_gain_smoother_reset` cancela la rampa y fija la ganancia del siguiente cuadro. Cree, reinicie y destruya el objeto fuera de la función de audio. Compruebe los cuatro símbolos tras verificar ABI 1. [Declaraciones C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
 
+<a id="carry-a-gain-ramp-across-python-audio-blocks"></a>
+### Mantener una rampa de ganancia entre bloques en Python
+
+El ejemplo autónomo de ctypes carga una biblioteca compartida ABI 1. Use `supports_gain_smoother` para detectar los símbolos opcionales en distribuciones anteriores. Use `GainSmoother` como gestor de contexto con muestras Float32 entrelazadas y eventos `GainEvent` ordenados. [Ejemplo Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_gain_smoother.py)
+
+```python
+from array import array
+from portable_dsp_gain_smoother import GainEvent, GainSmoother
+
+with GainSmoother(library_path, max_block_frames=3, channels=2, max_events=1, initial_gain=.75) as gain:
+    first = array("f", [1, -1] * 2)
+    next_block = array("f", [1, -1] * 3)
+    gain.process(first, [GainEvent(1, .25, 4)])
+    gain.process(next_block)
+    assert list(next_block) == [.5, -.5, .375, -.375, .25, -.25]
+```
+
+Ejecute el ejemplo desde el directorio de los módulos ctypes y asigne a `library_path` la biblioteca instalada. El wrapper y el procesador nativo verifican los tamaños y eventos antes de cambiar el audio. Serialice las llamadas de cada objeto y ejecute el wrapper fuera de la función de audio en tiempo real.
+
 <a id="process-a-fixed-delay-across-c-audio-blocks"></a>
 ### Procesar un retardo fijo entre bloques de audio en C
 
