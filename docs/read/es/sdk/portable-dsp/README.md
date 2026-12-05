@@ -976,6 +976,8 @@ Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa
 
 `process_hard_clip` multiplica la señal procesada por `drive`, la limita a ±`ceiling` y la mezcla con las muestras originales según `mix`. Los intervalos son 0–64 para drive, mayor que 0 hasta 16 para ceiling y 0–1 para mix. Al mezclar la señal original, la salida puede superar el límite de la señal procesada. El ejemplo C++ instalado usa drive 2, ceiling 0,5 y mix 0,5. Una entrada de ±1 da ±0,75 y ±0,25 da ±0,375. Las API intercalada y planar rechazan las muestras no finitas antes de modificar el bloque. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
 
+En C, llama a `portable_dsp_c_process_hard_clip` con el número de muestras Float32, drive, ceiling y mix. `PORTABLE_DSP_C_INVALID_ARGUMENT` indica parámetros no válidos o muestras no finitas. La función es una incorporación al ABI 1. Vincula los nuevos clientes con una biblioteca construida con esta declaración. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente

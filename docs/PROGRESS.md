@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C APIにハードクリップを追加する
+
+developの4e14884cから、Cの `portable_dsp_c_process_hard_clip` を追加した。WindowsでネイティブCTest 13件と、独立インストールしたCコンシューマーのCTest 1件が通過した。ステレオ出力、不正な上限、非有限値を含むときの入力保持を確認した。既存の37公開関数を維持し、新関数だけを追加した。ABIは引き続き1。PythonバインディングとホストCIは別途確認する。正式リリースは保留。 [C APIと設定](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)
+
+次は独立Pythonラッパーから呼び出し、旧ライブラリの扱いとバッファー境界を確認する。
+
 ## 独立Portable DSPでウェット信号をハードクリップする
 
 developのa5cc9622から、ドライブ、ウェット上限、原音との混合を指定できるC++処理を追加した。WindowsのClang 23.1.6でネイティブCTest 13件と、インストールしたライブラリを使う単体C++のCTestが通過した。しきい値、ブロック分割、チャンネル別の入出力、非有限値を含むときの入力保持を確認した。試験例の設定では入力±1が±0.75になった。別途、参照リンク再生成後のGitHub Actions 47483668296で3 OSの独立SDKパッケージ試験が成功した。Ubuntuの全資料チェックには未翻訳項目が残る。正式リリースは保留。 [ハードクリップの利用手順](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip)

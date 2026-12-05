@@ -947,6 +947,8 @@ Run the portable_dsp_stereo_compressor target from the installed-library example
 
 `process_hard_clip` multiplies the wet path by `drive`, clamps it to ±`ceiling`, and blends it with the original samples using `mix`. Drive is 0–64, ceiling is greater than 0 through 16, and mix is 0–1. At half mix the original signal can still take the blended output past the wet ceiling. The installed C++ example uses drive 2, ceiling 0.5 and mix 0.5. An input of ±1 becomes ±0.75 and ±0.25 becomes ±0.375. The interleaved and planar APIs reject non-finite samples before modifying the whole block. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
 
+C consumers call `portable_dsp_c_process_hard_clip` with the Float32 sample count, drive, ceiling and mix. Return code `PORTABLE_DSP_C_INVALID_ARGUMENT` covers invalid parameters and non-finite samples. The optional entry point is additive in ABI 1. Use the shared library built with this declaration when linking a new caller. [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

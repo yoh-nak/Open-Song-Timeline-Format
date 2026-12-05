@@ -361,6 +361,19 @@ static int check_sine_voice_pool(void) {
     return valid;
 }
 
+static int check_hard_clip(void) {
+    float block[] = {-1, .25f, 1, INFINITY};
+    if (portable_dsp_c_process_hard_clip(block, 4, 2, .5f, .5f) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        block[0] != -1 || block[1] != .25f || block[2] != 1 || !isinf(block[3])) return 0;
+    block[3] = -.25f;
+    if (portable_dsp_c_process_hard_clip(block, 4, 2, 0, 1) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        block[0] != -1 || block[3] != -.25f ||
+        portable_dsp_c_process_hard_clip(NULL, 1, 2, .5f, 1) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_process_hard_clip(NULL, 0, 2, .5f, 1) != PORTABLE_DSP_C_OK ||
+        portable_dsp_c_process_hard_clip(block, 4, 2, .5f, .5f) != PORTABLE_DSP_C_OK) return 0;
+    return block[0] == -.75f && block[1] == .375f && block[2] == .75f && block[3] == -.375f;
+}
+
 int main(void) {
     float stereo[] = {0.5f, -0.5f, 1.0f, -0.25f};
     const size_t count = sizeof stereo / sizeof stereo[0];
@@ -427,6 +440,10 @@ int main(void) {
     }
     if (!check_sine_voice_pool()) {
         fputs("Unexpected sine voice pool sample output, allocation or reset.\n", stderr);
+        return 1;
+    }
+    if (!check_hard_clip()) {
+        fputs("Unexpected hard clip output or argument handling.\n", stderr);
         return 1;
     }
     for (size_t index = 0; index < count; ++index) {

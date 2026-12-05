@@ -976,6 +976,8 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 `process_hard_clip` は入力を `drive` 倍したウェット信号を±`ceiling` に収め、`mix` の比率で原音と混ぜます。`drive` は0〜64、`ceiling` は0より大きく16以下、`mix` は0〜1です。原音を混ぜる場合、合成後の値はウェット信号の上限を超えることがあります。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で、入力±1が±0.75、±0.25が±0.375になります。インターリーブとチャンネル別のAPIは、非有限値が1つでもあればブロック全体を書き換えずに拒否します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
 
+Cからは `portable_dsp_c_process_hard_clip` にFloat32のサンプル数、drive、ceiling、mixを渡します。不正な設定や非有限値を含むと `PORTABLE_DSP_C_INVALID_ARGUMENT` を返し、バッファーを保持します。ABI 1への追加で、新しくリンクする場合はこの宣言を含む共有ライブラリを使います。 [C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

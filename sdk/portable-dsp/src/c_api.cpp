@@ -5,6 +5,7 @@
 #include <portable_dsp/delay.hpp>
 #include <portable_dsp/fir.hpp>
 #include <portable_dsp/gain.hpp>
+#include <portable_dsp/hard_clip.hpp>
 #include <portable_dsp/one_pole_low_pass.hpp>
 #include <portable_dsp/sample_peak_limiter.hpp>
 #include <portable_dsp/sine_voice.hpp>
@@ -62,6 +63,12 @@ uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(float* samples, size_t sample_count,
                                                       float linear_gain) {
     return portable_dsp::process_gain(samples, sample_count, linear_gain)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_hard_clip(
+    float* samples, size_t sample_count, float drive, float ceiling, float mix) {
+    return portable_dsp::process_hard_clip(samples, sample_count, {drive, ceiling, mix})
         ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 

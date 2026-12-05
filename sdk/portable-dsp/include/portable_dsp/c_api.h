@@ -42,6 +42,13 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(
     float* samples, size_t sample_count, float linear_gain);
 
+/* Hard-clip the driven wet path to +/-ceiling and blend it with the dry path.
+   The buffer holds sample_count Float32 samples. Drive is 0..64, ceiling is
+   in (0, 16], and mix is 0..1. A zero count permits NULL. Invalid arguments
+   or non-finite samples return INVALID_ARGUMENT before writing. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_hard_clip(
+    float* samples, size_t sample_count, float drive, float ceiling, float mix);
+
 /* One handle owns one interleaved stream. Serialize all calls for a handle. */
 typedef struct portable_dsp_c_delay portable_dsp_c_delay;
 
