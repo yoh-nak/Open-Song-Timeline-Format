@@ -425,6 +425,20 @@ On the verification fixture, the first two frames on the left channel peak at 1 
 
 ![Left-channel peak and RMS before and after compression](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
 
+<a name="limit-peak-in-pcm16-wav"></a>
+
+#### Limit peaks in a PCM16 WAV
+
+Pass a mono or stereo PCM16 WAV and an unused output path. The output keeps the sample rate and frame count. The result includes the requested ceiling and the actual integer limit in `ceilingPcm16`.
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --release-frames 3
+```
+
+At −1 dBFS the integer amplitude limit is 29,204. A full-scale pair (32767, −32768) becomes (29204, −29204). The limiter bounds the rounded samples so the file stays within the ceiling. At 0 dBFS it preserves the PCM16 endpoints, and at −120 dBFS the output samples are zero. The file becomes visible after successful processing. [WAV limiter source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 #### Apply a fixed impulse response from Python
 
 Fir loads the installed shared library, copies the coefficient sequence into a prepared processor and applies the kernel to writable native Float32 buffers. The Python example keeps one processor across both blocks.

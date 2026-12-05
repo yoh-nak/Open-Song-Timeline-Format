@@ -439,6 +439,20 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 ![压缩前后的左声道峰值和 RMS](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
 
+<a name="limit-peak-in-pcm16-wav"></a>
+
+#### 限制 PCM16 WAV 的峰值
+
+传入单声道或立体声 PCM16 WAV 和尚未使用的输出路径。输出保留原采样率和帧数。结果中的 `ceilingPcm16` 是实际整数采样上限。
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --release-frames 3
+```
+
+−1 dBFS 的整数振幅上限为 29,204。满幅的 (32767, −32768) 变为 (29204, −29204)。取整后的采样也受此上限约束。0 dBFS 保留 PCM16 的正负端点，−120 dBFS 的输出样本全为 0。处理成功后才发布输出文件。 [WAV 峰值限制器源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### 从 Python 应用固定脉冲响应
 

@@ -439,6 +439,20 @@ En el WAV de prueba, el pico de los dos primeros fotogramas del canal izquierdo 
 
 ![Pico y RMS del canal izquierdo antes y después de comprimir](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
 
+<a name="limit-peak-in-pcm16-wav"></a>
+
+#### Limitar picos en un WAV PCM16
+
+Pasa un WAV PCM16 mono o estéreo y un destino sin usar. El resultado conserva la frecuencia de muestreo y el número de fotogramas. `ceilingPcm16` devuelve el límite entero aplicado.
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --release-frames 3
+```
+
+A −1 dBFS el límite entero es 29 204. Un par a escala completa (32767, −32768) se convierte en (29204, −29204). El límite se aplica también tras redondear. A 0 dBFS se conservan los extremos de PCM16 y a −120 dBFS las muestras salen a cero. El archivo aparece tras procesarlo correctamente. [Código del limitador WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Aplica una respuesta al impulso fija desde Python
 

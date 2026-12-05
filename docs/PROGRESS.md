@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM16 WAVに書き出してもピーク上限を守る
+
+developの54c5d2fcから、独立リミッターを使うPCM16 WAVコマンドを追加した。−1 dBFSの整数振幅は29,204までで、丸め後も上限を守る。WindowsでWAVリミッター4件と共通I/Oを使う既存WAV処理20件が通過。1・2・3・5フレームの分割で同じPCM、0 dBFSの両端値、−120 dBFSの無音、空WAV、途中で切れた入力と出力の上書き拒否を確認した。次はこの処理をローカルMCPの一覧に追加し、直接CLIと同じWAVになることを比較する。正式リリースは保留。 [WAVコマンドと設定](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
+
 ## Pythonから独立リミッターを呼び出す
 
 developの25f56fd8から、Pythonの標準ライブラリでインストール済みC ABIのリミッターを呼ぶ例を追加した。Windowsで4件が通過。ブロックを分けても出力が一致し、後半に無限大があるブロックはバッファーとゲインを保持した。リセット、閉じたハンドル、旧ABI 1の公開関数不足も照合した。既存コンプレッサー5件と4言語ガイドのPythonコードも通過。次はPCM16 WAVに適用し、整数化後も設定した上限を守ることを確認する。正式リリースは保留。 [Pythonコードとエラーの扱い](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)

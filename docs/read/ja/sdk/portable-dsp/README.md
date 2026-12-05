@@ -439,6 +439,20 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 ![圧縮前後の左チャンネルのピークとRMS](../../../../../sdk/portable-dsp/examples/c-api/compressor-mcp-measurement.svg)
 
+<a name="limit-peak-in-pcm16-wav"></a>
+
+#### PCM16 WAVのピークを制限する
+
+モノラルまたはステレオのPCM16 WAVと、未使用の出力先を指定します。出力WAVは元のサンプルレートとフレーム数を保持します。結果の `ceilingPcm16` は整数サンプルの上限です。
+
+```sh
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py --describe
+python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/lib/libportable_dsp_c.so \
+  input.wav limited.wav --ceiling-db=-1 --release-frames 3
+```
+
+−1 dBFSでは整数振幅を29,204までに制限し、フルスケールの左右 (32767, −32768) を (29204, −29204) にします。丸めたサンプルにも上限を適用します。0 dBFSではPCM16の最大・最小値を維持し、−120 dBFSでは出力の全サンプルが0です。全処理が成功すると出力ファイルを配置します。 [WAVリミッターのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
+
 <a id="apply-a-fixed-impulse-response-from-python"></a>
 #### Pythonから固定のインパルス応答を適用する
 

@@ -41,10 +41,13 @@ def describe_pcm16_wav(name, description, backend, *, required, optional, output
     }
 
 
-def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0):
+def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0, sample_limit=32768):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
+    sample_limit = operator.index(sample_limit)
+    if not 0 <= sample_limit <= 32768:
+        raise ValueError("PCM16 amplitude limit must be between 0 and 32768.")
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
@@ -72,10 +75,10 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
                         if len(raw) != frames * bytes_per_frame:
                             raise ValueError("The input WAV ends before its declared frame count.")
                         block = array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
-                        write_pcm16_block(processor, output, block)
+                        write_pcm16_block(processor, output, block, sample_limit)
                     for start in range(0, tail_frames, block_frames):
                         frames = min(block_frames, tail_frames - start)
-                        write_pcm16_block(processor, output, array("f", [0]) * (frames * channels))
+                        write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
             # Publish a complete file in the same filesystem without replacing an existing path.
             if os.name == "nt":
@@ -87,8 +90,9 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
             "outputFrames": output_frames, "tailFrames": tail_frames}
 
 
-def write_pcm16_block(processor, output, block):
+def write_pcm16_block(processor, output, block, sample_limit):
     processor.process(block)
     # Round to the nearest integer with ties away from zero and keep PCM16 bounds.
-    pcm = (max(-32768, min(32767, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
+    upper = min(32767, sample_limit)
+    pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
