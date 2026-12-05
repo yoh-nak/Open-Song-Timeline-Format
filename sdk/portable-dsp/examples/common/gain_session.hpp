@@ -26,15 +26,23 @@ struct BlockPlan {
 
 inline bool read_block_plan(std::istream& commands, BlockPlan& plan) {
     if (!(commands >> plan.before >> plan.count) || !std::isfinite(plan.before) ||
-        plan.before < 0 || plan.before > 100 || !plan.count || plan.count > plan.points.size()) return false;
+        plan.before < 0 || plan.before > 100 || plan.count > plan.points.size()) return false;
     for (unsigned index = 0; index < plan.count; ++index) {
         auto& point = plan.points[index];
         if (!(commands >> point.frame >> point.percent) || point.frame >= plan.points.size() ||
             (index && point.frame <= plan.points[index - 1].frame) || !std::isfinite(point.percent) ||
             point.percent < 0 || point.percent > 100) return false;
     }
-    std::string extra;
-    return !(commands >> extra) && commands.eof();
+    return true;
+}
+
+inline bool read_block_sequence(std::istream& commands, std::array<BlockPlan, 16>& plans, unsigned& count) {
+    count = 0;
+    while (commands >> std::ws && !commands.eof()) {
+        if (count == plans.size() || !read_block_plan(commands, plans[count])) return false;
+        ++count;
+    }
+    return count != 0 && commands.eof() && !commands.bad();
 }
 
 // A synchronous test harness. Authorization and identity mapping live in the

@@ -301,18 +301,18 @@ int wmain(int argc, wchar_t** argv) {
                     std::cout << "VST3 gain audio samples: 35% -> 25.5% -> 35%\n";
                 }
             }
+            const auto capture = [&] {
+                StateStream stream({}, true);
+                if (component->getState(&stream) != kResultOk || stream.writeFailed()) return std::string{};
+                return stream.bytes();
+            };
             if (automationSession) {
-                if (const auto error = parameter_probe::automation(*component, std::cin, std::cout)) {
+                if (const auto error = parameter_probe::automation(*component, std::cin, std::cout, capture)) {
                     ++probeErrors;
                     std::cerr << "VST3 automation session failed: " << error << '\n';
                 }
             }
             if (parameterSession) {
-                const auto capture = [&] {
-                    StateStream stream({}, true);
-                    if (component->getState(&stream) != kResultOk || stream.writeFailed()) return std::string{};
-                    return stream.bytes();
-                };
                 const auto restore = [&](Vst::IEditController& controller, const std::string& state) {
                     StateStream stream(state);
                     return component->setState(&stream) == kResultOk &&

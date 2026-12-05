@@ -14,11 +14,30 @@ def encode(value):
     return json.dumps(value, allow_nan=False).encode()
 
 
-def replay(executable, module, *, vst3=False, saved_input=None):
+def automation_command(executable, module, *, vst3=False):
     command = [str(Path(path).resolve(strict=True)) for path in (executable, module)]
     if vst3:
         command.append("--fixture")
     command.append("--automation-session")
+    return command
+
+
+def encode_plan(fields):
+    return "\n".join([f"{fields['before']} {len(fields['points'])}", *(
+        f"{int(point['frameOffset'])} {point['value']}" for point in fields["points"]
+    )])
+
+
+def rendered_blocks(output, *, vst3=False):
+    prefix = "automation samples "
+    lines = output.splitlines()
+    if vst3:
+        lines = [line[len(prefix):] for line in lines if line.startswith(prefix)]
+    return [[float(value) for value in line.split()] for line in lines]
+
+
+def replay(executable, module, *, vst3=False, saved_input=None):
+    command = automation_command(executable, module, vst3=vst3)
     context = {"projectId": "song-session", "instanceId": "vocal-gain", "projectRevision": 1, "catalogRevision": 1}
     block = {"id": "reference-block-41", "frameCount": 4}
     grants = {"read": True, "automate": True, "write": False, "modulate": False}
@@ -56,16 +75,11 @@ def replay(executable, module, *, vst3=False, saved_input=None):
         issued_block = None
         launches += 1
         fields = parsed["input"]
-        plan = "\n".join([f"{fields['before']} {len(fields['points'])}", *(
-            f"{int(point['frameOffset'])} {point['value']}" for point in fields["points"]
-        )])
-        result = subprocess.run(command, input=plan, text=True, capture_output=True, check=True, timeout=10)
-        if vst3:
-            prefix = "automation samples "
-            lines = [line[len(prefix):] for line in result.stdout.splitlines() if line.startswith(prefix)]
-            require(len(lines) == 1, "the VST3 probe did not report one rendered block")
-            return [float(value) for value in lines[0].split()]
-        return [float(value) for value in result.stdout.split()]
+        result = subprocess.run(command, input=encode_plan(fields), text=True, capture_output=True,
+                                check=True, timeout=10)
+        blocks = rendered_blocks(result.stdout, vst3=vst3)
+        require(len(blocks) == 1, "the native probe did not report one rendered block")
+        return blocks[0]
 
     require(check() == "checked" and launches == 0, "preview dispatched")
     grants["automate"] = False

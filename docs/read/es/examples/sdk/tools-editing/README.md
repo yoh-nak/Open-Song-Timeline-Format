@@ -255,6 +255,15 @@ La referencia también comprueba bloques posteriores. Conserva la última gananc
 | 2 | 50 | 1 → 25, 2 → 0 |
 | 4 | 25 | 0 → 0 |
 | 5 | 0 | Ninguno |
+| 8 | 0 | Ninguno |
+
+Los módulos reproducen tres bloques adyacentes en una instancia. La ganancia al llegar a la muestra 4 es del 25 %. Un punto con desplazamiento 0 silencia el segundo bloque. El tercero permanece en silencio sin eventos. Se rechaza una ganancia obsoleta del 100 % al inicio del segundo bloque.
+
+| Muestra inicial | VST3 mono / CLAP izquierdo | Ganancia final (%) |
+|---:|---|---:|
+| 0 | 1, 0.5, 0.5, 0.25 | 25 |
+| 4 | 0, 0, 0, 0 | 0 |
+| 8 | 0, 0, 0, 0 | 0 |
 
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ実プラグインで隣接ブロックの値を引き継ぐ
+
+developのcf97c90aから、同じVST3・CLAPインスタンスで絶対サンプル0・4・8のブロックを連続再生した。最初の出力は1・0.5・0.5・0.25、2番目は25%で受け渡し、オフセット0で無音化した。イベントなしの3番目も無音を維持した。2番目の開始値を誤って100%とする試験は、最初のブロック完了後に両形式で拒否された。両SDKの6つの計画と、既存のVST3ゲイン・Tool検出・CLAP CTest 10件も通過した。正式リリースは保留。次はシーク開始時に保持値を明示的に復元する経路と、未準備の再生を拒否する経路を比較する。 [連続ブロックの音声表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
 ## 保存レーンを途中から始まるブロックに割り当てる
 
 developのf3db23d1から、サンプル0・1・2・4・5で始まる4フレームの計画を両SDKで照合した。開始より前の値を引き継ぎ、左境界と一致する変更はオフセット0として保持した。右境界の変更は次のブロックに回り、変更がない区間は開始値だけを持つ。丸めによる衝突拒否と先頭ブロックの実音声も再検証した。途中のブロックは計画の照合まで。正式リリースは保留。次は既存のCLAPとVST3のプローブで、サンプル0と4の隣接ブロックを同じ実インスタンスで再生する。 [5つのブロックの比較表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)

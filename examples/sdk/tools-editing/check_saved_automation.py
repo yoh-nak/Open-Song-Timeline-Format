@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from check_native_automation import replay
+from check_native_automation import automation_command, encode_plan, rendered_blocks, replay
 from check_native_parameter import HERE, open_native, require
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, NativeState, build_package, read_states
 from ostf_sdk import inspect_edition_ostfp, read_core_source_frame_positions
@@ -76,6 +76,27 @@ def read_plan(data, parameter_ids, block_start=0):
     return result
 
 
+def replay_adjacent(pair, format_name, windows):
+    vst3 = format_name == "vst3"
+    command = automation_command(*pair, vst3=vst3)
+    expected = ([[1, .5, .5, .25, 25], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]] if vst3 else
+                [[1, .5, .5, .25, -1, -.5, -.5, -.25, 25], [0] * 9, [0] * 9])
+    input_plans = [windows[index][format_name]["input"] for index in (0, 4, 8)]
+    sequence = "\n".join(map(encode_plan, input_plans))
+    result = subprocess.run(command, input=sequence, text=True, capture_output=True, timeout=10)
+    require(result.returncode == 0, result.stderr or f"{format_name} sequence failed")
+    require(rendered_blocks(result.stdout, vst3=vst3) == expected,
+            f"{format_name} consecutive block samples or carried gain differ")
+
+    # A malformed handoff must stop after the already completed first block.
+    stale_second = {**input_plans[1], "before": 100}
+    stale = subprocess.run(command, input="\n".join(map(encode_plan, [input_plans[0], stale_second])),
+                           text=True, capture_output=True, timeout=10)
+    require(stale.returncode == (4 if vst3 else 3) and
+            rendered_blocks(stale.stdout, vst3=vst3) == expected[:1],
+            f"{format_name} accepted a stale gain in the second block")
+
+
 def main(paths):
     states = []
     parameter_ids = {}
@@ -91,7 +112,8 @@ def main(paths):
         command = ["node", str(HERE / "read-saved-automation.mjs"), str(path), *(parameter_ids[name] for name in FORMATS)]
         frames = [[0, "0", "1", 0], [1, "1", "1", 1], [4, "3", "1", 3], [6, "4", "1", 4]]
         cases = [(0, 100, [(1, 50), (3, 25)]), (1, 100, [(0, 50), (2, 25), (3, 0)]),
-                 (2, 50, [(1, 25), (2, 0)]), (4, 25, [(0, 0)]), (5, 0, [])]
+                 (2, 50, [(1, 25), (2, 0)]), (4, 25, [(0, 0)]), (5, 0, []), (8, 0, [])]
+        windows = {}
         for start, before, points in cases:
             actual = read_plan(saved, parameter_ids, start)
             node = subprocess.run([*command, str(start)], capture_output=True, timeout=10)
@@ -101,8 +123,7 @@ def main(paths):
             ]}}
             require(json.loads(node.stdout) == actual == {"vst3": expected, "clap": expected},
                     f"SDK block plans differ at sample {start}")
-            if start == 0:
-                first_block = actual
+            windows[start] = actual
         collided = build_fixture(tuple(states), parameter_ids, collision=True)
         path.write_bytes(collided)
         try:
@@ -113,9 +134,11 @@ def main(paths):
             raise AssertionError("Python accepted two points at one frame")
         refused = subprocess.run(command, capture_output=True, timeout=10)
         require(refused.returncode != 0 and b"collide" in refused.stderr, "JavaScript accepted two points at one frame")
-    replay(*paths[:2], vst3=True, saved_input=first_block["vst3"]["input"])
-    replay(*paths[2:], saved_input=first_block["clap"]["input"])
-    print("Saved OSTFP: both SDKs matched five block windows, including held gain, boundary points and an empty block.")
+    replay(*paths[:2], vst3=True, saved_input=windows[0]["vst3"]["input"])
+    replay(*paths[2:], saved_input=windows[0]["clap"]["input"])
+    for format_name, pair in zip(FORMATS, (paths[:2], paths[2:]), strict=True):
+        replay_adjacent(pair, format_name, windows)
+    print("Saved OSTFP: both SDKs matched six windows; both native instances carried gain across three adjacent blocks.")
 
 
 if __name__ == "__main__":

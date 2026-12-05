@@ -247,6 +247,15 @@ The reference also checks later block starts. It holds the last gain strictly be
 | 2 | 50 | 1 → 25, 2 → 0 |
 | 4 | 25 | 0 → 0 |
 | 5 | 0 | None |
+| 8 | 0 | None |
+
+The probes play three adjacent blocks in one instance. The gain carried into sample 4 is 25%. An offset-0 point mutes the second block. The third block remains silent without events. A stale gain of 100% on the second block is refused.
+
+| Absolute sample | VST3 mono / CLAP left | Final gain (%) |
+|---:|---|---:|
+| 0 | 1, 0.5, 0.5, 0.25 | 25 |
+| 4 | 0, 0, 0, 0 | 0 |
+| 8 | 0, 0, 0, 0 | 0 |
 
 <a id="compare-score-edits"></a>
 ## Compare score edits

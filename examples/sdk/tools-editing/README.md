@@ -220,6 +220,17 @@ The reference also compares later block plans in both SDKs. For each one it keep
 | 2 | 50 | 1 → 25, 2 → 0 |
 | 4 | 25 | 0 → 0 |
 | 5 | 0 | None |
+| 8 | 0 | None |
+
+Each native module also renders the adjacent windows starting at 0, 4 and 8 in a single instance. The probes compare the actual carried gain before each block. A point at absolute frame 4 mutes the second block from its first sample. The third block has no automation events and stays silent.
+
+| Absolute start | VST3 mono / CLAP left output | Final gain (%) |
+|---:|---|---:|
+| 0 | 1, 0.5, 0.5, 0.25 | 25 |
+| 4 | 0, 0, 0, 0 | 0 |
+| 8 | 0, 0, 0, 0 | 0 |
+
+If the second window instead claims that the current gain is 100%, both probes refuse it after rendering the first window.
 
 ## Compare score edits
 

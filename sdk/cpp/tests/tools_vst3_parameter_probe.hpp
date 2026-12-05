@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <memory>
 #include <optional>
 
@@ -163,38 +164,58 @@ inline const char* check(IComponent& component) {
     });
 }
 
-inline const char* automation(IComponent& component, std::istream& commands, std::ostream& replies) {
+// The dedicated fixture stores its processor's exact normalized gain in V3AP state.
+inline std::optional<ParamValue> automationGain(const std::string& state) {
+    constexpr char header[]{'V', '3', 'A', 'P', 1, 0, 0, 0};
+    if (state.size() != 16 || std::memcmp(state.data(), header, sizeof(header)) != 0) return std::nullopt;
+    uint64 bits = 0;
+    for (unsigned index = 0; index < 8; ++index) {
+        bits |= static_cast<uint64>(static_cast<unsigned char>(state[index + 8])) << (8 * index);
+    }
+    ParamValue gain{};
+    static_assert(sizeof(gain) == sizeof(bits));
+    std::memcpy(&gain, &bits, sizeof(gain));
+    if (!std::isfinite(gain) || gain < 0 || gain > 1) return std::nullopt;
+    return gain;
+}
+
+template <class Capture>
+const char* automation(IComponent& component, std::istream& commands, std::ostream& replies, Capture capture) {
     return withGain(component, [&](IEditController& controller, const ParameterInfo& parameter,
                                   GainBlock& block) -> const char* {
-        gain_session::BlockPlan plan;
-        if (!(parameter.flags & ParameterInfo::kCanAutomate) || !gain_session::read_block_plan(commands, plan))
+        std::array<gain_session::BlockPlan, 16> plans{};
+        unsigned count{};
+        if (!(parameter.flags & ParameterInfo::kCanAutomate) || !gain_session::read_block_sequence(commands, plans, count))
             return "invalid automation fixture or plan";
-        const auto before = controller.getParamNormalized(parameter.id);
-        if (controller.normalizedParamToPlain(parameter.id, before) != plan.before ||
-            !block.matches(nullptr, before)) return "stale automation gain";
-        std::array<ParameterQueue::Point, 4> points{};
-        for (unsigned index = 0; index < plan.count; ++index) {
-            const auto [frame, percent] = plan.points[index];
-            const auto normalized = controller.plainParamToNormalized(parameter.id, percent);
-            if (controller.normalizedParamToPlain(parameter.id, normalized) != percent) return "inexact automation value";
-            points[index] = {static_cast<int32>(frame), normalized};
-        }
-        const auto previous = block.output;
-        auto malformed = points;
-        malformed[plan.count - 1].offset = 4;
-        SingleChange invalid(parameter.id, malformed, static_cast<int32>(plan.count));
-        if (block.render(&invalid) != kInvalidArgument || block.output != previous ||
-            !block.matches(nullptr, before)) return "invalid automation changed audio or gain";
-
         block.useUnitInput();
-        SingleChange change(parameter.id, points, static_cast<int32>(plan.count));
-        if (block.render(&change) != kResultOk) return "automation queue failed";
-        const auto samples = block.output;
-        const auto last = points[plan.count - 1].value;
-        if (!block.matches(nullptr, last)) return "automation gain was not carried";
-        replies << "automation samples" << std::setprecision(std::numeric_limits<double>::max_digits10);
-        for (auto sample : samples) replies << ' ' << sample;
-        replies << ' ' << controller.normalizedParamToPlain(parameter.id, last) << '\n';
+        for (unsigned blockIndex = 0; blockIndex < count; ++blockIndex) {
+            const auto& plan = plans[blockIndex];
+            const auto before = automationGain(capture());
+            if (!before || controller.normalizedParamToPlain(parameter.id, *before) != plan.before)
+                return "stale automation gain";
+            std::array<ParameterQueue::Point, 4> points{};
+            for (unsigned index = 0; index < plan.count; ++index) {
+                const auto [frame, percent] = plan.points[index];
+                const auto normalized = controller.plainParamToNormalized(parameter.id, percent);
+                if (controller.normalizedParamToPlain(parameter.id, normalized) != percent) return "inexact automation value";
+                points[index] = {static_cast<int32>(frame), normalized};
+            }
+            if (blockIndex == 0 && plan.count) {
+                const auto previous = block.output;
+                auto malformed = points;
+                malformed[plan.count - 1].offset = 4;
+                SingleChange invalid(parameter.id, malformed, static_cast<int32>(plan.count));
+                if (block.render(&invalid) != kInvalidArgument || block.output != previous ||
+                    automationGain(capture()) != before) return "invalid automation changed audio or gain";
+            }
+            SingleChange change(parameter.id, points, static_cast<int32>(plan.count));
+            if (block.render(plan.count ? &change : nullptr) != kResultOk) return "automation queue failed";
+            const auto last = plan.count ? points[plan.count - 1].value : *before;
+            if (automationGain(capture()) != last) return "automation gain was not carried";
+            replies << "automation samples" << std::setprecision(std::numeric_limits<double>::max_digits10);
+            for (auto sample : block.output) replies << ' ' << sample;
+            replies << ' ' << controller.normalizedParamToPlain(parameter.id, last) << '\n';
+        }
         return nullptr;
     });
 }

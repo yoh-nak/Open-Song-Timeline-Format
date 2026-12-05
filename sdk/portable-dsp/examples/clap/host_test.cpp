@@ -265,14 +265,11 @@ bool check_state(const clap_plugin_factory_t& factory, const clap_host_t& host, 
 
 enum class GainSession { off, gain, signal_switch, level_choice, automation };
 
-bool check_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
-    clap_param_info_t info{};
+bool render_automation_block(const clap_plugin_t* plugin, const clap_plugin_params_t& params,
+                             const clap_param_info_t& info, const gain_session::BlockPlan& input_plan,
+                             int64_t block_start) {
     double current{};
-    gain_session::BlockPlan input_plan;
-    if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
-        !params.get_info(plugin, 0, &info) || !(info.flags & CLAP_PARAM_IS_AUTOMATABLE) ||
-        !gain_session::read_block_plan(std::cin, input_plan) ||
-        !params.get_value(plugin, info.id, &current) || current * 100 != input_plan.before) return false;
+    if (!params.get_value(plugin, info.id, &current) || current * 100 != input_plan.before) return false;
     std::vector<clap_event_param_value_t> plan;
     for (unsigned index = 0; index < input_plan.count; ++index) {
         const auto [offset, percent] = input_plan.points[index];
@@ -300,17 +297,32 @@ bool check_automation_block(const clap_plugin_t* plugin, const clap_plugin_param
     const clap_audio_buffer_t input{inputs, nullptr, 2, 0, 3};
     clap_audio_buffer_t output{outputs, nullptr, 2, 0, 0};
     clap_process_t block{};
+    block.steady_time = block_start;
     block.frames_count = 4;
     block.audio_inputs_count = block.audio_outputs_count = 1;
     block.audio_inputs = &input;
     block.audio_outputs = &output;
-    block.in_events = &events;
+    block.in_events = plan.empty() ? nullptr : &events;
+    const auto expected = plan.empty() ? current : plan.back().value;
     if (plugin->process(plugin, &block) != CLAP_PROCESS_CONTINUE ||
-        !params.get_value(plugin, info.id, &current) || current != plan.back().value) return false;
+        !params.get_value(plugin, info.id, &current) || current != expected) return false;
     std::cout << std::setprecision(std::numeric_limits<double>::max_digits10);
     for (const auto sample : out_left) std::cout << sample << ' ';
     for (const auto sample : out_right) std::cout << sample << ' ';
     std::cout << current * 100 << '\n';
+    return true;
+}
+
+bool check_automation_sequence(const clap_plugin_t* plugin, const clap_plugin_params_t& params) {
+    clap_param_info_t info{};
+    std::array<gain_session::BlockPlan, 16> plans{};
+    unsigned count{};
+    if (std::strcmp(plugin->desc->id, "org.ostf.portable-dsp.gain-preview") != 0 ||
+        !params.get_info(plugin, 0, &info) || !(info.flags & CLAP_PARAM_IS_AUTOMATABLE) ||
+        !gain_session::read_block_sequence(std::cin, plans, count)) return false;
+    for (unsigned index = 0; index < count; ++index) {
+        if (!render_automation_block(plugin, params, info, plans[index], index * 4)) return false;
+    }
     return true;
 }
 
@@ -423,7 +435,7 @@ bool test_plugin(const clap_plugin_entry_t& entry, GainSession session) {
         if (plugin->start_processing(plugin)) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
             if (params) {
-                if (session == GainSession::automation) passed = check_automation_block(plugin, *params);
+                if (session == GainSession::automation) passed = check_automation_sequence(plugin, *params);
                 else if (session != GainSession::off) passed = check_gain_session(plugin, *params, session);
                 else passed = check_audio(plugin, *params);
             }
