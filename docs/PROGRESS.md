@@ -4,7 +4,7 @@
 
 ## AUv3のApplyとUndoを確定前に中断する
 
-developの74f65d06から、実行途中で確定を中断するケースを追加した。Applyは音声が25%に変わりUndo計画が保存された後、プロジェクト保存の直前で止める。Undoは音声が75%に戻った直後に止める。Windowsの模擬試験では、どちらも直近の確定済みPCM、OSTFP、改訂へ戻り、中断した要求の確定記録が現れず、同じ要求IDで再試行できた。macOS CIで実ユニットを確認する。 [AUの再現手順](read/ja/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+developの6e82dcd1をmacOSのジョブ145808336589で検証した。Applyは音声が25%になりUndo計画が保存された後に止め、75%のPCMと改訂1の原本に戻った。Undoは音声が75%に戻った直後に止め、25%のPCMと改訂2の保存内容を維持した。どちらも中断した要求の確定記録は作られず、同じ要求IDで再試行できた。完了したUndoは元のOSTFPをバイト単位で復元した。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次はSQLiteの確定には成功しても応答が失われた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563000763/job/145808336589)
 
 ## AUv3の保存とUndoをSQLiteで照合する
 
