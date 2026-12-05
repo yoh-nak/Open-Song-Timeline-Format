@@ -179,6 +179,8 @@ The Windows replay publishes revision 2 after saving the selected native device 
 
 A second SQLite writer wins a competing save. The losing edit restores the live gain and state bytes, and leaves the winner's saved archive intact. The losing edit sends no notification and creates no Undo entry.
 
+After reloading, both devices show the winning values. The active device returns to 37.5%, the other stays at 50%, and an old proposal cannot write. A new proposal can apply, and its Undo restores the exact winning ZIP.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Apply and undo a Boolean CLAP switch

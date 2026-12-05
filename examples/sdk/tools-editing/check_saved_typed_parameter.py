@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import closing
+from dataclasses import replace
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,10 +22,11 @@ def witness(state):
     return f"{state.format}:{state.plugin_id}:{state.receipt()['sha256']}"
 
 
-def check_saved_edit(native, database, initial, rival_state):
+def check_saved_edit(native, database, initial, rival_state, winning_device):
     archive = build_package(initial)
     observed = {witness(state): 25 for state in initial}
     sync = ProjectSyncHost("saved-gain", _views(archive, observed))
+    observed[witness(rival_state)] = 50
     with closing(_store(database)) as store:
         original = ByteSequence.capture(archive, LIMITS.max_archive_bytes)
         require(store.replace(PROJECT, None, original, "seed").revision == "1", "seed revision differs")
@@ -53,7 +55,7 @@ def check_saved_edit(native, database, initial, rival_state):
                     and sync.notice(watcher.snapshot.subscription_id, revision) is None,
                     "an uncommitted request published a change")
 
-        def refresh(revision, expected):
+        def refresh(revision, expected, other=25):
             previous = watcher.snapshot
             notice = sync.notice(previous.subscription_id, previous.project_revision)
             require(notice is not None and notice["projectRevision"] == revision and watcher.notify(notice),
@@ -62,7 +64,7 @@ def check_saved_edit(native, database, initial, rival_state):
             require(watcher.accept(sync.read(request["subscriptionId"], request["projectRevision"])),
                     "watcher did not accept the saved view")
             require(json.loads(watcher.snapshot.view.copy_bytes())["devices"] == [
-                {"format": state.format, "gainPercent": expected if state.format == native.format else 25}
+                {"format": state.format, "gainPercent": expected if state.format == native.format else other}
                 for state in initial
             ], "watcher observed the wrong saved gains")
 
@@ -90,7 +92,7 @@ def check_saved_edit(native, database, initial, rival_state):
         no_notice(3)
 
         base = store.read(PROJECT)
-        winner = _stage(base, rival_state)
+        winner = _stage(replace(base, bytes=_stage(base, winning_device)), rival_state)
         old_native_state = native.capture_state()
         prior_writes = len(native.applications)
 
@@ -118,6 +120,35 @@ def check_saved_edit(native, database, initial, rival_state):
                 and native.applications[prior_writes:] == [50], "retry wrote again or created an Apply receipt")
         require(sync.project_revision == 3 and sync.notice(watcher.snapshot.subscription_id, 3) is None,
                 "the losing edit published a Project Sync notice")
+        require(host.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 4, "value": 37.5},
+                "the host could not reload the competing checkpoint")
+        require(native.capture_state() == winning_device.data, "reload restored the wrong native state bytes")
+        refresh(4, 37.5, 50)
+        require(host.reconcile_saved_checkpoint() == {"status": "unchanged", "revision": 4}
+                and editor.proposal(later, True, request_id="losing") == {"status": "stale"},
+                "repeat reload emitted a change or made the losing request current")
+        catalog = editor.catalog()
+        require(catalog["projectRevision"] == 4 and catalog["parameters"][0]["value"] == 37.5,
+                "the attached caller did not read the winning value and revision")
+        require(editor.proposal(request, True, request_id="gain") == applied,
+                "reload discarded the historical receipt or reapplied it")
+        no_notice(4)
+        fresh = editor.proposal(wire(projectRevision=4, before=37.5, after=62.5), True, request_id="rebased")
+        require(fresh == {"status": "applied", "revision": 5, "value": 62.5}, "fresh proposal failed after reload")
+        refresh(5, 62.5, 50)
+        require(host.undo(True) == {"status": "applied", "revision": 6, "value": 37.5}
+                and store.read(PROJECT).bytes.copy_bytes() == winner.copy_bytes()
+                and native.capture_state() == winning_device.data, "Undo did not restore the exact winning ZIP")
+        refresh(6, 37.5, 50)
+        no_notice(6)
+        require(store.replace(PROJECT, "6", original, "external-seven").revision == "7"
+                and store.replace(PROJECT, "7", winner, "external-eight").revision == "8",
+                "could not stage a missed checkpoint interval")
+        require(host.reconcile_saved_checkpoint() == {"status": "reopen-required"}
+                and sync.project_revision == 6 and sync.notice(watcher.snapshot.subscription_id, 6) is None
+                and native.capture_state() == winning_device.data
+                and store.read(PROJECT).revision == "8",
+                "a skipped interval rewrote the active view, native state, or saved checkpoint")
 
 
 def main():
@@ -137,15 +168,20 @@ def main():
                     "could not seed the 25 percent native gain")
         initial = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in devices)
         changed = []
+        winners = []
         for device, original in zip(devices, initial):
             require(device.compare_and_set(1, device.parameter_id, 25, 50)["status"] == "applied",
                     "could not capture the competing device edit")
             changed.append(NativeState(device.format, device.plugin_id, device.capture_state()))
+            require(device.compare_and_set(1, device.parameter_id, 50, 37.5)["status"] == "applied",
+                    "could not capture the winning value for the active device")
+            winners.append(NativeState(device.format, device.plugin_id, device.capture_state()))
             require(device.restore_state(original.data), "could not restore the baseline after capture")
-        for device, competing in zip(devices, reversed(changed)):
-            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing)
-            print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3 only.")
+        for device, competing, winning_device in zip(devices, reversed(changed), winners):
+            check_saved_edit(device, Path(directory) / f"typed-{device.format}.sqlite", initial, competing, winning_device)
+            print(f"{device.format}: saved Apply and exact Undo published revisions 2 and 3.")
             print(f"{device.format}: competing save won without a notice or Undo for the losing edit.")
+            print(f"{device.format}: reload published revision 4 once; Apply and exact Undo published revisions 5 and 6.")
 
 
 if __name__ == "__main__":

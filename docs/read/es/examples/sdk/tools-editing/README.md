@@ -183,6 +183,8 @@ La prueba de Windows publica la revisión 2 tras guardar el dispositivo elegido 
 
 Un segundo proceso guarda primero el otro dispositivo en SQLite. La edición que pierde la carrera restaura la ganancia y los bytes de estado, conserva el archivo guardado por el otro proceso y no genera un aviso ni una entrada de Deshacer.
 
+Al recargar el proyecto ganador, el dispositivo activo vuelve al 37,5 % y el otro queda al 50 %. Una propuesta antigua no puede escribir. Una propuesta nueva sí se puede aplicar y su operación de Deshacer restaura exactamente el ZIP ganador.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 
 ## Aplicar y deshacer un interruptor CLAP booleano

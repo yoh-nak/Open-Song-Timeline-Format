@@ -171,7 +171,9 @@ flowchart LR
 python examples/sdk/tools-editing/check_saved_typed_parameter.py $VstHost $VstGain $ClapHost $ClapGain
 ```
 
-The verifier also commits a competing edit to the other device from a separate SQLite writer while the typed edit is staged. The losing edit restores the live gain and native state bytes, leaves the winning checkpoint in place, and creates no Apply receipt, Undo or notice. The watcher stays on its last published revision until the host reconciles the competing save.
+The verifier also commits competing edits to both devices from a separate SQLite writer while the typed edit is staged. The losing edit restores the live gain and native state bytes, leaves the winning checkpoint in place, and creates no Apply receipt, Undo or notice. The watcher stays on its last published revision until the host reconciles the competing save.
+
+Reloading the winning checkpoint restores the saved 37.5% on the active native device and publishes revision 4 once. The other device retains the winner's 50%. A fresh proposal can then apply at revision 5. Undo publishes revision 6 and restores the exact winning ZIP. The reference reload accepts a single successor revision. It requests a project reopen when multiple saved revisions were missed.
 
 ## Apply and undo a Boolean CLAP switch
 

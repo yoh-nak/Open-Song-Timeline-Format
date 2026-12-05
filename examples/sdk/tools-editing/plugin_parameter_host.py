@@ -192,6 +192,18 @@ class ReferenceParameterHost:
             }
         return result
 
+    def reconcile_saved_checkpoint(self):
+        """Reload a checkpoint after an external save on a persistence-aware backend."""
+        with self._lock:
+            reconcile = getattr(self._backend, "reconcile_checkpoint", None)
+            if reconcile is None:
+                return {"status": "unsupported"}
+            result = reconcile(self._revision)
+            if result["status"] == "reconciled":
+                self._revision = result["revision"]
+                self._undo = None
+            return result
+
     def undo(self, confirmed=False):
         with self._lock:
             if self._undo is None:

@@ -19,16 +19,19 @@ class SavedParameterBackend:
     def snapshot(self):
         return self._native.snapshot()
 
+    def _device_state(self, archive):
+        matching = [state for state in read_states(archive)
+                    if (state.format, state.plugin_id) == (self.format, self.plugin_id)]
+        return matching[0] if len(matching) == 1 else None
+
     def _current(self):
         checkpoint = self._store.read(PROJECT)
         if checkpoint is None or int(checkpoint.revision) != self._sync.project_revision:
             return None, None
-        archive = checkpoint.bytes.copy_bytes()
-        matching = [state for state in read_states(archive)
-                    if (state.format, state.plugin_id) == (self.format, self.plugin_id)]
-        if len(matching) != 1 or matching[0].data != self._native.capture_state():
+        state = self._device_state(checkpoint.bytes.copy_bytes())
+        if state is None or state.data != self._native.capture_state():
             return None, None
-        return checkpoint, matching[0].data
+        return checkpoint, state.data
 
     def _restore(self, state):
         require(self._native.restore_state(state) and self._native.capture_state() == state,
@@ -37,6 +40,37 @@ class SavedParameterBackend:
     def _publish(self, previous, views):
         revision = self._sync.publish_committed(int(previous), views)
         require(revision == int(previous) + 1, "published revision differs from the saved checkpoint")
+
+    def reconcile_checkpoint(self, expected_revision):
+        """Reload and publish one externally committed successor."""
+        checkpoint = self._store.read(PROJECT)
+        if checkpoint is None or self._sync.project_revision != expected_revision:
+            return {"status": "stale"}
+        revision = int(checkpoint.revision)
+        if revision == expected_revision:
+            return {"status": "unchanged", "revision": revision}
+        if revision != expected_revision + 1:
+            return {"status": "reopen-required"}
+        archive = checkpoint.bytes.copy_bytes()
+        state = self._device_state(archive)
+        if state is None:
+            return {"status": "unsupported"}
+        previous = self._native.capture_state()
+        try:
+            self._restore(state.data)
+            value = next(p["value"] for p in self.snapshot()["parameters"] if p["id"] == self._native.parameter_id)
+            views = self._project_views(archive, state, value)
+            current = self._store.read(PROJECT)
+            if (current is None or current.revision != checkpoint.revision
+                    or current.bytes.identify() != checkpoint.bytes.identify()):
+                self._restore(previous)
+                return {"status": "stale"}
+            self._publish(expected_revision, views)
+        except Exception:
+            self._restore(previous)
+            raise
+        self._undo = None
+        return {"status": "reconciled", "revision": revision, "value": value}
 
     def compare_and_set(self, catalog_revision, parameter_id, before, after):
         base, original = self._current()

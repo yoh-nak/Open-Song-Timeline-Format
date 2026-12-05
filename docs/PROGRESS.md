@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 競合に勝った保存を再読込して編集を再開する
+
+developのbef6c84bから、保存の競合後に参照ホストが確定済みの次の改訂を読み直せるようにした。実VST3・CLAPで対象を37.5%、もう一方を50%とする改訂4を一度だけ通知し、負けた古い提案は拒否した。新しい提案を62.5%で改訂5に保存し、Undoで勝ったZIPとネイティブ状態をそのまま復元して改訂6を通知した。複数改訂を見逃した場合は再オープンを要求し、表示と音声を更新しなかった。次は保存確定後に応答が失われる事例を起こし、SQLiteの適用結果から改訂を一度だけ反映する経路を検証する。正式リリースは保留。 [再読込の手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
 ## 型付き編集が保存競合に負けたときの音声を復元する
 
 developのa6584c7fから、型付き編集が実プラグインで50%に変わった後、OSTFP保存の直前に別Nodeプロセスで反対側のデバイスをSQLiteへ保存した。実VST3・CLAPの両方で、負けた編集は `stale` を返し、25%の音声とネイティブ状態バイト列を復元した。先に確定した改訂4のZIPが保持され、負けた編集の通知や有効なUndoはなかった。次は、勝った保存を参照ホストに再読込し、旧提案を拒否して新しい改訂から編集できることを検証する。正式リリースは保留。 [競合保存の再現手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
