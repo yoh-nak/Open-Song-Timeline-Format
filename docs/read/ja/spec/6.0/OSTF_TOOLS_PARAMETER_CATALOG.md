@@ -43,3 +43,13 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 ## 保存したデバイスオートメーションの1点を置き換える
 
 元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。 [再現手順](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="negotiating-a-persisted-edit"></a>
+
+### 保存編集をネゴシエートする
+
+`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+
+`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+
+両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。

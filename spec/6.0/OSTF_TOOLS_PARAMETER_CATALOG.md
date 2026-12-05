@@ -59,3 +59,17 @@ A discontinuity requires explicit host preparation. In the saved gain reference,
 ## Editing a persisted device step point
 
 The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+### Negotiating a persisted edit
+
+The optional reference operation `edit-saved-device-automation-point` uses envelope revision 1, target `saved-device-automation-point` and host features `edit-transaction` and `saved-automation-edit`. The input has seven fields.
+
+| Field | Meaning |
+|---|---|
+| `projectId` | The host's opaque ID for this project. |
+| `baseRevision` | Positive decimal revision string emitted by the reference host. |
+| `baseSha256` | Lowercase SHA-256 of the base archive bytes. |
+| `laneId`, `atTick` | The persisted lane and an existing integer Source Tick. |
+| `before`, `after` | Current and proposed normalized values in [0, 1]. |
+
+The host verifies the saved edit grant for the lane and tick, compares the active revision, archive identity and point value, and stages against those exact bytes. On confirmation it checks the grant again and installs the candidate only if the revision still matches. A preview, unchanged value, denial or stale request leaves the active checkpoint unchanged. Undo requires a committed save receipt and restores the original archive only while the saved revision is still active. The reference uses SQLite for this conditional save.

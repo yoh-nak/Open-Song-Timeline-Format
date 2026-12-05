@@ -269,6 +269,8 @@ Both SDKs stage a change from 0.25 to 0.125 at Source Tick 4 in the VST3 device 
 
 [API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
+Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 <a id="compare-score-edits"></a>
 ## Compare score edits
 

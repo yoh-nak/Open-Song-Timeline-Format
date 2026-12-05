@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Toolの保存編集提案を権限・改訂・保存競合で照合する
+
+developの86e35638から、保存済みのオートメーション点を編集するTool提案を追加した。TypeScriptとPythonで同じ提案バイト列を生成し、再生用の権限だけの場合は合意しない。Python参照ホストが対象・範囲・改訂・ZIPのハッシュ・現在値を照合し、確定直前に権限を再確認した。SQLiteで競合相手の保存が先行すると対象ZIPを上書きせず、拒否された提案にUndoの記録はなかった。承認された編集だけが実音声を12.5%へ変え、別プロセスのUndoで元のZIPと25%出力へ戻った。正式リリースは保留。次は `examples/sdk/tools-editing/native_parameter_sync.py` を使い、保存とUndoを許可済みのToolへ伝え、拒否時に更新を発行しないことを照合する。 [提案の契約と再現手順](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
 ## 保存済みのデバイスオートメーションを編集してUndoする
 
 developのdf07b393から、TypeScriptとPythonに既存の数値ステップ1点をSource Tickで更新する保存候補APIを追加した。両SDKの候補ZIPが一致し、対象のProduction値とManifestハッシュ以外のScore・WAV・ネイティブ状態を原本のまま維持した。VST3は25%から12.5%へ変化し、CLAPは25%を維持した。SQLiteの改訂2を再読込し、別プロセスのUndoで改訂3に元のZIPと25%出力を復元した。古いZIP、存在しない点、無効な値と線形レーンも拒否した。正式リリースは保留。次は `examples/sdk/tools-editing/typed_parameter_gate.py` と保存例をつなぎ、Toolの保存済み編集提案を現在の権限と改訂で照合する。 [APIと再現手順](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)

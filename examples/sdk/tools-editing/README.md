@@ -247,6 +247,8 @@ flowchart LR
 
 The host's SQLite commit is conditional on the original revision. After reopening the checkpoint, Undo restores the exact original archive and 25% VST3 gain. [API contract](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
+The replay also negotiates the saved edit with the same TypeScript and Python encoders. The host checks the granted lane and tick, base revision, archive digest and previous point value before staging. It rechecks the grant on confirmation. The example revokes access after staging and makes a competing CLAP-lane save win between staging and commit. The losing proposal has no save receipt and cannot be undone. [Negotiated operation](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.

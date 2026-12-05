@@ -1,6 +1,7 @@
 """Verify the package writer and durable Undo with real native fixture states."""
 
 from contextlib import closing
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -12,12 +13,85 @@ from check_saved_automation import FORMATS, build_fixture, read_plan
 from native_plugin_state_package import LIMITS, PRODUCTION, NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
 from ostf_sdk import ByteSequence, SdkError, inspect_edition_ostfp, replace_ostfp_device_automation_point
+from saved_automation_proposal import encode_request, handle_request
 
 
 def render(pair, plan, *, vst3):
     result = subprocess.run(automation_command(*pair, vst3=vst3), input=encode_plan(plan), text=True,
                             capture_output=True, check=True, timeout=10)
     return rendered_blocks(result.stdout, vst3=vst3)
+
+
+def verify_proposal(directory, original, edited):
+    operation = "edit-vst3-automation"
+    lane = "vst3-gain-lane"
+    database = directory / "automation.sqlite"
+    fields = {"projectId": PROJECT, "baseRevision": "1", "baseSha256": original.identify().sha256,
+              "laneId": lane, "atTick": 4, "before": .25, "after": .125}
+
+    def allow(lane_id, tick):
+        return lane_id == lane and tick == 4
+
+    command = ["node", str(HERE / "saved-automation-request.mjs")]
+    raw = json.dumps(fields, separators=(",", ":")).encode()
+    wire = subprocess.run(command, input=raw, capture_output=True, check=True, timeout=10).stdout
+    require(wire == encode_request(fields), "the request encoders disagree")
+    unsupported = subprocess.run([*command, "--playback-only"], input=raw, capture_output=True, timeout=10)
+    require(unsupported.returncode != 0 and not unsupported.stdout and b"SDK.INVALID_ARGUMENT" in unsupported.stderr,
+            "block automation support unexpectedly negotiated a persisted edit")
+    with closing(_store(database)) as store:
+        require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed original")
+        require(handle_request(store, wire, allow, operation_id=operation) == {"state": "checked"},
+                "preview refused")
+        rejected = [
+            ({"projectId": "other"}, "wrong-target"), ({"laneId": "clap-gain-lane"}, "denied"),
+            ({"atTick": 1}, "denied"), ({"baseRevision": "2"}, "stale"),
+            ({"baseSha256": "0" * 64}, "stale"), ({"before": .5}, "stale"),
+            ({"after": True}, "invalid-proposal"), ({"after": .25}, "unchanged"),
+        ]
+        for changes, status in rejected:
+            result = handle_request(store, encode_request({**fields, **changes}), allow, confirmed=True,
+                                    operation_id=operation)
+            require(result == {"state": status}, f"expected {status}; got {result}")
+        grants = iter((True, False))
+        result = handle_request(store, wire, lambda _lane, _tick: next(grants), confirmed=True,
+                                operation_id="revoked-after-stage")
+        require(result == {"state": "denied"}, "grant revoked after staging was accepted")
+        require(store.read(PROJECT).revision == "1" and store.read(PROJECT).bytes.identify() == original.identify(),
+                "preview or rejected edit changed the active checkpoint")
+        require(handle_request(store, wire, allow, confirmed=True, operation_id=operation) ==
+                {"state": "saved", "revision": "2"}, "could not commit authorized lane edit")
+        require(store.read(PROJECT).bytes.copy_bytes() == edited.copy_bytes(), "saved edit did not reopen")
+        require(handle_request(store, wire, allow, confirmed=True, operation_id="stale-replay") == {"state": "stale"},
+                "replayed request applied again")
+    require(_restart_undo(database, operation) == {"state": "saved", "revision": "3"}, "Undo failed")
+    require(_restart_undo(database, "revoked-after-stage") == {"state": "uncommitted"},
+            "revoked grant unexpectedly acquired an Undo receipt")
+    with closing(_store(database)) as reopened:
+        restored = reopened.read(PROJECT).bytes.copy_bytes()
+
+    race_db = directory / "automation-race.sqlite"
+    winning = replace_ostfp_device_automation_point(original.copy_bytes(), original.identify(), LIMITS,
+                                                     "clap-gain-lane", 4, .0625)
+    checked = 0
+
+    def allow_with_competing_commit(lane_id, tick):
+        nonlocal checked
+        checked += 1
+        if checked == 2:
+            with closing(_store(race_db)) as competitor:
+                require(competitor.replace(PROJECT, "1", winning, "other-lane").state == "saved",
+                        "competing edit failed to commit")
+        return allow(lane_id, tick)
+
+    with closing(_store(race_db)) as store:
+        require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed race")
+        require(handle_request(store, wire, allow_with_competing_commit, confirmed=True, operation_id="lost-race") ==
+                {"state": "conflict"}, "conditional save did not detect the competing edit")
+    require(_restart_undo(race_db, "lost-race") == {"state": "uncommitted"}, "rejected proposal acquired Undo")
+    with closing(_store(race_db)) as reopened:
+        require(reopened.read(PROJECT).bytes.identify() == winning.identify(), "the winning edit was lost")
+    return restored
 
 
 def verify(paths):
@@ -84,21 +158,12 @@ def verify(paths):
                         str(linear_path)],
                        check=True, timeout=15)
         require(output_path.read_bytes() == edited.copy_bytes(), "the writers disagree on fixture bytes")
-        database = directory / "automation.sqlite"
-        operation = "edit-vst3-automation"
-        with closing(_store(database)) as store:
-            require(store.replace(PROJECT, None, original, "seed").state == "saved", "could not seed original")
-            base = store.read(PROJECT)
-            _prepare(store, base, edited, operation)
-            require(store.replace(PROJECT, base.revision, edited, operation).revision == "2", "could not commit lane")
-            require(store.read(PROJECT).bytes.copy_bytes() == edited.copy_bytes(), "saved edit did not reopen")
-        require(_restart_undo(database, operation) == {"state": "saved", "revision": "3"}, "Undo failed")
-        with closing(_store(database)) as reopened:
-            restored = reopened.read(PROJECT).bytes.copy_bytes()
+        restored = verify_proposal(directory, original, edited)
         require(restored == source, "Undo failed to recover exact OSTFP bytes")
         require(render(pairs[0], read_plan(restored, parameters)["vst3"]["input"], vst3=True) == [[1, .5, .5, .25, 25]],
                 "Undo did not recover original sound")
-    print("Saved step lane: both writers agreed; VST3 25% -> 12.5% -> 25%; original OSTFP recovered by durable Undo.")
+    print("Saved step lane: encoders agreed; host rejected revoked, stale and conflicting edits; "
+          "VST3 25% -> 12.5% -> 25% and durable Undo restored the original OSTFP.")
 
 
 if __name__ == "__main__":

@@ -55,3 +55,13 @@ The host binds the ID to one render block and its clock and scope. Offsets are s
 ## Replace a saved device automation point
 
 Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved. [Replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="negotiating-a-persisted-edit"></a>
+
+### Negotiating a persisted edit
+
+`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+
+`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+
+Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal.

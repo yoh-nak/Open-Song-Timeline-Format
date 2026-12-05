@@ -277,6 +277,8 @@ CLAP 原生测试在第 1 帧将增益设为 50%，在第 3 帧设为 25%。测�
 
 [API 契约](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
+两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。 [协商操作](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 <a id="compare-score-edits"></a>
 ## 比较乐曲数据的编辑
 

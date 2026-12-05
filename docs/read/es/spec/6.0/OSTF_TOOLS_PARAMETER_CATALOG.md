@@ -43,3 +43,13 @@ El host vincula el ID a un bloque de procesamiento, su reloj y su alcance. Los d
 ## Reemplazar un punto de automatización guardado
 
 Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos. [Prueba](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="negotiating-a-persisted-edit"></a>
+
+### Negociar una edición persistente
+
+`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+
+`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+
+Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer.

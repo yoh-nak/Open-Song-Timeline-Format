@@ -277,6 +277,8 @@ Ambos SDK preparan el cambio de 0,25 a 0,125 en el tick de origen 4 del disposit
 
 [Contrato de la API](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
+Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer. [Operación negociada](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 <a id="compare-score-edits"></a>
 ## Comparar las ediciones de la partitura
 

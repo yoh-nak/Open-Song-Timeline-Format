@@ -43,3 +43,13 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 ## 替换已保存的设备自动化点
 
 提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。 [重放验证](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="negotiating-a-persisted-edit"></a>
+
+### 协商持久化编辑
+
+`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+
+`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+
+两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。

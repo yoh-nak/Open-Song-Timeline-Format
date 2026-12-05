@@ -277,6 +277,8 @@ VST3のステップレーンでSource Tick 4の正規化値を0.25から0.125に
 
 [API契約](../../../sdk/API_REFERENCE.md#replace-a-saved-device-automation-point)
 
+両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。 [提案の契約](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 <a id="compare-score-edits"></a>
 ## スコア編集を比較する
 
