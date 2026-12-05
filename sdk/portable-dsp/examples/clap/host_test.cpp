@@ -1116,7 +1116,9 @@ bool benchmark_sine_pool(const clap_plugin_entry_t& entry, SineBenchmark scenari
         }
         const clap_input_events_t volume_input{
             &volume,
-            [](const clap_input_events_t*) -> uint32_t { return volume_count; },
+            [](const clap_input_events_t* list) -> uint32_t {
+                return static_cast<uint32_t>(static_cast<const VolumeEvents*>(list->ctx)->size());
+            },
             [](const clap_input_events_t* list, uint32_t i) -> const clap_event_header_t* {
                 return &(*static_cast<const VolumeEvents*>(list->ctx))[i].header;
             },

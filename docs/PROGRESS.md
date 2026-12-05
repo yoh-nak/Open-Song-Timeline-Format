@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Ubuntuで24ビットWAVの取り込みを照合し、配布検証の停止箇所を修正する
+
+developの3ea4320cを対象にしたUbuntu 24.04のGitHub Actionsで、GNU C++ 13.3.0を使い、ソース配布物から独立WAVツールをビルドした。利用側のCTestは14件すべて通過し、拡張PCM24と32ビット格納PCM24のCLIケースを含む。MCPの標準入出力試験も通過。別ジョブで確認したWindowsのCLAPホストのビルドエラーと、Python・C++ APIリファレンスの古いサンプル行番号を修正した。ローカルMSVCのC++17コンパイル、CLAPホスト試験4件と128イベントの音量処理、Python 3.13.9でのAPIリファレンス再照合が通過。翻訳カタログの全体検証はローカルで不足項目を報告しており、次はCIを確認したうえでファイル別の不足件数から対象を選ぶ。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47543538585/job/145746952747)
+
 ## 32ビット幅に格納された24ビットPCMを取り込む
 
 developのc9e6b453から、独立WAVツールで有効24ビット・格納32ビットの拡張WAVを解析し、指定区間を3バイトPCM24に変換できる。Windows CLIで通常のPCM24と同じ解析値、符号付き端点、モノラルの奇数バイト、複数ブロックのステレオ、空区間を照合。読み取ったサンプルの下位バイトが非ゼロなら拒否し、途中の失敗でも出力を残さない。MCPで `sourceContainerBits` と `sampleBits` の両方、および出力の全バイトを検証。次は独立WAVツールのクロスプラットフォーム検証へ同じ入出力ケースを通す。正式リリースは保留。 [対応条件と取り込みの手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
