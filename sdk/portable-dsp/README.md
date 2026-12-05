@@ -1012,6 +1012,8 @@ The installed-library example prepares one `SineVoice` for each note in C, E and
 
 Set `SineVoiceLimitBehavior::drop_note_on` for live playback when existing voices must continue through excess note-ons. The pool drops only new IDs with no free voice, accepts the other valid events, and reports the count through `dropped_note_ons()`. The C ABI keeps strict rejection.
 
+Use `SineVoiceEventKind::note_choke` to cut a held or releasing note at a specific frame. Set its note ID and leave frequency and gain at zero. In a pool, a new note later in the event list can take the freed voice at that same frame. This event is available in the standalone C++ API.
+
 ```cpp
 portable_dsp::SineVoicePool pool;
 if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;

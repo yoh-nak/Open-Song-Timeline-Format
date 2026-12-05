@@ -11,7 +11,7 @@ struct SineVoiceSettings {
     std::size_t release_frames{};
 };
 
-enum class SineVoiceEventKind { note_on, note_off };
+enum class SineVoiceEventKind { note_on, note_off, note_choke };
 
 struct SineVoiceEvent {
     std::size_t frame_offset;
@@ -33,9 +33,10 @@ public:
     // Overwrites interleaved Float32 output with the same sample on all channels.
     // Events are ordered by frame offset in [0, frames); equal offsets execute
     // in supplied order. A note-on requires a frequency between 0 and Nyquist
-    // (exclusive) and gain in [0, 1]. A note-off uses zero frequency and gain.
+    // (exclusive) and gain in [0, 1]. Note-off and note-choke use zero frequency and gain.
     // Only a matching note-off releases the current note. If a new note starts
     // while audible, it retunes continuously from the current phase and gain.
+    // A matching note-choke immediately clears the voice, including its release.
     // Audio and event storage must not overlap. Rejection leaves the complete
     // buffer and voice state intact. Processing performs no allocation.
     bool process(float* output, std::size_t frames, const SineVoiceEvent* events = nullptr,

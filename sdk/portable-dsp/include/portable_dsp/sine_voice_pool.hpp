@@ -32,7 +32,8 @@ public:
 
     // The first free voice receives a new ID. Retriggering an occupied ID uses
     // its same voice and a matching note-off starts its release. A release
-    // reserves the voice for its full duration. Unknown note-offs are ignored.
+    // reserves the voice for its full duration unless a matching note-choke
+    // clears it immediately. Unknown note-offs and note-chokes are ignored.
     // Output is the Float32 sum of all voices on each channel, which may exceed
     // unity. Invalid events always reject the block before writing or advancing
     // any voice. At capacity, choose rejection or drop only new note-ons.

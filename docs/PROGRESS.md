@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立C++音源にノートの即時停止を追加する
+
+developのf3e9f611から、音源の `note_choke` で指定したノートを発音中・リリース中ともサンプルフレーム単位で即座に止められる。プールは空いたボイスを同じフレームの後続イベントで再利用する。WindowsのClang 23.1.6でC ABIの既存例を含むCTest 12件が通過し、停止位置、別IDの扱い、不正入力時の保持、1ボイスの再利用を確認した。C ABIとCLAPでの即時停止、他OSの結果は別工程。正式リリースは保留。 [独立C++ APIの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)
+
+次は既存のC ABIと互換性を保ったまま、このイベントを追加する。
+
 ## 1小節のPhraseを2小節のアレンジにつなぐ
 
 developの14891bd2から、CとFの小節を順に生成するCore用の実行例を追加した。各小節のリード・ベース・ドラムは別の空クリップに入り、1小節目の検証済みCoreから2小節目を生成する。Windowsで両SDKの出力は4,311バイトで一致し、Core Validatorは診断0件。両言語を使う試験2件で、合計38イベントの位置と、2小節目の無効なクリップでは途中のCoreが出力されないことを確認した。複数小節のOSTFPトランザクションとライブ外部Providerは別工程。正式リリースは保留。 [2小節の実行例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)

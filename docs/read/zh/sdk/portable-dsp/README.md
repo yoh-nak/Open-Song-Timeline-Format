@@ -1047,6 +1047,8 @@ flowchart LR
 
 实时播放可选择 `SineVoiceLimitBehavior::drop_note_on`。该模式只跳过此时无法分配空闲声部的新 note-on，继续执行其他有效事件，并通过 `dropped_note_ons()` 报告跳过数量。C ABI 保持整块拒绝。
 
+使用 `SineVoiceEventKind::note_choke` 可在指定采样帧立即停止正在发声或释放中的音符。填写音符 ID，并将频率和增益设为零。声部池中，同一帧的后续事件可以复用空出的声部。此事件可通过独立 C++ API 使用。
+
 ```cpp
 portable_dsp::SineVoicePool pool;
 if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;

@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <limits>
 
 namespace {
@@ -12,6 +13,7 @@ using portable_dsp::SineVoiceEvent;
 using portable_dsp::SineVoiceEventKind;
 constexpr auto on = SineVoiceEventKind::note_on;
 constexpr auto off = SineVoiceEventKind::note_off;
+constexpr auto choke = SineVoiceEventKind::note_choke;
 
 bool close(float actual, float expected) {
     return std::abs(actual - expected) < 1e-6f;
@@ -62,14 +64,28 @@ bool bad_call_keeps_audio_and_state() {
     constexpr std::array<SineVoiceEvent, 2> invalid{{{0, off, 3}, {3, on, 2, 24000, 1}}};
     constexpr std::array<SineVoiceEvent, 2> reversed{{{2, off, 3}, {1, off, 3}}};
     const SineVoiceEvent nonfinite{0, on, 3, 12000, std::numeric_limits<float>::infinity()};
+    constexpr SineVoiceEvent invalid_choke{0, choke, 3, 12000, 0};
     if (voice.process(block.data(), 4, invalid.data(), invalid.size()) ||
         voice.process(block.data(), 4, reversed.data(), reversed.size()) ||
-        voice.process(block.data(), 4, &nonfinite, 1) || voice.process(block.data(), 0, &note, 1) ||
+        voice.process(block.data(), 4, &nonfinite, 1) || voice.process(block.data(), 4, &invalid_choke, 1) ||
+        voice.process(block.data(), 0, &note, 1) ||
         voice.prepare({48000, 4, 1}, {16777217, 0}) || block != untouched ||
         !voice.process(nullptr, 0) || !voice.process(block.data(), 4) ||
         !control.process(expected.data(), 4) || block != expected) return false;
     voice.reset();
     return voice.process(block.data(), 4) && block == std::array<float, 4>{};
+}
+
+bool choke_ends_only_the_matching_release() {
+    SineVoice voice;
+    if (!voice.prepare({48000, 8, 1}, {0, 4})) return false;
+    constexpr SineVoiceEvent events[]{
+        {0, on, 7, 12000, .5f}, {1, choke, 8}, {4, off, 7}, {5, choke, 7}, {6, on, 9, 12000, .25f},
+    };
+    std::array<float, 8> output{};
+    return voice.process(output.data(), output.size(), events, std::size(events)) &&
+        close(output[1], .5f) && close(output[3], -.5f) && output[5] == 0 &&
+        output[6] == 0 && close(output[7], .25f);
 }
 
 bool planar_shares_the_interleaved_clock() {
@@ -107,5 +123,5 @@ bool planar_shares_the_interleaved_clock() {
 
 int main() {
     return envelope_and_layout() && retrigger_keeps_audible_phase() && bad_call_keeps_audio_and_state() &&
-        planar_shares_the_interleaved_clock() ? 0 : 1;
+        choke_ends_only_the_matching_release() && planar_shares_the_interleaved_clock() ? 0 : 1;
 }

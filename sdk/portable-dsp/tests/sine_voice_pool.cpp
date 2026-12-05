@@ -2,6 +2,7 @@
 #include <portable_dsp/sine_voice_pool.hpp>
 
 #include <array>
+#include <iterator>
 
 namespace {
 
@@ -77,6 +78,22 @@ bool immediate_reuse_and_retrigger() {
         stereo == std::array<float, 8>{0, 0, .5f, .5f, 0, 0, .5f, .5f};
 }
 
+bool choke_reuses_a_releasing_slot_at_the_same_frame() {
+    SineVoicePool pool;
+    if (!pool.prepare(spec, {{0, 8}, 1, 4, 4096})) return false;
+    constexpr auto choke = SineVoiceEventKind::note_choke;
+    const SineVoiceEvent initial[]{on(0, 10), off(2, 10)};
+    std::array<float, 6> first{};
+    if (!pool.process(first.data(), 3, initial, std::size(initial)) || first[2] != .5f) return false;
+    std::array<float, 4> left{99, 99, 99, 99}, right = left;
+    float* channels[]{left.data(), right.data()};
+    constexpr SineVoiceEvent wrong_id[]{{0, choke, 20}, on(0, 20)};
+    constexpr SineVoiceEvent replace[]{{0, choke, 10}, on(0, 20)};
+    if (pool.process_planar(channels, 4, 2, wrong_id, std::size(wrong_id)) || left[0] != 99 || right[0] != 99 ||
+        !pool.process_planar(channels, 4, 2, replace, std::size(replace))) return false;
+    return left == right && left[0] == 0 && left[1] == .5f && left[3] == -.5f;
+}
+
 bool drops_only_new_note_ons_when_requested() {
     SineVoicePool pool;
     SineVoice reference;
@@ -101,5 +118,5 @@ bool drops_only_new_note_ons_when_requested() {
 
 int main() {
     return matches_independent_voices() && overflow_preserves_state() && immediate_reuse_and_retrigger() &&
-        drops_only_new_note_ons_when_requested() ? 0 : 1;
+        choke_reuses_a_releasing_slot_at_the_same_frame() && drops_only_new_note_ons_when_requested() ? 0 : 1;
 }

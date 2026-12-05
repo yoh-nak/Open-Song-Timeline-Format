@@ -40,6 +40,7 @@ bool SineVoice::valid_event(const SineVoiceEvent& event) const noexcept {
         return event.frequency_hz > 0 && event.frequency_hz < spec_.sample_rate_hz * 0.5 &&
             event.linear_gain >= 0 && event.linear_gain <= 1;
     case SineVoiceEventKind::note_off:
+    case SineVoiceEventKind::note_choke:
         return event.frequency_hz == 0 && event.linear_gain == 0;
     }
     return false;
@@ -52,9 +53,13 @@ void SineVoice::apply_event(const SineVoiceEvent& event) noexcept {
         note_id_ = event.note_id;
         gate_ = true;
         envelope_.start_ramp(event.linear_gain, settings_.attack_frames);
-    } else if (gate_ && note_id_ == event.note_id) {
-        gate_ = false;
-        envelope_.start_ramp(0, settings_.release_frames);
+    } else if (note_id_ == event.note_id) {
+        if (event.kind == SineVoiceEventKind::note_choke) {
+            reset();
+        } else if (gate_) {
+            gate_ = false;
+            envelope_.start_ramp(0, settings_.release_frames);
+        }
     }
 }
 

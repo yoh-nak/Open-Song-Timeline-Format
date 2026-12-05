@@ -1047,6 +1047,8 @@ El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna 
 
 Para que las voces existentes sigan sonando, usa `SineVoiceLimitBehavior::drop_note_on`. Omite únicamente los note-on de IDs nuevos sin una voz libre y comunica su número mediante `dropped_note_ons()`. La ABI de C mantiene el rechazo del bloque completo.
 
+Usa `SineVoiceEventKind::note_choke` para cortar una nota sostenida o en fase de liberación en un fotograma concreto. Indica el ID y deja la frecuencia y la ganancia a cero. En el conjunto de voces, un evento posterior de la lista puede reutilizar esa voz en el mismo fotograma. Este evento está disponible en la API C++ independiente.
+
 ```cpp
 portable_dsp::SineVoicePool pool;
 if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;

@@ -1047,6 +1047,8 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 ライブ再生で既存の音を続けたい場合は `SineVoiceLimitBehavior::drop_note_on` を指定できます。空きがない時点の新規ノートオンだけを省き、処理したブロックで省いた件数を `dropped_note_ons()` で取得できます。C ABIではブロック全体を拒否します。
 
+`SineVoiceEventKind::note_choke` を使うと、発音中やリリース中のノートを指定したフレームで即座に止められます。ノートIDを指定し、周波数とゲインは0にします。プールでは同じフレームの後続イベントで空いたボイスを再利用できます。このイベントは独立C++ APIで使えます。
+
 ```cpp
 portable_dsp::SineVoicePool pool;
 if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
