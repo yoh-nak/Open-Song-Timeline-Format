@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立CLAPリミッターからホストへ先読み遅延を返す
+
+developのc41d789eから、インストール済みPortable DSPだけを使うステレオCLAPリミッターを任意のCLAPビルドに加えた。Windows Clang 23.1.6とCLAP 1.2.7でCTest 4件が通過。48 kHzの48フレームと44.1 kHzの45フレームは、通知・遅延取得・実際の出力で一致した。同じ遅延での再有効化、失敗フレームからの再試行、リセットとインプレース処理も確認した。clap-validator 0.4.1のリミッター結果は18件通過、26件スキップ、失敗・警告は0件。 [4言語の遅延通知と実装](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)
+
+制作で使うDAWの遅延補正とリアルタイム性能は未検証。次はCoreの明示的なドラムキットと空のクリップを使うRhythm Generatorの最小範囲を検証する。正式リリースは保留。
+
 ## 選んだクリップにオフラインでベースを生成する
 
 developの5349dd4aから、TypeScript／JavaScriptとPythonで、指定クリップにベースを提案・適用するAPIを実装した。PPQ 480の例では二分音符1つと四分音符2つを生成する。両SDKの出力1,332バイトは一致し、Core Validatorの診断は0件。手持ちのProvider、減三和音の第5音、既存の演奏・保護範囲との重なり、古い元スコア、改変した候補の拒否を確認した。Windowsの全SDK試験はJavaScript 106件、Python 93件が通過した。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)

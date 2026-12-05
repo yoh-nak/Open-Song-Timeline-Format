@@ -2737,6 +2737,19 @@ The test host also pauses an audio block, reloads the saved gain on the main thr
 8..11  gain as Float32 LE
 ```
 
+<a name="clap-lookahead-limiter"></a>
+
+## Report lookahead latency to a CLAP host
+
+The same build creates `portable_dsp_limiter_clap.clap`, a separate stereo Float32 effect. This preview uses a 0 dBFS sample ceiling, a 1 ms lookahead rounded up to a whole frame and a 10 ms release. Settings stay fixed while the module is active.
+
+| Sample rate | Lookahead |
+| ---: | ---: |
+| 48 kHz | 48 frames |
+| 44.1 kHz | 45 frames |
+
+During activation, the module prepares the Portable DSP processor, publishes its delay through `clap.latency.get`, and calls the host’s `changed` callback if the value changed. The host can use the reported frames to align other tracks. The dynamic Windows test checked the callback, the stereo output position and reset. clap-validator 0.4.1 reported 18 passed, 26 skipped, zero failures and zero warnings. Validation in a production DAW and real-time performance measurement are pending. [Limiter module source](examples/clap/limiter_plugin.cpp)
+
 ## Run independent CLAP validation
 
 To add the independent validation to CTest, pass the path to the verified executable from the [clap-validator 0.4.1 release](https://github.com/free-audio/clap-validator/releases/tag/0.4.1). Reuse the configured CLAP build directory.

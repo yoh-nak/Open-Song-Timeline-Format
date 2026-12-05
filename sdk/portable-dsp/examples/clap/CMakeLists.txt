@@ -11,6 +11,12 @@ target_link_libraries(portable_dsp_gain_clap PRIVATE PortableDSP::portable_dsp)
 set_target_properties(portable_dsp_gain_clap PROPERTIES
     PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 
+add_library(portable_dsp_limiter_clap MODULE limiter_plugin.cpp)
+target_include_directories(portable_dsp_limiter_clap SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
+target_link_libraries(portable_dsp_limiter_clap PRIVATE PortableDSP::portable_dsp)
+set_target_properties(portable_dsp_limiter_clap PROPERTIES
+    PREFIX "" SUFFIX ".clap" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+
 include(CTest)
 if(BUILD_TESTING)
     find_package(Threads REQUIRED)
@@ -20,11 +26,17 @@ if(BUILD_TESTING)
     target_link_libraries(portable_dsp_clap_test PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
     add_test(NAME portable_dsp_clap_host COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_gain_clap>)
     set_tests_properties(portable_dsp_clap_host PROPERTIES TIMEOUT 30)
+    add_test(NAME portable_dsp_clap_limiter_host
+        COMMAND portable_dsp_clap_test $<TARGET_FILE:portable_dsp_limiter_clap> --limiter)
+    set_tests_properties(portable_dsp_clap_limiter_host PROPERTIES TIMEOUT 30)
 
     set(CLAP_VALIDATOR_EXECUTABLE "" CACHE FILEPATH "Optional path to an independent clap-validator executable")
     if(CLAP_VALIDATOR_EXECUTABLE)
         add_test(NAME portable_dsp_clap_validator
             COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_gain_clap>)
         set_tests_properties(portable_dsp_clap_validator PROPERTIES TIMEOUT 120)
+        add_test(NAME portable_dsp_clap_limiter_validator
+            COMMAND "${CLAP_VALIDATOR_EXECUTABLE}" validate --only-failed $<TARGET_FILE:portable_dsp_limiter_clap>)
+        set_tests_properties(portable_dsp_clap_limiter_validator PROPERTIES TIMEOUT 120)
     endif()
 endif()

@@ -2843,6 +2843,19 @@ CLAPの状態拡張は現在のゲインを保存し、ホストがプロジェ�
 8..11  gain as Float32 LE
 ```
 
+<a name="clap-lookahead-limiter"></a>
+
+## CLAPホストに先読み遅延を通知する
+
+同じビルドで独立したステレオFloat32エフェクト `portable_dsp_limiter_clap.clap` も生成します。プレビューのサンプル上限は0 dBFS、先読みは1 msをフレーム単位で切り上げ、リリースは10 msです。稼働中はこれらの設定を固定します。
+
+| サンプルレート | 先読み |
+| ---: | ---: |
+| 48 kHz | 48 フレーム |
+| 44.1 kHz | 45 フレーム |
+
+有効化時にPortable DSPを準備し、`clap.latency.get` で遅延を返します。遅延が変わったときはホストの `changed` を呼びます。ホストは通知されたフレーム数で他トラックの位置を合わせられます。Windowsのテストホストで通知とステレオ出力位置、リセットを確認しました。clap-validator 0.4.1は18件通過、26件スキップ、失敗・警告とも0件でした。制作で使うDAWとリアルタイム性能は未検証です。 [リミッターモジュールのソース](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
+
 <a id="run-independent-clap-validation"></a>
 ## 独立したCLAP検証を実行する
 

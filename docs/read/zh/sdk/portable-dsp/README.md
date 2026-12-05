@@ -2843,6 +2843,19 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 8..11  gain as Float32 LE
 ```
 
+<a name="clap-lookahead-limiter"></a>
+
+## 向 CLAP 宿主报告前瞻延迟
+
+同一构建会生成独立立体声 Float32 效果器 `portable_dsp_limiter_clap.clap`。预览中的采样峰值上限为 0 dBFS，前瞻约 1 ms 并向上取整到帧，释放时间为 10 ms。模块处于激活状态时配置保持固定。
+
+| 采样率 | 前瞻 |
+| ---: | ---: |
+| 48 kHz | 48 帧 |
+| 44.1 kHz | 45 帧 |
+
+激活时模块准备 Portable DSP 处理器，通过 `clap.latency.get` 报告延迟，并在值变化时调用宿主的 `changed`。宿主可据此对齐其他轨道。Windows 测试宿主验证了通知、输出位置和重置。clap-validator 0.4.1 的结果为 18 项通过、26 项跳过、零失败、零警告。制作 DAW 和实时性能尚待验证。 [限制器模块源码](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
+
 <a id="run-independent-clap-validation"></a>
 ## 运行独立 CLAP 验证
 

@@ -2843,6 +2843,19 @@ El host de pruebas también pausa un bloque de audio, vuelve a cargar la gananci
 8..11  gain as Float32 LE
 ```
 
+<a name="clap-lookahead-limiter"></a>
+
+## Notificar la latencia de anticipación a un host CLAP
+
+La misma compilación crea `portable_dsp_limiter_clap.clap`, un efecto estéreo Float32 independiente. Usa un límite de muestra de 0 dBFS, una anticipación de 1 ms redondeada al cuadro siguiente y una recuperación de 10 ms. Los ajustes son fijos durante la activación.
+
+| Frecuencia | Anticipación |
+| ---: | ---: |
+| 48 kHz | 48 cuadros |
+| 44.1 kHz | 45 cuadros |
+
+Al activarse, el módulo prepara Portable DSP, informa el retraso mediante `clap.latency.get` y llama a `changed` en el host si cambia el valor. El host puede alinear otras pistas con el retraso. El host de prueba en Windows verificó la notificación, la posición de salida y el reinicio. clap-validator 0.4.1 aprobó 18 casos, omitió 26 y no produjo fallos ni advertencias. Quedan pendientes las pruebas en un DAW de producción y el rendimiento en tiempo real. [Código del módulo](../../../../../sdk/portable-dsp/examples/clap/limiter_plugin.cpp)
+
 <a id="run-independent-clap-validation"></a>
 ## Ejecutar la validación independiente de CLAP
 

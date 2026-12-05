@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstring>
 #include <future>
+#include <limits>
 #include <memory>
 
 #ifdef _WIN32
@@ -263,10 +264,96 @@ bool test_plugin(const clap_plugin_entry_t& entry) {
     return passed;
 }
 
+struct LatencyProbe {
+    const clap_plugin_t* plugin{};
+    const clap_plugin_latency_t* latency{};
+    unsigned notices{};
+    uint32_t during_activation{};
+};
+
+void CLAP_ABI latency_changed(const clap_host_t* host) {
+    auto& context = *static_cast<LatencyProbe*>(host->host_data);
+    ++context.notices;
+    context.during_activation = context.latency->get(context.plugin);
+}
+
+const void* CLAP_ABI limiter_host_extension(const clap_host_t*, const char* id) {
+    static constexpr clap_host_latency_t latency{latency_changed};
+    return std::strcmp(id, CLAP_EXT_LATENCY) == 0 ? &latency : nullptr;
+}
+
+bool check_limiter_audio(const clap_plugin_t* plugin, uint32_t latency) {
+    const auto* ports = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_AUDIO_PORTS));
+    clap_audio_port_info_t in_port{}, out_port{};
+    if (!ports || ports->count(plugin, true) != 1 || ports->count(plugin, false) != 1 ||
+        !ports->get(plugin, 0, true, &in_port) || !ports->get(plugin, 0, false, &out_port) ||
+        in_port.channel_count != 2 || out_port.channel_count != 2 || in_port.in_place_pair != out_port.id) return false;
+
+    std::array<float, 64> left{.5f, .5f, 4}, right{.25f, -.25f, 2}, out_left{}, out_right{};
+    auto run = [&](uint32_t offset, uint32_t frames, bool in_place = false) {
+        float* input[]{left.data() + offset, right.data() + offset};
+        float* output[]{out_left.data() + offset, out_right.data() + offset};
+        const clap_audio_buffer_t in{input, nullptr, 2, 0, 0};
+        clap_audio_buffer_t out{in_place ? input : output, nullptr, 2, 0, 3};
+        clap_process_t block{};
+        block.frames_count = frames;
+        block.audio_inputs = &in;
+        block.audio_outputs = &out;
+        block.audio_inputs_count = block.audio_outputs_count = 1;
+        return plugin->process(plugin, &block) == CLAP_PROCESS_CONTINUE && out.constant_mask == 0;
+    };
+    if (!run(0, 2)) return false;
+    left[3] = std::numeric_limits<float>::infinity();
+    out_left[2] = 99;
+    if (run(2, 2) || out_left[2] != 99) return false;
+    left[3] = 0;
+    if (!run(2, latency + 2) || left[2] != 4 || right[2] != 2 ||
+        !std::all_of(out_left.begin(), out_left.begin() + latency, [](float sample) { return sample == 0; }) ||
+        !std::all_of(out_right.begin(), out_right.begin() + latency, [](float sample) { return sample == 0; }) ||
+        out_left[latency] != .125f || out_right[latency] != .0625f ||
+        out_left[latency + 1] != .125f || out_right[latency + 1] != -.0625f ||
+        out_left[latency + 2] != 1 || out_right[latency + 2] != .5f) return false;
+    plugin->reset(plugin);
+    return run(0, 1, true) && left[0] == 0 && right[0] == 0;
+}
+
+bool test_limiter_plugin(const clap_plugin_entry_t& entry) {
+    const auto* factory = static_cast<const clap_plugin_factory_t*>(entry.get_factory(CLAP_PLUGIN_FACTORY_ID));
+    if (!factory || factory->get_plugin_count(factory) != 1) return false;
+    const auto* descriptor = factory->get_plugin_descriptor(factory, 0);
+    LatencyProbe setup;
+    const clap_host_t host{CLAP_VERSION, &setup, "Portable DSP latency test", "OSTF contributors", "", "0.1",
+                           limiter_host_extension, host_request, host_request, host_request};
+    const auto destroy = [](const clap_plugin_t* p) { p->destroy(p); };
+    const std::unique_ptr<const clap_plugin_t, decltype(destroy)> plugin(
+        descriptor ? factory->create_plugin(factory, &host, descriptor->id) : nullptr, destroy);
+    if (!plugin || !plugin->init(plugin.get())) return false;
+    setup.plugin = plugin.get();
+    setup.latency = static_cast<const clap_plugin_latency_t*>(plugin->get_extension(plugin.get(), CLAP_EXT_LATENCY));
+    if (!setup.latency || plugin->activate(plugin.get(), 0, 1, 64) || setup.notices != 0) return false;
+
+    struct Activation { double rate; uint32_t latency; unsigned notices; };
+    for (const auto& cycle : {Activation{48000, 48, 1}, Activation{48000, 48, 1}, Activation{44100, 45, 2}}) {
+        if (!plugin->activate(plugin.get(), cycle.rate, 1, 64)) return false;
+        bool passed = setup.notices == cycle.notices && setup.during_activation == cycle.latency &&
+            setup.latency->get(plugin.get()) == cycle.latency;
+        if (passed && plugin->start_processing(plugin.get())) {
+            passed = check_limiter_audio(plugin.get(), cycle.latency);
+            plugin->stop_processing(plugin.get());
+        } else {
+            passed = false;
+        }
+        plugin->deactivate(plugin.get());
+        if (!passed) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 2) return 1;
+    const bool limiter = argc == 3 && std::strcmp(argv[2], "--limiter") == 0;
+    if (argc != 2 && !limiter) return 1;
 #ifdef _WIN32
     const auto library = LoadLibraryA(argv[1]);
     if (!library) return 2;
@@ -278,7 +365,7 @@ int main(int argc, char** argv) {
 #endif
     bool passed = false;
     if (entry && clap_version_is_compatible(entry->clap_version) && entry->init(argv[1])) {
-        passed = test_plugin(*entry);
+        passed = limiter ? test_limiter_plugin(*entry) : test_plugin(*entry);
         entry->deinit();
     }
 #ifdef _WIN32
