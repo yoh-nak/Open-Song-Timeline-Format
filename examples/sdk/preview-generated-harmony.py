@@ -58,16 +58,20 @@ def main():
     parser.add_argument("--mode", choices=("major", "minor"), default="major",
                         help="Use C major or A natural minor for the audition.")
     parser.add_argument("--seed", type=int, help="Select a repeatable alternative for the requested ending.")
+    parser.add_argument("--waltz", action="store_true", help="Audition four bars of fixed 3/4.")
     parser.add_argument("--tempo-change", nargs=2, metavar=("SOURCE_TICK", "BPM"), type=int,
                         help="Add a step tempo change to the four-bar audition fixture.")
     options = parser.parse_args()
     source = Path(__file__).with_name("empty-score.ostf").read_bytes()
-    if options.tempo_change is not None:
-        tick, bpm = options.tempo_change
+    if options.waltz or options.tempo_change is not None:
         score = json.loads(source)
-        if not 0 < tick < score["ppq"] * 16 or bpm <= 0:
-            parser.error("Expected a positive tempo change inside the four-bar fixture.")
-        score["timeline"]["tempoChanges"].append({"at": tick, "bpm": bpm})
+        beats_per_bar = 3 if options.waltz else 4
+        score["timeline"]["meterChanges"][0]["numerator"] = beats_per_bar
+        if options.tempo_change is not None:
+            tick, bpm = options.tempo_change
+            if not 0 < tick < score["ppq"] * beats_per_bar * 4 or bpm <= 0:
+                parser.error("Expected a positive tempo change inside the four-bar fixture.")
+            score["timeline"]["tempoChanges"].append({"at": tick, "bpm": bpm})
         source = json.dumps(score).encode("utf-8")
     tonic = "C" if options.mode == "major" else "A"
     request = HarmonyGenerationRequest("audition-cadence", 0, tonic, ending=options.ending, mode=options.mode,

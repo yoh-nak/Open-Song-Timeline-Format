@@ -135,6 +135,8 @@ Windowsの試験では120 BPM、PPQ 960、48 kHzで、C・F・G・Cがフレー�
 
 `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` でC・Am・F・Cを試聴できます。別の出力名で `--mode minor` を加えるとAm・F・Dm・Amになります。どちらのJSONも上のPortable DSPコマンドでWAVにできます。48 kHzで8秒のステレオPCM16となり、257と4,096フレームの処理単位で全バイトが一致しました。第5度で終える進行は `--ending dominant` で選べます。
 
+`python examples/sdk/preview-generated-harmony.py waltz.json --waltz --tempo-change 4320 90` で、3/4の第2小節の途中で120 BPMから90 BPMに変わる例を作れます。同じ独立WAVレンダラーに `waltz.json` を渡します。48 kHzでコードの開始フレームは0・72000・156000・252000、全体は348000フレーム（7.25秒）のステレオです。Windowsで257と4096フレームの処理単位を比べ、WAVが全バイト一致しました。
+
 <a name="first-melody-generator"></a>
 
 ## Melody Generatorの最初の設計案

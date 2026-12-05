@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3/4のHarmonyを独立Portable DSPで試聴する
+
+developの0b27a57eから、3/4の第2小節の途中で120 BPMから90 BPMに変わる試聴例を追加した。Windowsで試聴例の試験4件が通過。48 kHzで開始フレーム0・72000・156000・252000を確認し、インストール済みのC ABIで348000フレームのPCM16ステレオWAVを生成した。257と4096フレームの処理単位で全バイトが一致した。他環境での試聴は未確認。正式リリースは保留。 [WAVの再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)
+
+次は独立ランタイムのストリーミング向けDC除去を調査し、WAV全体の平均を引く既存処理との用途の違いを確認する。
+
 ## 固定3/4のHarmonyを4小節生成する
 
 developの7bb0c278から、Harmony生成はSource Tick 0の拍子を読み、固定3/4または4/4の小節を4つ使う。WindowsでTypeScriptビルド、JavaScript 115件、Python 102件が通過。480・960 PPQでコードの長さと保存後の位置を照合し、途中で拍子が変わるケースと小節先頭からずれる依頼を拒否した。両言語の `--waltz` の例で、960 PPQの0・2880・5760・8640にC・F・G・Cを再読込した。Melody・Bass・Rhythm・Phraseは固定4/4の範囲。正式リリースは保留。 [Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

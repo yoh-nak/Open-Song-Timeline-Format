@@ -121,6 +121,8 @@ Para cambiar a 90 BPM dentro del segundo compás, ejecuta `python examples/sdk/p
 
 Ejecuta `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` para escuchar C–Am–F–C. En otra ejecución con un nombre de salida distinto, añade `--mode minor` para obtener Am–F–Dm–Am. Pasa el programa resultante al mismo renderizador de Portable DSP. A 48 kHz ambos ejemplos dan ocho segundos de PCM16 estéreo y sus bytes coinciden entre bloques de 257 y 4096 fotogramas. `--ending dominant` permite acabar en el quinto grado.
 
+Ejecuta `python examples/sdk/preview-generated-harmony.py waltz.json --waltz --tempo-change 4320 90` y pasa `waltz.json` al mismo renderizador WAV independiente. A 48 kHz los acordes empiezan en 0, 72000, 156000 y 252000. El WAV estéreo dura 348000 cuadros (7,25 s). En Windows el resultado fue idéntico con bloques de 257 y 4096 cuadros.
+
 <a name="first-melody-generator"></a>
 
 ## Primera propuesta del generador de melodías

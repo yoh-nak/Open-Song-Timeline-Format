@@ -18,6 +18,9 @@ class AuditionClockTests(unittest.TestCase):
             for name, arguments, starts, frames in (
                 ("constant", [], [0, 96000, 192000, 288000], 384000),
                 ("change", ["--tempo-change", "5760", "90"], [0, 96000, 208000, 336000], 464000),
+                ("waltz", ["--waltz"], [0, 72000, 144000, 216000], 288000),
+                ("waltz-change", ["--waltz", "--tempo-change", "4320", "90"],
+                 [0, 72000, 156000, 252000], 348000),
             ):
                 with self.subTest(name=name):
                     output = Path(directory) / (name + ".json")
@@ -58,6 +61,15 @@ class AuditionClockTests(unittest.TestCase):
             result = subprocess.run([*self.command, output, "--tempo-change", "5761", "123"], capture_output=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn(b"requires chord boundaries on whole sample frames", result.stderr)
+            self.assertFalse(output.exists())
+
+    def test_waltz_rejects_a_tempo_change_after_its_final_bar(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "no-preview.json"
+            result = subprocess.run([*self.command, output, "--waltz", "--tempo-change", "11520", "120"],
+                                    capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"inside the four-bar fixture", result.stderr)
             self.assertFalse(output.exists())
 
 

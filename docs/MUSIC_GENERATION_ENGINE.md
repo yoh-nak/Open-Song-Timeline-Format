@@ -127,6 +127,8 @@ For a tempo change inside the second bar, run `python examples/sdk/preview-gener
 
 Run `python examples/sdk/preview-generated-harmony.py plagal.json --ending plagal` to hear C–Am–F–C. Add `--mode minor` in a separate run for Am–F–Dm–Am. Pass the resulting program to the same Portable DSP renderer. At 48 kHz both examples produce eight seconds of stereo PCM16 and matched byte for byte at block sizes 257 and 4096. `--ending dominant` is also available when the phrase should end on the fifth degree.
 
+Run `python examples/sdk/preview-generated-harmony.py waltz.json --waltz --tempo-change 4320 90` and pass `waltz.json` to the same standalone WAV renderer. At 48 kHz the measured chord starts are 0, 72000, 156000 and 252000, with 348000 stereo frames overall (7.25 seconds). On Windows, 257-frame and 4096-frame blocks produced identical WAV bytes.
+
 <a name="first-melody-generator"></a>
 
 ## First Melody Generator proposal
