@@ -1092,6 +1092,10 @@ portable_dsp_sine_voice
 
 Use `SineVoiceEventKind::note_gain` with the held note ID, zero frequency and linear gain in [0, 1]. The gain applies at the event frame. The oscillator phase continues, the attack ends and release starts from the new amplitude. The installed example `portable_dsp_sine_voice --note-gain` measures 0.25 at frame 1 and 0.125 at frame 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
+```
+
 
 <a name="standalone-sine-note-frequency"></a>
 
@@ -3185,19 +3189,95 @@ After 100 ms, the two channels measured approximately +8.73 × 10⁻⁷ and −4
 
 The optional ABI 1 function `portable_dsp_c_design_first_order_high_pass` fills a coefficient record for the existing C Biquad. An invalid design returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves the record. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+```c
+portable_dsp_c_biquad_coefficients coefficients;
+portable_dsp_c_biquad* filter = NULL;
+int32_t status = portable_dsp_c_design_first_order_high_pass(48000, 20, &coefficients);
+if (status == PORTABLE_DSP_C_OK) {
+    status = portable_dsp_c_biquad_create(48000, 1024, 2, &coefficients, &filter);
+}
+```
+
 In an independent Python app, call `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` and pass the return value to `Biquad(..., coefficients=...)` at the same sample rate. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
+
+coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
+            channels=2, coefficients=coefficients) as biquad:
+    block = array("f", [0.25, -0.125]) * 1024
+    biquad.process(block)
+```
+
+<a name="standalone-high-pass-wav"></a>
+
+### Filter a PCM16 WAV
 
 Use `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` for mono or stereo PCM16 WAV. Use `--describe` alone to read the JSON descriptor. Processing carries filter state across blocks and retains the frame count. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py --describe
+python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
+```
+
 <a name="standalone-high-pass-over-mcp"></a>
+
+### Apply high-pass over local MCP
 
 Local MCP lists `portable_dsp_wav_high_pass` when the shared library provides high-pass design and Biquad. Pass `source`, `destination` and `cutoffHz`. The result includes the new WAV name and processing report. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
+The cutoff must be below half the input sample rate. The input and output names are relative to the server’s audio directory.
+
+```json
+{"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
+```
+
+<a name="standalone-high-pass-measurement"></a>
+
+### Measure the before and after WAVs
+
 Use the two-server client with `--high-pass-hz 20 --frames-per-window 1200`. On a 48 kHz PCM16 fixture with constant left input 0.25, the output peaks from 25 ms and 75 ms were 0.010803 and 0.000031. The last single-frame window measured zero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+To reproduce the measurements, write `constant.wav` as stereo PCM16 at 48 kHz with 4801 frames. Set every left sample to `8192` and every right sample to `-4096`.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  SHARED_LIBRARY examples/standalone/wav_gain_mcp.py WAV_TOOL \
+  AUDIO_DIR constant.wav filtered.wav --high-pass-hz 20 --frames-per-window 1200
+```
+
+| Window start (ms) | Left input peak | Left output peak | Left output RMS |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.25 | 0.249664 | 0.099642 |
+| 25 | 0.25 | 0.010803 | 0.004306 |
+| 50 | 0.25 | 0.000458 | 0.000186 |
+| 75 | 0.25 | 0.000031 | 0.000009 |
+| 100 | 0.25 | 0 | 0 |
+
+The first four windows contain 1200 frames each. The last window contains one frame. PCM16 quantization can round a small filter output to zero.
 
 <a name="high-pass-biquad-project"></a>
 
+### Reuse a designed high-pass in an OSTF project
+
 The Python example stores the designed coefficients in an OSTF `biquad` node and measures 4800 stereo frames at 48 kHz. The JavaScript example reads the same project and input. Their Float64 bytes match, and rounding to Float32 matches the native Biquad. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+```mermaid
+flowchart LR
+    Design["Portable DSP · 20 Hz at 48 kHz"] --> Coefficients["Five coefficients"]
+    Coefficients --> Native["Independent Biquad · Float32 output"]
+    Coefficients --> Project["OSTFP · biquad node"]
+    Project --> Serial["JavaScript / Python · Float64 output"]
+    Serial --> Compare["Round to Float32 and compare bytes"]
+    Native --> Compare
+```
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-directory high-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
+```
 
 <a name="measure-polyphonic-clap-bends"></a>
 

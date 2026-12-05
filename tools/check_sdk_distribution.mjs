@@ -286,8 +286,12 @@ env.OSTF_TEST_INSTALLED_NPM = installed;
 env.OSTF_TEST_INSTALLED_PYTHON = pythonTarget;
 run(process.execPath, ["--test", join(typescript, "tests", "music-generation.test.mjs")]);
 run(python, ["-I", join(pythonSource, "tests", "test_music_generation.py")]);
-const phraseSequenceFiles = ["phrase-two-bars.ostf", "phrase-two-bars-waltz.ostf", "offline-phrase-sequence.mjs", "offline-phrase-sequence.py",
-  "composition-four-bars.ostf", "compose-offline.mjs", "compose-offline.py", "test_offline_phrase_sequence.py"];
+const phraseSequenceFiles = [
+  "phrase-two-bars.ostf", "phrase-two-bars-waltz.ostf", "phrase-two-bars-six-eight.ostf",
+  "composition-four-bars.ostf", "composition-four-bars-six-eight.ostf",
+  "offline-phrase-sequence.mjs", "offline-phrase-sequence.py",
+  "compose-offline.mjs", "compose-offline.py", "test_offline_phrase_sequence.py",
+];
 for (const file of phraseSequenceFiles) await cp(join(root, "examples", "sdk", file), join(npmTarget, file));
 env.OSTF_TEST_NODE = process.execPath;
 run(python, ["-I", join(npmTarget, "test_offline_phrase_sequence.py")]);

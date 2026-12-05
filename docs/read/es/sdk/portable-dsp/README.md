@@ -1121,6 +1121,10 @@ portable_dsp_sine_voice
 
 Usa `SineVoiceEventKind::note_gain` con el ID de la nota, frecuencia cero y ganancia lineal entre 0 y 1. La ganancia se aplica en ese cuadro, termina el ataque y conserva la fase. La relajación parte del nuevo nivel. El ejemplo `portable_dsp_sine_voice --note-gain` mide 0,25 en el cuadro 1 y 0,125 en el 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
+```
+
 
 <a name="standalone-sine-note-frequency"></a>
 
@@ -1150,8 +1154,8 @@ El anfitrión renderiza `SineVoice` en un búfer estéreo y divide la señal en 
 ```mermaid
 flowchart LR
     Voice[SineVoice] --> Dry["× 0.5"]
-    Voice --> Delay["Retardo de 2 cuadros"] --> Wet["× 0.25"]
-    Dry --> Mix["Suma estéreo"]
+    Voice --> Delay["2-frame delay"] --> Wet["× 0.25"]
+    Dry --> Mix["Stereo sum"]
     Wet --> Mix
 ```
 
@@ -3288,19 +3292,95 @@ Tras 100 ms se midieron aproximadamente +8,73 × 10⁻⁷ y −4,36 × 10⁻⁷.
 
 La función opcional ABI 1 `portable_dsp_c_design_first_order_high_pass` completa un registro de coeficientes para el Biquad de C. Si el diseño es inválido, devuelve `PORTABLE_DSP_C_INVALID_ARGUMENT` y conserva el registro. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+```c
+portable_dsp_c_biquad_coefficients coefficients;
+portable_dsp_c_biquad* filter = NULL;
+int32_t status = portable_dsp_c_design_first_order_high_pass(48000, 20, &coefficients);
+if (status == PORTABLE_DSP_C_OK) {
+    status = portable_dsp_c_biquad_create(48000, 1024, 2, &coefficients, &filter);
+}
+```
+
 En una aplicación Python independiente, llama a `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` y pasa el resultado a `Biquad` en `coefficients` con la misma frecuencia de muestreo. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
+
+coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
+            channels=2, coefficients=coefficients) as biquad:
+    block = array("f", [0.25, -0.125]) * 1024
+    biquad.process(block)
+```
+
+<a name="standalone-high-pass-wav"></a>
+
+### Aplicar un filtro pasaaltos a un WAV PCM16
 
 Usa `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` con WAV PCM16 mono o estéreo. Usa `--describe` para leer el descriptor JSON. El filtro conserva el estado entre bloques y mantiene el número de cuadros. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py --describe
+python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
+```
+
 <a name="standalone-high-pass-over-mcp"></a>
+
+### Aplicar el filtro desde MCP local
 
 El MCP local muestra `portable_dsp_wav_high_pass` cuando la biblioteca ofrece el diseño pasaaltos y Biquad. Pasa `source`, `destination` y `cutoffHz`. La respuesta incluye el nombre del nuevo WAV y el informe. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
+La frecuencia de corte debe estar por debajo de la mitad de la frecuencia de muestreo de entrada. Indica los nombres de entrada y salida con rutas relativas al directorio de audio del servidor.
+
+```json
+{"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
+```
+
+<a name="standalone-high-pass-measurement"></a>
+
+### Medir los WAV antes y después del filtro
+
 Usa el cliente de dos servidores con `--high-pass-hz 20 --frames-per-window 1200`. Con PCM16 a 48 kHz y entrada izquierda constante de 0,25, los picos de salida a partir de 25 ms y 75 ms fueron 0,010803 y 0,000031. La última ventana de un cuadro midió cero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+Para reproducir la medición, crea `constant.wav` en PCM16 estéreo a 48 kHz con 4801 cuadros. Usa `8192` en todas las muestras izquierdas y `-4096` en las derechas.
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  SHARED_LIBRARY examples/standalone/wav_gain_mcp.py WAV_TOOL \
+  AUDIO_DIR constant.wav filtered.wav --high-pass-hz 20 --frames-per-window 1200
+```
+
+| Inicio de ventana (ms) | Pico de entrada izquierdo | Pico de salida izquierdo | RMS de salida izquierdo |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.25 | 0.249664 | 0.099642 |
+| 25 | 0.25 | 0.010803 | 0.004306 |
+| 50 | 0.25 | 0.000458 | 0.000186 |
+| 75 | 0.25 | 0.000031 | 0.000009 |
+| 100 | 0.25 | 0 | 0 |
+
+Las cuatro primeras ventanas contienen 1200 cuadros cada una. La última contiene un cuadro. La cuantización PCM16 puede redondear a cero una salida pequeña del filtro.
 
 <a name="high-pass-biquad-project"></a>
 
+### Reutilizar el filtro en un proyecto OSTF
+
 El ejemplo Python guarda los coeficientes en un nodo OSTF `biquad` y mide 4800 cuadros estéreo a 48 kHz. El ejemplo JavaScript lee el mismo proyecto y entrada. Los bytes Float64 coinciden, y al redondear a Float32 se obtiene la salida del Biquad nativo. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+```mermaid
+flowchart LR
+    Design["Portable DSP · 20 Hz at 48 kHz"] --> Coefficients["Five coefficients"]
+    Coefficients --> Native["Independent Biquad · Float32 output"]
+    Coefficients --> Project["OSTFP · biquad node"]
+    Project --> Serial["JavaScript / Python · Float64 output"]
+    Serial --> Compare["Round to Float32 and compare bytes"]
+    Native --> Compare
+```
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-directory high-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
+```
 
 <a name="measure-polyphonic-clap-bends"></a>
 

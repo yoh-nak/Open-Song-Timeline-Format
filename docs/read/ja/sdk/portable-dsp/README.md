@@ -1121,6 +1121,10 @@ portable_dsp_sine_voice
 
 `SineVoiceEventKind::note_gain` に発音中のノートID、周波数0、0〜1のゲインを渡します。指定フレームで音量が切り替わり、立ち上がりは終了します。オシレーターの位相は連続し、リリースは変更後の音量から始まります。`portable_dsp_sine_voice --note-gain` の例ではフレーム1で0.25、フレーム5で0.125になります。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
+```
+
 
 <a name="standalone-sine-note-frequency"></a>
 
@@ -1150,8 +1154,8 @@ portable_dsp_sine_voice
 ```mermaid
 flowchart LR
     Voice[SineVoice] --> Dry["× 0.5"]
-    Voice --> Delay["2フレーム遅延"] --> Wet["× 0.25"]
-    Dry --> Mix["ステレオで加算"]
+    Voice --> Delay["2-frame delay"] --> Wet["× 0.25"]
+    Dry --> Mix["Stereo sum"]
     Wet --> Mix
 ```
 
@@ -3288,19 +3292,95 @@ APIはソースプレビューです。利用側と同じコンパイラとラ�
 
 CではABI 1の追加関数 `portable_dsp_c_design_first_order_high_pass` で係数を取得し、既存のBiquadに渡せます。不正な指定では `PORTABLE_DSP_C_INVALID_ARGUMENT` が返り、渡した係数の領域は保持されます。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+```c
+portable_dsp_c_biquad_coefficients coefficients;
+portable_dsp_c_biquad* filter = NULL;
+int32_t status = portable_dsp_c_design_first_order_high_pass(48000, 20, &coefficients);
+if (status == PORTABLE_DSP_C_OK) {
+    status = portable_dsp_c_biquad_create(48000, 1024, 2, &coefficients, &filter);
+}
+```
+
 独立したPythonアプリでは、`design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` の戻り値を、同じサンプルレートで準備する `Biquad` の `coefficients` に渡します。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
+
+coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
+            channels=2, coefficients=coefficients) as biquad:
+    block = array("f", [0.25, -0.125]) * 1024
+    biquad.process(block)
+```
+
+<a name="standalone-high-pass-wav"></a>
+
+### PCM16 WAVにハイパスをかける
 
 モノラルまたはステレオのPCM16 WAVは、`portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` で処理できます。`--describe` だけを渡すとJSONで引数を確認できます。ブロック間でフィルターの状態を保持し、フレーム数は変わりません。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py --describe
+python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
+```
+
 <a name="standalone-high-pass-over-mcp"></a>
+
+### ローカルMCPからハイパスをかける
 
 共有ライブラリがハイパスの係数設計とBiquadを備えていれば、ローカルMCPに `portable_dsp_wav_high_pass` が表示されます。`source`、`destination`、`cutoffHz` を渡すと、新しいWAVの名前と処理結果を取得できます。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
+カットオフは入力のサンプルレートの半分より低くします。入出力のファイル名はサーバーの音声ディレクトリからの相対パスで指定します。
+
+```json
+{"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
+```
+
+<a name="standalone-high-pass-measurement"></a>
+
+### 処理前後のWAVを測る
+
 2つのMCPサーバーをつなぐ例で `--high-pass-hz 20 --frames-per-window 1200` を使うと、WAVのピークとRMSを測れます。48 kHzで左入力を0.25に固定した例では、25 msと75 msからの窓の出力ピークは約0.010803と0.000031でした。最後の1フレームのPCMは0でした。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+測定を再現するには、48 kHzのステレオPCM16で4801フレームの `constant.wav` を用意します。左の全サンプルを `8192`、右を `-4096` にします。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  SHARED_LIBRARY examples/standalone/wav_gain_mcp.py WAV_TOOL \
+  AUDIO_DIR constant.wav filtered.wav --high-pass-hz 20 --frames-per-window 1200
+```
+
+| 窓の開始 (ms) | 左入力ピーク | 左出力ピーク | 左出力RMS |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.25 | 0.249664 | 0.099642 |
+| 25 | 0.25 | 0.010803 | 0.004306 |
+| 50 | 0.25 | 0.000458 | 0.000186 |
+| 75 | 0.25 | 0.000031 | 0.000009 |
+| 100 | 0.25 | 0 | 0 |
+
+最初の4つの窓は各1200フレームで、最後の窓は1フレームです。フィルター出力が小さい場合、PCM16への量子化で0になることがあります。
 
 <a name="high-pass-biquad-project"></a>
 
+### 設計したハイパスをOSTFプロジェクトで再利用する
+
 Pythonの連携例は、独立ライブラリで設計した係数をOSTFの `biquad` ノードに入れ、48 kHzで4800ステレオフレームを処理します。JavaScriptも同じプロジェクトと入力を読み、Float64の出力が全バイト一致しました。Float32に丸めると、独立ネイティブ版の結果とも一致しました。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+```mermaid
+flowchart LR
+    Design["Portable DSP · 20 Hz at 48 kHz"] --> Coefficients["Five coefficients"]
+    Coefficients --> Native["Independent Biquad · Float32 output"]
+    Coefficients --> Project["OSTFP · biquad node"]
+    Project --> Serial["JavaScript / Python · Float64 output"]
+    Serial --> Compare["Round to Float32 and compare bytes"]
+    Native --> Compare
+```
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-directory high-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
+```
 
 <a name="measure-polyphonic-clap-bends"></a>
 

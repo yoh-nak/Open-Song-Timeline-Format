@@ -224,6 +224,8 @@ Design a first-order high-pass for streaming DC removal and process through the 
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)
 
+The four reader editions include the C ABI setup, Python processing, WAV command, local MCP request, and measured PCM16 windows for the same high-pass. [Reader guide](read/en/sdk/portable-dsp/README.md#streaming-dc-block)
+
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 Both SDKs use the Source Tick grid from 0 for all five generators. A saved `timeline.barOrigin` affects the displayed numbering and is preserved on materialization.

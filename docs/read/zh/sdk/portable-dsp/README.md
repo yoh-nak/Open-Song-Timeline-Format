@@ -1121,6 +1121,10 @@ portable_dsp_sine_voice
 
 向 `SineVoiceEventKind::note_gain` 传入持续发音的音符 ID、频率 0 和 [0, 1] 内的线性增益。增益在指定帧生效，同时结束起音阶段并保持振荡器相位。释音从新的电平开始。`portable_dsp_sine_voice --note-gain` 示例在第 1 帧获得 0.25，第 5 帧获得 0.125。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
+```cpp
+{1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
+```
+
 
 <a name="standalone-sine-note-frequency"></a>
 
@@ -1150,8 +1154,8 @@ portable_dsp_sine_voice
 ```mermaid
 flowchart LR
     Voice[SineVoice] --> Dry["× 0.5"]
-    Voice --> Delay["延迟 2 帧"] --> Wet["× 0.25"]
-    Dry --> Mix["立体声叠加"]
+    Voice --> Delay["2-frame delay"] --> Wet["× 0.25"]
+    Dry --> Mix["Stereo sum"]
     Wet --> Mix
 ```
 
@@ -3288,19 +3292,95 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 
 可选 ABI 1 函数 `portable_dsp_c_design_first_order_high_pass` 为现有 C Biquad 填写系数记录。设计无效时返回 `PORTABLE_DSP_C_INVALID_ARGUMENT` 并保留原记录。 [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+```c
+portable_dsp_c_biquad_coefficients coefficients;
+portable_dsp_c_biquad* filter = NULL;
+int32_t status = portable_dsp_c_design_first_order_high_pass(48000, 20, &coefficients);
+if (status == PORTABLE_DSP_C_OK) {
+    status = portable_dsp_c_biquad_create(48000, 1024, 2, &coefficients, &filter);
+}
+```
+
 独立 Python 应用可调用 `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)`，并以相同采样率将返回值传给 `Biquad` 的 `coefficients`。 [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
+```python
+from array import array
+from portable_dsp_biquad import Biquad, design_first_order_high_pass
+
+coefficients = design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
+            channels=2, coefficients=coefficients) as biquad:
+    block = array("f", [0.25, -0.125]) * 1024
+    biquad.process(block)
+```
+
+<a name="standalone-high-pass-wav"></a>
+
+### 对 PCM16 WAV 应用高通滤波
 
 用 `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` 处理单声道或立体声 PCM16 WAV。单独传入 `--describe` 可查看 JSON 参数。滤波器状态跨块延续，输出帧数保持不变。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
+```sh
+python examples/c-api/portable_dsp_high_pass_wav.py --describe
+python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
+```
+
 <a name="standalone-high-pass-over-mcp"></a>
+
+### 通过本地 MCP 应用高通滤波
 
 共享库提供高通设计和 Biquad 时，本地 MCP 会列出 `portable_dsp_wav_high_pass`。传入 `source`、`destination` 和 `cutoffHz` 后，可获得新 WAV 的文件名和处理报告。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
 
+截止频率须低于输入采样率的一半。输入和输出文件名采用相对于服务器音频目录的路径。
+
+```json
+{"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
+```
+
+<a name="standalone-high-pass-measurement"></a>
+
+### 测量滤波前后的 WAV
+
 在双服务器客户端中使用 `--high-pass-hz 20 --frames-per-window 1200`。48 kHz PCM16 样例的左声道输入恒为 0.25。25 毫秒和 75 毫秒起始的窗口中，输出峰值约为 0.010803 和 0.000031。最后一个单帧窗口测得 0。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
+
+要复现测量，请以 48 kHz 的立体声 PCM16 格式创建包含 4801 帧的 `constant.wav`。左声道的所有采样设为 `8192`，右声道设为 `-4096`。
+
+```sh
+python examples/c-api/portable_dsp_delay_inspect_mcp.py \
+  SHARED_LIBRARY examples/standalone/wav_gain_mcp.py WAV_TOOL \
+  AUDIO_DIR constant.wav filtered.wav --high-pass-hz 20 --frames-per-window 1200
+```
+
+| 窗口起点 (ms) | 左声道输入峰值 | 左声道输出峰值 | 左声道输出 RMS |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.25 | 0.249664 | 0.099642 |
+| 25 | 0.25 | 0.010803 | 0.004306 |
+| 50 | 0.25 | 0.000458 | 0.000186 |
+| 75 | 0.25 | 0.000031 | 0.000009 |
+| 100 | 0.25 | 0 | 0 |
+
+前四个窗口各有 1200 帧，最后一个窗口只有 1 帧。滤波输出较小时，PCM16 量化可能将其舍入为零。
 
 <a name="high-pass-biquad-project"></a>
 
+### 在 OSTF 项目中复用高通滤波器
+
 Python 示例将系数保存到 OSTF 的 `biquad` 节点，并以 48 kHz 处理 4800 个立体声帧。JavaScript 读取同一工程和输入。两者的 Float64 字节完全一致，舍入为 Float32 后也与原生 Biquad 相同。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
+```mermaid
+flowchart LR
+    Design["Portable DSP · 20 Hz at 48 kHz"] --> Coefficients["Five coefficients"]
+    Coefficients --> Native["Independent Biquad · Float32 output"]
+    Coefficients --> Project["OSTFP · biquad node"]
+    Project --> Serial["JavaScript / Python · Float64 output"]
+    Serial --> Compare["Round to Float32 and compare bytes"]
+    Native --> Compare
+```
+
+```sh
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-directory high-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
+```
 
 <a name="measure-polyphonic-clap-bends"></a>
 
