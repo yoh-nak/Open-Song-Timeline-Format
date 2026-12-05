@@ -970,6 +970,12 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 インストール済みライブラリを使うサンプルのビルドでportable_dsp_stereo_compressorターゲットを実行します。 [実行例のソース](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公開ヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="standalone-hard-clip"></a>
+
+### ウェット信号をハードクリップする
+
+`process_hard_clip` は入力を `drive` 倍したウェット信号を±`ceiling` に収め、`mix` の比率で原音と混ぜます。`drive` は0〜64、`ceiling` は0より大きく16以下、`mix` は0〜1です。原音を混ぜる場合、合成後の値はウェット信号の上限を超えることがあります。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で、入力±1が±0.75、±0.25が±0.375になります。インターリーブとチャンネル別のAPIは、非有限値が1つでもあればブロック全体を書き換えずに拒否します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## 独立C++アプリでサンプルピークを制限する

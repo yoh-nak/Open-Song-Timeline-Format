@@ -970,6 +970,12 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 在使用已安装库构建的示例中运行 portable_dsp_stereo_compressor 目标。 [示例源代码](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [公共头文件](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="standalone-hard-clip"></a>
+
+### 对湿信号做硬削波
+
+`process_hard_clip` 将湿路乘以 `drive`，限制到 ±`ceiling`，再按 `mix` 与原始采样混合。drive 为 0–64，ceiling 大于 0 且不超过 16，mix 为 0–1。混入原始信号时，混合输出可以超过湿路上限。安装后的 C++ 示例使用 drive 2、ceiling 0.5 和 mix 0.5，输入 ±1 变为 ±0.75，输入 ±0.25 变为 ±0.375。如果任何采样不是有限值，交错及平面接口都会在改写前拒绝整个块。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## 在独立 C++ 应用中限制采样峰值

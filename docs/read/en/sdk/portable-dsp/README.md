@@ -941,6 +941,12 @@ Prepare outside the audio callback. Processing supports interleaved or planar Fl
 
 Run the portable_dsp_stereo_compressor target from the installed-library example build. [Example source](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Public header](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="standalone-hard-clip"></a>
+
+### Hard-clip a wet signal
+
+`process_hard_clip` multiplies the wet path by `drive`, clamps it to ±`ceiling`, and blends it with the original samples using `mix`. Drive is 0–64, ceiling is greater than 0 through 16, and mix is 0–1. At half mix the original signal can still take the blended output past the wet ceiling. The installed C++ example uses drive 2, ceiling 0.5 and mix 0.5. An input of ±1 becomes ±0.75 and ±0.25 becomes ±0.375. The interleaved and planar APIs reject non-finite samples before modifying the whole block. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limit sample peaks in a standalone C++ application

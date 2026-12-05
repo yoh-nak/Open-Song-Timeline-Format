@@ -970,6 +970,12 @@ Ejecuta prepare fuera de la función de audio. El procesamiento admite búferes 
 
 Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa la biblioteca instalada. [Código del ejemplo](../../../../../sdk/portable-dsp/examples/standalone/compress_stereo.cpp) · [Cabecera pública](../../../../../sdk/portable-dsp/include/portable_dsp/compressor.hpp)
 
+<a name="standalone-hard-clip"></a>
+
+### Recortar la señal procesada
+
+`process_hard_clip` multiplica la señal procesada por `drive`, la limita a ±`ceiling` y la mezcla con las muestras originales según `mix`. Los intervalos son 0–64 para drive, mayor que 0 hasta 16 para ceiling y 0–1 para mix. Al mezclar la señal original, la salida puede superar el límite de la señal procesada. El ejemplo C++ instalado usa drive 2, ceiling 0,5 y mix 0,5. Una entrada de ±1 da ±0,75 y ±0,25 da ±0,375. Las API intercalada y planar rechazan las muestras no finitas antes de modificar el bloque. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
+
 <a name="sample-peak-limiter"></a>
 
 ## Limitar el pico de muestra en una aplicación C++ independiente
