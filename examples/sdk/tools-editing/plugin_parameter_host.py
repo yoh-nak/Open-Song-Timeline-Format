@@ -32,6 +32,7 @@ class ReferenceParameterHost:
         self._allows = allows
         self._revision = 1
         self._undo = None
+        self._typed_receipts = {}
 
     def catalog(self):
         snapshot = self._backend.snapshot()
@@ -107,16 +108,34 @@ class ReferenceParameterHost:
             return {"status": "invalid-proposal"}
         return self._apply(edit, confirmed)
 
-    def typed_proposal(self, source, confirmed=False):
+    def typed_proposal(self, source, confirmed=False, *, request_id=None):
+        """A confirmed request ID can recover its Apply result in this host session."""
+        if not isinstance(source, (bytes, bytearray)):
+            return {"status": "invalid-proposal"}
+        source = bytes(source)
         request = parse_draft_tool_proposal_request(source)
         if request["operation"] != TYPED_OPERATION:
             return {"status": "invalid-proposal"}
-        status = check_typed_edit(self.typed_catalog(), request)
+        if request_id is not None and (not isinstance(request_id, str) or not request_id):
+            return {"status": "invalid-request-id"}
+        catalog = self.typed_catalog()
+        status = check_typed_edit(catalog, request)
+        if confirmed is True and request_id is not None and status not in {"invalid-proposal", "wrong-target", "denied"}:
+            receipt = self._typed_receipts.get(request_id)
+            if receipt is not None:
+                original_parameter, original_source, result = receipt
+                if not any(p["id"] == original_parameter and p["access"]["write"] for p in catalog["parameters"]):
+                    return {"status": "denied"}
+                return result.copy() if source == original_source else {"status": "request-id-conflict"}
+
         if status != "checked" or confirmed is not True:
             return {"status": status}
         edit = dict(request["input"])
         edit["baseRevision"] = edit.pop("projectRevision")
-        return self._apply(edit, confirmed)
+        result = self._apply(edit, confirmed)
+        if request_id is not None and result["status"] == "applied":
+            self._typed_receipts[request_id] = (edit["parameterId"], source, result.copy())
+        return result
 
     def _apply(self, edit, confirmed):
         result = self._write(edit, confirmed)

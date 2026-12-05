@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 適用応答を失ったときに同じ結果を回収する
+
+developのb582505cから、型付き即時編集の参照ホストに要求IDを追加した。Windowsの実VST3・CLAPで、同じIDと提案バイト列の再送が、Undo後も元の適用結果だけを返すことを確認した。提案を差し替えた要求は競合、権限を取り消した要求は拒否となり、プラグインへの書き込み回数は増えなかった。保存、再読込、SQLite、実VST3同期8工程も通過。現在の参照実装は逐次呼び出しとセッション内のメモリ保持が対象。正式リリースは保留。次は `plugin_parameter_host.py` で並行呼び出しを直列化し、同時再送で一度だけ適用されることを確認する。 [再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 ## ネイティブ値の精度エラーでも直前のUndoを保つ
 
 developのdd1aea41から、実CLAPの型付き操作で25%から25.5%への変更を試した。公開範囲内のためプレビューは通るが、Float32の値から正確に読み戻せないため、確定時に `invalid-value` を返した。音声は25%、改訂と状態バイト列は直前の確定時のままで、既存のUndoは37.5%へ戻せた。実VST3・CLAPの保存・再読込・SQLite・Project Sync回帰も通過。正式リリースは保留。次は共通の入口で、応答を失ったときの同一要求の再送とUndoの維持を検証する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)

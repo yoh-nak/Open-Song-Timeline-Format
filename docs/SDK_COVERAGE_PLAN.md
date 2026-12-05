@@ -34,6 +34,8 @@ The Python reference host receives identical typed proposal bytes from both SDKs
 
 The CLAP fixture rejects a confirmed 25.5% typed proposal when exact native readback is unavailable. The preview accepts the exposed in-range value. The native refusal preserves the committed 25% gain, revision, state bytes and pending Undo. [Native precision case](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+The typed reference host retains confirmed Apply receipts for one session. On Windows both plug-in formats return the original receipt for an authorized, byte-identical retry, including after Undo. Reusing an ID with different proposal bytes conflicts. Revoked access prevents recovery. The replay was verified with serial dispatch. [Receipt example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
 The Windows CLAP switch fixture checks both SDKs' decisions for a live Boolean parameter. Confirmed edits mute stereo output. Undo restores the original bytes and samples, and a fresh instance reopens the saved mute. [Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
 The Windows VST3 switch fixture uses the same Boolean proposal and checks mono audio. Its class identity and binary state are specific to VST3. [Two-format Boolean replay](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)

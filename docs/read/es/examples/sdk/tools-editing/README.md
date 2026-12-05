@@ -164,6 +164,8 @@ flowchart LR
 
 El ejemplo entrega los bytes de la propuesta tipada al host de referencia Python. VST3 y CLAP usan la misma interfaz para exponer valores y escribir cuando coincide el valor esperado. El host comprueba permisos, revisiones y valores y registra Deshacer tras leer el valor aplicado. Ambos SDK codifican la misma solicitud. Se rechazan los ID sin exponer, las unidades incorrectas, los permisos revocados y las propuestas obsoletas. CLAP rechaza el 25,5 % cuando la ganancia Float32 no permite recuperar el valor exacto. Se conservan la ganancia, la revisión y los bytes del estado previo, y sigue disponible Deshacer.
 
+Una edición confirmada puede llevar un ID de solicitud del host. Reenviar bytes idénticos devuelve el resultado anterior sin volver a escribir, incluso después de Deshacer. Si los bytes cambian, hay un conflicto. Si se revoca el acceso, no se recupera el resultado. El host de referencia conserva los resultados en memoria durante la sesión.
+
 [Borrador de la propuesta](../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
 
 La [prueba de Windows](#compare-the-live-vst3-and-clap-gain-controls) conserva el estado nativo y el audio al rechazar una propuesta. Aplicar y deshacer da 37,5 % → 25 % → 37,5 % con VST3 y CLAP.

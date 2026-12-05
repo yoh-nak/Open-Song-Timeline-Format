@@ -161,7 +161,11 @@ def replay(backend, initial, edited):
     typed_request = subprocess.run(["node", str(HERE / "plugin-parameter-request.mjs"), "--typed"],
                                    input=input_bytes(typed_edit), stdout=subprocess.PIPE, check=True, timeout=10).stdout
     require(typed_request == typed_wire(typed_edit), "JavaScript and Python typed requests differ")
-    require(host.typed_proposal(typed_request)["status"] == "checked", "typed preview was not accepted")
+    request_id = "confirmed-gain-edit"
+    require(host.typed_proposal(typed_request, True, request_id="") == {"status": "invalid-request-id"},
+            "an empty request ID reached the native route")
+    require(host.typed_proposal(typed_request, request_id=request_id)["status"] == "checked",
+            "typed preview was not accepted")
     require(host.typed_proposal(typed_wire({**typed_edit, "parameterId": "undisclosed"}), True)["status"] == "denied",
             "an undisclosed parameter reached the native route")
     require(host.typed_proposal(typed_wire({**typed_edit, "unit": "ratio"}), True)["status"] == "invalid-value",
@@ -174,12 +178,26 @@ def replay(backend, initial, edited):
     require(backend.capture_state() == initial_state and backend.snapshot()["parameters"][0]["value"] == initial,
             "a rejected typed proposal changed gain or native state")
     authorized = True
-    applied = host.typed_proposal(typed_request, True)
+    applied = host.typed_proposal(typed_request, True, request_id=request_id)
     require(applied == {"status": "applied", "revision": 2, "value": edited}, "confirmed request was not applied")
     require(check_live_catalog(host)["parameters"][0]["value"] == edited,
             "catalog did not report the applied gain")
     edited_state = backend.capture_state()
     require(initial_state != edited_state, "native state did not record the confirmed edit")
+    recovered = host.typed_proposal(typed_request, True, request_id=request_id)
+    require(recovered == applied and recovered is not applied and backend.applications == [edited],
+            "retry after a lost response did not return the original receipt without a second write")
+    recovered["value"] = 0
+    require(host.typed_proposal(typed_request, True, request_id=request_id) == applied,
+            "changing a returned result modified the stored receipt")
+    conflicting = typed_wire({**typed_edit, "after": 50})
+    require(host.typed_proposal(conflicting, True, request_id=request_id) == {"status": "request-id-conflict"},
+            "reused request ID did not reject changed proposal bytes")
+    authorized = False
+    for replay_wire in (typed_request, conflicting):
+        require(host.typed_proposal(replay_wire, True, request_id=request_id) == {"status": "denied"},
+                "revoked write grant exposed a receipt or its conflict status")
+    authorized = True
     if backend.format == "clap":
         rounded_edit = {**typed_edit, "projectRevision": applied["revision"], "before": edited, "after": 25.5}
         rounded_request = typed_wire(rounded_edit)
@@ -199,6 +217,9 @@ def replay(backend, initial, edited):
             "catalog did not report restored gain")
     require(backend.applications == [edited, initial], "native write count or ordering differs")
     require(backend.capture_state() == initial_state, "Undo changed the original native state bytes")
+    require(host.typed_proposal(typed_request, True, request_id=request_id) == applied
+            and host.catalog()["revision"] == 3 and backend.applications == [edited, initial],
+            "historical Apply receipt changed the undone project")
 
     follow_up = python_request({**edit, "baseRevision": 3, "after": 62.5})
     require(host.proposal(follow_up, True) == {"status": "applied", "revision": 4, "value": 62.5},
@@ -335,6 +356,7 @@ def main():
     require(vst == clap, "VST3 and CLAP requests or receipts differ")
     print(f"VST3 (native ID {vst_id}) and CLAP (native ID {clap_id}) matched requests and receipts.")
     print("Audio gain: 37.5 -> 25 -> 37.5; stale Undo preserved 50 in both.")
+    print("Both formats recovered the original Apply receipt without writing again, including after Undo.")
     print("CLAP rejected 25.5% without changing its 25% gain, revision, bytes, or pending Undo.")
     with TemporaryDirectory(prefix="ostf-native-gain-") as directory:
         package_path = Path(directory) / "native-gain-state.ostfp"
