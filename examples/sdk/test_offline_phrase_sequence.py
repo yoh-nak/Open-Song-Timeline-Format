@@ -180,6 +180,43 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertIn(diagnostic, result.stderr)
         self.assertEqual(source.read_bytes(), original)
 
+    def test_compose_resolves_custom_clip_ids_and_refuses_ambiguous_targets(self):
+        template = json.loads((self.directory / "composition-with-intro.ostf").read_bytes())
+        for track in template["tracks"]:
+            for clip in track["clips"][-4:]:
+                clip["id"] = "custom-" + clip["id"]
+        template["tracks"][0]["clips"][0]["id"] = "lead-1"
+        first = template["tracks"][0]["clips"][1]
+        first["start"] -= 120
+        first["duration"] += 120
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.ostf"
+            original = json.dumps(template).encode()
+            path.write_bytes(original)
+            commands = [[*command, path, "--start-tick", "1440"] for command in self.commands_for("compose-offline")]
+            outputs = [subprocess.check_output(command, env=self.environment, timeout=12) for command in commands]
+            self.assertEqual(*outputs)
+            result = json.loads(outputs[0])
+            self.assertEqual(result["tracks"][0]["clips"][1]["notes"][0]["start"], 120)
+            result["harmony"] = template["harmony"]
+            for track in result["tracks"]:
+                for clip in track["clips"][-4:]:
+                    self.assertTrue(clip["notes"])
+                    clip["notes"] = []
+            self.assertEqual(result, template)
+            self.assertEqual(path.read_bytes(), original)
+
+            drums = template["tracks"][2]["clips"]
+            drums.append({**drums[-1], "id": "second-drums-candidate"})
+            ambiguous = json.dumps(template).encode()
+            path.write_bytes(ambiguous)
+            for command in commands:
+                result = subprocess.run(command, env=self.environment, capture_output=True, timeout=12)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"Expected exactly one enabled empty Clip", result.stderr)
+                self.assertEqual(path.read_bytes(), ambiguous)
+
     def test_requested_tonic_does_not_override_the_existing_key(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["song"]["key"] = {"state": "tonal", "tonic": {"step": "G", "alter": 0}, "mode": "major"}

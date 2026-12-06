@@ -5,6 +5,17 @@ import {
   generateHarmony, generatePhrase, materializeHarmonyCandidate, materializePhraseCandidate,
 } from "ostf-sdk-development";
 
+function findClipId(tracks, trackId, preferredId, start, end) {
+  const clips = tracks.find(track => track.id === trackId)?.clips ?? [];
+  const spanning = clips.filter(clip => clip.start <= start && clip.start + clip.duration >= end);
+  if (spanning.some(clip => clip.id === preferredId)) return preferredId;
+  const matches = spanning.filter(clip => clip.enabled !== false && clip.notes.length === 0);
+  if (matches.length !== 1) {
+    throw new Error(`Expected exactly one enabled empty Clip spanning Source Ticks ${start}–${end} on ${trackId}.`);
+  }
+  return matches[0].id;
+}
+
 const {positionals, values} = parseArgs({
   allowPositionals: true,
   options: {
@@ -31,15 +42,18 @@ const midiRoots = {C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71};
 for (const [index, chord] of progression.chords.entries()) {
   const number = index + 1;
   const startTick = chord.start;
+  const endTick = startTick + chord.duration;
   const rootPitch = midiRoots[chord.root.step] + chord.root.alter;
   const lead = `lead-${number}`;
   const bass = `bass-${number}`;
   const drums = `drums-${number}`;
+  const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
   const phrase = {
     id: `phrase-${number}`,
-    melody: {id: lead, trackId: "lead", clipId: lead, startTick, rootPitch},
-    bass: {id: bass, trackId: "bass", clipId: bass, startTick, rootPitch: rootPitch - 24},
-    rhythm: {id: drums, trackId: "drums", clipId: drums, startTick,
+    melody: {id: lead, trackId: "lead", clipId: findClipId(tracks, "lead", lead, startTick, endTick), startTick, rootPitch},
+    bass: {id: bass, trackId: "bass", clipId: findClipId(tracks, "bass", bass, startTick, endTick),
+      startTick, rootPitch: rootPitch - 24},
+    rhythm: {id: drums, trackId: "drums", clipId: findClipId(tracks, "drums", drums, startTick, endTick), startTick,
       kitId: "band-kit", kickSlotId: "bd", snareSlotId: "sd", hatSlotId: "hh"},
   };
   const candidate = await generatePhrase(core, phrase, limit);

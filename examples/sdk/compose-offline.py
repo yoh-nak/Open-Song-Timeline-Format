@@ -2,6 +2,7 @@
 """Generate Harmony and arrange it across four prepared bars in one Core."""
 
 from argparse import ArgumentParser
+import json
 from pathlib import Path
 import sys
 
@@ -14,6 +15,17 @@ MIDI_ROOTS = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 LIMIT = 65536
 
 
+def find_clip_id(tracks, track_id, preferred_id, start, end):
+    clips = next((track["clips"] for track in tracks if track["id"] == track_id), [])
+    spanning = [clip for clip in clips if clip["start"] <= start and clip["start"] + clip["duration"] >= end]
+    if any(clip["id"] == preferred_id for clip in spanning):
+        return preferred_id
+    matches = [clip["id"] for clip in spanning if clip.get("enabled", True) and not clip["notes"]]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one enabled empty Clip spanning Source Ticks {start}–{end} on {track_id}.")
+    return matches[0]
+
+
 def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0):
     tonic = ("A" if mode in ("minor", "harmonic-minor") else "C") if key is None else key
     harmony = HarmonyGenerationRequest(
@@ -23,14 +35,17 @@ def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0
     core = materialize_harmony_candidate(source, harmony, progression, LIMIT).output.copy_bytes()
     for number, chord in enumerate(progression.chords, 1):
         start = chord.start
+        end = start + chord.duration
         step, alter = chord.root
         root_pitch = MIDI_ROOTS[step] + alter
         lead, bass, drums = f"lead-{number}", f"bass-{number}", f"drums-{number}"
+        tracks = json.loads(core)["tracks"]
         phrase = PhraseGenerationRequest(
             f"phrase-{number}",
-            MelodyGenerationRequest(lead, "lead", lead, start, root_pitch),
-            BassGenerationRequest(bass, "bass", bass, start, root_pitch - 24),
-            RhythmGenerationRequest(drums, "drums", drums, start, "band-kit", "bd", "sd", "hh"),
+            MelodyGenerationRequest(lead, "lead", find_clip_id(tracks, "lead", lead, start, end), start, root_pitch),
+            BassGenerationRequest(bass, "bass", find_clip_id(tracks, "bass", bass, start, end), start, root_pitch - 24),
+            RhythmGenerationRequest(drums, "drums", find_clip_id(tracks, "drums", drums, start, end),
+                                    start, "band-kit", "bd", "sd", "hh"),
         )
         candidate = generate_phrase(core, phrase, LIMIT)
         core = materialize_phrase_candidate(core, phrase, candidate, LIMIT).output.copy_bytes()

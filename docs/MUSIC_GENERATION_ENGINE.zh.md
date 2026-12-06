@@ -332,6 +332,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 用下文的同一个独立渲染器试听第 2 至 5 小节。48 kHz、112 BPM 下，该选段共输出 308,571 个立体声帧。 [带前奏的 Core](../examples/sdk/composition-with-intro.ostf)
 
+此示例使用 ID 为 `lead`、`bass` 和 `drums` 的音轨。若 `lead-1` 等模板片段覆盖所选小节，就采用该片段。否则会选择该音轨上覆盖整个小节的唯一已启用空片段，使用其实际 ID。如果有两个或更多合格片段，需要先明确目标。若选定片段比小节早 120 tick 开始，生成的首个音符将保存在片段局部 Tick 120。
+
 <a name="audition-four-composed-bars"></a>
 
 ## 试听生成的四个小节

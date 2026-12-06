@@ -355,6 +355,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 Audition bars 2–5 with the same standalone renderer below. At 48 kHz and 112 BPM this selection produces 308,571 stereo frames. [Core with an intro](../examples/sdk/composition-with-intro.ostf)
 
+The example expects Tracks with IDs `lead`, `bass` and `drums`. A template Clip such as `lead-1` is used when it spans the requested bar. Otherwise the example selects the single enabled empty Clip on that track that covers the full bar, regardless of its ID. Two eligible Clips require disambiguation before composing. If a selected Clip begins 120 ticks before the bar, its first generated note is stored at Clip-local Tick 120.
+
 <a name="audition-four-composed-bars"></a>
 
 ## Audition the generated four bars

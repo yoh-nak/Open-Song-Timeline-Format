@@ -332,6 +332,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 Escucha los compases 2–5 con el mismo renderizador independiente que se muestra abajo. A 48 kHz y 112 BPM, la selección produce 308 571 tramas estéreo. [Core con introducción](../examples/sdk/composition-with-intro.ostf)
 
+El ejemplo usa las pistas con ID `lead`, `bass` y `drums`. Si un Clip de plantilla como `lead-1` cubre el compás solicitado, se usa ese Clip. En los demás casos, se selecciona el único Clip habilitado y vacío de esa pista que cubra el compás completo, con su propio ID. Si hay dos Clips elegibles, hay que elegir el destino antes de componer. Si el Clip elegido comienza 120 ticks antes del compás, la primera nota se guarda en el Tick 120 local al Clip.
+
 <a name="audition-four-composed-bars"></a>
 
 ## Escuchar los cuatro compases generados

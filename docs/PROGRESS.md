@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プロジェクトのクリップIDを使って4小節を生成する
+
+developの `8714ded1` から、作曲例でテンプレートと異なるクリップIDを使えるようにした。既定IDのクリップが指定小節を覆う場合はその経路を保ち、それ以外は小節全体を覆う有効で空のクリップが1つのときに選ぶ。Windowsの配布SDK試験で、イントロに既定IDがあっても次の小節には別のクリップを選び、120 tick先行するクリップの最初の音をクリップ内Tick 120に保存した。4小節目に候補が2つある場合は出力せず、入力ファイルを保持した。JavaScriptとPythonの生成結果は完全に一致した。4言語の手順とAPIの実例リンクを更新した。正式リリースは保留。 [クリップと生成範囲](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
+
 ## イントロを残して2小節目から4小節を生成する
 
 developの `900e0e10` から、JavaScriptとPythonの作曲例に `--start-tick` を追加した。3/4・480 PPQのイントロ付きCoreでは、Source Tick 1440からC–F–G–Cを生成し、イントロのGとリードノートを保持した。WindowsにインストールしたmacOS配布の両SDKで生成結果が完全に一致し、既存コードに重なる範囲と小節途中の指定を拒否した。入力と出力は両Validatorで診断0件。選んだ4小節をPortable DSPで独立に試聴し、257・4096フレームの処理単位でステレオ308,571フレームのWAVが一致した。サンプル、4言語の手順、配布SDKでの試験を更新した。次はGitHub Actionsで配布試験を確認する。正式リリースは保留。 [イントロ後の生成と試聴](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)

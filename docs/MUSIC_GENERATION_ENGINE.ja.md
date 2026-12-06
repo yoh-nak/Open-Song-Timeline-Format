@@ -365,6 +365,8 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 第2〜5小節を切り出し、下記と同じ単体レンダラーで試聴できます。48 kHz・112 BPMではステレオ308,571フレームになります。 [イントロ付きCore](../examples/sdk/composition-with-intro.ostf)
 
+この作曲例はトラックIDに `lead`、`bass`、`drums` を使います。`lead-1` などのテンプレートのクリップが指定小節全体を覆う場合は、そのクリップを選びます。それ以外は、対象トラック上で小節全体を覆う、有効で空のクリップが1つのときに、そのIDを使います。候補が2つ以上ある場合は生成前に対象を絞ってください。選んだクリップが小節の120 tick前から始まる場合、最初の生成ノートはクリップ内のTick 120に保存されます。
+
 <a name="audition-four-composed-bars"></a>
 
 ## 作曲した4小節を試聴する
