@@ -1,4 +1,28 @@
 {
+  "The C ABI file effects report the same WAV metadata names. In Python 3.12 and later, input.extensibleValidBitsByContainerBits lists 16 in 16, 24 in 24 and 24 in 32. On older Python versions, the descriptors advertise classic PCM16 and packed PCM24. The output.waveFormatTag is 1 and output.encodingByInputEncoding identifies the resulting encoding. The C ABI examples process the stored channel order. The standalone C++ WAV tools publish their own channel-mask restrictions.": {
+    "en": "The C ABI file effects report the same WAV metadata names. In Python 3.12 and later, input.extensibleValidBitsByContainerBits lists 16 in 16, 24 in 24 and 24 in 32. On older Python versions, the descriptors advertise classic PCM16 and packed PCM24. The output.waveFormatTag is 1 and output.encodingByInputEncoding identifies the resulting encoding. The C ABI examples process the stored channel order. The standalone C++ WAV tools publish their own channel-mask restrictions.",
+    "ja": "C ABIを使う音声ファイル用エフェクトも同じWAVメタデータ名を使います。Python 3.12以降では、input.extensibleValidBitsByContainerBitsに格納幅16・24・32ビットに対する有効16・24・24ビットを公開します。それ以前のPythonでは従来形式のPCM16と3バイト格納のPCM24を公開します。出力のoutput.waveFormatTagは1で、output.encodingByInputEncodingで出力のエンコードが分かります。C ABIのサンプルは保存されているチャンネルの順で処理します。独立C++ツールは独自のチャンネルマスク条件を公開します。",
+    "es": "Los efectos de archivo de la ABI de C usan los mismos nombres de metadatos WAV. Con Python 3.12 o posterior, input.extensibleValidBitsByContainerBits indica 16 bits en 16, 24 en 24 y 24 en 32. Con versiones anteriores de Python, los descriptores anuncian PCM16 clásico y PCM24 empaquetado. output.waveFormatTag vale 1 y output.encodingByInputEncoding identifica la codificación de salida. Los ejemplos de la ABI de C procesan los canales en el orden guardado. Las herramientas C++ independientes publican sus propias restricciones de máscara.",
+    "zh": "C ABI 文件效果使用相同的 WAV 元数据字段名。在 Python 3.12 及以后版本中，input.extensibleValidBitsByContainerBits 公布 16 位容器中的 16 位、24 位容器中的 24 位以及 32 位容器中的 24 位。较早 Python 版本公布经典 PCM16 与紧凑 PCM24。output.waveFormatTag 为 1，output.encodingByInputEncoding 标识输出编码。C ABI 示例按文件中的声道顺序处理，独立 C++ 工具公布各自的声道掩码限制。"
+  },
+  "C ABI WAV file effects expose output format tags and encoding maps in CLI and MCP, and publish extensible valid-bit counts on Python 3.12 or later.": {
+    "en": "C ABI WAV file effects expose output format tags and encoding maps in CLI and MCP, and publish extensible valid-bit counts on Python 3.12 or later.",
+    "ja": "C ABIを使うWAVファイル用エフェクトはCLIとMCPで出力の形式タグとエンコードの対応を公開し、Python 3.12以降では拡張形式の有効ビット数を示します。",
+    "es": "Los efectos WAV de la ABI de C publican etiquetas de salida y mapas de codificación en CLI y MCP, y los bits válidos extensibles con Python 3.12 o posterior.",
+    "zh": "C ABI WAV 文件效果通过 CLI 和 MCP 公布输出格式标签及编码映射，并在 Python 3.12 及以后版本公布扩展格式的有效位数。"
+  },
+  "C ABIを使う音声処理のWAV形式を事前に確認する": {
+    "en": "Discover WAV profiles for the C ABI file effects",
+    "ja": "C ABIを使う音声処理のWAV形式を事前に確認する",
+    "es": "Consultar los formatos WAV de los efectos de la ABI de C",
+    "zh": "查询 C ABI 文件效果的 WAV 格式"
+  },
+  "C ABIを使うWAVファイル用エフェクトでも、CLIとMCPで入力のビット幅と出力エンコードを照会できるようにした。WindowsのPython 3.12では、MCPのバンドパスで拡張形式の3種類の格納幅を処理し、結果のWAVヘッダーを公開情報と照合した。": {
+    "en": "The C ABI WAV file effects expose the accepted widths and output encoding through CLI and MCP. On Windows with Python 3.12, the MCP band-pass test processed all three extensible widths and matched the advertised output format to the written WAV headers.",
+    "ja": "C ABIを使うWAVファイル用エフェクトでも、CLIとMCPで入力のビット幅と出力エンコードを照会できるようにした。WindowsのPython 3.12では、MCPのバンドパスで拡張形式の3種類の格納幅を処理し、結果のWAVヘッダーを公開情報と照合した。",
+    "es": "Los efectos WAV de la ABI de C publican los anchos admitidos y la codificación de salida en CLI y MCP. En Windows con Python 3.12, la prueba de filtro pasabanda por MCP procesó los tres anchos extensibles y comparó el formato anunciado con los encabezados WAV escritos.",
+    "zh": "C ABI WAV 文件效果可通过 CLI 和 MCP 查询支持的位宽和输出编码。在 Windows 的 Python 3.12 上，MCP 带通测试处理了三种扩展容器位宽，并将公布的输出格式同生成的 WAV 文件头进行了核对。"
+  },
   "To check two WAV inputs before writing, use inputCompatibility from the CLI or local JSON descriptor, or from the MCP audio metadata. Inspect both complete files and compare the fields named in equal, using defaults for fields omitted by inspection. Stereo join requires equal sampleRateHz, sampleBits and frames. Concatenation requires equal sampleRateHz, sampleBits and channels. The default sampleBits is 16. Packed PCM24 and 24 valid bits in a 32-bit container both compare as 24.": {
     "en": "To check two WAV inputs before writing, use inputCompatibility from the CLI or local JSON descriptor, or from the MCP audio metadata. Inspect both complete files and compare the fields named in equal, using defaults for fields omitted by inspection. Stereo join requires equal sampleRateHz, sampleBits and frames. Concatenation requires equal sampleRateHz, sampleBits and channels. The default sampleBits is 16. Packed PCM24 and 24 valid bits in a 32-bit container both compare as 24.",
     "ja": "2つのWAVを組み合わせる前に、CLI、ローカルJSONまたはMCPの音声メタデータにあるinputCompatibilityを確認します。両方を範囲指定なしで検査し、equalにある項目を比べます。検査結果に項目がなければdefaultsを使います。ステレオ結合ではsampleRateHz、sampleBits、framesが一致する必要があります。連結ではsampleRateHz、sampleBits、channelsが一致する必要があります。sampleBitsの既定値は16です。3バイト格納のPCM24と32ビット格納の有効24ビットは、どちらも24として比較します。",

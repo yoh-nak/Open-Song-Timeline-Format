@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2283
+[All entries](PROGRESS.md) · 2201–2284
+
+<a id="c-abiを使う音声処理のwav形式を事前に確認する"></a>
+## Discover WAV profiles for the C ABI file effects
+
+The C ABI WAV file effects expose the accepted widths and output encoding through CLI and MCP. On Windows with Python 3.12, the MCP band-pass test processed all three extensible widths and matched the advertised output format to the written WAV headers.
 
 <a id="wavを組み合わせる前に2つの入力の互換性を確認する"></a>
 ## Check WAV input compatibility before combining files

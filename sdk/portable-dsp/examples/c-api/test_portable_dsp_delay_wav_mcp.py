@@ -15,6 +15,21 @@ import wave
 from jsonschema import Draft202012Validator
 
 
+def check_wav_effect_profiles(tools):
+    packed = {"container": "riff-wave", "encoding": "pcm-s16le",
+              "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
+    inputs = packed.copy()
+    output_by_input = {"pcm-s16le": "pcm-s16le", "pcm-s24le": "pcm-s24le"}
+    if sys.version_info >= (3, 12):
+        inputs["inputOnlyEncodings"] = ["pcm-s24-in-s32le"]
+        inputs["extensibleValidBitsByContainerBits"] = {"16": [16], "24": [24], "32": [24]}
+        output_by_input["pcm-s24-in-s32le"] = "pcm-s24le"
+    outputs = packed | {"waveFormatTag": 1, "encodingByInputEncoding": output_by_input}
+    for tool in tools.values():
+        if "source" in tool["inputSchema"]["required"]:
+            assert tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"] == {"input": inputs, "output": outputs}
+
+
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
                 without_high_pass, without_note_gain, without_note_frequency, without_peaking_eq, without_notch,
@@ -87,6 +102,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         )
         expected_tools.update(name for name, _, missing, _ in saturation_tools if not missing)
         assert tools.keys() == expected_tools
+        check_wav_effect_profiles(tools)
         tool = tools["portable_dsp_wav_delay"]
         assert tool["inputSchema"]["properties"]["blockFrames"]["default"] == 4096
         params = {"source": source.name, "destination": "出力.wav", "delayFrames": 2,
@@ -623,14 +639,15 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
 
 
 async def check_pcm24_in_32_filter(call, tool, library, directory, samples, packed_output):
-    def make_wave(values, *, valid_bits=24, encoding=0xFFFE):
+    def make_wave(values, *, width=4, valid_bits=24, encoding=0xFFFE):
         subformat = bytes.fromhex("0100000000001000800000aa00389b71")
-        fmt = struct.pack("<HHIIHH", encoding, 1, 48000, 192000, 4, 32)
+        fmt = struct.pack("<HHIIHH", encoding, 1, 48000, 48000 * width, width, 8 * width)
         if encoding == 0xFFFE:
             fmt += struct.pack("<HHI", 22, valid_bits, 4) + subformat
-        samples_data = struct.pack(f"<{len(values)}i", *values)
+        samples_data = b"".join(value.to_bytes(width, "little", signed=True) for value in values)
         chunks = (b"JUNK\x01\x00\x00\x00Z\x00" + b"fmt " + struct.pack("<I", len(fmt)) + fmt
-                  + b"data" + struct.pack("<I", len(samples_data)) + samples_data)
+                  + b"data" + struct.pack("<I", len(samples_data)) + samples_data
+                  + b"\x00" * (len(samples_data) % 2))
         return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
 
     values = [sample << 8 for sample in samples]
@@ -640,9 +657,6 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
     direct = directory / "direct-24-in-32.wav"
     assert "24-in-32 PCM" in tool["description"]
     formats = tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"]
-    packed = {"container": "riff-wave", "encoding": "pcm-s16le",
-              "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
-    assert formats == {"input": packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}, "output": packed}
     arguments = {"source": source.name, "destination": output.name,
                  "centerHz": 1200, "qualityFactor": 5, "blockFrames": 257}
     reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
@@ -653,8 +667,31 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
                                "--center-hz", "1200", "--quality-factor", "5", "--block-frames", "1024")
     assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24 and receipt["sourceContainerBits"] == 32
     assert output.read_bytes() == direct.read_bytes() == packed_output
+    tag, = struct.unpack_from("<H", packed_output, 20)
+    assert tag == formats["output"]["waveFormatTag"]
+    assert formats["output"]["encodingByInputEncoding"]["pcm-s24-in-s32le"] == "pcm-s24le"
 
     files = {source.name, output.name, direct.name}
+    for width, bits, input_samples in ((2, 16, (32767, 0, -32768)), (3, 24, samples)):
+        assert formats["input"]["extensibleValidBitsByContainerBits"][str(8 * width)] == [bits]
+        ext_source = directory / f"extensible-{bits}.wav"
+        ext_output = directory / f"filtered-extensible-{bits}.wav"
+        original = make_wave(input_samples, width=width, valid_bits=bits)
+        ext_source.write_bytes(original)
+        reply = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
+            "source": ext_source.name, "destination": ext_output.name,
+        }})
+        assert not reply.get("isError"), reply
+        result = reply["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(result)
+        assert result["audioResult"].get("sampleBits", 16) == bits
+        rendered = ext_output.read_bytes()
+        assert struct.unpack_from("<H", rendered, 20)[0] == formats["output"]["waveFormatTag"]
+        assert struct.unpack_from("<H", rendered, 34)[0] == bits
+        if bits == 24:
+            assert rendered == packed_output
+        assert ext_source.read_bytes() == original
+        files.update((ext_source.name, ext_output.name))
     delayed = directory / "delayed-24-in-32.wav"
     delay_request = {"source": source.name, "destination": delayed.name, "delayFrames": 1, "includeTail": True}
     reply = await call("tools/call", {"name": "portable_dsp_wav_delay", "arguments": delay_request})

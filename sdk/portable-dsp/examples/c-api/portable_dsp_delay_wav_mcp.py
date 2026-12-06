@@ -132,10 +132,9 @@ def describe_tool(descriptor):
         formats = {"output": descriptor["outputAudio"]}
         if "audio" in descriptor:
             audio = descriptor["audio"]
-            input_audio = {key: audio[key] for key in descriptor["outputAudio"]}
-            if "inputOnlyEncodings" in audio:
-                input_audio["inputOnlyEncodings"] = audio["inputOnlyEncodings"]
-            formats["input"] = input_audio
+            input_keys = ("container", "encoding", "encodings", "channels", "inputOnlyEncodings",
+                          "extensibleValidBitsByContainerBits")
+            formats["input"] = {key: audio[key] for key in input_keys if key in audio}
         metadata = {"io.github.yoh-nak/portable-dsp-audio": formats}
     return types.Tool(
         name=descriptor["name"],

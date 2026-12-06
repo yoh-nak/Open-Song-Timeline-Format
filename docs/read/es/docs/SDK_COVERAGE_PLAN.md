@@ -66,6 +66,8 @@ Para PCM entero extensible, el CLI WAV independiente y MCP también publican los
 
 Los descriptores de escritura WAV publican la etiqueta de formato, el mapa de codificaciones de entrada a salida y las cantidades de canales posibles en el CLI, la herramienta JSON local y MCP.
 
+Los efectos WAV de la ABI de C publican etiquetas de salida y mapas de codificación en CLI y MCP, y los bits válidos extensibles con Python 3.12 o posterior.
+
 La unión estéreo y la concatenación publican los requisitos de igualdad entre entradas en el CLI, la herramienta JSON local y MCP.
 
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

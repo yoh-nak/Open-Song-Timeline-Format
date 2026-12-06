@@ -60,12 +60,15 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
     audio = {"container": "riff-wave", "encoding": "pcm-s16le",
              "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
     descriptor["audio"].update(audio | {"sampleFormats": ["pcm16", "pcm24"]})
-    descriptor["outputAudio"] = audio
+    output_by_input = {"pcm-s16le": "pcm-s16le", "pcm-s24le": "pcm-s24le"}
+    descriptor["outputAudio"] = audio | {"waveFormatTag": 1, "encodingByInputEncoding": output_by_input}
     formats = "PCM16 or packed PCM24"
     descriptor["outputSchema"]["properties"]["sampleBits"] = {"const": 24}
     if extensible:
         descriptor["audio"]["sampleFormats"].append("pcm24-in-32")
         descriptor["audio"]["inputOnlyEncodings"] = ["pcm-s24-in-s32le"]
+        descriptor["audio"]["extensibleValidBitsByContainerBits"] = {"16": [16], "24": [24], "32": [24]}
+        output_by_input["pcm-s24-in-s32le"] = "pcm-s24le"
         descriptor["outputSchema"]["properties"]["sourceContainerBits"] = {"const": 32}
         formats = "PCM16, packed PCM24 or 24-in-32 PCM"
     descriptor["inputSchema"]["properties"]["source"]["description"] = f"Input {formats} WAV path."

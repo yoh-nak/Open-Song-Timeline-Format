@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2283
+[Todos los registros](PROGRESS.md) · 2201–2284
+
+<a id="c-abiを使う音声処理のwav形式を事前に確認する"></a>
+## Consultar los formatos WAV de los efectos de la ABI de C
+
+Los efectos WAV de la ABI de C publican los anchos admitidos y la codificación de salida en CLI y MCP. En Windows con Python 3.12, la prueba de filtro pasabanda por MCP procesó los tres anchos extensibles y comparó el formato anunciado con los encabezados WAV escritos.
 
 <a id="wavを組み合わせる前に2つの入力の互換性を確認する"></a>
 ## Comprobar la compatibilidad de entrada antes de combinar WAV

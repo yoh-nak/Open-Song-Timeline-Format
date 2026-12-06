@@ -128,6 +128,16 @@ class LowPassWavTests(unittest.TestCase):
         self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "one-pole-low-pass"})
         self.assertEqual(descriptor["inputSchema"]["properties"]["cutoffHz"]["exclusiveMinimum"], 0)
         self.assertEqual(descriptor["outputSchema"]["properties"]["tailFrames"]["const"], 0)
+        output_by_input = {"pcm-s16le": "pcm-s16le", "pcm-s24le": "pcm-s24le"}
+        if sys.version_info >= (3, 12):
+            self.assertEqual(descriptor["audio"]["extensibleValidBitsByContainerBits"], {
+                "16": [16], "24": [24], "32": [24],
+            })
+            output_by_input["pcm-s24-in-s32le"] = "pcm-s24le"
+        else:
+            self.assertNotIn("extensibleValidBitsByContainerBits", descriptor["audio"])
+        self.assertEqual(descriptor["outputAudio"]["encodingByInputEncoding"], output_by_input)
+        self.assertEqual(descriptor["outputAudio"]["waveFormatTag"], 1)
 
 
 if __name__ == "__main__":

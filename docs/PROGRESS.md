@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## C ABIを使う音声処理のWAV形式を事前に確認する
+
+C ABIを使うWAVファイル用エフェクトでも、CLIとMCPで入力のビット幅と出力エンコードを照会できるようにした。WindowsのPython 3.12では、MCPのバンドパスで拡張形式の3種類の格納幅を処理し、結果のWAVヘッダーを公開情報と照合した。
+
 ## WAVを組み合わせる前に2つの入力の互換性を確認する
 
 独立WAVツールで、ステレオ結合と連結のそれぞれに必要な入力の一致条件を公開した。WindowsのMCP試験では両方の入力を検査し、フレーム数が異なる場合に、ステレオ結合は拒否し、連結は受け付けることを照合した。

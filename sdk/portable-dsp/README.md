@@ -229,6 +229,8 @@ The filter CLI's `--describe` lists its WAV input formats in `audio` and its out
 
 The filter descriptor advertises extensible PCM on Python 3.12 and later. [MCP extension metadata](https://modelcontextprotocol.io/specification/2025-11-25/basic/index#_meta)
 
+The C ABI file effects report the same WAV metadata names. In Python 3.12 and later, input.extensibleValidBitsByContainerBits lists 16 in 16, 24 in 24 and 24 in 32. On older Python versions, the descriptors advertise classic PCM16 and packed PCM24. The output.waveFormatTag is 1 and output.encodingByInputEncoding identifies the resulting encoding. The C ABI examples process the stored channel order. The standalone C++ WAV tools publish their own channel-mask restrictions.
+
 ### Remove a narrow tone with a notch filter
 
 Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
