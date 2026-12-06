@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2304
+[All entries](PROGRESS.md) · 2301–2305
+
+<a id="先読みリミッターの末尾をチャンネル別バッファで受け取る"></a>
+## Drain the lookahead limiter into separate channel buffers
+
+The C and C++ Portable DSP APIs can drain the lookahead limiter into separate channels. The external C example switches layouts during lookahead and retrieves the two pending frames, one interleaved and one planar.
 
 <a id="pythonのコンプレッサーを左右別のバッファで使う"></a>
 ## Use the Python compressor with separate stereo buffers

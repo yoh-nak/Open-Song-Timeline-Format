@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "先読みリミッターの末尾をチャンネル別バッファで受け取る": {
+    "en": "Drain the lookahead limiter into separate channel buffers",
+    "ja": "先読みリミッターの末尾をチャンネル別バッファで受け取る",
+    "es": "Extraer la cola del limitador anticipado en búferes por canal",
+    "zh": "将前瞻限幅器尾音输出到独立声道缓冲区"
+  },
+  "CとC++のPortable DSPで、先読みリミッターの末尾をチャンネル別に読み出せるようにした。外部Cサンプルで、先読み中に入出力形式を切り替え、末尾の2フレームをインターリーブとチャンネル別で1フレームずつ受け取れることを確認した。": {
+    "en": "The C and C++ Portable DSP APIs can drain the lookahead limiter into separate channels. The external C example switches layouts during lookahead and retrieves the two pending frames, one interleaved and one planar.",
+    "ja": "CとC++のPortable DSPで、先読みリミッターの末尾をチャンネル別に読み出せるようにした。外部Cサンプルで、先読み中に入出力形式を切り替え、末尾の2フレームをインターリーブとチャンネル別で1フレームずつ受け取れることを確認した。",
+    "es": "Las API C y C++ de Portable DSP extraen la cola del limitador anticipado en canales separados. El ejemplo externo en C alterna disposiciones durante la anticipación y recupera dos fotogramas pendientes, uno entrelazado y otro por canal.",
+    "zh": "Portable DSP 的 C 与 C++ API 可将前瞻限幅器的尾音读入独立声道。外部 C 示例在前瞻处理中切换布局，分别以交错和分声道方式读取两帧待输出音频。"
+  },
+  "Portable DSP can process the C sample-peak limiter with separate Float32 channels and drain its lookahead tail into channel planes in both C and C++. The interleaved and planar layouts share pending output, latency and the reset requirement after a drain writes frames.": {
+    "en": "Portable DSP can process the C sample-peak limiter with separate Float32 channels and drain its lookahead tail into channel planes in both C and C++. The interleaved and planar layouts share pending output, latency and the reset requirement after a drain writes frames.",
+    "ja": "Portable DSPのCサンプルピークリミッターはチャンネル別Float32入出力に対応し、CとC++の両方で先読みの末尾をチャンネル別に読み出せます。インターリーブとチャンネル別処理は保留出力と遅延を共有します。末尾を取り出した後に新しい入力を処理するには、どちらの形式でもリセットが必要です。",
+    "es": "El limitador C de Portable DSP procesa canales Float32 separados, y las API C y C++ extraen la cola anticipada en planos. Ambas disposiciones comparten la salida pendiente y la latencia, y requieren reiniciar el limitador tras extraer fotogramas.",
+    "zh": "Portable DSP 的 C 样本峰值限幅器可以处理分离的 Float32 声道，C 和 C++ 均可将前瞻尾音读入分声道缓冲区。交错与分声道布局共享待输出数据与延迟，读出尾音后均需重置才能继续输入。"
+  },
   "Pythonのコンプレッサーを左右別のバッファで使う": {
     "en": "Use the Python compressor with separate stereo buffers",
     "ja": "Pythonのコンプレッサーを左右別のバッファで使う",

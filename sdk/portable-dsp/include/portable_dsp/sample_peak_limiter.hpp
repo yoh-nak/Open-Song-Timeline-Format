@@ -40,6 +40,10 @@ public:
     // Read pending frames into interleaved output, then reset before supplying
     // another stream. A rejected call preserves output, written and state.
     bool drain(float* interleaved, std::size_t capacity_frames, std::size_t& written) noexcept;
+    // The same pending frames can be read into disjoint channel planes.
+    // Every plane has room for capacity_frames, and channels matches prepare.
+    bool drain_planar(float* const* outputs, std::size_t capacity_frames, std::size_t channels,
+                      std::size_t& written) noexcept;
 
 private:
     struct Peak {
@@ -51,6 +55,8 @@ private:
     void swap(SamplePeakLimiter& other) noexcept;
     template <typename Block>
     bool process_block(Block block, std::size_t frames) noexcept;
+    template <typename Block>
+    void drain_block(Block block, std::size_t capacity_frames, std::size_t& written) noexcept;
     template <typename Block>
     void write_block(Block block, std::size_t frames) noexcept;
     double window_peak(double peak) noexcept;

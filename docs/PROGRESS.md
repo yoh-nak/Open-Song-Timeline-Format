@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 先読みリミッターの末尾をチャンネル別バッファで受け取る
+
+CとC++のPortable DSPで、先読みリミッターの末尾をチャンネル別に読み出せるようにした。外部Cサンプルで、先読み中に入出力形式を切り替え、末尾の2フレームをインターリーブとチャンネル別で1フレームずつ受け取れることを確認した。
+
 ## Pythonのコンプレッサーを左右別のバッファで使う
 
 独立Pythonサンプルの `Compressor` に `supports_planar` と `process_planar` を追加した。左右別の処理とインターリーブ処理で同じエンベロープを使い、不正なバッファと非有限値を異なる例外で報告する。左右別の処理に対応する前のライブラリでも、従来のインターリーブ処理を確認した。

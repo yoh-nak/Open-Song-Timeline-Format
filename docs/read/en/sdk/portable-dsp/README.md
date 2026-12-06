@@ -470,6 +470,22 @@ The example prints 0.5 and −1. Pass the frame count and the exact number of in
 
 Create the limiter with `portable_dsp_c_sample_peak_limiter_create_lookahead` and a byte budget. Read the startup latency with `portable_dsp_c_sample_peak_limiter_latency_frames`. After the final input, call `portable_dsp_c_sample_peak_limiter_drain` with a positive frame capacity and exactly `capacity_frames * channels` samples until `written` is zero. Only the written frames change. To process another stream after draining starts, reset the handle. Dynamic callers can check the three added symbols. ABI version 1 is unchanged. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+##### Drain a C lookahead limiter into separate channels
+
+Use `portable_dsp_c_sample_peak_limiter_process_planar` for separate Float32 inputs and outputs. After the final input, call `portable_dsp_c_sample_peak_limiter_drain_planar`. Allocate room for `capacity_frames` samples in every output plane and keep the planes disjoint. You can drain part of the pending audio as interleaved samples and continue in separate channels.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t read_stereo_tail(portable_dsp_c_sample_peak_limiter* limiter,
+                         float* left, float* right, size_t capacity, size_t* written) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sample_peak_limiter_drain_planar(limiter, outputs, capacity, 2, written);
+}
+```
+
+Only the first `written` samples of each plane change. Drain with positive capacity until `written` is zero. Reset the handle before supplying more input after a nonempty drain. Query `sample-peak-limiter-planar` for separated channels and `sample-peak-limiter-lookahead-planar` for the separated tail. The C++ tail method is `SamplePeakLimiter::drain_planar`. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sine-voice"></a>
 
 #### Render an instrument voice from C
@@ -3727,6 +3743,8 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_fir_reset` | Clear the FIR filter history. |
 | `portable_dsp_c_compressor_process_planar` | Compress separate Float32 channels with one shared detector. |
 | `portable_dsp_c_compressor_reset` | Reset the compressor envelope. |
+| `portable_dsp_c_sample_peak_limiter_process_planar` | Process separate Float32 channels with one linked limiter. |
+| `portable_dsp_c_sample_peak_limiter_drain_planar` | Read pending lookahead output into separate channel buffers. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reset the sample-peak limiter envelope. |
 | `portable_dsp_c_sine_voice_pool_render` | Render a block into the output buffer. If no voice is available for an event, the call preserves the output and voice state. |
 | `portable_dsp_c_sine_voice_render_planar` | Render a single voice into separate Float32 channels. |

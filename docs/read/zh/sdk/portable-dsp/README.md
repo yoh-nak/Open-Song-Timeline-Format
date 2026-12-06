@@ -486,6 +486,24 @@ int main(void) {
 
 调用 `portable_dsp_c_sample_peak_limiter_create_lookahead` 创建限制器并指定字节预算。用 `portable_dsp_c_sample_peak_limiter_latency_frames` 查询起始延迟。最后一个输入块结束后，以正帧容量和恰好 `capacity_frames * channels` 个样本调用 `portable_dsp_c_sample_peak_limiter_drain`，直到 `written` 为零。只有实际写入的帧会改变。开始排出后，处理新音频流前须重置句柄。动态加载方可检查新增的三个符号。ABI 仍为版本 1。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="drain-a-c-lookahead-limiter-into-separate-channels"></a>
+
+##### 从 C 将前瞻限幅器尾音读入独立声道
+
+独立的 Float32 声道输入与输出使用 `portable_dsp_c_sample_peak_limiter_process_planar`。最后一块输入之后调用 `portable_dsp_c_sample_peak_limiter_drain_planar`。各输出缓冲区须容纳 `capacity_frames` 个采样，且彼此不重叠。可先用交错布局读取一部分尾音，再用分声道布局读取余下部分。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t read_stereo_tail(portable_dsp_c_sample_peak_limiter* limiter,
+                         float* left, float* right, size_t capacity, size_t* written) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sample_peak_limiter_drain_planar(limiter, outputs, capacity, 2, written);
+}
+```
+
+每个输出缓冲区只修改开头的 `written` 个采样。使用正数容量持续调用，直到 `written` 为零。读取了至少一帧尾音后，需要重置句柄才能再次提供输入。通过 `sample-peak-limiter-planar` 查询分声道处理能力，通过 `sample-peak-limiter-lookahead-planar` 查询分声道尾音读取能力。C++ 使用 `SamplePeakLimiter::drain_planar` 读取尾音。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sine-voice"></a>
 
 <a id="render-an-instrument-voice-from-c"></a>
@@ -3869,6 +3887,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_fir_reset` | 清除 FIR 滤波器历史。 |
 | `portable_dsp_c_compressor_process_planar` | 使用共享检测器压缩分离的 Float32 声道。 |
 | `portable_dsp_c_compressor_reset` | 重置压缩器包络。 |
+| `portable_dsp_c_sample_peak_limiter_process_planar` | 使用联动限幅器处理分离的 Float32 声道。 |
+| `portable_dsp_c_sample_peak_limiter_drain_planar` | 将前瞻保留的输出读入独立声道缓冲区。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | 重置样本峰值限制器包络。 |
 | `portable_dsp_c_sine_voice_pool_render` | 将一个音频块渲染到输出缓冲区。如果事件没有可用声部，调用会保留输出和声部状态。 |
 | `portable_dsp_c_sine_voice_render_planar` | 将单声部渲染到分离的 Float32 声道。 |

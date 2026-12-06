@@ -44,7 +44,9 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
    tanh-saturation, delay, delay-planar, low-pass, biquad, fir, compressor,
    compressor-planar,
-   sample-peak-limiter, sample-peak-limiter-lookahead (includes drain),
+   sample-peak-limiter, sample-peak-limiter-planar,
+   sample-peak-limiter-lookahead (includes drain),
+   sample-peak-limiter-lookahead-planar (includes planar drain),
    sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
    biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass.
@@ -289,6 +291,14 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
    A null buffer is allowed for an empty block. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
     portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t frames, size_t sample_count);
+
+/* Additive ABI 1. The planar buffer rules match the compressor. Both
+   layouts share the same limiter state and latency. Invalid routing or input
+   after a successful drain returns INVALID_ARGUMENT. Non-finite input
+   returns NUMERIC_ERROR. Rejected calls leave output and state unchanged. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process_planar(
+    portable_dsp_c_sample_peak_limiter* limiter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(
     portable_dsp_c_sample_peak_limiter* limiter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_destroy(
@@ -313,6 +323,15 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limite
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain(
     portable_dsp_c_sample_peak_limiter* limiter, float* interleaved, size_t capacity_frames,
     size_t sample_count, size_t* written);
+
+/* Additive ABI 1. Retrieve the same pending output into nonoverlapping
+   Float32 planes with room for capacity_frames per prepared channel. Keep
+   the pointer table and written counter separate from the planes. Zero
+   capacity permits a NULL array. The interleaved drain lifecycle applies
+   to both layouts. On failure, written, output and state are unchanged. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain_planar(
+    portable_dsp_c_sample_peak_limiter* limiter, float* const* outputs, size_t capacity_frames,
+    size_t channel_count, size_t* written);
 
 typedef struct portable_dsp_c_sine_voice portable_dsp_c_sine_voice;
 #define PORTABLE_DSP_C_SINE_NOTE_ON UINT32_C(0)

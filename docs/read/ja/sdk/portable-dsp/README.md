@@ -486,6 +486,24 @@ int main(void) {
 
 `portable_dsp_c_sample_peak_limiter_create_lookahead` に履歴メモリの上限を渡して作成し、`portable_dsp_c_sample_peak_limiter_latency_frames` で冒頭の遅延を取得します。最後の入力の後は `portable_dsp_c_sample_peak_limiter_drain` に正のフレーム容量と `capacity_frames * channels` 個分のバッファを渡し、`written` が0になるまで残りの音を取り出します。書き込んだ範囲だけが変わります。排出を始めた後で次のストリームを処理するには、ハンドルをリセットします。動的に読み込むアプリは追加された3つのシンボルで先読み対応を確認できます。ABIはバージョン1です。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="drain-a-c-lookahead-limiter-into-separate-channels"></a>
+
+##### Cの先読みリミッターから末尾を左右別に取り出す
+
+左右別のFloat32入出力には `portable_dsp_c_sample_peak_limiter_process_planar` を使います。入力が終わったら `portable_dsp_c_sample_peak_limiter_drain_planar` で末尾を取り出します。出力バッファごとに `capacity_frames` サンプル分を確保し、バッファ同士を重ねません。同じハンドルで末尾の一部をインターリーブで取り出し、残りを左右別に受け取れます。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t read_stereo_tail(portable_dsp_c_sample_peak_limiter* limiter,
+                         float* left, float* right, size_t capacity, size_t* written) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sample_peak_limiter_drain_planar(limiter, outputs, capacity, 2, written);
+}
+```
+
+各バッファで変わるのは先頭の `written` サンプルだけです。正の容量を渡し、`written` が0になるまで読み出します。1フレームでも取り出した後に新しい入力を渡す場合は先にリセットします。対応はチャンネル別処理の `sample-peak-limiter-planar` と、末尾読み出しの `sample-peak-limiter-lookahead-planar` で確認できます。C++では `SamplePeakLimiter::drain_planar` を使います。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sine-voice"></a>
 
 <a id="render-an-instrument-voice-from-c"></a>
@@ -3869,6 +3887,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_fir_reset` | FIRフィルターの履歴を消去する。 |
 | `portable_dsp_c_compressor_process_planar` | 左右別のFloat32バッファを1つの検出器で圧縮する。 |
 | `portable_dsp_c_compressor_reset` | コンプレッサーのエンベロープを初期化する。 |
+| `portable_dsp_c_sample_peak_limiter_process_planar` | 左右別のFloat32バッファを同じ連動リミッターで処理する。 |
+| `portable_dsp_c_sample_peak_limiter_drain_planar` | 先読みで保留した出力をチャンネル別バッファに取り出す。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | サンプルピークリミッターのエンベロープを初期化する。 |
 | `portable_dsp_c_sine_voice_pool_render` | 指定の出力バッファーに1ブロックをレンダリングする。イベントを処理する空きボイスがない場合、出力とボイス状態は呼び出し前の値を保つ。 |
 | `portable_dsp_c_sine_voice_render_planar` | 単音をチャンネル別のFloat32バッファに出力する。 |

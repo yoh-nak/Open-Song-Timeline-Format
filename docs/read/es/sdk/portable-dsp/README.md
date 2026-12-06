@@ -486,6 +486,24 @@ El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de mue
 
 Crea el limitador con `portable_dsp_c_sample_peak_limiter_create_lookahead` y un presupuesto en bytes. Consulta la latencia inicial con `portable_dsp_c_sample_peak_limiter_latency_frames`. Después del último bloque, llama a `portable_dsp_c_sample_peak_limiter_drain` con una capacidad positiva y exactamente `capacity_frames * channels` muestras hasta que `written` sea cero. Solo cambian los cuadros escritos. Reinicia el objeto antes de procesar otro flujo tras iniciar el vaciado. Los cargadores dinámicos pueden comprobar los tres símbolos nuevos. Se mantiene la versión 1 de la ABI. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="drain-a-c-lookahead-limiter-into-separate-channels"></a>
+
+##### Extraer la cola del limitador anticipado en canales separados desde C
+
+Usa `portable_dsp_c_sample_peak_limiter_process_planar` para entradas y salidas Float32 por canal. Tras la última entrada, llama a `portable_dsp_c_sample_peak_limiter_drain_planar`. Cada salida debe alojar `capacity_frames` muestras y los búferes deben ser disjuntos. Puedes extraer parte de la cola como audio entrelazado y continuar por canales.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t read_stereo_tail(portable_dsp_c_sample_peak_limiter* limiter,
+                         float* left, float* right, size_t capacity, size_t* written) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sample_peak_limiter_drain_planar(limiter, outputs, capacity, 2, written);
+}
+```
+
+Solo cambian las primeras `written` muestras de cada salida. Llama con capacidad positiva hasta que `written` sea cero. Reinicia el identificador antes de enviar más entradas si ya se extrajo algún fotograma. Consulta `sample-peak-limiter-planar` para el procesamiento por canal y `sample-peak-limiter-lookahead-planar` para la cola por canal. En C++, usa `SamplePeakLimiter::drain_planar`. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sine-voice"></a>
 
 <a id="render-an-instrument-voice-from-c"></a>
@@ -3869,6 +3887,8 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_fir_reset` | Borra el historial del filtro FIR. |
 | `portable_dsp_c_compressor_process_planar` | Comprime canales Float32 separados con un detector compartido. |
 | `portable_dsp_c_compressor_reset` | Reinicia la envolvente del compresor. |
+| `portable_dsp_c_sample_peak_limiter_process_planar` | Procesa canales Float32 separados con un limitador vinculado. |
+| `portable_dsp_c_sample_peak_limiter_drain_planar` | Extrae la cola anticipada en búferes de canal separados. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reinicia la envolvente del limitador de picos de muestra. |
 | `portable_dsp_c_sine_voice_pool_render` | Renderiza un bloque en el búfer de salida. Si un evento se queda sin voz, se conservan la salida y el estado de las voces. |
 | `portable_dsp_c_sine_voice_render_planar` | Renderizar una voz en canales Float32 separados. |

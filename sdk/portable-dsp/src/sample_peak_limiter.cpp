@@ -18,13 +18,13 @@ bool valid_settings(ProcessSpec spec, SamplePeakLimiterSettings settings) noexce
         settings.ceiling_db >= -120 && settings.ceiling_db <= 0 && settings.release_frames <= 16777216;
 }
 
+template <typename OutputBlock>
 struct TailBlock {
-    float* output;
-    std::size_t channels;
+    OutputBlock output;
 
     float input(std::size_t, std::size_t) const noexcept { return 0; }
     float& sample(std::size_t frame, std::size_t channel) const noexcept {
-        return output[frame * channels + channel];
+        return output.sample(frame, channel);
     }
 };
 
@@ -137,13 +137,29 @@ bool SamplePeakLimiter::drain(float* interleaved, std::size_t capacity_frames, s
     if (channels_ == 0 || capacity_frames > max_block_frames_ || (interleaved == nullptr && capacity_frames != 0)) {
         return false;
     }
+    drain_block(detail::InterleavedBlock{interleaved, channels_}, capacity_frames, written);
+    return true;
+}
+
+bool SamplePeakLimiter::drain_planar(float* const* outputs, std::size_t capacity_frames,
+                                     std::size_t channels, std::size_t& written) noexcept {
+    const detail::PlanarBlock block{outputs, outputs, channels};
+    if (channels_ == 0 || capacity_frames > max_block_frames_ || channels != channels_ ||
+        !block.valid_routes(capacity_frames)) {
+        return false;
+    }
+    drain_block(block, capacity_frames, written);
+    return true;
+}
+
+template <typename Block>
+void SamplePeakLimiter::drain_block(Block block, std::size_t capacity_frames, std::size_t& written) noexcept {
     written = std::min(tail_remaining_, capacity_frames);
     if (written != 0) {
-        write_block(TailBlock{interleaved, channels_}, written);
+        write_block(TailBlock<Block>{block}, written);
         tail_remaining_ -= written;
         draining_ = true;
     }
-    return true;
 }
 
 template <typename Block>

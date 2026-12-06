@@ -347,6 +347,67 @@ static int check_limiter_lookahead(void) {
     return valid;
 }
 
+static int check_planar_limiter(void) {
+    portable_dsp_c_sample_peak_limiter* limiter = NULL;
+    if (portable_dsp_c_sample_peak_limiter_create_lookahead(48000, 3, 2, 0, 0, 2, 1024, &limiter) !=
+        PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    float left[] = {.5f, .5f};
+    float right[] = {.25f, -.25f};
+    const float* inputs[] = {left, right};
+    float early_left[] = {99, 99};
+    float early_right[] = {99, 99};
+    float* early[] = {early_left, early_right};
+    const float invalid_left[] = {16, INFINITY};
+    const float* invalid[] = {invalid_left, right};
+    float mixed[] = {4, 2};
+    float first_tail[] = {99, 99};
+    float tail_left[] = {99, 98, 97};
+    float tail_right[] = {96, 95, 94};
+    float* tail[] = {tail_left, tail_right};
+    float* overlap[] = {tail_left, tail_left};
+    size_t written = 99;
+    int valid =
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, inputs, early, 2, 1) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, invalid, early, 2, 2) ==
+            PORTABLE_DSP_C_NUMERIC_ERROR &&
+        early_left[0] == 99 && early_left[1] == 99 && early_right[0] == 99 && early_right[1] == 99 &&
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, inputs, early, 2, 2) == PORTABLE_DSP_C_OK &&
+        early_left[0] == 0 && early_left[1] == 0 && early_right[0] == 0 && early_right[1] == 0 &&
+        left[0] == .5f && left[1] == .5f && right[0] == .25f && right[1] == -.25f &&
+        portable_dsp_c_sample_peak_limiter_process(limiter, mixed, 1, 2) == PORTABLE_DSP_C_OK &&
+        mixed[0] == .125f && mixed[1] == .0625f &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, overlap, 3, 2, &written) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        written == 99 && tail_left[0] == 99 && tail_right[0] == 96 &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, NULL, 0, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 0 &&
+        portable_dsp_c_sample_peak_limiter_drain(limiter, first_tail, 1, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 1 && first_tail[0] == .125f && first_tail[1] == -.0625f &&
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, inputs, early, 2, 2) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, tail, 3, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 1 && tail_left[0] == 1 && tail_right[0] == .5f &&
+        tail_left[1] == 98 && tail_left[2] == 97 && tail_right[1] == 95 && tail_right[2] == 94 &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, tail, 3, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 0 && tail_left[0] == 1 && tail_right[0] == .5f &&
+        portable_dsp_c_sample_peak_limiter_reset(limiter) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, inputs, early, 2, 2) == PORTABLE_DSP_C_OK;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+
+    limiter = NULL;
+    valid = valid &&
+        portable_dsp_c_sample_peak_limiter_create(48000, 3, 2, 0, 0, &limiter) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sample_peak_limiter_process_planar(limiter, inputs, early, 2, 2) == PORTABLE_DSP_C_OK &&
+        early_left[0] == .5f && early_left[1] == .5f && early_right[0] == .25f && early_right[1] == -.25f &&
+        portable_dsp_c_sample_peak_limiter_drain_planar(limiter, tail, 3, 2, &written) == PORTABLE_DSP_C_OK &&
+        written == 0;
+    portable_dsp_c_sample_peak_limiter_destroy(limiter);
+    return valid;
+}
+
 static int check_sine_voice(void) {
     portable_dsp_c_sine_voice* voice = NULL;
     if (portable_dsp_c_sine_voice_create(48000, 8, 2, 4, 4, 3, &voice) != PORTABLE_DSP_C_OK) return 0;
@@ -725,7 +786,7 @@ int main(void) {
         fputs("Unexpected sample-peak limiter output, status or gain history.\n", stderr);
         return 1;
     }
-    if (!check_limiter_lookahead()) {
+    if (!check_limiter_lookahead() || !check_planar_limiter()) {
         fputs("Unexpected lookahead limiter latency, tail or lifecycle.\n", stderr);
         return 1;
     }

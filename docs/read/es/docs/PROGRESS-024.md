@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2304
+[Todos los registros](PROGRESS.md) · 2301–2305
+
+<a id="先読みリミッターの末尾をチャンネル別バッファで受け取る"></a>
+## Extraer la cola del limitador anticipado en búferes por canal
+
+Las API C y C++ de Portable DSP extraen la cola del limitador anticipado en canales separados. El ejemplo externo en C alterna disposiciones durante la anticipación y recupera dos fotogramas pendientes, uno entrelazado y otro por canal.
 
 <a id="pythonのコンプレッサーを左右別のバッファで使う"></a>
 ## Usar el compresor de Python con búferes estéreo separados

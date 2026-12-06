@@ -626,6 +626,8 @@ The Portable DSP C ABI compressor accepts separate Float32 channel buffers throu
 
 The standalone Python `Compressor` example borrows separate Float32 channel buffers through `process_planar` and reports their availability through `supports_planar`. Older compressor libraries can still process interleaved audio through `process`.
 
+Portable DSP can process the C sample-peak limiter with separate Float32 channels and drain its lookahead tail into channel planes in both C and C++. The interleaved and planar layouts share pending output, latency and the reset requirement after a drain writes frames.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -94,7 +94,9 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "compressor",
         "compressor-planar",
         "sample-peak-limiter",
+        "sample-peak-limiter-planar",
         "sample-peak-limiter-lookahead",
+        "sample-peak-limiter-lookahead-planar",
         "sine-voice",
         "sine-voice-planar",
         "sine-voice-pool",
@@ -433,6 +435,20 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
     return process_stream(limiter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
 }
 
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process_planar(
+    portable_dsp_c_sample_peak_limiter* limiter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    if (!limiter || (limiter->draining && frames != 0) || frames > limiter->max_block_frames ||
+        channel_count != limiter->channels) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    if (limiter->stream.process_planar(inputs, outputs, frames, channel_count)) {
+        return PORTABLE_DSP_C_OK;
+    }
+    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
+    return block.valid_routes(frames) ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(portable_dsp_c_sample_peak_limiter* limiter) {
     if (limiter == nullptr) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
@@ -469,6 +485,16 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain(
     size_t sample_count, size_t* written) {
     if (written == nullptr || !valid_block(limiter, interleaved, capacity_frames, sample_count) ||
         !limiter->stream.drain(interleaved, capacity_frames, *written)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    limiter->draining = limiter->draining || *written != 0;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_drain_planar(
+    portable_dsp_c_sample_peak_limiter* limiter, float* const* outputs, size_t capacity_frames,
+    size_t channel_count, size_t* written) {
+    if (!limiter || !written || !limiter->stream.drain_planar(outputs, capacity_frames, channel_count, *written)) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     limiter->draining = limiter->draining || *written != 0;
