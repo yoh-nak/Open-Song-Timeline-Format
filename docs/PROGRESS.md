@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsのマルチフォーマット設計を4言語に揃える
+
+developの `e388c426` から、外部アプリの操作、時刻指定のレンダー、Portable DSPとの接続、互換性を保つ移行手順を加え、日本語・英語・スペイン語・簡体字中国語の読者版を生成した。対象資料の未登録翻訳はゼロ。全体構造検査は568ページを対象に実行し、指摘は32件から28件になった。Portable DSPのC ABIを使うMCP 1.30.0の参照例では、固定ゲインと512フレーム単位のランプの両方で、応答キャンセル後にレンダー結果を再取得し、PCM 768,000バイトの一致を確認した。独立DAWでの適合確認とAAXの調査が残る。正式リリースは保留。次は `docs/DEVELOPMENT_PLAN.ja.md` と読者版のコードブロックを照合して `tools/check_reader_editions.py` を再実行する。 [マルチフォーマット設計](read/ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## マルチフォーマット設計を翻訳し承認中に終了した接続を閉じる
 
 developの `0b275a9b` から、OSTF Toolsの共通契約、ホストとアダプターの責務、VST3・CLAP・AU・AAXの対応範囲を4言語で揃えた。この範囲で翻訳の代替表示はなく、Mermaid図を原文どおり保持した。設計資料全体の不足は609件から366件になった。Windowsの参照パイプでは承認中に終了したクライアントへの応答でエラーになるケースを再現し、終了後は返信を閉じるよう修正した。実VST3・CLAPのPython・Node.jsクライアント、確定結果の再照会、Undo、承認中に別の編集が入った場合、独立JavaScript試験ホストが通過した。次は外部操作、時刻指定、Portable DSPの節を揃える。独立DAWとAAXの動作は未確認で、正式リリースは保留。 [マルチフォーマット設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

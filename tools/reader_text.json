@@ -1,4 +1,310 @@
 {
+  "5. Portable DSPとの関係": {
+    "en": "5. Relationship to Portable DSP",
+    "ja": "5. Portable DSPとの関係",
+    "es": "5. Relación con Portable DSP",
+    "zh": "5. 与 Portable DSP 的关系"
+  },
+  "Portable DSPは独立して音声を処理する。ホストは、対応するPortable DSPノードのカタログを独立した対象として公開できる。元のプラグインが利用できない場合は、比較試聴、候補ノード、対応するパラメーターと未移行項目を示し、利用者が選択した場合に別の処理として適用する。元の状態データや参照は保存し、同じ名前や単位で音の同一性を保証しない。元の音を保持する用途では、利用可能なレンダー素材やフリーズ音声も候補になる。 [独立Portable DSP](../sdk/portable-dsp/README.md)": {
+    "en": "Portable DSP processes audio independently. The host can publish supported node catalogs as separate targets. If the original plug-in is unavailable, present audition, candidate nodes, mappings and unmigrated items. Apply the substitute only if selected. Preserve original state and references; shared names and units do not imply identical sound. Available renders and frozen audio can preserve the original sound. [Standalone Portable DSP](../sdk/portable-dsp/README.md)",
+    "ja": "Portable DSPは独立して音声を処理する。ホストは、対応するPortable DSPノードのカタログを独立した対象として公開できる。元のプラグインが利用できない場合は、比較試聴、候補ノード、対応するパラメーターと未移行項目を示し、利用者が選択した場合に別の処理として適用する。元の状態データや参照は保存し、同じ名前や単位で音の同一性を保証しない。元の音を保持する用途では、利用可能なレンダー素材やフリーズ音声も候補になる。 [独立Portable DSP](../sdk/portable-dsp/README.md)",
+    "es": "Portable DSP procesa audio de forma independiente. El host puede exponer sus nodos como destinos. Si falta el plug-in original, muestra audiciones, nodos candidatos, correspondencias y elementos no migrados. Aplica la alternativa solo si se elige. Conserva estado y referencias: nombres y unidades iguales no garantizan el mismo sonido. Los renders y el audio congelado pueden preservar el original. [Portable DSP independiente](../sdk/portable-dsp/README.md)",
+    "zh": "Portable DSP 独立处理音频。宿主可将支持的节点目录作为独立目标公开。原插件不可用时，提供对比试听、候选节点、参数对应与未迁移项，由用户选定后才应用其他处理。保留原始状态及引用，同名同单位不保证同音色。也可使用已有渲染或冻结音频来保留原声。[独立 Portable DSP](../sdk/portable-dsp/README.md)"
+  },
+  "独立したC ABIの固定ゲインをOSTF Toolsの参照ホストにつないだ。Windowsで別プロセスのMCPから実行し、48 kHz・ステレオの48000フレームで、絶対位置1と47997から両チャンネルのゲインが変わることを確認した。元の応答を取り消した後に音声IDを照会し、インターリーブされた768000バイトをSHA-256と照合した。ホスト側アダプターがステップ位置で処理範囲を分け、音声IDを発行する。固定ゲインのC ABIは従来どおり単独で使える。 [MCP再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [固定ゲインのC ABI例](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)": {
+    "en": "The OSTF Tools reference host connects standalone C ABI fixed gain. A Windows MCP process rendered 48000 stereo frames at 48 kHz and verified both channel gains changed at frames 1 and 47997. After cancelling the original reply, it recovered the audio ID and verified 768000 interleaved bytes against SHA-256. The host adapter splits at steps and issues the audio ID. Fixed gain remains available through the standalone C ABI. [MCP replay](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Fixed gain C ABI example](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)",
+    "ja": "独立したC ABIの固定ゲインをOSTF Toolsの参照ホストにつないだ。Windowsで別プロセスのMCPから実行し、48 kHz・ステレオの48000フレームで、絶対位置1と47997から両チャンネルのゲインが変わることを確認した。元の応答を取り消した後に音声IDを照会し、インターリーブされた768000バイトをSHA-256と照合した。ホスト側アダプターがステップ位置で処理範囲を分け、音声IDを発行する。固定ゲインのC ABIは従来どおり単独で使える。 [MCP再現試験](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [固定ゲインのC ABI例](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)",
+    "es": "El host de referencia conecta la ganancia fija de la ABI C independiente. Otro proceso MCP en Windows renderizó 48 000 fotogramas estéreo a 48 kHz y verificó cambios en ambos canales desde 1 y 47 997. Tras cancelar la respuesta original recuperó el ID y cotejó el SHA-256 de 768 000 bytes intercalados. El adaptador separa el proceso en los escalones y emite el ID. La ganancia fija sigue disponible de forma independiente. [Prueba MCP](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Ganancia fija C ABI](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)",
+    "zh": "OSTF Tools 参考宿主接入独立 C ABI 固定增益。Windows 的独立 MCP 进程渲染 48 kHz 立体声 48000 帧，确认两个声道在绝对帧 1 和 47997 改变增益。取消原响应后查询音频 ID，按 SHA-256 核对交错的 768000 字节。宿主适配器按阶跃位置分段并签发 ID。固定增益 C ABI 可继续独立使用。[MCP 重放](../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [固定增益 C ABI 示例](../sdk/portable-dsp/examples/c-api/portable_dsp_gain.py)"
+  },
+  "線形ランプは、独立したC++例の `GainTimeline` と `GainSmoother` で処理できる。OSTF Toolsの開始フレームは元のゲインを使うため、参照ホストは最初の変化を1フレーム後に渡す。たとえばOSTFのフレーム508から長さ8の指定は、Portable DSPでフレーム509から補間し、516で目標値に到達する。WindowsのMCP試験では、その終了フレームに次のランプが始まるケースを含め、元の応答を取り消した後にステレオ全768000バイトを照合した。 [ランプの独立例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)": {
+    "en": "The standalone C++ `GainTimeline` and `GainSmoother` examples handle ramps. An OSTF Tools ramp starts at the original gain, so the host passes its first changing sample one frame later. A length of 8 from OSTF frame 508 interpolates from Portable DSP frame 509 and reaches the target at 516. Windows MCP verified all 768000 stereo bytes after reply cancellation, including a second ramp starting on the first ramp's endpoint. [Standalone ramp example](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)",
+    "ja": "線形ランプは、独立したC++例の `GainTimeline` と `GainSmoother` で処理できる。OSTF Toolsの開始フレームは元のゲインを使うため、参照ホストは最初の変化を1フレーム後に渡す。たとえばOSTFのフレーム508から長さ8の指定は、Portable DSPでフレーム509から補間し、516で目標値に到達する。WindowsのMCP試験では、その終了フレームに次のランプが始まるケースを含め、元の応答を取り消した後にステレオ全768000バイトを照合した。 [ランプの独立例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)",
+    "es": "Los ejemplos independientes C++ `GainTimeline` y `GainSmoother` procesan rampas. El marco inicial de OSTF Tools usa la ganancia anterior, así que el host pasa el primer cambio un marco después. Una rampa de longitud 8 desde 508 interpola desde 509 en Portable DSP y alcanza el objetivo en 516. La prueba Windows MCP cotejó los 768 000 bytes estéreo tras cancelar la respuesta, incluso con otra rampa en el punto final. [Ejemplo independiente](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)",
+    "zh": "独立 C++ 示例 `GainTimeline` 和 `GainSmoother` 可处理线性斜坡。OSTF Tools 的起始帧仍使用原增益，宿主把首个变化推迟一帧。例如从 OSTF 帧 508 起、长度 8 的斜坡，在 Portable DSP 从帧 509 插值并在 516 达到目标。Windows MCP 测试取消响应后核对全部 768000 个立体声字节，含后一斜坡从前一斜坡终帧开始的情形。[独立斜坡示例](../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)"
+  },
+  "C ABIでも、既存のC++ `GainSmoother` を保持するストリーム単位のハンドルを提供する。作成時にチャンネル数、最大ブロック幅、最大イベント数を受け取り、音声処理中は事前確保したイベント領域を使う。C ABIはPortable DSPのフレーム規則を使い、OSTFの開始フレームの変換は参照ホストが担当する。Windowsでは旧ライブラリと新ライブラリの両方で既存の固定ゲインを実行し、新ライブラリからランプの追加シンボルを取得できることを確認した。 [C ABIの現行宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)": {
+    "en": "The C ABI also supplies a per-stream handle retaining the C++ `GainSmoother`. Creation takes channel count, maximum block width and maximum events; audio processing uses preallocated event storage. The C ABI follows Portable DSP frame rules. The reference host translates the OSTF start frame. Windows checks ran the existing fixed gain on old and new libraries and resolved the added ramp symbols on the new library. [Current C ABI declarations](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "ja": "C ABIでも、既存のC++ `GainSmoother` を保持するストリーム単位のハンドルを提供する。作成時にチャンネル数、最大ブロック幅、最大イベント数を受け取り、音声処理中は事前確保したイベント領域を使う。C ABIはPortable DSPのフレーム規則を使い、OSTFの開始フレームの変換は参照ホストが担当する。Windowsでは旧ライブラリと新ライブラリの両方で既存の固定ゲインを実行し、新ライブラリからランプの追加シンボルを取得できることを確認した。 [C ABIの現行宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "es": "La ABI C ofrece un manejador por flujo con `GainSmoother` de C++. Se crea con canales, ancho máximo de bloque y máximo de eventos. El audio usa memoria de eventos preasignada. La ABI utiliza las reglas de Portable DSP y el host traduce el marco inicial OSTF. Windows comprobó la ganancia fija en las dos versiones y los símbolos de rampa en la nueva. [Declaraciones de ABI C](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "zh": "C ABI 也提供按流划分且保有 C++ `GainSmoother` 的句柄。创建时传入声道数、最大块宽、最大事件数；处理使用预分配事件区。C ABI 采用 Portable DSP 帧规则，参考宿主负责换算 OSTF 起始帧。Windows 已在新旧库运行固定增益，并在新库解析新增斜坡符号。[C ABI 声明](../sdk/portable-dsp/include/portable_dsp/c_api.h)"
+  },
+  "6. 移行・実装順": {
+    "en": "6. Adoption and implementation sequence",
+    "ja": "6. 移行・実装順",
+    "es": "6. Adopción y orden de implementación",
+    "zh": "6. 迁移与实现顺序"
+  },
+  "即時ゲインの共通試験では、クライアントが許可された二つのインスタンスを照会し、選んだゲインを25%に変更してUndoする。ネイティブIDへの対応づけは各アダプターが担い、クライアントは公開カタログのIDを要求に使う。別インスタンスに同じ提案を渡すと拒否され、同じ要求の再送は確定済みの結果を返す。この手順をWindowsのVST3・CLAPとmacOSのAUv3で共用する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [共通クライアント試験](../examples/sdk/tools-editing/immediate_parameter_replay.py)": {
+    "en": "The common immediate gain test lists two authorized instances, sets the selected gain to 25% and invokes Undo. Each adapter maps native IDs; the client uses IDs in the public catalog. A proposal sent to another instance is rejected; retry returns the committed result. Windows VST3 and CLAP and macOS AUv3 share this procedure. [Replay instructions](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Shared client test](../examples/sdk/tools-editing/immediate_parameter_replay.py)",
+    "ja": "即時ゲインの共通試験では、クライアントが許可された二つのインスタンスを照会し、選んだゲインを25%に変更してUndoする。ネイティブIDへの対応づけは各アダプターが担い、クライアントは公開カタログのIDを要求に使う。別インスタンスに同じ提案を渡すと拒否され、同じ要求の再送は確定済みの結果を返す。この手順をWindowsのVST3・CLAPとmacOSのAUv3で共用する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [共通クライアント試験](../examples/sdk/tools-editing/immediate_parameter_replay.py)",
+    "es": "La prueba común enumera dos instancias autorizadas, cambia la ganancia elegida a 25 % y ejecuta Undo. Los adaptadores mapean ID nativos y el cliente usa los públicos. Se rechaza la propuesta dirigida a otra instancia y el reintento devuelve el resultado confirmado. La secuencia se comparte entre VST3 y CLAP en Windows y AUv3 en macOS. [Reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Cliente común](../examples/sdk/tools-editing/immediate_parameter_replay.py)",
+    "zh": "即时增益共用试验查询两个已授权实例，将所选增益改为 25% 后撤销。各适配器映射原生 ID，客户端使用公开目录中的 ID。向另一实例发送同一提案会被拒，重发同一请求返回已提交结果。Windows VST3、CLAP 与 macOS AUv3 共用流程。[重放步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [共用客户端测试](../examples/sdk/tools-editing/immediate_parameter_replay.py)"
+  },
+  "| 段階 | 変更範囲と検証 |": {
+    "en": "| Phase | Scope and verification |",
+    "ja": "| 段階 | 変更範囲と検証 |",
+    "es": "| Fase | Alcance y comprobación |",
+    "zh": "| 阶段 | 变更范围与验证 |"
+  },
+  "| 1. 共通の最小入口 | 既存のParameter Catalog revision 1と型付き提案を使い、照会・合意・即時数値変更・読み戻し・Undoをアダプター型に共通化する。TypeScript/Pythonの同じ要求をWindows実VST3・CLAPに通し、未公開ID、権限不足、古い改訂、値丸め、手動編集との競合、再送とUndoを照合する。低〜中コスト。次は既存のライブ参照例から共通コールバックを抽出できる境界を絞る。 |": {
+    "en": "| 1. Minimum shared entry point | Reuse Parameter Catalog revision 1 and typed proposals for lookup, negotiation, immediate numerical edit, readback and Undo. Run matching TypeScript/Python requests on Windows VST3 and CLAP. Check hidden IDs, missing grants, stale revisions, rounding, manual edits, retries and Undo. Low to medium cost. Next, identify the shared callback boundary in the live fixtures. |",
+    "ja": "| 1. 共通の最小入口 | 既存のParameter Catalog revision 1と型付き提案を使い、照会・合意・即時数値変更・読み戻し・Undoをアダプター型に共通化する。TypeScript/Pythonの同じ要求をWindows実VST3・CLAPに通し、未公開ID、権限不足、古い改訂、値丸め、手動編集との競合、再送とUndoを照合する。低〜中コスト。次は既存のライブ参照例から共通コールバックを抽出できる境界を絞る。 |",
+    "es": "| 1. Entrada mínima compartida | Reutilizar revisión 1 y propuestas tipadas para consulta, negociación, cambio inmediato, lectura y Undo. Probar las mismas peticiones TypeScript/Python en VST3 y CLAP de Windows. Cotejar ID ocultos, permisos ausentes, revisiones obsoletas, redondeo, ediciones manuales, reintento y Undo. Coste bajo a medio. Precisar el límite de callbacks compartidos. |",
+    "zh": "| 1. 公共最小入口 | 复用 Parameter Catalog 修订 1 与带类型提案，将查询、协商、即时数值编辑、读回、撤销通过适配器统一。将相同 TypeScript/Python 请求交给 Windows 原生 VST3、CLAP，核对非公开 ID、权限不足、旧修订、舍入、手动编辑竞争、重试及撤销。低至中成本。下一步识别现有实时参考用例可共用的回调边界。 |"
+  },
+  "| 2. 実装との互換性 | 現在のVST3 Tool IID、提案リビジョン、保存済み自動化とProject Syncの試験を維持する。共通契約のためにCoreやOSTFPを移行する必要はない。ホストのネイティブ状態が保存できる場合は既存のProductionと素材の仕組みを用い、カタログや認可は実行時情報として扱う。 |": {
+    "en": "| 2. Compatibility with existing implementations | Keep VST3 Tool IID, proposal revisions, saved automation and Project Sync verification. The contract needs no Core or OSTFP migration. Use existing Production documents and assets where native state can be saved. Treat catalogs and grants as runtime data. |",
+    "ja": "| 2. 実装との互換性 | 現在のVST3 Tool IID、提案リビジョン、保存済み自動化とProject Syncの試験を維持する。共通契約のためにCoreやOSTFPを移行する必要はない。ホストのネイティブ状態が保存できる場合は既存のProductionと素材の仕組みを用い、カタログや認可は実行時情報として扱う。 |",
+    "es": "| 2. Compatibilidad | Mantener IID de VST3 Tool, revisiones de propuesta, automatización guardada y pruebas de Project Sync. El contrato no requiere migrar Core ni OSTFP. Si se puede guardar el estado nativo se usan los recursos de Production actuales. Catálogos y permisos son datos de ejecución. |",
+    "zh": "| 2. 实现兼容性 | 保留当前 VST3 Tool IID、提案修订、已保存自动化及 Project Sync 测试。公共契约无需迁移 Core 或 OSTFP。宿主可保存原生状态时使用现有 Production 与素材机制；目录与授权作为运行时信息。 |"
+  },
+  "| 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。AAXはAvidから確認できた条件で設計を判断する。中〜高コスト。 |": {
+    "en": "| 3. Extend coverage | Verify choices, booleans, saved point insertion and replacement, timed block events and state restore separately. On macOS verify AU enumeration, changes, restoration and tree updates. AAX design depends on confirmed Avid terms. Medium to high cost. |",
+    "ja": "| 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。AAXはAvidから確認できた条件で設計を判断する。中〜高コスト。 |",
+    "es": "| 3. Ampliar cobertura | Verificar por separado opciones, booleanos, insertar y reemplazar puntos guardados, eventos de bloque y restauración. En macOS verificar enumeración, cambio, restauración y árbol de AU. Para AAX, decidir según las condiciones confirmadas por Avid. Coste medio a alto. |",
+    "zh": "| 3. 扩大支持范围 | 分别验证选项、布尔、已保存点插入与替换、块内事件和状态恢复。在 macOS 实插件上核验 AU 枚举、修改、恢复及树更新。AAX 依据从 Avid 确认的条件决定设计。中至高成本。 |"
+  },
+  "| 4. 外部向けの接続 | 同じホスト契約を外部アプリやAIへ公開する任意のアダプターを設計する。MCPやRESTは候補。プロジェクト範囲と操作単位の認可、ユーザー確認、再送、切断後の復旧を検証する。中コスト。 |": {
+    "en": "| 4. External connection | Design optional access for external apps and AI through the same host contract. MCP and REST are options. Verify project and operation grants, user confirmation, retry and recovery after disconnect. Medium cost. |",
+    "ja": "| 4. 外部向けの接続 | 同じホスト契約を外部アプリやAIへ公開する任意のアダプターを設計する。MCPやRESTは候補。プロジェクト範囲と操作単位の認可、ユーザー確認、再送、切断後の復旧を検証する。中コスト。 |",
+    "es": "| 4. Conexión externa | Diseñar un adaptador opcional para aplicaciones e IA con el mismo contrato de host. MCP y REST son opciones. Verificar autorización de proyecto y operación, confirmación, reintento y recuperación tras desconectar. Coste medio. |",
+    "zh": "| 4. 外部连接 | 设计可选适配器，以同一宿主契约接入外部应用及 AI。MCP、REST 为候选。验证项目及操作授权、用户确认、重试与断开恢复。中等成本。 |"
+  },
+  "段階1の即時ゲインは参照実装がある。次の実装では、既存の `--host-adapter` を使って同じ要求列を独立したDAWの試験用プロジェクトで再現する。対象ともう1台の読み戻し、PCM、変更後の保存と再起動、Undoと再送を比較する。外部DAWから証跡を取るには、そのホストのテスト用アダプターと実行環境が必要になる。段階4のローカルMCPとJSONパイプも参照実装がある。ネットワーク越しの接続を採用する場合は、接続とプロジェクト権限の対応、失効、切断時点ごとの確定結果を別途検証する。": {
+    "en": "Immediate gain has a phase 1 reference implementation. Next, use `--host-adapter` to replay the same requests in a test project in an independent DAW. Compare readback and PCM for both devices, save and reopen, Undo and retries. This needs a host-specific test adapter and environment. Phase 4 already has local MCP and JSON pipe references. A network transport requires separate checks of connection grants, project binding, revocation and outcomes at each disconnect point.",
+    "ja": "段階1の即時ゲインは参照実装がある。次の実装では、既存の `--host-adapter` を使って同じ要求列を独立したDAWの試験用プロジェクトで再現する。対象ともう1台の読み戻し、PCM、変更後の保存と再起動、Undoと再送を比較する。外部DAWから証跡を取るには、そのホストのテスト用アダプターと実行環境が必要になる。段階4のローカルMCPとJSONパイプも参照実装がある。ネットワーク越しの接続を採用する場合は、接続とプロジェクト権限の対応、失効、切断時点ごとの確定結果を別途検証する。",
+    "es": "La ganancia inmediata de fase 1 tiene una referencia. El siguiente paso es usar `--host-adapter` para repetir las peticiones en un proyecto de un DAW independiente. Compara lectura y PCM de ambos dispositivos, guardado, reinicio, Undo y reintento. Hace falta el adaptador y entorno del host. La fase 4 ya tiene MCP local y tubería JSON de referencia. Una conexión por red requiere verificar permisos, proyecto, revocación y efectos en cada punto de desconexión.",
+    "zh": "阶段 1 的即时增益已有参考实现。下一步用 `--host-adapter`，在独立 DAW 测试项目中重放同一请求序列。比较目标及另一实例的读回、PCM、变更后保存与重启、撤销和重试。采集外部 DAW 证据需要宿主测试适配器和运行环境。阶段 4 也已有本地 MCP 与 JSON 管道参考。采用网络连接时，另行验证连接和项目授权对应关系、撤销授权，以及各断开时点的提交结果。"
+  },
+  "形式ごとに、アダプターとプラグインの組み合わせ、対象OS、対応する操作、読み戻し精度、保存・再読込、実測済みの範囲を記録する。異なるホストで同一プラグインを使う照合と、異なるプラグインで同じ共通手順を使う照合は別の適合試験とする。": {
+    "en": "For each format, record the adapter and plug-in combination, OS, supported operation, readback precision, save and reload, and measured scope. Matching the same plug-in in different hosts and reproducing the same common procedure on different plug-ins are separate conformance tests.",
+    "ja": "形式ごとに、アダプターとプラグインの組み合わせ、対象OS、対応する操作、読み戻し精度、保存・再読込、実測済みの範囲を記録する。異なるホストで同一プラグインを使う照合と、異なるプラグインで同じ共通手順を使う照合は別の適合試験とする。",
+    "es": "Registra por formato la combinación de adaptador y plug-in, SO, operación compatible, precisión de lectura, guardado y recarga, y alcance medido. Comparar el mismo plug-in en varios hosts y aplicar un procedimiento común a plug-ins distintos son pruebas de conformidad separadas.",
+    "zh": "按格式记录适配器和插件组合、目标 OS、支持操作、读回精度、保存与重开、实测范围。在不同宿主用同一插件，与在不同插件上重放同一公共步骤，是两种独立的一致性测试。"
+  },
+  "同じチェッカーは `--host-adapter` で別のホスト実行ファイルを起動できる。対象を2台に限定したテスト専用プロジェクトで、カタログ、誤った宛先の拒否、Apply・Undoと再送を検証する。パーセント単位のゲインは、`gain.linearMultiplier` が付いた項目か、開発者が指定した公開IDから特定する。PCMと保存前後の状態はホスト側の観測も使って照合する。 [実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "The checker can start another host executable with `--host-adapter`. A test project with two targets verifies catalog access, wrong-target rejection, Apply and Undo, and retries. Find percentage gain by `gain.linearMultiplier` or an explicitly supplied public ID. The checker compares PCM and saved and restored state using host observations. [Run the test](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "同じチェッカーは `--host-adapter` で別のホスト実行ファイルを起動できる。対象を2台に限定したテスト専用プロジェクトで、カタログ、誤った宛先の拒否、Apply・Undoと再送を検証する。パーセント単位のゲインは、`gain.linearMultiplier` が付いた項目か、開発者が指定した公開IDから特定する。PCMと保存前後の状態はホスト側の観測も使って照合する。 [実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "El verificador inicia otro host con `--host-adapter`. Un proyecto de pruebas con dos destinos comprueba catálogo, rechazo de destino erróneo, Apply, Undo y reintentos. Localiza la ganancia porcentual por `gain.linearMultiplier` o un ID público indicado. Coteja PCM y estado al guardar y restaurar a partir de observaciones del host. [Ejecución](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "验证器用 `--host-adapter` 启动另一宿主。用仅含两个目标的测试项目检查目录、错误目标拒绝、Apply、撤销与重试。百分比增益按 `gain.linearMultiplier` 或指定公开 ID 查找。以宿主观测核对 PCM 与保存、恢复状态。[运行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・提案検証を使い、改訂、Undo、再送結果を管理する。Pythonの外部チェッカーから異なる公開IDを持つ2台へ変更を送り、ホスト側で適用後とUndo後のFloat32 PCMを照合した。各デバイスへの書き込みは2回だった。この例の処理はソフトウェアゲインで、DAWやネイティブのプラグインは起動しない。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)": {
+    "en": "The independent JavaScript test host uses the TypeScript SDK to validate catalogs and proposals and tracks revisions, Undo and retry results. A Python checker sent changes to two devices with distinct public IDs. The host compared Float32 PCM after Apply and Undo and recorded two writes per device. This fixture uses software gain without loading a DAW or native plug-in. [JavaScript test host](../examples/sdk/tools-editing/parameter-pipe-host.mjs)",
+    "ja": "JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・提案検証を使い、改訂、Undo、再送結果を管理する。Pythonの外部チェッカーから異なる公開IDを持つ2台へ変更を送り、ホスト側で適用後とUndo後のFloat32 PCMを照合した。各デバイスへの書き込みは2回だった。この例の処理はソフトウェアゲインで、DAWやネイティブのプラグインは起動しない。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)",
+    "es": "El host de prueba JavaScript valida catálogo y propuestas con el SDK de TypeScript y gestiona revisiones, Undo y reintentos. Python envió cambios a dos dispositivos con ID públicos distintos. El host comparó PCM Float32 tras Apply y Undo y contó dos escrituras por dispositivo. Usa ganancia por software sin cargar DAW ni plug-ins nativos. [Host de prueba](../examples/sdk/tools-editing/parameter-pipe-host.mjs)",
+    "zh": "独立 JavaScript 测试宿主用 TypeScript SDK 校验目录和提案，管理修订、撤销及重试结果。Python 检查器向公开 ID 不同的两个设备发出修改，宿主核对应用和撤销后的 Float32 PCM。各设备写入两次。此用例运行软件增益，无需启动 DAW 或原生插件。[JavaScript 测试宿主](../examples/sdk/tools-editing/parameter-pipe-host.mjs)"
+  },
+  "保存試験では、ホストが試験用JSONへ次の改訂を保存してからApply・Undoの結果を返す。再起動しても保存されたゲインとPCMを再現できる。操作結果の再照会とUndo履歴は接続単位で管理し、以前の接続からは引き継がない。保存失敗時は改訂とゲインを保持する。この例は試験ホストの保存契約で、DAWの保存形式は実装ごとに検証する。 [再起動の再現試験](../examples/sdk/tools-editing/check_parameter_checkpoint.py)": {
+    "en": "In the save test, the host saves the next revision to fixture JSON before returning Apply or Undo. Restart reproduces the stored gain and PCM. Result lookup and Undo history are per connection and do not carry forward from the previous connection. Save failure preserves revision and gain. This is the test host's contract. Verify a DAW's storage separately. [Restart replay](../examples/sdk/tools-editing/check_parameter_checkpoint.py)",
+    "ja": "保存試験では、ホストが試験用JSONへ次の改訂を保存してからApply・Undoの結果を返す。再起動しても保存されたゲインとPCMを再現できる。操作結果の再照会とUndo履歴は接続単位で管理し、以前の接続からは引き継がない。保存失敗時は改訂とゲインを保持する。この例は試験ホストの保存契約で、DAWの保存形式は実装ごとに検証する。 [再起動の再現試験](../examples/sdk/tools-editing/check_parameter_checkpoint.py)",
+    "es": "El host guarda la revisión siguiente en JSON antes de contestar a Apply o Undo. Al reiniciar se reproducen la ganancia y el PCM guardados. Recibos e historial se limitan a la conexión y no se heredan. Si falla el guardado se conservan revisión y ganancia. Este contrato es del host de prueba; el almacenamiento del DAW se comprueba aparte. [Prueba de reinicio](../examples/sdk/tools-editing/check_parameter_checkpoint.py)",
+    "zh": "保存测试先将下一修订写入测试 JSON，再返回 Apply 或撤销结果。重启后可重现已保存增益及 PCM。结果查询和撤销历史按连接管理，不继承前一连接。保存失败保持修订及增益。这是测试宿主契约，DAW 存储须单独核验。[重启重放](../examples/sdk/tools-editing/check_parameter_checkpoint.py)"
+  },
+  "外部アダプターを同じ再起動試験に接続する場合は、チェッカーが渡す `--checkpoint PATH` を専用の保存先として使い、再起動時は `--reopen` を受け付ける。テスト用プロジェクトには公開インスタンス `lead` と `backing` を用意し、初期ゲインを75%と50%に設定する。ゲインの公開IDとプロジェクトID・改訂はカタログから取得する。入力PCMは順に `[0.5, -0.25, 0.125, 0]` と `[-0.5, 0.125, 0, 0.25]` を使う。ホストは実測した4サンプルずつを、標準エラーに `OSTF_PCM ` を付けたJSON行で返す。観測行は `phase`（`open`、`apply-change`、`undo-change`）、`revision`、`pcm`（2台のIDをキーにしたサンプル配列）を含む。存在しない親フォルダーへの保存は試験用の `checkpoint-failed` で表す。保存の内部形式はアダプターに委ねる。": {
+    "en": "Give an external restart adapter the checkpoint with `--checkpoint PATH` and have it accept `--reopen`. The test project exposes `lead` and `backing` at 75% and 50%. Read public gain IDs, project ID and revision from the catalog. PCM inputs are `[0.5, -0.25, 0.125, 0]` and `[-0.5, 0.125, 0, 0.25]`. The host reports four measured samples per device as JSON lines prefixed `OSTF_PCM ` on stderr, with `phase` (`open`, `apply-change`, `undo-change`), `revision` and `pcm` arrays keyed by both IDs. Saving to a missing parent produces `checkpoint-failed`. The adapter chooses the storage format.",
+    "ja": "外部アダプターを同じ再起動試験に接続する場合は、チェッカーが渡す `--checkpoint PATH` を専用の保存先として使い、再起動時は `--reopen` を受け付ける。テスト用プロジェクトには公開インスタンス `lead` と `backing` を用意し、初期ゲインを75%と50%に設定する。ゲインの公開IDとプロジェクトID・改訂はカタログから取得する。入力PCMは順に `[0.5, -0.25, 0.125, 0]` と `[-0.5, 0.125, 0, 0.25]` を使う。ホストは実測した4サンプルずつを、標準エラーに `OSTF_PCM ` を付けたJSON行で返す。観測行は `phase`（`open`、`apply-change`、`undo-change`）、`revision`、`pcm`（2台のIDをキーにしたサンプル配列）を含む。存在しない親フォルダーへの保存は試験用の `checkpoint-failed` で表す。保存の内部形式はアダプターに委ねる。",
+    "es": "El adaptador recibe `--checkpoint PATH` para guardar y acepta `--reopen`. El proyecto expone `lead` y `backing` al 75 % y 50 %. Lee ID de ganancia, proyecto y revisión del catálogo. Las entradas PCM son `[0.5, -0.25, 0.125, 0]` y `[-0.5, 0.125, 0, 0.25]`. El host informa cuatro muestras por dispositivo en líneas JSON con `OSTF_PCM ` en stderr, `phase` (`open`, `apply-change`, `undo-change`), `revision` y `pcm` indexado por ambos ID. Guardar sin directorio padre devuelve `checkpoint-failed`. El adaptador elige el formato.",
+    "zh": "外部重启适配器用 `--checkpoint PATH` 接收专用保存位置，重开接受 `--reopen`。测试项目公开 `lead`、`backing`，初始增益分别为 75% 和 50%。从目录读取公开增益 ID、项目 ID 和修订。PCM 输入分别为 `[0.5, -0.25, 0.125, 0]` 与 `[-0.5, 0.125, 0, 0.25]`。宿主将各四个实测样本作为带 `OSTF_PCM ` 前缀的 JSON 行写入 stderr，包含 `phase`（`open`、`apply-change`、`undo-change`）、`revision` 和以两 ID 为键的 `pcm` 数组。父目录不存在时返回测试用 `checkpoint-failed`。适配器决定存储格式。"
+  },
+  "AUv3参照アダプターは、2台とも入力 `[0.5, -0.25, 0.125, -0.5]` を使い、プラグインの状態をOSTFPに格納してSQLiteへ保存する。開き直すたびにProject Syncは新しい識別子と改訂1で開始する。保存の改訂は引き継がれ、前の接続が送った提案は接続先の不一致として拒否する。試験は保存失敗のあとに初期値が残ることと、Undoで直前のOSTFPがバイト単位で戻ることも照合する。 [AUv3の再起動アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)": {
+    "en": "Both AUv3 devices use `[0.5, -0.25, 0.125, -0.5]`. The adapter embeds state in OSTFP and saves it to SQLite. Each reopen starts Project Sync with a fresh identity and revision 1. Storage revision survives. A proposal from the old connection is rejected for its mismatched target. The test checks that a failed save leaves the initial value and that Undo restores the exact preceding OSTFP. [AUv3 restart adapter](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)",
+    "ja": "AUv3参照アダプターは、2台とも入力 `[0.5, -0.25, 0.125, -0.5]` を使い、プラグインの状態をOSTFPに格納してSQLiteへ保存する。開き直すたびにProject Syncは新しい識別子と改訂1で開始する。保存の改訂は引き継がれ、前の接続が送った提案は接続先の不一致として拒否する。試験は保存失敗のあとに初期値が残ることと、Undoで直前のOSTFPがバイト単位で戻ることも照合する。 [AUv3の再起動アダプター](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)",
+    "es": "Ambos dispositivos AUv3 usan `[0.5, -0.25, 0.125, -0.5]`. El adaptador guarda estados en OSTFP y SQLite. Cada reapertura inicia Project Sync con ID nuevo y revisión 1. La revisión de almacenamiento permanece. Una propuesta de la conexión anterior se rechaza por destino distinto. La prueba verifica que el fallo conserva el valor inicial y que Undo recupera el OSTFP exacto. [Adaptador AUv3](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)",
+    "zh": "AUv3 适配器的两个设备均使用 `[0.5, -0.25, 0.125, -0.5]`，将插件状态打包至 OSTFP 并写入 SQLite。每次重开时 Project Sync 使用新标识及修订 1，存储修订继续保留。旧连接提案因目标不符而被拒。测试确认保存失败保留初值，且撤销逐字节恢复之前的 OSTFP。[AUv3 重启适配器](../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py)"
+  },
+  "WindowsのVST3・CLAP参照アダプターは同じOSTFP保存経路を使う。`--vst3-clap-fixture` の観測行では、`pcm.lead` はVST3のモノラル1チャンネル、`pcm.backing` はCLAPの左右2チャンネルの配列を受け取る。プローブは先頭サンプルで照合する従来の応答も維持し、`render-pcm` で各チャンネル4サンプルを返す。 [VST3・CLAPの再起動アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)": {
+    "en": "Windows VST3 and CLAP reference adapters use the same OSTFP checkpoint contract. In `--vst3-clap-fixture` observations, `pcm.lead` is mono VST3 and `pcm.backing` is left and right CLAP. The probe retains the original first-sample check and returns four samples per channel via `render-pcm`. [VST3 and CLAP restart adapter](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)",
+    "ja": "WindowsのVST3・CLAP参照アダプターは同じOSTFP保存経路を使う。`--vst3-clap-fixture` の観測行では、`pcm.lead` はVST3のモノラル1チャンネル、`pcm.backing` はCLAPの左右2チャンネルの配列を受け取る。プローブは先頭サンプルで照合する従来の応答も維持し、`render-pcm` で各チャンネル4サンプルを返す。 [VST3・CLAPの再起動アダプター](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)",
+    "es": "En Windows, VST3 y CLAP usan la misma ruta OSTFP. En la observación `--vst3-clap-fixture`, `pcm.lead` es VST3 mono y `pcm.backing` es CLAP izquierdo y derecho. Se conserva la comprobación de la primera muestra; `render-pcm` devuelve cuatro por canal. [Adaptador VST3 y CLAP](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)",
+    "zh": "Windows VST3、CLAP 参考适配器使用同一 OSTFP 保存路径。`--vst3-clap-fixture` 观测行的 `pcm.lead` 为 VST3 单声道，`pcm.backing` 为 CLAP 左右声道。探针保留以首样本核对的既有响应，并通过 `render-pcm` 返回每声道四个样本。[VST3 与 CLAP 重启适配器](../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py)"
+  },
+  "`--evidence` と `--host-build` を指定した場合は、全工程に通過してから新規JSONへ出力する。結果には5工程の要求・応答、実測PCM、実行ファイルと指定した入力のSHA-256、保存ファイルを終了後に読み取ったSHA-256が入る。ネイティブ参照アダプターは `OSTF_SAVED ` を付けた行でSQLite内のOSTFPの識別情報を報告する。チェッカーはこれを保存ファイル自体の識別情報と区別し、再読込時とUndo後にOSTFPの識別情報が一致することを照合する。ファイル内容や実行コマンド行は証跡に含めない。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "With `--evidence` and `--host-build`, the checker writes new JSON only after all checks pass. It records five stages of requests and replies, observed PCM, SHA-256s of the executable and specified inputs, and the saved file SHA-256 read after exit. The native adapter reports the OSTFP identity within SQLite on `OSTF_SAVED ` lines. The checker compares that identity across reopen and Undo separately from the database file identity. The evidence omits file contents and command lines. [Export evidence](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "`--evidence` と `--host-build` を指定した場合は、全工程に通過してから新規JSONへ出力する。結果には5工程の要求・応答、実測PCM、実行ファイルと指定した入力のSHA-256、保存ファイルを終了後に読み取ったSHA-256が入る。ネイティブ参照アダプターは `OSTF_SAVED ` を付けた行でSQLite内のOSTFPの識別情報を報告する。チェッカーはこれを保存ファイル自体の識別情報と区別し、再読込時とUndo後にOSTFPの識別情報が一致することを照合する。ファイル内容や実行コマンド行は証跡に含めない。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "Con `--evidence` y `--host-build`, solo se escribe JSON nuevo tras superar todo. Registra cinco etapas, PCM, SHA-256 de ejecutable y entradas, y SHA-256 del guardado tras salir. El adaptador nativo comunica la identidad del OSTFP en SQLite con `OSTF_SAVED `. Se compara entre reapertura y Undo por separado del archivo SQLite. La evidencia omite contenidos y comandos. [Exportar evidencia](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "指定 `--evidence` 与 `--host-build` 时，所有检查通过后才写新 JSON。包括五阶段请求与响应、实测 PCM、可执行文件及指定输入的 SHA-256，以及退出后读取的保存文件摘要。原生适配器在 `OSTF_SAVED ` 行报告 SQLite 内部 OSTFP 标识。验证器将它与存储文件标识分开，并比较重开与撤销后的 OSTFP 标识。不记录文件内容或命令行。[输出证据](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "受け取った証跡は `--verify-evidence FILE` で照合できる。ホストを起動せず、記録済みカタログから各変更要求を組み立てて、5工程の要求・応答、改訂、PCM、記録されたOSTFPの識別情報を確認する。元の実行ファイルやモジュールが手元にある場合は、記録と同じラベルを `--identify LABEL FILE` に渡すと実ファイルを照合できる。実行の出所はCIログやホスト側の実行記録と突き合わせる。": {
+    "en": "Use `--verify-evidence FILE` to verify without running the host. It reconstructs edits from the reported catalog and compares all five request and reply stages, revisions, PCM and reported OSTFP identities. If original files are available, use `--identify LABEL FILE` with the original label to check their identity. Correlate provenance with CI or the host's execution log.",
+    "ja": "受け取った証跡は `--verify-evidence FILE` で照合できる。ホストを起動せず、記録済みカタログから各変更要求を組み立てて、5工程の要求・応答、改訂、PCM、記録されたOSTFPの識別情報を確認する。元の実行ファイルやモジュールが手元にある場合は、記録と同じラベルを `--identify LABEL FILE` に渡すと実ファイルを照合できる。実行の出所はCIログやホスト側の実行記録と突き合わせる。",
+    "es": "Usa `--verify-evidence FILE` sin iniciar el host. Se reconstruyen cambios con el catálogo del informe y se cotejan las cinco etapas, revisiones, PCM e identidades OSTFP. Si tienes los originales, usa `--identify LABEL FILE` con la etiqueta registrada. Contrasta la procedencia con CI o el registro del host.",
+    "zh": "用 `--verify-evidence FILE` 离线核验，无需启动宿主。根据已记录目录重建每个变更请求，核对五阶段请求与响应、修订、PCM 和记录的 OSTFP 标识。若有原始可执行文件或模块，用原标签传入 `--identify LABEL FILE` 核对实际文件。运行来源应与 CI 日志或宿主记录对照。"
+  },
+  "時刻を指定する操作の公開": {
+    "en": "Expose timed operations",
+    "ja": "時刻を指定する操作の公開",
+    "es": "Exponer operaciones temporizadas",
+    "zh": "公开定时操作"
+  },
+  "現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)": {
+    "en": "The current reference pipe and MCP `describe` advertise typed immediate edits. Compatible hosts can connect saved step points to their save path. The AUv3 offline linear ramp is negotiated separately on a host-issued block. `automate` alone establishes neither external block access nor ramp support. [Linear ramp contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "ja": "現在の参照パイプとMCPの `describe` は、型付きの即時変更を広告する。保存済みのステップ点は対応ホストの保存経路に接続できる。AUv3で確認したオフラインの線形ランプは、ホストが発行したブロックで別の操作として交渉する。カタログの `automate` だけでは、外部クライアントがそのブロックを使えるか、線形ランプを使えるかは決まらない。 [実行時のランプ契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "es": "La tubería de referencia y MCP `describe` anuncian ediciones inmediatas tipadas. Hosts compatibles pueden guardar puntos escalonados. La rampa sin conexión de AUv3 se negocia aparte en un bloque del host. `automate` por sí solo no concede acceso al bloque ni soporte de rampas. [Contrato de rampas](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "zh": "当前参考管道和 MCP 的 `describe` 发布带类型的即时编辑。支持的宿主可将已保存阶跃点连接到保存路径。AUv3 已验证的离线线性斜坡需在宿主签发块上单独协商。目录中的 `automate` 本身不足以确定外部客户端是否能访问块或使用斜坡。[线性斜坡运行契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)"
+  },
+  "ホストが時間指定を有効にした接続では、JSONパイプの `read-timed-offer` とMCPの `ostf_read_timed_offer` で、現在の操作名、対象パラメーター、ブロックID、サンプルレートとフレーム数を取得できる。接続に読み取りとオートメーションの両方が許可されたパラメーターだけが返る。同じ接続の `preview-timed-render` と `render-timed` で提案を検査し、ホストが承認して再検査した場合に一度だけオフラインレンダーを実行する。発行先以外の接続、失効済みのブロック、承認中に取り消された権限は拒否する。参照経路は1ブロック分のPCMを返し、実際のDAWの再生と保存済みオートメーションを扱うには個別の接続と検証が必要になる。": {
+    "en": "When the host enables timing on a connection, JSON `read-timed-offer` and MCP `ostf_read_timed_offer` return operation, parameter, block ID, sample rate and frame count. Only parameters with both read and automation grants are visible. The same connection uses `preview-timed-render` and `render-timed`; after approval and revalidation the host renders offline once. A different connection, expired block or grant revoked during confirmation is refused. The reference returns one PCM block. DAW playback and saved automation require their own integration and tests.",
+    "ja": "ホストが時間指定を有効にした接続では、JSONパイプの `read-timed-offer` とMCPの `ostf_read_timed_offer` で、現在の操作名、対象パラメーター、ブロックID、サンプルレートとフレーム数を取得できる。接続に読み取りとオートメーションの両方が許可されたパラメーターだけが返る。同じ接続の `preview-timed-render` と `render-timed` で提案を検査し、ホストが承認して再検査した場合に一度だけオフラインレンダーを実行する。発行先以外の接続、失効済みのブロック、承認中に取り消された権限は拒否する。参照経路は1ブロック分のPCMを返し、実際のDAWの再生と保存済みオートメーションを扱うには個別の接続と検証が必要になる。",
+    "es": "Con tiempos habilitados, JSON `read-timed-offer` y MCP `ostf_read_timed_offer` devuelven operación, parámetro, bloque, frecuencia y fotogramas. Solo aparecen parámetros con lectura y automatización autorizadas. En la misma conexión, `preview-timed-render` y `render-timed` comprueban, confirman y ejecutan una vez sin conexión. Se rechazan otra conexión, un bloque vencido o permisos revocados al confirmar. La referencia devuelve un bloque PCM. Reproducción DAW y automatización persistida requieren integración y pruebas propias.",
+    "zh": "宿主为连接启用定时时，JSON 管道 `read-timed-offer` 和 MCP 的 `ostf_read_timed_offer` 返回操作、参数、块 ID、采样率及帧数。仅返回同时允许读取和自动化的参数。同连接经 `preview-timed-render` 和 `render-timed` 核验提案，获批且复查通过后只离线渲染一次。其他连接、过期块或确认期间撤销的权限均遭拒。参考路径返回一块 PCM；实际 DAW 播放与已保存自动化需单独接入和核验。"
+  },
+  "| 形式 | 別プロセスのMCPから出力を照合した操作 | 検証範囲 |": {
+    "en": "| Format | Operation checked by a separate MCP client | Verified scope |",
+    "ja": "| 形式 | 別プロセスのMCPから出力を照合した操作 | 検証範囲 |",
+    "es": "| Formato | Operación cotejada desde otro proceso MCP | Alcance verificado |",
+    "zh": "| 格式 | 由独立 MCP 进程核验的操作 | 验证范围 |"
+  },
+  "| VST3 | ステップ | Windows・48 kHz・4フレーム・モノ。フレーム1と3の出力、25%の保持値。 |": {
+    "en": "| VST3 | Step | Windows, 48 kHz, 4 mono frames. Output at frames 1 and 3 and retained 25% gain. |",
+    "ja": "| VST3 | ステップ | Windows・48 kHz・4フレーム・モノ。フレーム1と3の出力、25%の保持値。 |",
+    "es": "| VST3 | Escalón | Windows, 48 kHz, cuatro fotogramas mono. Salida en 1 y 3 y ganancia retenida del 25 %. |",
+    "zh": "| VST3 | 阶跃 | Windows，48 kHz，4 帧单声道。帧 1、3 的输出以及保持的 25% 增益。 |"
+  },
+  "| CLAP | ステップ | Windows・48 kHz・4フレーム・ステレオ。両チャンネルのフレーム1と3の出力、25%の保持値。 |": {
+    "en": "| CLAP | Step | Windows, 48 kHz, 4 stereo frames. Both channels at frames 1 and 3 and retained 25% gain. |",
+    "ja": "| CLAP | ステップ | Windows・48 kHz・4フレーム・ステレオ。両チャンネルのフレーム1と3の出力、25%の保持値。 |",
+    "es": "| CLAP | Escalón | Windows, 48 kHz, cuatro fotogramas estéreo. Ambos canales en 1 y 3 y ganancia retenida del 25 %. |",
+    "zh": "| CLAP | 阶跃 | Windows，48 kHz，4 帧立体声。双声道帧 1、3 输出及保持的 25% 增益。 |"
+  },
+  "| AUv3 | 線形ランプ | macOS・48 kHz・512フレーム・モノ。承認後のPCM、別インスタンスと再送の拒否。 |": {
+    "en": "| AUv3 | Linear ramp | macOS, 48 kHz, 512 mono frames. PCM after confirmation, refusal on a second instance and refusal of replay. |",
+    "ja": "| AUv3 | 線形ランプ | macOS・48 kHz・512フレーム・モノ。承認後のPCM、別インスタンスと再送の拒否。 |",
+    "es": "| AUv3 | Rampa lineal | macOS, 48 kHz, 512 fotogramas mono. PCM confirmado, rechazo de otra instancia y de repetición. |",
+    "zh": "| AUv3 | 线性斜坡 | macOS，48 kHz，512 帧单声道。确认后的 PCM、另一实例与重放被拒。 |"
+  },
+  "| AAX | 未実装・未検証 | Avidの公開SDK一覧はAAXプラグイン開発とPro Toolsのスクリプト操作を別に案内している。独立ホストへのAAX組み込み条件を裏付ける公開資料は確認できていない。 |": {
+    "en": "| AAX | Unimplemented and unverified | Avid lists AAX plug-in development and Pro Tools scripting separately. The review found no public evidence for the conditions of independent host integration. |",
+    "ja": "| AAX | 未実装・未検証 | Avidの公開SDK一覧はAAXプラグイン開発とPro Toolsのスクリプト操作を別に案内している。独立ホストへのAAX組み込み条件を裏付ける公開資料は確認できていない。 |",
+    "es": "| AAX | Sin implementar ni verificar | Avid lista por separado desarrollo de plug-ins y scripting de Pro Tools. La revisión no encontró documentación pública que establezca las condiciones para hosts independientes. |",
+    "zh": "| AAX | 未实现、未验证 | Avid 公开列表分别说明 AAX 插件开发和 Pro Tools 脚本。调查未找到可证明独立宿主集成条件的公开资料。 |"
+  },
+  "[VST3・CLAPの再現試験](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avidの公開SDK一覧](https://developer.avid.com/audio/)": {
+    "en": "[VST3 and CLAP replay](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avid SDK listing](https://developer.avid.com/audio/)",
+    "ja": "[VST3・CLAPの再現試験](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avidの公開SDK一覧](https://developer.avid.com/audio/)",
+    "es": "[Prueba VST3 y CLAP](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [Resultado AUv3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [SDK de Avid](https://developer.avid.com/audio/)",
+    "zh": "[VST3 与 CLAP 重放](../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avid SDK 列表](https://developer.avid.com/audio/)"
+  },
+  "MCPのレンダー応答では `audioFormat` からサンプルレート、フレーム数、チャンネル数とPCMの並び順を取得できる。たとえばCLAP参照プラグインは `planar` で、チャンネル0の4サンプルの後にチャンネル1の4サンプルが続く。音声のサンプル数や数値が形式に合わない場合は、ホストがエラーを返す。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)": {
+    "en": "An MCP render response provides sample rate, frame count, channels and PCM layout in `audioFormat`. The CLAP fixture returns `planar`: four samples of channel 0 followed by four of channel 1. The host reports an error if the number or values of samples violate the format. [PCM response contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)",
+    "ja": "MCPのレンダー応答では `audioFormat` からサンプルレート、フレーム数、チャンネル数とPCMの並び順を取得できる。たとえばCLAP参照プラグインは `planar` で、チャンネル0の4サンプルの後にチャンネル1の4サンプルが続く。音声のサンプル数や数値が形式に合わない場合は、ホストがエラーを返す。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)",
+    "es": "La respuesta MCP indica frecuencia, fotogramas, canales y orden PCM en `audioFormat`. El ejemplo CLAP devuelve `planar`: cuatro muestras del canal 0 y luego cuatro del 1. El host devuelve un error si la cantidad o los valores no encajan. [Contrato de respuesta PCM](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)",
+    "zh": "MCP 渲染响应通过 `audioFormat` 提供采样率、帧数、声道数及 PCM 排列。CLAP 参考插件为 `planar`，声道 0 的四样本后接声道 1 的四样本。样本数或数值不符合格式时宿主返回错误。[PCM 响应契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)"
+  },
+  "参照パイプは応答1件を128 KiB未満に制限する。48 kHzのステレオPCMを1秒分返すときは、一時的な音声ID、形式、長さ、SHA-256を返し、同じ接続で16 KiBまでの範囲を順に取得できる。受け手は結合した音声をハッシュで照合できる。レンダー完了後に応答を受け取れなかった場合は、同じ接続から元のブロックIDで音声IDを照会できる。別接続や失効済みIDからの取得は拒否する。範囲読み取りを再送すると同じバイトが返り、レンダーの回数は増えない。 [分割取得と応答回復の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)": {
+    "en": "The reference pipe limits a reply to under 128 KiB. For one second of 48 kHz stereo it returns a temporary audio ID, format, length and SHA-256. The same connection reads ranges up to 16 KiB and checks the assembled hash. If the render reply was lost, the same connection looks up the audio ID with the original block ID. Other connections and expired IDs are refused. A range retry yields the same bytes without another render. [Chunk reads and recovery](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)",
+    "ja": "参照パイプは応答1件を128 KiB未満に制限する。48 kHzのステレオPCMを1秒分返すときは、一時的な音声ID、形式、長さ、SHA-256を返し、同じ接続で16 KiBまでの範囲を順に取得できる。受け手は結合した音声をハッシュで照合できる。レンダー完了後に応答を受け取れなかった場合は、同じ接続から元のブロックIDで音声IDを照会できる。別接続や失効済みIDからの取得は拒否する。範囲読み取りを再送すると同じバイトが返り、レンダーの回数は増えない。 [分割取得と応答回復の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)",
+    "es": "La tubería limita la respuesta a menos de 128 KiB. Un segundo estéreo a 48 kHz devuelve un ID temporal, formato, longitud y SHA-256. La misma conexión lee tramos de hasta 16 KiB y verifica el hash reunido. Si se perdió la respuesta, recupera el ID con el bloque original. Se rechazan otra conexión e ID vencidos. Releer un tramo no repite el render. [Lectura y recuperación](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)",
+    "zh": "参考管道每个响应小于 128 KiB。返回 1 秒 48 kHz 立体声时提供临时音频 ID、格式、长度和 SHA-256；同连接依次读取不超过 16 KiB 的范围，合并后核对哈希。若丢失渲染响应，可在同连接用原块 ID 查询音频 ID。其他连接及失效 ID 被拒。重试范围读取返回同样字节，不增加渲染次数。[分块获取和响应恢复](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit)"
+  },
+  "4. AI・外部アプリ共通の操作入口": {
+    "en": "4. Shared controls for AI and external apps",
+    "ja": "4. AI・外部アプリ共通の操作入口",
+    "es": "4. Operaciones comunes para IA y aplicaciones externas",
+    "zh": "4. AI 与外部应用共用的操作入口"
+  },
+  "以下はホストの操作名の例。既存SDKへの追加は実装段階で判断する。": {
+    "en": "The names below illustrate host operations. Additions to the SDK are decided during implementation.",
+    "ja": "以下はホストの操作名の例。既存SDKへの追加は実装段階で判断する。",
+    "es": "Los nombres siguientes ilustran operaciones del host. Las incorporaciones al SDK se deciden durante la implementación.",
+    "zh": "下方名称是宿主操作示例，是否加入现有 SDK 将在实现阶段决定。"
+  },
+  "`listInstances` で認可された曲・トラックの対象を取得し、`readCatalog` で現在の型、意味と許可操作を照会する。": {
+    "en": "Use `listInstances` to find authorized targets on the song and tracks. Use `readCatalog` to discover their current types, semantics and permitted operations.",
+    "ja": "`listInstances` で認可された曲・トラックの対象を取得し、`readCatalog` で現在の型、意味と許可操作を照会する。",
+    "es": "Usa `listInstances` para encontrar destinos autorizados de la canción y pistas. Consulta con `readCatalog` sus tipos, semántica y operaciones permitidas.",
+    "zh": "用 `listInstances` 获取乐曲与轨道上的已授权目标，通过 `readCatalog` 查询当前类型、语义与获准操作。"
+  },
+  "`previewChange` は既存の `set-typed-plugin-parameter` の提案形式を使い、`projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before`、`after` と数値の単位を検証する。表示用の理由と操作データは分ける。認可を失った場合や対象が変わった場合は古い提案を拒否する。": {
+    "en": "`previewChange` reuses `set-typed-plugin-parameter` and validates `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after` and the unit for numbers. Keep the displayed rationale separate from operation data. Refuse a stale proposal if grants or target change.",
+    "ja": "`previewChange` は既存の `set-typed-plugin-parameter` の提案形式を使い、`projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before`、`after` と数値の単位を検証する。表示用の理由と操作データは分ける。認可を失った場合や対象が変わった場合は古い提案を拒否する。",
+    "es": "`previewChange` reutiliza `set-typed-plugin-parameter` y valida `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after` y la unidad numérica. Separa el motivo mostrado de los datos. Rechaza una propuesta obsoleta si cambian los permisos o el destino.",
+    "zh": "`previewChange` 复用 `set-typed-plugin-parameter`，校验 `projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before`、`after` 和数值单位。显示的理由与操作数据分开。权限失效或目标改变时拒绝旧提案。"
+  },
+  "`applyChange` は確認済み提案をホストで受け取り、現在の権限、改訂、ネイティブ値をコミット直前に再照合する。処理スレッドへの値受け渡しはアダプターが担当する。最初の対応範囲は単一の即時数値変更。書き込み後の読み戻しに成功してから、確定改訂とUndo識別子を返す。": {
+    "en": "`applyChange` accepts the confirmed proposal in the host and rechecks grants, revisions and native value just before commit. The adapter transfers the value to the processing thread. Start with a single immediate numeric edit. Return the committed revision and Undo ID after successful readback.",
+    "ja": "`applyChange` は確認済み提案をホストで受け取り、現在の権限、改訂、ネイティブ値をコミット直前に再照合する。処理スレッドへの値受け渡しはアダプターが担当する。最初の対応範囲は単一の即時数値変更。書き込み後の読み戻しに成功してから、確定改訂とUndo識別子を返す。",
+    "es": "`applyChange` recibe la propuesta confirmada en el host y comprueba permisos, revisiones y valor nativo justo antes de confirmar. El adaptador envía el valor al hilo de proceso. El alcance inicial es un cambio numérico inmediato. Tras releerlo correctamente, devuelve la revisión confirmada y el ID de Undo.",
+    "zh": "`applyChange` 由宿主接收已确认提案，并在提交前再次核对权限、修订和原生值。适配器将值传给处理线程。初始范围是单次即时数值编辑。写入后读回成功，才返回提交修订与撤销 ID。"
+  },
+  "結果は `applied`、`unchanged`、`denied`、`unsupported`、`stale`、`invalid-value`、`native-failure` などの機械可読コードにする。失敗後に修復できず値が確定できない場合は状態不明を返し、そのインスタンスを再照会する。再送は要求IDと入力の一致を検査して二重適用を防ぐ。": {
+    "en": "Return machine-readable codes such as `applied`, `unchanged`, `denied`, `unsupported`, `stale`, `invalid-value` and `native-failure`. If recovery fails and the value is uncertain, report unknown state and requery the instance. Match the request ID and input on retries to prevent duplicate writes.",
+    "ja": "結果は `applied`、`unchanged`、`denied`、`unsupported`、`stale`、`invalid-value`、`native-failure` などの機械可読コードにする。失敗後に修復できず値が確定できない場合は状態不明を返し、そのインスタンスを再照会する。再送は要求IDと入力の一致を検査して二重適用を防ぐ。",
+    "es": "Devuelve códigos como `applied`, `unchanged`, `denied`, `unsupported`, `stale`, `invalid-value` y `native-failure`. Si no se puede recuperar o determinar el valor, señala el estado desconocido y vuelve a consultar la instancia. Coteja ID y entrada para evitar aplicar dos veces un reintento.",
+    "zh": "返回 `applied`、`unchanged`、`denied`、`unsupported`、`stale`、`invalid-value` 或 `native-failure` 等机器可读代码。若失败后无法恢复且值未确定，报告状态未知并重新查询实例。重试时校验请求 ID 与输入，防止重复应用。"
+  },
+  "`undoChange` はホストのUndoを呼び出す。対象改訂や別の手動編集を検査する。復元能力はホストが事前に確認し、完全復元を提供できる範囲だけを広告する。": {
+    "en": "`undoChange` invokes host Undo and checks the revision and intervening manual edits. The host tests recovery in advance and advertises only operations it can restore exactly.",
+    "ja": "`undoChange` はホストのUndoを呼び出す。対象改訂や別の手動編集を検査する。復元能力はホストが事前に確認し、完全復元を提供できる範囲だけを広告する。",
+    "es": "`undoChange` llama al Undo del host y comprueba la revisión y posibles ediciones manuales. El host verifica la recuperación de antemano y anuncia solo el alcance que puede restaurar exactamente.",
+    "zh": "`undoChange` 调用宿主撤销，检查目标修订及其他手动编辑。宿主事先确认恢复能力，仅发布能够完整恢复的范围。"
+  },
+  "編集案は、選んだインスタンス、現在値と提案値、変更理由、根拠にした意味IDを確認画面に提示する。ホストが対象ごとに確認を取り、確定直前に再検証する。結果には確認済みの実値を載せる。適用済みで結果応答だけを失った場合は同じ接続の結果照会を使う。読み戻しや復元に失敗して現状態を確定できない場合は、その状態を明示して新しい変更を止め、対象の再読込で復旧する。初期対応は1回の提案につき1パラメーターとし、複数プラグインにまたがる一括確定は独立した能力として検討する。": {
+    "en": "Show the selected instance, current and proposed values, rationale and semantic ID at confirmation. The host confirms each target and revalidates before committing. Results include the observed value. If the edit was applied but its reply was lost, look up the receipt on the same connection. If readback or restoration leaves the state uncertain, report it, stop new edits and reopen the target. Start with one parameter per proposal and treat multi-plug-in transactions as a separate capability.",
+    "ja": "編集案は、選んだインスタンス、現在値と提案値、変更理由、根拠にした意味IDを確認画面に提示する。ホストが対象ごとに確認を取り、確定直前に再検証する。結果には確認済みの実値を載せる。適用済みで結果応答だけを失った場合は同じ接続の結果照会を使う。読み戻しや復元に失敗して現状態を確定できない場合は、その状態を明示して新しい変更を止め、対象の再読込で復旧する。初期対応は1回の提案につき1パラメーターとし、複数プラグインにまたがる一括確定は独立した能力として検討する。",
+    "es": "Muestra en la confirmación la instancia, los valores anterior y propuesto, el motivo y el ID semántico. El host confirma por destino, vuelve a validar y devuelve el valor observado. Si se pierde la respuesta tras aplicar, consulta el recibo en la misma conexión. Si falla la lectura o restauración y queda un estado incierto, notifícalo, detén nuevas ediciones y reabre el destino. Empieza con un parámetro por propuesta; las transacciones de varios plug-ins son otra capacidad.",
+    "zh": "在确认界面显示所选实例、当前值与提议值、理由及所依据的语义 ID。宿主逐目标确认并在提交前复核。结果包含读回的实际值。已应用但未收到响应时，在同一连接查询回执。若读回或恢复失败导致状态未知，报告后暂停新编辑并重新打开目标。初期一项提案仅改一个参数，跨插件批量提交另作独立能力。"
+  },
+  "例として「リバーブを減らす」では、対象インスタンスと公開されたWet量が一意に分かる場合に、現在30%から20%への提案を表示する。対応する意味と単位がなければ `unsupported`、複数候補なら対象を確かめる。「シンセを太くする」「ベースのアタックを強くする」も、選択したパラメーターが操作意図に対応すると確認できた場合に提案する。外部AIへの送信はAI接続側が管理し、プラグイン設定を照会する権限と変更する権限は個別に扱う。": {
+    "en": "For “reduce the reverb,” propose changing wet amount from 30% to 20% only if both the instance and exposed wet parameter are unambiguous. If the semantic mapping or unit is unavailable, return `unsupported`; verify the target if several match. “Make the synth fuller” or “sharpen the bass attack” likewise require a verified match between parameter and intent. The AI connection controls what is sent to an external AI. Read and write grants are independent.",
+    "ja": "例として「リバーブを減らす」では、対象インスタンスと公開されたWet量が一意に分かる場合に、現在30%から20%への提案を表示する。対応する意味と単位がなければ `unsupported`、複数候補なら対象を確かめる。「シンセを太くする」「ベースのアタックを強くする」も、選択したパラメーターが操作意図に対応すると確認できた場合に提案する。外部AIへの送信はAI接続側が管理し、プラグイン設定を照会する権限と変更する権限は個別に扱う。",
+    "es": "Para «reducir la reverberación», propone bajar de 30 % a 20 % si se identifican sin ambigüedad la instancia y el parámetro wet. Devuelve `unsupported` si falta significado o unidad; confirma el destino si hay varios. «Engordar el sinte» o «reforzar el ataque del bajo» también requieren una correspondencia comprobada. La conexión AI controla qué se envía al exterior. Leer y escribir tienen permisos separados.",
+    "zh": "例如“减少混响”，只有当实例和公开 Wet 参数均唯一确定时才显示从 30% 到 20% 的提案。缺少匹配语义或单位则返回 `unsupported`，存在多个候选则确认目标。“让合成器更饱满”或“加强贝司起音”也须确认参数与意图相符。对外 AI 发送由 AI 连接管理，插件参数读取与更改权限相互独立。"
+  },
+  "別プロセスから即時変更を再現する": {
+    "en": "Replay immediate edits from a separate process",
+    "ja": "別プロセスから即時変更を再現する",
+    "es": "Reproducir cambios inmediatos desde otro proceso",
+    "zh": "从独立进程重放即时编辑"
+  },
+  "ローカルJSONパイプの参照実装では、1行のUTF-8 JSONを1要求として扱う。クライアントは `describe` で操作と要求スキーマを得る。ホストは接続ごとに閲覧・変更範囲を管理し、承認とネイティブ操作を担当する。独立ホストで照合する最小の往復は次のとおり。": {
+    "en": "In the local JSON pipe reference, one UTF-8 JSON line is one request. `describe` returns operations and their schemas. The host manages read and write grants per connection and owns approval and native operations. An independent host can start with the following exchange.",
+    "ja": "ローカルJSONパイプの参照実装では、1行のUTF-8 JSONを1要求として扱う。クライアントは `describe` で操作と要求スキーマを得る。ホストは接続ごとに閲覧・変更範囲を管理し、承認とネイティブ操作を担当する。独立ホストで照合する最小の往復は次のとおり。",
+    "es": "En la referencia de tubería JSON, cada línea UTF-8 es una solicitud. `describe` devuelve operaciones y esquemas. El host gestiona permisos por conexión, aprobación y llamadas nativas. Un host independiente puede empezar por este intercambio.",
+    "zh": "本地 JSON 管道参考实现每行 UTF-8 JSON 对应一个请求。`describe` 返回操作及请求架构。宿主按连接管理读写范围，并负责确认及原生操作。独立宿主可从以下最小往返开始。"
+  },
+  "| 操作 | クライアントが送る内容 | ホストで観測する結果 |": {
+    "en": "| Operation | Client input | Observed host result |",
+    "ja": "| 操作 | クライアントが送る内容 | ホストで観測する結果 |",
+    "es": "| Operación | Entrada del cliente | Resultado observado en el host |",
+    "zh": "| 操作 | 客户端输入 | 宿主观测结果 |"
+  },
+  "| `list-instances` / `read-catalog` | 一覧、または一覧に現れた `instanceId` | 公開カタログと現在値。許可外のインスタンスのカタログは `null` |": {
+    "en": "| `list-instances` / `read-catalog` | List request or an `instanceId` from that list | Exposed catalog and current values. Unauthorized instances return `null`. |",
+    "ja": "| `list-instances` / `read-catalog` | 一覧、または一覧に現れた `instanceId` | 公開カタログと現在値。許可外のインスタンスのカタログは `null` |",
+    "es": "| `list-instances` / `read-catalog` | Solicitud de lista o `instanceId` de ella | Catálogo y valores actuales. Instancias sin autorización devuelven `null`. |",
+    "zh": "| `list-instances` / `read-catalog` | 列表请求或名单上的 `instanceId` | 公开目录和当前值，未授权实例返回 `null`。 |"
+  },
+  "| `preview-change` | `instanceId` と型付き提案のJSON文字列 | 対象と改訂が一致すれば `checked`。プレビューで書き込みや承認処理は発生しない |": {
+    "en": "| `preview-change` | `instanceId` and typed proposal as a JSON string | `checked` if target and revisions match. Preview performs neither write nor confirmation. |",
+    "ja": "| `preview-change` | `instanceId` と型付き提案のJSON文字列 | 対象と改訂が一致すれば `checked`。プレビューで書き込みや承認処理は発生しない |",
+    "es": "| `preview-change` | `instanceId` y propuesta tipada en cadena JSON | `checked` si coinciden destino y revisiones. La vista previa no escribe ni pide confirmación. |",
+    "zh": "| `preview-change` | `instanceId` 与带类型的提案 JSON 字符串 | 目标和修订匹配返回 `checked`；预览不写入，也不触发确认。 |"
+  },
+  "| `apply-change` | プレビューと同じ提案、接続内で再送に使う `requestId` | ホスト承認とネイティブ読み戻しの後に `applied`、プロジェクト改訂、実値を返す。同じ要求の再送では承認・書き込みを繰り返さない |": {
+    "en": "| `apply-change` | The same previewed proposal and a connection-scoped `requestId` for retry | After approval and native readback, returns `applied`, project revision and actual value. A matching retry repeats neither approval nor write. |",
+    "ja": "| `apply-change` | プレビューと同じ提案、接続内で再送に使う `requestId` | ホスト承認とネイティブ読み戻しの後に `applied`、プロジェクト改訂、実値を返す。同じ要求の再送では承認・書き込みを繰り返さない |",
+    "es": "| `apply-change` | Propuesta ya mostrada y `requestId` de reintento en la conexión | Tras aprobar y releer, devuelve `applied`, revisión y valor real. Un reintento idéntico no vuelve a aprobar ni escribir. |",
+    "zh": "| `apply-change` | 同一预览提案及连接内重试使用的 `requestId` | 宿主确认与原生读回后返回 `applied`、项目修订及实际值。同一请求重试不重复确认或写入。 |"
+  },
+  "| `read-change-receipt` | 同じ `instanceId` と `requestId` | ApplyまたはUndoの確定済み結果。他の対象へ同じIDを送ると `not-found` |": {
+    "en": "| `read-change-receipt` | The same `instanceId` and `requestId` | The committed Apply or Undo result. A different target returns `not-found`. |",
+    "ja": "| `read-change-receipt` | 同じ `instanceId` と `requestId` | ApplyまたはUndoの確定済み結果。他の対象へ同じIDを送ると `not-found` |",
+    "es": "| `read-change-receipt` | Mismos `instanceId` y `requestId` | Resultado confirmado de Apply o Undo. Otro destino devuelve `not-found`. |",
+    "zh": "| `read-change-receipt` | 同一个 `instanceId` 和 `requestId` | 已提交的 Apply 或撤销结果。对不同目标查询同一 ID 返回 `not-found`。 |"
+  },
+  "| `undo-change` | `instanceId`、確定後の `projectRevision`、Undo専用の `requestId` | 現在の承認と改訂を照合し、元の値と新しい改訂を返す。応答を受け取れなかった場合は、元の改訂と要求IDを再送して同じ結果を得られる。別対象に有効なUndoがない場合は `no-undo` |": {
+    "en": "| `undo-change` | `instanceId`, committed `projectRevision` and a dedicated Undo `requestId` | Checks current approval and revision, returns original value and new revision. To recover a lost reply, resend the original revision and request ID. A different target without an eligible Undo returns `no-undo`. |",
+    "ja": "| `undo-change` | `instanceId`、確定後の `projectRevision`、Undo専用の `requestId` | 現在の承認と改訂を照合し、元の値と新しい改訂を返す。応答を受け取れなかった場合は、元の改訂と要求IDを再送して同じ結果を得られる。別対象に有効なUndoがない場合は `no-undo` |",
+    "es": "| `undo-change` | `instanceId`, `projectRevision` confirmada y `requestId` propio de Undo | Coteja aprobación y revisión, devuelve valor original y nueva revisión. Si se perdió la respuesta, reenvía la revisión y el ID originales. Si otro destino carece de Undo válido, devuelve `no-undo`. |",
+    "zh": "| `undo-change` | `instanceId`、提交后的 `projectRevision` 及撤销专用 `requestId` | 核对当前授权及修订，返回原值和新修订。未收到响应可重新提交原修订及请求 ID。其他目标没有可用撤销时返回 `no-undo`。 |"
+  },
+  "Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。AUv3用の同じ手順では、ホストが承認の前とクライアント終了後に2台のPCMを比較する。ゲインのアドレスは10進の文字列として往復する。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3のPCM比較](../examples/sdk/tools-editing/check_au_parameter_tree.py)": {
+    "en": "On Windows, a separate Python client replayed this sequence against native VST3 and CLAP. Each target received two approvals and writes, Apply and Undo, and recovered its original native state. The AUv3 form compares both PCM streams before approval and after the client exits. Gain addresses round-trip as decimal strings. [Pipe replay](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3 PCM comparison](../examples/sdk/tools-editing/check_au_parameter_tree.py)",
+    "ja": "Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。AUv3用の同じ手順では、ホストが承認の前とクライアント終了後に2台のPCMを比較する。ゲインのアドレスは10進の文字列として往復する。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3のPCM比較](../examples/sdk/tools-editing/check_au_parameter_tree.py)",
+    "es": "En Windows, un cliente Python separado ejecutó la secuencia en VST3 y CLAP nativos. Cada destino recibió dos aprobaciones y escrituras, Apply y Undo, y recuperó su estado nativo. En AUv3 se compara el PCM de ambos dispositivos antes de aprobar y tras salir el cliente. Las direcciones de ganancia son cadenas decimales. [Prueba de tubería](../examples/sdk/tools-editing/check_parameter_pipe.py) · [PCM de AUv3](../examples/sdk/tools-editing/check_au_parameter_tree.py)",
+    "zh": "Windows 上独立 Python 客户端与参考宿主通过原生 VST3、CLAP 核对该顺序。每个目标仅确认和写入两次，即 Apply 和撤销，并恢复原生状态。AUv3 同流程在确认前和客户端退出后比较两个实例的 PCM。增益地址以十进制字符串往返。[管道重放](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3 PCM 比较](../examples/sdk/tools-editing/check_au_parameter_tree.py)"
+  },
   "管理対象のクライアントが承認中に終了した場合、参照ホストはその接続の権限を失効させ、終了したプロセスへの応答を送らずに処理を閉じる。実VST3・CLAPの試験では、確定結果やデバイス状態が変更されないことを照合した。": {
     "en": "If a managed client exits during confirmation, the reference host revokes that connection and closes its reply loop before writing to the exited process. The VST3 and CLAP fixtures verified that no commit receipt or native state change occurs.",
     "ja": "管理対象のクライアントが承認中に終了した場合、参照ホストはその接続の権限を失効させ、終了したプロセスへの応答を送らずに処理を閉じる。実VST3・CLAPの試験では、確定結果やデバイス状態が変更されないことを照合した。",

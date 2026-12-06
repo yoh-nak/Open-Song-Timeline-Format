@@ -1,5 +1,7 @@
 # OSTF Toolsのマルチプラグイン操作設計
 
+[![English](images/nav/lang-en.svg)](read/en/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](images/nav/lang-es.svg)](read/es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 **設計提案。** 調査対象は `develop` の `8506af22`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下の検証結果は開発ブランチの参照実装の記録。共通ホスト契約の追加は提案段階にある。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
 ## 1. 現行実装
