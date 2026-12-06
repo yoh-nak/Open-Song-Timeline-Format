@@ -1,4 +1,148 @@
 {
+  "進捗アーカイブ019のパラメーター再照会と6/8拍子を4言語化": {
+    "en": "Review archive 019 parameter rescans and 6/8 meter",
+    "ja": "進捗アーカイブ019のパラメーター再照会と6/8拍子を4言語化",
+    "es": "Revisar la nueva consulta de parámetros y el compás 6/8 del archivo 019",
+    "zh": "核对档案 019 的参数重查与 6/8 拍"
+  },
+  "`develop` の `17b1d83e` から、記録1871〜1880の10件を翻訳カタログに登録した。対象はゲイン操作の対象識別、カタログの変更時におけるApplyとUndo、6/8拍子とProviderの拍子指定、CLAPの再照会とVST3のパラメーター名変更。確認済みの80件を4言語で表示し、320件の見出し、328件のローカルリンク、304件の文書内アンカー、コード表記とバージョン表記を照合した。アーカイブ019の未登録項目は249件から177件に減った。次は記録1881から続ける。アーカイブ022と閲覧版全体の検証は未完了。正式リリースは保留。": {
+    "en": "At `develop` `17b1d83e`. Records 1871–1880 cover identifying gain targets, Apply and Undo on catalog changes, 6/8 and Provider meter, CLAP rescans and VST3 parameter renames. The first 80 entries rendered in four languages with 320 headings, 328 local links, 304 anchors, code and version strings checked. Missing archive 019 segments fell from 249 to 177. Record 1881 was next. Archive 022 and the full reader check remained open. Formal release remained on hold.",
+    "ja": "`develop` の `17b1d83e` から、記録1871〜1880の10件を翻訳カタログに登録した。対象はゲイン操作の対象識別、カタログの変更時におけるApplyとUndo、6/8拍子とProviderの拍子指定、CLAPの再照会とVST3のパラメーター名変更。確認済みの80件を4言語で表示し、320件の見出し、328件のローカルリンク、304件の文書内アンカー、コード表記とバージョン表記を照合した。アーカイブ019の未登録項目は249件から177件に減った。次は記録1881から続ける。アーカイブ022と閲覧版全体の検証は未完了。正式リリースは保留。",
+    "es": "En `develop` `17b1d83e`. Los registros 1871–1880 cubren la identificación de destinos de ganancia, Apply y deshacer ante cambios de catálogo, el compás 6/8 y el del Provider, la nueva consulta CLAP y cambios de nombre de parámetros VST3. En las primeras 80 entradas se cotejaron en cuatro idiomas 320 encabezados, 328 enlaces locales, 304 anclas, código y versiones. Los segmentos pendientes bajaron de 249 a 177. Seguía el registro 1881. El archivo 022 y la revisión general seguían pendientes. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `17b1d83e`。记录 1871–1880 涉及识别增益目标、目录变化时的 Apply 和撤销、6/8 拍及 Provider 拍号、CLAP 重查和 VST3 参数重命名。前 80 条以四种语言呈现，核对了 320 个标题、328 个本地链接、304 个锚点、代码与版本。档案 019 缺失片段从 249 降至 177。下一步从 1881 继续。档案 022 与全量阅读版检查尚未完成。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019のカタログ同期とPCM24対応を4言語化": {
+    "en": "Review archive 019 catalog synchronization and PCM24",
+    "ja": "進捗アーカイブ019のカタログ同期とPCM24対応を4言語化",
+    "es": "Revisar sincronización de catálogos y PCM24 del archivo 019",
+    "zh": "核对档案 019 的目录同步与 PCM24"
+  },
+  "`develop` の `4bedede1` から、記録1881〜1890の10件を翻訳カタログに登録した。対象はデバイスごとのカタログ改訂、権限内の差分と再取得、切断後の拒否と通知待ちの結果取得、WAVのクレストファクター計測、PCM24の解析・区間抽出・逆再生。確認済みの90件を4言語で表示し、360件の見出し、368件のローカルリンク、344件の文書内アンカー、コード表記と主要な実測値を照合した。アーカイブ019の未登録項目は177件から90件に減った。次は記録1891から続ける。アーカイブ022と閲覧版全体の検証は未完了。正式リリースは保留。": {
+    "en": "At `develop` `4bedede1`. Records 1881–1890 cover device catalog revisions, authorized deltas and retry, rejection after disconnect and pending-notification retrieval, WAV crest factor and PCM24 analysis, extraction and reversal. The first 90 entries rendered in four languages with 360 headings, 368 local links, 344 anchors, code and measured values checked. Missing archive 019 segments fell from 177 to 90. Record 1891 was next. Archive 022 and the full reader check remained open. Formal release remained on hold.",
+    "ja": "`develop` の `4bedede1` から、記録1881〜1890の10件を翻訳カタログに登録した。対象はデバイスごとのカタログ改訂、権限内の差分と再取得、切断後の拒否と通知待ちの結果取得、WAVのクレストファクター計測、PCM24の解析・区間抽出・逆再生。確認済みの90件を4言語で表示し、360件の見出し、368件のローカルリンク、344件の文書内アンカー、コード表記と主要な実測値を照合した。アーカイブ019の未登録項目は177件から90件に減った。次は記録1891から続ける。アーカイブ022と閲覧版全体の検証は未完了。正式リリースは保留。",
+    "es": "En `develop` `4bedede1`. Los registros 1881–1890 cubren revisiones de catálogo por dispositivo, cambios autorizados y reintentos, rechazo tras desconexión, recuperación con notificación pendiente, factor de cresta WAV y análisis, extracción e inversión PCM24. En las primeras 90 entradas se cotejaron en cuatro idiomas 360 encabezados, 368 enlaces locales, 344 anclas, código y valores medidos. Los segmentos pendientes bajaron de 177 a 90. Seguía el registro 1891. El archivo 022 y la revisión general seguían pendientes. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `4bedede1`。记录 1881–1890 涉及设备目录修订、授权差异与重试、断开后的拒绝、通知待发时取回结果、WAV 峰值因数以及 PCM24 分析、提取与反转。前 90 条以四种语言呈现，核对了 360 个标题、368 个本地链接、344 个锚点、代码与实测值。缺失片段从 177 降至 90。下一步从 1891 继续。档案 022 与全量阅读版检查尚未完成。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の全100件を4言語の索引に掲載": {
+    "en": "List all 100 archive 019 entries in four language indexes",
+    "ja": "進捗アーカイブ019の全100件を4言語の索引に掲載",
+    "es": "Incluir las 100 entradas del archivo 019 en cuatro índices",
+    "zh": "将档案 019 全部 100 条记录列入四种语言索引"
+  },
+  "`develop` の `be5f7305` から、記録1891〜1900の10件を登録した。PCM24の無音追加・連結・チャンネル分離と再結合、ゲイン・正規化・フェード・トリム・モノラル化・極性反転・DCオフセット除去の検証記録を翻訳した。全100件を4言語で生成し、各索引に追加した。対象の生成・再生成確認で未翻訳0件。400件の見出し、448件のローカルリンク、384件の文書内アンカー、コード表記と主要な数値を照合した。閲覧版全体の検証は588ページを確認し、未生成のアーカイブ022とその索引に起因する8件が残った。次はアーカイブ022の記録2101から進める。確認時の未登録項目は882件。正式リリースは保留。": {
+    "en": "At `develop` `be5f7305`. Records 1891–1900 on PCM24 silence, joining, channel split and recombination, gain, normalization, fades, trimming, downmix, polarity and DC removal were translated. All 100 entries and four indexes were generated with zero missing translations. Checks covered 400 headings, 448 local links, 384 anchors, code and selected numbers. The full reader check covered 588 pages and reported eight failures from missing archive 022 and its index rows. Next was 022 from record 2101, with 882 missing segments. Formal release remained on hold.",
+    "ja": "`develop` の `be5f7305` から、記録1891〜1900の10件を登録した。PCM24の無音追加・連結・チャンネル分離と再結合、ゲイン・正規化・フェード・トリム・モノラル化・極性反転・DCオフセット除去の検証記録を翻訳した。全100件を4言語で生成し、各索引に追加した。対象の生成・再生成確認で未翻訳0件。400件の見出し、448件のローカルリンク、384件の文書内アンカー、コード表記と主要な数値を照合した。閲覧版全体の検証は588ページを確認し、未生成のアーカイブ022とその索引に起因する8件が残った。次はアーカイブ022の記録2101から進める。確認時の未登録項目は882件。正式リリースは保留。",
+    "es": "En `develop` `be5f7305`. Se tradujeron 1891–1900 sobre silencio PCM24, unión, separación y reunión de canales, ganancia, normalización, fundidos, recorte, mono, polaridad y eliminación DC. Se generaron 100 entradas y cuatro índices sin traducciones pendientes. Se cotejaron 400 encabezados, 448 enlaces locales, 384 anclas, código y cifras. La revisión de 588 páginas señaló ocho fallos por la ausencia del archivo 022 y sus índices. Seguía el archivo 022 desde 2101, con 882 segmentos pendientes. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `be5f7305`。已翻译 1891–1900，涉及 PCM24 补静音、拼接、声道拆分与合并、增益、归一化、淡变、裁剪、单声道转换、极性与去直流。生成 100 条记录及四种语言索引，未缺翻译。检查 400 个标题、448 个本地链接、384 个锚点、代码与主要数值。全量检查覆盖 588 页，因档案 022 与索引缺失报告八项失败。下一步从 2101 开始档案 022，缺失 882 个片段。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022の試聴とプラグイン権限を4言語化": {
+    "en": "Review archive 022 audition and plug-in permissions",
+    "ja": "進捗アーカイブ022の試聴とプラグイン権限を4言語化",
+    "es": "Revisar escucha y permisos de plugins del archivo 022",
+    "zh": "核对档案 022 的试听与插件权限"
+  },
+  "`develop` の `5c5eca08` から、記録2101〜2110の10件を翻訳カタログに登録した。作曲先のトラックとドラムスロットの指定、CLIとMCPでの試聴、VST3同期の証跡、VST3・CLAP・AUv3の読み取り専用権限を扱う。別の進捗アーカイブへのリンクは、閲覧中の言語のページを開くように修正した。4言語の見出し40件、ローカルリンク20件、文書内アンカー12件、履歴間のリンク先16件を照合し、外部URL32箇所は原文と一致した。外部URLの到達性は未確認。アーカイブ022の未登録項目は882件から786件に減った。既存の001〜021を一括で再生成する検査では、翻訳カタログの未登録項目1371件が報告された。次は記録2111から続ける。正式リリースは保留。": {
+    "en": "At `develop` `5c5eca08`. Records 2101–2110 cover composition track and drum slot selection, CLI and MCP audition, VST3 sync evidence and VST3, CLAP and AUv3 read-only permissions. Links between archives now keep the reader’s language. Checks covered 40 headings, 20 local links, 12 anchors and 16 cross-archive targets. The 32 external URLs matched the source; availability was unverified. Missing archive 022 segments fell from 882 to 786. Bulk regeneration of 001–021 reported 1371 missing catalog segments. Record 2111 was next. Formal release remained on hold.",
+    "ja": "`develop` の `5c5eca08` から、記録2101〜2110の10件を翻訳カタログに登録した。作曲先のトラックとドラムスロットの指定、CLIとMCPでの試聴、VST3同期の証跡、VST3・CLAP・AUv3の読み取り専用権限を扱う。別の進捗アーカイブへのリンクは、閲覧中の言語のページを開くように修正した。4言語の見出し40件、ローカルリンク20件、文書内アンカー12件、履歴間のリンク先16件を照合し、外部URL32箇所は原文と一致した。外部URLの到達性は未確認。アーカイブ022の未登録項目は882件から786件に減った。既存の001〜021を一括で再生成する検査では、翻訳カタログの未登録項目1371件が報告された。次は記録2111から続ける。正式リリースは保留。",
+    "es": "En `develop` `5c5eca08`. Los registros 2101–2110 cubren elección de pista y ranura de batería, escucha por CLI y MCP, evidencia VST3 y permisos de solo lectura VST3, CLAP y AUv3. Los enlaces entre archivos conservan el idioma. Se cotejaron 40 encabezados, 20 enlaces locales, 12 anclas y 16 destinos de archivo. Las 32 URL externas coincidieron con el original, sin comprobar disponibilidad. Los segmentos pendientes de 022 bajaron de 882 a 786. La regeneración de 001–021 señaló 1371 segmentos pendientes. Seguía 2111. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `5c5eca08`。记录 2101–2110 涉及选择作曲轨道与鼓槽、CLI 与 MCP 试听、VST3 同步证据和 VST3、CLAP、AUv3 只读权限。跨档案链接保持读者语言。核对 40 个标题、20 个本地链接、12 个锚点和 16 个跨档案目标，32 处外部 URL 与原文一致，未验证可用性。022 缺失片段从 882 降至 786。001–021 批量重生成报告缺失 1371 个目录片段。下一步从 2111 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022の権限取り消しとWAV処理を4言語化": {
+    "en": "Review archive 022 permission revocation and WAV processing",
+    "ja": "進捗アーカイブ022の権限取り消しとWAV処理を4言語化",
+    "es": "Revisar revocación de permisos y procesamiento WAV del archivo 022",
+    "zh": "核对档案 022 的权限撤销与 WAV 处理"
+  },
+  "`develop` の `0fdc95da` から、記録2111〜2120の10件を翻訳カタログに登録した。MCPの承認中やSQLiteへのUndo準備後の権限取り消し、OSTFP保存、MusicXML再生の証跡、独立Portable DSPのWAV処理を扱う。確認済みの先頭20件を4言語で表示し、見出し80件、ローカルリンク48件、文書内アンカー16件、外部URL72箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は786件から687件に減った。次は記録2121から続ける。正式リリースは保留。": {
+    "en": "At `develop` `0fdc95da`. Records 2111–2120 cover MCP permission revocation during approval and after SQLite Undo preparation, OSTFP save, MusicXML evidence and standalone Portable DSP WAV processing. Four-language rendering of the first 20 checked 80 headings, 48 local links, 16 anchors, 72 matching external URLs, code and main numbers. External URL availability was unverified. Missing segments fell from 786 to 687. Record 2121 was next. Formal release remained on hold.",
+    "ja": "`develop` の `0fdc95da` から、記録2111〜2120の10件を翻訳カタログに登録した。MCPの承認中やSQLiteへのUndo準備後の権限取り消し、OSTFP保存、MusicXML再生の証跡、独立Portable DSPのWAV処理を扱う。確認済みの先頭20件を4言語で表示し、見出し80件、ローカルリンク48件、文書内アンカー16件、外部URL72箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は786件から687件に減った。次は記録2121から続ける。正式リリースは保留。",
+    "es": "En `develop` `0fdc95da`. Los registros 2111–2120 cubren revocación en aprobación MCP o tras preparar deshacer en SQLite, guardado OSTFP, evidencia MusicXML y procesamiento WAV autónomo. En 20 entradas en cuatro idiomas se cotejaron 80 encabezados, 48 enlaces locales, 16 anclas, 72 URL externas, código y cifras. No se comprobó la disponibilidad externa. Los segmentos pendientes bajaron de 786 a 687. Seguía 2121. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `0fdc95da`。记录 2111–2120 涉及 MCP 审批中或 SQLite 准备撤销后的权限撤销、OSTFP 保存、MusicXML 证据与独立 Portable DSP WAV 处理。前 20 条以四种语言呈现，核对 80 个标题、48 个本地链接、16 个锚点、72 处外部 URL、代码和主要数值。未验证外部 URL 可用性。缺失片段从 786 降至 687。下一步从 2121 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022の旧C ABI互換性とPCM24ディレイを4言語化": {
+    "en": "Review archive 022 older C ABI compatibility and PCM24 delay",
+    "ja": "進捗アーカイブ022の旧C ABI互換性とPCM24ディレイを4言語化",
+    "es": "Revisar compatibilidad con ABI C antiguas y retardo PCM24 del archivo 022",
+    "zh": "核对档案 022 的旧 C ABI 兼容性与 PCM24 延迟"
+  },
+  "`develop` の `a1b5d26a` から、記録2121〜2130の10件を翻訳カタログに登録した。旧C ABIでの対応機能の確認、ソースZIPからの構築、インストール済みライブラリのC・C++・Python利用と公開関数の照合、PCM24固定ディレイの検証記録を扱う。確認済みの先頭30件を4言語で表示し、見出し120件、ローカルリンク64件、文書内アンカー24件、外部URL132箇所の原文との一致、コード表記と主要なバージョン番号を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は687件から585件に減った。次は記録2131から続ける。正式リリースは保留。": {
+    "en": "At `develop` `a1b5d26a`. Records 2121–2130 cover older C ABI capabilities, source ZIP builds, installed C, C++ and Python consumers, public exports and PCM24 fixed delay. Four-language rendering of the first 30 checked 120 headings, 64 local links, 24 anchors, 132 matching external URLs, code and main version numbers. External URL availability was unverified. Missing segments fell from 687 to 585. Record 2131 was next. Formal release remained on hold.",
+    "ja": "`develop` の `a1b5d26a` から、記録2121〜2130の10件を翻訳カタログに登録した。旧C ABIでの対応機能の確認、ソースZIPからの構築、インストール済みライブラリのC・C++・Python利用と公開関数の照合、PCM24固定ディレイの検証記録を扱う。確認済みの先頭30件を4言語で表示し、見出し120件、ローカルリンク64件、文書内アンカー24件、外部URL132箇所の原文との一致、コード表記と主要なバージョン番号を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は687件から585件に減った。次は記録2131から続ける。正式リリースは保留。",
+    "es": "En `develop` `a1b5d26a`. Los registros 2121–2130 cubren funciones de ABI C antiguas, compilación desde ZIP fuente, uso instalado en C, C++ y Python, exportaciones públicas y retardo fijo PCM24. En 30 entradas en cuatro idiomas se cotejaron 120 encabezados, 64 enlaces locales, 24 anclas, 132 URL externas, código y versiones. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 687 a 585. Seguía 2131. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `a1b5d26a`。记录 2121–2130 涉及旧 C ABI 功能、源码 ZIP 构建、已安装库的 C、C++ 和 Python 使用、公开导出与 PCM24 固定延迟。前 30 条以四种语言呈现，核对 120 个标题、64 个本地链接、24 个锚点、132 处外部 URL、代码和主要版本号。未验证外部 URL 可用性。缺失片段从 687 降至 585。下一步从 2131 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022のPCM24処理とOSTF Tools応答検証を4言語化": {
+    "en": "Review archive 022 PCM24 processing and OSTF Tools reply validation",
+    "ja": "進捗アーカイブ022のPCM24処理とOSTF Tools応答検証を4言語化",
+    "es": "Revisar procesamiento PCM24 y validación de respuestas OSTF Tools del archivo 022",
+    "zh": "核对档案 022 的 PCM24 处理与 OSTF Tools 响应验证"
+  },
+  "`develop` の `b525afd8` から、記録2131〜2140の10件を翻訳カタログに登録した。PCM24のFIR・サチュレーション・コンプレッサー・ピークリミッター、音源の書き出しと計測、OSTF Toolsのカタログ・即時編集・Undoの応答検証を扱う。先頭40件を4言語で表示し、見出し160件、ローカルリンク104件、文書内アンカー52件、外部URL168箇所の原文との一致、コードの識別子と主要な数値を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は585件から459件に減った。次は記録2141から続ける。正式リリースは保留。": {
+    "en": "At `develop` `b525afd8`. Records 2131–2140 cover PCM24 FIR, saturation, compressor and peak limiter, instrument rendering and measurement, and OSTF Tools catalog, immediate-edit and Undo validation. The first 40 entries rendered in four languages. Checks covered 160 headings, 104 local links, 52 anchors, 168 matching external URLs, code and numbers. External URL availability was unverified. Missing segments fell from 585 to 459. Record 2141 was next. Formal release remained on hold.",
+    "ja": "`develop` の `b525afd8` から、記録2131〜2140の10件を翻訳カタログに登録した。PCM24のFIR・サチュレーション・コンプレッサー・ピークリミッター、音源の書き出しと計測、OSTF Toolsのカタログ・即時編集・Undoの応答検証を扱う。先頭40件を4言語で表示し、見出し160件、ローカルリンク104件、文書内アンカー52件、外部URL168箇所の原文との一致、コードの識別子と主要な数値を照合した。外部URLの到達性は未確認。アーカイブ022の未登録項目は585件から459件に減った。次は記録2141から続ける。正式リリースは保留。",
+    "es": "En `develop` `b525afd8`. Los registros 2131–2140 cubren FIR, saturación, compresor y limitador PCM24, render y medición de instrumentos y validación de catálogo, edición inmediata y deshacer en OSTF Tools. En 40 entradas en cuatro idiomas se cotejaron 160 encabezados, 104 enlaces locales, 52 anclas, 168 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 585 a 459. Seguía 2141. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `b525afd8`。记录 2131–2140 涉及 PCM24 FIR、饱和、压缩器和峰值限制器、音源渲染及测量，以及 OSTF Tools 目录、即时编辑和撤销验证。前 40 条以四种语言呈现，核对 160 个标题、104 个本地链接、52 个锚点、168 处外部 URL、代码及主要数值。未验证外部 URL 可用性。缺失片段从 585 降至 459。下一步从 2141 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022の共通応答とWAVコンテナの検証を4言語化": {
+    "en": "Review archive 022 shared replies and WAV containers",
+    "ja": "進捗アーカイブ022の共通応答とWAVコンテナの検証を4言語化",
+    "es": "Revisar respuestas comunes y contenedores WAV del archivo 022",
+    "zh": "核对档案 022 的共用响应与 WAV 容器"
+  },
+  "`develop` の `f14d8d58` から、記録2141〜2150の10件を翻訳カタログに登録した。Python・JavaScript参照ホストの共通応答定義と、32ビットコンテナに24有効ビットを持つWAVのゲイン、フェード、正規化、トリム、チャンネル処理、連結、無音追加を扱う。先頭50件を4言語で表示し、見出し200件、ローカルリンク144件、文書内アンカー84件、外部URL204箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は459件から315件に減った。次は記録2151から続ける。正式リリースは保留。": {
+    "en": "At `develop` `f14d8d58`. Records 2141–2150 cover Python and JavaScript shared reply definitions and gain, fade, normalization, trim, channel processing, append and silence for 24 valid bits in 32-bit WAV containers. The first 50 entries rendered in four languages. Checks covered 200 headings, 144 local links, 84 anchors, 204 matching external URLs, code and numbers. External URL availability was unverified. Missing segments fell from 459 to 315. Record 2151 was next. Formal release remained on hold.",
+    "ja": "`develop` の `f14d8d58` から、記録2141〜2150の10件を翻訳カタログに登録した。Python・JavaScript参照ホストの共通応答定義と、32ビットコンテナに24有効ビットを持つWAVのゲイン、フェード、正規化、トリム、チャンネル処理、連結、無音追加を扱う。先頭50件を4言語で表示し、見出し200件、ローカルリンク144件、文書内アンカー84件、外部URL204箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は459件から315件に減った。次は記録2151から続ける。正式リリースは保留。",
+    "es": "En `develop` `f14d8d58`. Los registros 2141–2150 cubren respuestas comunes de Python y JavaScript y ganancia, fundidos, normalización, recorte, canales, concatenación y silencio en WAV de 24 bits válidos en contenedores de 32 bits. En 50 entradas en cuatro idiomas se cotejaron 200 encabezados, 144 enlaces locales, 84 anclas, 204 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 459 a 315. Seguía 2151. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `f14d8d58`。记录 2141–2150 涉及 Python 与 JavaScript 共用响应定义，以及 32 位 WAV 容器内 24 个有效位的增益、淡变、归一化、裁剪、声道处理、拼接和补静音。前 50 条以四种语言呈现，核对 200 个标题、144 个本地链接、84 个锚点、204 处外部 URL、代码和主要数值。未验证外部 URL 可用性。缺失片段从 459 降至 315。下一步从 2151 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022のPCM24試聴と混在プラグイン検証を4言語化": {
+    "en": "Review archive 022 PCM24 audition and mixed plug-ins",
+    "ja": "進捗アーカイブ022のPCM24試聴と混在プラグイン検証を4言語化",
+    "es": "Revisar escucha PCM24 y pruebas de plugins mixtos del archivo 022",
+    "zh": "核对档案 022 的 PCM24 试听及混合插件测试"
+  },
+  "`develop` の `ff0269f2` から、記録2151〜2160の10件を翻訳カタログに登録した。PCM24の逆順・極性・DC補正とCLI・MCPの連携、OSTFPと制作ルーティング付きの試聴、VST3・CLAP・AUv3を組み合わせた編集・Undo・保存の参照試験を扱う。先頭60件を4言語で表示し、見出し240件、ローカルリンク176件、文書内アンカー108件、外部URL244箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は315件から186件に減った。次は記録2161から続ける。正式リリースは保留。": {
+    "en": "At `develop` `ff0269f2`. Records 2151–2192 cover PCM24 reversal, polarity and DC correction, CLI and MCP chaining, audition of OSTFP with production routing, and reference edits, Undo and saves across VST3, CLAP and AUv3. The first 60 entries rendered in four languages. Checks covered 240 headings, 176 local links, 108 anchors, 244 matching external URLs, code and numbers. External URL availability was unverified. Missing segments fell from 315 to 186. Record 2181 was next. Formal release remained on hold.",
+    "ja": "`develop` の `ff0269f2` から、記録2151〜2160の10件を翻訳カタログに登録した。PCM24の逆順・極性・DC補正とCLI・MCPの連携、OSTFPと制作ルーティング付きの試聴、VST3・CLAP・AUv3を組み合わせた編集・Undo・保存の参照試験を扱う。先頭60件を4言語で表示し、見出し240件、ローカルリンク176件、文書内アンカー108件、外部URL244箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は315件から186件に減った。次は記録2161から続ける。正式リリースは保留。",
+    "es": "En `develop` `ff0269f2`. Los registros 2151–2192 cubren inversión, polaridad y corrección DC de PCM24, encadenamiento CLI y MCP, escucha de OSTFP con ruteo y edición, deshacer y guardado de referencia con VST3, CLAP y AUv3. En 60 entradas en cuatro idiomas se cotejaron 240 encabezados, 176 enlaces locales, 108 anclas, 244 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 315 a 186. Seguía 2181. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `ff0269f2`。记录 2151–2192 涉及 PCM24 反转、极性与直流校正、CLI 和 MCP 串联、带制作路由的 OSTFP 试听，以及 VST3、CLAP、AUv3 混合参考编辑、撤销和保存。前 60 条以四种语言呈现，核对 240 个标题、176 个本地链接、108 个锚点、244 处外部 URL、代码及主要数值。未验证外部 URL 可用性。缺失片段从 315 降至 186。下一步从 2181 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022のAUv3・CLAP保存証跡とDSPの記録を4言語化": {
+    "en": "Review archive 022 AUv3 and CLAP save evidence and DSP",
+    "ja": "進捗アーカイブ022のAUv3・CLAP保存証跡とDSPの記録を4言語化",
+    "es": "Revisar evidencia de guardado AUv3 y CLAP y DSP del archivo 022",
+    "zh": "核对档案 022 的 AUv3、CLAP 保存证据与 DSP"
+  },
+  "`develop` の `f03e2bad` から記録2161〜2170の10件を翻訳カタログに登録した。AUv3とCLAPを同じOSTFPに保存して再起動・Undoした証跡、Portable DSPのFIR・リミッター・音源、オフライン生成の記録を扱う。先頭70件を4言語で表示し、見出し280件、ローカルリンク184件、文書内アンカー112件、外部URL252箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は186件から117件に減った。次は記録2171から続ける。正式リリースは保留。": {
+    "en": "At `develop` `f03e2bad`. Records 2181–2170 cover evidence for saving AUv3 and CLAP in one OSTFP, restarting and undoing, Portable DSP FIR, limiter and instruments and offline generation. The first 70 entries rendered in four languages. Checks covered 280 headings, 184 local links, 112 anchors, 252 matching external URLs, code and numbers. External URL availability was unverified. Missing segments fell from 186 to 117. Record 2171 was next. Formal release remained on hold.",
+    "ja": "`develop` の `f03e2bad` から記録2161〜2170の10件を翻訳カタログに登録した。AUv3とCLAPを同じOSTFPに保存して再起動・Undoした証跡、Portable DSPのFIR・リミッター・音源、オフライン生成の記録を扱う。先頭70件を4言語で表示し、見出し280件、ローカルリンク184件、文書内アンカー112件、外部URL252箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は186件から117件に減った。次は記録2171から続ける。正式リリースは保留。",
+    "es": "En `develop` `f03e2bad`. Los registros 2181–2170 cubren evidencia de guardar AUv3 y CLAP en un OSTFP, reiniciar y deshacer, FIR, limitador e instrumentos de Portable DSP y generación sin conexión. En 70 entradas en cuatro idiomas se cotejaron 280 encabezados, 184 enlaces locales, 112 anclas, 252 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 186 a 117. Seguía 2171. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `f03e2bad`。记录 2181–2170 涉及在同一 OSTFP 保存 AUv3 与 CLAP、重启和撤销的证据，Portable DSP 的 FIR、限制器和音源，以及离线生成。前 70 条以四种语言呈现，核对 280 个标题、184 个本地链接、112 个锚点、252 处外部 URL、代码和主要数值。未验证外部 URL 可用性。缺失片段从 186 降至 117。下一步从 2171 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022の生成・保存済みオートメーションを4言語化": {
+    "en": "Review archive 022 generation and saved automation",
+    "ja": "進捗アーカイブ022の生成・保存済みオートメーションを4言語化",
+    "es": "Revisar generación y automatización guardada del archivo 022",
+    "zh": "核对档案 022 的生成与已保存自动化"
+  },
+  "`develop` の `12a77e3c` から記録2171〜2180の10件を翻訳カタログに登録した。一次ハイパス、3/4・6/8の生成、保存済みオートメーション、保存競合時の復元、複数デバイスの再読込を扱う。先頭80件を4言語で表示し、見出し320件、ローカルリンク188件、文書内アンカー112件、外部URL252箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は117件から60件に減った。次は記録2181から続ける。正式リリースは保留。": {
+    "en": "At `develop` `12a77e3c`. Records 2171–2180 cover first-order high-pass, 3/4 and 6/8 generation, saved automation, recovery from save contention and multi-device reload. The first 80 entries rendered in four languages. Checks covered 320 headings, 188 local links, 112 anchors, 252 matching external URLs, code and numbers. External URL availability was unverified. Missing segments fell from 117 to 60. Record 2181 was next. Formal release remained on hold.",
+    "ja": "`develop` の `12a77e3c` から記録2171〜2180の10件を翻訳カタログに登録した。一次ハイパス、3/4・6/8の生成、保存済みオートメーション、保存競合時の復元、複数デバイスの再読込を扱う。先頭80件を4言語で表示し、見出し320件、ローカルリンク188件、文書内アンカー112件、外部URL252箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は117件から60件に減った。次は記録2181から続ける。正式リリースは保留。",
+    "es": "En `develop` `12a77e3c`. Los registros 2171–2180 cubren pasaaltos de primer orden, generación en 3/4 y 6/8, automatización guardada, recuperación de conflictos al guardar y recarga multidispositivo. En 80 entradas en cuatro idiomas se cotejaron 320 encabezados, 188 enlaces locales, 112 anclas, 252 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 117 a 60. Seguía 2181. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `12a77e3c`。记录 2171–2180 涉及一阶高通、3/4 和 6/8 生成、已保存自动化、保存竞争时的恢复及多设备重载。前 80 条以四种语言呈现，核对 320 个标题、188 个本地链接、112 个锚点、252 处外部 URL、代码和主要数值。未验证外部 URL 可用性。缺失片段从 117 降至 60。下一步从 2181 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ022を完成させ4言語の索引に掲載": {
+    "en": "Complete archive 022 and list it in four language indexes",
+    "ja": "進捗アーカイブ022を完成させ4言語の索引に掲載",
+    "es": "Completar el archivo 022 e incluirlo en los cuatro índices",
+    "zh": "补全档案 022 并列入四种语言索引"
+  },
+  "記録2180以降の残りを翻訳し、4言語のアーカイブページと索引を生成した。正式リリースは保留。": {
+    "en": "The final records after 2180 were translated and the four archive pages and indexes were generated. Formal release remained on hold.",
+    "ja": "記録2180以降の残りを翻訳し、4言語のアーカイブページと索引を生成した。正式リリースは保留。",
+    "es": "Se tradujeron los últimos registros posteriores a 2180 y se generaron las cuatro páginas y sus índices. La publicación formal seguía en espera.",
+    "zh": "完成 2180 之后最后一批记录的翻译，并生成四种语言的档案页面及索引。正式发布仍暂缓。"
+  },
   "進捗アーカイブ018の一次ハイパスと3/4生成を4言語化": {
     "en": "Review archive 018 first-order high-pass and 3/4 generation in four languages",
     "ja": "進捗アーカイブ018の一次ハイパスと3/4生成を4言語化",

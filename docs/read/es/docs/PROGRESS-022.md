@@ -1,0 +1,468 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-022.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-022.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-022.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-022.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 2101–2192
+
+<a id="進捗アーカイブ022を完成させ4言語の索引に掲載"></a>
+## Completar el archivo 022 e incluirlo en los cuatro índices
+
+Se tradujeron los últimos registros posteriores a 2180 y se generaron las cuatro páginas y sus índices. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022の生成保存済みオートメーションを4言語化"></a>
+## Revisar generación y automatización guardada del archivo 022
+
+En `develop` `12a77e3c`. Los registros 2171–2180 cubren pasaaltos de primer orden, generación en 3/4 y 6/8, automatización guardada, recuperación de conflictos al guardar y recarga multidispositivo. En 80 entradas en cuatro idiomas se cotejaron 320 encabezados, 188 enlaces locales, 112 anclas, 252 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 117 a 60. Seguía 2181. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022のauv3clap保存証跡とdspの記録を4言語化"></a>
+## Revisar evidencia de guardado AUv3 y CLAP y DSP del archivo 022
+
+En `develop` `f03e2bad`. Los registros 2181–2170 cubren evidencia de guardar AUv3 y CLAP en un OSTFP, reiniciar y deshacer, FIR, limitador e instrumentos de Portable DSP y generación sin conexión. En 70 entradas en cuatro idiomas se cotejaron 280 encabezados, 184 enlaces locales, 112 anclas, 252 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 186 a 117. Seguía 2171. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022のpcm24試聴と混在プラグイン検証を4言語化"></a>
+## Revisar escucha PCM24 y pruebas de plugins mixtos del archivo 022
+
+En `develop` `ff0269f2`. Los registros 2151–2192 cubren inversión, polaridad y corrección DC de PCM24, encadenamiento CLI y MCP, escucha de OSTFP con ruteo y edición, deshacer y guardado de referencia con VST3, CLAP y AUv3. En 60 entradas en cuatro idiomas se cotejaron 240 encabezados, 176 enlaces locales, 108 anclas, 244 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 315 a 186. Seguía 2181. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022の共通応答とwavコンテナの検証を4言語化"></a>
+## Revisar respuestas comunes y contenedores WAV del archivo 022
+
+En `develop` `f14d8d58`. Los registros 2141–2150 cubren respuestas comunes de Python y JavaScript y ganancia, fundidos, normalización, recorte, canales, concatenación y silencio en WAV de 24 bits válidos en contenedores de 32 bits. En 50 entradas en cuatro idiomas se cotejaron 200 encabezados, 144 enlaces locales, 84 anclas, 204 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 459 a 315. Seguía 2151. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022のpcm24処理とostf-tools応答検証を4言語化"></a>
+## Revisar procesamiento PCM24 y validación de respuestas OSTF Tools del archivo 022
+
+En `develop` `b525afd8`. Los registros 2131–2140 cubren FIR, saturación, compresor y limitador PCM24, render y medición de instrumentos y validación de catálogo, edición inmediata y deshacer en OSTF Tools. En 40 entradas en cuatro idiomas se cotejaron 160 encabezados, 104 enlaces locales, 52 anclas, 168 URL externas, código y cifras. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 585 a 459. Seguía 2141. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022の旧c-abi互換性とpcm24ディレイを4言語化"></a>
+## Revisar compatibilidad con ABI C antiguas y retardo PCM24 del archivo 022
+
+En `develop` `a1b5d26a`. Los registros 2121–2130 cubren funciones de ABI C antiguas, compilación desde ZIP fuente, uso instalado en C, C++ y Python, exportaciones públicas y retardo fijo PCM24. En 30 entradas en cuatro idiomas se cotejaron 120 encabezados, 64 enlaces locales, 24 anclas, 132 URL externas, código y versiones. No se comprobó disponibilidad externa. Los segmentos pendientes bajaron de 687 a 585. Seguía 2131. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022の権限取り消しとwav処理を4言語化"></a>
+## Revisar revocación de permisos y procesamiento WAV del archivo 022
+
+En `develop` `0fdc95da`. Los registros 2111–2120 cubren revocación en aprobación MCP o tras preparar deshacer en SQLite, guardado OSTFP, evidencia MusicXML y procesamiento WAV autónomo. En 20 entradas en cuatro idiomas se cotejaron 80 encabezados, 48 enlaces locales, 16 anclas, 72 URL externas, código y cifras. No se comprobó la disponibilidad externa. Los segmentos pendientes bajaron de 786 a 687. Seguía 2121. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ022の試聴とプラグイン権限を4言語化"></a>
+## Revisar escucha y permisos de plugins del archivo 022
+
+En `develop` `5c5eca08`. Los registros 2101–2110 cubren elección de pista y ranura de batería, escucha por CLI y MCP, evidencia VST3 y permisos de solo lectura VST3, CLAP y AUv3. Los enlaces entre archivos conservan el idioma. Se cotejaron 40 encabezados, 20 enlaces locales, 12 anclas y 16 destinos de archivo. Las 32 URL externas coincidieron con el original, sin comprobar disponibilidad. Los segmentos pendientes de 022 bajaron de 882 a 786. La regeneración de 001–021 señaló 1371 segmentos pendientes. Seguía 2111. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の全100件を4言語の索引に掲載"></a>
+## Incluir las 100 entradas del archivo 019 en cuatro índices
+
+En `develop` `be5f7305`. Se tradujeron 1891–1900 sobre silencio PCM24, unión, separación y reunión de canales, ganancia, normalización, fundidos, recorte, mono, polaridad y eliminación DC. Se generaron 100 entradas y cuatro índices sin traducciones pendientes. Se cotejaron 400 encabezados, 448 enlaces locales, 384 anclas, código y cifras. La revisión de 588 páginas señaló ocho fallos por la ausencia del archivo 022 y sus índices. Seguía el archivo 022 desde 2101, con 882 segmentos pendientes. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019のカタログ同期とpcm24対応を4言語化"></a>
+## Revisar sincronización de catálogos y PCM24 del archivo 019
+
+En `develop` `4bedede1`. Los registros 1881–1890 cubren revisiones de catálogo por dispositivo, cambios autorizados y reintentos, rechazo tras desconexión, recuperación con notificación pendiente, factor de cresta WAV y análisis, extracción e inversión PCM24. En las primeras 90 entradas se cotejaron en cuatro idiomas 360 encabezados, 368 enlaces locales, 344 anclas, código y valores medidos. Los segmentos pendientes bajaron de 177 a 90. Seguía el registro 1891. El archivo 022 y la revisión general seguían pendientes. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019のパラメーター再照会と68拍子を4言語化"></a>
+## Revisar la nueva consulta de parámetros y el compás 6/8 del archivo 019
+
+En `develop` `17b1d83e`. Los registros 1871–1880 cubren la identificación de destinos de ganancia, Apply y deshacer ante cambios de catálogo, el compás 6/8 y el del Provider, la nueva consulta CLAP y cambios de nombre de parámetros VST3. En las primeras 80 entradas se cotejaron en cuatro idiomas 320 encabezados, 328 enlaces locales, 304 anclas, código y versiones. Los segmentos pendientes bajaron de 249 a 177. Seguía el registro 1881. El archivo 022 y la revisión general seguían pendientes. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の複数デバイス保存と再読込を4言語化"></a>
+## Revisar guardado y recarga multidispositivo del archivo 019
+
+En `develop` `5f48245a`. Se añadieron 10 registros (1861–1870) sobre destinos OSTFP compartidos por VST3 y CLAP, identificación de instancias de un mismo producto, recarga y reversión de guardados externos, mediciones de volumen por nota CLAP, generación en 6/8 y detección de ganancia por ID semántico. En 70 entradas en cuatro idiomas se cotejaron 280 encabezados, 288 enlaces locales, 276 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 330 a 249. Seguía el registro 1871. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の点の挿入削除と複数デバイス同期を4言語化"></a>
+## Revisar inserción y eliminación de puntos y sincronización multidispositivo del archivo 019
+
+En `develop` `9e3d5824`. Se añadieron 10 registros (1851–1860) sobre insertar, eliminar y deshacer puntos guardados de automatización, un host de referencia con VST3 y CLAP, permisos y resultados separados por conexión y publicación de vistas tras confirmar. En 60 entradas en cuatro idiomas se cotejaron 240 encabezados, 244 enlaces locales, 240 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 423 a 330. Seguía el registro 1861. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の保存競合と応答消失からの復元を4言語化"></a>
+## Revisar la recuperación de conflictos de guardado y respuestas perdidas del archivo 019
+
+En `develop` `11fb2959`. Se añadieron 10 registros (1841–1850) sobre restaurar audio tras conflictos de guardado, recuperar respuestas de Apply y deshacer, reabrir y sincronizar plugins nativos, la API de validación de propuestas tipadas e insertar puntos de automatización guardados. En 50 entradas en cuatro idiomas se cotejaron 200 encabezados, 204 enlaces locales, 200 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 492 a 423. Seguía el registro 1851. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の保存競合再送権限失効を4言語化"></a>
+## Revisar conflictos de guardado, reintentos y revocación de permisos del archivo 019
+
+En `develop` `5590623b`. Se añadieron 10 registros (1831–1840) sobre volver a pedir propuestas VST3 tras conflictos o deshacer, edición numérica común y rechazo por precisión, aplicar reintentos simultáneos una sola vez, permisos por conexión y guardar y sincronizar estado confirmado en OSTFP. En 40 entradas en cuatro idiomas se cotejaron 160 encabezados, 164 enlaces locales, 160 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 579 a 492. Seguía el registro 1841. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019の保存済みオートメーションとvst3-toolを4言語化"></a>
+## Revisar la automatización guardada y el Tool VST3 del archivo 019
+
+En `develop` `9880dc4d`. Se añadieron 10 registros (1821–1830) sobre reproducción de carriles guardados de VST3 y CLAP, límites de bloque y búsqueda, edición y deshacer durante conflictos de guardado y sincronización y propuestas del Tool VST3 nativo. En las 30 entradas en cuatro idiomas se cotejaron 120 encabezados, 124 enlaces locales y anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 687 a 579. Seguía el registro 1831. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019のパラメーター型とブロック自動化を4言語化"></a>
+## Revisar tipos de parámetros y automatización por bloques del archivo 019
+
+En `develop` `fce1b5c9`. Se añadieron 10 registros (1811–1820) sobre transporte Project Sync de VST3, catálogos y propuestas tipados, valores booleanos y opciones de VST3 y CLAP y automatización CLAP por bloques. En las 20 entradas mostradas en cuatro idiomas se cotejaron 80 encabezados, 84 enlaces locales y anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 804 a 687. Seguía el registro 1821. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ019のプラグイン状態とproject-syncを4言語化"></a>
+## Revisar el estado de plugins y Project Sync del archivo 019
+
+En `develop` `3276bf29`. Se añadieron 10 registros (1801–1810) sobre parámetros simulados de OSTF Tools, comparación de audio VST3 y CLAP, guardado y restauración de estado en OSTFP, conflictos de guardado en SQLite y vistas de Project Sync limitadas por permisos. En cuatro idiomas se cotejaron 40 encabezados, 44 enlaces locales y sus anclas. Los segmentos pendientes bajaron de 912 a 804. Seguía el registro 1811. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018の全100件を4言語で公開"></a>
+## Publicar las 100 entradas del archivo 018 en cuatro idiomas
+
+En `develop` `11be9c1b`. Se tradujeron los registros 1781–1800 sobre ganancia y frecuencia por nota, menor armónica, posiciones de muestra exactas, Pitch Bend de CLAP y Harmony y Rhythm en 6/8. Se generaron 100 entradas y los cuatro índices. La regeneración de 017 y 018 no halló traducciones pendientes. En 018 se cotejaron 400 encabezados, 432 enlaces locales, 328 anclas, 12 externos, cambio de idioma e identificadores. La revisión completa señaló 12 fallos por la ausencia de los archivos 019 y 022 y sus índices. Seguía 019 desde el registro 1801. La publicación formal seguía en espera. [Archivo 018](PROGRESS-018.md)
+
+<a id="進捗アーカイブ018の3パート編曲とノート別ゲインを4言語化"></a>
+## Revisar el arreglo a tres partes y la ganancia por nota del archivo 018
+
+En `develop` `6f69a834`. Se añadieron 10 registros (1771–1780) sobre generación de Phrase en 3/4, guardado en OSTFP y escucha con batería, cotejo de Biquad entre SDK, arreglo de cuatro compases con escucha y figuras comparativas y ganancia por nota. La sección de escucha de batería recibió un destino común en cuatro idiomas. En 80 entradas se cotejaron 320 encabezados, 312 enlaces locales, 284 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes bajaron de 426 a 279. Seguía el registro 1781. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018の一次ハイパスと34生成を4言語化"></a>
+## Revisar el pasaaltos de primer orden y la generación en 3/4 del archivo 018
+
+En `develop` `941c757e`. Se añadieron 10 registros (1761–1770) sobre escucha de Harmony en 3/4, uso y medición del pasaaltos de primer orden en C++, C, Python, WAV y MCP y Harmony Provider, Melody y Bass en 3/4 fijo. Se mostraron 70 entradas revisadas en cuatro idiomas y se cotejaron 280 encabezados, 268 enlaces locales, 248 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 555 a 426. Seguía el registro 1771. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018のtanh実測とharmonyの種子拍子を4言語化"></a>
+## Revisar mediciones tanh, semilla y compás de Harmony del archivo 018
+
+En `develop` `e37690e2`. Se añadieron 10 registros (1751–1760) sobre curva tanh medida, procesamiento WAV y MCP, semilla de Harmony, posiciones de generación y numeración visible, y armonía en 3/4 fijo. Los enlaces con encabezados japoneses no llegaban a la sección correspondiente en otros idiomas; se añadieron anclas comunes a las cuatro guías. En 60 entradas se cotejaron 240 encabezados, 228 enlaces locales, 212 anclas y 12 enlaces externos. Los segmentos pendientes del archivo 018 bajaron de 699 a 555. Seguía el registro 1761. La publicación formal seguía en espera. [Posición de generación y números de compás](../../../MUSIC_GENERATION_ENGINE.es.md#generation-bar-numbering)
+
+<a id="進捗アーカイブ018のハードクリップとtanhサチュレーションを4言語化"></a>
+## Revisar el recorte duro y la saturación tanh del archivo 018
+
+En `develop` `aed1eb10`. Se añadieron 10 registros (1741–1750) sobre escucha de Phrase de dos compases, compatibilidad de parada inmediata en MCP según la biblioteca compartida, recorte duro en C++, C, Python, WAV y MCP, y saturación tanh autónoma en C++. En 50 entradas revisadas en cuatro idiomas se cotejaron 200 encabezados, 188 enlaces locales, 176 anclas, 12 externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 831 a 699. Seguía el registro 1751. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018のwav合成2小節生成ノート即時停止を4言語化"></a>
+## Revisar síntesis WAV, generación de dos compases y parada inmediata en el archivo 018
+
+En `develop` `97174507`. Se añadieron 10 registros (1731–1740) sobre asignación de memoria en síntesis WAV y verificación en tres sistemas, generación de Phrase de dos compases y parada inmediata de notas en C++, C, Python y WAV. En 40 entradas revisadas en cuatro idiomas se cotejaron 160 encabezados, 148 enlaces locales, 136 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 975 a 831. Seguía el registro 1741. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018のclap音源と単体zipの記録を4言語化"></a>
+## Revisar instrumentos CLAP y el ZIP autónomo del archivo 018 en cuatro idiomas
+
+En `develop` `30d1e8da`. Se añadieron 10 registros (1721–1730) sobre WAV de varias voces, instrumentos CLAP y medición de tiempo de procesamiento, escucha con cambios de tempo, ZIP fuente autónomo y cadencia plagal. En 30 entradas revisadas en cuatro idiomas se cotejaron 120 encabezados, 120 enlaces locales, 108 anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1110 a 975. Seguía el registro 1731. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018のディレイclap状態複数ボイスを4言語化"></a>
+## Revisar retardo, estado CLAP y varias voces del archivo 018 en cuatro idiomas
+
+En `develop` `62f2efce`. Se añadieron 10 registros (1711–1720) sobre mezcla del instrumento y retardo, generación armónica en otro proceso, guardado y restauración de ganancia del instrumento CLAP y uso de varias voces desde C++, ABI C y Python. Las primeras 20 entradas revisadas se mostraron en cuatro idiomas y se cotejaron 80 encabezados y enlaces, sus anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1245 a 1110. Seguía el registro 1721. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ018の単音音源とclapの記録を4言語化"></a>
+## Revisar el instrumento monofónico de nota única y CLAP del archivo 018 en cuatro idiomas
+
+En `develop` `d007c04f`. Se añadieron 10 registros (1701–1710) sobre salida por canal de un instrumento de nota única, entrada MIDI en CLAP, uso por ABI C, Python y MCP, aplicación de Phrase a OSTFP y tratamiento de subnormales en el limitador CLAP. En cuatro idiomas se cotejaron 40 encabezados y enlaces, sus anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1371 a 1245. Seguía el registro 1711. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ017の全100件を4言語で公開"></a>
+## Publicar las 100 entradas del archivo 017 en cuatro idiomas
+
+En `develop` `804843cd`. Se tradujeron los registros 1681–1700 sobre limitador con anticipación, generación de melodía, bajo, ritmo y Phrase, y un instrumento sinusoidal autónomo. Se generaron las 100 entradas y los índices en cuatro idiomas, sin traducciones pendientes. Se cotejaron 400 encabezados, 472 enlaces locales, 396 anclas, 244 enlaces externos, cambio de idioma y valores SHA-256. Seguía el archivo 018 desde 1701, con 1371 segmentos pendientes. La publicación formal seguía en espera. [Archivo 017](PROGRESS-017.md)
+
+<a id="進捗アーカイブ017の独立コンプレッサーと和声生成を4言語化"></a>
+## Revisar la compresión autónoma y la generación armónica del archivo 017 en cuatro idiomas
+
+En `develop` `366053c5`. Se incorporaron 10 registros (1671–1680) al catálogo sobre compresión autónoma por ABI C, Python y MCP, armonía sin conexión de cuatro compases, aplicación a OSTFP existentes y un limitador de picos C++. Se mostraron 80 entradas en cuatro idiomas y se cotejaron 320 encabezados, 348 enlaces locales, 316 anclas, 240 enlaces externos y valores SHA-256. Los segmentos pendientes del archivo 017 bajaron de 354 a 228. Seguía el registro 1681. La publicación formal seguía en espera.
+
+<a id="進捗アーカイブ017のfirリミッター生成設計の記録を4言語化"></a>
+## Revisar FIR, limitadores y el diseño de generación del archivo 017 en cuatro idiomas
+
+En `develop` `c7599f96`. Se añadieron al catálogo 11 registros (1660–1670) sobre coeficientes FIR en OSTFP y WAV, limitador estéreo y anticipación, compresor autónomo y diseño de generación sin conexión. Las 70 entradas revisadas se mostraron en cuatro idiomas y se cotejaron 280 encabezados, 308 destinos locales y 216 enlaces externos conservados. Los segmentos pendientes del archivo 017 bajaron de 480 a 354. Seguía el registro 1671 y las páginas e índices se escribirían al reunir las 100 entradas. La publicación formal seguía en espera.
+
+<a id="auv3とclapの保存再起動undoの証跡を確認"></a>
+## Cotejar evidencia de guardado, reinicio y deshacer con AUv3 y CLAP
+
+En `develop` `ae85b84d`. Pasaron las pruebas de formatos mixtos en macOS. Tanto las ediciones inmediatas como la reapertura de un OSTFP en otro proceso cotejaron PCM mono de AUv3, PCM estéreo de CLAP, los IDs de destino guardados y los resultados de deshacer. CI volvió a validar la evidencia y GitHub Actions tenía el artefacto `macos-au-clap-checkpoint`. Los DAW independientes y AAX seguían sin verificar. Faltaban 480 segmentos de traducción del archivo 017 para la CI de distribución. El siguiente paso era continuar desde el registro 1660. La publicación formal seguía en espera. [Resultados de verificación en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [Evidencia de verificación](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)
+
+<a id="auv3とclapを同じostfpへ保存する参照試験"></a>
+## Prueba de referencia para guardar AUv3 y CLAP en un mismo OSTFP
+
+En `develop` `646248b5`. Pasó la variante de macOS entre procesos. CI añadió una prueba que asigna IDs distintos a AUv3 y CLAP, guarda ambos en un OSTFP, restaura tras reiniciar un proceso y comprueba deshacer. Coteja por separado el mono de AUv3 y el estéreo de CLAP y registra los IDs guardados, el estado nativo y la identidad de los módulos de prueba de distribución. Seguían el guardado macOS y sus evidencias. La distribución Ubuntu validó paquetes independientes y luego señaló la ausencia de los archivos 017, 018, 019 y 022 en cuatro idiomas. La publicación formal seguía en espera. [Prueba entre procesos de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651319551/job/146087796685) · [Prueba de distribución para Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954556)
+
+<a id="別プロセスから異なる形式のプラグインを編集する"></a>
+## Editar formatos de plugin distintos desde otro proceso
+
+En `develop` `cf995af7`. En macOS se verificaron AUv3 y CLAP en una sesión de referencia. La prueba mixta añadió `--pipe`. VST3 y CLAP en Windows negociaron solicitudes comunes desde otro proceso y devolvieron los resultados de Apply y deshacer por plugin. El host cotejó PCM real en la aprobación y el estado ajeno a la operación, y confirmó que ambos dispositivos se restauraron al salir el cliente. La variante macOS entre procesos se añadió a CI. Seguían ese trabajo y la CI de distribución. La publicación formal seguía en espera. [AUv3 y CLAP en una sesión](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)
+
+<a id="異なるプラグイン形式を1つのセッションで編集してundoする"></a>
+## Editar y deshacer en varios formatos de plugin en una sesión
+
+En `develop` `c944684a`. Una prueba del host de referencia edita y deshace dos formatos en secuencia. En Windows VST3 y CLAP coincidieron con todo el PCM esperado al 25% de ganancia y lo restauraron tras deshacer, conservando el audio y estado del otro dispositivo. El reintento devolvió el mismo resultado y hubo una aprobación por dispositivo para Apply y otra para deshacer. La prueba equivalente de AUv3 y CLAP para macOS se añadió a `tools-au-clap-reference`. La escucha OSTFP previa pasó CI en los tres sistemas. La distribución falló por un número de línea antiguo en un enlace de API al ejemplo y se regeneraron las referencias. Seguían la CI mixta y de distribución. Quedaban comprobar DAW independientes y las condiciones de conexión AAX. La publicación formal seguía en espera. [Prueba de formatos mixtos](../../../../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47650300811)
+
+<a id="制作ルーティング付きの生成フレーズをostfpに保存して試聴する"></a>
+## Guardar en OSTFP una frase generada con ruteo de producción y escucharla
+
+En `0bdd7cbf`. La escucha OSTFP pasó CI en Windows, macOS y Ubuntu. Los ejemplos JavaScript y Python añadieron `--output-project`. En Windows ambos guardaron un ejemplo en 3/4 con salida idéntica, comprobaron el hash Core declarado, tres rutas al maestro y adjuntos, y rechazaron sobrescribir la salida. Escuchar el compás 2 del OSTFP en PCM24 por MCP coincidió byte a byte con el WAV del Core extraído y conservó el proyecto. Se añadió el ejemplo de guardado a la prueba del SDK instalado y se actualizaron las guías en cuatro idiomas. Seguían la CI de los hosts y la interoperabilidad con un host independiente o un cliente común. La publicación formal seguía en espera. [Componer y escuchar con ruteo](../../../MUSIC_GENERATION_ENGINE.es.md) · [CI de escucha OSTFP](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649854000)
+
+<a id="ostfpのcoreスコアを開いて同じフレーズを試聴する"></a>
+## Abrir la partitura Core de OSTFP y escuchar la misma frase
+
+En `d6bcf81e`. La escucha PCM24 pasó CI en Windows, macOS y Ubuntu. El render directo y la escucha por MCP leen la partitura Core que declara el manifiesto de OSTFP 2.0. En Windows, el proyecto que declara `scores/reviewed.ostf` y la partitura independiente produjeron el mismo programa de notas. Un hash Core incorrecto se rechazó antes de escribir. MCP generó un WAV idéntico byte a byte para la misma frase PCM24 y conservó los bytes del proyecto. Se actualizaron las guías en cuatro idiomas. Seguían la CI y la prueba de OSTFP con documentos asociados. La publicación formal seguía en espera. [Escuchar la frase compuesta](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars) · [CI de escucha PCM24](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649356171)
+
+<a id="生成したフレーズの試聴をmcpでpcm24にする"></a>
+## Escuchar una frase generada en PCM24 por MCP
+
+El ejemplo de escucha de Music Generation Engine incorporó `--sample-bits 24`. En Windows, renderizar solo el bajo del compás visible 13 con las velocidades guardadas dio los mismos 90,000 cuadros estéreo byte a byte por MCP con bloques de 257 y por render directo con 4,096. Se comprobaron muestras no nulas menores que un paso PCM16, PCM16 predeterminado, notas cortas, IDs de pista propios y colisiones de salida. Se actualizaron guías en cuatro idiomas. Se añadieron las pruebas de escucha a CI de Windows y macOS además de Ubuntu. Seguían la CI de los hosts y la lectura de Score desde OSTFP. La publicación formal seguía en espera. [Escuchar cuatro compases compuestos](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
+
+<a id="cliとmcpをつないでpcm24を補正し出力を検査する"></a>
+## Encadenar CLI y MCP para corregir e inspeccionar PCM24
+
+Una prueba MCP autónoma en Windows recortó por CLI un estéreo de seis cuadros con 24 bits válidos en un contenedor de 32 bits y pasó cuatro cuadros desde la posición 1 a MCP. La corrección DC y la ganancia 0.5 produjeron picos `1 / 2^23` y `3 / 2^23`, con RMS comprobado y medias cero. PCM24 coincidió byte a byte con una expectativa independiente y se comprobó el archivo de entrada. Las guías en cuatro idiomas explican cómo encontrar formatos y encadenar operaciones mediante `artifact.name`. La CI previa de Ubuntu y Windows pasó y macOS seguía en revisión. Seguían la CI de la cadena y otro punto de interoperabilidad de los planes de Music Generation Engine y OSTF Tools. La publicación formal seguía en espera. [Guía WAV autónoma](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [CI de corrección DC](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648704001)
+
+<a id="32ビットコンテナのpcm24-wavのdcオフセットを補正する"></a>
+## Corregir el desplazamiento DC de WAV PCM24 en un contenedor de 32 bits
+
+En `b8045d5e`. La inversión de polaridad pasó CI en Windows, macOS y Ubuntu. La corrección DC autónoma lee 24 bits válidos de un contenedor de 32 bits, resta la media de cada canal y escribe PCM24 de tres bytes. La CLI de Windows comprobó saturación, redondeo con ambos signos, entrada vacía, estéreo entre bloques y relleno inválido. MCP corrigió medias de 59 y −6 pasos PCM24 y la nueva inspección midió ambas en cero. Las operaciones WAV autónomas comparten detección de entrada y se actualizaron guías en cuatro idiomas. Seguían CI en tres sistemas y el encadenamiento sin documento OSTF. La publicación formal seguía en espera. [Eliminación del desplazamiento DC](../sdk/portable-dsp/README.md#center-a-wav-around-zero) · [CI de polaridad](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648197792)
+
+<a id="32ビットコンテナのpcm24-wavの極性を直接反転する"></a>
+## Invertir la polaridad PCM24 directamente desde un contenedor de 32 bits
+
+En `65c73628`. La inversión temporal pasó CI en Windows, macOS y Ubuntu. La inversión de polaridad autónoma lee 24 bits válidos de contenedores de 32 bits y escribe PCM24 de tres bytes. Windows comprobó mono, selección de cualquier canal, entrada vacía y saturación entre bloques. El relleno inválido del canal no seleccionado canceló la salida. MCP confirmó una muestra saturada al invertir solo el canal derecho y un residuo de un paso PCM24 al mezclar a mono. Se actualizaron guías en cuatro idiomas. Seguían CI en los tres sistemas y la entrada para corrección DC. La publicación formal seguía en espera. [Inversión de polaridad WAV](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [CI de inversión temporal](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647843150)
+
+<a id="32ビットコンテナのpcm24-wavをフレーム単位で逆順にする"></a>
+## Invertir cuadros de un WAV PCM24 en un contenedor de 32 bits
+
+En `0502a8f5`. Añadir silencio pasó CI en Windows, macOS y Ubuntu. La inversión autónoma lee 24 bits válidos en contenedores de 32 bits y escribe PCM24 de tres bytes conservando las muestras y el orden dentro de cada cuadro. La CLI de Windows comprobó mono de bytes impares, entrada vacía y estéreo de 8,201 cuadros. El relleno inválido del primer cuadro no dejó salida aun si se detectó tras escribir bloques posteriores. Invertir dos veces por MCP recuperó los bytes PCM24. Se actualizaron guías en cuatro idiomas. Seguían la CI y la entrada para inversión de polaridad. La publicación formal seguía en espera. [Invertir un WAV](../sdk/portable-dsp/README.md#reverse-a-wav-in-time) · [CI de adición de silencio](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647475134)
+
+<a id="32ビットコンテナのpcm24-wavに前後の無音を加える"></a>
+## Añadir silencio a ambos extremos de WAV PCM24 en un contenedor de 32 bits
+
+En `6e3c77f9`. La concatenación WAV pasó CI en Windows, macOS y Ubuntu. Añadir silencio lee 24 bits válidos de contenedores de 32 bits y escribe PCM24 de tres bytes conservando muestras y orden de canales. Windows comprobó mono con bytes impares, estéreo, entrada vacía, cero cuadros añadidos y relleno inválido. MCP añadió 4,103 cuadros al inicio y uno al final y recuperó los tres originales byte a byte desde la posición informada. Se actualizaron guías en cuatro idiomas. Seguían CI y la inversión de cuadros conservando el orden estéreo. La publicación formal seguía en espera. [Añadir silencio](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav) · [CI de concatenación](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647113329)
+
+<a id="異なる格納形式のpcm24-wavを再生順に連結する"></a>
+## Concatenar WAV PCM24 con distintos formatos de almacenamiento
+
+En `b1c4c890`. La unión estéreo pasó CI en Windows, macOS y Ubuntu. La concatenación WAV autónoma admite PCM24 empaquetado y contenedores de 32 bits cuando coinciden frecuencia, canales y bits válidos. La CLI de Windows comprobó una o ambas entradas con contenedor, mono de longitud par e impar en bytes, entrada vacía y estéreo de 4,097 cuadros. El relleno inválido en cualquier entrada se rechazó sin salida. MCP añadió dos cuadros a tres y recuperó la segunda entrada desde la posición informada. Se actualizaron guías en cuatro idiomas. Seguían la CI de concatenación y la entrada para añadir silencio. La publicación formal seguía en espera. [Concatenación WAV](../sdk/portable-dsp/README.md#append-one-wav-after-another) · [CI de unión estéreo](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646699187)
+
+<a id="異なるコンテナのpcm24モノラルwavをステレオに結合する"></a>
+## Unir WAV mono PCM24 de distintos contenedores en estéreo
+
+En `d7707162`. La mezcla a mono y la extracción pasaron CI en Windows, macOS y Ubuntu. La unión estéreo autónoma admite WAV mono PCM24 con igual frecuencia y número de cuadros, combinando empaquetado de tres bytes y contenedores de 32 bits. Windows comprobó uno o ambos lados con contenedor en 0 y 4,103 cuadros, las muestras de ambos canales y el ancho de cada entrada. Se rechazaron iguales cantidades de bytes con distinto número de cuadros, y el relleno inválido tardío en cualquier entrada no dejó salida. MCP comprobó entradas mixtas y salida. Se actualizaron guías en cuatro idiomas. Seguían CI y la concatenación temporal. La publicación formal seguía en espera. [Unión estéreo](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo) · [CI de operaciones de canal](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646343589)
+
+<a id="32ビットコンテナの24有効ビットwavからモノラルを作る"></a>
+## Crear WAV mono a partir de 24 bits válidos en un contenedor de 32 bits
+
+En `e855b4b9`. El recorte pasó CI en Windows, macOS y Ubuntu. La mezcla a mono y la extracción de un canal leen 24 bits válidos de contenedores de 32 bits y escriben PCM24 mono de tres bytes. En Windows CLI y MCP coincidieron con la entrada empaquetada. La CLI comprobó fracciones positivas y negativas al promediar, extracción al cruzar 4,096 cuadros y cancelación de salida si el canal no seleccionado tenía relleno inválido. Se actualizaron guías en cuatro idiomas. Seguían CI en los tres sistemas y la unión de dos entradas mono compatibles. La publicación formal seguía en espera. [Mezcla estéreo a mono](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [CI de recorte](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645878129)
+
+<a id="32ビットコンテナの24有効ビットwavの前後をトリムする"></a>
+## Recortar WAV de 24 bits válidos en un contenedor de 32 bits
+
+En `4ac3544b`. La normalización pasó CI en Windows, macOS y Ubuntu. El recorte autónomo lee 24 bits válidos de un contenedor de 32 bits y escribe el intervalo conservado como PCM24 de tres bytes. La CLI de Windows excluyó extremos justo en el umbral, conservó silencio interior y posición original, y comprobó estéreo al cruzar 4,096 cuadros, entrada vacía y relleno inválido en el tramo descartado. MCP extrajo tres cuadros desde el cuadro 1 de una entrada de cinco y comprobó las muestras tras un fundido posterior. Se actualizaron guías en cuatro idiomas. Seguían la CI de recorte y la entrada para mezclar estéreo a mono. La publicación formal seguía en espera. [Recorte WAV](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav) · [CI de normalización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645532673)
+
+<a id="32ビットコンテナの24有効ビットwavのピークをそろえる"></a>
+## Normalizar WAV de 24 bits válidos en un contenedor de 32 bits
+
+En `8f02bc1e`. Los fundidos pasaron CI en Windows, macOS y Ubuntu. La normalización autónoma mide el pico de 24 bits válidos en un contenedor de 32 bits y escribe PCM24 de tres bytes. En Windows, CLI y MCP convirtieron una entrada corta de pico `2^-22` en los enteros `2097152, -1048576` con pico medido `0.25`. Se comprobaron límites asimétricos, silencio, datos vacíos, pico estéreo en un bloque posterior y relleno inválido. Se actualizaron guías en cuatro idiomas. Seguían la CI de normalización y el recorte conservando la posición original. La publicación formal seguía en espera. [Normalización WAV](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak) · [CI de fundidos](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645173479)
+
+<a id="32ビットコンテナの24有効ビットwavを直接フェードする"></a>
+## Aplicar fundidos directamente a WAV de 24 bits válidos en 32 bits
+
+En `fac2002e`. La ganancia pasó CI de Ubuntu y macOS y seguía la revisión en Windows. Los fundidos WAV autónomos aceptan 24 bits válidos en contenedores de 32 bits y escriben PCM24 de tres bytes. Una prueba estéreo de 8,194 cuadros en Windows cotejó cada muestra de ambos fundidos al cruzar bloques. Un relleno inválido en la segunda mitad hizo fallar la operación sin dejar salida. MCP comprobó los enteros `0, 1, -1`, el pico `2^-23` y ambas profundidades. Se actualizaron las guías en cuatro idiomas. Seguían la CI de los hosts y la entrada de 24 bits válidos para normalización. La publicación formal seguía en espera. [Fundidos WAV](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav) · [CI de ganancia](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47644855131)
+
+<a id="32ビットコンテナの24有効ビットwavにゲインを適用する"></a>
+## Aplicar ganancia a WAV de 24 bits válidos en un contenedor de 32 bits
+
+En `2c5b08eb`. Las respuestas del catálogo de OSTF Tools pasaron CI en Windows y macOS. La ganancia WAV autónoma de Portable DSP lee 24 bits válidos en contenedores de 32 bits y escribe PCM24 de tres bytes conservando frecuencia, canales y longitud. En CLI de Windows las ganancias 1, 0.5 y 2 coincidieron con la entrada empaquetada. Se comprobó mono, estéreo, datos vacíos, el límite de 4096 cuadros y relleno no nulo. MCP comprobó `-4194304, 1, -1` y las profundidades de entrada y salida. Se actualizaron las guías en cuatro idiomas. Seguían la CI en los tres sistemas y la entrada del fundido autónomo. La publicación formal seguía en espera. [Ganancia WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [CI de OSTF Tools](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47644311717)
+
+<a id="未知の対象と形式不備のカタログ応答を外部クライアントで照合する"></a>
+## Verificar con un cliente externo las respuestas a destinos desconocidos y solicitudes mal formadas
+
+En `42aef0a6`. La prueba del canal externo confirmó `catalog: null` para una instancia desconocida e `invalid-request` para una solicitud sin ID de instancia. En Windows el host simulado de Node y el de referencia con VST3 y CLAP nativos coincidieron con las cinco definiciones publicadas. El dispositivo de solo lectura rechazó Preview y Apply sin registrar resultados ni cambiar la revisión. La documentación en cuatro idiomas sigue aplicándose. Seguían `portable-dsp-clap-validator` en Windows y `tools-au-reference` en macOS. La publicación formal seguía en espera. [Especificación de respuestas](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="pythonとjavascriptの参照ホストで応答スキーマを共通化する"></a>
+## Compartir esquemas de respuesta entre los hosts de referencia Python y JavaScript
+
+En `279f4c19`. La prueba de guardado AUv3 de macOS validó las cinco respuestas de edición inmediata. Las definiciones de referencia pasaron a un JSON y coincidieron con la estructura previa de Python. En Windows un cliente Python de otro proceso cotejó las definiciones y respuestas del host JavaScript, incluso con un dispositivo de solo lectura y un valor oculto. Deshacer restauró ambos PCM. Se actualizaron las especificaciones en cuatro idiomas. Seguían `check_parameter_pipe.py --require-reply-schemas` en `tools-au-reference` y el guardado AUv3 nativo. La publicación formal seguía en espera. [Catálogo de parámetros](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Prueba de guardado AUv3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643918550/job/146064363599)
+
+<a id="auv3の保存試験で即時編集の応答を検証する"></a>
+## Validar respuestas de edición inmediata en la prueba de guardado AUv3
+
+En `develop` `315012ee`. El cliente de la prueba de guardado AUv3 en macOS incorporó validación de respuestas de catálogo, Preview, Apply, recuperación y deshacer. Un host simulado en Windows verificó que Apply y la consulta devolvían revisión 2 y valor 25 y que deshacer restauraba 75 en la revisión 3. El cambio quedó en el cliente de prueba y sigue aplicándose la documentación en cuatro idiomas. Quedaba comprobar AUv3 nativo con `check_saved_au_mcp.py` en `tools-au-reference` de macOS. La publicación formal seguía en espera. [Procedimiento de referencia de guardado AUv3](../examples/sdk/tools-editing/README.md)
+
+<a id="ostf-toolsの即時編集結果をクライアントから検証する"></a>
+## Validar resultados de edición inmediata de OSTF Tools desde el cliente
+
+En `develop` `2a33ea5a`. La validación del catálogo pasó la CI AUv3 de macOS y VST3 y CLAP en Windows. El canal de referencia y MCP incorporaron esquemas de respuesta para Preview, Apply, recuperación de resultados y deshacer. En Windows se cotejaron ediciones VST3 y CLAP nativas, propuestas antiguas, revocación, recuperación en SQLite DELETE y WAL y restauración exacta de OSTFP. Falló un resultado confirmado sin revisión y pasó una respuesta con notificación Project Sync pendiente. Quedaba comprobar las respuestas en las pruebas de guardado de macOS. Los DAW independientes y AAX seguían sin verificar. La publicación formal seguía en espera. [Especificación de respuestas](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [CI de respuestas de catálogo](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643519928)
+
+<a id="ostf-toolsのカタログ応答をmcpから検証できるようにする"></a>
+## Validar desde MCP las respuestas de catálogo de OSTF Tools
+
+En `develop` `e533a929`. El canal de referencia `read-catalog` y MCP `ostf_read_catalog` incorporaron un esquema JSON de respuesta común. VST3 y CLAP en Windows comprobaron respuestas autorizadas, de solo lectura y ocultas. Datos de prueba comunes cotejaron valores numéricos, booleanos y opciones, y rechazaron respuestas que incluyeran valores sin permiso de lectura. Las comparaciones WAV existentes pasaron la CI de Windows, macOS y Ubuntu. Seguían los resultados AUv3 de `check_timed_audio_mcp.py` en `tools-au-reference` de macOS y las definiciones de respuesta de Preview y Apply para edición inmediata. Seguían abiertas las comprobaciones de DAW independientes y hosts AAX. La publicación formal seguía en espera. [Catálogo de parámetros](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [CI de comparación WAV](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642756740)
+
+<a id="24有効ビットのwavを容器の違いが分かる形で比較する"></a>
+## Comparar WAV de 24 bits válidos en distintos contenedores
+
+En develop `342209c5`. La CI de Windows, macOS y Ubuntu validó el render PCM24 y su medición en otro servidor MCP. La comparación WAV devuelve bits válidos de ambos lados si alguno es PCM24, y bits de contenedor solo del lado con contenedor de 32 bits. Windows comprobó entradas empaquetadas frente a contenedores de 32 bits en ambos órdenes, PCM16 frente a PCM24 y cotejó con PCM el pico y RMS tras comprimir desde un contenedor de 32 bits a una salida empaquetada. Se actualizaron guías en cuatro idiomas. Hasta 1659 se cotejaron 236 encabezados, 248 enlaces localizados y 184 externos del archivo 017. Seguían la CI de comparación en tres sistemas y el registro 1660. La publicación formal seguía en espera. [Guía de comparación WAV](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json) · [CI de medición del instrumento](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642173543)
+
+<a id="pcm24音源を別のmcpサーバーで計測する"></a>
+## Medir el instrumento PCM24 con otro servidor MCP
+
+En develop `0ff08be7`. La CI de Windows, macOS y Ubuntu pasó el render PCM24 de nota única, envío al retardo y varias voces. Un cliente independiente con dos servidores MCP locales incorporó `--sample-bits 24`. En Windows un inspector WAV compilado aparte cotejó los bytes de audio de la biblioteca C instalada, el pico entero 32, su posición y RMS. Dos cuadros de retardo movieron el primer pico del cuadro 1 al 3. Se conectaron las CI de Windows y macOS al servidor de inspección y se actualizaron guías en cuatro idiomas. Hasta 1657 se cotejaron 228 encabezados, 240 enlaces localizados y 180 externos del archivo 017. Seguían los resultados en tres sistemas y el registro 1658. La publicación formal seguía en espera. [Guía de medición del instrumento](../sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp) · [CI de render del instrumento](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641645479)
+
+<a id="独立音源からpcm24-wavを書き出す"></a>
+## Exportar WAV PCM24 desde un instrumento autónomo
+
+En develop `0548726c`. La CI de Windows, macOS y Ubuntu pasó las pruebas del limitador PCM24 y de anticipación. Los instrumentos sinusoidales de nota única, envío al retardo y varias voces incorporaron `--sample-bits 24` en CLI y `sampleBits` en MCP. Pasaron 16 pruebas WAV en Windows y PCM24 coincidió entre CLI y MCP con las bibliotecas C actual y antiguas. Un sonido mono tenue conservó un pico entero de 32 y MCP pasó el WAV al retardo PCM24 para verificar el cambio de posición. Se actualizaron guías en cuatro idiomas. Hasta 1655 se cotejaron 220 encabezados, 232 enlaces localizados y 172 externos del archivo 017. Seguían la CI del instrumento en tres sistemas y el registro 1656. La publicación formal seguía en espera. [Guía del instrumento](../sdk/portable-dsp/README.md#render-a-json-note-program-to-pcm16-wav) · [CI del limitador](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641057833)
+
+<a id="pcm24-wavのピークリミッターで整数の上限と長さを保つ"></a>
+## Conservar el límite entero y la duración al limitar picos PCM24
+
+En develop `6bdcb3c9`. El compresor PCM24 pasó la CI en Windows, macOS y Ubuntu. Con o sin anticipación, el limitador de CLI y MCP admitió PCM24 empaquetado y, desde Python 3.12, 24 bits válidos en contenedores de 32 bits. Windows pasó 9 pruebas del limitador y 34 WAV comunes. Con un límite de 102.75 pasos PCM24, la magnitud de salida no superó 102. Una entrada de un cuadro, más corta que los cinco cuadros de anticipación, conservó su longitud tras compensar el retardo. CLI y MCP coincidieron con versiones actual y antiguas. Se actualizaron guías en cuatro idiomas. Hasta 1653 se cotejaron 212 encabezados, 224 enlaces localizados y 172 externos del archivo 017. Seguían la CI en tres sistemas y el registro 1654. La publicación formal seguía en espera. [Guía del limitador de picos](../sdk/portable-dsp/README.md#limit-peaks-in-a-pcm16-wav) · [CI del compresor](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640565446)
+
+<a id="pcm24-wavのコンプレッサーでリリースを測る"></a>
+## Medir la relajación del compresor en un WAV PCM24
+
+En develop `734412df`. La saturación PCM24 pasó CI en Windows, macOS y Ubuntu. El compresor en CLI y MCP admitió PCM24 empaquetado y, desde Python 3.12, 24 bits válidos en contenedores de 32 bits. Pasaron 7 pruebas WAV en Windows. Durante la relajación en estéreo a 48 kHz, una muestra pequeña de 128 pasó a 102 sin que cambiara el resultado al variar el bloque. CLI y MCP coincidieron con las bibliotecas C actual y antiguas, y el contenedor de 32 bits produjo las mismas muestras empaquetadas. Se actualizaron las guías en cuatro idiomas. Hasta 1651 se cotejaron 204 encabezados, 212 enlaces localizados y 164 externos del archivo 017. Seguían la CI del compresor en tres sistemas y el registro 1652. La publicación formal seguía en espera. [Guía del compresor](../sdk/portable-dsp/README.md#compress-pcm16-wav) · [CI de saturación](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640174211)
+
+<a id="ハードクリップとtanhサチュレーションでpcm24を処理する"></a>
+## Procesar PCM24 con recorte duro y saturación tanh
+
+En develop `e044525c`. FIR PCM24 y las funciones WAV existentes pasaron la CI de Windows, macOS y Ubuntu. El recorte duro y tanh de CLI y MCP incorporaron PCM24. En Windows pasaron 6 pruebas WAV, incluida la lectura con tanh de 24 bits válidos en un contenedor de 32 bits desde Python 3.12 y la escritura de PCM24 empaquetado. Ambas operaciones coincidieron entre CLI y MCP y conservaron amplitudes menores que un paso PCM16. Las bibliotecas anteriores a la saturación solo anunciaron las operaciones disponibles. Se actualizaron guías en cuatro idiomas y se cotejaron 196 encabezados, 196 enlaces localizados y 156 externos del archivo 017 hasta 1649. Seguían la CI en tres sistemas y el registro 1650. La publicación formal seguía en espera. [Guía de saturación](../sdk/portable-dsp/README.md#standalone-hard-clip-wav) · [CI de FIR con PCM24](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639755580)
+
+<a id="wavのfir処理でpcm24のインパルス応答を保持する"></a>
+## Conservar la respuesta de impulso PCM24 al aplicar FIR a WAV
+
+En develop `78ca77ff`. El retardo fijo PCM24 pasó la CI de Windows, macOS y Ubuntu. FIR en CLI y MCP admite PCM24 empaquetado y, desde Python 3.12, 24 bits válidos en contenedores de 32 bits. Windows pasó 7 pruebas FIR, 6 de retardo y MCP con bibliotecas C actual y antiguas. WAV y PCM coincidieron entre CLI y MCP hasta el último coeficiente FIR con bloques de distinto tamaño. En mono se comprobaron las muestras menores que un paso PCM16, el redondeo y el relleno impar. Se actualizaron las guías en cuatro idiomas. El archivo 017 hasta el registro 1647 sumó 188 encabezados, 188 enlaces localizados y 152 externos cotejados. Seguían la CI de FIR en los tres sistemas y el registro 1648. La publicación formal seguía en espera. [Guía de FIR](../sdk/portable-dsp/README.md#apply-a-fixed-impulse-response-to-a-pcm16-wav) · [CI de retardo fijo](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639383958)
+
+<a id="wavの固定ディレイでpcm24とテールを保持する"></a>
+## Conservar PCM24 y la cola al aplicar un retardo fijo a WAV
+
+En develop `9670dcaa`. La CI de Windows, macOS y Ubuntu cargó las 48 funciones públicas de la cabecera C instalada. CLI y MCP de retardo fijo aceptan PCM24 empaquetado y, desde Python 3.12, contenedores de 32 bits con 24 bits válidos. Para entradas de 24 bits se escribe PCM24 empaquetado con la cola solicitada. Windows pasó 6 pruebas WAV de retardo y 28 WAV comunes. MCP con bibliotecas actual y antiguas produjo el mismo PCM al variar el tamaño de bloque. Se actualizaron las guías en cuatro idiomas y se cotejaron 180 encabezados, 180 enlaces localizados y 144 externos del archivo 017 hasta 1645. Seguían CI en los tres sistemas y el registro 1646. La publicación formal seguía en espera. [Usar el retardo fijo](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python) · [Comprobación de exportaciones en tres sistemas](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638849797)
+
+<a id="インストール済みのcヘッダーと共有ライブラリを照合する"></a>
+## Cotejar la cabecera C instalada con la biblioteca compartida
+
+En develop `4783e94a`. Tras reubicar, la CI de Windows y macOS pasó 1 prueba C, 15 C++ incluida la regresión WAV, Python externo y MCP con versiones actual y antiguas. Pasó la distribución autónoma de Ubuntu. La CI de los tres sistemas verifica que la biblioteca compartida exporte cada función de la cabecera C instalada. Las versiones reubicadas MSVC y Clang de Windows ofrecieron las 48 funciones públicas. Al combinar la cabecera actual y una DLL antigua, se informaron 8 funciones ausentes y la prueba se detuvo. El archivo 017 hasta 1643 sumó 172 encabezados, 172 enlaces localizados y 136 externos comprobados. Seguían las exportaciones en los tres sistemas y el registro 1644. La publicación formal seguía en espera. [Pruebas de reubicación en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235660) · [Pruebas de reubicación en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235795)
+
+<a id="msvcでwavサンプルを修正しportable-dspのインストール先を移す"></a>
+## Corregir el ejemplo WAV para MSVC y reubicar Portable DSP
+
+En develop `7fd1e946`. En la CI de Windows, MSVC rechazó una constante referenciada por una lambda del ejemplo WAV. El ancho de búfer se definió donde se usa y RMS pasó a usar una constante estática en la plantilla de función. En macOS pasaron 1 prueba C y 14 C++. La regresión WAV no estaba registrada, por lo que se comprobó su registro con el Python activo en CI. Windows compiló con MSVC 19.44.35230.0 y movió la instalación a una ruta con espacios. Pasaron 1 prueba C, 15 C++ incluida WAV, 5 de retardo en Python y el audio por CLI y MCP. La revisión del archivo 017 hasta 1639 cotejó 156 encabezados, 156 enlaces localizados y 120 externos. Seguían la CI tras reubicar y el registro 1640. La publicación formal seguía en espera. [CI de Windows antes de corregir](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307058) · [CI de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307202)
+
+<a id="インストール済みのportable-dspを独立したcとcから使う"></a>
+## Usar Portable DSP instalado desde programas independientes en C y C++
+
+En develop `5209ccd3`. La CI de Windows y macOS pasó 37 pruebas externas de Python con la biblioteca actual y omitió 9 que necesitan otra edición antigua. En Windows se copiaron a otro directorio los ejemplos C y C++ del ZIP fuente y se compilaron con el paquete CMake instalado y Clang 23.1.6. Pasaron una prueba C y 15 C++, incluida la regresión WAV. Se añadió la misma integración a CI de ambos sistemas con las API públicas y las instrucciones existentes. Seguían la CI C y C++ de ambos sistemas y el archivo 017 desde el registro 1637. La publicación formal seguía en espera. [Compilación e instalación autónomas](../sdk/portable-dsp/README.md) · [Pruebas Python de Windows y macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637637561)
+
+<a id="別ディレクトリのpythonからインストール済みのdspを検証する"></a>
+## Verificar DSP instalado desde Python en otro directorio
+
+En develop `f040ad70`. La CI de Windows y macOS compiló la edición actual desde los ZIP fuente y pasó MCP con ella y tres antiguas. Ambas plataformas añadieron pruebas Python que cargan la ABI C instalada desde otro directorio y cubren retardo, biquad, FIR, compresor, limitador de pico y senos de una y varias notas. En Windows pasaron 37 pruebas de la biblioteca actual y se omitieron 9 que requieren bibliotecas antiguas aportadas por separado. La revisión en cuatro idiomas de 1635–1636 dejó 36 entradas, 144 encabezados, 144 enlaces localizados y 108 externos. Seguían la CI de instalación y el registro 1637. La publicación formal seguía en espera. [CI de ZIP fuente en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557351) · [CI de ZIP fuente en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557373)
+
+<a id="portable-dspの配布用zipから現行c-abiのmcp試験を実行する"></a>
+## Ejecutar las pruebas MCP de la ABI C actual desde el ZIP fuente de Portable DSP
+
+En develop `49b0812e`. La CI de Windows y macOS pasó las pruebas MCP de tres bibliotecas antiguas y 19 de compatibilidad WAV y ganancia. Windows compiló e instaló la biblioteca actual desde el ZIP fuente con Clang 23.1.6. Las pruebas incluidas verificaron operaciones de nota admitidas, PCM en CLI y MCP, respuesta del filtro y rechazo de WAV malformados. La CI de ambos sistemas usa las pruebas y dependencias del ZIP para la edición actual y las tres antiguas mediante el mismo procedimiento. Se cotejaron los registros 1629–1634 del archivo 017 en cuatro idiomas. Las 34 entradas revisadas sumaron 136 encabezados, 136 enlaces localizados y 100 externos. Seguían la CI con ZIP y el registro 1635. La publicación formal seguía en espera. [CI de compatibilidad en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963822) · [CI de compatibilidad en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963782)
+
+<a id="旧c-abiのノート操作をmcpの機能一覧から照合する"></a>
+## Comprobar las funciones de nota de ABI C antiguas en los listados MCP
+
+En develop `302560c3`. La CI de Windows y macOS instaló bibliotecas previas a la ganancia por nota y a los cambios de frecuencia y pasó 14 casos de WAV sinusoidal y 5 de cambio de ganancia. Windows también probó el procesamiento MCP con DLL anteriores a note-choke, ganancia por nota y cambios de frecuencia. Los listados para una nota, con retardo y varias notas reflejaron la DLL cargada, y los eventos no compatibles se rechazaron sin generar WAV. Se añadieron las tres ediciones a la CI de ambos sistemas y se verificó la sintaxis. La revisión en cuatro idiomas de 1621–1628 dejó 28 entradas comprobadas, con 112 encabezados, 112 enlaces localizados y 76 externos. Seguían el trabajo de MCP y el registro 1629. La publicación formal seguía en espera. [CI de compatibilidad en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636070539/job/146039442137) · [CI de compatibilidad en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636070539/job/146039442192)
+
+<a id="ノート操作を追加する前のc-abiを互換性試験に加える"></a>
+## Probar la compatibilidad con ediciones de la ABI C anteriores a los eventos de nota
+
+En develop `f64e63bd`. La CI de Windows y macOS pasó 5 pruebas de cambios de ganancia y 14 de WAV sinusoidal con bibliotecas antiguas, sin omisiones. Windows también compiló dos ediciones previas a la ganancia por nota y los cambios de frecuencia. Pasaron 14 pruebas de WAV sinusoidal, incluidas la ausencia de órdenes no compatibles en la definición y su rechazo sin escribir un WAV. Se añadieron ambas ediciones a la CI tras verificar la descarga superficial de cuatro commits y la sintaxis. Se cotejaron los registros 1613–1620 del archivo 017 en cuatro idiomas. Las 20 entradas revisadas cubrieron 80 encabezados, 80 enlaces localizados y 44 externos. Seguían la CI ampliada y el registro 1621. La publicación formal seguía en espera. [CI de compatibilidad en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635664073/job/146038110161) · [CI de compatibilidad en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635664073/job/146038110136)
+
+<a id="旧c-abiとの互換性試験をciに組み込み履歴017を開始する"></a>
+## Añadir compatibilidad con la ABI C anterior a CI e iniciar el archivo 017
+
+En develop `36d14c93`. Los trabajos WAV de Portable DSP en Windows y macOS compilan dos ediciones fijadas anteriores a la API de estado de ganancia y a note-choke y las pasan a las pruebas de compatibilidad. Se comprobó que los commits estaban disponibles en el repositorio público y que la sintaxis del trabajo era válida. Windows pasó la repetición de MCP con WAV autónomo, además de los 19 casos anteriores de bibliotecas antiguas. Los registros 1601–1612 del archivo 017 se cotejaron en cuatro idiomas, con 48 encabezados, 48 enlaces localizados y 28 externos. La CI de distribución de Ubuntu dejó de señalar el archivo 016. Seguían faltando 017–019 y 022. Quedaban los resultados de compatibilidad de Windows y macOS y el registro 1613. La publicación formal seguía en espera. [Análisis estéreo de WAV](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav) · [CI de distribución en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635148151/job/146036455417)
+
+<a id="開発履歴016を4言語で掲載し旧c-abiの互換性を再検証する"></a>
+## Publicar el archivo 016 en cuatro idiomas y repetir las pruebas con la ABI C anterior
+
+En develop `b5f6bc19`. Los registros 1587–1600 cubren recombinación estéreo, concatenación, inversión temporal, silencio, polaridad y extremos. Las 100 entradas del archivo 016 llegaron a los cuatro índices, con 0 traducciones pendientes. Se comprobaron 400 encabezados, 388 enlaces localizados y 236 externos. La verificación general dejó de señalar 016 y aún faltaban 017–019 y 022. Windows compiló por separado las bibliotecas ABI C 1 de `10d798f4` y `c5acbae0` y pasó 19 pruebas de cambios de ganancia y WAV sinusoidal. Los dos casos omitidos previamente comprobaron la ganancia fija y que note-choke no compatible no se anunciaba ni ejecutaba. Seguían la CI de Ubuntu y el archivo 017 desde el registro 1601. La publicación formal seguía en espera. [Registros 1501–1600](PROGRESS-016.md)
+
+<a id="開発履歴016のチャンネル処理を4言語で照合する"></a>
+## Cotejar el procesamiento de canales del archivo 016 en cuatro idiomas
+
+En develop `198a2b8a`. Los registros 1573–1586 cubren extracción y fundidos, conversión a mono, desplazamiento DC, recorte, salida de un canal y unión estéreo. En 86 entradas se cotejaron 344 encabezados, 332 enlaces por idioma, 188 externos e identificadores PCM. Las traducciones pendientes bajaron de 507 a 261. En Windows se instaló la ABI C de Portable DSP con bibliotecas de ejecución MinGW enlazadas estáticamente y pasaron 22 pruebas de ganancia, WAV sinusoidal y compresión. Quedaron sin ejecutar dos pruebas de compatibilidad con una biblioteca antigua. Pasó la CI de WAV por ABI C en Windows y macOS. El siguiente paso era revisar 1587–1600 y publicar el archivo 016 en cuatro idiomas. La publicación formal seguía en espera. [Guía de Portable DSP](../sdk/portable-dsp/README.md) · [CI de ABI C en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47634097436/job/146033080768)
+
+<a id="開発履歴016のwav解析加工を4言語で確認する"></a>
+## Revisar el análisis y procesamiento WAV del archivo 016
+
+En develop `2506ffeb`. Los registros 1557–1572 cubren pico y RMS, formas de onda, extracción, normalización y fundidos. En 72 entradas se cotejaron 288 encabezados, 276 enlaces por idioma, 132 externos e identificadores SHA-256. Las traducciones pendientes bajaron de 759 a 507. Pasaron las pruebas Windows de la CLI WAV compilada con Portable DSP instalado y un cliente MCP independiente. Pasaron en CI la distribución SDK para Windows y macOS y el procesamiento WAV por la ABI C. La distribución Ubuntu se detuvo al revisar la documentación. Seguía el registro 1573. La publicación formal seguía en espera. [Guía de Portable DSP](../sdk/portable-dsp/README.md) · [CI de distribución y WAV](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47633206710)
+
+<a id="開発履歴016のclap接続とwav処理を4言語で確認する"></a>
+## Revisar la integración CLAP y el procesamiento WAV del archivo 016
+
+En develop `aac98091`. Los registros 1545–1556 cubren búsqueda, búferes, guardado de estado CLAP y conexión de CLI WAV con MCP. En las 56 entradas se cotejaron 224 encabezados, 216 enlaces por idioma y 68 externos. Las traducciones pendientes bajaron de 960 a 759. Un cliente MCP independiente en Windows volvió a probar la CLI WAV con Portable DSP instalado. Pasaron las pruebas autónomas y CLAP en Ubuntu, CLAP independiente en Windows y distribución SDK en macOS. La distribución Ubuntu se detuvo en archivos no publicados. Los registros DAW existentes no mostraban guardado ni audio después del escaneo VST al arrancar. Seguía el registro 1557 sobre pico y RMS. La publicación formal seguía en espera. [Guía de Portable DSP](../sdk/portable-dsp/README.md) · [CI de CLAP en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632774080/job/146028885062)
+
+<a id="開発履歴016のdaw診断とportable-dsp単体試験を照合する"></a>
+## Cotejar diagnósticos DAW y pruebas autónomas de Portable DSP del archivo 016
+
+En develop `3f659e5e`. Los registros 1529–1544 cubren errores de evidencia, condiciones de WAV extensible y pruebas C++ autónomas de Portable DSP. En las 44 entradas revisadas se cotejaron 176 encabezados, 168 enlaces por idioma y 20 externos. Las traducciones pendientes bajaron de 1152 a 960. Pasaron los 12 diagnósticos DAW de 12 kHz y 48 kHz. En Windows se compiló una copia de solo Portable DSP y pasaron 13 pruebas autónomas y 14 de una aplicación independiente con la biblioteca instalada. Pasaron la distribución macOS y Portable DSP autónomo en Ubuntu. La distribución Ubuntu se detuvo en un archivo histórico sin publicar. Seguía el registro 1545. La publicación formal seguía en espera. [Usar Portable DSP de forma autónoma](../sdk/portable-dsp/README.md) · [CI autónoma en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632179303/job/146027007903)
+
+<a id="開発履歴016のdaw出力検証と診断を4言語で確認する"></a>
+## Revisar la verificación y el diagnóstico de salida DAW del archivo 016
+
+En develop `9c6437bf`. Los registros 1513–1528 cubren cotejo de cuadros, salida a 48 kHz, historial de guardado, adaptadores externos y diagnóstico JSON. Se mostraron 28 entradas revisadas y se cotejaron 112 enlaces, encabezados originales e IDs de commit. Los segmentos pendientes bajaron de 1281 a 1152. Las capturas sintéticas de 12 kHz y 48 kHz pasaron la autoverificación de ambos SDK para posiciones de reproducción nativa e historial de guardado del host de referencia. Quedó pendiente capturar un DAW real. El paso siguiente era distinguir errores sintácticos y de contenido del JSON de evidencia desde el registro 1529. La publicación formal seguía en espera. [Verificar la salida del DAW](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="開発履歴016の録音テンポ検証12件を4言語で確認する"></a>
+## Revisar en cuatro idiomas 12 comprobaciones de tempo grabado del archivo 016
+
+En develop `3e81d222`. Los registros 1501–1512 cubren generación de candidatos, guardado condicional, deshacer y rehacer, varias grabaciones y verificación de salida para DAW. Se cotejaron los encabezados originales y 48 destinos de enlace de los 12 registros en cuatro idiomas. Las traducciones pendientes bajaron de 1401 a 1281. Pasaron 84 pruebas del ejemplo de reproducción MusicXML y las pruebas de plugins nativos en Windows y macOS. La distribución Ubuntu llegó a comprobar la documentación y se detuvo en páginas históricas pendientes. El siguiente paso era cotejar posiciones en cuadros desde el registro 1513. Seguían pendientes el archivo completo y la publicación formal. [Verificar la reproducción MusicXML](../examples/sdk/musicxml-playback/README.md) · [CI de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631412149/job/146024577785)
+
+<a id="永続化したundo準備と権限取り消しをwindows-ciで照合する"></a>
+## Comprobar la preparación persistente de deshacer y la revocación en CI de Windows
+
+En develop `d1151142`. La CI de Windows verificó la revocación después de que SQLite persistiera el registro de preparación de deshacer, con diario de reversión y WAL. En ese punto el registro no podía ejecutar deshacer. Tras restablecer el permiso se pudo confirmar el mismo pedido. En la misma ejecución pasaron las pruebas nativas AUv3 de guardado por MCP en macOS. Se confirmó que los registros 1501–1600 del archivo 016 eran el siguiente trabajo. Los DAW independientes, AAX y la publicación formal seguían pendientes. [CI de MCP en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848553) · [CI de AUv3 en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848539)
+
+<a id="sqliteがundoを準備した直後の権限取り消しを検証する"></a>
+## Verificar la revocación justo después de que SQLite prepare deshacer
+
+En develop `98cc7df1`. La CI de Windows validó la revocación justo antes de guardar y AUv3 nativo en macOS pasó las regresiones de guardado y deshacer. La prueba MCP en Windows revoca la escritura justo después de que SQLite registre la preparación de deshacer. Tanto con diario de reversión como con WAL, el registro sin recibo de guardado no se pudo ejecutar y OSTFP y revisión no cambiaron. Tras restablecer el permiso, el mismo pedido se guardó con el ID de operación del registro preparado. Se actualizaron las guías en cuatro idiomas. Quedaba revisar el caso nuevo en CI de Windows. La publicación formal seguía en espera. [CI anterior de Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910144) · [CI anterior de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910176)
+
+<a id="ostfp保存の直前にも書き込み権限を確認する"></a>
+## Volver a comprobar la escritura justo antes de guardar OSTFP
+
+En develop `4693a7ac`. La CI de Windows confirmó la revocación durante la aprobación. El host de referencia vuelve a comprobar el permiso después de preparar el candidato de guardado. Las pruebas MCP en Windows con VST3 y CLAP nativos cubrieron el diario de reversión de SQLite y WAL. Revocar el permiso durante la preparación rechazó Apply y deshacer, restauró el estado anterior del plugin y conservó el OSTFP guardado y su revisión. Las operaciones rechazadas no crearon recibo y deshacer funcionó tras restablecer el permiso. Se actualizaron las guías en cuatro idiomas. Quedaban las pruebas nuevas en CI de Windows y las de macOS con el host común. La publicación formal seguía en espera. [CI de revocación durante la aprobación](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630549547/job/146021866540)
+
+<a id="mcpの承認中に書き込み権限を取り消す"></a>
+## Revocar la escritura durante la aprobación de MCP
+
+En develop `0b654cfa`. Las pruebas MCP con VST3 y CLAP nativos añadieron cambios de permisos durante la aprobación. Pasaron cinco modos en Windows. Cambiar VST3 a solo lectura durante la aprobación de Apply no produjo escritura, recibo, deshacer ni cambio de revisión. Cambiar CLAP durante la aprobación de deshacer conservó la ganancia confirmada y los bytes de estado interno. Ambos dispositivos siguieron legibles y el reintento no volvió a pedir aprobación. Se cotejaron las guías en cuatro idiomas. Quedaba comprobarlo en CI de Windows. Los DAW independientes, AAX y la publicación formal seguían pendientes. [Guía de verificación de MCP](../examples/sdk/tools-editing/README.md)
+
+<a id="実auv3のmcp保存と読み取り専用権限をciで照合する"></a>
+## Comprobar el guardado MCP y los permisos de solo lectura de AUv3 nativo en CI
+
+En develop `c0251b7a`. En la CI de macOS, copy de solo lectura permaneció visible, rechazó ediciones y no generó aprobaciones ni recibos adicionales. En mix con permiso de escritura, después de cancelar la entrega de las respuestas de Apply y deshacer, el cliente recuperó las respuestas confirmadas en la misma conexión. El OSTFP coincidió exactamente tras deshacer, el PCM de ambos dispositivos coincidió y se mantuvieron los permisos al recargar. El paso siguiente era comparar la revocación del permiso de escritura por MCP durante una edición con las pruebas nativas existentes. Quedaban pendientes los DAW independientes, AAX y la publicación formal. [CI de MCP con AUv3 en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630174612/job/146020665501)
+
+<a id="auv3のmcp保存試験に読み取り専用インスタンスを追加する"></a>
+## Añadir una instancia de solo lectura a la prueba de guardado AUv3 por MCP
+
+En develop `7d132d42`. La CI de Windows verificó editar y deshacer VST3 nativo y preservar CLAP nativo de solo lectura en la misma conexión MCP. La prueba SQLite de guardado de AUv3 ahora cubre los mismos permisos mixtos. Comprueba el rechazo de edición en copy, la recuperación de las respuestas de guardado y deshacer de mix, el catálogo y el estado de copy y el PCM de ambos dispositivos. Pasó la prueba local de dos procesos con ganancia simulada y se cotejaron las guías en cuatro idiomas. El siguiente paso era la CI de macOS con AUv3 nativo. Seguían pendientes los DAW independientes, AAX y la publicación formal. [CI de MCP en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629873400/job/146019710116)
+
+<a id="同じmcp接続で読み取り専用と編集可能な機器を扱う"></a>
+## Usar dispositivos de solo lectura y editables en una conexión MCP
+
+En develop `ec05dd65`. La prueba de referencia del cliente MCP independiente añadió permisos mixtos a VST3 y CLAP nativos. Pasaron cuatro modos en Windows. CLAP de solo lectura fue visible y legible y se rechazaron Preview y Apply. El rechazo no generó recibo ni cambio de revisión. Los valores y los bytes de estado de CLAP coincidieron tras editar y deshacer VST3. Pasaron las comprobaciones de CI de AUv3 en macOS y de sincronización VST3 en Windows para la revisión previa del canal. Quedaba comprobar la CI de MCP en Windows para este cambio. Seguían pendientes los DAW independientes, AAX y la publicación formal. [Prueba de referencia de MCP](../examples/sdk/tools-editing/README.md) · [Ejecución anterior de AUv3 en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629480251/job/146018458773)
+
+<a id="外部ホストの機能宣言と応答を検証する"></a>
+## Validar declaraciones de funciones y respuestas del host externo
+
+En develop `ef7d7bff`. En la CI de macOS, AUv3 nativo rechazó Preview y Apply para copy de solo lectura. Pasaron la edición y el deshacer de mix y el cotejo de ambas salidas PCM. La CI de CLAP nativo en Windows validó bass de solo lectura. El verificador externo usa el analizador de declaraciones del SDK para validar la estructura de las operaciones admitidas antes de negociar. Las pruebas locales rechazaron `requiredHostFeatures` como cadena, claves duplicadas anidadas, `NaN`, terminadores ausentes, tamaños excesivos y respuestas que no fueran objetos. El host JavaScript pasó ambas configuraciones de permisos. Pasaron las pruebas repetidas de VST3 nativo y CLAP de solo lectura en Windows. Se cotejaron instrucciones e índices de API en cuatro idiomas. Quedaba revisar la CI nativa posterior a los cambios. Seguían pendientes los DAW independientes, AAX y la publicación formal. [CI de AUv3 en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) · [CI de CLAP en Windows](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228205)
+
+<a id="auv3参照試験に読み取り専用ピアを追加する"></a>
+## Añadir un dispositivo de solo lectura a la prueba de referencia AUv3
+
+En develop `c0e8c7c5`. GitHub Actions validó el dispositivo de solo lectura de JavaScript y el CLAP nativo de Windows. La prueba de referencia del árbol de parámetros de AUv3 incorpora el mismo verificador externo para editar y deshacer mix mientras conserva copy en solo lectura. Comprueba que solo mix pide dos confirmaciones del host y que deshacer restaura el PCM y los catálogos de ambos dispositivos. Pasaron los dispositivos simulados en Windows y las pruebas OSTFP para AU. Quedó pendiente verificar AUv3 nativo en la siguiente CI de macOS. Se cotejaron las instrucciones en cuatro idiomas. Quedaban pendientes los DAW independientes y la publicación formal. [CI de CLAP nativo](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47628730660/job/146016072226)
+
+<a id="同じ接続の書き込み可能な機器と読み取り専用機器を照合する"></a>
+## Comprobar dispositivos de escritura y de solo lectura en una conexión
+
+En develop `d919c42d`. El verificador para hosts externos permite marcar un dispositivo de la conexión como de solo lectura. Se pudo leer la ganancia de VST3 y CLAP nativos en Windows. Se rechazaron Preview y Apply para CLAP de solo lectura sin confirmación del host, escritura, recibo ni cambio de revisión. La edición y el deshacer de VST3 se ejecutaron una sola vez cada uno y se conservaron los bytes de estado de CLAP. Pasaron el host de referencia JavaScript y el caso existente de dos dispositivos con escritura. Se añadieron pruebas en CI e instrucciones en cuatro idiomas. Quedaban pendientes los DAW independientes, AAX y la publicación formal. El siguiente paso era verificar la misma prueba en GitHub Actions. [Comprobar permisos del host externo](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="開発履歴015を4言語の索引から読めるようにする"></a>
+## Publicar el archivo 015 en los índices de cuatro idiomas
+
+En develop `820a9d2a`. Se tradujeron las 23 entradas restantes sobre reconexión VST3, cambios de suscripción, conflictos de guardado y deshacer/rehacer. Se generaron las páginas y filas de índice en cuatro idiomas para los registros 1401〜1500. Se cotejaron 100 encabezados y 400 enlaces del texto y el archivo 015 quedó sin traducciones pendientes. Pasaron la distribución reciente de Windows y la sincronización VST3 en CI. Ubuntu pasó la instalación aislada y los esquemas y se detuvo en la verificación de documentación que incluía archivos aún sin generar. El siguiente paso era el archivo 016, empezando por la reproducción VST3 con demora al obtener la armonía. La publicación formal seguía en espera. [Registros de desarrollo 1401–1500](PROGRESS-015.md)
+
+<a id="ciの試聴とvst3同期の保存証跡を照合する"></a>
+## Comprobar la escucha en CI y la evidencia de guardado de sincronización VST3
+
+En develop `75c21483`. El trabajo de Portable DSP en Linux pasó 13 pruebas de escucha y comparó los WAV de CLI y MCP con IDs personalizados. Una ejecución independiente verificó nueve etapas del artefacto previo de sincronización VST3 en Windows y los dos OSTFP guardados y recargados. Los ZIP coincidieron exactamente. Cambiar el commit de origen o un byte del ZIP recargado provocó el rechazo. Pasaron las distribuciones previas en Windows y macOS. Ubuntu pasó el SDK y los esquemas y se detuvo al revisar la documentación. Se añadieron siete entradas al archivo 015. Se comprobaron los primeros 77 encabezados y 308 enlaces en cuatro idiomas, con 141 segmentos por traducir. El siguiente paso era revisar las nueve etapas de conflicto de guardado y recuperación de VST3 en Windows. Quedaban pendientes los DAW independientes y la publicación formal. [Pruebas de escucha en Linux](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627404987/job/146011891992) · [Evidencia de sincronización VST3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627017220/artifacts/15978450141)
+
+<a id="独自のトラックとドラムスロットをcliとmcpで試聴する"></a>
+## Escuchar pistas y ranuras de batería personalizadas por CLI y MCP
+
+En develop `58885a18`. La CLI de escucha y el ejemplo de host MCP local admiten los mismos IDs que el ejemplo de composición. En Windows, los IDs personalizados produjeron los mismos bytes del programa de notas que los predeterminados y el informe incluyó las pistas reales. Se rechazaron ranuras sin asignar y pistas duplicadas sin producir salida. El render directo de Portable DSP y el de MCP dieron el mismo WAV estéreo de 90,000 cuadros que la escucha original. Se comprobaron las instrucciones en cuatro idiomas y los índices de API. Quedó pendiente revisar las pruebas de GitHub Actions y terminar el archivo 015. La publicación formal seguía en espera. [Generar y escuchar con IDs personalizados](../../../MUSIC_GENERATION_ENGINE.es.md#compose-after-an-intro)
+
+<a id="作曲先のトラックとドラムスロットを選ぶ"></a>
+## Elegir pistas y ranuras de batería para componer
+
+En develop `9bfbad0e`. El ejemplo de composición sin conexión admite los IDs de pista de melodía principal, bajo y batería, además de tres IDs de ranura de batería. Lee el ID del kit en `drumKitId` de la pista de batería. Pasaron diez pruebas de distribución en Windows. JavaScript y Python coincidieron con IDs personalizados de pistas, kit y ranuras. Se conservaron la introducción y la definición del kit. Las ranuras desconocidas y las pistas duplicadas impidieron escribir la partitura. Se actualizaron las instrucciones en cuatro idiomas y los enlaces a ejemplos de API. Quedó pendiente revisar la distribución. La selección en el ejemplo de escucha y la publicación formal seguían pendientes. [Elegir pistas y ranuras](../../../MUSIC_GENERATION_ENGINE.es.md#compose-after-an-intro)
