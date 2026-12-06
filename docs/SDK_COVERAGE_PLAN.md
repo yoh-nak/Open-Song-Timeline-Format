@@ -682,7 +682,7 @@ In the separate WAL Undo case, each reopened host restores its title and note vi
 
 The reopened hosts then Redo the title edit, refresh the SDK title and note views and save an exact copy of the second ZIP under a fourth operation ID. All four receipts remain readable. A conditional write using the second revision still conflicts after Redo.
 
-The Windows VST3 fixture replays the seven recorded stages from each SDK's WAL run on title and note Tool instances. Each Tool captures once on opening, edit, Undo and Redo. The three Saves cause no additional captures.
+The Windows VST3 fixture replays the seven recorded stages from each SDK's WAL run on title and note Tool instances. Each Tool captures once on opening, edit, Undo and Redo. The three Saves cause no additional captures. [WAL saves and Tool notification diagrams](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo)
 
 The late-notice replay holds the Undo notice while the sources advance. Both Tools keep their revision-2 views until Redo arrives, capture revision 4 once, then retain it when the delayed Undo and duplicate Redo are delivered.
 

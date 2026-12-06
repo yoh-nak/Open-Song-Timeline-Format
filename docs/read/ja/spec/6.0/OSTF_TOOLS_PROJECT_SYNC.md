@@ -539,23 +539,105 @@ sequenceDiagram
     end
 ```
 
-WALモードでは、既存の読み取りを続けながら別の接続で保存を確定できます。新しい接続には確定済みのOSTFPと保存記録が見え、元の接続では読み取りをやり直すまで以前のOSTFPが見えます。
+<a id="read-wal-saves-and-follow-undo-and-redo"></a>
+#### WALモードで保存結果を読み、UndoとRedoを追う
 
-保存記録の書き込みに失敗すると、どちらの接続にも元のOSTFPが見え、新しい記録はありません。障害を除いて同じ操作を再試行すると、新しいOSTFPと保存記録が一緒に確定します。
+WALの参照試験では、SQLiteの読み取りトランザクションが開いている間に別のプロセスが保存を確定します。既存のトランザクションには以前のOSTFPが見え、新しい確定記録は見えません。新しいSDK接続は確定したOSTFPを開き、同じ保存改訂の確定記録を照合できます。元の読み取り側でも、トランザクションを終了してから読み直すと確定済みの状態を取得できます。
 
-別の操作IDで2回目の曲名編集を保存すると、新しい接続から最新のOSTFPと2回分の保存記録を照合できます。各記録には、その回に保存したOSTFPの識別情報を使います。元の接続は読み取りを終えるまで最初の状態を読み続けます。
+参照試験では確定記録を書き込むときに意図的に障害を起こします。トランザクションが失敗すると、既存の読み取り側と新しいSDK接続のどちらでも、元のOSTFPが見え、新しい確定記録はありません。障害を取り除き、同じ操作を同じ期待保存改訂で再試行します。この再試行で保存改訂が一度進み、対応する確定記録が残ります。
 
-別のWAL参照試験では、Undoで以前と完全に同じOSTFPに戻して保存します。最初の保存とUndo後の保存は、操作IDも保存改訂も異なります。ファイルの内容が同じでも、古い保存改訂での書き込みは拒否されます。
+書き込み側は、最初の読み取りトランザクションが終わる前に、別の曲名をもう一度保存します。新しいSDK接続から最新のOSTFPを読み、2回分の確定記録を、それぞれの操作ID、期待した保存改訂、対応するZIPの正確な識別情報で照合できます。別のパッケージの識別情報を使うと照合に失敗します。既存の読み取りトランザクションは、終了するまで元のOSTFPを読み続け、どちらの新しい確定記録も見えません。
 
-Redoを保存すると、2回目と同じOSTFPが4つ目の操作IDで確定します。4件の保存記録をそれぞれ照合でき、2回目の保存改訂での書き込みも拒否されます。
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite in WAL mode
+    participant Writer as Independent writer
+    participant Fresh as Fresh SDK connection
+    Reader->>Store: Open a read transaction at revision N
+    opt Inject a receipt-write failure
+        Writer->>Store: Write the edited OSTFP and attempt to insert the receipt
+        Store-->>Writer: Receipt insertion fails
+        Writer->>Store: Roll back the transaction
+        Fresh->>Store: Read the checkpoint and look up the receipt
+        Store-->>Fresh: Previous OSTFP at N, no new receipt
+        Note over Store,Writer: Remove the fault and retry the same operation
+    end
+    Writer->>Store: Save the edited OSTFP and receipt together
+    Store-->>Writer: Saved at revision N+1
+    Fresh->>Store: Read the checkpoint and look up the receipt
+    Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Writer->>Store: Save a second title under a new operation ID
+    Store-->>Writer: Saved at revision N+2
+    Fresh->>Store: Read the latest OSTFP and verify each receipt by identity
+    Store-->>Fresh: Latest OSTFP at N+2 and matching receipts at N+1 and N+2
+    Reader->>Store: Read again in the original transaction
+    Store-->>Reader: Previous OSTFP at N, neither new receipt
+    Reader->>Store: End the transaction and read again
+    Store-->>Reader: Latest OSTFP at N+2 and both receipts
+```
 
-Windows VST3参照試験では、両SDKが記録したWAL経路の通知を再生します。曲名とノートの各Toolは接続時と編集・Undo・Redoでそれぞれ1回だけ取得し、保存だけでは追加取得しません。
+別のWAL試験では、曲名編集を保存したあと、開き直した同じホストでUndoを実行し、以前のOSTFPとその許可範囲のビューをバイト単位で復元します。ホストは最新の保存改訂を条件に、新しい操作IDでUndoを保存します。最初の保存とUndo後の保存はOSTFPの識別情報が一致しますが、確定記録が示す操作と保存改訂はそれぞれ異なります。以前の保存改訂を条件にした書き込みは競合になり、復元した保存内容を維持します。
 
-Redoが遅延したUndoより先に届く場合、両Toolは最新の改訂を一度だけ読みます。後からUndoや重複したRedoが届いても、表示は最新の状態を保ちます。
+Redoで2番目のOSTFPをバイト単位で復元し、次のプロジェクト改訂で曲名とノートのビューを公開します。ホストは4つ目の操作IDでRedoを保存します。2回目の保存とRedo後の保存ではOSTFPの識別情報が一致し、それぞれに固有の保存改訂があります。参照例では4つの確定記録をすべて照合し、2回目の保存改訂を条件とした新しい書き込みを拒否します。
 
-ノートの取得元が改訂3のままでも、曲名のToolは先に改訂4を取得できます。ノートのToolは改訂4を待ち続け、取得元が追いつくと追加の通知なしで一度だけ取得します。
+```mermaid
+sequenceDiagram
+    participant Host as Reopened host
+    participant Store as SQLite in WAL mode
+    Note over Store: OSTFP A saved at revision N with receipt A
+    Host->>Store: Save revised title as OSTFP B
+    Store-->>Host: Revision N+1 and receipt B
+    Note over Host: Undo restores the exact OSTFP A and its scoped views
+    Host->>Store: Save Undo against revision N+1 with a new operation ID
+    Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
+    Host->>Store: Try a new write against revision N
+    Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+    Note over Host: Redo restores the exact OSTFP B and its scoped views
+    Host->>Store: Save Redo against revision N+2
+    Store-->>Host: Revision N+3 and Redo receipt for the same OSTFP B
+    Host->>Store: Try a new write against revision N+1
+    Store-->>Host: Conflict, keep revision N+3 and OSTFP B
+```
 
-ノートの内容が改訂4と同じでも、応答に記された改訂番号が3なら採用されません。改訂4の応答が届くと保留中の読み取りが完了します。
+Windowsの参照試験では、両SDKが記録したWALの7段階を、2つの実VST3インスタンスで再現します。曲名のToolは、編集後の曲名、Undo後の元の曲名、Redo後の編集後の曲名を表示します。選択ノートのToolは、ノートの内容が同じ改訂でも、許可範囲のビューを読み取ります。それぞれ接続・編集・Undo・Redoで一度ずつ取得し、3つの状態をそれぞれ保存しても取得回数は変わりません。
+
+別の試験では、読み取り元がプロジェクト改訂3に進んでも、Undoの通知を待たせます。両Toolは改訂2を表示したままです。先にRedoが届くと、各Toolは改訂4を一度取得します。遅れて届いたUndoや重複したRedoで、ビューも取得回数も変わりません。
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Tools as Title and note Tools
+    Note over Tools: Display revision 2
+    Note over Host: Queue the Undo notice for revision 3
+    Host-->>Tools: Deliver the Redo notice for revision 4
+    Tools->>Host: Read their authorized views at revision 4 once
+    Host-->>Tools: Deliver the delayed Undo and a duplicate Redo
+    Note over Tools: Keep revision 4 without another read
+```
+
+さらに別の試験では、曲名側はRedoの改訂4を取得できる一方、ノートの読み取り元はUndoの改訂3のままです。曲名のToolはすぐに取得します。ノートのToolは改訂4を要求し、読み取り元が応答できるまでは出力を変えず、読み取り元が追いついたときに一度取得します。ホストは追加の通知を送りません。
+
+プローブは、改訂4で期待されるノートと同じバイト列を含む、改訂3と記されたビューも返します。この応答では出力は変わらず、改訂4の要求は保留されたままです。改訂番号が正しい応答を受け取ると読み取りが完了します。曲名のToolの取得回数は変わりません。
+
+```mermaid
+sequenceDiagram
+    participant Title as Title Tool
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    Host-->>Title: Notify Redo at revision 4
+    Host-->>Notes: Notify Redo at revision 4
+    Title->>Host: Read title at revision 4
+    Host-->>Title: Title at revision 4
+    Notes->>Host: Request notes at revision 4
+    Host-->>Notes: Note source is still at revision 3
+    Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry and verify the returned revision
+    Host-->>Notes: Revision 3 reply with identical note bytes
+    Note over Notes: Keep the request for revision 4 pending
+    Notes->>Host: Retry the pending read
+    Host-->>Notes: Notes at revision 4
+```
 
 ノートの読み取りが保留中でも、取得範囲を音程だけに切り替えられます。切り替え後は旧取得元に読み取り要求が届かず、曲名のToolは現在の表示を維持します。
 

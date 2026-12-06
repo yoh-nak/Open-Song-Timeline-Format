@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALの保存結果とUndo・Redoの同期を4言語で揃える
+
+developの `52ba3fb6` から、WALで古い読み取りと新しい読み取りが見る内容、確定記録の書き込み失敗、同じ内容を復元するUndo・Redoの保存を4言語版に反映した。元資料の図4点と既存のリンクを照合し、未収録翻訳は135件から108件に減った。Windowsの実VST3と両SDKで、2回の保存をまたぐ読み取り、確定記録のロールバックと1回の再試行、異なる操作IDによるUndo・Redoの保存、通知の遅延と両Toolのビュー更新を再検証した。前回のWindows・macOS・Linux CIは通過。次はWALでの購読切り替え、権限失効後の提案拒否、再読込後の競合を揃える。独立DAWは未確認で、正式リリースは保留。 [WALの図解](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607152623)
+
 ## 条件付き保存と確定記録の照合を4言語で揃える
 
 developの `623cea01` から、別ホストが先に保存した場合の再読込、以前の操作の確定記録の読み出し、SQLiteで保存内容と確定記録が一緒に見える条件を4言語版に反映した。元資料のシーケンス図3点を移し、既存の図とリンクも照合した。未収録翻訳は171件から135件に減った。Windowsで実VST3と両SDKのOSTFP試験を実行し、保存前後の中断、同一内容を別IDで保存した場合、同じ操作IDでの同時保存、読み取り中のコミットとロールバックを再検証した。前回のWindows・macOS・Linux CIは通過。次はWALモードでの読取・書込と確定記録のロールバックを揃える。独立DAWは未確認で、正式リリースは保留。 [確定記録の図解](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606833117)

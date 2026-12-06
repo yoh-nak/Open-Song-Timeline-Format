@@ -539,23 +539,105 @@ sequenceDiagram
     end
 ```
 
-En modo WAL, el escritor puede confirmar el guardado mientras sigue abierta una lectura anterior. Una conexión nueva ve el OSTFP guardado y su recibo. La lectura anterior conserva el OSTFP previo hasta iniciar una nueva lectura.
+<a id="read-wal-saves-and-follow-undo-and-redo"></a>
+#### Leer los guardados WAL y seguir Undo y Redo
 
-La prueba en modo WAL también provoca un fallo al insertar el recibo. Ambas conexiones siguen viendo el OSTFP original sin un recibo nuevo. Al quitar el fallo, el reintento guarda juntos el OSTFP y su recibo.
+En la prueba de referencia con WAL, un escritor independiente confirma el guardado mientras sigue abierta una transacción de lectura SQLite. Esa transacción conserva el OSTFP anterior y no ve el nuevo recibo. Una conexión nueva del SDK abre el OSTFP confirmado y comprueba el recibo de la misma revisión de almacenamiento. Cuando el lector anterior termina su transacción, su siguiente lectura también ve el estado confirmado.
 
-El ejemplo guarda después un segundo título con otro ID de operación. Una conexión nueva lee el OSTFP más reciente y verifica cada recibo con los bytes exactos de su guardado. La transacción anterior conserva su vista original hasta que termina.
+La prueba de referencia introduce un fallo al insertar el recibo. Tras fallar la transacción, tanto el lector existente como una conexión nueva del SDK ven el OSTFP original y ningún recibo nuevo. La prueba elimina el fallo y reintenta la misma operación con la misma revisión esperada. El reintento avanza una sola revisión y registra el recibo correspondiente.
 
-Otra prueba en modo WAL guarda un Deshacer que restaura, byte por byte, el OSTFP anterior. El guardado original y el del Deshacer tienen distintos IDs de operación y revisiones. Una escritura basada en la revisión anterior devuelve un conflicto aunque los bytes del OSTFP coincidan.
+El escritor guarda después otro título sin esperar a que termine la transacción de lectura original. Una conexión nueva del SDK puede leer el OSTFP más reciente y verificar ambos recibos con su ID de operación, revisión esperada e identidad exacta de cada ZIP. La consulta falla si se usa la identidad del otro paquete. Hasta terminar, la transacción de lectura anterior sigue viendo el OSTFP original y ninguno de los dos recibos.
 
-Al guardar Rehacer, se restaura byte por byte el segundo OSTFP con un cuarto ID de operación. La prueba verifica los cuatro recibos y confirma que una escritura con la segunda revisión también devuelve un conflicto.
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite in WAL mode
+    participant Writer as Independent writer
+    participant Fresh as Fresh SDK connection
+    Reader->>Store: Open a read transaction at revision N
+    opt Inject a receipt-write failure
+        Writer->>Store: Write the edited OSTFP and attempt to insert the receipt
+        Store-->>Writer: Receipt insertion fails
+        Writer->>Store: Roll back the transaction
+        Fresh->>Store: Read the checkpoint and look up the receipt
+        Store-->>Fresh: Previous OSTFP at N, no new receipt
+        Note over Store,Writer: Remove the fault and retry the same operation
+    end
+    Writer->>Store: Save the edited OSTFP and receipt together
+    Store-->>Writer: Saved at revision N+1
+    Fresh->>Store: Read the checkpoint and look up the receipt
+    Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Writer->>Store: Save a second title under a new operation ID
+    Store-->>Writer: Saved at revision N+2
+    Fresh->>Store: Read the latest OSTFP and verify each receipt by identity
+    Store-->>Fresh: Latest OSTFP at N+2 and matching receipts at N+1 and N+2
+    Reader->>Store: Read again in the original transaction
+    Store-->>Reader: Previous OSTFP at N, neither new receipt
+    Reader->>Store: End the transaction and read again
+    Store-->>Reader: Latest OSTFP at N+2 and both receipts
+```
 
-La referencia VST3 para Windows reproduce los avisos WAL registrados por ambos SDK. Las herramientas de título y notas leen una vez al conectarse y una vez por cada edición, Deshacer y Rehacer. Guardar no genera lecturas adicionales.
+En otra prueba WAL, el host reabierto guarda un cambio de título y después aplica Undo para restaurar exactamente el OSTFP anterior y sus vistas autorizadas. Guarda Undo con la revisión de almacenamiento más reciente y un ID de operación nuevo. El primer guardado y el Undo guardado tienen la misma identidad de paquete, pero sus recibos identifican operaciones y revisiones distintas. Una escritura condicionada a la revisión anterior produce un conflicto y conserva el punto de control restaurado.
 
-Si Rehacer llega antes de un aviso de Deshacer retrasado, ambas herramientas leen la revisión más reciente una sola vez. El aviso atrasado y un Rehacer duplicado conservan esa vista.
+Redo restaura exactamente el segundo OSTFP y publica las vistas de título y nota en la siguiente revisión del proyecto. El host guarda Redo con un cuarto ID de operación. El segundo guardado y el guardado de Redo comparten la identidad de paquete y tienen revisiones de almacenamiento propias. La referencia verifica los cuatro recibos y rechaza una nueva escritura contra la segunda revisión.
 
-Si la fuente de notas sigue en la revisión 3, la herramienta de título puede leer la revisión 4 por separado. La herramienta de notas mantiene pendiente esa revisión y la lee cuando la fuente se pone al día, sin otro aviso.
+```mermaid
+sequenceDiagram
+    participant Host as Reopened host
+    participant Store as SQLite in WAL mode
+    Note over Store: OSTFP A saved at revision N with receipt A
+    Host->>Store: Save revised title as OSTFP B
+    Store-->>Host: Revision N+1 and receipt B
+    Note over Host: Undo restores the exact OSTFP A and its scoped views
+    Host->>Store: Save Undo against revision N+1 with a new operation ID
+    Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
+    Host->>Store: Try a new write against revision N
+    Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+    Note over Host: Redo restores the exact OSTFP B and its scoped views
+    Host->>Store: Save Redo against revision N+2
+    Store-->>Host: Revision N+3 and Redo receipt for the same OSTFP B
+    Host->>Store: Try a new write against revision N+1
+    Store-->>Host: Conflict, keep revision N+3 and OSTFP B
+```
 
-Una respuesta marcada como revisión 3 se rechaza incluso si sus bytes coinciden con los de la revisión 4. La lectura pendiente termina cuando la respuesta indica la revisión 4.
+La prueba de referencia de Windows reproduce las siete etapas WAL registradas por cada SDK con dos instancias VST3. El Tool del título muestra el título editado, el original después de Undo y el editado de nuevo después de Redo. El Tool de la nota seleccionada lee su vista autorizada en cada revisión, incluso si la nota sigue igual. Cada Tool lee una vez al conectar, editar, deshacer y rehacer. Guardar cualquiera de los tres estados no aumenta el número de lecturas.
+
+Otra variante retiene el aviso de Undo mientras las fuentes avanzan a la revisión 3. Ambos Tools siguen mostrando la revisión 2. Redo llega primero y cada Tool captura la revisión 4 una sola vez. El Undo retrasado y un Redo duplicado dejan intactas las vistas y el número de capturas.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Tools as Title and note Tools
+    Note over Tools: Display revision 2
+    Note over Host: Queue the Undo notice for revision 3
+    Host-->>Tools: Deliver the Redo notice for revision 4
+    Tools->>Host: Read their authorized views at revision 4 once
+    Host-->>Tools: Deliver the delayed Undo and a duplicate Redo
+    Note over Tools: Keep revision 4 without another read
+```
+
+Otra prueba mantiene la fuente de la nota en la revisión 3 de Undo mientras la del título ya puede servir la revisión 4 de Redo. El Tool de título lee de inmediato. El Tool de nota solicita la revisión 4, conserva su salida hasta que la fuente pueda responder y captura una sola vez cuando la fuente alcanza esa revisión. El host no envía otro aviso.
+
+El probe devuelve también una vista marcada como revisión 3 con los mismos bytes de nota esperados para la revisión 4. La respuesta deja intacta la salida y pendiente la petición de revisión 4. Una respuesta con la revisión correcta completa la lectura. El número de capturas del Tool del título no cambia.
+
+```mermaid
+sequenceDiagram
+    participant Title as Title Tool
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    Host-->>Title: Notify Redo at revision 4
+    Host-->>Notes: Notify Redo at revision 4
+    Title->>Host: Read title at revision 4
+    Host-->>Title: Title at revision 4
+    Notes->>Host: Request notes at revision 4
+    Host-->>Notes: Note source is still at revision 3
+    Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry and verify the returned revision
+    Host-->>Notes: Revision 3 reply with identical note bytes
+    Note over Notes: Keep the request for revision 4 pending
+    Notes->>Host: Retry the pending read
+    Host-->>Notes: Notes at revision 4
+```
 
 El anfitrión puede sustituir la suscripción de notas pendiente por una que solo muestre la altura. La fuente anterior deja de recibir solicitudes y la herramienta de título conserva su vista.
 

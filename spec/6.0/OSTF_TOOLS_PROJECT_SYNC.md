@@ -721,6 +721,8 @@ sequenceDiagram
     Note over Reader: Read the latest OSTFP separately
 ```
 
+#### Read WAL saves and follow Undo and Redo
+
 In the WAL reference case, an independent writer commits while an existing SQLite read transaction is still open. That transaction keeps its previous OSTFP and has no new receipt in its view. A fresh SDK connection opens the committed OSTFP and verifies its receipt under the same storage revision. Once the existing reader ends its old transaction, its next read sees the committed state too.
 
 The reference test injects a failure during receipt insertion. Both the existing reader and a fresh SDK connection see the original OSTFP and no new receipt after the failed transaction. The test removes the fault and retries the same operation against the same expected revision. The retry advances the revision once and records the matching receipt.

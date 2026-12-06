@@ -539,23 +539,105 @@ sequenceDiagram
     end
 ```
 
-在 WAL 模式下，已有读取事务仍然打开时，写入进程可以提交保存。新连接可以读取已保存的 OSTFP 和回执。原有连接会继续看到之前的 OSTFP，直到开始新的读取。
+<a id="read-wal-saves-and-follow-undo-and-redo"></a>
+#### 读取 WAL 保存并跟踪撤销与重做
 
-WAL 模式测试还会模拟回执写入失败。两个连接都只看到原来的 OSTFP，没有新回执。解除故障后重试，新 OSTFP 和回执会一起提交。
+在 WAL 参考案例中，SQLite 的既有读取事务仍然打开时，独立写入进程提交保存。该事务仍看到先前的 OSTFP，看不到新回执。新的 SDK 连接打开已提交的 OSTFP，并核验同一存储修订的回执。原读取事务结束后，下一次读取也能看到已提交状态。
 
-示例随后用另一个操作 ID 保存第二次标题修改。新连接读取最新的 OSTFP，并用每次保存的标识核对相应回执。原有读取事务结束前仍保持最初看到的内容。
+参考测试在插入回执时注入故障。事务失败后，既有读取器与新的 SDK 连接都只看到原 OSTFP，看不到新回执。排除故障后，测试以同一预期修订重试同一操作。重试将修订推进一次，并记录对应回执。
 
-另一项 WAL 测试保存撤销结果，逐字节恢复之前的 OSTFP。原保存和撤销后的保存具有不同的操作 ID 和存储修订。即使当前 OSTFP 的字节完全相同，使用旧修订写入仍会返回冲突。
+写入进程随后保存第二个标题，无需等待原读取事务结束。新的 SDK 连接可读取最新 OSTFP，并凭各自的操作 ID、预期修订和对应 ZIP 的精确标识核验两条回执。使用另一份归档的标识会导致查询失败。既有读取事务在结束前仍看到原 OSTFP，看不到这两条新回执。
 
-保存重做会逐字节恢复第二个 OSTFP，并使用第四个操作 ID。测试会核对四份回执，并确认使用第二次修订写入也会返回冲突。
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite in WAL mode
+    participant Writer as Independent writer
+    participant Fresh as Fresh SDK connection
+    Reader->>Store: Open a read transaction at revision N
+    opt Inject a receipt-write failure
+        Writer->>Store: Write the edited OSTFP and attempt to insert the receipt
+        Store-->>Writer: Receipt insertion fails
+        Writer->>Store: Roll back the transaction
+        Fresh->>Store: Read the checkpoint and look up the receipt
+        Store-->>Fresh: Previous OSTFP at N, no new receipt
+        Note over Store,Writer: Remove the fault and retry the same operation
+    end
+    Writer->>Store: Save the edited OSTFP and receipt together
+    Store-->>Writer: Saved at revision N+1
+    Fresh->>Store: Read the checkpoint and look up the receipt
+    Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Writer->>Store: Save a second title under a new operation ID
+    Store-->>Writer: Saved at revision N+2
+    Fresh->>Store: Read the latest OSTFP and verify each receipt by identity
+    Store-->>Fresh: Latest OSTFP at N+2 and matching receipts at N+1 and N+2
+    Reader->>Store: Read again in the original transaction
+    Store-->>Reader: Previous OSTFP at N, neither new receipt
+    Reader->>Store: End the transaction and read again
+    Store-->>Reader: Latest OSTFP at N+2 and both receipts
+```
 
-Windows VST3 参考测试会重放两个 SDK 记录的 WAL 通知。标题工具和音符工具各在连接、编辑、撤销和重做时读取一次。保存不会触发额外读取。
+另一项 WAL 测试先保存一次标题编辑，再由同一个重新打开的主机执行撤销，逐字节恢复先前的 OSTFP 及授权范围内的视图。主机以最新存储修订为条件，用新操作 ID 保存撤销。先前保存与撤销保存的归档标识相同，但回执分别标识不同的操作和存储修订。以旧修订为条件写入会冲突，并保留恢复后的检查点。
 
-如果重做通知比延迟的撤销通知先到达，两个工具只会读取一次最新修订。之后收到撤销通知或重复的重做通知时，仍保留最新视图。
+重做逐字节恢复第二份 OSTFP，并在下一项目修订发布标题和音符视图。主机用第四个操作 ID 保存重做。第二次保存和重做保存的归档标识相同，但各自有独立的存储修订。参考测试核验全部四条回执，并拒绝以第二次修订为条件的新写入。
 
-如果音符数据源仍停留在修订 3，标题工具可以先读取修订 4。音符工具会继续等待修订 4，等数据源跟上后读取一次，无须新的通知。
+```mermaid
+sequenceDiagram
+    participant Host as Reopened host
+    participant Store as SQLite in WAL mode
+    Note over Store: OSTFP A saved at revision N with receipt A
+    Host->>Store: Save revised title as OSTFP B
+    Store-->>Host: Revision N+1 and receipt B
+    Note over Host: Undo restores the exact OSTFP A and its scoped views
+    Host->>Store: Save Undo against revision N+1 with a new operation ID
+    Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
+    Host->>Store: Try a new write against revision N
+    Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+    Note over Host: Redo restores the exact OSTFP B and its scoped views
+    Host->>Store: Save Redo against revision N+2
+    Store-->>Host: Revision N+3 and Redo receipt for the same OSTFP B
+    Host->>Store: Try a new write against revision N+1
+    Store-->>Host: Conflict, keep revision N+3 and OSTFP B
+```
 
-即使音符字节与修订 4 相同，标记为修订 3 的响应也会被拒绝。收到修订 4 的响应后，挂起的读取才会完成。
+Windows 参考探针通过两个 VST3 测试实例复现每个 SDK 记录的七个 WAL 阶段。标题 Tool 依次显示编辑后的标题、撤销后的原标题，以及重做后的编辑标题。所选音符 Tool 在每个修订读取授权视图，即使音符内容未变。两个 Tool 在绑定、编辑、撤销和重做时各读取一次。保存三个状态中的任何一个都不会增加读取次数。
+
+第二次复现将撤销通知排队，同时数据源推进到项目修订 3。两个 Tool 继续显示修订 2。重做通知先到，每个 Tool 只读取一次修订 4。延迟的撤销通知和重复的重做通知不会改变视图或读取次数。
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Tools as Title and note Tools
+    Note over Tools: Display revision 2
+    Note over Host: Queue the Undo notice for revision 3
+    Host-->>Tools: Deliver the Redo notice for revision 4
+    Tools->>Host: Read their authorized views at revision 4 once
+    Host-->>Tools: Deliver the delayed Undo and a duplicate Redo
+    Note over Tools: Keep revision 4 without another read
+```
+
+另一种复现让音符源停在撤销修订 3，而标题源已能提供重做修订 4。标题 Tool 立即读取。音符 Tool 请求修订 4，在数据源无法满足请求时保持输出不变，待数据源追上后只读取一次。主机不再发送额外通知。
+
+探针还返回一条标记为修订 3 的视图，其中音符字节与预期的修订 4 相同。该响应不会改变输出，修订 4 的请求继续挂起。修订标记正确的响应才完成读取。标题 Tool 的读取次数保持不变。
+
+```mermaid
+sequenceDiagram
+    participant Title as Title Tool
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    Host-->>Title: Notify Redo at revision 4
+    Host-->>Notes: Notify Redo at revision 4
+    Title->>Host: Read title at revision 4
+    Host-->>Title: Title at revision 4
+    Notes->>Host: Request notes at revision 4
+    Host-->>Notes: Note source is still at revision 3
+    Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry and verify the returned revision
+    Host-->>Notes: Revision 3 reply with identical note bytes
+    Note over Notes: Keep the request for revision 4 pending
+    Notes->>Host: Retry the pending read
+    Host-->>Notes: Notes at revision 4
+```
 
 即使音符读取仍在等待，宿主也可以将订阅缩小为仅获取音高。旧数据源不再接收读取请求，标题工具会保留当前视图。
 

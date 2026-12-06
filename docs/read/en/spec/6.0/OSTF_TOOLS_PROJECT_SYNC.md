@@ -521,23 +521,104 @@ sequenceDiagram
     end
 ```
 
-In WAL mode, the writer can commit while an earlier read transaction remains open. A fresh connection sees the saved OSTFP and receipt. The earlier reader sees the previous OSTFP until it starts a new read.
+#### Read WAL saves and follow Undo and Redo
 
-The WAL test also forces receipt insertion to fail. Both readers still see the original OSTFP with no new receipt. After the fault is removed, the retry saves the new OSTFP and receipt together.
+In the WAL reference case, an independent writer commits while an existing SQLite read transaction is still open. That transaction keeps its previous OSTFP and has no new receipt in its view. A fresh SDK connection opens the committed OSTFP and verifies its receipt under the same storage revision. Once the existing reader ends its old transaction, its next read sees the committed state too.
 
-The example then saves a second title under a different operation ID. A fresh connection reads the latest OSTFP and verifies each receipt with the original bytes for that save. The earlier transaction keeps its original view until it ends.
+The reference test injects a failure during receipt insertion. Both the existing reader and a fresh SDK connection see the original OSTFP and no new receipt after the failed transaction. The test removes the fault and retries the same operation against the same expected revision. The retry advances the revision once and records the matching receipt.
 
-A separate WAL case saves an Undo that restores the earlier OSTFP byte for byte. The original Save and the saved Undo have different operation IDs and storage revisions. A write based on the earlier revision conflicts even though the current OSTFP matches those earlier bytes.
+The writer later saves a second title without waiting for the original read transaction to end. A fresh SDK connection can read the latest OSTFP and verify both receipts by operation ID, expected revision and the identity of the respective exact ZIP. A query using the other package's identity fails. The existing read transaction continues to see the original OSTFP with neither receipt until it ends.
 
-Saving Redo restores the second OSTFP byte for byte under a fourth operation ID. The reference checks all four receipts and confirms that a write using the second revision also conflicts.
+```mermaid
+sequenceDiagram
+    participant Reader as Existing read connection
+    participant Store as SQLite in WAL mode
+    participant Writer as Independent writer
+    participant Fresh as Fresh SDK connection
+    Reader->>Store: Open a read transaction at revision N
+    opt Inject a receipt-write failure
+        Writer->>Store: Write the edited OSTFP and attempt to insert the receipt
+        Store-->>Writer: Receipt insertion fails
+        Writer->>Store: Roll back the transaction
+        Fresh->>Store: Read the checkpoint and look up the receipt
+        Store-->>Fresh: Previous OSTFP at N, no new receipt
+        Note over Store,Writer: Remove the fault and retry the same operation
+    end
+    Writer->>Store: Save the edited OSTFP and receipt together
+    Store-->>Writer: Saved at revision N+1
+    Fresh->>Store: Read the checkpoint and look up the receipt
+    Store-->>Fresh: Edited OSTFP and receipt at N+1
+    Writer->>Store: Save a second title under a new operation ID
+    Store-->>Writer: Saved at revision N+2
+    Fresh->>Store: Read the latest OSTFP and verify each receipt by identity
+    Store-->>Fresh: Latest OSTFP at N+2 and matching receipts at N+1 and N+2
+    Reader->>Store: Read again in the original transaction
+    Store-->>Reader: Previous OSTFP at N, neither new receipt
+    Reader->>Store: End the transaction and read again
+    Store-->>Reader: Latest OSTFP at N+2 and both receipts
+```
 
-The Windows VST3 reference replays the recorded WAL notifications from both SDKs. The title and note Tools each read once when attached and once for each edit, Undo and Redo. Saving does not cause another read.
+The separate WAL Undo reference saves a title edit, then uses the same reopened host's Undo to restore the exact earlier OSTFP and its scoped views. The host saves the Undo using the latest storage revision and a new operation ID. The earlier Save and saved Undo now share the package identity. Their receipts still identify distinct operations and storage revisions. A write conditioned on the earlier revision conflicts and leaves the restored checkpoint intact.
 
-When Redo arrives before a delayed Undo notice, both Tools read the latest revision once. The delayed Undo and a duplicate Redo leave that view intact.
+Redo restores the second OSTFP exactly and publishes the title and note views at the next project revision. The host saves Redo with a fourth operation ID. The second Save and the saved Redo have the same package identity and their own storage revisions. The reference verifies all four receipts and rejects a new write against the second revision.
 
-If the note source is still at revision 3, the title Tool can read revision 4 independently. The note Tool keeps revision 4 pending and reads it once the source catches up, without another notice.
+```mermaid
+sequenceDiagram
+    participant Host as Reopened host
+    participant Store as SQLite in WAL mode
+    Note over Store: OSTFP A saved at revision N with receipt A
+    Host->>Store: Save revised title as OSTFP B
+    Store-->>Host: Revision N+1 and receipt B
+    Note over Host: Undo restores the exact OSTFP A and its scoped views
+    Host->>Store: Save Undo against revision N+1 with a new operation ID
+    Store-->>Host: Revision N+2 and Undo receipt for the same OSTFP A
+    Host->>Store: Try a new write against revision N
+    Store-->>Host: Conflict, keep revision N+2 and OSTFP A
+    Note over Host: Redo restores the exact OSTFP B and its scoped views
+    Host->>Store: Save Redo against revision N+2
+    Store-->>Host: Revision N+3 and Redo receipt for the same OSTFP B
+    Host->>Store: Try a new write against revision N+1
+    Store-->>Host: Conflict, keep revision N+3 and OSTFP B
+```
 
-A reply labeled revision 3 is rejected even when its note bytes match revision 4. The pending read completes when the reply carries revision 4.
+The Windows reference probe replays the seven recorded WAL stages from each SDK through two VST3 fixture instances. The title Tool displays the edited title, the original title on Undo, and the edited title again on Redo. The selected-note Tool reads its authorized view at each revision, even with unchanged note data. Each Tool captures once at attach, edit, Undo and Redo. Saving any of the three states leaves the capture count unchanged.
+
+A second replay holds the Undo notice while the sources advance to project revision 3. Both Tools continue to display their revision-2 views. Redo arrives first and each Tool captures revision 4 once. The late Undo and a duplicate Redo leave those views and capture counts intact.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Tools as Title and note Tools
+    Note over Tools: Display revision 2
+    Note over Host: Queue the Undo notice for revision 3
+    Host-->>Tools: Deliver the Redo notice for revision 4
+    Tools->>Host: Read their authorized views at revision 4 once
+    Host-->>Tools: Deliver the delayed Undo and a duplicate Redo
+    Note over Tools: Keep revision 4 without another read
+```
+
+A further replay holds the note source at Undo revision 3 while the title source can already serve Redo revision 4. The title Tool reads immediately. The note Tool requests revision 4, leaves its output unchanged while the source cannot satisfy the request, and captures once after the note source catches up. The host sends no additional notice.
+
+The probe also returns a view labeled revision 3 with the same note bytes expected at revision 4. That view leaves the output untouched and the revision-4 request pending. A correctly labeled reply completes the read. The title Tool's capture count stays unchanged.
+
+```mermaid
+sequenceDiagram
+    participant Title as Title Tool
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    Host-->>Title: Notify Redo at revision 4
+    Host-->>Notes: Notify Redo at revision 4
+    Title->>Host: Read title at revision 4
+    Host-->>Title: Title at revision 4
+    Notes->>Host: Request notes at revision 4
+    Host-->>Notes: Note source is still at revision 3
+    Note over Host: Note source advances to revision 4
+    Notes->>Host: Retry and verify the returned revision
+    Host-->>Notes: Revision 3 reply with identical note bytes
+    Note over Notes: Keep the request for revision 4 pending
+    Notes->>Host: Retry the pending read
+    Host-->>Notes: Notes at revision 4
+```
 
 The host can replace the pending full-note subscription with a pitch-only subscription. The old source receives no further read requests, and the title Tool keeps its current view.
 
