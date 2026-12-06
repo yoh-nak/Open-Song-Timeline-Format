@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Portable DSPの共有ライブラリから処理機能を調べる": {
+    "en": "Discover processing capabilities in the Portable DSP shared library",
+    "ja": "Portable DSPの共有ライブラリから処理機能を調べる",
+    "es": "Descubrir las funciones de procesamiento de la biblioteca compartida de Portable DSP",
+    "zh": "查询 Portable DSP 共享库的处理能力"
+  },
+  "C ABIに機能IDの列挙を追加した。外部アプリは先読みリミッターやノート単位のピッチ変更を、読み込んだライブラリに合わせて表示できる。前回のpkg-config検証では、Ubuntuで空白のないインストール先への移動後にCサンプルのビルドと実行が通った。": {
+    "en": "The C ABI enumerates capability IDs. An external application can offer a lookahead limiter or per-note pitch changes according to the loaded library. The previous pkg-config check built and ran the C example on Ubuntu after relocation to an installation path without spaces.",
+    "ja": "C ABIに機能IDの列挙を追加した。外部アプリは先読みリミッターやノート単位のピッチ変更を、読み込んだライブラリに合わせて表示できる。前回のpkg-config検証では、Ubuntuで空白のないインストール先への移動後にCサンプルのビルドと実行が通った。",
+    "es": "La ABI de C enumera los ID de capacidades. Una aplicación externa puede mostrar un limitador con anticipación o cambios de tono por nota según la biblioteca cargada. La prueba anterior de pkg-config compiló y ejecutó el ejemplo C en Ubuntu tras mover la instalación a una ruta sin espacios.",
+    "zh": "C ABI 可枚举能力 ID。外部应用可根据已加载的库提供前瞻限幅或逐音符音高调整。之前的 pkg-config 测试在 Ubuntu 上将安装目录迁移到无空格路径后，成功构建并运行了 C 示例。"
+  },
+  "The loaded Portable DSP C ABI can enumerate processor, layout, designer and event capability IDs through `portable_dsp_c_capability_id`. A dynamic client keeps symbol checks for older ABI 1 libraries and treats support for newer event kinds as unknown when discovery is unavailable.": {
+    "en": "The loaded Portable DSP C ABI can enumerate processor, layout, designer and event capability IDs through `portable_dsp_c_capability_id`. A dynamic client keeps symbol checks for older ABI 1 libraries and treats support for newer event kinds as unknown when discovery is unavailable.",
+    "ja": "読み込んだPortable DSP C ABIは、`portable_dsp_c_capability_id` で処理、バッファ配置、係数設計、イベントの機能IDを列挙できます。動的ロードでは旧ABI 1に対するシンボル照合を維持し、機能を列挙できない場合は新しいイベント種別の対応を不明として扱います。",
+    "es": "La ABI C de Portable DSP cargada enumera los ID de procesadores, disposiciones, diseños y tipos de evento con `portable_dsp_c_capability_id`. Un cliente dinámico comprueba los símbolos para bibliotecas ABI 1 antiguas y trata como desconocido el soporte para tipos de evento nuevos si no hay descubrimiento.",
+    "zh": "加载后的 Portable DSP C ABI 可通过 `portable_dsp_c_capability_id` 枚举处理器、缓冲布局、系数设计器和事件能力 ID。动态客户端保留对早期 ABI 1 库的符号检查，无法枚举时将新增事件类型的支持情况视为未知。"
+  },
   "OSTF Toolsのアダプター適用範囲を明確にする": {
     "en": "Clarify the OSTF Tools adapter scope",
     "ja": "OSTF Toolsのアダプター適用範囲を明確にする",

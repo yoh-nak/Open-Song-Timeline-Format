@@ -35,6 +35,22 @@ extern "C" {
 
 PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void);
 
+/* Additive ABI 1 discovery. Enumerate from index zero until NULL. Each
+   result is a stable, NUL-terminated ASCII ID owned by the library and valid
+   until it unloads. Indices are enumeration positions, not persistent IDs.
+   This call does not allocate or require a processor instance.
+
+   Processor and layout IDs for the entry points below:
+   gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
+   tanh-saturation, delay, low-pass, biquad, fir, compressor,
+   sample-peak-limiter, sample-peak-limiter-lookahead (includes drain),
+   sine-voice, sine-voice-pool.
+   Biquad designer IDs: biquad-design-first-order-high-pass,
+   biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass.
+   Optional event IDs for the sine renderers: sine-note-choke,
+   sine-note-gain, sine-note-frequency. */
+PORTABLE_DSP_C_API const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index);
+
 /* Scale sample_count caller-owned Float32 samples in place. A zero count
    permits a null pointer. A null nonempty buffer or a non-finite gain returns
    INVALID_ARGUMENT before writing. Supply finite samples and a gain that

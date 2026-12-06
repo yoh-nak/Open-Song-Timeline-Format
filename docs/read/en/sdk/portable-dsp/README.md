@@ -68,6 +68,32 @@ The library is a preview. Build and test the header and library together for you
 
 If you distribute the shared library, include the Portable DSP MIT notice and the notices required by the toolchain runtimes in your binary.
 
+### Discover processing in the loaded C library
+
+An offline editor can offer the lookahead limiter when the library lists `sample-peak-limiter-lookahead`. Check the ABI version first. `portable_dsp_c_capability_id(size_t index)` returns the ID at a zero-based index, or `NULL` at the end or for any out-of-range index. The returned ASCII string belongs to the library and is valid until unload. Compare or store IDs by text. The order may change.
+
+Older ABI 1 libraries can lack the enumeration function. A dynamic loader should look it up first. If it is absent, keep checking the symbols for the functions you need. For event kinds added to an existing render function, omit the controls when support is unknown.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    if (portable_dsp_c_abi_version() != PORTABLE_DSP_C_ABI_VERSION) {
+        return 1;
+    }
+    for (size_t index = 0; ; ++index) {
+        const char* id = portable_dsp_c_capability_id(index);
+        if (id == NULL) {
+            return 0;
+        }
+        puts(id);
+    }
+}
+```
+
+Current IDs and the functions they describe are listed with the declarations in [the C header](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h). The [installed-library check](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py) verifies the exports and enumerates the IDs.
+
 ### Carry a gain ramp across C audio blocks
 
 Create one `portable_dsp_c_gain_smoother` per stream. The maximum block size and event count set the processing limits and scratch capacity. `portable_dsp_c_gain_smoother_process` applies block-relative events to interleaved Float32 samples. A ramp takes its first step on the event frame and reaches the target on its last frame.

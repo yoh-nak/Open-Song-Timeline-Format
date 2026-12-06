@@ -73,6 +73,33 @@ uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void) {
     return PORTABLE_DSP_C_ABI_VERSION;
 }
 
+const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
+    static constexpr const char* ids[] = {
+        "gain",
+        "gain-ramp",
+        "gain-ramp-planar",
+        "hard-clip",
+        "tanh-saturation",
+        "delay",
+        "low-pass",
+        "biquad",
+        "biquad-design-first-order-high-pass",
+        "biquad-design-peaking-eq",
+        "biquad-design-notch",
+        "biquad-design-band-pass",
+        "fir",
+        "compressor",
+        "sample-peak-limiter",
+        "sample-peak-limiter-lookahead",
+        "sine-voice",
+        "sine-voice-pool",
+        "sine-note-choke",
+        "sine-note-gain",
+        "sine-note-frequency",
+    };
+    return index < sizeof ids / sizeof ids[0] ? ids[index] : nullptr;
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_gain(float* samples, size_t sample_count,
                                                       float linear_gain) {
     return portable_dsp::process_gain(samples, sample_count, linear_gain)

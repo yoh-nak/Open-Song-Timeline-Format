@@ -72,6 +72,34 @@ PORTABLE_DSP_C_OK は0です。PORTABLE_DSP_C_INVALID_ARGUMENT は1で、入力�
 共有ライブラリを配布する場合は、Portable DSPのMITライセンス通知と、バイナリに組み込まれるコンパイラーのランタイムが求める通知を同梱してください。
 
 <a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+<a id="discover-processing-in-the-loaded-c-library"></a>
+
+### 読み込んだCライブラリで使える処理を調べる
+
+オフラインエディターは `sample-peak-limiter-lookahead` があれば先読みリミッターを選択肢に表示できます。まずABI版を確認します。`portable_dsp_c_capability_id(size_t index)` は0から始まる番号に対応するIDを返し、範囲外なら `NULL` を返します。返るASCII文字列はライブラリが所有し、アンロードまで有効です。比較や保存にはIDの文字列を使います。列挙順は変わることがあります。
+
+旧ABI 1では列挙関数がない場合があります。動的ロード時は最初に関数を検索し、見つからなければ必要な処理の各シンボルを確認します。既存のレンダー関数に加わったイベント種別は、対応が不明なら操作欄を表示しません。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    if (portable_dsp_c_abi_version() != PORTABLE_DSP_C_ABI_VERSION) {
+        return 1;
+    }
+    for (size_t index = 0; ; ++index) {
+        const char* id = portable_dsp_c_capability_id(index);
+        if (id == NULL) {
+            return 0;
+        }
+        puts(id);
+    }
+}
+```
+
+[Cヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)に現行のIDと対応する宣言があります。[インストール済みライブラリの確認例](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py)で、公開シンボルとIDを照合できます。
+
 ### Cの音声ブロックをまたいでゲインを変える
 
 ストリームごとに `portable_dsp_c_gain_smoother` を作成します。最大ブロック幅とイベント数で処理範囲と作業領域を指定します。`portable_dsp_c_gain_smoother_process` は指定フレームのイベントを、チャンネルが交互に並ぶFloat32音声に適用します。指定フレームで補間が始まり、最後のフレームで目標値に達します。

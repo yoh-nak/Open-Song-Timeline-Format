@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2296
+[Todos los registros](PROGRESS.md) · 2201–2297
+
+<a id="portable-dspの共有ライブラリから処理機能を調べる"></a>
+## Descubrir las funciones de procesamiento de la biblioteca compartida de Portable DSP
+
+La ABI de C enumera los ID de capacidades. Una aplicación externa puede mostrar un limitador con anticipación o cambios de tono por nota según la biblioteca cargada. La prueba anterior de pkg-config compiló y ejecutó el ejemplo C en Ubuntu tras mover la instalación a una ruta sin espacios.
 
 <a id="ostf-toolsのアダプター適用範囲を明確にする"></a>
 ## Aclarar el alcance de los adaptadores de OSTF Tools

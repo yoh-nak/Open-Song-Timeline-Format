@@ -72,6 +72,34 @@ La biblioteca es una vista previa. Compila y prueba juntos la cabecera y la bibl
 Si distribuyes la biblioteca compartida, incluye el aviso MIT de Portable DSP y los avisos que requieran las bibliotecas de ejecución del compilador incorporadas en tu binario.
 
 <a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+<a id="discover-processing-in-the-loaded-c-library"></a>
+
+### Descubrir el procesamiento de la biblioteca C cargada
+
+Un editor sin conexión puede ofrecer el limitador con anticipación si encuentra `sample-peak-limiter-lookahead`. Comprueba primero la versión de la ABI. `portable_dsp_c_capability_id(size_t index)` devuelve el ID en un índice que empieza en cero o `NULL` si queda fuera del rango. La cadena ASCII pertenece a la biblioteca y es válida hasta descargarla. Compara o guarda el texto del ID. El orden puede cambiar.
+
+Las bibliotecas antiguas de la ABI 1 pueden carecer de la función de enumeración. Búscala primero al cargar la biblioteca dinámicamente. Si falta, comprueba los símbolos de las funciones que necesites. Para tipos de evento añadidos a una función existente, omite los controles si se desconoce la compatibilidad.
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    if (portable_dsp_c_abi_version() != PORTABLE_DSP_C_ABI_VERSION) {
+        return 1;
+    }
+    for (size_t index = 0; ; ++index) {
+        const char* id = portable_dsp_c_capability_id(index);
+        if (id == NULL) {
+            return 0;
+        }
+        puts(id);
+    }
+}
+```
+
+La [cabecera C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) enumera los ID actuales con sus declaraciones. La [comprobación de la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py) verifica los símbolos exportados y enumera los ID.
+
 ### Mantener una rampa de ganancia entre bloques en C
 
 Cree un `portable_dsp_c_gain_smoother` por flujo. El tamaño máximo de bloque y el número de eventos determinan los límites y la memoria de trabajo. `portable_dsp_c_gain_smoother_process` aplica eventos a muestras Float32 entrelazadas. La rampa avanza en el cuadro del evento y alcanza el objetivo en el último.

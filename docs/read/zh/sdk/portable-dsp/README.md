@@ -72,6 +72,34 @@ PORTABLE_DSP_C_OK 为 0。PORTABLE_DSP_C_INVALID_ARGUMENT 为 1，且保持输�
 分发共享库时，请随附 Portable DSP 的 MIT 许可声明，以及二进制文件所含工具链运行库要求的声明。
 
 <a id="carry-a-gain-ramp-across-c-audio-blocks"></a>
+<a id="discover-processing-in-the-loaded-c-library"></a>
+
+### 查看已加载 C 库提供的处理能力
+
+离线编辑器可在库列出 `sample-peak-limiter-lookahead` 时提供前瞻限幅器。先检查 ABI 版本。`portable_dsp_c_capability_id(size_t index)` 返回从零开始的索引对应的 ID，若超出范围则返回 `NULL`。ASCII 字符串由库持有，在卸载前有效。请用 ID 文本进行比较或保存，枚举顺序可能变化。
+
+较早的 ABI 1 库可能没有枚举函数。动态加载时先查找该函数，若未找到，则检查所需函数的符号。已有渲染函数中后来加入的事件类型在支持情况未知时不提供相关控件。
+
+```c
+#include <portable_dsp/c_api.h>
+#include <stdio.h>
+
+int main(void) {
+    if (portable_dsp_c_abi_version() != PORTABLE_DSP_C_ABI_VERSION) {
+        return 1;
+    }
+    for (size_t index = 0; ; ++index) {
+        const char* id = portable_dsp_c_capability_id(index);
+        if (id == NULL) {
+            return 0;
+        }
+        puts(id);
+    }
+}
+```
+
+[C 头文件](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)列出了当前 ID 及相关声明。[安装库校验示例](../../../../../sdk/portable-dsp/examples/c-api/test_portable_dsp_exports.py)核对导出符号，并枚举这些 ID。
+
 ### 在 C 音频块之间延续增益渐变
 
 每个音频流创建一个 `portable_dsp_c_gain_smoother`。最大块大小和事件数决定处理上限及预分配空间。`portable_dsp_c_gain_smoother_process` 将基于块内帧位置的事件应用于交错 Float32 采样。渐变在事件帧开始推进，在最后一帧达到目标值。

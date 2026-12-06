@@ -2,10 +2,21 @@
 """Check that every public declaration in the installed C header is loadable."""
 
 import argparse
+import ctypes
 import re
 from pathlib import Path
 
 from portable_dsp_native import load_library
+
+
+CAPABILITY_IDS = {
+    b"gain", b"gain-ramp", b"gain-ramp-planar", b"hard-clip", b"tanh-saturation",
+    b"delay", b"low-pass", b"biquad", b"biquad-design-first-order-high-pass",
+    b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass",
+    b"fir", b"compressor", b"sample-peak-limiter", b"sample-peak-limiter-lookahead",
+    b"sine-voice", b"sine-voice-pool", b"sine-note-choke", b"sine-note-gain",
+    b"sine-note-frequency",
+}
 
 
 def main():
@@ -29,7 +40,15 @@ def main():
     missing = [name for name in declarations if not hasattr(library, name)]
     if missing:
         parser.exit(1, "Missing Portable DSP C exports: " + ", ".join(missing) + "\n")
+    capability_id = library.portable_dsp_c_capability_id
+    capability_id.argtypes = [ctypes.c_size_t]
+    capability_id.restype = ctypes.c_char_p
+    ids = [capability_id(index) for index in range(len(CAPABILITY_IDS))]
+    if (set(ids) != CAPABILITY_IDS or capability_id(len(ids)) is not None
+            or capability_id(ctypes.c_size_t(-1).value) is not None):
+        parser.exit(1, f"Unexpected Portable DSP C capability inventory: {ids!r}\n")
     print(f"Loaded all {len(declarations)} public Portable DSP C symbols from the installed library.")
+    print(f"Enumerated {len(ids)} unique Portable DSP C capability IDs.")
 
 
 if __name__ == "__main__":
