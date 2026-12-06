@@ -317,7 +317,7 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
     return result
 
 
-def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
+def draw_channels(svg, labels, timeline, windows, offset=0, series=None, *, plot_rms=False):
     colors = ("#176b68", "#355799")
     for channel in range(timeline.channels):
         baseline = 96 + channel * ROW_HEIGHT + offset
@@ -327,6 +327,8 @@ def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
         for y in (baseline, baseline - PEAK_HEIGHT):
             svg_element(svg, "line", x1=PLOT_X, y1=y, x2=PLOT_X + PLOT_WIDTH, y2=y, stroke="#c5d4de")
         marks = svg_element(svg, "g", fill=colors[channel], data_channel=channel + 1)
+        if plot_rms:
+            marks.set("fill-opacity", "0.35")
         if series:
             marks.set("data-series", series)
         for window in windows:
@@ -337,6 +339,11 @@ def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
             peak_height = window["peakLinear"][channel] * PEAK_HEIGHT
             svg_element(marks, "rect", x=x, y=baseline - peak_height, width=width, height=peak_height,
                         data_start_frame=first, data_frames=window["frames"])
+            if plot_rms:
+                rms = window_levels(window, timeline.channels, "rmsLinear", 0, 1)[channel]
+                y = baseline - rms * PEAK_HEIGHT
+                svg_element(marks, "line", x1=x, y1=y, x2=x + width, y2=y, stroke=colors[channel],
+                            stroke_width=2, data_measure="rms", data_start_frame=first)
         if len(windows) <= 12:
             for window in windows[1:]:
                 x = frame_position(window["startFrame"], timeline.start, timeline.frames)
@@ -344,7 +351,7 @@ def draw_channels(svg, labels, timeline, windows, offset=0, series=None):
                             stroke="#647e8d", stroke_dasharray="3 3")
 
 
-def draw_preview(report, *, comparison=None):
+def draw_preview(report, *, comparison=None, plot_rms=False):
     if comparison is None:
         timeline, original = read_preview(report)
         panels = [(None, original)]
@@ -362,18 +369,21 @@ def draw_preview(report, *, comparison=None):
     before_bits = sample_bits(report)
     encoding = f"PCM{before_bits}" if comparison is None or before_bits == sample_bits(comparison) else "PCM16 / PCM24"
     plot_type = "envelope" if comparison is None else "comparison"
-    svg_element(svg, "title", id="title").text = f"{encoding} WAV peak {plot_type}"
+    measures = "peak and RMS" if plot_rms else "peak"
+    svg_element(svg, "title", id="title").text = f"{encoding} WAV {measures} {plot_type}"
     svg_element(svg, "rect", width=594, height=height, rx=12, fill="#f8fafc")
     labels = svg_element(svg, "g", fill="#183449", font_family="sans-serif", font_size=12)
     svg_element(labels, "text", x=PLOT_X, y=25, font_size=14).text = (
         f"{timeline.rate:,} Hz · {timeline.frames:,} frames"
     )
+    if plot_rms:
+        svg_element(labels, "text", x=PLOT_X + PLOT_WIDTH, y=25, text_anchor="end").text = "Bars: peak · Lines: RMS"
     for index, (series, windows) in enumerate(panels):
         offset = 0
         if series:
             offset = 30 + index * panel_height
             svg_element(labels, "text", x=PLOT_X, y=25 + offset, font_weight="bold").text = series.capitalize()
-        draw_channels(svg, labels, timeline, windows, offset, series)
+        draw_channels(svg, labels, timeline, windows, offset, series, plot_rms=plot_rms)
 
     axis_y = height - 22
     svg_element(labels, "text", x=PLOT_X, y=axis_y).text = f"Frame {timeline.start:,}"
@@ -392,6 +402,7 @@ def main():
     parser.add_argument("--compare", type=Path, help="JSON inspection result for the processed WAV")
     parser.add_argument("--format", choices=("svg", "json"), default="svg",
                         help="Output format. JSON requires the comparison input.")
+    parser.add_argument("--plot-rms", action="store_true", help="Show window RMS lines over the SVG peak bars.")
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
     parser.add_argument("--include-crest-factor", action="store_true", help="Include range crest factor differences in JSON")
@@ -405,6 +416,8 @@ def main():
     args = parser.parse_args()
     if args.format == "json" and not args.compare:
         parser.error("--format json requires --compare")
+    if args.plot_rms and args.format != "svg":
+        parser.error("--plot-rms requires SVG output")
     if args.include_rms and args.format != "json":
         parser.error("--include-rms requires --format json")
     if args.include_window_rms and args.format != "json":
@@ -441,7 +454,7 @@ def main():
                                      include_mid_side_window_peaks=args.include_mid_side_window_peaks)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
-            result = draw_preview(original, comparison=comparison)
+            result = draw_preview(original, comparison=comparison, plot_rms=args.plot_rms)
         with args.output.open("x", encoding="utf-8", newline="\n") as output:
             output.write(result)
     except (OSError, ValueError) as error:

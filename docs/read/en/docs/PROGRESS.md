@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2201–2288](PROGRESS-023.md) | — | Measure how the level changes during a Phrase audition |
+| [2201–2289](PROGRESS-023.md) | — | Plot peak and RMS for a Phrase audition |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
 | [2001–2100](PROGRESS-021.md) | — | Generate four bars using the project’s clip IDs |
 | [1901–2000](PROGRESS-020.md) | — | Replay published native Tools checkpoint evidence on Linux |

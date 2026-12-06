@@ -1,4 +1,22 @@
 {
+  "The Phrase measurement can save an SVG through the standalone waveform preview, with peak bars and per-window RMS lines.": {
+    "en": "The Phrase measurement can save an SVG through the standalone waveform preview, with peak bars and per-window RMS lines.",
+    "ja": "フレーズの測定結果は、独立WAVプレビューを使って、ピークの棒と区間ごとのRMSの線をSVGに保存できます。",
+    "es": "La medición de frases puede guardar un SVG con barras de pico y líneas RMS mediante la vista WAV independiente.",
+    "zh": "乐句测量可通过独立 WAV 预览保存包含峰值柱和窗口 RMS 线的 SVG。"
+  },
+  "フレーズ試聴のピークとRMSを図にする": {
+    "en": "Plot peak and RMS for a Phrase audition",
+    "ja": "フレーズ試聴のピークとRMSを図にする",
+    "es": "Dibujar picos y RMS de una preescucha de frases",
+    "zh": "绘制乐句试听的峰值和 RMS"
+  },
+  "フレーズ試聴の区間測定からSVGを作成できるようにした。試聴WAVは一時ファイルのままです。WindowsのPCM24試験では、最後の短い区間を含む棒と線を測定値に照合し、既存SVGの上書きが拒否されることも確認した。": {
+    "en": "The Phrase client can write an SVG from measured audition windows while leaving the WAV temporary. A Windows PCM24 test checked that the peak bars and RMS lines match the measured values, including the final partial window, and checked refusal to overwrite the SVG.",
+    "ja": "フレーズ試聴の区間測定からSVGを作成できるようにした。試聴WAVは一時ファイルのままです。WindowsのPCM24試験では、最後の短い区間を含む棒と線を測定値に照合し、既存SVGの上書きが拒否されることも確認した。",
+    "es": "El cliente de frases puede guardar un SVG de las ventanas medidas y mantener el WAV temporal. La prueba PCM24 de Windows cotejó barras y líneas con la medición, incluida la última ventana parcial, y comprobó que se rechaza sobrescribir un SVG existente.",
+    "zh": "乐句客户端可将测量窗口保存为 SVG，而 WAV 仍为临时文件。Windows PCM24 测试核对了峰值柱与 RMS 线对应的测量值，包括最后一个不足整窗的窗口，并确认拒绝覆盖已有 SVG。"
+  },
   "Temporary Phrase audition measurements can report per-window peak, peak frame and RMS with the native inspector's window-count limit.": {
     "en": "Temporary Phrase audition measurements can report per-window peak, peak frame and RMS with the native inspector's window-count limit.",
     "ja": "フレーズ試聴の一時測定では、区間ごとのピーク、ピークのフレーム位置、RMSを取得できます。区間数は解析ツールの上限に従います。",

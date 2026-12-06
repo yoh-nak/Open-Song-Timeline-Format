@@ -396,6 +396,10 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 将 `--measure-window-frames 24000` 与 `--measure-with` 一起使用，可在 48 kHz 下按半秒测量。`inspection.windows` 的每项包含起始帧、帧数、各声道的峰值和 RMS，以及峰值所在帧。帧位置以试听片段开头为起点，静音声道的峰值位置为 null。最后一个窗口可能更短。客户端在渲染前检查分析工具公布的窗口数量上限。
 
+添加 `--measurement-svg bass-levels.svg` 可将测量窗口保存为 SVG。柱形表示峰值，线条表示 RMS。示例测量生成的 6/8 乐句第 2 小节贝斯，采样率 48 kHz，每个窗口 9600 帧（0.2 秒）。
+
+![贝斯第 2 小节的峰值柱与 RMS 线](images/phrase-bass-levels.svg)
+
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
 
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。

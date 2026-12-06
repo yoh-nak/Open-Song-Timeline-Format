@@ -429,6 +429,10 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 `--measure-with` に `--measure-window-frames 24000` を追加すると、48 kHzでは0.5秒ごとに測定できます。`inspection.windows` の各要素には開始フレーム、フレーム数、各チャンネルのピークとRMS、ピークのフレーム位置が入ります。位置は試聴区間の先頭が基準で、無音のチャンネルのピーク位置はnullです。末尾の区間は短くなる場合があります。レンダー前に解析ツールが公開する区間数の上限を確認します。
 
+`--measurement-svg bass-levels.svg` を追加すると、測定結果をSVGに保存できます。棒はピーク、線はRMSです。この図は生成した6/8フレーズの2小節目のベースを、48 kHz・9600フレームごと（0.2秒間隔）に測定した結果です。
+
+![ベースの2小節目のピークを棒、RMSを線で示す図](images/phrase-bass-levels.svg)
+
 編曲メモなどの表示小節番号を使うときは、`--start-bar` の代わりに `--display-bar` を指定します。スコアが `timeline.barOrigin: 12` なら、`--display-bar 13 --bars 1` と `--start-bar 2 --bars 1` は同じ区間を再生します。通常の試聴とMCP経由の試聴で使えます。表示番号で指定するには、Coreに小節番号の起点が明記されている必要があります。
 
 どちらの試聴コマンドでも `--note-velocity` を付けると、メロディー、ベース、有効にしたドラムの目印音のゲインに、ノートに保存した `velocity / 127` を掛けます。たとえば `64` なら通常のゲインの約半分です。値が省略されたノートには通常のゲインを使います。音程と発音位置は上の図と共通です。

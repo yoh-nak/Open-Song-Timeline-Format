@@ -11,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import wave
+from xml.etree import ElementTree as ET
 
 from ostf_sdk import OstfpLimits, open_project, package_score
 
@@ -143,9 +144,14 @@ def check(library, directory, inspector=None):
     assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
     if inspector is not None:
         before = set(directory.iterdir())
+        plot = directory / "bass-levels.svg"
         measurement_command = mcp_command(None, *bass_flags, "--sample-bits", "24", "--measure-with", inspector,
-                                          "--measure-window-frames", "24000")
+                                          "--measure-window-frames", "24000", "--measurement-svg", plot)
         measured = json.loads(subprocess.check_output(measurement_command, timeout=40))
+        plot_bytes = plot.read_bytes()
+        figure = ET.fromstring(plot_bytes)
+        svg = "{http://www.w3.org/2000/svg}"
+        assert figure.findtext(f"{svg}title") == "PCM24 WAV peak and RMS envelope"
         native = json.loads(subprocess.check_output([
             inspector, "--inspect", bass24, "--frames-per-window", "24000",
             "--include-window-rms", "--include-window-peak-frames",
@@ -164,10 +170,23 @@ def check(library, directory, inspector=None):
             for peak, rms, frame in zip(window["peakLinear"], window["rmsLinear"], window["peakFrames"], strict=True):
                 assert 0 <= rms <= peak
                 assert frame is None if peak == 0 else start <= frame < start + window["frames"]
+        panels = figure.findall(f"{svg}g[@data-channel]")
+        assert len(panels) == len(native["levels"])
+        for channel, panel in enumerate(panels):
+            peaks = panel.findall(f"{svg}rect")
+            rms_lines = panel.findall(f"{svg}line[@data-measure='rms']")
+            assert len(peaks) == len(rms_lines) == len(windows)
+            baseline = float(peaks[0].attrib["y"]) + float(peaks[0].attrib["height"])
+            for peak, line, window in zip(peaks, rms_lines, windows, strict=True):
+                assert int(peak.attrib["data-frames"]) == window["frames"]
+                assert abs(float(peak.attrib["height"]) - window["peakLinear"][channel] * 56) < 1e-10
+                assert abs(baseline - float(line.attrib["y1"]) - window["rmsLinear"][channel] * 56) < 1e-10
         for denied_command, message in (
+            (measurement_command, b"File exists"),
             (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "1"), b"measurement windows"),
             (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "0"), b"must be between 1 and"),
             (mcp_command(output, "--measure-window-frames", "24000"), b"requires --measure-with"),
+            (mcp_command(None, "--measure-with", inspector, "--measurement-svg", plot), b"requires --measure-window-frames"),
         ):
             denied = subprocess.run(denied_command, capture_output=True, timeout=40)
             assert denied.returncode != 0 and not denied.stdout and message in denied.stderr
@@ -177,9 +196,10 @@ def check(library, directory, inspector=None):
         assert measured16["audioResult"] == receipt and measured16["durationSeconds"] == 1.875
         assert measured16["inspection"] == json.loads(subprocess.check_output([inspector, "--inspect", output], timeout=30))
         assert "artifact" not in measured16
-        assert set(directory.iterdir()) == before
+        assert set(directory.iterdir()) == before | {plot}
+        assert plot.read_bytes() == plot_bytes
         assert output.read_bytes() == written and bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
-        print("Temporary audition and four PCM24 measurement windows matched saved WAVs without changing files.")
+        print("Temporary audition and its peak/RMS SVG matched four PCM24 windows from a saved WAV.")
     with wave.open(str(bass24), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 90000)
         pcm = audio.readframes(120)

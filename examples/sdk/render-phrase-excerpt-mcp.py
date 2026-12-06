@@ -16,6 +16,7 @@ from mcp.client.stdio import stdio_client
 
 HERE = Path(__file__).resolve().parent
 ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
+WAV_PREVIEW = ADAPTER.parent.parent / "standalone" / "wav_preview.py"
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
 WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
 PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
@@ -131,6 +132,14 @@ def inspect_render(inspector, wav_path, audio_result, window_args):
             "durationSeconds": inspection["frames"] / inspection["sampleRateHz"]}
 
 
+def write_measurement_plot(inspection, report_path, output):
+    report_path.write_text(json.dumps(inspection), encoding="utf-8")
+    completed = subprocess.run([sys.executable, WAV_PREVIEW, report_path, output, "--plot-rms"],
+                               capture_output=True, text=True, encoding="utf-8", timeout=30)
+    if completed.returncode:
+        raise RuntimeError(completed.stderr.strip() or "Portable DSP could not draw the audition measurement.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Installed Portable DSP C shared library")
@@ -158,9 +167,13 @@ def main():
                              help="Measure a temporary audition with portable_dsp_wav_gain without saving a WAV.")
     parser.add_argument("--measure-window-frames", type=int, metavar="N",
                         help="Measure peak, peak frame and RMS per N frames with --measure-with.")
+    parser.add_argument("--measurement-svg", type=Path, metavar="SVG",
+                        help="Write peak bars and RMS lines to a new SVG with --measure-window-frames.")
     options = parser.parse_args()
     if options.measure_window_frames is not None and options.measure_with is None:
         parser.error("--measure-window-frames requires --measure-with")
+    if options.measurement_svg is not None and options.measure_window_frames is None:
+        parser.error("--measurement-svg requires --measure-window-frames")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     try:
@@ -185,6 +198,8 @@ def main():
                                         describe_output=options.describe_output))
             if inspector is not None:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
+            if options.measurement_svg is not None:
+                write_measurement_plot(result["inspection"], directory / "inspection.json", options.measurement_svg)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     start_bar = 1 if options.start_bar is None else options.start_bar

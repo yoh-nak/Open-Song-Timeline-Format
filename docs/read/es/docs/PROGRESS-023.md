@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2288
+[Todos los registros](PROGRESS.md) · 2201–2289
+
+<a id="フレーズ試聴のピークとrmsを図にする"></a>
+## Dibujar picos y RMS de una preescucha de frases
+
+El cliente de frases puede guardar un SVG de las ventanas medidas y mantener el WAV temporal. La prueba PCM24 de Windows cotejó barras y líneas con la medición, incluida la última ventana parcial, y comprobó que se rechaza sobrescribir un SVG existente.
 
 <a id="フレーズ試聴の音量変化を短い区間ごとに測る"></a>
 ## Medir cómo cambia el nivel durante la escucha de una frase

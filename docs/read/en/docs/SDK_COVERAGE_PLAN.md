@@ -549,6 +549,8 @@ The MCP Phrase example can measure a temporary audition with the standalone WAV 
 
 Temporary Phrase audition measurements can report per-window peak, peak frame and RMS with the native inspector's window-count limit.
 
+The Phrase measurement can save an SVG through the standalone waveform preview, with peak bars and per-window RMS lines.
+
 The example can open a bounded OSTFP 2.0 to audition its declared Core Score. Windows verified a nondefault Manifest Score path, refused altered Score bytes, and matched the standalone Core's PCM24 WAV exactly through MCP. [OSTFP Score audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 Both offline Phrase examples can save the verified routed OSTFP when given a new output path. Windows matched the JavaScript and Python archive bytes, retained production routes and an attachment, and matched the generated project's PCM24 audition to the extracted Score. [Routed Phrase example](../../../MUSIC_GENERATION_ENGINE.md)

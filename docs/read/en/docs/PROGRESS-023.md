@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2288
+[All entries](PROGRESS.md) · 2201–2289
+
+<a id="フレーズ試聴のピークとrmsを図にする"></a>
+## Plot peak and RMS for a Phrase audition
+
+The Phrase client can write an SVG from measured audition windows while leaving the WAV temporary. A Windows PCM24 test checked that the peak bars and RMS lines match the measured values, including the final partial window, and checked refusal to overwrite the SVG.
 
 <a id="フレーズ試聴の音量変化を短い区間ごとに測る"></a>
 ## Measure how the level changes during a Phrase audition

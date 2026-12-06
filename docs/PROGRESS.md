@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ試聴のピークとRMSを図にする
+
+フレーズ試聴の区間測定からSVGを作成できるようにした。試聴WAVは一時ファイルのままです。WindowsのPCM24試験では、最後の短い区間を含む棒と線を測定値に照合し、既存SVGの上書きが拒否されることも確認した。
+
 ## フレーズ試聴の音量変化を短い区間ごとに測る
 
 フレーズ試聴で、連続した区間ごとにピーク、ピーク位置、RMSを測定できるようにした。Windowsでは90000フレームのPCM24ベースを24000フレームの3区間と末尾18000フレームに分け、保存済みWAVの測定と一致することを確認した。区間数が上限を超える指定と、幅0の指定は拒否した。
