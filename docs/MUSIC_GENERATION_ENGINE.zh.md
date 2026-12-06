@@ -390,6 +390,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 如需输出紧凑 PCM24 试听文件，请在 MCP 命令或直接 WAV 渲染器中添加 `--sample-bits 24`。默认格式为 PCM16。两种方式使用相同的小节范围和音符事件。MCP 结果包含 `audioResult.sampleBits: 24`。
 
+在同一个 MCP 试听命令后加上 `--describe-output`，可在渲染前确认所选片段和预期 WAV 格式。JSON 包含 `excerpt` 和 `outputAudio`，报告编码、位深、格式标签、采样率和声道数。查询不会创建或覆盖 WAV 文件。旧适配器使用 `sampleBits` 请求架构，缺少位深选项时采用 PCM16。
+
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
 
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。

@@ -543,6 +543,8 @@ Phrase 试听支持从 Core 开头按 1 起算的 Source Bar。应用在目标�
 
 MCP 片段客户端在声部池公开 PCM24 时接受 `--sample-bits 24`。Windows 核对力度缩放后纯贝斯片段的全部 90000 帧 WAV 与直接 C ABI 一致，保留低于一个 PCM16 量化步长的样本及相同片段坐标。默认仍为 PCM16。 [PCM24 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
+MCP 乐句试听可在渲染前描述所选片段及输出 WAV 格式。客户端也支持仅公布 sampleBits 架构的旧适配器。
+
 示例在处理上限内打开 OSTFP 2.0，试听 Manifest 声明的 Core Score。Windows 验证非默认 Manifest 乐曲路径、拒绝被更改的 Score 字节，并确认经 MCP 生成的 PCM24 WAV 与独立 Core 完全相同。 [OSTFP Score 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 两个离线 Phrase 示例均可在指定新输出路径时保存已验证的带路由 OSTFP。Windows 核对 JavaScript 与 Python 归档字节一致，保留制作路由和一项附件，并确认生成工程的 PCM24 试听与提取的 Score 一致。 [带路由的乐句示例](../../../MUSIC_GENERATION_ENGINE.zh.md)

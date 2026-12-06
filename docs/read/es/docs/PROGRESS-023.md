@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2285
+[Todos los registros](PROGRESS.md) · 2201–2286
+
+<a id="フレーズ試聴のwav形式をレンダー前に確認する"></a>
+## Consultar la salida WAV antes de renderizar una frase
+
+La escucha de frases puede consultar el formato WAV anunciado por el grupo de voces MCP. En Windows, los datos PCM16 y PCM24 coincidieron con el resultado real y la consulta conservó la partitura y cualquier WAV existente.
 
 <a id="ノートから音を合成する前にwav出力形式を確認する"></a>
 ## Consultar el formato WAV antes de sintetizar notas

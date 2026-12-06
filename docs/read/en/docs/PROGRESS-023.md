@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2285
+[All entries](PROGRESS.md) · 2201–2286
+
+<a id="フレーズ試聴のwav形式をレンダー前に確認する"></a>
+## Check the WAV output before rendering a Phrase excerpt
+
+The Phrase audition gained an output description that reads the MCP voice pool's advertised WAV format. On Windows, the reported PCM16 and PCM24 settings matched actual rendering while the query preserved both the Score and any existing WAV.
 
 <a id="ノートから音を合成する前にwav出力形式を確認する"></a>
 ## Discover the output WAV format for synthesized notes

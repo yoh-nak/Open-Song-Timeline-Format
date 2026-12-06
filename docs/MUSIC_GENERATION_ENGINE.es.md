@@ -390,6 +390,8 @@ Los dos comandos pueden abrir un proyecto OSTFP 2.0. El SDK verifica la partitur
 
 Para exportar la escucha en PCM24 empaquetado, añade `--sample-bits 24` al comando MCP o al renderizador WAV directo. El valor predeterminado es PCM16. Ambas rutas usan los mismos compases y eventos de nota. El resultado MCP incluye `audioResult.sampleBits: 24`.
 
+Añade `--describe-output` al mismo comando MCP de escucha para comprobar el fragmento y el formato WAV previsto antes de renderizar. El JSON incluye `excerpt` y `outputAudio` con la codificación, la profundidad, la etiqueta de formato, la frecuencia de muestreo y los canales. La consulta no crea ni sobrescribe archivos WAV. Con adaptadores antiguos se usa el esquema de `sampleBits`, con PCM16 si el esquema carece de esa opción.
+
 Para usar el número de compás que aparece en una nota de arreglo, pasa `--display-bar` en lugar de `--start-bar`. Con `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selecciona el mismo audio que `--start-bar 2 --bars 1`. Las dos formas de escucha lo admiten. La selección por número visible requiere un origen de compás explícito en el Core.
 
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.

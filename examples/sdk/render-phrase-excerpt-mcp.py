@@ -17,6 +17,8 @@ from mcp.client.stdio import stdio_client
 HERE = Path(__file__).resolve().parent
 ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
+WAV_METADATA = "io.github.yoh-nak/portable-dsp-audio"
+PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
 ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare-slot", "hat-slot")
 
 
@@ -41,7 +43,27 @@ def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, not
     return json.loads(program_path.read_bytes()), json.loads(result.stdout)
 
 
-async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes, sample_bits):
+def select_wav_output(voice_pool, program, sample_bits):
+    selection = voice_pool.inputSchema.get("properties", {}).get("sampleBits", {})
+    if sample_bits not in selection.get("enum", (16,)):
+        raise RuntimeError(f"The local voice pool did not advertise PCM{sample_bits} output.")
+    encoding = PCM_ENCODINGS[sample_bits]
+    metadata = (voice_pool.meta or {}).get(WAV_METADATA, {})
+    advertised = metadata.get("output", {}) if isinstance(metadata, dict) else None
+    if not isinstance(advertised, dict):
+        raise RuntimeError("The local voice pool announced invalid WAV output metadata.")
+    encodings = advertised.get("encodingBySampleBits", {str(sample_bits): encoding})
+    if (advertised.get("waveFormatTag", 1) != 1 or not isinstance(encodings, dict)
+            or encodings.get(str(sample_bits)) != encoding):
+        raise RuntimeError(f"The local voice pool announced an incompatible PCM{sample_bits} WAV format.")
+    return {
+        "container": "riff-wave", "encoding": encoding, "waveFormatTag": 1,
+        "sampleBits": sample_bits, "sampleRateHz": program["sampleRateHz"], "channels": program["channels"],
+    }
+
+
+async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes, sample_bits,
+                 describe_output=False):
     server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(destination.parent)])
     async with AsyncExitStack() as stack:
         streams = await stack.enter_async_context(stdio_client(server))
@@ -51,13 +73,14 @@ async def render(library, destination, program, *, block_frames, max_voices, max
         voice_pool = next((tool for tool in tools.tools if tool.name == POOL_TOOL), None)
         if voice_pool is None:
             raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
+        output = select_wav_output(voice_pool, program, sample_bits)
+        if describe_output:
+            return {"outputAudio": output}
         arguments = {
             "program": program, "destination": destination.name, "blockFrames": block_frames,
             "maxVoices": max_voices, "maxStorageBytes": max_storage_bytes,
         }
-        if sample_bits == 24:
-            if 24 not in voice_pool.inputSchema.get("properties", {}).get("sampleBits", {}).get("enum", ()):
-                raise RuntimeError("The local voice pool did not advertise PCM24 output.")
+        if "sampleBits" in voice_pool.inputSchema.get("properties", {}):
             arguments["sampleBits"] = sample_bits
         reply = await session.call_tool(POOL_TOOL, arguments)
     result = reply.structuredContent
@@ -85,8 +108,10 @@ def main():
         parser.add_argument(f"--{option}", help=f"Override the audition {option} ID.")
     parser.add_argument("--block-frames", type=int, default=4096)
     parser.add_argument("--voice-pool", type=int, nargs=2, metavar=("VOICES", "BYTES"), default=(4, 65536))
-    parser.add_argument("--sample-bits", type=int, choices=(16, 24), default=16,
+    parser.add_argument("--sample-bits", type=int, choices=PCM_ENCODINGS, default=16,
                         help="Output PCM bit depth (default: 16).")
+    parser.add_argument("--describe-output", action="store_true",
+                        help="Report the prepared excerpt and WAV format without rendering.")
     options = parser.parse_args()
     try:
         library = options.library.resolve(strict=True)
@@ -98,7 +123,8 @@ def main():
                                        routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
         voices, storage = options.voice_pool
         result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
-                                    max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits))
+                                    max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits,
+                                    describe_output=options.describe_output))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     start_bar = 1 if options.start_bar is None else options.start_bar

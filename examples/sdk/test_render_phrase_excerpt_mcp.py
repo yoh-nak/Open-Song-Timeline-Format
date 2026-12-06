@@ -4,9 +4,12 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import runpy
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import wave
 
 from ostf_sdk import OstfpLimits, open_project, package_score
@@ -14,6 +17,26 @@ from ostf_sdk import OstfpLimits, open_project, package_score
 
 HERE = Path(__file__).resolve().parent
 RENDERER = (HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_sine_voice_wav.py")
+
+
+def check_legacy_output_discovery():
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    select = client["select_wav_output"]
+    program = {"sampleRateHz": 48000, "channels": 2}
+    legacy = SimpleNamespace(inputSchema={}, meta=None)
+    assert select(legacy, program, 16)["encoding"] == "pcm-s16le"
+    schema = {"properties": {"sampleBits": {"enum": [16, 24]}}}
+    assert select(SimpleNamespace(inputSchema=schema, meta=None), program, 24)["encoding"] == "pcm-s24le"
+    incompatible = SimpleNamespace(inputSchema=schema, meta={
+        client["WAV_METADATA"]: {"output": {"waveFormatTag": 1, "encodingBySampleBits": {"24": "pcm-s16le"}}},
+    })
+    for tool, expected in ((legacy, "did not advertise PCM24"), (incompatible, "incompatible PCM24")):
+        try:
+            select(tool, program, 24)
+        except RuntimeError as error:
+            assert expected in str(error)
+        else:
+            raise AssertionError("PCM24 selection should have been rejected")
 
 
 def check(library, directory):
@@ -50,7 +73,16 @@ def check(library, directory):
         return json.loads(subprocess.check_output(command, timeout=30))
 
     command = mcp_command(output, "--drum-cues")
+    planned = json.loads(subprocess.check_output([*command, "--describe-output"], timeout=40))
+    assert not output.exists() and score.read_bytes() == original
+    assert set(planned) == {"outputAudio", "excerpt"}
+    profile = planned["outputAudio"]
+    assert profile == {
+        "container": "riff-wave", "encoding": "pcm-s16le", "waveFormatTag": 1,
+        "sampleBits": 16, "sampleRateHz": 48000, "channels": 2,
+    }
     observed = json.loads(subprocess.check_output(command, timeout=40))
+    assert planned["excerpt"] == observed["excerpt"]
     assert observed["excerpt"] == {"startBar": 2, "displayBar": 13, "barCount": 1, "frames": 90000, "eventCount": 24,
                                   "tracks": {"lead": 2, "bass": 2, "drums": 8}}
     assert observed["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
@@ -97,6 +129,17 @@ def check(library, directory):
     assert bass24_result["excerpt"] == bass_result["excerpt"]
     assert bass24_result["audioResult"] == bass24_receipt == bass_receipt | {"sampleBits": 24}
     assert bass24.read_bytes() == bass24_direct.read_bytes()
+    bass24_bytes = bass24.read_bytes()
+    planned24 = json.loads(subprocess.check_output(
+        mcp_command(bass24, *bass_flags, "--sample-bits", "24", "--describe-output"), timeout=40,
+    ))
+    assert planned24 == {
+        "outputAudio": profile | {"encoding": "pcm-s24le", "sampleBits": 24},
+        "excerpt": bass24_result["excerpt"],
+    }
+    tag, channels, rate, _, _, bits = struct.unpack_from("<HHIIHH", bass24_bytes, 20)
+    assert (tag, channels, rate, bits) == (profile["waveFormatTag"], profile["channels"], profile["sampleRateHz"], 24)
+    assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
     with wave.open(str(bass24), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 90000)
         pcm = audio.readframes(120)
@@ -201,5 +244,6 @@ def check(library, directory):
 if __name__ == "__main__":
     if len(sys.argv) != 2 or not __debug__:
         raise SystemExit("usage: python test_render_phrase_excerpt_mcp.py SHARED_LIBRARY")
+    check_legacy_output_discovery()
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary))

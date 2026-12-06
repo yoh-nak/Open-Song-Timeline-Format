@@ -543,6 +543,8 @@ Phraseの試聴では、Coreの先頭を1小節目とするSource Barを指定�
 
 MCPの抜粋試聴クライアントは、ボイスプールがPCM24に対応するときに `--sample-bits 24` を指定できます。Windowsではベロシティでゲインを調整したベースだけの抜粋で、全90000フレームのWAVが直接C ABIと一致し、PCM16の量子化刻みより小さいサンプルと抜粋区間の位置を保ちました。既定値はPCM16です。 [PCM24での試聴](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
+MCPのフレーズ試聴は、レンダー前に選択区間と出力WAV形式を確認できます。sampleBitsのスキーマでのみ出力幅を示す旧アダプターにも対応します。
+
 サンプルは処理上限を設けてOSTFP 2.0を開き、Manifestが指定するCoreスコアを試聴できます。Windowsでは、既定以外のManifest内のスコアパスを確認し、スコアのバイト列の改変を拒否しました。MCPで試聴したPCM24のWAVは単体Coreの出力と完全に一致しました。 [OSTFP内のスコアを試聴](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 どちらのオフラインPhrase例も、新しい出力先を指定すると、検証済みのルーティング付きOSTFPを保存できます。Windowsでは、JavaScriptとPythonが同じアーカイブをバイト単位で生成し、制作ルーティングと添付を保持しました。生成したプロジェクトのPCM24試聴は、抽出したスコアの出力と一致しました。 [ルーティング付きフレーズの例](../../../MUSIC_GENERATION_ENGINE.ja.md)

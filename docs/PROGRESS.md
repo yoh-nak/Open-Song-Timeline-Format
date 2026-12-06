@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ試聴のWAV形式をレンダー前に確認する
+
+フレーズ試聴に、MCPのボイスプールから出力WAVの形式を照会する機能を追加した。Windowsで、事前に得たPCM16とPCM24の情報が実際の試聴結果に一致し、照会で元のスコアと既存WAVに変更がないことを確認した。
+
 ## ノートから音を合成する前にWAV出力形式を確認する
 
 3つのサイン波合成ツールで、指定したビット幅に対応する出力エンコードと従来のPCMの形式タグを公開した。WindowsでCLIの既定値とMCPのPCM24指定を検証し、生成されたWAVのヘッダーと照合した。

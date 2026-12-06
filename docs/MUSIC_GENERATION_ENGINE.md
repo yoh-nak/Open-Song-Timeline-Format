@@ -411,6 +411,8 @@ Either audition command can open an OSTFP 2.0 project. The SDK verifies the decl
 
 For packed PCM24 audition output, add `--sample-bits 24` to the MCP command or the direct WAV renderer. The default is PCM16. The same bar selection and note events reach both renderers. The MCP result reports `audioResult.sampleBits: 24`.
 
+Add `--describe-output` to the same MCP audition command to confirm the selected excerpt and predicted WAV format before rendering. The JSON contains `excerpt` and `outputAudio`. It reports the encoding, bit depth, format tag, sample rate and channel count. The query leaves the destination path untouched. Older adapters can use their `sampleBits` request schema, with PCM16 as the fallback when the schema has no width selection.
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.
