@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 履歴015のテンポ保存と録音確認を4言語で照合する
+
+developの `c9465029` から、履歴015の先頭8件を4言語で生成し、元の改訂、報告内容、リンク先を照合した。対象箇所の代替表示はなく、履歴015の未登録翻訳は858件から789件になった。録音リージョンのレビュー13件とOSTFP候補作成7件が通過し、録音位置・素材フレームと、OSTFPの条件付き保存・Undo・Redo・SQLite受付記録がPythonとJavaScriptで一致した。履歴015の全ページ生成、独立DAWでの実測、正式リリースは保留。次は `58ecd776` の単体CoreへのMusicXMLテンポ取り込みから履歴順に続ける。 [MusicXML再生ガイド](read/ja/examples/sdk/musicxml-playback/README.md)
+
 ## 開発計画を4言語で揃えPortable DSPの単体テストを確認する
 
 developの `cbde0258` から開発計画の未登録翻訳165件を解消し、Portable DSPの依存関係図と現行プレビューの範囲、Tools同期、AI接続、DAW拡張、Track Freeze、MusicXML、マルチプラグイン操作の記述を4言語に反映した。全体構造検査の残りは開発履歴015〜019と索引の24件。Portable DSPのC ABIを含むWindows Releaseビルドを作成し、テスト実行環境にClangのランタイムDLLの場所を追加してCTest 14件すべてが通過した。独立DAWでの実測は未確認で、正式リリースは保留。次は `tools/render_reader_editions.py collect tools/reader_catalog --history-pages 15 --pending artifacts/ostf-reader-history-015-pending.json` で得た翻訳待ち858件を履歴順に確認する。 [開発計画](read/ja/docs/DEVELOPMENT_PLAN.ja.md)
