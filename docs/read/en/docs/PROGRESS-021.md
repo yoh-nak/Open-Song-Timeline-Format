@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2001–2023
+[All entries](PROGRESS.md) · 2001–2024
+
+<a id="開発記録19012000を参照できるようにする"></a>
+## Restore navigation to development entries 1901–2000
+
+From `21d5e8e3` on develop, the four history indexes link to entries 1901–2000. The Japanese page keeps the original notes and the English page shows the verification record captured at the time. The Spanish and Simplified Chinese pages provide summaries with links to the detailed evidence in the same commit. Next, reconcile the remaining history pages and existing links. [History index](PROGRESS.md)
 
 <a id="最近の開発記録を4言語で復元する"></a>
 ## Restore recent development records

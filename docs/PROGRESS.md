@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発記録1901〜2000を参照できるようにする
+
+developの `21d5e8e3` から、開発記録1901〜2000を4言語の索引につないだ。日本語は原文、英語は作成時の検証記録を掲載した。スペイン語・簡体字中国語は各項目の要約と、同じコミットの検証記録へのリンクを掲載した。次は未生成の履歴ページと既存の参照先を照合する。 [履歴索引](read/ja/docs/PROGRESS.md)
+
 ## 最近の開発記録を4言語で復元する
 
 developの `784500a1` から、既存履歴の番号を保ちながら指定した範囲だけを再生成できるようにし、記録2001〜2023を4言語の索引につないだ。Portable DSP、生成フレーズの試聴、Toolsの保存確認の記録を対象にした。過去の索引行は保持した。次は未生成の履歴ページを同じ手順で照合する。 [履歴索引](read/ja/docs/PROGRESS.md)

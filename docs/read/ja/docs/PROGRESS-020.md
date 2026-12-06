@@ -1,0 +1,408 @@
+<a id="開発引き継ぎ記録"></a>
+# 開発・検証の引き継ぎ記録
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-020.md) [![日本語](../../../images/nav/lang-ja.svg)](PROGRESS-020.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-020.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-020.md)
+
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
+
+[記録一覧](PROGRESS.md) · 1901–2000
+
+## WindowsとmacOSの保存記録をLinuxで再検証する
+
+developの `5c466cd5` から、macOSでAUv3の証跡も公開し、別Linuxジョブが両方をダウンロードして厳密モードで再検証するようにした。最初のWindows CIで公開された `windows-tools-checkpoint` を取得し、実VST3・CLAPの操作、PCM、保存・Undoの記録をローカルで再照合した。新しい `--expect-fixture` で同じ記録をAUとして渡した場合の拒否も確認した。前回のmacOSジョブは実AUv3の厳密検証を通過。今回追加したLinuxジョブは未実行。次は `tools-checkpoint-evidence` が両方の公開記録を受け取ったことを確認する。 [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/job/145883959592) · [Windowsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/artifacts/15960598863)
+
+## Windows CIでVST3・CLAPの保存とUndoを照合する
+
+developの `d56489a9` から、Windowsの配布CIにVST3・CLAPの保存・再起動・Undoの照合を追加した。SteinbergのMITヘッダーとCLAPヘッダーのコミットを固定し、ローカルのVisual Studio 2022 Releaseで両方をビルドした。厳密モードで保存OSTFPとPCMの照合が通り、4バイナリの識別情報もオフラインで再検証した。`actionlint` は通過した。前回のmacOS CIでは実AUv3の保存記録を必須にした試験が通過した。次はGitHubのWindowsジョブが出力する `windows-tools-checkpoint` を再検証する。 [Windowsの再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586323707/job/145882077366)
+
+## 保存の証跡を必須にして実VST3・CLAPを照合する
+
+developの `f9a39675` から、`--require-saved-ostfp` を追加した。WindowsでVST3、Portable DSP、CLAPの試験用プラグインとプローブを再ビルドし、revision 2の一覧・個別カタログ、両方のPCM、SQLiteに保存したOSTFP、Undo後のアーカイブを照合した。オフライン再検証では保存記録のない音声のみの証跡、初回一覧時の保存記録の欠落、初回適用でアーカイブまたは保存改訂が変わらない証跡を拒否した。前回のmacOS CIでは実AUv3のrevision 2が通過した。次は `tools-au-reference` で必須モードを確認し、独立DAWの試験でも全工程の保存記録を照合する。 [検証手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)
+
+## 外部ホストの一覧から再起動後のプラグインを照合する
+
+developの `dabc4bac` から、初回と再起動後に `list-instances` を呼び、個別カタログの形式・製品IDと照合する。WindowsのJavaScript参照ホストで既定と固有のインスタンスIDを試し、revision 1と2の証跡を再検証した。重複ID、一覧とカタログの食い違い、再起動後に両方の応答をそろえて製品を差し替えた証跡を拒否した。手元の既存ネイティブバイナリでの試行は、読み込みまたはネイティブ状態の取得で止まった。前回のmacOS CIでは固有IDのJavaScript経路と実AUv3の保存・編集が通過した。次は今回の `tools-au-reference` で実AUv3のrevision 2を照合する。 [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585316510/job/145878877954) · [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+## 外部ホスト独自のインスタンスIDで保存とUndoを照合する
+
+developの `ba23b10a` から、保存・再起動チェッカーに `--instance-ids` を追加した。WindowsのJavaScript参照ホストで、既定IDとホスト固有の2つのIDについて保存失敗、適用と再送、再起動、Undo後の値と両方のPCMを確認した。両形式の証跡をオフラインで再検証し、証跡内のIDの入れ替えとコマンドの重複IDが拒否されることも確認した。次は独立DAWが提供するテスト用プロジェクトで、`check_parameter_checkpoint.py --instance-ids` に実際の2台のIDを指定し、保存とUndo後の停止・再起動を照合する。独立DAW、AAX、今回の変更に対するホスト上のCIは未確認。 [試験手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+## スコアの表示小節番号で試聴区間を選ぶ
+
+developのf6551427から、直接試聴とMCP試聴に `--display-bar` を追加した。保存済みの `timeline.barOrigin` からSource Tick位置を決める。Windowsで表示小節0と、起点10の表示小節11が対応する順番指定と同じ発音プログラムになることを確認した。MCPでは起点12の表示小節13を選び、直接実行で選んだ第2小節と90000フレームのWAVが一致した。前回のUbuntu配布試験でMCP試聴が通過し、総合配布試験は翻訳カタログの未登録17839件で停止した。次は区間指定の結果を使って生成例の試聴手順を整え、配布結果を確認する。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [UbuntuのMCP試聴](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47584219815/job/145875377731)
+
+## 選んだ小節をローカルMCPでレンダーする
+
+developの9b695f21から、Coreの小節範囲を既存のPortable DSPローカルMCPへ渡すアプリ例を追加した。Windowsで、テンポ変更のある6/8の第2小節をMCPでは257、直接実行では4096フレームずつ処理し、90000フレームのステレオPCM16 WAVが全バイト一致した。再実行で既存WAVが保たれ、空の範囲からはファイルが作られないことも確認した。前回のLinux配布試験では小節範囲の8試験が通過した。総合配布試験を止めていたPython APIリファレンスのAUv3実行例リンク2件を再生成し、索引チェックを通した。ローカルの翻訳カタログ検査は未登録17821件を報告した。次はLinuxのMCP試聴と総合配布試験を確認する。 [試聴手順](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [Linuxの区間試聴試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583775152/job/145873974365)
+
+## 作曲済みCoreから選んだ小節だけを試聴する
+
+developのd506e582から、Phrase試聴例に `--start-bar` を追加した。選んだ小節の開始時刻を分数計算のまま引いてから、試聴内の位置をフレームに丸める。Windowsで試聴の8試験が通過し、境界をまたぐノートの拒否も確認した。6/8の第2小節途中を120 BPMから90 BPMに変えた例は48 kHzで90000ステレオフレーム。実Portable DSPの257・4096フレーム処理でWAVの全バイトが一致した。macOSの実AUv3証跡を生成後に再検証する試験も通過した。次は選んだ生成区間の試聴を、既存のローカルMCPの発音プログラム経路に接続して照合する。 [生成した4小節の試聴](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [macOSの証跡再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47583355349/job/145872644453)
+
+## 保存・再起動の証跡をホストなしで再検証する
+
+developの2fd23d7cから、証跡JSONだけで操作を照合する `--verify-evidence` を追加した。Windowsの実VST3・CLAPとJavaScript試験ホストの証跡が通過し、要求、応答、PCM、OSTFPのSHA-256、工程順、入力実ファイルを意図的に変えた場合は拒否された。macOSの実AUv3でも証跡の生成が通過した。次はmacOSの配布試験で生成直後の証跡を再検証し、独立DAWから受け取る記録にも同じ手順を使う。 [オフライン照合](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOSの証跡生成](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582947717/job/145871365846)
+
+## 外部ホストのPCMと保存の証跡を出力する
+
+developの60acb564から、保存・再起動チェッカーの証跡オプションを追加した。Windowsで実VST3・CLAPとJavaScript試験ホストを使い、5工程の要求・応答、PCM、保存ファイルの識別情報を記録した。実VST3・CLAPではSQLite内のOSTFPも照合し、再読込とUndoで保存済みデータを復元したことをSHA-256と長さで確認した。失敗時に証跡を作らず、既存の証跡を上書きしないことも確認した。共通化したアダプターの実AUv3試験がmacOSで通過し、次は同じAUv3経路から証跡ファイルを作る試験を確認する。 [証跡の出力手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOSの外部アダプター検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47582525454/job/145870043648)
+
+## VST3とCLAPの保存・再起動後のPCMを照合する
+
+developの2467b16cから、WindowsのVST3・CLAP試験ホストを保存・再起動チェッカーへ接続した。VST3のモノラルとCLAPのステレオについて、各チャンネル4サンプルのFloat32出力を確認した。保存失敗、読み直したあとの値とPCM、古いセッションの拒否、Undoで直前のOSTFPがバイト単位で復元されることを実プラグインで照合した。macOSでは実AUv3の保存失敗直後のPCMも別の配布試験で確認した。次は同じチェッカーの結果を、独立DAW側の出力・保存ログと合わせて記録できるようにする。 [Windowsの再現アダプター](../../../../examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581993082/job/145868310582)
+
+## AUv3のOSTFP保存を外部チェッカーに接続する
+
+developのb8b815deから、実AUv3を使う参照ホストを保存・再起動チェッカーにつないだ。ネイティブ状態をOSTFPに格納し、SQLiteの改訂とProject Syncの改訂を別々に追う。macOSで実AUv3を2台使い、保存・再起動、古い提案の拒否、2台のPCM、Undo後のOSTFPのバイト一致を確認した。保存失敗時はゲイン・改訂・操作結果を保持し、失敗直後に2台の音声を直接照合する確認もWindowsの代替DSPで通過した。次はVST3・CLAPのネイティブ参照経路で、保存・再起動後の音声を同じように測る。 [アダプター](../../../../examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47581791624/job/145867670213)
+
+## 外部アダプターの保存と再起動を共通手順で照合する
+
+developのaa5e1ec8から、保存・再起動チェッカーが指定したアダプターを起動できるようにした。保存先を渡し、ゲインの公開ID・プロジェクトID・開始改訂は各カタログから取得する。WindowsのJavaScript試験ホストでIDと開始改訂を変え、再起動時にカタログ改訂も更新した。再読込後のカタログで新しい変更提案を作り、2台のPCMを確認した。次は独立DAW側で同じ2台の信号を用意し、実際の保存とPCMの記録を比較する。 [アダプターの要求と観測項目](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#%E5%88%A5%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%8B%E3%82%89%E5%8D%B3%E6%99%82%E5%A4%89%E6%9B%B4%E3%82%92%E5%86%8D%E7%8F%BE%E3%81%99%E3%82%8B)
+
+## JavaScript試験ホストを再起動して保存値と音声を照合する
+
+developのb083499cから、JavaScript試験ホストに保存と再読込を追加した。変更とUndoの保存結果を別プロセスで読み、2台のゲイン・改訂・Float32 PCMが一致することをWindowsとmacOSで確認した。保存先が使えない場合、改訂・ゲイン・結果照会は変化しない。接続が変わると以前の操作結果とUndo履歴は失効し、古い提案も拒否する。保存には試験用JSONを使用した。 [再現コード](../../../../examples/sdk/tools-editing/check_parameter_checkpoint.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580689410/job/145864194431)
+
+## JavaScriptの別実装へ共通ゲイン要求を送る
+
+developの2f40ceaeから、TypeScript SDKを使うJavaScriptの別実装を追加した。Pythonの外部チェッカーから互いに異なる公開IDのゲインを操作し、誤った宛先の拒否、適用とUndoの再送、カタログの復元を照合した。WindowsとmacOSで各デバイスへの書き込みが2回で、適用・Undoの全段階で2台のFloat32音声が期待値と一致した。 [JavaScriptの試験ホスト](../../../../examples/sdk/tools-editing/parameter-pipe-host.mjs) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47580262620/job/145862861923)
+
+## 外部ホストを指定して共通ゲイン操作を検証する
+
+developの2e598308から、パイプの共通チェッカーが指定したホストを別プロセスで起動できるようにした。2台の公開カタログを変更前に確認し、意味IDで見つけたゲインと開発者が指定した公開IDの両方をWindowsの実VST3・CLAP参照ホストで照合した。参照ホストは各対象でネイティブの書き込みが2回に収まり、Undo後に元の状態に戻ったことも確認した。次は別実装のホストから同じテスト専用プロジェクトを用意し、クライアントの観測内容とホスト側のPCM・保存状態を突き合わせる。 [外部ホストの実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+## JSONパイプとMCPでUndoの再送を照合する
+
+developの45875da0から、ApplyとUndoの結果を同じ接続から再照会する共通手順を追加した。Windowsの実VST3・CLAPを使い、JSONパイプとMCPでUndoの再送が元と同じ値・改訂を返し、追加の承認や書き込みが発生しないことを確認した。macOSの配布試験では、同じ再送を含むAUv3のパイプ試験で2台のPCMが期待値と一致した。 [ローカルのMCP試験](../../../../examples/sdk/tools-editing/check_parameter_mcp.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579490334/job/145860427208)
+
+## 別プロセスからAUv3を操作し、2台の音声を照合する
+
+developのa72b713dから、別プロセスの共通試験をAUv3の2インスタンスに接続した。クライアントはカタログで64ビットのアドレスを文字列のまま取得し、変更と再送を行う。macOSの配布試験で、Applyの承認前、Undoの承認前、終了後に2台の実AUv3のPCMが期待値と一致した。WindowsでもVST3・CLAPのパイプ回帰とOSTFPの再読込を確認した。 [AUv3の再現試験](../../../../examples/sdk/tools-editing/check_au_parameter_tree.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47579210436/job/145859536667)
+
+## 共通のゲイン操作を別プロセスから実行する
+
+developの56681fecから、同じクライアント手順をローカルJSONパイプ経由で再現した。WindowsのVST3・CLAPで各デバイスの承認と書き込みがApplyとUndoの2回に収まり、元のネイティブ状態が復元された。別実装と照合するため、要求と応答を設計資料に追記した。次はmacOSのAUv3でも別プロセスから同じ手順を実行し、ホストが確認した実音声を照合する。 [別プロセスの再現試験](../../../../examples/sdk/tools-editing/check_parameter_pipe.py) · [要求と結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#%E5%88%A5%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%8B%E3%82%89%E5%8D%B3%E6%99%82%E5%A4%89%E6%9B%B4%E3%82%92%E5%86%8D%E7%8F%BE%E3%81%99%E3%82%8B)
+
+## 3形式の即時ゲイン操作を共通の手順で照合する
+
+developの023f09a6から、VST3・CLAP・AUv3の参照ホスト試験で同じクライアント手順を使うようにした。対象を選んで25%への変更を確認し、読み戻しと再送の結果、別インスタンスへの誤適用の拒否、Undoでの復元を照合する。Windowsで実VST3・CLAPと既存の保存・同期試験が通過した。macOSの配布試験で、AUv3のPCMと別インスタンスが変化しないことを確認した。 [共通試験](../../../../examples/sdk/tools-editing/immediate_parameter_replay.py) · [macOSの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47578678462/job/145857856669)
+
+## ホストが用意したステレオ信号でランプを試聴する
+
+developのa24be929から、ホストが保持する入力をC ABIのランプ処理に渡す再現試験を追加した。左右の入力は周期が異なり、無音と正負の振幅を含む。WindowsとLinuxで511フレームのインターリーブと512フレームのチャンネル別処理を実行し、どちらもMCP応答取消し後に768000バイトをサンプル単位で照合した。 [再現試験](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linuxの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47578128849/job/145856131692)
+
+## Pythonでチャンネル別のバッファーを借用する
+
+developのd84983fbから、Pythonに `supports_planar` と `process_planar` を追加した。Windowsで、入力への書き戻しと別領域への出力を混在させ、重複を拒否した後もランプが元の状態から続くことを確認した。a24be929の配布試験でWindowsとmacOSのインストール済みライブラリに対するPythonの5試験が通過した。WindowsとLinuxのMCPでは、512フレームずつC ABIで処理したチャンネル別PCMを、応答取消し後に768000バイトすべて照合した。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks) · [配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47577866860)
+
+## C ABIでチャンネル別の音声にランプを引き継ぐ
+
+developの5c27793aから、チャンネル別の入出力を扱う `portable_dsp_c_gain_smoother_process_planar` を追加した。WindowsとLinuxの独立C利用側で、インターリーブ音声で始めたランプがチャンネル別の音声で継続し、入力への書き戻しと別バッファーへの出力が混在できることを確認した。部分的な重複や別チャンネルと共有する出力は音声と状態を保持して拒否された。 [C ABIの宣言](../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47577157751/job/145853017107)
+
+## PythonでPortable DSPのランプを実行し、MCPで回復する
+
+developの3d610367から独立したctypes例に `GainSmoother` と `GainEvent` を追加した。Windowsで旧ABI 1ライブラリの機能照会、無効なイベントを拒否した後のランプの継続と、ハンドルの解放を検証した。LinuxとmacOSでもインストールしたライブラリのPython試験が通過した。WindowsとLinuxのMCP試験では511フレームずつ処理し、取消し後に回復したステレオ768000バイトを照合した。 [Pythonの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-python-audio-blocks) · [LinuxのMCP試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47576908058/job/145852210317)
+
+## Portable DSPのC ABIでランプをブロック間に引き継ぐ
+
+developの10d798f4から、ABI 1に任意の `portable_dsp_c_gain_smoother` を追加した。WindowsとLinuxで、インストールしたライブラリをリンクするCの試験を実行した。不正なイベントで音声と状態が変わらず、次のブロックで元のランプを完走することを確認した。Windowsでは旧・新のABI 1ライブラリで既存の固定ゲイン試験も通過した。 [Cの使用例](../sdk/portable-dsp/README.md#carry-a-gain-ramp-across-c-audio-blocks) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47576440187/job/145850704100)
+
+## Portable DSPの処理ブロック幅を変えてもランプのPCMが一致する
+
+developのbffb582bから、独立C++例で1、257、511、512、1024、48000フレームの処理幅を比較した。WindowsとLinuxのMCP試験でも511と512の両方で、試聴結果の768000バイトを照合した。次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` を起点に、処理状態を維持する任意のC ABIを実装し、ブロックをまたぐ補間と旧ライブラリとの互換性を検証する。 [独立C++例](../../../../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575605533/job/145848084822)
+
+## Portable DSPで線形ランプを処理し、MCPで音声を回復する
+
+developの5a01c8e2から、独立したC++の `GainTimeline` と `GainSmoother` を使う例を追加した。参照ホストはOSTFのランプ開始フレームの次から補間を始めるよう変換する。WindowsとLinuxで512フレームのブロック境界をまたぐ2本のランプを処理し、MCP応答を取り消した後にステレオ768000バイトを照合した。 [独立C++例](../../../../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47575336138/job/145847247582)
+
+## 独立したPortable DSPの試聴音声をMCPで回復する
+
+developの6ebafd1cから、既存の固定ゲインC ABIをOSTF Toolsの参照ホストで使用した。WindowsとLinuxの別プロセスのMCPサーバーに共有ライブラリを読み込み、48 kHz・ステレオの48000フレームで、フレーム1と47997のゲイン変化を検証した。応答を取り消した後に再レンダーせず、インターリーブされた768000バイトとSHA-256を照合した。 [再現試験](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [Linuxの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574815923/job/145845614831)
+
+## 長い試聴結果をAUv3の連続ブロックで生成する
+
+developのd093e39dから、49152フレームの試聴を96個のAUv3ブロックに分けて生成する試験を追加した。macOSの実AUv3で、冒頭と最終ブロックのゲイン変化、別インスタンスの出力、元の応答を取り消した後に取得した393216バイトとSHA-256を照合した。Windowsで独立Portable DSPのC ABIにも48000フレームのステレオを渡し、位置1と47997のゲイン変化を照合した。次は固定ゲインのC ABI例を `examples/sdk/tools-editing/check_timed_audio_mcp.py` のホスト側へ接続し、MCPでPCMを回復できることを確認する。 [長い試聴の再現試験](../../../../examples/sdk/tools-editing/check_timed_audio_mcp.py) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574272185/job/145843937062)
+
+## レンダー完了後に失われた音声IDを照会し直す
+
+developのd8ff842bから、元のインスタンスIDとブロックIDで、同じ接続の保存済み音声IDを照会できるようにした。WindowsとmacOSの別プロセスMCP試験で、レンダー完了後の応答を取り消し、音声IDを回復して768000バイトとSHA-256を照合した。再照会と分割取得を繰り返してもレンダーは1回だった。 [音声IDの照会契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47574012118/job/145843094818)
+
+## 1件の応答に収まらない試聴PCMを分割取得する
+
+developの51bef891から、一時音声IDを同じ接続で分割取得できるようにした。WindowsとmacOSの別プロセスMCP試験で、48 kHz・ステレオ・1秒分の768000バイトを元どおり結合し、SHA-256を照合した。ローカル試験では、別接続、インスタンス違い、権限の取消し、期限切れと範囲外を拒否し、再読みによってレンダーが繰り返されないことを確認した。実VST3・CLAP・AUv3の短い応答も通過した。 [分割取得の契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#pcm-that-exceeds-the-inline-limit) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47573698804/job/145842095672)
+
+## 外部クライアントが時間指定操作の応答を検証できるようにする
+
+developのee11b3dfから、時間指定の照会・プレビュー・レンダーの出力スキーマを、ローカルパイプの `describe` とMCPの `tools/list` の両方で公開した。Windowsの実VST3・CLAPを別プロセスから操作し、応答が両経路の同じスキーマに適合し、形式情報を省いたPCM応答は不適合になることを確認した。macOSでも6d461024のAUv3応答を照合した。48 kHz・ステレオ・1秒の無音でもインライン上限を超えることを確認したので、次は `examples/sdk/tools-editing/parameter_pipe.py` を起点に同じ接続で分割取得できる返却方法を検証する。 [出力スキーマの契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572949960/job/145839732615)
+
+## MCPのレンダー応答からPCMの並び順を読めるようにする
+
+developのf9b00639から、時間指定オファーと成功応答に `audioFormat` を追加した。Windowsの実VST3はモノ、実CLAPはステレオのplanar形式とPCMを別プロセスのMCPで照合した。macOSの実AUv3でもモノの形式と512サンプルを照合した。独立した試験でinterleaved形式と不正なサンプルの拒否を検証した。 [PCM応答の契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47572640777/job/145838740860)
+
+## VST3・CLAPのステップを別プロセスのMCPからレンダーする
+
+developの0f2adc94から、Windowsの実VST3・CLAPを別プロセスのMCP経由で照会・プレビュー・承認・レンダーした。48 kHzの4フレームで、VST3のモノ出力4サンプル、CLAPのステレオ出力8サンプルと保持値25%を照合した。クライアントが渡した確認フラグと再送は拒否され、確認拒否後に改めて承認した1回だけが実行された。Avidの公開資料を再確認し、AAXの独立ホスト組み込みは未確認とした。次は新しいレンダーの応答に音声のチャンネル数とフレーム配置を明示できるよう、各参照アダプターの返り値を照合する。 [再現試験](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [形式別の検証範囲](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md#%E6%99%82%E5%88%BB%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B%E6%93%8D%E4%BD%9C%E3%81%AE%E5%85%AC%E9%96%8B)
+
+## VST3・CLAPのステップを同じ時間指定契約で再生する
+
+developの29a28c8cから、VST3とCLAPの既存ネイティブ試験を、発行した接続だけが使える時間指定パイプにも接続した。Windowsで両形式のゲインがフレーム1と3で変わり、最終値が25%になることを確認した。別接続と再送は実行されず、OSTFPの連続ブロックとサンプル2へのシークも従来どおり照合できた。試験対象はリポジトリのステップ対応プラグイン。次は別プロセスのstdioクライアントから、この形式別のランタイム経路を再現する。 [ステップの再現試験](../../../../examples/sdk/tools-editing/check_native_automation.py)
+
+## 照会したブロックを別プロセスから一度だけレンダーする
+
+developのa8738030から、参照パイプとMCPに時間指定のプレビューとレンダーを追加した。照会した接続をブロックに結び付け、ホスト確認後に権限とブロックを再検査する。Windowsの試験では、同じオファーを参照する別接続、対象違い、確認中の取消し、再送でレンダーが始まらなかった。macOSの実AUv3でも、別プロセスのMCPから承認付きでレンダーし、音声512サンプルが一致した。 [時間指定の共通契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery) · [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385)
+
+## 外部のローカルクライアントが時刻指定の許可を照会する
+
+developの09c11d4eから、ホストが有効にした接続で `read-timed-offer` またはMCPの `ostf_read_timed_offer` を使えるようにした。許可された対象・操作・パラメーターとブロックのサンプルレート、フレーム数を返し、失効後は空を返す。Windowsで、別接続や別インスタンスの範囲、失効と従来のVST3・CLAPのローカルパイプとMCPの編集・Undoを確認した。macOSでも実AUv3を別プロセスのMCPから照会し、失効後にオファーが返らないことを確認した。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571099333/job/145833858263)
+
+## 前のブロックから続くランプの途中に新しい操作を予約しない
+
+developのf5d00d3eから、AUv3参照アダプターがランプの終了位置を保持し、次のブロックで終了より前に始まるステップとランプを拒否するようにした。Windowsの模擬処理と069c7cd7の実AUv3試験で、終了位置と同じフレームから始まるランプだけが予約され、1024サンプルが一致した。現行の参照パイプとMCPの `describe` は即時変更を広告する。次は `examples/sdk/tools-editing/parameter_pipe.py` の照会と参照クライアントを起点に、接続とブロックを限定した時刻指定用の能力照会を検証する。 [草案の契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47570284976/job/145831312430)
+
+## 確認中に取り消したランプ権限でレンダーを開始しない
+
+developの5ab84e84から、ホストの確認中にランプの権限を取り消すケースを追加した。Windowsの模擬処理とmacOSの実AUv3試験で、要求が拒否されてレンダーが始まらず、権限を戻して改めて承認した場合だけ、3種類のカーブそれぞれで1回だけレンダーされた。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569976619/job/145830331465)
+
+## 共通提案でオフラインの線形ランプを許可する
+
+developの767afabbから、ステップ操作と独立した草案操作 `ramp-typed-plugin-parameter` を追加した。ホストがブロックごとに数値パラメーターを許可し、両SDKが開始位置・長さ・値・重複を検査する。Windowsでビルド、両SDKの判定照合、OSTFP読込、模擬レンダー、API索引と読者ガイド4言語を検証した。macOSで5ab84e84の共通提案をAUv3に渡し、一定テンポ、ブロック境界のテンポ変更、ブロック途中のテンポ変更で各1024サンプルが保存曲線と一致した。SQLiteとMCPも通過。正式リリースは保留。 [草案の契約](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/21d5e8e3baf1df7d520d1872e8b1286707e13a91/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47569769465/job/145829663450)
+
+## 同じAUv3ブロックにテンポ変更前後のランプを予約する
+
+developの94bd4343をmacOSのジョブ145826598408で検証した。1ブロック目のサンプル510でテンポが変わる線形ゲインを、506から510、510から512の2本に変換して同時に予約した。1024サンプルが保存曲線に一致し、読み戻しは25%、もう片方の出力は75%だった。2本目が範囲外または重なる入力では一部だけ予約されることもなかった。次は既存のステップ提案と独立した線形ランプの許可条件を共通操作で検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568799687/job/145826598408)
+
+## テンポ変更をまたぐ線形ゲインをAUv3で再生する
+
+developのc1948ee4をmacOSのジョブ145825181873で検証した。OSTFPの線形ゲインをテンポ変更位置で分割し、サンプル508から512、512から514の2本のAUv3ランプに変換した。境界は50%、最終値は25%で、元のSource Tick曲線から計算した1024サンプルと実ユニットの出力が一致した。もう片方は75%のままだった。Windowsのパッケージ・模擬試験とAPI索引照合も通過。次はテンポが1ブロックの途中で変わる場合の予約と再生を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47568344087/job/145825181873)
+
+## OSTFPの線形ゲイン区間をAUv3のランプへ渡す
+
+developのc1e19069をmacOSのジョブ145823880694で検証した。OSTFPの線形ゲイン区間の両端から、サンプル508から516までのAUv3ランプを組み立てた。各Source Tickの保存値から計算した期待波形と、実機の1024サンプルが一致した。テンポ変更を含む単一ランプと、端数のあるサンプル端点は拒否した。次はテンポ変更位置で区間を分割し、テンポが変わっても保存曲線に沿うことを確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567939033/job/145823880694)
+
+## AUv3のゲインランプを2つのブロックで試す
+
+developのdbc0b751をmacOSのジョブ145822365727で検証した。サンプル508から516までのネイティブランプは、最初のブロック末尾で56.25%、次の先頭512で50%、516で25%に到達した。2ブロック全1024サンプルと最後の25%の読み戻しが一致し、もう片方は75%を維持した。初回試験で見つかった古い値のキャッシュは、オフラインのホストスレッドでレンダー状態を反映するよう修正した。次は一定テンポのOSTFP線形ゲイン区間からランプの開始位置と長さを組み立てる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47567459244/job/145822365727) · [Appleのランプ予約API](https://developer.apple.com/documentation/audiotoolbox/auscheduleparameterblock)
+
+## AUv3のブロック境界と丸め後の衝突を検証する
+
+developの50f037d7をmacOSのジョブ145820330487で検証した。テンポが切り替わる試験用OSTFPから、サンプル511を前ブロックの末尾、512を次の先頭に配置した。1024サンプルと値の読み戻しはすべて期待値に一致した。Source Tick 512と513が偶数丸めで同じサンプル512に重なる入力は、予約前に拒否された。Windowsのパッケージ・模擬試験とAPI索引照合も通過。次はブロックをまたぐAUv3のゲインランプを検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566815528/job/145820330487)
+
+## AUv3の時刻指定を連続する2ブロックで検証する
+
+developのde969d41をmacOSのジョブ145817965317で検証した。最初の512サンプル後にAUv3のパラメーターツリーから50%を読み戻し、次のTypeScript提案の前提に使った。古い75%を前提にした提案を拒否した。2ブロック目は50%で始まり、曲頭からのサンプル516と1008で87.5%、12.5%へ変わった。1024サンプルはすべて期待波形と一致し、最後の読み戻しは12.5%、もう片方は75%だった。Windowsの模擬試験、TypeScript回帰33件、API索引照合も通過した。次は前ブロック末尾と次の先頭にある点、および丸め後に同じ位置となる点を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47566064106/job/145817965317)
+
+## AUv3の1ブロックに時刻指定の2点を渡す
+
+developの6d782465をmacOSのジョブ145816567105で検証した。OSTFPのSource Tick 8を48 kHzのサンプル188、Source Tick 16を375へ変換し、TypeScript SDKの1つの提案で2点を渡した。512サンプルすべてが75%・25%・50%の期待波形と一致し、次のブロックは50%、もう片方は75%を維持した。逆順、同じ位置、上限超過、範囲外の点は拒否された。次は最後のゲインをパラメーターツリーから読み戻し、次のブロックの提案に使う。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565610749/job/145816567105)
+
+## TypeScript SDKの時刻指定提案をAUv3に渡す
+
+developの46f5e087をmacOSのジョブ145815430212で検証した。Node.jsのクライアントが許可済みカタログとホスト発行のブロックを読み、TypeScript SDKで作った時刻指定提案はPython SDKの提案と内容が一致した。PythonホストはNode.jsの提案で実ユニットをレンダーし、サンプル375の切り替えと全PCMを照合した。ブロックの再利用は拒否。次は同じブロック内の2点を渡し、順序と衝突の処理を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47565253237/job/145815430212)
+
+## AUv3の時刻指定をホストが発行したブロックへ限定する
+
+developのf9dc791cをmacOSのジョブ145814269214で検証した。共通提案 `automate-typed-plugin-parameter` で許可されたゲインと1ブロックだけを操作し、サンプル375で切り替わるPCMを照合した。違うブロック、範囲外の点、未許可のパラメーター、確認中の権限取り消し、同じブロックの再利用を拒否した。Windowsの模擬試験とAPI索引照合も通過。次はTypeScript SDKが組み立てた時刻指定提案を同じホストで実ユニットに渡す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564884233/job/145814269214)
+
+## AUv3試験用ユニットでサンプル位置を指定する
+
+developのf4173496をmacOSのジョブ145812821276で検証した。OSTFPのSource Tick 16を48 kHzのサンプル375に変換し、AUv3の予約APIへ渡した。試験用ユニットは指定位置で75%から25%に切り替わり、512サンプルをすべて照合できた。次のブロックでは25%を維持し、もう片方は75%のままだった。Apple標準ミキサーでは平滑化が入るため、次は確認した試験用パラメーターと対象ブロックだけに時刻指定の許可を与える経路を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564420518/job/145812821276) · [Appleのサンプル時刻API](https://developer.apple.com/documentation/audiotoolbox/aueventsampletime)
+
+## AUv3のMCP確定結果を接続権限で制限する
+
+developの8efaecc0をmacOSのジョブ145811765690で検証した。アクセス権を取り消したAUの確定結果とカタログは取得できず、同じ要求の再送も拒否された。もう片方のAUは引き続き照会できた。別プロセスが新しいプロジェクトIDで同じSQLiteを開くと、過去の確定結果とUndoは引き継がれず、古い提案が拒否された。OSTFPとPCMは同一で、Windowsの模擬試験も通過した。次は試験用AUv3でフレーム位置を指定してレンダーし、Apple標準ミキサーで観測した平滑化と区別して対応範囲を記録する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47564082507/job/145811765690)
+
+## 外部MCPクライアントからAUv3の確定結果を読み直す
+
+developのc490654cをmacOSのジョブ145810443670で検証した。別プロセスのMCPクライアントがSQLiteの改訂2と3を確認してからApplyとUndoの応答を中断し、同じ接続でそれぞれの確定結果を取得した。同じ要求IDを再送しても改訂は進まず、もう片方のAU状態は変わらなかった。Undoで元のOSTFPとPCMが戻り、Windowsの模擬試験も通過した。次はアクセス権を取り消した場合と、新しい接続から過去の確定結果を求めた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563661073/job/145810443670)
+
+## AUv3のSQLite確定後に応答が失われた場合を検証する
+
+developの9207961eをmacOSのジョブ145809342418で検証した。別のSQLite接続で確定済みの改訂と保存記録を確認した後、ホスト内部の保存呼び出しで応答消失を模擬した。ApplyとUndoは記録から結果を復旧し、同じ要求IDを送っても改訂と両方の音声は変わらなかった。最終Undoでは元のOSTFPがバイト単位で復元された。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次は外部MCPクライアントとの接続で同様の復旧を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563320967/job/145809342418)
+
+## AUv3のApplyとUndoを確定前に中断する
+
+developの6e82dcd1をmacOSのジョブ145808336589で検証した。Applyは音声が25%になりUndo計画が保存された後に止め、75%のPCMと改訂1の原本に戻った。Undoは音声が75%に戻った直後に止め、25%のPCMと改訂2の保存内容を維持した。どちらも中断した要求の確定記録は作られず、同じ要求IDで再試行できた。完了したUndoは元のOSTFPをバイト単位で復元した。SQLiteのDELETE・WAL両モードとWindowsの模擬試験が通過。次はSQLiteの確定には成功しても応答が失われた場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47563000763/job/145808336589)
+
+## AUv3の保存とUndoをSQLiteで照合する
+
+developの59d9d56bをmacOSのジョブ145807082618で検証した。SQLiteのDELETE・WAL両モードで、別接続から改訂2の変更済みOSTFPを読み、Undo後の改訂3では原本と同じバイト列を確認した。Project Syncのビュー生成時に実際のAUv3出力を測定し、対象は75%から25%になった後に75%へ戻り、もう片方は75%のままだった。Windowsの模擬試験も通過。次は実ユニットへの値変更後、SQLite確定前に中断した場合を検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562598306/job/145807082618)
+
+## OSTFPのAU状態素材を両SDKで差し替える
+
+developの3963e438で既存の状態置換APIが `au` に対応した。macOSのジョブ145805911324では、同一製品2個のうち1個だけを更新し、TypeScriptとPythonがバイト単位で同じOSTFPを返した。別プロセスで対象の2パラメーターとPCMを復元でき、もう片方の状態素材、スコアとWAVを保持した。古いZIP識別子と異なる製品IDの拒否、同じ状態の再指定でZIPを保持するケースも通過。Windowsのパッケージ試験、VST3置換とCLAP保持の模擬試験、API索引の再生成と照合も通過した。次はSQLite保存とホストのUndoを実際のAUv3に接続する。 [API契約](../sdk/API_REFERENCE.md#replace-saved-plug-in-state) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47562233292/job/145805911324)
+
+## AUv3固有のドキュメント状態を別プロセスで復元する
+
+developの050ad870をmacOSのジョブ145804337211で検証した。試験用AUv3の `fullStateForDocument` をOSTFPに保存し、各デバイスのバイナリプロパティリストを元と同じバイト列で読み戻した。別プロセスで新しく開いた対象はゲイン25%と別パラメーター37.5%を復元し、25%のPCMを出力した。もう片方は初期値と75%のPCMを維持した。Windowsの模擬素材試験も通過した。次は同一製品2個の片方の状態素材だけをSDKで置換し、開き直して検証する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561739861/job/145804337211) · [Appleのドキュメント状態API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/fullstatefordocument)
+
+## AUv3の開始ゲインをOSTFPに保存して読み戻す
+
+developのa265bd62をmacOSのジョブ145803270777で検証した。同じ64ビットのパラメーターIDを持つ2個のAUv3を別のProductionデバイスとして保存した。OSTFPを開き直し、Undo後のユニットに開始ゲイン25%を再適用すると対象の音声だけが25%になり、もう片方は75%のままだった。Windowsで対象外メンバーのバイト保持と、入れ替えたインスタンス対応の拒否も確認した。次はAUv3固有のドキュメント状態を取得し、新しいインスタンスで復元を調べる。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561401633/job/145803270777)
+
+## AUv3の編集とUndoをオフライン音声で照合する
+
+developの7b513f0fをmacOSのジョブ145802106374で検証した。48 kHz・モノラルFloat32の出力は75%時に `[0.375, -0.1875, 0.09375, -0.375]`、確定後の25%時に `[0.125, -0.0625, 0.03125, -0.125]` となった。Undoで元の出力に戻り、プレビュー中ともう片方の出力は変わらなかった。Windowsの模擬試験とAudioToolboxミキサーの回帰試験も通過した。次は64ビットのパラメーターIDをOSTFPに保存し、開き直して出力を再現する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374) · [AppleのレンダーAPI](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/renderblock)
+
+## 同一のAUv3を2個開いたときの編集先を検証する
+
+developの21b28f90をmacOSのジョブ145800942206で検証した。同じプロセスで開いた2つのAUv3は同じ製品ID・パラメーターIDと初期値を持つ。誤ったインスタンスへのApplyを拒否し、片方の確定結果やUndoがもう片方に現れず、値も変わらなかった。Windowsの模擬試験と従来のAudioToolboxミキサー試験も通過。次は参照AUv3にオフライン音声を通し、確定とUndoが実際の出力に反映されるか照合する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560670324/job/145800942206)
+
+## TypeScript SDKの編集提案をAUv3へ渡す
+
+developの82b2813aをmacOSのジョブ145800053616で検証した。参照ホストのAUv3カタログを読み取ったTypeScript SDKとPython SDKは同じ内容の提案を生成した。Node.jsから受け取った提案で実ユニットのアドレス `9007199254740993` を変更し、読み戻しとUndoを行ってもアドレス `1` は変わらなかった。Windowsの模擬試験とTypeScriptのパラメーターカタログ試験19件も通過。次は同じアドレスを公開するAUv3を2個開き、片方への操作がもう片方に影響しないことを確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
+
+## AUv3のパラメーターツリーを共通カタログに接続する
+
+developの87a7ce3aをmacOSのジョブ145799127402で検証した。同じプロセス内に登録した試験用AUv3は、下位32ビットが同じアドレス `9007199254740993` と `1` をグループ内に公開する。Python SDKは両方のIDを文字列で保持し、前者のみ75%から25%へ変更してUndoできた。後者は50%のままだった。初回のビルド引数の誤りは修正済み。次は同じカタログをNode.jsのTypeScript SDKで読み取り、生成された提案を実ユニットに戻す。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560092243/job/145799127402) · [AUの登録API](https://developer.apple.com/documentation/audiotoolbox/auaudiounit/registersubclass(_:as:name:version:))
+
+## AUゲインの即時変更と時刻指定を区別する
+
+developのfa321eedをmacOSのジョブ145797702785で検証した。実際のミキサーから得たカタログでは、25%への即時変更の提案が通り、サンプル375を指定した変更は拒否された。オートメーション権限だけを有効にした対照カタログでは、同じ時刻指定の提案が通った。OSTFPの読み戻し、平滑化の再計測、Undoも通過した。次はAUv3のパラメーターツリーを検証できる再現可能な試験用ユニットとmacOSのビルド手順を絞る。 [AUの再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559643775/job/145797702785)
+
+## Audio Unitのゲインが落ち着く位置を測る
+
+developの558a2b51で、macOSのジョブ145796785973が通過した。予約は1回、測定は連続4096サンプル。サンプル375を指定すると376で出力が変化し、1536から測定末尾まで25%の期待波形と絶対誤差100万分の1以内で一致した。WindowsのOSTFP読み戻しも通過。次は共通操作のカタログと提案検証で、即時ゲイン変更を許可し時刻指定を拒否する境界を確かめる。 [AUの再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)
+
+## OSTFPの曲中ゲインをAudio Unitのサンプル位置へ渡す
+
+developの15cd75bdで、OSTFPのSource Tick 16に保存したゲイン25%を48 kHzのサンプル375に対応付けた。macOSのジョブ145796031956では、Apple標準ミキサーが予約を受理し、パラメーターの読み戻しは25%だった。PCMはサンプル376から徐々に変化し、そのブロックの137サンプルが指定位置で切り替わるステップ波形と異なった。開始ゲインの再適用とUndoは通過。次は追加の操作を行わずに後続ブロックを測り、25%に落ち着く位置を確認する。正式リリースは保留。 [AUの試験手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+
+## AUの開始ゲインをOSTFPで保持する
+
+developのf459f625から、既存のProduction数値ステップ点を使用してAudio Unitの開始時ゲインを保存する参照例を追加した。Windowsのパッケージ試験ではSource Tick 0の点を0.25に更新し、OSTFPを開き直してデバイスとスコープ付きパラメーターIDを照合した。異なる製品とスコープは拒否し、スコアを含む他のメンバーは保持された。macOSのジョブ145794180770では、音声デバイスを使わずに、OSTFPから読み戻した値を新しいApple標準ミキサーに適用した。出力は変更直後と一致し、Undo後は初期出力に戻った。次は開始点より後のAUオートメーションを、保存したイベント位置と実際のオフライン出力に照らして検証する。正式リリースは保留。 [AUの試験手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47558519598/job/145794180770)
+
+## macOSのAudio Unitでオフライン出力を照合する
+
+developのe7ed6fe5から、Apple標準ミキサーの試験に48 kHz・モノラルFloat32の固定入力を追加した。macOSのジョブ145792404162で、入力 `[0.5, -0.25, 0.125, -0.5]` に対する25%時の出力 `[0.125, -0.0625, 0.03125, -0.125]` を照合した。保存値を別インスタンスに明示的に再適用した後も同じ出力となり、Undoで初期出力に戻った。ネイティブプロパティリストのみを読み込むと、ゲインは100%のままだった。次はProductionのデバイス設定を確認し、AUのパラメーター値と対象をOSTFPに保存できる範囲を検討する。外部AU、独立DAW、時刻指定のオートメーションは未検証。正式リリースは保留。 [AUの試験手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+
+## macOSのAudio Unitを共通操作で検証する
+
+developの4e6c63e2から、Apple標準のMultichannel MixerをAudioToolboxで開く試験ホストを追加した。macOSのジョブ145791075705では、出力音量の列挙、OSTF Toolsから25%に変更し読み戻す操作、対象を特定した値を新しいインスタンスに明示的に再適用する操作、Undoによる100%への復元が通過した。初回試験で見つけた初期値の前提は、基準値を明示設定して解消した。macOSで取得したネイティブプロパティリストのみで復元すると、同じ試験のゲインは100%のままだった。このミキサーでネイティブ状態だけによるゲイン復元は確認できなかった。次は同じミキサーでオフラインの音声出力を測り、保存済みのパラメーター値を再適用した後も出力が一致することを照合する。外部AU、音声レンダー、独立DAWは未検証。正式リリースは保留。 [AUの試験手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) · [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557529637/job/145791075705)
+
+## 返信を失ったUndoの確定結果を照会する
+
+developのbded839dから、Undoへ任意の `requestId` と確認対象の `projectRevision` を渡し、確定結果を元の接続から照会できるようにした。WindowsのVST3・CLAPとSQLiteの両ジャーナル方式で、保存前に取り消したUndoには結果がなく、保存確定後の応答を取り消してもUndoの結果が取得できることを確認した。編集直前のOSTFPを完全に復元し、後続のCLAP編集後に古いUndoを再送しても、新しい保存と音は保持された。改訂の変更やApplyへのID再利用は競合となり、権限が失効した接続からの照会は拒否した。標準MCP、Python・Node.jsのパイプと制御スレッドの回帰試験が通過した。次はmacOSのAUで同じ共通操作を照合できる環境を確認する。正式リリースは保留。 [Undo結果の照会手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## MCPからOSTFPに保存し、取り消しとUndoを照合する
+
+developのa1f44a88から、MCPでの取り消しを保存アダプターにも伝え、ネイティブ側で変更を準備した後でもSQLiteの保存を開始する前なら元に戻せるようにした。WindowsのVST3・CLAPで、保存開始前のApplyとUndoの取り消し、確定後のApply結果の照会、両形式の25%への再読込とUndoでのアーカイブ完全復元を照合した。スコアとWAVは元と一致し、同じ入力からロールバックジャーナルとWALで同じOSTFPを生成した。既存の保存・同期とMCP制御スレッドの試験も通過した。次はUndoの確定後に応答を失った場合の照会を実装する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [MCPと保存の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## MCPの操作をホスト指定の制御スレッドで実行する
+
+developのc2948f47から、利用側のDAWが `run_on_host(operation, is_cancelled)` を渡して、MCPの操作と接続終了処理を自分の制御スレッドに割り当てられるようにした。専用スレッドの参照試験は、カタログ用の読み取り、ネイティブ状態の取得、書き込み、確認、接続終了が指定スレッドで実行されたことを検証した。WindowsのVST3・CLAPで待機中の要求、書き込み前、確定後、Undoの取り消しと、並行する同じ要求、適用前の切断を照合した。6ケースは従来のMCPワーカー経路でも通過した。次はこの接続と既存のOSTFP・SQLite保存を組み合わせ、MCPからの変更が実際の保存とUndoに反映されることを照合する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [制御スレッドでの再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## MCPの取り消しと重複要求を照合する
+
+developの0e8a8899から、ホストがネイティブ書き込みの直前にMCPの取り消しと切断を確認するようにした。WindowsのVST3では確認中のApply・Undoの取り消し、CLAPではApply前の切断と確定後の取り消しを照合した。確定後の取り消しを初めて試した際に同じMCP要求への重複応答が見つかり、アダプターが結果を返す直前にも取り消し状態を確認するよう修正した。確定済みの値は変わらず、元の接続で結果を照会できた。同じID・提案バイト列の並行呼び出しは1回の書き込みを共有した。次は実DAWが自分の制御スレッドに処理を渡すための接続点を検証する。独立DAW、ネットワーク、AU、AAXは未検証。正式リリースは保留。 [取り消しと並行要求の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## MCPからVST3・CLAPの共通操作を試す
+
+developの4a80eb5aから、OSTF Toolsの操作をMCPの標準入出力で公開する任意の参照アダプターを追加した。別プロセスのJSON-RPCクライアントがMCP 2025-11-25で接続し、VST3・CLAPで操作発見、プレビュー、ホスト確認、適用と結果照会、Undoを確認した。ホストの拒否、読み取り専用権限、確認フラグの混入、操作IDと異なる提案の再送を拒否し、Undo後のネイティブ状態は元のバイト列と一致した。MCP終了後は接続の権限が失効し、既存のPython・Node.jsパイプ試験も通過した。4言語の資料に接続図を加えた。独立DAW、実エージェント製品、ネットワーク、AU、AAXは未検証。正式リリースは保留。次は確認中や確定直後の切断を含む、実ホスト連携に向けた境界を検証する。 [MCPの参照試験](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## 別プロセスのクライアントが操作と入力を発見する
+
+developの04671dc7から、ローカルの参照パイプに `describe` を追加した。ホストはプロトコル識別子と版、フレーム上限、各リクエストのJSON Schema、ホスト確認が必要な操作、SDKに渡せる提案能力を返す。WindowsのVST3・CLAP試験では、PythonとNode.jsが操作を発見し、Node.jsは返された能力を使って提案を作成した。読み取り専用クライアントは変更操作の入力を取得できるが、変更要求は確認も書き込みも行わず拒否された。TypeScriptの関連33件が通過し、4言語の再現資料を更新した。外部エージェント、ネットワーク、独立DAW、AU、AAXは未検証。正式リリースは保留。次はホストが権限と確認を担当する任意のローカルエージェント接続を検討する。 [ローカル接続の発見手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## Node.jsから同じVST3・CLAPセッションを操作する
+
+developのaf5faf0bから、PythonとNode.jsの別プロセスを同一のホスト・VST3・CLAPに順に接続した。Node.jsはTypeScript SDKでカタログを解釈し、25%への変更提案を作成した。両クライアントの確認拒否・適用・Undoの順序とネイティブの書き込み回数が一致し、Undoで双方の元の状態バイト列を復元した。操作IDは両者で共通に使った。Node.jsからは自分の応答だけを回収し、同じ提案を再送しても追加適用せず、内容の異なる再送は競合になった。TypeScriptの交渉・カタログ試験33件が通過し、4言語の資料を更新した。ネットワーク接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は汎用クライアントが操作と入力を機械可読で発見できるようにする。 [共通クライアントの再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## 別プロセスから共通のプラグイン操作を試す
+
+developの9b409bc2から、ホストが起動した別プロセスと1行ずつJSONを交換するローカル参照搬送を追加した。Windowsの実VST3とCLAPへ同じ手順で接続し、ゲイン変更、結果照会、Undo、接続を替えた後の権限と結果の分離を確認した。不正なJSON、クライアントが送った確認フラグ、128 KiB超の行を拒否した。ホストの確認中に対象プロセスを終了させた試験でもプラグインの状態とプロジェクト改訂が保たれた。4言語のガイドを更新した。試験はホストが管理するローカルの子プロセスが対象で、ネットワーク接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は別言語のクライアントから同じ搬送を検証する。 [共通クライアントの再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## 応答が失われたパラメーター変更を照会する
+
+developの852643d8から、共通のローカル参照クライアントでApplyの確定結果を照会できるようにした。WindowsのVST3・CLAP試験ではApplyの応答を破棄し、同じ操作IDから確定時の値と改訂を回収した。照会と同じ要求の再送で、追加の確認・ネイティブ書き込み・ビュー公開の再試行が発生しないことを照合した。異なるバイト列でのID再利用、他クライアントからの照会、権限失効と切断も確認した。Undo後も確定結果は残り、ビュー公開の保留と復旧が照会に反映される。OSTFP、SQLite、両SDKと実VST3の同期試験も通過した。外部接続、独立DAW、AU、AAXは未検証。正式リリースは保留。次は1接続を1つのホスト付与権限に紐付けるローカルのプロセス間搬送を検討する。 [共通操作と結果照会](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## ホストが確認する共通のパラメーター操作を試す
+
+developのe6f28d6fから、Python参照ホストに `ReferenceParameterClient` を追加した。VST3とCLAPを同じ列挙・カタログ照会・プレビュー・適用・Undoで操作する。確認はホスト側の処理で行い、承認後に権限と提案を再検査する。Windowsの実プラグイン試験では25%への変更、正確な状態復元、確認の拒否、確認中の切断、並行編集後の古いUndoの拒否を照合した。OSTFP・SQLite・両SDKのProject Syncと実VST3の同期試験も通過した。4言語の再現資料を更新した。独立DAW、外部接続、AU、AAXは未検証。正式リリースは保留。次はこのクライアントから操作結果を安全に再照会できるようにする。 [共通のクライアント操作](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## VST3・CLAPのオートメーションと保存レーンを照合する
+
+developのd360e7aaから、ブロック内の提案、実プラグインの出力、保存レーンの再生とシークの手順を4言語で再生成した。共通提案試験、Windowsの両形式の実プラグイン試験、保存済みOSTFPの試験が通過した。フレーム1と3の変化、隣接ブロックの保持ゲイン、サンプル2へシークしたときの50%の開始値を照合した。編集ガイドの未登録翻訳はゼロで、全31件のコードブロックは原文と一致する。全体の構造検査ではガイド外に230件の既存の指摘が残る。次は参照ホストからクライアントの通信方式に依存しない操作入口を切り出せる範囲を確認する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [オートメーションの再現手順](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+## VST3・CLAPの真偽値と選択肢を照合する
+
+developのfda20353から、真偽値スイッチと選択式ゲインの再現手順を4言語で再生成した。Windowsの既存フィクスチャーを使い `examples/sdk/tools-editing/check_native_switch.py` の4実行が通過した。両SDKの判定が一致し、Undoで元のサンプルと状態バイト列が復元された。別インスタンスは保存したスイッチの無音と、選択肢の200%ゲインを再現した。全31件のコードブロックは原文と一致し、ガイド全体の未登録翻訳は117件。次はブロック内オートメーションと保存済みレーンの手順を参照試験と照合する。独立DAW、AU、AAXは未検証。正式リリースは保留。 [真偽値と選択肢の試験](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+## OSTFPに保存した実プラグイン状態の復元を照合する
+
+developの69cc2739から、VST3とCLAPの保存状態の復元、VST3だけの差し替え、保存競合後のUndo、別のToolによるビュー更新を4言語で再生成した。Windowsの参照試験では、両SDKが同じ差し替えZIPを生成し、新規インスタンスでVST3は62.5%、CLAPは25%に復元された。スコアとWAVのバイト列は保持された。SQLiteのロールバックジャーナルとWALでUndo後の改訂3と競合後の改訂6のZIPが一致し、別のToolに届く8段階のProject Syncも実VST3で照合した。編集ガイドの未登録翻訳は216件から192件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [状態の復元と差し替え](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+## CLAPとVST3の値・メタデータ通知を照合する
+
+developの66c7650eから、CLAPの値とメタデータの通知、VST3の名前変更通知、デバイスごとのカタログ照会を4言語で再生成した。WindowsでVST3のメタデータ試験モジュールを現行ソースからビルドし、両形式の4試験が通過した。値だけを復元すると両改訂は変わらず、現在値の前提がずれた提案は拒否される。名前が変わると通知元デバイスのカタログ改訂だけが進み、他方の提案は引き続き適用できる。読み取り失敗後の再試行と購読切り替えも照合した。編集ガイドの未登録翻訳は267件から216件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [値とメタデータの通知試験](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+## 最初のパラメーター編集とVST3・CLAPの共通クライアントを照合する
+
+developの2fcf7e69から、最初のパラメーター編集とVST3・CLAP共通クライアントの手順を4言語で再生成した。JavaScriptとPythonで共通の19工程を照合した。WindowsのVST3単体では25.5%を新しいインスタンスで復元し、両形式では37.5%から25%への適用と37.5%へのUndo、カタログ改訂後の古いUndoの拒否、読み取り中に切断したクライアントの拒否、Project Syncの公開保留からの復旧を確認した。編集ガイドの未登録翻訳は327件から267件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [最初の編集](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit) · [1つのクライアントで両形式を操作](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+## 型付きカタログと提案の事前照合を再検証する
+
+developの0c7e8a39から、VST3の同期ビューの再生、型付きパラメーターカタログ、適用前の提案照合を4言語で再生成した。古い件数を、試験コードと一致する即時23件・ブロック内オートメーション26件に修正した。Windowsで両SDKの共通試験とVST3・CLAPの実機フィクスチャー試験が通過し、適用前・適用後・Undo後の値、呼び出し元ごとの適用結果、失効した権限の拒否、8段階の同期ビューを照合した。編集ガイドの未登録翻訳は405件から327件に減った。前回の配布試験はWindows・macOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [型付き提案の試験手順](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+## 第三者DAW用の検証コマンドを参照ホストで試す
+
+developのa52fbec8から、アダプターに渡す3つのパス、編集の5つの結果、Undo履歴と保存ファイルの記録方法を4言語でそろえた。Node.js参照ホストをアダプターとして起動するコマンドを追加し、WindowsのVST3で各結果6ケース、計30ケースが通過した。レポートに参照ホストであることが記録され、Undoの件数と保存・再読込ファイルが結果に対応することを照合した。Project Syncの検証器も試験用アダプターで4件が通過した。編集ガイドの未登録翻訳は他の節に405件残る。独立DAWでの試験は未実施。正式リリースは保留。 [参照ホストを使った確認手順](../examples/sdk/tools-editing/README.md#check-the-adapter-command-with-the-reference-host)
+
+## WALの保存再試行と同じ操作IDの競合を確認する
+
+developのcd8d579aから、WALでの再試行、保存済みベロシティー編集の再オープン、同じ操作IDの保存競合の手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3参照試験を実行し、ロールバック後の再試行、別プロセスの先行保存による古い再試行の拒否、Undo・RedoによるZIPの完全復元を確認した。同じ操作ID・基準改訂・OSTFPを使った要求は1回だけ書き込み、異なるOSTFPを同じ操作IDで同時に要求すると1件だけが確定する。記録は確定したZIPと一致した。編集ガイドの未登録翻訳は459件から405件に減った。前回の配布試験はWindowsとmacOSで完了し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [WALの再試行と操作ID](../examples/sdk/tools-editing/README.md#recover-a-wal-save-after-rollback-and-retry)
+
+## WALの通知順序とProject Syncの権限切り替えを説明する
+
+developのb0302caaから、Undo通知がRedoより遅れて届く場合、保留中のノート読み取りを音高だけの購読に替える場合、開き直した後に新しい権限で曲名を編集する場合の手順を4言語で再生成した。前回のWindows実VST3と両SDKの試験記録に照らし、改訂ごとに各Toolが1回だけ更新されること、失効した権限や適用済み提案の再送では追加の読み取りや保存が発生しないことを確認した。保存競合後に開き直して編集してもWAVは保たれる。編集ガイドの未登録翻訳は495件から459件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [WALの通知順序](../examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [購読権限を変更した後の編集](../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)
+
+## 保存応答の回収とSQLiteの読み取りを照合する
+
+developの1cebf608から、操作IDでSaveの確定記録を回収する手順と、ロールバックジャーナルとWALそれぞれの読み取り試験を4言語で再生成した。WindowsのVST3参照試験で、応答の喪失後に読み取りだけで保存結果を回収できること、書き込み前に中断した操作に確定記録がないこと、同じZIPを別の操作IDで保存しても元の操作は確定しないことを確認した。WALでは既存の読み取りが旧版を保持し、新規接続は更新後のOSTFPと確定記録を読めた。確定記録の追加に失敗した場合のロールバック、再試行、Undo・Redoによるバイト単位の復元も通過した。編集ガイドの未登録翻訳は528件から495件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [操作IDからの回収](../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [SQLiteの読み取り試験](../examples/sdk/tools-editing/README.md#verify-sqlite-save-and-read-isolation)
+
+## VST3のUndo後の通知と別プロセスからの再読込を確認する
+
+developの758197d4から、遅延通知とUndoの再試行、ベロシティー編集の分岐、別プロセスで開き直す手順を4言語で再生成した。Windowsで音声付きOSTFPのVST3試験とPython・JavaScriptの相互読込を再実行した。改訂14を待つToolによる改訂13の拒否、ビュー不足時のUndo・Redoの再試行、開き直した後の購読とWAVの保持、別ホストが先に保存した場合の古い保存改訂の拒否を確認した。全30個のコード例は原文に一致し、編集ガイドの未登録翻訳は585件から528件に減った。独立DAWでの試験は未実施。正式リリースは保留。 [遅延通知とUndo](../examples/sdk/tools-editing/README.md#handle-delayed-notifications-and-retry-undo) · [別プロセスで再オープン](../examples/sdk/tools-editing/README.md#open-the-saved-velocity-edit-in-a-new-process)
+
+## 実VST3で保存・再読込・購読権限を照合する
+
+developのe54a18f9から、WindowsのVST3同期プローブと試験モジュールを現行ソースからビルドした。単体OSTFと音声付きOSTFPを実行し、JavaScriptとPythonの両方で保存データ、UndoによるZIPの復元、WAVと参照の保持、別プロセスでの再オープン、旧購読の通知と提案の拒否を確認した。最初の保存・再読込・権限検証の手順を4言語で再生成し、各言語の仕様ガイドにリンク先を補った。編集ガイドの未登録翻訳は639件から585件に減り、新しい参照リンク12件がすべて解決した。閲覧版全体では別ページの構造指摘230件が残る。前回のGitHub配布試験ではWindowsとmacOSが通過し、Ubuntuは翻訳カタログで停止した。独立DAWでの試験は未実施。正式リリースは保留。 [Windowsの同期検証手順](../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)
+
+## スコア編集の両SDK比較と背景和声の同期を確認する
+
+developのf1e96e3bから、単体OSTFとOSTFPのベロシティー変更・ノート分割・スケール追加を参照ホストで再実行した。標準入出力は40組80結果、WindowsのVST3共通提案インターフェースは30組60結果が通過した。背景和声の例では両SDKがノート選択 `lite.note.2.1` を維持し、改訂2で `sync.scale` を読んでUndo後の改訂3で元の和声を復元した。4言語の編集ガイドに改訂ごとの表を追加し、比較・背景和声・Windowsの試験手順を翻訳不足なしで再生成した。編集ガイドの他の節には未登録翻訳639件、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [スコア編集と背景和声の手順](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+## VST3の保存編集提案とProject Syncを一度に検証する
+
+developの710ca34bから、VST3から保存編集の提案を受け取る手順と、保存確定後のProject Sync通知を4言語で再生成した。各表の改訂、ゲイン、監視側の値、通知を照合し、両方を一度に確認するWindowsコマンドを追加した。参照ホストで実行し、Undo後にZIPが以前と同一でも古い提案が拒否されること、先に確定したCLAPの値と音声が残ること、実VST3 Toolが許可範囲内のビューを再生することを確認した。編集ガイドの未登録翻訳は732件から639件に減り、閲覧版全体には別ページの構造指摘230件が残る。独立DAWでの試験は未実施。正式リリースは保留。 [保存編集と同期の手順](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+## 保存済みオートメーション点の変更・挿入・削除を4言語で照合する
+
+developのeb04c623から、保存済みの点の変更・挿入・削除、提案、Undo後の同期を4言語で再生成した。検証では通常のVST3ゲイン試験モジュールがオートメーションのセッションを拒否したため、`OSTF_VST3_AUTOMATION_FIXTURE` を有効にして現行ソースからビルドし直した。この準備条件をガイドに明記した。WindowsでVST3・CLAPの実音声とZIPの復元、挿入時の13段階、競合した削除後の再提案、実VST3の提案・同期経路を照合した。編集ガイドの未登録翻訳は840件から732件に減り、全体の構造検証には別ページの230件が残る。GitHubの配布試験47545902566はWindows・macOSで完了し、Ubuntuは翻訳カタログの確認で停止した。独立DAWでの試験は未実施。正式リリースは保留。 [保存済みオートメーションの実行例](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+## 型付きパラメーターの保存・Undoと再読込の手順を再生成する
+
+developの99aa1b89から、保存競合、確定応答の回収、VST3とCLAPを同じOSTFPに保存する手順、外部保存の再読込と失敗処理を4言語で再生成した。対象3節で訳文の不足がなく、見出しへの既存リンクと全28個のコード例を維持している。再生成時に原文と同じ見出しIDが直前にある場合は重複させない。編集ガイドを対象にした未登録翻訳は900件から840件に減った。閲覧版全体は別ページの230件が残る。GitHubの配布試験47545583394はmacOS・Windowsで通過し、Ubuntuは翻訳カタログ確認で停止した。独立DAWでの試験は未実施で、正式リリースは保留。 [保存・Undoの手順](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+## 外部DAWの同期記録の書き方を翻訳データに登録する
+
+developのb1999626から、外部DAWでのProject Sync検証手順とWindowsでのVST3準備手順を `tools/reader_text.json` に登録した。通知・購読・改訂・編集結果のJSONフィールドを原文どおりに保ち、4言語で再生成した対象部分が掲載内容と一致することと、全28個のコードブロックを照合した。編集ガイドの未登録翻訳は1008件から900件に減った。全閲覧版の構造検証には別ページの230件が残る。独立DAWでの実行と正式リリースは保留。 [同期手順と記録項目](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+## OSTF Toolsの保存と外部DAWの同期手順を4言語でそろえる
+
+developの1a774631から、4言語のOSTF Tools編集ガイドに、型付きパラメーターの保存・Undoと、外部DAWでProject Syncを確かめる9段階の手順を補った。Windowsで現行ソースからVST3の試験用ローダーとフィクスチャーをビルドし、VST3・CLAPそれぞれ17段階でPythonとJavaScriptの記録が一致した。2台の再読込と競合、UndoによるZIPの復元も確認した。外部DAW用の検証器は試験用アダプターで4件が通過し、独立DAWでの接続試験は未実施。閲覧版の構造検証は別ページの230件が残る。前回のGitHub配布試験ではUbuntuとmacOSで隔離パッケージとスキーマを検証でき、macOSとWindowsの配布ジョブは完了した。Ubuntuは翻訳カタログの不足17023件で停止した。編集ガイドに絞った集計では、日本語・スペイン語・簡体字中国語に各336件の未登録項目がある。正式リリースは保留。 [4言語の編集ガイド](../examples/sdk/tools-editing/README.md#saved-typed-parameter) · [前回の配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47544920129)
+
+## 配布SDKの6/8拍子試験とPortable DSPガイドをそろえる
+
+developの64b2d1b4で、GitHub Actionsの独立Portable DSPとCLAPの試験が通過した。Ubuntu・macOS・WindowsのSDK配布ジョブは、隔離した利用側のディレクトリに6/8拍子のスコア2件がなく、既存の作曲試験で停止した。ステージング処理に2件を加え、Windowsで新しくビルドしたnpmパッケージとwheelを使って、作曲サンプルの試験7件が通過した。4言語のPortable DSPガイドにはノートゲインの例と、ハイパスのC・Python・WAV・MCPの実行例、測定表、OSTFPとの連携図を補った。4言語ともコードブロックの順序と内容が原文に一致し、WindowsでハイパスWAVの3試験が通過した。閲覧版全体の構造検証には別ページの234件が残る。正式リリースは保留。 [Ubuntuの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47544105724/job/145748722760) · [Portable DSPガイド](../sdk/portable-dsp/README.md#streaming-dc-block)
+
+## Ubuntuで24ビットWAVの取り込みを照合し、配布検証の停止箇所を修正する
+
+developの3ea4320cを対象にしたUbuntu 24.04のGitHub Actionsで、GNU C++ 13.3.0を使い、ソース配布物から独立WAVツールをビルドした。利用側のCTestは14件すべて通過し、拡張PCM24と32ビット格納PCM24のCLIケースを含む。MCPの標準入出力試験も通過。別ジョブで確認したWindowsのCLAPホストのビルドエラーと、Python・C++ APIリファレンスの古いサンプル行番号を修正した。ローカルMSVCのC++17コンパイル、CLAPホスト試験4件と128イベントの音量処理、Python 3.13.9でのAPIリファレンス再照合が通過。翻訳カタログの全体検証はローカルで不足項目を報告しており、次はCIを確認したうえでファイル別の不足件数から対象を選ぶ。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47543538585/job/145746952747)
+
+## 32ビット幅に格納された24ビットPCMを取り込む
+
+developのc9e6b453から、独立WAVツールで有効24ビット・格納32ビットの拡張WAVを解析し、指定区間を3バイトPCM24に変換できる。Windows CLIで通常のPCM24と同じ解析値、符号付き端点、モノラルの奇数バイト、複数ブロックのステレオ、空区間を照合。読み取ったサンプルの下位バイトが非ゼロなら拒否し、途中の失敗でも出力を残さない。MCPで `sourceContainerBits` と `sampleBits` の両方、および出力の全バイトを検証。次は独立WAVツールのクロスプラットフォーム検証へ同じ入出力ケースを通す。正式リリースは保留。 [対応条件と取り込みの手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+## WAVE_FORMAT_EXTENSIBLEのPCMを読み取る
+
+developのcab41422から、独立WAVツールが有効ビット数と格納幅が同じPCM16・PCM24の拡張ヘッダーに対応する。対象は中央モノラルと前方左右ステレオ。Windows CLIで各ビット深度とチャンネル数の組み合わせの解析、等倍書き出し、区間抽出を照合し、非PCM、別配置、格納幅と有効ビットの違い、不正な拡張長を拒否した。MCPのPCM24処理を拡張ヘッダーの入力で確認。出力は従来のPCMヘッダー。次は32ビット格納の有効24ビットPCMを取り込む場合のサンプル配置と書き出し方針を検討する。正式リリースは保留。 [対応条件](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

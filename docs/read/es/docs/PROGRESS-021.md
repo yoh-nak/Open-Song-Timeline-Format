@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2001–2023
+[Todos los registros](PROGRESS.md) · 2001–2024
+
+<a id="開発記録19012000を参照できるようにする"></a>
+## Recuperar el acceso a los registros 1901–2000
+
+Desde `21d5e8e3` en develop, los cuatro índices enlazan con los registros 1901–2000. La página japonesa conserva el texto original y la inglesa incluye la verificación registrada en aquel momento. Las páginas en español y chino simplificado resumen cada entrada y enlazan a su evidencia en el mismo commit. El siguiente paso es cotejar las páginas faltantes y los enlaces existentes. [Índice del historial](PROGRESS.md)
 
 <a id="最近の開発記録を4言語で復元する"></a>
 ## Recuperar el historial reciente

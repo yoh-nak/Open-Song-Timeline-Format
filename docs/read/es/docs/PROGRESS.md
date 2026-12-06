@@ -7,7 +7,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2001–2023](PROGRESS-021.md) | — | Recuperar el historial reciente |
+| [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
+| [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |
 | [1301–1331](PROGRESS-014.md) | — | Explicar OSTF Tools en cinco diagramas |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Comparar una toma con el audio de referencia del proyecto |
 | [1101–1200](PROGRESS-012.md) | — | MIDI toma informado antes de la transición. |
