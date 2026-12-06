@@ -367,7 +367,7 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 この作曲例は既定のトラックIDに `lead`、`bass`、`drums` を使います。`lead-1` などのテンプレートのクリップが指定小節全体を覆う場合は、そのクリップを選びます。それ以外は、対象トラック上で小節全体を覆う、有効で空のクリップが1つのときに、そのIDを使います。候補が2つ以上ある場合は生成前に対象を絞ってください。選んだクリップが小節の120 tick前から始まる場合、最初の生成ノートはクリップ内のTick 120に保存されます。
 
-別のトラックに生成する場合は、`--lead-track`、`--bass-track`、`--drum-track` に異なる3つのCoreトラックIDを指定します。キットは選んだドラムトラックの `drumKitId` から取得します。そのキットのSound Slot IDを `--kick-slot`、`--snare-slot`、`--hat-slot` で指定できます。存在しないスロットや重複したトラックIDを指定すると、スコアを出力する前に停止します。上の試聴コマンドは既定のトラックIDとスロットIDを使います。
+別のトラックに生成する場合は、`--lead-track`、`--bass-track`、`--drum-track` に異なる3つのCoreトラックIDを指定します。キットは選んだドラムトラックの `drumKitId` から取得します。そのキットのSound Slot IDを `--kick-slot`、`--snare-slot`、`--hat-slot` で指定できます。存在しないスロットや重複したトラックIDを指定すると、スコアを出力する前に停止します。独自IDの編成を試聴するには、同じ6つのIDオプションを `preview-generated-phrase.py` または `render-phrase-excerpt-mcp.py` に渡します。ドラムを鳴らすには `--drum-cues` または `--part drums` を指定します。結果には実際のトラックIDが入り、Portable DSPへは変換済みのノートプログラムだけを渡します。
 
 <a name="audition-four-composed-bars"></a>
 

@@ -14,16 +14,20 @@ SAMPLE_RATE = 48000
 ATTACK_FRAMES = 240
 RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
-DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
+DRUM_CUES = ((55, .12), (180, .08), (1600, .04))
 PITCHED_PARTS = {"lead": .25, "bass": .2}
 PART_IDS = (*PITCHED_PARTS, "drums")
 
 
-def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None):
+def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None,
+                 lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh"):
     if parts is None:
         parts = PART_IDS if drum_cues else tuple(PITCHED_PARTS)
     elif drum_cues or not parts or any(part not in PART_IDS for part in parts):
         raise ValueError("Select one or more of lead, bass and drums, or use drum cues with the default parts.")
+    track_ids = {"lead": lead_track, "bass": bass_track, "drums": drum_track}
+    if len({track_ids[part] for part in parts}) != len(set(parts)):
+        raise ValueError("Select distinct Track IDs for the auditioned parts.")
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     if display_bar is not None:
@@ -71,9 +75,10 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
             gain *= note.velocity / 127
         notes_to_render.append((start, end, frequency, gain))
 
-    for track_id, gain in PITCHED_PARTS.items():
-        if track_id not in parts:
+    for part, gain in PITCHED_PARTS.items():
+        if part not in parts:
             continue
+        track_id = track_ids[part]
         notes = sorted(
             read_core_note_window(core, start_tick, end_tick, INPUT_LIMIT, 2000, track_id=track_id),
             key=lambda note: note.start_tick,
@@ -89,14 +94,18 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
             previous_end = note.end_tick
 
     if "drums" in parts:
-        notes = read_core_note_window(core, start_tick, end_tick, INPUT_LIMIT, 2000, track_id="drums")
+        slots = (kick_slot, snare_slot, hat_slot)
+        if len(set(slots)) != 3:
+            raise ValueError("Select three distinct drum cue Sound Slot IDs.")
+        cue_by_slot = dict(zip(slots, DRUM_CUES, strict=True))
+        notes = read_core_note_window(core, start_tick, end_tick, INPUT_LIMIT, 2000, track_id=drum_track)
         if not notes:
-            raise ValueError("Expected notes on the drums track for this audition.")
-        counts["drums"] = len(notes)
+            raise ValueError(f"Expected notes on the {drum_track} track for this audition.")
+        counts[drum_track] = len(notes)
         for note in notes:
-            cue = DRUM_CUES.get(note.sound_slot_id)
+            cue = cue_by_slot.get(note.sound_slot_id)
             if cue is None or note.probability != 1:
-                raise ValueError("Expected deterministic in-range drum notes using bd, sd or hh.")
+                raise ValueError(f"Expected deterministic in-range drum notes using {kick_slot}, {snare_slot} or {hat_slot}.")
             add_note(note, *cue)
 
     attack, release = ATTACK_FRAMES, RELEASE_FRAMES
@@ -129,6 +138,12 @@ def main():
     selection.add_argument("--drum-cues", action="store_true", help="Add pitched drum cues to lead and bass.")
     selection.add_argument("--part", action="append", choices=PART_IDS, help="Audition only this part. Repeat to include others.")
     parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
+    parser.add_argument("--lead-track", default="lead", help="Core Track ID for the lead audition part.")
+    parser.add_argument("--bass-track", default="bass", help="Core Track ID for the bass audition part.")
+    parser.add_argument("--drum-track", default="drums", help="Core Track ID for the drum audition part.")
+    parser.add_argument("--kick-slot", default="bd", help="Sound Slot ID that uses the kick cue.")
+    parser.add_argument("--snare-slot", default="sd", help="Sound Slot ID that uses the snare cue.")
+    parser.add_argument("--hat-slot", default="hh", help="Sound Slot ID that uses the hi-hat cue.")
     options = parser.parse_args()
     try:
         with options.score.open("rb") as file:
@@ -137,7 +152,10 @@ def main():
             raise ValueError("The Core exceeds the audition input limit.")
         program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
                                                   bar_count=options.bars, drum_cues=options.drum_cues,
-                                                  note_velocity=options.note_velocity, parts=options.part)
+                                                  note_velocity=options.note_velocity, parts=options.part,
+                                                  lead_track=options.lead_track, bass_track=options.bass_track,
+                                                  drum_track=options.drum_track, kick_slot=options.kick_slot,
+                                                  snare_slot=options.snare_slot, hat_slot=options.hat_slot)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")

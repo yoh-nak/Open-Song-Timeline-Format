@@ -357,7 +357,7 @@ Audition bars 2–5 with the same standalone renderer below. At 48 kHz and 112 B
 
 By default the example uses Tracks with IDs `lead`, `bass` and `drums`. A template Clip such as `lead-1` is used when it spans the requested bar. Otherwise the example selects the single enabled empty Clip on that track that covers the full bar, regardless of its ID. Two eligible Clips require disambiguation before composing. If a selected Clip begins 120 ticks before the bar, its first generated note is stored at Clip-local Tick 120.
 
-To compose into other Tracks, pass `--lead-track`, `--bass-track` and `--drum-track` with three distinct Core IDs. The selected drum Track supplies the kit through `drumKitId`. Use `--kick-slot`, `--snare-slot` and `--hat-slot` for the three Sound Slot IDs in that kit. An unknown slot or a repeated Track ID stops composition before any score is output. The audition command above uses the default Track and slot IDs.
+To compose into other Tracks, pass `--lead-track`, `--bass-track` and `--drum-track` with three distinct Core IDs. The selected drum Track supplies the kit through `drumKitId`. Use `--kick-slot`, `--snare-slot` and `--hat-slot` for the three Sound Slot IDs in that kit. An unknown slot or a repeated Track ID stops composition before any score is output. Pass the same six ID options to `preview-generated-phrase.py` or `render-phrase-excerpt-mcp.py` to audition a custom mapping. Select drums with `--drum-cues` or `--part drums` to hear the assigned cues. The app reports the actual Track IDs and sends only the resulting note program to Portable DSP.
 
 <a name="audition-four-composed-bars"></a>
 

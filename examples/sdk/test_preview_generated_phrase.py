@@ -84,6 +84,46 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"Track or Clip does not resolve", missing.stderr)
             self.assertFalse(missing_program.exists())
 
+    def test_custom_track_and_slot_ids_keep_the_audition_program(self):
+        original = subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12)
+        core = json.loads(original)
+        track_ids = {"lead": "voice", "bass": "upright", "drums": "percussion"}
+        slot_ids = {"bd": "room-kick", "sd": "room-snare", "hh": "room-hat"}
+        core["song"]["primaryMelodyTrackId"] = "voice"
+        for track in core["tracks"]:
+            track["id"] = track_ids[track["id"]]
+            for clip in track["clips"]:
+                for note in clip["notes"]:
+                    if "soundSlotId" in note:
+                        note["soundSlotId"] = slot_ids[note["soundSlotId"]]
+        for slot in core["soundSlots"]:
+            slot["id"] = slot_ids[slot["id"]]
+        for kit in core["drumKits"]:
+            kit["soundSlotIds"] = [slot_ids[slot] for slot in kit["soundSlotIds"]]
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline, mapped = root / "baseline.ostf", root / "mapped.ostf"
+            baseline.write_bytes(original)
+            mapped.write_text(json.dumps(core), encoding="utf-8")
+            voice_program, mapped_program = root / "baseline.json", root / "mapped.json"
+            preview = [sys.executable, self.preview]
+            flags = ["--drum-cues", "--lead-track", "voice", "--bass-track", "upright", "--drum-track", "percussion",
+                     "--kick-slot", "room-kick", "--snare-slot", "room-snare", "--hat-slot", "room-hat"]
+            before = json.loads(subprocess.check_output([*preview, baseline, voice_program, "--drum-cues"], timeout=12))
+            after = json.loads(subprocess.check_output([*preview, mapped, mapped_program, *flags], timeout=12))
+            self.assertEqual(after, {**before, "tracks": {track_ids[key]: value for key, value in before["tracks"].items()}})
+            self.assertEqual(mapped_program.read_bytes(), voice_program.read_bytes())
+            invalid = root / "invalid.json"
+            for override, error in (
+                (["--hat-slot", "missing"], b"using room-kick, room-snare or missing"),
+                (["--bass-track", "voice"], b"distinct Track IDs"),
+            ):
+                result = subprocess.run([*preview, mapped, invalid, *flags, *override], capture_output=True, timeout=12)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(error, result.stderr)
+                self.assertFalse(invalid.exists())
+
     def test_short_note_fits_the_shared_envelope_inside_its_frames(self):
         core = json.loads(subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12))
         lead = next(track for track in core["tracks"] if track["id"] == "lead")

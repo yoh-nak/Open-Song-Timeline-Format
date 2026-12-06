@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独自のトラックとドラムスロットをCLIとMCPで試聴する
+
+developの `58885a18` から、試聴CLIとローカルMCPのホスト例に作曲例と共通のID指定を追加した。Windowsで、独自IDを指定してもノートプログラムのバイト列は既定IDの結果と一致し、結果報告には実際のトラックIDが入った。未割り当てスロットと重複トラックは出力を作らず拒否した。Portable DSPの直接レンダーとMCP経由で、元の試聴と同じ90,000フレームのステレオWAVになった。4言語の手順とAPI索引を照合した。次はGitHub Actionsの試聴試験と開発履歴015の残りを確認する。正式リリースは保留。 [独自IDでの生成と試聴](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
+
 ## 作曲先のトラックとドラムスロットを選ぶ
 
 developの `9bfbad0e` から、オフライン作曲例でリード・ベース・ドラムのトラックIDと3種類のドラムスロットIDを指定できるようにした。キットのIDはドラムトラックの `drumKitId` を使う。Windowsの配布SDK試験10件が通過し、独自IDのトラック、キット、スロットでJavaScriptとPythonの出力が一致した。イントロとキットの定義を保持し、未登録のスロットや重複トラック指定ではスコアを出力しなかった。4言語の手順とAPIの実例リンクを更新した。次は配布試験を確認する。試聴例のトラック・スロット指定と正式リリースは保留。 [トラックとスロットの指定](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)

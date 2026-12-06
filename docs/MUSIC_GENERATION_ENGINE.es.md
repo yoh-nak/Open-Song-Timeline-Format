@@ -334,7 +334,7 @@ Escucha los compases 2–5 con el mismo renderizador independiente que se muestr
 
 Por defecto el ejemplo usa las pistas con ID `lead`, `bass` y `drums`. Si un Clip de plantilla como `lead-1` cubre el compás solicitado, se usa ese Clip. En los demás casos, se selecciona el único Clip habilitado y vacío de esa pista que cubra el compás completo, con su propio ID. Si hay dos Clips elegibles, hay que elegir el destino antes de componer. Si el Clip elegido comienza 120 ticks antes del compás, la primera nota se guarda en el Tick 120 local al Clip.
 
-Para componer en otras pistas, indica tres ID distintos de Core con `--lead-track`, `--bass-track` y `--drum-track`. La pista de batería seleccionada indica el kit en `drumKitId`. Usa `--kick-slot`, `--snare-slot` y `--hat-slot` para los tres ID de Sound Slot de ese kit. Un slot desconocido o un ID de pista repetido detiene la composición antes de emitir una partitura. El comando de escucha anterior usa las pistas y los slots predeterminados.
+Para componer en otras pistas, indica tres ID distintos de Core con `--lead-track`, `--bass-track` y `--drum-track`. La pista de batería seleccionada indica el kit en `drumKitId`. Usa `--kick-slot`, `--snare-slot` y `--hat-slot` para los tres ID de Sound Slot de ese kit. Un slot desconocido o un ID de pista repetido detiene la composición antes de emitir una partitura. Pasa las mismas seis opciones de ID a `preview-generated-phrase.py` o a `render-phrase-excerpt-mcp.py` para escuchar una asignación personalizada. Selecciona la batería con `--drum-cues` o `--part drums` para oír las señales asignadas. El resultado indica los ID reales de pista y Portable DSP solo recibe el programa de notas.
 
 <a name="audition-four-composed-bars"></a>
 

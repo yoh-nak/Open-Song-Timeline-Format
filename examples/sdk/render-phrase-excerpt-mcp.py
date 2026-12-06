@@ -17,9 +17,10 @@ from mcp.client.stdio import stdio_client
 HERE = Path(__file__).resolve().parent
 ADAPTER = HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_delay_wav_mcp.py"
 POOL_TOOL = "portable_dsp_wav_sine_voice_pool"
+ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare-slot", "hat-slot")
 
 
-def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, note_velocity, parts):
+def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, note_velocity, parts, routing):
     command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path), "--bars", str(bars)]
     if display_bar is not None:
         command.extend(("--display-bar", str(display_bar)))
@@ -31,6 +32,9 @@ def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, not
         command.extend(("--part", part))
     if note_velocity:
         command.append("--note-velocity")
+    for option, value in routing.items():
+        if value is not None:
+            command.extend((f"--{option}", value))
     result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=30)
     if result.returncode:
         raise ValueError(result.stderr.strip() or "The Core excerpt could not be prepared.")
@@ -71,6 +75,8 @@ def main():
     selection.add_argument("--part", action="append", choices=("lead", "bass", "drums"),
                            help="Audition only this part. Repeat to include others.")
     parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
+    for option in ROUTING_OPTIONS:
+        parser.add_argument(f"--{option}", help=f"Override the audition {option} ID.")
     parser.add_argument("--block-frames", type=int, default=4096)
     parser.add_argument("--voice-pool", type=int, nargs=2, metavar=("VOICES", "BYTES"), default=(4, 65536))
     options = parser.parse_args()
@@ -80,7 +86,8 @@ def main():
         with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as directory:
             program, excerpt = prepare(options.score, Path(directory) / "excerpt.json", start_bar=options.start_bar,
                                        display_bar=options.display_bar, bars=options.bars, drum_cues=options.drum_cues,
-                                       note_velocity=options.note_velocity, parts=options.part)
+                                       note_velocity=options.note_velocity, parts=options.part,
+                                       routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
         voices, storage = options.voice_pool
         result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
                                     max_voices=voices, max_storage_bytes=storage))

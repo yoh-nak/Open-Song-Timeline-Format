@@ -105,10 +105,36 @@ def check(library, directory):
     assert short_bytes == short_direct.read_bytes() and short_bytes != bass_bytes
     with wave.open(str(short), "rb") as audio:
         assert any(audio.readframes(200)) and not any(audio.readframes(257))
+
+    mapped = json.loads(original)
+    track_ids = {"lead": "voice", "bass": "upright", "drums": "percussion"}
+    slot_ids = {"bd": "room-kick", "sd": "room-snare", "hh": "room-hat"}
+    mapped["song"]["primaryMelodyTrackId"] = "voice"
+    for track in mapped["tracks"]:
+        track["id"] = track_ids[track["id"]]
+        for clip in track["clips"]:
+            for note in clip["notes"]:
+                if "soundSlotId" in note:
+                    note["soundSlotId"] = slot_ids[note["soundSlotId"]]
+    for slot in mapped["soundSlots"]:
+        slot["id"] = slot_ids[slot["id"]]
+    for kit in mapped["drumKits"]:
+        kit["soundSlotIds"] = [slot_ids[slot] for slot in kit["soundSlotIds"]]
+    score = directory / "mapped.ostf"
+    score.write_text(json.dumps(mapped), encoding="utf-8")
+    routed_flags = ("--drum-cues", "--lead-track", "voice", "--bass-track", "upright", "--drum-track", "percussion",
+                    "--kick-slot", "room-kick", "--snare-slot", "room-snare", "--hat-slot", "room-hat")
+    mapped_audio = directory / "mapped.wav"
+    mapped_direct = directory / "mapped-direct.wav"
+    routed = json.loads(subprocess.check_output(mcp_command(mapped_audio, *routed_flags), timeout=40))
+    assert routed["excerpt"] == {**observed["excerpt"], "tracks": {"voice": 2, "upright": 2, "percussion": 8}}
+    assert routed["audioResult"] == render_direct(directory / "mapped.json", mapped_direct, *routed_flags) == receipt
+    assert mapped_audio.read_bytes() == mapped_direct.read_bytes() == written
     print(f"Phrase excerpt: local MCP and CLI matched all 90000 PCM16 stereo frames; SHA-256 {sha256(written).hexdigest()}.")
     print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
     print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
     print(f"Short bass note: both paths matched within the original frames; SHA-256 {sha256(short_bytes).hexdigest()}.")
+    print("Custom Track and Sound Slot IDs: both paths reproduced the original WAV.")
 
 
 if __name__ == "__main__":
