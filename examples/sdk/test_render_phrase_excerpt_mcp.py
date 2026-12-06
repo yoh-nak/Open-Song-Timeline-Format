@@ -39,7 +39,7 @@ def check_legacy_output_discovery():
             raise AssertionError("PCM24 selection should have been rejected")
 
 
-def check(library, directory):
+def check(library, directory, inspector=None):
     score = directory / "composed.ostf"
     program = directory / "second-bar.json"
     output = directory / "second-bar.wav"
@@ -58,7 +58,8 @@ def check(library, directory):
     score.write_bytes(original)
 
     def mcp_command(destination, *flags, source=None):
-        return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, source or score, destination,
+        destination_argument = [destination] if destination is not None else []
+        return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, source or score, *destination_argument,
                 "--display-bar", "13", "--bars", "1", "--block-frames", "257", *flags]
 
     def render_direct(program_path, destination, *flags, sample_bits=16):
@@ -140,6 +141,25 @@ def check(library, directory):
     tag, channels, rate, _, _, bits = struct.unpack_from("<HHIIHH", bass24_bytes, 20)
     assert (tag, channels, rate, bits) == (profile["waveFormatTag"], profile["channels"], profile["sampleRateHz"], 24)
     assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
+    if inspector is not None:
+        before = set(directory.iterdir())
+        measurement_command = mcp_command(None, *bass_flags, "--sample-bits", "24", "--measure-with", inspector)
+        measured = json.loads(subprocess.check_output(measurement_command, timeout=40))
+        native = json.loads(subprocess.check_output([inspector, "--inspect", bass24], timeout=30))
+        assert measured == {
+            "excerpt": bass24_result["excerpt"], "audioResult": bass24_receipt, "inspection": native,
+            "durationSeconds": 1.875,
+        }
+        assert all(0 < channel["rmsLinear"] <= channel["peakLinear"] for channel in native["levels"])
+        measured16 = json.loads(subprocess.check_output(
+            mcp_command(output, "--drum-cues", "--measure-with", inspector), timeout=40,
+        ))
+        assert measured16["audioResult"] == receipt and measured16["durationSeconds"] == 1.875
+        assert measured16["inspection"] == json.loads(subprocess.check_output([inspector, "--inspect", output], timeout=30))
+        assert "artifact" not in measured16
+        assert set(directory.iterdir()) == before
+        assert output.read_bytes() == written and bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
+        print("Temporary audition measurement matched saved PCM16 and PCM24 WAVs without changing the caller's files.")
     with wave.open(str(bass24), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 90000)
         pcm = audio.readframes(120)
@@ -242,8 +262,9 @@ def check(library, directory):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not __debug__:
-        raise SystemExit("usage: python test_render_phrase_excerpt_mcp.py SHARED_LIBRARY")
+    if len(sys.argv) not in (2, 3) or not __debug__:
+        raise SystemExit("usage: python test_render_phrase_excerpt_mcp.py SHARED_LIBRARY [WAV_TOOL]")
     check_legacy_output_discovery()
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
-        check(Path(sys.argv[1]).resolve(strict=True), Path(temporary))
+        inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
+        check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)

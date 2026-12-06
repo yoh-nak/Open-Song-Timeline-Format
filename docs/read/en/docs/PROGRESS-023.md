@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2286
+[All entries](PROGRESS.md) · 2201–2287
+
+<a id="フレーズ試聴を保存せずに長さと音量を測る"></a>
+## Measure a Phrase audition without saving its WAV
+
+The Phrase audition can now report duration and per-channel peak and RMS through the standalone Portable DSP inspector. Windows matched temporary PCM16 and PCM24 measurements to independently inspected saved WAVs and preserved the Score and saved audio.
 
 <a id="フレーズ試聴のwav形式をレンダー前に確認する"></a>
 ## Check the WAV output before rendering a Phrase excerpt

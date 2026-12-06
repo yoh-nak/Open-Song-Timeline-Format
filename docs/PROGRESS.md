@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ試聴を保存せずに長さと音量を測る
+
+フレーズ試聴で、独立Portable DSP解析ツールを使って長さと各チャンネルのピーク・RMSを測定できるようにした。Windowsでは一時試聴と別に保存したPCM16・PCM24のWAVを照合し、測定結果が一致し、スコアと保存済みWAVが保持されることを確認した。
+
 ## フレーズ試聴のWAV形式をレンダー前に確認する
 
 フレーズ試聴に、MCPのボイスプールから出力WAVの形式を照会する機能を追加した。Windowsで、事前に得たPCM16とPCM24の情報が実際の試聴結果に一致し、照会で元のスコアと既存WAVに変更がないことを確認した。

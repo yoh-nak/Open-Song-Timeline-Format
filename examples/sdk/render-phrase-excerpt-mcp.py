@@ -90,11 +90,30 @@ async def render(library, destination, program, *, block_frames, max_voices, max
     return result
 
 
+def inspect_render(inspector, wav_path, audio_result):
+    completed = subprocess.run([inspector, "--json-errors", "--inspect", wav_path],
+                               capture_output=True, timeout=30)
+    if completed.returncode:
+        raise RuntimeError("Portable DSP could not inspect the audition WAV.")
+    inspection = json.loads(completed.stdout)
+    if not isinstance(inspection, dict) or (inspection.get("operation"), inspection.get("resultVersion")) != ("inspect", 1):
+        raise RuntimeError("Portable DSP returned an incompatible WAV inspection.")
+    for key, expected in (
+        ("sampleRateHz", audio_result["sampleRateHz"]), ("channels", audio_result["channels"]),
+        ("frames", audio_result["outputFrames"]), ("sampleBits", audio_result.get("sampleBits", 16)),
+    ):
+        observed = inspection.get(key, 16) if key == "sampleBits" else inspection.get(key)
+        if expected != observed:
+            raise RuntimeError(f"Portable DSP WAV inspection did not match the rendered {key}.")
+    return {"audioResult": audio_result, "inspection": inspection,
+            "durationSeconds": inspection["frames"] / inspection["sampleRateHz"]}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Installed Portable DSP C shared library")
     parser.add_argument("score", type=Path, help="Reviewed Core or OSTFP containing the reviewed Core Score")
-    parser.add_argument("destination", type=Path, help="New WAV in an existing audio directory")
+    parser.add_argument("destination", type=Path, nargs="?", help="New WAV in an existing audio directory")
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
     start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
@@ -110,21 +129,33 @@ def main():
     parser.add_argument("--voice-pool", type=int, nargs=2, metavar=("VOICES", "BYTES"), default=(4, 65536))
     parser.add_argument("--sample-bits", type=int, choices=PCM_ENCODINGS, default=16,
                         help="Output PCM bit depth (default: 16).")
-    parser.add_argument("--describe-output", action="store_true",
-                        help="Report the prepared excerpt and WAV format without rendering.")
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument("--describe-output", action="store_true",
+                             help="Report the prepared excerpt and WAV format without rendering.")
+    output_mode.add_argument("--measure-with", type=Path, metavar="WAV_TOOL",
+                             help="Measure a temporary audition with portable_dsp_wav_gain without saving a WAV.")
     options = parser.parse_args()
+    if options.destination is None and options.measure_with is None:
+        parser.error("supply a destination unless using --measure-with")
     try:
         library = options.library.resolve(strict=True)
-        destination = options.destination.parent.resolve(strict=True) / options.destination.name
-        with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as directory:
-            program, excerpt = prepare(options.score, Path(directory) / "excerpt.json", start_bar=options.start_bar,
+        inspector = options.measure_with.resolve(strict=True) if options.measure_with is not None else None
+        with TemporaryDirectory(prefix="ostf-phrase-excerpt-") as folder:
+            directory = Path(folder)
+            if inspector is None:
+                destination = options.destination.parent.resolve(strict=True) / options.destination.name
+            else:
+                destination = directory / "audition.wav"
+            program, excerpt = prepare(options.score, directory / "excerpt.json", start_bar=options.start_bar,
                                        display_bar=options.display_bar, bars=options.bars, drum_cues=options.drum_cues,
                                        note_velocity=options.note_velocity, parts=options.part,
                                        routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
-        voices, storage = options.voice_pool
-        result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
-                                    max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits,
-                                    describe_output=options.describe_output))
+            voices, storage = options.voice_pool
+            result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
+                                        max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits,
+                                        describe_output=options.describe_output))
+            if inspector is not None:
+                result = inspect_render(inspector, destination, result["audioResult"])
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     start_bar = 1 if options.start_bar is None else options.start_bar

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2286
+[Todos los registros](PROGRESS.md) · 2201–2287
+
+<a id="フレーズ試聴を保存せずに長さと音量を測る"></a>
+## Medir una escucha de frase sin guardar su WAV
+
+La escucha de frases ya puede medir duración, pico y RMS por canal con el inspector Portable DSP independiente. En Windows, las mediciones temporales PCM16 y PCM24 coincidieron con las de los WAV guardados y se conservaron la partitura y el audio existente.
 
 <a id="フレーズ試聴のwav形式をレンダー前に確認する"></a>
 ## Consultar la salida WAV antes de renderizar una frase

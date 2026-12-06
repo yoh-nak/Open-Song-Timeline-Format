@@ -425,6 +425,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 同じMCP試聴コマンドに `--describe-output` を追加すると、レンダー前に選択区間と出力予定のWAV形式を確認できます。JSONの `excerpt` と `outputAudio` に、区間とエンコード、ビット幅、形式タグ、サンプルレート、チャンネル数が入ります。照会ではWAVの作成や上書きが発生しません。旧アダプターでは `sampleBits` のスキーマから形式を判定し、ビット幅指定がない場合はPCM16を使います。
 
+試聴WAVを保存せずにパートを測定するには、出力先を省略し、`--measure-with WAV_TOOL` を指定します。`WAV_TOOL` にはビルド済みの `portable_dsp_wav_gain` を指定します。選択区間を一時WAVにレンダーし、`durationSeconds` に長さ、`inspection.levels` に各チャンネルのピークとRMS振幅を返します。`--part`、`--note-velocity`、`--sample-bits` は保存する試聴と同じように指定できます。
+
 編曲メモなどの表示小節番号を使うときは、`--start-bar` の代わりに `--display-bar` を指定します。スコアが `timeline.barOrigin: 12` なら、`--display-bar 13 --bars 1` と `--start-bar 2 --bars 1` は同じ区間を再生します。通常の試聴とMCP経由の試聴で使えます。表示番号で指定するには、Coreに小節番号の起点が明記されている必要があります。
 
 どちらの試聴コマンドでも `--note-velocity` を付けると、メロディー、ベース、有効にしたドラムの目印音のゲインに、ノートに保存した `velocity / 127` を掛けます。たとえば `64` なら通常のゲインの約半分です。値が省略されたノートには通常のゲインを使います。音程と発音位置は上の図と共通です。

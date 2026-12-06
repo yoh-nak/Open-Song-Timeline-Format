@@ -545,6 +545,8 @@ El cliente MCP de extractos acepta `--sample-bits 24` si el conjunto de voces an
 
 La escucha de frases por MCP puede describir el fragmento y el WAV de salida sin renderizar. El cliente también admite adaptadores antiguos que solo publican el esquema sampleBits.
 
+El ejemplo de escucha de frases por MCP puede medir una escucha temporal con el inspector WAV y devolver duración, pico y RMS sin guardar el archivo.
+
 El ejemplo abre un OSTFP 2.0 dentro de límites definidos para preescuchar la partitura Core declarada por el Manifest. Windows verificó una ruta de partitura no predeterminada, rechazó bytes de partitura alterados y obtuvo por MCP un WAV PCM24 idéntico al del Core independiente. [Preescucha de la partitura en OSTFP](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 Ambos ejemplos Phrase sin conexión guardan el OSTFP verificado con enrutamiento si se indica una ruta de salida nueva. Windows cotejó los bytes del archivo de JavaScript y Python, confirmó la conservación de rutas de producción y de un adjunto y verificó la coincidencia de la preescucha PCM24 del proyecto y de la partitura extraída. [Ejemplo de frase con enrutamiento](../../../MUSIC_GENERATION_ENGINE.es.md)

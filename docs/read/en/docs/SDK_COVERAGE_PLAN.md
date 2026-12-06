@@ -545,6 +545,8 @@ The MCP excerpt client accepts `--sample-bits 24` when its voice pool advertises
 
 The MCP Phrase audition can describe the selected excerpt and output WAV profile without rendering. The client supports older adapters that only advertise the sampleBits schema.
 
+The MCP Phrase example can measure a temporary audition with the standalone WAV inspector and return duration, peak and RMS without saving an audition file.
+
 The example can open a bounded OSTFP 2.0 to audition its declared Core Score. Windows verified a nondefault Manifest Score path, refused altered Score bytes, and matched the standalone Core's PCM24 WAV exactly through MCP. [OSTFP Score audition](../../../MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 Both offline Phrase examples can save the verified routed OSTFP when given a new output path. Windows matched the JavaScript and Python archive bytes, retained production routes and an attachment, and matched the generated project's PCM24 audition to the extracted Score. [Routed Phrase example](../../../MUSIC_GENERATION_ENGINE.md)
