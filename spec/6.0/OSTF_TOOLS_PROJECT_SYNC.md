@@ -417,9 +417,27 @@ The Windows replay supplies a delayed revision-13 view first, then a reply carry
 
 In the JavaScript and Python client exercises, the title, harmony and sections clients also refuse a revision-14 reply from another subscription. The current snapshot stays unavailable while the read is pending. Only the reply for the current subscription at revision 14 completes the read.
 
+#### Retry when an authorized view cannot be generated
+
 The host holds a second, unapplied scale proposal from revision 12 across the edit and Undo. At revision 14 the saved OSTFP is byte-identical to revision 12 and the original subscription is still active. Both hosts reject the pending proposal by revision before applying it. A fresh VST3 request at revision 14 yields the same payload bytes. The host can save the newly requested edit at revision 15 and Undo back to the exact external ZIP.
 
 During the first application of the new proposal, the reference projector omits the sections view. The host keeps revision 14, every existing view, both working and stored bytes, and the proposal remains uncommitted. When every scope can be projected, retrying the same proposal ID at revision 14 commits once. A subsequent replay is rejected.
+
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant V as Authorized view generator
+    participant T as Both attached Tools
+    H->>V: Prepare the edit against revision 14
+    V-->>H: Sections view is missing
+    Note over H,T: Keep revision 14, existing views and saved OSTFP
+    H->>V: Retry the same proposal ID against revision 14
+    V-->>H: All authorized views are ready
+    H->>T: Publish revision 15 once
+    H->>V: Prepare Undo of revision 15
+    V-->>H: All Undo views are ready
+    H->>T: Publish the restored views at revision 16
+```
 
 The two Windows VST3 instances retain their revision-14 views through the projection failure. They each read once after the successful retry at revision 15 and once after Undo at revision 16.
 

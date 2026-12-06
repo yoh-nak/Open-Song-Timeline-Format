@@ -618,7 +618,7 @@ The native replay captures no view on the failed projection or on either Save. B
 
 Before publishing the prepared retry candidate, the JavaScript example checks an asynchronous in-flight edit and Python checks reentry into its synchronous handler. Read returns only the committed revision, while another edit, Save, grant replacement and Undo are refused until publication completes.
 
-Both hosts also fail view projection during Undo and Redo. The failed operation preserves history, views and storage, and each retry saves the exact earlier package.
+Both hosts also fail view projection during Undo and Redo. The failed operation preserves history, views and storage, and each retry saves the exact earlier package. [View publication and retry](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)
 
 The Windows replay verifies no capture on either failed restoration or on its Save. Each Tool captures one view on the successful Undo and Redo retries and the subsequent Undo.
 

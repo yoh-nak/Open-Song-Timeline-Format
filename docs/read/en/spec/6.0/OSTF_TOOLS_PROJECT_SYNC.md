@@ -406,29 +406,47 @@ The Windows replay supplies a delayed revision-13 view first, then a reply carry
 
 In the JavaScript and Python client exercises, the title, harmony and sections clients also refuse a revision-14 reply from another subscription. The current snapshot stays unavailable while the read is pending. Only the reply for the current subscription at revision 14 completes the read.
 
-An unapplied edit from revision 12 is still stale when Undo restores the exact same file at revision 14. A new request on the same grant can be applied and saved.
+#### Retry when an authorized view cannot be generated
 
-If preparing the new edit omits the sections view, the host keeps the existing revision and views. The same proposal can be retried once every view is available.
+The host holds a second, unapplied scale proposal from revision 12 across the edit and Undo. At revision 14 the saved OSTFP is byte-identical to revision 12 and the original subscription is still active. Both hosts reject the pending proposal by revision before applying it. A fresh VST3 request at revision 14 yields the same payload bytes. The host can save the newly requested edit at revision 15 and Undo back to the exact external ZIP.
 
-In the Windows replay, only the successful retry and the next Undo trigger reads. Each Tool reads its view once per committed revision.
+During the first application of the new proposal, the reference projector omits the sections view. The host keeps revision 14, every existing view, both working and stored bytes, and the proposal remains uncommitted. When every scope can be projected, retrying the same proposal ID at revision 14 commits once. A subsequent replay is rejected.
 
-While an edit is in progress, the host still serves the committed views. Another edit, Save, grant replacement and Undo must wait for the running edit to finish.
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant V as Authorized view generator
+    participant T as Both attached Tools
+    H->>V: Prepare the edit against revision 14
+    V-->>H: Sections view is missing
+    Note over H,T: Keep revision 14, existing views and saved OSTFP
+    H->>V: Retry the same proposal ID against revision 14
+    V-->>H: All authorized views are ready
+    H->>T: Publish revision 15 once
+    H->>V: Prepare Undo of revision 15
+    V-->>H: All Undo views are ready
+    H->>T: Publish the restored views at revision 16
+```
 
-If an Undo or Redo attempt cannot produce every view, the host retains its history entry and saved package. Once all views are available, retrying restores the earlier package.
+The two Windows VST3 instances retain their revision-14 views through the projection failure. They each read once after the successful retry at revision 15 and once after Undo at revision 16.
 
-Windows VST3 Tools read one view per successful Undo or Redo. Failed attempts and Saves trigger no reads.
+The reference examples inspect the candidate just before the edit handler returns. A JavaScript asynchronous handler and a Python synchronous reentry check confirm that reads still return the committed revision 14. A second edit, Save, grant replacement and Undo cannot run while the first edit is in progress. Once the first handler returns and all views are available, the host publishes revision 15 and may save it.
 
-A failed velocity edit after Undo leaves the scale available to Redo. Committing the new velocity edit clears the previous Redo history.
+Undo and Redo must publish all authorized views before moving a history entry. The references omit the sections view during each action's first attempt. Both hosts preserve the working revision and saved OSTFP without a notice. The successful retries restore and save the previous ZIPs at revisions 16 and 17, and another Undo confirms that the inverse history entry remains available.
 
-The VST3 note view reads velocity 90 after the committed edit and 100 after its Undo. A rejected operation or Save causes no additional capture.
+In the replay, each active VST3 Tool keeps its last view through the failed Undo and failed Redo. It captures once for each successful restoration at revisions 16, 17 and 18. Saving each restored package causes no additional capture.
 
-An independent process opens the saved OSTFP, verifies the note and WAV, and issues new subscriptions. It ignores notices from the saving host's session.
+The hosts also verify a new edit after Undo. At revision 18, a VST3 velocity proposal fails because the host cannot project all views. The previous scale still Redoes at revision 19. Undo returns to the same checkpoint at revision 20. A new velocity proposal then lowers the selected note from 100 to 90 at revision 21. The old scale can no longer be redone, and Undo of the velocity edit restores the exact checkpoint at revision 22.
 
-JavaScript and Python each reopen the package saved by the other SDK. Both read the same title and note and verify the ZIP and WAV identities.
+The nine stages of this branch are replayed with one title Tool and one selected-note Tool. The selected note's view stays at velocity 100 until revision 21, shows 90 through the rejected scale Redo and Save, and returns to 100 at revision 22. The Tool captures once per committed revision, including scale Redo and Undo where the selected note's velocity happens to stay the same.
 
-The Windows VST3 replay drops queued revision-21 notices from the original attachment. The title and note Tools each read their new revision-1 view once.
+An independent reference host also opens the saved velocity edit directly from SQLite before the saving host undoes it. The reopened host starts its own title and note subscriptions at revision 1. It checks the saved note and resolved WAV, rejects the preceding project's subscription IDs, and keeps the SQLite revision unchanged.
 
-After a local title edit, each Tool reads revision 2 once using the new attachment. Note velocity and the saved OSTFP remain unchanged.
+The reciprocal cross-SDK run uses an independent Python reader for the JavaScript save and an independent JavaScript reader for the Python save. Both confirm the stored archive and resolved WAV identities and receive identical scoped title and note values.
+
+The Windows replay attaches the title and note Tools to these independently recorded views at revision 1. It delivers the former attachment's queued revision-21 notice before and after the first capture, and the router drops it each time. Both Tools capture their new view once, and the old sources receive no new reads.
+
+The reopened hosts also change the title in their working projects and report revision 2. The native Tools refresh on their new attachments once each. The title changes, the note stays at velocity 90 and the bound WAV remains identical. The hosts leave the saved SQLite checkpoint intact.
 
 In the conditional-save example, the reopened host saves its title. The original host's stale Save is rejected, and a separate reader verifies the new title, the same velocity and the same WAV.
 

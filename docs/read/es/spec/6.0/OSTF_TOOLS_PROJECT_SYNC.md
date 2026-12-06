@@ -422,29 +422,48 @@ La prueba en Windows entrega primero una vista retrasada de la revisión 13 y de
 
 En las pruebas de cliente JavaScript y Python, los clientes de título, armonía y secciones también rechazan una respuesta de revisión 14 de otra suscripción. La vista actual no está disponible mientras la lectura sigue pendiente. Solo la respuesta de revisión 14 para la suscripción vigente completa la lectura.
 
-Una propuesta pendiente de la revisión 12 sigue caducada aunque la revisión 14 restaure el mismo archivo. Una propuesta nueva de la misma suscripción puede aplicarse y guardarse.
+<a id="retry-when-an-authorized-view-cannot-be-generated"></a>
+#### Reintentar cuando falta una vista autorizada
 
-Si falta la vista de secciones al preparar la edición, el anfitrión conserva la revisión y las vistas existentes. La misma propuesta se puede reintentar cuando todas estén disponibles.
+El host conserva una segunda propuesta de escala de la revisión 12 sin aplicar durante la edición y Undo. En la revisión 14, el OSTFP guardado coincide byte a byte con la revisión 12 y la suscripción original sigue activa. Ambos hosts rechazan la propuesta pendiente antes de aplicarla por su revisión anterior. Una nueva solicitud VST3 en la revisión 14 devuelve los mismos bytes de propuesta. El host puede guardar la edición recién solicitada en la revisión 15 y recuperar exactamente el ZIP externo con Undo.
 
-En Windows, cada herramienta lee una vez tras el reintento exitoso y otra tras deshacer. El fallo y los guardados no provocan lecturas adicionales.
+Al aplicar por primera vez la propuesta nueva, el generador de vistas de referencia omite la vista de secciones. El host conserva la revisión 14, todas las vistas vigentes y los bytes de trabajo y guardados. La propuesta sigue sin confirmar. Cuando se pueden generar todas las vistas, reintentar el mismo ID de propuesta contra la revisión 14 confirma una sola edición. Un reenvío posterior se rechaza.
 
-Mientras se prepara una edición, el anfitrión sirve las vistas de la última revisión confirmada. Otra edición, guardar, sustituir permisos y deshacer esperan a que termine la primera.
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant V as Authorized view generator
+    participant T as Both attached Tools
+    H->>V: Prepare the edit against revision 14
+    V-->>H: Sections view is missing
+    Note over H,T: Keep revision 14, existing views and saved OSTFP
+    H->>V: Retry the same proposal ID against revision 14
+    V-->>H: All authorized views are ready
+    H->>T: Publish revision 15 once
+    H->>V: Prepare Undo of revision 15
+    V-->>H: All Undo views are ready
+    H->>T: Publish the restored views at revision 16
+```
 
-Si al deshacer o rehacer falta alguna vista, el anfitrión conserva el historial y el paquete guardado. Cuando todas las vistas están disponibles, el reintento restaura el paquete anterior.
+Las dos instancias VST3 de Windows conservan sus vistas de revisión 14 mientras falla la generación. Cada una lee una vez tras el reintento exitoso en la revisión 15 y una vez tras Undo en la revisión 16.
 
-Las herramientas VST3 en Windows leen una vez tras deshacer o rehacer con éxito. Los fallos y los guardados no provocan lecturas.
+Las referencias inspeccionan la edición candidata justo antes de que termine el controlador. Un controlador asíncrono en JavaScript y una comprobación de reentrada síncrona en Python confirman que las lecturas siguen devolviendo la revisión confirmada 14. Durante la primera edición quedan bloqueados otra edición, el guardado, el cambio de permiso y Undo. Cuando termina el controlador y están disponibles todas las vistas, el host publica la revisión 15 y puede guardarla.
 
-Una edición de velocidad fallida tras deshacer mantiene disponible la opción de rehacer la escala. Al confirmar la edición nueva, se elimina el historial anterior de rehacer.
+Undo y Redo deben publicar todas las vistas autorizadas antes de mover una entrada del historial. Las referencias omiten la vista de secciones en el primer intento de cada operación. Ambos hosts conservan la revisión de trabajo y el OSTFP guardado sin emitir avisos. Los reintentos exitosos restauran y guardan los ZIP correspondientes en las revisiones 16 y 17. Otro Undo confirma que la entrada inversa sigue disponible.
 
-La vista VST3 de la nota lee velocidad 90 al confirmarse la edición y 100 tras deshacer. Una operación rechazada o un guardado no provoca lecturas adicionales.
+En la prueba, cada Tool VST3 activo conserva su última vista tras un Undo o un Redo fallidos. Lee una vez por cada restauración exitosa en las revisiones 16, 17 y 18. Guardar los paquetes restaurados no produce lecturas adicionales.
 
-Un proceso independiente abre el OSTFP guardado, verifica la nota y el WAV, y emite nuevas suscripciones. Descarta los avisos de la sesión que guardó el archivo.
+Los hosts comprueban también una nueva edición después de Undo. En la revisión 18 falla una propuesta VST3 de velocidad porque no se pueden generar todas las vistas. La escala anterior todavía puede rehacerse en la revisión 19, y Undo vuelve al mismo punto de control en la 20. Otra propuesta reduce la velocidad de la nota seleccionada de 100 a 90 en la revisión 21. Ya no se puede rehacer la escala anterior. Undo de la velocidad restaura exactamente el punto de control en la revisión 22.
 
-JavaScript y Python abren el paquete guardado por el otro SDK. Ambos leen el mismo título y la misma nota, y cotejan las identidades del ZIP y del WAV.
+Las nueve etapas de esta rama se reproducen con un Tool de título y otro para la nota seleccionada. La vista de la nota mantiene la velocidad 100 hasta la revisión 21. Después muestra 90 durante el Redo de escala rechazado y el guardado, y vuelve a 100 en la revisión 22. El Tool lee una vez por revisión confirmada, incluidos Redo y Undo de la escala aunque la velocidad se mantenga.
 
-La prueba de Windows VST3 descarta los avisos de la revisión 21 de la conexión anterior. Cada herramienta lee su nueva vista de la revisión 1 una sola vez.
+Un host de referencia independiente abre directamente desde SQLite la edición de velocidad guardada antes de que el primer host la deshaga. El host que reabre inicia sus propias suscripciones de título y nota en la revisión 1. Comprueba la nota guardada y el WAV resuelto, rechaza los ID de suscripción del proyecto anterior y conserva la revisión de SQLite.
 
-Tras una edición local del título, cada herramienta lee la revisión 2 una vez en la nueva conexión. La velocidad de la nota y el OSTFP guardado se conservan.
+La prueba cruzada usa un lector Python independiente para el guardado de JavaScript y un lector JavaScript independiente para el de Python. Ambos comprueban las identidades del archivo guardado y del WAV resuelto y reciben los mismos valores autorizados de título y nota.
+
+La prueba en Windows conecta los Tools de título y nota a las vistas registradas independientemente en la revisión 1. Entrega el aviso pendiente de revisión 21 de la conexión anterior antes y después de la primera captura, y el enrutador descarta ambos. Cada Tool captura su vista nueva una vez y las fuentes antiguas no reciben nuevas lecturas.
+
+Los hosts reabiertos también cambian el título de trabajo y anuncian la revisión 2. Los Tools nativos se actualizan una vez a través de sus nuevas conexiones. Cambia el título, la velocidad se mantiene en 90 y el WAV vinculado sigue siendo idéntico. Los hosts dejan intacto el punto de control guardado en SQLite.
 
 En el ejemplo de guardado condicional, el anfitrión reabierto guarda su título. El guardado obsoleto se rechaza y otro lector verifica el nuevo título, la misma velocidad y el mismo WAV.
 

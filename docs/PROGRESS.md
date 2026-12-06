@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ビュー生成に失敗した編集・Undo・Redoの再試行を4言語で揃える
+
+developの `24623458` から、ビュー生成に失敗した場合の改訂、Undo・Redo履歴、保存済みOSTFPの扱いと、別プロセスで開く手順を4言語版に反映した。再試行と両Toolへの公開を示す図を追加し、既存の図とリンクを照合した。未収録翻訳は207件から171件に減った。Windowsの実VST3と両SDKで、編集・Undo・Redoが失敗したときの状態保持、再試行で一度だけ更新されるビュー、ベロシティ編集の確定時のRedo履歴の変更、別プロセスからのノートとWAVの読み直しを再検証した。前回のWindows、macOS、LinuxのCIは通過。次は別プロセスからの条件付き保存と受付結果の照合を揃える。独立DAWは未確認で、正式リリースは保留。 [再試行の図解](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606500756)
+
 ## Redo後の保存競合とToolの同期を4言語で説明する
 
 developの `d50958f3` から、Redo後に別プロセスの保存が先に確定した場合の作業改訂、購読、明示的な再読込、Undoの動作を4言語の資料に反映し、シーケンス図を追加した。既存の図とリンクを照合し、未収録翻訳は246件から207件に減った。Windowsの実VST3と両SDKで、保存競合、購読を維持した再読込、通知の遅延、権限の切り替えとUndo後の古い応答の拒否を再検証した。前回のWindows・macOS・Linux CIは通過。次は後半のビュー生成失敗とUndo・Redoの再試行手順を揃える。独立DAWは未確認で、正式リリースは保留。 [Redo後の保存競合](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605998665)
