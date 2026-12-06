@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2246](PROGRESS-023.md) | — | Revisar en cuatro idiomas las mediciones WAV por ventanas de Portable DSP |
+| [2201–2247](PROGRESS-023.md) | — | Revisar en cuatro idiomas la comparación, extracción y normalización de Portable DSP |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

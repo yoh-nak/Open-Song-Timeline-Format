@@ -1,4 +1,142 @@
 {
+  "区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)": {
+    "en": "An MCP example selects the window with the strongest Side peak and uses peak location inspection to extract it. Windows checks covered a short final window and the output PCM, and ran the examples for all four languages. [Extract the strongest Side peak](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "ja": "区間ピークを使ってSideが最も強い区間を選び、位置検査から切り出しまでつなぐMCP例もある。Windowsで短い最終区間と出力PCMを照合し、4言語の掲載例を実行した。 [最も強いSideピークの切り出し](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "es": "Un ejemplo MCP elige la ventana con el pico Side más fuerte y usa la posición medida para extraerla. En Windows se comprobaron una última ventana corta y el PCM de salida, y se ejecutaron los ejemplos de los cuatro idiomas. [Extraer el pico Side más fuerte](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "zh": "MCP 示例选择 Side 峰值最强的区间，检查峰值位置并截取音频。Windows 测试核对了较短的最后区间与输出 PCM，还运行了四种语言的示例。 [截取最强 Side 峰值](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)"
+  },
+  "同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)": {
+    "en": "The same inspection reports the first frame of each peak, measured from the start of the file. Windows checks verified the selected range and absolute position, ties, and `null` for silence. [Peak positions](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "ja": "同じ検査で、各ピークが最初に現れるファイル先頭基準のフレーム番号も取得できる。Windowsで選択範囲と絶対位置、同値の扱い、無音の `null` を検証した。 [ピークの位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "es": "La misma inspección devuelve el primer fotograma de cada pico, medido desde el inicio del archivo. En Windows se verificaron el rango seleccionado y la posición absoluta, los empates y `null` en caso de silencio. [Posiciones de los picos](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "zh": "同一检查还会返回各峰值首次出现的帧编号，以文件开头为基准。Windows 测试核对了选定范围、绝对位置、并列情况及静音时的 `null`。 [峰值位置](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)"
+  },
+  "MCPの例では、検査で得た位置の前後をファイル範囲内に収めて切り出す。Windowsで先頭・末尾にあるピークを用いた独立MCP試験と4言語の掲載例を実行した。 [ピークの前後を切り出す](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)": {
+    "en": "The MCP example extracts audio around the reported peak position while staying within the file boundaries. Windows ran an independent MCP test with peaks at the start and end of a file and ran the examples for all four languages. [Extract audio around a peak](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "ja": "MCPの例では、検査で得た位置の前後をファイル範囲内に収めて切り出す。Windowsで先頭・末尾にあるピークを用いた独立MCP試験と4言語の掲載例を実行した。 [ピークの前後を切り出す](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "es": "El ejemplo MCP extrae audio alrededor de la posición detectada sin rebasar los límites del archivo. En Windows se ejecutó una prueba MCP independiente con picos al inicio y al final, además de los ejemplos de los cuatro idiomas. [Extraer audio alrededor de un pico](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "zh": "MCP 示例截取测得的峰值位置前后的音频，并将范围限制在文件内。Windows 运行了峰值位于文件开头和结尾的独立 MCP 测试，以及四种语言的示例。 [截取峰值周围的音频](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)"
+  },
+  "MCPの連携例では、半刻みのMid RMSとモノラル書き出し後のRMSを比較できる。WindowsでPCMの丸めとRMSを照合し、4言語の例を実行した。 [書き出し前後の比較](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)": {
+    "en": "The linked MCP example compares Mid RMS, including half-step values, with the RMS of exported mono audio. Windows checks verified PCM rounding and RMS and ran the examples for all four languages. [Compare before and after export](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "ja": "MCPの連携例では、半刻みのMid RMSとモノラル書き出し後のRMSを比較できる。WindowsでPCMの丸めとRMSを照合し、4言語の例を実行した。 [書き出し前後の比較](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "es": "El ejemplo con herramientas MCP encadenadas compara el RMS Mid, incluidos los valores de medio paso, con el RMS del audio mono exportado. En Windows se verificaron el redondeo PCM y el RMS, y se ejecutaron los ejemplos de los cuatro idiomas. [Comparar antes y después de exportar](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "zh": "MCP 联动示例比较包含半步值的 Mid RMS 和导出单声道后的 RMS。Windows 测试核对了 PCM 舍入和 RMS，并运行了四种语言的示例。 [比较导出前后](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)"
+  },
+  "MCPで指定チャンネルを反転し、同じ区間の加工前後の類似度とモノラル出力を比較できる。Windowsの独立MCP試験と4言語の掲載例で、先頭区間の差分2、末尾の無音、両モノラル出力のPCMを照合した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)": {
+    "en": "MCP can invert a selected channel and compare stereo similarity and mono outputs over the same windows before and after the change. An independent Windows MCP test and the four-language example checked a difference of 2 in the first window, silence at the end, and PCM for both mono outputs. [Polarity correction example](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "ja": "MCPで指定チャンネルを反転し、同じ区間の加工前後の類似度とモノラル出力を比較できる。Windowsの独立MCP試験と4言語の掲載例で、先頭区間の差分2、末尾の無音、両モノラル出力のPCMを照合した。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "es": "MCP puede invertir un canal seleccionado y comparar la similitud y las salidas mono en las mismas ventanas antes y después. Una prueba MCP independiente en Windows y el ejemplo en cuatro idiomas comprobaron una diferencia de 2 en la primera ventana, silencio al final y el PCM de ambas salidas mono. [Ejemplo de corrección de polaridad](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "zh": "MCP 可翻转指定声道的极性，并比较处理前后同一区间的立体声相似度和单声道输出。Windows 的独立 MCP 测试和四种语言的示例核对了首个区间差值为 2、末尾静音，以及两个单声道输出的 PCM。 [极性校正示例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)"
+  },
+  "ゲイン処理をWAV検査で挟むMCP例は、出力でPCM16端点にある3サンプルと、ゲイン処理で実際にクリップした2サンプルを照合する。Windowsで4言語の掲載例を実行した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)": {
+    "en": "The MCP example inspects WAV before and after applying gain and compares the three output samples at the PCM16 limits with the two samples that clipped during gain processing. Windows ran the examples for all four languages. [Inspect before and after applying gain](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "ja": "ゲイン処理をWAV検査で挟むMCP例は、出力でPCM16端点にある3サンプルと、ゲイン処理で実際にクリップした2サンプルを照合する。Windowsで4言語の掲載例を実行した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "es": "El ejemplo MCP inspecciona WAV antes y después de aplicar ganancia y compara las tres muestras de salida en los límites de PCM16 con las dos que sufrieron recorte durante el procesamiento. En Windows se ejecutaron los ejemplos de los cuatro idiomas. [Inspeccionar antes y después de aplicar ganancia](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "zh": "MCP 示例在增益处理前后检查 WAV，比较输出中 3 个达到 PCM16 上下限的样本和处理时实际削波的 2 个样本。Windows 运行了四种语言的示例。 [检查增益处理前后](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)"
+  },
+  "解析範囲は開始フレームとフレーム数で指定できる。Windowsで処理ブロック境界をまたぐ選択範囲の参照値、終端の空範囲、範囲外指定の拒否を確認した。": {
+    "en": "The inspection range is specified by a starting frame and a frame count. Windows checks verified reference values across processing block boundaries, an empty range at the end, and rejection of out-of-range requests.",
+    "ja": "解析範囲は開始フレームとフレーム数で指定できる。Windowsで処理ブロック境界をまたぐ選択範囲の参照値、終端の空範囲、範囲外指定の拒否を確認した。",
+    "es": "El rango de inspección se indica mediante el fotograma inicial y el número de fotogramas. En Windows se comprobaron los valores de referencia al cruzar límites de bloques de procesamiento, un rango vacío al final y el rechazo de solicitudes fuera de rango.",
+    "zh": "检查范围由起始帧和帧数指定。Windows 测试核对了跨越处理块边界的参考值、文件末尾的空范围，以及拒绝超范围请求。"
+  },
+  "同じ解析で区間ごとのチャンネル別ピークを追加取得できる。WindowsのCLIと独立MCPクライアントで末尾の端数、区間とチャンネルの順序、上限を検証した。 [波形プレビュー用データ](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)": {
+    "en": "The same inspection can add per-channel peaks for each window. The Windows CLI and an independent MCP client verified the partial final window, window and channel ordering, and upper limits. [Waveform preview data](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "ja": "同じ解析で区間ごとのチャンネル別ピークを追加取得できる。WindowsのCLIと独立MCPクライアントで末尾の端数、区間とチャンネルの順序、上限を検証した。 [波形プレビュー用データ](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "es": "La misma inspección puede añadir picos por canal en cada ventana. La CLI de Windows y un cliente MCP independiente verificaron la última ventana parcial, el orden de ventanas y canales y los límites máximos. [Datos para la vista previa de la forma de onda](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "zh": "同一检查可附加各区间内各声道的峰值。Windows CLI 和独立 MCP 客户端核对了不完整的最后区间、区间和声道顺序，以及上限。 [波形预览数据](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)"
+  },
+  "独立Pythonサンプルはその区間ピークをSVGに描く。Windowsでフレーム数に比例する棒の幅、チャンネル別の高さ、掲載図の再生成を確認した。 [描画サンプル](../sdk/portable-dsp/README.md#draw-the-waveform-preview)": {
+    "en": "The standalone Python example draws the window peaks in SVG. Windows checks verified bar widths proportional to frame counts, per-channel bar heights and regeneration of the published figure. [Drawing example](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "ja": "独立Pythonサンプルはその区間ピークをSVGに描く。Windowsでフレーム数に比例する棒の幅、チャンネル別の高さ、掲載図の再生成を確認した。 [描画サンプル](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "es": "El ejemplo independiente de Python dibuja los picos por ventana en SVG. En Windows se comprobaron el ancho de las barras proporcional al número de fotogramas, la altura por canal y la regeneración de la figura publicada. [Ejemplo de dibujo](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "zh": "独立 Python 示例将区间峰值绘制为 SVG。Windows 测试核对了与帧数成比例的条宽、各声道的条高，以及重新生成文档中的图。 [绘图示例](../sdk/portable-dsp/README.md#draw-the-waveform-preview)"
+  },
+  "同じサンプルで2つの解析結果を共通のフレーム軸と振幅スケールに描ける。Windowsで0.5倍のゲインを適用したPCMと図の高さを照合し、条件が異なる比較入力の拒否を確認した。 [加工前後の比較](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)": {
+    "en": "The same example draws two inspection results on a common frame axis and amplitude scale. Windows checks compared the PCM after applying 0.5 gain with the bar heights and verified rejection when comparison settings differed. [Compare original and processed waveforms](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "ja": "同じサンプルで2つの解析結果を共通のフレーム軸と振幅スケールに描ける。Windowsで0.5倍のゲインを適用したPCMと図の高さを照合し、条件が異なる比較入力の拒否を確認した。 [加工前後の比較](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "es": "El mismo ejemplo dibuja dos resultados en un eje de fotogramas y una escala de amplitud comunes. En Windows se compararon el PCM con ganancia de 0.5 y la altura de las barras, y se verificó el rechazo de comparaciones con ajustes distintos. [Comparar formas de onda originales y procesadas](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "zh": "同一示例可将两个检查结果绘制在共同的帧轴和振幅刻度上。Windows 测试将应用 0.5 倍增益后的 PCM 与柱高进行核对，并确认会拒绝设置不同的比较输入。 [比较原始与处理后的波形](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)"
+  },
+  "2つの解析JSONの比較を、区間ごとの加工前・加工後の線形ピークと符号付き差分のJSONとして書き出せる。Windowsで独立したPCMの参照値、入力を逆にした場合、無音区間を照合した。 [ピーク差のJSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)": {
+    "en": "Two inspection JSON results can be compared and exported as JSON with the before and after linear peaks and their signed difference for each window. Windows checks used independent PCM references, swapped inputs and silent windows. [Peak differences as JSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "ja": "2つの解析JSONの比較を、区間ごとの加工前・加工後の線形ピークと符号付き差分のJSONとして書き出せる。Windowsで独立したPCMの参照値、入力を逆にした場合、無音区間を照合した。 [ピーク差のJSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "es": "Se pueden comparar dos resultados JSON de inspección y exportar los picos lineales de antes y después y su diferencia con signo para cada ventana. En Windows se comprobaron referencias PCM independientes, entradas intercambiadas y ventanas en silencio. [Diferencias de pico en JSON](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "zh": "可比较两个检查 JSON 结果，并导出各区间处理前后的线性峰值及其有符号差值。Windows 测试核对了独立 PCM 参考值、交换输入以及静音区间。 [以 JSON 导出峰值差值](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)"
+  },
+  "ローカルJSONとMCPは同じ形式を2つのWAVから直接取得できる。Windowsで読み取り専用の動作、符号付きの差分、MCP出力スキーマと不一致の拒否を検証した。": {
+    "en": "The local JSON and MCP adapters obtain the same comparison directly from two WAV files. Windows checks verified read-only behavior, signed differences, the MCP output schema and rejection of mismatched inputs.",
+    "ja": "ローカルJSONとMCPは同じ形式を2つのWAVから直接取得できる。Windowsで読み取り専用の動作、符号付きの差分、MCP出力スキーマと不一致の拒否を検証した。",
+    "es": "Los adaptadores JSON local y MCP obtienen la misma comparación directamente de dos archivos WAV. En Windows se comprobaron el acceso de solo lectura, las diferencias con signo, el esquema de salida MCP y el rechazo de entradas incompatibles.",
+    "zh": "本地 JSON 和 MCP 适配器可直接从两个 WAV 文件获取同格式的比较结果。Windows 测试核对了只读行为、有符号差值、MCP 输出架构和拒绝不匹配的输入。"
+  },
+  "比較でRMSを指定すると、選択範囲全体のチャンネル別RMSの加工前・加工後・差分を返す。Windowsで独立PCMとの照合、空範囲、MCP出力スキーマを確認した。 [RMS比較](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)": {
+    "en": "With RMS enabled, comparison returns per-channel RMS before and after processing and the difference over the entire selected range. Windows checks compared the values with independent PCM and verified empty ranges and the MCP output schema. [RMS comparison](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "ja": "比較でRMSを指定すると、選択範囲全体のチャンネル別RMSの加工前・加工後・差分を返す。Windowsで独立PCMとの照合、空範囲、MCP出力スキーマを確認した。 [RMS比較](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "es": "Con RMS habilitado, la comparación devuelve el RMS por canal antes y después del procesamiento y la diferencia en todo el rango seleccionado. En Windows se cotejaron los valores con PCM independiente y se comprobaron los rangos vacíos y el esquema de salida MCP. [Comparación de RMS](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "zh": "启用 RMS 后，比较会返回所选范围内各声道处理前后的 RMS 和差值。Windows 测试使用独立 PCM 核对了结果，并验证了空范围和 MCP 输出架构。 [比较 RMS](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)"
+  },
+  "比較では、各区間の加工前・加工後・差分のRMSも取得できる。Windowsでスタンドアロンの比較JSON、ローカルJSON・MCP、および最後が短い区間の結果を照合した。 [区間別RMS比較](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)": {
+    "en": "Comparison can also return the before and after RMS and difference for each window. Windows checks compared the standalone JSON results, the local JSON and MCP outputs, and the result for a short final window. [RMS comparison by window](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)",
+    "ja": "比較では、各区間の加工前・加工後・差分のRMSも取得できる。Windowsでスタンドアロンの比較JSON、ローカルJSON・MCP、および最後が短い区間の結果を照合した。 [区間別RMS比較](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)",
+    "es": "La comparación también devuelve el RMS antes y después y la diferencia para cada ventana. En Windows se cotejaron el JSON independiente, las salidas JSON local y MCP y el resultado de una última ventana corta. [Comparación de RMS por ventana](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)",
+    "zh": "比较还可返回各区间处理前后的 RMS 和差值。Windows 测试核对了独立比较 JSON、本地 JSON 和 MCP 输出，以及较短最后区间的结果。 [按区间比较 RMS](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)"
+  },
+  "加工前後の区間比較では、チャンネル別DCオフセットと符号付き差分も取得できる。Windowsで端点間の差分、短い区間、RMSとの併用を照合した。 [区間別DCオフセット比較](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)": {
+    "en": "Aligned before and after comparisons can report per-channel DC offset and signed differences by window. Windows checks covered differences between endpoint values, short windows and requesting RMS alongside DC offset. [DC offset comparison by window](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)",
+    "ja": "加工前後の区間比較では、チャンネル別DCオフセットと符号付き差分も取得できる。Windowsで端点間の差分、短い区間、RMSとの併用を照合した。 [区間別DCオフセット比較](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)",
+    "es": "Las comparaciones alineadas antes y después pueden devolver el desplazamiento de CC por canal y sus diferencias con signo para cada ventana. En Windows se comprobaron diferencias entre valores límite, ventanas cortas y la solicitud conjunta con RMS. [Comparación del desplazamiento de CC por ventana](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)",
+    "zh": "处理前后的对齐比较可报告各区间内各声道的 DC 偏移及有符号差值。Windows 测试核对了上下限之间的差值、较短区间，以及同时请求 RMS 的情况。 [按区间比较 DC 偏移](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)"
+  },
+  "WAV全体のDC除去を区間別比較につなぐMCP例では、全体平均がゼロになっても局所的な偏りが残る場合を確認できる。Windowsで独立MCP試験と4言語の掲載例が通過した。 [全体のDCを除去した後の比較](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)": {
+    "en": "An MCP example removes the DC offset of an entire WAV and then compares windows to show that local bias can remain after the overall mean reaches zero. The independent Windows MCP test and the examples in four languages passed. [Compare windows after whole-file DC removal](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)",
+    "ja": "WAV全体のDC除去を区間別比較につなぐMCP例では、全体平均がゼロになっても局所的な偏りが残る場合を確認できる。Windowsで独立MCP試験と4言語の掲載例が通過した。 [全体のDCを除去した後の比較](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)",
+    "es": "Un ejemplo MCP elimina el desplazamiento de CC de todo el WAV y después compara ventanas para mostrar que puede quedar un sesgo local cuando la media global es cero. La prueba MCP independiente de Windows y los ejemplos de los cuatro idiomas pasaron. [Comparar ventanas tras eliminar la CC global](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)",
+    "zh": "MCP 示例去除整个 WAV 的 DC 偏移后比较各区间，显示全局平均值为零时局部仍可能存在偏移。Windows 的独立 MCP 测试和四种语言的示例均通过。 [去除全文件 DC 偏移后比较区间](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)"
+  },
+  "MCPのゲイン処理と区間別RMS比較をつなぐ例では、途中からの2・2・1フレームの区間を比較する。Windowsで4言語の掲載例と、出力PCMおよびファイル保持を照合する独立試験が通過した。 [ゲイン処理後の指定範囲の比較](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)": {
+    "en": "The MCP example chains gain processing and windowed RMS comparison for windows of 2, 2 and 1 frames starting partway through the file. Windows passed the four-language examples and an independent test that checked the output PCM and preserved files. [Compare a selected range after applying gain](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)",
+    "ja": "MCPのゲイン処理と区間別RMS比較をつなぐ例では、途中からの2・2・1フレームの区間を比較する。Windowsで4言語の掲載例と、出力PCMおよびファイル保持を照合する独立試験が通過した。 [ゲイン処理後の指定範囲の比較](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)",
+    "es": "El ejemplo MCP encadena la ganancia y la comparación RMS para ventanas de 2, 2 y 1 fotogramas que empiezan en un punto intermedio del archivo. En Windows pasaron los ejemplos de los cuatro idiomas y una prueba independiente que comprobó el PCM de salida y la conservación de archivos. [Comparar un rango seleccionado tras aplicar ganancia](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)",
+    "zh": "MCP 示例将增益处理和按区间比较 RMS 串联起来，使用从文件中间开始的 2、2、1 帧区间。Windows 通过了四种语言的示例，以及核对输出 PCM 和文件保留的独立测试。 [比较应用增益后的指定范围](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)"
+  },
+  "独立CLIは指定範囲のPCM16を新規WAVに切り出せる。Windowsで独立した参照WAVとのバイト一致、空範囲、上書きの拒否を確認した。 [PCM16の切り出し](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)": {
+    "en": "The standalone CLI extracts a selected PCM16 frame range to a new WAV. Windows checks verified byte equality with an independent reference WAV, empty ranges and refusal to overwrite. [PCM16 frame extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "ja": "独立CLIは指定範囲のPCM16を新規WAVに切り出せる。Windowsで独立した参照WAVとのバイト一致、空範囲、上書きの拒否を確認した。 [PCM16の切り出し](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "es": "La CLI independiente extrae un rango seleccionado de fotogramas PCM16 a un WAV nuevo. En Windows se verificaron la igualdad byte a byte con un WAV de referencia independiente, los rangos vacíos y el rechazo de sobrescrituras. [Extracción de fotogramas PCM16](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "zh": "独立 CLI 可将指定 PCM16 帧范围截取到新的 WAV 文件。Windows 测试核对了与独立参考 WAV 的逐字节一致性、空范围和拒绝覆盖。 [截取 PCM16 帧](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)"
+  },
+  "ローカルJSONとMCPからも指定フォルダー内で切り出せる。Windowsで出力PCM、MCP出力スキーマ、範囲外と上書きの拒否を確認した。": {
+    "en": "The local JSON and MCP adapters also extract ranges within the selected directory. Windows checks verified the output PCM, MCP output schema, and refusal of out-of-range requests and overwrites.",
+    "ja": "ローカルJSONとMCPからも指定フォルダー内で切り出せる。Windowsで出力PCM、MCP出力スキーマ、範囲外と上書きの拒否を確認した。",
+    "es": "Los adaptadores JSON local y MCP también extraen rangos dentro de la carpeta seleccionada. En Windows se comprobaron el PCM de salida, el esquema MCP y el rechazo de solicitudes fuera de rango y sobrescrituras.",
+    "zh": "本地 JSON 和 MCP 适配器也可以在指定目录内截取范围。Windows 测试核对了输出 PCM、MCP 输出架构，以及拒绝超范围请求和覆盖。"
+  },
+  "独立CLIはモノラル・ステレオのPCM16 WAVを指定ピークに正規化し、入力・出力の実測ピークとクリップ数を返す。WindowsとUbuntuで参照PCMとの一致、無音、PCM16の正負の上限を確認した。ローカルJSONとMCPでも、設定した音声フォルダー内で正規化して新しいWAVを生成できる。Windowsで両方の入力と結果、出力PCMと上書き拒否を照合した。 [ピーク正規化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)": {
+    "en": "The standalone CLI normalizes mono or stereo PCM16 WAV to a target peak and reports measured input and output peaks and the clip count. Windows and Ubuntu checks covered reference PCM, silence and both PCM16 limits. Local JSON and MCP can create a normalized WAV within the configured audio directory. Windows checked requests and results for both adapters, output PCM and refusal to overwrite. [Peak normalization](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "ja": "独立CLIはモノラル・ステレオのPCM16 WAVを指定ピークに正規化し、入力・出力の実測ピークとクリップ数を返す。WindowsとUbuntuで参照PCMとの一致、無音、PCM16の正負の上限を確認した。ローカルJSONとMCPでも、設定した音声フォルダー内で正規化して新しいWAVを生成できる。Windowsで両方の入力と結果、出力PCMと上書き拒否を照合した。 [ピーク正規化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "es": "La CLI independiente normaliza WAV PCM16 mono o estéreo a un pico objetivo y devuelve los picos medidos de entrada y salida y el recuento de recortes. En Windows y Ubuntu se comprobaron el PCM de referencia, el silencio y ambos límites PCM16. JSON local y MCP pueden crear un WAV normalizado en la carpeta configurada. En Windows se verificaron las solicitudes y resultados de ambos adaptadores, el PCM de salida y el rechazo de sobrescrituras. [Normalización de pico](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "zh": "独立 CLI 可将单声道或立体声 PCM16 WAV 归一化到目标峰值，并返回实测输入和输出峰值以及削波数。Windows 和 Ubuntu 测试核对了参考 PCM、静音和两个 PCM16 边界。本地 JSON 和 MCP 也能在配置的音频目录内生成归一化 WAV。Windows 核对了两种适配器的请求及结果、输出 PCM 和拒绝覆盖。 [峰值归一化](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)"
+  },
+  "独立MCPクライアントで、正規化時に返ったファイル名を使って元のWAVと出力を比較し、区間ごとのピークとファイル全体のRMSを照合した。 [前後比較の実行例](../sdk/portable-dsp/README.md#compare-levels-after-normalization)": {
+    "en": "An independent MCP client used the filename returned by normalization to compare the original and output WAV files. It verified peaks for each window and RMS over the entire file. [Compare levels after normalization](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "ja": "独立MCPクライアントで、正規化時に返ったファイル名を使って元のWAVと出力を比較し、区間ごとのピークとファイル全体のRMSを照合した。 [前後比較の実行例](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "es": "Un cliente MCP independiente usó el nombre devuelto por la normalización para comparar los WAV de entrada y salida. Verificó los picos de cada ventana y el RMS del archivo completo. [Comparar niveles después de normalizar](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "zh": "独立 MCP 客户端使用归一化返回的文件名比较原始和输出 WAV，并核对各区间的峰值与全文件 RMS。 [比较归一化后的电平](../sdk/portable-dsp/README.md#compare-levels-after-normalization)"
+  },
+  "Portable DSPの波形比較・切り出し・正規化を4言語化": {
+    "en": "Review Portable DSP waveform comparison, extraction and normalization in four languages",
+    "ja": "Portable DSPの波形比較・切り出し・正規化を4言語化",
+    "es": "Revisar en cuatro idiomas la comparación, extracción y normalización de Portable DSP",
+    "zh": "以四种语言核对 Portable DSP 波形比较、截取和归一化"
+  },
+  "ピーク位置からの切り出し、波形SVG、加工前後の比較、PCM16の切り出しと正規化の記録を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Added four-language coverage of peak-based extraction, SVG waveforms, before-and-after comparisons, and PCM16 extraction and normalization. The formal release remains on hold.",
+    "ja": "ピーク位置からの切り出し、波形SVG、加工前後の比較、PCM16の切り出しと正規化の記録を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "Se añadieron al catálogo en cuatro idiomas la extracción en torno a picos, las formas de onda SVG, la comparación antes y después y la extracción y normalización PCM16. El lanzamiento formal sigue en pausa.",
+    "zh": "在四种语言的目录中加入按峰值截取、SVG 波形、处理前后比较、PCM16 截取和归一化的验证说明。正式发布仍暂缓。"
+  },
   "Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)": {
     "en": "The maximum absolute Mid/Side amplitudes can also be compared by window. An independent MCP test on Windows and the four-language example obtained RMS and peak in the same request and confirmed that the values differ in a window that includes silence. [Compare Mid/Side peak and RMS](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)",
     "ja": "Mid/Sideの最大絶対振幅も区間別に比較できる。Windowsの独立MCP試験と4言語の掲載例で、RMSとピークを同じリクエストで取得し、無音を含む区間で値が異なることを照合した。 [Mid/SideのピークとRMSの比較](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)",

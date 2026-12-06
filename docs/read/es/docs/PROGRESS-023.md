@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2246
+[Todos los registros](PROGRESS.md) · 2201–2247
+
+<a id="portable-dspの波形比較切り出し正規化を4言語化"></a>
+## Revisar en cuatro idiomas la comparación, extracción y normalización de Portable DSP
+
+Se añadieron al catálogo en cuatro idiomas la extracción en torno a picos, las formas de onda SVG, la comparación antes y después y la extracción y normalización PCM16. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspの区間別wav測定を4言語化"></a>
 ## Revisar en cuatro idiomas las mediciones WAV por ventanas de Portable DSP

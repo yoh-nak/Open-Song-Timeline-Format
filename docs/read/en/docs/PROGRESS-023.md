@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2246
+[All entries](PROGRESS.md) · 2201–2247
+
+<a id="portable-dspの波形比較切り出し正規化を4言語化"></a>
+## Review Portable DSP waveform comparison, extraction and normalization in four languages
+
+Added four-language coverage of peak-based extraction, SVG waveforms, before-and-after comparisons, and PCM16 extraction and normalization. The formal release remains on hold.
 
 <a id="portable-dspの区間別wav測定を4言語化"></a>
 ## Review Portable DSP windowed WAV measurements in four languages
