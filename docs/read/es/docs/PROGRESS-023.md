@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Tras fallar tanto el guardado de la aplicación como la reversión nativa, se cerró el proceso MCP y un nuevo anfitrión abrió el mismo OSTFP. La aplicación fallida no tenía recibo de éxito y se rechazaron las propuestas dirigidas a la sesión anterior. Una nueva propuesta se pudo guardar y su reversión restauró byte por byte el OSTFP anterior. La prueba con VST3 y CLAP en Windows pasó con el diario de reversión de SQLite y WAL.
 
+Cuando fallaron el guardado de la reversión y la restauración nativa, la reconexión MCP conservó la aplicación ya confirmada y su OSTFP. El almacenamiento contenía el recibo de la aplicación y ningún recibo de reversión exitosa. La conexión MCP nueva no heredó las respuestas ni el historial de reversión anteriores. Pasaron el diario de reversión de SQLite y WAL.
+
 <a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
 ## Cerrar la sesión si no se puede revertir una aplicación o reversión fallida
 

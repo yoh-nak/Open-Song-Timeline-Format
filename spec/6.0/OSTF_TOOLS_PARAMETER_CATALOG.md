@@ -64,6 +64,8 @@ Revoking a client's write grant after native staging can also require rollback. 
 
 The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.
 
+An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

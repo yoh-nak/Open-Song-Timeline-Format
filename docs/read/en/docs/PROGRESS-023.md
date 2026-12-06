@@ -12,6 +12,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 After both the Apply save and native rollback failed, the MCP host process exited and a new host reopened the same OSTFP. The failed Apply had no success receipt, and proposals addressed to the old session were rejected. A fresh proposal could save, and Undo restored the previous OSTFP byte for byte. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.
 
+When the Undo save and native rollback failed, reconnecting MCP retained the previously committed Apply and its OSTFP. Storage held the successful Apply receipt and no successful Undo receipt. A new MCP connection inherited neither the earlier session’s replies nor its Undo history. Both SQLite rollback journal and WAL passed.
+
 <a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
 ## Close the session if a failed Apply or Undo cannot roll back
 

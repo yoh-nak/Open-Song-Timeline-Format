@@ -267,6 +267,8 @@ Run `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VS
 
 The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.
 
+An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.
+
 For saved projects, the reference host checks the grant again immediately before committing an Apply or Undo. If write access is revoked during staging, it restores the previous native state and preserves the exact saved OSTFP, its revision and the host’s Undo history.
 
 The replay also revokes access after SQLite has recorded an Undo plan but before it commits the edit. The plan cannot be used without a matching save receipt. After the host restores write access, the same request can commit against the unchanged revision.

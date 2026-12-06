@@ -71,6 +71,8 @@ Revocar el permiso de escritura de un cliente tras preparar el cambio nativo tam
 
 La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicación interrumpida que no se puede revertir. La sesión reabierta carga el último OSTFP confirmado, comprueba que la escritura interrumpida carece de recibo de éxito y rechaza propuestas destinadas a la sesión cerrada. Una propuesta dirigida a la nueva sesión puede guardarse y deshacerse tomando como base el mismo archivo confirmado.
 
+Una reversión interrumpida tiene su propia identidad de recibo persistente. Si nunca se confirma, el anfitrión reabierto conserva la aplicación anterior y su punto de control. El recibo de la aplicación permanece en el almacenamiento, mientras que los dos ID de solicitud de la sesión MCP cerrada no aparecen en la conexión nueva.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

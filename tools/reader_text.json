@@ -1,4 +1,16 @@
 {
+  "An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.": {
+    "en": "An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.",
+    "ja": "中断したUndoにも固有の保存記録の識別情報があります。Undoが確定していなければ、新しいホストはその前に確定した適用と保存済みOSTFPを保持します。適用の成功記録は保存ストアに残りますが、閉じたMCPセッションのどちらのリクエストIDも新しい接続には引き継がれません。",
+    "es": "Una reversión interrumpida tiene su propia identidad de recibo persistente. Si nunca se confirma, el anfitrión reabierto conserva la aplicación anterior y su punto de control. El recibo de la aplicación permanece en el almacenamiento, mientras que los dos ID de solicitud de la sesión MCP cerrada no aparecen en la conexión nueva.",
+    "zh": "中断的撤销具有独立的持久回执标识。撤销未提交时，重新打开的宿主保留此前的应用及其保存检查点。应用回执仍留在存储中，但新连接没有已关闭 MCP 会话中的两个请求 ID。"
+  },
+  "Undoの保存とネイティブ復元が失敗した場合は、MCPの再接続後も先に確定した適用とそのOSTFPを保持した。保存ストアには適用の成功記録があり、失敗したUndoの成功記録はなかった。新しいMCP接続には旧セッションの応答記録とUndo履歴が引き継がれないことを、SQLiteのロールバックジャーナルとWALの両方で確認した。": {
+    "ja": "Undoの保存とネイティブ復元が失敗した場合は、MCPの再接続後も先に確定した適用とそのOSTFPを保持した。保存ストアには適用の成功記録があり、失敗したUndoの成功記録はなかった。新しいMCP接続には旧セッションの応答記録とUndo履歴が引き継がれないことを、SQLiteのロールバックジャーナルとWALの両方で確認した。",
+    "en": "When the Undo save and native rollback failed, reconnecting MCP retained the previously committed Apply and its OSTFP. Storage held the successful Apply receipt and no successful Undo receipt. A new MCP connection inherited neither the earlier session’s replies nor its Undo history. Both SQLite rollback journal and WAL passed.",
+    "es": "Cuando fallaron el guardado de la reversión y la restauración nativa, la reconexión MCP conservó la aplicación ya confirmada y su OSTFP. El almacenamiento contenía el recibo de la aplicación y ningún recibo de reversión exitosa. La conexión MCP nueva no heredó las respuestas ni el historial de reversión anteriores. Pasaron el diario de reversión de SQLite y WAL.",
+    "zh": "撤销保存和原生回滚失败后，重新连接 MCP 保留了先前已提交的应用及 OSTFP。存储中有成功应用的回执，没有成功撤销的回执。新 MCP 连接没有继承早先会话的回复或撤销历史。SQLite 回滚日志和 WAL 模式均通过。"
+  },
   "The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.": {
     "en": "The saved MCP replay restarts the host process after an interrupted Apply that cannot roll back. The reopened session reads the last committed OSTFP, finds no success receipt for the interrupted write, and rejects proposals addressed to the closed session. A proposal created for the reopened session can save and Undo against the same committed archive.",
     "ja": "MCPの保存試験では、適用の保存に失敗して元に戻せない場合に、ホストプロセスを再起動します。開き直したセッションは最後に保存したOSTFPを読み込み、失敗した書き込みの成功記録は見つからず、閉じたセッション宛ての提案を拒否します。新しいセッション向けに作った提案は同じ保存済みOSTFPを基準に保存とUndoを実行できます。",

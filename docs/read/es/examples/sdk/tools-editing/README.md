@@ -277,6 +277,8 @@ Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOS
 
 La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicación interrumpida que no se puede revertir. La sesión reabierta carga el último OSTFP confirmado, comprueba que la escritura interrumpida carece de recibo de éxito y rechaza propuestas destinadas a la sesión cerrada. Una propuesta dirigida a la nueva sesión puede guardarse y deshacerse tomando como base el mismo archivo confirmado.
 
+Una reversión interrumpida tiene su propia identidad de recibo persistente. Si nunca se confirma, el anfitrión reabierto conserva la aplicación anterior y su punto de control. El recibo de la aplicación permanece en el almacenamiento, mientras que los dos ID de solicitud de la sesión MCP cerrada no aparecen en la conexión nueva.
+
 En proyectos guardados, el anfitrión de referencia vuelve a comprobar el permiso justo antes de confirmar Apply o Undo. Si se revoca la escritura durante la preparación, restaura el estado nativo anterior y conserva el OSTFP guardado byte por byte, su revisión y el historial de deshacer.
 
 La prueba también revoca el permiso después de que SQLite registre el plan de deshacer y antes de confirmar la edición. El plan solo se puede usar con el recibo de guardado correspondiente. Cuando el anfitrión restablece el permiso de escritura, la misma solicitud se puede confirmar sobre la revisión que se conservó.

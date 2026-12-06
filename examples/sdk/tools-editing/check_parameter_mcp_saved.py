@@ -25,23 +25,27 @@ from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
 
 
-def setup_recovery(stack, directory, store, backends, *, interrupt_save):
+RECOVERY_MODES = {"--interrupt-server": "apply", "--interrupt-undo-server": "undo", "--reopen-server": "reopen"}
+
+
+def setup_recovery(stack, directory, store, backends, mode):
     session, sync = open_saved_plugin_session(
-        "interrupted-write" if interrupt_save else "reopened-write", backends, store,
+        "reopened-write" if mode == "reopen" else "interrupted-write", backends, store,
         lambda _, gains: {"gain": ByteSequence.capture(json.dumps(gains).encode(), 4096)},
         lambda _: True, lambda *_: True,
     )
     stack.callback(sync.close)
     client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
-    if interrupt_save:
+    if mode != "reopen":
         replace = store.replace
-        previous = backends["bass"].capture_state()
 
         def fail_save(namespace, expected, candidate, operation):
-            if namespace == PROJECT:
-                assert expected == "7" and backends["bass"].capture_state() != previous
+            if namespace == PROJECT and operation.startswith("undo:") == (mode == "undo"):
+                checkpoint = store.read(PROJECT)
+                previous = read_states(checkpoint.bytes.copy_bytes())[1].data
+                assert expected == checkpoint.revision and backends["bass"].capture_state() != previous
                 witness = {"operation": operation, "expected": expected, "candidate": candidate.identify().as_dict()}
-                (directory / "interrupted-save.json").write_text(json.dumps(witness), encoding="utf-8")
+                (directory / f"interrupted-{mode}.json").write_text(json.dumps(witness), encoding="utf-8")
                 raise TimeoutError("simulated interruption before project commit")
             return replace(namespace, expected, candidate, operation)
 
@@ -81,7 +85,7 @@ async def serve_fixture(directory, journal, paths, *, recovery=None):
             clap = stack.enter_context(open_native(paths[2:], clap=True))
             backends = {"vocal": vst, "bass": clap}
             if recovery is not None:
-                return setup_recovery(stack, directory, store, backends, interrupt_save=recovery == "--interrupt-server")
+                return setup_recovery(stack, directory, store, backends, recovery)
             seed_path = directory.parent / "seed.ostfp"
             if not seed_path.exists():
                 states = tuple(NativeState(native.format, native.plugin_id, native.capture_state())
@@ -341,7 +345,7 @@ async def check_recovery_client(process, directory, *, reopen, saved):
         assert saved_archive(directory, 7) == saved
         return
 
-    witness = json.loads((directory / "interrupted-save.json").read_text(encoding="utf-8"))
+    witness = json.loads((directory / "interrupted-apply.json").read_text(encoding="utf-8"))
     candidate = ArtifactIdentity(witness["candidate"]["sha256"], witness["candidate"]["byteLength"])
     with closing(_store(directory / "session.sqlite")) as store:
         assert store.read_save_receipt(PROJECT, witness["expected"], candidate, witness["operation"]) is None
@@ -366,6 +370,42 @@ async def check_recovery_client(process, directory, *, reopen, saved):
         "status": "applied", "revision": 3, "value": 50,
     }
     assert saved_archive(directory, 9) == saved
+
+
+async def check_undo_recovery_client(process, directory, *, reopen, before_apply):
+    call, _ = await connect(process, directory)
+    lookup = {"instanceId": "bass", "requestId": "interrupted-undo"}
+    apply_lookup = {"instanceId": "bass", "requestId": "before-interrupted-undo"}
+    catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
+    assert catalog["projectRevision"] == 1
+    if not reopen:
+        assert catalog["parameters"][0]["value"] == 50
+        applied = {"status": "applied", "revision": 2, "value": 37.5}
+        assert await call("apply_change", **apply_lookup, proposal=make_typed_request(catalog, 37.5).decode()) == applied
+        assert await call("read_change_receipt", **apply_lookup) == applied
+        saved = saved_archive(directory, 10)
+        assert await call("undo_change", **lookup, projectRevision=2) == {"status": "reopen-required"}
+        assert await call("read_change_receipt", **lookup) == {"status": "denied"}
+        assert await call("read_catalog", instanceId="bass") == {"catalog": None}
+        assert saved_archive(directory, 10) == saved
+        return saved
+
+    assert catalog["parameters"][0]["value"] == 37.5
+    active = saved_archive(directory, 10)
+    witness = json.loads((directory / "interrupted-undo.json").read_text(encoding="utf-8"))
+    assert witness["expected"] == "10" and witness["operation"].startswith("undo:")
+    target = ByteSequence.capture(before_apply, LIMITS.max_archive_bytes)
+    assert witness["candidate"] == target.identify().as_dict()
+    with closing(_store(directory / "session.sqlite")) as store:
+        assert store.read_save_receipt(PROJECT, "10", target, witness["operation"]) is None
+        receipt = store.read_save_receipt(
+            PROJECT, "9", ByteSequence.capture(active, LIMITS.max_archive_bytes), witness["operation"].removeprefix("undo:"),
+        )
+        assert receipt is not None and receipt.revision == "10"
+    assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
+    assert await call("read_change_receipt", **apply_lookup) == {"status": "not-found"}
+    assert await call("undo_change", **lookup, projectRevision=1) == {"status": "no-undo"}
+    return saved_archive(directory, 10)
 
 
 async def run_server(mode, directory, journal, paths, check_client):
@@ -398,6 +438,12 @@ async def check(paths):
                 await run_server(mode, directory, journal, paths, lambda process: check_recovery_client(
                     process, directory, reopen=reopen, saved=saved,
                 ))
+            undo_archives = []
+            for mode, reopen in (("--interrupt-undo-server", False), ("--reopen-server", True)):
+                undo_archives.append(await run_server(mode, directory, journal, paths, lambda process: check_undo_recovery_client(
+                    process, directory, reopen=reopen, before_apply=saved,
+                )))
+            assert undo_archives[0] == undo_archives[1], "a failed Undo changed the committed archive across restart"
             if rollback_archives is None:
                 rollback_archives = archives
             else:
@@ -407,12 +453,13 @@ async def check(paths):
             print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
             print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
             print(f"{journal}: closed-session Apply had no durable receipt; reopening allowed a fresh edit and exact Undo.")
+            print(f"{journal}: closed-session Undo had no durable receipt; reopening preserved the committed Apply.")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) == 7 and args[0] in {"--server", "--interrupt-server", "--reopen-server"} and args[2] in {"delete", "wal"}:
-        asyncio.run(serve_fixture(Path(args[1]), args[2], args[3:], recovery=None if args[0] == "--server" else args[0]))
+    if len(args) == 7 and (args[0] == "--server" or args[0] in RECOVERY_MODES) and args[2] in {"delete", "wal"}:
+        asyncio.run(serve_fixture(Path(args[1]), args[2], args[3:], recovery=RECOVERY_MODES.get(args[0])))
     elif len(args) == 4:
         asyncio.run(check(args))
     else:
