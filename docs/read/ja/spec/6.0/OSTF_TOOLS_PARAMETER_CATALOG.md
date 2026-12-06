@@ -1,8 +1,11 @@
+<a id="ostf-tools-parameter-catalog"></a>
 # OSTF Tools パラメーターカタログ
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-**開発草案 · 翻訳支援あり**
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+
 
 **開発草案。** カタログrevision 1は、ホストが許可した、読み込み済みプラグイン1インスタンス分のビューを定義します。[Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md)と[Project Sync](OSTF_TOOLS_PROJECT_SYNC.md)と併用できる任意の実行時通信です。改訂はCoreとOSTFPのバージョンから独立しています。既存Toolの発見と編集要求は従来の契約に従います。
 
@@ -34,52 +37,56 @@
 
 TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。この参照試験で適用するのは即時の数値書き込みです。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
-[原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
-
 <a id="typed-edit-proposal-reference"></a>
+## 型付き編集提案
 
-解析済みの提案と現在の許可済みカタログを渡すと、TypeScript・PythonのSDKで適用前の判定を実行できます。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+TypeScriptとPythonのSDKでは、即時適用とブロック単位の提案の参照検査を使えます。デコード済みの要求と現在の許可済みカタログを受け取り、ネイティブ処理に渡す前に判定を返します。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
-## 型付き提案を適用前に照合する
+任意の草案操作 `set-typed-plugin-parameter` は対象 `plugin-parameter` と提案エンベロープrevision 1を使います。入力は `projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before`、`after` です。数値の場合は公開された正確な `unit` を入れます。真偽値と選択式では `unit` を省きます。既存の `set-plugin-parameter` は従来の入力形式を使います。
 
-`set-typed-plugin-parameter` · `plugin-parameter`
+参照実装はエンベロープと入力、対象ID、現在の読み書き権限、両方の改訂を順に照合します。一覧外またはアクセスできないIDは `denied` です。両方の値を公開値域で検証し、`before` を現在値と照合します。同じ値への変更は `unchanged` です。入出力の検査を通過すると `checked` を返します。適用には承認と、確定直前のネイティブ状態を照合して書き込むアダプター処理が必要です。
 
-`projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
+CLAPの信号切り替え試験では、既知のネイティブ値0と1をJSONの真偽値に明示的に対応させます。値が2種類という情報だけでは意味を特定できません。試験では編集後と復元後の音声を比較し、保存したスイッチを新しいインスタンスで開き直します。 [真偽値の再現試験](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
-数値には公開単位を指定します。照合に通った提案を適用する際は、承認後にアダプターがネイティブ値を再確認します。既存の数値編集の形式も引き続き利用できます。 [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
-
-CLAPの検証用スイッチでは、意味が分かっているネイティブ値0と1をJSONの真偽値に対応付けます。値が2つあるだけでは、そのパラメーターの意味は決まりません。 [真偽値の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
-
-提案IDは表示名や表示順から独立しています。アダプターはIDをネイティブ値に対応付けます。 [選択式の再現手順](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+列挙パラメーターでは公開した選択肢IDごとにネイティブ値を対応させます。IDは表示ラベルやその順序から独立させます。CLAP参照試験は3種類のゲインを使い、提案を受け入れる前にネイティブのラベルと値を照合します。 [選択式の再現試験](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
 <a id="routing-edits-to-multiple-instances"></a>
-### 複数のインスタンスに編集を届ける
+### 複数インスタンスへの提案の振り分け
 
-参照ホストは許可されたインスタンスを列挙し、選択したIDと提案の対象を照合します。両形式でプロジェクトの改訂を共有します。Undoでも現在の読み取り・書き込み権限を確認します。 [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+参照セッションはクライアントに表示を許可したインスタンスだけを一覧に返します。クライアントは不透明なインスタンスIDで提案の送り先を指定し、ホストは要求内の対象と一致することを確認します。両形式は1つのプロジェクト改訂を共有します。編集またはUndoで改訂が進むと、両デバイスへの古い提案が無効になります。Undoにはホストが記録した編集を使い、現在の読み書き権限を再確認します。参照実装はローカルクライアントからの即時数値編集に対応します。 [2インスタンスの例](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-インスタンスの列挙と確定結果の再取得には、クライアントごとの許可を適用します。クライアントは自分の直近の取り消し可能な編集をUndoできます。接続を閉じるとそのクライアントのアクセスが失効し、ほかのクライアントは同じプロジェクトと改訂を引き続き使えます。
+ローカルクライアントのハンドルはインスタンスの発見とパラメーターへのアクセスを制限します。操作結果を再取得できる範囲はクライアントと対象インスタンスに限られます。クライアントは自分が行った最新のUndo可能な編集に対してのみUndoを要求でき、現在の権限も必要です。ハンドルを閉じると操作結果とアクセスが失われます。他のクライアントは同じプロジェクトと改訂を維持し、信頼されたホストは自身のUndo履歴を引き続き管理できます。
 
-ホストはProject Syncで見える範囲とデバイスの操作権限を合わせて指定します。購読を置き換えたり終了したりすると旧接続は失効し、新しい接続では確定結果の再取得範囲も新しくなります。
+信頼されたホストが複数デバイスを扱うクライアントをProject Syncの購読に結び付ける場合、許可済みビューとデバイスの権限を一緒に選びます。購読を置き換えるか終了・閉鎖すると、旧ハンドルは失効します。新しいハンドルの操作結果は独立した範囲に置かれ、他の購読とその権限は引き続き使えます。
 
-新しい適用またはUndoごとに改訂を一度だけ発行します。再送や拒否では発行しません。ビューの取得失敗時は同期が保留になり、後続の編集を確定する前にホストが発行を再試行します。
+同期付きの同一プロセス内の参照実装では、新しい適用やUndoが確定改訂を直列化された制御経路で公開します。操作結果の再送や拒否された編集は公開状態を変えません。ビューの取得に失敗した場合は、適用済みで公開待ちと返します。ホストは次の確定編集を受け付ける前にビューの公開を再試行します。
 
-共通のチェックポイントに対象デバイスの状態を保存します。直近の編集をUndoすると、もう片方の保存結果を含む直前のZIPが復元されます。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+Windowsの共有チェックポイント試験では、適用ごとに1台の状態を更新し、もう1台の状態を保持して保存済みビューを公開します。最新のUndoは直前のアーカイブをバイト単位で復元します。開き直すと両方のデバイスを復元し、永続化した保存の基準を保持しながら新しい同期改訂を開始します。 [共有OSTFPチェックポイント](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-保存先はチャンネルIDとデバイスIDで特定します。フォーマットと製品IDは、取得した状態を読み込める製品かどうかの照合に使います。
+チェーン内に同じ製品を複数使う場合、保存済み経路はまずチャンネルIDとデバイスIDを解決し、その後に形式と製品IDを確認します。形式と製品IDは復元の互換性の確認に使い、保存済みの個別デバイスはチャンネルとデバイスのIDで識別します。 [同一製品の復元](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-別プロセスの保存を読み込むときは、すべてのデバイスの参照と状態を照合してから改訂を発行します。復元に失敗した場合は実機を元に戻し、以前のビューを保持します。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+共有保存の参照実装は、外部で1つ先の改訂に進んだチェックポイントを直列化された制御経路で読み直します。デバイスの対応をすべて検査して実行中の状態を復元し、公開前にチェックポイントを再確認します。復元に失敗すると実行中の状態を元に戻し、前のビューを保持します。元に戻ったことを確認できなければ購読を閉じ、開き直しが必要になります。 [複数デバイスの再読込例](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
-復元中にさらに新しい保存が確定した場合、途中で復元した状態を戻し、古いチェックポイントは通知しません。複数の保存改訂をまたいだ場合は最新のチェックポイントを開き直します。
+デバイスの状態を復元している間に別の書き込みが保存を確定すると、その保存が開いているホストの準備済みチェックポイントに優先します。ホストは準備したデバイスの値を元に戻し、先を越されたアーカイブの通知を出しません。複数の保存改訂を見逃した場合は、新しいProject Sync識別子で最新のチェックポイントを開き直します。
 
-元の状態にも戻せない場合は、購読していないローカル接続を含め、旧セッションの操作と確定結果の再取得を失効させます。次のセッションは保存済みのチェックポイントから開きます。
+状態を元に戻せなかった場合、閉じた参照セッションはカタログの読み取り、提案の操作結果の再取得、新しい編集を拒否します。信頼されたローカル経路を含むセッション内の全クライアントに適用されます。次の有効なセッションは現在の永続化チェックポイントを開きます。
 
 <a id="block-scoped-automation-proposal-reference"></a>
-
 ## ブロック単位のオートメーション提案
 
-`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+任意の草案操作 `automate-typed-plugin-parameter` はrevision 1と対象 `plugin-parameter` を使います。入力には即時編集と同じプロジェクト、インスタンス、両方の改訂、パラメーターID、`before`、数値の `unit` が入ります。`after` の代わりに、不透明な `blockId` と、`{frameOffset, value}` を要素とする空でない `points` 配列を使います。
 
-ホストはブロックIDを特定のレンダーブロックと時刻基準・範囲に結び付けます。サンプルフレーム位置は0から始まる整数で重複なく昇順に並べ、ブロック長未満にします。値は次のポイントまたはブロック末尾まで有効です。ホストは読取・オートメーション権限、現在値、改訂とブロックIDを照合し、承認後の適用直前に再確認します。 [共通の再現手順](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+ホストはブロックIDを、クロック、フレーム数、スコープが定まったレンダーブロックに結び付けます。Toolはその始点から整数のサンプルオフセットを指定します。フレーム0が最初のサンプルフレームです。オフセットは厳密に昇順で、ホストのフレーム数より小さくする必要があります。値は指定オフセットから次の点またはブロック末尾まで有効です。参照実装は明示的な `read` と `automate` の権限を確認します。`write` と `modulate` の権限は独立しています。
+
+ホストは即時編集と同じ対象、プロジェクト改訂、カタログ改訂、現在値を照合します。使えないブロックや別のブロックは `stale-block`、不正な点やオフセット、重複は `invalid-point`、対応していない値や単位は `invalid-value` です。検査を通っても承認が必要です。ホストは処理へ渡す時点で権限、ブロックの識別情報、現在の状態を再確認し、参照実装ではこの操作をブロックIDごとに最大1回受け付けます。草案の対象は1つの再生ブロックまたはレンダーブロックです。保存するDAWオートメーションやモジュレーションには別の要件があります。 [共通の参照試験](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+Windowsの参照試験は同じゲイン操作をCLAPのイベント一覧とVST3試験用パラメーターキューでレンダーします。両方のフィクスチャーが指定オフセットでステップ変更を行います。ホストは要求された挙動を備えたアダプターとプラグインの組み合わせについて、この操作を公開します。ネイティブキューの形式だけでは、プロセッサーがどう補間するかは分かりません。
+
+保存済みレーンの参照例は、ネイティブパラメーターIDを持つProductionデバイスを対象にします。Source Tickで保存された正規化ステップ点を評価し、Scoreのテンポマップでサンプル位置を求めます。各アダプターが正規化値をカタログの単位に変換します。例では最近接の整数フレームへ丸め、中間では偶数を選び、同じフレームへの衝突は拒否します。現在のゲインは、明示された初期値とブロックより前の点から求めます。開始を含み終端を含まないレンダー区間内の点を、ブロック相対のオフセットへ変換します。左端の点はオフセット0の変更になります。変更のないブロックには提案を発行しません。 [保存済みレーンの再現試験](../../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+隣り合うレンダーブロックでは、予定した開始値を同じプロセッサーが実際に保持するゲインと照合します。オフセット0のイベントで最初のサンプルが変化するのはこの照合の後です。ネイティブイベント一覧が空なら、保持値を使ってレンダーを続けられます。
+
+再生位置が不連続になる場合は、ホストの明示的な準備が必要です。保存済みゲインの参照例では、移動先より前の保持値を求め、既知のフィクスチャーのネイティブパラメーターを設定して状態を取得します。新しい再生インスタンスは処理前に状態を復元します。ネイティブ形式が異なる状態や正しい開始ゲインを持たない状態は、移動先ブロックのレンダー前に拒否する必要があります。準備済み状態はフィクスチャーと移動先に固有です。単一の保持値から、履歴を持つプロセッサーが必要とする処理履歴を復元できるとは限りません。
 
 <a id="linear-ramps-in-an-issued-block"></a>
 ## 発行されたブロックの線形ランプ
@@ -143,8 +150,6 @@ Windowsの参照フィクスチャーは、発見時に返す記述子で保存�
 
 保存競合やUndoの後に提案を取り直すには、ホストは現在の改訂、アーカイブ識別情報、点の値を使います。同じアーカイブのバイト列を復元しても、アーカイブ識別情報が同じままホストの改訂は進みます。以前の改訂に対する提案は引き続き無効です。参照実装はCLAPの点変更が確定した版にVST3編集を適用し直し、VST3の適用・UndoのどちらでもCLAP側のレーンを保持します。
 
-Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2から5までを再読込し、競合で負けた提案とUndo後の古い再送ではスナップショットを読み取りません。
-
 <a id="negotiating-a-persisted-insertion"></a>
 ### 保存点の挿入をネゴシエートする
 
@@ -162,13 +167,14 @@ Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2�
 ホストは提案を発行済みの条件に結び付け、権限、改訂、ZIPのハッシュ、点の値の完全な一致を再確認します。点がなければ `missing-point`、レーンの最後の1点なら `last-point` です。ステージング中に別の書き込みが確定すると条件付き保存は `conflict` を返し、先に確定した点を保持します。新しい提案には確定済みの改訂、ZIP、確認した点の値が必要です。確定した削除のUndoでは元のアーカイブを復元します。 [ネイティブ削除の再現手順](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
-
 ### 保存確定後にポイントの表示を更新する
 
-両SDKのホストがSQLiteの確定済み改訂から閲覧範囲に応じたポイントを読み出します。編集とUndoは改訂2と3を通知します。プレビュー、拒否、古い提案では通知しません。保存競合では確定した側の改訂だけを通知します。閲覧範囲を曲名に狭めた後は以前の応答を拒否します。 [保存したオートメーションを確定後に同期する](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+Project Syncを使うホストは、確定済みチェックポイントから閲覧範囲に応じたポイントのビューを作ります。通知には購読IDと改訂だけが入ります。Toolはキャッシュしたスナップショットを無効化してから、許可済みのビューを読みます。Undo後のチェックポイントを公開すると更新後のビューに元の値が戻ります。失敗した編集は改訂を通知しません。競合した場合は確定したチェックポイントだけが更新を発行します。
 
-Windowsでは保存編集コマンドに同期プローブとフィクスチャーのパスを追加します。各SDKの7工程を2つのVST3 Toolインスタンスで再生し、閲覧データのバイト列、遅延応答、解除済み購読を照合します。
+参照試験は、CLAPを表示するエディターと別のVST3監視インスタンスを使い、両SDKを比較します。エディターはCLAPの選択を保持しながら、バックグラウンドのビューでVST3の値を更新できます。閲覧範囲を曲名に狭めた後は、以前の購読から遅れて届いた応答と通知を拒否します。 [参照試験の再現手順](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 挿入の参照ビューでは、指定Tickに保存点がなければ `normalizedValue: null` を返します。前のTickから値が保持されていても、これは点の有無を示します。挿入の再現試験では保存後に新しい点、Undo後に `null`、同じTickで競合した場合は先に確定した点を公開します。新たにスナップショットを読むのは確定済み改訂が通知されたときだけです。 [挿入後の同期試験](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 削除も点の有無を表す同じビューを使います。削除が確定すると行は `null` になり、Undoすると点の値が戻ります。拒否された削除はビューを最後の確定改訂のままにします。競合で先に保存された値も保持されます。 [削除後の同期試験](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+WindowsではVST3 Project Sync ABIのプローブが、各SDKの7段階の記録を2件、2つの実Toolインスタンスで再生します。一方は保存、閲覧範囲の縮小、Undoを、もう一方は競合保存、提案を取り直した編集、Undoを扱います。ビューのバイト列を比較し、古い通知や重複通知で余分なスナップショットを読まないことを確認します。ビューの閲覧範囲と保存編集に対するホストの認可は個別に検証します。

@@ -1,6 +1,10 @@
 # OSTF Tools parameter catalog
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+[![English](../../../../images/nav/lang-en.svg)](OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+
 
 **Development draft.** Catalog revision 1 describes a host's authorized view of one loaded plug-in instance. It is an optional runtime exchange alongside the [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) and [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Its revision is independent of the Core and OSTFP versions. Existing Tool discovery and edit requests keep their existing contracts.
 
@@ -30,50 +34,53 @@ The parser accepts at most 65,536 UTF-8 bytes and rejects duplicate JSON keys, d
 
 The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. The live reference applies only immediate numeric writes. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
-[Source](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
-
-<a id="typed-edit-proposal-reference"></a>
-
-Use the TypeScript or Python SDK to run the same checks on the decoded proposal and current authorized catalog before dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
-
 ## Typed edit proposal reference
+
+The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 The optional draft operation `set-typed-plugin-parameter` on `plugin-parameter` uses proposal envelope revision 1. Its input contains `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, and `after`. Numeric inputs also carry the exact exposed `unit`. Boolean and choice inputs omit `unit`. The existing `set-plugin-parameter` operation retains its original payload.
 
 The reference checks the envelope and input, the target IDs, current read and write grants, and both revisions in that order. An unlisted or inaccessible ID yields `denied`. It then validates both values against the described domain, compares `before` with the current value and reports `unchanged` for an equal pair. A `checked` result means the input passed these checks. Apply still requires confirmation and an adapter-side compare-and-set that checks current native state before committing.
 
-The CLAP signal switch fixture explicitly maps its known native values 0 and 1 to JSON Booleans. A two-value range alone carries no semantic claim. [Boolean replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+The CLAP signal switch fixture explicitly maps its known native values 0 and 1 to JSON Booleans. A two-value range alone carries no semantic claim. The fixture compares edited and restored audio and reopens the saved switch in a fresh instance. [Boolean replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
-The adapter maps stable choice IDs to native values. Display names and presentation order are independent. [Choice replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+For an enumerated parameter, the adapter maps each advertised choice ID to the native value. Keep these IDs independent of the display labels and their order. The CLAP reference uses three distinct gains and checks the native labels and values before accepting proposals. [Choice replay](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
-<a id="routing-edits-to-multiple-instances"></a>
 ### Routing edits to multiple instances
 
-The reference host lists visible instances and checks the proposal against the selected instance ID. Both formats share the project revision. Undo rechecks the current read and write grants. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+The reference project session lists only instances visible to the client. A client routes a typed proposal by the opaque instance ID and the host verifies that the request names the same instance. Both native formats share one project revision. An edit or Undo advances that revision and invalidates old proposals for either device. Undo uses the host's recorded edit and rechecks the current read and write grant. The reference supports immediate numeric edits for local clients. [Two-instance example](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-Discovery and receipt recovery are scoped to each local client. A client may request Undo of its own latest eligible edit. Closing a client revokes its access while other clients keep the project and current revision.
+A local client handle limits both discovery and parameter access. Receipt recovery is scoped to the client and target instance. A client Undo request may only refer to that client's own latest eligible edit, and it still requires the current grant. Closing a handle removes its receipts and access. Other clients keep the same project and revision. The trusted host can still manage its own Undo history.
 
-The trusted host binds device grants to an authorized Project Sync subscription. Replacing or closing the subscription revokes the old handle. A fresh attachment has a separate receipt scope.
+When the trusted host binds a multi-device client to a Project Sync subscription, the host selects its authorized view and device grants together. Replacing, ending or closing the subscription revokes the old handle. A fresh handle starts with a separate receipt scope. Unrelated subscriptions and their grants remain available.
 
-A new Apply or Undo publishes its revision once. Replay and rejected requests add no revision. View capture failures leave publication pending until the host retries it.
+In the synchronized in-process reference, a new Apply or Undo publishes its committed revision on the serialized control path. Receipt replay and refused edits leave publication unchanged. A failed view capture returns an applied result with publication pending. The host retries the view before a further confirmed edit may commit.
 
-The shared-checkpoint reference saves each device independently in one project and restores the exact preceding ZIP on Undo. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+The Windows shared-checkpoint reference stages one device state per Apply, preserves the companion device state and publishes the saved view. The latest Undo restores the exact preceding archive. Reopening restores both devices and starts a fresh sync revision while retaining the durable save baseline. [Shared OSTFP checkpoint](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-Saved routes resolve the channel and device IDs before checking the plug-in format and product ID. Two instances of the same product can have different states.
+For identical products on a chain, a saved route resolves the channel and device IDs before checking the format and product ID. Those product fields confirm compatibility for restore and do not identify a particular saved device. [Same-product restore](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-On external reload the host validates all bindings and restores all devices before publication. A failed restore rolls back live devices and retains the previous view. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+The shared saved reference reloads a single external successor checkpoint on the serialized control path. It validates all device bindings, restores all live states and rechecks the checkpoint before publishing. If restore fails, it rolls back the live states and retains the prior view. If rollback cannot be confirmed, it closes the subscriptions and requires reopen. [Multi-device reload example](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
-If a newer checkpoint replaces the one being restored, the host rolls back without publishing the older view. Reopen uses the latest saved revision.
+A writer that saves while the device states are being restored supersedes the open host's prepared checkpoint. The host rolls back the staged live values and issues no notice for the overtaken archive. When multiple storage revisions were missed, reopen the latest checkpoint under a fresh Project Sync identity.
 
-If rollback fails, the closed reference session rejects discovery, reads, edits and historical receipt recovery. Reopen starts from the durable checkpoint.
-
-<a id="block-scoped-automation-proposal-reference"></a>
+When rollback fails, the closed reference session rejects catalog reads and proposal receipt recovery as well as new edits. This applies to all clients of that session, including trusted local routes. The next valid session opens the current durable checkpoint.
 
 ## Block-scoped automation proposal reference
 
-`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.
 
-The host binds the ID to one render block and its clock and scope. Offsets are sample-frame integers starting at zero, strictly increasing and less than the block length. A point remains active until the next point or the end of the block. The host checks read and automate privileges, current value, revisions and block identity, and rechecks before confirmed dispatch. [Reference test](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+The host binds the block ID to a specific render block with its clock, frame count, and scope. The Tool supplies integer sample offsets measured from the beginning of that block. Frame 0 is the first sample frame. Offsets are strictly increasing and must be less than the host's frame count. A value takes effect at its offset and remains in effect through the next point or the end of the block. The reference checks explicit `read` and `automate` grants. The `write` and `modulate` grants remain independent.
+
+The host uses the same target, project revision, catalog revision, and current-value checks as for an immediate edit. An unavailable or different block yields `stale-block`. A malformed point, an invalid offset or a duplicate yields `invalid-point`. Unsupported values or units yield `invalid-value`. A checked proposal still requires confirmation. A dispatching host must recheck the active grant, block identity and current state at handoff, and accept a block ID at most once for this operation in the reference. The draft covers a single playback or render block. Persistent DAW automation lanes and modulation have separate requirements. [Shared reference test](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+The Windows reference renders the same gain plan through a CLAP event list and a VST3 fixture parameter queue. Both fixtures implement step changes at the supplied offsets. A host advertises this operation for an adapter and plug-in combination with the required behavior. The native queue format alone does not establish the processor's interpolation behavior.
+
+The saved-lane reference uses Production device targets with native parameter IDs. It evaluates persisted normalized step points in Source Ticks and resolves their sample positions with the Score tempo map. Each adapter maps the saved normalized value to the catalog unit. The example uses nearest-even integer frames and refuses collisions. The current gain derives from the explicit initial value and the points strictly before the block. Points in the half-open render interval are converted to block-relative offsets. A point at the left boundary remains a change at offset zero. The host omits a proposal when there are no changes in the block. [Saved-lane replay](../../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+For adjacent render blocks, compare the planned starting value with the gain actually held by the same processor. An event at offset zero changes the first sample only after this check. An empty native event list allows rendering to continue with the held value.
+
+A discontinuity requires explicit host preparation. In the saved gain reference, the host derives the held value strictly before the destination, prepares the known fixture using its native parameter and captures the state. A fresh playback instance restores it before processing. A state from a different native format or a state with the wrong starting gain must be refused before rendering the seek block. The prepared state is specific to the fixture and destination. A single held parameter value does not establish the history required by a stateful processor.
 
 ## Linear ramps in an issued block
 
@@ -131,8 +138,6 @@ The Windows profile fixture advertises the persisted operation in its discovery 
 
 After a conflicting save or an Undo, the host must use the current revision, archive identity and point value to request a fresh proposal. Restoring the same archive bytes keeps that archive identity but advances the host revision. A proposal issued for the earlier revision remains stale. The reference rebases a VST3 edit onto a committed CLAP point change and preserves that other lane when applying or undoing the VST3 edit.
 
-The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
-
 ### Negotiating a persisted insertion
 
 The optional reference operation `insert-saved-device-automation-point` uses the same envelope revision 1 and target `saved-device-automation-point`. Its required host features are `edit-transaction` and `saved-automation-insert`. It keeps the same seven fields as the replacement operation. For insertion, `before` is JSON `null`, meaning that the requested Source Tick has no saved point. `after` is one normalized number in [0, 1]. A held value from another tick does not occupy the requested tick.
@@ -147,14 +152,14 @@ The optional `remove-saved-device-automation-point` operation uses the same enve
 
 The host binds the proposal to the issued context and rechecks the grant, revision, ZIP hash and exact point value. A missing point yields `missing-point` and the last point of a lane yields `last-point`. If another writer commits during staging, conditional save returns `conflict` and preserves the winning point. A new proposal needs the winning revision, ZIP and reviewed value. Undo restores the original archive for the confirmed removal. [Native removal replay](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
-<a id="refreshing-saved-point-views-after-commit"></a>
-
 ### Refreshing saved point views after commit
 
-Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Sync saved automation after commit](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+A host using Project Sync derives the scoped point view from the committed checkpoint. The notice contains only the subscription ID and revision. A Tool reads the authorized view after invalidating its cached snapshot. Publishing the Undo checkpoint restores the prior value in the refreshed view. A failed edit adds no revision notice. If a competing edit commits, only that checkpoint generates an update.
 
-On Windows append the two Sync probe paths to the edit command. Two VST3 Tool instances replay each SDK's seven stages and compare the exact views, late replies and revoked subscriptions.
+The reference compares both SDKs on an editor displaying CLAP and a separate VST3 watcher. The editor can refresh the VST3 value in its background view while retaining the CLAP selection. After its scope narrows to the score title, it refuses late responses and notices from the former subscription. [Reference replay](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 For insertion, the reference scoped view uses `normalizedValue: null` when the requested tick is empty. That value describes point occupancy even if the lane holds a value from a previous tick. The insertion replay publishes the new point after save, `null` after Undo and the winning point after a same-tick conflict. Only committed checkpoint revisions trigger new snapshot reads. [Insertion synchronization replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 Removal uses the same occupancy view. After a removal commits the row contains `null`, and Undo restores the point value. A rejected removal leaves the view at the last committed revision, including a concurrent winner's value. [Removal synchronization replay](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+On Windows the VST3 Project Sync ABI probe replays two seven-stage traces from each SDK with two real Tool instances. One covers save, scope narrowing and Undo. The other covers a competing save, refreshed edits and Undo. The probe compares exact view bytes and checks that stale or duplicate notices cause no extra snapshot reads. It checks the scope of the read view separately from the host's persisted-edit authorization.

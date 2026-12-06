@@ -1,8 +1,11 @@
+<a id="ostf-tools-parameter-catalog"></a>
 # Catálogo de parámetros de OSTF Tools
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-**Borrador de desarrollo · Traducción asistida**
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+
 
 **Borrador de desarrollo.** La revisión 1 del catálogo describe la vista autorizada por el host de una instancia de plug-in cargada. Es un intercambio opcional en tiempo de ejecución que puede usarse junto con el [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) y [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md). Su revisión es independiente de las versiones de Core y OSTFP. El descubrimiento y las solicitudes de edición de los Tools existentes conservan sus contratos.
 
@@ -34,52 +37,56 @@ El analizador acepta hasta 65,536 bytes UTF-8. Rechaza claves JSON o ID duplicad
 
 Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta prueba de referencia aplica escrituras numéricas inmediatas. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
-[Texto original](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
-
 <a id="typed-edit-proposal-reference"></a>
+## Propuestas de edición tipadas
 
-Los SDK de TypeScript y Python aplican estas comprobaciones sobre la propuesta decodificada y el catálogo autorizado vigente. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+Los SDK de TypeScript y Python ofrecen las comprobaciones de referencia para propuestas inmediatas y por bloques. Reciben la solicitud decodificada y el catálogo autorizado vigente, y devuelven una decisión antes del envío nativo. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
-## Comprobar las propuestas tipadas
+La operación opcional `set-typed-plugin-parameter` para `plugin-parameter` usa un sobre de revisión 1. La entrada contiene `projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before` y `after`. Los valores numéricos incluyen la `unit` expuesta exacta. Los booleanos y las selecciones omiten `unit`. La operación existente `set-plugin-parameter` conserva su entrada original.
 
-`set-typed-plugin-parameter` · `plugin-parameter`
+La referencia comprueba, por orden, el sobre y la entrada, los ID de destino, los permisos vigentes de lectura y escritura y ambas revisiones. Un ID ausente o inaccesible devuelve `denied`. Valida ambos valores con el dominio declarado, coteja `before` con el valor actual y devuelve `unchanged` si no hay cambio. `checked` indica que la entrada superó esas comprobaciones. Aplicar requiere confirmación y una operación de comparación y actualización en el adaptador que compruebe el estado nativo actual antes de confirmar.
 
-`projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
+La prueba del conmutador CLAP asigna los valores nativos conocidos 0 y 1 a booleanos JSON. Un rango de dos valores por sí solo no expresa su significado. La prueba compara el audio editado y restaurado y vuelve a abrir el conmutador guardado en una instancia nueva. [Prueba booleana](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
-Indique la unidad publicada para valores numéricos. Aplicar una propuesta comprobada requiere confirmación y una nueva comprobación en el adaptador. La operación numérica anterior sigue disponible. [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
-
-El interruptor de prueba CLAP asigna explícitamente sus valores nativos 0 y 1 a valores booleanos JSON. Un intervalo de dos valores por sí solo carece de significado semántico. [Prueba booleana](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
-
-Los ID son independientes de los nombres y del orden de presentación. El adaptador asigna cada ID a su valor nativo. [Prueba de opciones](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+Para un parámetro enumerado, el adaptador asigna cada ID de opción publicado a su valor nativo. Los ID son independientes de las etiquetas visibles y su orden. La referencia CLAP usa tres ganancias distintas y coteja las etiquetas y valores nativos antes de aceptar propuestas. [Prueba de selección](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
 <a id="routing-edits-to-multiple-instances"></a>
 ### Dirigir ediciones a varias instancias
 
-El host de referencia enumera instancias visibles y comprueba que la propuesta corresponde a la instancia seleccionada. Ambos formatos comparten la revisión del proyecto. Deshacer vuelve a comprobar los permisos de lectura y escritura. [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+La sesión de referencia lista solo las instancias visibles para el cliente. El cliente dirige la propuesta tipada mediante el ID opaco de instancia y el host comprueba que coincide con el de la solicitud. Ambos formatos comparten una revisión del proyecto. Una edición o Undo avanza esa revisión e invalida las propuestas anteriores para ambos dispositivos. Undo usa el registro del host y vuelve a comprobar los permisos de lectura y escritura vigentes. La referencia admite ediciones numéricas inmediatas para clientes locales. [Ejemplo con dos instancias](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-El listado y la recuperación de resultados se limitan a cada cliente local. El cliente puede deshacer su última edición elegible. Al cerrar la conexión, sus permisos caducan y los demás clientes conservan el proyecto y la revisión actual.
+El identificador de un cliente local limita el descubrimiento y el acceso a parámetros. La recuperación de comprobantes se limita al cliente y a la instancia de destino. El cliente solo puede solicitar Undo de su propia última edición elegible y necesita el permiso vigente. Cerrar el identificador elimina sus comprobantes y acceso. Los demás clientes conservan el mismo proyecto y revisión. El host de confianza puede seguir gestionando su propio historial de Undo.
 
-El host vincula los permisos de los dispositivos con una suscripción autorizada a Project Sync. Sustituir o cerrar la suscripción revoca la conexión anterior. Una conexión nueva tiene sus propios resultados de edición.
+Al vincular un cliente multidispositivo a una suscripción de Project Sync, el host de confianza selecciona conjuntamente la vista autorizada y los permisos de dispositivo. Reemplazar, terminar o cerrar la suscripción revoca el identificador anterior. Un identificador nuevo tiene un ámbito de comprobantes independiente. Las demás suscripciones y sus permisos siguen disponibles.
 
-Una nueva aplicación o acción de Deshacer publica su revisión una vez. Los reintentos y las solicitudes rechazadas no publican otra revisión. Si falla la captura, el host reintenta la publicación.
+En la referencia sincronizada dentro del mismo proceso, una aplicación nueva o Undo publica su revisión confirmada por la ruta de control serializada. Recuperar un comprobante o rechazar una edición conserva el estado de publicación. Si falla la captura de la vista, se devuelve que la edición se aplicó y que la publicación está pendiente. El host reintenta publicar la vista antes de admitir otra edición confirmada.
 
-La referencia guarda cada dispositivo en el mismo punto de control. Deshacer recupera exactamente el ZIP inmediatamente anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+La referencia de punto de control compartido en Windows prepara un estado de dispositivo por aplicación, conserva el del otro dispositivo y publica la vista guardada. El último Undo restaura exactamente el archivo anterior. Reabrir recupera ambos dispositivos e inicia una revisión de sincronización nueva sin perder el estado guardado de base. [Punto de control OSTFP compartido](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-La ruta guardada identifica primero el canal y el dispositivo. Luego valida el formato y el ID del producto antes de restaurar el estado.
+Si hay productos idénticos en una cadena, la ruta guardada resuelve los ID de canal y dispositivo antes de comprobar el formato y el ID de producto. Esos campos de producto comprueban la compatibilidad para restaurar; el dispositivo guardado concreto se identifica por la ruta. [Restauración de productos idénticos](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-En la recarga externa se validan todos los vínculos y se restauran todos los dispositivos antes de publicar. Si la restauración falla, se revierten los dispositivos y se conserva la vista anterior. [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+La referencia de guardado compartido vuelve a cargar un único punto de control sucesor externo por la ruta de control serializada. Valida todos los vínculos, restaura los estados activos y vuelve a comprobar el punto de control antes de publicar. Si falla la restauración, revierte los estados activos y conserva la vista anterior. Si no puede confirmar la reversión, cierra las suscripciones y exige reabrir. [Ejemplo de recarga multidispositivo](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
-Si un guardado más reciente reemplaza al que se estaba restaurando, el host revierte la restauración y no publica la vista superada. La reapertura usa la última revisión guardada.
+Si otro escritor guarda mientras se restauran los estados de dispositivo, su guardado sustituye al punto de control preparado por el host abierto. El host revierte los valores activos preparados y no notifica el archivo superado. Si se han omitido varias revisiones de almacenamiento, se vuelve a abrir el último punto de control con una identidad nueva de Project Sync.
 
-Si también falla la reversión, se revocan los accesos y la recuperación de resultados de la sesión cerrada. La nueva sesión parte del punto de control guardado.
+Si falla la reversión, la sesión cerrada rechaza lecturas del catálogo, recuperación de comprobantes y nuevas ediciones. Esto afecta a todos sus clientes, incluidas las rutas locales de confianza. La siguiente sesión válida abre el punto de control persistente actual.
 
 <a id="block-scoped-automation-proposal-reference"></a>
+## Propuestas de automatización por bloque
 
-## Propuesta de automatización por bloque
+La operación opcional `automate-typed-plugin-parameter` usa la revisión 1 y el destino `plugin-parameter`. La entrada contiene el mismo proyecto, instancia, revisiones, ID de parámetro, `before` y `unit` numérica que una edición inmediata. En lugar de `after`, lleva un `blockId` opaco y un arreglo `points` no vacío con registros `{frameOffset, value}`.
 
-`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+El host vincula el ID del bloque a un bloque de renderizado concreto, con su reloj, cantidad de frames y alcance. El Tool envía desplazamientos enteros de muestra medidos desde el inicio. El frame 0 es el primero. Los desplazamientos deben estar en orden estrictamente creciente y ser menores que el total de frames. El valor se aplica desde su desplazamiento hasta el punto siguiente o el final del bloque. La referencia verifica permisos explícitos `read` y `automate`. Los permisos `write` y `modulate` son independientes.
 
-El host vincula el ID a un bloque de procesamiento, su reloj y su alcance. Los desplazamientos son enteros en muestras, empiezan en cero, aumentan estrictamente y son menores que la longitud del bloque. Cada valor dura hasta el siguiente punto o hasta el fin del bloque. El host comprueba los permisos de lectura y automatización, el valor actual, las revisiones y el ID del bloque, y vuelve a comprobarlos antes de aplicar un cambio confirmado. [Prueba compartida](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+El host comprueba el destino, las revisiones de proyecto y catálogo y el valor vigente igual que en una edición inmediata. Un bloque distinto o no disponible devuelve `stale-block`; un punto incorrecto, desplazamiento inválido o duplicado, `invalid-point`; valores o unidades no admitidos, `invalid-value`. Una propuesta comprobada aún requiere confirmación. Al enviarla al procesamiento, el host vuelve a verificar el permiso activo, la identidad del bloque y el estado actual, y en la referencia admite esta operación como máximo una vez por ID de bloque. El borrador abarca un solo bloque de reproducción o renderizado. La automatización persistente del DAW y la modulación tienen requisitos propios. [Prueba de referencia compartida](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+La referencia Windows renderiza el mismo plan de ganancia mediante una lista de eventos CLAP y una cola de parámetros VST3 de prueba. Ambos módulos cambian el valor por pasos en los desplazamientos indicados. El host anuncia la operación para las combinaciones de adaptador y plug-in que cumplen el comportamiento requerido. El formato de la cola nativa por sí solo no determina la interpolación del procesador.
+
+La referencia del carril guardado usa destinos de dispositivo Production con ID de parámetro nativo. Evalúa puntos escalonados normalizados en Source Ticks y resuelve su posición de muestra con el mapa de tempo del Score. Cada adaptador convierte el valor normalizado guardado a la unidad del catálogo. El ejemplo redondea al frame entero más cercano, al par en caso de empate, y rechaza colisiones. La ganancia actual se deriva del valor inicial explícito y de los puntos estrictamente anteriores al bloque. Los puntos del intervalo semiabierto de renderizado se convierten en desplazamientos relativos al bloque. El punto del extremo izquierdo sigue siendo un cambio en el desplazamiento cero. El host omite la propuesta si el bloque no tiene cambios. [Prueba del carril guardado](../../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+En bloques contiguos, se compara el valor inicial previsto con la ganancia que mantiene el mismo procesador. Un evento en el desplazamiento cero cambia la primera muestra solo tras esta comprobación. Una lista nativa de eventos vacía permite renderizar con el valor retenido.
+
+Una discontinuidad requiere preparación explícita del host. En la referencia de ganancia guardada, el host deriva el valor retenido estrictamente anterior al destino, prepara el módulo conocido con su parámetro nativo y captura el estado. Una instancia nueva de reproducción lo restaura antes de procesar. Se rechaza antes de renderizar el bloque de destino un estado de otro formato nativo o con ganancia inicial incorrecta. El estado preparado corresponde al módulo y al destino concretos. Un único valor retenido no establece el historial que necesita un procesador con estado.
 
 <a id="linear-ramps-in-an-issued-block"></a>
 ## Rampas lineales en un bloque emitido
@@ -143,8 +150,6 @@ El módulo de prueba de Windows anuncia la operación persistente en su descript
 
 Tras un guardado en conflicto o un Undo, el host solicita una propuesta nueva con la revisión actual, la identidad del archivo y el valor del punto. Restaurar los mismos bytes conserva la identidad del archivo, pero avanza la revisión del host. La propuesta de la revisión anterior sigue obsoleta. La referencia vuelve a preparar la edición VST3 sobre un cambio de punto CLAP ya confirmado y conserva ese otro carril al aplicar o deshacer la edición VST3.
 
-La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
-
 <a id="negotiating-a-persisted-insertion"></a>
 ### Negociar la inserción de un punto guardado
 
@@ -162,13 +167,14 @@ La operación opcional `remove-saved-device-automation-point` usa el mismo sobre
 El host vincula la propuesta al contexto emitido y comprueba de nuevo el permiso, la revisión, el hash del ZIP y el valor exacto del punto. Si no hay punto, devuelve `missing-point`; si es el último del carril, `last-point`. Si otro escritor confirma una edición durante la preparación, el guardado condicional devuelve `conflict` y conserva el punto ganador. Una propuesta nueva requiere la revisión y el ZIP ganadores, y el valor comprobado. Undo de una eliminación confirmada restaura el archivo original. [Prueba de eliminación nativa](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
-
 ### Actualizar los puntos después de confirmar
 
-Los dos SDK extraen puntos con permisos limitados de los estados confirmados en SQLite. La edición y su reversión notifican las revisiones 2 y 3. Una vista previa, una denegación o una propuesta obsoleta no generan avisos. Si hay conflicto, solo se notifica el guardado ganador. Reducir el alcance invalida las respuestas anteriores. [Sincronizar la automatización tras guardar](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+El host que usa Project Sync deriva la vista acotada del punto a partir del punto de control confirmado. El aviso contiene solo el ID de suscripción y la revisión. El Tool invalida la instantánea en caché y después lee la vista autorizada. Publicar el punto de control de Undo restaura el valor anterior en la vista actualizada. Una edición fallida no genera aviso de revisión. Si una edición concurrente se confirma, solo su punto de control genera una actualización.
 
-En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos instancias VST3 reproducen las siete etapas de cada SDK y comprueban los datos exactos, las respuestas tardías y las suscripciones revocadas.
+La referencia compara ambos SDK con un editor que muestra CLAP y un observador VST3 separado. El editor puede actualizar el valor VST3 en la vista de fondo sin perder la selección CLAP. Tras reducir el alcance al título del Score, rechaza respuestas y avisos tardíos de la suscripción anterior. [Prueba de referencia](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 Para insertar, la vista autorizada de referencia usa `normalizedValue: null` si el tick solicitado está vacío. Describe si hay un punto guardado, incluso si el carril retiene un valor anterior. La prueba publica el punto nuevo tras guardar, `null` tras Undo y el punto ganador si hay conflicto en el mismo tick. Solo las revisiones confirmadas provocan lecturas de nuevas instantáneas. [Prueba de sincronización de inserción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 La eliminación utiliza la misma vista de ocupación del punto. Tras confirmar la eliminación, la fila contiene `null` y Undo restaura el valor del punto. Una eliminación rechazada deja la vista en la última revisión confirmada, incluido el valor del guardado que haya ganado el conflicto. [Prueba de sincronización de eliminación](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+En Windows, la sonda ABI de VST3 Project Sync reproduce dos secuencias de siete etapas por SDK con dos instancias Tool reales. Una abarca guardado, reducción de alcance y Undo. La otra abarca un guardado en conflicto, ediciones renovadas y Undo. La sonda coteja los bytes de las vistas y comprueba que los avisos obsoletos o duplicados no provocan lecturas adicionales. El alcance de lectura de la vista se verifica por separado de la autorización del host para editar el proyecto guardado.

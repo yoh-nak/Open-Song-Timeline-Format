@@ -1,8 +1,11 @@
+<a id="ostf-tools-parameter-catalog"></a>
 # OSTF Tools 参数目录
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) [![简体中文](../../../../images/nav/lang-zh.svg)](OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-**开发草案 · 辅助翻译**
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+
 
 **开发草案。** 目录修订版 1 描述主机对一个已加载插件实例授权公开的视图。这是可与 [Editing Profile](OSTF_TOOLS_EDITING_PROFILE.md) 和 [Project Sync](OSTF_TOOLS_PROJECT_SYNC.md) 配合的可选运行时交换。其修订号独立于 Core 和 OSTFP 的版本。既有 Tool 的发现和编辑请求继续沿用原有契约。
 
@@ -34,52 +37,56 @@
 
 TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此参考测试应用即时数值写入。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
-[源文](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
-
 <a id="typed-edit-proposal-reference"></a>
+## 带类型的编辑提案
 
-TypeScript 和 Python SDK 可使用解析后的提案与当前授权目录执行同样的预检。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+TypeScript 和 Python SDK 提供即时提案与块范围提案的参考检查。输入为已解码的请求和当前获准目录；在原生派发前返回判定。 [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
-## 应用前核对带类型的提案
+可选草案操作 `set-typed-plugin-parameter` 以 `plugin-parameter` 为目标，使用修订版 1 提案封装。输入包含 `projectId`、`instanceId`、`projectRevision`、`catalogRevision`、`parameterId`、`before` 和 `after`。数值输入还必须提供公开的确切 `unit`；布尔型和选择型输入省略 `unit`。现有的 `set-plugin-parameter` 保留原有载荷。
 
-`set-typed-plugin-parameter` · `plugin-parameter`
+参考实现依次检查封装与输入、目标 ID、当前读写授权以及两个修订号。目录中未列出或不可访问的 ID 返回 `denied`。随后根据声明的取值域校验两个值，将 `before` 与当前值比较；值相同则返回 `unchanged`。`checked` 表示输入通过这些检查。应用仍须获得确认，适配器也须在提交前比较当前原生状态再写入。
 
-`projectId`, `instanceId`, `projectRevision`, `catalogRevision`, `parameterId`, `before`, `after`.
+CLAP 信号开关测试将已知的原生值 0 和 1 显式映射为 JSON 布尔值。仅有两个取值并不能说明其语义。测试比较编辑和恢复后的音频，并在新实例中重新打开已保存的开关。 [布尔值重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
 
-数值须使用公开单位。应用已通过检查的提案前，仍须确认操作并由适配器复核原生值。原有数值操作继续可用。 [`set-plugin-parameter`](../../../../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference)
-
-CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。仅有两个取值的范围不足以判断其含义。 [布尔值重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
-
-选项 ID 与标签和显示顺序独立。适配器将每个 ID 映射到原生值。 [选项重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+对于枚举参数，适配器把每个公开选项 ID 映射到对应原生值。ID 应独立于显示标签及排序。CLAP 参考测试使用三个不同增益，并在接受提案前检查原生标签和数值。 [选择项重放](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
 
 <a id="routing-edits-to-multiple-instances"></a>
-### 向多个实例路由编辑
+### 将编辑提案路由到多个实例
 
-参考宿主列出可见实例，并核对提案与所选实例 ID。两种格式共享项目修订号。撤销时会重新核对读写权限。 [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+参考会话只列出客户端可见的实例。客户端用不透明实例 ID 路由带类型提案，主机核对请求中的实例是否一致。两种原生格式共享同一个项目修订号。编辑或撤销会推进该修订号，使两个设备的旧提案失效。撤销使用主机记录的编辑，并重新检查当前读写授权。参考实现支持本地客户端的即时数值编辑。 [双实例示例](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
-实例发现和结果恢复受每个本地客户端自己的权限约束。客户端可撤销自己最近一次符合条件的编辑。关闭连接后，该客户端的访问权限失效，其他客户端继续使用同一项目和修订。
+本地客户端句柄限制发现范围与参数访问权限。回执查询限于原客户端和目标实例。客户端只能对自己的最近一次可撤销编辑请求撤销，且仍须具备当前授权。关闭句柄会移除其回执及访问权限。其他客户端继续使用同一项目和修订号，受信任的主机仍可管理自己的撤销历史。
 
-宿主将设备操作权限绑定到获准的 Project Sync 订阅。替换或关闭订阅会撤销旧连接。新连接拥有独立的编辑结果访问范围。
+受信任的主机将多设备客户端绑定到 Project Sync 订阅时，会一并选择获准视图和设备授权。替换、结束或关闭订阅会撤销旧句柄。新句柄使用独立的回执范围；无关的订阅及其授权继续有效。
 
-每次新应用或撤销只发布一次修订。重放与拒绝不产生新修订。获取视图失败时，宿主先重试发布，再确认后续编辑。
+在进程内同步参考实现中，新应用或撤销通过串行控制路径发布已提交的修订。回执重放和被拒的编辑均不改变发布状态。若捕获视图失败，返回已应用但待发布的结果。主机会先重试发布视图，再允许后续确认编辑提交。
 
-参考实现将目标设备保存到同一检查点。撤销最近的编辑会精确恢复上一个 ZIP。 [OSTFP](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+Windows 共享检查点参考实现每次应用只准备一个设备状态，保留另一设备状态，并发布已保存的视图。最近一次撤销精确恢复前一个归档。重新打开时恢复两个设备，并在保留持久保存基线的同时开启新的同步修订。 [共享 OSTFP 检查点](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-保存路径先按通道 ID 和设备 ID 定位状态，再核对格式与产品 ID。相同产品的不同实例可分别保存状态。
+链中有相同产品时，已保存路由首先解析通道和设备 ID，再检查格式和产品 ID。产品字段用于确认可恢复性，具体已保存设备由通道与设备 ID 标识。 [恢复相同产品](../../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
 
-重新载入外部保存时，宿主在发布前核对全部绑定并恢复所有设备。恢复失败时回滚设备状态并保留以前的视图。 [OSTFP](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+共享保存参考实现通过串行控制路径重新加载外部提交的下一个检查点。它验证所有设备绑定、恢复运行状态，并在发布前重新检查检查点。恢复失败时回滚运行状态并保留旧视图；若无法确认回滚，则关闭订阅并要求重新打开。 [多设备重新加载示例](../../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
-如果恢复期间提交了更新的检查点，宿主回滚恢复过程，且不发布已被覆盖的视图。重新打开时使用最新保存的修订。
+恢复设备状态期间若另一个写入者完成保存，该保存会取代打开的主机所准备的检查点。主机回滚暂存的运行值，不发送已被取代归档的通知。若错过多个存储修订，应以新的 Project Sync 标识重新打开最新检查点。
 
-回滚失败后，已关闭会话的读取、编辑和历史结果查询均失效。新会话从现有的持久检查点重新打开。
+若回滚失败，已关闭的参考会话会拒绝目录读取、提案回执查询和新编辑。这适用于该会话的全部客户端，包括受信任的本地路径。下一个有效会话将打开当前持久化检查点。
 
 <a id="block-scoped-automation-proposal-reference"></a>
+## 块范围自动化提案
 
-## 块内自动化提案
+可选草案操作 `automate-typed-plugin-parameter` 使用修订版 1 和目标 `plugin-parameter`。输入沿用即时编辑的项目、实例、修订号、参数 ID、`before` 和数值 `unit`。它以不透明的 `blockId` 和包含 `{frameOffset, value}` 记录的非空 `points` 数组代替 `after`。
 
-`automate-typed-plugin-parameter` · `plugin-parameter` · `blockId` · `points[{frameOffset, value}]`
+主机将块 ID 绑定到特定渲染块及其时钟、帧数和范围。Tool 提供从该块开头起算的整数采样偏移。第 0 帧即第一个采样帧。偏移必须严格递增，且小于主机指定的帧数。值从对应偏移生效，持续至下一点或块结束。参考实现检查明确授予的 `read` 和 `automate`。`write` 和 `modulate` 授权各自独立。
 
-宿主将 ID 绑定到处理块及其时钟和范围。采样帧偏移从零开始，必须是严格递增且小于块长度的整数。每个值持续到下一点或块末尾。宿主检查读取和自动化权限、当前值、修订号和块 ID，并在执行已确认操作前复核。 [共享验证](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+主机像即时编辑一样检查目标、项目修订号、目录修订号和当前值。块不可用或不匹配返回 `stale-block`；点格式不正确、偏移无效或重复时返回 `invalid-point`；不支持的值或单位返回 `invalid-value`。通过检查的提案仍须确认。交给处理器时，主机必须重新检查有效授权、块标识和当前状态；参考实现中每个块 ID 最多接受一次该操作。草案涵盖单个回放或渲染块。DAW 的持久自动化道与调制有各自的要求。 [共用参考测试](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+Windows 参考实现通过 CLAP 事件列表和 VST3 测试参数队列渲染同一增益方案。两种测试模块均按给定偏移进行阶跃变化。主机会为具备所需行为的适配器与插件组合公布此操作。仅凭原生队列格式无法确定处理器的插值行为。
+
+保存自动化道参考实现使用带原生参数 ID 的 Production 设备目标。它读取以 Source Tick 保存的归一化阶跃点，并借助 Score 的速度映射确定采样位置。各适配器将保存的归一化值转换为目录单位。示例取最近的整数帧，正中时取偶数，并拒绝帧位置冲突。当前增益取自明确的初始值和严格早于该块的点。半开渲染区间内的点转换为块相对偏移。左端点仍然是在偏移 0 处发生的变化。块内无变化时，主机省略提案。 [保存自动化道重放](../../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+对于相邻渲染块，将计划的起始值与同一处理器实际保持的增益比对。仅在检查后，偏移 0 的事件才改变第一个样本。原生事件列表为空时，可使用保持值继续渲染。
+
+位置不连续时，主机必须显式准备。在保存增益参考实现中，主机求出严格早于目标位置的保持值，用已知测试模块的原生参数准备状态并捕获它。新回放实例在处理前恢复该状态。来自其他原生格式或起始增益错误的状态，必须在渲染跳转后的块前拒绝。准备好的状态只适用于该测试模块和目标位置。单个保持参数值不能确定有状态处理器所需的历史。
 
 <a id="linear-ramps-in-an-issued-block"></a>
 ## 已签发块中的线性斜坡
@@ -143,8 +150,6 @@ Windows 测试模块在发现描述符中声明持久化操作。主机通过现
 
 保存发生冲突或撤销后，主机必须使用当前修订号、归档标识和点值请求新提案。恢复相同的归档字节会保留归档标识，但推进主机修订号。针对旧修订签发的提案仍然过期。参考实现以已提交的 CLAP 点更改为基础重新准备 VST3 编辑，应用或撤销 VST3 编辑时均保留另一条自动化道。
 
-Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
-
 <a id="negotiating-a-persisted-insertion"></a>
 ### 协商插入已保存的自动化点
 
@@ -162,13 +167,14 @@ Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段�
 主机将提案绑定到签发的上下文，并再次检查授权、修订号、ZIP 哈希和点的精确数值。点不存在则返回 `missing-point`，若为该道的最后一个点则返回 `last-point`。准备期间若另一写入者先提交，条件保存会返回 `conflict` 并保留成功提交的点。新提案须使用成功提交的修订号、ZIP 和已确认点值。撤销已确认的删除会恢复原始归档。 [原生删除重放](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
-
 ### 保存后刷新自动化点视图
 
-两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后同步自动化](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+使用 Project Sync 的主机从已提交检查点生成有范围限制的点视图。通知仅包含订阅 ID 和修订号。Tool 先使缓存快照失效，再读取获准视图。发布撤销后的检查点会在刷新视图中恢复原值。失败的编辑不发送修订通知。若并发编辑成功提交，只有其检查点发出更新。
 
-在 Windows 上向保存编辑命令添加同步探针和测试模块的路径。两个 VST3 Tool 实例重放每个 SDK 的七个阶段，并核对视图字节、延迟响应和已撤销的订阅。
+参考测试通过一个显示 CLAP 的编辑器和独立的 VST3 观察实例比较两个 SDK。编辑器可保留 CLAP 选择，同时在后台视图刷新 VST3 值。查看范围缩小为曲名后，旧订阅的迟到响应与通知会被拒绝。 [参考重放](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 在插入的参考范围视图中，目标 Tick 为空时使用 `normalizedValue: null`。即使自动化道仍保持前一个 Tick 的值，该字段也只反映当前位置是否有保存点。插入试验在保存后发布新点，撤销后发布 `null`，同一 Tick 冲突时发布成功提交的点。只有检查点的已提交修订才触发新的快照读取。 [插入同步重放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 删除使用同一保存点占用视图。删除提交后，该行包含 `null`，撤销会恢复点值。删除被拒时，视图保留最后一次已提交的修订，包括并发中成功提交的值。 [删除同步重放](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+在 Windows 上，VST3 Project Sync ABI 探针使用两个实际 Tool 实例为每个 SDK 重放两条七阶段记录。一条涵盖保存、范围缩小和撤销；另一条涵盖并发保存、更新后的编辑和撤销。探针逐字节比较视图，确认陈旧或重复通知不会触发额外快照读取，并分别检查视图的读取范围与主机对持久编辑的授权。

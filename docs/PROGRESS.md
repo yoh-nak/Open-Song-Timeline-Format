@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Parameter Catalog全体を4言語で再生成できるようにする
+
+developの `395d4408` から、型付き提案、複数デバイスへの振り分け、ブロック単位のオートメーション、保存後の同期ビューを4言語に反映した。対象文書の未収録翻訳177件を解消し、4言語すべてを再生成した。各言語で15の見出し、169個のAPI・JSON表記、31件のローカルリンクを照合し、ほかのページからの21件の見出し参照も確認した。前回のAUv3と保存記録の再検証は通過し、Ubuntu配布はリポジトリ全体の翻訳検査で停止した。 [Parameter Catalog日本語版](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
 ## パラメーターの識別と値の変換を4言語で揃える
 
 developの `edcdece3` から、Parameter Catalogの冒頭を仕様本文に揃えた。プロジェクト改訂とカタログ改訂の使い分け、読み取り・書き込み・オートメーション・モジュレーションの4権限、数値・真偽値・選択式、線形変換と65,536バイトの入力上限を説明した。4言語で38個のAPI・JSON表記、10行の表、言語切り替えと参照リンクを照合した。未収録翻訳は264件から177件に減った。直前のAUv3と保存記録の再検証は通過した。 [識別情報と対応機能](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#identity-and-capabilities)
