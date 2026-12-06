@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3の提案と参照ホストのProject Sync記録を照合する
+
+developの `ba477a1e` から、TypeScriptとSQLiteのSDK参照ホストを外部DAW向け検証ツールに接続した。Windowsの実VST3からベロシティ編集提案を取り、2つのSDKクライアントで購読、通知、権限変更、Undo・Redo、再読込の9段階を実行した。SQLiteから保存済みと再読込後のOSTFPを書き出し、記録と一緒にオフラインで再検証した。検証器の回帰試験4件と前回のWindows・macOS・Linux CIは通過。4言語の手順を更新した。今回の参照ホストのCI実行と独立DAWでの検証は未実施。次は編集プロファイルの実VST3を含むCI範囲を確認する。正式リリースは保留。 [参照ホストの実行手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## 独立DAWのProject Sync記録をオフラインで検証する
 
 developの `f708c3a7` から、検証済みの通知記録と2つのOSTFPを `--artifacts` で保持し、`--verify-evidence` でDAW起動なしに照合できるようにした。Windowsで試験用アダプターの回帰試験4件が通過した。ファイルのSHA-256不一致、SHA-256を更新しても内容が変わったWAV、報告書内の通知記録の変更を拒否した。CIと4言語の再現手順を更新した。前回のWindows・macOS・Linux CIは通過。今回のCIと独立DAWでの実測は未確認。次は新しいCIと独立DAWの実行記録を照合する。正式リリースは保留。 [オフライン検証手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

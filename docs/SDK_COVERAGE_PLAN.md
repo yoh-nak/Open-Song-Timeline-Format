@@ -744,6 +744,8 @@ The external Project Sync checker validates the observed DAW trace separately fr
 
 The checker also retains the exact checked exports and revalidates them offline against the report and reference fixture. Windows mock-adapter tests reject a changed export hash, a changed bound WAV even when its report hash is updated, and a trace that differs from the embedded copy. An offline pass checks the supplied artifacts; a third-party DAW claim still needs the original run and host records. [Offline verification procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
 
+The Windows SDK reference evidence host ran the complete external checker scenario with an actual Editing Profile VST3 velocity proposal, two TypeScript Project Sync clients and SQLite persistence. The checker passed the nine observed stages and reverified both real OSTFP exports offline. This is reference evidence; independent DAW execution remains pending. [Reference evidence host](../examples/sdk/tools-editing/project-sync-evidence-host.mjs)
+
 Two independent writers also submit the same operation ID, expected storage revision and OSTFP bytes after both announce readiness. The revision advances once and the writers receive the same saved revision. Reusing that ID for different valid OSTFP bytes returns `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and preserves the checkpoint and its receipt.
 
 When the prepared writers instead submit different OSTFP bytes under a new shared operation ID, exactly one save advances the revision. The other fails with the same diagnostic. A receipt lookup with the rejected bytes also fails, and the stored ZIP matches the winning request byte for byte.

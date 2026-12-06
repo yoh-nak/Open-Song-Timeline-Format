@@ -980,6 +980,16 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+同じ証跡検証をSDKの参照ホストで試すには `project-sync-evidence-host.mjs` を使います。実VST3が編集提案を生成し、2つのSDKクライアントが許可されたビューを取得します。保存と再読込にはSQLiteのOSTFPを使います。上のビルド手順で作ったネイティブローダーと編集プロファイルの試験用VST3を指定します。
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
 編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。
 
 | 段階 | 改訂 | 観測内容 |

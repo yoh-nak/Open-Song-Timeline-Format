@@ -980,6 +980,16 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+要用 SDK 参考主机测试同一条证据核验流程，请使用 `project-sync-evidence-host.mjs`。原生 VST3 生成编辑提案，两个 SDK 客户端读取授权视图，SQLite 提供保存与重新打开的 OSTFP。请指定按前文构建的原生加载器及编辑配置测试 VST3。
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
 使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。
 
 | 阶段 | 修订号 | 观测内容 |

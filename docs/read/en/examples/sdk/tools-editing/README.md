@@ -937,6 +937,16 @@ Add `--artifacts artifacts/daw-project-sync-exports` to the live command to reta
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+To test the same evidence path with the SDK reference host, use `project-sync-evidence-host.mjs`. The native VST3 generates the edit proposal. Two SDK clients read the host's authorized views, and SQLite supplies the saved and reopened OSTFP. Use the native loader and Editing Profile fixture from the build instructions above.
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
 Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
 
 | Stage | Revision | Observations |

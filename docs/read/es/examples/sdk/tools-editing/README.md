@@ -980,6 +980,16 @@ Añade `--artifacts artifacts/daw-project-sync-exports` al comando de ejecución
 python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
 ```
 
+Para probar la misma verificación con el host de referencia del SDK, usa `project-sync-evidence-host.mjs`. El VST3 nativo genera la propuesta de edición. Dos clientes del SDK leen las vistas autorizadas y SQLite proporciona el OSTFP guardado y reabierto. Usa el cargador nativo y el VST3 de prueba del perfil de edición compilados con las instrucciones anteriores.
+
+```powershell
+$NodeHost = (Get-Command node).Source
+$SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
+python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 `
+  --host-adapter $NodeHost --adapter-arg $SyncHost --host-build 'SDK reference with native VST3 proposal' `
+  --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
+```
+
 Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.
 
 | Etapa | Revisión | Observaciones |
