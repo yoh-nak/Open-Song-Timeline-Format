@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 編集対象以外のプラグイン状態が変わらないことを照合する
+
+最初のApply前と2回目のApply直後のOSTFPを保存し、VST3・CLAPで各編集の対象だけがネイティブ状態を変更することをWindowsで確認した。オフライン照合と誤変更を拒否する試験も通過した。正式リリースは保留。
+
 ## SQLiteから書き出したOSTFPをオフラインで検証する
 
 WindowsのVST3・CLAP参照ホストでSQLiteに保存した6個のOSTFPを書き出し、実行時とオフラインの両方でデバイスの紐付けを照合した。別段階のOSTFPと書き出し欠落の検出も確認した。正式リリースは保留。

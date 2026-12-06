@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2254
+[All entries](PROGRESS.md) · 2201–2255
+
+<a id="編集対象以外のプラグイン状態が変わらないことを照合する"></a>
+## Verify that saved plug-in state changes only on the edited device
+
+Windows VST3 and CLAP saved OSTFP exports before the first Apply and right after the second. The live and offline checks confirmed that each edit changes only the targeted device's native state, and regressions rejected unintended changes. The formal release remains on hold.
 
 <a id="sqliteから書き出したostfpをオフラインで検証する"></a>
 ## Verify OSTFP exports from SQLite offline

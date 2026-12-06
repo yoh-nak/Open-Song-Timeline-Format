@@ -1,4 +1,28 @@
 {
+  "Add `--require-device-isolation` to verify saved native state before the first Apply and immediately after the second Apply. For these observations the adapter receives `--export-ostfp-observation PHASE PATH`, in addition to the final stage exports. The checker compares the bound native state bytes for both devices and requires each edit to change only its target. Pass the same flag and `--artifacts DIR` during offline verification.": {
+    "en": "Add `--require-device-isolation` to verify saved native state before the first Apply and immediately after the second Apply. For these observations the adapter receives `--export-ostfp-observation PHASE PATH`, in addition to the final stage exports. The checker compares the bound native state bytes for both devices and requires each edit to change only its target. Pass the same flag and `--artifacts DIR` during offline verification.",
+    "ja": "最初のApply前と2回目のApply直後のネイティブ状態を確かめるには、`--require-device-isolation` を追加します。その段階では、最終結果の書き出しに加えて、アダプターに `--export-ostfp-observation PHASE PATH` が渡ります。チェッカーは両デバイスの紐付いた状態のバイト列を比較し、編集対象の状態だけが変わることを確認します。オフライン検証にも同じフラグと `--artifacts DIR` を指定します。",
+    "es": "Añade `--require-device-isolation` para verificar el estado nativo guardado antes de la primera aplicación y justo después de la segunda. El adaptador recibe `--export-ostfp-observation PHASE PATH` para esos momentos, además de las exportaciones finales de cada etapa. El verificador compara los bytes de estado vinculados a ambos dispositivos y exige que cada edición cambie solo su destino. Usa la misma opción y `--artifacts DIR` al verificar sin anfitrión.",
+    "zh": "添加 `--require-device-isolation` 可验证第一次应用前和第二次应用后的已保存原生状态。除阶段结束时的导出外，适配器还会收到 `--export-ostfp-observation PHASE PATH`。检查器会比较两个设备绑定的状态字节，并要求每次编辑仅改变目标设备。离线验证时请使用同一选项和 `--artifacts DIR`。"
+  },
+  "The native checkpoint checker can verify that each Apply changes only its target's bound state bytes across two saved devices. Windows VST3 and CLAP passed the SQLite replay and offline verification with the two intermediate OSTFP exports.": {
+    "en": "The native checkpoint checker can verify that each Apply changes only its target's bound state bytes across two saved devices. Windows VST3 and CLAP passed the SQLite replay and offline verification with the two intermediate OSTFP exports.",
+    "ja": "ネイティブチェックポイント検査は、2台の保存済みデバイスのうち各Applyの対象だけが状態のバイト列を変えることを検証できます。WindowsのVST3・CLAPでは、中間のOSTFPを2個書き出したSQLite試験とオフライン照合が通過しました。",
+    "es": "El verificador nativo puede comprobar que cada aplicación modifica solo los bytes de estado vinculados al dispositivo objetivo. VST3 y CLAP en Windows superaron la secuencia SQLite y la verificación sin anfitrión con las dos exportaciones OSTFP intermedias.",
+    "zh": "原生检查器可验证两台已保存设备中每次 Apply 只改变目标设备绑定的状态字节。Windows VST3 和 CLAP 通过了 SQLite 重放，并使用两个中间 OSTFP 验证了离线证据。"
+  },
+  "編集対象以外のプラグイン状態が変わらないことを照合する": {
+    "en": "Verify that saved plug-in state changes only on the edited device",
+    "ja": "編集対象以外のプラグイン状態が変わらないことを照合する",
+    "es": "Verificar que el estado guardado solo cambia en el dispositivo editado",
+    "zh": "核对仅被编辑设备的插件状态发生变化"
+  },
+  "最初のApply前と2回目のApply直後のOSTFPを保存し、VST3・CLAPで各編集の対象だけがネイティブ状態を変更することをWindowsで確認した。オフライン照合と誤変更を拒否する試験も通過した。正式リリースは保留。": {
+    "en": "Windows VST3 and CLAP saved OSTFP exports before the first Apply and right after the second. The live and offline checks confirmed that each edit changes only the targeted device's native state, and regressions rejected unintended changes. The formal release remains on hold.",
+    "ja": "最初のApply前と2回目のApply直後のOSTFPを保存し、VST3・CLAPで各編集の対象だけがネイティブ状態を変更することをWindowsで確認した。オフライン照合と誤変更を拒否する試験も通過した。正式リリースは保留。",
+    "es": "VST3 y CLAP en Windows exportaron OSTFP antes de la primera aplicación y justo después de la segunda. La ejecución y la verificación sin anfitrión confirmaron que cada edición solo cambia el estado nativo del destino. Las pruebas rechazaron cambios indebidos. El lanzamiento formal sigue en pausa.",
+    "zh": "Windows VST3 和 CLAP 在第一次应用前及第二次应用后导出了 OSTFP。实际运行和离线检查均确认每次编辑只改变目标设备的原生状态，回归测试也拒绝了意外变更。正式发布仍暂缓。"
+  },
   "For a native adapter that stores the checkpoint in SQLite, add `--artifacts DIR` with `--require-saved-ostfp` and `--require-device-bindings` to retain and verify the OSTFP exports. The adapter receives `--export-ostfp PATH` and writes the final saved OSTFP bytes to that new file after it finishes the stage. The checker expects six exports named after their replay stages and skips the deliberately failed Save. Pass `--artifacts DIR` again with `--verify-evidence` to verify the saved bytes, device bindings and recorded protocol offline.": {
     "en": "For a native adapter that stores the checkpoint in SQLite, add `--artifacts DIR` with `--require-saved-ostfp` and `--require-device-bindings` to retain and verify the OSTFP exports. The adapter receives `--export-ostfp PATH` and writes the final saved OSTFP bytes to that new file after it finishes the stage. The checker expects six exports named after their replay stages and skips the deliberately failed Save. Pass `--artifacts DIR` again with `--verify-evidence` to verify the saved bytes, device bindings and recorded protocol offline.",
     "ja": "チェックポイントをSQLiteに保存するネイティブアダプターでは、`--require-saved-ostfp` と `--require-device-bindings` に `--artifacts DIR` を加えると、OSTFPの書き出しを保存して検証できます。アダプターは `--export-ostfp PATH` を受け取り、その段階を終えた後で、最後に保存したOSTFPのバイト列を新規ファイルへ書き出します。意図的に保存を失敗させる段階を除く6段階に、それぞれ段階名のファイルを用意します。`--verify-evidence` とともに同じ `--artifacts DIR` を指定すると、保存バイト列、デバイスの紐付け、記録されたプロトコルをオフラインで検証できます。",

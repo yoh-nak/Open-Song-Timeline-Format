@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2254
+[Todos los registros](PROGRESS.md) · 2201–2255
+
+<a id="編集対象以外のプラグイン状態が変わらないことを照合する"></a>
+## Verificar que el estado guardado solo cambia en el dispositivo editado
+
+VST3 y CLAP en Windows exportaron OSTFP antes de la primera aplicación y justo después de la segunda. La ejecución y la verificación sin anfitrión confirmaron que cada edición solo cambia el estado nativo del destino. Las pruebas rechazaron cambios indebidos. El lanzamiento formal sigue en pausa.
 
 <a id="sqliteから書き出したostfpをオフラインで検証する"></a>
 ## Verificar sin anfitrión las exportaciones OSTFP de SQLite

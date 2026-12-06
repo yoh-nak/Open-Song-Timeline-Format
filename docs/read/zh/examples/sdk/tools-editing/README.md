@@ -172,6 +172,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 原生适配器将检查点存储在 SQLite 时，可在 `--require-saved-ostfp` 和 `--require-device-bindings` 之外加上 `--artifacts DIR`，保存并验证导出的 OSTFP。适配器收到 `--export-ostfp PATH` 后，在该阶段结束时将最后保存的 OSTFP 字节写入这个新文件。检查器需要以阶段命名的六个导出文件，并跳过故意失败的保存阶段。使用 `--verify-evidence` 时再次传入同一 `--artifacts DIR`，可离线验证已保存的字节、设备绑定和记录的协议。
 
+添加 `--require-device-isolation` 可验证第一次应用前和第二次应用后的已保存原生状态。除阶段结束时的导出外，适配器还会收到 `--export-ostfp-observation PHASE PATH`。检查器会比较两个设备绑定的状态字节，并要求每次编辑仅改变目标设备。离线验证时请使用同一选项和 `--artifacts DIR`。
+
 Windows 分发工作流构建 VST3 参考模块和 CLAP 增益模块，运行严格的保存与撤销检查，并上传 `windows-tools-checkpoint`。下载该制品即可复核 JSON。有四个原始二进制文件时，可使用 `--identify` 配合 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 核对所记录的标识。
 
 macOS 工作流也会发布 `macos-tools-checkpoint`。一个独立的 Linux 作业下载两份报告，无须打开插件即可复核。在 `--verify-evidence` 中使用 `--expect-fixture au` 或 `--expect-fixture vst3-clap`，可指定预期的原生测试。

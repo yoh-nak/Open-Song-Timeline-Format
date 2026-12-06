@@ -8,7 +8,7 @@ import unittest
 
 from check_parameter_checkpoint import (
     BOTH_LOWERED, DEVICES, FIXTURE_PCM, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check,
-    check_direct_checkpoint_bindings, check_reopen_same_checkpoint, file_identity, frame, observation,
+    check_direct_checkpoint_bindings, check_exported_device_isolation, check_reopen_same_checkpoint, file_identity, frame, observation,
     read_catalog_requests, run, with_session_discovery,
 )
 from native_plugin_state_package import DeviceBinding, NativeState, build_package
@@ -16,6 +16,43 @@ from ostf_sdk import SdkError
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_exported_device_states_isolate_both_edits(self):
+        formats = ("vst3", "clap")
+        bindings = tuple(DeviceBinding(f"{role}-channel", f"{role}-effect") for role in DEVICES)
+        listing = {"instances": [
+            {"instanceId": role, "plugin": {"format": kind, "pluginId": kind},
+             "savedDevice": {"channelId": binding.channel_id, "deviceId": binding.device_id}}
+            for role, kind, binding in zip(DEVICES, formats, bindings, strict=True)
+        ]}
+        scenarios = ((None, None), ("backing-on-lead-edit", "changed the saved backing state"),
+                     ("lead-on-backing-edit", "changed the saved lead state"),
+                     ("missing-target-state", "did not change its saved state"))
+        for mismatch, diagnostic in scenarios:
+            with self.subTest(mismatch=mismatch), TemporaryDirectory() as directory:
+                artifacts = Path(directory)
+
+                def save(name, phase, lead, backing):
+                    path = artifacts / f"{name}.ostfp"
+                    states = tuple(NativeState(kind, kind, data) for kind, data in zip(formats, (lead, backing), strict=True))
+                    path.write_bytes(build_package(states, bindings=bindings))
+                    return {"phase": phase, "ostfp": file_identity(path)}
+
+                first = "apply-and-retry"
+                second = "reopen-apply-and-undo"
+                opening = save(f"{first}-open", "open", b"lead-before", b"backing-before")
+                first_edit = save(first, "apply-change", b"lead-after",
+                                  b"changed-by-lead" if mismatch == "backing-on-lead-edit" else b"backing-before")
+                second_edit = save(f"{second}-apply-change", "apply-change",
+                                   b"changed-by-backing" if mismatch == "lead-on-backing-edit" else b"lead-after",
+                                   b"backing-before" if mismatch == "missing-target-state" else b"backing-after")
+                rows = [{"stage": first, "replies": [listing], "adapterSavedObservations": [opening, first_edit]},
+                        {"stage": second, "replies": [listing], "adapterSavedObservations": [second_edit]}]
+                if diagnostic is None:
+                    check_exported_device_isolation(rows, artifacts, DEVICES)
+                else:
+                    with self.assertRaisesRegex(AssertionError, diagnostic):
+                        check_exported_device_isolation(rows, artifacts, DEVICES)
+
     def test_direct_ostfp_verifies_the_reported_device_binding(self):
         bindings = [DeviceBinding(f"{role}-channel", f"{role}-effect") for role in DEVICES]
         states = [NativeState("vst3", "test-vst3", b"lead"), NativeState("clap", "test-clap", b"backing")]

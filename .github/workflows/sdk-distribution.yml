@@ -244,13 +244,13 @@ jobs:
           $exports = "$work/exports"
           $checker = 'examples/sdk/tools-editing/check_parameter_checkpoint.py'
           python $checker --vst3-clap-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope `
-            --evidence $trace --artifacts $exports --host-build 'Windows reference' --source-commit $env:GITHUB_SHA `
+            --require-device-isolation --evidence $trace --artifacts $exports --host-build 'Windows reference' --source-commit $env:GITHUB_SHA `
             --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
             --identify clap-probe $clapProbe --identify clap-module $clapModule `
             --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py `
             $vst3Probe $vst3Module $clapProbe $clapModule
           python $checker --verify-evidence $trace --require-saved-ostfp --require-device-bindings --require-instance-scope --source-commit $env:GITHUB_SHA `
-            --artifacts $exports `
+            --artifacts $exports --require-device-isolation `
             --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
             --identify clap-probe $clapProbe --identify clap-module $clapModule
           $directTrace = "$work/windows-tools-direct-ostfp.json"
@@ -369,7 +369,7 @@ jobs:
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
-            --artifacts "$evidence/windows-tools-checkpoint/exports" \
+            --artifacts "$evidence/windows-tools-checkpoint/exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/macos-au-clap-checkpoint/au-clap-checkpoint.json" \
             --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \

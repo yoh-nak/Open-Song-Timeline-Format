@@ -19,4 +19,5 @@ if __name__ == "__main__":
         au = audio_units["mix"]
         serve({"lead": au, "backing": clap}, args.checkpoint, args.reopen,
               lambda: {"lead": [au.render()], "backing": clap.render_pcm()},
-              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication, export_ostfp=args.export_ostfp)
+              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication,
+              export_ostfp=args.export_ostfp, observation_export=args.export_ostfp_observation)

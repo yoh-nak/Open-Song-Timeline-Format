@@ -172,6 +172,8 @@ OSTFPへの保存を確認する場合は、`--evidence` または `--verify-evi
 
 チェックポイントをSQLiteに保存するネイティブアダプターでは、`--require-saved-ostfp` と `--require-device-bindings` に `--artifacts DIR` を加えると、OSTFPの書き出しを保存して検証できます。アダプターは `--export-ostfp PATH` を受け取り、その段階を終えた後で、最後に保存したOSTFPのバイト列を新規ファイルへ書き出します。意図的に保存を失敗させる段階を除く6段階に、それぞれ段階名のファイルを用意します。`--verify-evidence` とともに同じ `--artifacts DIR` を指定すると、保存バイト列、デバイスの紐付け、記録されたプロトコルをオフラインで検証できます。
 
+最初のApply前と2回目のApply直後のネイティブ状態を確かめるには、`--require-device-isolation` を追加します。その段階では、最終結果の書き出しに加えて、アダプターに `--export-ostfp-observation PHASE PATH` が渡ります。チェッカーは両デバイスの紐付いた状態のバイト列を比較し、編集対象の状態だけが変わることを確認します。オフライン検証にも同じフラグと `--artifacts DIR` を指定します。
+
 Windowsの配布ワークフローはVST3とCLAPの試験用モジュールをビルドして保存とUndoの厳密試験を行い、`windows-tools-checkpoint` をアップロードします。JSONを再検証するにはその成果物をダウンロードします。元の4つのバイナリがある場合は、`--identify` で `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` の識別情報を照合できます。
 
 macOSのワークフローも `macos-tools-checkpoint` を公開します。別のLinuxジョブが両方の記録をダウンロードし、プラグインを開かずに再検証します。`--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定すると、対象のネイティブ試験を明示できます。

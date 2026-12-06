@@ -25,6 +25,7 @@ DIRECT_CHECKPOINT_LIMITS = OstfpLimits(max_archive_bytes=16 * 1024 * 1024, max_m
                                       max_expanded_bytes=64 * 1024 * 1024)
 STAGES = ("discover", "save-failure", "apply-and-retry", "reopen-apply-and-undo", "reopen-after-undo")
 REOPEN_STAGES = ("reopen-unchanged-preview", "reopen-unchanged-retry")
+ISOLATION_OBSERVATIONS = {"apply-and-retry": "open", "reopen-apply-and-undo": "apply-change"}
 ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, 0], "backing": [-0.25, 0.0625, 0, 0.125]}
 LEAD_LOWERED = {**ORIGINAL, "lead": [0.125, -0.0625, 0.03125, 0]}
 BOTH_LOWERED = {**LEAD_LOWERED, "backing": [-0.125, 0.03125, 0, 0.0625]}
@@ -142,12 +143,15 @@ def check_reply(request, reply):
         assert catalog["instanceId"] == request["instanceId"], "catalog names a different instance"
 
 
-def run(adapter, path, requests, *, reopen=False, timeout=60, record=None, export=None):
+def run(adapter, path, requests, *, reopen=False, timeout=60, record=None, export=None, observation_export=None):
     command = [*adapter, "--checkpoint", str(path)]
     if reopen:
         command.append("--reopen")
     if export is not None:
         command.extend(("--export-ostfp", str(export)))
+    if observation_export is not None:
+        phase, destination = observation_export
+        command.extend(("--export-ostfp-observation", phase, str(destination)))
     replies = []
     sent = []
     with TemporaryFile() as observations, subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -219,14 +223,22 @@ def plugin_identity(plugin):
     return identity
 
 
-def check_direct_checkpoint_bindings(checkpoint, row, instance_ids):
+def check_direct_checkpoint_bindings(checkpoint, row, instance_ids, *, phase=None):
     assert not checkpoint.is_symlink(), "direct OSTFP checkpoint is a symbolic link"
     with checkpoint.open("rb") as file:
         source = file.read(DIRECT_CHECKPOINT_LIMITS.max_archive_bytes + 1)
     package = inspect_edition_ostfp(source, DIRECT_CHECKPOINT_LIMITS)
-    assert package.original.identify().as_dict() == row["adapterSavedObservations"][-1]["ostfp"], (
+    observations = row["adapterSavedObservations"]
+    if phase is None:
+        expected = observations[-1]
+    else:
+        matches = [item for item in observations if item["phase"] == phase]
+        assert len(matches) == 1, f"expected one saved OSTFP observation for {phase}"
+        expected, = matches
+    assert package.original.identify().as_dict() == expected["ostfp"], (
         "inspected checkpoint bytes differ from the reported OSTFP")
     listed = row["replies"][0]["instances"]
+    identities = {}
     for instance_id in instance_ids:
         entry, = (item for item in listed if item["instanceId"] == instance_id)
         binding = entry["savedDevice"]
@@ -237,6 +249,8 @@ def check_direct_checkpoint_bindings(checkpoint, row, instance_ids):
             f"saved device product differs from the listed plug-in: {instance_id}")
         assert slot.state is not None and slot.state.status == "bound" and slot.state_bytes is not None, (
             f"saved device has no bound native state: {instance_id}")
+        identities[instance_id] = slot.state_bytes.identify()
+    return identities
 
 
 def check_discovery(replies, instance_ids, previous, *, require_device_bindings, require_instance_scope):
@@ -466,8 +480,29 @@ def checkpoint_export(artifacts, stage):
     return None if artifacts is None or stage == "save-failure" else artifacts / f"{stage}.ostfp"
 
 
+def isolation_export(artifacts, stage):
+    phase = ISOLATION_OBSERVATIONS.get(stage)
+    return (phase, artifacts / f"{stage}-{phase}.ostfp") if phase else None
+
+
+def check_exported_device_isolation(stages, artifacts, instance_ids):
+    lead, backing = instance_ids
+    rows = {row["stage"]: row for row in stages}
+    first_stage, second_stage = "apply-and-retry", "reopen-apply-and-undo"
+    first, second = rows[first_stage], rows[second_stage]
+    first_phase, first_open = isolation_export(artifacts, first_stage)
+    second_phase, second_apply = isolation_export(artifacts, second_stage)
+    before = check_direct_checkpoint_bindings(first_open, first, instance_ids, phase=first_phase)
+    after_lead = check_direct_checkpoint_bindings(checkpoint_export(artifacts, first_stage), first, instance_ids)
+    after_backing = check_direct_checkpoint_bindings(second_apply, second, instance_ids, phase=second_phase)
+    assert after_lead[backing] == before[backing], "editing the lead changed the saved backing state"
+    assert after_lead[lead] != before[lead], "editing the lead did not change its saved state"
+    assert after_backing[lead] == after_lead[lead], "editing the backing changed the saved lead state"
+    assert after_backing[backing] != after_lead[backing], "editing the backing did not change its saved state"
+
+
 def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, gain_ids, require_device_bindings,
-               require_saved_ostfp, require_instance_scope, artifacts=None):
+               require_saved_ostfp, require_instance_scope, artifacts=None, require_device_isolation=False):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
     stages = [] if evidence is None else evidence
@@ -477,8 +512,9 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
         stages.append(row)
         checkpoint = locations.get(stage, path)
         export = checkpoint_export(artifacts, stage)
+        observation_export = isolation_export(artifacts, stage) if require_device_isolation else None
         replies, pcm = run(adapter, checkpoint, requests, reopen=stage.startswith("reopen-"), timeout=timeout,
-                           record=row, export=export)
+                           record=row, export=export, observation_export=observation_export)
         saved = row.get("adapterSavedObservations")
         if export is not None:
             assert saved, f"missing saved OSTFP observations at {stage}"
@@ -502,6 +538,8 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
     if fixture != "javascript":
         check_reopen_same_checkpoint(scoped_replay, fixture, instance_ids, selected_ids, discover_before_retry=True)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
+    if require_device_isolation:
+        check_exported_device_isolation(stages, artifacts, instance_ids)
     if reference:
         assert list(directory.iterdir()) == [path]
 
@@ -525,7 +563,8 @@ def valid_gain_ids(gain_ids, instance_ids):
 
 
 def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
-                   require_device_bindings=False, require_instance_scope=False, artifacts=None):
+                   require_device_bindings=False, require_instance_scope=False, artifacts=None,
+                   require_device_isolation=False):
     report = decode_parameter_json(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5, 6), "unsupported trace"
@@ -589,6 +628,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
             export = checkpoint_export(artifacts, row["stage"])
             if export is not None:
                 check_direct_checkpoint_bindings(export, row, instance_ids)
+    if require_device_isolation:
+        check_exported_device_isolation(stages, artifacts, instance_ids)
 
 
 if __name__ == "__main__":
@@ -614,6 +655,8 @@ if __name__ == "__main__":
     parser.add_argument("--require-instance-scope", action="store_true",
                         help="Require instance listings to contain exactly the two authorized fixture IDs")
     parser.add_argument("--artifacts", type=Path, help="New OSTFP export directory, or existing directory on offline replay")
+    parser.add_argument("--require-device-isolation", action="store_true",
+                        help="Verify that each edit changes only the targeted native state; requires --artifacts")
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
                         help="Require the named fixture when rechecking evidence without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
@@ -631,6 +674,8 @@ if __name__ == "__main__":
         parser.error("--require-saved-ostfp requires --evidence or --verify-evidence")
     if options.artifacts is not None and not (options.require_saved_ostfp and options.require_device_bindings):
         parser.error("--artifacts requires --require-saved-ostfp and --require-device-bindings")
+    if options.require_device_isolation and options.artifacts is None:
+        parser.error("--require-device-isolation requires --artifacts")
     if options.expect_fixture is not None and options.verify_evidence is None:
         parser.error("--expect-fixture requires --verify-evidence")
     if options.source_commit is not None and (
@@ -647,7 +692,8 @@ if __name__ == "__main__":
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
                            require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture,
                            source_commit=options.source_commit, require_device_bindings=options.require_device_bindings,
-                           require_instance_scope=options.require_instance_scope, artifacts=options.artifacts)
+                           require_instance_scope=options.require_instance_scope, artifacts=options.artifacts,
+                           require_device_isolation=options.require_device_isolation)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -695,7 +741,8 @@ if __name__ == "__main__":
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids, gain_ids=gain_ids,
                    require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp,
-                   require_instance_scope=options.require_instance_scope, artifacts=options.artifacts)
+                   require_instance_scope=options.require_instance_scope, artifacts=options.artifacts,
+                   require_device_isolation=options.require_device_isolation)
     if evidence is not None:
         with options.evidence.open("x", encoding="utf-8") as output:
             json.dump(evidence, output, ensure_ascii=False, indent=2)

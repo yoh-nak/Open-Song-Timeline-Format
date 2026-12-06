@@ -168,6 +168,8 @@ With both `--require-saved-ostfp` and `--require-device-bindings`, the live chec
 
 For a native adapter that stores the checkpoint in SQLite, add `--artifacts DIR` with `--require-saved-ostfp` and `--require-device-bindings` to retain and verify the OSTFP exports. The adapter receives `--export-ostfp PATH` and writes the final saved OSTFP bytes to that new file after it finishes the stage. The checker expects six exports named after their replay stages and skips the deliberately failed Save. Pass `--artifacts DIR` again with `--verify-evidence` to verify the saved bytes, device bindings and recorded protocol offline.
 
+Add `--require-device-isolation` to verify saved native state before the first Apply and immediately after the second Apply. For these observations the adapter receives `--export-ostfp-observation PHASE PATH`, in addition to the final stage exports. The checker compares the bound native state bytes for both devices and requires each edit to change only its target. Pass the same flag and `--artifacts DIR` during offline verification.
+
 The Windows distribution workflow builds the VST3 reference module and CLAP gain module, runs the strict save and Undo check, and uploads `windows-tools-checkpoint`. Download that artifact to recheck the JSON. When the four original binaries are available, use `--identify` with `vst3-probe`, `vst3-module`, `clap-probe` and `clap-module` to match them against their recorded identities.
 
 The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job downloads both reports and rechecks them without opening a plug-in. Use `--expect-fixture au` or `--expect-fixture vst3-clap` with `--verify-evidence` to require the expected native fixture.

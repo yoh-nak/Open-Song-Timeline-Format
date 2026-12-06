@@ -139,13 +139,14 @@ class FileCheckpoint(SqliteEfficientCheckpointStorage):
 
 
 class ObservedClient(ReferenceParameterClient):
-    def __init__(self, session, sync, store, render, bindings, medium):
+    def __init__(self, session, sync, store, render, bindings, medium, observation_export=None):
         super().__init__(session, lambda _: True, lambda *_: True, lambda *_: True)
         self.sync = sync
         self.store = store
         self.measure = render
         self.bindings = bindings
         self.medium = medium
+        self.observation_export = observation_export
         self.before = None
         self.needs_reopen = False
         self.saved_revision = int(store.read(PROJECT).revision)
@@ -163,6 +164,9 @@ class ObservedClient(ReferenceParameterClient):
         print("OSTF_PCM " + json.dumps({"phase": phase, "revision": self.sync.project_revision, "pcm": self.pcm}),
               file=sys.stderr, flush=True)
         checkpoint = self.store.read(PROJECT)
+        if self.observation_export is not None and phase == self.observation_export[0]:
+            with Path(self.observation_export[1]).open("xb") as file:
+                file.write(checkpoint.bytes.copy_bytes())
         print("OSTF_SAVED " + json.dumps({"phase": phase, "storageRevision": int(checkpoint.revision),
                                           "medium": self.medium,
                                           "ostfp": checkpoint.bytes.identify().as_dict()}), file=sys.stderr, flush=True)
@@ -206,6 +210,8 @@ def parse_checkpoint_arguments(parser):
     parser.add_argument("--reopen", action="store_true")
     parser.add_argument("--direct-ostfp", action="store_true")
     parser.add_argument("--export-ostfp", type=Path, help="Write the final saved OSTFP to a new file")
+    parser.add_argument("--export-ostfp-observation", nargs=2, metavar=("PHASE", "PATH"),
+                        help="Write the saved OSTFP for an observed phase to a new file")
     parser.add_argument("--recover-publication", action="store_true",
                         help="Finish an interrupted direct OSTFP publication before reopening")
     args = parser.parse_args()
@@ -214,7 +220,8 @@ def parse_checkpoint_arguments(parser):
     return args
 
 
-def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False, export_ostfp=None):
+def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False, export_ostfp=None,
+          observation_export=None):
     bindings = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in instances}
     assert checkpoint.exists() == reopen or (direct_ostfp and recover_publication and reopen), (
         "use a private checkpoint path created by this test")
@@ -251,7 +258,7 @@ def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_
         project_id = f"native-checkpoint-{uuid4().hex}"
         session, sync = open_saved_plugin_session(project_id, instances, store, capture_views,
                                                    lambda _: True, lambda *_: True, bindings=bindings)
-        serve_parameter_pipe(ObservedClient(session, sync, store, render, bindings, medium),
+        serve_parameter_pipe(ObservedClient(session, sync, store, render, bindings, medium, observation_export),
                              sys.stdin.buffer, sys.stdout.buffer)
         if export_ostfp is not None:
             saved = store.read(PROJECT)

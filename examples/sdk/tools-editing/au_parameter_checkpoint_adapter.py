@@ -23,4 +23,5 @@ if __name__ == "__main__":
     with running_instances(args.probe.resolve(strict=True), adapter=CheckpointGain) as devices:
         instances = {"lead": devices["mix"], "backing": devices["copy"]}
         serve(instances, args.checkpoint, args.reopen, lambda: {key: device.render() for key, device in instances.items()},
-              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication, export_ostfp=args.export_ostfp)
+              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication,
+              export_ostfp=args.export_ostfp, observation_export=args.export_ostfp_observation)
