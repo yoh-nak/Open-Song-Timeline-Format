@@ -46,6 +46,17 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     assert client.read_change_receipt(target, request_id) == applied
     assert client.read_change_receipt(peer, request_id) == {"status": "not-found"}
     assert client.apply_change(target, proposal, request_id=request_id) == applied
+    assert client.preview_change(target, proposal) == {"status": "stale"}
+    stale_id = f"common-gain-stale-{target}"
+    assert client.apply_change(target, proposal, request_id=stale_id) == {"status": "stale"}
+    assert client.read_change_receipt(target, stale_id) == {"status": "not-found"}
+
+    current = client.read_catalog(target)
+    current_parameter = next(row for row in current["parameters"] if row["id"] == parameter_id)
+    different_proposal = make_typed_request({**current, "parameters": [current_parameter]}, before)
+    assert client.preview_change(target, different_proposal) == {"status": "checked"}
+    assert client.apply_change(target, different_proposal, request_id=request_id) == {"status": "request-id-conflict"}
+    assert client.read_change_receipt(target, request_id) == applied
     assert client.read_catalog(target)["projectRevision"] == revision + 1
     assert read_values(target) == {**original, parameter_id: after} and read_values(peer) == peer_original
     assert client.undo_change(peer, request_id=f"common-gain-wrong-undo-{target}",

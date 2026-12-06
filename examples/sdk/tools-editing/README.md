@@ -61,7 +61,9 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. This
 
 The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.
 
-The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only Apply and Undo request approval and write to each device.
+The replay also tests two retry cases. Resending the original proposal with a new request ID after Apply returns `stale` and creates no receipt. Sending a different, valid proposal with the original request ID returns `request-id-conflict` and keeps the original receipt. The same run checks the project revision, audio and Undo.
+
+The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only the successful Apply and Undo request approval and write to each device.
 
 For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.
 

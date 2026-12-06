@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 古い提案と要求IDの再利用を共通試験で照合する
+
+developの `ce9e6980` から、ゲイン変更の共通試験に2例を追加した。適用済みの提案を新しい要求IDで送ると `stale` になり、結果は保存されない。同じ要求IDを検査済みの別提案に使うと `request-id-conflict` になり、元の結果を再取得できる。WindowsのVST3・CLAPとJavaScriptの参照ホストで、確定改訂、再生サンプル、Undoを照合した。macOSのAUv3は同じ試験を呼び出すため、更新後のCIで確認する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 開発記録1901〜2000を参照できるようにする
 
 developの `21d5e8e3` から、開発記録1901〜2000を4言語の索引につないだ。日本語は原文、英語は作成時の検証記録を掲載した。スペイン語・簡体字中国語は各項目の要約と、同じコミットの検証記録へのリンクを掲載した。次は未生成の履歴ページと既存の参照先を照合する。 [履歴索引](read/ja/docs/PROGRESS.md)
