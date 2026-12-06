@@ -26,6 +26,37 @@ Los estándares `examples/02-expanded-song.ostf` En el caso de que se trate de C
 
 [SDK API](../../sdk/API_REFERENCE.md) · [Compatibilidad y transición.](COMPATIBILITY_AND_MIGRATION.md)
 
+<a id="musicxml冒頭テンポの読み取り案"></a>
+## Extracción preliminar del tempo inicial de MusicXML
+
+Antes de importar el tempo inicial, extrae la unidad escrita y los puntillos, los BPM en negras, el valor explícito de reproducción, el seleccionado y su origen. Si una negra con puntillo = 90 y `sound tempo="108"` coinciden al inicio, conserva la indicación y reproduce a 108 BPM. Sin valor explícito, propone 135 BPM. Diagnostica cambios posteriores, instrucciones múltiples, restricciones por pasada y otras notaciones no admitidas.
+
+La herramienta Python comprueba la distinción entre notación y reproducción de §6 de MusicXML Mapping 5.4. La escritura de Core, conversión general y conservación del original en un proyecto se tratan aparte. El llamador conserva el MusicXML original. La prueba no cambia especificación ni esquema. [Entradas, diagnósticos y ejemplos](../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
+El ejemplo Core preparado guarda 108.125 BPM en el tick 0 de `timeline.tempoChanges[0]` y negra con puntillo = 90 en `notation.marks[0].tempo`. El anclaje señala el comienzo del compás. La vista previa coteja el tick 0 y el compás indicado para distinguir reutilización, inserción y conflicto. La preparación verifica los dos hashes y las condiciones y conserva los bytes JSON ajenos. Si se reutiliza todo, devuelve los bytes Core originales. Sobrescribir el origen es otro paso. [Preparación y diagnósticos](../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
+En el guardado condicional el host verifica la revisión de la propuesta y los bytes Core. SQLite coteja la revisión persistida antes de sustituirla. Tras recargar, se prepara desde el Core nuevo. Una propuesta antigua sigue obsoleta aunque Undo restaure bytes idénticos. Ambos hosts comparan revisiones, SHA-256 guardados y los dos valores de tempo. [Conflicto, Undo y Redo](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
+El prototipo OSTFP admite Core incluido, recursos locales y Production Session con ruteo estático. Actualiza el SHA-256 de Core en Manifest y Production y el de Production en su declaración. Conserva los recursos y vínculos. Puesto que el tempo afecta a la reproducción, automatización, posición de grabaciones, renders y sesiones requieren revisión; actualizar hashes no basta. Un Core con ID de documento y revisión también exige tratar las revisiones y acompañantes por separado. El ejemplo sigue la distinción de §26 de 5.4 entre revisión de partitura y revinculación sin cambiar formatos ni esquemas adoptados. [Preparación y revinculación de OSTFP](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
+El guardado condicional rechaza un ZIP de propuesta antiguo aunque coincida el SHA-256 de Core interno. Ambos hosts reproducen un conflicto con el título de Manifest y comprueban el guardado tras recarga, los ZIP exactos en Undo y Redo, vínculos WAV, ruteo y hashes. [Guardar y restaurar OSTFP](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
+El ejemplo `native` de Production Session 5.4 conserva el tick inicial y los fotogramas seleccionados. De 120 a 108.125 BPM, el tick 480 pasa de 1/2 a 96/173 s. Ambos leen desde el fotograma 2000 y conservan los bytes. Con el tempo más lento la ventana termina antes que la región. El prototipo exige revisar Production. [Tiempo de la región](../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
+Al inspeccionar los fotogramas de un Visit nativo y el recorte de Comp, el SDK integra los BPM decimales originales como fracciones exactas. Con 480 PPQ, 120.1 BPM y 9608 Hz, cada tick avanza diez fotogramas exactos. El agotamiento de la ventana sigue las reglas heredadas.
+
+Antes de aplicar un cambio de tempo a una grabación, compara segundos, límite de fotograma y cola silenciosa con los mismos anclajes. El prototipo cubre ruteo estático, una región nativa sin fundidos y un PCM WAVE resoluble. Los tempos posteriores se conservan. La aplicación exige aceptar los efectos informados. La revisión es de solo lectura e identifica por hash OSTFP, Core, MusicXML y WAV. Revincular múltiples regiones o un Comp se trata aparte. [Comparación previa](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+La aceptación conserva `reviewSha256` y los cuatro SHA-256 de entrada. El verificador recalcula con los mismos archivos y coteja la identidad completa, con segundos y fotogramas. Cambiar solo Manifest o volver a serializar MusicXML invalida el registro. El host gestiona identidad y autorización. Preparar y guardar OSTFP son pasos separados. [Crear y verificar aceptación](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)
+
+La preparación verifica la aceptación y actualiza solo el tempo inicial y los hashes requeridos. Conserva WAV, ticks, fotogramas, tempos posteriores y marca impresa. Reabre el ZIP y coteja segundos y silencio aceptados. Si no cambia nada, devuelve el ZIP original. [Preparar OSTFP con el tempo aceptado](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+
+Incluso un cambio solo en Manifest invalida la aceptación. Revisa el ZIP nuevo y guarda un candidato recién aceptado. Undo restaura el ZIP exacto de la otra escritura y las posiciones previas. Redo restaura el ZIP importado y las posiciones aceptadas. [Guardado condicional y restauración](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+La revisión de solo lectura compara varias grabaciones nativas por canal. Si una grabación queda tras el tramo modificado, puede cambiar de posición en segundos conservando duración y fotogramas de origen. La aceptación vincula la comparación y hashes WAV en orden de informe. Se reabre el OSTFP para cotejar canal, fotogramas, WAV y posición de todas las regiones. [Preparar varias grabaciones](../../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+
+Los hosts Python y JavaScript guardan por separado a partir del mismo ZIP y candidato. JavaScript deriva los segundos y el silencio de los fotogramas del Visit nativo y los coteja con la revisión aceptada. También comparan las identidades de los ZIP y leen los recibos SQLite del otro host.
+
 <a id="54-audio-modelの検査範囲"></a>
 ## 5.4 Rango de prueba de los modelos de audio
 

@@ -53,7 +53,7 @@ flowchart LR
 | `renderAssetId` | Productionの `assets[]` と既存のOSTFP Manifestの束縛をたどって、埋め込まれた `audioSource` PCM素材を指します。素材のバイト列、サンプルレート、チャンネル数、フレーム数を検証します。チャンネル数は対象ミキサーチャンネルと一致させます。 |
 | `endTick` | レンダー対象の半開区間 `[0, endTick)` の右端です。位置は元スコアのtickで指定します。音声はフレーム0から始まり、保存済みのテンポマップを使って元のレートで再生します。正確なテンポ換算で求めた秒数にサンプルレートを掛け、切り上げた値をフレーム数とします。余韻が必要ならこの区間内に含めます。区間外の置換信号は無音です。 |
 | `scoreSha256` | レンダーに使用したスコアの原本バイトのSHA-256です。レンダーを使うには、現在のスコアとProductionが参照するスコアの両方に一致する必要があります。 |
-| `inputProjectSha256` | レンダーに使ったOSTFP ZIP原本のSHA-256です。再レンダーには差し替え前のフリーズ済みZIPの値を使います。レンダー元の記録と保存直前の改訂の照合に使います。 |
+| `inputProjectSha256` | レンダー入力に使った正確なOSTFP ZIPのSHA-256。明示的な再レンダーでは差し替え前のフリーズ済みZIPを指します。取得元を記録し、保存前に入力が変わっていないことを確認する条件になります。この記録を含むZIPには独立した識別情報があります。 |
 
 <a id="freeze-reopen-and-unfreeze"></a>
 ## フリーズ・再読込・解除
@@ -70,34 +70,38 @@ flowchart LR
 
 Core、Lite、公開済みのProduction Sessionスキーマには変更を加えません。この項目は将来のProduction Session版で扱います。旧リーダーは対応外として診断でき、元の音を暗黙に再生する必要はありません。旧版への書き出しでは、聴こえている結果を明示的に音声化して解除できなくなることを報告するか、明示的に解除して再生内容の変化を報告します。どちらの場合も元のプロジェクトを保持します。
 
-開発版SDKでは、保存済みのWAVを検査し、ホストが生成したWAVからフリーズの保存候補を作れます。フリーズ解除では対象の記録だけを外し、WAV、現在のミキサー設定、ほかのフリーズを保持します。実際の条件付き保存、レンダリング、再生はホストが担当します。 [解除の作成例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+開発版SDKはProduction JSON内のフリーズ記録を検査し、参照先の宣言が検査に失敗しても、構造が正しい各記録を結果に残します。草案を明示的に読むOSTFPリーダーはManifestの紐付けをたどり、モノラルまたはステレオの整数PCM WAVEを宣言と正確な切り上げ後の長さに照合します。対象は保存済みTimelineの長さ以内で、ステップテンポ区間は128件までです。検査で確認するのは、この範囲の保存素材とタイミングです。レンダーの出所、再生、フリーズ・解除の確定はホストの操作が必要です。[検査の実行例](../../examples/sdk/track-freeze/README.md#check-an-embedded-render)
 
-Node.jsとPythonの参照ホストは、SQLiteに条件付きで保存し、別接続で開き直します。保存が競合した場合は先に確定したZIPを保持し、Undoでは直前のZIPを復元します。音声リージョンが一つのテストデータで、フェーダーに入る音が元のWAVとフリーズWAVのどちらかを確認します。 [参照ホストの実行例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+直線再生のプロジェクトでは、外部でレンダーしたフリーズ1件の候補を作れます。入力ZIPのダイジェスト、チャンネル、元素材のカバー範囲、レンダーを確認します。出力ZIPにWAV、その紐付け、フリーズ記録が入ります。条件付き保存とUndo用に元のバイト列を保持します。ホストがトラックのレンダーと再生を担当し、確定時にZIPの識別情報を照合します。[レンダー候補の作成](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
-MIDIの参照ホストでは、テスト音源とインサートで生成したPCMとフリーズWAVの36万フレームを照合しました。フリーズ中にフェーダーを下げるとポストフェーダーのセンドが下がり、プリフェーダーのセンドは同じレベルを維持します。解除すると音源とインサートが復帰し、変更したフェーダー値も保持されます。両SDKでセンドの保存設定を取得できます。実DAWとプラグインでの再生は未検証です。 [信号経路の図解と測定結果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+明示的な再レンダーでは同じ構造と未使用のレンダー素材IDを使います。1つの候補で対象チャンネルの記録を入れ替え、以前のWAVEと紐付けは再利用とUndoのため保持します。既存の草案リーダーは新しい記録を通常どおり使います。ホストはフリーズ済みの入力から元のチェインをレンダーし、条件付きで保存します。[保存済みレンダーの差し替え](../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
-MIDIの検証ツールでは、6段階のOSTFPと24本のWAVを照合し、保存状態と信号経路を確認できます。自動テストには模擬データを使用しています。実DAWでの検証には、DAWのミキサーとプロジェクト操作の出力を取得するアダプターが必要です。 単一のネイティブ音声リージョンも検証できます。元のWAVを解決し、保存された素材内の開始位置とタイムライン上の配置から音声を組み立て、採取した信号とフリーズWAVを照合します。 [採取と照合の手順](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+解除候補も直線再生の範囲で、現在のZIPのダイジェストと保存チャンネルの入力を検査します。指定した記録だけを外し、レンダーと紐付け、ミキサー設定、他のフリーズを保持します。ライブ再生中のチャンネルは元のZIPをそのまま返します。ホストがデバイスを利用できることを確認し、候補全体を条件付きで保存します。[解除候補の作成](../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
-開発版SDKは、フリーズと解除の保存候補を作る前に、元の音声リージョンの参照フレームが素材の範囲内にあり、フェードの合計がリージョン長に収まることを確認します。 SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数も素材の宣言と照合します。
+全トラックの解除では全記録を検査し、1つの候補からすべてのフリーズ記録を除きます。既存のレンダーと紐付けは保持します。1つでも元の再生経路を再有効化できない場合は候補を返しません。公開版Productionに対応するホストでライブ再生する場合は、相手の対応範囲を確認し、フリーズからライブに切り替わることを報告したうえで候補を使えます。[全トラックの解除](../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
-保存時の設定で有効なPortable DSPについて、グラフと素材の参照を確認します。保存候補ではグラフや係数ファイルを保ち、Productionへのハッシュ参照とManifestのハッシュを更新します。
+両参照ホストは、2つのフリーズを1回の改訂で保存し、ミキサー保存との競合、公開仕様のリーダーでの再読込、Undo・RedoでのZIP完全復元を確認します。[一括解除の保存とUndo](../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
-デバイスの依存関係は、保存時のフラグと有効化・バイパスのオートメーションを合わせて確認します。フリーズではレンダー区間、解除ではライブ再生のタイムラインが対象で、同じtickのポイントはまとめて評価します。
+Node.jsとPythonの参照ホストは、改訂を照合するSQLiteチェックポイントでフリーズと解除を保存し、再読込したZIPと保存確定記録を検証します。単一リージョンの試験では、ミキサー前で元WAVかフリーズWAVを選び、識別できるサンプルを取得します。Undoは前のZIPを完全に復元します。保存競合では先に保存した側を維持し、再読込後の解除でもそのゲインを残します。[参照ホストの実行](../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
 
-参照ホストではフリーズ中に元のデバイスのオートメーションだけを変更しようとすると拒否し、解除と編集を組み合わせた場合は1回の保存にまとめます。1回のUndoで元のZIPを完全に復元できます。 [参照ホスト](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+再レンダーでは入力ZIPのダイジェストと条件付き保存を照合します。競合後は先に保存された状態を読み、古いレンダーのダイジェストを拒否します。新しく保存した候補を開き直して新しいWAVを選択し、Undo・RedoでZIPの完全復元を確認します。[差し替えの保存とUndo](../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
 
-実DAW向けの拡張手順では、元のデバイス編集の拒否、解除と編集の一括操作、Undo・Redoの後に、ZIPと信号、報告された改訂を照合します。 [拡張した採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+参照ホストはフリーズ済みチャンネルの元デバイス制御変更を拒否し、フェーダー変更は許可します。解除と元デバイス編集は同じ改訂でまとめられます。後半が失敗すればフリーズ済みプロジェクトを保持し、成功時は1回の条件付き保存と1回のUndoを使います。[フリーズ中の編集と複合操作](../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
-照合ツールから採取条件をJSONでDAWアダプターへ渡し、出力されたファイルを続けて検証できます。アダプターの実行テストには模擬データを使用しています。 [アダプターの接続手順](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+独立採取の手順にはデバイス編集の拒否、複合操作の失敗と成功、Undo・Redoを含められます。アーカイブのバイト列、個別のミキサー信号、報告された改訂の遷移を比較します。現在の結果は合成採取です。[拡張DAW採取](../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
-再レンダーでは選んだトラックのフリーズ記録を差し替えます。古いWAVとその参照、ほかのトラックのフリーズは保持します。 [フリーズ音声の差し替え手順](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+コマンドラインから採取要件を渡し、アダプターを起動して出力を検査できます。試験では模擬サブプロセスを使います。独立DAWの証跡には、実際のミキサーとプロジェクト操作に接続するアダプターが必要です。[アダプターのインターフェース](../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
-参照ホストでは、保存が競合した後に古いレンダー元を拒否し、差し替え後の再読込で新しいWAVを選ぶことを確認しました。UndoとRedoでは、それぞれ対応するZIPを完全に復元します。 [差し替え保存とUndo](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+再レンダーの採取では、ミキサー保存との競合、古い保存改訂とレンダーダイジェストの拒否、両WAVの紐付け、Undo・Redoによる完全復元を検証します。信号を対応するレンダーと比較し、報告された選択素材を記録します。[再レンダーの採取手順](../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
 
-再レンダーの採取手順では、保存競合と古いレンダーの拒否、新しいWAVの選択、Undo・RedoでのZIPの完全復元を照合します。 [再レンダーの採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+一括解除の採取では、MIDIとオーディオを1トラックずつフリーズし、保存競合と古いダイジェストの拒否を確認します。解除後の両入力とUndo・Redo後の完全なZIPを照合します。[一括解除の採取手順](../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
 
-一括解除では、全フリーズの元の入力を検査してから、フリーズ記録を取り除いた一つの保存候補を作ります。元のレンダーとミキサー設定は保持します。 [全トラックのフリーズ解除](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+MIDI参照試験は試験音源とインサートでフリーズ前後のPCM 360,000フレームを比較します。フリーズ中にフェーダーを下げるとポストフェーダーセンドが変わり、プリフェーダー側は同じレベルです。解除すると新しいフェーダー値のまま音源とインサートが戻ります。両SDKで保存済みのセンド位置を取得できます。実DAWとプラグイン再生の統合は未検証です。[信号経路と測定値](../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
-参照ホストは一括解除を1回の改訂として保存します。保存が競合した場合は両トラックのフリーズを維持し、Undoでフリーズ済みのZIPを完全に復元します。 [一括解除の保存とUndo](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+再生と保存の初期受け入れ試験は、MIDIとオーディオを1チャンネルずつ使い、二重再生がないこと、元のチェインとバイト列を保持すること、フリーズ中もミキサーを編集できること、古い・不完全な確定を拒否することを確認します。
 
-一括解除の採取手順では、MIDIとオーディオの両方、保存競合、Undo・Redo後のZIPの完全一致を照合します。 [一括解除の採取手順](../../../../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
+開発版SDKはフリーズや解除の候補を作る前に、元のオーディオリージョンを検査します。宣言されたフレーム窓は素材に収まり、フェードはリージョンの長さを超えない必要があります。対応する整数PCM WAVEでは実フレーム数、サンプルレート、チャンネル数も照合します。失敗時は候補を作りません。[候補と素材の範囲](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+対象チャンネルで有効なPortable DSPは、グラフ、スロット対応、保存されたリソース紐付けを確認します。真偽値の `deviceControl.enabled` と `deviceControl.bypass` を、フリーズ区間または解除後のライブタイムライン全体で一緒に検査します。同じtickのポイントは同時に適用し、終端は含めません。Production変更時は同じ候補で既存のPortable DSPのProduction参照とManifestのダイジェストを更新します。グラフとリソースは解除用に保持し、実行はホストが検証します。[Portable DSPの依存関係](../../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+採取手順はMIDIトラックまたは単一のネイティブオーディオリージョンで、OSTFP 6段階と各4つのPCMステムを受け取ります。オーディオの場合は元WAVを解決し、ソースオフセットとタイムライン配置を検証します。古い操作の拒否とUndoを含め、保存状態と各信号を比較します。現在は合成を使用しており、独立DAWの証跡は実際のミキサーとプロジェクト操作から採取する必要があります。[採取と照合のコマンド](../../examples/sdk/track-freeze/README.md#check-a-daw-capture)

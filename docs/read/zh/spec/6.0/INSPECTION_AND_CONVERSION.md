@@ -26,6 +26,37 @@
 
 [SDK API](../../sdk/API_REFERENCE.md) · [兼容性和转移](COMPATIBILITY_AND_MIGRATION.md)
 
+<a id="musicxml冒頭テンポの読み取り案"></a>
+## MusicXML 初始速度提取方案
+
+导入 MusicXML 初始速度前，提取谱面拍单位和附点、四分音符换算值、显式播放值、采用值及其来源。若附点四分音符 = 90 与 `sound tempo="108"` 同属开头指示，保留谱面表示，播放采用 108 BPM。无显式播放值时提议换算后的 135 BPM。发现后续变化、多条指示、按播放遍次限定或不支持的记谱形式时返回诊断。
+
+Python 参考工具验证固定 5.4 MusicXML Mapping §6 对记谱和播放的区分。写入 Core、通用转换和项目内保留原文件是独立步骤。调用方保存原 MusicXML。此验证不修改规范正文或架构。[受支持的输入、诊断和示例](../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
+手制 Core 示例在 `timeline.tempoChanges[0]` 的 tick 0 存 108.125 BPM，在 `notation.marks[0].tempo` 存附点四分音符 = 90，Notation 锚点指向目标小节起点。参考预览核对现有 tick 0 及明确指定的小节，区分复用、插入与冲突。暂存先核对两个输入摘要，再重新判定并保留无关 JSON 字节。可复用全部值时返回原 Core 字节。保存到原文件是独立步骤。[暂存和诊断](../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
+条件式保存示例中，宿主核对提案时的项目修订及 Core 字节标识，SQLite 比对已保存修订后替换。重新加载后从新 Core 重新暂存。即使撤销恢复相同字节，旧项目修订的提案仍过期。Python 和 JavaScript 参考宿主核对各阶段修订、已保存 SHA-256 和两种速度。[保存竞争、撤销和重做](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
+OSTFP 原型面向内嵌 Core、本地素材及仅含静态路由的 Production Session。将修改后 Core 的 SHA-256 写入 Manifest 和 Production，再更新 Manifest 中 Production 的文档声明。保留素材字节和绑定。速度影响播放时长，存在自动化、录音位置、渲染或会话时需报告待复核依赖。带文档和修订 ID 的 Core 也需另行处理修订发布及配套影响。示例遵循固定 5.4 §26 对乐曲修订与文档重绑定的区分，已采纳格式与架构无变更。[OSTFP 暂存与重绑定](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
+条件式保存时，即使内嵌 Core SHA-256 一致，只要提案基准 ZIP 与当前 ZIP 不同就拒绝。双方参考宿主运行 Manifest 标题竞争，核对重新加载后的保存、撤销和重做时 ZIP 完全一致，以及 WAV 绑定、路由和引用哈希。[保存与恢复 OSTFP](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
+固定 5.4 Production Session 的 `native` 示例同时保留起始 tick 和 WAV 选定帧范围。120 BPM 改为 108.125 BPM 时，tick 480 从 1/2 秒移至 96/173 秒。两者仍从帧 2000 开始且源字节不变。较慢速度下帧窗口先于区域结束。导入原型在此情况下要求复核 Production。[录音区域时间轴](../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
+检验原生 Visit 帧位置及 Comp 裁切时，SDK 将原 Core 中的十进制 BPM 作为分数积分。在 480 PPQ、120.1 BPM、9,608 Hz 下每 tick 恰好推进十帧。选定窗口耗尽条件遵循继承规范。
+
+应用含录音的速度变更前，比较保留 tick 和源帧范围时的秒位置、到达帧边界及静音区间。原型面向静态路由、可精确解析的 PCM WAVE、无淡变的单个原生区域，并保留后续速度变化。应用前需明确接受秒位置与静音影响。复核是只读操作，以摘要识别开始时的 OSTFP、Core、MusicXML 和 WAV。多个区域、Comp 等时间依赖状态的重绑定另行处理。[应用之前的比较](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+接受记录保留 `reviewSha256` 和四个输入的 SHA-256。验证器用相同输入重算比较结果，核对含秒位置和源帧窗口的完整标识。仅修改 Manifest 或重新序列化 MusicXML 也使旧记录失效。宿主负责用户身份和授权。接受记录用于核验已同意内容，生成并保存 OSTFP 候选是独立步骤。[创建和验证接受记录](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)
+
+独立暂存入口核对接受记录，只更新初始播放速度数值标记与所需哈希。保留 WAV、区域 tick 与帧、后续速度及谱面速度。重新打开候选 ZIP，核对新速度计算的秒位置和静音区间与已复核结果一致。无需变更时返回原 ZIP。[根据已复核录音速度生成候选](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+
+条件式保存示例中，即使只修改 Manifest，旧接受也失效。从新 ZIP 重建比较，保存重新复核后的候选。撤销恢复对方最后保存的 ZIP 与导入前录音位置；重做恢复导入后的 ZIP 和已复核位置。[接受后条件式保存及恢复](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+只读示例按通道比较多个原生录音。完全处于受改速度段之后的录音，秒位置可变而时长和源帧保持不变。全录音接受记录核对完整比较及按报告排序的 WAV 摘要。重开候选 OSTFP，验证各区域的通道、源帧范围、WAV 和播放位置与已复核内容一致。[多录音候选暂存](../../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+
+Python 和 JavaScript 参考宿主从相同原始 ZIP 和候选独立执行保存。JavaScript 根据原生 Visit 帧位置得出录音秒位置和静音区间，与接受记录比较。宿主还核对已保存 ZIP 标识及相互读取的 SQLite 保存回执。
+
 <a id="54-audio-modelの検査範囲"></a>
 ## 5.4 音频模型的测试范围
 

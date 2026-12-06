@@ -53,7 +53,7 @@ flowchart LR
 | `renderAssetId` | 通过生产解决 `assets[]` 和现有 OSTFP 宣言 强制到一个包围的 `audioSource` PCM 资产检查其准确的比特、申报样品率、频道计算和框架计算。频道计算必须匹配目标混合器频道。 |
 | `endTick` | 仅限的终点 所提供的间隔 `[0, endTick)` 源点点点点点。选择的框架从零框开始,并在原始速度上使用保存的节奏地图。保留精确的天花板,以样品速度在框架中加倍,根据采用准确的速度算法计算。雷达器包含所需的尾巴在所宣布的间隔内。交换时间在这个间隔之外保持沉默。 |
 | `scoreSha256` | SHA-256 的准确的分数比特用于发行。必须符合活跃的分数和生产的分数强制性,以便使用分数。 |
-| `inputProjectSha256` | 用于渲染的原始 OSTFP ZIP 的 SHA-256。重新渲染时使用替换前的冻结 ZIP。该摘要用于记录来源及保存前核对修订。 |
+| `inputProjectSha256` | 用作渲染输入的精确 OSTFP ZIP 的 SHA-256。显式重渲染时指替换前的冻结 ZIP。记录来源，也是事务的新鲜度前提。包含该记录的 ZIP 有独立标识。 |
 
 <a id="freeze-reopen-and-unfreeze"></a>
 ## 冷却、重新打开、不冷却
@@ -70,34 +70,38 @@ flowchart LR
 
 核心、Lite 和发布的生产会议计划不变。此字段需要未来的制作修订,以便读者可以诊断不受支持的播放,而不是沉默地玩源。兼容性出口可以明确表明或表明可听的结果,并报告可逆转编辑损失,或者在出口前明确不冻结,并报告播放变更。保持原始项目在任何路线上。
 
-开发版 SDK 能检查内嵌的 PCM WAVE，并根据宿主提供的 WAV 生成冻结候选 OSTFP。生成解冻候选时，仅移除指定记录，同时保留 WAV、当前混音器设置和其他冻结记录。渲染、播放和有条件的保存由宿主负责。 [解冻候选示例](../../../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+开发中的 SDK 检查 Production JSON 冻结记录，并在引用声明未通过时仍保留格式正确的记录。显式启用的 OSTFP 读取器解析 Manifest 绑定，核对内嵌单声道或立体声整数 PCM WAVE 的声明及精确时长向上取整结果。支持已保存 Timeline 内的终点，最多 128 个阶跃速度区间。检查通过只证明该范围内的已保存媒体与时序。渲染来源、播放及提交冻结或解除仍由宿主操作确认。[检查示例](../../examples/sdk/track-freeze/README.md#check-an-embedded-render)
 
-Node.js 和 Python 参考宿主通过 SQLite 保存并重新打开 OSTFP。发生保存冲突时保留先提交的项目，撤销会恢复上一个 ZIP。单音频区域的测试检查推子前采样来自哪个 WAV。 [参考宿主示例](../../../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+对于线性项目，SDK 可暂存一条外部渲染的冻结。它比对输入 ZIP 摘要，检查通道、原始素材覆盖范围与渲染结果。输出 ZIP 同时包含 WAV、绑定和冻结记录。原始字节保留以供条件式保存或撤销。宿主负责渲染、控制播放并在提交时再次核对 ZIP 标识。[暂存渲染](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
 
-MIDI 参考宿主使用测试乐器和插入效果，对比冻结前后的 36 万个 PCM 帧。冻结时降低推子，推子后发送随之降低，推子前发送保持原电平。解冻会恢复乐器和插入效果，并保留新的推子电平。两个 SDK 均可读取已保存的发送取样点。实际 DAW 和插件的播放尚待验证。 [信号流程和测量结果](../../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+显式重新渲染采用相同结构及未使用的渲染素材 ID。一个候选内替换所选通道的冻结记录，保留旧 WAVE 和绑定以供复用和撤销。现有草案读取器正常使用新记录。宿主从已冻结的输入快照渲染原始实时链，再条件式保存替换结果。[替换已保存冻结渲染](../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
 
-MIDI 验证工具比对六个 OSTFP 检查点和 24 个 WAV 文件，以核对保存状态和信号路径。自动测试使用模拟采集文件。实际验证需要 DAW 适配器导出混音信号和项目操作结果。 验证工具也支持单个原生音频片段。它解析原始 WAV，按保存的素材起点和时间线位置还原音频，并与采集信号及冻结 WAV 比对。 [采集和验证步骤](../../../../../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+草案解除暂存操作在同一线性子集中核对当前 ZIP 摘要和已保存通道输入。只移除所选记录，保留渲染字节、绑定、当前混音器设置与其他冻结。实时运行的通道返回精确原 ZIP。宿主确认设备可用后条件式保存完整候选。[暂存解除](../../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
 
-在生成冻结或解冻候选项目之前，开发版 SDK 会确认原音频片段的帧范围位于绑定素材之内，淡入淡出的总长度也在片段范围内。 对于支持的整数 PCM WAVE 素材，SDK 还会比对实际帧数、采样率和声道数与声明是否一致。
+一键解除可核对每条已冻结轨道并在一个候选中移除所有记录。保留既有渲染素材和绑定。任一轨无法恢复实时播放就不返回候选。可在核对目标宿主能力并报告从冻结切换到实时播放后，用它为使用已发布 Production 格式的宿主准备项目。[解除所有轨道](../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
 
-对于保存状态下处于启用状态的 Portable DSP，候选生成会检查图与资源绑定，同时保留图和资源文件，并更新 Production 引用及 Manifest 摘要。
+JavaScript 和 Python 参考宿主核验两轨的单一保存修订、与混音器保存的竞争、用已发布读取器重新打开，以及撤销和重做时 ZIP 精确恢复。[全轨保存与撤销](../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
-依赖检查会同时考虑保存的状态与启用、旁路自动化。冻结按渲染区间检查，解冻按实时播放时间线检查。同一 tick 的点同时生效。
+Node.js 和 Python 参考宿主通过核对修订的 SQLite 检查点保存冻结和解除，验证每个重开的 ZIP 和回执。单区域用例在混音器前选原 WAV 或冻结 WAV，并读取可区分样本。撤销精确恢复先前 ZIP。竞争时保留先保存者，重载后解除仍保留其增益。[运行参考宿主](../../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
 
-参考宿主会拒绝单独编辑冻结轨道源设备的自动化，并可在一个保存修订中完成解冻和编辑。一次撤销即可精确恢复此前的压缩包。 [参考宿主](../../../../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+重渲染时，参考宿主查验输入 ZIP 摘要和条件式保存。竞争后重载先保存的项目，拒绝旧渲染摘要。重开成功替换的包，选择新绑定 WAV，并观察撤销与重做时精确恢复 ZIP。[替换的保存与撤销](../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
 
-扩展采集流程会核对源编辑被拒、合并解冻和编辑、撤销及重做后的归档文件、混音信号与所报告的修订。 [扩展 DAW 采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+参考宿主拒绝冻结通道的原设备控制编辑，但接受推子调整。组合操作在同一修订发布解除与源编辑。第二步失败保留冻结项目，成功只使用一次条件式保存和撤销。[冻结编辑与组合操作](../../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
-验证工具可以生成采集条件文件、运行 DAW 适配器并核对导出结果。当前适配器测试使用模拟采集文件。 [适配器接口](../../../../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+独立采集可包含被拒的设备编辑、失败或成功的组合操作以及撤销、重做。验证器比较包字节、隔离混音信号和报告的修订变化。现有结果使用合成采集。[扩展 DAW 采集](../../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
 
-重新渲染会替换选定轨道的冻结记录并添加绑定的 WAV，同时保留原 WAV 和其他冻结记录。 [替换冻结音频](../../../../../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+可选命令行入口提供采集要求，运行适配器并核验输出。测试使用模拟子进程。独立 DAW 证据需要连接到实际混音器和项目操作的适配器。[适配器接口](../../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
 
-参考宿主会在保存冲突后拒绝基于旧版本的渲染，并在重新打开项目后核对新的 WAV。撤销与重做会精确还原对应的 ZIP。 [替换保存与撤销](../../../../../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+重新渲染配置验证混音器保存竞争、旧存储修订及渲染摘要被拒、两个 WAV 绑定及撤销重做的精确恢复。将采集信号与相应绑定渲染比对，并记录报告的所选素材。[重新渲染采集](../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
 
-重新渲染采集流程会核对保存冲突、拒绝过时渲染、选择新的 WAV，以及撤销和重做时精确恢复 ZIP。 [重新渲染采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+全轨解除采集在一条 MIDI 和一条音频轨道冻结的情况下，核对保存竞争及旧摘要被拒。验证解除后的两个输入及撤销、重做后的精确 ZIP。[全轨采集流程](../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
 
-批量解冻会验证所有冻结轨道的原始输入，并在一个保存候选中移除所有冻结记录，同时保留原渲染和混音设置。 [解除所有轨道的冻结](../../../../../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+MIDI 参考运行使用测试乐器和插入比较冻结前后 360,000 个 PCM 帧。冻结时降低推子会改变推子后发送，推子前发送保持原电平。解除恢复乐器和插入，同时保留新推子电平。两套 SDK 都公开已保存发送抽头。实际 DAW 和插件播放待集成验证。[信号流和测量](../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
-参考宿主会在一个修订中保存批量解冻。保存冲突会保留两条轨道的冻结状态，撤销后精确还原冻结 ZIP。 [批量解冻的保存和撤销](../../../../../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+初次播放和事务验收应使用一个 MIDI 通道及一个音频通道，验证无双重播放、保留原始链和字节、冻结时可编辑混音器，并拒绝过期或不完整的提交。
 
-批量解冻采集流程会核对 MIDI 和音频、保存冲突，以及撤销和重做后 ZIP 是否完全一致。 [批量解冻采集步骤](../../../../../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
+开发 SDK 在暂存冻结或解除之前检查原始音频区域。声明的源帧窗口必须在绑定素材内，淡变时长必须在区域内。对识别的整数 PCM WAVE，还用绑定字节核对帧数、采样率及声道数。检查失败阻止生成候选。[暂存和源范围示例](../../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+暂存会检查目标通道上活动 Portable DSP 的图、槽映射与资源绑定。在冻结区间或解除后的整个实时播放时间轴共同检查布尔型 `deviceControl.enabled` 和 `deviceControl.bypass`。同 tick 控制点一起生效，终点不含在内。Production 变更时，在同一候选更新 Portable DSP 的 Production 固定引用及其 Manifest 摘要。为解除保留图和资源。宿主核验设备执行。[Portable DSP 依赖示例](../../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+采集流程接受 MIDI 轨道或单个原生音频区域的六个 OSTFP 检查点及各四个 PCM 分轨。对音频区域，解析原 WAV 并核验源偏移及时间轴位置。比较保存状态和每个采集信号，含旧操作遭拒及撤销。此流程用合成采集测试；独立 DAW 证据须来自实际混音器和项目操作。[采集流程和核验命令](../../examples/sdk/track-freeze/README.md#check-a-daw-capture)

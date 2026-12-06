@@ -26,6 +26,37 @@ The standards. `examples/02-expanded-song.ostf` For example, Core 5.4.0, the son
 
 [SDK API](../../sdk/API_REFERENCE.md) · [Compatibility and Transition.](COMPATIBILITY_AND_MIGRATION.md)
 
+<a id="musicxml冒頭テンポの読み取り案"></a>
+## Draft extraction of the initial MusicXML tempo
+
+Before importing the initial MusicXML tempo, extract the written beat unit and dots, its quarter-note equivalent, the explicit playback tempo, the selected value and its source. If a dotted quarter = 90 and `sound tempo="108"` share the initial direction, preserve the display and select 108 BPM for playback. Without a sound value, propose the converted 135 BPM. Report a diagnostic for later changes, competing directions, playback-pass restrictions or unsupported notation.
+
+The Python reference tool verifies the distinction between notation and playback in §6 of the pinned 5.4 MusicXML Mapping. Core writing, general conversion and retention of the original in a project are separate work. The caller retains the MusicXML source. The specification and schema have no change from this exercise. [Supported inputs, diagnostics and examples](../../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
+The authored Core fixture stores 108.125 BPM in `timeline.tempoChanges[0]` at tick 0 and dotted quarter = 90 in `notation.marks[0].tempo`. The Notation anchor identifies the measure start. Preview checks tick 0 and the explicitly mapped measure to distinguish exact reuse, insertion and conflict. Staging rechecks both input digests and conditions and preserves unrelated JSON bytes. If both values can be reused it returns the original Core bytes. Saving to the original path is a separate operation. [Staging and diagnostics](../../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
+In the conditional Save example, the host checks the proposal's project revision and Core byte identity. SQLite replaces the saved revision conditionally. After reload, restage from the new Core. A proposal from an old revision remains stale even when Undo restores identical bytes. Both reference hosts compare revisions, saved SHA-256 and both tempo values at each step. [Save conflict, Undo and Redo](../../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
+The OSTFP prototype supports bundled Core, local assets and a Production Session limited to static routing. It updates Core SHA-256 in Manifest and Production and applies the changed Production SHA-256 to its Manifest declaration. Media bytes and bindings stay intact. Because tempo affects playback time, automation, audio placement, renders and sessions require review rather than digest updates alone. Core with document and revision IDs likewise requires separate revision handling and review of companions. The example follows the pinned 5.4 §26 distinction between Score revisions and document rebinding, with no adopted format or schema change. [OSTFP staging and rebinding](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
+Conditional OSTFP Save rejects a stale proposal if the initiating ZIP differs from the current ZIP, even when bundled Core SHA-256 matches. Both reference hosts reproduce a competing Manifest title edit and check Save after reload, exact ZIP Undo and Redo, WAV bindings, routing and reference hashes. [OSTFP Save and restore](../../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
+The pinned 5.4 Production Session `native` example preserves both start tick and selected WAV frames. From 120 to 108.125 BPM, tick 480 moves from 1/2 to 96/173 seconds. Both read from source frame 2000 and preserve the source bytes. At the slower tempo the window ends before the region. The import prototype requires Production review for this change. [Recording region timeline](../../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
+During native Visit frame and Comp crop inspection, the SDK integrates the original decimal BPM as exact fractions. At 480 PPQ, 120.1 BPM and 9,608 Hz, one tick advances ten frames exactly. The inherited rules govern exhaustion of the selected window.
+
+Before applying a tempo change to a recording, compare the time in seconds, source-frame boundary and silent tail under unchanged tick and source-frame anchors. The prototype covers static routing and one native region without fades with a resolvable PCM WAVE. Later tempos remain. Applying the change requires explicit acceptance of the time and silent tail. The review is read-only and identifies the OSTFP, Core, MusicXML and WAV by digest. Rebinding other time-dependent data such as multiple regions or Comp is separate. [Preview before applying](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+The acceptance record retains `reviewSha256` and the four input SHA-256s. The verifier recalculates from the same files and compares the complete report identity, including times and source-frame windows. Changing only the Manifest or reserializing MusicXML invalidates the record. The host owns user identity and authorization. Staging an OSTFP and saving are separate from verifying the accepted review. [Create and verify acceptance](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)
+
+Staging checks the acceptance and updates only the initial playback tempo token and necessary hashes. It preserves WAVs, region ticks and frames, later tempos and printed tempo. It reopens the candidate ZIP to verify the accepted seconds and silent tail. A no-op returns the original ZIP. [Stage from the accepted recording review](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)
+
+Even a Manifest-only change makes the acceptance stale. Review the new ZIP and save a newly accepted candidate. Undo restores the other writer's exact ZIP and pre-import recording positions. Redo restores the imported ZIP and accepted positions. [Conditional Save and restore](../../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+The read-only example compares multiple native recordings by channel. A recording wholly beyond the changed tempo interval may move in seconds while its duration and source frames stay the same. Acceptance binds the full comparison and WAV digests in report order. Reopen the candidate OSTFP to verify each region's channel, source frame range, WAV and placement against the review. [Stage several recordings](../../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+
+The Python and JavaScript reference hosts independently save from the same original ZIP and candidate. JavaScript derives seconds and silent tails from native Visit frame positions and compares them with the accepted review. The hosts compare saved ZIP identities and reread the other's SQLite Save receipts.
+
 <a id="54-audio-modelの検査範囲"></a>
 ## 5.4 Audio Model testing range
 

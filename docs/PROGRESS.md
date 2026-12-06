@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 検査・変換とTrack Freezeの仕様資料を4言語に揃える
+
+developの `db0d18b4` から、MusicXMLの冒頭テンポと再生タイミングの検査・変換、およびTrack Freeze草案の候補作成・保存・採取範囲を4言語で揃えた。2章計8ページで翻訳の未登録はゼロになり、コードブロックとローカルリンク204件を照合した。MusicXMLの条件付き保存では両SDKの操作とSQLite確定記録が一致した。Track Freezeの参照ホストでは保存16段階と競合3件が通過した。次はリポジトリ全体の読者版リンクと見出しを検査し、修正範囲を絞る。独立DAWの実測と正式リリースは保留。 [検査と変換](read/ja/spec/6.0/INSPECTION_AND_CONVERSION.md) · [Track Freeze草案](read/ja/spec/6.0/TRACK_FREEZE_DRAFT.md)
+
 ## MusicXML再生ガイドの4言語版を公開する
 
 developの `9f025721` から、DAW採取、12 kHzと48 kHzの出力、保存履歴と承認、採取アダプター、JSON診断を翻訳した。4言語の全ページを生成し、ガイドの未登録363件を解消した。図とコマンド45ブロック、表、ローカルリンク60件を照合した。合成音声とSQLiteの保存済みOSTFPを両レートで書き出し、保存履歴・承認記録を添えた別の検証と、各レートの診断6件が通過した。次は配布CIとリポジトリ全体の翻訳集計を確認する。独立DAWでの出音は未確認で、正式リリースは保留。 [日本語のMusicXML再生ガイド](read/ja/examples/sdk/musicxml-playback/README.md)
