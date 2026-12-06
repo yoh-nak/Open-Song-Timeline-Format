@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2238
+[Todos los registros](PROGRESS.md) · 2201–2239
+
+<a id="sdk対応範囲計画の音高専用購読とwal保存競合を4言語化"></a>
+## Revisar suscripciones de solo altura y conflictos WAL en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora el cambio a suscripciones de solo altura, el guardado de título y velocidad, los conflictos y reintentos WAL y la comprobación de permisos tras reabrir. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のローカル通信とwalのundoredoを4言語化"></a>
 ## Revisar transporte local y deshacer y rehacer con WAL en cuatro idiomas

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2238
+[All entries](PROGRESS.md) · 2201–2239
+
+<a id="sdk対応範囲計画の音高専用購読とwal保存競合を4言語化"></a>
+## Review pitch-only subscriptions and WAL save conflicts in four languages
+
+Added pitch-only subscription replacement, title and velocity saves, WAL conflict and retry, and reopened-session authorization coverage to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のローカル通信とwalのundoredoを4言語化"></a>
 ## Review local transport and WAL Undo and Redo in four languages

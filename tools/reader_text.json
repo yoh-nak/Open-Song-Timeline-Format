@@ -1,4 +1,130 @@
 {
+  "The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.": {
+    "en": "The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.",
+    "ja": "既存のタイトル権限で、新しいタイトルを改訂5として公開し、保存できます。ネイティブのタイトル用Toolと音高専用Toolは新しい改訂を各1回読み取ります。保存では対応する確定結果が記録され、追加のビュー取得や終了済みデータソースへの要求は発生しません。",
+    "es": "El permiso de título existente permite publicar y guardar un título nuevo en revisión 5. Los Tools nativos de título y solo altura leen una vez la nueva revisión. El guardado genera el recibo correspondiente sin más capturas ni solicitudes a la fuente retirada.",
+    "zh": "既有标题授权随后可在修订 5 发布并保存新标题。原生标题 Tool 和仅音高 Tool 各读取一次新修订。保存生成对应回执，不产生额外获取或向已停用数据源发出请求。"
+  },
+  "Both SDK hosts first refuse the identical title proposal under the retired full-note grant and pitch-only read grant. The edit handler, project revision, views, checkpoint and receipt stay unchanged. The later submission under the existing title grant commits once.": {
+    "en": "Both SDK hosts first refuse the identical title proposal under the retired full-note grant and pitch-only read grant. The edit handler, project revision, views, checkpoint and receipt stay unchanged. The later submission under the existing title grant commits once.",
+    "ja": "両SDKホストはまず、終了済みの全ノート権限と音高専用の読み取り権限で送った同じタイトル提案を拒否します。編集ハンドラーは呼ばれず、プロジェクト改訂、ビュー、チェックポイント、確定結果は変わりません。その後、既存のタイトル権限で送ると1回だけ確定します。",
+    "es": "Ambos anfitriones SDK deniegan primero la misma propuesta de título presentada con el permiso retirado de nota completa y con el de solo lectura de altura. No se llama al manejador de edición ni cambian la revisión, las vistas, el punto de guardado o el recibo. Enviarla después con el permiso de título existente confirma una sola vez.",
+    "zh": "两个 SDK 宿主先拒绝通过已停用的完整音符授权和仅音高读取授权提交的相同标题提案。编辑处理器未调用，工程修订、视图、检查点与回执保持不变。随后用既有标题授权提交时仅提交一次。"
+  },
+  "The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Scope replacement and save conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)": {
+    "en": "The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Scope replacement and save conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)",
+    "ja": "4言語の閲覧版では、WALの再現試験で遅れて届くUndo通知、読み取り待ちのノート購読を音高専用に差し替える操作、開き直した後に失効済み権限を拒否する手順を扱います。 [WAL通知と権限の再現試験](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [権限範囲の差し替えと保存競合の図解](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)",
+    "es": "Las cuatro ediciones cubren los avisos tardíos de deshacer en WAL, la sustitución de una lectura pendiente de notas por una suscripción de solo altura y el rechazo de un permiso retirado tras reabrir. [Reproducción de avisos y permisos con WAL](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Diagrama de cambio de ámbito y conflicto al guardar](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)",
+    "zh": "四种阅读版涵盖 WAL 回放中延迟到达的撤销通知、将等待读取的音符订阅替换为仅音高订阅，以及重开后拒绝已停用授权。 [WAL 通知与授权回放](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [范围替换与保存冲突示意图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)"
+  },
+  "The four Project Sync readers include the saved edit commands, the note and pitch-only handoff, and all 36 source diagrams. Windows replay verified the standalone Core path, then the OSTFP path with both SDKs through the post-Redo velocity edit. [Note editing and pitch-only views](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)": {
+    "en": "The four Project Sync readers include the saved edit commands, the note and pitch-only handoff, and all 36 source diagrams. Windows replay verified the standalone Core path, then the OSTFP path with both SDKs through the post-Redo velocity edit. [Note editing and pitch-only views](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)",
+    "ja": "4言語のProject Sync閲覧版には、編集を保存するコマンド、ノート購読から音高専用購読への切り替え、ソースの全36図があります。Windowsの試験では、単体Coreの経路に続き、両SDKでOSTFPの経路を実行し、Redo後のベロシティ編集まで確認しました。 [ノート編集と音高専用ビュー](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)",
+    "es": "Las cuatro ediciones de Project Sync incluyen comandos de guardado de ediciones, el traspaso de notas a solo altura y los 36 diagramas originales. Windows verificó primero la ruta Core independiente y luego la de OSTFP con ambos SDK hasta la edición de velocidad posterior a rehacer. [Edición de notas y vistas de solo altura](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)",
+    "zh": "Project Sync 的四种阅读版含编辑保存命令、音符至仅音高的交接，以及全部 36 张源图。Windows 回放先验证独立 Core 路径，再用两个 SDK 验证 OSTFP 路径，直至重做后的力度编辑。 [音符编辑与仅音高视图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)"
+  },
+  "After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.": {
+    "en": "After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.",
+    "ja": "保存後、両ホストは現在のプロジェクト改訂で、認可済みタイトル権限を使って同じ提案を再送します。応答は `SDK.IDEMPOTENCY_CONFLICT` で、新しい確定結果、OSTFPの正確なバイト列、範囲付きビューを保持します。VST3試験では追加のビュー取得は発生しません。",
+    "es": "Tras guardar, ambos anfitriones repiten esa propuesta con el permiso de título autorizado y la revisión actual. Devuelven `SDK.IDEMPOTENCY_CONFLICT` y conservan el recibo nuevo, el OSTFP exacto y las vistas acotadas. La prueba VST3 no obtiene ninguna vista adicional.",
+    "zh": "保存后，两个宿主通过获准的标题授权在当前工程修订重放该提案。均返回 `SDK.IDEMPOTENCY_CONFLICT`，保留较新回执、精确的 OSTFP 与限定范围视图。VST3 回放不额外获取视图。"
+  },
+  "The same title grant can still apply a different title under a fresh proposal ID. Both SDKs save project revision 6, preserve the earlier receipt, and return a new receipt for the exact OSTFP. Both active VST3 views refresh once on the edit and stay cached through Save.": {
+    "en": "The same title grant can still apply a different title under a fresh proposal ID. Both SDKs save project revision 6, preserve the earlier receipt, and return a new receipt for the exact OSTFP. Both active VST3 views refresh once on the edit and stay cached through Save.",
+    "ja": "同じタイトル権限でも、新しい提案IDで異なるタイトルを適用できます。両SDKはプロジェクト改訂6を保存し、以前の確定結果を保持しながら、そのOSTFPの正確な識別情報を持つ新しい確定結果を返します。有効な2つのVST3ビューは編集時に1回ずつ更新され、保存中はキャッシュ済みのビューを保持します。",
+    "es": "El mismo permiso de título permite aplicar otro título con un ID de propuesta nuevo. Ambos SDK guardan la revisión 6, conservan el recibo anterior y devuelven otro para el OSTFP exacto. Las dos vistas activas VST3 se actualizan una vez al editar y siguen en caché al guardar.",
+    "zh": "同一标题授权仍可用新提案 ID 应用不同标题。两个 SDK 保存工程修订 6，保留早期回执，并为精确的 OSTFP 返回新回执。两个活跃 VST3 视图在编辑时各刷新一次，保存时继续使用缓存。"
+  },
+  "An independent process using the other SDK reopens the WAL checkpoint, checks the OSTFP, WAV and both title-edit receipts, then starts new title and pitch-only subscriptions at project revision 1. The previous notices and read IDs are refused. The native replay drops the previous attachment notices before and after one capture per new Tool.": {
+    "en": "An independent process using the other SDK reopens the WAL checkpoint, checks the OSTFP, WAV and both title-edit receipts, then starts new title and pitch-only subscriptions at project revision 1. The previous notices and read IDs are refused. The native replay drops the previous attachment notices before and after one capture per new Tool.",
+    "ja": "別のSDKを使う独立プロセスは、WALチェックポイントを開き直し、OSTFP、WAV、タイトル編集の確定結果2件を確認します。続いて改訂1からタイトル用と音高専用の購読を開始します。以前の通知と読み取りIDは拒否されます。ネイティブ試験では、新しいToolごとの1回の取得の前後で、以前の接続の通知を破棄します。",
+    "es": "Un proceso independiente con el otro SDK reabre el punto WAL, verifica el OSTFP, el WAV y los dos recibos de título, y abre suscripciones de título y solo altura en revisión 1. Rechaza avisos e ID de lectura anteriores. La prueba nativa descarta avisos de la vinculación anterior antes y después de una captura por Tool nuevo.",
+    "zh": "使用另一 SDK 的独立进程重开 WAL 检查点，核对 OSTFP、WAV 和两个标题编辑回执，再从工程修订 1 新建标题与仅音高订阅。先前的通知及读取 ID 被拒绝。原生回放在每个新 Tool 的唯一一次获取前后都丢弃旧绑定通知。"
+  },
+  "The reopened host refuses the previous title grant even when a proposal names the current project revision. The same proposal through the new grant is applied once at revision 2 and saved against the reopened storage revision. The two fresh native views capture once on the edit. Refusal and Save cause no additional capture.": {
+    "en": "The reopened host refuses the previous title grant even when a proposal names the current project revision. The same proposal through the new grant is applied once at revision 2 and saved against the reopened storage revision. The two fresh native views capture once on the edit. Refusal and Save cause no additional capture.",
+    "ja": "開き直したホストは、提案が現在のプロジェクト改訂を指していても以前のタイトル権限を拒否します。同じ提案を新しい権限で送ると、改訂2で1回だけ適用し、再読込時の保存改訂を基準に保存します。2つの新しいネイティブビューは編集時に各1回取得されます。拒否と保存では追加取得は発生しません。",
+    "es": "El anfitrión reabierto rechaza el permiso de título anterior aunque la propuesta indique la revisión actual. La misma propuesta con el permiso nuevo se aplica una vez en revisión 2 y se guarda contra la revisión de almacenamiento reabierta. Las dos vistas nativas nuevas capturan una vez al editar. Ni la denegación ni el guardado añaden capturas.",
+    "zh": "重开宿主拒绝先前的标题授权，即使提案指向当前工程修订。经新授权发送相同提案，只在修订 2 应用一次，并以重开时的存储修订为基准保存。两个新原生视图在编辑时各获取一次，拒绝和保存不增加获取。"
+  },
+  "An independent process then wins a competing WAL Save while the reopened host holds an unsaved title edit. Both SDK hosts preserve the local edit and the pitch-only grant on conflict. The native Tools capture the local edit and the explicit discard-and-reload, with no extra capture on the refused Save.": {
+    "en": "An independent process then wins a competing WAL Save while the reopened host holds an unsaved title edit. Both SDK hosts preserve the local edit and the pitch-only grant on conflict. The native Tools capture the local edit and the explicit discard-and-reload, with no extra capture on the refused Save.",
+    "ja": "開き直したホストに未保存のタイトル編集がある間に、別プロセスが競合するWAL保存を先に確定します。両SDKホストは競合時にローカル編集と音高専用の権限を保持します。ネイティブToolはローカル編集と明示的な変更破棄・再読込でビューを取得し、保存が拒否されたときは追加取得しません。",
+    "es": "Otro proceso gana un guardado WAL concurrente mientras el anfitrión reabierto tiene un título sin guardar. Ambos SDK conservan la edición local y el permiso de solo altura cuando hay conflicto. Los Tools nativos capturan durante la edición local y el descarte con recarga explícitos, sin añadir capturas al denegar el guardado.",
+    "zh": "重开宿主持有未保存的标题编辑时，独立进程先提交竞争的 WAL 保存。发生冲突时，两个 SDK 宿主保留本地编辑与仅音高授权。原生 Tool 在本地编辑及显式丢弃并重载时获取视图，拒绝保存不会额外获取。"
+  },
+  "The hosts then publish a fresh title edit using the existing grant and save against the storage revision adopted on reload. The exact WAV and pitch-only view remain intact. The resumed and competing receipts are both readable, and there is no receipt for the refused Save.": {
+    "en": "The hosts then publish a fresh title edit using the existing grant and save against the storage revision adopted on reload. The exact WAV and pitch-only view remain intact. The resumed and competing receipts are both readable, and there is no receipt for the refused Save.",
+    "ja": "ホストは既存の権限で新しいタイトル編集を公開し、再読込で採用した保存改訂を基準に保存します。WAVのバイト列と音高専用ビューは変わりません。編集再開後の保存と競合側の保存では確定結果をどちらも取得でき、拒否された保存の結果は記録されません。",
+    "es": "Los anfitriones publican otra edición de título con el permiso existente y guardan contra la revisión adoptada al recargar. El WAV exacto y la vista de solo altura siguen intactos. Se pueden leer los recibos del guardado reanudado y del concurrente, y no existe recibo para el guardado denegado.",
+    "zh": "宿主随后使用现有授权发布新标题编辑，并按重载采用的存储修订保存。WAV 精确字节与仅音高视图不变。恢复后的保存与竞争保存的回执均可读取，被拒绝保存没有回执。"
+  },
+  "The reference also rolls back the first resumed write by failing receipt insertion. The live edit and adopted checkpoint stay intact. An explicit retry with the same operation ID saves once, and neither attempt triggers a native capture.": {
+    "en": "The reference also rolls back the first resumed write by failing receipt insertion. The live edit and adopted checkpoint stay intact. An explicit retry with the same operation ID saves once, and neither attempt triggers a native capture.",
+    "ja": "参照試験では、確定結果の挿入を失敗させて、編集再開後の最初の書き込みをロールバックします。ライブ編集と採用したチェックポイントは変わりません。同じ操作IDで明示的に再送すると1回だけ保存され、どちらの試行でもネイティブToolはビューを取得しません。",
+    "es": "La referencia induce un fallo de inserción del recibo y revierte así la primera escritura reanudada. La edición activa y el punto adoptado siguen intactos. Un reintento explícito con el mismo ID guarda una sola vez y ninguno de los intentos genera una captura nativa.",
+    "zh": "参考试验通过使回执插入失败，回滚恢复后的首次写入。实时编辑与采用的检查点保持不变。以相同操作 ID 显式重试只保存一次，两次尝试都不触发原生视图获取。"
+  },
+  "On a separate WAL checkpoint, an independent Save advances the storage revision between rollback and retry. Both SDKs refuse the stale retry, keep their live title and pitch-only views, and leave the competing OSTFP and its receipt intact. The original operation has no receipt.": {
+    "en": "On a separate WAL checkpoint, an independent Save advances the storage revision between rollback and retry. Both SDKs refuse the stale retry, keep their live title and pitch-only views, and leave the competing OSTFP and its receipt intact. The original operation has no receipt.",
+    "ja": "別のWALチェックポイントでは、ロールバックから再送までの間に独立した保存で保存改訂が進みます。両SDKは古い再送を拒否し、ライブのタイトルビューと音高専用ビューを維持し、競合側のOSTFPと確定結果を変更しません。元の操作には確定結果がありません。",
+    "es": "En otro punto WAL, un guardado independiente avanza la revisión entre la reversión y el reintento. Ambos SDK rechazan el reintento obsoleto, mantienen las vistas activas de título y solo altura y preservan el OSTFP y el recibo concurrentes. La operación original no tiene recibo.",
+    "zh": "在另一 WAL 检查点，回滚与重试之间有独立保存推进存储修订。两个 SDK 拒绝过期重试、保留实时标题和仅音高视图，不改变竞争方的 OSTFP 与回执。原始操作没有回执。"
+  },
+  "Both hosts then discard the stale draft explicitly, reload the intervening OSTFP and save a fresh edit against its storage revision. The native Tools read each authorized view once per reload and edit, without an extra capture on Save.": {
+    "en": "Both hosts then discard the stale draft explicitly, reload the intervening OSTFP and save a fresh edit against its storage revision. The native Tools read each authorized view once per reload and edit, without an extra capture on Save.",
+    "ja": "両ホストは古い下書きを明示的に破棄し、その間に保存されたOSTFPを読み直して、新しい編集をその保存改訂を基準に保存します。ネイティブToolは再読込と編集のそれぞれで、許可されたビューを1回ずつ読み、保存時には追加取得しません。",
+    "es": "Ambos anfitriones descartan expresamente el borrador obsoleto, recargan el OSTFP que se guardó entretanto y guardan una edición nueva contra su revisión. Los Tools nativos leen una vez cada vista autorizada al recargar y al editar, sin captura extra al guardar.",
+    "zh": "两个宿主随后显式丢弃过期草稿，重载期间保存的 OSTFP，并基于其存储修订保存新编辑。原生 Tool 在重载和编辑时各读取一次授权视图，保存不触发额外获取。"
+  },
+  "Undo of that fresh edit restores the intervening OSTFP byte for byte and saves it under a new receipt. Lookup of the original receipt still succeeds, and a write based on the older matching storage revision conflicts. The native Tools read once on Undo and stay cached through Save.": {
+    "en": "Undo of that fresh edit restores the intervening OSTFP byte for byte and saves it under a new receipt. Lookup of the original receipt still succeeds, and a write based on the older matching storage revision conflicts. The native Tools read once on Undo and stay cached through Save.",
+    "ja": "新しい編集をUndoすると、その間に保存されたOSTFPがバイト単位で復元され、新たな確定結果とともに保存されます。元の確定結果も引き続き取得できます。バイト列が同じでも古い保存改訂を指定した書き込みは競合します。ネイティブToolはUndoで1回読み取り、保存時にはキャッシュ済みのビューを保持します。",
+    "es": "Deshacer la edición nueva restaura byte por byte el OSTFP intermedio y lo guarda con otro recibo. El recibo original sigue disponible. Una escritura basada en la revisión anterior entra en conflicto aunque coincidan los bytes. Los Tools nativos leen una vez al deshacer y mantienen la caché al guardar.",
+    "zh": "撤销新编辑会逐字节恢复期间保存的 OSTFP，并以新回执保存。原回执仍可查询，即使字节一致，基于较早存储修订的写入仍冲突。原生 Tool 在撤销时读取一次，保存期间保持缓存。"
+  },
+  "Saving Redo restores the post-recovery edit's ZIP at a new storage revision. Both receipts for that same ZIP remain valid. A conditional write against the original edit's matching-but-older revision conflicts. The Windows replay sees one capture per Tool on Redo and no additional capture on Save.": {
+    "en": "Saving Redo restores the post-recovery edit's ZIP at a new storage revision. Both receipts for that same ZIP remain valid. A conditional write against the original edit's matching-but-older revision conflicts. The Windows replay sees one capture per Tool on Redo and no additional capture on Save.",
+    "ja": "Redoの結果を保存すると、復旧後の編集のZIPを新しい保存改訂に戻します。同じZIPに対応する2つの確定結果は両方とも有効です。元の編集と同じバイト列でも、条件付き書き込みに元の古い改訂を指定すると競合します。Windowsの試験では、RedoでToolごとに1回取得し、保存では追加取得しません。",
+    "es": "Guardar rehacer restaura el ZIP de la edición posterior a la recuperación con una revisión nueva. Los dos recibos del mismo ZIP siguen siendo válidos. Una escritura condicional con la revisión anterior de la edición original entra en conflicto aunque coincidan sus bytes. Windows registra una captura por Tool al rehacer y ninguna al guardar.",
+    "zh": "保存重做会在新存储修订写回恢复后那次编辑的 ZIP。该 ZIP 的两个回执仍有效。即使字节与原编辑相同，使用其旧修订的条件写入仍会冲突。Windows 回放在重做时每个 Tool 获取一次，保存不额外获取。"
+  },
+  "Both reference SDK hosts use a new note-editing grant after that Redo. They verify the changed velocity in the full note view, the same pitch alone in the pitch-only view, and identical saved OSTFP bytes across the two hosts. The exact WAV and valid Score bindings are preserved. The Windows replay checks one refresh at the edit and none on Save.": {
+    "en": "Both reference SDK hosts use a new note-editing grant after that Redo. They verify the changed velocity in the full note view, the same pitch alone in the pitch-only view, and identical saved OSTFP bytes across the two hosts. The exact WAV and valid Score bindings are preserved. The Windows replay checks one refresh at the edit and none on Save.",
+    "ja": "両SDKの参照ホストは、Redo後に新しいノート編集権限を使用します。全ノートビューでベロシティが変わり、音高専用ビューには同じ音高だけが残ること、両ホストが保存したOSTFPがバイト単位で一致することを確認します。元のWAVと有効なScoreの紐付けは保持されます。Windowsの試験では編集時に1回更新し、保存時は更新しません。",
+    "es": "Ambos anfitriones SDK usan un permiso nuevo de edición de notas después de rehacer. Verifican la velocidad cambiada en la vista completa, la misma altura en la vista de solo altura y bytes OSTFP guardados idénticos. Se preservan el WAV exacto y las vinculaciones válidas de Score. La prueba Windows comprueba una actualización al editar y ninguna al guardar.",
+    "zh": "两个参考 SDK 宿主在重做后使用新音符编辑授权。验证完整音符视图的力度变化、仅音高视图保留同一音高及两个宿主保存的 OSTFP 字节一致。精确 WAV 与有效 Score 绑定保留。Windows 回放核对编辑时刷新一次，保存时不刷新。"
+  },
+  "Submitting the identical proposal first through the pitch-only grant leaves the editor handler uncalled, preserves the checkpoint and creates no receipt. The Windows replay sees no additional capture on refusal. The authorized editor can still apply and save that proposal.": {
+    "en": "Submitting the identical proposal first through the pitch-only grant leaves the editor handler uncalled, preserves the checkpoint and creates no receipt. The Windows replay sees no additional capture on refusal. The authorized editor can still apply and save that proposal.",
+    "ja": "同じ提案を最初に音高専用の権限で送ると、編集ハンドラーは呼ばれず、チェックポイントは変わらず、確定結果も作られません。Windowsの試験では、拒否時に追加のビュー取得はありません。編集権限を持つクライアントは引き続き同じ提案を適用し、保存できます。",
+    "es": "Enviar primero la misma propuesta con el permiso de solo altura no invoca el manejador, preserva el punto de guardado y no crea recibo. La prueba Windows no registra una captura extra al denegar. El editor autorizado todavía puede aplicar y guardar esa propuesta.",
+    "zh": "先用仅音高授权提交相同提案时，编辑处理器未调用、检查点不变且不会创建回执。Windows 回放在拒绝时不额外获取视图。获准编辑方仍可应用并保存该提案。"
+  },
+  "Each SDK independently opens the other's saved velocity checkpoint. New title, pitch-only and note subscriptions start at revision 1 and reject notices and read IDs from the writer's session. The reader verifies the saved note, exact WAV and both Redo and velocity Save receipts.": {
+    "en": "Each SDK independently opens the other's saved velocity checkpoint. New title, pitch-only and note subscriptions start at revision 1 and reject notices and read IDs from the writer's session. The reader verifies the saved note, exact WAV and both Redo and velocity Save receipts.",
+    "ja": "各SDKは相手が保存したベロシティのチェックポイントを独立して開きます。新しいタイトル・音高専用・ノートの購読は改訂1から始まり、保存元セッションの通知と読み取りIDを拒否します。読み取り側は、保存済みノート、WAVの正確なバイト列、Redoとベロシティ編集の保存結果を確認します。",
+    "es": "Cada SDK abre de forma independiente el punto de velocidad guardado por el otro. Las suscripciones nuevas de título, solo altura y nota comienzan en revisión 1 y rechazan avisos e ID de lectura de la sesión que guardó. El lector verifica la nota guardada, el WAV exacto y los recibos de guardado de rehacer y velocidad.",
+    "zh": "各 SDK 独立打开对方保存的力度检查点。新标题、仅音高和音符订阅从修订 1 开始，拒绝写入方会话的通知及读取 ID。读取方核对已保存音符、精确 WAV，以及重做和力度保存回执。"
+  },
+  "The Windows VST3 reference probe also replays the reopened note and pitch-only views. Both instances capture once at revision 1 and reject delayed revision-10 notices from the previous attachments.": {
+    "en": "The Windows VST3 reference probe also replays the reopened note and pitch-only views. Both instances capture once at revision 1 and reject delayed revision-10 notices from the previous attachments.",
+    "ja": "WindowsのVST3参照プローブは、開き直したノートビューと音高専用ビューも再生します。両インスタンスは改訂1を1回だけ取得し、以前の接続から遅れて届いた改訂10の通知を拒否します。",
+    "es": "La sonda VST3 de referencia en Windows también reproduce las vistas reabiertas de notas y solo altura. Ambas instancias capturan una vez en revisión 1 y rechazan avisos tardíos de revisión 10 de las vinculaciones anteriores.",
+    "zh": "Windows VST3 参考探针还回放重开后的音符及仅音高视图。两个实例在修订 1 各获取一次，并拒绝旧绑定迟到的修订 10 通知。"
+  },
+  "SDK対応範囲計画の音高専用購読とWAL保存競合を4言語化": {
+    "en": "Review pitch-only subscriptions and WAL save conflicts in four languages",
+    "ja": "SDK対応範囲計画の音高専用購読とWAL保存競合を4言語化",
+    "es": "Revisar suscripciones de solo altura y conflictos WAL en cuatro idiomas",
+    "zh": "以四种语言核对仅音高订阅与 WAL 保存冲突"
+  },
+  "音高専用購読への切り替え、タイトルとベロシティの保存、WALでの競合と再試行、開き直したセッションでの権限検証を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Added pitch-only subscription replacement, title and velocity saves, WAL conflict and retry, and reopened-session authorization coverage to the four-language catalog. Formal release remains on hold.",
+    "ja": "音高専用購読への切り替え、タイトルとベロシティの保存、WALでの競合と再試行、開き直したセッションでの権限検証を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "El catálogo de cuatro idiomas incorpora el cambio a suscripciones de solo altura, el guardado de título y velocidad, los conflictos y reintentos WAL y la comprobación de permisos tras reabrir. La publicación formal sigue en espera.",
+    "zh": "仅音高订阅切换、标题与力度保存、WAL 冲突与重试、重开会话后的授权检查记录已加入四语言目录。正式发布暂缓。"
+  },
   "An in-process Python reference client discovers and edits Windows VST3 and CLAP gain through the same scoped methods. The host confirms the proposal and checks the reviewed project revision on Undo. The originating live client can recover the Apply result without another write or prompt. External transport and recovery after restart remain open. [Host-confirmed reference client](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)": {
     "en": "An in-process Python reference client discovers and edits Windows VST3 and CLAP gain through the same scoped methods. The host confirms the proposal and checks the reviewed project revision on Undo. The originating live client can recover the Apply result without another write or prompt. External transport and recovery after restart remain open. [Host-confirmed reference client](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)",
     "ja": "同一プロセス内のPython参照クライアントは、権限範囲付きの同じメソッドで、Windows上のVST3・CLAPのゲインを照会して編集します。ホストは提案を確認し、Undo時には確認済みのプロジェクト改訂を照合します。提案を送ったクライアントは、接続中であれば再度書き込んだり確認を表示したりせずにApplyの結果を取得できます。外部通信と再起動後の復旧は、この試験の対象外です。 [ホスト確認付き参照クライアント](read/en/examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)",
