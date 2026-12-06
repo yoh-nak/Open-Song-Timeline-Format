@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2257
+[All entries](PROGRESS.md) · 2201–2258
+
+<a id="同じチャンネルのvst3-2台を実際に保存して照合する"></a>
+## Verify two VST3 instances saved on one channel
+
+The Windows trial used two instances of one VST3 product and verified eight OSTFP exports with both devices on the same channel, during the run and offline. The checker detected a report with consistently swapped device IDs. The formal release remains on hold.
 
 <a id="同一製品のauv3を2台挿した場合の保存状態を検査する"></a>
 ## Check saved state for two instances of the same AUv3 product

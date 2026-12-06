@@ -174,6 +174,8 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.
+
 CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.
 
 For a saved-device replay, add `--require-device-bindings`. The reference host lists `savedDevice.channelId` and `savedDevice.deviceId` for each selected instance. Both instances must name distinct saved devices, and each binding must survive restart. The same product can appear twice, even on one channel. This field belongs to the checkpoint test's instance listing.

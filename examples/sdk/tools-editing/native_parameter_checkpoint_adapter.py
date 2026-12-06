@@ -221,8 +221,9 @@ def parse_checkpoint_arguments(parser):
 
 
 def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False, export_ostfp=None,
-          observation_export=None):
-    bindings = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in instances}
+          observation_export=None, bindings=None):
+    if bindings is None:
+        bindings = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in instances}
     assert checkpoint.exists() == reopen or (direct_ostfp and recover_publication and reopen), (
         "use a private checkpoint path created by this test")
     if not checkpoint.parent.is_dir():
@@ -248,7 +249,8 @@ def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_
                     assert instance.compare_and_set(snapshot["catalogRevision"], instance.parameter_id,
                                                     parameter["value"], target) == {"status": "applied", "value": target}
             states = tuple(NativeState(device.format, device.plugin_id, device.capture_state()) for device in instances.values())
-            start = ByteSequence.capture(build_package(states, bindings=tuple(bindings.values())), LIMITS.max_archive_bytes)
+            start = ByteSequence.capture(build_package(states, bindings=tuple(bindings[key] for key in instances)),
+                                         LIMITS.max_archive_bytes)
             assert store.replace(PROJECT, None, start, SEED_OPERATION).revision == "1"
 
         def capture_views(archive, _gains):

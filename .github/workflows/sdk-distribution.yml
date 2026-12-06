@@ -267,6 +267,13 @@ jobs:
             --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py --direct-ostfp `
             $vst3Probe $vst3Module $clapProbe $clapModule
           python $checker --verify-evidence $directTrace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA
+          $pairTrace = "$work/windows-vst3-pair-checkpoint.json"
+          $pairExports = "$work/vst3-pair-exports"
+          python $checker --vst3-pair-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope `
+            --require-device-isolation --artifacts $pairExports --evidence $pairTrace `
+            --host-build 'Windows shared-channel VST3 pair' --source-commit $env:GITHUB_SHA `
+            --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
+            --host-adapter python examples/sdk/tools-editing/vst3_pair_checkpoint_adapter.py $vst3Probe $vst3Module
           python examples/sdk/tools-editing/test_direct_checkpoint_publication.py
           python examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native `
             $vst3Probe $vst3Module $clapProbe $clapModule
@@ -277,6 +284,8 @@ jobs:
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-direct-ostfp.json
             ${{ runner.temp }}/portable-dsp-validator/exports
+            ${{ runner.temp }}/portable-dsp-validator/windows-vst3-pair-checkpoint.json
+            ${{ runner.temp }}/portable-dsp-validator/vst3-pair-exports
           if-no-files-found: error
       - name: Verify native grants and saved OSTFP over the optional Windows MCP adapter
         shell: pwsh
@@ -388,6 +397,10 @@ jobs:
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-direct-ostfp.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+          python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-vst3-pair-checkpoint.json" \
+            --expect-fixture vst3-pair --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --artifacts "$evidence/windows-tools-checkpoint/vst3-pair-exports" --require-device-isolation \
+            --source-commit "$GITHUB_SHA"
           python3 examples/sdk/tools-editing/check_project_sync.py \
             --verify-evidence "$RUNNER_TEMP/windows-project-sync-evidence/project-sync-report.json" \
             --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports" --source-commit "$GITHUB_SHA"

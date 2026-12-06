@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+La referencia nativa de Windows con un mismo producto VST3 usa dos instancias en un solo canal guardado de Production. Pasaron la ejecución y la verificación sin anfitrión de ocho exportaciones OSTFP. El verificador sin anfitrión rechazó el intercambio de vinculaciones pese a que el informe lo mantenía tras cada reinicio.
+
 El flujo nativo con dos AUv3 del mismo producto solicita los ocho OSTFP para verificar el aislamiento de estados. Una prueba local con un paquete sintético puso ambos dispositivos en un canal y rechazó el intercambio de vinculaciones de instancia a dispositivo pese a que compartían el ID de producto.
 
 El flujo mixto AUv3 y CLAP en macOS está configurado para exportar ocho OSTFP y exigir el aislamiento del estado nativo por dispositivo tanto en ejecución como en la verificación externa en Linux. El resultado se registra en CI.

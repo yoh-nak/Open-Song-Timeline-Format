@@ -42,6 +42,8 @@ FIXTURE_PCM = {
     "javascript": (ORIGINAL, LEAD_LOWERED, BOTH_LOWERED),
     "au": (AU_ORIGINAL, AU_LEAD_LOWERED, AU_BOTH_LOWERED),
     "vst3-clap": (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED),
+    "vst3-pair": tuple({"lead": state["lead"], "backing": state["backing"][:1]}
+                       for state in (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED)),
     "au-clap": (AU_CLAP_ORIGINAL, AU_CLAP_LEAD_LOWERED, AU_CLAP_BOTH_LOWERED),
 }
 
@@ -641,6 +643,8 @@ if __name__ == "__main__":
                               help="Use the AUv3 test signal and fresh Project Sync sessions")
     fixture_args.add_argument("--vst3-clap-fixture", dest="fixture", action="store_const", const="vst3-clap",
                               help="Use measured mono VST3 and stereo CLAP with fresh Project Sync sessions")
+    fixture_args.add_argument("--vst3-pair-fixture", dest="fixture", action="store_const", const="vst3-pair",
+                              help="Use two mono VST3 gains with fresh Project Sync sessions")
     fixture_args.add_argument("--au-clap-fixture", dest="fixture", action="store_const", const="au-clap",
                               help="Use mono AUv3 and stereo CLAP with fresh Project Sync sessions")
     parser.set_defaults(fixture="javascript")

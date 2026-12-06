@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じチャンネルのVST3 2台を実際に保存して照合する
+
+Windowsで同一VST3製品を2台使用し、同じチャンネルに保存した8個のOSTFPを実行時とオフラインで照合した。デバイスIDの対応を一貫して入れ替えた記録も検出した。正式リリースは保留。
+
 ## 同一製品のAUv3を2台挿した場合の保存状態を検査する
 
 同一製品のAUv3を2台使うmacOS参照試験に8個のOSTFP書き出しを追加した。同じチャンネルに置いた2台のデバイスIDを入れ替える模擬試験では、状態の取り違えを検出した。正式リリースは保留。

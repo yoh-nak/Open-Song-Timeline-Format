@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2257
+[Todos los registros](PROGRESS.md) · 2201–2258
+
+<a id="同じチャンネルのvst3-2台を実際に保存して照合する"></a>
+## Verificar dos instancias VST3 guardadas en un canal
+
+La prueba de Windows usó dos instancias de un producto VST3 y verificó ocho OSTFP con ambos dispositivos en el mismo canal, en ejecución y sin anfitrión. Se detectó un informe que intercambiaba los ID de dispositivo de forma consistente. El lanzamiento formal sigue en pausa.
 
 <a id="同一製品のauv3を2台挿した場合の保存状態を検査する"></a>
 ## Comprobar el estado guardado de dos instancias del mismo producto AUv3

@@ -182,6 +182,8 @@ El flujo mixto AUv3 y CLAP en macOS también solicita las dos exportaciones OSTF
 
 La prueba de macOS con el mismo producto AUv3 usa la comprobación de ocho archivos con dos instancias de un componente AU. Las distingue por los ID de canal y de dispositivo guardados. Un paquete sintético con dos dispositivos del mismo producto en un canal también prueba el intercambio de vinculaciones.
 
+En Windows, `--vst3-pair-fixture` con `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` prueba dos instancias del mismo producto VST3 en un canal guardado de Production. Usa las mismas opciones de archivo y aislamiento de dispositivo que en la prueba mixta, y añade `--expect-fixture vst3-pair` al verificar la evidencia registrada.
+
 CI registra el SHA completo con `--source-commit`. Para repetir la comprobación local, usa el commit registrado y pasa su SHA completo con `--verify-evidence`. El verificador coteja ese SHA y la identidad de su propio archivo con el informe. Los informes anteriores pueden verificarse sin esta opción.
 
 Para verificar dispositivos guardados, añade `--require-device-bindings`. El host de referencia incluye `savedDevice.channelId` y `savedDevice.deviceId` en el listado de instancias seleccionadas. Deben identificar dispositivos guardados distintos y conservar su vínculo tras reiniciar. El mismo producto puede aparecer dos veces en un solo canal.

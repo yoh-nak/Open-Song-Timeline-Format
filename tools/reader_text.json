@@ -1,4 +1,28 @@
 {
+  "On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.": {
+    "en": "On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.",
+    "ja": "Windowsでは、`--vst3-pair-fixture` と `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` を使用すると、同じVST3製品の2インスタンスを保存済みProductionの同一チャンネルで検査できます。混在試験と同じアーカイブとデバイス状態の検証オプションを使い、試験記録の照合時は `--expect-fixture vst3-pair` を指定します。",
+    "es": "En Windows, `--vst3-pair-fixture` con `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` prueba dos instancias del mismo producto VST3 en un canal guardado de Production. Usa las mismas opciones de archivo y aislamiento de dispositivo que en la prueba mixta, y añade `--expect-fixture vst3-pair` al verificar la evidencia registrada.",
+    "zh": "在 Windows 上，使用 `--vst3-pair-fixture` 和 `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` 可测试同一 VST3 产品在一个已保存 Production 声道上的两个实例。使用与混合测试相同的归档和设备隔离选项，并在验证已录制证据时传入 `--expect-fixture vst3-pair`。"
+  },
+  "The native Windows same-product VST3 reference uses two instances on one saved Production channel. It passed live and offline verification of eight OSTFP exports. The offline checker rejected exchanged saved bindings even when the report used that exchanged mapping consistently across restarts.": {
+    "en": "The native Windows same-product VST3 reference uses two instances on one saved Production channel. It passed live and offline verification of eight OSTFP exports. The offline checker rejected exchanged saved bindings even when the report used that exchanged mapping consistently across restarts.",
+    "ja": "Windowsのネイティブ参照試験では、同じVST3製品の2インスタンスを保存済みProductionの同一チャンネルに置きます。OSTFP 8個の実行時検証とオフライン照合が通過しました。試験記録上で再読込後も一貫して紐付けを入れ替えているケースを、オフラインで拒否しました。",
+    "es": "La referencia nativa de Windows con un mismo producto VST3 usa dos instancias en un solo canal guardado de Production. Pasaron la ejecución y la verificación sin anfitrión de ocho exportaciones OSTFP. El verificador sin anfitrión rechazó el intercambio de vinculaciones pese a que el informe lo mantenía tras cada reinicio.",
+    "zh": "Windows 的同产品 VST3 原生参考测试在一个已保存的 Production 声道上使用两个实例。八个 OSTFP 导出通过了运行时和离线验证。即使记录在每次重启时都沿用互换后的设备绑定，离线检查器也能检测并拒绝。"
+  },
+  "同じチャンネルのVST3 2台を実際に保存して照合する": {
+    "en": "Verify two VST3 instances saved on one channel",
+    "ja": "同じチャンネルのVST3 2台を実際に保存して照合する",
+    "es": "Verificar dos instancias VST3 guardadas en un canal",
+    "zh": "核对同一声道上保存的两个 VST3 实例"
+  },
+  "Windowsで同一VST3製品を2台使用し、同じチャンネルに保存した8個のOSTFPを実行時とオフラインで照合した。デバイスIDの対応を一貫して入れ替えた記録も検出した。正式リリースは保留。": {
+    "en": "The Windows trial used two instances of one VST3 product and verified eight OSTFP exports with both devices on the same channel, during the run and offline. The checker detected a report with consistently swapped device IDs. The formal release remains on hold.",
+    "ja": "Windowsで同一VST3製品を2台使用し、同じチャンネルに保存した8個のOSTFPを実行時とオフラインで照合した。デバイスIDの対応を一貫して入れ替えた記録も検出した。正式リリースは保留。",
+    "es": "La prueba de Windows usó dos instancias de un producto VST3 y verificó ocho OSTFP con ambos dispositivos en el mismo canal, en ejecución y sin anfitrión. Se detectó un informe que intercambiaba los ID de dispositivo de forma consistente. El lanzamiento formal sigue en pausa.",
+    "zh": "Windows 测试使用同一 VST3 产品的两个实例，对同一声道上保存的八个 OSTFP 做运行时和离线核对，并检测到记录中始终互换设备 ID 的情况。正式发布仍暂缓。"
+  },
   "The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.": {
     "en": "The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.",
     "ja": "macOSでは、同じAUv3製品を2インスタンス読み込む試験にも8ファイルの照合を適用します。2台は保存済みのチャンネルIDとデバイスIDで区別します。同一製品の2台を同じチャンネルに置いた模擬OSTFPでは、紐付けの入れ替えも検査します。",

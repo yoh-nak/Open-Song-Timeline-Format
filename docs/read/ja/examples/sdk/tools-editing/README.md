@@ -182,6 +182,8 @@ macOSのAUv3／CLAP混在試験でも中間のOSTFPを2個書き出します。`
 
 macOSでは、同じAUv3製品を2インスタンス読み込む試験にも8ファイルの照合を適用します。2台は保存済みのチャンネルIDとデバイスIDで区別します。同一製品の2台を同じチャンネルに置いた模擬OSTFPでは、紐付けの入れ替えも検査します。
 
+Windowsでは、`--vst3-pair-fixture` と `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` を使用すると、同じVST3製品の2インスタンスを保存済みProductionの同一チャンネルで検査できます。混在試験と同じアーカイブとデバイス状態の検証オプションを使い、試験記録の照合時は `--expect-fixture vst3-pair` を指定します。
+
 CIは `--source-commit` でソースの完全なSHAを記録します。ローカルで同じ検証を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` に完全なSHAを指定します。検証ツールは期待するSHAと自分自身のファイル識別情報を記録と照合します。以前の記録はこの指定を省いて検証できます。
 
 保存済みデバイスを照合するには `--require-device-bindings` を追加します。参照ホストは、選択した各インスタンスの `savedDevice.channelId` と `savedDevice.deviceId` を一覧で返します。2台は異なる保存済みデバイスを指し、再起動後も対応が変わらない必要があります。同じ製品を同一チャンネルに2台挿すこともできます。
