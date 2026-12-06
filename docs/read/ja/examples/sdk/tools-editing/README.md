@@ -114,6 +114,8 @@ Windowsでは、上のフィクスチャー手順でVST3ローダーとCLAPホ�
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+実VST3・CLAPのコマンドで `vst3_clap_checkpoint_adapter.py` の直後に `--direct-ostfp` を追加すると、指定先にOSTFPをそのまま保存します。保存改訂と操作結果は隣接するSQLiteの記録ファイルに保持します。開き直すときはOSTFPを読み、記録とバイト単位で一致してからプラグインを復元します。2ファイルは一緒に使います。この試験は書き込みを1プロセスに限定し、保存の中断などで両方の内容が食い違った場合は再読込を拒否します。
+
 `--host-adapter` より前に `--evidence FILE --host-build LABEL` を指定すると、要求・応答、実測PCM、SHA-256の識別情報を新規JSONファイルに出力します。アダプタースクリプトやプラグインの識別情報も残すには `--identify LABEL FILE` を追加します。試験が失敗すると証跡は作成されません。ネイティブ試験では、SQLiteファイルとその中のOSTFPの識別情報を別々に記録します。
 
 ```console

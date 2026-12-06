@@ -171,6 +171,12 @@ jobs:
           python $checker --verify-evidence $trace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA `
             --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
             --identify clap-probe $clapProbe --identify clap-module $clapModule
+          $directTrace = "$work/windows-tools-direct-ostfp.json"
+          python $checker --vst3-clap-fixture --require-saved-ostfp --require-device-bindings `
+            --evidence $directTrace --host-build 'Windows direct OSTFP reference' --source-commit $env:GITHUB_SHA `
+            --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py --direct-ostfp `
+            $vst3Probe $vst3Module $clapProbe $clapModule
+          python $checker --verify-evidence $directTrace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA
       - uses: actions/upload-artifact@v4
         with:
           name: windows-tools-checkpoint

@@ -13,7 +13,9 @@ if __name__ == "__main__":
     parser.add_argument("clap", type=Path, nargs=2, metavar="CLAP_PROBE_OR_MODULE")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--reopen", action="store_true")
+    parser.add_argument("--direct-ostfp", action="store_true")
     args = parser.parse_args()
     with open_native(args.vst3, clap=False) as vst3, open_native(args.clap, clap=True) as clap:
         instances = {"lead": vst3, "backing": clap}
-        serve(instances, args.checkpoint, args.reopen, lambda: {key: device.render_pcm() for key, device in instances.items()})
+        serve(instances, args.checkpoint, args.reopen,
+              lambda: {key: device.render_pcm() for key, device in instances.items()}, direct_ostfp=args.direct_ostfp)

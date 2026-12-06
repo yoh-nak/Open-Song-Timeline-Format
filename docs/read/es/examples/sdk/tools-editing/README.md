@@ -114,6 +114,8 @@ En Windows, compila el cargador VST3 y la sonda CLAP siguiendo las instrucciones
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+Añade `--direct-ostfp` justo después de `vst3_clap_checkpoint_adapter.py` en el comando nativo de VST3 y CLAP para guardar el punto de control como un archivo OSTFP. La prueba conserva la revisión de almacenamiento y los recibos en un registro SQLite adyacente. Al reabrir, lee el archivo y exige que coincida byte a byte con el registro antes de restaurar los plug-ins. Usa ambos archivos juntos. La prueba admite un solo escritor y rechaza pares incoherentes, incluso si una publicación interrumpida dejó contenidos distintos.
+
 Añade `--evidence FILE --host-build LABEL` antes de `--host-adapter` para registrar las solicitudes, las respuestas, el PCM medido y las identidades SHA-256 en un archivo JSON nuevo. Usa `--identify LABEL FILE` para identificar cada script del adaptador o binario del plug-in. Si las comprobaciones fallan, no se crea el informe. Las pruebas nativas distinguen el archivo SQLite del OSTFP que contiene.
 
 ```console

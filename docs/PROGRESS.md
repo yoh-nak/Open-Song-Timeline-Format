@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実VST3・CLAPで直接保存したOSTFPを開き直す
+
+developの `2b37e934` から、参照アダプターにOSTFPを直接保存する選択肢を追加した。保存改訂と受付結果は隣のSQLiteに記録し、開き直す際はOSTFPの内容を照合してから実プラグインを復元する。Windowsで直接保存の7段階と証跡の再検証、既存のSQLite経路が通過した。ファイルを1バイト変えた場合とSQLiteの記録がない場合は再読込を拒否した。4言語の手順とWindows CIを更新。前回コミットのmacOS AUv3と両OSの証跡照合は通過済み。新しいCIと独立DAWの実測は未確認。次はWindows CIの直接保存を照合する。正式リリースは保留。 [再現手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のmacOS試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604101985/job/145938682067)
+
 ## OSTFPの保存と再起動を実ファイルの証跡で照合する
 
 developの `28134af2` から、厳密な保存試験でファイルの識別情報を確認し、直接保存したOSTFPの場合は報告された最終アーカイブと照合するようにした。Windowsで実VST3・CLAPのSQLite保存から再起動・Undoまでの7段階、証跡の再検証、JavaScriptの既定試験を実行した。直接保存は検証用に組み立てた記録で確認した。保存ファイルなし、空ファイル、メモリのみの報告、失敗時の残留ファイル、直接保存のハッシュ不一致を含む5件を拒否した。4言語の手順を更新した。次はmacOSのAUv3証跡を確認し、直接保存を行う外部ホストで照合する。独立DAWでの再現は未確認。正式リリースは保留。 [照合手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

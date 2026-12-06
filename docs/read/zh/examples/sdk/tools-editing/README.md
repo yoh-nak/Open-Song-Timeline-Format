@@ -114,6 +114,8 @@ PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_che
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py VST3_PROBE VST3_MODULE CLAP_PROBE CLAP_MODULE
 ```
 
+在 VST3 和 CLAP 原生测试命令中的 `vst3_clap_checkpoint_adapter.py` 后添加 `--direct-ostfp`，即可将检查点直接保存为 OSTFP 归档。测试程序将存储修订号和操作回执保存在相邻的 SQLite 日志中。重新打开时，先读取 OSTFP 并核对内容与日志逐字节一致，然后才恢复插件。请将两个文件配套使用。此测试只允许单个写入进程，保存中断等情况导致两个文件不一致时会拒绝重新打开。
+
 在 `--host-adapter` 前添加 `--evidence FILE --host-build LABEL`，即可将请求、响应、实测 PCM 和 SHA-256 标识写入新的 JSON 文件。使用 `--identify LABEL FILE` 可记录各适配器脚本或插件二进制文件的标识。检查失败时不会生成报告。原生测试会分别记录 SQLite 文件和其中的 OSTFP 的标识。
 
 ```console
