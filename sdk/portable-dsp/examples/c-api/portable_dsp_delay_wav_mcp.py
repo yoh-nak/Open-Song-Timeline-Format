@@ -26,7 +26,7 @@ from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wa
 from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
-from portable_dsp_sine_voice import supports_note_choke, supports_note_frequency, supports_note_gain
+from portable_dsp_sine_voice import sine_event_capabilities
 from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_sine_voice_pool_wav,
                                          describe_sine_voice_wav, render_sine_delay_send_wav,
                                          render_sine_voice_pool_wav, render_sine_voice_wav)
@@ -98,8 +98,7 @@ def available_operations(library):
             "lookahead_frames": "lookaheadFrames", "max_history_bytes": "maxHistoryBytes",
         }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_{name}") for name in ("create", "render", "reset", "destroy")):
-        events = {"note_choke": supports_note_choke(library), "note_gain": supports_note_gain(library),
-                  "note_frequency": supports_note_frequency(library)}
+        events = sine_event_capabilities(library, backend=backend)
         operations.append((describe_sine_voice_wav(**events), render_sine_voice_wav, {
             "program": "program", "block_frames": "blockFrames", "sample_bits": "sampleBits",
         }))
@@ -108,9 +107,7 @@ def available_operations(library):
             "dry_gain": "dryGain", "send_gain": "sendGain", "sample_bits": "sampleBits",
         }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_pool_{name}") for name in ("create", "render", "reset", "destroy")):
-        events = {"note_choke": supports_note_choke(library, voice_pool=True),
-                  "note_gain": supports_note_gain(library, voice_pool=True),
-                  "note_frequency": supports_note_frequency(library, voice_pool=True)}
+        events = sine_event_capabilities(library, voice_pool=True, backend=backend)
         operations.append((describe_sine_voice_pool_wav(**events), render_sine_voice_pool_wav, {
             "program": "program", "block_frames": "blockFrames",
             "max_voices": "maxVoices", "max_storage_bytes": "maxStorageBytes", "sample_bits": "sampleBits",

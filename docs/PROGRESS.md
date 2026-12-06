@@ -2,6 +2,12 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVとMCPの音源機能をネイティブ一覧から取得する
+
+正弦波音源、ディレイセンド、複音プールのWAVとMCPの例では、ノートの即時消音・音量変更・音程変更の可否をC ABIの機能IDから判断する。一覧がない旧版では、独立した音源で短い音声試験を行って対応項目を選ぶ。
+
+前回のmacOSのCIで見つかった機能列挙関数の公開漏れを、Apple向けの共有ライブラリの公開シンボル一覧で修正した。
+
 ## Portable DSPの共有ライブラリから処理機能を調べる
 
 C ABIに機能IDの列挙を追加した。外部アプリは先読みリミッターやノート単位のピッチ変更を、読み込んだライブラリに合わせて表示できる。前回のpkg-config検証では、Ubuntuで空白のないインストール先への移動後にCサンプルのビルドと実行が通った。

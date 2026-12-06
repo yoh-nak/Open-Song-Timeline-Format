@@ -669,11 +669,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 実行例は48 kHzステレオ、48,000フレームに4イベントを反映します。検証した2つのブロック長で同じWAVになりました。コマンドは音声の寸法とイベント数を返し、処理が完了したファイルを出力します。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-`--describe` にインストール済み共有ライブラリのパスを渡すと、JSONに `{"frame": 3, "kind": "note-choke", "noteId": 7}` を書けるか確認できます。コマンドは別の2フレームの試験用音源で停止を確認してからイベントを公開します。WAV書き出しにも同じライブラリを使います。`--describe-voice-pool LIBRARY` は複音のプール、`--describe-delay-send LIBRARY` はセンド付き処理が使う単音を確認します。ライブラリの指定を省略した場合は共通のノートオンとノートオフを表示します。
+`--describe` にインストール済み共有ライブラリのパスを渡すと、JSONに `{"frame": 3, "kind": "note-choke", "noteId": 7}` を書けるか確認できます。コマンドはC ABIから音源の種類とイベントの機能IDを読み取ります。このとき音声のレンダーは行いません。機能一覧を持たない旧ABI 1では、独立した音源で短い音声試験を行います。WAV書き出しにも同じライブラリを使います。`--describe-voice-pool LIBRARY` は複音のプール、`--describe-delay-send LIBRARY` はセンド付き処理が使う単音を確認します。ライブラリの指定を省略した場合は共通のノートオンとノートオフを表示します。
 
-2フレームの試験で振幅が指定どおりに変わるライブラリは、`{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` も表示します。ノートオンとノートオフの間に置くと、発音中の振幅が変わります。比較例でPCM16のフレーム1は8192、リリース中のフレーム5は4096です。
+ノート単位の音量変更に対応するライブラリは、`{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` も表示します。ノートオンとノートオフの間に置くと、発音中の振幅が変わります。比較例でPCM16のフレーム1は8192、リリース中のフレーム5は4096です。
 
-3フレームの周波数試験に通ったライブラリでは、`{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}` が表示されます。ナイキスト周波数未満のHzを指定します。12000 Hzから切り替える例では位相が続き、フレーム2のPCM16は17378になります。
+ノート単位の音程変更に対応するライブラリでは、`{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}` が表示されます。ナイキスト周波数未満のHzを指定します。12000 Hzから切り替える例では位相が続き、フレーム2のPCM16は17378になります。
 
 単音、ディレイセンド、複数ボイスともに既定はPCM16です。CLIで `--sample-bits 24`、MCPの要求で `"sampleBits": 24` を指定するとパック形式のPCM24で書き出せます。指定は出力形式に適用され、ノートプログラムやフレーム数は維持されます。PCM24の結果には `sampleBits: 24` が入ります。48 kHzで周波数12 kHz、線形ゲイン2⁻¹⁸のノートを鳴らすと、ピークはPCM24の整数値32になります。書き出したWAVはPCM24対応のディレイやFIRなどにそのまま渡せます。
 
@@ -712,11 +712,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 `portable_dsp_wav_sine_voice` の `destination` に設定済みの音声フォルダ内で未使用のWAVファイル名を指定し、`program` に下記の例のJSONオブジェクトを直接渡します。`blockFrames` で処理単位を指定できます。読み込んだCライブラリが単音音源のAPIを公開している場合に、ツール一覧に表示されます。結果にはWAVファイル名と `audioResult.outputFrames`（フレーム数）、`audioResult.eventCount`（イベント数）が入ります。WindowsではMCPと直接実行で処理単位を変え、WAVの全バイトが一致することを確認しました。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-アダプターは起動時に、インストール済み音源で2フレームの停止試験を行います。単音、ディレイセンド、複音プールのツールは、それぞれの音源が試験に通った場合に `note-choke` を公開します。呼び出す前に `tools/list` のスキーマで確認できます。未対応のライブラリでは `invalid_request` が返り、WAVは作成されません。
+アダプターは起動時にC ABIの機能一覧を読み込みます。一覧がない旧版ではCLIと同じ音声試験を行います。単音、ディレイセンド、複音プールのツールは、対応する音源がサポートする場合に `note-choke` を公開します。呼び出す前に `tools/list` のスキーマで確認できます。未対応のライブラリでは `invalid_request` が返り、WAVは作成されません。
 
-3つの音源ツールは、ライブラリの試験で振幅が指定値に変わる場合に `note-gain` も一覧へ載せます。フレーム、ノートID、`linearGain` を渡すと、WAVのファイル名と音声情報が返ります。イベント追加前のライブラリでは `invalid_request` が返り、指定先にWAVは作られません。
+3つの音源ツールは、ノート単位の音量変更に対応する場合に `note-gain` も一覧へ載せます。フレーム、ノートID、`linearGain` を渡すと、WAVのファイル名と音声情報が返ります。イベント追加前のライブラリでは `invalid_request` が返り、指定先にWAVは作られません。
 
-3フレームの周波数試験に通った音源は `note-frequency` も表示します。ノートIDとフレームに加え、Hzで `frequencyHz` を渡します。MCPの例はフレーム3で6 kHzに変更し、フレーム4でPCM16の−11585を確認します。
+ノート単位の音程変更に対応する音源は `note-frequency` も表示します。ノートIDとフレームに加え、Hzで `frequencyHz` を渡します。MCPの例はフレーム3で6 kHzに変更し、フレーム4でPCM16の−11585を確認します。
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 

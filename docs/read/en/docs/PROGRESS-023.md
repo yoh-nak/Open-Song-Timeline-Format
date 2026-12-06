@@ -5,7 +5,14 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2297
+[All entries](PROGRESS.md) · 2201–2298
+
+<a id="wavとmcpの音源機能をネイティブ一覧から取得する"></a>
+## Discover WAV and MCP instrument features from the native library
+
+The sine voice, delay send and voice-pool WAV and MCP examples determine whether to offer note choke, gain and frequency changes from C ABI capability IDs. Older libraries without the list use brief isolated audio tests to select supported events.
+
+The Apple shared library export list now includes the capability function that was missing in the previous macOS CI run.
 
 <a id="portable-dspの共有ライブラリから処理機能を調べる"></a>
 ## Discover processing capabilities in the Portable DSP shared library

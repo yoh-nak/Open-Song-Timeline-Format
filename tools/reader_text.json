@@ -5,6 +5,30 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "WAVとMCPの音源機能をネイティブ一覧から取得する": {
+    "en": "Discover WAV and MCP instrument features from the native library",
+    "ja": "WAVとMCPの音源機能をネイティブ一覧から取得する",
+    "es": "Descubrir las funciones de los instrumentos WAV y MCP con la biblioteca nativa",
+    "zh": "从原生库查询 WAV 和 MCP 音源功能"
+  },
+  "正弦波音源、ディレイセンド、複音プールのWAVとMCPの例では、ノートの即時消音・音量変更・音程変更の可否をC ABIの機能IDから判断する。一覧がない旧版では、独立した音源で短い音声試験を行って対応項目を選ぶ。": {
+    "en": "The sine voice, delay send and voice-pool WAV and MCP examples determine whether to offer note choke, gain and frequency changes from C ABI capability IDs. Older libraries without the list use brief isolated audio tests to select supported events.",
+    "ja": "正弦波音源、ディレイセンド、複音プールのWAVとMCPの例では、ノートの即時消音・音量変更・音程変更の可否をC ABIの機能IDから判断する。一覧がない旧版では、独立した音源で短い音声試験を行って対応項目を選ぶ。",
+    "es": "Los ejemplos WAV y MCP de voz senoidal, envío a retardo y conjunto de voces consultan los ID de la ABI C para anunciar el corte inmediato y los cambios de ganancia y frecuencia por nota. Las bibliotecas antiguas sin lista usan pruebas de audio aisladas y breves para seleccionar los eventos compatibles.",
+    "zh": "正弦音源、延迟发送和声部池的 WAV 与 MCP 示例通过 C ABI 能力 ID 判断是否公布逐音符静音、增益和音高调整。没有能力列表的早期库使用简短的独立音频验证来选择支持的事件。"
+  },
+  "前回のmacOSのCIで見つかった機能列挙関数の公開漏れを、Apple向けの共有ライブラリの公開シンボル一覧で修正した。": {
+    "en": "The Apple shared library export list now includes the capability function that was missing in the previous macOS CI run.",
+    "ja": "前回のmacOSのCIで見つかった機能列挙関数の公開漏れを、Apple向けの共有ライブラリの公開シンボル一覧で修正した。",
+    "es": "La lista de símbolos exportados de la biblioteca compartida de Apple incluye la función de capacidades que faltaba en la ejecución anterior de CI en macOS.",
+    "zh": "Apple 共享库的导出符号表已补上上一次 macOS CI 发现缺失的能力枚举函数。"
+  },
+  "The sine WAV CLI and local MCP examples read the instrument family and event IDs to advertise per-note choke, gain and frequency. Older ABI 1 libraries without enumeration use their existing isolated audio probes.": {
+    "en": "The sine WAV CLI and local MCP examples read the instrument family and event IDs to advertise per-note choke, gain and frequency. Older ABI 1 libraries without enumeration use their existing isolated audio probes.",
+    "ja": "正弦波音源のWAV CLIとローカルMCPの例は、音源の種類とイベントの機能IDを読み、ノート単位の即時消音・音量・音程操作を公開します。機能一覧のない旧ABI 1では、従来の独立した音声試験を使います。",
+    "es": "Los ejemplos de CLI WAV y MCP local consultan el tipo de instrumento y los ID de evento para anunciar el corte y los ajustes de ganancia y frecuencia por nota. Las bibliotecas ABI 1 que carecen de enumeración usan sus pruebas de audio aisladas.",
+    "zh": "正弦波 WAV CLI 和本地 MCP 示例读取音源类别及事件 ID，以公布逐音符静音、增益与音高调整。无法枚举的早期 ABI 1 库仍使用独立音频验证。"
+  },
   "Portable DSPの共有ライブラリから処理機能を調べる": {
     "en": "Discover processing capabilities in the Portable DSP shared library",
     "ja": "Portable DSPの共有ライブラリから処理機能を調べる",

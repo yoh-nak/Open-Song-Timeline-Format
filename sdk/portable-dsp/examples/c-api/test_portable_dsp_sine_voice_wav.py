@@ -6,8 +6,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 import wave
 
+from portable_dsp_sine_voice import sine_event_capabilities
 from portable_dsp_sine_voice_wav import render_sine_delay_send_wav, render_sine_voice_pool_wav, render_sine_voice_wav
 
 
@@ -35,6 +37,26 @@ class SineProgramTests(unittest.TestCase):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
         self.directory = Path(workspace.name)
+
+    def test_installed_inventory_discovers_events_without_render(self):
+        with patch("portable_dsp_sine_voice._supports_sine_event",
+                   side_effect=AssertionError("discovery rendered an audio probe")):
+            for voice_pool in (False, True):
+                with self.subTest(voice_pool=voice_pool):
+                    self.assertEqual(sine_event_capabilities(library, voice_pool=voice_pool), {
+                        "note_choke": True, "note_gain": True, "note_frequency": True,
+                    })
+            backend = Mock()
+            backend.portable_dsp_c_capability_id.side_effect = [
+                b"sine-voice", b"sine-note-gain", b"future-feature", None,
+                b"sine-voice", b"sine-note-gain", b"future-feature", None,
+            ]
+            self.assertEqual(sine_event_capabilities(library, backend=backend), {
+                "note_choke": False, "note_gain": True, "note_frequency": False,
+            })
+            self.assertEqual(sine_event_capabilities(library, voice_pool=True, backend=backend), {
+                "note_choke": False, "note_gain": False, "note_frequency": False,
+            })
 
     def samples(self, path, channels, frames):
         with wave.open(str(path), "rb") as sound:

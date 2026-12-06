@@ -5,7 +5,14 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2297
+[Todos los registros](PROGRESS.md) · 2201–2298
+
+<a id="wavとmcpの音源機能をネイティブ一覧から取得する"></a>
+## Descubrir las funciones de los instrumentos WAV y MCP con la biblioteca nativa
+
+Los ejemplos WAV y MCP de voz senoidal, envío a retardo y conjunto de voces consultan los ID de la ABI C para anunciar el corte inmediato y los cambios de ganancia y frecuencia por nota. Las bibliotecas antiguas sin lista usan pruebas de audio aisladas y breves para seleccionar los eventos compatibles.
+
+La lista de símbolos exportados de la biblioteca compartida de Apple incluye la función de capacidades que faltaba en la ejecución anterior de CI en macOS.
 
 <a id="portable-dspの共有ライブラリから処理機能を調べる"></a>
 ## Descubrir las funciones de procesamiento de la biblioteca compartida de Portable DSP

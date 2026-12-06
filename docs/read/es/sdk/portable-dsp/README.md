@@ -669,11 +669,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 El programa incluido genera 48.000 fotogramas estéreo a 48 kHz con cuatro eventos. Los dos tamaños de bloque probados produjeron el mismo WAV. El comando devuelve las dimensiones y la cantidad de eventos y publica el archivo después de completar el render. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-Pasa la biblioteca instalada a `--describe` para descubrir si el programa JSON admite `{"frame": 3, "kind": "note-choke", "noteId": 7}`. El comando prueba un instrumento separado de dos fotogramas y anuncia el evento si logra cortar la nota. Usa la misma biblioteca al renderizar. `--describe-voice-pool LIBRARY` prueba el conjunto de voces y `--describe-delay-send LIBRARY` prueba la voz usada por el envío. Sin una biblioteca, los descriptores enumeran los eventos comunes de inicio y fin de nota.
+Pasa la biblioteca instalada a `--describe` para descubrir si el programa JSON admite `{"frame": 3, "kind": "note-choke", "noteId": 7}`. El comando lee los ID de instrumento y evento de la ABI de C sin renderizar audio. Con una biblioteca ABI 1 anterior sin lista, ejecuta una prueba breve y aislada de audio. Usa la misma biblioteca al renderizar. `--describe-voice-pool LIBRARY` comprueba el conjunto de voces y `--describe-delay-send LIBRARY` comprueba la voz usada por el envío. Sin una biblioteca, los descriptores enumeran los eventos comunes de inicio y fin de nota.
 
-Si la biblioteca supera la prueba de ganancia de dos fotogramas, el descriptor también muestra `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insértalo entre el inicio y el final de la nota. El ejemplo produce valores PCM16 de 8192 en el fotograma 1 y de 4096 en el 5 durante la liberación.
+Si la biblioteca admite ganancia por nota, el descriptor también muestra `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insértalo entre el inicio y el final de la nota. El ejemplo produce valores PCM16 de 8192 en el fotograma 1 y de 4096 en el 5 durante la liberación.
 
-Si la biblioteca supera la prueba de afinación de tres fotogramas, se muestra `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. El evento ajusta la nota sostenida a una frecuencia absoluta inferior a Nyquist. El ejemplo produce 17378 en PCM16 en el fotograma 2.
+Si la biblioteca admite afinación por nota, se muestra `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. El evento ajusta la nota sostenida a una frecuencia absoluta inferior a Nyquist. El ejemplo produce 17378 en PCM16 en el fotograma 2.
 
 PCM16 es el formato predeterminado para la voz individual, el envío a retardo y el conjunto polifónico. Usa `--sample-bits 24` en la CLI o `"sampleBits": 24` en MCP para escribir PCM24 empaquetado. El ajuste afecta al archivo de salida y conserva el programa de notas y los recuentos de fotogramas. El resultado incluye `sampleBits: 24`. A 48 kHz, una nota de 12 kHz con ganancia lineal 2⁻¹⁸ alcanza un pico de 32 pasos en PCM24. El WAV puede pasar directamente al retardo, FIR u otros procesadores PCM24.
 
@@ -712,11 +712,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-Al iniciarse, el adaptador hace una prueba de dos fotogramas con el instrumento instalado. Los esquemas de voz, envío retardado y conjunto de voces anuncian `note-choke` cuando el instrumento correspondiente logra cortar la nota de prueba. Consulta `tools/list` antes de usar el evento. Con una biblioteca sin esta función, el servidor devuelve `invalid_request` y no crea un WAV.
+Al iniciarse, el adaptador lee la lista de capacidades de la ABI de C instalada. Con una biblioteca antigua sin lista, realiza las mismas pruebas aisladas de audio que la CLI. Los esquemas de voz, envío retardado y conjunto de voces anuncian `note-choke` si el instrumento correspondiente lo admite. Consulta `tools/list` antes de usar el evento. Con una biblioteca sin esta función, el servidor devuelve `invalid_request` y no crea un WAV.
 
-Las tres herramientas de seno anuncian `note-gain` cuando el motor alcanza el nivel indicado en la prueba. Envía el fotograma, el ID y `linearGain` para obtener el archivo WAV y sus metadatos. Una biblioteca anterior devuelve `invalid_request` y deja el destino libre.
+Las tres herramientas de seno anuncian `note-gain` cuando sus instrumentos admiten ganancia por nota. Envía el fotograma, el ID y `linearGain` para obtener el archivo WAV y sus metadatos. Una biblioteca anterior devuelve `invalid_request` y deja el destino libre.
 
-Las mismas herramientas anuncian `note-frequency` tras una prueba de afinación de tres fotogramas. Envía ID, fotograma y `frequencyHz` absoluta. La prueba ajusta la frecuencia a 6 kHz en el fotograma 3 y comprueba −11585 en PCM16 en el 4.
+Las mismas herramientas anuncian `note-frequency` cuando sus instrumentos admiten afinación por nota. Envía ID, fotograma y `frequencyHz` absoluta. La prueba ajusta la frecuencia a 6 kHz en el fotograma 3 y comprueba −11585 en PCM16 en el 4.
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 

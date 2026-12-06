@@ -669,11 +669,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 示例在 48 kHz 下生成 48,000 帧立体声并处理四个事件。测试过的两个分块宽度生成相同 WAV。命令返回音频参数及事件数量，成功后才发布文件。 [发音列表示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-向 `--describe` 传入安装好的共享库路径，可查询 JSON 程序是否支持 `{"frame": 3, "kind": "note-choke", "noteId": 7}`。命令使用独立的两帧测试音源，确认能切断音符后才公布该事件。渲染时使用同一共享库。`--describe-voice-pool LIBRARY` 检测声部池，`--describe-delay-send LIBRARY` 检测延迟发送所使用的单声部。省略共享库时，描述器列出通用的 note-on 和 note-off 事件。
+向 `--describe` 传入安装好的共享库路径，可查询 JSON 程序是否支持 `{"frame": 3, "kind": "note-choke", "noteId": 7}`。命令从 C ABI 读取音源类别和事件 ID，无需渲染音频。对于没有能力列表的早期 ABI 1 库，则运行简短的独立音频验证。渲染时使用同一共享库。`--describe-voice-pool LIBRARY` 检测声部池，`--describe-delay-send LIBRARY` 检测延迟发送所使用的单声部。省略共享库时，描述器列出通用的 note-on 和 note-off 事件。
 
-如果库通过两帧增益探测，描述符也会列出 `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`。将事件插入音符开启与关闭之间即可调整持续音。示例的 PCM16 帧 1 为 8192，释放阶段的帧 5 为 4096。
+如果库支持逐音符增益，描述符也会列出 `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`。将事件插入音符开启与关闭之间即可调整持续音。示例的 PCM16 帧 1 为 8192，释放阶段的帧 5 为 4096。
 
-通过三帧调音探测的库会列出 `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`。频率使用低于奈奎斯特频率的绝对赫兹值。示例在不中断相位的情况下从 12000 Hz 切换，第 2 帧 PCM16 值为 17378。
+支持逐音符调音的库会列出 `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`。频率使用低于奈奎斯特频率的绝对赫兹值。示例在不中断相位的情况下从 12000 Hz 切换，第 2 帧 PCM16 值为 17378。
 
 单音、延迟发送和复音默认都输出 PCM16。在 CLI 指定 `--sample-bits 24`，或在 MCP 请求中指定 `"sampleBits": 24`，即可写出紧凑 PCM24。该选项用于输出文件，保留音符程序和帧数。PCM24 结果包含 `sampleBits: 24`。在 48 kHz 采样率下，频率为 12 kHz、线性增益为 2⁻¹⁸ 的音符，其 PCM24 峰值为 32。所得 WAV 可直接交给支持 PCM24 的延迟、FIR 或其他处理器。
 
@@ -712,11 +712,11 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
 
-适配器启动时会通过已安装的音源运行两帧测试。只有相应音源能切断测试音符时，单声部、延迟发送和声部池工具的模式才公布 `note-choke`。发送该事件前，可通过 `tools/list` 查看是否支持。库不支持时，服务器返回 `invalid_request`，且不会生成 WAV。
+适配器启动时读取已安装 C ABI 的能力列表。早期库若无列表，则运行与 CLI 相同的独立音频验证。单声部、延迟发送和声部池工具在对应音源支持时才公布 `note-choke`。发送该事件前，可通过 `tools/list` 查看是否支持。库不支持时，服务器返回 `invalid_request`，且不会生成 WAV。
 
-当本地探测确认振幅变化后，三个正弦音源工具会列出 `note-gain`。调用时提供帧、音符 ID 和 `linearGain`，结果包括 WAV 文件及音频信息。较早的库会返回 `invalid_request`，且输出路径保持未使用。
+在对应音源支持逐音符增益时，三个正弦音源工具会列出 `note-gain`。调用时提供帧、音符 ID 和 `linearGain`，结果包括 WAV 文件及音频信息。较早的库会返回 `invalid_request`，且输出路径保持未使用。
 
-同样的工具在通过三帧调音探测后会列出 `note-frequency`。请提供音符 ID、帧和绝对频率 `frequencyHz`。MCP 测试在帧 3 调至 6 kHz，并验证帧 4 的 PCM16 值为 −11585。
+同样的工具在对应音源支持逐音符调音时会列出 `note-frequency`。请提供音符 ID、帧和绝对频率 `frequencyHz`。MCP 测试在帧 3 调至 6 kHz，并验证帧 4 的 PCM16 值为 −11585。
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 

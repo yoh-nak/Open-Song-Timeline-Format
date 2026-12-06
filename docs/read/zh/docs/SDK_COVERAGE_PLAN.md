@@ -617,6 +617,8 @@ Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模
 
 加载后的 Portable DSP C ABI 可通过 `portable_dsp_c_capability_id` 枚举处理器、缓冲布局、系数设计器和事件能力 ID。动态客户端保留对早期 ABI 1 库的符号检查，无法枚举时将新增事件类型的支持情况视为未知。
 
+正弦波 WAV CLI 和本地 MCP 示例读取音源类别及事件 ID，以公布逐音符静音、增益与音高调整。无法枚举的早期 ABI 1 库仍使用独立音频验证。
+
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)

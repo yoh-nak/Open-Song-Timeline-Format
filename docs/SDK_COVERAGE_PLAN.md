@@ -612,6 +612,8 @@ The Portable DSP C ABI install provides pkg-config metadata for non-CMake client
 
 The loaded Portable DSP C ABI can enumerate processor, layout, designer and event capability IDs through `portable_dsp_c_capability_id`. A dynamic client keeps symbol checks for older ABI 1 libraries and treats support for newer event kinds as unknown when discovery is unavailable.
 
+The sine WAV CLI and local MCP examples read the instrument family and event IDs to advertise per-note choke, gain and frequency. Older ABI 1 libraries without enumeration use their existing isolated audio probes.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

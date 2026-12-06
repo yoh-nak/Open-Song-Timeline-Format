@@ -5,12 +5,13 @@ from array import array
 from collections.abc import Sequence
 import ctypes
 from dataclasses import dataclass
+from itertools import count
 import math
 import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedHandle
+from portable_dsp_native import PreparedHandle, load_library
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +152,35 @@ def supports_note_frequency(library_path, *, voice_pool=False):
     """Check whether the note keeps its phase and advances at the new frequency."""
     expected = (0, .5, math.sqrt(.125))
     return _supports_sine_event(library_path, voice_pool, SineEvent(1, "note-frequency", 7, 6000), expected)
+
+
+def sine_event_capabilities(library_path, *, voice_pool=False, backend=None):
+    """Report optional event kinds for one loaded instrument family."""
+    if backend is None:
+        backend = load_library(library_path)
+    capability_id = getattr(backend, "portable_dsp_c_capability_id", None)
+    if capability_id is None:
+        return {
+            "note_choke": supports_note_choke(library_path, voice_pool=voice_pool),
+            "note_gain": supports_note_gain(library_path, voice_pool=voice_pool),
+            "note_frequency": supports_note_frequency(library_path, voice_pool=voice_pool),
+        }
+
+    capability_id.argtypes = [ctypes.c_size_t]
+    capability_id.restype = ctypes.c_char_p
+    ids = set()
+    for index in count():
+        identifier = capability_id(index)
+        if identifier is None:
+            break
+        ids.add(identifier)
+    family = b"sine-voice-pool" if voice_pool else b"sine-voice"
+    has_family = family in ids
+    return {
+        "note_choke": has_family and b"sine-note-choke" in ids,
+        "note_gain": has_family and b"sine-note-gain" in ids,
+        "note_frequency": has_family and b"sine-note-frequency" in ids,
+    }
 
 
 def _supports_sine_event(library_path, voice_pool, event, expected):

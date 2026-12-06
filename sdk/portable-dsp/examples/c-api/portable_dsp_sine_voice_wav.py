@@ -14,8 +14,7 @@ import wave
 from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
-from portable_dsp_sine_voice import (SineEvent, SineVoice, SineVoicePool, supports_note_choke, supports_note_frequency,
-                                     supports_note_gain)
+from portable_dsp_sine_voice import SineEvent, SineVoice, SineVoicePool, sine_event_capabilities
 
 
 MAX_EVENTS = 65536
@@ -261,12 +260,10 @@ def main(argv=None):
     if len(argv) in (1, 2) and argv[0] in descriptors:
         voice_pool = argv[0] == "--describe-voice-pool"
         try:
-            note_choke = len(argv) == 2 and supports_note_choke(argv[1], voice_pool=voice_pool)
-            note_gain = len(argv) == 2 and supports_note_gain(argv[1], voice_pool=voice_pool)
-            note_frequency = len(argv) == 2 and supports_note_frequency(argv[1], voice_pool=voice_pool)
+            events = sine_event_capabilities(argv[1], voice_pool=voice_pool) if len(argv) == 2 else {}
         except (OSError, ValueError, RuntimeError, MemoryError) as error:
             parser.exit(1, f"{error}\n")
-        print(json.dumps(descriptors[argv[0]](note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)))
+        print(json.dumps(descriptors[argv[0]](**events)))
         return
     parser.add_argument("library")
     parser.add_argument("program")
