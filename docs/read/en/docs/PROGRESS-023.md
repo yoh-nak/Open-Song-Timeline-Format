@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2211
+[All entries](PROGRESS.md) · 2201–2212
+
+<a id="sdk対応範囲計画のpcm24処理とclapノート音量を4言語化"></a>
+## Review PCM24 processing and CLAP note volume in the coverage plan
+
+Added standalone WAV polarity inversion, DC correction, PCM24 container compatibility, extraction, joining, crest factor and CLAP note volume to the four-language translation catalog. Formal release remained on hold.
 
 <a id="sdk対応範囲計画の冒頭の検証記録を4言語化"></a>
 ## Review opening SDK coverage evidence in four languages

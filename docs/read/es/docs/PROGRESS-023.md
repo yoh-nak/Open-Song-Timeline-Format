@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2211
+[Todos los registros](PROGRESS.md) · 2201–2212
+
+<a id="sdk対応範囲計画のpcm24処理とclapノート音量を4言語化"></a>
+## Revisar PCM24 y volumen por nota CLAP en el plan de cobertura
+
+Se incorporaron al catálogo en cuatro idiomas la inversión de polaridad WAV, corrección DC, contenedores PCM24, extracción, concatenación, factor de cresta y volumen por nota CLAP. La publicación formal seguía en espera.
 
 <a id="sdk対応範囲計画の冒頭の検証記録を4言語化"></a>
 ## Traducir en cuatro idiomas la evidencia inicial del plan de cobertura

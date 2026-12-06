@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画のPCM24処理とCLAPノート音量を4言語化
+
+単体WAVの極性反転、DC補正、PCM24のコンテナ互換、区間抽出、連結、クレストファクターと、CLAPのノート音量を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画の冒頭の検証記録を4言語化
 
 SDK対応範囲計画の冒頭から、単体WAV処理、OSTF Toolsの応答検証、Distributed Sessionの保存結果の照会に関する記録を4言語の翻訳カタログに登録した。正式リリースは保留。
