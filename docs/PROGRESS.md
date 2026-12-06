@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM24音源を別のMCPサーバーで計測する
+
+developの `0ff08be7` に対するWindows・macOS・UbuntuのCIで、PCM24の単音、ディレイセンド、複数ボイスの書き出しが通過した。2つのローカルMCPサーバーを使う独立クライアントに `--sample-bits 24` を追加した。Windowsでは、インストール済みCライブラリで生成した音を独立ビルドのWAV検査に渡し、出力バイト列、ピークの整数値32、ピーク位置とRMSを照合した。2フレームのディレイ後は最初のピークがフレーム1から3に移った。Windows・macOSのCIからも検査サーバーに接続するようにした。4言語ガイドを更新し、履歴017は記録1657までの228見出し、240件の言語別リンク、180件の外部リンクを照合した。次は3 OSの検査結果と記録1658を確認する。正式リリースは保留。 [音源の計測ガイド](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp) · [音源書き出しのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641645479)
+
 ## 独立音源からPCM24 WAVを書き出す
 
 developの `0548726c` に対するWindows・macOS・UbuntuのCIでPCM24リミッターと先読みの試験が通過した。単音、ディレイセンド、複数ボイスの正弦波音源に、CLIの `--sample-bits 24` とMCPの `sampleBits` を追加した。WindowsではWAV試験16件が通過し、現行と旧CライブラリでCLIとMCPのPCM24が一致した。モノラルの小さな音はピークの整数値32を保持し、生成したWAVをMCPからPCM24ディレイに渡して位置の変化を確認した。4言語ガイドを更新し、履歴017は記録1655までの220見出し、232件の言語別リンク、172件の外部リンクを照合した。次は3 OSの音源試験と記録1656を確認する。正式リリースは保留。 [音源の利用ガイド](read/ja/sdk/portable-dsp/README.md#render-a-json-note-program-to-pcm16-wav) · [リミッターのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641057833)

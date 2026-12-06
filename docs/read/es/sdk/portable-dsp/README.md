@@ -710,6 +710,8 @@ El cliente pasa el nombre del WAV devuelto por el renderizador a un servidor loc
 
 ![Pico y RMS medidos en el canal izquierdo en ventanas de 50 ms](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
 
+Añade `--sample-bits 24` a `--sine-program` para renderizar e inspeccionar PCM24 empaquetado. Tanto `audioResult` como `inspection` devuelven `sampleBits: 24`. El inspector independiente midió una nota suave a 48 kHz con un pico de 32 pasos PCM24 y devolvió las posiciones de los picos y los valores RMS de las muestras PCM.
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

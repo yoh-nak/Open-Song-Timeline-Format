@@ -127,10 +127,10 @@ async def compress_and_compare(library, inspect_adapter, wav_tool, directory, *,
 
 
 async def synthesize_and_inspect(library, inspect_adapter, wav_tool, directory, *, program, destination,
-                                 frames_per_window):
+                                 frames_per_window, sample_bits=16):
     async with open_tools(library, inspect_adapter, wav_tool, directory) as (processor, inspection):
         rendered = await call(processor, "portable_dsp_wav_sine_voice", {
-            "program": program, "destination": destination,
+            "program": program, "destination": destination, "sampleBits": sample_bits,
         })
         audio = rendered["audioResult"]
         measured = await call(inspection, "portable_dsp_wav_inspect", {
@@ -159,6 +159,7 @@ def main():
     mode.add_argument("--tanh-saturation", type=float, nargs=3, metavar=("DRIVE", "CEILING", "MIX"),
                       help="Apply tanh saturation before measuring changes in peak and RMS.")
     mode.add_argument("--sine-program", action="store_true", help="Render a JSON note program before measuring")
+    parser.add_argument("--sample-bits", type=int, choices=(16, 24), help="Output PCM width for --sine-program.")
     parser.add_argument("--ratio", type=float)
     parser.add_argument("--knee-db", type=float)
     parser.add_argument("--attack-frames", type=int)
@@ -175,6 +176,8 @@ def main():
     compressor_settings = {name: value for name, value in compressor_settings.items() if value is not None}
     if options.threshold_db is None and compressor_settings:
         parser.error("Use compressor settings with --threshold-db.")
+    if options.sample_bits is not None and not options.sine_program:
+        parser.error("Use --sample-bits with --sine-program.")
     if options.delay_frames is not None:
         operation = delay_and_inspect(*backend, **files, delay_frames=options.delay_frames)
     else:
@@ -187,6 +190,7 @@ def main():
                 parser.error(str(error))
             operation = synthesize_and_inspect(
                 *backend, program=program, destination=options.destination, frames_per_window=options.frames_per_window,
+                sample_bits=options.sample_bits if options.sample_bits is not None else 16,
             )
         elif options.threshold_db is not None:
             if options.ratio is None:

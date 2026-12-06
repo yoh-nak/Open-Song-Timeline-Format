@@ -1,4 +1,40 @@
 {
+  "共有ライブラリのFIRを独立したPythonコードから使う": {
+    "ja": "共有ライブラリのFIRを独立したPythonコードから使う",
+    "en": "Use the shared-library FIR from independent Python code",
+    "es": "Usar el FIR de la biblioteca compartida desde Python independiente",
+    "zh": "从独立 Python 代码使用共享库的 FIR"
+  },
+  "developの9e2803e8から、インストール済みPortable DSPのFIRを呼び出すPython例を追加した。Windowsで新旧合わせた31件が通過した。FIRではステレオ履歴、リセット、無効なサイズと数値エラーの区別に加え、FIRの関数を持たないABIバージョン1のDLLを実際に読み込み、診断を確認した。掲載コードと実行例は同じ3タップの応答を表示した。 [Pythonの4言語ガイド](../sdk/portable-dsp/README.md#python-fir)": {
+    "ja": "developの9e2803e8から、インストール済みPortable DSPのFIRを呼び出すPython例を追加した。Windowsで新旧合わせた31件が通過した。FIRではステレオ履歴、リセット、無効なサイズと数値エラーの区別に加え、FIRの関数を持たないABIバージョン1のDLLを実際に読み込み、診断を確認した。掲載コードと実行例は同じ3タップの応答を表示した。 [Pythonの4言語ガイド](../sdk/portable-dsp/README.md#python-fir)",
+    "en": "From develop 9e2803e8, a Python example calls FIR from the installed Portable DSP. On Windows, 31 tests passed across current and previous libraries. FIR checks covered stereo history, reset, distinct invalid-size and numeric failures, and the diagnostic obtained by opening an ABI version 1 DLL lacking FIR functions. The published and runnable examples displayed the same three-tap response. [Four-language Python guide](../sdk/portable-dsp/README.md#python-fir)",
+    "es": "Desde develop 9e2803e8, un ejemplo Python llama al FIR de Portable DSP instalado. En Windows pasaron 31 pruebas con bibliotecas actuales y anteriores. Se comprobaron el historial estéreo, el reinicio, los errores de tamaño y numéricos diferenciados y el diagnóstico al cargar una DLL de la ABI 1 sin funciones FIR. Los ejemplos publicados y ejecutables mostraron la misma respuesta de tres coeficientes. [Guía Python en cuatro idiomas](../sdk/portable-dsp/README.md#python-fir)",
+    "zh": "从 develop 9e2803e8 起，Python 示例可调用已安装 Portable DSP 的 FIR。Windows 使用新旧库通过了共 31 项测试。FIR 检查涵盖立体声历史、重置、区分无效大小与数值错误，并实际加载缺少 FIR 函数的 ABI 版本 1 DLL 验证诊断。公开示例与可运行示例显示同样的三抽头响应。 [四语 Python 指南](../sdk/portable-dsp/README.md#python-fir)"
+  },
+  "560643bcのUbuntu単体とWindows・macOS配布は通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/pcm16_wav.py` を使ってPCM16 WAVのFIR処理を作り、機械可読な操作定義、テール、ブロック分割、失敗時の出力を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)": {
+    "ja": "560643bcのUbuntu単体とWindows・macOS配布は通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/pcm16_wav.py` を使ってPCM16 WAVのFIR処理を作り、機械可読な操作定義、テール、ブロック分割、失敗時の出力を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)",
+    "en": "For 560643bc, Ubuntu standalone and Windows/macOS distribution passed. Ubuntu distribution stopped at an existing localization check. The next step was to use `sdk/portable-dsp/examples/c-api/pcm16_wav.py` for PCM16 WAV FIR, with checks for machine-readable operation details, tails, block partitioning and failed output. Formal release stayed on hold. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)",
+    "es": "Para 560643bc pasaron el trabajo independiente de Ubuntu y la distribución de Windows y macOS. La distribución de Ubuntu se detuvo en una comprobación de localización existente. El siguiente paso era usar `sdk/portable-dsp/examples/c-api/pcm16_wav.py` para FIR en WAV PCM16 y verificar la descripción legible por máquina, la cola, la división en bloques y la salida en caso de error. El lanzamiento formal seguía en pausa. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)",
+    "zh": "560643bc 的 Ubuntu 独立任务以及 Windows 和 macOS 分发通过。Ubuntu 分发在既有翻译检查处停止。下一步是使用 `sdk/portable-dsp/examples/c-api/pcm16_wav.py` 实现 PCM16 WAV FIR，并验证机器可读的操作描述、尾音、分块及失败时的输出。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)"
+  },
+  "PCM16 WAVにFIRを適用し、操作をJSONで発見できるようにする": {
+    "ja": "PCM16 WAVにFIRを適用し、操作をJSONで発見できるようにする",
+    "en": "Apply FIR to PCM16 WAV and expose the operation as JSON",
+    "es": "Aplicar FIR a un WAV PCM16 y publicar la operación en JSON",
+    "zh": "对 PCM16 WAV 应用 FIR 并以 JSON 提供操作描述"
+  },
+  "developの0856d2c2から、Pythonの独立CLIでPCM16 WAVに固定係数FIRを適用できるようにした。ファイルやライブラリを開かずに係数配列、テール、結果項目をJSONで確認できる。WindowsでFIRの5試験、既存のディレイとローパスの10試験、4言語の掲載資料の生成確認が通過した。テールとブロック分割、空のWAV、無効な係数、途中の処理失敗で作業中の出力が残らないことを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)": {
+    "ja": "developの0856d2c2から、Pythonの独立CLIでPCM16 WAVに固定係数FIRを適用できるようにした。ファイルやライブラリを開かずに係数配列、テール、結果項目をJSONで確認できる。WindowsでFIRの5試験、既存のディレイとローパスの10試験、4言語の掲載資料の生成確認が通過した。テールとブロック分割、空のWAV、無効な係数、途中の処理失敗で作業中の出力が残らないことを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)",
+    "en": "From develop 0856d2c2, a standalone Python CLI applies fixed-coefficient FIR to PCM16 WAV. The coefficient array, tail option and result fields can be discovered as JSON before opening any file or library. On Windows, five FIR tests, ten existing delay and low-pass tests, and generation checks for the four localized guides passed. Checks covered tails, block partitioning, empty WAV, invalid coefficients, and cleanup of staged output on failure. [Four-language guide](../sdk/portable-dsp/README.md#fir-wav)",
+    "es": "Desde develop 0856d2c2, la CLI Python independiente aplica FIR de coeficientes fijos a WAV PCM16. El arreglo de coeficientes, la opción de cola y los campos de resultado se consultan como JSON antes de abrir archivos o bibliotecas. En Windows pasaron cinco pruebas FIR, diez pruebas existentes de retardo y paso bajo y las comprobaciones de generación de las cuatro guías. Se verificaron la cola, la división en bloques, el WAV vacío, los coeficientes inválidos y la eliminación de la salida provisional en caso de error. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#fir-wav)",
+    "zh": "从 develop 0856d2c2 起，独立 Python CLI 可对 PCM16 WAV 应用固定系数 FIR。无需打开文件或库即可用 JSON 查询系数数组、尾音选项和结果字段。Windows 通过了 5 项 FIR 测试、10 项既有延迟与低通测试，以及四语资料的生成检查。验证了尾音、分块、空 WAV、无效系数和中途处理失败时清理暂存输出。 [四语指南](../sdk/portable-dsp/README.md#fir-wav)"
+  },
+  "9e2803e8のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` にFIRを追加し、対応ライブラリでの発見・処理・エラーと、旧ライブラリでの表示範囲を独立クライアントで確認する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)": {
+    "ja": "9e2803e8のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` にFIRを追加し、対応ライブラリでの発見・処理・エラーと、旧ライブラリでの表示範囲を独立クライアントで確認する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)",
+    "en": "Ubuntu standalone and Windows/macOS distribution passed for 9e2803e8. Ubuntu distribution stopped at the existing localization check. The next step was to add FIR to `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` and use an independent client to verify discovery, processing and errors on a supported library, and advertised operations on an older library. Formal release stayed on hold. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)",
+    "es": "Para 9e2803e8 pasaron la ejecución independiente en Ubuntu y la distribución de Windows y macOS. Ubuntu se detuvo en la comprobación de localización existente. El siguiente paso era añadir FIR a `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` y verificar desde un cliente independiente el descubrimiento, el procesamiento y los errores con una biblioteca compatible y las operaciones anunciadas por una biblioteca antigua. El lanzamiento formal seguía en pausa. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)",
+    "zh": "9e2803e8 的 Ubuntu 独立任务以及 Windows 和 macOS 分发通过，Ubuntu 分发在既有翻译检查处停止。下一步是在 `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` 中加入 FIR，并用独立客户端验证支持库上的发现、处理和错误，以及旧库公布的操作范围。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)"
+  },
   "OSTFファイルなしで固定係数FIRを使う": {
     "ja": "OSTFファイルなしで固定係数FIRを使う",
     "en": "Use fixed-coefficient FIR without an OSTF file",

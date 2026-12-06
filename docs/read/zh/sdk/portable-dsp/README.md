@@ -710,6 +710,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 ![左声道每 50 毫秒窗口的实测峰值和 RMS](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
 
+在 `--sine-program` 后加上 `--sample-bits 24`，即可渲染并测量紧凑 PCM24。`audioResult` 与 `inspection` 都会返回 `sampleBits: 24`。在 48 kHz 测试中，独立检测器测得峰值仅为 PCM24 整数值 32 的弱音，峰值帧位置和 RMS 均与 PCM 样本一致。
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>

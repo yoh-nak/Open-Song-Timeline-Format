@@ -1151,6 +1151,28 @@ def check_sine_chain(library, inspect_adapter, wav_tool, directory):
         assert row["peakLinear"] == [amplitude] * 2
         assert all(math.isclose(level, amplitude / math.sqrt(2), rel_tol=1e-15) for level in row["rmsLinear"])
 
+    quiet = directory / "sine_voice-pcm24.json"
+    pcm24_output = directory / "voice-inspected-pcm24.wav"
+    pcm24 = json.loads(subprocess.check_output([
+        sys.executable, script, library, inspect_adapter, wav_tool, directory, quiet, pcm24_output.name,
+        "--sine-program", "--sample-bits", "24", "--frames-per-window", "2",
+    ], timeout=30))
+    assert pcm24["audioResult"]["sampleBits"] == pcm24["inspection"]["sampleBits"] == 24
+    assert pcm24_output.read_bytes() == (directory / "sine_voice-pcm24.wav").read_bytes()
+    windows = pcm24["inspection"]["windows"]
+    assert [(row["startFrame"], row["frames"]) for row in windows] == [(0, 2), (2, 2), (4, 1)]
+    assert [row["peakFrames"] for row in windows] == [[1], [3], [None]]
+    for row, amplitude in zip(windows, (32 / 8388608, 32 / 8388608, 0), strict=True):
+        assert row["peakLinear"] == [amplitude]
+        assert math.isclose(row["rmsLinear"][0], amplitude / math.sqrt(2), rel_tol=1e-15)
+    delayed = json.loads(subprocess.check_output([
+        sys.executable, script, library, inspect_adapter, wav_tool, directory,
+        pcm24_output.name, "voice-inspected-pcm24-delayed.wav", "--delay-frames", "2",
+    ], timeout=30))
+    assert delayed["audioResult"]["sampleBits"] == 24 and delayed["audioResult"]["outputFrames"] == 7
+    assert (delayed["sourcePeakFrames"], delayed["outputPeakFrames"], delayed["peakFrameDelta"]) == ([1], [3], [2])
+    print("Packed PCM24 sine inspection: separate MCP servers preserved peak positions and sub-PCM16 RMS.")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

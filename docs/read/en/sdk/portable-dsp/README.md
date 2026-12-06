@@ -682,6 +682,8 @@ The client passes the WAV basename from the renderer to an independent local ins
 
 ![Measured left-channel peak and RMS in twenty 50 ms windows](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
 
+Add `--sample-bits 24` with `--sine-program` to render and inspect packed PCM24. Both `audioResult` and `inspection` report `sampleBits: 24`. A quiet 48 kHz test note with a peak of 32 PCM24 steps remained measurable in the separate inspector, which reported the same peak frames and RMS as the PCM samples.
+
 <a name="compress-pcm16-wav"></a>
 
 #### Write a compressed PCM16 WAV

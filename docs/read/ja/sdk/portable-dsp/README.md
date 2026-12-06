@@ -710,6 +710,8 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 ![50ミリ秒ごとに測定した左チャンネルのピークとRMS](../../../../../sdk/portable-dsp/examples/c-api/sine-mcp-measurement.svg)
 
+`--sine-program` と `--sample-bits 24` を指定すると、パック形式のPCM24を書き出して計測します。`audioResult` と `inspection` の両方に `sampleBits: 24` が入ります。48 kHzでピークがPCM24の整数値32になる小さな音でも、独立した検査サーバーがPCMサンプルのピーク位置とRMSを再現しました。
+
 <a name="compress-pcm16-wav"></a>
 
 <a id="write-a-compressed-pcm16-wav"></a>
