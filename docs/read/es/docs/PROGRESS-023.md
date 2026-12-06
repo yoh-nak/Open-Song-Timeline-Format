@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2208
+[Todos los registros](PROGRESS.md) · 2201–2209
+
+<a id="ostf-toolsの応答検証と複数形式の試験手順を4言語化"></a>
+## Revisión de respuestas y pruebas multiformato de OSTF Tools en cuatro idiomas
+
+Se regeneraron en cuatro idiomas los esquemas de respuesta de Parameter Catalog y las pruebas de referencia con VST3, CLAP y AUv3. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021の全100件を4言語の索引に掲載"></a>
 ## Incluir las 100 entradas del archivo 021 en los cuatro índices

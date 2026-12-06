@@ -22,13 +22,13 @@
 | `parameters[].semantic` | 可选的 `id` 和 `source`。来源为 `vendor`、`adapter` 或 `host`，用于说明语义声明来自何处。省略表示语义未知。仅有相同语义 ID 无法确定声音等效，也不授权替换。 |
 | `parameters[].access` | 此视图的四个独立布尔标志：`read`、`write`、`automate` 和 `modulate`。有读取授权时必须包含当前值，无读取授权时省略该值。主机根据当前授权和已实现操作计算实际访问权限。 |
 
+参考管道发布 `read-catalog` 的 JSON Schema。同一架构也用作 MCP 工具 `ostf_read_catalog` 的输出架构。客户端可区分可见目录、表示实例不可用的 `{"catalog":null}` 以及传输错误。架构定义响应结构。准备提案前，请使用 SDK 解析器检查值的范围、ID 的唯一性，以及取值是否属于允许的选项。
+
+参考管道和 MCP 也发布即时编辑 Preview、Apply、回执查询和撤销的响应架构。`checked` 表示 Preview 成功。`applied` 包含已提交的项目修订及已核对的值。`sync: "pending"` 表示编辑已提交，等待向 Project Sync 发布。
+
+Python 和 JavaScript 参考宿主使用相同的响应架构。外部检查器接受 `--require-reply-schemas`，用于核对声明的定义并验证实际响应。
+
 <a id="values-and-conversion"></a>
-参考管道中的 `read-catalog` 与 MCP 工具 `ostf_read_catalog` 公布同一份响应 JSON Schema。客户端可区分可见目录、实例不可用时的 `{"catalog":null}` 和传输错误。准备提案前，请用 SDK 解析器校验取值范围、标识符唯一性和选项值是否已声明。
-
-参考管道与 MCP 也公开即时编辑的预览、应用、结果查询和撤销响应 Schema。`checked` 表示预览通过校验。`applied` 包含已提交的项目修订号和已验证的值。`sync: "pending"` 表示编辑已提交，正在等待向 Project Sync 发布。
-
-Python 与 JavaScript 参考宿主使用同一组响应 Schema。为外部宿主检查程序指定 `--require-reply-schemas`，即可比对宿主公开的定义并校验实际响应。
-
 ## 值与转换
 
 | 参数类型 | 值与取值域 |

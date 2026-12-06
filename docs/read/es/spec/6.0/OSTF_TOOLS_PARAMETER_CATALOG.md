@@ -22,13 +22,13 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `parameters[].semantic` | `id` y `source` opcionales. El origen puede ser `vendor`, `adapter` o `host` e indica de dónde procede la afirmación semántica. Su omisión indica que el significado es desconocido. Compartir un ID semántico por sí solo no demuestra equivalencia sonora ni autoriza una sustitución. |
 | `parameters[].access` | Cuatro indicadores booleanos independientes en esta vista: `read`, `write`, `automate` y `modulate`. El permiso de lectura exige un valor actual; sin ese permiso, la vista omite el valor. El host calcula el acceso efectivo con los permisos vigentes y las operaciones implementadas. |
 
+El canal de referencia publica un esquema JSON para `read-catalog`. El mismo esquema define la salida de la herramienta MCP `ostf_read_catalog`. El cliente puede distinguir un catálogo visible, `{"catalog":null}` para una instancia no disponible y un error de transporte. El esquema define la estructura de la respuesta. Antes de preparar una propuesta, use el analizador del SDK para comprobar los límites de los valores, la unicidad de los ID y la pertenencia a las opciones permitidas.
+
+El canal de referencia y MCP también publican los esquemas de respuesta de Preview y Apply de edición inmediata, consulta de recibos y deshacer. `checked` indica que Preview se completó correctamente. `applied` incluye la revisión confirmada del proyecto y el valor verificado. `sync: "pending"` indica que la edición se confirmó y su publicación en Project Sync está pendiente.
+
+Los hosts de referencia Python y JavaScript usan los mismos esquemas de respuesta. El verificador externo acepta `--require-reply-schemas` para cotejar las definiciones anunciadas y validar las respuestas reales.
+
 <a id="values-and-conversion"></a>
-El transporte de referencia publica un JSON Schema para `read-catalog`. La herramienta MCP `ostf_read_catalog` publica el mismo esquema de salida. El cliente distingue un catálogo visible, `{"catalog":null}` cuando la instancia no está disponible, y un error de transporte. Antes de preparar una propuesta, el analizador del SDK comprueba los límites, la unicidad de los identificadores y la pertenencia a las opciones declaradas.
-
-El transporte de referencia y MCP publican también esquemas de respuesta para la vista previa, la aplicación, la consulta del resultado y la reversión de una edición inmediata. `checked` indica que la vista previa pasó la validación. `applied` incluye la revisión confirmada y el valor verificado. `sync: "pending"` indica que la edición ya se confirmó y queda pendiente su publicación en Project Sync.
-
-Los hosts de referencia de Python y JavaScript comparten los esquemas de respuesta. Usa `--require-reply-schemas` en el verificador externo para comparar las definiciones anunciadas y validar las respuestas.
-
 ## Valores y conversión
 
 | Tipo de parámetro | Valor y dominio |

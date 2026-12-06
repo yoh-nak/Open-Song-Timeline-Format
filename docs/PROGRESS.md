@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの応答検証と複数形式の試験手順を4言語化
+
+Parameter Catalogの応答スキーマと、VST3・CLAP・AUv3を組み合わせた参照試験の手順を4言語で再生成した。正式リリースは保留。
+
 ## 進捗アーカイブ021の全100件を4言語の索引に掲載
 
 記録2093〜2100の配布SDK再検証、Portable DSPのWAV入力検査、イントロを残した4小節生成を翻訳し、アーカイブ021の全100件を4言語の索引に掲載した。正式リリースは保留。

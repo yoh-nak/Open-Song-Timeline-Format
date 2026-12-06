@@ -20,11 +20,11 @@ Machine-assisted reader translation · consult the original for normative wordin
 | `parameters[].semantic` | Optional `id` and `source`. The source is `vendor`, `adapter` or `host`. The source describes the origin of the claim. Omission represents unknown semantics. A shared semantic ID alone does not establish equivalent sound or authorize substitution. |
 | `parameters[].access` | Four independent boolean flags for this view, `read`, `write`, `automate` and `modulate`. A read grant requires a current value. A view without the read grant omits the value. The host computes effective access from current grants and implemented operations. |
 
-The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{"catalog":null}` for an unavailable instance, and a transport error. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.
+The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{"catalog":null}` for an unavailable instance, and a transport error. The schema describes the reply structure. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.
 
-The reference pipe and MCP also publish reply schemas for immediate Preview, Apply, receipt lookup and Undo. `checked` describes a successful Preview. `applied` carries the committed project revision and verified value. `sync: "pending"` means publication to Project Sync is pending after the edit committed.
+The reference pipe and MCP also publish reply schemas for immediate Preview, Apply, receipt lookup and Undo. `checked` describes a successful Preview. `applied` carries the committed project revision and verified value. `sync: "pending"` means the edit has committed and publication to Project Sync is pending.
 
-The Python and JavaScript reference hosts use the same reply schemas. Pass `--require-reply-schemas` to the external checker to compare the advertised definitions and validate the replies.
+The Python and JavaScript reference hosts use the same reply schemas. The external checker accepts `--require-reply-schemas` to compare the advertised definitions and validate the actual replies.
 
 ## Values and conversion
 

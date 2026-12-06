@@ -22,13 +22,13 @@
 | `parameters[].semantic` | 任意の `id` と `source`。出所は `vendor`、`adapter`、`host` のいずれかで、意味の主張の出所を示します。省略は意味が不明であることを示します。意味IDが同じという情報だけでは、音が等価だと判断したり置換を許可したりできません。 |
 | `parameters[].access` | このビューの独立した4つの真偽値 `read`、`write`、`automate`、`modulate`。読み取りが許可されているときは現在値が必須で、権限がなければ値を省きます。ホストが現在の権限と実装済みの操作から有効なアクセスを求めます。 |
 
+参照パイプは `read-catalog` の応答をJSON Schemaで公開します。同じスキーマをMCPツール `ostf_read_catalog` の出力にも使います。クライアントは、表示可能なカタログ、利用できないインスタンスを示す `{"catalog":null}`、通信エラーを区別できます。スキーマは応答の構造を定めます。提案を作る前にSDKのパーサーで値の範囲、IDの一意性、値が選択肢に含まれることを確認してください。
+
+参照パイプとMCPは、即時編集のPreview・Apply、確定結果の照会、Undoの応答スキーマも公開します。`checked` はPreviewの成功を示します。`applied` には確定したプロジェクト改訂と照合済みの値が入ります。`sync: "pending"` は、編集の確定後、Project Syncへの通知を待っている状態を示します。
+
+PythonとJavaScriptの参照ホストは同じ応答スキーマを使います。外部チェッカーに `--require-reply-schemas` を指定すると、宣言された定義を照合し、実際の応答を検証します。
+
 <a id="values-and-conversion"></a>
-参照実装の `read-catalog` とMCPの `ostf_read_catalog` は、応答のJSON Schemaを同じ定義から公開します。クライアントはカタログを取得できた場合、対象が見えない場合の `{"catalog":null}`、通信上のエラーを区別できます。値域やIDの重複、選択肢に含まれる値かどうかは、提案を作る前にSDKのパーサーで検証します。
-
-参照パイプとMCPは、即時編集のPreview、Apply、結果の再取得、Undoの応答スキーマも公開します。`checked` はPreviewの検証通過、`applied` は編集の確定を表し、確定したプロジェクト改訂と確認済みの値を返します。`sync: "pending"` は、確定済みの変更がProject Syncへの通知待ちであることを示します。
-
-PythonとJavaScriptの参照ホストは共通の応答スキーマを使います。外部ホストの試験に `--require-reply-schemas` を指定すると、ホストが公開した定義と実際の応答を照合できます。
-
 ## 値と変換
 
 | パラメーター型 | 値と範囲 |

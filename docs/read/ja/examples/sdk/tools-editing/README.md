@@ -69,9 +69,9 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。
 
-1つの参照セッションで異なる形式を同時に試すには、macOSのSDK配布ワークフローにある `tools-au-clap-reference` の試験モジュールを使い、`check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` を実行します。Windowsでは `--au AU_PROBE` を `--vst3 VST3_PROBE VST3_MODULE` に置き換えます。各デバイスを順に編集してUndoし、両方の出力サンプルをそれぞれの期待値と照合します。操作対象外のデバイスについては、プラグイン内部の状態も照合します。 別のPythonプロセスからローカルJSON接続で操作するには `--pipe` を追加します。ホストは、承認された適用とUndoの処理直前、およびクライアントの終了後にPCMを照合します。
+同じ参照セッションで2形式を試すには、macOSで `check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` を実行します。SDK配布ワークフローの `tools-au-clap-reference` がビルドする試験用モジュールを使います。Windowsでは `--au AU_PROBE` を `--vst3 VST3_PROBE VST3_MODULE` に置き換えます。クライアントはデバイスごとに編集とUndoを行い、レンダー結果の全サンプルを各デバイスの期待値と照合して、もう一方のデバイスの内部状態が変わっていないことを確認します。`--pipe` を加えると、ローカルJSON接続を使って別のPythonプロセスでクライアントを実行します。ホストは承認済みのApplyとUndoを処理する前、およびクライアント終了時に実プラグインのPCMを確認します。
 
-macOSの2形式でOSTFPへの保存・再起動後の読込・Undoを照合するには、`check_parameter_checkpoint.py` に `--au-clap-fixture --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py AU_PROBE CLAP_PROBE CLAP_MODULE` を渡します。2台の保存先IDを含む証跡を出力するコマンドは配布ワークフローにあります。
+macOSの2デバイスでOSTFPの保存・再読込・Undoを確認するには、`--au-clap-fixture --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py AU_PROBE CLAP_PROBE CLAP_MODULE` を `check_parameter_checkpoint.py` に渡します。両デバイスの割り当てを含む保存チェックポイントの記録を取るには、ワークフロージョブにある完全なコマンドを使います。
 
 適用後に元の提案を新しい要求IDで再送すると `stale` が返り、操作結果は作成されません。同じ要求IDを別の有効な提案に使うと `request-id-conflict` が返り、元の操作結果は保持されます。確定改訂、音声、Undoも照合します。
 
