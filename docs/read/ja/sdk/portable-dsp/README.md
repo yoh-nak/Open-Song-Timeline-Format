@@ -2206,7 +2206,7 @@ MCPでも同じ引数を `portable_dsp_wav_select_channel` に渡します。結
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### モノラルWAV 2本をステレオに組み立てる
 
-サンプルレート、フレーム数、ビット深度が同じモノラルWAVを2本使います。PCM16同士または1サンプル3バイトのPCM24同士を、1本目を左、2本目を右として結合します。サンプル値と再生位置を保ち、PCM24の結果には `sampleBits: 24` が入ります。
+サンプルレートとフレーム数が同じモノラルのPCM16同士、またはPCM24同士を結合します。PCM24は、左右それぞれに3バイト格納または32ビットコンテナ内の24有効ビットを使えます。32ビットコンテナでは各サンプルの下位1バイトがゼロである必要があります。1本目を左、2本目を右として、サンプル値と位置を保ちます。PCM24は3バイト格納で出力し、`sampleBits: 24` と、該当する入力側の `leftSourceContainerBits: 32` または `rightSourceContainerBits: 32` を返します。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav

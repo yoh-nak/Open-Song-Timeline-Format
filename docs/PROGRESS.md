@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 異なるコンテナのPCM24モノラルWAVをステレオに結合する
+
+`d7707162` のダウンミックスと片チャンネル抽出はWindows・macOS・UbuntuのCIを通過した。単体のステレオ結合で、サンプルレートとフレーム数が同じPCM24モノラルWAVを、3バイト格納と32ビットコンテナを組み合わせて扱えるようにした。Windowsでは0フレームと4,103フレームで片側と両側の入力を照合し、左右のサンプルと入力ごとのコンテナ幅を確認した。データのバイト数が同じでもフレーム数が違う入力を拒否し、どちらかの後半に不正なパディングがある場合は出力が残らなかった。MCPでも混在入力と出力を照合した。4言語ガイドを更新した。次は結合のCIを確認し、ファイルを時間方向に連結する処理の入力対応を進める。正式リリースは保留。 [ステレオ結合](read/ja/sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo) · [チャンネル操作のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646343589)
+
 ## 32ビットコンテナの24有効ビットWAVからモノラルを作る
 
 `e855b4b9` のトリムはWindows・macOS・UbuntuのCIを通過した。ダウンミックスと片チャンネル抽出は、32ビットコンテナの24有効ビットを直接読み、モノラルの3バイト格納PCM24を書き出す。WindowsのCLIとMCPでパック形式の入力と同じ出力を確認した。CLIでは左右を平均したときの正負の端数、4,096フレームをまたぐ抽出、未選択チャンネルの不正パディングによる出力中止を照合した。4言語ガイドを更新した。次は3 OSのCIを確認し、互換性のあるモノラル2本をステレオへ結合する入力対応を進める。正式リリースは保留。 [ダウンミックス](read/ja/sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [トリムのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645878129)

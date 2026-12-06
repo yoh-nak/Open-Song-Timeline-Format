@@ -42,7 +42,7 @@ Standalone silence padding also supports packed PCM24, including the RIFF limit 
 
 The standalone WAV tool also concatenates two packed PCM24 files with matching sample rate, channel count and sample width. Windows CLI and MCP checks verify the output sample order and rejection of mixed sample widths. The CLI extracts both sides and compares them with the original WAV bytes. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 
-Standalone channel selection and stereo joining retain packed PCM24 sample width and channel data. Windows CLI and MCP verified byte-exact split and rejoin, including odd-byte mono output; CLI also checked the stereo byte-rate limit and rejected mixed widths. [Stereo round trip](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+Standalone stereo joining accepts compatible mono inputs with packed PCM24 or 24 valid bits in a 32-bit container. Each PCM24 side can use a different container width and the output uses packed PCM24. Windows CLI and MCP verified exact sample interleaving and reported the container width per padded input. CLI also checked odd-byte mono input, byte-rate limits, mismatched frame counts and PCM16 versus PCM24 rejection. [Stereo join](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
 Standalone Portable DSP WAV inspection reports optional per-channel crest factors for a selected range and successive windows. The Windows CLI and MCP reports match. Silent and empty channels use null. [Crest factor inspection](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
 

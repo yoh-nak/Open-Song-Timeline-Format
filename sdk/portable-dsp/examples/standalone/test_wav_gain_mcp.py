@@ -252,6 +252,9 @@ async def check_protocol(executable, directory):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
             }
+        assert tools["portable_dsp_wav_join_stereo"]["_meta"][key] == {
+            "input": extended | {"channels": [1]}, "output": packed | {"channels": [2]},
+        }
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -1249,6 +1252,8 @@ async def check_pcm24_channels(process, tools, directory):
     stereo = directory / "24bit-stereo.wav"
     padded = directory / "24bit-stereo-in32.wav"
     joined = directory / "24bit-rejoined.wav"
+    joined_padded = directory / "24bit-rejoined-mixed-widths.wav"
+    padded_left = directory / "24bit-mono-left-in32.wav"
     mixed = directory / "24bit-mid.wav"
     padded_mixed = directory / "24bit-in32-mid.wav"
     equal = directory / "24bit-equal-sides.wav"
@@ -1258,7 +1263,7 @@ async def check_pcm24_channels(process, tools, directory):
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
     padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(left, right) for sample in pair),
                                      valid_bits=24))
-    originals = [stereo, padded, joined, mixed, padded_mixed, equal, inverted, cancelled]
+    originals = [stereo, padded, joined, joined_padded, padded_left, mixed, padded_mixed, equal, inverted, cancelled]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1299,6 +1304,17 @@ async def check_pcm24_channels(process, tools, directory):
         data = reply["structuredContent"]
         Draft202012Validator(join["outputSchema"]).validate(data)
         assert data["audioResult"]["sampleBits"] == 24 and joined.read_bytes() == stereo.read_bytes()
+        padded_left.write_bytes(extensible_wav(1, 4, (value * 256 for value in left), valid_bits=24))
+        reply = await exchange(process, "tools/call", {
+            "name": join["name"], "arguments": {
+                "left": padded_left.name, "right": channels["right"], "destination": joined_padded.name,
+            },
+        }, 537)
+        assert "32-bit container" in join["description"] and not reply.get("isError"), reply
+        wide_join = reply["structuredContent"]
+        Draft202012Validator(join["outputSchema"]).validate(wide_join)
+        assert wide_join["audioResult"] == data["audioResult"] | {"leftSourceContainerBits": 32}
+        assert joined_padded.read_bytes() == stereo.read_bytes()
         downmix = tools["portable_dsp_wav_downmix"]
         result = await exchange(process, "tools/call", {
             "name": downmix["name"], "arguments": {"source": joined.name, "destination": mixed.name},

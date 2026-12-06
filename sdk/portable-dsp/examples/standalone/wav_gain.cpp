@@ -188,7 +188,8 @@ void describe_channel_selection() {
 void describe_stereo_join() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << join_stereo_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]})"
+              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
+              << R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1]})"
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[2]},"parameters":{}})"
               << '\n';
 }
@@ -998,40 +999,48 @@ void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::fil
 }
 
 void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesystem::path& destination) {
-    const auto left_wave = inspect_wave(left);
-    const auto right_wave = inspect_wave(right);
+    const auto left_wave = inspect_wave(left, true);
+    const auto right_wave = inspect_wave(right, true);
     if (left_wave.channels != 1 || right_wave.channels != 1) {
         throw WaveError{"unsupported_wave", "Expected two mono integer PCM inputs."};
     }
-    if (left_wave.rate != right_wave.rate || left_wave.data_size != right_wave.data_size ||
-        left_wave.sample_bytes != right_wave.sample_bytes) {
-        throw WaveError{"incompatible_waves", "Both mono inputs need the same sample rate, frame count and sample width."};
+    const auto left_frames = left_wave.data_size / left_wave.sample_bytes;
+    const auto right_frames = right_wave.data_size / right_wave.sample_bytes;
+    const bool pcm24 = left_wave.sample_bytes >= 3;
+    if (left_wave.rate != right_wave.rate || left_frames != right_frames || pcm24 != (right_wave.sample_bytes >= 3)) {
+        throw WaveError{"incompatible_waves", "Both mono inputs need the same sample rate, frame count and bit depth."};
     }
     constexpr auto riff_limit = std::numeric_limits<std::uint32_t>::max();
-    const auto sample_bytes = left_wave.sample_bytes;
+    const auto sample_bytes = pcm24 ? 3u : 2u;
     const auto frame_size = 2 * sample_bytes;
-    if (left_wave.rate > riff_limit / frame_size || left_wave.data_size > (riff_limit - 36) / 2) {
+    if (left_wave.rate > riff_limit / frame_size || left_frames > (riff_limit - 36) / frame_size) {
         throw WaveError{"output_limit", "The stereo output exceeds a RIFF WAVE header limit."};
     }
-    const Wave stereo{2, left_wave.rate, left_wave.data_size * 2, 0, sample_bytes};
+    const Wave stereo{2, left_wave.rate, left_frames * frame_size, 0, sample_bytes};
+    const auto copy_sample = [sample_bytes](Byte* output, const Byte* input, unsigned input_bytes) {
+        if (input_bytes == 4) {
+            write_le(output, sample_bytes, static_cast<std::uint32_t>(read_pcm24_in_32(input)));
+        } else {
+            std::memcpy(output, input, sample_bytes);
+        }
+    };
     const auto frames = write_new_wave(destination, [&](std::FILE* output) {
         constexpr std::size_t block_frames = 4096;
         write_wave_header(output, stereo);
-        std::array<Byte, block_frames * 3> left_block{}, right_block{};
+        std::array<Byte, block_frames * 4> left_block{}, right_block{};
         std::array<Byte, block_frames * 6> stereo_block{};
-        for (std::size_t remaining = left_wave.data_size; remaining > 0;) {
-            const auto size = std::min(remaining, block_frames * sample_bytes);
-            read_exact(left, left_block.data(), size);
-            read_exact(right, right_block.data(), size);
-            for (std::size_t frame = 0; frame < size / sample_bytes; ++frame) {
-                const auto mono_offset = sample_bytes * frame;
-                const auto stereo_offset = frame_size * frame;
-                std::memcpy(stereo_block.data() + stereo_offset, left_block.data() + mono_offset, sample_bytes);
-                std::memcpy(stereo_block.data() + stereo_offset + sample_bytes, right_block.data() + mono_offset,
-                            sample_bytes);
+        for (std::size_t remaining = left_frames; remaining > 0;) {
+            const auto count = std::min(remaining, block_frames);
+            read_exact(left, left_block.data(), count * left_wave.sample_bytes);
+            read_exact(right, right_block.data(), count * right_wave.sample_bytes);
+            for (std::size_t frame = 0; frame < count; ++frame) {
+                auto* stereo_frame = stereo_block.data() + frame_size * frame;
+                copy_sample(stereo_frame, left_block.data() + left_wave.sample_bytes * frame, left_wave.sample_bytes);
+                copy_sample(stereo_frame + sample_bytes, right_block.data() + right_wave.sample_bytes * frame,
+                            right_wave.sample_bytes);
             }
-            write_exact(output, stereo_block.data(), size * 2);
-            remaining -= size;
+            write_exact(output, stereo_block.data(), count * frame_size);
+            remaining -= count;
         }
         return stereo.data_size / frame_size;
     });
@@ -1039,7 +1048,9 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
     std::cout << "{\"operation\":\"" << join_stereo_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << stereo.rate << ",\"channels\":" << stereo.channels
               << ",\"frames\":" << frames;
-    if (sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    if (pcm24) std::cout << ",\"sampleBits\":24";
+    if (left_wave.sample_bytes == 4) std::cout << ",\"leftSourceContainerBits\":32";
+    if (right_wave.sample_bytes == 4) std::cout << ",\"rightSourceContainerBits\":32";
     std::cout << "}\n";
 }
 

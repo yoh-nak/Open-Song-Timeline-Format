@@ -2118,7 +2118,7 @@ Pass the same arguments to `portable_dsp_wav_select_channel` over MCP. The resul
 
 ### Join two mono WAV files as stereo
 
-Use two mono PCM16 WAVs or two packed PCM24 WAVs with the same sample rate, frame count and sample width. The first input becomes the left channel and the second becomes the right. Samples retain their original timing and width. A PCM24 result includes `sampleBits: 24`.
+Use two mono PCM16 WAVs or two mono PCM24 WAVs with the same sample rate and frame count. Each PCM24 input may use packed samples or a 32-bit container with 24 valid bits and zero low padding. The first input becomes the left channel and the second becomes the right, preserving the samples and their positions. The packed PCM24 output reports `sampleBits: 24` and reports `leftSourceContainerBits: 32` or `rightSourceContainerBits: 32` for each applicable input.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
@@ -2131,7 +2131,7 @@ right.wav     -4096    1024
 stereo.wav    (8192, -4096)   (-8192, 1024)
 ```
 
-The command returns the output sample rate, channel count and frame count. Different input rates, frame counts or sample widths return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
+The command returns the output sample rate, channel count and frame count. Different input rates, frame counts or valid bit depths return `incompatible_waves`. A stereo input returns `unsupported_wave`. The command uses a new destination and returns `output_limit` if the stereo result exceeds a RIFF header limit.
 
 For the local JSON adapter, send `describe_stereo_join` to read the input schema or send the following request to process two files.
 

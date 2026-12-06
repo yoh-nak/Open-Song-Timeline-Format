@@ -270,7 +270,8 @@ def describe_stereo_join(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_join_stereo",
-        f"Join two mono {widths} WAV files with matching rate, frame count and sample width into a stereo WAV.",
+        f"Join two mono {widths} WAV files with matching rate, frame count and valid sample bit depth into a stereo WAV."
+        + pcm24_import_description(descriptor["audio"]),
         {},
         sources={
             "left": "Name of the mono WAV for the left channel.",

@@ -1996,8 +1996,8 @@ def check_pcm24_stereo_round_trip(tool, root):
         descriptor = json.loads(subprocess.check_output([tool, flag]))
         for stream in ("audio", "outputAudio"):
             assert descriptor[stream]["encodings"] == ["pcm-s16le", "pcm-s24le"]
-        if flag == "--describe-channel-selection":
-            assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
+        assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
+        assert "inputOnlyEncodings" not in descriptor["outputAudio"]
     full = 2**23
     for count in (0, 4103):
         source = root / f"stereo24-{count}.wav"
@@ -2011,6 +2011,7 @@ def check_pcm24_stereo_round_trip(tool, root):
         padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(*values.values()) for sample in pair),
                                           valid_bits=24))
         outputs = []
+        padded_inputs = []
         for channel, samples in values.items():
             out = root / f"mono24-{count}-{channel}.wav"
             reference = out.with_suffix(".reference.wav")
@@ -2027,11 +2028,38 @@ def check_pcm24_stereo_round_trip(tool, root):
             assert padded_report.pop("sourceContainerBits") == 32 and padded_report == report
             assert padded_out.read_bytes() == reference.read_bytes()
             outputs.append(out)
+            padded_mono = out.with_suffix(".in32-mono.wav")
+            padded_mono.write_bytes(extensible_wav(1, 4, (value * 256 for value in samples), valid_bits=24))
+            padded_inputs.append(padded_mono)
         restored = source.with_suffix(".restored.wav")
         report = json.loads(subprocess.check_output([tool, "--join-stereo", *outputs, restored]))
         assert report == {"operation": "joinStereo", "resultVersion": 1, "sampleRateHz": 48000,
                           "channels": 2, "frames": count, "sampleBits": 24}
         assert restored.read_bytes() == original == source.read_bytes()
+        for padded_sides in ((True, False), (False, True), (True, True)):
+            inputs = [padded_inputs[index] if wide else outputs[index] for index, wide in enumerate(padded_sides)]
+            widths = {f"{side}SourceContainerBits": 32 for side, wide in zip(values, padded_sides) if wide}
+            dest = source.with_suffix(f".join-{int(padded_sides[0])}{int(padded_sides[1])}.wav")
+            padded_report = json.loads(subprocess.check_output([tool, "--join-stereo", *inputs, dest]))
+            assert padded_report == report | widths
+            assert dest.read_bytes() == original
+
+    packed = root / "join24-four-frames.wav"
+    short = root / "join24-short-padded.wav"
+    write_pcm24(packed, 1, (0,) * 4)
+    short.write_bytes(extensible_wav(1, 4, (0,) * 3, valid_bits=24))
+    denied_output = root / "join24-incompatible.wav"
+    denied = subprocess.run([tool, "--json-errors", "--join-stereo", packed, short, denied_output], capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "incompatible_waves"
+    assert not denied_output.exists()
+    valid = root / "join24-valid-padded.wav"
+    corrupt = root / "join24-corrupt-padded.wav"
+    valid.write_bytes(extensible_wav(1, 4, (256,) * 4097, valid_bits=24))
+    corrupt.write_bytes(extensible_wav(1, 4, (256,) * 4096 + (257,), valid_bits=24))
+    for inputs in ((valid, corrupt), (corrupt, valid)):
+        denied = subprocess.run([tool, "--json-errors", "--join-stereo", *inputs, denied_output], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave"
+        assert not denied_output.exists()
 
     fast = root / "mono24-rate-limit.wav"
     write_pcm24(fast, 1, (), rate=(2**32 - 1) // 6 + 1)

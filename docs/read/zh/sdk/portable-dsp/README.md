@@ -2206,7 +2206,7 @@ right.wav      -4096            1024
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### 将两个单声道 WAV 合并为立体声
 
-将两个单声道 PCM16 WAV 或两个三字节 PCM24 WAV 合并为立体声。采样率、帧数和位深必须一致。第一路输入成为左声道，第二路成为右声道。样本保留原来的位深和时间位置。PCM24 结果包含 `sampleBits: 24`。
+将两个采样率和帧数相同的单声道 PCM16 或两个单声道 PCM24 合并为立体声。每路 PCM24 可以使用紧凑格式，也可以使用 32 位容器中的 24 个有效位，低字节须为零。第一路对应左声道，第二路对应右声道，保留样本值及其位置。紧凑 PCM24 输出返回 `sampleBits: 24`，并按输入侧报告 `leftSourceContainerBits: 32` 或 `rightSourceContainerBits: 32`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav

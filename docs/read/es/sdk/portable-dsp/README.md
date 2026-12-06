@@ -2206,7 +2206,7 @@ Pasa los mismos argumentos a `portable_dsp_wav_select_channel` por MCP. La respu
 <a id="join-two-mono-wav-files-as-stereo"></a>
 ### Combinar dos WAV mono en un archivo estéreo
 
-Combina dos WAV mono PCM16 o dos PCM24 empaquetados con la misma frecuencia de muestreo, profundidad de bits y número de tramas. La primera entrada va al canal izquierdo y la segunda al derecho. Las muestras conservan su profundidad y su posición temporal. El resultado PCM24 incluye `sampleBits: 24`.
+Combina dos WAV mono PCM16 o dos WAV mono PCM24 con la misma frecuencia de muestreo y el mismo número de tramas. Cada PCM24 puede estar empaquetado o usar un contenedor de 32 bits con 24 bits válidos y el byte bajo en cero. La primera entrada va a la izquierda y la segunda a la derecha. La salida PCM24 empaquetada conserva las muestras y sus posiciones, devuelve `sampleBits: 24` e indica `leftSourceContainerBits: 32` o `rightSourceContainerBits: 32` según la entrada.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --join-stereo left.wav right.wav stereo.wav
