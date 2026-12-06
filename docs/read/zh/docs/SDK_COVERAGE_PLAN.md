@@ -141,6 +141,8 @@ TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数�
 
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。
+
 macOS 参考测试在同一进程注册带分组参数树的 AUv3 子类。Node.js 中的 TypeScript SDK 与 Python 以低 32 位相同但整体不同的两个参数地址生成等价即时提案。应用并撤销 Node.js 对地址 `9007199254740993` 的编辑后，地址 `1` 不变。参考试验覆盖已注册测试单元的即时控制。 [macOS 测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
 
 两个原生 AUv3 测试实例使用相同产品、ID 与打开值。参考宿主拒绝发往另一实例的即时提案，并隔离编辑回执和撤销。目标实例的离线 48 kHz 单声道 Float32 输出反映 Apply 与撤销。预览期间及另一实例的 PCM 保持不变。 [双实例回放](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)

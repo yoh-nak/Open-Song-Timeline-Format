@@ -141,6 +141,8 @@ TypeScript y Python interpretan el borrador del catálogo tipado. Los casos comu
 
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.
+
 La referencia de macOS registra una subclase AUv3 en el proceso con un árbol de parámetros agrupado. El SDK TypeScript en Node.js y Python generaron propuestas inmediatas equivalentes para dos direcciones distintas con los mismos 32 bits bajos. Aplicar y deshacer el cambio de Node.js en `9007199254740993` dejó intacta la dirección `1`. El alcance es el control inmediato de la unidad de prueba registrada. [Prueba en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
 
 Dos instancias nativas de prueba AUv3 tienen el mismo producto, ID y valores iniciales. El anfitrión rechaza propuestas dirigidas a la otra instancia y aísla el recibo y deshacer. La salida sin conexión mono Float32 a 48 kHz sigue Apply y deshacer en la instancia elegida. La vista previa y la otra instancia conservan su PCM original. [Reproducción con dos instancias](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)

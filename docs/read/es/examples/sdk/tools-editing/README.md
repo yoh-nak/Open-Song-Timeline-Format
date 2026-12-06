@@ -493,6 +493,8 @@ Ambos analizadores validan también las filas booleanas y de opciones con casos 
 
 Compila el SDK de JavaScript y prepara la importación del SDK de Python instalándolo localmente o configurando `PYTHONPATH` con la ruta absoluta de `sdk/python/src`. Desde la raíz ejecuta `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Las dos referencias comprueban 23 propuestas inmediatas y 26 de automatización por bloque. Las pruebas cubren números, booleanos, opciones, instancias equivocadas, permisos revocados o ausentes, revisiones antiguas, unidades erróneas y valores actuales desactualizados.
 
+Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.
+
 ```mermaid
 flowchart LR
   Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]

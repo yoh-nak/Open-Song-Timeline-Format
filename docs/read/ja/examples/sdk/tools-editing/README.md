@@ -493,6 +493,8 @@ flowchart LR
 
 JavaScript SDKをビルドし、Python SDKをインポートできるようにします。たとえばローカルSDKをインストールするか、`PYTHONPATH` に `sdk/python/src` の絶対パスを設定します。ルートで `python examples/sdk/tools-editing/test_typed_parameter_gate.py` を実行します。両SDKは即時提案23件とブロック内オートメーション提案26件を照合します。数値・真偽値・選択肢、対象の不一致、権限の取り消しや不足、古い改訂、単位や現在値の不一致を試します。
 
+ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。
+
 ```mermaid
 flowchart LR
   Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]

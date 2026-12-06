@@ -1602,6 +1602,8 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 `checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` と `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` は、復号済みの草案提案をホストの現在の許可済みカタログと照合します。通信データは `parseDraftToolParameterCatalog` と `parseDraftToolProposalRequest`、またはPythonの対応APIで読み取ります。対象 `plugin-parameter` は `set-typed-plugin-parameter`（即時編集）、`automate-typed-plugin-parameter`（階段状変化）、`ramp-typed-plugin-parameter`（線形ランプ）に対応します。
 
+ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。
+
 オートメーションには、ホストが発行した `id` と4,294,967,295以下の正の `frameCount` を持つ `DraftToolParameterBlock` を渡します。オフセットは0から `frameCount` 未満の整数サンプルフレームで、狭義の昇順にします。数値にはカタログの単位が必要です。真偽値と選択肢IDは定義された型を使い、単位を省きます。
 
 線形ランプは `offline-linear-render` を合意し、ブロックにホストの `linearParameterIds` を渡します。そこに掲載された数値パラメーターで、読取とオートメーションの両方が許可されたものだけが対象です。`{"frameOffset":508,"durationFrames":8,"value":25}` はフレーム516でカタログ単位の25に達します。512フレームのブロックで使うならホストが次のブロックへ継続できる必要があります。長さは `[1, frameCount]` の整数フレームで、ランプは重ねられません。検証のみではレンダーやファイル変更を作りません。[線形ランプの契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

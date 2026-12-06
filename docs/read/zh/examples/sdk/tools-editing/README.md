@@ -493,6 +493,8 @@ flowchart LR
 
 构建 JavaScript SDK，并安装本地 Python SDK 或将 `PYTHONPATH` 设置为 `sdk/python/src` 的绝对路径。在仓库根目录运行 `python examples/sdk/tools-editing/test_typed_parameter_gate.py`。两套 SDK 检查 23 条即时提案和 26 条按块自动化提案。覆盖数字、布尔、选项、目标不符、授权被撤销或缺失、旧修订、单位不符以及当前值已变更。
 
+宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。
+
 ```mermaid
 flowchart LR
   Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]

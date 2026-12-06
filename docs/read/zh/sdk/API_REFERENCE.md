@@ -1614,6 +1614,8 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 `checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` 和 `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` 使用宿主当前授权的目录检查已解码提案。用 `parseDraftToolParameterCatalog`、`parseDraftToolProposalRequest` 或对应的 Python API 解码。目标 `plugin-parameter` 支持即时编辑 `set-typed-plugin-parameter`、阶跃 `automate-typed-plugin-parameter` 和线性斜坡 `ramp-typed-plugin-parameter`。
 
+宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。
+
 自动化须传入 `DraftToolParameterBlock`，其 `id` 由宿主签发，`frameCount` 为不超过 4,294,967,295 的正数。偏移为从零到小于 `frameCount` 的整数采样帧，严格递增。数值必须使用目录单位；布尔值和选项 ID 采用目录类型并省略单位。
 
 线性斜坡须协商 `offline-linear-render` 并在块上传入宿主的 `linearParameterIds`。仅允许位于列表且获准读和自动化的数值参数。`{"frameOffset":508,"durationFrames":8,"value":25}` 在帧 516 达到目录单位的 25。用于 512 帧块时宿主必须支持跨块延续。持续时间须为 `[1, frameCount]` 内的整数帧，各斜坡不得重叠。检查提案不会暂存渲染或文件更改。[线性斜坡契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

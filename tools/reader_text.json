@@ -1,4 +1,22 @@
 {
+  "When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.": {
+    "en": "When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.",
+    "ja": "ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。",
+    "es": "Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.",
+    "zh": "宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。"
+  },
+  "直接組み立てたOSTF Tools提案の改訂を検証": {
+    "ja": "直接組み立てたOSTF Tools提案の改訂を検証",
+    "en": "Validate the revision of a directly constructed OSTF Tools proposal",
+    "es": "Validar la revisión de una propuesta de OSTF Tools construida directamente",
+    "zh": "验证直接构造的 OSTF Tools 提案修订号"
+  },
+  "真偽値の改訂をPythonで受理してしまう問題を修正した。TypeScriptとPythonで、直接組み立てた提案の改訂7件と既存の提案判定を照合した。": {
+    "ja": "真偽値の改訂をPythonで受理してしまう問題を修正した。TypeScriptとPythonで、直接組み立てた提案の改訂7件と既存の提案判定を照合した。",
+    "en": "Fixed Python accepting a boolean revision. TypeScript and Python agreed on seven revision cases for directly constructed proposals and on the existing proposal decisions.",
+    "es": "Se corrigió la aceptación de revisiones booleanas en Python. TypeScript y Python coincidieron en siete casos de revisión de propuestas directas y en las comprobaciones existentes.",
+    "zh": "修复了 Python 接受布尔修订号的问题。TypeScript 和 Python 对直接构造提案的七种修订号和既有提案检查给出了相同判定。"
+  },
   "Overviewに音楽生成とプラグイン設定の図を追加": {
     "en": "Illustrate music generation and plug-in settings in the Overview",
     "ja": "Overviewに音楽生成とプラグイン設定の図を追加",

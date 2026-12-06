@@ -13,6 +13,18 @@ INPUT = dict(projectId="song-session", instanceId="vocal-reverb", projectRevisio
 
 
 class TypedParameterGateTest(unittest.TestCase):
+    def test_check_direct_request_revision_type(self):
+        request = {
+            "operation": "set-typed-plugin-parameter", "target": "plugin-parameter",
+            "input": dict(INPUT, parameterId="mix", before=25.5, after=10, unit="percent"),
+        }
+        revisions = (1, 1.0, True, False, "1", None, 2)
+        cases = [
+            {"catalog": CATALOG, "request": dict(request, revision=revision), "direct": True}
+            for revision in revisions
+        ]
+        self.compare(cases, ["checked", "checked", *(["invalid-proposal"] * 5)])
+
     def test_validate_before_dispatch(self):
         cases = []
         expected = []

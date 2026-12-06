@@ -141,6 +141,8 @@ TypeScriptとPythonは、草案の型付きパラメーターカタログを解�
 
 両SDKはネイティブAPIに渡す前に型付き提案を検証できます。共通試験は即時操作23件とブロック単位26件の判定を比較し、権限の優先順、古いカタログ、型付きの値、フレーム境界を確認します。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参照試験](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。
+
 macOS参照試験では、グループ化されたパラメーターツリーを持つAUv3サブクラスを同一プロセス内で登録します。Node.js上のTypeScript SDKとPythonは、下位32ビットが同じで全体は異なる2つのアドレスを使い、同等の即時編集提案を生成しました。Node.jsからアドレス `9007199254740993` を編集してUndoしても、アドレス `1` は変わりませんでした。確認範囲は登録した試験用ユニットの即時操作です。 [macOSの試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
 
 AUv3試験用の2つのネイティブインスタンスは、製品、ID、初期値が同じです。参照ホストは別のインスタンス宛ての即時提案を拒否し、編集の確定結果とUndoもインスタンスごとに扱います。対象側のオフライン48 kHz・モノラルFloat32の出力はApplyとUndoに対応し、Preview時と対象外インスタンスのPCMは変わりませんでした。 [2インスタンスの再現試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)

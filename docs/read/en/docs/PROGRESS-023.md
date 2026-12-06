@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2261
+[All entries](PROGRESS.md) · 2201–2262
+
+<a id="直接組み立てたostf-tools提案の改訂を検証"></a>
+## Validate the revision of a directly constructed OSTF Tools proposal
+
+Fixed Python accepting a boolean revision. TypeScript and Python agreed on seven revision cases for directly constructed proposals and on the existing proposal decisions.
 
 <a id="overviewに音楽生成とプラグイン設定の図を追加"></a>
 ## Illustrate music generation and plug-in settings in the Overview

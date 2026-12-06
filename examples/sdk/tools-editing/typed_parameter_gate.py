@@ -15,7 +15,8 @@ if __name__ == "__main__":
     json.dump([
         check_draft_tool_parameter_proposal(
             parse(parse_draft_tool_parameter_catalog, case["catalog"]),
-            parse(parse_draft_tool_proposal_request, case["request"]), case.get("block"),
+            case["request"] if case.get("direct") else parse(parse_draft_tool_proposal_request, case["request"]),
+            case.get("block"),
         )
         for case in json.load(sys.stdin)["cases"]
     ], sys.stdout)

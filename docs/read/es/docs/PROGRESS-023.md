@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2261
+[Todos los registros](PROGRESS.md) · 2201–2262
+
+<a id="直接組み立てたostf-tools提案の改訂を検証"></a>
+## Validar la revisión de una propuesta de OSTF Tools construida directamente
+
+Se corrigió la aceptación de revisiones booleanas en Python. TypeScript y Python coincidieron en siete casos de revisión de propuestas directas y en las comprobaciones existentes.
 
 <a id="overviewに音楽生成とプラグイン設定の図を追加"></a>
 ## Ilustrar la generación musical y los ajustes de complementos en la vista general

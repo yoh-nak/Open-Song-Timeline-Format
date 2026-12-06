@@ -141,6 +141,8 @@ TypeScript and Python decode the draft typed parameter catalog. Shared cases cov
 
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
+When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.
+
 The macOS reference also registers an in-process AUv3 subclass with a grouped parameter tree. The TypeScript SDK in Node.js and Python generated equivalent immediate edit proposals using two distinct parameter addresses with the same low 32 bits. Applying and undoing the Node.js edit on address `9007199254740993` left address `1` unchanged. The reference covers immediate parameter control for the registered fixture. [macOS test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47560386833/job/145800053616)
 
 Two native instances of the AUv3 fixture expose the same product, IDs and opening values. The reference host rejects an immediate proposal addressed to the other instance and isolates both the edit receipt and Undo. Offline 48 kHz mono Float32 output followed Apply and Undo on the addressed instance. Preview and the other instance preserved their original PCM. [Two-instance replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47561031584/job/145802106374)

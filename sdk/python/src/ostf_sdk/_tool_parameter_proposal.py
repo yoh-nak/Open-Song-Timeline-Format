@@ -46,11 +46,13 @@ def check_draft_tool_parameter_proposal(
     catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block: DraftToolParameterBlock | None = None,
 ) -> DraftToolParameterDecision:
     """Check an immediate or block-scoped proposal before confirmation and native dispatch."""
+    revision = request["revision"]
     fields = request["input"]
     linear = request["operation"] == "ramp-typed-plugin-parameter"
     automation = linear or request["operation"] == "automate-typed-plugin-parameter"
     required = _AUTOMATION_FIELDS if automation else _IMMEDIATE_FIELDS
-    if (request["revision"] != 1 or (not automation and request["operation"] != "set-typed-plugin-parameter")
+    if (type(revision) not in (int, float) or revision != 1
+            or (not automation and request["operation"] != "set-typed-plugin-parameter")
             or request["target"] != "plugin-parameter" or not isinstance(fields, dict)
             or not required <= fields.keys() <= required | {"unit"}
             or not all(isinstance(fields[key], str) and fields[key]

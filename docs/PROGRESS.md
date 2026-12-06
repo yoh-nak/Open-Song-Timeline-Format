@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 直接組み立てたOSTF Tools提案の改訂を検証
+
+真偽値の改訂をPythonで受理してしまう問題を修正した。TypeScriptとPythonで、直接組み立てた提案の改訂7件と既存の提案判定を照合した。
+
 ## Overviewに音楽生成とプラグイン設定の図を追加
 
 Music Generationの候補・採用と、VST3・CLAP・AUv3のホスト読込からパラメーターの照会・適用・保存・Undoまでを4言語で図示した。

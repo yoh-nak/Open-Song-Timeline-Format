@@ -472,6 +472,8 @@ Both parsers also validate boolean and choice rows against shared fixtures. The 
 
 Build the JavaScript SDK and make the Python SDK importable, for example by installing the local SDK or pointing `PYTHONPATH` to the absolute `sdk/python/src` directory. From the repository root run `python examples/sdk/tools-editing/test_typed_parameter_gate.py`. Both references check 23 immediate proposals and 26 block automation proposals. The example covers numeric, boolean and choice values, wrong instances, revoked or missing access, old revisions, wrong units and stale current values.
 
+When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.
+
 ```mermaid
 flowchart LR
   Tool["Tool proposal"] --> Gate["Host · check IDs, grants, revisions and values"]
