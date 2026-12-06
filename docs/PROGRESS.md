@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 時間指定レンダーとPCM取得の契約を4言語で読めるようにする
+
+developの `2a96d7ac` から、Parameter Catalogの線形ランプ、時間指定オファーの照会、インライン上限を超えるPCMの3節を4言語の読者版に反映した。既存節を保持し、62件のAPI・JSONのインライン表記、3つの見出し参照先、参照試験へのリンクを各言語で照合した。Parameter Catalog全体の翻訳検査では438件が未収録。前回のAUv3とWindows・macOS記録の再検証は通過した。 [日本語の線形ランプ仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
 ## OSTF Toolsの保存と再起動の手順を4言語で更新する
 
 developの `b08cfe9f` から、承認中の競合、操作結果の再取得、保存済みデバイスの照合、同じ保存版を開く2回の起動を収録する記録を、英語・日本語・スペイン語・簡体字中国語のガイドに反映した。4言語とも試験コマンドを保持し、ガイドの翻訳検査で未収録は0件だった。macOSの実AUv3と、Windows・macOSの記録をLinuxで再検証するCIが通過した。 [日本語の試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存記録の再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)

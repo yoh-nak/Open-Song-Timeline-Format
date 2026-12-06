@@ -63,6 +63,37 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 宿主将 ID 绑定到处理块及其时钟和范围。采样帧偏移从零开始，必须是严格递增且小于块长度的整数。每个值持续到下一点或块末尾。宿主检查读取和自动化权限、当前值、修订号和块 ID，并在执行已确认操作前复核。 [共享验证](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
 
+<a id="linear-ramps-in-an-issued-block"></a>
+## 已签发块中的线性斜坡
+
+可选的修订版 1 操作 `ramp-typed-plugin-parameter` 使用目标 `plugin-parameter` 和主机能力 `offline-linear-render`。它与阶跃操作分别协商，以便主机公布对所选实例能够保证的插值。主机签发块，并在 `linearParameterIds` 中列出可用的数值参数 ID。该参数仍需具备 `read` 和 `automate` 权限，缺少授权时返回 `denied`。
+
+输入沿用阶跃提案的 ID、修订号、`before`、`unit` 和 `blockId`。每个点包含 `frameOffset`、`value` 和 `durationFrames`。斜坡从 `frameOffset` 处保持的值开始，在 `frameOffset + durationFrames` 处达到 `value`。偏移量位于所签发块内，时长为 1 到 `frameCount` 的整数采样帧。一个请求中的斜坡按时间排序，区间端点可以相接。无效的点、时长或重叠会返回 `invalid-point`。只有适配器能将进行中的斜坡延续到后续块时，主机才提供跨块斜坡。
+
+例如，在 512 帧的块中，可从第 508 帧开始用 8 帧渐变到 25%，并在下一块达到目标值。AUv3 测试在确认后重新检查授权，并在派发时消耗该块。离线渲染保留已保存的自动化和撤销栈。现有阶跃点仍保留两个字段。本草案新增运行时操作，已发布的文件格式保持原样。 [参考测试](../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py)
+
+如果斜坡延续到下一块，AUv3 参考适配器会保留区间直至预定终点。对于同一参数，起点早于终点的新阶跃或斜坡都会被拒绝，即使来自其他请求。起点恰好位于终点的事件可以接受。适配器会在原生调度前检查整个批次。SDK 的单请求校验不跟踪适配器的渲染位置或待处理事件。
+
+<a id="reference-timed-offer-discovery"></a>
+### 查询定时处理邀约
+
+本地主机可以为某个连接启用 `read-timed-offer`（MCP 中为 `ostf_read_timed_offer`），参数为 `instanceId`。响应中的 `offer` 包含操作、目标、提案修订号、所需主机能力、项目和实例 ID、当前项目与目录修订号、获准参数 ID 和点数上限。`block` 含不透明 ID、帧数和采样率。主机签发块，渲染范围变化时撤回。例如，客户端可以查询主声部增益在 48000 Hz 的 512 帧块中可使用两个线性斜坡点。参考实现将查询到的邀约绑定到一个连接；过期、派发后或没有获准块时返回 `{"offer":null}`。查询保持原生处理与已保存项目原样。
+
+同一连接可将 `instanceId` 和 JSON 提案字符串传给 `preview-timed-render` 与 `render-timed`（MCP 中为 `ostf_preview_timed_render` 和 `ostf_render_timed`）。确认后，主机重新检查邀约标识、客户端及参数授权和提案。获准的渲染在派发前消耗邀约，并从参考处理器返回有容量限制的 PCM。其他连接发送同一提案会被拒绝；重发已消耗邀约返回 `stale-block`。派发前检测到取消时，只要原范围仍有效，邀约便可继续使用。即时编辑和撤销的行为及兼容性保持不变。
+
+邀约和成功的渲染响应都含 `audioFormat`，包括以 Hz 为单位的 `sampleRate`、`frameCount`、`channelCount` 和 `layout`。扁平的 `samples` 数组包含有限的 PCM 数值。`planar` 的索引为 `channel * frameCount + frame`，`interleaved` 为 `frame * channelCount + channel`，均从 0 开始。立体声 CLAP 的 planar 测试中，通道 0 的 4 个样本排在通道 1 的 4 个样本之前。成功响应保留适配器的样本顺序。样本数无效或含非数值、非有限样本时，主机返回 `invalid-render-result` 且不发布 PCM。已经派发的邀约保持已消耗状态。
+
+对于定时操作，参考管道的 `describe` 和 MCP 的 `tools/list` 发布相同的 `outputSchema`。客户端可验证邀约、决策和 PCM 结果的结构。主机还检查依赖实时状态或多个字段的约束，包括样本数、授权有效性和一次性派发。
+
+<a id="pcm-that-exceeds-the-inline-limit"></a>
+### 超出内嵌上限的 PCM
+
+定时结果超出内嵌上限时，`render-timed` 保留 PCM，并用 `audioArtifact` 代替 `samples`。样本顺序仍由 `audioFormat` 描述。描述符包括不透明 ID、`encoding: "f64le"`、字节长度、SHA-256 摘要、最大分块大小和以秒为单位的有效期。字节是无容器头的小端 IEEE 754 binary64 样本。例如，48000 帧的立体声块占 768000 字节。
+
+同一连接可以调用 `read-timed-audio` 或 `ostf_read_timed_audio`，传入 `instanceId`、`artifactId`、`byteOffset` 和 `byteLength`。成功时会用 `dataBase64` 返回所请求的字节，并附偏移与长度。客户端可重复读取范围、拼接各块并核对 SHA-256。参考实现每连接仅保留一份快照，最多 4 MiB，有效期 60 秒，分块最多 16 KiB。新快照替换旧快照。连接关闭、快照过期或参数授权撤销会返回 `not-found`。读取不会再次渲染。超过参考实现 PCM 容量的邀约会在确认前被拒绝。
+
+如果已完成渲染的响应丢失，可在同一连接中使用原 `instanceId` 和 `blockId` 调用 `read-timed-audio-result` 或 `ostf_read_timed_audio_result`。主机在同一连接内签发不同的块 ID。响应返回保留的渲染描述符，不可用时返回 `not-found`。恢复描述符与读取字节遵守相同的授权及有效期检查。快照已保留后取消，可能不发送原响应，但仍可取得描述符。原生派发前取消则不创建快照。
+
 ## 替换已保存的设备自动化点
 
 提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。 [重放验证](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
