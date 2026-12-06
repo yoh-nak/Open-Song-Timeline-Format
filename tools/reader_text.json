@@ -1,4 +1,364 @@
 {
+  "Cから発音中のノートのゲインを変える": {
+    "ja": "Cから発音中のノートのゲインを変える",
+    "en": "Change the gain of a sounding note from C",
+    "es": "Cambiar desde C la ganancia de una nota activa",
+    "zh": "从 C 改变发声音符的增益"
+  },
+  "developの16c37610から、既存のCイベントの `kind` に `PORTABLE_DSP_C_SINE_NOTE_GAIN` を追加した。Windowsでランタイム14件とインストール済みライブラリを使う独立Cプロジェクト1件が通過。新旧のDLLで公開関数40件が一致した。旧ABI 1 DLLで新イベントを試すと拒否され、バッファーと音源状態を保持した。正式リリースは保留。 [Cのイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)": {
+    "ja": "developの16c37610から、既存のCイベントの `kind` に `PORTABLE_DSP_C_SINE_NOTE_GAIN` を追加した。Windowsでランタイム14件とインストール済みライブラリを使う独立Cプロジェクト1件が通過。新旧のDLLで公開関数40件が一致した。旧ABI 1 DLLで新イベントを試すと拒否され、バッファーと音源状態を保持した。正式リリースは保留。 [Cのイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "en": "From develop 16c37610, the existing C event `kind` includes `PORTABLE_DSP_C_SINE_NOTE_GAIN`. Windows passed 14 runtime tests and one independent C project using the installed library. All 40 exports matched between the two DLLs. The older ABI 1 DLL rejected the new event while preserving the buffer and instrument state. Formal release stayed on hold. [C event declaration](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "es": "Desde develop 16c37610, el `kind` del evento C existente incluye `PORTABLE_DSP_C_SINE_NOTE_GAIN`. En Windows pasaron 14 pruebas de ejecución y un proyecto C independiente con la biblioteca instalada. Los 40 símbolos exportados coincidieron entre DLL. La DLL antigua de ABI 1 rechazó el evento y conservó el búfer y el estado del instrumento. El lanzamiento formal seguía en pausa. [Declaración de evento C](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "zh": "从 develop 16c37610 起，既有 C 事件的 `kind` 增加 `PORTABLE_DSP_C_SINE_NOTE_GAIN`。Windows 通过 14 项运行时测试和一个使用已安装库的独立 C 项目。新旧 DLL 的 40 个导出函数一致。旧 ABI 1 DLL 拒绝新事件并保留缓冲区和音源状态。正式发布暂缓。 [C 事件声明](../sdk/portable-dsp/include/portable_dsp/c_api.h)"
+  },
+  "次はPythonの独立音源とボイスプールで同じ操作を使い、処理単位を変えた場合と旧DLLを照合する。": {
+    "ja": "次はPythonの独立音源とボイスプールで同じ操作を使い、処理単位を変えた場合と旧DLLを照合する。",
+    "en": "Next was using the operation in the standalone Python single voice and voice pool, checking different block sizes and the old DLL.",
+    "es": "Después se usaría la operación en la voz única y el grupo de voces de Python independiente, con distintos bloques y la DLL antigua.",
+    "zh": "下一步在独立 Python 单音与声部池使用相同操作，核对不同分块及旧 DLL。"
+  },
+  "独立Pythonから発音中のノートのゲインを変える": {
+    "ja": "独立Pythonから発音中のノートのゲインを変える",
+    "en": "Change a sounding note's gain from standalone Python",
+    "es": "Cambiar la ganancia de una nota activa desde Python independiente",
+    "zh": "从独立 Python 改变发声音符的增益"
+  },
+  "developの1d9e5949から、単音とボイスプールで `SineEvent(..., \"note-gain\", ..., linear_gain=.25)` を使えるようにした。Windowsで単音8件、プール5件、既存WAV9件が通過。オプションの旧ライブラリを用いるWAV比較1件は今回の実行では省略。変更フレームで処理を分割してもプールのFloat32が完全に一致した。イベント追加前のDLLでは拒否後も音声と発音状態を保持した。正式リリースは保留。 [PythonのStandaloneガイド](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developの1d9e5949から、単音とボイスプールで `SineEvent(..., \"note-gain\", ..., linear_gain=.25)` を使えるようにした。Windowsで単音8件、プール5件、既存WAV9件が通過。オプションの旧ライブラリを用いるWAV比較1件は今回の実行では省略。変更フレームで処理を分割してもプールのFloat32が完全に一致した。イベント追加前のDLLでは拒否後も音声と発音状態を保持した。正式リリースは保留。 [PythonのStandaloneガイド](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop 1d9e5949, single and pooled voices support `SineEvent(..., \"note-gain\", ..., linear_gain=.25)`. Windows passed eight single-voice, five pool and nine existing WAV tests. An optional old-library WAV comparison was skipped. Pool Float32 output stayed identical when splitting at the change frame. DLLs predating the event preserved audio and note state after refusal. Formal release stayed on hold. [Standalone Python guide](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop 1d9e5949, las voces individuales y agrupadas admiten `SineEvent(..., \"note-gain\", ..., linear_gain=.25)`. En Windows pasaron ocho pruebas monofónicas, cinco del grupo y nueve WAV existentes. Se omitió una comparación WAV opcional con una biblioteca antigua. La salida Float32 del grupo coincidió al dividir en el cuadro del cambio. Las DLL anteriores al evento conservaron el audio y el estado tras rechazarlo. El lanzamiento formal seguía en pausa. [Guía de Python independiente](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop 1d9e5949 起，单音及声部池支持 `SineEvent(..., \"note-gain\", ..., linear_gain=.25)`。Windows 通过八项单音、五项声部池及九项既有 WAV 测试。本轮省略一项可选旧库 WAV 比较。在变化帧分块仍得到相同 Float32 输出。早于事件的 DLL 拒绝后保留音频和发声状态。正式发布暂缓。 [独立 Python 指南](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次は、ライブラリでゲイン操作を検証してから、WAVのJSON入力に使えるイベントとして公開する。": {
+    "ja": "次は、ライブラリでゲイン操作を検証してから、WAVのJSON入力に使えるイベントとして公開する。",
+    "en": "Next was probing the library operation before exposing the event in WAV JSON input.",
+    "es": "Después se comprobaría la operación de la biblioteca antes de exponer el evento en la entrada JSON para WAV.",
+    "zh": "下一步先验证库支持增益事件，再将其公开到 WAV JSON 输入。"
+  },
+  "ゲインの変更をWAVのJSONプログラムで指定する": {
+    "ja": "ゲインの変更をWAVのJSONプログラムで指定する",
+    "en": "Specify gain changes in a WAV JSON program",
+    "es": "Especificar cambios de ganancia en un programa JSON para WAV",
+    "zh": "在 WAV JSON 程序中指定增益变化"
+  },
+  "developのbdd982acから、`note-gain` をWAVレンダラーの3つの記述モードに追加した。Windowsで新旧3種類のライブラリを使い、12件が通過した。対応ライブラリのPCM16はフレーム1で8192、リリース中のフレーム5で4096。1フレームと8フレームの処理単位でWAVは全バイト一致した。旧ライブラリや不正なイベントではWAVを公開しない。正式リリースは保留。 [WAVプログラムの説明](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developのbdd982acから、`note-gain` をWAVレンダラーの3つの記述モードに追加した。Windowsで新旧3種類のライブラリを使い、12件が通過した。対応ライブラリのPCM16はフレーム1で8192、リリース中のフレーム5で4096。1フレームと8フレームの処理単位でWAVは全バイト一致した。旧ライブラリや不正なイベントではWAVを公開しない。正式リリースは保留。 [WAVプログラムの説明](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop bdd982ac, `note-gain` is available in the WAV renderer's three description modes. Windows passed 12 tests with three library versions. Supported PCM16 output was 8192 at frame 1 and 4096 during release at frame 5. Blocks of one and eight frames produced identical WAV bytes. Older libraries and invalid events did not publish a WAV. Formal release stayed on hold. [WAV program documentation](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop bdd982ac, `note-gain` está disponible en los tres modos de descripción WAV. En Windows pasaron 12 pruebas con tres versiones de la biblioteca. El PCM16 compatible dio 8192 en el cuadro 1 y 4096 en el 5 durante la liberación. Los bloques de uno y ocho cuadros produjeron WAV idénticos byte a byte. Con bibliotecas antiguas o eventos inválidos no se publicó un WAV. El lanzamiento formal seguía en pausa. [Documentación del programa WAV](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop bdd982ac 起，WAV 渲染器的三种描述模式加入 `note-gain`。Windows 用三种库版本通过 12 项测试。兼容库 PCM16 的第 1 帧为 8192，第 5 帧在释放期间为 4096。一帧和八帧分块的 WAV 字节一致。旧库和无效事件不发布 WAV。正式发布暂缓。 [WAV 程序说明](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はローカルMCPにも同じ対応確認をつなぎ、ツール一覧と実行結果を新旧ライブラリで比較する。": {
+    "ja": "次はローカルMCPにも同じ対応確認をつなぎ、ツール一覧と実行結果を新旧ライブラリで比較する。",
+    "en": "Next was using the same capability probe in local MCP and comparing discovery and output on old and new libraries.",
+    "es": "Después se conectaría la misma comprobación a MCP local y se compararían el descubrimiento y la salida con bibliotecas antiguas y nuevas.",
+    "zh": "下一步在本地 MCP 采用相同能力探测，对比新旧库的工具列表和执行输出。"
+  },
+  "ローカルMCPから発音中のノートのゲインを変える": {
+    "ja": "ローカルMCPから発音中のノートのゲインを変える",
+    "en": "Change a sounding note's gain over local MCP",
+    "es": "Cambiar la ganancia de una nota activa mediante MCP local",
+    "zh": "通过本地 MCP 改变发声音符的增益"
+  },
+  "developの6035bfe2から、単音・ディレイセンド・ボイスプールのツールが、対応するDLLで `note-gain` を公開する。WindowsのローカルMCPと別プロセスのWAV検査を新旧DLLで完走。新DLLの各ツールでフレーム3は−8192、フレーム5は8192だった。旧DLLは `note-choke` に対応し、ゲイン操作は `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの説明](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developの6035bfe2から、単音・ディレイセンド・ボイスプールのツールが、対応するDLLで `note-gain` を公開する。WindowsのローカルMCPと別プロセスのWAV検査を新旧DLLで完走。新DLLの各ツールでフレーム3は−8192、フレーム5は8192だった。旧DLLは `note-choke` に対応し、ゲイン操作は `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの説明](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop 6035bfe2, monophonic, delay-send and voice-pool tools expose `note-gain` for compatible DLLs. Windows ran local MCP and a separate WAV inspector with old and new DLLs. All new-DLL tools produced −8192 at frame 3 and 8192 at frame 5. The old DLL supports `note-choke` and rejects gain changes with `invalid_request` without writing WAV. Formal release stayed on hold. [Local MCP documentation](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop 6035bfe2, las herramientas mono, envío a retardo y grupo de voces anuncian `note-gain` con DLL compatibles. Windows ejecutó MCP local y el inspector WAV separado con DLL nuevas y antiguas. Las tres herramientas nuevas dieron −8192 en el cuadro 3 y 8192 en el 5. La DLL antigua admite `note-choke` y rechaza cambios de ganancia con `invalid_request` sin escribir WAV. El lanzamiento formal seguía en pausa. [Documentación de MCP local](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop 6035bfe2 起，单音、延迟发送、声部池工具在兼容 DLL 上公布 `note-gain`。Windows 用新旧 DLL 完成了本地 MCP 与独立进程 WAV 检测。新 DLL 三个工具第 3 帧均为 −8192，第 5 帧为 8192。旧 DLL 支持 `note-choke`，以 `invalid_request` 拒绝增益操作且不生成 WAV。正式发布暂缓。 [本地 MCP 说明](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はMusic GenerationのHarmonyに和声的短音階を加え、既存の調と音階との整合性を照合する。": {
+    "ja": "次はMusic GenerationのHarmonyに和声的短音階を加え、既存の調と音階との整合性を照合する。",
+    "en": "Next was adding harmonic minor to Music Generation Harmony and checking compatibility with existing keys and scales.",
+    "es": "Después se añadiría el menor armónico a Harmony de Music Generation y se verificaría su coherencia con tonalidades y escalas existentes.",
+    "zh": "下一步在 Music Generation Harmony 增加和声小调，并验证与已有调性和音阶的一致性。"
+  },
+  "和声的短音階のコードを生成する": {
+    "ja": "和声的短音階のコードを生成する",
+    "en": "Generate chords in harmonic minor",
+    "es": "Generar acordes en menor armónico",
+    "zh": "生成和声小调的和弦"
+  },
+  "developの1e76a11dから、両SDKのHarmonyリクエストに `harmonic-minor` を追加した。WindowsでTypeScriptビルド、JavaScript 120件、Python 107件が通過。Aの例を開き直すとAm・F・Bdim・Eになった。外部Providerの度数も同じ検査を通り、CaugとG♯dimの音程を照合した。既存の短調Keyと明示のScaleは保持し、衝突する音階は拒否する。両SDKが保存した1000バイトのCoreは完全に一致し、Validatorの診断は0件。正式リリースは保留。 [Harmonyの操作契約](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)": {
+    "ja": "developの1e76a11dから、両SDKのHarmonyリクエストに `harmonic-minor` を追加した。WindowsでTypeScriptビルド、JavaScript 120件、Python 107件が通過。Aの例を開き直すとAm・F・Bdim・Eになった。外部Providerの度数も同じ検査を通り、CaugとG♯dimの音程を照合した。既存の短調Keyと明示のScaleは保持し、衝突する音階は拒否する。両SDKが保存した1000バイトのCoreは完全に一致し、Validatorの診断は0件。正式リリースは保留。 [Harmonyの操作契約](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "en": "From develop 1e76a11d, both Harmony SDK requests accept `harmonic-minor`. Windows passed the TypeScript build, 120 JavaScript and 107 Python tests. The reopened A example gave Am, F, Bdim and E. Degrees from an external Provider go through the same checks, including Caug and G♯dim intervals. Existing minor Key and explicit Scale remain, and conflicting scales are rejected. Both SDKs wrote identical 1000-byte Core output with zero Validator diagnostics. Formal release stayed on hold. [Harmony operation contract](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "es": "Desde develop 1e76a11d, las solicitudes Harmony de ambos SDK admiten `harmonic-minor`. En Windows pasaron la compilación TypeScript, 120 pruebas JavaScript y 107 de Python. Al reabrir el ejemplo en la se obtuvo Am, F, Bdim y E. Los grados de un Provider externo pasaron las mismas comprobaciones, incluidos los intervalos de Caug y G♯dim. Se conservan Key menor y Scale explícita y se rechazan escalas conflictivas. Los SDK escribieron Core idénticos de 1000 bytes sin diagnósticos. El lanzamiento formal seguía en pausa. [Contrato de operación de Harmony](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "zh": "从 develop 1e76a11d 起，两套 SDK 的 Harmony 请求都支持 `harmonic-minor`。Windows 通过 TypeScript 构建、120 项 JavaScript 和 107 项 Python 测试。A 调示例重新打开后为 Am、F、Bdim、E。外部 Provider 的级数经过同样检查，核对了 Caug 与 G♯dim 的音程。既有小调 Key 和显式 Scale 保留，冲突音阶被拒绝。两套 SDK 写出的 1000 字节 Core 完全一致，Validator 无诊断。正式发布暂缓。 [Harmony 操作契约](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)"
+  },
+  "次は4小節の作曲例からこのモードを選び、コードに応じて書き出されたノートとドラムの位置を比較する。": {
+    "ja": "次は4小節の作曲例からこのモードを選び、コードに応じて書き出されたノートとドラムの位置を比較する。",
+    "en": "Next was choosing the mode in the four-bar composition example and comparing written notes and drum positions against the chords.",
+    "es": "Después se elegiría este modo en el ejemplo de cuatro compases y se compararían las notas y posiciones de batería con los acordes.",
+    "zh": "下一步在四小节创作示例中选择该调式，对比随和弦写出的音符及鼓点位置。"
+  },
+  "4小節の編曲でGとG♯を聞き比べる": {
+    "ja": "4小節の編曲でGとG♯を聞き比べる",
+    "en": "Listen to G and G♯ in a four-bar arrangement",
+    "es": "Comparar de oído G y G♯ en un arreglo de cuatro compases",
+    "zh": "在四小节编曲中试听对比 G 与 G♯"
+  },
+  "developのc19dc140から、両方の作曲例に和声的短音階を追加した。Windowsで相互試験6件が通過。各モードで両SDKのCoreが全バイト一致し、Validatorの診断は0件。第3小節のEmがEになり、リードの2音目がMIDI 67から68へ移った。ベースとドラムは同一。独立DSPで48 kHzのWAVを257・4096フレームの処理単位で比較して一致を確認した。2つのモード間の出力差はフレーム180002〜205712の範囲内だった。正式リリースは保留。 [4小節の作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)": {
+    "ja": "developのc19dc140から、両方の作曲例に和声的短音階を追加した。Windowsで相互試験6件が通過。各モードで両SDKのCoreが全バイト一致し、Validatorの診断は0件。第3小節のEmがEになり、リードの2音目がMIDI 67から68へ移った。ベースとドラムは同一。独立DSPで48 kHzのWAVを257・4096フレームの処理単位で比較して一致を確認した。2つのモード間の出力差はフレーム180002〜205712の範囲内だった。正式リリースは保留。 [4小節の作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "en": "From develop c19dc140, both composition examples support harmonic minor. Six cross-language checks passed on Windows. In each mode, both SDK Core outputs matched byte for byte with zero Validator diagnostics. Bar three changed from Em to E and the second lead note from MIDI 67 to 68, with bass and drums unchanged. The standalone DSP produced identical 48 kHz WAV at 257- and 4096-frame blocks. Differences between modes were confined to frames 180002–205712. Formal release stayed on hold. [Four-bar composition example](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "es": "Desde develop c19dc140, ambos ejemplos de composición admiten menor armónico. Pasaron seis pruebas cruzadas en Windows. Para cada modo, los Core coincidieron byte a byte sin diagnósticos. El tercer compás cambió de Em a E y la segunda nota de la voz principal pasó de MIDI 67 a 68. El bajo y la batería se conservaron. El DSP independiente generó WAV idénticos a 48 kHz con bloques de 257 y 4096 cuadros. Las diferencias entre modos se limitaron a 180002–205712. El lanzamiento formal seguía en pausa. [Ejemplo de composición de cuatro compases](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "zh": "从 develop c19dc140 起，两种作曲示例均支持和声小调。Windows 六项跨语言测试通过。每个调式下两个 SDK 的 Core 字节相同，Validator 无诊断。第三小节 Em 变为 E，主旋律第二音从 MIDI 67 变为 68；贝斯和鼓不变。独立 DSP 以 257 和 4096 帧分块生成相同的 48 kHz WAV。两种调式输出差异仅在 180002–205712 帧。正式发布暂缓。 [四小节创作示例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)"
+  },
+  "次は別プロセスのローカルHarmony Providerにこのモードを渡し、第7度の応答を両ホストで照合する。": {
+    "ja": "次は別プロセスのローカルHarmony Providerにこのモードを渡し、第7度の応答を両ホストで照合する。",
+    "en": "Next was passing the mode to a local Harmony Provider in a separate process and checking its seventh-degree response in both hosts.",
+    "es": "Después se pasaría el modo a un Provider local de Harmony en otro proceso y se comprobaría su respuesta de séptimo grado en ambos hosts.",
+    "zh": "下一步向独立进程的本地 Harmony Provider 传入此调式，并在两种宿主核对第七级响应。"
+  },
+  "別プロセスのProviderで和声的短音階を生成する": {
+    "ja": "別プロセスのProviderで和声的短音階を生成する",
+    "en": "Generate harmonic minor with a Provider in another process",
+    "es": "Generar menor armónico con un Provider en otro proceso",
+    "zh": "用独立进程 Provider 生成和声小调"
+  },
+  "developのde211496から、両言語のローカルProvider例に `--harmonic-minor` を追加した。Windowsでプロセス間試験5件が通過。3/4とシード9を渡すと、エンジン版3の第7度を含む応答からAm・Bdim・G♯dim・Eを保存し、CoreのSHA-256が一致した。従来の既定出力、相関ID、サイズ上限、タイムアウトの試験も通過。正式リリースは保留。 [ローカルProviderの説明](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)": {
+    "ja": "developのde211496から、両言語のローカルProvider例に `--harmonic-minor` を追加した。Windowsでプロセス間試験5件が通過。3/4とシード9を渡すと、エンジン版3の第7度を含む応答からAm・Bdim・G♯dim・Eを保存し、CoreのSHA-256が一致した。従来の既定出力、相関ID、サイズ上限、タイムアウトの試験も通過。正式リリースは保留。 [ローカルProviderの説明](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "en": "From develop de211496, both local Provider examples accept `--harmonic-minor`. Five Windows interprocess tests passed. Given 3/4 and seed 9, the engine version 3 reply included degree seven, producing Am, Bdim, G♯dim and E and matching Core SHA-256 values. Existing default, correlation ID, size-limit and timeout tests also passed. Formal release stayed on hold. [Local Provider documentation](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "es": "Desde develop de211496, ambos ejemplos del Provider local admiten `--harmonic-minor`. Pasaron cinco pruebas entre procesos en Windows. Con 3/4 y semilla 9, la respuesta del motor versión 3 incluyó el séptimo grado. Se guardó Am, Bdim, G♯dim y E con SHA-256 de Core coincidente. También pasaron las pruebas de salida predeterminada, ID de correlación, límite de tamaño y tiempo de espera. El lanzamiento formal seguía en pausa. [Documentación del Provider local](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "zh": "从 develop de211496 起，两种语言的本地 Provider 示例均支持 `--harmonic-minor`。Windows 五项进程间测试通过。传入 3/4 和种子 9 时，从引擎版本 3 包含第七级的响应保存 Am、Bdim、G♯dim、E，Core 的 SHA-256 一致。既有默认输出、关联 ID、大小上限和超时测试也通过。正式发布暂缓。 [本地 Provider 说明](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)"
+  },
+  "次は独立DSPに戻り、発音中のノートの周波数をサンプル位置で変える操作を検証する。": {
+    "ja": "次は独立DSPに戻り、発音中のノートの周波数をサンプル位置で変える操作を検証する。",
+    "en": "Next was returning to standalone DSP to verify changing a sounding note's frequency at a sample position.",
+    "es": "Después se volvería al DSP independiente para comprobar cambios de frecuencia de notas activas en una posición de muestra.",
+    "zh": "下一步回到独立 DSP，验证在指定采样位置改变发声音符频率。"
+  },
+  "独立C++音源で発音中のノートの周波数を変える": {
+    "ja": "独立C++音源で発音中のノートの周波数を変える",
+    "en": "Change a sounding note's frequency in the standalone C++ instrument",
+    "es": "Cambiar la frecuencia de una nota activa en el instrumento C++ independiente",
+    "zh": "在独立 C++ 音源中改变发声音符的频率"
+  },
+  "developのb5167bf6から、発音中のノートに `note_frequency` を適用できるようにした。Windowsでランタイム14件とインストール済みC++の音源例4件が通過。48 kHzでフレーム1から12000 Hzを6000 Hzに切り替え、位相と立ち上がりを保った。フレーム1・2・5は左右とも0.500・0.530・−0.500。処理単位による差はなく、ポリフォニック試験では指定したボイスだけが変化した。正式リリースは保留。 [独立C++の周波数変更例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)": {
+    "ja": "developのb5167bf6から、発音中のノートに `note_frequency` を適用できるようにした。Windowsでランタイム14件とインストール済みC++の音源例4件が通過。48 kHzでフレーム1から12000 Hzを6000 Hzに切り替え、位相と立ち上がりを保った。フレーム1・2・5は左右とも0.500・0.530・−0.500。処理単位による差はなく、ポリフォニック試験では指定したボイスだけが変化した。正式リリースは保留。 [独立C++の周波数変更例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)",
+    "en": "From develop b5167bf6, a sounding note accepts `note_frequency`. Windows passed 14 runtime and four installed C++ instrument examples. At 48 kHz, the change from 12000 Hz to 6000 Hz at frame 1 preserved phase and attack. Both channels gave 0.500, 0.530 and −0.500 at frames 1, 2 and 5. Block sizes made no difference and in the polyphonic test only the selected voice changed. Formal release stayed on hold. [Standalone C++ frequency change example](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)",
+    "es": "Desde develop b5167bf6, una nota activa admite `note_frequency`. En Windows pasaron 14 pruebas de ejecución y cuatro ejemplos C++ con la instalación. A 48 kHz, el cambio de 12000 Hz a 6000 Hz desde el cuadro 1 conservó fase y ataque. Ambos canales dieron 0,500, 0,530 y −0,500 en los cuadros 1, 2 y 5. El tamaño del bloque no cambió la salida y en polifonía solo se alteró la voz elegida. El lanzamiento formal seguía en pausa. [Ejemplo de cambio de frecuencia en C++ independiente](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)",
+    "zh": "从 develop b5167bf6 起，发声音符支持 `note_frequency`。Windows 通过 14 项运行时测试与四个安装后的 C++ 音源示例。在 48 kHz 下，从第 1 帧把 12000 Hz 切换为 6000 Hz，保留相位和起音。第 1、2、5 帧左右均为 0.500、0.530、−0.500。分块不影响结果，复音测试仅指定声部改变。正式发布暂缓。 [独立 C++ 变频示例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-frequency)"
+  },
+  "次は同じ操作を既存のC ABIに追加し、旧DLLの互換性と独立Cの出力を照合する。": {
+    "ja": "次は同じ操作を既存のC ABIに追加し、旧DLLの互換性と独立Cの出力を照合する。",
+    "en": "Next was adding the operation to the existing C ABI and checking old DLL compatibility and standalone C output.",
+    "es": "Después se añadiría la operación a la ABI C existente y se comprobarían la compatibilidad de DLL antiguas y la salida C independiente.",
+    "zh": "下一步将该操作加入既有 C ABI，核对旧 DLL 兼容性与独立 C 输出。"
+  },
+  "Cから発音中のノートを調律する": {
+    "ja": "Cから発音中のノートを調律する",
+    "en": "Retune a sounding note from C",
+    "es": "Reafinar una nota activa desde C",
+    "zh": "从 C 为发声音符重新调音"
+  },
+  "developのe1aa94e7から、従来のCイベントに `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` を追加した。Windowsでランタイム14件とインストール済みCの実行例1件が通過。単音と複音プールで周波数変更後のサンプルを照合した。新旧のDLLの公開関数40件は一致。旧DLLは種別4を拒否してバッファーと発音状態を保持した。正式リリースは保留。 [Cイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)": {
+    "ja": "developのe1aa94e7から、従来のCイベントに `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` を追加した。Windowsでランタイム14件とインストール済みCの実行例1件が通過。単音と複音プールで周波数変更後のサンプルを照合した。新旧のDLLの公開関数40件は一致。旧DLLは種別4を拒否してバッファーと発音状態を保持した。正式リリースは保留。 [Cイベント宣言](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "en": "From develop e1aa94e7, the existing C event adds `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY`. Windows passed 14 runtime tests and one installed C example. Samples after the frequency change were checked for single and pooled voices. All 40 exports matched between DLL versions. The old DLL rejected kind 4 and preserved the buffer and note state. Formal release stayed on hold. [C event declaration](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "es": "Desde develop e1aa94e7, el evento C existente añade `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY`. En Windows pasaron 14 pruebas de ejecución y un ejemplo C instalado. Se cotejaron muestras tras el cambio de frecuencia para una voz y para el grupo. Los 40 símbolos coincidieron entre DLL. La DLL antigua rechazó el tipo 4 y conservó el búfer y el estado de la nota. El lanzamiento formal seguía en pausa. [Declaración de evento C](../sdk/portable-dsp/include/portable_dsp/c_api.h)",
+    "zh": "从 develop e1aa94e7 起，现有 C 事件增加 `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY`。Windows 通过 14 项运行时测试及一个已安装 C 示例，核对单音和复音池改变频率后的采样。新旧 DLL 的 40 个公开函数一致。旧 DLL 拒绝类别 4，保留缓冲区及发声状态。正式发布暂缓。 [C 事件声明](../sdk/portable-dsp/include/portable_dsp/c_api.h)"
+  },
+  "次は独立Pythonから周波数を変更し、分割実行と旧DLLの拒否時の動作を照合する。": {
+    "ja": "次は独立Pythonから周波数を変更し、分割実行と旧DLLの拒否時の動作を照合する。",
+    "en": "Next was changing frequency from standalone Python and checking split processing and old-DLL rejection behavior.",
+    "es": "Después se cambiaría la frecuencia desde Python independiente y se comprobarían la ejecución por bloques y el rechazo con la DLL antigua.",
+    "zh": "下一步从独立 Python 改变频率，验证分块执行和旧 DLL 拒绝时的行为。"
+  },
+  "独立Pythonから発音中のノートを調律する": {
+    "ja": "独立Pythonから発音中のノートを調律する",
+    "en": "Retune a sounding note from standalone Python",
+    "es": "Reafinar una nota activa desde Python independiente",
+    "zh": "从独立 Python 为发声音符重新调音"
+  },
+  "developの7300ffa4から、単音と複音のPython音源で `note-frequency` を使えるようにした。Windowsで単音10件、プール6件、既存WAV12件が通過。周波数を変える位置で処理を分割してもFloat32が一致した。旧DLLでは音声バッファーと発音状態を維持したまま拒否される。正式リリースは保留。 [独立Pythonのガイド](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developの7300ffa4から、単音と複音のPython音源で `note-frequency` を使えるようにした。Windowsで単音10件、プール6件、既存WAV12件が通過。周波数を変える位置で処理を分割してもFloat32が一致した。旧DLLでは音声バッファーと発音状態を維持したまま拒否される。正式リリースは保留。 [独立Pythonのガイド](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop 7300ffa4, monophonic and polyphonic Python instruments support `note-frequency`. Windows passed ten monophonic, six pool and 12 existing WAV tests. Splitting at the frequency change preserved identical Float32 output. Older DLLs reject the event without changing audio buffers or note state. Formal release stayed on hold. [Standalone Python guide](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop 7300ffa4, los instrumentos Python mono y polifónicos admiten `note-frequency`. En Windows pasaron diez pruebas monofónicas, seis del grupo y 12 WAV existentes. Dividir el procesamiento donde cambia la frecuencia conservó la salida Float32 idéntica. Las DLL antiguas rechazan el evento sin cambiar el búfer de audio ni el estado. El lanzamiento formal seguía en pausa. [Guía de Python independiente](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop 7300ffa4 起，Python 单音与复音音源支持 `note-frequency`。Windows 通过十项单音、六项声部池及 12 项既有 WAV 测试。在频率变化位置分块仍得到相同 Float32。旧 DLL 保持音频缓冲区和发声状态不变并拒绝处理。正式发布暂缓。 [独立 Python 指南](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はWAVのJSONと機能一覧にこのイベントを追加し、新旧のライブラリで確認する。": {
+    "ja": "次はWAVのJSONと機能一覧にこのイベントを追加し、新旧のライブラリで確認する。",
+    "en": "Next was adding the event to WAV JSON and feature discovery and checking old and new libraries.",
+    "es": "Después se añadiría el evento al JSON de WAV y a la lista de capacidades, y se probarían bibliotecas antiguas y nuevas.",
+    "zh": "下一步将该事件加入 WAV JSON 和能力列表，用新旧库验证。"
+  },
+  "WAVのJSONプログラムで発音中の周波数を指定する": {
+    "ja": "WAVのJSONプログラムで発音中の周波数を指定する",
+    "en": "Specify sounding-note frequency in a WAV JSON program",
+    "es": "Especificar en un programa JSON WAV la frecuencia de una nota activa",
+    "zh": "在 WAV JSON 程序中指定发声音符频率"
+  },
+  "developのac3e2ae9から、3つのWAVプログラム記述に `note-frequency` を追加した。Windowsで新旧のライブラリを使った14件が通過。1・8フレームの処理単位で出力が一致し、フレーム2のPCM16は左右とも17378。旧DLLでは操作が一覧に現れず、要求した場合もWAVを作成せずに拒否した。正式リリースは保留。 [独立WAVプログラムの資料](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developのac3e2ae9から、3つのWAVプログラム記述に `note-frequency` を追加した。Windowsで新旧のライブラリを使った14件が通過。1・8フレームの処理単位で出力が一致し、フレーム2のPCM16は左右とも17378。旧DLLでは操作が一覧に現れず、要求した場合もWAVを作成せずに拒否した。正式リリースは保留。 [独立WAVプログラムの資料](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop ac3e2ae9, `note-frequency` appears in all three WAV program descriptions. Fourteen Windows tests with old and new libraries passed. Output matched with one- and eight-frame blocks, and PCM16 at frame 2 was 17378 in both channels. The older DLL omitted the operation from discovery and refused it without creating a WAV. Formal release stayed on hold. [Standalone WAV program guide](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop ac3e2ae9, `note-frequency` aparece en las tres descripciones de programas WAV. Pasaron 14 pruebas en Windows con bibliotecas antiguas y nuevas. La salida coincidió con bloques de uno y ocho cuadros y el PCM16 del cuadro 2 fue 17378 en ambos canales. La DLL antigua no anunció la operación y la rechazó sin crear WAV. El lanzamiento formal seguía en pausa. [Guía del programa WAV independiente](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop ac3e2ae9 起，三个 WAV 程序描述均加入 `note-frequency`。Windows 用新旧库完成的 14 项测试通过。一帧和八帧分块输出一致，第 2 帧左右 PCM16 均为 17378。旧 DLL 不公布此操作，收到请求也拒绝且不生成 WAV。正式发布暂缓。 [独立 WAV 程序指南](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はローカルMCPで同じ機能確認を行い、ツールの出力と旧DLLの拒否を検証する。": {
+    "ja": "次はローカルMCPで同じ機能確認を行い、ツールの出力と旧DLLの拒否を検証する。",
+    "en": "Next was reusing the capability check in local MCP and verifying tool output and old-DLL rejection.",
+    "es": "Después se reutilizaría la comprobación en MCP local para verificar la salida y el rechazo con DLL antiguas.",
+    "zh": "下一步在本地 MCP 复用能力检查，核验工具输出与旧 DLL 拒绝。"
+  },
+  "ローカルMCPからノートの周波数を変える": {
+    "ja": "ローカルMCPからノートの周波数を変える",
+    "en": "Change note frequency over local MCP",
+    "es": "Cambiar la frecuencia de nota mediante MCP local",
+    "zh": "通过本地 MCP 改变音符频率"
+  },
+  "developのd42d3a94から、単音・ディレイセンド・複音プールのローカルMCPが `note-frequency` を公開する。Windowsで新旧DLLを使い、独立WAV検査まで通過。3つの音源でフレーム3の周波数変更によりフレーム4のPCM16が−11585になった。旧DLLはイベントを一覧に出さず、実行要求を `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの資料](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developのd42d3a94から、単音・ディレイセンド・複音プールのローカルMCPが `note-frequency` を公開する。Windowsで新旧DLLを使い、独立WAV検査まで通過。3つの音源でフレーム3の周波数変更によりフレーム4のPCM16が−11585になった。旧DLLはイベントを一覧に出さず、実行要求を `invalid_request` で拒否してWAVを作らなかった。正式リリースは保留。 [ローカルMCPの資料](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop d42d3a94, local MCP exposes `note-frequency` in the monophonic, delay-send and polyphonic pool tools. Windows tests with old and new DLLs passed through independent WAV inspection. For each of the three tools, changing frequency at frame 3 yielded PCM16 −11585 at frame 4. The old DLL omitted the event, returned `invalid_request` and created no WAV. Formal release stayed on hold. [Local MCP documentation](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop d42d3a94, MCP local expone `note-frequency` en las herramientas monofónica, envío a retardo y grupo polifónico. Las pruebas Windows con DLL antiguas y nuevas pasaron hasta la inspección WAV independiente. En las tres herramientas, cambiar la frecuencia en el cuadro 3 produjo PCM16 −11585 en el cuadro 4. La DLL antigua omitió el evento, respondió `invalid_request` y no generó WAV. El lanzamiento formal seguía en pausa. [Documentación de MCP local](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop d42d3a94 起，本地 MCP 的单音、延迟发送与复音池公布 `note-frequency`。Windows 使用新旧 DLL，测试通过至独立 WAV 检测。在三个音源工具中，第 3 帧变频使第 4 帧 PCM16 为 −11585。旧 DLL 不列出事件，以 `invalid_request` 拒绝且不生成 WAV。正式发布暂缓。 [本地 MCP 文档](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はOSTFのPitch Bendを読み、曲のTickを独立DSPのフレームに変換する試聴例を検証する。": {
+    "ja": "次はOSTFのPitch Bendを読み、曲のTickを独立DSPのフレームに変換する試聴例を検証する。",
+    "en": "Next was reading OSTF Pitch Bend and verifying an audition that maps score ticks to standalone DSP frames.",
+    "es": "Después se leería Pitch Bend de OSTF y se verificaría una escucha que convierte ticks de partitura en cuadros de DSP independiente.",
+    "zh": "下一步读取 OSTF Pitch Bend，并验证把歌曲 Tick 转为独立 DSP 帧的试听示例。"
+  },
+  "CoreのPitch Bendを独立DSPで試聴する": {
+    "ja": "CoreのPitch Bendを独立DSPで試聴する",
+    "en": "Audition Core Pitch Bend with standalone DSP",
+    "es": "Escuchar Pitch Bend de Core con DSP independiente",
+    "zh": "用独立 DSP 试听 Core Pitch Bend"
+  },
+  "developのd476bf2cから、1音とそれを対象とするPitch Bendを読み、受信側の幅を上下2半音とした独立DSP用JSONを作る例を追加した。Windowsで3試験が通過し、Core Validatorの診断は0件。周波数変化はフレーム24000・36000・52000。48 kHzの測定は約440.024・493.870・392.012・440 Hzで、257・4096フレームの処理単位でWAVは全バイト一致した。正式リリースは保留。 [CoreからWAVまでの手順](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)": {
+    "ja": "developのd476bf2cから、1音とそれを対象とするPitch Bendを読み、受信側の幅を上下2半音とした独立DSP用JSONを作る例を追加した。Windowsで3試験が通過し、Core Validatorの診断は0件。周波数変化はフレーム24000・36000・52000。48 kHzの測定は約440.024・493.870・392.012・440 Hzで、257・4096フレームの処理単位でWAVは全バイト一致した。正式リリースは保留。 [CoreからWAVまでの手順](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "en": "From develop d476bf2c, an example reads one note and its Pitch Bend and builds standalone DSP JSON with a receiver range of ±2 semitones. Three Windows tests passed with no diagnostics from Core Validator. Frequency changes occurred at frames 24000, 36000 and 52000. At 48 kHz measured frequencies were about 440.024, 493.870, 392.012 and 440 Hz. WAV bytes matched with 257- and 4096-frame blocks. Formal release stayed on hold. [From Core to WAV](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "es": "Desde develop d476bf2c, un ejemplo lee una nota y su Pitch Bend y crea JSON para DSP independiente con un rango receptor de ±2 semitonos. Pasaron tres pruebas en Windows sin diagnósticos de Core Validator. La frecuencia cambió en los cuadros 24000, 36000 y 52000. A 48 kHz se midieron unos 440,024, 493,870, 392,012 y 440 Hz. Los WAV coincidieron byte a byte con bloques de 257 y 4096 cuadros. El lanzamiento formal seguía en pausa. [De Core a WAV](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "zh": "从 develop d476bf2c 起，新增示例读取一个音符及其 Pitch Bend，按接收端上下两半音范围生成独立 DSP JSON。Windows 三项测试通过，Core Validator 无诊断。频率在第 24000、36000、52000 帧变化。48 kHz 下实测约 440.024、493.870、392.012、440 Hz，257 和 4096 帧分块的 WAV 字节一致。正式发布暂缓。 [从 Core 到 WAV 的步骤](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)"
+  },
+  "次は同じCoreをJavaScript SDKで読み、Pythonと同じイベントプログラム・WAVになることを照合する。": {
+    "ja": "次は同じCoreをJavaScript SDKで読み、Pythonと同じイベントプログラム・WAVになることを照合する。",
+    "en": "Next was reading the same Core in the JavaScript SDK and checking that the event program and WAV matched Python.",
+    "es": "Después se leería el mismo Core en el SDK JavaScript para cotejar su programa de eventos y WAV con Python.",
+    "zh": "下一步用 JavaScript SDK 读取同一 Core，核对事件程序和 WAV 与 Python 一致。"
+  },
+  "両SDKで同じPitch Bend試聴用データを作る": {
+    "ja": "両SDKで同じPitch Bend試聴用データを作る",
+    "en": "Build identical Pitch Bend audition data in both SDKs",
+    "es": "Construir datos de escucha de Pitch Bend idénticos en ambos SDK",
+    "zh": "在两套 SDK 中生成同样的 Pitch Bend 试听数据"
+  },
+  "developの60124564から、同じCoreをJavaScriptで読み、独立DSP用JSONを作る例を追加した。Windowsで5件が通過。120から90 BPMに変わる例と160 BPMで18112.5フレームを18112に丸める例は、Pythonとイベント値が一致した。JavaScriptの1024フレーム処理とPythonの257・4096フレーム処理でWAVは全バイト一致。JavaScriptの例は整数BPMに対応する。正式リリースは保留。 [両言語の試聴例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)": {
+    "ja": "developの60124564から、同じCoreをJavaScriptで読み、独立DSP用JSONを作る例を追加した。Windowsで5件が通過。120から90 BPMに変わる例と160 BPMで18112.5フレームを18112に丸める例は、Pythonとイベント値が一致した。JavaScriptの1024フレーム処理とPythonの257・4096フレーム処理でWAVは全バイト一致。JavaScriptの例は整数BPMに対応する。正式リリースは保留。 [両言語の試聴例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "en": "From develop 60124564, a JavaScript example reads the same Core and produces standalone DSP JSON. Five Windows tests passed. Event values matched Python for the example changing from 120 to 90 BPM and for rounding 18112.5 frames to 18112 at 160 BPM. JavaScript 1024-frame blocks and Python 257 and 4096 matched WAV bytes. The JavaScript example supports integer BPM. Formal release stayed on hold. [Audition examples in both languages](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "es": "Desde develop 60124564, un ejemplo JavaScript lee el mismo Core y prepara JSON para DSP independiente. En Windows pasaron cinco pruebas. Los eventos coincidieron con Python tanto al cambiar de 120 a 90 BPM como al redondear 18112,5 cuadros a 18112 a 160 BPM. Los bloques JavaScript de 1024 y los de Python de 257 y 4096 dieron el mismo WAV byte a byte. El ejemplo JavaScript admite BPM enteros. El lanzamiento formal seguía en pausa. [Ejemplos de escucha en los dos lenguajes](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)",
+    "zh": "从 develop 60124564 起，JavaScript 示例读取同一 Core 并生成独立 DSP JSON。Windows 五项通过。120 变 90 BPM、160 BPM 下 18112.5 帧舍入为 18112 的示例，事件值均与 Python 一致。JavaScript 以 1024 帧、Python 以 257 与 4096 帧处理时 WAV 字节一样。JavaScript 示例支持整数 BPM。正式发布暂缓。 [两种语言的试听示例](read/ja/sdk/portable-dsp/README.md#score-pitch-bend-audition)"
+  },
+  "次は現在の音声位相計算が使う元BPMトークンの積分を再利用し、小数BPMでも両SDKが正確にサンプル位置を求められる入口を作る。": {
+    "ja": "次は現在の音声位相計算が使う元BPMトークンの積分を再利用し、小数BPMでも両SDKが正確にサンプル位置を求められる入口を作る。",
+    "en": "Next was reusing the audio phase calculation that integrates original BPM tokens so both SDKs can find exact sample positions for fractional BPM.",
+    "es": "Después se reutilizaría la integración de tokens BPM originales del cálculo de fase para que ambos SDK calculen posiciones exactas con BPM fraccionarios.",
+    "zh": "下一步复用音频相位计算中对原 BPM 标记的积分，让两套 SDK 在小数 BPM 下也能精确计算采样位置。"
+  },
+  "Coreの小数BPMからサンプル位置を正確に求める": {
+    "ja": "Coreの小数BPMからサンプル位置を正確に求める",
+    "en": "Map Core fractional BPM to exact sample positions",
+    "es": "Convertir el BPM fraccionario de Core en posiciones de muestra exactas",
+    "zh": "根据 Core 的小数 BPM 精确求采样位置"
+  },
+  "developの8ceb273dから、CoreのSource Tickを分数のフレーム位置と整数のサンプル位置に変換する両SDKのAPIを追加した。既存のAudio Model用の積分を共用し、JSONに保存されたBPMを計算に使う。WindowsでJavaScript 121件、Python 108件、試聴例5件が通過。120.5 BPMの試聴例は両言語でフレーム11950・23900・35851・51851・67851になり、WAVは両言語と異なる処理単位で一致した。Core Validatorの診断は0件。正式リリースは保留。 [サンプル位置API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)": {
+    "ja": "developの8ceb273dから、CoreのSource Tickを分数のフレーム位置と整数のサンプル位置に変換する両SDKのAPIを追加した。既存のAudio Model用の積分を共用し、JSONに保存されたBPMを計算に使う。WindowsでJavaScript 121件、Python 108件、試聴例5件が通過。120.5 BPMの試聴例は両言語でフレーム11950・23900・35851・51851・67851になり、WAVは両言語と異なる処理単位で一致した。Core Validatorの診断は0件。正式リリースは保留。 [サンプル位置API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)",
+    "en": "From develop 8ceb273d, both SDKs convert Core Source Ticks into fractional frame positions and integer sample locations. They reuse Audio Model integration and calculate from BPM saved in JSON. Windows passed 121 JavaScript, 108 Python and five audition tests. The 120.5 BPM example gave frames 11950, 23900, 35851, 51851 and 67851 in both languages; WAV matched across languages and block sizes. Core Validator returned zero diagnostics. Formal release stayed on hold. [Sample position API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)",
+    "es": "Desde develop 8ceb273d, ambos SDK convierten Source Tick de Core en posiciones fraccionarias de cuadro y posiciones enteras de muestra. Reutilizan la integración de Audio Model y calculan con el BPM guardado en JSON. En Windows pasaron 121 pruebas JavaScript, 108 de Python y cinco de escucha. El ejemplo a 120,5 BPM dio los cuadros 11950, 23900, 35851, 51851 y 67851 en ambos lenguajes. El WAV coincidió entre lenguajes y bloques y Core Validator no dio diagnósticos. El lanzamiento formal seguía en pausa. [API de posiciones de muestra](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)",
+    "zh": "从 develop 8ceb273d 起，两套 SDK 均可把 Core Source Tick 转为分数帧位置及整数采样位置。复用 Audio Model 积分，以 JSON 保存的 BPM 计算。Windows 通过 121 项 JavaScript、108 项 Python 和五项试听测试。120.5 BPM 示例在两种语言中都得到帧 11950、23900、35851、51851、67851。语言与块大小不同的 WAV 一致，Core Validator 无诊断。正式发布暂缓。 [采样位置 API](read/ja/sdk/API_REFERENCE.md#map-core-source-ticks-to-sample-frames)"
+  },
+  "次は独立Portable DSPの周波数変更を任意のCLAPアダプターへつなぎ、MIDI Pitch Bendの受信と音声を参照ホストで照合する。": {
+    "ja": "次は独立Portable DSPの周波数変更を任意のCLAPアダプターへつなぎ、MIDI Pitch Bendの受信と音声を参照ホストで照合する。",
+    "en": "Next was wiring standalone Portable DSP frequency changes to an optional CLAP adapter and checking received MIDI Pitch Bend and rendered audio in the reference host.",
+    "es": "Después se conectarían los cambios de frecuencia de Portable DSP independiente al adaptador CLAP opcional para cotejar la recepción de MIDI Pitch Bend y el audio en el host de referencia.",
+    "zh": "下一步把独立 Portable DSP 变频连到可选 CLAP 适配器，在参考宿主核对 MIDI Pitch Bend 接收和音频输出。"
+  },
+  "独立CLAP音源でMIDI Pitch Bendを再生する": {
+    "ja": "独立CLAP音源でMIDI Pitch Bendを再生する",
+    "en": "Play MIDI Pitch Bend on the standalone CLAP instrument",
+    "es": "Reproducir MIDI Pitch Bend en el instrumento CLAP independiente",
+    "zh": "在独立 CLAP 音源播放 MIDI Pitch Bend"
+  },
+  "developの50e4d314から、単音と複音のCLAP音源にチャンネル別のPitch Bendを追加した。Windowsの参照ホスト4件、clap-validator 0.4.1の4件が通過。第1チャンネルの周波数を約493.88・440・392.00 Hzへ変え、第2チャンネルの440 Hzを保持した出力が独立DSPと一致した。最初の適合検査では複音のイベント展開で上限に達した。展開用の領域を事前に確保した後、全検査と複音の再検査3回が通過した。実DAWと密なベンドの処理時間は未検証。正式リリースは保留。 [独立CLAPの資料](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)": {
+    "ja": "developの50e4d314から、単音と複音のCLAP音源にチャンネル別のPitch Bendを追加した。Windowsの参照ホスト4件、clap-validator 0.4.1の4件が通過。第1チャンネルの周波数を約493.88・440・392.00 Hzへ変え、第2チャンネルの440 Hzを保持した出力が独立DSPと一致した。最初の適合検査では複音のイベント展開で上限に達した。展開用の領域を事前に確保した後、全検査と複音の再検査3回が通過した。実DAWと密なベンドの処理時間は未検証。正式リリースは保留。 [独立CLAPの資料](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)",
+    "en": "From develop 50e4d314, the monophonic and polyphonic CLAP instruments support channel-specific Pitch Bend. Four Windows reference-host tests and four clap-validator 0.4.1 checks passed. Channel one changed to about 493.88, 440 and 392.00 Hz while channel two stayed at 440 Hz, matching standalone DSP audio. The first conformance run hit a polyphonic event expansion limit. Preallocating expansion space let the full checks and three repeated polyphonic checks pass. Real DAWs and dense-bend timing remained unverified. Formal release stayed on hold. [Standalone CLAP documentation](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)",
+    "es": "Desde develop 50e4d314, los instrumentos CLAP mono y polifónico admiten Pitch Bend por canal. Pasaron cuatro pruebas del host Windows y cuatro de clap-validator 0.4.1. El canal uno cambió a unos 493,88, 440 y 392,00 Hz y el segundo siguió a 440 Hz, con audio idéntico al DSP independiente. La primera prueba de conformidad alcanzó un límite de expansión. Al reservar de antemano el espacio pasaron todas las pruebas y tres repeticiones polifónicas. DAW reales y tiempos con curvas densas seguían sin verificar. El lanzamiento formal seguía en pausa. [Documentación de CLAP independiente](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)",
+    "zh": "从 develop 50e4d314 起，单音与复音 CLAP 音源支持各声道独立 Pitch Bend。Windows 通过四项参考宿主测试与四项 clap-validator 0.4.1 测试。第一声道变至约 493.88、440、392.00 Hz，第二声道保持 440 Hz，音频与独立 DSP 一致。首次合规检查触及复音事件展开容量上限。预分配展开空间后，所有检查与三次复音复测均通过。真实 DAW 和密集弯音时的处理耗时未验证。正式发布暂缓。 [独立 CLAP 文档](read/ja/sdk/portable-dsp/README.md#clap-sine-pitch-bend)"
+  },
+  "次は密なベンドを処理する検証用のCLAPホストで、出力が一致することと処理時間を測定する。": {
+    "ja": "次は密なベンドを処理する検証用のCLAPホストで、出力が一致することと処理時間を測定する。",
+    "en": "Next was measuring response time and matching output with dense bends in a CLAP test host.",
+    "es": "Después se medirían los tiempos y se cotejaría la salida con curvas densas en el host de pruebas CLAP.",
+    "zh": "下一步用 CLAP 测试宿主测量密集弯音的耗时并检查输出一致性。"
+  },
+  "8音に対する128件のPitch Bendを測定する": {
+    "ja": "8音に対する128件のPitch Bendを測定する",
+    "en": "Measure 128 Pitch Bend events across eight notes",
+    "es": "Medir 128 eventos Pitch Bend en ocho notas",
+    "zh": "测量八个音符的 128 个 Pitch Bend 事件"
+  },
+  "developの49d14ee4から、CLAP参照ホストに密なベンドの測定を追加した。Windows x64のReleaseビルドで8件のCLAP試験が通過。48 kHzの256フレームに8音で計128件のベンドを送り、独立DSPとCLAPのステレオFloat32は一致した。2万回の測定で中央値とP99は独立DSPが26.2・130.7 µs、CLAPが43.9・308.1 µs。約5333 µsの周期を超えたのはそれぞれ9回と11回。正式リリースは保留。 [測定手順と値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)": {
+    "ja": "developの49d14ee4から、CLAP参照ホストに密なベンドの測定を追加した。Windows x64のReleaseビルドで8件のCLAP試験が通過。48 kHzの256フレームに8音で計128件のベンドを送り、独立DSPとCLAPのステレオFloat32は一致した。2万回の測定で中央値とP99は独立DSPが26.2・130.7 µs、CLAPが43.9・308.1 µs。約5333 µsの周期を超えたのはそれぞれ9回と11回。正式リリースは保留。 [測定手順と値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)",
+    "en": "From develop 49d14ee4, the CLAP reference host measures dense bends. Eight CLAP tests passed on Windows x64 Release. Sending a total of 128 bends to eight notes in 256 frames at 48 kHz produced identical stereo Float32 from standalone DSP and CLAP. Across 20,000 runs, median and P99 were 26.2 and 130.7 µs for standalone DSP and 43.9 and 308.1 µs for CLAP. Nine and 11 runs respectively exceeded the roughly 5333 µs period. Formal release stayed on hold. [Measurement steps and values](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)",
+    "es": "Desde develop 49d14ee4, el host de referencia CLAP mide curvas densas. Pasaron ocho pruebas CLAP en la compilación Release de Windows x64. Con 128 eventos sobre ocho notas en 256 cuadros a 48 kHz, el Float32 estéreo de CLAP y el DSP independiente coincidió. En 20 000 mediciones, mediana y P99 fueron 26,2 y 130,7 µs para DSP independiente y 43,9 y 308,1 µs para CLAP. Nueve y 11 ejecuciones, respectivamente, superaron el período de unos 5333 µs. El lanzamiento formal seguía en pausa. [Pasos y valores de medición](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)",
+    "zh": "从 develop 49d14ee4 起，CLAP 参考宿主支持密集弯音测量。Windows x64 Release 构建通过八项 CLAP 测试。48 kHz 的 256 帧内向八音发送共 128 个弯音，独立 DSP 与 CLAP 的立体声 Float32 相同。两万次测量中，独立 DSP 的中位数和 P99 为 26.2、130.7 µs，CLAP 为 43.9、308.1 µs。超过约 5333 µs 周期的分别为九次与十一次。正式发布暂缓。 [测量步骤和值](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap-bends)"
+  },
+  "次はオフラインHarmonyに固定6/8を追加し、拍子を保持したまま4小節の位置と長さを照合する。": {
+    "ja": "次はオフラインHarmonyに固定6/8を追加し、拍子を保持したまま4小節の位置と長さを照合する。",
+    "en": "Next was adding fixed 6/8 to offline Harmony and checking positions and lengths across four bars while preserving meter.",
+    "es": "Después se añadiría 6/8 fijo a Harmony sin conexión y se verificarían posiciones y longitudes en cuatro compases, conservando la indicación de compás.",
+    "zh": "下一步给离线 Harmony 增加固定 6/8，保留拍号并检查四个小节的位置和长度。"
+  },
+  "固定6/8に1小節ずつコードを生成する": {
+    "ja": "固定6/8に1小節ずつコードを生成する",
+    "en": "Generate one chord per bar in fixed 6/8",
+    "es": "Generar un acorde por compás en 6/8 fijo",
+    "zh": "按固定 6/8 每小节生成一个和弦"
+  },
+  "developのddfcee59から、両SDKで固定6/8の4小節にコードを生成できるようにした。WindowsでJavaScriptとPythonの生成試験が26件ずつ通過。481 PPQではProviderに1小節1443 Tickが渡り、保存後も6/8を保持した。960 PPQの例ではC・F・G・Cの開始は0・2880・5760・8640。両SDKの807バイトは一致し、Validatorの診断は0件。正式リリースは保留。 [6/8のHarmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)": {
+    "ja": "developのddfcee59から、両SDKで固定6/8の4小節にコードを生成できるようにした。WindowsでJavaScriptとPythonの生成試験が26件ずつ通過。481 PPQではProviderに1小節1443 Tickが渡り、保存後も6/8を保持した。960 PPQの例ではC・F・G・Cの開始は0・2880・5760・8640。両SDKの807バイトは一致し、Validatorの診断は0件。正式リリースは保留。 [6/8のHarmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "en": "From develop ddfcee59, both SDKs generate chords for four fixed 6/8 bars. On Windows, 26 generation tests passed per language. At 481 PPQ the Provider received 1443 Ticks per bar and 6/8 survived serialization. At 960 PPQ, C, F, G, C start at 0, 2880, 5760 and 8640. The 807-byte outputs matched, with no Validator diagnostics. Formal release stayed on hold. [6/8 Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "es": "Desde develop ddfcee59, ambos SDK generan acordes para cuatro compases en 6/8 fijo. En Windows pasaron 26 pruebas de generación por lenguaje. Con 481 PPQ, el Provider recibió 1443 Tick por compás y se conservó el 6/8 al guardar. Con 960 PPQ, C, F, G, C empiezan en 0, 2880, 5760 y 8640. Las salidas de 807 bytes coincidieron sin diagnósticos de Validator. El lanzamiento formal seguía en pausa. [API de Harmony en 6/8](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "zh": "从 develop ddfcee59 起，两套 SDK 均可为固定 6/8 的四小节生成和弦。Windows 两种语言各通过 26 项生成测试。481 PPQ 时 Provider 收到每小节 1443 Tick，保存后保持 6/8。960 PPQ 示例中 C、F、G、C 分别从 0、2880、5760、8640 开始。两套 SDK 的 807 字节一致，Validator 无诊断。正式发布暂缓。 [6/8 Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)"
+  },
+  "次は、同じ四分音符テンポでも異なる6/8と3/4の拍のまとまりを、独立DSPで聞き比べる例を検証する。": {
+    "ja": "次は、同じ四分音符テンポでも異なる6/8と3/4の拍のまとまりを、独立DSPで聞き比べる例を検証する。",
+    "en": "Next was comparing how 6/8 and 3/4 group beats at the same quarter-note tempo using standalone DSP audition.",
+    "es": "Después se compararía de oído la agrupación de pulsos de 6/8 y 3/4 al mismo tempo de negra con DSP independiente.",
+    "zh": "下一步通过独立 DSP 对比试听同一四分音符速度下 6/8 和 3/4 的不同拍组。"
+  },
+  "3/4と6/8の拍を同じ進行で聞き比べる": {
+    "ja": "3/4と6/8の拍を同じ進行で聞き比べる",
+    "en": "Compare 3/4 and 6/8 beats over the same progression",
+    "es": "Comparar los pulsos de 3/4 y 6/8 con la misma progresión",
+    "zh": "在同一和弦进行上试听对比 3/4 与 6/8"
+  },
+  "developの1d53efb5から、同じC・F・G・Cに3/4または6/8のクリックを付ける例を追加した。Windowsで試聴試験5件が通過。120 BPM、48 kHzで小節は各72000フレーム。3/4は小節内0・24000・48000、6/8は0・36000でクリックが鳴る。各モードの6秒のステレオWAVは257・4096フレームの処理単位で全バイト一致した。正式リリースは保留。 [試聴手順と拍の比較](MUSIC_GENERATION_ENGINE.ja.md)": {
+    "ja": "developの1d53efb5から、同じC・F・G・Cに3/4または6/8のクリックを付ける例を追加した。Windowsで試聴試験5件が通過。120 BPM、48 kHzで小節は各72000フレーム。3/4は小節内0・24000・48000、6/8は0・36000でクリックが鳴る。各モードの6秒のステレオWAVは257・4096フレームの処理単位で全バイト一致した。正式リリースは保留。 [試聴手順と拍の比較](MUSIC_GENERATION_ENGINE.ja.md)",
+    "en": "From develop 1d53efb5, an example applies 3/4 or 6/8 clicks to the same C, F, G, C. Five Windows audition tests passed. At 120 BPM and 48 kHz, each bar has 72000 frames. Clicks occur at 0, 24000, 48000 in 3/4 and at 0, 36000 in 6/8. Each six-second stereo WAV matched byte for byte with 257- and 4096-frame blocks. Formal release stayed on hold. [Audition and beat comparison](MUSIC_GENERATION_ENGINE.ja.md)",
+    "es": "Desde develop 1d53efb5, un ejemplo añade clics de 3/4 o 6/8 al mismo C, F, G, C. Pasaron cinco pruebas de escucha en Windows. A 120 BPM y 48 kHz, cada compás ocupa 72000 cuadros. Los clics caen en 0, 24000, 48000 para 3/4 y en 0, 36000 para 6/8. Cada WAV estéreo de seis segundos coincidió byte a byte con bloques de 257 y 4096 cuadros. El lanzamiento formal seguía en pausa. [Escucha y comparación de pulsos](MUSIC_GENERATION_ENGINE.ja.md)",
+    "zh": "从 develop 1d53efb5 起，示例为同一 C、F、G、C 添加 3/4 或 6/8 节拍提示。Windows 五项试听测试通过。120 BPM、48 kHz 时每小节均为 72000 帧。3/4 在小节内 0、24000、48000 发声，6/8 在 0、36000 发声。每种六秒立体声 WAV 在 257 和 4096 帧分块下逐字节一致。正式发布暂缓。 [试听步骤与节拍对比](MUSIC_GENERATION_ENGINE.ja.md)"
+  },
+  "次はRhythm Generatorで6/8の八分音符位置0・3にキックとスネアを置き、両SDKのProvider文脈とノート保存を照合する。": {
+    "ja": "次はRhythm Generatorで6/8の八分音符位置0・3にキックとスネアを置き、両SDKのProvider文脈とノート保存を照合する。",
+    "en": "Next was putting kick and snare at eighth-note positions 0 and 3 in the 6/8 Rhythm Generator and verifying Provider context and saved notes in both SDKs.",
+    "es": "Después se pondrían bombo y caja en las posiciones de corchea 0 y 3 del generador Rhythm en 6/8 y se cotejarían el contexto del Provider y las notas guardadas en ambos SDK.",
+    "zh": "下一步在 Rhythm Generator 的 6/8 八分音符位置 0、3 放置底鼓和军鼓，核对两套 SDK 的 Provider 上下文与保存的音符。"
+  },
+  "6/8の八分音符にキックとスネアを置く": {
+    "ja": "6/8の八分音符にキックとスネアを置く",
+    "en": "Place kick and snare on eighth-note positions in 6/8",
+    "es": "Colocar bombo y caja en posiciones de corchea en 6/8",
+    "zh": "将底鼓与军鼓放在 6/8 的八分音符位置"
+  },
+  "developの1c2fde2aから、両SDKのRhythmで6/8のドラム8打を生成できるようにした。WindowsでJavaScriptとPythonの生成試験が27件ずつ通過。480 PPQの例ではSource Tick 1440にキック、2160にスネア、八分音符の全6か所にハイハットを再読込した。外部Providerは6/8を受け取り、範囲外の位置6は拒否された。両SDKの1388バイトのCoreは一致し、Validatorの診断は0件。正式リリースは保留。 [RhythmのAPI](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)": {
+    "ja": "developの1c2fde2aから、両SDKのRhythmで6/8のドラム8打を生成できるようにした。WindowsでJavaScriptとPythonの生成試験が27件ずつ通過。480 PPQの例ではSource Tick 1440にキック、2160にスネア、八分音符の全6か所にハイハットを再読込した。外部Providerは6/8を受け取り、範囲外の位置6は拒否された。両SDKの1388バイトのCoreは一致し、Validatorの診断は0件。正式リリースは保留。 [RhythmのAPI](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "en": "From develop 1c2fde2a, Rhythm in both SDKs generates eight drum hits in 6/8. Windows passed 27 generation checks each for JavaScript and Python. The 480 PPQ example reopened the kick at Source Tick 1440, snare at 2160 and hi-hat at all six eighth-note positions. An external Provider received 6/8 and out-of-range position 6 was rejected. Both SDKs produced the same 1388-byte Core, with zero Validator diagnostics. Formal release stayed on hold. [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "es": "Desde develop 1c2fde2a, Rhythm en ambos SDK genera ocho golpes en 6/8. En Windows pasaron 27 pruebas de generación cada uno de JavaScript y Python. El ejemplo a 480 PPQ releyó bombo en Source Tick 1440, caja en 2160 y charles en las seis posiciones de corchea. El Provider externo recibió 6/8 y se rechazó la posición 6 fuera de rango. Los SDK dieron el mismo Core de 1388 bytes sin diagnósticos. El lanzamiento formal seguía en pausa. [API de Rhythm](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "zh": "从 develop 1c2fde2a 起，两套 SDK 的 Rhythm 均可生成 6/8 的八个鼓点。Windows 上 JavaScript 与 Python 各通过 27 项生成测试。480 PPQ 示例读回 Source Tick 1440 的底鼓、2160 的军鼓及六个八分音符位置上的踩镲。外部 Provider 收到 6/8，越界的位置 6 被拒绝。两个 SDK 的 1388 字节 Core 一致，Validator 无诊断。正式发布暂缓。 [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)"
+  },
+  "次は6/8のMelodyで付点四分音符を2つ作り、各拍のTickとProvider文脈を照合する。": {
+    "ja": "次は6/8のMelodyで付点四分音符を2つ作り、各拍のTickとProvider文脈を照合する。",
+    "en": "Next was generating two dotted quarter notes in 6/8 Melody and checking each beat's Tick and Provider context.",
+    "es": "Después se generarían dos negras con puntillo en Melody en 6/8 y se cotejarían el Tick de cada pulso y el contexto del Provider.",
+    "zh": "下一步让 6/8 Melody 生成两个附点四分音符，核对每拍 Tick 和 Provider 上下文。"
+  },
   "固定3/4のドラムを生成し、3パートを一度に保存する": {
     "ja": "固定3/4のドラムを生成し、3パートを一度に保存する",
     "en": "Generate drums in fixed 3/4 and save all three parts together",
