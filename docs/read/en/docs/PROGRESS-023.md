@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2228
+[All entries](PROGRESS.md) · 2201–2229
+
+<a id="sdk対応範囲計画のオフライン生成とprovider連携を4言語化"></a>
+## Review offline generation and Provider integration in four languages
+
+Added minor harmony, meter-specific melody, bass, rhythm and phrases, local Provider exchange, and generated harmony audition coverage to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のwavフィルターとオフライン生成を4言語化"></a>
 ## Review WAV filters and offline generation in four languages

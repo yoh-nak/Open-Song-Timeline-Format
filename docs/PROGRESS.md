@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画のオフライン生成とProvider連携を4言語化
+
+短調ハーモニー、拍子別のメロディー・ベース・リズム・フレーズ、ローカルProviderとの通信、生成結果の試聴に関する記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のWAVフィルターとオフライン生成を4言語化
 
 WAVフィルターの対応形式と実測値、ベルEQのOSTFP比較、オフラインのハーモニーとリズムの拍子・終止形・シードの記録を4言語の翻訳カタログに登録した。正式リリースは保留。

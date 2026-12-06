@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2228
+[Todos los registros](PROGRESS.md) · 2201–2229
+
+<a id="sdk対応範囲計画のオフライン生成とprovider連携を4言語化"></a>
+## Revisar generación sin conexión y Providers en cuatro idiomas
+
+El catálogo en cuatro idiomas incorpora armonía menor, melodía, bajo, ritmo y frases por compás, intercambio con Providers locales y preescucha del resultado generado. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のwavフィルターとオフライン生成を4言語化"></a>
 ## Revisar filtros WAV y generación sin conexión en cuatro idiomas
