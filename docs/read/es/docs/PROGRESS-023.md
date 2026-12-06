@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2202
+[Todos los registros](PROGRESS.md) · 2201–2203
+
+<a id="進捗アーカイブ021の直接保存と中断復旧を4言語化"></a>
+## Revisar el guardado directo y la recuperación del archivo 021
+
+Los registros 2043–2052 sobre guardado directo OSTFP, recuperación ante interrupción inicial o de deshacer, reintentos Project Sync y cotejo de recibos se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021のparameter-catalogとproject-syncを4言語化"></a>
 ## Revisar el catálogo de parámetros y Project Sync del archivo 021

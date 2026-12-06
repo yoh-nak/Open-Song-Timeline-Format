@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2202
+[All entries](PROGRESS.md) · 2201–2203
+
+<a id="進捗アーカイブ021の直接保存と中断復旧を4言語化"></a>
+## Review archive 021 direct save and interruption recovery
+
+Records 2043–2052 on direct OSTFP save, initial-save and Undo interruption recovery, Project Sync retries and receipt verification entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ021のparameter-catalogとproject-syncを4言語化"></a>
 ## Review archive 021 Parameter Catalog and Project Sync
