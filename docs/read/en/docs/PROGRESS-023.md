@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2259
+[All entries](PROGRESS.md) · 2201–2260
+
+<a id="sdk-0120の正式公開"></a>
+## OSTF SDK 0.12.0 published
+
+Distribution tests passed on Windows, Ubuntu and macOS. All five GitHub Releases assets were downloaded and matched the byte counts and SHA-256 digests verified before publication. [SDK 0.12.0 publication record](../../../releases/receipts/SDK-0.12.0.json)
 
 <a id="sdk-0120の公開準備"></a>
 ## Preparing SDK 0.12.0 for release

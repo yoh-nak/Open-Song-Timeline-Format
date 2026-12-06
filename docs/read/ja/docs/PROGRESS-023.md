@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2201–2259
+[記録一覧](PROGRESS.md) · 2201–2260
+
+## SDK 0.12.0の正式公開
+
+Windows、Ubuntu、macOSで配布試験が成功した。GitHub Releasesの5点を取得し、バイト数とSHA-256が公開前の配布物と一致することを確認した。 [SDK 0.12.0の公開記録](../../../releases/receipts/SDK-0.12.0.json)
 
 ## SDK 0.12.0の公開準備
 

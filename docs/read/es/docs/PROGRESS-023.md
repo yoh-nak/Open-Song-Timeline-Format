@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2259
+[Todos los registros](PROGRESS.md) · 2201–2260
+
+<a id="sdk-0120の正式公開"></a>
+## Publicación del SDK 0.12.0
+
+Las pruebas de distribución pasaron en Windows, Ubuntu y macOS. Se descargaron los cinco archivos de GitHub Releases y se comprobó que sus tamaños y sus hashes SHA-256 coincidían con los verificados antes de la publicación. [Registro de publicación del SDK 0.12.0](../../../releases/receipts/SDK-0.12.0.json)
 
 <a id="sdk-0120の公開準備"></a>
 ## Preparación de la publicación del SDK 0.12.0

@@ -1,4 +1,22 @@
 {
+  "SDK 0.12.0の正式公開": {
+    "en": "OSTF SDK 0.12.0 published",
+    "es": "Publicación del SDK 0.12.0",
+    "zh": "正式发布 SDK 0.12.0",
+    "ja": "SDK 0.12.0の正式公開"
+  },
+  "Windows、Ubuntu、macOSで配布試験が成功した。GitHub Releasesの5点を取得し、バイト数とSHA-256が公開前の配布物と一致することを確認した。": {
+    "en": "Distribution tests passed on Windows, Ubuntu and macOS. All five GitHub Releases assets were downloaded and matched the byte counts and SHA-256 digests verified before publication.",
+    "es": "Las pruebas de distribución pasaron en Windows, Ubuntu y macOS. Se descargaron los cinco archivos de GitHub Releases y se comprobó que sus tamaños y sus hashes SHA-256 coincidían con los verificados antes de la publicación.",
+    "zh": "Windows、Ubuntu 和 macOS 的分发测试均已通过。下载了 GitHub Releases 的五个文件，并确认文件大小和 SHA-256 与发布前的验证结果一致。",
+    "ja": "Windows、Ubuntu、macOSで配布試験が成功した。GitHub Releasesの5点を取得し、バイト数とSHA-256が公開前の配布物と一致することを確認した。"
+  },
+  "SDK 0.12.0の公開記録": {
+    "en": "SDK 0.12.0 publication record",
+    "es": "Registro de publicación del SDK 0.12.0",
+    "zh": "SDK 0.12.0 发布记录",
+    "ja": "SDK 0.12.0の公開記録"
+  },
   "SDK 0.12.0の公開準備": {
     "en": "Preparing SDK 0.12.0 for release",
     "es": "Preparación de la publicación del SDK 0.12.0",

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2259
+[全部记录](PROGRESS.md) · 2201–2260
+
+<a id="sdk-0120の正式公開"></a>
+## 正式发布 SDK 0.12.0
+
+Windows、Ubuntu 和 macOS 的分发测试均已通过。下载了 GitHub Releases 的五个文件，并确认文件大小和 SHA-256 与发布前的验证结果一致。 [SDK 0.12.0 发布记录](../../../releases/receipts/SDK-0.12.0.json)
 
 <a id="sdk-0120の公開準備"></a>
 ## 准备发布 SDK 0.12.0
