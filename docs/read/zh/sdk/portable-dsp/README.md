@@ -201,6 +201,14 @@ int main(void) {
 
 使用 `design_notch(48000, 60, 5)` 可计算中心频率为 60 Hz、Q 为 5 的系数。Q 越高，抑制频带越窄。请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_notch`，独立 Python 示例提供 `design_notch`。不稳定的设计会返回错误。
 
+#### 对 WAV 应用陷波滤波器
+
+下例用于抑制 60 Hz 嗡声。命令使用输入 WAV 的采样率。如果已安装的 C 库导出陷波设计器，本地 MCP 工具 `portable_dsp_wav_notch` 可接收 `centerHz` 和 `qualityFactor`。
+
+```console
+python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
+```
+
 ### 对指定频带应用钟形均衡
 
 使用 `design_peaking_eq(48000, 1200, 1, 6)` 计算以 1,200 Hz 为中心、提升 6 dB 的归一化系数。正数 Q 用于控制带宽。处理前请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_peaking_eq`，Python 示例提供 `design_peaking_eq`。无效参数会返回错误，0 dB 产生精确旁路系数。

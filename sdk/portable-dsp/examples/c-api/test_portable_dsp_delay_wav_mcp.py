@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
-                without_high_pass, without_note_gain, without_note_frequency, without_peaking_eq):
+                without_high_pass, without_note_gain, without_note_frequency, without_peaking_eq, without_notch):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -58,6 +58,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         peaking_eq = "portable_dsp_wav_peaking_eq"
         if not without_peaking_eq:
             expected_tools.add(peaking_eq)
+        notch = "portable_dsp_wav_notch"
+        if not without_notch:
+            expected_tools.add(notch)
         if not without_fir:
             expected_tools.add("portable_dsp_wav_fir")
         if not without_compressor:
@@ -113,6 +116,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_peaking_eq(call, tools[peaking_eq], library, directory))
+        if without_notch:
+            reply = await call("tools/call", {"name": notch, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_notch(call, tools[notch], library, directory))
         for name, effect, missing, samples in saturation_tools:
             if missing:
                 reply = await call("tools/call", {"name": name, "arguments": {}})
@@ -361,17 +369,22 @@ async def check_lookahead_limiter(call, tool, library, directory):
     return {source.name, output.name, cli_output.name}
 
 
+def write_stereo_tones(path, frames, frequencies):
+    signal = [round(4096 * math.sin(math.tau * frame * frequency / 48000))
+              for frame in range(frames) for frequency in frequencies]
+    with wave.open(str(path), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack(f"<{len(signal)}h", *signal))
+    return signal
+
+
 async def check_peaking_eq(call, tool, library, directory):
     source = directory / "eq-tones.wav"
     output = directory / "eq-boost.wav"
     direct = directory / "eq-direct.wav"
     bypass = directory / "eq-bypass.wav"
     frames = 4800
-    signal = [round(4096 * math.sin(math.tau * frame * frequency / 48000))
-              for frame in range(frames) for frequency in (1200, 6000)]
-    with wave.open(str(source), "wb") as audio:
-        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-        audio.writeframes(struct.pack(f"<{len(signal)}h", *signal))
+    signal = write_stereo_tones(source, frames, (1200, 6000))
     original = source.read_bytes()
     arguments = {"source": source.name, "destination": output.name, "centerHz": 1200,
                  "qualityFactor": 1, "gainDb": 6, "blockFrames": 257}
@@ -409,6 +422,52 @@ async def check_peaking_eq(call, tool, library, directory):
     assert output.read_bytes() == written and source.read_bytes() == original
     print(f"Peaking EQ: {gains[0]:.3f} dB at 1200 Hz and {gains[1]:.3f} dB at 6000 Hz; CLI and MCP matched.")
     return {source.name, output.name, direct.name, bypass.name}
+
+
+async def check_notch(call, tool, library, directory):
+    source = directory / "notch-tones.wav"
+    output = directory / "notch.wav"
+    direct = directory / "notch-direct.wav"
+    frames = 48000
+    signal = write_stereo_tones(source, frames, (60, 120))
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": output.name, "centerHz": 60, "qualityFactor": 5, "blockFrames": 257}
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": frames, "outputFrames": frames,
+                                    "tailFrames": 0, "centerHz": 60, "qualityFactor": 5}
+    receipt = await render_cli("portable_dsp_notch_wav.py", library, source, direct,
+                               "--center-hz", "60", "--quality-factor", "5", "--block-frames", "1024")
+    assert receipt == result["audioResult"]
+    written = output.read_bytes()
+    assert written == direct.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, frames)
+        audio.setpos(frames - 4800)
+        tail = struct.unpack("<9600h", audio.readframes(4800))
+    source_tail = signal[-len(tail):]
+    # The quantized input also contains harmonics. Compare the whole-channel
+    # residual instead of assuming every sample rounds to PCM16 zero.
+    power_ratios = [sum(x * x for x in tail[channel::2]) / sum(x * x for x in source_tail[channel::2])
+                    for channel in range(2)]
+    assert power_ratios[0] < 10 ** (-75 / 10), power_ratios
+    gain_db = 10 * math.log10(power_ratios[1])
+    assert abs(gain_db) < .1, gain_db
+    invalid = directory / "invalid-notch.wav"
+    for overrides, code in (({"centerHz": 24000}, "invalid_input"), ({"qualityFactor": 0}, "invalid_request"),
+                            ({"source": "../source.wav"}, "invalid_audio_name")):
+        reply = await call("tools/call", {"name": tool["name"],
+                                         "arguments": arguments | {"destination": invalid.name} | overrides})
+        assert reply.get("isError") and reply["structuredContent"]["code"] == code and not invalid.exists(), reply
+    repeated = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert repeated.get("isError") and repeated["structuredContent"]["code"] == "output_open"
+    assert output.read_bytes() == written and source.read_bytes() == original
+    print(f"Notch: settled 60 Hz channel RMS fell by more than 75 dB, and 120 Hz changed by {gain_db:.3f} dB; CLI and MCP matched.")
+    return {source.name, output.name, direct.name}
 
 
 async def check_saturation(call, tool, library, directory, source, effect, samples):
@@ -773,6 +832,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-tanh", action="store_true")
     parser.add_argument("--without-high-pass", action="store_true")
     parser.add_argument("--without-peaking-eq", action="store_true")
+    parser.add_argument("--without-notch", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -782,6 +842,8 @@ if __name__ == "__main__":
         without_limiter = options.without_limiter or options.without_compressor or options.delay_only
         without_lookahead = options.without_lookahead or without_limiter
         without_sine = options.without_sine or without_lookahead
+        without_high_pass = options.without_high_pass or options.delay_only
+        without_peaking_eq = options.without_peaking_eq or without_high_pass
         asyncio.run(check(library, directory, delay_only=options.delay_only,
                           without_fir=options.without_fir or options.delay_only,
                           without_compressor=options.without_compressor or options.delay_only,
@@ -794,8 +856,8 @@ if __name__ == "__main__":
                                                   or options.without_note_choke),
                           without_hard_clip=options.without_hard_clip or options.delay_only,
                           without_tanh=options.without_tanh or options.delay_only,
-                          without_high_pass=options.without_high_pass or options.delay_only,
-                          without_peaking_eq=options.without_peaking_eq or options.without_high_pass or options.delay_only))
+                          without_high_pass=without_high_pass, without_peaking_eq=without_peaking_eq,
+                          without_notch=options.without_notch or without_peaking_eq))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,
@@ -803,7 +865,7 @@ if __name__ == "__main__":
                         without_compressor=options.without_compressor or options.delay_only,
                         without_hard_clip=options.without_hard_clip or options.delay_only,
                         without_tanh=options.without_tanh or options.delay_only,
-                        without_high_pass=options.without_high_pass or options.delay_only)
+                        without_high_pass=without_high_pass)
             if not without_sine:
                 check_sine_chain(library, options.inspect_adapter.resolve(strict=True),
                                  options.wav_tool.resolve(strict=True), directory)

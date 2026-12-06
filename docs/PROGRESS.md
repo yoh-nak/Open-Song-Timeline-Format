@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノッチフィルターをWAVとローカルMCPから使う
+
+developの `053fd2e4` から、PCM16 WAVを処理するCLIと、同じ処理を呼ぶ `portable_dsp_wav_notch` を追加した。Windowsの48 kHzステレオ試験では、末尾100 msで60 Hz側のRMSが75 dBを超えて低下し、120 Hz側の変化は−0.076 dBだった。CLIは1024フレーム、MCPは257フレームずつ処理し、出力WAVは全バイト一致した。不正な設定、出力の上書き拒否、旧DLLでのノッチ非公開も確認した。旧DLLの既存機能の検証と、前回のネイティブ版のUbuntu・Windows・macOS CIも通過した。今回のホストCIと独立DAWでの検証は残っている。次はCIを確認し、`examples/sdk/compare-high-pass-biquad.py` と対応するJavaScriptの例で、ノッチ係数を保存したOSTFPの再生を比較する。 [WAVとMCPの利用例](../sdk/portable-dsp/README.md#apply-the-notch-to-a-wav-or-over-local-mcp) · [ネイティブ版CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47590570483)
+
 ## Portable DSPでノッチフィルターの係数を作る
 
 developの `a6281992` から、周波数とQを指定するノッチ設計をC++、C ABIプレビュー、Pythonの利用例に追加した。Windows Releaseでネイティブ14件とPython 8件が通過した。旧DLLでノッチが未対応と分かることも確認した。48 kHzのステレオ試験音の末尾100 msでは、60 Hzは−153.6281 dB、別チャンネルの120 Hzは−0.0765 dBだった。257・1024フレームの処理結果は全バイト一致した。新しいDLLでも従来のピーキングEQ OSTFP再生ハッシュは一致した。前回のUbuntu CIでは両SDKのOSTFP再生とValidatorが通過した。次は今回のCIを確認し、ノッチをWAVとMCPから使えるようにする。 [ノッチの利用例](../sdk/portable-dsp/README.md#remove-a-narrow-tone-with-a-notch-filter) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47590128450/job/145894312007)

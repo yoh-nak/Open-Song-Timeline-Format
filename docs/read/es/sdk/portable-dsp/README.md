@@ -201,6 +201,14 @@ En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.0781
 
 Usa `design_notch(48000, 60, 5)` para centrar la muesca en 60 Hz con Q 5. Un Q mayor produce una muesca más estrecha. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_notch` y el ejemplo de Python ofrece `design_notch`. Los diseños inestables se rechazan.
 
+#### Aplica la muesca a un WAV
+
+Este ejemplo atenúa un zumbido de 60 Hz. El comando usa la frecuencia de muestreo de la entrada. La herramienta MCP local `portable_dsp_wav_notch` admite `centerHz` y `qualityFactor` si la biblioteca instalada exporta el diseñador de muesca.
+
+```console
+python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
+```
+
 ### Aplica una ecualización de campana
 
 Usa `design_peaking_eq(48000, 1200, 1, 6)` para calcular los coeficientes de un realce de 6 dB centrado en 1.200 Hz. El Q positivo regula el ancho de banda. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_peaking_eq` y el ejemplo de Python ofrece `design_peaking_eq`. Los ajustes no válidos dan error y 0 dB produce coeficientes de bypass exacto.

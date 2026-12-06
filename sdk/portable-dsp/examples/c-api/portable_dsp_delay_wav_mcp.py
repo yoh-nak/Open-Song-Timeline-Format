@@ -22,6 +22,7 @@ from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
+from portable_dsp_notch_wav import describe_notch_wav, process_notch_wav
 from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import supports_note_choke, supports_note_frequency, supports_note_gain
@@ -64,11 +65,13 @@ def available_operations(library):
                 "drive": "drive", "ceiling": "ceiling", "mix": "mix", "block_frames": "blockFrames",
             }))
     cutoff_fields = {"cutoff_hz": "cutoffHz"}
+    center_fields = {"center_hz": "centerHz", "quality_factor": "qualityFactor"}
     for processor, extra_symbols, describe, process, fields in (
         ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, cutoff_fields),
         ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav, cutoff_fields),
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
-         {"center_hz": "centerHz", "quality_factor": "qualityFactor", "gain_db": "gainDb"}),
+         center_fields | {"gain_db": "gainDb"}),
+        ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_fields),
     ):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):

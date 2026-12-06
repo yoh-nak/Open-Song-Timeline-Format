@@ -192,6 +192,14 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 Call `design_notch(48000, 60, 5)` to design a 60 Hz notch with Q 5. A higher Q makes the notch narrower. Use the coefficients to prepare a `Biquad` at the same rate. The C ABI preview exposes `portable_dsp_c_design_notch`, and the standalone Python example exposes `design_notch`. A design outside stable limits returns an error.
 
+#### Apply the notch to a WAV
+
+This example suppresses a 60 Hz hum. The file command reads the source sample rate. The local MCP tool `portable_dsp_wav_notch` accepts `centerHz` and `qualityFactor` on the installed C library that exports the notch designer.
+
+```console
+python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
+```
+
 ### Apply a bell EQ to one frequency band
 
 Use `design_peaking_eq(48000, 1200, 1, 6)` to compute normalized Biquad coefficients for a 6 dB boost centered at 1,200 Hz. The positive Q sets bell width. Prepare `Biquad` at the same sample rate before processing. The shared C preview exports `portable_dsp_c_design_peaking_eq` and the Python example exposes `design_peaking_eq`. Invalid settings return an error, and zero dB produces exact bypass coefficients.

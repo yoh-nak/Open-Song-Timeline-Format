@@ -6,7 +6,8 @@ import json
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from portable_dsp_biquad import Biquad
 from portable_dsp_native import ABI_VERSION
 
 
@@ -17,6 +18,26 @@ def describe_cutoff_wav(name, description, native_feature):
         required={"cutoffHz": cutoff | {"description": "Cutoff in hertz, below half the input sample rate."}},
         optional={}, output={"cutoffHz": cutoff, "tailFrames": {"const": 0}},
     )
+
+
+def describe_centered_biquad_wav(name, description, native_feature, *, q_description, extra):
+    settings = {
+        "centerHz": {"type": "number", "exclusiveMinimum": 0, "description": "Center in Hz, below input Nyquist."},
+        "qualityFactor": {"type": "number", "exclusiveMinimum": 0, "description": q_description},
+    } | extra
+    return describe_pcm16_wav(
+        name, description, {"abiVersion": ABI_VERSION, "requires": native_feature},
+        required=settings, optional={}, output=settings | {"tailFrames": {"const": 0}},
+    )
+
+
+def process_designed_biquad_wav(library_path, source, destination, *, design, settings, block_frames):
+    def prepare(*, sample_rate_hz, max_block_frames, channels):
+        coefficients = design(library_path, sample_rate_hz=sample_rate_hz, **settings)
+        return Biquad(library_path, sample_rate_hz=sample_rate_hz, max_block_frames=max_block_frames,
+                      channels=channels, coefficients=coefficients)
+
+    return process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames)
 
 
 def run_cutoff_wav_cli(description, describe, process, argv=None):

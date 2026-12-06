@@ -200,6 +200,22 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=
 
 The stereo test `test_portable_dsp_biquad.py SHARED_LIBRARY` passes a 60 Hz tone on one channel and a 120 Hz tone on the other. It measures the last tenth of a second after the filter has settled and compares the output at two block sizes. Choose the notch frequency from the measured source. A single notch targets one frequency.
 
+#### Apply the notch to a WAV or over local MCP
+
+The WAV tool reads the input's sample rate and writes a new PCM16 WAV with the same channels and frame count. This example targets a 60 Hz hum.
+
+```console
+python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
+```
+
+Use `--describe` for the JSON input and result schemas. In the [local MCP WAV adapter](#apply-high-pass-over-local-mcp), the equivalent request to `portable_dsp_wav_notch` is:
+
+```json
+{"source":"voice.wav","destination":"voice-notch.wav","centerHz":60,"qualityFactor":5}
+```
+
+The adapter advertises the tool when the installed library exports the notch designer and Biquad processing functions. It uses names in the configured audio directory and creates a new file on success.
+
 ### Boost or cut one frequency band
 
 Design a bell EQ for a microphone or instrument track with `portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)`. The center is in Hz strictly between DC and Nyquist. The positive quality factor uses the Audio EQ Cookbook's peaking Q; a higher Q makes a narrower bell. Positive gain boosts and negative gain cuts. A zero gain gives exact bypass coefficients. Design and prepare outside the audio callback, at the same sample rate. Nonfinite inputs and settings whose normalized coefficients cannot represent a stable filter are rejected. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
