@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2215
+[Todos los registros](PROGRESS.md) · 2201–2216
+
+<a id="ostf-toolsの初回適用前に保存先のデバイスを照合"></a>
+## Verificar los vínculos de dispositivo antes del primer Apply de Tools
+
+Las pruebas del primer Apply y del fallo de guardado comprueban el listado y los ID de dispositivo guardados antes de enviar propuestas. VST3 y CLAP en Windows superaron el guardado y la reproducción de la evidencia de revisión 6, que rechazó las trazas con los dos vínculos intercambiados. También se verificó la evidencia de revisión 5. El lanzamiento formal sigue en pausa.
 
 <a id="ostf-toolsの再起動試験で提案前の公開範囲を照合"></a>
 ## Verificar las instancias visibles antes de proponer tras un reinicio de Tools

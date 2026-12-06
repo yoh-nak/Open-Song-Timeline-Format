@@ -1,4 +1,22 @@
 {
+  "Native checkpoint evidence uses revision 6. The checker reads `list-instances` and compares the selected devices with their catalogs before proposals in every host process. Revision 6 adds this check before the first Apply and in the save-failure trial. Reports from revisions 1–5 are replayed in their original order. The JavaScript fixture produces revision 2.": {
+    "en": "Native checkpoint evidence uses revision 6. The checker reads `list-instances` and compares the selected devices with their catalogs before proposals in every host process. Revision 6 adds this check before the first Apply and in the save-failure trial. Reports from revisions 1–5 are replayed in their original order. The JavaScript fixture produces revision 2.",
+    "ja": "ネイティブの保存試験の証跡は改訂6です。各ホストプロセスで提案を送る前に `list-instances` を取得し、対象デバイスをカタログと照合します。改訂6では最初のApplyと保存失敗の試験にもこの確認を追加しました。改訂1〜5の証跡は当時の要求順で照合します。JavaScript試験の証跡は改訂2です。",
+    "es": "La evidencia nativa de guardado usa la revisión 6. Antes de enviar propuestas en cada proceso anfitrión, el verificador consulta `list-instances` y coteja los dispositivos con sus catálogos. La revisión 6 añade esta comprobación antes del primer Apply y en la prueba de fallo de guardado. Los informes de las revisiones 1–5 conservan su orden original. La prueba de JavaScript genera la revisión 2.",
+    "zh": "原生保存证据使用修订版 6。检查器在每个宿主进程发送提案前读取 `list-instances`，并将所选设备与目录核对。修订版 6 将检查扩展到首次 Apply 和保存失败试验。修订版 1–5 的报告按原有顺序重放。JavaScript 测试生成修订版 2。"
+  },
+  "OSTF Toolsの初回適用前に保存先のデバイスを照合": {
+    "en": "Verify saved device bindings before the first Tools Apply",
+    "ja": "OSTF Toolsの初回適用前に保存先のデバイスを照合",
+    "es": "Verificar los vínculos de dispositivo antes del primer Apply de Tools",
+    "zh": "在 Tools 首次 Apply 前核对已保存的设备绑定"
+  },
+  "初回のApplyと保存失敗の試験でも、提案前に公開一覧と保存先のIDを照合するようにした。WindowsのVST3・CLAPで改訂6の保存と証跡の検証が通過し、2台の保存先を入れ替えた証跡を拒否した。改訂5の証跡も照合した。正式リリースは保留。": {
+    "en": "The first Apply and save-failure trials now check the instance listing and saved device IDs before sending proposals. Windows VST3 and CLAP passed revision 6 save and evidence replay, which rejected traces with the two saved bindings swapped. Revision 5 evidence also verified. Formal release remains on hold.",
+    "ja": "初回のApplyと保存失敗の試験でも、提案前に公開一覧と保存先のIDを照合するようにした。WindowsのVST3・CLAPで改訂6の保存と証跡の検証が通過し、2台の保存先を入れ替えた証跡を拒否した。改訂5の証跡も照合した。正式リリースは保留。",
+    "es": "Las pruebas del primer Apply y del fallo de guardado comprueban el listado y los ID de dispositivo guardados antes de enviar propuestas. VST3 y CLAP en Windows superaron el guardado y la reproducción de la evidencia de revisión 6, que rechazó las trazas con los dos vínculos intercambiados. También se verificó la evidencia de revisión 5. El lanzamiento formal sigue en pausa.",
+    "zh": "首次 Apply 和保存失败试验均在发送提案前核对实例列表及已保存的设备 ID。Windows 上的 VST3 与 CLAP 通过了修订版 6 的保存和证据重放，互换两台设备绑定的证据均遭拒绝。也已核对修订版 5 的证据。正式发布暂缓。"
+  },
   "Native checkpoint evidence uses revision 5. At discovery and after restart, the checker reads `list-instances` and compares the selected devices with their current catalogs. Revision 5 includes that listing in both sessions of the same-checkpoint restart trial, before Preview or retrying Apply. Reports from revisions 1–4 are replayed in their original order. The JavaScript fixture produces revision 2.": {
     "en": "Native checkpoint evidence uses revision 5. At discovery and after restart, the checker reads `list-instances` and compares the selected devices with their current catalogs. Revision 5 includes that listing in both sessions of the same-checkpoint restart trial, before Preview or retrying Apply. Reports from revisions 1–4 are replayed in their original order. The JavaScript fixture produces revision 2.",
     "ja": "ネイティブの保存試験の証跡は改訂5です。初回と再起動後に `list-instances` を取得し、対象デバイスを現在のカタログと照合します。改訂5では同じ保存状態を開き直す追加試験の2セッションでも、PreviewやApplyの再送より先に一覧を確認します。改訂1〜4の証跡は当時の要求順で照合します。JavaScript試験の証跡は改訂2です。",

@@ -239,12 +239,14 @@ def check_discovery(replies, instance_ids, previous, *, require_device_bindings,
     return identities
 
 
-def with_session_discovery(replay, instance_ids, *, require_device_bindings, require_instance_scope):
+def with_session_discovery(replay, instance_ids, *, require_device_bindings, require_instance_scope,
+                           discover_before_initial_edit=False):
     identities = None
 
     def discover_session(stage, requests):
         nonlocal identities
-        if stage != "discover" and not stage.startswith("reopen-"):
+        initial_edit = discover_before_initial_edit and stage in ("save-failure", "apply-and-retry")
+        if stage != "discover" and not stage.startswith("reopen-") and not initial_edit:
             return replay(stage, requests)
         catalogs = len(instance_ids)
         prefix = [frame("list-instances"), *requests[:catalogs]]
@@ -425,7 +427,8 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
         return replies, pcm
 
     scoped_replay = with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
-                                           require_instance_scope=require_instance_scope)
+                                           require_instance_scope=require_instance_scope,
+                                           discover_before_initial_edit=fixture != "javascript")
     selected_ids = check(scoped_replay, fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
     if fixture != "javascript":
         check_reopen_same_checkpoint(scoped_replay, fixture, instance_ids, selected_ids, discover_before_retry=True)
@@ -456,7 +459,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
                    require_device_bindings=False, require_instance_scope=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
-    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5), "unsupported trace"
+    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5, 6), "unsupported trace"
     assert not require_device_bindings or version >= 2, "saved device binding evidence needs trace revision 2 or later"
     assert not require_instance_scope or version >= 2, "instance scope evidence needs trace revision 2 or later"
     fixture = report["fixture"]
@@ -504,7 +507,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
         return replies, row["pcm"]
 
     main_replay = (with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
-                                          require_instance_scope=require_instance_scope)
+                                          require_instance_scope=require_instance_scope,
+                                          discover_before_initial_edit=version >= 6)
                    if version >= 2 else replay)
     selected_ids = check(main_replay, fixture, instance_ids, gain_ids, independent_openings=version >= 3)
     if version >= 4:
@@ -592,7 +596,7 @@ if __name__ == "__main__":
             parser.error("cannot identify the host adapter executable")
         evidence = {
             "kind": TRACE_KIND,
-            "version": 2 if options.fixture == "javascript" else 5,
+            "version": 2 if options.fixture == "javascript" else 6,
             "fixture": options.fixture,
             "hostBuild": options.host_build,
             "checker": file_identity(Path(__file__)),

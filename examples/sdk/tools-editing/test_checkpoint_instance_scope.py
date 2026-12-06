@@ -1,4 +1,4 @@
-"""Check instance discovery before replaying a proposal on a reopened host."""
+"""Check instance discovery before sending a proposal in a new host process."""
 
 import unittest
 
@@ -6,13 +6,13 @@ from check_parameter_checkpoint import DEVICES, REOPEN_STAGES, frame, read_catal
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
-    def test_reopen_checks_visibility_before_dispatch(self):
-        for stage in REOPEN_STAGES:
-            for extra in (False, True):
-                with self.subTest(stage=stage, extra=extra):
-                    self.check_reopen(stage, extra=extra)
+    def test_new_host_checks_visibility_and_binding_before_dispatch(self):
+        for stage in ("save-failure", "apply-and-retry", *REOPEN_STAGES):
+            for error in (None, "instance listing exceeds", "changed saved device binding"):
+                with self.subTest(stage=stage, error=error):
+                    self.check_session(stage, error)
 
-    def check_reopen(self, stage, *, extra):
+    def check_session(self, stage, error):
         plugin = {"format": "VST3", "pluginId": "test"}
         devices = [{"instanceId": instance, "plugin": plugin,
                     "savedDevice": {"channelId": "track", "deviceId": instance}} for instance in DEVICES]
@@ -22,8 +22,12 @@ class CheckpointInstanceScopeTests(unittest.TestCase):
         sent = []
 
         def replay(current_stage, requests):
-            instances = [*devices, {"instanceId": "outside-grant", "plugin": plugin}] if (
-                extra and current_stage == stage) else devices
+            instances = devices
+            if current_stage == stage and error == "instance listing exceeds":
+                instances = [*devices, {"instanceId": "outside-grant", "plugin": plugin}]
+            if current_stage == stage and error == "changed saved device binding":
+                instances = [{**device, "savedDevice": other["savedDevice"]}
+                             for device, other in zip(devices, reversed(devices), strict=True)]
             available = [{"instances": instances}, *catalogs, {"status": "checked"}]
             replies = []
             for request, reply in zip(requests, available):
@@ -32,11 +36,11 @@ class CheckpointInstanceScopeTests(unittest.TestCase):
             return replies, []
 
         scoped_replay = with_session_discovery(replay, DEVICES, require_device_bindings=True,
-                                               require_instance_scope=True)
+                                               require_instance_scope=True, discover_before_initial_edit=True)
         scoped_replay("discover", reads)
         sent.clear()
-        if extra:
-            with self.assertRaisesRegex(AssertionError, "instance listing exceeds"):
+        if error:
+            with self.assertRaisesRegex(AssertionError, error):
                 scoped_replay(stage, [*reads, edit])
             self.assertEqual(sent, [frame("list-instances"), *reads])
         else:

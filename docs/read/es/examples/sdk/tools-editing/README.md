@@ -152,7 +152,7 @@ Si el host externo usa sus propios ID de instancia, pasa `--instance-ids LEAD_ID
 
 Si el host omite la etiqueta `gain.linearMultiplier` en la ganancia de prueba, pasa `--gain-id INSTANCE PARAMETER` antes de `--host-adapter` para cada instancia afectada. Por ejemplo, `--gain-id lead level-a --gain-id backing level-b` selecciona dos ID publicados. Cada uno debe identificar una ganancia porcentual que se pueda leer y escribir. El informe guarda la correspondencia para usar los mismos ID al reabrir y al ejecutar `--verify-evidence` sin iniciar el host.
 
-La evidencia nativa de guardado usa la revisión 5. Durante el descubrimiento y tras reiniciar, el verificador consulta `list-instances` y coteja los dispositivos con sus catálogos actuales. La revisión 5 comprueba el listado en ambas sesiones de reapertura del mismo punto guardado, antes de Preview o del reintento de Apply. Los informes de las revisiones 1–4 conservan su orden original. La prueba de JavaScript genera la revisión 2.
+La evidencia nativa de guardado usa la revisión 6. Antes de enviar propuestas en cada proceso anfitrión, el verificador consulta `list-instances` y coteja los dispositivos con sus catálogos. La revisión 6 añade esta comprobación antes del primer Apply y en la prueba de fallo de guardado. Los informes de las revisiones 1–5 conservan su orden original. La prueba de JavaScript genera la revisión 2.
 
 Use `--require-instance-scope` cuando la conexión de prueba solo tenga permiso para ver los dos dispositivos de prueba. Durante el descubrimiento y las sesiones de edición tras reiniciar, `list-instances` debe devolver exactamente esos dos ID. La opción también comprueba los listados guardados con `--verify-evidence` en trazas de revisión 2 o posterior.
 

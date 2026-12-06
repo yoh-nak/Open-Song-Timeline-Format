@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2215
+[All entries](PROGRESS.md) · 2201–2216
+
+<a id="ostf-toolsの初回適用前に保存先のデバイスを照合"></a>
+## Verify saved device bindings before the first Tools Apply
+
+The first Apply and save-failure trials now check the instance listing and saved device IDs before sending proposals. Windows VST3 and CLAP passed revision 6 save and evidence replay, which rejected traces with the two saved bindings swapped. Revision 5 evidence also verified. Formal release remains on hold.
 
 <a id="ostf-toolsの再起動試験で提案前の公開範囲を照合"></a>
 ## Check instance visibility before proposals after a Tools restart

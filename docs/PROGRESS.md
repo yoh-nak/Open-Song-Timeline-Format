@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの初回適用前に保存先のデバイスを照合
+
+初回のApplyと保存失敗の試験でも、提案前に公開一覧と保存先のIDを照合するようにした。WindowsのVST3・CLAPで改訂6の保存と証跡の検証が通過し、2台の保存先を入れ替えた証跡を拒否した。改訂5の証跡も照合した。正式リリースは保留。
+
 ## OSTF Toolsの再起動試験で提案前の公開範囲を照合
 
 同じ保存状態で別セッションを開く試験の両方で、提案の前に公開一覧を検査するようにした。WindowsのVST3・CLAPで改訂5の保存と証跡の検証が通過し、余分なインスタンスをどちらのセッションでも拒否した。改訂4の要求順も検証した。正式リリースは保留。

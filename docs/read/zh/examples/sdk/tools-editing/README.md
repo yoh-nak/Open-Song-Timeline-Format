@@ -152,7 +152,7 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 如果主机未给测试增益标记 `gain.linearMultiplier`，请在 `--host-adapter` 前为相应实例传入 `--gain-id INSTANCE PARAMETER`。例如，`--gain-id lead level-a --gain-id backing level-b` 选择两个已公开的参数 ID。每个 ID 必须指向可读写的百分比增益。记录会保存该映射，以便重启后及离线运行 `--verify-evidence` 时使用同一组 ID。
 
-原生保存证据使用修订版 5。检查器在初次发现和重启后读取 `list-instances`，将所选设备与当前目录核对。修订版 5 在重新打开同一检查点的两个会话中都先核对列表，再 Preview 或重试 Apply。修订版 1–4 的报告按原有顺序重放。JavaScript 测试生成修订版 2。
+原生保存证据使用修订版 6。检查器在每个宿主进程发送提案前读取 `list-instances`，并将所选设备与目录核对。修订版 6 将检查扩展到首次 Apply 和保存失败试验。修订版 1–5 的报告按原有顺序重放。JavaScript 测试生成修订版 2。
 
 当测试连接仅获准查看两台测试设备时，使用 `--require-instance-scope`。在发现阶段和重启后的编辑会话中，`list-instances` 必须仅返回这两个 ID。使用 `--verify-evidence` 时，此选项也会检查修订版 2 及以后证据中记录的列表。
 
