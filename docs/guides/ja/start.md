@@ -67,6 +67,8 @@ python3 -m venv .venv
 
 ![Node.jsとPythonで配布パッケージを導入し、SDKのバージョン0.6.0を確認した実行例。](../../images/onboarding/install-output.svg)
 
+画像はSDK 0.6.0公開時の実行例です。上のコマンドでインストールした場合は0.12.0と表示されます。
+
 最後のコマンドでSDKを読み込み、`0.12.0` と表示されればインストールは完了です。
 
 [任意の実習：4小節のコード進行を読む](score.md#first-chart)

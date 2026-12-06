@@ -1,7 +1,5 @@
 # パッケージ読み取りと互換性の境界（6.0開発草案）
 
-[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/PACKAGE_READER_BOUNDARIES.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/PACKAGE_READER_BOUNDARIES.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/PACKAGE_READER_BOUNDARIES.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/PACKAGE_READER_BOUNDARIES.md)
-
 ## D6-111 · 6.0採用
 
 下記のUnicodeパス比較手順をManifest 2.0.0に適用する。5.4の原典にはUnicodeデータ版の指定がないため、固定5.4へ遡ってこの制限を追加しない。固定版の読込実装が対応範囲を超える入力を診断した場合は、その実装の制限として扱う。5.4で許容したZIP64は6.0でも使用できる。検査に対応する格納方式・資源上限は実装宣言に記載する。以下に検討時の観測とSDKが扱う部分を記録する。

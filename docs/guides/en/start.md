@@ -67,6 +67,8 @@ python3 -m venv .venv
 
 ![Recorded package installs and SDK version checks for Node.js and Python, both showing 0.6.0.](../../images/onboarding/install-output.svg)
 
+Installation example from SDK 0.6.0. The version check for this guide should display 0.12.0.
+
 The last command imports the SDK. When it prints `0.12.0`, installation is complete.
 
 [Optional exercise: read a four-bar chord chart](score.md#first-chart)

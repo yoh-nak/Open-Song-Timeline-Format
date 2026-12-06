@@ -1,7 +1,5 @@
 # 入力検査と変換の境界（OSTF 6.0 開発草案）
 
-[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/INSPECTION_AND_CONVERSION.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/INSPECTION_AND_CONVERSION.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/INSPECTION_AND_CONVERSION.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/INSPECTION_AND_CONVERSION.md)
-
 ## D6-110 · 6.0採用
 
 単体ScoreとOSTFPを共通のSDK入口で受け取る実装では、元バイトを保持し、入力の宣言に基づいて処理対象の版を選ぶ。Core 5.4.0と6.0.0、Manifest 1.4.0と2.0.0の選択に作成元アプリや拡張子は必要ない。個別の版に対する検査範囲、上限および診断は、その版を指定して開く場合にも適用する。[共通読込API](../../sdk/API_REFERENCE.md)

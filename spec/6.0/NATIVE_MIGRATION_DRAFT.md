@@ -1,7 +1,5 @@
 # OSTF 6.0 ネイティブ移行契約案
 
-[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/NATIVE_MIGRATION_DRAFT.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/NATIVE_MIGRATION_DRAFT.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/NATIVE_MIGRATION_DRAFT.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/NATIVE_MIGRATION_DRAFT.md)
-
 **状態**　6.0の発行前移行規約。`-draft.1` は初期草案用。候補化して検証したCore・Manifest・付随文書の版結合とスキーマURIはD6-101で採用した。固定5.4の資料と独立交換形式は元の版で参照できる。[版結合とスキーマ](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)
 
 ## 分散・生成・再現性のアクティブ文書

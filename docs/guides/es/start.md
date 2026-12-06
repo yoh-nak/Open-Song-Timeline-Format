@@ -65,6 +65,8 @@ python3 -m venv .venv
 
 ![Instalación de los paquetes y comprobación de la versión 0.6.0 en Node.js y Python.](../../images/onboarding/install-output.svg)
 
+Ejemplo de instalación del SDK 0.6.0. Los comandos de esta guía deben mostrar 0.12.0.
+
 El último comando importa el SDK. Si imprime `0.12.0`, la instalación está completa.
 
 [Ejercicio opcional: leer cuatro compases de acordes](score.md#first-chart)

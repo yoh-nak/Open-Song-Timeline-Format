@@ -1,7 +1,5 @@
 # OSTF 6.0 対応範囲・バージョン・公開状態
 
-[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/CONFORMANCE_AND_VERSIONING.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/CONFORMANCE_AND_VERSIONING.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/CONFORMANCE_AND_VERSIONING.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/CONFORMANCE_AND_VERSIONING.md)
-
 固定5.4.0の `IMPLEMENTATION_PROFILES.md` 第7・8節を継承し、Offerごとに参照ClaimとOffer自身の宣言を照合する。数値上限は最小値、対応値は積集合を計算する。例えばフレーム上限100と80にOfferの90を適用すると80になる。サンプルレートの候補があっても、音声チャンネルの積集合が空なら、その条件を同時に満たす組み合わせは存在しない。Offerと参照Claimが列挙する依存はIDで重複排除し、宣言時の可用性として返す。別Offerを組み合わせた推論は行わない。
 
 第10節に沿う試作照合では、各要求行のmodule・family・版・actionを選択Offer内の単一Claimと比較する。要求数は有効上限以下とし、要求する対応値の全てが有効集合に含まれることを検査する。要求された制限の宣言がない場合や、文章による限定範囲しか分からない場合は不明とする。生成の実行条件を確定するには対応するGenerative Musicの具体的なOfferを別に解決する。総合状態は非対応、宣言上利用不可、不明、宣言上の条件一致の順に判定し、個別の所見を保持する。

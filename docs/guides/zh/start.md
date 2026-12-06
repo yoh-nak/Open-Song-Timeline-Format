@@ -65,6 +65,8 @@ python3 -m venv .venv
 
 ![Node.js 和 Python 安装包的安装记录，两个 SDK 的版本检查均显示 0.6.0。](../../images/onboarding/install-output.svg)
 
+图中是 SDK 0.6.0 的安装示例。本指南中的命令应显示 0.12.0。
+
 最后一条命令会导入 SDK。如果输出 `0.12.0`，即表示安装完成。
 
 [选做练习：读取四小节和弦谱](score.md#first-chart)
