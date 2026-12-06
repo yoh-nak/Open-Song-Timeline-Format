@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2232
+[Todos los registros](PROGRESS.md) · 2201–2233
+
+<a id="sdk対応範囲計画のclap音源とdaw拡張接続を4言語化"></a>
+## Revisar instrumentos CLAP y conexión de extensiones DAW en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora las pruebas de anfitrión CLAP, la conexión de IA y la recuperación tras cancelar, y la sesión compartida y el guardado SQLite de extensiones DAW. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の独立音源とボイスプールを4言語化"></a>
 ## Revisar instrumentos independientes y conjuntos de voces en cuatro idiomas

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2232
+[All entries](PROGRESS.md) · 2201–2233
+
+<a id="sdk対応範囲計画のclap音源とdaw拡張接続を4言語化"></a>
+## Review CLAP instruments and DAW extension connections in four languages
+
+Added CLAP host tests, AI connection and cancellation recovery, and DAW extension shared-session and SQLite save evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の独立音源とボイスプールを4言語化"></a>
 ## Review standalone instruments and voice pools in four languages
