@@ -1,4 +1,28 @@
 {
+  "音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)": {
+    "ja": "音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "en": "Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. [Reference tests](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "es": "Se comparará la solicitud común para un parámetro expuesto con un backend simulado antes de conectar VST3, CLAP y AU en macOS. [Pruebas de referencia](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "zh": "先在模拟后端对照单个乐器或效果器公开参数的共通请求，再接入 VST3、CLAP 和 macOS AU。 [参考测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)"
+  },
+  "The reference pipe and MCP advertise a reply schema for instance discovery. The list contains each visible instance ID, native format and plug-in ID. An empty list is a successful reply. The external checker also accepts earlier hosts that omit this schema.": {
+    "en": "The reference pipe and MCP advertise a reply schema for instance discovery. The list contains each visible instance ID, native format and plug-in ID. An empty list is a successful reply. The external checker also accepts earlier hosts that omit this schema.",
+    "ja": "参照パイプとMCPはインスタンス一覧の応答スキーマを公開します。一覧には参照できるインスタンスのID、ネイティブ形式、プラグインIDが入ります。空の一覧も正常な応答です。外部チェッカーは、このスキーマを公開しない旧ホストにも対応します。",
+    "es": "El canal de referencia y MCP anuncian un esquema de respuesta para descubrir instancias. La lista incluye el ID de cada instancia visible, su formato nativo y el ID del complemento. Una lista vacía es una respuesta válida. El verificador externo también acepta anfitriones anteriores que omitan este esquema.",
+    "zh": "参考管道与 MCP 公布实例发现的响应模式。列表包含各可见实例的 ID、原生格式及插件 ID。空列表也是成功响应。外部检查器仍兼容不公布此模式的早期宿主。"
+  },
+  "プラグイン一覧の応答スキーマを共通化": {
+    "ja": "プラグイン一覧の応答スキーマを共通化",
+    "en": "Share the reply schema for the plug-in instance list",
+    "es": "Compartir el esquema de respuesta de la lista de instancias",
+    "zh": "统一插件实例列表的响应模式"
+  },
+  "JSONパイプとMCPで一覧応答の形を公開した。JavaScript参照ホストのパイプ検証とWindowsのVST3・CLAPネイティブMCP試験が通過した。": {
+    "ja": "JSONパイプとMCPで一覧応答の形を公開した。JavaScript参照ホストのパイプ検証とWindowsのVST3・CLAPネイティブMCP試験が通過した。",
+    "en": "Published the instance-list reply shape over the JSON pipe and MCP. The JavaScript reference pipe test and the Windows native VST3 and CLAP MCP replay passed.",
+    "es": "Se publicó el formato de la respuesta de lista en el canal JSON y MCP. Pasaron la prueba de canal del anfitrión JavaScript de referencia y la reproducción MCP nativa de VST3 y CLAP en Windows.",
+    "zh": "在 JSON 管道和 MCP 中公布了列表响应结构。JavaScript 参考管道测试与 Windows 原生 VST3、CLAP 的 MCP 回放均通过。"
+  },
   "For a conformance run, use two visible devices and replay discovery, preview, Apply, receipt recovery, stale and cross-target rejection, and Undo for each device. Record the host build, platform, each native format and the controls exercised. A protocol replay establishes client-visible behavior. A native claim also needs readback or measured output and confirmation that the peer device did not change. Reference replays cover VST3 and CLAP on Windows and AUv3 on macOS. Independent DAW execution remains open.": {
     "en": "For a conformance run, use two visible devices and replay discovery, preview, Apply, receipt recovery, stale and cross-target rejection, and Undo for each device. Record the host build, platform, each native format and the controls exercised. A protocol replay establishes client-visible behavior. A native claim also needs readback or measured output and confirmation that the peer device did not change. Reference replays cover VST3 and CLAP on Windows and AUv3 on macOS. Independent DAW execution remains open.",
     "ja": "適合試験では、公開された2台のデバイスそれぞれで、照会、プレビュー、Apply、応答の復旧、古い提案と対象違いの拒否、Undoを再現します。ホストのビルド、実行環境、ネイティブ形式、操作した項目を記録します。通信の再現で確認できるのはクライアントから見える動作です。ネイティブ対応を示すには、値の読み戻しまたは出力の測定と、もう一方のデバイスが維持されたことの確認も必要です。参照試験はWindowsのVST3・CLAPとmacOSのAUv3で実施済みです。独立DAWでの実行は引き続き未検証です。",

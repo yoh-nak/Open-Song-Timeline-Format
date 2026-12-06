@@ -26,6 +26,8 @@ El canal de referencia publica un esquema JSON para `read-catalog`. El mismo esq
 
 El canal de referencia y MCP también publican los esquemas de respuesta de Preview y Apply de edición inmediata, consulta de recibos y deshacer. `checked` indica que Preview se completó correctamente. `applied` incluye la revisión confirmada del proyecto y el valor verificado. `sync: "pending"` indica que la edición se confirmó y su publicación en Project Sync está pendiente.
 
+El canal de referencia y MCP anuncian un esquema de respuesta para descubrir instancias. La lista incluye el ID de cada instancia visible, su formato nativo y el ID del complemento. Una lista vacía es una respuesta válida. El verificador externo también acepta anfitriones anteriores que omitan este esquema.
+
 Los hosts de referencia Python y JavaScript usan los mismos esquemas de respuesta. El verificador externo acepta `--require-reply-schemas` para cotejar las definiciones anunciadas y validar las respuestas reales.
 
 <a id="values-and-conversion"></a>

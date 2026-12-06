@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2263
+[全部记录](PROGRESS.md) · 2201–2264
+
+<a id="プラグイン一覧の応答スキーマを共通化"></a>
+## 统一插件实例列表的响应模式
+
+在 JSON 管道和 MCP 中公布了列表响应结构。JavaScript 参考管道测试与 Windows 原生 VST3、CLAP 的 MCP 回放均通过。
 
 <a id="ostf-toolsのプラグイン形式の対象を更新"></a>
 ## 更新 OSTF Tools 的插件格式范围

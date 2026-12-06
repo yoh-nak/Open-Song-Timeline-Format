@@ -343,7 +343,7 @@ Efficient Exchangeでは13操作、Generation Exchange 1.1では10操作が基�
 
 ### M6：任意のOSTF Tools相互運用
 
-音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。AAXは独立ホストの組み込み条件を確認する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 [マルチプラグイン操作の設計提案](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)に、現行の適合範囲、各形式の条件、AI操作への接続と最小実装の検証条件を記録する。
 

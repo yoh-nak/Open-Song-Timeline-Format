@@ -394,7 +394,7 @@ SDK 和 Converter 都处理了固定Lite 部署、单核心和明确拉普OSTFP 
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6:任何OSTF Tools相互操作
 
-先在模拟后端对照单个乐器或效果器公开参数的共通请求，再接入 VST3、CLAP 和 macOS AU。AAX 需核实独立宿主的集成条件。 [参考测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+先在模拟后端对照单个乐器或效果器公开参数的共通请求，再接入 VST3、CLAP 和 macOS AU。 [参考测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 [跨格式插件操作提案](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)记录当前适配范围、各格式的条件、AI 操作接口和最小实现的验证条件。
 

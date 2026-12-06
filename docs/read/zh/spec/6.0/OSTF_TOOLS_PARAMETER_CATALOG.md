@@ -26,6 +26,8 @@
 
 参考管道和 MCP 也发布即时编辑 Preview、Apply、回执查询和撤销的响应架构。`checked` 表示 Preview 成功。`applied` 包含已提交的项目修订及已核对的值。`sync: "pending"` 表示编辑已提交，等待向 Project Sync 发布。
 
+参考管道与 MCP 公布实例发现的响应模式。列表包含各可见实例的 ID、原生格式及插件 ID。空列表也是成功响应。外部检查器仍兼容不公布此模式的早期宿主。
+
 Python 和 JavaScript 参考宿主使用相同的响应架构。外部检查器接受 `--require-reply-schemas`，用于核对声明的定义并验证实际响应。
 
 <a id="values-and-conversion"></a>

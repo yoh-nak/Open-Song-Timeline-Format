@@ -20,6 +20,8 @@ The reference pipe advertises a JSON Schema for `read-catalog`. The same schema 
 
 The reference pipe and MCP also publish reply schemas for immediate Preview, Apply, receipt lookup and Undo. `checked` describes a successful Preview. `applied` carries the committed project revision and verified value. `sync: "pending"` means the edit has committed and publication to Project Sync is pending.
 
+The reference pipe and MCP advertise a reply schema for instance discovery. The list contains each visible instance ID, native format and plug-in ID. An empty list is a successful reply. The external checker also accepts earlier hosts that omit this schema.
+
 The Python and JavaScript reference hosts use the same reply schemas. The external checker accepts `--require-reply-schemas` to compare the advertised definitions and validate the actual replies.
 
 ## Values and conversion

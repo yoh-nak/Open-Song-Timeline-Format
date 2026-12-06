@@ -394,7 +394,7 @@ La entrada en el proyecto. [Procedimiento de verificación del esquema de distri
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: cualquier OSTF Tools interoperable
 
-Se comparará la solicitud común para un parámetro expuesto con un backend simulado antes de conectar VST3, CLAP y AU en macOS. Para AAX se verificarán las condiciones de integración en un host independiente. [Pruebas de referencia](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+Se comparará la solicitud común para un parámetro expuesto con un backend simulado antes de conectar VST3, CLAP y AU en macOS. [Pruebas de referencia](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 [Propuesta de control de plug-ins multiformato](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) recoge el alcance de conformidad actual, las condiciones de cada formato, la interfaz de operación para IA y las pruebas de la implementación mínima.
 

@@ -34,6 +34,7 @@ const fields = new Map([
 ]);
 const replySchema = JSON.parse(readFileSync(new URL("./parameter-replies.schema.json", import.meta.url), "utf8"));
 const outputSchemas = new Map([
+  ["list-instances", replySchema.instances],
   ["read-catalog", replySchema.catalog], ["preview-change", replySchema.preview],
   ["apply-change", replySchema.commit], ["read-change-receipt", replySchema.commit], ["undo-change", replySchema.commit],
 ]);

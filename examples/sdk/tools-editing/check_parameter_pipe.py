@@ -319,6 +319,8 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None, require
                 advertised = {method["name"]: method.get("outputSchema") for method in descriptor["methods"]}
                 expected = parameter_output_schemas()
                 for method, schema in expected.items():
+                    if method == "list-instances" and advertised.get(method) is None:
+                        continue  # Earlier hosts did not advertise an instance-list reply schema.
                     require(advertised.get(method) == schema, f"{method}: reply schema differs from the reference")
                     Draft202012Validator.check_schema(schema)
                     validators[method] = Draft202012Validator(schema)
@@ -374,7 +376,7 @@ def external_args(arguments):
     parser.add_argument("--gain-id", action="append", nargs=2, metavar=("INSTANCE", "PARAMETER"), default=[])
     parser.add_argument("--read-only-instance", metavar="INSTANCE", help="Expect a visible peer with a read-only gain.")
     parser.add_argument("--require-reply-schemas", action="store_true",
-                        help="Validate the five reference output schemas and replies (requires jsonschema).")
+                        help="Validate the reference output schemas and replies (requires jsonschema).")
     parser.add_argument("--timeout", type=int, default=60, help="Total time in seconds, including host confirmation")
     parser.add_argument("--host-adapter", nargs=REMAINDER, required=True, metavar="ARG",
                         help="Host executable and all of its arguments. Put this option last.")

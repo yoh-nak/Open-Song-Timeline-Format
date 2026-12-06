@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2263
+[Todos los registros](PROGRESS.md) · 2201–2264
+
+<a id="プラグイン一覧の応答スキーマを共通化"></a>
+## Compartir el esquema de respuesta de la lista de instancias
+
+Se publicó el formato de la respuesta de lista en el canal JSON y MCP. Pasaron la prueba de canal del anfitrión JavaScript de referencia y la reproducción MCP nativa de VST3 y CLAP en Windows.
 
 <a id="ostf-toolsのプラグイン形式の対象を更新"></a>
 ## Actualizar los formatos de complementos de OSTF Tools

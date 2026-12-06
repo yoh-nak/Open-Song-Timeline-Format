@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2263
+[All entries](PROGRESS.md) · 2201–2264
+
+<a id="プラグイン一覧の応答スキーマを共通化"></a>
+## Share the reply schema for the plug-in instance list
+
+Published the instance-list reply shape over the JSON pipe and MCP. The JavaScript reference pipe test and the Windows native VST3 and CLAP MCP replay passed.
 
 <a id="ostf-toolsのプラグイン形式の対象を更新"></a>
 ## Update the OSTF Tools plug-in format scope

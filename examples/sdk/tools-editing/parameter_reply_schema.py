@@ -10,6 +10,7 @@ _REPLY_SCHEMAS = json.loads(Path(__file__).with_name("parameter-replies.schema.j
 
 def parameter_output_schemas():
     return deepcopy({
+        "list-instances": _REPLY_SCHEMAS["instances"],
         "read-catalog": _REPLY_SCHEMAS["catalog"],
         "preview-change": _REPLY_SCHEMAS["preview"],
         "apply-change": _REPLY_SCHEMAS["commit"],

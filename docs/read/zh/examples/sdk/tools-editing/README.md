@@ -245,6 +245,8 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 本地管道参考实现将客户端放在独立进程中运行。使用相同的原生模块运行 `python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。宿主通过两条二进制管道启动客户端，并为连接绑定一份授权。每行交换一个 UTF-8 JSON 消息，包含换行符在内最多 128 KiB。客户端提交 `method`，以及操作需要的 `instanceId`、`requestId` 和作为 JSON 字符串的原始提案。支持 `list-instances`、`read-catalog`、`preview-change`、`apply-change`、`read-change-receipt` 和 `undo-change`。确认由宿主提供。超长或不完整的行会关闭连接。若宿主管理的进程在确认期间退出，授权会在写入前失效。这是本地参考协议。
 
+参考管道与 MCP 公布实例发现的响应模式。列表包含各可见实例的 ID、原生格式及插件 ID。空列表也是成功响应。外部检查器仍兼容不公布此模式的早期宿主。
+
 同一条命令还会从连接到同一宿主的 Node.js 进程重放编辑。请先在 `sdk/typescript` 中运行 `npm run build` 构建 TypeScript SDK。Node.js 使用 SDK 解析两种格式的带类型目录并编码自己的提案。Python 和 Node.js 在同一个项目中使用请求 ID `gain`，各自连接的授权和回执独立。Node.js 客户端检查使用相同字节重试会取回自己的结果，字节变化会产生冲突，以及撤销会恢复两种格式的原生状态。
 
 新连接可先发送 `{"method":"describe"}`。响应标识 `ostf-tools-parameter-pipe`，提供 `revision` 和 `maxFrameBytes`，并在 `methods[].inputSchema` 中返回各方法请求的 JSON Schema。`hostConfirmation` 标明哪些方法在提交新编辑时需要宿主确认。`proposalCapabilities` 可传给 SDK 的 Tools 协商 API。描述针对管道协议。要了解各参数的当前授权，需要列出实例并读取相应目录。只读客户端也能发现 `apply-change`，但宿主会拒绝它提交的编辑。

@@ -109,10 +109,12 @@ async def check_client(process, mode):
     assert apply["inputSchema"]["required"] == ["instanceId", "proposal", "requestId"]
     assert apply["inputSchema"]["additionalProperties"] is False
     reply_schemas = {}
-    for name in ("read_catalog", "preview_change", "apply_change", "read_change_receipt", "undo_change"):
+    for name in ("list_instances", "read_catalog", "preview_change", "apply_change", "read_change_receipt", "undo_change"):
         schema = tools["ostf_" + name]["outputSchema"]
         Draft202012Validator.check_schema(schema)
         reply_schemas[name] = Draft202012Validator(schema)
+    assert reply_schemas["list_instances"].is_valid({"instances": []})
+    assert not reply_schemas["list_instances"].is_valid({"instances": [{"instanceId": "vocal"}]})
     assert reply_schemas["apply_change"].is_valid({"status": "applied", "revision": 2, "value": 25, "sync": "pending"})
     assert not reply_schemas["apply_change"].is_valid({"status": "applied", "value": 25})
     assert not reply_schemas["preview_change"].is_valid({"status": "applied", "revision": 2, "value": 25})

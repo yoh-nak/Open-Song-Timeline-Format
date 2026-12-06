@@ -245,6 +245,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 ローカルのパイプ接続では、クライアントを別プロセスで実行します。同じ実プラグインを指定し、`python examples/sdk/tools-editing/check_parameter_pipe.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行します。ホストはバイナリのパイプ2本でクライアントを起動し、接続に1つの権限を割り当てます。UTF-8のJSONを1行ずつ交換し、改行込みで1行128 KiBまで受け付けます。`method` と、操作に必要な `instanceId`、`requestId`、元の提案をJSON文字列として渡します。操作は `list-instances`、`read-catalog`、`preview-change`、`apply-change`、`read-change-receipt`、`undo-change` です。変更を確認するのはホストです。上限を超えた行や途中で途切れた行を受け取ると接続を閉じます。ホストが起動したプロセスが確認中に終了した場合は、書き込み前に権限が失効します。これはローカル接続の参照プロトコルです。
 
+参照パイプとMCPはインスタンス一覧の応答スキーマを公開します。一覧には参照できるインスタンスのID、ネイティブ形式、プラグインIDが入ります。空の一覧も正常な応答です。外部チェッカーは、このスキーマを公開しない旧ホストにも対応します。
+
 このコマンドは、同じホストに Node.js の別プロセスを接続して、同じ編集を再現します。先に `sdk/typescript` で `npm run build` を実行します。Node.js は TypeScript SDK で両形式の型付きカタログを読み、提案を組み立てます。Python と Node.js は同じプロジェクトで操作ID `gain` を使いますが、権限と確定結果は接続ごとに管理されます。Node.js側の試験では、同じバイト列を再送すると自分の確定結果が戻り、異なるバイト列では競合になり、Undoで両形式のネイティブ状態が戻ることを確認します。
 
 新しい接続では `{"method":"describe"}` から始められます。応答に `ostf-tools-parameter-pipe` の識別子、`revision`、`maxFrameBytes` と、`methods[].inputSchema` に各操作のリクエストを表すJSON Schemaが入ります。`hostConfirmation` は新しい編集にホストの確認が必要な操作を示します。`proposalCapabilities` はSDKのTools機能交渉に渡せます。ここで取得するのは接続方式の仕様です。各プラグインの現在の権限は、インスタンスを列挙してカタログから確認します。読み取り専用のクライアントには `apply-change` の入力も公開されますが、そのクライアントからの編集はホストが拒否します。

@@ -30,6 +30,8 @@ Windows 独立测试将 CLI 裁剪后的 PCM24 WAV 依次交给 MCP 进行直流
 
 Python 和 JavaScript 即时编辑参考宿主共用输出架构。Windows 上，独立 Python 客户端核对了 Node 宿主对可编辑设备和只读设备的声明及实际响应。macOS CI 用五种即时编辑响应架构验证了使用实机 AUv3 的 MCP 保存客户端。 [目录和编辑响应](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
+参考管道与 MCP 公布实例发现的响应模式。列表包含各可见实例的 ID、原生格式及插件 ID。空列表也是成功响应。外部检查器仍兼容不公布此模式的早期宿主。
+
 参考管道和可选 MCP 适配器发布授权参数目录、即时 Preview、Apply、回执查询和撤销的输出架构。Windows 独立客户端验证实机 VST3 与 CLAP 响应，包括只读及不可用实例，以及两种 SQLite 日志模式下保存的 OSTFP 结果。macOS CI 核对了 AUv3 目录查询。跨字段约束仍由 SDK 解析器验证。 [响应架构查询](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
 已安装 SDK 的固定 Distributed Session 0.7 检查点测试涵盖 SQLite 确认响应丢失后的恢复。重试等价 JSON 可取回原结果；使用相同事件 ID 变更分配内容会被拒绝。两个进程以同一存储修订提交不同有效检查点，保存字节仅与获胜者一致。核验 macOS CI 构建的 npm 与 wheel 后，在 Windows 离线安装。两套 SDK 均保留原检查点标识，通过精确重发、接管、写入竞争、丢失响应及生命周期乱序投递测试。 [保存结果恢复](../../../guides/zh/sessions.md#session-save-recovery) · [macOS 候选分发包](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)

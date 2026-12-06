@@ -30,6 +30,8 @@ Windowsの単体試験では、CLIでトリムしたPCM24 WAVをMCPのDC補正�
 
 PythonとJavaScriptの即時編集参照ホストは共通の出力スキーマを使います。Windowsでは、独立したPythonクライアントが編集可能なデバイスと読み取り専用デバイスについて、Nodeホストの宣言と実際の応答を照合しました。macOS CIでは、保存に対応する実AUv3のMCPクライアントを5種類の即時編集応答スキーマで検証しました。 [カタログと編集の応答](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
+参照パイプとMCPはインスタンス一覧の応答スキーマを公開します。一覧には参照できるインスタンスのID、ネイティブ形式、プラグインIDが入ります。空の一覧も正常な応答です。外部チェッカーは、このスキーマを公開しない旧ホストにも対応します。
+
 参照パイプと任意のMCPアダプターは、許可範囲のパラメーターカタログ、即時Preview、Apply、確定結果の照会、Undoの出力スキーマを公開します。Windowsの独立クライアントは、読み取り専用や利用不可のインスタンスを含む実VST3・CLAPの応答と、両方のSQLiteジャーナル方式でのOSTFP保存結果を検証しました。macOS CIはAUv3のカタログ照会を確認しました。複数フィールドにまたがる制約は引き続きSDKパーサーが検証します。 [応答スキーマの照会](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
 インストール済みSDKの固定Distributed Session 0.7チェックポイント試験は、SQLite保存応答の消失からの復旧も扱います。同等のJSONの再送では元の結果を返し、同じイベントIDで割り当て内容が変わると拒否します。2つのプロセスが同じ保存改訂に対して異なる有効なチェックポイントを保存し、確定した側のバイト列だけが残ることを確認しました。macOS CIで生成したnpmとwheelを検証してWindowsにオフラインでインストールしました。両SDKとも元のチェックポイントの識別情報と一致し、完全再送、引き継ぎ、保存競合、応答消失、ライフサイクルの通知が順不同で届く試験を通過しました。 [保存結果の復旧](../../../guides/ja/sessions.md#session-save-recovery) · [macOSの候補パッケージ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)

@@ -394,7 +394,7 @@ The entrance to the project. [Distribution schema verification procedure](../spe
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: Any OSTF Tools interoperate
 
-Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. Verify AAX integration terms for an independent host. [Reference tests](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. [Reference tests](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
 
 [Multi-format plug-in control proposal](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) records current conformance scope, format-specific conditions, the AI operation interface and tests for the minimum implementation.
 
