@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じMCP接続で読み取り専用と編集可能な機器を扱う
+
+developの `ec05dd65` から、独立したMCPクライアントの参照試験に実VST3と実CLAPの混合権限を追加した。Windowsで4モードが通過した。読み取り専用CLAPは表示・取得でき、PreviewとApplyは拒否された。拒否時に応答記録や改訂変更はなく、VST3の編集とUndoの後もCLAPの値と内部状態のバイト列は一致した。前回のパイプ検証更新に対するmacOS AUv3とWindows VST3同期のCIは通過した。次は今回のWindows MCPのCIを確認する。独立DAW、AAX、正式リリースは保留。 [MCP参照試験](read/ja/examples/sdk/tools-editing/README.md) · [前回のmacOS AUv3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629480251/job/146018458773)
+
 ## 外部ホストの機能宣言と応答を検証する
 
 developの `ef7d7bff` に対するmacOS CIでは、実AUv3の読み取り専用copyへのPreviewとApplyが拒否され、mixの編集とUndoおよび両方のPCM照合が通過した。同じCIのWindows実CLAPでも読み取り専用bassの試験が通過した。外部チェッカーはSDKの宣言パーサーで対応操作の構造を検証してから交渉するようにした。ローカル試験では文字列の `requiredHostFeatures`、入れ子の重複キー、`NaN`、終端欠落、上限超過、オブジェクト以外の応答を拒否した。JavaScript参照ホストは書き込み権限を変えた両ケースを通過し、Windowsの実VST3と読み取り専用CLAPの再試験も通過した。4言語の手順とAPI索引を照合した。次は変更後のネイティブCIを照合する。独立DAW、AAX、正式リリースは保留。 [macOS AUv3のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) · [Windows CLAPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228205)

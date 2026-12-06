@@ -204,6 +204,8 @@ Una conexión nueva puede empezar con `{"method":"describe"}`. La respuesta iden
 
 El adaptador opcional de MCP por entrada y salida estándar expone estas operaciones como herramientas `ostf_*`. Obtiene sus esquemas de entrada del contrato de la tubería y comparte su validación. Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` en un entorno con las [dependencias opcionales de MCP](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt). Un cliente JSON-RPC separado descubre e invoca las herramientas. El host de referencia carga los módulos, concede los permisos y decide si confirma la aplicación o la reversión. El adaptador devuelve el resultado del host como contenido estructurado de MCP. La prueba usa el host de ejemplo y la entrada y salida estándar locales. [Protocolo de herramientas MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+La prueba de permisos mixtos por MCP mantiene visibles ambos dispositivos nativos en una sola conexión. Rechaza Preview y Apply en el dispositivo CLAP de solo lectura, y luego aplica y deshace la edición de VST3. Comprueba que el parámetro CLAP y el estado nativo del plug-in se conservan mientras avanza la revisión del proyecto.
+
 Si el valor del dispositivo cambia manualmente durante la aprobación, el cliente recibe `isError: true` con `structuredContent.status: "stale"` y el mismo resultado en el contenido de texto. La prueba vuelve a leer ambos catálogos y comprueba que la propuesta rechazada no produjo comprobante de aplicación ni entrada de Undo.
 
 ```mermaid

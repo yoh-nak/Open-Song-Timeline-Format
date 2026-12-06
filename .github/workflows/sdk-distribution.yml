@@ -208,6 +208,19 @@ jobs:
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-direct-ostfp.json
           if-no-files-found: error
+      - name: Verify mixed grants over the optional Windows MCP adapter
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          python -m venv "$work/mcp"
+          $mcpPython = "$work/mcp/Scripts/python.exe"
+          & $mcpPython -m pip install --disable-pip-version-check --only-binary=:all: `
+            -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
+          & $mcpPython examples/sdk/tools-editing/check_parameter_mcp.py `
+            "$work/vst3/Release/ostf_vst3_fixture_probe.exe" "$work/vst3/Release/ostf_vst3_gain_fixture.vst3" `
+            "$work/adapter/Release/portable_dsp_clap_test.exe" "$work/adapter/Release/portable_dsp_gain_clap.clap"
 
   tools-vst3-project-sync:
     runs-on: windows-2022

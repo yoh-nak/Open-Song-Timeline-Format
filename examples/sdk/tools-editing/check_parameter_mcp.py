@@ -6,8 +6,11 @@ from pathlib import Path
 import sys
 
 from check_native_parameter import make_typed_request, open_native
+from check_parameter_pipe import check_descriptor
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+
+MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval")
 
 
 async def serve_fixture(mode, paths):
@@ -30,18 +33,21 @@ async def serve_fixture(mode, paths):
                 return True
             return action == "undo" or prompts.count((action, instance)) == 2
 
+        def writable(key):
+            return mode != "restricted" and (mode != "mixed-grants" or key == "vocal")
+
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
-                                          lambda _key, access, _: mode != "restricted" or access == "read", confirm)
+                                          lambda key, access, _: access == "read" or writable(key), confirm)
         await serve_parameter_mcp(client)
-        expected = [(action, key) for key in backends for action in ("apply", "apply", "undo")]
+        expected = [(action, key) for key in backends if writable(key) for action in ("apply", "apply", "undo")]
         if mode == "manual-during-approval":
             assert prompts == [("apply", key) for key in backends]
             assert all(backend.applications == [12.5] for backend in backends.values())
             assert client.list_instances() == []
             return
-        assert prompts == (expected if mode == "editor" else [])
+        assert prompts == expected
         for key, backend in backends.items():
-            assert backend.applications == ([25, start[key]] if mode == "editor" else [])
+            assert backend.applications == ([25, start[key]] if writable(key) else [])
             assert backend.capture_state() == original[key]
         assert client.list_instances() == [] and client.read_change_receipt("vocal", "gain") == {"status": "denied"}
 
@@ -95,9 +101,20 @@ async def check_client(process, mode):
         assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
         return result["structuredContent"]
 
-    assert (await call("describe"))["revision"] == 1
+    check_descriptor(await call("describe"))
     instances = (await call("list_instances"))["instances"]
     assert [row["instanceId"] for row in instances] == (["vocal"] if mode == "restricted" else ["vocal", "bass"])
+    if mode == "mixed-grants":
+        bass = (await call("read_catalog", instanceId="bass"))["catalog"]
+        access = bass["parameters"][0]["access"]
+        assert access["read"] and not access["write"], access
+        proposal = make_typed_request(bass, 25).decode()
+        route = {"instanceId": "bass", "requestId": "gain"}
+        assert (await call("preview_change", error=True, instanceId="bass", proposal=proposal)) == {"status": "denied"}
+        assert (await call("apply_change", error=True, **route, proposal=proposal)) == {"status": "denied"}
+        assert (await call("read_change_receipt", error=True, **route)) == {"status": "not-found"}
+        assert (await call("read_catalog", instanceId="bass")) == {"catalog": bass}
+        instances = [row for row in instances if row["instanceId"] == "vocal"]
     for instance in instances:
         key = instance["instanceId"]
         catalog = (await call("read_catalog", instanceId=key))["catalog"]
@@ -128,6 +145,9 @@ async def check_client(process, mode):
         receipt = {"status": "applied", "revision": catalog["projectRevision"] + 1, "value": 25}
         assert (await call("apply_change", **request)) == receipt
         assert (await call("read_change_receipt", **route)) == receipt
+        if mode == "mixed-grants":
+            peer = (await call("read_catalog", instanceId="bass"))["catalog"]
+            assert peer == {**bass, "projectRevision": receipt["revision"]}
         assert (await call("apply_change", **request)) == receipt
         assert (await call("apply_change", error=True, **route, proposal=make_typed_request(catalog, 50).decode())) == {
             "status": "request-id-conflict",
@@ -144,10 +164,13 @@ async def check_client(process, mode):
         assert (await call("undo_change", **undo)) == undone
         assert (await call("read_catalog", instanceId=key))["catalog"]["projectRevision"] == undone["revision"]
         assert (await call("read_change_receipt", **route)) == receipt
+    if mode == "mixed-grants":
+        restored_peer = (await call("read_catalog", instanceId="bass"))["catalog"]
+        assert restored_peer == {**bass, "projectRevision": undone["revision"]}
 
 
 async def check(paths):
-    for mode in ("editor", "restricted", "manual-during-approval"):
+    for mode in MODES:
         process = await asyncio.create_subprocess_exec(
             sys.executable, str(Path(__file__).resolve()), "--server", mode, *paths,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -161,12 +184,13 @@ async def check(paths):
                 process.kill()
                 await process.wait()
     print("MCP stdio verified VST3 and CLAP discovery, host confirmation, receipts, Undo and read-only grants.")
+    print("MCP mixed grants: VST3 edit and Undo passed with CLAP visible and read-only on the same connection.")
     print("MCP returned structured stale errors and preserved both native changes made during approval.")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) == 6 and args[0] == "--server" and args[1] in {"editor", "restricted", "manual-during-approval"}:
+    if len(args) == 6 and args[0] == "--server" and args[1] in MODES:
         asyncio.run(serve_fixture(args[1], args[2:]))
     elif len(args) == 4:
         asyncio.run(check(args))

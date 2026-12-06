@@ -1,4 +1,10 @@
 {
+  "The mixed-grant MCP replay keeps both native devices visible in one connection. It refuses Preview and Apply on the read-only CLAP device, then applies and undoes the VST3 edit. The replay checks that the CLAP parameter and native plug-in state stay the same while the shared project revision advances.": {
+    "en": "The mixed-grant MCP replay keeps both native devices visible in one connection. It refuses Preview and Apply on the read-only CLAP device, then applies and undoes the VST3 edit. The replay checks that the CLAP parameter and native plug-in state stay the same while the shared project revision advances.",
+    "ja": "MCPの権限試験では、1つの接続から実VST3と実CLAPの両方を表示します。読み取り専用のCLAPへのPreviewとApplyを拒否したあと、VST3の編集とUndoを行います。プロジェクトの改訂が進んでも、CLAPのパラメーターとプラグインの内部状態が保持されることを検証します。",
+    "es": "La prueba de permisos mixtos por MCP mantiene visibles ambos dispositivos nativos en una sola conexión. Rechaza Preview y Apply en el dispositivo CLAP de solo lectura, y luego aplica y deshace la edición de VST3. Comprueba que el parámetro CLAP y el estado nativo del plug-in se conservan mientras avanza la revisión del proyecto.",
+    "zh": "MCP 混合权限测试在同一连接中显示两个原生设备。它拒绝对只读 CLAP 设备执行 Preview 和 Apply，然后应用并撤销 VST3 编辑。测试验证项目修订号推进时，CLAP 参数和插件原生状态保持不变。"
+  },
   "Before running any edit, the checker validates the host’s advertised proposal capabilities. Replies must be complete UTF-8 JSON objects within the frame limit. Duplicate keys and non-JSON numeric constants are rejected.": {
     "en": "Before running any edit, the checker validates the host’s advertised proposal capabilities. Replies must be complete UTF-8 JSON objects within the frame limit. Duplicate keys and non-JSON numeric constants are rejected.",
     "ja": "編集を試す前に、チェッカーはホストが宣言した編集提案の対応機能を検証します。応答はフレーム上限内に収まる完全なUTF-8のJSONオブジェクトである必要があります。キーの重複や、JSONで許可されていない数値定数がある応答は拒否します。",

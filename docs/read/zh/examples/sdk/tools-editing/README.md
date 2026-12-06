@@ -204,6 +204,8 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 可选的 MCP 标准输入输出适配器将这些操作公开为 `ostf_*` 工具。工具的输入模式来自参考管道契约，并共用请求验证。在已具备 [可选 MCP 依赖](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) 的环境中运行 `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。独立的 JSON-RPC 客户端发现并调用工具。参考宿主加载测试插件、授予权限，并决定是否确认应用和撤销。适配器将宿主结果作为 MCP 结构化内容返回。此测试使用附带的测试宿主和本地标准输入输出。 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+MCP 混合权限测试在同一连接中显示两个原生设备。它拒绝对只读 CLAP 设备执行 Preview 和 Apply，然后应用并撤销 VST3 编辑。测试验证项目修订号推进时，CLAP 参数和插件原生状态保持不变。
+
 如果批准期间手动修改设备，客户端将收到 `isError: true` 和 `structuredContent.status: "stale"`，文本内容也包含相同结果。测试重新读取两个目录，确认被拒的提案未生成应用回执或撤销条目。
 
 ```mermaid

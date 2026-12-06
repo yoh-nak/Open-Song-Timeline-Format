@@ -204,6 +204,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 任意のMCP標準入出力アダプターは、これらの操作を `ostf_*` ツールとして公開します。ツールの入力スキーマは参照パイプの契約から作り、リクエストの検証も共用します。[任意のMCP依存関係](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) がある環境で `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行すると、別プロセスのJSON-RPCクライアントがツールを発見して呼び出します。参照ホストが実プラグインを読み込み、権限を付与し、適用とUndoを承認するか判断します。アダプターはその結果を構造化データで返します。この検証は付属の試験ホストとローカルの標準入出力を使用します。 [MCPツール仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+MCPの権限試験では、1つの接続から実VST3と実CLAPの両方を表示します。読み取り専用のCLAPへのPreviewとApplyを拒否したあと、VST3の編集とUndoを行います。プロジェクトの改訂が進んでも、CLAPのパラメーターとプラグインの内部状態が保持されることを検証します。
+
 承認中に手動でデバイスの値を変えると、クライアントは `isError: true` と `structuredContent.status: "stale"` を受け取ります。テキストにも同じ結果が入ります。両方のカタログを再度読み、拒否した提案の適用結果とUndoが作成されていないことを確認します。
 
 ```mermaid
