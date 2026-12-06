@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Track FreezeのMIDI信号とDAW採取手順を4言語で公開する
+
+developの `93c04098` から、MIDIのプリ／ポストフェーダーセンド、DAW採取、デバイス編集、差し替えと一括解除の証跡手順を翻訳し、4言語の読者ページを生成した。このガイドの未登録翻訳は333件からゼロになった。図と実行例28ブロック、表、言語切り替えとローカルリンクを照合した。MIDIの360,000フレームとミキサー4段階、合成ファイルによるDAW採取検証29件が通過した。独立DAWでの実測と正式リリースは保留。次は配布CIを確認し、SDKのAPIリファレンスについて4言語の未登録箇所とリンクを確認する。 [Track Freezeガイド](read/ja/examples/sdk/track-freeze/README.md)
+
 ## フリーズ音声の差し替え・解除・Undoの手順を4言語に揃える
 
 developの `65607744` から、音声の差し替え、単一・全トラックの解除、フリーズ中のデバイス編集、条件付き保存とUndo・Redoを4言語に反映した。フリーズ中の編集まで翻訳の代替表示はなく、図と実行例16ブロックは原文と一致した。未登録箇所は423件から333件に減った。ローカルの `check-host.py` は、JavaScriptとPythonの16保存段階と3件の保存競合が一致し、一括解除前後のZIPをUndo・Redoで復元できた。次はMIDIのセンドとDAW採取を翻訳し、`check-signal.py` と採取検証の回帰試験を実行する。独立DAWでの採取と4言語の読者ページ生成は未完了。正式リリースは保留。 [差し替えとUndoの実行例](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)

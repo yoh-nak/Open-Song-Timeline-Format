@@ -1,5 +1,7 @@
 # Inspect draft track freeze declarations
 
+[![English](../../../docs/images/nav/lang-en.svg)](../../../docs/read/en/examples/sdk/track-freeze/README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/read/ja/examples/sdk/track-freeze/README.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/read/es/examples/sdk/track-freeze/README.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/read/zh/examples/sdk/track-freeze/README.md)
+
 When a DAW opens a project, it can show the channels that were saved as frozen and explain a stale Score or missing render declaration. This example uses a draft Production JSON and reads the active Score digest from the published-format mixer example.
 
 ```mermaid

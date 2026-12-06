@@ -1,4 +1,388 @@
 {
+  "Follow a MIDI freeze through two sends": {
+    "en": "Follow a MIDI freeze through two sends",
+    "ja": "MIDIフリーズを2つのセンドで比較する",
+    "es": "Seguir la congelación MIDI por dos envíos",
+    "zh": "比较 MIDI 冻结轨道的两路发送"
+  },
+  "Run `python examples/sdk/track-freeze/check-signal.py` with the same TypeScript build and Python SDK. A reference host turns the saved notes into PCM with a deterministic oscillator and a one-sample echo insert. It freezes the selected MIDI track, decodes the bound WAV and compares all 360,000 pre-fader samples. The frozen path runs neither fixture processor. Unfreeze restores both processors in their saved order and preserves the lowered fader.": {
+    "en": "Run `python examples/sdk/track-freeze/check-signal.py` with the same TypeScript build and Python SDK. A reference host turns the saved notes into PCM with a deterministic oscillator and a one-sample echo insert. It freezes the selected MIDI track, decodes the bound WAV and compares all 360,000 pre-fader samples. The frozen path runs neither fixture processor. Unfreeze restores both processors in their saved order and preserves the lowered fader.",
+    "ja": "同じTypeScriptビルドとPython SDKを使い、`python examples/sdk/track-freeze/check-signal.py` を実行します。参照ホストは決定的なオシレーターと1サンプルのエコーでノートをPCMに変換します。MIDIトラックをフリーズし、関連付けたWAVをデコードして、プリフェーダーの360,000サンプルすべてを比較します。フリーズ中は両プロセッサーを停止し、解除すると保存順に戻ります。下げたフェーダー値は維持されます。",
+    "es": "Con la misma compilación de TypeScript y el SDK de Python, ejecuta `python examples/sdk/track-freeze/check-signal.py`. El host convierte las notas a PCM con un oscilador determinista y un eco de una muestra. Congela la pista MIDI, decodifica el WAV vinculado y compara las 360 000 muestras prefader. La ruta congelada omite ambos procesadores. Al descongelar, los restaura en el orden guardado y conserva la reducción del fader.",
+    "zh": "用相同的 TypeScript 构建结果和 Python SDK 运行 `python examples/sdk/track-freeze/check-signal.py`。参考宿主通过确定性振荡器和单样本回声将音符转换为 PCM。冻结 MIDI 轨道后，解码绑定的 WAV，比较全部 360,000 个推子前样本。冻结路径停用两个处理器；解除后按保存顺序恢复，并保留降低后的推子值。"
+  },
+  "At frame 1, the example measures the selected track's contribution in PCM sample units. Both sends have fixed gain. The bus and master are at unity.": {
+    "en": "At frame 1, the example measures the selected track's contribution in PCM sample units. Both sends have fixed gain. The bus and master are at unity.",
+    "ja": "フレーム1で対象トラックの寄与をPCMのサンプル値で測定します。両センドのゲインは固定で、バスとマスターのゲインは1です。",
+    "es": "En el fotograma 1 se mide la contribución de la pista en unidades de muestra PCM. Los dos envíos tienen ganancia fija y el bus y el máster tienen ganancia unitaria.",
+    "zh": "第 1 帧以 PCM 样本值衡量所选轨道的贡献。两路发送的增益固定，总线和主输出的增益均为 1。"
+  },
+  "| Stage | Pre-fader send | Post-fader send | Master contribution |": {
+    "en": "| Stage | Pre-fader send | Post-fader send | Master contribution |",
+    "ja": "| 段階 | プリフェーダーセンド | ポストフェーダーセンド | マスターへの寄与 |",
+    "es": "| Etapa | Envío prefader | Envío postfader | Contribución al máster |",
+    "zh": "| 阶段 | 推子前发送 | 推子后发送 | 主输出贡献 |"
+  },
+  "| Live | 1920 | 1920 | 7680 |": {
+    "en": "| Live | 1920 | 1920 | 7680 |",
+    "ja": "| ライブ再生 | 1920 | 1920 | 7680 |",
+    "es": "| Activa | 1920 | 1920 | 7680 |",
+    "zh": "| 实时播放 | 1920 | 1920 | 7680 |"
+  },
+  "| Frozen | 1920 | 1920 | 7680 |": {
+    "en": "| Frozen | 1920 | 1920 | 7680 |",
+    "ja": "| フリーズ済み | 1920 | 1920 | 7680 |",
+    "es": "| Congelada | 1920 | 1920 | 7680 |",
+    "zh": "| 已冻结 | 1920 | 1920 | 7680 |"
+  },
+  "| Frozen, fader halved | 1920 | 960 | 4800 |": {
+    "en": "| Frozen, fader halved | 1920 | 960 | 4800 |",
+    "ja": "| フリーズ済み、フェーダーのゲインは半分 | 1920 | 960 | 4800 |",
+    "es": "| Congelada, ganancia del fader a la mitad | 1920 | 960 | 4800 |",
+    "zh": "| 已冻结，推子增益减半 | 1920 | 960 | 4800 |"
+  },
+  "| Unfrozen, fader still halved | 1920 | 960 | 4800 |": {
+    "en": "| Unfrozen, fader still halved | 1920 | 960 | 4800 |",
+    "ja": "| フリーズ解除、フェーダーのゲインは半分のまま | 1920 | 960 | 4800 |",
+    "es": "| Descongelada, ganancia del fader aún a la mitad | 1920 | 960 | 4800 |",
+    "zh": "| 已解除冻结，推子增益仍为一半 | 1920 | 960 | 4800 |"
+  },
+  "The example also checks that the JavaScript SDK reports the same saved send taps, including the disabled audio send, while output edges have no tap. The signal model is a Python reference host. The separate SQLite example above covers revision-checked Save and Undo.": {
+    "en": "The example also checks that the JavaScript SDK reports the same saved send taps, including the disabled audio send, while output edges have no tap. The signal model is a Python reference host. The separate SQLite example above covers revision-checked Save and Undo.",
+    "ja": "JavaScript SDKが、無効なオーディオセンドを含め保存済みの分岐位置を同じように報告し、出力経路には分岐位置がないことも確認します。信号はPythonの参照ホストでモデル化します。改訂を照合する保存とUndoは、上のSQLiteの例で扱います。",
+    "es": "El ejemplo comprueba también que el SDK de JavaScript informa de los mismos puntos de toma guardados, incluido el envío de audio desactivado. Las conexiones de salida no tienen punto de toma. La señal se modela en un host de referencia Python. El ejemplo de SQLite anterior cubre el guardado con comprobación de revisión y Undo.",
+    "zh": "示例还检查 JavaScript SDK 报告相同的已保存发送抽头，包括禁用的音频发送；输出连接没有发送抽头。信号模型在 Python 参考宿主中运行。上方 SQLite 示例涵盖修订校验保存和撤销。"
+  },
+  "Check a DAW capture": {
+    "en": "Check a DAW capture",
+    "ja": "DAWで採取したファイルを照合する",
+    "es": "Verificar una captura de DAW",
+    "zh": "核验 DAW 采集结果"
+  },
+  "Use `check-daw-capture.py` to verify files exported from a DAW or its automation adapter. Choose a deterministic MIDI track with one active instrument and one insert, or an audio track with one native region and no devices. Route the track directly to a unity master and through two active sends to a unity bus feeding the same master. Each send uses half gain (about −6.0206 dB). Put one send before the fader and the other after. Use centered pan and isolate the selected track's contribution.": {
+    "en": "Use `check-daw-capture.py` to verify files exported from a DAW or its automation adapter. Choose a deterministic MIDI track with one active instrument and one insert, or an audio track with one native region and no devices. Route the track directly to a unity master and through two active sends to a unity bus feeding the same master. Each send uses half gain (about −6.0206 dB). Put one send before the fader and the other after. Use centered pan and isolate the selected track's contribution.",
+    "ja": "`check-daw-capture.py` でDAWか自動化アダプターの出力を検証します。インストゥルメントとインサートを各1つ有効にした決定的なMIDIトラック、またはデバイスを含まずネイティブのリージョンが1つあるオーディオトラックを選びます。トラックの出力をゲイン1のマスターに直結し、2つの有効なセンドは同じマスターに送るゲイン1のバスへつなぎます。センドのゲインはどちらも半分（約−6.0206 dB）で、一方はプリフェーダー、もう一方はポストフェーダーです。パンを中央に設定し、対象トラックの寄与だけを採取します。",
+    "es": "Usa `check-daw-capture.py` para verificar archivos del DAW o de un adaptador. Elige una pista MIDI determinista con un instrumento activo y un inserto, o una pista de audio con una región nativa y sin dispositivos. Envía la pista directamente al máster de ganancia unitaria y, por dos envíos activos, a un bus de ganancia unitaria que llega al mismo máster. Cada envío usa media ganancia (aprox. −6.0206 dB), uno prefader y otro postfader. Centra el panorama y aísla la contribución de la pista.",
+    "zh": "用 `check-daw-capture.py` 核验 DAW 或自动化适配器导出的文件。选择带一个活动乐器和一个插入效果的确定性 MIDI 轨道，或仅有一个原生区域且无设备的音频轨道。将轨道直接送至增益为 1 的主输出，并通过两路启用的发送接入同样通往主输出、增益为 1 的总线。每路发送的增益为一半（约 −6.0206 dB），分别位于推子前和推子后。声像居中，只采集所选轨道的贡献。"
+  },
+  "Capture `<stage>.ostfp` and four WAV files for each of the six stages in the diagram. Use the names `<stage>-pre-fader.wav`, `<stage>-pre-send.wav`, `<stage>-post-send.wav`, and `<stage>-master.wav`. Capture the mixer input after the source chain or freeze selection, each send after its send gain, and the resulting contribution at the master. Use the same frame-zero origin and interval for each file. Disable dither, normalization, additional processing on the tested routes and unrelated audio. Choose a live peak between 128 and 16,000 PCM units to keep the measured signals away from silence and clipping.": {
+    "en": "Capture `<stage>.ostfp` and four WAV files for each of the six stages in the diagram. Use the names `<stage>-pre-fader.wav`, `<stage>-pre-send.wav`, `<stage>-post-send.wav`, and `<stage>-master.wav`. Capture the mixer input after the source chain or freeze selection, each send after its send gain, and the resulting contribution at the master. Use the same frame-zero origin and interval for each file. Disable dither, normalization, additional processing on the tested routes and unrelated audio. Choose a live peak between 128 and 16,000 PCM units to keep the measured signals away from silence and clipping.",
+    "ja": "図の6段階それぞれで `<stage>.ostfp` と4つのWAVを採取します。ファイル名は `<stage>-pre-fader.wav`、`<stage>-pre-send.wav`、`<stage>-post-send.wav`、`<stage>-master.wav` です。元の処理チェインまたはフリーズ音声を選んだ後のミキサー入力、各センドゲイン適用後の信号、マスターへの寄与を記録します。全ファイルでフレーム0の位置と区間を揃えます。ディザ、正規化、対象経路での追加処理、無関係な音声を無効にします。無音やクリッピングを避けるため、ライブ再生時のピークを128〜16,000 PCM単位にします。",
+    "es": "Captura `<stage>.ostfp` y cuatro WAV para cada una de las seis etapas del diagrama. Usa `<stage>-pre-fader.wav`, `<stage>-pre-send.wav`, `<stage>-post-send.wav` y `<stage>-master.wav`. Captura la entrada al mezclador después de la cadena de origen o la selección congelada, cada envío tras su ganancia y la contribución al máster. Usa el mismo fotograma cero e intervalo. Desactiva dither, normalización, procesamiento adicional y audio ajeno. Elige un pico en vivo de entre 128 y 16 000 unidades PCM para evitar silencio y saturación.",
+    "zh": "按图中的六个阶段分别采集 `<stage>.ostfp` 和四个 WAV。命名为 `<stage>-pre-fader.wav`、`<stage>-pre-send.wav`、`<stage>-post-send.wav` 和 `<stage>-master.wav`。采集源设备链或冻结选择之后的混音器输入、应用发送增益后各路信号及主输出贡献。所有文件使用相同的零帧起点和区间。关闭抖动、归一化、测试路径上的附加处理与无关音频。实时信号峰值取 128 至 16,000 PCM 单位，以避免静音和削波。"
+  },
+  "| Track | Source Score interval | Capture size at 12 kHz, mono PCM16 |": {
+    "en": "| Track | Source Score interval | Capture size at 12 kHz, mono PCM16 |",
+    "ja": "| トラック | 元のスコアの区間 | 12 kHz・モノラルPCM16の採取サイズ |",
+    "es": "| Pista | Intervalo de la partitura de origen | Captura PCM16 mono a 12 kHz |",
+    "zh": "| 轨道 | 源乐曲数据区间 | 12 kHz 单声道 PCM16 采集大小 |"
+  },
+  "| MIDI (default) | `[0, 61440)` | 360,000 frames |": {
+    "en": "| MIDI (default) | `[0, 61440)` | 360,000 frames |",
+    "ja": "| MIDI（既定） | `[0, 61440)` | 360,000フレーム |",
+    "es": "| MIDI (predeterminada) | `[0, 61440)` | 360 000 fotogramas |",
+    "zh": "| MIDI（默认） | `[0, 61440)` | 360,000 帧 |"
+  },
+  "| Audio (`--track-kind audio`) | `[0, 3840)` at fixed 128 BPM and 960 PPQ | 22,500 frames |": {
+    "en": "| Audio (`--track-kind audio`) | `[0, 3840)` at fixed 128 BPM and 960 PPQ | 22,500 frames |",
+    "ja": "| オーディオ（`--track-kind audio`） | 128 BPM・960 PPQ固定で `[0, 3840)` | 22,500フレーム |",
+    "es": "| Audio (`--track-kind audio`) | `[0, 3840)` a 128 BPM y 960 PPQ fijos | 22 500 fotogramas |",
+    "zh": "| 音频（`--track-kind audio`） | 固定 128 BPM、960 PPQ 下的 `[0, 3840)` | 22,500 帧 |"
+  },
+  "For MIDI, set the tempo and PPQ to match the capture duration, for example 128 BPM at 960 PPQ. For audio, use an unmuted region at unity gain with whole-frame boundaries and a bound mono PCM16 source at 12 kHz. The checker resolves `sourceAssetId` through the Manifest, reads `sourceFrameCount` samples from `sourceStartFrame` and places them at `startTick`. The frames before and after the region are silent. It checks this reconstructed signal against the captured mixer input and the bound freeze WAV. For example, a region at tick 640 with a duration of 2560 ticks occupies frames `[3750, 18750)` even when it reads from frame 1500 of the original WAV.": {
+    "en": "For MIDI, set the tempo and PPQ to match the capture duration, for example 128 BPM at 960 PPQ. For audio, use an unmuted region at unity gain with whole-frame boundaries and a bound mono PCM16 source at 12 kHz. The checker resolves `sourceAssetId` through the Manifest, reads `sourceFrameCount` samples from `sourceStartFrame` and places them at `startTick`. The frames before and after the region are silent. It checks this reconstructed signal against the captured mixer input and the bound freeze WAV. For example, a region at tick 640 with a duration of 2560 ticks occupies frames `[3750, 18750)` even when it reads from frame 1500 of the original WAV.",
+    "ja": "MIDIでは128 BPM・960 PPQなど、採取時間に合うテンポとPPQを設定します。オーディオはミュート解除、ゲイン1、整数フレーム境界のリージョンと、関連付けた12 kHzモノラルPCM16素材を使います。検証器はManifestから `sourceAssetId` を解決し、`sourceStartFrame` から `sourceFrameCount` サンプルを読んで `startTick` に配置します。リージョン前後は無音とし、復元信号をミキサー入力と関連付け済みのフリーズWAVと比較します。たとえばtick 640から2560 tickのリージョンは、素材のフレーム1500から読んでも出力の `[3750, 18750)` を占めます。",
+    "es": "Para MIDI, ajusta el tempo y PPQ a la duración, por ejemplo 128 BPM y 960 PPQ. Para audio, usa una región sin silenciar, con ganancia unitaria y límites de fotograma enteros, y un origen PCM16 mono vinculado a 12 kHz. El verificador resuelve `sourceAssetId` en el Manifest, lee `sourceFrameCount` muestras desde `sourceStartFrame` y las sitúa en `startTick`. Antes y después hay silencio. Compara la señal reconstruida con la entrada del mezclador y el WAV congelado vinculado. Una región de 2560 ticks desde el tick 640 ocupa `[3750, 18750)` aunque lea desde el fotograma 1500 del WAV original.",
+    "zh": "MIDI 的速度与 PPQ 须匹配采集时长，例如 128 BPM、960 PPQ。音频使用未静音、增益为 1、边界落在整帧的区域，并绑定 12 kHz 单声道 PCM16 源。验证器通过 Manifest 解析 `sourceAssetId`，从 `sourceStartFrame` 读取 `sourceFrameCount` 个样本并放在 `startTick`，区域前后为静音。将重建信号与混音器输入及绑定的冻结 WAV 比较。例如，从 tick 640 开始、持续 2560 tick 的区域占用 `[3750, 18750)`，即使它从原 WAV 的第 1500 帧读取。"
+  },
+  "At the stale step, attempt to commit unfreeze using the revision from `frozen.ostfp` after the fader change has already been saved. Capture the unchanged persisted project. Then reload and unfreeze using the current revision. Undo once. The `stale` and `undo` archives must match the preceding `mixed` archive byte for byte. This evidence profile checks exact restoration of the captured archive.": {
+    "en": "At the stale step, attempt to commit unfreeze using the revision from `frozen.ostfp` after the fader change has already been saved. Capture the unchanged persisted project. Then reload and unfreeze using the current revision. Undo once. The `stale` and `undo` archives must match the preceding `mixed` archive byte for byte. This evidence profile checks exact restoration of the captured archive.",
+    "ja": "`stale` の段階ではフェーダー変更を保存済みの状態で、`frozen.ostfp` の改訂を使って解除を確定しようとします。保存済みプロジェクトが変わっていないことを記録します。次に再読込して最新改訂で解除し、Undoを1回実行します。`stale` と `undo` のアーカイブは直前に保存した `mixed` とバイト単位で一致する必要があります。",
+    "es": "En `stale`, tras guardar el cambio de fader, intenta confirmar la descongelación con la revisión de `frozen.ostfp`. Captura el proyecto persistido sin cambios. Recarga, descongela con la revisión actual y ejecuta un Undo. Los archivos `stale` y `undo` deben coincidir byte por byte con el archivo `mixed` anterior.",
+    "zh": "在 `stale` 阶段，先保存推子调整，再用 `frozen.ostfp` 的旧修订尝试提交解除，采集未变化的已保存项目。随后重新加载，用当前修订解除并撤销一次。`stale` 和 `undo` 包必须与此前的 `mixed` 包逐字节一致。"
+  },
+  "The checker verifies the freeze revision, bound WAV, Score and original members, expected mixer edit, and both send signals and the master across all frames. Independently rounded signals may differ by up to two PCM16 units. It writes SHA-256 identities of the checked files only after every check passes. The adapter is responsible for recording these files from real host operations. The checker tests file consistency and cannot establish capture provenance from the files alone. Its automated tests use synthetic files.": {
+    "en": "The checker verifies the freeze revision, bound WAV, Score and original members, expected mixer edit, and both send signals and the master across all frames. Independently rounded signals may differ by up to two PCM16 units. It writes SHA-256 identities of the checked files only after every check passes. The adapter is responsible for recording these files from real host operations. The checker tests file consistency and cannot establish capture provenance from the files alone. Its automated tests use synthetic files.",
+    "ja": "検証器はフリーズの改訂、関連付け済みWAV、スコアと元のメンバー、想定したミキサー編集を確認し、全フレームで両センドとマスターを比較します。個別の丸めで最大2 PCM16単位の差を許容します。すべて通過した後、照合ファイルのSHA-256を記録します。実ホストの操作に基づく採取はアダプターの責務です。検証器が確認するのはファイルの整合性であり、採取元はファイルだけからは確定できません。自動テストは合成ファイルを使います。",
+    "es": "El verificador comprueba la revisión de congelación, el WAV vinculado, la partitura y los miembros originales, el cambio previsto del mezclador y las señales de ambos envíos y el máster en todos los fotogramas. Admite hasta dos unidades PCM16 de diferencia por redondeo. Solo escribe los SHA-256 si todas las comprobaciones pasan. El adaptador registra los archivos a partir de operaciones reales. El verificador comprueba su coherencia; la procedencia exige evidencia adicional. Las pruebas automáticas usan archivos sintéticos.",
+    "zh": "验证器检查冻结修订、绑定的 WAV、乐曲数据及原始成员、预期的混音变更，并逐帧比较两路发送和主输出。独立舍入可产生最多两个 PCM16 单位的差异。所有检查通过后才记录文件 SHA-256。适配器负责从真实宿主操作采集文件。验证器检验文件一致性，单凭文件无法确定采集来源。自动测试使用合成文件。"
+  },
+  "Capture device edits while frozen": {
+    "en": "Capture device edits while frozen",
+    "ja": "フリーズ中のデバイス編集を採取する",
+    "es": "Capturar ediciones de dispositivo durante la congelación",
+    "zh": "采集冻结期间的设备编辑"
+  },
+  "Add `--device-edit DEVICE_ID` to extend either track profile. Configure the selected device as the last insert, a polarity inversion effect with no latency. Start with the device disabled and bypass off. Give it one boolean `deviceControl.enabled` step point set to `false` at tick zero. In this profile the MIDI chain starts with its active instrument and the audio chain contains just the polarity insert.": {
+    "en": "Add `--device-edit DEVICE_ID` to extend either track profile. Configure the selected device as the last insert, a polarity inversion effect with no latency. Start with the device disabled and bypass off. Give it one boolean `deviceControl.enabled` step point set to `false` at tick zero. In this profile the MIDI chain starts with its active instrument and the audio chain contains just the polarity insert.",
+    "ja": "どちらのトラックでも `--device-edit DEVICE_ID` を追加できます。対象デバイスには遅延のない極性反転を使い、最後のインサートに置きます。デバイスは無効、バイパスはオフで始め、tick 0に `false` の真偽値ステップ `deviceControl.enabled` を1点置きます。MIDIでは有効なインストゥルメントが先頭、オーディオでは極性反転だけを使います。",
+    "es": "Añade `--device-edit DEVICE_ID` a cualquiera de los perfiles. Usa como último inserto un inversor de polaridad sin latencia. Comienza con el dispositivo desactivado y sin bypass. Pon un punto booleano `deviceControl.enabled` con `false` en el tick cero. La cadena MIDI comienza con el instrumento activo, y la de audio solo contiene el inversor.",
+    "zh": "任一轨道配置都可加入 `--device-edit DEVICE_ID`。将无延迟极性反转效果作为最后一个插入。初始设备停用、旁通关闭，tick 0 放置一个设为 `false` 的布尔型 `deviceControl.enabled` 阶跃点。MIDI 链以启用的乐器开始，音频链只有极性反转。"
+  },
+  "Continue after the base procedure's `undo` checkpoint. Capture an OSTFP and the same four WAVs for each additional stage. The extended procedure checks 11 OSTFPs and 44 WAVs in total.": {
+    "en": "Continue after the base procedure's `undo` checkpoint. Capture an OSTFP and the same four WAVs for each additional stage. The extended procedure checks 11 OSTFPs and 44 WAVs in total.",
+    "ja": "基本手順の `undo` から続け、追加の各段階でOSTFPと同じ4つのWAVを採取します。拡張手順の合計はOSTFP 11点、WAV 44点です。",
+    "es": "Tras el punto `undo` del procedimiento base, captura un OSTFP y los mismos cuatro WAV por etapa adicional. En total son 11 OSTFP y 44 WAV.",
+    "zh": "从基础过程的 `undo` 检查点继续，每个附加阶段采集一个 OSTFP 和同样的四个 WAV。总计 11 个 OSTFP 和 44 个 WAV。"
+  },
+  "| Additional stage | What to capture |": {
+    "en": "| Additional stage | What to capture |",
+    "ja": "| 追加段階 | 採取するもの |",
+    "es": "| Etapa adicional | Qué capturar |",
+    "zh": "| 附加阶段 | 采集内容 |"
+  },
+  "| `edit-denied` | Attempt to enable the insert without unfreezing. Capture the unchanged frozen project. |": {
+    "en": "| `edit-denied` | Attempt to enable the insert without unfreezing. Capture the unchanged frozen project. |",
+    "ja": "| `edit-denied` | フリーズを解除せずインサートを有効にしようとします。変わっていないフリーズ済みプロジェクトを採取します。 |",
+    "es": "| `edit-denied` | Intenta activar el inserto sin descongelar. Captura el proyecto congelado sin cambios. |",
+    "zh": "| `edit-denied` | 尝试不解除冻结而启用插入，采集未变动的冻结项目。 |"
+  },
+  "| `compound-failed` | Confirm a combined operation with an invalid lane edit, such as a string in place of the boolean. Capture the unchanged frozen project. |": {
+    "en": "| `compound-failed` | Confirm a combined operation with an invalid lane edit, such as a string in place of the boolean. Capture the unchanged frozen project. |",
+    "ja": "| `compound-failed` | 真偽値を文字列にするなど、不正なレーン編集を含む複合操作を確定します。変わっていないフリーズ済みプロジェクトを採取します。 |",
+    "es": "| `compound-failed` | Confirma una operación combinada con una edición inválida del carril, como una cadena en vez de un booleano. Captura el proyecto congelado sin cambios. |",
+    "zh": "| `compound-failed` | 确认包含无效自动化编辑的组合操作，例如用字符串替代布尔值。采集未变动的冻结项目。 |"
+  },
+  "| `compound-edit` | Unfreeze and set the existing enabled point to `true` in one operation. Save and capture the live project and its inverted signal. |": {
+    "en": "| `compound-edit` | Unfreeze and set the existing enabled point to `true` in one operation. Save and capture the live project and its inverted signal. |",
+    "ja": "| `compound-edit` | 1回の操作でフリーズ解除と既存の有効化ポイントの `true` 設定を行います。保存し、ライブ再生のプロジェクトと極性反転した信号を採取します。 |",
+    "es": "| `compound-edit` | Descongela y cambia el punto existente a `true` en una operación. Guarda y captura el proyecto activo y su señal invertida. |",
+    "zh": "| `compound-edit` | 在一次操作中解除冻结并将已有启用点设为 `true`。保存并采集实时项目及反相信号。 |"
+  },
+  "| `compound-undo` | Undo once and save. Capture the restored frozen ZIP and its original signal. |": {
+    "en": "| `compound-undo` | Undo once and save. Capture the restored frozen ZIP and its original signal. |",
+    "ja": "| `compound-undo` | Undoを1回実行して保存し、復元されたフリーズ済みZIPと元の信号を採取します。 |",
+    "es": "| `compound-undo` | Deshaz una vez y guarda. Captura el ZIP congelado restaurado y su señal original. |",
+    "zh": "| `compound-undo` | 撤销一次并保存，采集恢复的冻结 ZIP 和原信号。 |"
+  },
+  "| `compound-redo` | Redo once and save. Capture the restored live ZIP and its inverted signal. |": {
+    "en": "| `compound-redo` | Redo once and save. Capture the restored live ZIP and its inverted signal. |",
+    "ja": "| `compound-redo` | Redoを1回実行して保存し、復元されたライブ再生のZIPと極性反転した信号を採取します。 |",
+    "es": "| `compound-redo` | Rehaz una vez y guarda. Captura el ZIP activo restaurado y su señal invertida. |",
+    "zh": "| `compound-redo` | 重做一次并保存，采集恢复的实时 ZIP 和反相信号。 |"
+  },
+  "Write `device-edits.json` with a `stages` array starting at `undo`, followed by the five rows above in order. Each row records `stage`, `outcome`, `projectRevision`, `storageRevision` and `projectSha256` for the saved ZIP. Use outcome `baseline` for `undo`, `rejected` for the next two rows and `saved` for the final three. The revision counters may start at any nonnegative integer. Each stays unchanged for a rejection and advances once for each successful operation and Save. The adapter records these revisions and outcomes from the host's actual operations.": {
+    "en": "Write `device-edits.json` with a `stages` array starting at `undo`, followed by the five rows above in order. Each row records `stage`, `outcome`, `projectRevision`, `storageRevision` and `projectSha256` for the saved ZIP. Use outcome `baseline` for `undo`, `rejected` for the next two rows and `saved` for the final three. The revision counters may start at any nonnegative integer. Each stays unchanged for a rejection and advances once for each successful operation and Save. The adapter records these revisions and outcomes from the host's actual operations.",
+    "ja": "`device-edits.json` の `stages` 配列に `undo` と上の5段階を順に記録します。各行に `stage`、`outcome`、`projectRevision`、`storageRevision`、保存ZIPの `projectSha256` を入れます。`outcome` は `undo` が `baseline`、次の2段階が `rejected`、最後の3段階が `saved` です。改訂は任意の非負整数から開始でき、拒否時は変わらず、操作と保存が成功するごとにそれぞれ1つ進みます。アダプターは実際のホスト操作から値を記録します。",
+    "es": "Escribe `device-edits.json` con `stages` desde `undo`, seguido de las cinco etapas en orden. Registra en cada fila `stage`, `outcome`, `projectRevision`, `storageRevision` y `projectSha256` del ZIP guardado. Usa `baseline` para `undo`, `rejected` para las dos siguientes y `saved` para las tres últimas. Los contadores pueden comenzar en cualquier entero no negativo. Conservan su valor si hay rechazo y avanzan una vez por cada operación y guardado correctos. El adaptador registra los valores observados del host.",
+    "zh": "在 `device-edits.json` 的 `stages` 数组中先记录 `undo`，再按顺序记录上方五项。每项记录 `stage`、`outcome`、`projectRevision`、`storageRevision` 与已保存 ZIP 的 `projectSha256`。`undo` 用 `baseline`，后两项用 `rejected`，最后三项用 `saved`。修订计数可从任意非负整数开始，拒绝时保持不变，每次成功操作和保存各推进一次。适配器从实际宿主操作记录结果。"
+  },
+  "The checker confirms that the compound edit changes only the existing enabled point and removes the freeze record, while retaining the fader level and render asset. It compares both sends and the master with the expected polarity for every frame. The extended procedure writes evidence version 2 and includes the SHA-256 of the revision trace. The original six-stage procedure continues to produce evidence version 1.": {
+    "en": "The checker confirms that the compound edit changes only the existing enabled point and removes the freeze record, while retaining the fader level and render asset. It compares both sends and the master with the expected polarity for every frame. The extended procedure writes evidence version 2 and includes the SHA-256 of the revision trace. The original six-stage procedure continues to produce evidence version 1.",
+    "ja": "検証器は複合操作が既存の有効化ポイントだけを変更し、フリーズ記録を削除し、フェーダー値とレンダー素材を保持したことを確認します。両センドとマスターの極性を全フレームで比較します。拡張手順は改訂記録のSHA-256を含む証跡バージョン2、基本の6段階はバージョン1を出力します。",
+    "es": "El verificador confirma que la edición combinada solo modifica el punto de activación existente y retira la congelación, conservando el fader y el render. Compara la polaridad prevista en ambos envíos y el máster, fotograma a fotograma. La extensión escribe evidencia versión 2 con el SHA-256 del registro de revisiones. El procedimiento base conserva la versión 1.",
+    "zh": "验证器确认组合编辑仅改动已有启用点并移除冻结记录，同时保留推子值和渲染素材，并逐帧比较两路发送及主输出的预期极性。扩展过程输出证据版本 2，包含修订记录的 SHA-256；基础六阶段仍输出版本 1。"
+  },
+  "Run a DAW capture adapter": {
+    "en": "Run a DAW capture adapter",
+    "ja": "DAW採取アダプターを実行する",
+    "es": "Ejecutar un adaptador de captura de DAW",
+    "zh": "运行 DAW 采集适配器"
+  },
+  "The checker can start a DAW adapter and verify its exports in the same run. Choose an empty capture directory or a new directory beneath an existing parent. Use a separate trial project in the DAW.": {
+    "en": "The checker can start a DAW adapter and verify its exports in the same run. Choose an empty capture directory or a new directory beneath an existing parent. Use a separate trial project in the DAW.",
+    "ja": "検証器はDAWアダプターを起動し、同じ実行でその出力を検証できます。空の採取フォルダーか、既存フォルダー直下の新規フォルダーを選び、DAWでは専用の試験プロジェクトを使います。",
+    "es": "El verificador puede iniciar un adaptador y cotejar sus exportaciones en la misma ejecución. Elige una carpeta de captura vacía o una nueva bajo un padre existente. Usa un proyecto de prueba separado en el DAW.",
+    "zh": "验证器可启动 DAW 适配器并在同次运行核验其输出。使用空采集目录或在已有父目录下指定新目录，在 DAW 中使用独立的测试项目。"
+  },
+  "The checker invokes the executable, or uses the current Python interpreter for a `.py` adapter. Each `--adapter-arg` is passed as a separate argument, followed by the absolute path to the generated `case.json` and then the absolute output directory. The adapter writes the files directly to that directory and exits successfully after all exports are ready. For failures use a nonzero exit status. The default timeout is 900 seconds and can be set with `--adapter-timeout`.": {
+    "en": "The checker invokes the executable, or uses the current Python interpreter for a `.py` adapter. Each `--adapter-arg` is passed as a separate argument, followed by the absolute path to the generated `case.json` and then the absolute output directory. The adapter writes the files directly to that directory and exits successfully after all exports are ready. For failures use a nonzero exit status. The default timeout is 900 seconds and can be set with `--adapter-timeout`.",
+    "ja": "検証器は実行ファイルを起動し、`.py` の場合は現在のPythonを使います。`--adapter-arg` は1件ずつ渡し、その後に生成済み `case.json` と出力フォルダーの絶対パスを渡します。アダプターは出力を直接そのフォルダーに書き、採取完了後に正常終了します。失敗時はゼロ以外で終了します。既定のタイムアウトは900秒で、`--adapter-timeout` で変更できます。",
+    "es": "El verificador ejecuta el binario o usa el intérprete actual para un adaptador `.py`. Pasa cada `--adapter-arg` por separado y luego las rutas absolutas de `case.json` y del directorio de salida. El adaptador escribe allí y termina correctamente al completar las exportaciones. Si falla, devuelve un código distinto de cero. El plazo predeterminado es de 900 segundos y se modifica con `--adapter-timeout`.",
+    "zh": "验证器启动可执行文件，对 `.py` 适配器使用当前 Python 解释器。每个 `--adapter-arg` 单独传入，其后依次为生成的 `case.json` 和输出目录的绝对路径。适配器直接写入该目录，全部导出完成后成功退出；失败时返回非零。默认超时 900 秒，可用 `--adapter-timeout` 设置。"
+  },
+  "| Case field | What the adapter receives |": {
+    "en": "| Case field | What the adapter receives |",
+    "ja": "| ケースの項目 | アダプターへの入力 |",
+    "es": "| Campo del caso | Datos para el adaptador |",
+    "zh": "| 用例字段 | 适配器输入 |"
+  },
+  "| `mode`, `captureVersion` | `track-freeze`, plus the base, device-edit, rerender or all-track capture version |": {
+    "en": "| `mode`, `captureVersion` | `track-freeze`, plus the base, device-edit, rerender or all-track capture version |",
+    "ja": "| `mode`, `captureVersion` | `track-freeze` と、基本・デバイス編集・差し替え・一括解除の採取バージョン |",
+    "es": "| `mode`, `captureVersion` | `track-freeze` y la versión de captura base, de edición, de reemplazo o colectiva |",
+    "zh": "| `mode`, `captureVersion` | `track-freeze` 及基础、设备编辑、重新渲染或全轨解除的采集版本 |"
+  },
+  "| `trackKind`, `channelId`, optional `deviceId` | Which fixture to prepare and which Production channel and insert to exercise |": {
+    "en": "| `trackKind`, `channelId`, optional `deviceId` | Which fixture to prepare and which Production channel and insert to exercise |",
+    "ja": "| `trackKind`, `channelId`, 任意の `deviceId` | 準備する試験素材、対象のProductionチャンネルとインサート |",
+    "es": "| `trackKind`, `channelId`, `deviceId` opcional | Caso a preparar, canal de Production e inserto que se prueban |",
+    "zh": "| `trackKind`, `channelId`, 可选 `deviceId` | 准备的测试素材、Production 通道及插入效果 |"
+  },
+  "| `sourceInterval`, `pcm` | Score tick interval, clock and PCM capture settings |": {
+    "en": "| `sourceInterval`, `pcm` | Score tick interval, clock and PCM capture settings |",
+    "ja": "| `sourceInterval`, `pcm` | スコアのtick区間、時間基準、PCM採取設定 |",
+    "es": "| `sourceInterval`, `pcm` | Intervalo en ticks, reloj y ajustes PCM de captura |",
+    "zh": "| `sourceInterval`, `pcm` | 乐曲数据的 tick 区间、时钟和 PCM 采集设置 |"
+  },
+  "| `stages`, `stems` | Ordered checkpoint names and the four output names per checkpoint |": {
+    "en": "| `stages`, `stems` | Ordered checkpoint names and the four output names per checkpoint |",
+    "ja": "| `stages`, `stems` | 照合段階の順序と段階ごとの4つの出力名 |",
+    "es": "| `stages`, `stems` | Puntos de control en orden y cuatro nombres de salida en cada uno |",
+    "zh": "| `stages`, `stems` | 有序检查点及每个检查点的四个输出名 |"
+  },
+  "| `deviceEditTrace` | Filename for the extended revision trace |": {
+    "en": "| `deviceEditTrace` | Filename for the extended revision trace |",
+    "ja": "| `deviceEditTrace` | 拡張改訂記録のファイル名 |",
+    "es": "| `deviceEditTrace` | Nombre del registro ampliado de revisiones |",
+    "zh": "| `deviceEditTrace` | 扩展修订记录的文件名 |"
+  },
+  "| `rerenderTrace`, `rerenderWinnerGain` | Revision trace filename and winning linear fader gain for the rerender profile |": {
+    "en": "| `rerenderTrace`, `rerenderWinnerGain` | Revision trace filename and winning linear fader gain for the rerender profile |",
+    "ja": "| `rerenderTrace`, `rerenderWinnerGain` | 差し替え用の改訂記録名と、競合で先に保存するフェーダーの線形ゲイン |",
+    "es": "| `rerenderTrace`, `rerenderWinnerGain` | Nombre del registro de revisiones y ganancia lineal del fader ganador al reemplazar |",
+    "zh": "| `rerenderTrace`, `rerenderWinnerGain` | 替换修订记录文件名与抢先保存的线性推子增益 |"
+  },
+  "| `allTrackUnfreeze` | MIDI channel, independent MIDI capture interval and stem, trace filename and winning audio fader gain |": {
+    "en": "| `allTrackUnfreeze` | MIDI channel, independent MIDI capture interval and stem, trace filename and winning audio fader gain |",
+    "ja": "| `allTrackUnfreeze` | MIDIチャンネル、独立したMIDI採取区間とステム、改訂記録名、先に保存するオーディオフェーダーのゲイン |",
+    "es": "| `allTrackUnfreeze` | Canal MIDI, intervalo y pista parcial MIDI independientes, nombre del registro y ganancia del fader de audio ganador |",
+    "zh": "| `allTrackUnfreeze` | MIDI 通道、独立的 MIDI 采集区间和分轨、修订记录名及抢先保存的音频推子增益 |"
+  },
+  "An adapter implements the documented operations in the actual DAW and exports each observed checkpoint and signal. The checker retains the exports and records the adapter and request hashes in verified evidence. An adapter failure or a failed capture check produces no evidence report. The offline mode continues to accept already captured directories.": {
+    "en": "An adapter implements the documented operations in the actual DAW and exports each observed checkpoint and signal. The checker retains the exports and records the adapter and request hashes in verified evidence. An adapter failure or a failed capture check produces no evidence report. The offline mode continues to accept already captured directories.",
+    "ja": "アダプターは実DAWで記載の操作を行い、観測した各チェックポイントと信号を出力します。検証器は出力を保持し、アダプターと要求のハッシュを証跡に記録します。アダプターや検証が失敗した場合、証跡レポートは出力されません。オフラインでは採取済みフォルダーを指定できます。",
+    "es": "El adaptador ejecuta las operaciones documentadas en el DAW real y exporta cada punto y señal observados. El verificador conserva las exportaciones y registra los hashes del adaptador y la solicitud en la evidencia. Si el adaptador o la verificación falla, no se escribe el informe. El modo sin conexión acepta carpetas ya capturadas.",
+    "zh": "适配器在真实 DAW 实现所述操作，并导出观察到的每个检查点和信号。验证器保留导出文件，并在已验证证据中记录适配器及请求的哈希。适配器失败或采集验证失败都不会生成报告。离线模式可使用已采集目录。"
+  },
+  "Capture a replacement freeze render": {
+    "en": "Capture a replacement freeze render",
+    "ja": "差し替えたフリーズレンダーを採取する",
+    "es": "Capturar un render de congelación de reemplazo",
+    "zh": "采集替换后的冻结渲染"
+  },
+  "Use `--rerender` with the base MIDI or audio profile. Run the device-edit profile separately. Continue from `undo`, where the original frozen WAV is selected and the fader is at half gain. Prepare a new render from that ZIP. Before trying to save it, use a separate writer to lower the fader to quarter gain and save.": {
+    "en": "Use `--rerender` with the base MIDI or audio profile. Run the device-edit profile separately. Continue from `undo`, where the original frozen WAV is selected and the fader is at half gain. Prepare a new render from that ZIP. Before trying to save it, use a separate writer to lower the fader to quarter gain and save.",
+    "ja": "基本のMIDIまたはオーディオ手順に `--rerender` を追加します。デバイス編集は別に実行します。元のフリーズWAVが選ばれ、フェーダーのゲインが半分の `undo` から、新しいレンダーを作ります。保存を試みる前に別の書き込み側でフェーダーをゲイン4分の1に下げて保存します。",
+    "es": "Añade `--rerender` al perfil base MIDI o de audio. Ejecuta aparte el perfil de edición de dispositivos. Desde `undo`, con el WAV congelado original y media ganancia en el fader, prepara un render nuevo a partir de ese ZIP. Antes de guardarlo, otro escritor reduce el fader a un cuarto y guarda.",
+    "zh": "在基础 MIDI 或音频配置中使用 `--rerender`，设备编辑配置单独运行。从选中原冻结 WAV、推子增益为一半的 `undo` 继续，根据该 ZIP 准备新渲染。尝试保存前先让另一个写入方把推子增益降至四分之一并保存。"
+  },
+  "Keep the source deterministic throughout. Both renders can contain identical PCM because the fader is downstream. The checker compares all four recorded signals and uses the reported selected asset ID to distinguish the two bound WAVs.": {
+    "en": "Keep the source deterministic throughout. Both renders can contain identical PCM because the fader is downstream. The checker compares all four recorded signals and uses the reported selected asset ID to distinguish the two bound WAVs.",
+    "ja": "元の音源は全工程で決定的にします。フェーダーは後段にあるため、両レンダーのPCMは同一でも構いません。検証器は4つの信号を比較し、報告された選択素材IDで両WAVを区別します。",
+    "es": "Mantén el origen determinista. Ambos renders pueden contener el mismo PCM porque el fader está después. El verificador compara las cuatro señales y distingue ambos WAV por el ID de recurso seleccionado.",
+    "zh": "全程保持音源确定性。推子在下游，两个渲染可使用相同的 PCM。验证器比较四路记录信号，并根据报告的所选素材 ID 区分两个绑定 WAV。"
+  },
+  "| `rerender-winner` | The separately saved quarter-gain project, with the original freeze. |": {
+    "en": "| `rerender-winner` | The separately saved quarter-gain project, with the original freeze. |",
+    "ja": "| `rerender-winner` | 別の書き込み側が先に保存した、元のフリーズとゲイン4分の1のプロジェクト。 |",
+    "es": "| `rerender-winner` | Proyecto guardado aparte, con la congelación original y ganancia a un cuarto. |",
+    "zh": "| `rerender-winner` | 单独抢先保存的项目，保留原冻结且增益为四分之一。 |"
+  },
+  "| `rerender-save-conflict` | The winning project after the first replacement Save is refused. |": {
+    "en": "| `rerender-save-conflict` | The winning project after the first replacement Save is refused. |",
+    "ja": "| `rerender-save-conflict` | 最初の差し替え保存が拒否された後の、先に保存されたプロジェクト。 |",
+    "es": "| `rerender-save-conflict` | Proyecto ganador tras rechazarse el primer guardado del reemplazo. |",
+    "zh": "| `rerender-save-conflict` | 首次替换保存被拒后，抢先保存的项目。 |"
+  },
+  "| `rerender-stale` | The same project after reload and rejection of the old input digest. |": {
+    "en": "| `rerender-stale` | The same project after reload and rejection of the old input digest. |",
+    "ja": "| `rerender-stale` | 再読込後に古い入力ダイジェストが拒否され、変わっていない同じプロジェクト。 |",
+    "es": "| `rerender-stale` | El mismo proyecto tras recargar y rechazar el hash antiguo. |",
+    "zh": "| `rerender-stale` | 重新加载并拒绝旧输入摘要后的同一项目。 |"
+  },
+  "| `rerender-saved` | The replacement based on the winning ZIP, with a new render ID and both WAVs retained. |": {
+    "en": "| `rerender-saved` | The replacement based on the winning ZIP, with a new render ID and both WAVs retained. |",
+    "ja": "| `rerender-saved` | 先に保存されたZIPを基に、新規レンダーIDで両WAVを保持した差し替え結果。 |",
+    "es": "| `rerender-saved` | Reemplazo sobre el ZIP ganador, con un ID nuevo y ambos WAV conservados. |",
+    "zh": "| `rerender-saved` | 基于抢先保存的 ZIP 完成替换，有新渲染 ID，两个 WAV 均保留。 |"
+  },
+  "| `rerender-undo` | The winning ZIP after one Undo and Save. |": {
+    "en": "| `rerender-undo` | The winning ZIP after one Undo and Save. |",
+    "ja": "| `rerender-undo` | Undoを1回実行して保存した、先に保存された側のZIP。 |",
+    "es": "| `rerender-undo` | ZIP ganador tras un Undo y un guardado. |",
+    "zh": "| `rerender-undo` | 撤销一次并保存后恢复的抢先保存 ZIP。 |"
+  },
+  "| `rerender-redo` | The replacement ZIP after one Redo and Save. |": {
+    "en": "| `rerender-redo` | The replacement ZIP after one Redo and Save. |",
+    "ja": "| `rerender-redo` | Redoを1回実行して保存した差し替え後のZIP。 |",
+    "es": "| `rerender-redo` | ZIP de reemplazo tras un Redo y un guardado. |",
+    "zh": "| `rerender-redo` | 重做一次并保存后的替换 ZIP。 |"
+  },
+  "Write one OSTFP and the four standard WAVs per stage. Write `rerender.json` with a `stages` array containing `undo` and the six rows above in order. Use the same revision and project SHA-256 fields as in the device-edit trace and add `selectedRenderAssetId` to each row. Use outcome `baseline` for `undo`, `rejected` for the two rejected stages, and `saved` for the other rows. Report the revision counters of the persisted checkpoints. The competing Save and each successful Save advance both counters once. Rejections leave those counters unchanged. Include `inputProjectSha256` for the two rejections and for `rerender-saved`. The former two use the ZIP digest from `undo`, and the latter uses the digest from `rerender-winner`.": {
+    "en": "Write one OSTFP and the four standard WAVs per stage. Write `rerender.json` with a `stages` array containing `undo` and the six rows above in order. Use the same revision and project SHA-256 fields as in the device-edit trace and add `selectedRenderAssetId` to each row. Use outcome `baseline` for `undo`, `rejected` for the two rejected stages, and `saved` for the other rows. Report the revision counters of the persisted checkpoints. The competing Save and each successful Save advance both counters once. Rejections leave those counters unchanged. Include `inputProjectSha256` for the two rejections and for `rerender-saved`. The former two use the ZIP digest from `undo`, and the latter uses the digest from `rerender-winner`.",
+    "ja": "各段階でOSTFPを1つと標準のWAVを4つ書き出します。`rerender.json` の `stages` に `undo` と上の6段階を順に記録します。各行はデバイス編集記録と同じ改訂・プロジェクトSHA-256に加え、`selectedRenderAssetId` を含みます。`undo` は `baseline`、2件の拒否は `rejected`、他は `saved` です。保存済みチェックポイントの改訂を記録します。競合側の保存と各成功保存では両カウンターを1つ進め、拒否では維持します。拒否2件と `rerender-saved` に `inputProjectSha256` を入れます。前者は `undo`、後者は `rerender-winner` のZIPダイジェストを使います。",
+    "es": "Escribe un OSTFP y cuatro WAV estándar por etapa. En `rerender.json`, `stages` empieza con `undo` y sigue con las seis etapas. Usa los campos de revisión y SHA-256 del registro de edición y añade `selectedRenderAssetId`. Usa `baseline` para `undo`, `rejected` para las dos etapas rechazadas y `saved` para las restantes. Registra las revisiones persistidas. El guardado competidor y los guardados correctos avanzan ambos contadores una vez; los rechazos los mantienen. En los dos rechazos y `rerender-saved`, escribe `inputProjectSha256`: el hash de `undo` para los rechazos y el de `rerender-winner` para el guardado.",
+    "zh": "每阶段写出一个 OSTFP 和四个标准 WAV。`rerender.json` 的 `stages` 从 `undo` 开始，按顺序加上六项。每项沿用设备编辑记录的修订和项目 SHA-256 字段，添加 `selectedRenderAssetId`。`undo` 用 `baseline`，两次拒绝用 `rejected`，其余用 `saved`。记录已保存的修订。抢先保存及各次成功保存均使两个计数各增一次，拒绝时不变。两次拒绝和 `rerender-saved` 包含 `inputProjectSha256`，前者取 `undo`，后者取 `rerender-winner` 的 ZIP 摘要。"
+  },
+  "This profile produces evidence version 3 after verifying 12 OSTFP checkpoints, 48 WAVs and the rerender trace. The existing profiles continue to produce versions 1 and 2.": {
+    "en": "This profile produces evidence version 3 after verifying 12 OSTFP checkpoints, 48 WAVs and the rerender trace. The existing profiles continue to produce versions 1 and 2.",
+    "ja": "OSTFP 12点、WAV 48点、差し替え記録を検証して証跡バージョン3を出力します。既存の手順はバージョン1と2を出力します。",
+    "es": "Comprueba 12 OSTFP, 48 WAV y el registro de reemplazo y genera evidencia versión 3. Los perfiles existentes siguen produciendo las versiones 1 y 2.",
+    "zh": "核验 12 个 OSTFP、48 个 WAV 和替换记录后输出证据版本 3。现有配置继续输出版本 1 和 2。"
+  },
+  "Capture all-track unfreeze": {
+    "en": "Capture all-track unfreeze",
+    "ja": "全トラックのフリーズ解除を採取する",
+    "es": "Capturar la descongelación de todas las pistas",
+    "zh": "采集全轨解除冻结"
+  },
+  "Use `--all-track-unfreeze MIDI_CHANNEL_ID` with `--track-kind audio`. Start with the base audio procedure in a project that also has a deterministic mono MIDI track. Continue from its final `undo` checkpoint, where the audio channel is frozen and the MIDI channel is live.": {
+    "en": "Use `--all-track-unfreeze MIDI_CHANNEL_ID` with `--track-kind audio`. Start with the base audio procedure in a project that also has a deterministic mono MIDI track. Continue from its final `undo` checkpoint, where the audio channel is frozen and the MIDI channel is live.",
+    "ja": "`--track-kind audio` と `--all-track-unfreeze MIDI_CHANNEL_ID` を使います。決定的なモノラルMIDIトラックもあるプロジェクトで基本のオーディオ手順を実行し、オーディオがフリーズ中でMIDIがライブの、最後の `undo` から続けます。",
+    "es": "Usa `--all-track-unfreeze MIDI_CHANNEL_ID` con `--track-kind audio`. Ejecuta el perfil base de audio en un proyecto que también tenga una pista MIDI mono determinista. Continúa desde su último `undo`, con el audio congelado y el MIDI activo.",
+    "zh": "将 `--all-track-unfreeze MIDI_CHANNEL_ID` 与 `--track-kind audio` 一起使用。基础音频流程使用另有一条确定性单声道 MIDI 轨的项目。从最终 `undo` 继续，此时音频已冻结、MIDI 实时播放。"
+  },
+  "| `batch-frozen` | Freeze the MIDI track from `undo.ostfp` and save both freezes. Keep the audio fader at half gain. |": {
+    "en": "| `batch-frozen` | Freeze the MIDI track from `undo.ostfp` and save both freezes. Keep the audio fader at half gain. |",
+    "ja": "| `batch-frozen` | `undo.ostfp` のMIDIトラックをフリーズし、両フリーズを保存します。オーディオフェーダーのゲインは半分のままです。 |",
+    "es": "| `batch-frozen` | Congela el MIDI de `undo.ostfp` y guarda ambas congelaciones. Conserva media ganancia en el fader de audio. |",
+    "zh": "| `batch-frozen` | 冻结 `undo.ostfp` 的 MIDI 轨并保存两条记录，音频推子增益保持一半。 |"
+  },
+  "| `batch-winner` | Stage all-track unfreeze, then let a separate writer save the audio fader at quarter gain with both freezes still present. |": {
+    "en": "| `batch-winner` | Stage all-track unfreeze, then let a separate writer save the audio fader at quarter gain with both freezes still present. |",
+    "ja": "| `batch-winner` | 一括解除を準備し、別の書き込み側で両フリーズを維持したままオーディオフェーダーをゲイン4分の1で保存します。 |",
+    "es": "| `batch-winner` | Prepara la descongelación total y deja que otro escritor guarde el fader de audio a un cuarto, conservando ambas congelaciones. |",
+    "zh": "| `batch-winner` | 暂存全轨解除，再由另一写入方先保存四分之一音频推子增益，保留两条冻结记录。 |"
+  },
+  "| `batch-conflict` | Capture the winning ZIP after the staged all-track Save is refused. |": {
+    "en": "| `batch-conflict` | Capture the winning ZIP after the staged all-track Save is refused. |",
+    "ja": "| `batch-conflict` | 一括解除の保存が拒否された後、先に保存されたZIPを採取します。 |",
+    "es": "| `batch-conflict` | Captura el ZIP ganador tras rechazarse el guardado de la descongelación total. |",
+    "zh": "| `batch-conflict` | 全轨解除保存被拒后采集抢先保存的 ZIP。 |"
+  },
+  "| `batch-stale` | Reload, submit the old ZIP digest again and capture the unchanged winning ZIP. |": {
+    "en": "| `batch-stale` | Reload, submit the old ZIP digest again and capture the unchanged winning ZIP. |",
+    "ja": "| `batch-stale` | 再読込し、古いZIPのダイジェストを再送して、変わっていないZIPを採取します。 |",
+    "es": "| `batch-stale` | Recarga, vuelve a enviar el hash antiguo y captura el ZIP ganador sin cambios. |",
+    "zh": "| `batch-stale` | 重新加载、重交旧 ZIP 摘要，并采集未变的抢先保存 ZIP。 |"
+  },
+  "| `batch-live` | Apply all-track unfreeze against the winning ZIP and save. Capture both tracks live. Retain both render assets in the package. |": {
+    "en": "| `batch-live` | Apply all-track unfreeze against the winning ZIP and save. Capture both tracks live. Retain both render assets in the package. |",
+    "ja": "| `batch-live` | 先に保存されたZIPに一括解除を適用して保存し、両トラックのライブ再生を採取します。両レンダーを保持します。 |",
+    "es": "| `batch-live` | Descongela sobre el ZIP ganador y guarda. Captura ambas pistas activas y conserva ambos renders. |",
+    "zh": "| `batch-live` | 在抢先保存的 ZIP 上解除全轨冻结并保存，采集两条实时轨道，包里保留两个渲染。 |"
+  },
+  "| `batch-undo` | Undo once and save the restored two-track frozen ZIP. |": {
+    "en": "| `batch-undo` | Undo once and save the restored two-track frozen ZIP. |",
+    "ja": "| `batch-undo` | Undoを1回実行し、両トラックがフリーズ済みのZIPを保存します。 |",
+    "es": "| `batch-undo` | Deshaz una vez y guarda el ZIP restaurado con dos pistas congeladas. |",
+    "zh": "| `batch-undo` | 撤销一次并保存恢复为两轨冻结的 ZIP。 |"
+  },
+  "| `batch-redo` | Redo once and save the restored all-live ZIP. |": {
+    "en": "| `batch-redo` | Redo once and save the restored all-live ZIP. |",
+    "ja": "| `batch-redo` | Redoを1回実行し、両トラックがライブ再生のZIPを保存します。 |",
+    "es": "| `batch-redo` | Rehaz una vez y guarda el ZIP restaurado con ambas pistas activas. |",
+    "zh": "| `batch-redo` | 重做一次并保存恢复为两轨实时播放的 ZIP。 |"
+  },
+  "At each additional stage, export the OSTFP and the four standard WAVs for the isolated audio track. Also export `<stage>-midi-pre-fader.wav` from the MIDI channel. The MIDI span is `[0, 61440)` Source Score ticks at 128 BPM and 960 PPQ, or 360,000 mono PCM16 frames at 12 kHz. The audio capture remains 22,500 frames. Keep the MIDI instrument deterministic so the live and frozen paths can be compared.": {
+    "en": "At each additional stage, export the OSTFP and the four standard WAVs for the isolated audio track. Also export `<stage>-midi-pre-fader.wav` from the MIDI channel. The MIDI span is `[0, 61440)` Source Score ticks at 128 BPM and 960 PPQ, or 360,000 mono PCM16 frames at 12 kHz. The audio capture remains 22,500 frames. Keep the MIDI instrument deterministic so the live and frozen paths can be compared.",
+    "ja": "追加の各段階で、対象オーディオトラックのOSTFPと標準のWAVを4つ、MIDIチャンネルの `<stage>-midi-pre-fader.wav` を出力します。MIDI区間は128 BPM・960 PPQの元のスコアで `[0, 61440)` tick、12 kHzモノラルPCM16で360,000フレームです。オーディオは22,500フレームのままです。MIDI音源を決定的にして、ライブとフリーズを比較します。",
+    "es": "Por etapa adicional, exporta el OSTFP, cuatro WAV estándar de audio aislado y `<stage>-midi-pre-fader.wav`. El intervalo MIDI es `[0, 61440)` ticks a 128 BPM y 960 PPQ, o 360 000 fotogramas PCM16 mono a 12 kHz. El audio sigue en 22 500 fotogramas. Usa un instrumento MIDI determinista para comparar las rutas activa y congelada.",
+    "zh": "每个附加阶段导出 OSTFP、隔离音频轨道的四个标准 WAV 和 MIDI 通道的 `<stage>-midi-pre-fader.wav`。MIDI 区间是 128 BPM、960 PPQ 下的 `[0, 61440)` 源 tick，对应 12 kHz 单声道 PCM16 的 360,000 帧；音频仍为 22,500 帧。保持 MIDI 乐器确定性，以比较实时及冻结路径。"
+  },
+  "Write `all-track-unfreeze.json` with `stages` starting at `undo`, followed by the seven checkpoints. Use the usual outcome, revision and project SHA-256 fields. Add `selectedRenderAssetIds` as an object mapping each frozen channel ID to its selected asset ID. It contains only the audio channel at `undo`, both channels when frozen, and is empty when both are live. Use `rejected` for `batch-conflict` and `batch-stale`, `baseline` for `undo`, and `saved` for the other rows. Include `expectedProjectSha256` for the two rejections and for `batch-live`. The rejected operations use the digest from `batch-frozen`; the successful operation uses the digest from `batch-winner`.": {
+    "en": "Write `all-track-unfreeze.json` with `stages` starting at `undo`, followed by the seven checkpoints. Use the usual outcome, revision and project SHA-256 fields. Add `selectedRenderAssetIds` as an object mapping each frozen channel ID to its selected asset ID. It contains only the audio channel at `undo`, both channels when frozen, and is empty when both are live. Use `rejected` for `batch-conflict` and `batch-stale`, `baseline` for `undo`, and `saved` for the other rows. Include `expectedProjectSha256` for the two rejections and for `batch-live`. The rejected operations use the digest from `batch-frozen`; the successful operation uses the digest from `batch-winner`.",
+    "ja": "`all-track-unfreeze.json` の `stages` に `undo` と続く7段階を記録します。通常の結果、改訂、プロジェクトSHA-256に加え、`selectedRenderAssetIds` にフリーズ済みチャンネルと素材IDの対応を入れます。`undo` ではオーディオだけ、両フリーズ中は2チャンネル、両ライブ時は空です。`batch-conflict` と `batch-stale` は `rejected`、`undo` は `baseline`、他は `saved` です。両拒否と `batch-live` に `expectedProjectSha256` を入れます。拒否時は `batch-frozen`、成功時は `batch-winner` のダイジェストを使います。",
+    "es": "En `all-track-unfreeze.json`, `stages` comienza en `undo` y sigue con siete puntos. Registra resultado, revisiones y SHA-256. Añade `selectedRenderAssetIds` para asociar los canales congelados a los IDs elegidos. En `undo` solo está audio, con ambos congelados están los dos, y con ambos activos queda vacío. Usa `rejected` en `batch-conflict` y `batch-stale`, `baseline` en `undo` y `saved` en los demás. Añade `expectedProjectSha256` en los dos rechazos y `batch-live`, con el hash de `batch-frozen` para los rechazos y de `batch-winner` para el éxito.",
+    "zh": "`all-track-unfreeze.json` 的 `stages` 从 `undo` 开始，随后记录七个检查点。记录常规的结果、修订和项目 SHA-256，添加 `selectedRenderAssetIds` 将冻结通道映射到所选素材 ID。`undo` 仅含音频通道，两轨冻结时都包含，两轨实时播放时为空。`batch-conflict` 和 `batch-stale` 用 `rejected`，`undo` 用 `baseline`，其余用 `saved`。两次拒绝与 `batch-live` 均含 `expectedProjectSha256`，拒绝取 `batch-frozen` 摘要，成功取 `batch-winner` 摘要。"
+  },
+  "This option verifies 13 OSTFPs, 59 WAVs and the trace before producing evidence version 4. It reopens the all-live archive through the published package reader, checks the two retained WAVs and compares exact saved ZIPs after Undo and Redo. The other capture profiles remain available.": {
+    "en": "This option verifies 13 OSTFPs, 59 WAVs and the trace before producing evidence version 4. It reopens the all-live archive through the published package reader, checks the two retained WAVs and compares exact saved ZIPs after Undo and Redo. The other capture profiles remain available.",
+    "ja": "OSTFP 13点、WAV 59点、改訂記録を照合して証跡バージョン4を出力します。公開仕様のリーダーで全トラックがライブのZIPを開き、保持された2つのWAVと、Undo・Redo後のZIPの完全一致を確認します。他の採取手順も利用できます。",
+    "es": "Comprueba 13 OSTFP, 59 WAV y el registro antes de emitir evidencia versión 4. Abre el ZIP con todas las pistas activas mediante el lector publicado, comprueba los dos WAV conservados y coteja los ZIP exactos tras Undo y Redo. Los demás perfiles siguen disponibles.",
+    "zh": "核验 13 个 OSTFP、59 个 WAV 和修订记录，再输出证据版本 4。用已发布格式的读取器打开全轨实时播放的 ZIP，检查保留的两个 WAV，并逐字节比较撤销和重做后保存的 ZIP。仍可使用其他采集配置。"
+  },
   "Replace a saved freeze render": {
     "en": "Replace a saved freeze render",
     "ja": "保存済みのフリーズレンダーを差し替える",
