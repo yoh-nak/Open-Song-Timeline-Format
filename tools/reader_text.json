@@ -1,4 +1,16 @@
 {
+  "Overviewに音楽生成とプラグイン設定の図を追加": {
+    "en": "Illustrate music generation and plug-in settings in the Overview",
+    "ja": "Overviewに音楽生成とプラグイン設定の図を追加",
+    "es": "Ilustrar la generación musical y los ajustes de complementos en la vista general",
+    "zh": "在概览中图解音乐生成与插件参数设置"
+  },
+  "Music Generationの候補・採用と、VST3・CLAP・AUv3のホスト読込からパラメーターの照会・適用・保存・Undoまでを4言語で図示した。": {
+    "en": "The four reading editions show how Music Generation creates and adopts candidates, and how a host loads VST3, CLAP or AUv3 and lets clients query, apply, save and undo parameter changes.",
+    "ja": "Music Generationの候補・採用と、VST3・CLAP・AUv3のホスト読込からパラメーターの照会・適用・保存・Undoまでを4言語で図示した。",
+    "es": "Las cuatro ediciones muestran cómo Music Generation crea y adopta candidatos, y cómo el anfitrión carga VST3, CLAP o AUv3 y permite consultar, aplicar, guardar y deshacer cambios de parámetros.",
+    "zh": "四种语言的阅读版展示了 Music Generation 如何生成和采纳候选，以及宿主加载 VST3、CLAP 或 AUv3 后如何查询、应用、保存和撤销参数修改。"
+  },
   "SDK 0.12.0の正式公開": {
     "en": "OSTF SDK 0.12.0 published",
     "es": "Publicación del SDK 0.12.0",

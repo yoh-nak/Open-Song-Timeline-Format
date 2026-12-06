@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="378" viewBox="0 0 880 378" role="img" aria-labelledby="title desc" xml:lang="es">
+  <title id="title">Generar música y editar complementos</title>
+  <desc id="desc">Los SDK de TypeScript y Python generan candidatos sin conexión. La aplicación decide cuáles adopta. Por ejemplo, la frase en 3/4 fijo guarda notas de melodía, bajo y batería en Core y se puede escuchar como WAV. El DAW carga el complemento en su formato nativo. Su adaptador expone la instancia seleccionada mediante el catálogo común. El catálogo identifica la instancia y su revisión, e indica el tipo, valor disponible, rango u opciones y permisos de cada control visible. El cliente puede previsualizar un cambio. El anfitrión comprueba los permisos y la revisión antes de aplicarlo y gestiona el guardado y la acción de deshacer.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
+  <style>text{font-family:system-ui,"Yu Gothic",Meiryo,sans-serif;fill:#153547}.heading{font-size:21px;font-weight:700}.card{font-size:16px;font-weight:700}.line{font-size:13px}.foot{font-size:13px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="378" rx="12" fill="#f5f9f9"/>
+  <text x="22" y="30" class="heading">Generar candidatos a partir de Core</text>
+  <rect x="22" y="49" width="194" height="96" rx="9" fill="#f7e7be"/>
+  <text x="34" y="76" class="card">Core y solicitud</text>
+  <text x="34" y="98" class="line">Rango, tonalidad y compás</text>
+  <text x="34" y="120" class="line">Semilla opcional</text>
+  <path d="M219 97 h14" class="edge"/>
+  <rect x="236" y="49" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="248" y="76" class="card">Proveedor</text>
+  <text x="248" y="98" class="line">SDK sin conexión</text>
+  <text x="248" y="120" class="line">O un proveedor propio</text>
+  <path d="M433 97 h14" class="edge"/>
+  <rect x="450" y="49" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="76" class="card">Revisar candidato</text>
+  <text x="462" y="98" class="line">Armonía o frase</text>
+  <text x="462" y="120" class="line">Comprobar el resultado</text>
+  <path d="M647 97 h14" class="edge"/>
+  <rect x="664" y="49" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="76" class="card">Adoptar la edición</text>
+  <text x="676" y="98" class="line">Guardar acordes y notas</text>
+  <text x="676" y="120" class="line">En Core o en el OSTFP</text>
+  <text x="22" y="174" class="foot">Una frase combina melodía, bajo y batería. La escucha previa es un paso opcional con Portable DSP.</text>
+  <path d="M22 188 H858" stroke="#c4d4d9"/>
+  <text x="22" y="210" class="heading">Editar un parámetro de un complemento cargado</text>
+  <rect x="22" y="229" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="34" y="256" class="card">DAW / anfitrión</text>
+  <text x="34" y="278" class="line">Carga VST3, CLAP o AUv3</text>
+  <text x="34" y="300" class="line">Selecciona una instancia</text>
+  <path d="M219 277 h14" class="edge"/>
+  <rect x="236" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="248" y="256" class="card">Catálogo de controles</text>
+  <text x="248" y="278" class="line">ID, tipo, unidad y valor</text>
+  <text x="248" y="300" class="line">Permisos y revisiones</text>
+  <path d="M433 277 h14" class="edge"/>
+  <rect x="450" y="229" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="256" class="card">Tool / cliente</text>
+  <text x="462" y="278" class="line">Lee el catálogo</text>
+  <text x="462" y="300" class="line">Propone un cambio</text>
+  <path d="M647 277 h14" class="edge"/>
+  <rect x="664" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="256" class="card">DAW / anfitrión</text>
+  <text x="676" y="278" class="line">Valida y aplica</text>
+  <text x="676" y="300" class="line">Guarda, sincroniza y deshace</text>
+  <text x="22" y="354" class="foot">Ejemplo: un control de ganancia autorizado pasa del 75 % al 25 %. Deshacer en el anfitrión restaura el 75 %.</text>
+</svg>

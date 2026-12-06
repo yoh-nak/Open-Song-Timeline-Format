@@ -6,6 +6,8 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 ![Map of song documents, production layers and application contracts](images/ostf-overview-en.svg)
 
+[Generate music and edit plug-ins](#generation-and-plugin-control)
+
 [See how DAWs and plug-ins connect to AI](read/en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram)
 
 [OSTF plug-ins in a DAW without OSTF integration](#daw-extensions)
@@ -15,6 +17,18 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 ## Current SDK and specification work
 
 SDK 0.12.0 collects the current implementation and examples on the published OSTF 6.0 baseline. The release notes cover scoped Tool edits and synchronization, offline music generation, Portable DSP, DAW extensions and the track-freeze draft. [Release notes](read/en/docs/releases/SDK-0.12.0.md)
+
+<a id="generation-and-plugin-control"></a>
+
+## Generate music and edit plug-ins
+
+![Generate music and edit plug-ins](images/overview-generation-tools-en.svg)
+
+TypeScript and Python can generate musical candidates offline. The requesting app decides whether to adopt a candidate. For example, the fixed 3/4 phrase example writes melody, bass and drum notes to Core and can also be auditioned as WAV. [Music Generation examples](MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
+
+The DAW loads the plug-in through its native format and its adapter exposes the selected live instance through the common catalog. The catalog identifies the instance and its revision and describes each visible control, including its type, available value, range or choices, and permissions. The client can preview a proposed edit. The host checks permissions and freshness before applying it, and owns saving and Undo. [Typed catalog example](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+Reference tests cover VST3 and CLAP on Windows, and AUv3 and CLAP on macOS. They exercise scoped parameter reads, Apply, save, reopen and Undo. Support in a DAW depends on its host integration and the capabilities it exposes. [Native host replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 <a id="daw-tracks"></a>
 

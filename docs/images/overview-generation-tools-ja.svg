@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="378" viewBox="0 0 880 378" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">音楽を生成し、プラグインの設定を編集する</title>
+  <desc id="desc">TypeScriptとPythonのSDKで、曲のデータからオフラインで候補を作れます。採用するかどうかは呼び出し元のアプリが決めます。固定3/4拍子の例では、メロディー・ベース・ドラムのノートをCoreに反映し、必要に応じてWAVで試聴できます。 DAWが各形式のプラグインを読み込み、アダプターが選択中のインスタンスを共通カタログで公開します。カタログから、対象インスタンスと改訂番号、各設定の型、読み取れる値、範囲や選択肢、変更権限を確認できます。クライアントは変更案をプレビューでき、ホストが権限と改訂を確認して適用し、保存とUndoを管理します。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
+  <style>text{font-family:system-ui,"Yu Gothic",Meiryo,sans-serif;fill:#153547}.heading{font-size:21px;font-weight:700}.card{font-size:16px;font-weight:700}.line{font-size:13px}.foot{font-size:13px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="378" rx="12" fill="#f5f9f9"/>
+  <text x="22" y="30" class="heading">Coreのスコアをもとに候補を作る</text>
+  <rect x="22" y="49" width="194" height="96" rx="9" fill="#f7e7be"/>
+  <text x="34" y="76" class="card">Coreと生成依頼</text>
+  <text x="34" y="98" class="line">範囲・調・拍子</text>
+  <text x="34" y="120" class="line">シードは任意</text>
+  <path d="M219 97 h14" class="edge"/>
+  <rect x="236" y="49" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="248" y="76" class="card">生成Provider</text>
+  <text x="248" y="98" class="line">SDK内でオフライン生成</text>
+  <text x="248" y="120" class="line">独自Providerも利用可</text>
+  <path d="M433 97 h14" class="edge"/>
+  <rect x="450" y="49" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="76" class="card">候補を確認</text>
+  <text x="462" y="98" class="line">コード進行・フレーズ</text>
+  <text x="462" y="120" class="line">内容を見て選ぶ</text>
+  <path d="M647 97 h14" class="edge"/>
+  <rect x="664" y="49" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="76" class="card">採用して保存</text>
+  <text x="676" y="98" class="line">コード・ノートを反映</text>
+  <text x="676" y="120" class="line">Core／OSTFPのスコア</text>
+  <text x="22" y="174" class="foot">フレーズにはメロディー、ベース、ドラムを組み合わせられます。音で試す場合はPortable DSPで別途レンダリングできます。</text>
+  <path d="M22 188 H858" stroke="#c4d4d9"/>
+  <text x="22" y="210" class="heading">DAWで開いたプラグインの設定を変える</text>
+  <rect x="22" y="229" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="34" y="256" class="card">DAW／ホスト</text>
+  <text x="34" y="278" class="line">VST3・CLAP・AUv3を開く</text>
+  <text x="34" y="300" class="line">対象の1インスタンスを選ぶ</text>
+  <path d="M219 277 h14" class="edge"/>
+  <rect x="236" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="248" y="256" class="card">パラメーターカタログ</text>
+  <text x="248" y="278" class="line">ID・型・単位・値</text>
+  <text x="248" y="300" class="line">アクセス権・改訂番号</text>
+  <path d="M433 277 h14" class="edge"/>
+  <rect x="450" y="229" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="256" class="card">Tool／クライアント</text>
+  <text x="462" y="278" class="line">カタログを読み取る</text>
+  <text x="462" y="300" class="line">変更案を送る</text>
+  <path d="M647 277 h14" class="edge"/>
+  <rect x="664" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="256" class="card">DAW／ホスト</text>
+  <text x="676" y="278" class="line">検証して変更を適用</text>
+  <text x="676" y="300" class="line">保存・同期・Undo</text>
+  <text x="22" y="354" class="foot">ゲインの例。許可されたゲインを75%から25%に変更し、DAWのUndoで75%に戻します。</text>
+</svg>

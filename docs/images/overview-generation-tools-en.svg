@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="378" viewBox="0 0 880 378" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Generate music and edit plug-ins</title>
+  <desc id="desc">TypeScript and Python can generate musical candidates offline. The requesting app decides whether to adopt a candidate. For example, the fixed 3/4 phrase example writes melody, bass and drum notes to Core and can also be auditioned as WAV. The DAW loads the plug-in through its native format and its adapter exposes the selected live instance through the common catalog. The catalog identifies the instance and its revision and describes each visible control, including its type, available value, range or choices, and permissions. The client can preview a proposed edit. The host checks permissions and freshness before applying it, and owns saving and Undo.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
+  <style>text{font-family:system-ui,"Yu Gothic",Meiryo,sans-serif;fill:#153547}.heading{font-size:21px;font-weight:700}.card{font-size:16px;font-weight:700}.line{font-size:13px}.foot{font-size:13px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="378" rx="12" fill="#f5f9f9"/>
+  <text x="22" y="30" class="heading">Generate candidates from a Core score</text>
+  <rect x="22" y="49" width="194" height="96" rx="9" fill="#f7e7be"/>
+  <text x="34" y="76" class="card">Core + request</text>
+  <text x="34" y="98" class="line">Range, key, meter</text>
+  <text x="34" y="120" class="line">Optional seed</text>
+  <path d="M219 97 h14" class="edge"/>
+  <rect x="236" y="49" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="248" y="76" class="card">Provider</text>
+  <text x="248" y="98" class="line">Offline in the SDK</text>
+  <text x="248" y="120" class="line">Or a custom Provider</text>
+  <path d="M433 97 h14" class="edge"/>
+  <rect x="450" y="49" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="76" class="card">Review candidate</text>
+  <text x="462" y="98" class="line">Harmony or phrase</text>
+  <text x="462" y="120" class="line">Check the result</text>
+  <path d="M647 97 h14" class="edge"/>
+  <rect x="664" y="49" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="76" class="card">Adopt the edit</text>
+  <text x="676" y="98" class="line">Write chords and notes</text>
+  <text x="676" y="120" class="line">Core or OSTFP Score</text>
+  <text x="22" y="174" class="foot">A phrase can combine melody, bass and drums. Optional audio audition is a separate Portable DSP step.</text>
+  <path d="M22 188 H858" stroke="#c4d4d9"/>
+  <text x="22" y="210" class="heading">Edit one parameter on a loaded plug-in</text>
+  <rect x="22" y="229" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="34" y="256" class="card">DAW / host</text>
+  <text x="34" y="278" class="line">Loads VST3, CLAP, AUv3</text>
+  <text x="34" y="300" class="line">Selects one instance</text>
+  <path d="M219 277 h14" class="edge"/>
+  <rect x="236" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="248" y="256" class="card">Parameter catalog</text>
+  <text x="248" y="278" class="line">IDs, types, units, values</text>
+  <text x="248" y="300" class="line">Access and revisions</text>
+  <path d="M433 277 h14" class="edge"/>
+  <rect x="450" y="229" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="256" class="card">Tool / client</text>
+  <text x="462" y="278" class="line">Reads the catalog</text>
+  <text x="462" y="300" class="line">Proposes a change</text>
+  <path d="M647 277 h14" class="edge"/>
+  <rect x="664" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="256" class="card">DAW / host</text>
+  <text x="676" y="278" class="line">Checks and applies</text>
+  <text x="676" y="300" class="line">Saves, syncs, offers Undo</text>
+  <text x="22" y="354" class="foot">Example: an authorized Gain control goes from 75% to 25%. Undo in the host restores 75%.</text>
+</svg>

@@ -6,6 +6,8 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 ![Documentos de canción, producción y contratos entre aplicaciones](images/ostf-overview-es.svg)
 
+[Generar música y editar complementos](#generation-and-plugin-control)
+
 [Ver cómo se conectan los DAW y plugins a la IA](read/es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram)
 
 [Plugins OSTF en un DAW sin integración](#daw-extensions)
@@ -15,6 +17,18 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 ## Estado del SDK y de la especificación
 
 El SDK 0.12.0 reúne la implementación y los ejemplos actuales sobre la especificación publicada de OSTF 6.0. Las notas describen la edición y sincronización de Tools, la generación local, Portable DSP, las extensiones de DAW y el borrador de congelación de pistas. [Notas de la versión](read/es/docs/releases/SDK-0.12.0.md)
+
+<a id="generation-and-plugin-control"></a>
+
+## Generar música y editar complementos
+
+![Generar música y editar complementos](images/overview-generation-tools-es.svg)
+
+Los SDK de TypeScript y Python generan candidatos sin conexión. La aplicación decide cuáles adopta. Por ejemplo, la frase en 3/4 fijo guarda notas de melodía, bajo y batería en Core y se puede escuchar como WAV. [Ejemplos de generación musical](MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
+
+El DAW carga el complemento en su formato nativo. Su adaptador expone la instancia seleccionada mediante el catálogo común. El catálogo identifica la instancia y su revisión, e indica el tipo, valor disponible, rango u opciones y permisos de cada control visible. El cliente puede previsualizar un cambio. El anfitrión comprueba los permisos y la revisión antes de aplicarlo y gestiona el guardado y la acción de deshacer. [Ejemplo de catálogo tipado](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+Las pruebas de referencia cubren VST3 y CLAP en Windows, y AUv3 y CLAP en macOS. Verifican la lectura autorizada, la aplicación, el guardado, la reapertura y la acción de deshacer. En un DAW, el soporte depende de la integración y las capacidades del anfitrión. [Pruebas del anfitrión nativo](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 <a id="daw-tracks"></a>
 

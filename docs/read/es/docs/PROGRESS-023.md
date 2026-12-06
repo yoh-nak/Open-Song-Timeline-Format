@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2260
+[Todos los registros](PROGRESS.md) · 2201–2261
+
+<a id="overviewに音楽生成とプラグイン設定の図を追加"></a>
+## Ilustrar la generación musical y los ajustes de complementos en la vista general
+
+Las cuatro ediciones muestran cómo Music Generation crea y adopta candidatos, y cómo el anfitrión carga VST3, CLAP o AUv3 y permite consultar, aplicar, guardar y deshacer cambios de parámetros.
 
 <a id="sdk-0120の正式公開"></a>
 ## Publicación del SDK 0.12.0

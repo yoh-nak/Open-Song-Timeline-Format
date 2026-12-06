@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="378" viewBox="0 0 880 378" role="img" aria-labelledby="title desc" xml:lang="zh">
+  <title id="title">生成音乐与编辑插件参数</title>
+  <desc id="desc">TypeScript 和 Python SDK 可以离线生成音乐候选，由调用应用决定是否采纳。例如，固定 3/4 拍的乐句示例将旋律、低音和鼓组音符写入 Core，也可渲染为 WAV 试听。 DAW 以原生格式加载插件，适配器通过通用目录公开选中的实例。目录给出实例及修订号，以及可见参数的类型、可读取的值、范围或选项和访问权限。客户端可预览修改建议，宿主在校验权限与修订号后应用，并负责保存和撤销。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
+  <style>text{font-family:system-ui,"Yu Gothic",Meiryo,sans-serif;fill:#153547}.heading{font-size:21px;font-weight:700}.card{font-size:16px;font-weight:700}.line{font-size:13px}.foot{font-size:13px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
+  <rect width="880" height="378" rx="12" fill="#f5f9f9"/>
+  <text x="22" y="30" class="heading">从 Core 乐曲数据生成候选</text>
+  <rect x="22" y="49" width="194" height="96" rx="9" fill="#f7e7be"/>
+  <text x="34" y="76" class="card">Core 与生成请求</text>
+  <text x="34" y="98" class="line">范围、调性与拍号</text>
+  <text x="34" y="120" class="line">随机种子可选</text>
+  <path d="M219 97 h14" class="edge"/>
+  <rect x="236" y="49" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="248" y="76" class="card">生成 Provider</text>
+  <text x="248" y="98" class="line">SDK 内离线运行</text>
+  <text x="248" y="120" class="line">也可接入自定义 Provider</text>
+  <path d="M433 97 h14" class="edge"/>
+  <rect x="450" y="49" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="76" class="card">审核候选</text>
+  <text x="462" y="98" class="line">和声或乐句</text>
+  <text x="462" y="120" class="line">查看并选择结果</text>
+  <path d="M647 97 h14" class="edge"/>
+  <rect x="664" y="49" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="76" class="card">采纳并保存</text>
+  <text x="676" y="98" class="line">写入和弦与音符</text>
+  <text x="676" y="120" class="line">Core 或 OSTFP 内的乐曲</text>
+  <text x="22" y="174" class="foot">乐句可组合旋律、低音和鼓组。若要试听，可另用 Portable DSP 渲染音频。</text>
+  <path d="M22 188 H858" stroke="#c4d4d9"/>
+  <text x="22" y="210" class="heading">编辑 DAW 已加载插件的一个参数</text>
+  <rect x="22" y="229" width="194" height="96" rx="9" fill="#e0edf5"/>
+  <text x="34" y="256" class="card">DAW 宿主</text>
+  <text x="34" y="278" class="line">加载 VST3、CLAP、AUv3</text>
+  <text x="34" y="300" class="line">选定一个实例</text>
+  <path d="M219 277 h14" class="edge"/>
+  <rect x="236" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="248" y="256" class="card">参数目录</text>
+  <text x="248" y="278" class="line">ID、类型、单位、数值</text>
+  <text x="248" y="300" class="line">访问权限和修订号</text>
+  <path d="M433 277 h14" class="edge"/>
+  <rect x="450" y="229" width="194" height="96" rx="9" fill="#e5e2f4"/>
+  <text x="462" y="256" class="card">Tool 或客户端</text>
+  <text x="462" y="278" class="line">读取参数目录</text>
+  <text x="462" y="300" class="line">提交修改建议</text>
+  <path d="M647 277 h14" class="edge"/>
+  <rect x="664" y="229" width="194" height="96" rx="9" fill="#cce8dc"/>
+  <text x="676" y="256" class="card">DAW 宿主</text>
+  <text x="676" y="278" class="line">校验并应用</text>
+  <text x="676" y="300" class="line">保存、同步与撤销</text>
+  <text x="22" y="354" class="foot">示例：将已授权的增益从 75% 改为 25%，在宿主中撤销后恢复到 75%。</text>
+</svg>

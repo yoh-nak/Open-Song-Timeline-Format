@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2260
+[All entries](PROGRESS.md) · 2201–2261
+
+<a id="overviewに音楽生成とプラグイン設定の図を追加"></a>
+## Illustrate music generation and plug-in settings in the Overview
+
+The four reading editions show how Music Generation creates and adopts candidates, and how a host loads VST3, CLAP or AUv3 and lets clients query, apply, save and undo parameter changes.
 
 <a id="sdk-0120の正式公開"></a>
 ## OSTF SDK 0.12.0 published

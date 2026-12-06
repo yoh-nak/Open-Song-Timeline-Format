@@ -6,6 +6,8 @@
 
 ![楽曲文書・制作情報・アプリ間契約の関係](images/ostf-overview-ja.svg)
 
+[音楽を生成し、プラグインの設定を編集する](#generation-and-plugin-control)
+
 [DAW・プラグインからAIに接続する方法を図で見る](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram)
 
 [OSTF非対応DAWで使うOSTFプラグイン](#daw-extensions)
@@ -15,6 +17,18 @@
 ## 現在のSDKと仕様
 
 SDK 0.12.0には、公開済みのOSTF 6.0を基準とした現時点の実装とサンプルをまとめています。OSTF Toolsの編集・同期、オフライン音楽生成、Portable DSP、DAW拡張、トラックフリーズ草案の対応範囲をリリースノートで確認できます。 [リリースノート](read/ja/docs/releases/SDK-0.12.0.md)
+
+<a id="generation-and-plugin-control"></a>
+
+## 音楽を生成し、プラグインの設定を編集する
+
+![音楽を生成し、プラグインの設定を編集する](images/overview-generation-tools-ja.svg)
+
+TypeScriptとPythonのSDKで、曲のデータからオフラインで候補を作れます。採用するかどうかは呼び出し元のアプリが決めます。固定3/4拍子の例では、メロディー・ベース・ドラムのノートをCoreに反映し、必要に応じてWAVで試聴できます。 [Music Generationの実行例](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
+
+DAWが各形式のプラグインを読み込み、アダプターが選択中のインスタンスを共通カタログで公開します。カタログから、対象インスタンスと改訂番号、各設定の型、読み取れる値、範囲や選択肢、変更権限を確認できます。クライアントは変更案をプレビューでき、ホストが権限と改訂を確認して適用し、保存とUndoを管理します。 [型付きカタログの例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+参照試験ではWindowsでVST3・CLAP、macOSでAUv3・CLAPを使い、対象を限定した読み取り、適用、保存、再読込、Undoを検証しています。各DAWで利用できる操作は、ホスト側の実装と公開する機能によって決まります。 [ネイティブホストでの検証手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 <a id="daw-tracks"></a>
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="681" viewBox="0 0 880 681" role="img" aria-labelledby="title desc" xml:lang="es">
   <title id="title">Mapa de OSTF</title>
-  <desc id="desc">Core permite usar una ruta relativa a una carpeta de audio. OSTFP permite empaquetar los documentos de producción y el audio. Un anfitrión compatible confirma las ediciones de OSTF Tools. En un DAW sin integración, el plugin abre Core u OSTFP externos y puede usar un gestor de sesión.</desc>
+  <desc id="desc">Core permite usar una ruta relativa a una carpeta de audio. OSTFP permite empaquetar los documentos de producción y el audio. Un anfitrión compatible confirma las ediciones de OSTF Tools. En un DAW sin integración, el plugin abre Core u OSTFP externos y puede usar un gestor de sesión. Generar música y editar complementos.</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6" /></marker></defs>
   <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
   <rect width="880" height="681" rx="12" fill="#f5f9f9" />
@@ -38,16 +38,16 @@
   <text x="22" y="373" class="band">Intercambios durante la ejecución y destino del resultado</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8" />
   <text x="38" y="415" class="card">OSTF Tools · borrador</text>
-  <text x="38" y="439" class="sub">El anfitrión descubre Tools</text>
-  <text x="38" y="461" class="small">El anfitrión confirma → Core</text>
+  <text x="38" y="439" class="sub">El DAW carga VST3 / CLAP / AUv3</text>
+  <text x="38" y="461" class="small">Catálogo → edición en el DAW</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8" />
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
   <text x="316" y="439" class="sub">Participantes y sincronización</text>
   <text x="316" y="461" class="small">Documento de sesión / mensaje</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8" />
-  <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">Peticiones → Generative Music</text>
-  <text x="612" y="461" class="small">Notas → Core, audio → recurso</text>
+  <text x="612" y="415" class="card">Music Generation</text>
+  <text x="612" y="439" class="sub">Armonía y frases sin conexión</text>
+  <text x="612" y="461" class="small">Adoptar candidatos → Core</text>
   <rect x="22" y="492" width="836" height="87" rx="9" fill="#e1ebf5" />
   <text x="38" y="518" class="card">Plugins OSTF en DAW sin integración · borrador</text>
   <text x="38" y="542" class="sub">Core u OSTFP externo → plugin con OSTF → audio al DAW</text>

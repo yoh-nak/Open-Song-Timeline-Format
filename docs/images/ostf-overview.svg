@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="681" viewBox="0 0 880 681" role="img" aria-labelledby="title desc">
   <title id="title">OSTFの全体図 / OSTF ecosystem</title>
-  <desc id="desc">単体のCoreは素材フォルダを相対参照でき、OSTFPは制作文書と素材を1ファイルに梱包できます。 OSTF Toolsの編集は対応ホストが確定します。OSTF非対応DAWではプラグインが外部CoreやOSTFPを開き、共有する場合はセッション管理役を使います。</desc>
+  <desc id="desc">単体のCoreは素材フォルダを相対参照でき、OSTFPは制作文書と素材を1ファイルに梱包できます。 OSTF Toolsの編集は対応ホストが確定します。OSTF非対応DAWではプラグインが外部CoreやOSTFPを開き、共有する場合はセッション管理役を使います。 音楽を生成し、プラグインの設定を編集する.</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#355567" stroke-width="1.6"/></marker></defs>
   <style>text{font-family:system-ui,'Yu Gothic',Meiryo,sans-serif;fill:#153547}.band{font-size:19px;font-weight:700}.card{font-size:19px;font-weight:650}.sub{font-size:15px}.small{font-size:14px;fill:#254b5e}.edge{fill:none;stroke:#355567;stroke-width:2;marker-end:url(#arrow)}</style>
   <rect width="880" height="681" rx="12" fill="#f5f9f9"/>
@@ -38,16 +38,16 @@
   <text x="22" y="373" class="band">実行時のやり取りと、確定した結果の保存先</text>
   <rect x="22" y="389" width="263" height="88" rx="9" fill="#d4e9e8"/>
   <text x="38" y="415" class="card">OSTF Tools  ·  草案</text>
-  <text x="38" y="439" class="sub">対応ホストがToolを発見</text>
-  <text x="38" y="461" class="small">ホストが編集を確定 → Core</text>
+  <text x="38" y="439" class="sub">VST3・CLAP・AUv3 → DAW</text>
+  <text x="38" y="461" class="small">カタログを照会しホストが変更</text>
   <rect x="300" y="389" width="281" height="88" rx="9" fill="#d4e9e8"/>
   <text x="316" y="415" class="card">Session  ·  Exchange</text>
   <text x="316" y="439" class="sub">参加者の合流・同期</text>
   <text x="316" y="461" class="small">セッション文書／交換メッセージ</text>
   <rect x="596" y="389" width="262" height="88" rx="9" fill="#d4e9e8"/>
-  <text x="612" y="415" class="card">Generation</text>
-  <text x="612" y="439" class="sub">依頼・候補 → 生成文書</text>
-  <text x="612" y="461" class="small">採用ノート → Core／録音 → 素材</text>
+  <text x="612" y="415" class="card">Music Generation</text>
+  <text x="612" y="439" class="sub">コード進行・フレーズを生成</text>
+  <text x="612" y="461" class="small">候補を確認してCoreに反映</text>
   <rect x="22" y="492" width="836" height="87" rx="9" fill="#e1ebf5" />
   <text x="38" y="518" class="card">OSTF非対応DAWで使うOSTFプラグイン · 草案</text>
   <text x="38" y="542" class="sub">外部のCore／OSTFP → OSTF対応プラグイン → DAWに音声出力</text>

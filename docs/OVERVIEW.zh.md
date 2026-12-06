@@ -6,6 +6,8 @@
 
 ![乐曲文档、制作信息与应用间约定的关系](images/ostf-overview-zh.svg)
 
+[生成音乐与编辑插件参数](#generation-and-plugin-control)
+
 [查看 DAW 和插件如何连接 AI](read/zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md#ai-connection-diagram)
 
 [未集成 OSTF 的 DAW 中的 OSTF 插件](#daw-extensions)
@@ -15,6 +17,18 @@
 ## 当前 SDK 与规范
 
 SDK 0.12.0 汇总了基于已发布 OSTF 6.0 规范的实现和示例。发行说明涵盖 Tools 编辑与同步、离线音乐生成、Portable DSP、DAW 扩展和轨道冻结草案。 [发行说明](read/zh/docs/releases/SDK-0.12.0.md)
+
+<a id="generation-and-plugin-control"></a>
+
+## 生成音乐与编辑插件参数
+
+![生成音乐与编辑插件参数](images/overview-generation-tools-zh.svg)
+
+TypeScript 和 Python SDK 可以离线生成音乐候选，由调用应用决定是否采纳。例如，固定 3/4 拍的乐句示例将旋律、低音和鼓组音符写入 Core，也可渲染为 WAV 试听。 [音乐生成示例](MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
+
+DAW 以原生格式加载插件，适配器通过通用目录公开选中的实例。目录给出实例及修订号，以及可见参数的类型、可读取的值、范围或选项和访问权限。客户端可预览修改建议，宿主在校验权限与修订号后应用，并负责保存和撤销。 [有类型的参数目录示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+参考测试覆盖 Windows 的 VST3 与 CLAP，以及 macOS 的 AUv3 与 CLAP，验证授权读取、应用、保存、重新打开和撤销。各 DAW 可用的功能取决于宿主的集成和公开的能力。 [原生宿主验证步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
 
 <a id="daw-tracks"></a>
 
