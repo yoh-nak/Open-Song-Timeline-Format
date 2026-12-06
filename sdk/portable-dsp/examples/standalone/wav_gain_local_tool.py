@@ -142,10 +142,8 @@ def describe_comparison(inspection):
     }
 
 
-def explicit_wav_output(descriptor):
-    if "outputAudio" in descriptor:
-        return {"outputAudio": descriptor["outputAudio"]}
-    return {}
+def wav_writer_metadata(descriptor):
+    return {key: descriptor[key] for key in ("outputAudio", "inputCompatibility") if key in descriptor}
 
 
 def describe_extraction(descriptor):
@@ -156,7 +154,7 @@ def describe_extraction(descriptor):
     description = f"Copy a {widths} frame range to a new WAV in the audio directory at the original sample width."
     if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()):
         description += " PCM24 in a 32-bit container is written as packed PCM24."
-    return inspection | explicit_wav_output(descriptor) | {
+    return inspection | wav_writer_metadata(descriptor) | {
         "name": "portable_dsp_wav_extract",
         "description": description,
         "inputSchema": inspection["inputSchema"] | {"required": ["source", "destination", "startFrame", "frameCount"]},
@@ -193,7 +191,7 @@ def describe_tool(descriptor, *, normalize=False):
                         f"Apply linear gain to a {widths} WAV and preserve the valid sample bit depth."
                         f"{packed_import}"),
         "audio": audio,
-        **explicit_wav_output(descriptor),
+        **wav_writer_metadata(descriptor),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -220,7 +218,7 @@ def describe_wav_writer(descriptor, name, description, parameters, *, sources=No
         "name": name,
         "description": description,
         "audio": descriptor["audio"],
-        **explicit_wav_output(descriptor),
+        **wav_writer_metadata(descriptor),
         "inputSchema": {"type": "object", "properties": properties, "required": list(properties),
                         "additionalProperties": False},
         "resultVersion": descriptor["resultVersion"],

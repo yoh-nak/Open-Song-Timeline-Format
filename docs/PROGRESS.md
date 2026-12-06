@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVを組み合わせる前に2つの入力の互換性を確認する
+
+独立WAVツールで、ステレオ結合と連結のそれぞれに必要な入力の一致条件を公開した。WindowsのMCP試験では両方の入力を検査し、フレーム数が異なる場合に、ステレオ結合は拒否し、連結は受け付けることを照合した。
+
 ## Portable DSPのWAV処理を呼ぶ前に出力形式を確認する
 
 WAVを書き出す操作は、CLI、ローカルJSONツール、MCPで出力の形式タグ、チャンネル数、入力から出力へのエンコードの対応を返す。有効24ビットを32ビットに格納した入力は、従来形式のPCM24として出力する。WindowsのCLIとMCPで、取得した対応と実際のWAVヘッダーを照合した。

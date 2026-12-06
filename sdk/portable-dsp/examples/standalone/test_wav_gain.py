@@ -745,6 +745,9 @@ def check_local_tool(tool, root, descriptor):
     join = request({"method": "describe_stereo_join"})
     assert join["inputSchema"]["required"] == ["left", "right", "destination"]
     assert join["audio"]["channels"] == [1] and join["outputAudio"]["channels"] == [2]
+    assert join["inputCompatibility"] == {
+        "equal": ["sampleRateHz", "sampleBits", "frames"], "defaults": {"sampleBits": 16},
+    }
     arguments = {"left": mixed_path.name, "right": "右.wav", "destination": "結合.wav"}
     for name in ("left", "right"):
         request({"method": "joinStereo", "arguments": arguments | {name: "../outside.wav"}}, "invalid_audio_name")
@@ -762,6 +765,9 @@ def check_local_tool(tool, root, descriptor):
 
     concatenate = request({"method": "describe_concatenation"})
     assert concatenate["inputSchema"]["required"] == ["first", "second", "destination"]
+    assert concatenate["inputCompatibility"] == {
+        "equal": ["sampleRateHz", "sampleBits", "channels"], "defaults": {"sampleBits": 16},
+    }
     empty = audio / "連結-空.wav"
     with wave.open(str(empty), "wb") as stream:
         stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))

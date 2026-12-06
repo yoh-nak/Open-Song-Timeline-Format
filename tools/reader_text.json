@@ -1,4 +1,28 @@
 {
+  "To check two WAV inputs before writing, use inputCompatibility from the CLI or local JSON descriptor, or from the MCP audio metadata. Inspect both complete files and compare the fields named in equal, using defaults for fields omitted by inspection. Stereo join requires equal sampleRateHz, sampleBits and frames. Concatenation requires equal sampleRateHz, sampleBits and channels. The default sampleBits is 16. Packed PCM24 and 24 valid bits in a 32-bit container both compare as 24.": {
+    "en": "To check two WAV inputs before writing, use inputCompatibility from the CLI or local JSON descriptor, or from the MCP audio metadata. Inspect both complete files and compare the fields named in equal, using defaults for fields omitted by inspection. Stereo join requires equal sampleRateHz, sampleBits and frames. Concatenation requires equal sampleRateHz, sampleBits and channels. The default sampleBits is 16. Packed PCM24 and 24 valid bits in a 32-bit container both compare as 24.",
+    "ja": "2つのWAVを組み合わせる前に、CLI、ローカルJSONまたはMCPの音声メタデータにあるinputCompatibilityを確認します。両方を範囲指定なしで検査し、equalにある項目を比べます。検査結果に項目がなければdefaultsを使います。ステレオ結合ではsampleRateHz、sampleBits、framesが一致する必要があります。連結ではsampleRateHz、sampleBits、channelsが一致する必要があります。sampleBitsの既定値は16です。3バイト格納のPCM24と32ビット格納の有効24ビットは、どちらも24として比較します。",
+    "es": "Antes de combinar dos WAV, consulte inputCompatibility en el descriptor CLI o JSON local, o en los metadatos MCP. Inspeccione ambos archivos completos y compare los campos indicados en equal. Use defaults para los campos omitidos. La unión estéreo exige el mismo sampleRateHz, sampleBits y frames. La concatenación exige el mismo sampleRateHz, sampleBits y channels. sampleBits vale 16 por defecto. PCM24 empaquetado y 24 bits válidos en 32 se comparan como 24.",
+    "zh": "合并两个 WAV 前，请读取 CLI 或本地 JSON 描述符或 MCP 音频元数据中的 inputCompatibility。检查两个完整文件并比较 equal 中列出的字段，缺少的字段使用 defaults。立体声合并要求 sampleRateHz、sampleBits 和 frames 相同。顺序连接要求 sampleRateHz、sampleBits 和 channels 相同。sampleBits 默认为 16。紧凑 PCM24 和 32 位容器中的 24 位有效位都按 24 比较。"
+  },
+  "Stereo join and concatenation expose their input-pair equality requirements through the CLI, local JSON tool and MCP.": {
+    "en": "Stereo join and concatenation expose their input-pair equality requirements through the CLI, local JSON tool and MCP.",
+    "ja": "ステレオ結合と連結は、2つの入力で一致させる項目をCLI、ローカルJSONツール、MCPで公開します。",
+    "es": "La unión estéreo y la concatenación publican los requisitos de igualdad entre entradas en el CLI, la herramienta JSON local y MCP.",
+    "zh": "立体声合并和顺序连接通过 CLI、本地 JSON 工具和 MCP 公布两个输入必须相同的字段。"
+  },
+  "WAVを組み合わせる前に2つの入力の互換性を確認する": {
+    "en": "Check WAV input compatibility before combining files",
+    "ja": "WAVを組み合わせる前に2つの入力の互換性を確認する",
+    "es": "Comprobar la compatibilidad de entrada antes de combinar WAV",
+    "zh": "合并 WAV 文件前检查输入兼容性"
+  },
+  "独立WAVツールで、ステレオ結合と連結のそれぞれに必要な入力の一致条件を公開した。WindowsのMCP試験では両方の入力を検査し、フレーム数が異なる場合に、ステレオ結合は拒否し、連結は受け付けることを照合した。": {
+    "en": "The standalone WAV tool reports the fields that must match for stereo join and concatenation. The Windows MCP check inspected both inputs and predicted that stereo join would reject different frame counts while concatenation would accept them.",
+    "ja": "独立WAVツールで、ステレオ結合と連結のそれぞれに必要な入力の一致条件を公開した。WindowsのMCP試験では両方の入力を検査し、フレーム数が異なる場合に、ステレオ結合は拒否し、連結は受け付けることを照合した。",
+    "es": "La herramienta WAV independiente publica los campos que deben coincidir para la unión estéreo y la concatenación. La prueba de MCP en Windows inspeccionó ambos archivos y comprobó que la unión estéreo rechaza cantidades distintas de fotogramas mientras que la concatenación las acepta.",
+    "zh": "独立 WAV 工具公布立体声合并和顺序连接所需匹配的字段。Windows 的 MCP 测试检查两个输入，确认帧数不同时立体声合并会拒绝，而顺序连接会接受。"
+  },
   "For operations that create a WAV, read outputAudio in the CLI or local JSON descriptor and output in MCP audio metadata. waveFormatTag is 1 for classic integer PCM. encodingByInputEncoding maps PCM16 to PCM16, packed PCM24 to packed PCM24, and 24-in-32 input to packed PCM24. The channels array lists possible output channel counts for the operation. Downmix and channel selection write mono, and stereo join writes stereo.": {
     "en": "For operations that create a WAV, read outputAudio in the CLI or local JSON descriptor and output in MCP audio metadata. waveFormatTag is 1 for classic integer PCM. encodingByInputEncoding maps PCM16 to PCM16, packed PCM24 to packed PCM24, and 24-in-32 input to packed PCM24. The channels array lists possible output channel counts for the operation. Downmix and channel selection write mono, and stereo join writes stereo.",
     "ja": "WAVを作る操作では、CLIまたはローカルJSONの記述子のoutputAudio、またはMCPの音声メタデータのoutputを確認します。従来の整数PCMのwaveFormatTagは1です。encodingByInputEncodingでは、PCM16はPCM16、3バイト格納のPCM24はそのまま、有効24ビットを32ビットに格納した入力は3バイト格納のPCM24へ対応します。channelsには操作ごとの出力チャンネル数の候補が入ります。ダウンミックスとチャンネル選択はモノラル、ステレオ結合はステレオで書き出します。",

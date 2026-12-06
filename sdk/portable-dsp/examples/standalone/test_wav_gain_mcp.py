@@ -247,7 +247,7 @@ async def check_protocol(executable, directory):
             "inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"1": [4], "2": [3]},
             "extensibleValidBitsByContainerBits": {"16": [16], "24": [24], "32": [24]},
         }
-        for suffix in ("gain", "fade", "normalize", "trim", "concatenate", "pad_silence", "reverse",
+        for suffix in ("gain", "fade", "normalize", "trim", "pad_silence", "reverse",
                        "invert_polarity", "remove_dc_offset", "extract"):
             assert tools[f"portable_dsp_wav_{suffix}"]["_meta"][key] == {
                 "input": extended, "output": expected_wav_output([1, 2]),
@@ -260,6 +260,12 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_join_stereo"]["_meta"][key] == {
             "input": extended | {"channels": [1], "extensibleChannelMasks": {"1": [4]}},
             "output": expected_wav_output([2]),
+            "inputCompatibility": {"equal": ["sampleRateHz", "sampleBits", "frames"], "defaults": {"sampleBits": 16}},
+        }
+        assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {
+            "input": extended,
+            "output": expected_wav_output([1, 2]),
+            "inputCompatibility": {"equal": ["sampleRateHz", "sampleBits", "channels"], "defaults": {"sampleBits": 16}},
         }
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_compare_peaks"]["_meta"][key] == {"input": extended}
@@ -1607,6 +1613,19 @@ async def check_pcm24_channels(process, tools, directory):
             file.unlink(missing_ok=True)
 
 
+async def inspect_input_pair(process, tool, names, first_request_id):
+    metadata = tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"]["inputCompatibility"]
+    inspected = []
+    for request_id, name in enumerate(names, first_request_id):
+        reply = await exchange(process, "tools/call", {
+            "name": "portable_dsp_wav_inspect", "arguments": {"source": name},
+        }, request_id)
+        assert not reply.get("isError")
+        inspected.append(metadata["defaults"] | reply["structuredContent"])
+    left, right = inspected
+    return {field for field in metadata["equal"] if left[field] != right[field]}
+
+
 async def check_stereo_join(process, directory, tool, source, mono_names):
     assert not tool["annotations"]["readOnlyHint"] and not tool["annotations"]["destructiveHint"]
     input_schema = Draft202012Validator(tool["inputSchema"])
@@ -1620,6 +1639,8 @@ async def check_stereo_join(process, directory, tool, source, mono_names):
     with wave.open(str(short), "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
         audio.writeframes(struct.pack("<h", 1))
+    assert await inspect_input_pair(process, tool, (mono_names["left"], short.name), 640) == {"frames"}
+    assert await inspect_input_pair(process, tool, (mono_names["left"], mono_names["right"]), 642) == set()
     denied = await exchange(process, "tools/call", {
         "name": tool["name"], "arguments": arguments | {"right": short.name},
     }, 48)
@@ -1674,6 +1695,7 @@ async def check_concatenation(process, directory, extraction, tool, source):
     input_schema.check_schema(input_schema.schema)
     output_schema.check_schema(output_schema.schema)
     originals = {name: (directory / name).read_bytes() for name in names.values()}
+    assert await inspect_input_pair(process, tool, (names["first"], names["second"]), 644) == set()
     for request_id, first, second, first_frames, second_frames, expected in (
         (55, "first", "second", 1, 3, (16384, -32768, -16384, 0, 0, 0, 0, 0)),
         (56, "second", "first", 3, 1, (-16384, 0, 0, 0, 0, 0, 16384, -32768)),

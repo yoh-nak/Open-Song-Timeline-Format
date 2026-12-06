@@ -337,6 +337,8 @@ async def serve(executable, directory):
         output_audio = description.get("outputAudio", description["audio"])
         input_audio = description["audio"]
         formats = {"input": input_audio}
+        if "inputCompatibility" in description:
+            formats["inputCompatibility"] = description["inputCompatibility"]
         if not read_only:
             formats["output"] = {
                 key: value for key, value in output_audio.items()

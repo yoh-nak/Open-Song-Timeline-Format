@@ -203,14 +203,18 @@ void describe_stereo_join() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << join_stereo_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << import_mono_pcm_audio_format;
-    describe_pcm_output("[2]") << ",\"parameters\":{}}\n";
+    describe_pcm_output("[2]")
+        << R"(,"inputCompatibility":{"equal":["sampleRateHz","sampleBits","frames"],"defaults":{"sampleBits":16}},)"
+        << "\"parameters\":{}}\n";
 }
 
 void describe_concatenation() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
               << ',' << import_pcm_audio_format;
-    describe_pcm_output("[1,2]") << ",\"parameters\":{}}\n";
+    describe_pcm_output("[1,2]")
+        << R"(,"inputCompatibility":{"equal":["sampleRateHz","sampleBits","channels"],"defaults":{"sampleBits":16}},)"
+        << "\"parameters\":{}}\n";
 }
 
 void describe_reverse() {

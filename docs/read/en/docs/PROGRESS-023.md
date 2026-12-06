@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2282
+[All entries](PROGRESS.md) · 2201–2283
+
+<a id="wavを組み合わせる前に2つの入力の互換性を確認する"></a>
+## Check WAV input compatibility before combining files
+
+The standalone WAV tool reports the fields that must match for stereo join and concatenation. The Windows MCP check inspected both inputs and predicted that stereo join would reject different frame counts while concatenation would accept them.
 
 <a id="portable-dspのwav処理を呼ぶ前に出力形式を確認する"></a>
 ## Check Portable DSP WAV output formats before invoking a tool

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2282
+[Todos los registros](PROGRESS.md) · 2201–2283
+
+<a id="wavを組み合わせる前に2つの入力の互換性を確認する"></a>
+## Comprobar la compatibilidad de entrada antes de combinar WAV
+
+La herramienta WAV independiente publica los campos que deben coincidir para la unión estéreo y la concatenación. La prueba de MCP en Windows inspeccionó ambos archivos y comprobó que la unión estéreo rechaza cantidades distintas de fotogramas mientras que la concatenación las acepta.
 
 <a id="portable-dspのwav処理を呼ぶ前に出力形式を確認する"></a>
 ## Consultar la salida WAV de Portable DSP antes de ejecutar una operación
