@@ -6,7 +6,6 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 
 
-
 <a id="d6-111--60採用"></a>
 ## D6-111 · 6.0 adopción
 

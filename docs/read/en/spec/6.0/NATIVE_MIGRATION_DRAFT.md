@@ -6,7 +6,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 
 
-
 **The state.**　6.0 transitional terms before issue.`-draft.1` for the initial draft. The candidate and verified version of the Core, Manifest and accompanying documents and schema URI were adopted in D6-101. Fixed 5.4 documents and independent exchange formats can be referred to in the original version.[Edition and Schema.](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)
 
 <a id="分散生成再現性のアクティブ文書"></a>

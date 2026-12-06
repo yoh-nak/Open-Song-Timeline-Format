@@ -6,7 +6,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/ARCHITECTURE.md)
 
 
-
 **Status: working proposal · No native 6.0 schema is issued by this starter**
 
 <a id="1-日本語概要"></a>

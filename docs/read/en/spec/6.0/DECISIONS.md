@@ -6,7 +6,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/DECISIONS.md)
 
 
-
 **The state.**　The version 6.0 adopts the rules of association, inheritance and expansion, clock, testing and distribution. The 6.0 standard is ready to be issued.
 
 <a id="1-この記録の使い方"></a>

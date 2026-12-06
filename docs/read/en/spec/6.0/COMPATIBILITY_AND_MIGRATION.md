@@ -6,7 +6,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
 
 
-
 **The state.** The work draft. The scope of testing and verification. [The Native Transition Agreement](NATIVE_MIGRATION_DRAFT.md) and [Test schema and 5.4 inheritance situation](DRAFT_SCHEMA_BUNDLE.md) to see.
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

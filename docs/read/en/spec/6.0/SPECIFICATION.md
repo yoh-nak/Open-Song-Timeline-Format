@@ -5,7 +5,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/SPECIFICATION.md)
 
 
-
 **Published specification · OSTF 6.0.0**
 
 Issued from `d64393976ac76e5874f2ac4789f5e077de8994b3`. The release records the exact catalog and source bytes. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)

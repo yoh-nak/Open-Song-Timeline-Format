@@ -5,7 +5,6 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/SPECIFICATION.md)
 
 
-
 **Especificación publicada · OSTF 6.0.0**
 
 Publicada a partir de `d64393976ac76e5874f2ac4789f5e077de8994b3`. La publicación registra los bytes exactos del catálogo y de las fuentes. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)

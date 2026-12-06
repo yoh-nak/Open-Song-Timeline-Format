@@ -6,7 +6,6 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/ARCHITECTURE.md)
 
 
-
 **Status: propuesta de trabajo · No se emite ningún esquema nativo 6.0 por este iniciador**
 
 <a id="1-日本語概要"></a>

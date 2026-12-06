@@ -6,7 +6,6 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
 
 
-
 **状态** 工作德拉夫特。试验转移和验证范围 [原生转型合同](NATIVE_MIGRATION_DRAFT.md) 和 [试用方案和 5.4 继承情况](DRAFT_SCHEMA_BUNDLE.md) 参见。
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

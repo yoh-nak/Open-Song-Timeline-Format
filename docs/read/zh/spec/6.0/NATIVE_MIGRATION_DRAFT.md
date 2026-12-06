@@ -6,7 +6,6 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 
 
-
 **状态**　6.0 发布前转会条款。`-draft.1` 用于初步草案。被提名并验证的Core、Manifest和附件文件的版本合并和SkymaURI在D6-101中采用。固定 5.4 文件和独立交换格式可在原版中参见。[版本和架构](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)
 
 <a id="分散生成再現性のアクティブ文書"></a>

@@ -5,7 +5,6 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../spec/6.0/SPECIFICATION.md)
 
 
-
 **正式规范 · OSTF 6.0.0**
 
 本规范从 `d64393976ac76e5874f2ac4789f5e077de8994b3` 发布。发行记录标明目录和源文件的确切字节。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)

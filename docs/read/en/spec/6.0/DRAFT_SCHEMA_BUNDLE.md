@@ -6,7 +6,6 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
 
 
-
 From the repository routes, the standard version is deployed in a new directory.
 
 ```text

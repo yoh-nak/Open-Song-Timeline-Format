@@ -6,7 +6,6 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/CHARTER.md)
 
 
-
 **Status: Carta de desarrollo y propuesta de trabajo · Objetivo: 6.0.0 · Inicio: 0.1.0 · 2026-11-26**
 
 <a id="現在の60候補を実装する際の参照順"></a>
