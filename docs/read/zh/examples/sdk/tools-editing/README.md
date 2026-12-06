@@ -5,6 +5,8 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/tools-editing/README.md)
 
+
+
 <a id="try-one-plug-in-parameter-edit"></a>
 ## 尝试编辑一个插件参数
 
@@ -67,7 +69,11 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客户端操作流程。客户端选择一个设备，预览并确认将增益改为 25%，重试时获得相同的回执，再用 Undo 恢复原值。另一个设备保留原来的设置和音频。可运行上面的 Windows 命令，或运行 SDK 分发流程中的 AUv3 作业。
 
-相同流程也可从独立的 Python 进程通过本地 JSON 管道运行。将同样的四个测试文件路径传给 `check_parameter_pipe.py`，即可验证每个设备只在 Apply 和 Undo 时请求确认并写入。
+应用后用新请求 ID 重发原提案会返回 `stale`，且不生成回执。用原请求 ID 发送另一份有效提案会返回 `request-id-conflict`，并保留原回执。测试同时核对项目修订号、音频与撤销。
+
+同一测试也可从独立 Python 进程通过本地 JSON 管道运行。把相同的四个测试文件路径传给 `check_parameter_pipe.py`，即可确认只有成功的应用和撤销会请求批准并写入各设备。
+
+原生管道测试在客户端的 25% 提案等待批准期间，将所选设备改为 12.5%。即使主机同意，应用仍返回 `stale`。测试核对新值、未受影响的另一设备、保持不变的项目修订号，以及被拒提案没有产生回执或撤销记录。AUv3 探针还比较两个设备的渲染样本。
 
 如果没有收到 Undo 的响应，可查询其回执，或重新发送原始 Undo 使用的请求 ID 和项目修订号。宿主会返回已保存的结果，无需再次批准或写入，修订号也不会增加。
 
@@ -116,19 +122,21 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 使用 `--verify-evidence FILE` 可以重新核对报告，无需启动宿主。检查器会将记录中的请求、响应、PCM 和已保存 OSTFP 的标识与测试预期对比。若同时收到输入文件，可使用 `--identify LABEL FILE` 并指定原标签核对该文件。
 
-如果外部宿主使用自己的实例 ID，请在 `--host-adapter` 之前指定 `--instance-ids LEAD_ID BACKING_ID`。请使用目录中两个不同且重启后保持不变的 ID。PCM 记录中的 `lead` 和 `backing` 用于标识测试信号。报告会记录 ID 映射，供离线验证使用。旧报告使用默认 ID `lead` 和 `backing`。
+外部主机若使用自己的实例 ID，请在 `--host-adapter` 之前传入 `--instance-ids LEAD_ID BACKING_ID`。两者应取自主机目录、互不相同且重启后保持稳定。PCM 观测键 `lead` 和 `backing` 用于标记测试信号。记录会保存 ID 映射以供离线验证。早期报告使用默认 ID `lead` 和 `backing`。
 
-修订版 2 的报告在首次打开和每次重启后记录 `list-instances`，并将所选实例的格式和产品 ID 与各自的目录核对。遇到重复 ID 或产品变化时，检查器会在发送编辑请求之前停止测试。修订版 1 的报告仍可按原有请求顺序复核。
+原生检查点记录采用修订版 4。准备应用前，验证器从同一主机进程读取当前目录并选择公开的线性增益。修订版 1 至 3 仍按原请求顺序验证。JavaScript 测试生成修订版 2。从修订版 2 开始，验证器会在发现和重启后调用 `list-instances`，并将所选实例的格式及产品 ID 与目录比对。
 
-要验证 OSTFP 持久化，请在 `--evidence` 或 `--verify-evidence` 中加上 `--require-saved-ostfp`。此模式要求每个阶段都有归档保存记录，并检查首次应用是否改变归档、是否使存储修订号增加一次。没有 OSTFP 保存记录的音频和协议报告仍可在默认模式下复核。
+原生测试在中间没有保存的情况下两次打开同一个已保存的 OSTFP。第一次进程预览的提案在第二次返回 `wrong-target`，即使运行修订号同样从 1 开始且保存内容相同。修订版 4 记录两次打开过程，离线时可按最后确认的检查点核对应用被拒、没有回执、PCM 及可用的 OSTFP 标识。
 
-Windows 分发工作流会构建 VST3 参考模块和 CLAP 增益模块，验证保存和撤销，并上传 `windows-tools-checkpoint`。下载后可单独复核 JSON。如果也拥有四个原始二进制文件，可通过 `--identify` 指定 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 以核对标识。
+需要证明 OSTFP 已持久化时，在 `--evidence` 或 `--verify-evidence` 中使用 `--require-saved-ostfp`。该模式要求每个阶段都有已保存归档的观测记录，并核对首次应用确实改变归档且存储修订号只推进一次。默认模式仍接受没有已保存 OSTFP 标识的音频与协议记录。
 
-macOS 工作流也会发布 `macos-tools-checkpoint`。独立的 Linux 任务会下载两份报告，无需启动插件即可复核。使用 `--verify-evidence` 时可加上 `--expect-fixture au` 或 `--expect-fixture vst3-clap` 来核对报告对应的原生测试。
+Windows 分发工作流构建 VST3 参考模块和 CLAP 增益模块，运行严格的保存与撤销检查，并上传 `windows-tools-checkpoint`。下载该制品即可复核 JSON。有四个原始二进制文件时，可使用 `--identify` 配合 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 核对所记录的标识。
 
-CI 通过 `--source-commit` 记录源码提交的完整 SHA。要在本地执行同样的核对，请检出报告中的提交，并在 `--verify-evidence` 中附上该 SHA。验证时也会核对检查器本身的文件标识。旧报告仍可在省略此选项时复核。
+macOS 工作流也会发布 `macos-tools-checkpoint`。一个独立的 Linux 作业下载两份报告，无须打开插件即可复核。在 `--verify-evidence` 中使用 `--expect-fixture au` 或 `--expect-fixture vst3-clap`，可指定预期的原生测试。
 
-要核对已保存设备，请加上 `--require-device-bindings`。参考宿主的测试实例列表会返回 `savedDevice.channelId` 和 `savedDevice.deviceId`。两台实例必须对应不同的已保存设备，重启后对应关系必须保持一致。同一通道中可以有两台同款插件。
+CI 使用 `--source-commit` 记录完整的源码 SHA。本地复核时检出所记录的提交，并在 `--verify-evidence` 中传入完整 SHA。验证器会比对预期 SHA 和自身文件标识。早期报告可省略此选项。
+
+复核已保存设备时加入 `--require-device-bindings`。参考主机在实例列表中为每个所选实例提供 `savedDevice.channelId` 和 `savedDevice.deviceId`。两个实例应指向不同的已保存设备，且绑定在重启后保持一致。同一产品可以在同一通道出现两次。
 
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
@@ -172,6 +180,8 @@ Python 参考实现 `ReferenceParameterClient` 将客户端绑定到宿主授权
 
 可选的 MCP 标准输入输出适配器将这些操作公开为 `ostf_*` 工具。工具的输入模式来自参考管道契约，并共用请求验证。在已具备 [可选 MCP 依赖](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) 的环境中运行 `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`。独立的 JSON-RPC 客户端发现并调用工具。参考宿主加载测试插件、授予权限，并决定是否确认应用和撤销。适配器将宿主结果作为 MCP 结构化内容返回。此测试使用附带的测试宿主和本地标准输入输出。 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+如果批准期间手动修改设备，客户端将收到 `isError: true` 和 `structuredContent.status: "stale"`，文本内容也包含相同结果。测试重新读取两个目录，确认被拒的提案未生成应用回执或撤销条目。
+
 ```mermaid
 flowchart LR
     Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
@@ -185,6 +195,8 @@ flowchart LR
 DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancelled)`。该函数将 `operation()` 调度到 DAW 的控制线程，等待完成并返回结果。宿主确认窗口可以查询 `is_cancelled()`，以便关闭已取消请求的确认窗口。适配器在原生写入前检查取消状态，并将会话关闭也交给同一宿主线程。运行 `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` 可使用专门的参考控制线程测试此契约。
 
 运行 `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`，在同一宿主控制线程上验证 OSTFP 保存检查点。测试覆盖 SQLite 回滚日志和 WAL。宿主在准备变更后、开始保存前检测到取消时，会恢复临时修改的原生状态并保留原来的存档。保存提交后取消会保留已提交的存档，同一 MCP 连接仍可查询结果。两个插件都能在新实例中恢复到 25%，Score 与 WAV 的字节保持一致。取消暂存的撤销会保留已保存的编辑。确认撤销后，恢复到该编辑之前完全相同的 OSTFP 字节。
+
+当 VST3 的 MCP 请求等待批准时，同一主机中的另一个客户端会话提交 CLAP 增益从 50% 到 12.5% 的更改。MCP 请求返回 `stale`，且不生成回执。CLAP 回执仅保留在提交它的会话中。重新打开已保存的 CLAP 状态可恢复 12.5%，该客户端撤销后可逐字节恢复编辑前的 OSTFP。
 
 要找回 Undo 的响应，在 `undo-change` 中同时发送 `instanceId`、`requestId` 和 `projectRevision`。版本号应对应要撤销的编辑。Undo 提交后，在同一连接中用 Undo 操作 ID 调用 `read-change-receipt`。即使之后提交了新编辑，使用相同的 ID 和版本重试，仍会返回原 Undo 结果。将同一 ID 用于不同版本或用于 Apply 会返回 `request-id-conflict`。未提交的 Undo 不会生成回执。只提供 `instanceId` 仍可立即撤销。
 

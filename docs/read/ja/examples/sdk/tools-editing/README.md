@@ -5,6 +5,8 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../examples/sdk/tools-editing/README.md)
 
+
+
 <a id="try-one-plug-in-parameter-edit"></a>
 ## プラグインのパラメーターを1つ変更する
 
@@ -67,7 +69,11 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。
 
-同じ手順は、別プロセスのPythonクライアントからローカルJSONパイプ経由でも実行できます。同じ4つのフィクスチャーパスを `check_parameter_pipe.py` に渡すと、各デバイスで承認と書き込みが発生するのはApplyとUndoのときだけだと確認できます。
+適用後に元の提案を新しい要求IDで再送すると `stale` が返り、操作結果は作成されません。同じ要求IDを別の有効な提案に使うと `request-id-conflict` が返り、元の操作結果は保持されます。確定改訂、音声、Undoも照合します。
+
+同じ試験を別のPythonプロセスからローカルJSONパイプで実行できます。上記と同じ4つの試験用ファイルを `check_parameter_pipe.py` に渡し、成功した適用とUndoだけが承認を求め、各デバイスに書き込むことを確認します。
+
+パイプ試験では、クライアントの25%への提案が承認待ちの間に、選択したデバイスを12.5%へ変更します。ホストが承認しても適用は `stale` を返します。新しい値を保持し、別デバイスと確定改訂が変わらず、拒否された提案の操作結果やUndoが作られないことを照合します。AUv3では両デバイスのレンダー結果も比較します。
 
 Undoの応答を受け取れなかった場合は、結果を照会するか、元のUndoと同じ要求ID・プロジェクト改訂を再送します。ホストは確定済みの結果を返し、承認や書き込みを繰り返したり、改訂を進めたりすることはありません。
 
@@ -116,19 +122,21 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 `--verify-evidence FILE` を使うと、ホストを起動せずに証跡を再検証できます。操作の要求・応答、PCM、保存したOSTFPの識別情報を試験の期待値と照合します。証跡と一緒に受け取った入力ファイルは、記録時と同じラベルを `--identify LABEL FILE` に渡して照合できます。
 
-外部ホスト独自のインスタンスIDを使う場合は、`--host-adapter` の前に `--instance-ids LEAD_ID BACKING_ID` を指定します。カタログに載っている、再起動後も同じ2つの異なるIDを渡します。PCM記録の `lead` と `backing` は試験信号の識別に使います。証跡にIDの対応が入り、オフライン再検証でもその対応を使います。従来の証跡は既定のID `lead` と `backing` で照合します。
+外部ホストが独自のインスタンスIDを使う場合は、`--host-adapter` より前に `--instance-ids LEAD_ID BACKING_ID` を指定します。ホストのカタログにある、互いに異なり再起動しても変わらないIDを使います。試験信号を識別するPCMのキーは `lead` と `backing` のままにします。試験記録はIDの対応を保持し、オフライン検証で使用します。以前の記録は既定の `lead` と `backing` を使います。
 
-証跡の revision 2 では、初回と再起動後に `list-instances` を呼び、選んだ各インスタンスの形式と製品IDをカタログと照合します。IDの重複や再起動後の製品変更があれば、編集要求を送る前に試験を中止します。revision 1 の証跡も元の要求順で再検証できます。
+ネイティブの保存試験はrevision 4で記録します。検証ツールは適用案を作る前に、同じホストプロセスの最新カタログから公開された線形ゲインを選びます。revision 1〜3の記録も元の要求順で検証できます。JavaScriptの試験はrevision 2を出力します。revision 2以降では、発見時と再起動後に `list-instances` を呼び、選択したインスタンスの形式と製品IDをカタログと照合します。
 
-OSTFPの保存も検証する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。全工程の保存記録を要求し、最初の適用でアーカイブが変わり、保存改訂が一つ進んだことを確認します。保存記録のない音声・操作の証跡は既定のモードで引き続き照合できます。
+同じ保存済みOSTFPを途中で保存せず2回開きます。1回目にプレビューした提案は、保存内容が同じで実行時の改訂も1から始まる2回目のプロセスで `wrong-target` になります。revision 4では両方の起動を記録し、拒否された適用、操作結果の不在、PCM、利用可能なOSTFPの識別情報を、最後に確定した保存版とオフラインで照合します。
 
-Windowsの配布CIはVST3の参照モジュールとCLAPゲインをビルドし、保存とUndoを検証して `windows-tools-checkpoint` を出力します。取得したJSONは単独で再検証できます。元の4バイナリも手元にある場合は、`--identify` に `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` を指定して照合できます。
+OSTFPへの保存を確認する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。各段階に保存済みアーカイブの観測が必要になり、最初の適用でアーカイブが変化して保存改訂が1つ進むことを確認します。既定モードでは、OSTFPの識別情報を含まない音声と通信の記録も検証できます。
 
-macOSのCIも `macos-tools-checkpoint` を出力します。別のLinuxジョブが両方を取得し、プラグインを起動せずに再検証します。手動で照合する場合も `--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定して、対象の試験を確認できます。
+Windowsの配布ワークフローはVST3とCLAPの試験用モジュールをビルドして保存とUndoの厳密試験を行い、`windows-tools-checkpoint` をアップロードします。JSONを再検証するにはその成果物をダウンロードします。元の4つのバイナリがある場合は、`--identify` で `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` の識別情報を照合できます。
 
-CIは `--source-commit` でソースの完全なGit SHAを記録します。手元で同じ照合を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` とともにそのSHAを指定します。検証ツール自身のファイル識別情報も照合します。従来の記録はこのオプションを省略して再検証できます。
+macOSのワークフローも `macos-tools-checkpoint` を公開します。別のLinuxジョブが両方の記録をダウンロードし、プラグインを開かずに再検証します。`--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定すると、対象のネイティブ試験を明示できます。
 
-保存先のデバイスも照合する場合は `--require-device-bindings` を指定します。参照ホストの試験用一覧は、各インスタンスの `savedDevice.channelId` と `savedDevice.deviceId` を返します。再起動後も同じ対応を維持し、2台を別々の保存済みデバイスに結び付けます。同じ製品を同じチャンネルに2台挿す場合にも使えます。
+CIは `--source-commit` でソースの完全なSHAを記録します。ローカルで同じ検証を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` に完全なSHAを指定します。検証ツールは期待するSHAと自分自身のファイル識別情報を記録と照合します。以前の記録はこの指定を省いて検証できます。
+
+保存済みデバイスを照合するには `--require-device-bindings` を追加します。参照ホストは、選択した各インスタンスの `savedDevice.channelId` と `savedDevice.deviceId` を一覧で返します。2台は異なる保存済みデバイスを指し、再起動後も対応が変わらない必要があります。同じ製品を同一チャンネルに2台挿すこともできます。
 
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
@@ -172,6 +180,8 @@ Pythonの参照実装 `ReferenceParameterClient` は、クライアントをホ�
 
 任意のMCP標準入出力アダプターは、これらの操作を `ostf_*` ツールとして公開します。ツールの入力スキーマは参照パイプの契約から作り、リクエストの検証も共用します。[任意のMCP依存関係](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt) がある環境で `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` を実行すると、別プロセスのJSON-RPCクライアントがツールを発見して呼び出します。参照ホストが実プラグインを読み込み、権限を付与し、適用とUndoを承認するか判断します。アダプターはその結果を構造化データで返します。この検証は付属の試験ホストとローカルの標準入出力を使用します。 [MCPツール仕様](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+承認中に手動でデバイスの値を変えると、クライアントは `isError: true` と `structuredContent.status: "stale"` を受け取ります。テキストにも同じ結果が入ります。両方のカタログを再度読み、拒否した提案の適用結果とUndoが作成されていないことを確認します。
+
 ```mermaid
 flowchart LR
     Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
@@ -185,6 +195,8 @@ flowchart LR
 DAWへの組み込み時は、`serve_parameter_mcp` に `run_on_host(operation, is_cancelled)` を渡せます。この関数は `operation()` をDAWの制御スレッドへ渡し、処理後に結果を返します。ホストの確認画面は `is_cancelled()` を参照し、取り消された要求の確認を閉じられます。アダプターはネイティブ書き込み前に取り消しを確認し、接続終了時の処理も同じ制御スレッドへ渡します。専用の参照制御スレッドを使った試験は `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で実行できます。
 
 `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で、同じホスト制御スレッドを使い、OSTFPへの保存まで確認できます。SQLiteのロールバックジャーナルとWALで試験します。保存候補を作った後、保存を開始する前にホストが取り消しを検知すると、プラグインを元に戻し、直前のアーカイブを保ちます。保存の確定後に取り消しても、確定したアーカイブは残り、同じMCP接続から結果を照会できます。新しいインスタンスで両形式とも25%に復元され、スコアとWAVは元のバイト列と一致します。Undoの保存を開始する前に取り消すと、保存済みの編集が残り、Undoを確定すると編集直前のOSTFPと完全に同じバイト列が戻ります。
+
+VST3のMCP提案が承認待ちの間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%に変更して確定します。MCPの提案は `stale` となり操作結果は作られません。CLAPの操作結果は確定したクライアントに残ります。保存済みCLAPを開き直すと12.5%が再現され、そのクライアントのUndoで編集直前のOSTFPがバイト単位で復元されます。
 
 Undoの応答を回収したい場合は、`undo-change` に `instanceId` と `requestId`、取り消したい編集が確定した時の `projectRevision` を渡します。Undoが確定した後、同じ接続でその操作IDを `read-change-receipt` に渡すと結果を照会できます。同じIDと改訂を再送しても後で確定した編集には触れず、元のUndoの結果を返します。異なる改訂やApplyに同じIDを使うと `request-id-conflict` になります。保存が確定しなかったUndoには照会結果がありません。`instanceId` だけを渡す従来のUndoも使えます。
 

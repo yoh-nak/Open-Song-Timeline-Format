@@ -4,7 +4,8 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../examples/sdk/tools-editing/README.md)
 
-<a id="try-one-plug-in-parameter-edit"></a>
+
+
 ## Try one plug-in parameter edit
 
 The experimental Node.js host lists the granted parameters of an already loaded instance. The simulated vocal reverb moves from 35% to 25% wet mix after confirmation and returns to 35% with Undo.
@@ -64,7 +65,11 @@ Both native sessions check that Undo leaves a later 50% manual edit intact. This
 
 The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay. It selects one device, previews a change to 25%, confirms it, reads the same receipt on retry, and restores the original value with Undo. A second device keeps its original settings and audio. Run the Windows command above or the AUv3 job in the SDK distribution workflow.
 
-The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only Apply and Undo request approval and write to each device.
+The replay also tests two retry cases. Resending the original proposal with a new request ID after Apply returns `stale` and creates no receipt. Sending a different, valid proposal with the original request ID returns `request-id-conflict` and keeps the original receipt. The same run checks the project revision, audio and Undo.
+
+The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only the successful Apply and Undo request approval and write to each device.
+
+The native pipe scenario also changes the selected device to 12.5% while the client’s 25% proposal is awaiting host approval. Even when the approval returns yes, Apply reports `stale`. The test checks the new native value, the untouched peer, the unchanged project revision and the absence of a receipt or Undo entry for the rejected proposal. The AUv3 probe also compares rendered samples from both devices.
 
 For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.
 
@@ -115,7 +120,9 @@ Use `--verify-evidence FILE` to recheck a report without running the host. The c
 
 If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_ID BACKING_ID` before `--host-adapter`. Use the IDs from the host's catalog. The two IDs must be distinct and remain stable across the fixture's restarts. Keep the PCM observation keys `lead` and `backing` because those labels identify the test signals. The evidence records the ID mapping and uses it during offline verification. Earlier reports use the default IDs `lead` and `backing`.
 
-New evidence uses revision 2. At opening and after each restart, the checker calls `list-instances` and compares each selected instance’s format and product ID with its catalog. Duplicate IDs and a changed product stop the check before the checker sends an edit. Revision 1 reports still replay with their original request sequence.
+Native checkpoint evidence uses revision 4. The checker reads the current catalogs in the same host process and selects the published linear gain before preparing an Apply. It still verifies revision 1–3 reports with their original request sequences. The JavaScript fixture produces revision 2. From revision 2, the checker calls `list-instances` at discovery and after restart and compares each selected instance’s format and product ID with its catalog.
+
+The native check opens the same saved OSTFP twice without an intervening save. A proposal previewed in the first process returns `wrong-target` in the second, even though its live revision starts at 1 again and the saved content is identical. Revision 4 records both openings so offline verification can check the rejected Apply, absent receipt, PCM, and available OSTFP identifiers against the last confirmed checkpoint.
 
 Use `--require-saved-ostfp` with `--evidence` or `--verify-evidence` when the test must prove OSTFP persistence. This mode requires saved archive observations at every stage and checks that the first Apply changes the archive and advances storage revision once. An audio-and-protocol trace without saved OSTFP identities still works in the default mode.
 
@@ -168,6 +175,8 @@ Start a new connection with `{"method":"describe"}`. The response identifies `os
 
 The optional MCP stdio adapter exposes these operations as `ostf_*` tools. It derives tool input schemas from the reference pipe contract and shares request validation. Run `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` in an environment with the [optional MCP dependencies](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt). A separate JSON-RPC client discovers and calls the tools. The reference host loads the fixtures, grants access and decides whether to confirm Apply and Undo. The adapter returns the host's result as structured MCP content. This replay uses a provided test host and local stdio. [MCP tools protocol](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+When the device is changed manually during approval, the client receives `isError: true` with `structuredContent.status: "stale"`, and the text content carries the same result. The test reads both catalogs again and checks that the rejected proposal produced neither an Apply receipt nor an Undo entry.
+
 ```mermaid
 flowchart LR
     Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
@@ -181,6 +190,8 @@ Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3_HOS
 A DAW integration can pass `run_on_host(operation, is_cancelled)` to `serve_parameter_mcp`. The runner schedules `operation()` on the DAW's control thread and returns its result after completion. A host confirmation dialog can watch `is_cancelled()` so it can dismiss a cancelled request. The adapter checks cancellation before calling the host's native write and queues session closure on the same host thread. Run `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to exercise this contract with a dedicated reference control thread.
 
 Run `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` to use the same host thread with saved OSTFP checkpoints. The replay uses SQLite rollback journal and WAL. Cancellation after staging and before saving restores the tentative native change and leaves the previous archive in place. Cancellation after a confirmed save preserves the committed archive and its result can be recovered on the same MCP connection. Both plug-ins reopen at 25% while the Score and WAV bytes remain exact. Cancelling a staged Undo preserves the saved edit. A confirmed Undo restores the exact archive preceding that edit.
+
+The replay also commits a CLAP gain change from 50% to 12.5% through a second client session on the same host, while an MCP request to change VST3 is awaiting approval. The MCP request returns `stale` and receives no receipt. The CLAP receipt stays with the client that committed it. Reopening the saved CLAP state reproduces 12.5%, and Undo from that client restores the exact OSTFP bytes from before its edit.
 
 To recover an Undo response, send `requestId` and `projectRevision` together with `instanceId` in `undo-change`. Use the revision of the edit you intend to undo. After Undo commits, query `read-change-receipt` with the Undo ID on the same connection. Retrying with the same ID and revision recovers the original Undo result even if a later edit has committed. Reusing that ID with a different revision or for Apply yields `request-id-conflict`. An interrupted Undo that did not save has no receipt. Requests with only `instanceId` still use the immediate Undo path.
 
@@ -308,7 +319,6 @@ python examples/sdk/tools-editing/check_native_parameter.py --multi-metadata-res
 
 If a device read fails, the poll returns `unavailable` and keeps its last successful baseline. No partial catalogs are returned. A retry can deliver the pending change. If the subscription ends during a read, the poll returns `closed`, and a new subscription starts from its current authorized catalogs.
 
-<a id="restore-state-in-fresh-instances"></a>
 ### Restore state in fresh instances
 
 With `--clap`, the command captures the two native states after Apply and writes one OSTFP. Each Production device points to a `pluginState` resource through `stateAssetId`. The Manifest binds the resource to its ZIP member and records its digest and size. The Core member is copied from the published example byte for byte.
@@ -359,7 +369,6 @@ flowchart LR
 
 The notice carries the subscription ID and revision. Tools fetch their authorized views after notification. Rejected writes issue no new notice. After the editor grant is narrowed to the score title, the retired subscription cannot read or poll. Its delayed responses and duplicate notices cannot replace the current view. This is an in-process replay against native-state checkpoints. It has no new persisted fields.
 
-<a id="replay-the-parameter-views-through-vst3"></a>
 ### Replay the parameter views through VST3
 
 Build the Windows Project Sync probe and the VST3 fixture with `OSTF_TOOLS_PROFILE_FIXTURE` as in the [native build steps](#verify-the-native-project-sync-binding). Pass their paths as `$SyncProbe` and `$SyncFixture`:
@@ -548,7 +557,6 @@ If the second window instead claims that the current gain is 100%, both probes r
 
 The same test seeks directly to absolute sample 2. A disposable fixture opens the saved native state, sets the held gain from the saved lane to 50%, and captures the prepared native state. The playback instance restores that state before processing. The VST3 mono output and CLAP left output are `0.5, 0.25, 0, 0`. The unprepared instance, the original state still at 100% and the other format's state all fail before rendering the seek block. This reference prepares one stateless gain control. Effects with signal history require their own reproducible seek preparation.
 
-<a id="edit-and-undo-a-saved-device-automation-point"></a>
 ## Edit and undo a saved device automation point
 
 Build the VST3 fixture above with `-DOSTF_VST3_AUTOMATION_FIXTURE`, then run `python examples/sdk/tools-editing/check_saved_automation_edit.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE`. Both SDKs stage an edit to Source Tick 4 in the VST3 device step lane. The normalized value changes from 0.25 to 0.125. The test reopens both packages, compares unchanged members byte for byte, and checks VST3 audio at 12.5% and CLAP audio at its original 25%.
@@ -596,7 +604,6 @@ The reference VST3 Tool advertises `remove-saved-device-automation-point` and re
 
 With the saved-edit command above and both `--vst3-tool` and `--vst3-sync`, two live VST3 Tools replay 12 checkpoints from each SDK. A saved removal appears as `null`, Undo restores the point, and a winning concurrent edit appears as `0.75`. The CLAP editor retains its selection. Preview, revoked access, stale or conflicting proposals, and refusal to remove the last point add no snapshot reads.
 
-<a id="request-a-saved-point-edit-from-vst3"></a>
 ## Request a saved point edit from VST3
 
 On Windows append `--vst3-tool TOOL_LOADER TOOL_FIXTURE` to the saved edit command. Use the [VST3 loader and profile fixture build](#run-the-windows-vst3-comparison). The host discovers the operation and sends the project, revision, digest, lane, Tick and current value. The live VST3 fixture proposes half the current value. Its returned bytes match the TypeScript and Python proposal bytes.
@@ -637,7 +644,6 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
   --vst3-tool $ToolLoader $ToolFixture --vst3-sync $SyncHost $SyncFixture
 ```
 
-<a id="compare-score-edits"></a>
 ## Compare score edits
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.
@@ -685,7 +691,6 @@ The hosts report the same committed and Undo revisions. The client rejects an ou
 | 2 | A minor scale `sync.scale` | Selection retained |
 | 3 | Original harmony restored by Undo | Selection retained |
 
-<a id="run-the-windows-vst3-comparison"></a>
 ## Run the Windows VST3 comparison
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
@@ -699,7 +704,6 @@ python examples/sdk/tools-editing/check.py --vst3 artifacts/tools-vst3-profile/p
 
 The loader opens the built module and calls the common proposal interface. For every operation and file format, the comparison checks a successful edit, a stale revision before commit, a conflicting edit before Undo, a decline and an unavailable host feature. The Python host reopens the SQLite database after commit and Undo. The checker verifies the stored revision and confirms that an unrelated project is preserved. The JavaScript host uses file replacement.
 
-<a id="verify-the-native-project-sync-binding"></a>
 ## Verify the native Project Sync binding
 
 After building the Windows fixture above, compile and run the synchronization test. It loads two component instances of the same module and checks the views after attach, commit, Undo and detach.
@@ -868,7 +872,6 @@ The same command starts two prepared save processes from one gate. With an ident
 
 With a fresh checkpoint and shared operation ID, the command starts both processes with different OSTFPs. It checks that exactly one save succeeds. The stored ZIP and receipt correspond to the successful request, and the losing bytes are refused during receipt lookup.
 
-<a id="run-a-third-party-host-adapter"></a>
 ## Run a third-party host adapter
 
 Use the Windows build above. Implement a command that receives exactly three trailing arguments after any adapter options: the working project file, the case JSON, and an output directory. The directory is new for each case. Operate on the supplied projects only.
@@ -910,7 +913,6 @@ python examples/sdk/tools-editing/check.py `
   --evidence artifacts/daw-tools-reference-evidence.json
 ```
 
-<a id="verify-project-sync-in-the-same-daw"></a>
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

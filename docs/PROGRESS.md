@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの保存と再起動の手順を4言語で更新する
+
+developの `b08cfe9f` から、承認中の競合、操作結果の再取得、保存済みデバイスの照合、同じ保存版を開く2回の起動を収録する記録を、英語・日本語・スペイン語・簡体字中国語のガイドに反映した。4言語とも試験コマンドを保持し、ガイドの翻訳検査で未収録は0件だった。macOSの実AUv3と、Windows・macOSの記録をLinuxで再検証するCIが通過した。 [日本語の試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存記録の再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)
+
 ## 同じ保存版の再起動結果をオフラインで検証する
 
 developの `56641aa9` から、同じOSTFPを2回開いたときの提案、拒否、操作結果の照会、PCM、保存版とOSTFPの識別情報を試験記録のrevision 4に収録した。Windowsで生成した記録を再検証し、結果、操作結果、PCM、OSTFPのハッシュを改変した4件は拒否された。AUv3のCIで判明した複数パラメーターの扱いを修正し、公開された意味IDでゲインを選ぶようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

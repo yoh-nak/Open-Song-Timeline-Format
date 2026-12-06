@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/tools-editing/README.md)
 
+
+
 <a id="try-one-plug-in-parameter-edit"></a>
 ## Probar una edición de parámetro
 
@@ -67,7 +69,11 @@ Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %
 
 Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan la misma secuencia del cliente. El cliente selecciona un dispositivo, previsualiza el cambio al 25 %, lo confirma, recupera el mismo recibo al reintentar y restaura el valor original con Undo. El otro dispositivo conserva sus ajustes y su audio. Ejecuta el comando anterior en Windows o la tarea AUv3 del flujo de distribución del SDK.
 
-La misma secuencia también se ejecuta desde un proceso Python separado mediante tuberías JSON locales. Usa las mismas cuatro rutas con `check_parameter_pipe.py` para verificar que solo Apply y Undo piden confirmación y escriben en cada dispositivo.
+Si se reenvía la propuesta original con un ID nuevo tras aplicarla, se obtiene `stale` y no se crea un comprobante. Si se usa el ID original con otra propuesta válida, se obtiene `request-id-conflict` y se conserva el comprobante original. La prueba comprueba también la revisión, el audio y Undo.
+
+La misma prueba se ejecuta desde un proceso Python separado por un canal JSON local. Pasa las mismas cuatro rutas a `check_parameter_pipe.py` para comprobar que solo las operaciones de aplicación y Undo que prosperan solicitan aprobación y escriben en cada dispositivo.
+
+En la prueba nativa, el valor del dispositivo seleccionado cambia a 12.5% mientras la propuesta del cliente para fijarlo en 25% espera aprobación. Aunque el host apruebe, la aplicación devuelve `stale`. Se comprueba el valor nuevo, el otro dispositivo intacto, la revisión sin cambios y la ausencia de comprobante y de entrada de Undo. La sonda AUv3 compara también las muestras de ambos dispositivos.
 
 Si se pierde la respuesta de Undo, consulta su recibo o reenvía el mismo ID de solicitud y la misma revisión del proyecto que usaste en el Undo original. El host devuelve el resultado guardado sin repetir la aprobación o la escritura ni avanzar la revisión.
 
@@ -116,19 +122,21 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el host. El comprobador contrasta las solicitudes, las respuestas, el PCM y las identidades de OSTFP registradas con el comportamiento esperado. Para verificar un archivo recibido junto al informe, usa `--identify LABEL FILE` con la etiqueta original.
 
-Si un host externo usa sus propios identificadores de instancia, añade `--instance-ids LEAD_ID BACKING_ID` antes de `--host-adapter`. Usa dos identificadores distintos del catálogo que se mantengan tras reiniciar el host. Las claves `lead` y `backing` del registro PCM identifican las señales de prueba. El informe guarda la correspondencia de identificadores para verificarla sin conexión. Los informes anteriores usan los identificadores predeterminados `lead` y `backing`.
+Si el host externo usa sus propios ID de instancia, pasa `--instance-ids LEAD_ID BACKING_ID` antes de `--host-adapter`. Usa dos ID distintos del catálogo del host que sean estables entre reinicios. Conserva las claves PCM `lead` y `backing`, que identifican las señales de prueba. El informe guarda la correspondencia de ID para verificarla sin conexión. Los informes anteriores usan `lead` y `backing`.
 
-Los informes de revisión 2 incluyen `list-instances` al abrir y tras cada reinicio. El comprobador coteja el formato y el ID de producto de cada instancia seleccionada con su catálogo. Los ID duplicados o un cambio de producto detienen la prueba antes de enviar una edición. Los informes de revisión 1 se verifican con su secuencia original.
+La evidencia nativa usa la revisión 4. Antes de preparar la aplicación, el verificador consulta los catálogos actuales en el mismo proceso del host y selecciona la ganancia lineal publicada. Las revisiones 1 a 3 se comprueban con su secuencia original. La prueba JavaScript genera la revisión 2. Desde esa revisión, se llama a `list-instances` durante el descubrimiento y después de reiniciar para cotejar el formato y el ID de producto con el catálogo.
 
-Añade `--require-saved-ostfp` a `--evidence` o `--verify-evidence` para comprobar la persistencia de OSTFP. El modo exige observaciones del archivo guardado en cada etapa y comprueba que la primera aplicación cambia el archivo y avanza una vez la revisión de almacenamiento. El modo predeterminado sigue aceptando informes de audio y protocolo sin esas observaciones.
+La prueba abre dos veces el mismo OSTFP guardado. Una propuesta previsualizada en el primer proceso devuelve `wrong-target` en el segundo, aunque la revisión activa vuelva a empezar en 1 y el archivo sea idéntico. La revisión 4 registra ambas aperturas para cotejar sin conexión el rechazo, la ausencia de comprobante, el PCM y los identificadores OSTFP disponibles con el último punto de control confirmado.
 
-El flujo de distribución en Windows compila el módulo de referencia VST3 y la ganancia CLAP, verifica el guardado y la acción Deshacer, y publica `windows-tools-checkpoint`. El JSON se puede volver a comprobar por sí solo. Si tienes los cuatro binarios originales, usa `--identify` con `vst3-probe`, `vst3-module`, `clap-probe` y `clap-module` para cotejar sus identidades.
+Para comprobar la persistencia OSTFP, añade `--require-saved-ostfp` a `--evidence` o `--verify-evidence`. Este modo exige observar el archivo guardado en cada etapa y comprueba que la primera aplicación cambia el archivo y avanza una vez la revisión de almacenamiento. El modo predeterminado admite registros de audio y protocolo sin identificadores OSTFP.
 
-El flujo de macOS también publica `macos-tools-checkpoint`. Un trabajo independiente en Linux descarga ambos informes y los revisa sin abrir los plug-ins. Añade `--expect-fixture au` o `--expect-fixture vst3-clap` a `--verify-evidence` para exigir la prueba nativa correspondiente.
+El flujo de distribución de Windows compila el módulo de referencia VST3 y el módulo de ganancia CLAP, comprueba de forma estricta el guardado y Undo, y publica `windows-tools-checkpoint`. Descarga ese artefacto para verificar el JSON. Si tienes los cuatro binarios originales, usa `--identify` con `vst3-probe`, `vst3-module`, `clap-probe` y `clap-module` para cotejar sus identidades.
 
-CI registra el SHA completo del código fuente con `--source-commit`. Para repetir la comprobación, usa el checkout del commit registrado y pasa su SHA completo con `--verify-evidence`. También se coteja la identidad del archivo del comprobador. Los informes anteriores se pueden verificar sin esta opción.
+El flujo de macOS publica `macos-tools-checkpoint`. Un trabajo independiente de Linux descarga ambos informes y los verifica sin abrir plug-ins. Con `--verify-evidence`, usa `--expect-fixture au` o `--expect-fixture vst3-clap` para exigir la prueba nativa esperada.
 
-Para comprobar los dispositivos guardados, añade `--require-device-bindings`. La lista de instancias de la prueba incluye `savedDevice.channelId` y `savedDevice.deviceId`. Cada instancia debe identificar un dispositivo guardado distinto y conservar su vínculo al reiniciar. Se admite el mismo producto en dos instancias de un canal.
+CI registra el SHA completo con `--source-commit`. Para repetir la comprobación local, usa el commit registrado y pasa su SHA completo con `--verify-evidence`. El verificador coteja ese SHA y la identidad de su propio archivo con el informe. Los informes anteriores pueden verificarse sin esta opción.
+
+Para verificar dispositivos guardados, añade `--require-device-bindings`. El host de referencia incluye `savedDevice.channelId` y `savedDevice.deviceId` en el listado de instancias seleccionadas. Deben identificar dispositivos guardados distintos y conservar su vínculo tras reiniciar. El mismo producto puede aparecer dos veces en un solo canal.
 
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
@@ -172,6 +180,8 @@ Una conexión nueva puede empezar con `{"method":"describe"}`. La respuesta iden
 
 El adaptador opcional de MCP por entrada y salida estándar expone estas operaciones como herramientas `ostf_*`. Obtiene sus esquemas de entrada del contrato de la tubería y comparte su validación. Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` en un entorno con las [dependencias opcionales de MCP](../../../../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt). Un cliente JSON-RPC separado descubre e invoca las herramientas. El host de referencia carga los módulos, concede los permisos y decide si confirma la aplicación o la reversión. El adaptador devuelve el resultado del host como contenido estructurado de MCP. La prueba usa el host de ejemplo y la entrada y salida estándar locales. [Protocolo de herramientas MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+Si el valor del dispositivo cambia manualmente durante la aprobación, el cliente recibe `isError: true` con `structuredContent.status: "stale"` y el mismo resultado en el contenido de texto. La prueba vuelve a leer ambos catálogos y comprueba que la propuesta rechazada no produjo comprobante de aplicación ni entrada de Undo.
+
 ```mermaid
 flowchart LR
     Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
@@ -185,6 +195,8 @@ Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py VST3
 Una integración con un DAW puede pasar `run_on_host(operation, is_cancelled)` a `serve_parameter_mcp`. El ejecutor programa `operation()` en el hilo de control del DAW y devuelve el resultado al finalizar. Un diálogo de confirmación del host puede consultar `is_cancelled()` para cerrar una solicitud cancelada. El adaptador comprueba la cancelación antes de la escritura nativa y programa el cierre de la sesión en el mismo hilo. Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_lifecycle.py --scheduled VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar el contrato con un hilo de control de referencia.
 
 Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` para probar también los puntos de guardado de OSTFP desde el mismo hilo de control. Se comprueban el diario de reversión y WAL de SQLite. Cancelar después de preparar un cambio y antes de guardarlo restaura el estado nativo provisional y conserva el archivo anterior. Si se cancela después del guardado confirmado, el archivo se conserva y el resultado se puede consultar en la misma conexión MCP. Ambos módulos vuelven a abrirse al 25 % y los bytes del Score y del WAV permanecen intactos. Cancelar una reversión preparada conserva la edición guardada. Una reversión confirmada restaura el archivo exacto anterior a esa edición.
+
+Mientras una solicitud MCP para cambiar VST3 espera aprobación, otra sesión cliente del mismo host confirma un cambio de ganancia CLAP de 50% a 12.5%. La solicitud MCP devuelve `stale` y no genera comprobante. El comprobante CLAP queda en la sesión que confirmó el cambio. Al reabrir se recupera 12.5%, y el Undo de ese cliente restaura exactamente los bytes anteriores del OSTFP.
 
 Para recuperar una respuesta de Undo, envía `instanceId`, `requestId` y `projectRevision` juntos en `undo-change`. Usa la revisión de la edición que quieres deshacer. Tras confirmar Undo, consulta `read-change-receipt` con su ID en la misma conexión. Reintentar con el mismo ID y revisión recupera el resultado original aunque ya se haya guardado otra edición. Reutilizar el ID con otra revisión o para Apply devuelve `request-id-conflict`. Si el Undo interrumpido no llegó a guardarse, no hay recibo. Las peticiones con solo `instanceId` conservan la reversión inmediata.
 
