@@ -262,9 +262,13 @@ class Reader:
             and path.parts[2] in LANGUAGES
         ):
             target = Path(*path.parts[3:])
-            path = (
-                READERS / lang / "README.md" if target == Path("README.md") else target
-            )
+            if target == Path("README.md") or (
+                target.parent == HISTORY.parent
+                and re.fullmatch(r"PROGRESS-\d{3}\.md", target.name)
+            ):
+                path = READERS / lang / target
+            else:
+                path = target
         if path in AUTHORED:
             path = next(
                 src
