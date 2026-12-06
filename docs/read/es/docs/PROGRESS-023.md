@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2224
+[Todos los registros](PROGRESS.md) · 2201–2225
+
+<a id="sdk対応範囲計画のオートメーションと保存レーンを4言語化"></a>
+## Revisar en cuatro idiomas la automatización y los carriles guardados
+
+El catálogo de cuatro idiomas incorpora pruebas de propuestas por pasos, inserción y eliminación de puntos guardados, sincronización tras conflictos y pruebas nativas de cambios de tempo y desplazamiento de la posición de reproducción. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の初回保存復旧と型付き編集を4言語化"></a>
 ## Revisar en cuatro idiomas la recuperación del primer guardado y las ediciones tipadas

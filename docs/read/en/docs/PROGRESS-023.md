@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2224
+[All entries](PROGRESS.md) · 2201–2225
+
+<a id="sdk対応範囲計画のオートメーションと保存レーンを4言語化"></a>
+## Review automation and saved lanes in four languages
+
+Added evidence for step proposals, saved point insertion and removal, synchronization during conflicts, and native tempo and seek tests to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の初回保存復旧と型付き編集を4言語化"></a>
 ## Review first-save recovery and typed edits in four languages
