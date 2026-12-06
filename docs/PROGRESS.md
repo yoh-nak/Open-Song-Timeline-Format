@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ017のFIR・リミッター・生成設計の記録を4言語化
+
+`develop` の `c7599f96` から、記録1660〜1670の11件を翻訳カタログに登録した。対象はOSTFPとWAVのFIR係数、ステレオリミッターと先読み、独立コンプレッサー、オフライン音楽生成の設計提案。確認済みの70件は4言語で訳文が表示され、280件の見出し、308件のローカルリンク先、216件の外部リンクの維持を照合した。アーカイブ017の未登録項目は480件から354件に減った。次は記録1671から続け、全100件が揃った時点で各言語のページと索引を書き出す。正式リリースは保留。
+
 ## AUv3とCLAPの保存・再起動・Undoの証跡を確認
 
 `develop` の `ae85b84d` でmacOSの混在試験が通過した。即時変更と、OSTFP保存後に別プロセスで開き直す試験の双方で、モノラルのAUv3とステレオのCLAPのPCM、両デバイスの保存先ID、Undoの結果を照合した。CI内で証跡を再検証し、GitHub Actionsに `macos-au-clap-checkpoint` があることを確認した。独立DAWとAAXは未検証。配布CIの進捗アーカイブ017を集計したところ、翻訳済みの登録が必要な項目は480件だった。次は開発記録1660から翻訳と検証を進める。正式リリースは保留。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [検証証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)
