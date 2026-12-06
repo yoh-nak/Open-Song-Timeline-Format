@@ -1,4 +1,124 @@
 {
+  "24ビットWAVの前後に無音を追加する": {
+    "en": "Add silence to both ends of a 24-bit WAV",
+    "ja": "24ビットWAVの前後に無音を追加する",
+    "es": "Añadir silencio a ambos extremos de un WAV de 24 bits",
+    "zh": "在 24 位 WAV 两端添加静音"
+  },
+  "developのea1a79e0から、独立WAVツールでPCM24の前後に任意の長さの無音を追加できる。Windows CLIで奇数長のモノラル、複数ブロックの無音を含むステレオ、空入力、追加0フレームを照合し、再抽出で元のWAVを復元した。データだけが上限内でRIFFのパディングを含めると超える要求も拒否した。MCPで無音付き出力と再抽出のバイト列を確認し、CLI・MCPの回帰試験も通過。次は同じサンプル幅のPCM24を連結し、両入力の各区間が元ファイルと一致することを検証する。正式リリースは保留。 [無音追加の手順](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)": {
+    "en": "From develop ea1a79e0. The standalone WAV tool can add silence of a chosen length before and after PCM24 audio. Windows CLI checks covered odd-length mono, stereo with silence spanning multiple blocks, empty input and adding zero frames. Extracting the original range recovered the source WAV. Requests whose audio data fit but whose RIFF size exceeded the limit after padding were rejected. MCP output and re-extraction bytes matched expectations, and CLI and MCP regressions passed. Next was joining matching PCM24 files and checking each range against its source. Formal release remained on hold. [Add silence procedure](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "ja": "developのea1a79e0から、独立WAVツールでPCM24の前後に任意の長さの無音を追加できる。Windows CLIで奇数長のモノラル、複数ブロックの無音を含むステレオ、空入力、追加0フレームを照合し、再抽出で元のWAVを復元した。データだけが上限内でRIFFのパディングを含めると超える要求も拒否した。MCPで無音付き出力と再抽出のバイト列を確認し、CLI・MCPの回帰試験も通過。次は同じサンプル幅のPCM24を連結し、両入力の各区間が元ファイルと一致することを検証する。正式リリースは保留。 [無音追加の手順](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "es": "Desde develop ea1a79e0. La herramienta WAV autónoma permite añadir silencio de la duración elegida antes y después del audio PCM24. La CLI en Windows comprobó mono de longitud impar, estéreo con silencio de varios bloques, entrada vacía y adición de cero cuadros. La extracción del intervalo original recuperó el WAV de origen. Se rechazaron solicitudes cuyos datos cabían, pero cuyo tamaño RIFF excedía el límite al incluir el relleno. MCP produjo los bytes esperados tanto al añadir silencio como al extraer el original, y pasaron las regresiones de CLI y MCP. El siguiente paso era concatenar archivos PCM24 del mismo formato y cotejar cada intervalo con su original. La publicación formal seguía en espera. [Procedimiento para añadir silencio](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "zh": "从 develop ea1a79e0 开始。独立 WAV 工具可在 PCM24 音频前后添加指定时长的静音。Windows CLI 检查了奇数长度的单声道、跨多个块的立体声静音、空输入及添加 0 帧。重新提取原范围恢复了源 WAV。音频数据本身未超限、但 RIFF 计入填充后超限的请求也被拒绝。MCP 的静音输出和重新提取的字节符合预期，CLI 和 MCP 回归测试通过。下一步是拼接格式相同的 PCM24 文件，并将各段与源文件逐字节核对。 正式发布仍暂缓。 [添加静音步骤](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)"
+  },
+  "24ビットWAVをサンプル値を保って連結する": {
+    "en": "Join 24-bit WAVs while preserving sample values",
+    "ja": "24ビットWAVをサンプル値を保って連結する",
+    "es": "Concatenar WAV de 24 bits conservando los valores de muestra",
+    "zh": "保留采样值地拼接 24 位 WAV"
+  },
+  "developのb8c58313から、独立WAVツールが同じ形式のPCM24同士を再生順に連結する。Windows CLIでモノラルの奇数・偶数バイト、複数ブロックのステレオ、空入力を確認し、連結後の2区間を切り出して両入力と全バイト一致した。ビット深度が異なる入力はどちらの順でも出力前に拒否した。MCPで出力スキーマとバイト列を照合。次は左右チャンネルの分離と結合をPCM24で検証する。正式リリースは保留。 [WAV連結の手順](../sdk/portable-dsp/README.md#append-one-wav-after-another)": {
+    "en": "From develop b8c58313. The standalone WAV tool appends matching PCM24 files in playback order. Windows CLI checks covered odd and even mono byte counts, stereo across multiple blocks and empty input. The two ranges extracted from the joined file matched both inputs byte for byte. Mixed bit depths were rejected before output in either order. MCP output schema and bytes were checked. Next was verifying PCM24 channel splitting and joining. Formal release remained on hold. [WAV joining procedure](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "ja": "developのb8c58313から、独立WAVツールが同じ形式のPCM24同士を再生順に連結する。Windows CLIでモノラルの奇数・偶数バイト、複数ブロックのステレオ、空入力を確認し、連結後の2区間を切り出して両入力と全バイト一致した。ビット深度が異なる入力はどちらの順でも出力前に拒否した。MCPで出力スキーマとバイト列を照合。次は左右チャンネルの分離と結合をPCM24で検証する。正式リリースは保留。 [WAV連結の手順](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "es": "Desde develop b8c58313. La herramienta WAV autónoma concatena archivos PCM24 del mismo formato en orden de reproducción. Las pruebas de CLI en Windows cubrieron mono con cantidades pares e impares de bytes, estéreo de varios bloques y entrada vacía. Los dos intervalos extraídos del archivo resultante coincidieron byte a byte con sus respectivas entradas. Se rechazaron profundidades de bits diferentes antes de escribir, en ambos órdenes. En MCP se verificaron el esquema y los bytes de salida. El siguiente paso era verificar la separación y unión de canales PCM24. La publicación formal seguía en espera. [Procedimiento para concatenar WAV](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "zh": "从 develop b8c58313 开始。独立 WAV 工具按播放顺序拼接格式相同的 PCM24 文件。Windows CLI 检查了奇数和偶数字节的单声道、跨多个块的立体声和空输入。从拼接文件提取的两段分别与两个输入逐字节相同。无论输入顺序如何，不同位深均在输出前被拒绝。MCP 的输出架构和字节已核对。下一步验证 PCM24 的声道拆分和合并。 正式发布仍暂缓。 [WAV 拼接步骤](../sdk/portable-dsp/README.md#append-one-wav-after-another)"
+  },
+  "24ビットステレオWAVを左右に分けて再結合する": {
+    "en": "Split and rejoin a 24-bit stereo WAV",
+    "ja": "24ビットステレオWAVを左右に分けて再結合する",
+    "es": "Separar y recombinar un WAV estéreo de 24 bits",
+    "zh": "拆分并合并 24 位立体声 WAV"
+  },
+  "developの0eb0bac0から、独立WAVツールのチャンネル選択とステレオ結合が3バイトPCM24に対応。Windows CLIでは4,103フレームと空入力、MCPでは奇数長の3フレームで、左右を分離して再結合すると元WAVと全バイト一致した。CLIで出力バイトレート上限とビット深度の混在を検査し、既存のPCM16解析・加工もCLIとMCPで回帰確認した。次はゲイン処理でPCM24幅を維持するため、丸めと飽和および処理結果の報告範囲を確認する。正式リリースは保留。 [左右の分離と結合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)": {
+    "en": "From develop 0eb0bac0. Channel selection and stereo joining in the standalone WAV tool support 3-byte PCM24. Splitting and rejoining matched the original WAV byte for byte with 4,103 frames and empty input in Windows CLI, and with an odd-length 3-frame example in MCP. CLI checks covered the output byte-rate limit and mixed bit depths. PCM16 analysis and processing regressions passed in CLI and MCP. Next was checking rounding, saturation and result reporting when applying gain while preserving PCM24 width. Formal release remained on hold. [Split and rejoin channels](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "ja": "developの0eb0bac0から、独立WAVツールのチャンネル選択とステレオ結合が3バイトPCM24に対応。Windows CLIでは4,103フレームと空入力、MCPでは奇数長の3フレームで、左右を分離して再結合すると元WAVと全バイト一致した。CLIで出力バイトレート上限とビット深度の混在を検査し、既存のPCM16解析・加工もCLIとMCPで回帰確認した。次はゲイン処理でPCM24幅を維持するため、丸めと飽和および処理結果の報告範囲を確認する。正式リリースは保留。 [左右の分離と結合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "es": "Desde develop 0eb0bac0. La selección de canales y la unión estéreo de la herramienta WAV autónoma admiten PCM24 de tres bytes. Separar y recombinar produjo el WAV original byte a byte con 4,103 cuadros y entrada vacía en la CLI de Windows, y con un ejemplo impar de tres cuadros en MCP. En CLI se verificaron el límite de bytes por segundo de salida y la mezcla de profundidades de bits. Pasaron las regresiones de análisis y procesamiento PCM16 en CLI y MCP. Quedó pendiente comprobar redondeo, saturación e informe de resultados al aplicar ganancia conservando el ancho PCM24. La publicación formal seguía en espera. [Separar y recombinar canales](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "zh": "从 develop 0eb0bac0 开始。独立 WAV 工具的声道选择和立体声合并支持 3 字节 PCM24。Windows CLI 的 4,103 帧和空输入，以及 MCP 的奇数长度 3 帧样例，拆分后再合并均与源 WAV 逐字节相同。CLI 检查了输出字节率上限和混用位深。CLI 和 MCP 的现有 PCM16 分析及处理回归测试通过。下一步验证保持 PCM24 宽度的增益处理中的舍入、饱和及结果报告。 正式发布仍暂缓。 [拆分和合并声道](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)"
+  },
+  "24ビットWAVのゲインを調整する": {
+    "en": "Adjust gain in a 24-bit WAV",
+    "ja": "24ビットWAVのゲインを調整する",
+    "es": "Ajustar la ganancia en un WAV de 24 bits",
+    "zh": "调整 24 位 WAV 的增益"
+  },
+  "developのc207b509から、独立WAVツールがPCM24のビット深度を保って固定ゲインを適用する。Windows CLIで等倍のバイト一致、半分にしたときの正負の丸め、2倍時の3サンプルのクリップ、ミュート、最大float32ゲイン、複数ブロックのステレオを検証した。MCPではCLIと結果・WAVの全バイトが一致し、PCM16を含む既存試験も通過。次はPCM24の目標ピークを指定する正規化を同じゲイン処理に接続する。正式リリースは保留。 [ゲイン処理の手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)": {
+    "en": "From develop c207b509. The standalone WAV tool applies fixed gain while preserving PCM24 bit depth. Windows CLI checks covered unity gain with byte identity, positive and negative rounding at half gain, clipping of 3 samples at double gain, muting, maximum float32 gain and stereo across multiple blocks. MCP results and WAV bytes matched CLI. Existing tests including PCM16 passed. Next was connecting target-peak normalization for PCM24 to the same gain operation. Formal release remained on hold. [Gain procedure](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "ja": "developのc207b509から、独立WAVツールがPCM24のビット深度を保って固定ゲインを適用する。Windows CLIで等倍のバイト一致、半分にしたときの正負の丸め、2倍時の3サンプルのクリップ、ミュート、最大float32ゲイン、複数ブロックのステレオを検証した。MCPではCLIと結果・WAVの全バイトが一致し、PCM16を含む既存試験も通過。次はPCM24の目標ピークを指定する正規化を同じゲイン処理に接続する。正式リリースは保留。 [ゲイン処理の手順](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "es": "Desde develop c207b509. La herramienta WAV autónoma aplica ganancia fija conservando la profundidad PCM24. La CLI en Windows verificó la identidad de bytes con ganancia unitaria, el redondeo positivo y negativo a media ganancia, el recorte de tres muestras al duplicar la ganancia, el silencio total, la ganancia float32 máxima y estéreo de varios bloques. Los resultados y bytes WAV de MCP coincidieron con CLI. Pasaron las pruebas existentes, incluidas las de PCM16. El siguiente paso era conectar la normalización a un pico objetivo PCM24 con la misma operación de ganancia. La publicación formal seguía en espera. [Procedimiento de ganancia](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "zh": "从 develop c207b509 开始。独立 WAV 工具可在保持 PCM24 位深的同时应用固定增益。Windows CLI 验证了单位增益的字节一致性、半倍增益时正负样本的舍入、两倍增益时 3 个样本削波、静音、最大 float32 增益和跨多个块的立体声。MCP 的结果及 WAV 字节与 CLI 一致。包括 PCM16 在内的现有测试通过。下一步是将 PCM24 目标峰值归一化接入同一增益处理。 正式发布仍暂缓。 [增益处理步骤](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)"
+  },
+  "24ビットWAVのピークを指定値にそろえる": {
+    "en": "Normalize a 24-bit WAV to a specified peak",
+    "ja": "24ビットWAVのピークを指定値にそろえる",
+    "es": "Normalizar un WAV de 24 bits a un pico indicado",
+    "zh": "将 24 位 WAV 归一化至指定峰值"
+  },
+  "developのde68e80fから、独立WAVツールでPCM24のビット深度を保ったまま指定ピークへ正規化できる。Windows CLIで正側の上限と負側のフルスケール、無音・空入力、ピークが処理ブロックをまたぐステレオを検証した。MCPで実測ピークとクリップ数を確認し、CLI出力のWAVと全バイト一致した。次は同じPCM24書き出し経路をフェードに接続し、区間の開始・終了とブロック境界を確認する。正式リリースは保留。 [正規化の手順](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)": {
+    "en": "From develop de68e80f. The standalone WAV tool can normalize to a target peak while preserving PCM24 bit depth. Windows CLI tests checked the positive limit, negative full scale, silent or empty input and stereo with peaks across processing blocks. MCP verified the measured peak and clip count and matched CLI WAV output byte for byte. Next was using the same PCM24 output path for fades and checking range endpoints and block boundaries. Formal release remained on hold. [Normalization procedure](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "ja": "developのde68e80fから、独立WAVツールでPCM24のビット深度を保ったまま指定ピークへ正規化できる。Windows CLIで正側の上限と負側のフルスケール、無音・空入力、ピークが処理ブロックをまたぐステレオを検証した。MCPで実測ピークとクリップ数を確認し、CLI出力のWAVと全バイト一致した。次は同じPCM24書き出し経路をフェードに接続し、区間の開始・終了とブロック境界を確認する。正式リリースは保留。 [正規化の手順](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "es": "Desde develop de68e80f. La herramienta WAV autónoma normaliza a un pico objetivo conservando la profundidad PCM24. Las pruebas de CLI en Windows cubrieron el límite positivo, la escala completa negativa, las entradas silenciosas o vacías y los picos estéreo en distintos bloques de procesamiento. MCP verificó el pico medido y el número de recortes, y produjo un WAV idéntico byte a byte al de CLI. El siguiente paso era reutilizar la salida PCM24 en los fundidos y verificar extremos de intervalo y límites de bloque. La publicación formal seguía en espera. [Procedimiento de normalización](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "zh": "从 develop de68e80f 开始。独立 WAV 工具可在保持 PCM24 位深的同时归一化至指定峰值。Windows CLI 测试覆盖正端上限、负端满量程、静音或空输入，以及峰值跨处理块的立体声。MCP 验证了实测峰值和削波计数，WAV 输出与 CLI 逐字节相同。下一步是将同一 PCM24 输出路径用于淡入淡出，并检查范围端点和块边界。 正式发布仍暂缓。 [归一化步骤](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)"
+  },
+  "24ビットWAVにフェードをかける": {
+    "en": "Apply fades to a 24-bit WAV",
+    "ja": "24ビットWAVにフェードをかける",
+    "es": "Aplicar fundidos a un WAV de 24 bits",
+    "zh": "对 24 位 WAV 应用淡入淡出"
+  },
+  "developの8e012b8cから、独立WAVツールの線形フェードがPCM24のビット深度を保つ。Windows CLIで奇数長のモノラル、空入力、フェードなしのバイト一致、8,194フレームのステレオを検証した。ステレオは入出の両方が処理ブロックをまたぎ、全サンプルを別の計算結果と照合した。MCPで実測ピーク、スキーマとCLI出力の全バイト一致を確認。次はPCM24の先頭・末尾トリムを追加し、元ファイル上の位置が後続フェードに引き継げることを確認する。正式リリースは保留。 [フェードの手順](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)": {
+    "en": "From develop 8e012b8c. Linear fading in the standalone WAV tool preserves PCM24 bit depth. Windows CLI checks covered odd-length mono, empty input, byte identity without fades and 8,194 frames of stereo. Both stereo fades crossed processing blocks, and all samples matched an independent calculation. MCP checked the measured peak and output schema, and the WAV matched CLI byte for byte. Next was trimming PCM24 ends and confirming that later fades can use the original source positions. Formal release remained on hold. [Fade procedure](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "ja": "developの8e012b8cから、独立WAVツールの線形フェードがPCM24のビット深度を保つ。Windows CLIで奇数長のモノラル、空入力、フェードなしのバイト一致、8,194フレームのステレオを検証した。ステレオは入出の両方が処理ブロックをまたぎ、全サンプルを別の計算結果と照合した。MCPで実測ピーク、スキーマとCLI出力の全バイト一致を確認。次はPCM24の先頭・末尾トリムを追加し、元ファイル上の位置が後続フェードに引き継げることを確認する。正式リリースは保留。 [フェードの手順](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "es": "Desde develop 8e012b8c. Los fundidos lineales de la herramienta WAV autónoma conservan la profundidad PCM24. La CLI en Windows comprobó mono de longitud impar, entrada vacía, igualdad de bytes sin fundidos y estéreo de 8,194 cuadros. Ambos fundidos estéreo atravesaron límites de bloques y todas las muestras coincidieron con un cálculo independiente. MCP verificó el pico medido y el esquema, y el WAV coincidió byte a byte con el de CLI. El siguiente paso era recortar los extremos PCM24 y confirmar que los fundidos posteriores pueden usar las posiciones originales. La publicación formal seguía en espera. [Procedimiento de fundidos](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "zh": "从 develop 8e012b8c 开始。独立 WAV 工具的线性淡入淡出保留 PCM24 位深。Windows CLI 验证了奇数长度单声道、空输入、无淡变时字节一致，以及 8,194 帧的立体声。立体声淡入与淡出均跨处理块，全部采样与独立计算一致。MCP 验证了实测峰值和输出架构，WAV 与 CLI 结果逐字节相同。下一步是裁剪 PCM24 首尾，确认后续淡变可以使用源文件中的原始位置。 正式发布仍暂缓。 [淡入淡出步骤](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)"
+  },
+  "24ビットWAVの前後をトリムして元の位置を記録する": {
+    "en": "Trim the ends of a 24-bit WAV and record the source position",
+    "ja": "24ビットWAVの前後をトリムして元の位置を記録する",
+    "es": "Recortar los extremos de un WAV de 24 bits y registrar la posición original",
+    "zh": "裁剪 24 位 WAV 的首尾并记录源位置"
+  },
+  "developのc161949aから、独立WAVツールでPCM24の前後をトリムし、元ファイルでの開始位置と総フレーム数を返せる。Windows CLIでしきい値と同じ±1のフレームの除外、モノラルの奇数長、ステレオのブロック境界、区間内の無音、無音・空入力を照合。MCPで切り出し前の開始フレーム1を記録し、ビット深度を保ったまま後続フェードに渡せることを確認した。次は左右を平均するモノラル変換をPCM24に対応させ、半端値の丸めと左右相殺を照合する。正式リリースは保留。 [トリムの手順](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)": {
+    "en": "From develop c161949a. The standalone WAV tool trims PCM24 ends and returns the original start position and total frame count. Windows CLI checks covered dropping frames exactly at the ±1 threshold, odd-length mono, stereo block boundaries, silence within the range, and silent or empty input. MCP recorded source start frame 1 and passed the result into a later fade with the original bit depth. Next was averaging stereo PCM24 to mono, checking rounding at midpoints and cancellation. Formal release remained on hold. [Trim procedure](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)",
+    "ja": "developのc161949aから、独立WAVツールでPCM24の前後をトリムし、元ファイルでの開始位置と総フレーム数を返せる。Windows CLIでしきい値と同じ±1のフレームの除外、モノラルの奇数長、ステレオのブロック境界、区間内の無音、無音・空入力を照合。MCPで切り出し前の開始フレーム1を記録し、ビット深度を保ったまま後続フェードに渡せることを確認した。次は左右を平均するモノラル変換をPCM24に対応させ、半端値の丸めと左右相殺を照合する。正式リリースは保留。 [トリムの手順](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)",
+    "es": "Desde develop c161949a. La herramienta WAV autónoma recorta los extremos de PCM24 y devuelve el inicio original y el total de cuadros. La CLI en Windows verificó la exclusión de cuadros justo en el umbral de ±1, mono de longitud impar, límites de bloque estéreo, silencio dentro del intervalo y entradas silenciosas o vacías. MCP registró el cuadro inicial 1 del original y pasó el resultado a un fundido posterior conservando la profundidad de bits. El siguiente paso era promediar estéreo PCM24 a mono y comprobar redondeo en valores intermedios y cancelación. La publicación formal seguía en espera. [Procedimiento de recorte](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)",
+    "zh": "从 develop c161949a 开始。独立 WAV 工具可裁剪 PCM24 首尾，并返回源文件起点与总帧数。Windows CLI 核对了剔除恰好等于 ±1 阈值的帧、奇数长度单声道、立体声处理块边界、选区内部静音及静音或空输入。MCP 记录源起点为第 1 帧，并以原位深将结果交给后续淡变。下一步是将 PCM24 双声道平均为单声道，检查中间值舍入及声道抵消。 正式发布仍暂缓。 [裁剪步骤](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)"
+  },
+  "24ビットの左右を平均してモノラルにする": {
+    "en": "Average 24-bit stereo to mono",
+    "ja": "24ビットの左右を平均してモノラルにする",
+    "es": "Promediar los canales estéreo de 24 bits a mono",
+    "zh": "对 24 位立体声的左右声道取平均以转为单声道"
+  },
+  "developの4ddbb716から、独立WAVツールのモノラル変換がPCM24のビット深度を維持する。Windows CLIで左右の相殺、正負の中間値、フルスケール、空入力、処理ブロック境界とモノラル入力の拒否を確認した。MCPで3フレームの出力と実測ピークを照合し、既存試験も通過。次はPCM24の極性反転を実装し、片側だけの反転と負側端点の飽和を検証する。正式リリースは保留。 [モノラル変換の手順](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)": {
+    "en": "From develop 4ddbb716. The standalone WAV tool preserves PCM24 bit depth when converting to mono. Windows CLI checked left-right cancellation, positive and negative midpoints, full scale, empty input, processing block boundaries and rejection of mono input. MCP checked a 3-frame output and measured peak. Existing tests passed. Next was adding PCM24 polarity inversion and checking a single-channel inversion and saturation at the negative endpoint. Formal release remained on hold. [Mono conversion procedure](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)",
+    "ja": "developの4ddbb716から、独立WAVツールのモノラル変換がPCM24のビット深度を維持する。Windows CLIで左右の相殺、正負の中間値、フルスケール、空入力、処理ブロック境界とモノラル入力の拒否を確認した。MCPで3フレームの出力と実測ピークを照合し、既存試験も通過。次はPCM24の極性反転を実装し、片側だけの反転と負側端点の飽和を検証する。正式リリースは保留。 [モノラル変換の手順](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)",
+    "es": "Desde develop 4ddbb716. La conversión a mono de la herramienta WAV autónoma conserva la profundidad PCM24. La CLI en Windows comprobó cancelación entre canales, valores intermedios positivos y negativos, escala completa, entrada vacía, límites de bloque y rechazo de entrada mono. MCP validó una salida de tres cuadros y el pico medido. Pasaron las pruebas existentes. El siguiente paso era añadir inversión de polaridad PCM24 y verificar la inversión de un solo canal y la saturación en el extremo negativo. La publicación formal seguía en espera. [Procedimiento para convertir a mono](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)",
+    "zh": "从 develop 4ddbb716 开始。独立 WAV 工具转换为单声道时保留 PCM24 位深。Windows CLI 验证了左右抵消、正负中间值、满量程、空输入、处理块边界以及拒绝单声道输入。MCP 检查了 3 帧输出和实测峰值，现有测试通过。下一步是实现 PCM24 极性反转，验证单声道反转及负端点饱和。 正式发布仍暂缓。 [单声道转换步骤](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)"
+  },
+  "24ビットWAVの極性を反転して飽和数を報告する": {
+    "en": "Invert 24-bit WAV polarity and report saturation",
+    "ja": "24ビットWAVの極性を反転して飽和数を報告する",
+    "es": "Invertir la polaridad de un WAV de 24 bits e informar la saturación",
+    "zh": "反转 24 位 WAV 极性并报告饱和次数"
+  },
+  "developの3ccae5b1から、独立WAVツールがPCM24の全チャンネルまたは指定した片側の極性を反転する。Windows CLIで負側端点の飽和と件数、未選択チャンネルの保持、複数ブロック、飽和しない2回反転、空入力を照合した。MCPで右だけ反転し、モノラル変換後に飽和由来の1刻みの残差と通常サンプルの相殺を確認した。次はPCM24のDCオフセット除去で有理数の平均、丸め、飽和を検証する。正式リリースは保留。 [極性反転の手順](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)": {
+    "en": "From develop 3ccae5b1. The standalone WAV tool inverts polarity in all PCM24 channels or in one selected channel. Windows CLI checked negative endpoint saturation and its count, preservation of unselected channels, multiple blocks, two inversions without saturation and empty input. MCP inverted just the right channel. Mono conversion then showed a one-step residual due to saturation and cancellation of ordinary samples. Next was testing the rational mean, rounding and saturation when removing PCM24 DC offset. Formal release remained on hold. [Polarity inversion procedure](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "ja": "developの3ccae5b1から、独立WAVツールがPCM24の全チャンネルまたは指定した片側の極性を反転する。Windows CLIで負側端点の飽和と件数、未選択チャンネルの保持、複数ブロック、飽和しない2回反転、空入力を照合した。MCPで右だけ反転し、モノラル変換後に飽和由来の1刻みの残差と通常サンプルの相殺を確認した。次はPCM24のDCオフセット除去で有理数の平均、丸め、飽和を検証する。正式リリースは保留。 [極性反転の手順](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "es": "Desde develop 3ccae5b1. La herramienta WAV autónoma invierte la polaridad de todos los canales PCM24 o de uno seleccionado. La CLI en Windows comprobó la saturación en el extremo negativo y su recuento, la conservación de canales no seleccionados, varios bloques, dos inversiones sin saturación y entrada vacía. MCP invirtió solo el canal derecho. Al convertir a mono se observó un residuo de un paso causado por saturación y la cancelación de las muestras ordinarias. El siguiente paso era verificar la media racional, el redondeo y la saturación al eliminar el desplazamiento DC de PCM24. La publicación formal seguía en espera. [Procedimiento de inversión de polaridad](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "zh": "从 develop 3ccae5b1 开始。独立 WAV 工具可反转全部 PCM24 声道或一个所选声道的极性。Windows CLI 核对了负端点饱和及计数、未选声道的保留、多个处理块、无饱和时反转两次和空输入。MCP 仅反转右声道。转为单声道后，饱和处残留一个量化单位，普通采样则相互抵消。下一步验证 PCM24 去除直流偏移时的有理数均值、舍入及饱和。 正式发布仍暂缓。 [极性反转步骤](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)"
+  },
+  "24ビットWAVのDCオフセットを除去する": {
+    "en": "Remove DC offset from a 24-bit WAV",
+    "ja": "24ビットWAVのDCオフセットを除去する",
+    "es": "Eliminar el desplazamiento DC de un WAV de 24 bits",
+    "zh": "去除 24 位 WAV 的直流偏移"
+  },
+  "developの275e9e49から、独立WAVツールがPCM24のチャンネルごとの平均を分数として保持して差し引く。Windows CLIで正負の中間値、両端点のクリップ、奇数バイトのモノラル、複数ブロックのステレオ、空入力、既存出力の保護を確認。MCPで補正後の平均が0になる入力を実行し、出力と実測値がCLIと一致した。次はWAVE_FORMAT_EXTENSIBLEのPCM入力を調べ、コンテナ幅と有効ビット数を区別できる読み取り条件を定める。正式リリースは保留。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)": {
+    "en": "From develop 275e9e49. The standalone WAV tool keeps each PCM24 channel mean as a fraction and subtracts it. Windows CLI checked positive and negative midpoints, clipping at both endpoints, odd-byte mono, stereo across multiple blocks, empty input and existing output protection. An MCP input whose corrected mean was 0 gave the same output and measurements as CLI. Next was investigating WAVE_FORMAT_EXTENSIBLE PCM input and defining read conditions that distinguish container width from valid bits. Formal release remained on hold. [DC offset correction](../sdk/portable-dsp/README.md#center-a-wav-around-zero)",
+    "ja": "developの275e9e49から、独立WAVツールがPCM24のチャンネルごとの平均を分数として保持して差し引く。Windows CLIで正負の中間値、両端点のクリップ、奇数バイトのモノラル、複数ブロックのステレオ、空入力、既存出力の保護を確認。MCPで補正後の平均が0になる入力を実行し、出力と実測値がCLIと一致した。次はWAVE_FORMAT_EXTENSIBLEのPCM入力を調べ、コンテナ幅と有効ビット数を区別できる読み取り条件を定める。正式リリースは保留。 [DCオフセット補正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)",
+    "es": "Desde develop 275e9e49. La herramienta WAV autónoma conserva la media de cada canal PCM24 como fracción y la resta. La CLI en Windows comprobó valores intermedios positivos y negativos, recorte en ambos extremos, mono con número impar de bytes, estéreo de varios bloques, entrada vacía y protección de una salida existente. Una entrada con media corregida de 0 produjo en MCP la misma salida y mediciones que en CLI. El siguiente paso era investigar PCM con WAVE_FORMAT_EXTENSIBLE y definir condiciones de lectura que distingan el ancho del contenedor de los bits válidos. La publicación formal seguía en espera. [Corrección del desplazamiento DC](../sdk/portable-dsp/README.md#center-a-wav-around-zero)",
+    "zh": "从 develop 275e9e49 开始。独立 WAV 工具对每个 PCM24 声道以分数保存均值并将其减去。Windows CLI 检查了正负中间值、两端削波、奇数字节的单声道、跨多个块的立体声、空输入和已有输出保护。对校正后均值为 0 的输入，MCP 的输出和实测值与 CLI 一致。下一步调查 WAVE_FORMAT_EXTENSIBLE PCM 输入，并定义可区分容器宽度和有效位数的读取条件。 正式发布仍暂缓。 [直流偏移校正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)"
+  },
   "1つのプロジェクトで各デバイスのカタログ改訂を独立に扱う": {
     "en": "Keep device catalog revisions independent in one project",
     "ja": "1つのプロジェクトで各デバイスのカタログ改訂を独立に扱う",

@@ -1,0 +1,532 @@
+<a id="開発引き継ぎ記録"></a>
+# Registro de desarrollo y verificación
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-019.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-019.md) [![Español](../../../images/nav/lang-es.svg)](PROGRESS-019.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-019.md)
+
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
+
+[Todos los registros](PROGRESS.md) · 1801–1900
+
+<a id="24ビットwavのdcオフセットを除去する"></a>
+## Eliminar el desplazamiento DC de un WAV de 24 bits
+
+Desde develop 275e9e49. La herramienta WAV autónoma conserva la media de cada canal PCM24 como fracción y la resta. La CLI en Windows comprobó valores intermedios positivos y negativos, recorte en ambos extremos, mono con número impar de bytes, estéreo de varios bloques, entrada vacía y protección de una salida existente. Una entrada con media corregida de 0 produjo en MCP la misma salida y mediciones que en CLI. El siguiente paso era investigar PCM con WAVE_FORMAT_EXTENSIBLE y definir condiciones de lectura que distingan el ancho del contenedor de los bits válidos. La publicación formal seguía en espera. [Corrección del desplazamiento DC](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+<a id="24ビットwavの極性を反転して飽和数を報告する"></a>
+## Invertir la polaridad de un WAV de 24 bits e informar la saturación
+
+Desde develop 3ccae5b1. La herramienta WAV autónoma invierte la polaridad de todos los canales PCM24 o de uno seleccionado. La CLI en Windows comprobó la saturación en el extremo negativo y su recuento, la conservación de canales no seleccionados, varios bloques, dos inversiones sin saturación y entrada vacía. MCP invirtió solo el canal derecho. Al convertir a mono se observó un residuo de un paso causado por saturación y la cancelación de las muestras ordinarias. El siguiente paso era verificar la media racional, el redondeo y la saturación al eliminar el desplazamiento DC de PCM24. La publicación formal seguía en espera. [Procedimiento de inversión de polaridad](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+<a id="24ビットの左右を平均してモノラルにする"></a>
+## Promediar los canales estéreo de 24 bits a mono
+
+Desde develop 4ddbb716. La conversión a mono de la herramienta WAV autónoma conserva la profundidad PCM24. La CLI en Windows comprobó cancelación entre canales, valores intermedios positivos y negativos, escala completa, entrada vacía, límites de bloque y rechazo de entrada mono. MCP validó una salida de tres cuadros y el pico medido. Pasaron las pruebas existentes. El siguiente paso era añadir inversión de polaridad PCM24 y verificar la inversión de un solo canal y la saturación en el extremo negativo. La publicación formal seguía en espera. [Procedimiento para convertir a mono](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+<a id="24ビットwavの前後をトリムして元の位置を記録する"></a>
+## Recortar los extremos de un WAV de 24 bits y registrar la posición original
+
+Desde develop c161949a. La herramienta WAV autónoma recorta los extremos de PCM24 y devuelve el inicio original y el total de cuadros. La CLI en Windows verificó la exclusión de cuadros justo en el umbral de ±1, mono de longitud impar, límites de bloque estéreo, silencio dentro del intervalo y entradas silenciosas o vacías. MCP registró el cuadro inicial 1 del original y pasó el resultado a un fundido posterior conservando la profundidad de bits. El siguiente paso era promediar estéreo PCM24 a mono y comprobar redondeo en valores intermedios y cancelación. La publicación formal seguía en espera. [Procedimiento de recorte](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+<a id="24ビットwavにフェードをかける"></a>
+## Aplicar fundidos a un WAV de 24 bits
+
+Desde develop 8e012b8c. Los fundidos lineales de la herramienta WAV autónoma conservan la profundidad PCM24. La CLI en Windows comprobó mono de longitud impar, entrada vacía, igualdad de bytes sin fundidos y estéreo de 8,194 cuadros. Ambos fundidos estéreo atravesaron límites de bloques y todas las muestras coincidieron con un cálculo independiente. MCP verificó el pico medido y el esquema, y el WAV coincidió byte a byte con el de CLI. El siguiente paso era recortar los extremos PCM24 y confirmar que los fundidos posteriores pueden usar las posiciones originales. La publicación formal seguía en espera. [Procedimiento de fundidos](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+<a id="24ビットwavのピークを指定値にそろえる"></a>
+## Normalizar un WAV de 24 bits a un pico indicado
+
+Desde develop de68e80f. La herramienta WAV autónoma normaliza a un pico objetivo conservando la profundidad PCM24. Las pruebas de CLI en Windows cubrieron el límite positivo, la escala completa negativa, las entradas silenciosas o vacías y los picos estéreo en distintos bloques de procesamiento. MCP verificó el pico medido y el número de recortes, y produjo un WAV idéntico byte a byte al de CLI. El siguiente paso era reutilizar la salida PCM24 en los fundidos y verificar extremos de intervalo y límites de bloque. La publicación formal seguía en espera. [Procedimiento de normalización](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+<a id="24ビットwavのゲインを調整する"></a>
+## Ajustar la ganancia en un WAV de 24 bits
+
+Desde develop c207b509. La herramienta WAV autónoma aplica ganancia fija conservando la profundidad PCM24. La CLI en Windows verificó la identidad de bytes con ganancia unitaria, el redondeo positivo y negativo a media ganancia, el recorte de tres muestras al duplicar la ganancia, el silencio total, la ganancia float32 máxima y estéreo de varios bloques. Los resultados y bytes WAV de MCP coincidieron con CLI. Pasaron las pruebas existentes, incluidas las de PCM16. El siguiente paso era conectar la normalización a un pico objetivo PCM24 con la misma operación de ganancia. La publicación formal seguía en espera. [Procedimiento de ganancia](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+<a id="24ビットステレオwavを左右に分けて再結合する"></a>
+## Separar y recombinar un WAV estéreo de 24 bits
+
+Desde develop 0eb0bac0. La selección de canales y la unión estéreo de la herramienta WAV autónoma admiten PCM24 de tres bytes. Separar y recombinar produjo el WAV original byte a byte con 4,103 cuadros y entrada vacía en la CLI de Windows, y con un ejemplo impar de tres cuadros en MCP. En CLI se verificaron el límite de bytes por segundo de salida y la mezcla de profundidades de bits. Pasaron las regresiones de análisis y procesamiento PCM16 en CLI y MCP. Quedó pendiente comprobar redondeo, saturación e informe de resultados al aplicar ganancia conservando el ancho PCM24. La publicación formal seguía en espera. [Separar y recombinar canales](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+<a id="24ビットwavをサンプル値を保って連結する"></a>
+## Concatenar WAV de 24 bits conservando los valores de muestra
+
+Desde develop b8c58313. La herramienta WAV autónoma concatena archivos PCM24 del mismo formato en orden de reproducción. Las pruebas de CLI en Windows cubrieron mono con cantidades pares e impares de bytes, estéreo de varios bloques y entrada vacía. Los dos intervalos extraídos del archivo resultante coincidieron byte a byte con sus respectivas entradas. Se rechazaron profundidades de bits diferentes antes de escribir, en ambos órdenes. En MCP se verificaron el esquema y los bytes de salida. El siguiente paso era verificar la separación y unión de canales PCM24. La publicación formal seguía en espera. [Procedimiento para concatenar WAV](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+<a id="24ビットwavの前後に無音を追加する"></a>
+## Añadir silencio a ambos extremos de un WAV de 24 bits
+
+Desde develop ea1a79e0. La herramienta WAV autónoma permite añadir silencio de la duración elegida antes y después del audio PCM24. La CLI en Windows comprobó mono de longitud impar, estéreo con silencio de varios bloques, entrada vacía y adición de cero cuadros. La extracción del intervalo original recuperó el WAV de origen. Se rechazaron solicitudes cuyos datos cabían, pero cuyo tamaño RIFF excedía el límite al incluir el relleno. MCP produjo los bytes esperados tanto al añadir silencio como al extraer el original, y pasaron las regresiones de CLI y MCP. El siguiente paso era concatenar archivos PCM24 del mismo formato y cotejar cada intervalo con su original. La publicación formal seguía en espera. [Procedimiento para añadir silencio](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+<a id="24ビットwavを逆再生用に書き出す"></a>
+## Exportar un WAV de 24 bits para reproducirlo al revés
+
+Desde develop e866b1d8. La herramienta WAV autónoma puede invertir el orden de los cuadros PCM24. La salida de CLI en Windows para tres cuadros mono, 8,201 cuadros estéreo y entrada vacía coincidió con WAV independientes. Al invertir dos veces se recuperaron los bytes originales. En MCP se comprobaron la ida y vuelta con tres cuadros y el esquema de salida. Pasaron las pruebas de CLI y MCP. El siguiente paso era añadir silencio a ambos extremos del PCM24 y tener en cuenta el relleno al calcular con el tamaño de cuadro y el límite RIFF. La publicación formal seguía en espera. [Procedimiento de exportación inversa](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+<a id="24ビットwavの指定区間を切り出す"></a>
+## Extraer un intervalo de un WAV de 24 bits
+
+Desde develop 547da118. La extracción WAV autónoma admite PCM24 de tres bytes. CLI, JSON local y MCP conservan los valores de muestra, profundidad de bits, frecuencia de muestreo y orden de canales. La CLI en Windows cubrió datos mono de longitud impar, intervalos vacíos, estéreo de varios bloques, solicitudes fuera de rango y protección de archivos existentes. Se verificó el esquema de salida MCP y la igualdad byte a byte con el WAV de CLI. Pasaron las pruebas PCM16 existentes. El siguiente paso era invertir los cuadros PCM24 con el mismo encabezado y comprobar los límites y el relleno. La publicación formal seguía en espera. [Procedimiento de extracción](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+<a id="独立wavツールで24ビットpcmを解析する"></a>
+## Analizar PCM de 24 bits con la herramienta WAV autónoma
+
+Desde develop 914d31db. CLI, JSON local y MCP analizan PCM entero de tres bytes en mono y estéreo. Pico, RMS, desplazamiento DC, factor de cresta y mediciones estéreo y Mid/Side usan 8,388,608 como escala completa. En Windows se comprobaron datos mono de longitud impar, lecturas que cruzan 4,096 cuadros, una diferencia de un paso entre canales, el desplazamiento DC frente a PCM16 y el rechazo de operaciones de salida PCM24. Pasaron las pruebas PCM16 existentes. Quedó pendiente revisar encabezados y relleno de bytes impares para preservar PCM24 al extraer intervalos. La publicación formal seguía en espera. [Procedimiento de análisis](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+<a id="通知待ちでも適用済みの結果を再取得する"></a>
+## Recuperar un resultado aplicado mientras se espera la notificación
+
+Desde develop 9fc65854. Un cliente autorizado puede recuperar el resultado confirmado de la misma solicitud con `sync: pending` mientras sigue pendiente la notificación de Project Sync. Las pruebas de referencia VST3 y CLAP en Windows comprobaron que no se repitiera la escritura, que se rechazaran cargas diferentes con el mismo ID y las consultas desde una conexión antigua, que se aplazaran nuevas ediciones y deshacer, y que se recuperara el resultado tras restablecer la notificación. Pasaron las regresiones de OSTFP, SQLite y Project Sync. El siguiente paso era verificar lectura y normalización PCM24 en el análisis WAV autónomo. Los transportes externos seguían sin verificar. La publicación formal seguía en espera. [Reproducir la comprobación](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="プラグインの読み取り中に切断された操作を止める"></a>
+## Detener la operación si el cliente se desconecta durante la lectura del plugin
+
+Desde develop 668784a3. El host de referencia común vuelve a comprobar la conexión y los permisos tras leer el estado del plugin. Al desconectar justo después de una lectura de VST3 o CLAP en Windows, se rechazaron las consultas al catálogo, la vista previa, la confirmación, la recuperación de resultados y deshacer. Se comprobaron el estado nativo, la revisión del proyecto y el historial de deshacer al producirse el rechazo. Pasaron las pruebas de OSTFP, SQLite y Project Sync. Quedó pendiente comprobar cómo la interfaz común distingue una notificación de sincronización pendiente de un resultado aplicado. Faltaba verificar DAW independientes y conexiones remotas. La publicación formal seguía en espera. [Reproducir la comprobación](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="処理前後のクレストファクターを比較する"></a>
+## Comparar el factor de cresta antes y después del procesamiento
+
+Desde develop df4faf1a. El factor de cresta se puede comparar en el mismo intervalo y las mismas ventanas. En un archivo real, la mitad de ganancia conservó la relación. Al duplicar la ganancia se recortó una muestra y la relación bajó de aproximadamente 1.8974 a 1.7888. La diferencia es null si una de las partes es silenciosa. Coincidieron los resultados de CLI y JSON local y pasaron las pruebas existentes, incluida la validación del esquema MCP. Quedó pendiente revisar PCM24 en el lector WAV autónomo. La publicación formal seguía en espera. [Procedimiento de comparación](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
+<a id="独立portable-dspでwavのクレストファクターを測る"></a>
+## Medir el factor de cresta WAV con Portable DSP autónomo
+
+Desde develop d921f7f7. Se puede obtener la relación pico/RMS de cada canal WAV PCM16 para una selección y por ventana. Un ejemplo estéreo de cinco cuadros dio √5 a la izquierda y √(5/2) a la derecha. Se comprobaron el silencio, una selección vacía y una última ventana corta. Coincidieron los JSON de CLI y MCP y pasaron las pruebas existentes de CLI, JSON local y MCP. El siguiente paso era comparar la relación en las mismas ventanas antes y después del procesamiento. La publicación formal seguía en espera. [Guía de análisis de Portable DSP](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
+<a id="カタログ差分の読込失敗から再取得する"></a>
+## Reintentar una lectura fallida de cambios de catálogo
+
+Desde develop 5088a122. Se leyó un cambio del catálogo nativo VST3 o CLAP antes de fallar la lectura del otro. La respuesta unavailable omitió resultados parciales y el reintento entregó una vez cada cambio pendiente. Cambiar la suscripción durante la segunda lectura produjo closed tanto si la lectura tuvo éxito como si falló. Pasaron las regresiones de OSTFP, SQLite, deshacer y Project Sync para ambos formatos. El siguiente paso era medir el factor de cresta de un WAV a partir de pico y RMS en Portable DSP autónomo. La publicación formal seguía en espera. [Reproducir el reintento](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="閲覧権限のあるカタログだけ差分を取得する"></a>
+## Obtener cambios de catálogo con permiso de lectura
+
+Desde develop 918873a2. Los clientes suscritos del host de referencia pueden consultar cambios del catálogo. Se detectaron cambios de nombre en VST3 y CLAP sin avanzar la revisión de Project Sync. La respuesta omitió elementos sin permiso. En ambos sentidos se verificaron la consulta repetida, el reemplazo de la suscripción, la reconexión, la eliminación de un destino visible y la desconexión. Pasaron las regresiones de OSTFP, SQLite y Project Sync en ambos formatos. Quedó pendiente probar los fallos de lectura, la invalidación de la suscripción y el reintento durante una consulta. La publicación formal seguía en espera. [Reproducir la consulta de cambios](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="1つのプロジェクトで各デバイスのカタログ改訂を独立に扱う"></a>
+## Mantener independientes las revisiones del catálogo de cada dispositivo
+
+Desde develop ce5457ca. Con los dispositivos VST3 y CLAP de prueba abiertos juntos, cada notificación actualizó solo el catálogo de su emisor. El host rechazó su propuesta obsoleta y aplicó la propuesta ya previsualizada del otro dispositivo. La aplicación avanzó la revisión compartida del proyecto y rechazó propuestas antiguas. Deshacer restauró los bytes de estado de ambos dispositivos y mantuvo sus revisiones de catálogo independientes. Pasaron las regresiones de OSTFP, SQLite y Project Sync. Quedó pendiente detectar desde el cliente cambios autorizados del catálogo al margen de la revisión del proyecto. La publicación formal seguía en espera. [Reproducir con plugins de prueba](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="vst3のパラメーター名変更を共通カタログへ反映する"></a>
+## Reflejar cambios de nombre de parámetros VST3 en el catálogo común
+
+Desde develop 2cf5de8e, un módulo de prueba VST3 emite kParamTitlesChanged al restaurar estado. El host relee Recalled gain, incrementa en uno la revisión de catálogo y conserva el valor y la revisión de proyecto. Rechaza la propuesta antigua y Undo de una edición nueva restaura los bytes de estado. Pasaron la prueba equivalente CLAP, el audio VST3 normal y OSTFP, SQLite y Project Sync de ambos formatos. Después se comprobaría que un aviso de un dispositivo en el mismo proyecto no cambia la revisión de catálogo del otro. El lanzamiento formal seguía en pausa. [Pasos de reproducción VST3](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
+<a id="clapのメタデータ通知でカタログ改訂を進める"></a>
+## Actualizar la revisión del catálogo con avisos de metadatos CLAP
+
+Desde develop e37949f5, un complemento CLAP de prueba cambia el nombre visible de Gain a Recalled gain al restaurar y emite juntos avisos de metadatos y valores. El host de referencia avanzó una revisión de catálogo y ambos SDK cotejaron el nombre nuevo. Se conservaron ganancia y revisión del proyecto y se rechazó la propuesta anterior. Otro aviso de valor dejó intacta la revisión de catálogo. Una edición nueva y su Undo permitieron cotejar los bytes originales. Pasaron 11 pruebas CLAP y regresiones de guardado y sincronización VST3/CLAP. Después se conectarían los cambios de título VST3 a la misma ruta. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
+
+<a id="clapの状態復元で実機の値更新通知を受け取る"></a>
+## Recibir avisos nativos de actualización al restaurar el estado CLAP
+
+Desde develop 560c7e79, el host de pruebas CLAP informa al cliente del número de actualizaciones nativas de valores. Cada restauración válida produjo un CLAP_PARAM_RESCAN_VALUES. El estado dañado no causó aviso ni escritura. Al restaurar el 25% se conservaron las revisiones de catálogo y proyecto, se rechazó una propuesta antigua y se aplicó una nueva al 50%. Undo recuperó los bytes de estado del 25%. Pasaron diez pruebas CLAP y guardado VST3/CLAP, SQLite y Project Sync. Después se comprobarían por la misma ruta los avisos de metadatos y la revisión del catálogo. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+<a id="ローカルharmonyワーカーへ固定拍子を渡す"></a>
+## Enviar el compás fijo a un proceso Harmony local
+
+Desde develop f933dbf3, los ejemplos de proceso local de ambos SDK permiten elegir de forma explícita el protocolo 2. Otro proceso distinguió 3/4 y 6/8 de 2880 ticks y eligió la progresión según el compás. Se rechazaron respuestas de versión antigua y discrepancias entre compás y longitud. Con el proceso incluido, los hashes de Core en 6/8 coincidieron entre protocolos. Pasaron siete pruebas, incluido el protocolo 1 existente. Después se comprobarían en el host de referencia los avisos de actualización del catálogo de CLAP real. El lanzamiento formal seguía en pausa. [Ejemplo de proceso local](../../../MUSIC_GENERATION_ENGINE.es.md#local-harmony-provider)
+
+<a id="harmony-providerへ固定拍子を渡す"></a>
+## Enviar la indicación de compás fijo a un Provider de Harmony
+
+Desde develop aec96133, ambos SDK envían el compás fijo en HarmonyGenerationContext.meter y distinguen 3/4 de 6/8 de igual duración. Un candidato anterior sin compás se puede aplicar tras cotejarlo con la partitura inicial; se rechaza un compás incompatible. Pasaron 145 pruebas JavaScript, 116 de Python y cinco del proceso local existente. Regenerar cuatro compases de 6/8 dio el mismo Core de 5622 bytes en ambos SDK y coincidió con el anterior. Después se añadiría una vía explícita de compás para procesos locales. El lanzamiento formal seguía en pausa. [Referencia de API](../sdk/API_REFERENCE.md)
+
+<a id="固定68の4小節をコード生成から試聴までつなぐ"></a>
+## Conectar generación de acordes y escucha en cuatro compases de 6/8 fijo
+
+Desde develop 4a5ecddc, los ejemplos existentes de composición en ambos SDK usan una plantilla de 6/8 fijo. Con semilla 4, cada acorde de C, Dm, F, C dura 1440 Source Tick. Coincidió el Core de 5622 bytes con ocho notas principales, ocho de bajo y 32 golpes. Validator no dio diagnósticos. Portable DSP independiente renderizó 96 eventos en 288000 cuadros estéreo a 48 kHz, con WAV idénticos para bloques de 257 y 4096 cuadros. Pasaron siete pruebas de generación y composición y seis de escucha. Después se transmitiría el compás para distinguir 3/4 de 6/8 de igual duración en el Provider de Harmony. El lanzamiento formal seguía en pausa. [Diagrama y pasos de escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
+
+<a id="固定68の2小節を独立portable-dspで試聴する"></a>
+## Escuchar dos compases en 6/8 fijo con Portable DSP independiente
+
+Desde develop e6b1798f, los ejemplos de dos compases y de escucha de ambos SDK admiten 6/8 fijo. Coincidió el Core de 3397 bytes con cuatro notas de melodía, cuatro de bajo y 16 golpes. Ningún validador emitió diagnósticos. La ABI C independiente generó un WAV estéreo de 144000 cuadros a 48 kHz, idéntico byte a byte con bloques de 257 y 4096 cuadros. Pasaron seis pruebas de generación y cinco de escucha. Después se conectaría la generación de acordes con la escucha en 6/8 fijo en compose-offline de cuatro compases. El lanzamiento formal seguía en pausa. [Guía de generación y escucha](../../../MUSIC_GENERATION_ENGINE.es.md)
+
+<a id="カタログ更新後に旧undoの実機書き込みを止める"></a>
+## Evitar la escritura de un Undo antiguo tras actualizar el catálogo
+
+Desde develop 9884d42e, VST3 y CLAP en Windows confirmaron ganancia al 62,5% antes de cambiar la asignación de prueba. El Undo antiguo devolvió catalog-changed y conservó el estado nativo y la revisión. Una edición nueva al 12,5% usó el catálogo vigente y su Undo restauró exactamente los bytes del estado al 62,5%. Pasaron las pruebas existentes de OSTFP, SQLite y Project Sync. Después se generaría una Phrase de dos compases en 6/8 fijo con ambos SDK para escucharla con Portable DSP independiente. El lanzamiento formal seguía en pausa. [Prueba de referencia](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="カタログ更新後の古いゲイン編集案を止める"></a>
+## Bloquear propuestas de ganancia antiguas tras actualizar el catálogo
+
+Desde develop ec01949e, los adaptadores VST3 y CLAP reprodujeron actualizaciones del catálogo tras la vista previa y tras la validación del host. Las revisiones antiguas devolvieron catalog-changed y los ID fuera del catálogo autorizado devolvieron denied. Ambos casos conservaron estado nativo, revisión y Undo. Una propuesta nueva con el mismo ID se pudo aplicar y deshacer. Pasaron las pruebas de audio real, OSTFP, SQLite y Project Sync de ocho pasos. Después se cotejarían un Undo antiguo y una edición nueva si el catálogo cambia tras Apply. El lanzamiento formal seguía en pausa. [Prueba de referencia](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="意味idが同じ複数デバイスから操作先を選ぶ"></a>
+## Elegir un destino cuando varios dispositivos comparten un ID semántico
+
+Desde develop 670dafc6, si VST3 y CLAP exponen ganancia con el mismo ID semántico, el cliente espera a que se elija destino para proponer una edición. Se conservaron los bytes de ambos estados y la revisión 1. Las conexiones de solo lectura y sin acceso al destino tampoco propusieron cambios. Pasaron edición nativa tras la selección, Undo y las pruebas existentes de OSTFP, SQLite y Project Sync. Después se verificarían la nueva consulta y el rechazo si cambia la revisión del catálogo tras elegir destino. El lanzamiento formal seguía en pausa. [Prueba de referencia](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="vst3とclapのゲインを意味idで見つける"></a>
+## Encontrar la ganancia VST3 y CLAP por ID semántico
+
+Desde develop 9eb0cbe8, ambos hosts publican la ganancia lineal de prueba con descripción, ID semántico y procedencia. El cliente coteja el significado y la unidad en el catálogo autorizado y propone con el ID propio del parámetro. En Windows, VST3 ID 17 y CLAP ID 0 verificaron la misma solicitud, audio al 25%, lectura y Undo. Pasaron los catálogos JavaScript y Python, guardado y restauración OSTFP, SQLite y Project Sync existentes. Seguían sin verificar vocabulario común, conexiones externas, DAW independientes, AU y AAX. Después se comprobaría que no se escribe al coincidir varios ID semánticos hasta elegir un destino. El lanzamiento formal seguía en pausa. [Prueba de referencia](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="固定68のbassとphraseを生成する"></a>
+## Generar Bass y Phrase en 6/8 fijo
+
+Desde develop 733912f9, Bass genera una negra con puntillo para la fundamental y otra para la quinta. En el ejemplo a 480 PPQ empiezan en Source Tick 1440 y 2160 y duran 720 ticks. Se comprobaron los datos de pulso de 6/8 enviados a un Provider personalizado, la conservación de otras pistas y la reapertura de Phrase con dos notas de melodía, dos de bajo y ocho golpes. Los Core coincidieron byte a byte y no hubo diagnósticos. Pasaron 145 pruebas JavaScript y 116 de Python. El lanzamiento formal seguía en pausa. Después se comprobaría el límite operativo común entre formatos del host de referencia conforme al diseño multicomplemento. [Guía de generación](../../../MUSIC_GENERATION_ENGINE.es.md) · [Diseño de OSTF Tools](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="固定68のメロディーを付点四分音符2つで生成する"></a>
+## Generar una melodía en 6/8 fijo con dos negras con puntillo
+
+Desde develop 6cb56992, un clip vacío en 6/8 fijo admite la fundamental y la quinta durante un pulso cada una. El ejemplo de 960 PPQ comienza en Source Tick 2880 y 4320, con 1440 ticks por nota. Ambos SDK enviaron 6/8 y los intervalos de dos pulsos al Provider personalizado y generaron el mismo Core de 980 bytes. Reabrir un OSTFP de solo partitura dio el mismo Core sin diagnósticos de ambos validadores. Se rechazaron PPQ impares, zonas protegidas, cantidades de notas e intervalos incorrectos. Después se comprobaría Bass en 6/8 fijo con el mismo reloj. El lanzamiento formal seguía en pausa. [API de Melody](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+<a id="clap音源で1ブロックに128件の音量変更を処理する"></a>
+## Procesar 128 cambios de volumen en un bloque en un instrumento CLAP
+
+Desde develop 45804d58, los mismos eventos de volumen en DSP independiente y CLAP de ocho voces dieron salida idéntica en 128 bloques consecutivos de 256 cuadros a 48 kHz. El host Windows hizo tres ensayos con 20 000 llamadas por camino y ensayo. Las medianas de CLAP fueron 30,4–31,8 µs y P99 de 108,7–157,2 µs. Se superaron 5,33 ms 4, 4 y 1 veces. Pasaron la medición de Pitch Bend existente y las diez pruebas CLAP. Después se incorporaría el 6/8 fijo al generador Melody sin conexión. El lanzamiento formal seguía en pausa. [Condiciones y reproducción de la medición](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
+
+<a id="独立clap音源で発音中のノートの音量を変える"></a>
+## Cambiar el volumen de una nota activa en el instrumento CLAP independiente
+
+Desde develop ea4a1c59, los instrumentos CLAP de una y ocho voces dirigen eventos de volumen con canal y tecla MIDI explícitos a `note_gain`. Se aplicaron 0,5, 2 y 0,5 a la ganancia derivada de velocidad, sin alterar la misma tecla en otro canal. Procesar 128 cuadros de una vez o por bloques de 64 coincidió muestra a muestra con DSP independiente. Un valor inválido conservó salida y estado. Pasaron diez pruebas CLAP en Windows. Después se medirían tiempo y salida bajo muchos eventos de volumen. El lanzamiento formal seguía en pausa. [Prueba con dispositivos reales](../sdk/portable-dsp/README.md#clap-sine-note-volume)
+
+<a id="実機を元に戻せないときは旧セッションを終了する"></a>
+## Cerrar la sesión antigua cuando no se puede restaurar el estado nativo
+
+Desde develop e2985587, se hizo fallar la segunda restauración y también la reversión de la primera, tanto con VST3 y CLAP como con dos VST3 idénticos. El host no publicó ningún aviso y revocó suscripciones antiguas, consulta local, edición y recuperación de confirmaciones. Conservó exactamente el ZIP de revisión 14 y reabrió ambos estados desde él. La sesión nueva guardó una edición en revisión 15 y restauró el ZIP con Undo en la 16. Después se comprobaría el volumen por nota en el instrumento CLAP independiente de Portable DSP. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="再読込中に確定した新しい保存を保持する"></a>
+## Conservar un guardado más reciente confirmado durante la recarga
+
+Desde develop a32da9d8, los módulos reales restauraban la revisión 10 mientras otro proceso Node confirmaba la 11. Tanto VST3 con CLAP como los dos VST3 revirtieron el estado activo a los valores anteriores a la recarga y conservaron el ZIP de revisión 11 y la vista previa de sincronización. La sesión reabierta partió de la revisión 11, y la edición 12 seguida de Undo 13 restauró exactamente el ZIP ganador. Después se comprobaría la revocación de suscripciones y permisos cuando el propio rollback nativo falla. El lanzamiento formal seguía en pausa. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="別プロセスが保存したostfpを複数デバイスに反映する"></a>
+## Aplicar a varios dispositivos un OSTFP guardado por otro proceso
+
+Desde develop 2433eb44, varios dispositivos pueden recargar el siguiente OSTFP guardado por otro proceso Node. Tanto con VST3 y CLAP reales como con dos VST3 iguales, al hacer fallar la segunda restauración también se revirtió la primera y se conservaron ZIP y revisión de sincronización. Un reintento correcto restauró ambos módulos antes de publicar una sola revisión. Undo tras editar restauró el ZIP del otro proceso. Después se probaría un guardado más reciente confirmado durante la restauración. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="同じvst3製品を2つ挿したときの状態を区別する"></a>
+## Distinguir los estados de dos instancias del mismo producto VST3
+
+Desde develop d01ba45d, el destino se puede indicar por ID de canal y de dispositivo. Dos instancias del mismo producto en un canal de Production verificaron guardados separados, Undo de la segunda y reapertura con módulos reales. Ambos SDK resolvieron las mismas referencias individuales. Undo conservó el primer valor y restauró el ZIP anterior al segundo guardado. Se rechazó asignar el mismo destino a dos instancias antes de restaurar. Pasaron guardado y automatización de VST3 y CLAP existentes. Después se aplicaría a todos los módulos abiertos un punto de control guardado por otro proceso. El lanzamiento formal seguía en pausa. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+<a id="vst3とclapを同じostfpに保存する"></a>
+## Guardar VST3 y CLAP en el mismo OSTFP
+
+Desde develop 203a1f10, VST3 y CLAP reales comparten un punto de control OSTFP en SQLite. La prueba guardó VST3 al 50% y luego CLAP al 37,5%. Undo de CLAP restauró exactamente el ZIP anterior, con VST3 al 50%. Se conservaron la partitura, el WAV y el estado del otro dispositivo, y ambos SDK resolvieron las mismas referencias. Un valor no guardado en el otro dispositivo impidió publicar la vista, pero se mantuvieron tanto el ZIP confirmado como el valor. La edición y Undo también se verificaron tras reabrir. Después se identificarían por ID de dispositivo dos instancias del mismo producto. El lanzamiento formal seguía en pausa. [Pasos para dos dispositivos reales](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+<a id="複数デバイスの編集確定と同期ビュー発行をまとめる"></a>
+## Unificar la confirmación de ediciones multidispositivo y la publicación de vistas
+
+Desde develop 7a329955, Apply, Undo y publicación de vistas comparten ruta en el host de referencia con VST3 y CLAP reales. Vista previa, propuestas antiguas, operaciones tras desconexión y reintentos no emitieron revisión nueva. Al fallar la captura de vista, se conservaron el valor real y la última vista publicada y solo se reintentó la sincronización para entregar la nueva revisión. Pasaron las pruebas OSTFP existentes con 17 etapas por formato. La ruta común cubre cambios numéricos inmediatos en memoria. Después se unirían ambos formatos en un punto de control OSTFP y se comprobaría que guardar y deshacer conservan el otro dispositivo. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="複数デバイスの操作権限をproject-sync購読に結ぶ"></a>
+## Vincular permisos multidispositivo a una suscripción de Project Sync
+
+Desde develop 393da969, el host VST3 y CLAP vincula los permisos a la suscripción. Cambiar la suscripción de VST3 a solo título revocó lista, lectura, edición, recuperación de confirmaciones y Undo en la conexión antigua. Reconectar no recuperó los recibos anteriores. El cliente conectado leyó el resultado confirmado y editó y deshizo CLAP. Se cotejaron guardado OSTFP y Undo en 17 etapas por formato. El ejemplo publica la vista explícitamente tras confirmar. Después se unificarían confirmación y publicación y se comprobaría que los fallos o reintentos no emiten revisiones extras. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="接続ごとにデバイスの表示と編集結果を制限する"></a>
+## Limitar la visibilidad de dispositivos y los resultados por conexión
+
+Desde develop b7e8ad77, dos editores y un cliente de solo lectura se conectaron al mismo proyecto VST3 y CLAP. La visibilidad se limitó por cliente. Dos confirmaciones en el mismo VST3 con el mismo ID pudieron recuperarse por separado. Se rechazaron Undo ajeno, revisiones antiguas y ediciones de solo lectura, así como lista, lectura, reintentos y Undo del cliente desconectado. Un cliente restante deshizo VST3 y siguió editando y restaurando CLAP. Pasaron las pruebas directas, OSTFP, SQLite y Project Sync existentes. El lanzamiento formal seguía en pausa. Después se vincularían los clientes multidispositivo a suscripciones de Project Sync y se probarían cambios de alcance y revocación. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="1つのプロジェクトからvst3とclapのゲインを操作する"></a>
+## Controlar la ganancia VST3 y CLAP desde un solo proyecto
+
+Desde develop 1974b343, un solo host abrió VST3 y CLAP reales y el cliente JavaScript usó la misma secuencia de lista, vista previa, confirmación, lectura y Undo. Ambos formatos dieron audio al 25% y Undo devolvió el estado original. El otro dispositivo se mantuvo. Se rechazaron destinos ocultos, ID distintos, revisiones antiguas y Undo luego de revocar la escritura. Pasaron OSTFP, SQLite y Project Sync existentes. Las API públicas y el tratamiento del lanzamiento siguieron como en la etapa anterior. Después se separarían los permisos y resultados por usuario dentro del mismo proyecto. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="保存済みの点の削除とundoを別toolに同期する"></a>
+## Sincronizar la eliminación y Undo de un punto guardado con otro Tool
+
+Desde develop 7ab2392a, Python, JavaScript y dos Tools VST3 reales compararon 12 etapas de eliminación, Undo, actualización competidora y nueva eliminación tras confirmar. Vista previa, permisos revocados, propuestas perdedoras, valores antiguos y solicitudes de eliminar el último punto no causaron lecturas adicionales. La selección CLAP se conservó y se comprobó el audio VST3 y CLAP y la sincronización de inserción y reemplazo. DAW independientes, AU y AAX quedaron sin verificar. El lanzamiento formal seguía en pausa. Después se usaría una entrada común del host VST3/CLAP para enumerar, consultar, editar y deshacer. [Pasos para reproducir la sincronización](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+<a id="実vst3-toolから保存済みの点を削除する"></a>
+## Eliminar un punto guardado desde un Tool VST3 real
+
+Desde develop 71aead03, la propuesta VST3 real usa el valor observado como `before` y `after: null` para eliminar el punto. Los bytes guardados coincidieron con ambos SDK. Cuando otra conexión guardó primero 0,75 en el punto, se rechazó la eliminación obsoleta. Undo de una propuesta basada en el último valor restauró exactamente el ZIP ganador. Se comprobaron revocación de permisos, borrado del último punto, audio y regresiones de sincronización al insertar y reemplazar. El lanzamiento formal seguía en pausa. Después se comprobaría que otro Tool recibe resultados confirmados de eliminación, Undo y conflicto. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
+<a id="保存済みオートメーションの点を削除する"></a>
+## Eliminar un punto de automatización guardado
+
+Desde develop 3ad7636b, ambos SDK pueden eliminar un punto de un carril numérico escalonado de dispositivo. Quitar Source Tick 1 dio ZIP idénticos. VST3 y CLAP reales conservaron el valor precedente en los cuadros 1 y 2. Quitar el primer punto dejó sin resolver la referencia hasta el nuevo primero. Se rechazó quitar el último punto restante. Undo en otro proceso restauró ZIP y audio VST3 originales y pasaron las pruebas existentes de inserción, reemplazo y sincronización. Después se propondría la eliminación desde un Tool, cotejando el valor observado y el ZIP original. El lanzamiento formal seguía en pausa. [Contrato de la API](../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
+<a id="挿入undo競合で確定した点を別toolに同期する"></a>
+## Sincronizar inserción, Undo y puntos que ganan conflictos con otro Tool
+
+Desde develop f42987ac, Python, JavaScript y dos Tools VST3 reales cotejaron 13 etapas: posición vacía, inserción, Undo, guardado de otro carril y conflicto en el mismo punto. El Tool que observaba VST3 leyó `null → 0.125 → null` y el valor ganador `0.375`. Vista previa, rechazo y reintento obsoleto no generaron lecturas adicionales. Pasaron la sincronización de reemplazo y la renovación de propuestas. El lanzamiento formal seguía en pausa. Después se eliminaría un punto existente y se comprobaría el valor retenido y Undo en ambos SDK. [Ejemplo de sincronización en dispositivos reales](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="実vst3-toolの挿入案で保存とundoを検証する"></a>
+## Verificar guardado y Undo con la inserción de un Tool VST3 real
+
+Desde develop 02d50f5b, un Tool VST3 real de Windows declara la inserción en un Source Tick libre y devuelve su propuesta por la interfaz común. Sus bytes coincidieron con ambos SDK. El Tool rechazó otro carril y solicitudes con `before` numérico. El host cotejó la respuesta, guardó en SQLite, rechazó el conflicto en el mismo Tick y recuperó el ZIP exacto con Undo. El lanzamiento formal seguía en pausa. Después se comprobarían la inserción confirmada, el guardado competidor ganador y Undo en la vista Project Sync de otro Tool. [Reproducción con el Tool real](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="空き位置への挿入をtoolから提案する"></a>
+## Proponer una inserción en una posición libre desde un Tool
+
+Desde develop 423a5845, un Tool puede proponer un punto en una posición libre mediante `insert-saved-device-automation-point` con `before: null`. Los bytes coincidieron entre SDK y el permiso de solo reemplazo no negoció la inserción. El host SQLite existente verificó vista previa, revocación, confirmación y Undo. Si otra conexión guardaba primero el mismo Tick, se rechazaba la propuesta antigua. Indicar el ZIP actual seguía dando `occupied-point`. Pasaron el audio de VST3 y CLAP reales y las pruebas de reemplazo y sincronización. Después se conectaría un Tool VST3 real que devolviera estas propuestas. El lanzamiento formal seguía en pausa. [Pasos para reproducir la propuesta](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="保存済みの空いているsource-tickに点を挿入する"></a>
+## Insertar un punto en un Source Tick libre de la automatización guardada
+
+Desde develop dd8bd82d, ambos SDK insertan un punto en una posición libre de un carril escalonado numérico de dispositivo. Insertar en Source Tick 2 produjo ZIP idénticos y solo cambió el cuadro de muestra 2 del VST3 real de Windows de 0,5 a 0,125. Se conservaron el audio CLAP, los puntos previos y los demás miembros. Undo restauró ZIP y audio. Tras reinsertar después de un conflicto, Undo conservó la edición CLAP guardada antes. Pasaron las regresiones de sustitución, sincronización e inserción en matrices de generación musical. Después se conectaría a una propuesta Tool que coteje la posición libre y el ZIP original. El lanzamiento formal seguía en pausa. [API](../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
+<a id="型付きパラメーター提案の検証を両sdkで公開する"></a>
+## Exponer la validación de propuestas tipadas de parámetros en ambos SDK
+
+Desde develop a9f9e054, la validación de los ejemplos de referencia queda disponible directamente en los SDK de desarrollo TypeScript/JavaScript y Python. En 23 cambios inmediatos y 26 casos de automatización coincidieron el orden de rechazos, valores, unidades y límites de bloques y cuadros. Pasaron booleanos y automatización VST3 reales, opciones CLAP reales y las 17 etapas de guardado, Undo y reapertura en ambos formatos. Se actualizaron el índice de API y las cuatro ediciones de la documentación. El lanzamiento formal seguía en pausa. Después se insertaría un punto en un Source Tick libre de la automatización guardada y se comprobarían el tiempo y Undo. [Contrato de API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+<a id="保存履歴17段階を実vst3-toolで読み直す"></a>
+## Reproducir 17 etapas de guardado en Tools VST3 reales
+
+Desde develop 070ab42c, cada historial de guardado VST3 y CLAP real entrega a dos Tools VST3 reales las vistas de Python y JavaScript para cotejar bytes en 17 etapas. Reabrir sustituyó ambas suscripciones y rechazó avisos de la conexión antigua y respuestas de revisión inferior a la solicitada. Los avisos duplicados y las ediciones rechazadas no causaron lecturas adicionales. La sonda recompilada pasó las regresiones existentes de sincronización de parámetros y automatización guardada. Después se incorporaría la validación de propuestas tipadas a las API públicas de ambos SDK. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集の保存と再オープンをjavascriptでも照合する"></a>
+## Verificar en JavaScript el guardado y la reapertura de ediciones tipadas
+
+Desde develop fb73cc7c, JavaScript lee las 17 etapas OSTFP que el host Python de referencia registró para cada formato VST3 y CLAP real. Coincidieron la identidad ZIP, la ganancia indicada, las revisiones y los avisos de sincronización en edición, Undo, conflicto y edición tras reabrir. Se rechazaron instantáneas de la instancia antigua. También pasó la prueba ABI VST3 real existente de ocho pasos. Después se reproduciría el historial nuevo mediante la ABI real y se comprobaría el cambio de suscripción al reabrir. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="最新の保存から新しい実プラグインを開き直す"></a>
+## Reabrir el último guardado en nuevas instancias reales
+
+Desde develop b48cfdd3, un OSTFP guardado se puede cargar en instancias nuevas y empezar una sesión separada de Project Sync conservando la revisión de guardado. Los nuevos procesos VST3 y CLAP de Windows restauraron la revisión 8 de SQLite y rechazaron propuestas de la sesión antigua. Una edición nueva y Undo guardaron las revisiones SQLite 9 y 10, mientras sync notificó las revisiones 2 y 3 de la nueva instancia. Undo restauró exactamente el ZIP y el estado nativo de la reapertura. Después se reproduciría el historial también en JavaScript. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="応答の回収より後続の保存が先だった場合に最新のzipを保つ"></a>
+## Conservar el ZIP más reciente si otro guardado se adelanta a la recuperación de la respuesta
+
+Desde develop 7ab4bc7a, Apply sobre VST3 y CLAP reales guardó la revisión 7 y otro proceso Node guardó la revisión 8 antes de la respuesta original. SQLite permitió cotejar el registro de revisión 7, pero no se publicó el aviso obsoleto y se mantuvieron el ZIP más reciente y el audio anterior. Vista previa y Apply exigieron reapertura, mientras que los resultados ya confirmados siguieron recuperables. Después se abriría una sesión desde el último guardado para rechazar solicitudes antiguas y comprobar edición y Undo nuevos. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="undoの保存応答が途切れたときに復元結果を回収する"></a>
+## Recuperar el resultado de Undo tras interrumpirse su respuesta de guardado
+
+Desde develop 2b928789, Undo coteja los mismos registros de guardado de SQLite. En VST3 y CLAP reales, una interrupción antes de confirmar conservó la edición previa y la posibilidad de reintentar Undo. Perder la respuesta tras confirmar notificó una sola vez la revisión 3, que restauró el ZIP original. Otro proceso recuperó el mismo recibo de Undo y el resultado inicial de Apply siguió disponible. Después se comprobaría un guardado posterior de otro proceso antes de recuperar la respuesta para exigir reapertura sin publicar un estado antiguo. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集の保存応答が途切れたときに結果を回収する"></a>
+## Recuperar el resultado de una edición tipada tras interrumpirse la respuesta de guardado
+
+Desde develop 73f4c0bd, una respuesta de guardado interrumpida provoca la comprobación del registro SQLite contra la revisión original, los bytes del candidato y el ID de operación. En VST3 y CLAP reales, interrumpir antes de confirmar revirtió el estado. Tras confirmar otra propuesta y perder la respuesta, se devolvió la revisión 2 guardada y se notificó una sola vez. La recuperación y el reintento no reescribieron el complemento ni SQLite. También pasaron Undo, conflicto y recarga. Después se perdería la respuesta de Undo tras confirmar para anunciar una vez el ZIP restaurado y la revisión. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="競合に勝った保存を再読込して編集を再開する"></a>
+## Recargar el guardado ganador y reanudar la edición
+
+Desde develop bef6c84b, el host de referencia puede recargar la siguiente revisión confirmada tras un conflicto de guardado. En VST3 y CLAP reales, la revisión 4 puso el objetivo al 37,5% y el otro dispositivo al 50%, notificó una vez y rechazó la propuesta perdedora obsoleta. La propuesta nueva al 62,5% se guardó en revisión 5. Undo restauró exactamente el ZIP ganador y el estado nativo y notificó revisión 6. Perder varias revisiones exigía reabrir y no actualizaba ni la vista ni el audio. Después se interrumpiría la respuesta tras confirmar para recuperar la revisión una sola vez desde SQLite. El lanzamiento formal seguía en pausa. [Pasos de recarga](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集が保存競合に負けたときの音声を復元する"></a>
+## Restaurar el audio cuando una edición tipada pierde un conflicto de guardado
+
+Desde develop a6584c7f, después de que la edición tipada cambiara el complemento real al 50%, otro proceso Node guardó el otro dispositivo en SQLite justo antes del guardado OSTFP. La edición perdedora devolvió `stale` en VST3 y CLAP reales y restauró el audio al 25% y los bytes de estado nativo. Se conservó el ZIP ganador de revisión 4, sin aviso ni Undo válido para la edición perdedora. Después se recargaría el guardado ganador en el host de referencia, se rechazaría la propuesta antigua y se verificaría la edición desde la nueva revisión. El lanzamiento formal seguía en pausa. [Pasos para reproducir el conflicto de guardado](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付きパラメーターの適用とundoを保存同期する"></a>
+## Guardar y sincronizar Apply y Undo de parámetros tipados
+
+Desde develop c4b31e7b, la referencia guarda el valor confirmado del complemento como estado del dispositivo en OSTFP antes de notificar a Project Sync. En VST3 y CLAP de Windows, cambiar el destino del 25% al 50% guardó revisión 2 y permitió que otro cliente leyera el 50%. El otro dispositivo quedó al 25%. Undo restauró el ZIP original y el 25% y notificó revisión 3. Vista previa, unidad incorrecta, solicitud obsoleta y reintentos confirmados no emitieron nuevos avisos. Después se provocaría un conflicto SQLite para comprobar que la edición perdedora restaura audio y no genera aviso ni Undo. El lanzamiento formal seguía en pausa. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="接続解除と同時にパラメーター操作の権限を閉じる"></a>
+## Revocar el acceso a parámetros al desconectar un cliente
+
+Desde develop b36ded60, el acceso a parámetros queda ligado a la suscripción de Project Sync. En VST3 y CLAP reales de Windows, desconectar un cliente bloqueó solo a ese cliente para catálogo, resultados, edición y suscripción. Reducir la suscripción a solo partitura o cerrar el proyecto también revocó la vía anterior. La reconexión usa un ámbito nuevo. Pasaron las pruebas existentes de guardado, reapertura, SQLite y sincronización VST3 real de ocho pasos. El lanzamiento formal seguía en pausa. Después se conectarían Apply y Undo tipados con los puntos de control guardados y se verificaría que otra conexión solo recibe valores confirmados. [Pasos de reproducción del host de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="クライアントごとに適用結果を分ける"></a>
+## Separar los resultados de Apply por cliente
+
+Desde develop e3d4b91a, el host emite ámbitos por cliente y solo acepta operaciones permitidas por el host y el cliente. En VST3 y CLAP reales de Windows, dos clientes usaron el mismo ID de forma independiente sin recuperar resultados ajenos. Se comprobaron ámbitos de solo lectura, revocados y reemitidos. Undo restauró los bytes de estado originales. Pasaron los reintentos simultáneos, guardado, SQLite y sincronización VST3 real existentes. El lanzamiento formal seguía en pausa. Después se revocarían consulta y acceso al resultado del cliente al desconectarlo del host. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="適用中の同時再送を一つの変更にまとめる"></a>
+## Agrupar los reintentos simultáneos durante Apply en un solo cambio
+
+Desde develop 0c03ba9c, el host de referencia serializa consulta, Apply y Undo. En VST3 y CLAP de Windows se detuvo después de la primera escritura y antes de registrar el resultado, y se enviaron un reintento con el mismo ID y otra propuesta. Ambos esperaron la primera confirmación. La misma solicitud recuperó el resultado original y la propuesta distinta se rechazó por conflicto. Solo hubo una escritura nativa y un Undo restauró audio y bytes de estado. Pasaron SQLite y ocho pasos de sincronización VST3 real. El lanzamiento formal seguía en pausa. Después se ligarían los ID al ámbito del llamador emitido por el host para impedir que otro cliente recupere el resultado. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="適用応答を失ったときに同じ結果を回収する"></a>
+## Recuperar el resultado de Apply tras perder la respuesta
+
+Desde develop b582505c, el host de edición tipada inmediata incluye ID de solicitud. En VST3 y CLAP reales de Windows, reenviar el mismo ID y bytes de propuesta devolvió solo el resultado inicial de Apply, incluso después de Undo. Las propuestas modificadas dieron conflicto y el acceso revocado fue denegado, sin escrituras adicionales. Pasaron guardado, reapertura, SQLite y ocho pasos de sincronización VST3 real. La referencia cubre llamadas secuenciales y retención en memoria por sesión. El lanzamiento formal seguía en pausa. Después se serializarían las llamadas concurrentes en `plugin_parameter_host.py` para comprobar una sola aplicación con reintentos simultáneos. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="ネイティブ値の精度エラーでも直前のundoを保つ"></a>
+## Conservar el Undo anterior tras un error de precisión del valor nativo
+
+Desde develop dd1aea41, una edición tipada real de CLAP intentó pasar de 25% a 25,5%. La vista previa pasó por estar dentro del rango, pero la aplicación devolvió `invalid-value` porque la lectura Float32 no podía representarlo con exactitud. El audio quedó al 25%, revisión y bytes de estado no cambiaron y el Undo previo restauró el 37,5%. Pasaron las regresiones de guardado, reapertura, SQLite y Project Sync con VST3 y CLAP reales. El lanzamiento formal seguía en pausa. Después se reintentaría la misma solicitud por la entrada común al perder la respuesta y se comprobaría Undo. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="同じ型付き提案でvst3とclapのゲインを編集する"></a>
+## Editar ganancia VST3 y CLAP con la misma propuesta tipada
+
+Desde develop 6e8e4000, el host Python recibe propuestas tipadas directamente y coteja el catálogo autorizado común antes de aplicar y deshacer. En Windows se verificaron bytes de solicitud idénticos, audio real al 37,5%, 25% y 37,5%, y rechazo por ID no expuesto, unidad, permiso o antigüedad. Pasaron la reapertura, SQLite y ocho pasos de sincronización VST3 real. El alcance fueron ediciones numéricas inmediatas. AU, AAX y DAW independientes seguían sin verificar. El lanzamiento formal seguía en pausa. Después se reproduciría desde `check_native_parameter.py` el rechazo por precisión de CLAP y se verificarían la revisión y Undo existente. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="プラグイン形式を横断するostf-tools操作を設計する"></a>
+## Diseñar operaciones de OSTF Tools para distintos formatos de complemento
+
+Con develop 18614e30 como base, se revisaron Parameter Catalog, pruebas con VST3 y CLAP reales y documentación de los proveedores. La propuesta parte de una entrada común para consulta, aplicación, lectura posterior nativa y Undo gestionados por el host. Seguían sin verificar las pruebas AU reales y las condiciones para integrar AAX en un host independiente. Esta etapa actualizó la documentación. Después se comprobaría el límite común de escritura numérica inmediata con `examples/sdk/tools-editing/typed_parameter_gate.py` y los ejemplos reales. [Informe de investigación y diseño](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="保存競合と提案の再取得を実vst3-toolへ同期する"></a>
+## Sincronizar conflictos de guardado y nuevas propuestas con un Tool VST3 real
+
+Desde develop 3221eae9, se enviaron siete pasos de conflicto de guardado, renovación de propuestas y Undo desde los historiales de ambos SDK a dos Tools VST3 reales en Windows. Coincidieron los bytes de la vista y la cantidad de lecturas. Las revisiones confirmadas 2–5 se recargaron; las propuestas perdedoras y los reintentos obsoletos después de Undo causaron cero lecturas. Pasaron también las sincronizaciones reales existentes de siete pasos para estrechar el acceso y ocho de estado de parámetros. El lanzamiento formal seguía en pausa. Después se insertaría un punto numérico escalonado en un Source Tick libre y se comprobarían el momento y el Undo al ZIP original. [Sincronización en Tools reales](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="競合保存とundoの後に実vst3-toolから提案を取得し直す"></a>
+## Volver a solicitar una propuesta a un Tool VST3 real tras un guardado en conflicto y Undo
+
+Desde develop 93d69869, al confirmarse primero un guardado CLAP en la revisión 2, se rechazó la propuesta VST3 obsoleta. Una propuesta nueva del Tool real se guardó en la revisión 3. Undo en la revisión 4 dio el mismo ZIP que la revisión 2 y conservó el carril CLAP anterior y la salida al 12,5%. La propuesta de revisión 2 se rechazó aun con el mismo hash. Una propuesta renovada se guardó en la revisión 5. Se comprobaron los siete pasos de contención y actualización en ambos SDK, la coincidencia de recursos de estado nativo y la sincronización VST3 ABI real existente. El lanzamiento formal seguía en pausa. Después se entregarían los siete pasos al Tool real en `sdk/cpp/tests/tools_project_sync_vst3.cpp`. [Comparación por revisión](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+<a id="実vst3-toolから保存ポイントの編集提案を受け取る"></a>
+## Recibir de un Tool VST3 real una propuesta de edición de un punto guardado
+
+Desde develop 5afc7680, el módulo VST3 real de Windows declara la edición de puntos guardados, recibe seis campos de selección mediante la ABI común y devuelve el valor propuesto. Los bytes coincidieron con las propuestas de ambos SDK. El Tool rechazó otro carril CLAP y el host rechazó una respuesta con revisión sustituida. La propuesta real pasó permisos, contención, guardado, audio, Undo y Project Sync. La comparación existente de dos hosts pasó los 30 pares y 60 resultados. El lanzamiento formal seguía en pausa. Después se rechazarían propuestas obsoletas tras un guardado externo o Undo y solo se guardarían las obtenidas en la revisión vigente. [Reproducción de una propuesta de un Tool real](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+<a id="保存済みポイントの同期を実vst3-toolに届ける"></a>
+## Entregar la sincronización de puntos a un Tool VST3 real
+
+Desde develop 39fd196f, la ABI VST3 Project Sync de Windows reprodujo el historial de siete pasos de ambos SDK. Dos instancias Tool reales por historial cotejaron los bytes exactos de la vista al guardar y deshacer, el rechazo de respuestas antiguas y suscripciones retiradas y el número de recargas. Pasaron la sincronización nativa previa de ocho pasos, SQLite y las regresiones de audio real. La contención se comprobó en hosts SDK de referencia. El lanzamiento formal seguía en pausa. Después se conectaría la propuesta de edición a la ABI de solicitudes Tool VST3 desde `sdk/cpp/tests/tools_vst3_profile_fixture.hpp`. [Reproducción en Tools reales](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="保存とundoを購読中のtoolへ同期する"></a>
+## Sincronizar guardado y Undo con Tools suscritos
+
+Desde develop c33613a3, los puntos de control confirmados de automatización alimentan Project Sync en ambos SDK. Los datos visibles y avisos coincidieron en siete pasos de reproducción y tres de contención. VST3 pasó a 0,125 al guardar la revisión 2 y regresó a 0,25 con Undo en la revisión 3. Al limitar la vista al título se rechazaron respuestas y avisos de la suscripción anterior. Vista previa, rechazos, propuestas obsoletas y perdedoras no enviaron avisos extras; solo notificó la confirmación CLAP ganadora. Pasó la sincronización previa VST3 ABI de ocho pasos. Los puntos guardados se verificaron en hosts SDK de referencia. El lanzamiento formal seguía en pausa. Después se pasarían los siete pasos a Tools VST3 reales con `sdk/cpp/tests/tools_project_sync_vst3.cpp`. [Reproducción de avisos y alcance de la vista](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="toolの保存編集提案を権限改訂保存競合で照合する"></a>
+## Verificar en propuestas de guardado de Tool permisos, revisiones y conflictos
+
+Desde develop 86e35638, las propuestas Tool editan puntos de automatización guardados. TypeScript y Python produjeron bytes idénticos y no negociaron la edición con solo permiso de reproducción. El host Python verificó destino, ámbito, revisión, hash del ZIP y valor actual y volvió a comprobar el permiso justo antes de confirmar. Si otro escritor SQLite guardaba primero, no se sobrescribía el ZIP ni había Undo para la propuesta rechazada. Solo la edición aprobada cambió el audio a 12,5% y Undo en otro proceso devolvió el ZIP original y la salida de 25%. El lanzamiento formal seguía en pausa. Después se usaría `examples/sdk/tools-editing/native_parameter_sync.py` para notificar el guardado y Undo a Tools autorizados y comprobar que los rechazos no publican actualizaciones. [Contrato y reproducción de la propuesta](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="保存済みのデバイスオートメーションを編集してundoする"></a>
+## Editar automatización de dispositivo guardada y deshacerla
+
+Desde develop df07b393, TypeScript y Python generan candidatos de guardado que actualizan un punto numérico escalonado por Source Tick. Los ZIP candidatos coincidieron. Score, WAV y estado nativo mantuvieron sus bytes mientras cambiaban el valor previsto de Production y el hash del Manifest. VST3 pasó de 25% a 12,5% y CLAP conservó 25%. Después de reabrir la revisión 2 de SQLite, Undo en otro proceso recuperó el ZIP original y salida de 25% en revisión 3. Se rechazaron ZIP obsoletos, puntos ausentes, valores inválidos y carriles lineales. El lanzamiento formal seguía en pausa. Después se conectaría `examples/sdk/tools-editing/typed_parameter_gate.py` al guardado para cotejar propuestas Tool con permisos y revisiones actuales. [API y pasos de reproducción](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="シーク先の保持ゲインを復元してから再生する"></a>
+## Restaurar la ganancia en el punto de salto antes de reproducir
+
+Desde develop 3f4d14d4, los módulos de prueba VST3 y CLAP verificaron un salto a la muestra 2. Restaurar antes del render un estado nativo específico con el 50% guardado dio 0,5, 0,25, 0 y 0 en mono o el canal izquierdo. Una instancia sin preparar, el estado original al 100% o el de otro formato no iniciaron el renderizado. Pasaron la revisión de bloques contiguos y diez CTest de CLAP. Los procesos con historial de audio quedaron pendientes. El lanzamiento formal seguía en pausa. Después se editaría en Source Tick un carril guardado de pasos por la ruta existente de guardado y Undo, conservando Score y el estado nativo original. [Pasos de reproducción del salto](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="同じ実プラグインで隣接ブロックの値を引き継ぐ"></a>
+## Heredar valores entre bloques contiguos en el mismo complemento real
+
+Desde develop cf97c90a, las mismas instancias VST3 y CLAP reprodujeron bloques en las muestras absolutas 0, 4 y 8. La primera salida fue 1, 0,5, 0,5 y 0,25. El segundo bloque heredó 25% y se silenció en desplazamiento 0. El tercero, sin eventos, quedó en silencio. Tras completar el primero, ambos formatos rechazaron un segundo inicio erróneo al 100%. Pasaron los seis planes de ambos SDK, las pruebas VST3 de ganancia y descubrimiento y diez CTest de CLAP. El lanzamiento formal seguía en pausa. Después se compararía restaurar el valor al buscar con rechazar la reproducción no preparada. [Tabla de audio de bloques contiguos](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="保存レーンを途中から始まるブロックに割り当てる"></a>
+## Asignar un carril guardado a bloques que empiezan a mitad
+
+Desde develop f3db23d1, ambos SDK coincidieron en planes de cuatro cuadros desde las muestras 0, 1, 2, 4 y 5. Se arrastra el valor anterior; un cambio en el límite izquierdo queda en desplazamiento 0. El límite derecho pasa al bloque siguiente y un intervalo sin cambios solo tiene el valor inicial. Se volvieron a comprobar el rechazo por colisión de redondeo y el audio real del primer bloque. Los bloques posteriores se verificaron en el plan. El lanzamiento formal seguía en pausa. Después se reproducirían bloques contiguos desde 0 y 4 en las mismas instancias CLAP y VST3 con las sondas existentes. [Comparación de cinco bloques](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="保存したデバイスレーンを実プラグインで再生する"></a>
+## Reproducir carriles guardados en complementos reales
+
+Desde develop 643dedb8, los carriles de dispositivo VST3 y CLAP se guardaron en OSTFP y ambos SDK los reabrieron. A 48 kHz, los Source Tick 0, 1, 4 y 6, incluso con cambio de tempo, dieron posiciones exactas 0, 1, 3 y 4. Los adaptadores convirtieron valores normalizados a ganancia común y el audio coincidió. El cuadro 4 quedó para el bloque siguiente y las colisiones por redondeo se rechazaron antes de aplicar. Se cotejaron los bytes nativos originales y pasó la regresión de propuestas comunes. El lanzamiento formal seguía en pausa. Después se comprobarían valores iniciales a mitad de carril y límites en `examples/sdk/tools-editing/check_saved_automation.py` y `read-saved-automation.mjs`. [Reproducción del carril guardado](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="vst3とclapのオートメーション出力を照合する"></a>
+## Comparar la salida de automatización de VST3 y CLAP
+
+Desde develop 692890e8, VST3 tiene un modo de prueba multipunto. En Windows la misma propuesta llegó a la cola de parámetros VST3 y a la lista de eventos CLAP. La salida mono y el canal izquierdo coincidieron en cuatro muestras (1, 0,5, 0,5 y 0,25), con ganancia del 25% para el bloque siguiente. VST3 rechazó antes de aplicarla una cola con un desplazamiento inválido al final y conservó la salida y la ganancia. También pasaron las pruebas existentes de ganancia inmediata, opciones y descubrimiento de Tools en VST3 y diez CTest de CLAP. El lanzamiento formal seguía en pausa. Después se convertiría un carril guardado en Source Tick en una propuesta de bloque mediante la evaluación de automatización de Production y `readCoreSourceFramePositions`. [Reproducción en ambos formatos](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="clapで指定フレームにオートメーションを適用する"></a>
+## Aplicar automatización CLAP en cuadros específicos
+
+Desde develop 81aa6b63, las propuestas aprobadas llegan al módulo real CLAP Gain. Los cuatro cuadros de Windows tuvieron ganancias de 100%, 50%, 50% y 25% en ambos canales y se releyó el 25% final. Los SDK coincidieron. Previsualizar, revocar permisos y reenviar el mismo ID de bloque no produjeron otro renderizado. También se rechazó un valor nativo distinto del esperado. Pasaron diez CTest de CLAP. El lanzamiento formal seguía en pausa. Después se añadiría un modo multipunto a `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` para comprobar la salida mono de la misma propuesta. [Muestras de audio y pasos de reproducción](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="オートメーション提案をブロック単位で検証する"></a>
+## Validar propuestas de automatización por bloque
+
+Desde develop 3a250357, una propuesta de automatización lleva un ID de bloque emitido por el host y posiciones en cuadros. Ambos SDK coincidieron en 24 decisiones y pasaron 20 casos de edición inmediata existentes. Se exigen permisos de lectura y automatización. Se rechazan solo permiso de escritura, bloque vencido y posiciones duplicadas, fuera del rango o invertidas. La prueba cubre la decisión previa a aplicar. El lanzamiento formal seguía en pausa. Después se enviarían las propuestas validadas a `sdk/portable-dsp/examples/clap/host_test.cpp` para cotejar la salida estéreo. [Reproducción de la propuesta de automatización](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="vst3とclapで3択の提案を照合する"></a>
+## Verificar propuestas de tres opciones en VST3 y CLAP
+
+Desde develop ef478285, el módulo VST3 de tres opciones tiene un ID de clase propio. Los valores normalizados VST3 0, 0,5 y 1 y los enteros CLAP 0, 1 y 2 se asignan a los mismos ID de propuesta. En Windows se comprobaron silencio, ganancia unitaria y doble en VST3 mono y CLAP estéreo. Ambos SDK coincidieron en decisiones, restauración de audio y bytes con Undo y reproducción de ganancia doble en otra instancia. Pasaron las pruebas VST3 de booleanos, ganancia numérica y descubrimiento de Tools. El lanzamiento formal seguía en pausa. Después se verificarían la automatización por cuadro y los permisos explícitos a partir de `sdk/portable-dsp/examples/clap/host_test.cpp`. [Reproducción en ambos formatos](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="clapの3択をidで適用する"></a>
+## Aplicar una de tres opciones CLAP por ID
+
+Desde develop 1325873b, CLAP tiene un módulo de prueba separado de tres opciones con ID propio. El orden visible difiere del nativo y ambos SDK verificaron ID estables. En Windows, ganancia unitaria, doble y silencio produjeron el estéreo esperado. Undo restauró muestras y bytes de estado. Otra instancia reprodujo la ganancia doble guardada. Se rechazaron etiquetas visibles, números, ID desconocidos, permisos revocados y revisiones antiguas. Pasaron diez CTest de CLAP y los booleanos de CLAP y VST3. El lanzamiento formal seguía en pausa. Después se añadiría la prueba de tres opciones VST3 en `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp`. [Pasos de reproducción de opciones](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="vst3とclapで同じ真偽値の提案を照合する"></a>
+## Verificar la misma propuesta booleana en VST3 y CLAP
+
+Desde develop 4c40265f, el modo de prueba del interruptor VST3 tiene su propio ID de clase. En Windows, VST3 recibió la misma propuesta booleana que CLAP y rechazó tipos incorrectos, permisos revocados y revisiones antiguas. Cuatro muestras mono VST3 y cuatro por canal CLAP confirmaron silencio, restauración mediante Undo y silencio en instancias nuevas. Pasaron las pruebas de ganancia VST3 y detección de Tools. El lanzamiento formal seguía en pausa. Después se asignarían ID de opción a tres valores nativos desde `sdk/portable-dsp/examples/clap/gain_plugin.cpp`. [Reproducción en VST3 y CLAP](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+<a id="clapの真偽値で無音化undo再読込を照合する"></a>
+## Verificar silencio booleano, Undo y reapertura en CLAP
+
+Desde develop b627ebb0, el ejemplo CLAP de Portable DSP incluye un interruptor de prueba separado. Los valores 0 y 1 nativos se asignan a booleanos JSON y ambos SDK coinciden ante la misma propuesta. En Windows cuatro muestras por canal estéreo confirmaron silencio tras aprobar, restauración del audio y bytes de estado con Undo y silencio en una nueva instancia. Se rechazaron el 0 numérico, los permisos caducados y las revisiones antiguas. Pasaron nueve CTest de CLAP y las pruebas de edición numérica, almacenamiento y sincronización. El lanzamiento formal seguía en pausa. Después se añadiría en `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` un interruptor VST3 con ID aparte para comprobar la misma propuesta en ambos formatos reales. [Diagrama y reproducción del booleano](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+<a id="型付き提案を実プラグインのゲインに適用する"></a>
+## Aplicar propuestas tipadas a la ganancia de complementos reales
+
+Desde develop af304fe3, la comprobación del host Python se conecta a la ganancia VST3 y CLAP en Windows. Se rechazaron unidades incorrectas y permisos revocados, conservando el audio y los bytes de estado sin escritura nativa. Aplicar y deshacer tras aprobar dio 37,5%, 25% y 37,5% en ambos módulos. Pasaron reapertura OSTFP, contención SQLite y Project Sync de VST3. El lanzamiento formal seguía en pausa. Después se verificaría un booleano con valores nativos y audio a partir de `sdk/portable-dsp/examples/clap/gain_plugin.cpp` y `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp`. [Reproducción con complementos reales](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="型付きの編集提案を適用前に照合する"></a>
+## Comprobar propuestas tipadas antes de aplicarlas
+
+Desde develop bdec4d78, los ejemplos JavaScript y Python comprueban previamente las propuestas tipadas. Verifican ID, ambas revisiones, permisos actuales de lectura y escritura, valor anterior y tipo y rango del nuevo valor. Coincidieron en las decisiones de 20 casos y ambos pasaron las pruebas de edición numérica existentes. El alcance es la comprobación previa a aplicar. El lanzamiento formal seguía en pausa. Después se conectaría `examples/sdk/tools-editing/check_native_parameter.py` a la ganancia real para verificar que el rechazo conserva estado y audio. [Pasos para reproducir la validación](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="プラグインのパラメーターを共通の型で照会する"></a>
+## Consultar parámetros tipados de complementos en un catálogo común
+
+Desde develop 79f7abae, TypeScript y Python pueden leer catálogos de parámetros. Ambos SDK verificaron tipos numérico, booleano y de opción, rangos, unidades, valores actuales y permisos de lectura, escritura, automatización y modulación. Pasaron los 17 rechazos comunes. En Windows ambos SDK leyeron las ganancias VST3 y CLAP, aplicaron 25% desde 37,5% y deshicieron hasta 37,5%. Pasaron las pruebas existentes de guardado en conflicto y Project Sync de VST3. Quedaban sin verificar escrituras booleanas y de opción en módulos reales, automatización, modulación, AU, AAX y DAW independientes. El lanzamiento formal seguía en pausa. [Diagrama del catálogo](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+Después se partiría de `sdk/fixtures/tool-parameter-catalog.json` y `examples/sdk/tools-editing/plugin-parameter-host.mjs` para comprobar en el host el ID de destino, las revisiones, el permiso actual de escritura y el tipo de valor.
+
+<a id="プラグイン状態ビューをvst3の同期インターフェースで届ける"></a>
+## Entregar una vista de estado mediante la interfaz de sincronización VST3
+
+Desde develop 27360ade, dos instancias VST3 Tool reales en Windows reprodujeron por separado las vistas de ocho pasos registradas por JavaScript y Python. Se verificaron los bytes recuperados, el rechazo de respuestas con revisiones antiguas y avisos encolados antes de reducir el permiso, y la ausencia de lecturas adicionales con duplicados o conflictos de guardado. Pasaron las pruebas habituales de sincronización VST3. El uso en DAW independientes seguía sin verificarse. El lanzamiento formal seguía en pausa. [Reproducción en VST3](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
+
+Después se definiría un catálogo independiente del formato de host con tipos, rangos, unidades, conversiones y operaciones admitidas de los parámetros expuestos, y se verificaría en ambos SDK.
+
+<a id="別のtoolへ許可範囲内でプラグイン状態を同期する"></a>
+## Sincronizar estado con otro Tool dentro de sus permisos
+
+Desde develop b040f67f, la reproducción SQLite de ocho pasos con estado real se conectó a Project Sync en ambos SDK. El Tool con CLAP seleccionado conservó su selección y actualizó en segundo plano VST3 del 25% al 62,5% y el Undo. El otro Tool recibió solo VST3. Las notificaciones incluyen únicamente ID de suscripción y revisión. Se comprobaron la lectura de una suscripción antigua y la respuesta diferida al reducir el acceso al título, los avisos duplicados y guardados rechazados por conflicto. El alcance fue la referencia en el mismo proceso. El lanzamiento formal seguía en pausa. [Diagrama de sincronización](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
+
+Después se entregaría la vista a un Tool nativo con el transporte VST3 existente de Project Sync y se comprobaría que la vista revocada no reaparece.
+
+<a id="状態の保存とundoをsqliteで競合させる"></a>
+## Probar guardados de estado en conflicto y Undo con SQLite
+
+Desde develop 3f4972ba, la sustitución de estado usa guardado SQLite condicional. Puntos de control separados retienen el ZIP original y la identidad editada. Otro proceso consulta el recibo y ejecuta Undo. Con diario de reversión y WAL en Windows, el Undo de revisión 3 coincidió con el OSTFP original. Si un guardado CLAP de otro proceso llegaba primero, se rechazaba el guardado VST3 obsoleto sin emitir Undo para la edición no confirmada. También se rechazó Undo obsoleto tras la revisión 6. Los ZIP reabiertos coincidieron en ambos modos. Los módulos reales confirmaron 25% y 25% en revisión 3, y 62,5% y 25% en revisión 6. La integración en DAW independiente seguía sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de guardado y Undo](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
+
+Después se publicaría el estado confirmado en vistas autorizadas de Project Sync para verificar revisiones obsoletas y revocación de permisos.
+
+<a id="既存ostfpのvst3状態だけを差し替える"></a>
+## Reemplazar solo el estado VST3 de un OSTFP existente
+
+Desde develop 1f30a9b2, TypeScript y Python ofrecen una API para sustituir condicionalmente el estado nativo de OSTFP 2.0.0. En Windows los ZIP actualizados fueron idénticos. Las instancias nuevas recuperaron VST3 al 62,5% y CLAP al 25%. Core, el WAV no afectado y el estado CLAP se conservaron byte a byte. Se rechazaron identificadores ZIP antiguos y otros ID de complemento. Un estado idéntico devolvió el ZIP original y el cambio de longitud actualizó ambas declaraciones. El lanzamiento formal seguía en pausa. [Contrato de la API](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [Reproducción con módulos reales](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+Después se haría competir la sustitución con otras ediciones en un proyecto persistente y se cotejarían confirmación, Undo y reapertura.
+
+<a id="ostfpからプラグイン状態と音声を復元する"></a>
+## Restaurar estado y audio de complementos desde OSTFP
+
+Desde develop ed10fb12, los estados de VST3 y CLAP reales se guardan en el mismo OSTFP y cada dispositivo de Production los resuelve mediante el Manifest. JavaScript y Python coincidieron en ID, longitud y SHA-256. Las instancias nuevas devolvieron el 25% y coincidieron en audio y bytes recapturados. Se rechazaron vínculos intercambiados, faltantes y bytes alterados del ZIP antes de restaurar. Los esquemas 6.0 actuales no dieron errores en Manifest, Production ni Core. Pasaron las ocho pruebas Windows de host y validador CLAP. La restauración entre DAW independientes seguía sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de guardado y reapertura](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+Después se reemplazaría de forma condicional el estado de un dispositivo en un OSTFP existente para comprobar la conservación de otras ranuras y recursos.
+
+<a id="保存したプラグイン状態を新規インスタンスで復元する"></a>
+## Restaurar el estado guardado de un complemento en una instancia nueva
+
+Desde develop 348a4b47, el estado confirmado se guardó en archivos temporales separados por formato y se leyó en instancias nuevas VST3 y CLAP en Windows. Ambas restauraron el 25% y el audio esperado. El estado vuelto a capturar coincidió con el original. Se rechazaron los truncamientos, cabeceras alteradas, datos extra al final y el formato contrario, conservando valor, audio y estado restaurados. Pasaron el caso 25,5% solo VST3 y ocho pruebas CLAP existentes. El guardado OSTFP y el DAW independiente seguían sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de restauración de estado](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+Después se enlazaría el estado nativo a recursos pluginState del OSTFP y se restaurarían instancias nuevas con los bytes originales extraídos al reabrir.
+
+<a id="同じ操作でvst3とclapの音声を照合する"></a>
+## Comparar el audio de VST3 y CLAP con la misma operación
+
+Desde develop 996930ec, la ganancia CLAP de Portable DSP independiente se conecta al host de referencia común. En Windows, el ID 17 de VST3 y el ID 0 de CLAP se asignaron a Gain y dieron 37,5%, 25% y 37,5% con la misma solicitud y resultado. Un Undo obsoleto preservó un cambio separado al 50%. CLAP rechazó previamente el 25,5%, que no se puede releer exactamente en Float32. La primera compilación LLVM-MinGW no resolvió la biblioteca de ejecución. El enlace estático pasó ocho pruebas de host y validador CLAP, además de la comprobación de puente de ambos formatos. DAW independiente y estado en OSTFP seguían sin verificar. El lanzamiento formal seguía en pausa. [Pasos para reproducir la comparación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+Después se capturaría el estado nativo editado y se restaurarían valor y audio en otra instancia del mismo módulo.
+
+<a id="共通の編集要求とundoを実vst3に接続する"></a>
+## Conectar la solicitud de edición común y Undo a un VST3 real
+
+Desde develop 4e2c1aa2, el host Python validó solicitudes idénticas de ambos SDK y las aplicó a un VST3 abierto en Windows. Aplicar y deshacer devolvieron 35%, 25,5% y 35%, con cuatro muestras mono comprobadas por etapa. Se rechazaron permisos revocados y otra instancia. Tras un cambio externo al 50%, se rechazaron Undo obsoleto y escrituras con valor nativo antiguo, conservando el 50%. Quedaban guardado, reapertura, automatización y DAW independiente. El lanzamiento formal seguía en pausa. [Diagrama y pasos de reproducción](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
+
+Después se usaría la misma solicitud para la ganancia CLAP de Portable DSP independiente y se compararía la lectura de parámetros y audio con VST3.
+
+<a id="vst3の設定変更が音声に届くことを確認する"></a>
+## Verificar que los cambios de parámetro VST3 llegan al audio
+
+Desde develop 88eff80f, el efecto normal del módulo VST3 expone Gain. En Windows el valor del controlador por sí solo no alteró el procesamiento. Encolar el valor al inicio del bloque cambió cuatro muestras del 35% al 25,5% y de nuevo al 35%. El desplazamiento 1 se rechazó sin alterar salida ni valor del procesador. Pasaron el descubrimiento de Tools y las propuestas de velocidad. Quedaban la conexión con las propuestas de ambos SDK, el guardado y reapertura y un DAW independiente. El lanzamiento formal seguía en pausa. [Pasos de reproducción en Windows](../sdk/cpp/README.md#windows-native-module-smoke-test)
+
+Después se enviaría la solicitud común al host nativo para comprobar un cambio autorizado y Undo en la misma instancia.
+
+<a id="2つの参照ホストでプラグインの操作結果を照合する"></a>
+## Comparar resultados de operaciones de complementos en dos hosts de referencia
+
+Desde develop 62b298f5 se dispone de un host Python de referencia. JavaScript y Python reprodujeron los mismos 19 pasos y coincidieron en consultas, confirmaciones, rechazos, Undo y SHA-256 de las solicitudes. La mezcla confirmada fue del 25,5% y regresó al 35% con Undo. En Windows, JavaScript pasó 18 pruebas y Python pasó 12 existentes y la prueba común de 19 pasos. Las verificaciones usaron un backend simulado. El lanzamiento formal seguía en pausa. [Prueba común](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+Después se añadiría un parámetro público al módulo de prueba VST3 y se verificaría la operación del host en bloques de procesamiento reales.
+
+<a id="模擬プラグインの公開パラメーターを操作する"></a>
+## Editar un parámetro expuesto de un complemento simulado
+
+Desde develop 78a30599, el host de referencia Node.js usó una propuesta existente de OSTF Tools para cambiar la mezcla de reverberación del 35% al 25% y volver al 35% con Undo. Windows pasó tres pruebas de referencia y 14 de negociación y edición existentes. La conexión nativa, el guardado y la reapertura seguían sin verificar. El lanzamiento formal seguía en pausa. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+Después se conectaría la misma operación al host Python de referencia para cotejar solicitudes y resultados.

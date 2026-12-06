@@ -1,0 +1,532 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-019.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-019.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-019.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-019.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 1801–1900
+
+<a id="24ビットwavのdcオフセットを除去する"></a>
+## 去除 24 位 WAV 的直流偏移
+
+从 develop 275e9e49 开始。独立 WAV 工具对每个 PCM24 声道以分数保存均值并将其减去。Windows CLI 检查了正负中间值、两端削波、奇数字节的单声道、跨多个块的立体声、空输入和已有输出保护。对校正后均值为 0 的输入，MCP 的输出和实测值与 CLI 一致。下一步调查 WAVE_FORMAT_EXTENSIBLE PCM 输入，并定义可区分容器宽度和有效位数的读取条件。 正式发布仍暂缓。 [直流偏移校正](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+<a id="24ビットwavの極性を反転して飽和数を報告する"></a>
+## 反转 24 位 WAV 极性并报告饱和次数
+
+从 develop 3ccae5b1 开始。独立 WAV 工具可反转全部 PCM24 声道或一个所选声道的极性。Windows CLI 核对了负端点饱和及计数、未选声道的保留、多个处理块、无饱和时反转两次和空输入。MCP 仅反转右声道。转为单声道后，饱和处残留一个量化单位，普通采样则相互抵消。下一步验证 PCM24 去除直流偏移时的有理数均值、舍入及饱和。 正式发布仍暂缓。 [极性反转步骤](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+<a id="24ビットの左右を平均してモノラルにする"></a>
+## 对 24 位立体声的左右声道取平均以转为单声道
+
+从 develop 4ddbb716 开始。独立 WAV 工具转换为单声道时保留 PCM24 位深。Windows CLI 验证了左右抵消、正负中间值、满量程、空输入、处理块边界以及拒绝单声道输入。MCP 检查了 3 帧输出和实测峰值，现有测试通过。下一步是实现 PCM24 极性反转，验证单声道反转及负端点饱和。 正式发布仍暂缓。 [单声道转换步骤](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+<a id="24ビットwavの前後をトリムして元の位置を記録する"></a>
+## 裁剪 24 位 WAV 的首尾并记录源位置
+
+从 develop c161949a 开始。独立 WAV 工具可裁剪 PCM24 首尾，并返回源文件起点与总帧数。Windows CLI 核对了剔除恰好等于 ±1 阈值的帧、奇数长度单声道、立体声处理块边界、选区内部静音及静音或空输入。MCP 记录源起点为第 1 帧，并以原位深将结果交给后续淡变。下一步是将 PCM24 双声道平均为单声道，检查中间值舍入及声道抵消。 正式发布仍暂缓。 [裁剪步骤](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+<a id="24ビットwavにフェードをかける"></a>
+## 对 24 位 WAV 应用淡入淡出
+
+从 develop 8e012b8c 开始。独立 WAV 工具的线性淡入淡出保留 PCM24 位深。Windows CLI 验证了奇数长度单声道、空输入、无淡变时字节一致，以及 8,194 帧的立体声。立体声淡入与淡出均跨处理块，全部采样与独立计算一致。MCP 验证了实测峰值和输出架构，WAV 与 CLI 结果逐字节相同。下一步是裁剪 PCM24 首尾，确认后续淡变可以使用源文件中的原始位置。 正式发布仍暂缓。 [淡入淡出步骤](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+<a id="24ビットwavのピークを指定値にそろえる"></a>
+## 将 24 位 WAV 归一化至指定峰值
+
+从 develop de68e80f 开始。独立 WAV 工具可在保持 PCM24 位深的同时归一化至指定峰值。Windows CLI 测试覆盖正端上限、负端满量程、静音或空输入，以及峰值跨处理块的立体声。MCP 验证了实测峰值和削波计数，WAV 输出与 CLI 逐字节相同。下一步是将同一 PCM24 输出路径用于淡入淡出，并检查范围端点和块边界。 正式发布仍暂缓。 [归一化步骤](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+<a id="24ビットwavのゲインを調整する"></a>
+## 调整 24 位 WAV 的增益
+
+从 develop c207b509 开始。独立 WAV 工具可在保持 PCM24 位深的同时应用固定增益。Windows CLI 验证了单位增益的字节一致性、半倍增益时正负样本的舍入、两倍增益时 3 个样本削波、静音、最大 float32 增益和跨多个块的立体声。MCP 的结果及 WAV 字节与 CLI 一致。包括 PCM16 在内的现有测试通过。下一步是将 PCM24 目标峰值归一化接入同一增益处理。 正式发布仍暂缓。 [增益处理步骤](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+<a id="24ビットステレオwavを左右に分けて再結合する"></a>
+## 拆分并合并 24 位立体声 WAV
+
+从 develop 0eb0bac0 开始。独立 WAV 工具的声道选择和立体声合并支持 3 字节 PCM24。Windows CLI 的 4,103 帧和空输入，以及 MCP 的奇数长度 3 帧样例，拆分后再合并均与源 WAV 逐字节相同。CLI 检查了输出字节率上限和混用位深。CLI 和 MCP 的现有 PCM16 分析及处理回归测试通过。下一步验证保持 PCM24 宽度的增益处理中的舍入、饱和及结果报告。 正式发布仍暂缓。 [拆分和合并声道](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+<a id="24ビットwavをサンプル値を保って連結する"></a>
+## 保留采样值地拼接 24 位 WAV
+
+从 develop b8c58313 开始。独立 WAV 工具按播放顺序拼接格式相同的 PCM24 文件。Windows CLI 检查了奇数和偶数字节的单声道、跨多个块的立体声和空输入。从拼接文件提取的两段分别与两个输入逐字节相同。无论输入顺序如何，不同位深均在输出前被拒绝。MCP 的输出架构和字节已核对。下一步验证 PCM24 的声道拆分和合并。 正式发布仍暂缓。 [WAV 拼接步骤](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+<a id="24ビットwavの前後に無音を追加する"></a>
+## 在 24 位 WAV 两端添加静音
+
+从 develop ea1a79e0 开始。独立 WAV 工具可在 PCM24 音频前后添加指定时长的静音。Windows CLI 检查了奇数长度的单声道、跨多个块的立体声静音、空输入及添加 0 帧。重新提取原范围恢复了源 WAV。音频数据本身未超限、但 RIFF 计入填充后超限的请求也被拒绝。MCP 的静音输出和重新提取的字节符合预期，CLI 和 MCP 回归测试通过。下一步是拼接格式相同的 PCM24 文件，并将各段与源文件逐字节核对。 正式发布仍暂缓。 [添加静音步骤](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+<a id="24ビットwavを逆再生用に書き出す"></a>
+## 导出反向播放的 24 位 WAV
+
+从 develop e866b1d8 开始。独立 WAV 工具可以反转 PCM24 帧顺序。Windows CLI 的单声道 3 帧、立体声 8,201 帧和空输入结果与独立生成的 WAV 一致，两次反转恢复了原始字节。MCP 验证了 3 帧往返和输出架构。现有 CLI 和 MCP 测试通过。下一步是在 PCM24 前后添加静音，并在根据帧宽和 RIFF 大小上限计算时计入填充。 正式发布仍暂缓。 [反向导出步骤](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+<a id="24ビットwavの指定区間を切り出す"></a>
+## 提取 24 位 WAV 的指定范围
+
+从 develop 547da118 开始。独立 WAV 工具支持提取 3 字节 PCM24 范围。CLI、本地 JSON 和 MCP 保留采样值、位深、采样率与声道顺序。Windows CLI 测试涵盖奇数字节单声道、空范围、跨多个块的立体声、超范围请求及现有文件保护。MCP 输出符合架构并与 CLI 的 WAV 逐字节相同。现有 PCM16 测试通过。下一步采用相同输出头反转 PCM24 帧顺序，验证边界和填充。 正式发布仍暂缓。 [提取步骤](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+<a id="独立wavツールで24ビットpcmを解析する"></a>
+## 使用独立 WAV 工具分析 24 位 PCM
+
+从 develop 914d31db 开始。CLI、本地 JSON 和 MCP 可以分析单声道及立体声的 3 字节整数 PCM。峰值、RMS、直流偏移、峰值因数、立体声与 Mid/Side 测量均以 8,388,608 为满量程。Windows 验证覆盖奇数字节的单声道数据、跨 4,096 帧读取、左右声道相差一个量化单位、与 PCM16 比较直流偏移，以及拒绝 PCM24 输出操作。现有 PCM16 测试通过。下一步检查输出头和奇数字节填充，以便提取范围时保留 PCM24 字节。 正式发布仍暂缓。 [分析步骤](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+<a id="通知待ちでも適用済みの結果を再取得する"></a>
+## 通知待发送时重新获取已应用的结果
+
+从 develop 9fc65854 开始。Project Sync 更新通知待发送时，已获授权的客户端可获取同一请求的提交结果，响应带有 `sync: pending`。Windows VST3 和 CLAP 参考测试验证了不会重复写入、拒绝同 ID 的不同内容和旧连接的查询、推迟新编辑和撤销，以及通知恢复后的结果。OSTFP、SQLite 和 Project Sync 回归测试通过。下一步验证独立 WAV 分析中的 PCM24 读取与归一化。外部传输尚未验证。 正式发布仍暂缓。 [复现检查](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="プラグインの読み取り中に切断された操作を止める"></a>
+## 在读取插件期间客户端断开时停止操作
+
+从 develop 668784a3 开始。通用参考宿主读取插件状态后再次检查连接和权限。在 Windows VST3 和 CLAP 上复现了读取后立即断开的场景，目录访问、预览、提交、结果重取和撤销均被拒绝。核对了拒绝时的原生状态、项目修订和宿主撤销记录。现有 OSTFP、SQLite 和 Project Sync 测试通过。下一步检查通用操作入口如何区分待发送的同步通知与已应用的结果。独立 DAW 和远程连接尚未验证。 正式发布仍暂缓。 [复现检查](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="処理前後のクレストファクターを比較する"></a>
+## 比较处理前后的峰值因数
+
+从 develop df4faf1a 开始。可以比较相同范围和窗口的峰值因数。实际文件中，增益减半时比值保持，增益加倍使一个样本削波，比值从约 1.8974 降至 1.7888。任一侧为静音时差值为 null。CLI 与本地 JSON 结果一致，包括 MCP 架构验证在内的现有测试通过。下一步检查独立 WAV 读取器对 PCM24 的支持。 正式发布仍暂缓。 [比较步骤](../sdk/portable-dsp/README.md#compare-crest-factor-before-and-after-processing)
+
+<a id="独立portable-dspでwavのクレストファクターを測る"></a>
+## 使用独立 Portable DSP 测量 WAV 的峰值因数
+
+从 develop d921f7f7 开始。可以按选定范围和窗口获取 PCM16 WAV 各声道的峰值与 RMS 比值。五帧立体声样例左声道为 √5，右声道为 √(5/2)。验证了静音、空选区和较短的末尾窗口。CLI 与 MCP 的 JSON 一致，现有 CLI、本地 JSON 和 MCP 测试通过。下一步是比较处理前后相同窗口的比值。 正式发布仍暂缓。 [Portable DSP 分析指南](../sdk/portable-dsp/README.md#measure-per-channel-crest-factor)
+
+<a id="カタログ差分の読込失敗から再取得する"></a>
+## 在目录增量读取失败后重试
+
+从 develop 5088a122 开始。先读到实际 VST3 或 CLAP 设备的目录变更，随后另一设备读取失败。unavailable 不返回部分结果，重试时每项未获取的更新只返回一次。第二次读取期间更换订阅，无论读取成功与否均返回 closed。两种格式的 OSTFP、SQLite、撤销和 Project Sync 回归测试均通过。下一步是在独立 Portable DSP 中用峰值与 RMS 测量 WAV 的峰值因数。 正式发布仍暂缓。 [复现重试](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="閲覧権限のあるカタログだけ差分を取得する"></a>
+## 只获取有权读取的目录变更
+
+从 develop 918873a2 开始。参考宿主的订阅客户端可以查询目录增量。VST3 和 CLAP 的名称变更可在不推进 Project Sync 修订的情况下检测到。响应排除了无权限的条目。双向验证了重新获取、替换订阅、重新连接、移除可读目标及断开连接。两种格式的 OSTFP、SQLite 和 Project Sync 回归测试均通过。下一步验证增量查询期间的读取失败、订阅失效和重试。 正式发布仍暂缓。 [复现增量查询](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="1つのプロジェクトで各デバイスのカタログ改訂を独立に扱う"></a>
+## 在同一项目中独立维护各设备的目录修订
+
+从 develop ce5457ca 开始。同时打开专用的 VST3 和 CLAP 测试设备后，通知只更新发出通知的设备目录。宿主拒绝该设备的过期提案，可应用另一设备已预览的提案。应用编辑后，共享项目修订推进并拒绝旧提案。撤销恢复两个设备的状态字节并保留各自的目录修订。OSTFP、SQLite 和 Project Sync 回归测试通过。下一步是让客户端独立于项目修订检测权限范围内的目录变更。 正式发布仍暂缓。 [使用测试插件复现](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)
+
+<a id="vst3のパラメーター名変更を共通カタログへ反映する"></a>
+## 将 VST3 参数名变化反映到共用目录
+
+从 develop 2cf5de8e 起，专用 VST3 测试模块恢复状态时发出 kParamTitlesChanged。宿主重新读取 Recalled gain，将目录版本推进一次，值和项目版本不变。旧提案被拒绝，新编辑的 Undo 恢复状态字节。对应 CLAP 测试、常规 VST3 音频及两种格式的 OSTFP、SQLite、Project Sync 均通过。下一步核对同一项目中一个设备的通知不会推进另一个设备的目录版本。正式发布暂缓。 [VST3 复现步骤](../examples/sdk/tools-editing/README.md#vst3-metadata-rescan)
+
+<a id="clapのメタデータ通知でカタログ改訂を進める"></a>
+## 收到 CLAP 元数据通知时推进目录版本
+
+从 develop e37949f5 起，专用 CLAP 测试插件恢复状态时把显示名从 Gain 改为 Recalled gain，并同时发出元数据与数值通知。参考宿主将目录版本推进一次，两套 SDK 均核对了变化后的名称。增益与项目版本保持，旧提案被拒绝。再收到仅数值通知时目录版本不变；新编辑及 Undo 核对原始状态字节。11 项 CLAP 测试和 VST3、CLAP 保存及同步回归通过。下一步将 VST3 标题变化通知接入同一目录路径。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#clap-metadata-rescan)
+
+<a id="clapの状態復元で実機の値更新通知を受け取る"></a>
+## 恢复 CLAP 状态时接收原生数值刷新通知
+
+从 develop 560c7e79 起，CLAP 测试宿主向参考客户端返回原生数值刷新通知次数。每次有效恢复收到一次 CLAP_PARAM_RESCAN_VALUES；损坏的状态不触发通知或写入。恢复到 25% 时保留目录和项目版本，拒绝旧提案，再应用新提案到 50%。Undo 恢复 25% 的状态字节。十项 CLAP 测试以及 VST3、CLAP 保存、SQLite 与 Project Sync 通过。下一步沿同一路径验证元数据变化通知与目录版本。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#clap-value-rescan)
+
+<a id="ローカルharmonyワーカーへ固定拍子を渡す"></a>
+## 将固定拍号传给本地 Harmony 工作进程
+
+从 develop f933dbf3 起，两套 SDK 的本地工作进程示例可显式选择协议 2。独立工作进程区分同为 2880 tick 的 3/4 和 6/8 并按拍号选择进行。旧响应版本、拍号与小节长度不相符的响应均被拒绝。随附进程在新旧协议下的 6/8 Core 哈希一致。包括既有协议 1 在内的七项测试通过。下一步在参考宿主检查真实 CLAP 的目录更新通知。正式发布暂缓。 [本地工作进程示例](../../../MUSIC_GENERATION_ENGINE.zh.md#local-harmony-provider)
+
+<a id="harmony-providerへ固定拍子を渡す"></a>
+## 把固定拍号传给 Harmony Provider
+
+从 develop aec96133 起，两套 SDK 通过 HarmonyGenerationContext.meter 传递固定拍号，可区分等长的 3/4 和 6/8。省略拍号的旧候选与原乐谱复核后可应用，指定错误拍号的候选被拒绝。145 项 JavaScript、116 项 Python 与五项既有本地工作进程测试通过。重生成固定 6/8 四小节时，两套 SDK 的 Core 与此前 5622 字节完全相同。下一步增加向本地工作进程显式传递拍号的路径。正式发布暂缓。 [API 参考](../sdk/API_REFERENCE.md)
+
+<a id="固定68の4小節をコード生成から試聴までつなぐ"></a>
+## 连接固定 6/8 四小节的和弦生成与试听
+
+从 develop 4a5ecddc 起，两套 SDK 的既有作曲示例接入固定 6/8 模板。种子 4 的 C、Dm、F、C 每个和弦持续 1440 Source Tick。带八个主旋律音、八个贝斯音和 32 个鼓点的 5622 字节 Core 在两套 SDK 中一致，Validator 无诊断。独立 Portable DSP 将 96 个事件渲染为 48 kHz 的 288000 个立体声帧，两种 257 与 4096 帧分块的 WAV 完全一致。七项生成与作曲及六项试听测试通过。下一步传递拍号，让 Harmony Provider 区分等长的 3/4 与 6/8。正式发布暂缓。 [图解和试听步骤](../../../MUSIC_GENERATION_ENGINE.zh.md)
+
+<a id="固定68の2小節を独立portable-dspで試聴する"></a>
+## 用独立 Portable DSP 试听两个固定 6/8 小节
+
+从 develop e6b1798f 起，两套 SDK 的两小节生成示例和试听支持固定 6/8。包含四个主旋律音、四个贝斯音及 16 个鼓点的 3397 字节 Core 一致，两种 Validator 均无诊断。独立 C ABI 以 48 kHz 生成 144000 帧立体声 WAV，在 257 与 4096 帧分块下逐字节一致。六项生成及五项试听测试通过。下一步在四小节 compose-offline 中将和弦生成连到固定 6/8 试听。正式发布暂缓。 [生成与试听指南](../../../MUSIC_GENERATION_ENGINE.zh.md)
+
+<a id="カタログ更新後に旧undoの実機書き込みを止める"></a>
+## 目录更新后阻止旧 Undo 写入实际设备
+
+从 develop 9884d42e 起，Windows VST3、CLAP 提交 62.5% 增益后改动测试映射。旧 Undo 返回 catalog-changed，保留实际设备状态和项目版本。使用当前目录的 12.5% 编辑可执行，其 Undo 完整恢复 62.5% 时的状态字节。既有 OSTFP、SQLite、Project Sync 测试通过。下一步用两套 SDK 生成固定 6/8 两小节 Phrase，再用独立 Portable DSP 试听。正式发布暂缓。 [参考测试](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="カタログ更新後の古いゲイン編集案を止める"></a>
+## 目录更新后阻止过期的增益提案
+
+从 develop ec01949e 起，VST3、CLAP 测试适配器复现了预览后及宿主验证后的目录变化。旧版本返回 catalog-changed，授权目录中已消失的 ID 返回 denied。两种情况均保留实际设备状态、项目版本和 Undo。使用同一请求 ID 的新提案可执行并撤销。真实音频、OSTFP、SQLite 和八步 Project Sync 测试通过。下一步核对应用后目录变化时旧 Undo 与新编辑的行为。正式发布暂缓。 [参考测试](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="意味idが同じ複数デバイスから操作先を選ぶ"></a>
+## 从共享语义 ID 的多个设备中选择目标
+
+从 develop 670dafc6 起，VST3 与 CLAP 都找到相同语义 ID 的增益时，参考客户端会等到选定目标才创建编辑提案。保留两台设备的状态字节和项目版本 1。只读连接及无目标权限的连接也不创建提案。选定后的真实设备编辑、Undo 和既有 OSTFP、SQLite、Project Sync 测试通过。下一步验证目标选定后目录版本变化时重新查询和拒绝旧提案。正式发布暂缓。 [参考测试](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="vst3とclapのゲインを意味idで見つける"></a>
+## 按语义 ID 查找 VST3 和 CLAP 增益
+
+从 develop 9eb0cbe8 起，两种格式的参考宿主都连同说明、语义 ID 和来源公开用于测试的线性增益。客户端在授权目录中核对含义与单位，再以参数本身的 ID 提案。Windows 的 VST3 ID 17 和 CLAP ID 0 核对相同请求、25% 音频、读回和 Undo。既有 JavaScript、Python 目录验证、OSTFP 保存与恢复、SQLite 和 Project Sync 测试通过。共用词汇、外部连接、独立 DAW、AU、AAX 未验证。下一步验证多个候选的语义 ID 相同时，在选定目标前不写入。正式发布暂缓。 [参考测试](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="固定68のbassとphraseを生成する"></a>
+## 生成固定 6/8 的 Bass 和 Phrase
+
+从 develop 733912f9 起，Bass 分别为根音和五度生成一个附点四分音符。480 PPQ 示例的起点为 Source Tick 1440、2160，各持续 720 tick。核对自定义 Provider 收到的 6/8 拍信息、保留其他轨道，以及读回包含两个旋律音、两个贝斯音和八个鼓点的 Phrase。两套 SDK 的 Core 字节一致，Validator 均无诊断。通过 145 项 JavaScript 和 116 项 Python 测试。正式发布暂缓。下一步按多插件设计验证参考宿主的跨格式共用操作边界。 [生成指南](../../../MUSIC_GENERATION_ENGINE.zh.md) · [OSTF Tools 设计](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="固定68のメロディーを付点四分音符2つで生成する"></a>
+## 用两个附点四分音符生成固定 6/8 的旋律
+
+从 develop 6cb56992 起，固定 6/8 的空片段可将根音和五度各放一拍。960 PPQ 示例起于 Source Tick 2880、4320，各持续 1440 tick。两套 SDK 向自定义 Provider 提供 6/8 和两拍间隔，生成相同的 980 字节 Core。重开仅含乐谱的 OSTFP 得到同一 Core，两种 Validator 均无诊断。拒绝奇数 PPQ、保护范围、错误音数和错误拍间隔。下一步用同一时钟验证固定 6/8 Bass。正式发布暂缓。 [Melody API](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+<a id="clap音源で1ブロックに128件の音量変更を処理する"></a>
+## 在 CLAP 音源的一个块内处理 128 次音量变化
+
+从 develop 45804d58 起，把相同音量事件送入独立 DSP 和八声部 CLAP 音源，在 48 kHz、256 帧的连续 128 个块中输出一致。Windows 参考宿主测量三次，每次每条路径记录两万次回调。CLAP 中位数为 30.4–31.8 µs，P99 为 108.7–157.2 µs。超过 5.33 ms 的次数分别是 4、4、1。既有 Pitch Bend 测量和全部十项 CLAP 测试通过。下一步让离线 Melody Generator 支持固定 6/8。正式发布暂缓。 [测量条件和复现方法](../sdk/portable-dsp/README.md#measure-polyphonic-clap-note-volume)
+
+<a id="独立clap音源で発音中のノートの音量を変える"></a>
+## 在独立 CLAP 音源改变发声音符的音量
+
+从 develop ea4a1c59 起，单声部和八声部 CLAP 参考音源将指定 MIDI 声道和琴键的音量事件接到现有 `note_gain`。按顺序把力度得出的增益乘以 0.5、2、0.5，其他声道相同琴键维持原音量。128 帧一起处理和每块 64 帧的输出与独立 DSP 逐采样相同。含无效值的块保留输出及发声状态。Windows 十项 CLAP 测试通过。下一步测量大量音符音量事件的耗时与输出。正式发布暂缓。 [真实设备测试](../sdk/portable-dsp/README.md#clap-sine-note-volume)
+
+<a id="実機を元に戻せないときは旧セッションを終了する"></a>
+## 无法恢复实际设备时关闭旧会话
+
+从 develop e2985587 起，在 VST3 和 CLAP、以及两个相同 VST3 的配置中，复现第二个恢复失败且第一个也无法回滚。宿主不发同步通知，撤销旧订阅和本地查看、编辑及结果获取。保留版本 14 的 ZIP 并重开恢复两个状态。新会话保存版本 15 的编辑，再通过版本 16 的 Undo 恢复原 ZIP。下一步验证独立 Portable DSP CLAP 音源的单音符音量表达。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="再読込中に確定した新しい保存を保持する"></a>
+## 保留重读期间提交的新保存
+
+从 develop a32da9d8 起，真实设备恢复保存版本 10 期间，另一 Node 进程提交版本 11。VST3 与 CLAP、两个 VST3 两种配置都将实时状态回滚至恢复前，保留版本 11 ZIP 和之前的同步视图。重开的会话从版本 11 开始，经版本 12 编辑及版本 13 Undo，完整恢复获胜 ZIP。下一步验证当原生回滚本身失败时订阅和权限会失效。正式发布暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="別プロセスが保存したostfpを複数デバイスに反映する"></a>
+## 将另一进程保存的 OSTFP 应用到多个设备
+
+从 develop 2433eb44 起，多个设备可以重读另一 Node 进程保存的下一个 OSTFP。真实 VST3 和 CLAP、以及同产品两个 VST3 的配置下，让第二个恢复失败也会回滚第一个，保留已保存 ZIP 和同步版本。重试恢复两个设备后只发布一次版本。新编辑的 Undo 恢复另一进程的 ZIP。下一步验证恢复期间又提交更新保存的竞争。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
+
+<a id="同じvst3製品を2つ挿したときの状態を区別する"></a>
+## 区分同一 VST3 产品的两个实例状态
+
+从 develop d01ba45d 起，可按声道 ID 和设备 ID 指定保存目标。在同一 Production 声道打开同一产品的两个实例，用实际模块核对分别保存、对第二个执行 Undo、以及重开。两套 SDK 解析到相同的各自引用，Undo 保留首个已保存值并恢复第二次保存前的 ZIP。在恢复状态前拒绝两个实例分配同一目标。既有 VST3、CLAP 保存与自动化也通过。下一步将另一进程保存的共用检查点应用到所有已打开的原生实例。正式发布暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+<a id="vst3とclapを同じostfpに保存する"></a>
+## 将 VST3 与 CLAP 保存到同一个 OSTFP
+
+从 develop 203a1f10 起，真实 VST3 与 CLAP 共享 SQLite 中的同一 OSTFP 检查点。依次保存 VST3 50% 和 CLAP 37.5%，Undo CLAP 后完整恢复先前 VST3 仍为 50% 的 ZIP。保留乐谱、WAV 和另一设备状态，两套 SDK 解析到相同保存引用。另一设备有未保存值时暂停发布同步视图，同时保留已提交 ZIP 与未保存值。重开后也验证了编辑和 Undo。下一步在插入同一产品的多个实例时按保存目标的设备 ID 区分状态。正式发布暂缓。 [两个真实设备的验证步骤](../examples/sdk/tools-editing/README.md#save-both-devices-in-one-ostfp)
+
+<a id="複数デバイスの編集確定と同期ビュー発行をまとめる"></a>
+## 统一多设备编辑提交与同步视图发布
+
+从 develop 7a329955 起，真实 VST3、CLAP 参考宿主的 Apply、Undo 和同步视图发布走同一处理路径。预览、过期提案、断开后的操作及重试没有新版本。视图获取失败测试保留实际设备数值及最后已发布视图，只重试同步即可送达新版本。两种格式既有 OSTFP 测试各通过 17 个阶段。当前共用路径处理内存中的即时数值变化。下一步将两种格式绑定到一个 OSTFP 检查点，验证保存和 Undo 不影响另一个设备。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="複数デバイスの操作権限をproject-sync購読に結ぶ"></a>
+## 将多设备操作权限绑定到 Project Sync 订阅
+
+从 develop 393da969 起，VST3 与 CLAP 参考宿主把客户端操作权限绑定到订阅。VST3 订阅改为仅曲名后，旧连接的枚举、读取、编辑、结果恢复和 Undo 均失效。重连也不能取旧回执，仍连接的客户端可读取提交结果，并编辑及 Undo CLAP。既有 OSTFP 保存和 Undo 在两种格式中各核对 17 个阶段。本示例由宿主在提交后显式发布视图。下一步统一提交与视图发布，验证失败和重试不会额外发出版本。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="接続ごとにデバイスの表示と編集結果を制限する"></a>
+## 按连接限制设备可见范围和编辑结果
+
+从 develop b7e8ad77 起，两个编辑者与一个只读客户端连接同一 VST3、CLAP 项目。按客户端限制可见范围，对同一 VST3 以相同请求 ID 提交的两项结果可分开获取。拒绝他人的 Undo、旧版本和只读编辑，也拒绝来自已断开客户端的枚举、读取、重试和 Undo。剩余客户端可 Undo VST3 修改，并继续编辑 CLAP 和恢复原状态。既有单体、OSTFP、SQLite 和 Project Sync 测试通过。正式发布暂缓。下一步将多设备客户端绑定到 Project Sync 订阅，核对范围变化和失效。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="1つのプロジェクトからvst3とclapのゲインを操作する"></a>
+## 在同一项目控制 VST3 和 CLAP 增益
+
+从 develop 1974b343 起，一个参考宿主同时打开真实 VST3 和 CLAP，JavaScript 客户端用同一流程枚举、预览、提交、读取和 Undo。两种格式都验证 25% 的音频，Undo 恢复原状态字节。另一设备状态保持不变，拒绝隐藏目标、目标 ID 不符、旧版本以及撤销写权限后的 Undo。既有 OSTFP、SQLite 和 Project Sync 测试通过。公开 SDK API 和正式发布的处理沿用上一阶段。下一步在同一项目按用户隔离权限与结果。 [复现步骤](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)
+
+<a id="保存済みの点の削除とundoを別toolに同期する"></a>
+## 将已保存点的删除与 Undo 同步给另一 Tool
+
+从 develop 7ab2392a 起，Python、JavaScript 和两个真实 VST3 Tool 核对了同一点删除、Undo、竞争值更新及复核后删除的 12 个阶段。预览、撤权、竞争失败提案、过期值及删除最后一点的请求均未额外读取。保留 CLAP 选择，并验证 VST3 和 CLAP 音频以及既有插入、替换同步。独立 DAW、AU 和 AAX 未验证，正式发布暂缓。下一步研究 VST3、CLAP 参考宿主，使用统一入口枚举、查询、编辑及 Undo。 [同步复现步骤](../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
+
+<a id="実vst3-toolから保存済みの点を削除する"></a>
+## 从真实 VST3 Tool 删除已保存的点
+
+从 develop 71aead03 起，真实 VST3 提案以已确认值作为 `before`、以 `after: null` 表示删除，保存字节与两套 SDK 一致。另一连接先在该点保存 0.75 时拒绝过期删除；基于最新值的提案 Undo 完整恢复获胜 ZIP。也核对了撤权、删除最后一点、音频及既有插入和替换同步回归。正式发布暂缓。下一步验证其他 Tool 收到已提交删除、Undo 与竞争结果。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+
+<a id="保存済みオートメーションの点を削除する"></a>
+## 删除已保存的自动化点
+
+从 develop 3ad7636b 起，两套 SDK 均可删除数值型设备阶跃轨道的一个现有点。删除 Source Tick 1 生成相同 ZIP，真实 VST3 和 CLAP 在帧 1 与 2 保留前值。删除首点后，直到新首点前基准值未解析。拒绝删除最后仅存的一点。另一进程 Undo 恢复原 ZIP 和 VST3 音频，既有插入、替换与同步测试通过。下一步从 Tool 提议删除，核对已确认值和原 ZIP。正式发布暂缓。 [API 契约](../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+
+<a id="挿入undo競合で確定した点を別toolに同期する"></a>
+## 将插入、Undo 与竞争中获胜的点同步给另一 Tool
+
+从 develop f42987ac 起，Python、JavaScript 和两个真实 VST3 Tool 核对 13 个阶段，包括空闲位置、插入、Undo、另一轨道保存、以及同一位置的竞争。监视 VST3 的 Tool 读取 `null → 0.125 → null`，也取得先保存到该位置的 `0.375`。预览、拒绝和旧提案重试没有增加读取。既有替换与重新提案的同步通过。正式发布暂缓。下一步在两套 SDK 验证删除既有点后继承的值和 Undo。 [真实设备同步示例](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="実vst3-toolの挿入案で保存とundoを検証する"></a>
+## 验证真实 VST3 Tool 插入提案的保存与 Undo
+
+从 develop 02d50f5b 起，Windows 真实 VST3 Tool 声明空闲 Source Tick 插入能力，并经共用接口返回提案。返回字节与两套 SDK 一致，Tool 拒绝另一轨道和 `before` 为数值的请求。宿主核对回复，在 SQLite 保存，拒绝同一 Tick 的冲突，并通过 Undo 完整恢复原 ZIP。正式发布暂缓。下一步在另一 Tool 的 Project Sync 视图检查插入、先获胜的竞争保存及 Undo 的提交结果。 [真实 Tool 复现步骤](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="空き位置への挿入をtoolから提案する"></a>
+## 从 Tool 提议在空闲位置插入
+
+从 develop 423a5845 起，Tool 可通过 `insert-saved-device-automation-point` 和 `before: null` 提议在空闲位置新增点。两套 SDK 的提案字节一致，只有替换权限无法协商插入。既有 SQLite 参考宿主验证了预览、撤权、提交和 Undo。另一连接先保存同一个 Tick 时拒绝过期提案，重新指定最新 ZIP 也会为已占用位置返回 `occupied-point`。真实 VST3 和 CLAP 音频以及既有替换与同步测试通过。下一步接入会返回插入提案的真实 VST3 Tool。正式发布暂缓。 [提案复现步骤](../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="保存済みの空いているsource-tickに点を挿入する"></a>
+## 在已保存自动化的空置 Source Tick 插入一个点
+
+从 develop dd8bd82d 起，两套 SDK 可指定数值型设备阶跃轨道，在空闲位置插入一个点。在 Source Tick 2 插入得到相同 ZIP，Windows 的真实 VST3 输出只有采样帧 2 从 0.5 变为 0.125。CLAP 音频、已有点和其他成员保留，Undo 恢复原 ZIP 与音频。竞争保存后重新插入的 Undo 也保留预先保存的 CLAP 编辑。既有替换与同步、音乐生成的数组插入回归也通过。下一步接入检查空闲位置和原 ZIP 的 Tool 提案。正式发布暂缓。 [API](../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
+
+<a id="型付きパラメーター提案の検証を両sdkで公開する"></a>
+## 在两套 SDK 公开带类型的参数提案验证
+
+从 develop a9f9e054 起，原先位于参考示例中的带类型提案验证可直接在 TypeScript/JavaScript 和 Python 开发版 SDK 使用。23 项即时编辑、26 项自动化中，拒绝原因的顺序、值及单位、块和帧的上限判断一致。真实 VST3 布尔与自动化、真实 CLAP 选项、两种格式的保存、Undo、重开 17 阶段均通过。API 索引和四语文档已更新。正式发布暂缓。下一步在已保存自动化的空置 Source Tick 插入点，验证时序和 Undo。 [API 契约](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+<a id="保存履歴17段階を実vst3-toolで読み直す"></a>
+## 在真实 VST3 Tool 上重读 17 阶段保存历史
+
+从 develop 070ab42c 起，对于真实 VST3 与 CLAP 各自的保存历史，把 Python 与 JavaScript 生成的视图数据送给两个真实 VST3 Tool，逐字节核对 17 阶段。重开时替换两份订阅，并拒绝旧连接的通知及低于请求版本的响应。重复通知和被拒绝编辑均不引起额外读取。重建的探针通过既有参数同步与保存自动化回归。下一步将带类型提案验证做成两套 SDK 的公共 API。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集の保存と再オープンをjavascriptでも照合する"></a>
+## 在 JavaScript 中也核对带类型编辑的保存与重开
+
+从 develop fb73cc7c 起，JavaScript 也读取 Python 参考宿主使用真实 VST3、CLAP 分别记录的 17 阶段 OSTFP。编辑、Undo、保存竞争、重开后编辑的 ZIP 一致性、显示增益、同步版本及通知均匹配。旧实例快照被拒绝。既有八步真实 VST3 ABI 测试通过。下一步用真实 VST3 同步 ABI 重放新历史，核对重开时订阅替换。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="最新の保存から新しい実プラグインを開き直す"></a>
+## 用新的真实插件实例打开最新保存
+
+从 develop b48cfdd3 起，可把保存的 OSTFP 加载到新的声音处理实例，保留保存版本并启动另一个 Project Sync 会话。Windows 的新真实 VST3、CLAP 进程恢复 SQLite 版本 8，拒绝旧会话的提案。新编辑和 Undo 保存为 SQLite 版本 9、10，同步侧通知新实例的版本 2、3。Undo 原样恢复重开时的 ZIP 与实际插件状态。下一步在 JavaScript 侧也重放并核对这段保存和重开历史。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="応答の回収より後続の保存が先だった場合に最新のzipを保つ"></a>
+## 后续保存早于响应恢复时保留最新 ZIP
+
+从 develop 7ab4bc7a 起，真实 VST3、CLAP 的 Apply 保存版本 7，返回原响应之前另一 Node 进程保存了版本 8。仍可从 SQLite 核对版本 7 的记录，但不会发出过期通知，保留最新 ZIP 和此前音频。预览和应用要求重开，之前提交的结果仍可获取。下一步从最新保存打开新会话，拒绝旧请求并验证新编辑和 Undo。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="undoの保存応答が途切れたときに復元結果を回収する"></a>
+## Undo 保存响应中断时恢复撤销结果
+
+从 develop 2b928789 起，Undo 也核对同样的 SQLite 保存记录。真实 VST3 与 CLAP 验证，提交前中断时保留上次编辑与重试 Undo 的能力，提交后响应丢失时对恢复原 ZIP 的版本 3 只通知一次。另一进程也可取得同一 Undo 回执，首次应用的结果保留。下一步测试响应恢复前另一进程已作后续保存，确认要求重开而不公布旧状态。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集の保存応答が途切れたときに結果を回収する"></a>
+## 带类型编辑的保存响应中断时恢复结果
+
+从 develop 73f4c0bd 起，保存响应中断时按原版本、保存候选字节和操作 ID 核对 SQLite 记录。真实 VST3 与 CLAP 中，提交前中断会还原状态；另一提案提交后丢失响应时，返回已保存的版本 2 并且只通知一次。恢复提交结果及重试均不重写插件或 SQLite，Undo、竞争和重读测试也通过。下一步制造 Undo 提交后响应丢失，验证只通知一次恢复后的 ZIP 与版本。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="競合に勝った保存を再読込して編集を再開する"></a>
+## 重读获胜保存并继续编辑
+
+从 develop bef6c84b 起，竞争保存后参考宿主可重读下一已提交版本。真实 VST3 和 CLAP 中，目标 37.5%、另一设备 50% 的版本 4 只通知一次，旧的失败提案被拒绝。新提案以 62.5% 保存为版本 5；Undo 原样恢复获胜 ZIP 和原生状态，并通知版本 6。错过多个版本时要求重开，不更新显示或音频。下一步验证提交后响应丢失时从 SQLite 应用结果恰好反映一次版本。正式发布暂缓。 [重读步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付き編集が保存競合に負けたときの音声を復元する"></a>
+## 带类型编辑在保存竞争中失败时恢复音频
+
+从 develop a6584c7f 起，带类型编辑把真实插件改为 50% 后，在 OSTFP 保存前由另一个 Node 进程将另一设备保存到 SQLite。真实 VST3 和 CLAP 中，竞争失败的编辑均返回 `stale`，并恢复 25% 音频和原生状态字节。保留先提交的版本 4 ZIP，失败编辑没有通知或有效的 Undo。下一步在参考宿主重读获胜保存，拒绝旧提案，并验证可从新版本编辑。正式发布暂缓。 [保存竞争复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="型付きパラメーターの適用とundoを保存同期する"></a>
+## 保存并同步带类型的参数应用与 Undo
+
+从 develop c4b31e7b 起，参考路径先将实际插件已提交值保存为 OSTFP 设备状态，再通知 Project Sync。Windows VST3、CLAP 中将目标从 25% 改到 50% 后保存版本 2，另一客户端读回 50%。另一设备保持 25%，Undo 恢复原 ZIP 和 25% 并通知版本 3。预览、单位错误、旧请求及已提交重试均无新通知。下一步制造真实 SQLite 保存竞争，确认失败编辑恢复音频且不产生通知或 Undo。正式发布暂缓。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
+
+<a id="接続解除と同時にパラメーター操作の権限を閉じる"></a>
+## 客户端断开时撤销参数操作权限
+
+从 develop b36ded60 起，参考宿主的参数操作绑定 Project Sync 订阅。Windows 真实 VST3 和 CLAP 验证，断开一个客户端只会解除该客户端对目录、结果、编辑与同步订阅的访问。改为仅乐谱的订阅或关闭项目也会撤销旧操作路径。重连使用新范围。既有保存重开、SQLite 与真实 VST3 八步同步通过。正式发布暂缓。下一步将带类型的 Apply 和 Undo 接到已保存设备状态检查点，确认另一连接仅收到已提交值。 [参考宿主复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="クライアントごとに適用結果を分ける"></a>
+## 按客户端隔离应用结果
+
+从 develop e3d4b91a 起，参考宿主按客户端发放范围，仅接受宿主和客户端都允许的操作。Windows 真实 VST3 和 CLAP 上，两个客户端独立使用相同请求 ID，不能读取对方结果。验证只读、已撤销、重新发放的范围；Undo 恢复原状态字节。既有同时重试、保存、SQLite 和真实 VST3 同步也通过。正式发布暂缓。下一步在断开宿主时撤销该客户端查询参数与结果的权限。 [复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="適用中の同時再送を一つの変更にまとめる"></a>
+## 在应用期间将同时重试合并为一次变更
+
+从 develop 0c03ba9c 起，参考宿主串行处理查询、应用和 Undo。Windows 真实 VST3 与 CLAP 测试在首次写入后、记录应用结果前暂停，同步发送同 ID 重试与不同提案。两者等首个提交完成；同请求取得原结果，不同提案因冲突被拒绝。仅写入原生插件一次，一次 Undo 恢复音频和状态字节。SQLite 和真实 VST3 八步同步也通过。正式发布暂缓。下一步将请求 ID 绑定到宿主发出的调用方范围，核对其他客户端不能取得结果。 [复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="適用応答を失ったときに同じ結果を回収する"></a>
+## 应用响应丢失后取得同一结果
+
+从 develop b582505c 起，带类型即时编辑的参考宿主支持请求 ID。Windows 真实 VST3、CLAP 上重发同一 ID 和提案字节，即使 Undo 之后也只返回最初应用结果。更改提案会冲突，撤销权限则拒绝，插件写入次数不增加。保存、重开、SQLite 和真实 VST3 八步同步通过。当前参考实现覆盖顺序调用和会话内存保留。正式发布暂缓。下一步在 `plugin_parameter_host.py` 串行化并发调用，确认同时重试只应用一次。 [复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="ネイティブ値の精度エラーでも直前のundoを保つ"></a>
+## 原生数值精度出错后保留上一次 Undo
+
+从 develop dd1aea41 起，尝试在真实 CLAP 中通过带类型操作把 25% 改到 25.5%。数值在公开范围内，预览通过；但无法从 Float32 精确读回，因此提交返回 `invalid-value`。音频保持 25%，版本和状态字节保持上一次提交的值，既有 Undo 恢复至 37.5%。真实 VST3、CLAP 的保存、重开、SQLite 和 Project Sync 回归通过。正式发布暂缓。下一步在共用入口验证丢失响应时重发同一请求并保留 Undo。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="同じ型付き提案でvst3とclapのゲインを編集する"></a>
+## 使用同一带类型提案编辑 VST3 和 CLAP 增益
+
+从 develop 6e8e4000 起，Python 参考宿主直接接收带类型提案，核对两种格式共用的授权目录后提交与 Undo。Windows 核对两套 SDK 请求字节一致、实际插件音频按 37.5%→25%→37.5% 变化，并验证拒绝未公开 ID、单位不符、权限不符和过期提案。状态重开、SQLite 与真实 VST3 八步同步也通过。当前范围为即时数值修改。AU、AAX 和独立 DAW 尚未验证，正式发布暂缓。下一步在 `check_native_parameter.py` 从宿主入口重现 CLAP 表示精度导致的拒绝，并核对版本及既有 Undo。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="プラグイン形式を横断するostf-tools操作を設計する"></a>
+## 设计跨插件格式的 OSTF Tools 操作
+
+以 develop 18614e30 为基准，核查既有 Parameter Catalog、真实 VST3 和 CLAP 测试及供应方公开资料。提案从共用入口开始，由宿主管理公开参数查询、应用、原生读回和 Undo。真实 AU 核对及将 AAX 集成到独立宿主的条件尚未确认。本阶段更新资料。下一步用 `examples/sdk/tools-editing/typed_parameter_gate.py` 与实时参考示例验证即时数值写入的共用边界。 [调研与设计报告](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="保存競合と提案の再取得を実vst3-toolへ同期する"></a>
+## 将保存竞争和重新获取提案同步到真实 VST3 Tool
+
+从 develop 3221eae9 起，竞争保存、重新取提案和 Undo 的七步从两套 SDK 历史记录送到 Windows 的两个真实 VST3 Tool。视图字节与读取次数一致，已提交版本 2–5 会重新读取，竞争失败和 Undo 后的旧重试均读取零次。既有收窄访问权限的七步以及参数状态八步真实同步均通过。正式发布暂缓。下一步在空闲 Source Tick 插入数值阶跃点，核对时序与 Undo 恢复原 ZIP。 [真实 Tool 同步步骤](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="競合保存とundoの後に実vst3-toolから提案を取得し直す"></a>
+## 竞争保存和 Undo 后重新向真实 VST3 Tool 获取提案
+
+从 develop 93d69869 起，CLAP 保存先提交为版本 2 时，过期 VST3 提案被拒绝。向真实 Tool 重新取得提案并保存为版本 3。Undo 的版本 4 与版本 2 的 ZIP 相同，保留先提交的 CLAP 轨道和 12.5% 输出。即使哈希一致，版本 2 的旧提案也被拒绝；重新取得的提案可以保存至版本 5。核对了两套 SDK 的七步竞争及刷新同步、原生状态素材一致，以及既有真实 VST3 ABI 同步。正式发布暂缓。下一步在 `sdk/cpp/tests/tools_project_sync_vst3.cpp` 将七步交给真实 Tool。 [按版本对比](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+<a id="実vst3-toolから保存ポイントの編集提案を受け取る"></a>
+## 从真实 VST3 Tool 接收保存点编辑提案
+
+从 develop 5afc7680 起，Windows 真实 VST3 测试模块声明支持保存点编辑，经共用提案 ABI 接收六项选择信息并返回拟议值。返回字节与两套 SDK 提案相同。Tool 拒绝其他 CLAP 轨道，宿主拒绝版本被替换的响应。真实 Tool 提案通过权限、竞争、保存、音频、Undo 与 Project Sync 检查。既有双宿主对照的 30 组、60 个结果也通过。正式发布暂缓。下一步在外部保存或 Undo 后拒绝过期提案，只保存以当前版本取得的提案。 [真实 Tool 提案复现步骤](../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+<a id="保存済みポイントの同期を実vst3-toolに届ける"></a>
+## 将保存点同步送达真实 VST3 Tool
+
+从 develop 39fd196f 起，Windows VST3 Project Sync ABI 重放两套 SDK 的七步保存点历史。每段历史用两个真实 Tool 实例核对保存与 Undo 的视图字节、拒绝旧响应和已解除订阅，以及重新读取的次数。既有八步原生同步及 SQLite、真实音频回归通过。竞争测试在 SDK 参考宿主内验证。正式发布暂缓。下一步从 `sdk/cpp/tests/tools_vst3_profile_fixture.hpp` 把编辑提案本身接入 VST3 Tool 请求 ABI。 [真实 Tool 复现步骤](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="保存とundoを購読中のtoolへ同期する"></a>
+## 将保存与 Undo 同步给订阅中的 Tool
+
+从 develop c33613a3 起，已保存自动化点的提交检查点传给两套 SDK 的 Project Sync。七个重放步骤和三个竞争步骤的可见内容与通知一致。保存版本 2 时 VST3 为 0.125，Undo 版本 3 后回到 0.25。将权限收窄为曲名时拒绝先前订阅的响应和通知。预览、被拒、过期以及竞争失败的提案没有额外通知；仅已赢得竞争的 CLAP 提交发出通知。既有八步 VST3 ABI 同步测试也通过。保存点同步在 SDK 参考宿主内验证。正式发布暂缓。下一步在 `sdk/cpp/tests/tools_project_sync_vst3.cpp` 将七步测试交给真实 VST3 Tool。 [通知与视图范围复现](../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+<a id="toolの保存編集提案を権限改訂保存競合で照合する"></a>
+## 核对 Tool 保存提案的权限、版本及保存竞争
+
+从 develop 86e35638 起，Tool 提案可编辑已保存自动化点。TypeScript 和 Python 生成相同的提案字节，仅有播放权限时不达成编辑协商。Python 参考宿主核对目标、范围、版本、ZIP 哈希和当前值，并在提交前重查权限。SQLite 竞争方先保存时，不覆盖目标 ZIP，也不给被拒提案记录 Undo。仅获批编辑使真实音频变为 12.5%，另一进程 Undo 恢复原 ZIP 和 25% 输出。正式发布暂缓。下一步用 `examples/sdk/tools-editing/native_parameter_sync.py` 将保存和 Undo 传达给已授权 Tool，并验证拒绝时不发布更新。 [提案契约及复现步骤](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="保存済みのデバイスオートメーションを編集してundoする"></a>
+## 编辑已保存的设备自动化并撤销
+
+从 develop df07b393 起，TypeScript 与 Python 提供按 Source Tick 更新一个已有数值阶跃点的保存候选 API。两套 SDK 的候选 ZIP 一致，仅修改目标 Production 值及 Manifest 哈希，Score、WAV、原生状态保留原字节。VST3 从 25% 到 12.5%，CLAP 保持 25%。重读 SQLite 版本 2 后，另一进程的 Undo 在版本 3 恢复原 ZIP 与 25% 输出。过期 ZIP、不存在的点、无效值及线性轨道均被拒绝。正式发布暂缓。下一步用 `examples/sdk/tools-editing/typed_parameter_gate.py` 连接保存示例，按当前权限和版本核对 Tool 的编辑提案。 [API 与复现步骤](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+
+<a id="シーク先の保持ゲインを復元してから再生する"></a>
+## 恢复跳转位置的增益后再播放
+
+从 develop 3f4d14d4 起，VST3 与 CLAP 测试模块验证跳转到采样 2。把保存轨道的 50% 准备为专用原生状态并在播放前恢复后，单声道或左声道输出 0.5、0.25、0、0。未准备的实例、原有 100% 状态和其他格式的状态均不会开始渲染。连续块复验和十项 CLAP CTest 通过。需要音频历史的处理留待后续。正式发布暂缓。下一步经既有保存与 Undo 路径按 Source Tick 编辑一条阶跃轨道，保留原始 Score 和原生状态字节。 [跳转复现步骤](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="同じ実プラグインで隣接ブロックの値を引き継ぐ"></a>
+## 在同一真实插件中跨相邻块继承数值
+
+从 develop cf97c90a 起，同一个 VST3、CLAP 实例连续播放绝对采样 0、4、8 开始的块。首块输出为 1、0.5、0.5、0.25，第二块继承 25% 后在偏移 0 静音。无事件的第三块维持静音。首块结束后，两种格式都拒绝错误的 100% 第二块起始值。两套 SDK 的六份计划、既有 VST3 增益与 Tool 发现及十项 CLAP CTest 通过。正式发布暂缓。下一步对比跳转时显式恢复继承值和拒绝未经准备的播放两条路径。 [相邻块音频表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="保存レーンを途中から始まるブロックに割り当てる"></a>
+## 将已保存轨道映射到从中途开始的块
+
+从 develop f3db23d1 起，两套 SDK 核对从采样 0、1、2、4、5 开始的四帧计划。继承开始之前的数值，左边界的变化以偏移 0 保留。右边界的变化交给下一块，没有变化的区间只保留起始值。舍入冲突拒绝和首块实测音频也重新验证。中途的块验证到计划级。正式发布暂缓。下一步用现有 CLAP 和 VST3 探针，在同一真实实例连续播放从采样 0 和 4 开始的相邻块。 [五个块的对照表](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="保存したデバイスレーンを実プラグインで再生する"></a>
+## 在真实插件上播放已保存的设备轨道
+
+从 develop 643dedb8 起，将 VST3 和 CLAP 设备轨道保存到 OSTFP，并用两套 SDK 重读。48 kHz 时跨越速度变化的 Source Tick 0、1、4、6 精确对应采样 0、1、3、4。两个适配器将归一化值转换为共用增益，输出相同。第 4 帧留到下一块，因舍入落到同一帧的冲突在应用前被拒绝。核对原始原生状态字节，共用提案回归也通过。正式发布暂缓。下一步在 `examples/sdk/tools-editing/check_saved_automation.py` 和 `read-saved-automation.mjs` 加入轨道中段的块起始值与边界验证。 [保存轨道复现步骤](../examples/sdk/tools-editing/README.md#render-a-saved-device-automation-lane)
+
+<a id="vst3とclapのオートメーション出力を照合する"></a>
+## 对比 VST3 和 CLAP 自动化输出
+
+从 develop 692890e8 起，VST3 增加多点验证模式。Windows 将同一提案交给 VST3 参数队列和 CLAP 事件列表，核对单声道与左声道的四个采样（1、0.5、0.5、0.25），并确认下一块继承 25%。VST3 在应用前拒绝后段有无效偏移的队列，保留输出和增益。既有 VST3 即时增益、选项式、Tool 发现与十项 CLAP CTest 也通过。正式发布暂缓。下一步用 Production 设备自动化求值与 `readCoreSourceFramePositions` 把已保存的 Source Tick 轨道转换为块提案。 [两种格式的复现步骤](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="clapで指定フレームにオートメーションを適用する"></a>
+## 在指定帧应用 CLAP 自动化
+
+从 develop 81aa6b63 起，获批提案交给真实 CLAP Gain 模块。Windows 四帧左右增益均为 100%、50%、50%、25%，最终读回 25%。两套 SDK 判断一致。预览、撤权和重发同一块 ID 均未额外渲染，原生当前值与提案期望不符也被拒绝。十项 CLAP CTest 通过。正式发布暂缓。下一步在 `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` 添加多点验证模式，核对同一提案的单声道输出。 [音频采样与复现步骤](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="オートメーション提案をブロック単位で検証する"></a>
+## 按块验证自动化提案
+
+从 develop 3a250357 起，自动化提案包括宿主签发的块 ID 和采样帧位置。两套 SDK 对 24 项判断一致，既有 20 项即时编辑也通过。核对读取和自动化权限，拒绝只有常规写权限的操作、过期块和重复、越界或逆序帧位置。本次验证覆盖应用前的判断。正式发布暂缓。下一步将已验证的提案送到 `sdk/portable-dsp/examples/clap/host_test.cpp` 核对立体声输出。 [自动化提案复现](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
+<a id="vst3とclapで3択の提案を照合する"></a>
+## 在 VST3 和 CLAP 核对三选一提案
+
+从 develop ef478285 起，VST3 三选一模块使用独立类 ID。VST3 归一化数值 0、0.5、1 和 CLAP 整数 0、1、2 映射到相同提案 ID。Windows 验证 VST3 单声道和 CLAP 立体声的静音、等倍与两倍。两套 SDK 的判断、Undo 恢复原采样和状态字节、另一实例重现两倍均一致。既有 VST3 布尔、数值增益和 Tool 检测通过。正式发布暂缓。下一步从 `sdk/portable-dsp/examples/clap/host_test.cpp` 着手验证采样帧级自动化提案和显式权限。 [两种格式的复现](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="clapの3択をidで適用する"></a>
+## 按 ID 应用 CLAP 三选一
+
+从 develop 1325873b 起，CLAP 增加独立 ID 的三选一验证模块。显示顺序和原生数值顺序不同，两套 SDK 核对稳定的选项 ID。Windows 验证等倍、两倍和静音的立体声输出，Undo 恢复采样和状态字节，新实例重现保存的两倍增益。拒绝显示标签、数值、未知 ID、失效权限及旧版本。十项 CLAP CTest 与 CLAP、VST3 布尔复验通过。正式发布暂缓。下一步在 `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` 加入三选一验证模式。 [选项复现步骤](../examples/sdk/tools-editing/README.md#apply-and-undo-a-clap-choice)
+
+<a id="vst3とclapで同じ真偽値の提案を照合する"></a>
+## 在 VST3 和 CLAP 核对同一布尔提案
+
+从 develop 4c40265f 起，VST3 开关测试模式有独立类 ID。Windows 将与 CLAP 相同的布尔提案发送到 VST3，拒绝类型错误、权限失效和旧版本。VST3 四个单声道采样和 CLAP 每声道四个采样均验证静音、Undo 恢复状态与输出、另一实例重现静音。既有 VST3 增益和 Tool 检测也通过。正式发布暂缓。下一步从 `sdk/portable-dsp/examples/clap/gain_plugin.cpp` 开始，将选项 ID 映射到三个原生值。 [VST3 和 CLAP 复现](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+<a id="clapの真偽値で無音化undo再読込を照合する"></a>
+## 核对 CLAP 布尔静音、Undo 与重开
+
+从 develop b627ebb0 起，Portable DSP CLAP 示例新增独立验证开关。原生 0/1 映射为 JSON 布尔值，两套 SDK 对同一提案判断一致。Windows 核对立体声每声道四个采样，确认获批后静音、Undo 恢复原采样和状态字节、另一实例重现静音。拒绝数值 0、失效权限和旧版本。九项 CLAP CTest 以及既有数值编辑、保存与同步测试通过。正式发布暂缓。下一步在 `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` 增加独立 ID 的 VST3 验证开关，用两个真实格式核对同一提案。 [布尔值图解与复现](../examples/sdk/tools-editing/README.md#apply-and-undo-a-boolean-clap-switch)
+
+<a id="型付き提案を実プラグインのゲインに適用する"></a>
+## 将带类型的提案应用于真实插件增益
+
+从 develop af304fe3 起，Python 参考宿主的类型检查接入 Windows VST3 与 CLAP 增益。单位不符与权限撤销都被拒绝，不进行原生写入并保留原状态字节和音频。两个模块获批后应用及 Undo 均为 37.5%→25%→37.5%。OSTFP 重开、SQLite 冲突和 VST3 Project Sync 测试通过。正式发布暂缓。下一步从 `sdk/portable-dsp/examples/clap/gain_plugin.cpp` 和 `sdk/cpp/tests/tools_vst3_parameter_fixture.hpp` 着手，通过原生值与音频验证布尔值。 [真实插件复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="型付きの編集提案を適用前に照合する"></a>
+## 在应用前核对带类型的编辑提案
+
+从 develop bdec4d78 起，JavaScript 和 Python 示例预先检查带类型的提案。检查目标 ID、两处版本、当前读写权限、原值及新值的类型和范围。共用 20 个案例判断一致，两套实现的既有数值编辑测试均通过。本示例的验证范围为应用前检查。正式发布暂缓。下一步将 `examples/sdk/tools-editing/check_native_parameter.py` 的真实增益路径接入该检查，核对拒绝时状态和音频不变。 [验证复现步骤](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+
+<a id="プラグインのパラメーターを共通の型で照会する"></a>
+## 通过共用类型目录查询插件参数
+
+从 develop 79f7abae 起，TypeScript 和 Python 可读取参数目录。两套 SDK 验证了数值、布尔和选项类型、范围、单位、当前值及读写、自动化、调制权限。共用 17 项拒绝测试通过。Windows 用两个 SDK 读取 VST3 与 CLAP 增益，核对从 37.5% 提交到 25%，再 Undo 至 37.5%。既有保存冲突与 VST3 Project Sync 测试通过。真实插件中的布尔及选项写入、自动化、调制、AU、AAX 和独立 DAW 未验证。正式发布暂缓。 [目录图解](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+下一步以 `sdk/fixtures/tool-parameter-catalog.json` 及 `examples/sdk/tools-editing/plugin-parameter-host.mjs` 为起点，在宿主核对提案的目标 ID、版本、当前写权限和数值类型。
+
+<a id="プラグイン状態ビューをvst3の同期インターフェースで届ける"></a>
+## 通过 VST3 同步接口传送插件状态视图
+
+从 develop 27360ade 起，Windows 的两个真实 VST3 Tool 实例分别重放 JavaScript 和 Python 各自记录的八步视图。核对了取得的字节、拒绝旧版本响应与权限收窄前入队的通知，以及重复或保存冲突时不额外读取。常规 VST3 同步测试也通过。独立 DAW 尚未验证。正式发布暂缓。 [VST3 复现步骤](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
+
+下一步把插件公开参数的类型、范围、单位、转换和可执行操作定义为不依赖宿主格式的目录，并在两套 SDK 中验证。
+
+<a id="別のtoolへ許可範囲内でプラグイン状態を同期する"></a>
+## 在权限范围内将插件状态同步到另一个 Tool
+
+从 develop b040f67f 起，保存真实插件状态的 SQLite 八步测试已接入两套 SDK 的 Project Sync。选中 CLAP 的 Tool 保留选择，在后台重新读取 VST3 从 25% 到 62.5% 的变化与 Undo；另一个 Tool 只获得 VST3。通知只传订阅 ID 和版本。测试涵盖权限收窄为曲名后读取旧订阅及延迟响应、重复通知、竞争导致的保存拒绝。验证范围是进程内参考实现。正式发布暂缓。 [同步图示](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)
+
+下一步通过既有 VST3 Project Sync 传送将视图送到原生 Tool 实例，确认收窄权限后旧视图不会恢复。
+
+<a id="状態の保存とundoをsqliteで競合させる"></a>
+## 用 SQLite 验证状态保存与 Undo 的并发冲突
+
+从 develop 3f4972ba 起，原生状态替换接入 SQLite 条件保存。单独检查点保留原 ZIP 与编辑后标识，另一进程查询提交回执后执行 Undo。Windows 的回滚日志和 WAL 模式中，版本 3 的 Undo 与原 OSTFP 完全一致。另一进程的 CLAP 保存先完成时，拒绝旧 VST3 保存且不为未提交编辑发出 Undo。保存推进至版本 6 后的过期 Undo 也被拒绝。两模式重读 ZIP 一致，实际模块核对版本 3 为 25% 和 25%，版本 6 为 62.5% 和 25%。独立 DAW 集成未验证。正式发布暂缓。 [保存与 Undo 图示](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)
+
+下一步将已提交插件状态反映到 Project Sync 授权视图，并检查过期版本和权限失效。
+
+<a id="既存ostfpのvst3状態だけを差し替える"></a>
+## 仅替换现有 OSTFP 的 VST3 状态
+
+从 develop 1f30a9b2 起，TypeScript 和 Python 提供有条件替换 OSTFP 2.0.0 原生状态的 API。Windows 上两套 SDK 的更新 ZIP 完全一致，新实例恢复到 VST3 62.5%、CLAP 25%。Core、无关 WAV 与 CLAP 状态逐字节保留。过期 ZIP 标识及不同插件 ID 被拒绝。状态相同时返回原 ZIP，长度变化更新到两处声明。正式发布暂缓。 [API 契约](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [真实模块复现步骤](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+
+下一步在已持久化项目中让状态替换与其他编辑竞争，核对提交、Undo 和重开结果。
+
+<a id="ostfpからプラグイン状態と音声を復元する"></a>
+## 从 OSTFP 恢复插件状态与音频
+
+从 develop ed10fb12 起，真实 VST3 和 CLAP 状态可存于同一 OSTFP，并由各 Production 设备经 Manifest 解析。JavaScript 与 Python 读取的插件 ID、字节数、SHA-256 一致。新实例均恢复到 25%，音频与再取得的字节也一致。绑定交换、缺失及 ZIP 内字节篡改在恢复之前被拒绝。按现行 6.0 模式检查 Manifest、Production、Core 无错误，八项 Windows CLAP 宿主及验证器检查通过。独立 DAW 间恢复未验证。正式发布暂缓。 [保存与重开图示](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+下一步在现有 OSTFP 中有条件替换一个设备的原生状态，并核对其他槽位及素材保持不变。
+
+<a id="保存したプラグイン状態を新規インスタンスで復元する"></a>
+## 在新实例中恢复保存的插件状态
+
+从 develop 348a4b47 起，将提交后的原生状态按格式分别保存到临时文件，再读入 Windows 的新 VST3 和 CLAP 实例。两者恢复到 25% 及预期音频，重新取得的状态与原件相同。截断、头部篡改、尾部多余数据和另一格式均被拒绝，保留已恢复的数值、音频与状态。VST3 独有的 25.5% 案例和八项既有 CLAP 测试也通过。OSTFP 保存和独立 DAW 行为未验证。正式发布暂缓。 [状态恢复图示](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)
+
+下一步将原生状态绑定到 OSTFP 的 pluginState 素材，并从重新读取所得原始字节恢复新实例。
+
+<a id="同じ操作でvst3とclapの音声を照合する"></a>
+## 用同一操作比较 VST3 与 CLAP 音频
+
+从 develop 996930ec 起，独立 Portable DSP 的 CLAP 增益接入共用参考宿主。Windows 将 VST3 ID 17 和 CLAP ID 0 映射到共用 Gain，使用同一请求和结果核对了 37.5%、25%、37.5%。过期 Undo 不改另一操作写入的 50%。CLAP 的 Float32 无法准确读回 25.5%，因此提前拒绝。首次 LLVM-MinGW 构建找不到运行库；改为静态链接后通过八项 CLAP 宿主及验证器测试，以及两种格式的桥接测试。独立 DAW 和 OSTFP 状态保存未验证。正式发布暂缓。 [对比复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+下一步取得已编辑的原生状态，在同一模块的新实例中恢复数值和音频。
+
+<a id="共通の編集要求とundoを実vst3に接続する"></a>
+## 将共用编辑请求与 Undo 接入真实 VST3
+
+从 develop 4e2c1aa2 起，Python 参考宿主验证两套 SDK 字节一致的请求并应用到持续运行的 Windows VST3。应用和 Undo 依次读回 35%、25.5%、35%，并核对各阶段四个单声道采样。撤权和另一实例的请求被拒绝。经另一途径改到 50% 后，过期 Undo 与基于陈旧原生值的写入被拒绝，保持 50%。保存重开、时间线自动化和独立 DAW 验证尚待完成。正式发布暂缓。 [图示与复现步骤](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)
+
+下一步将同一请求用于独立 Portable DSP 的 CLAP 增益，并与 VST3 比较参数和音频读回。
+
+<a id="vst3の設定変更が音声に届くことを確認する"></a>
+## 确认 VST3 参数变化传到音频
+
+从 develop 88eff80f 起，VST3 测试模块的常规效果器公开 Gain。Windows 验证只改控制器值时处理不变，在块开头排入值后，四个采样按 35%→25.5%→35% 变化。偏移 1 被拒绝，保留输出和处理值。既有 Tool 发现和力度提案也通过。两套 SDK 的提案接入、保存重开和独立 DAW 验证尚待完成。正式发布暂缓。 [Windows 复现步骤](../sdk/cpp/README.md#windows-native-module-smoke-test)
+
+下一步向原生宿主发送共用参数请求，并在同一实例核对已授权变更和 Undo。
+
+<a id="2つの参照ホストでプラグインの操作結果を照合する"></a>
+## 在两个参考宿主比较插件操作结果
+
+从 develop 62b298f5 起，新增 Python 参考宿主。JavaScript 和 Python 重放同样的 19 个步骤，查询、提交、拒绝、Undo 的结果及请求字节的 SHA-256 一致。提交后的混合量为 25.5%，Undo 后为 35%。Windows 上 JavaScript 通过 18 项，Python 通过既有 12 项及共用的 19 步测试。验证使用模拟后端。正式发布暂缓。 [共用测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+下一步给 VST3 测试模块增加公开参数，并以实际处理块核对宿主操作。
+
+<a id="模擬プラグインの公開パラメーターを操作する"></a>
+## 操作模拟插件公开的参数
+
+从 develop 78a30599 起，Node.js 参考宿主使用既有 OSTF Tools 提案，将混响混合量从 35% 改为 25%，再用 Undo 恢复 35%。Windows 通过三项参考测试及 14 项既有协商和编辑测试。原生接入、保存和重开尚未验证。正式发布暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+下一步将相同操作接入 Python 参考宿主，核对同一请求和结果。

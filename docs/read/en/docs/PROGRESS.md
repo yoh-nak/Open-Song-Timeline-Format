@@ -9,6 +9,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 |---|---|---|
 | [2001–2024](PROGRESS-021.md) | — | Restore navigation to development entries 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Replay published native Tools checkpoint evidence on Linux |
+| [1801–1900](PROGRESS-019.md) | — | Remove DC offset from a 24-bit WAV |
 | [1701–1800](PROGRESS-018.md) | — | Place kick and snare on eighth-note positions in 6/8 |
 | [1601–1700](PROGRESS-017.md) | — | Use a monophonic sine voice in a standalone C++ application |
 | [1501–1600](PROGRESS-016.md) | — | Compare gain clipping counts with WAV endpoint counts |
