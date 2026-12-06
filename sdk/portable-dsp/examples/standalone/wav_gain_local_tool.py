@@ -261,7 +261,8 @@ def describe_polarity(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_invert_polarity",
-        f"Invert all channels or one stereo channel of a {widths} WAV and count saturated samples.",
+        f"Invert all channels or one stereo channel of a {widths} WAV and count saturated samples."
+        + pcm24_import_description(descriptor["audio"]),
         {"sourceChannel": descriptor["parameters"]["sourceChannel"]},
     )
 

@@ -2362,7 +2362,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 <a id="invert-the-polarity-of-a-wav"></a>
 ### 反转 WAV 的极性
 
-反转所选声道中 PCM16 或三字节 PCM24 采样值的符号。输出保留原位深，PCM24 结果包含 `sampleBits: 24`。使用 `all` 处理单声道或立体声的所有声道，或用 `left` 或 `right` 处理立体声的单个声道。新的 WAV 保留采样率、帧数和声道顺序。
+反转所选声道中 PCM16 或 PCM24 样本的符号。`all` 处理所有声道，`left` 或 `right` 处理立体声的一个声道。输出保留采样率、帧数和声道顺序。PCM24 可采用紧凑格式，也可使用每个样本低字节为零的 32 位容器。输出为紧凑 PCM24，结果包含 `sampleBits: 24`，32 位容器输入还包含 `sourceContainerBits: 32`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right

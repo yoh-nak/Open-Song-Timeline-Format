@@ -290,7 +290,7 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
                   "concatenate", "downmix", "selectChannel", "joinStereo", "invertPolarity", "removeDcOffset") and pcm24:
         audio_result["properties"]["sampleBits"] = {"const": 24}
     if method in ("render", "normalize", "extract", "fade", "trim", "downmix", "selectChannel", "padSilence",
-                  "reverse") and padded_pcm24:
+                  "reverse", "invertPolarity") and padded_pcm24:
         audio_result["properties"]["sourceContainerBits"] = {"const": 32}
     if method == "joinStereo" and padded_pcm24:
         for name in ("leftSourceContainerBits", "rightSourceContainerBits"):

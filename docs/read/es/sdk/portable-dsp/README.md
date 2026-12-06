@@ -2362,7 +2362,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 <a id="invert-the-polarity-of-a-wav"></a>
 ### Invertir la polaridad de un WAV
 
-Invierte el signo de las muestras PCM16 o PCM24 empaquetadas en los canales elegidos. Conserva la profundidad original e incluye `sampleBits: 24` en el resultado PCM24. Usa `all` para mono o estéreo, o `left` o `right` para un solo canal estéreo. El WAV nuevo conserva la frecuencia de muestreo, el número de fotogramas y el orden de los canales.
+Invierte el signo de las muestras PCM16 o PCM24 en los canales seleccionados. Usa `all` para todos los canales, o `left` y `right` para un canal estéreo. Conserva la frecuencia de muestreo, el número de tramas y el orden de canales. PCM24 puede llegar empaquetado o en un contenedor de 32 bits con el byte bajo de cada muestra en cero. La salida PCM24 empaquetada devuelve `sampleBits: 24` y, para la entrada de 32 bits, `sourceContainerBits: 32`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right

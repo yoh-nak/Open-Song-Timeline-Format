@@ -251,6 +251,7 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_pad_silence"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_reverse"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_invert_polarity"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
@@ -1318,13 +1319,15 @@ async def check_pcm24_channels(process, tools, directory):
     padded_mixed = directory / "24bit-in32-mid.wav"
     equal = directory / "24bit-equal-sides.wav"
     inverted = directory / "24bit-inverted.wav"
+    padded_equal = directory / "24bit-equal-in32.wav"
+    padded_inverted = directory / "24bit-inverted-from-in32.wav"
     cancelled = directory / "24bit-cancelled.wav"
     left, right = [-8388608, 1, -2], [8388607, -3, 4]
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
     padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(left, right) for sample in pair),
                                      valid_bits=24))
     originals = [stereo, padded, reversed_wave, reversed_expected, restored, joined, joined_padded, padded_left,
-                 mixed, padded_mixed, equal, inverted, cancelled]
+                 mixed, padded_mixed, equal, inverted, padded_equal, padded_inverted, cancelled]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1415,7 +1418,8 @@ async def check_pcm24_channels(process, tools, directory):
         Draft202012Validator(downmix["outputSchema"]).validate(padded_payload)
         assert padded_payload["audioResult"] == payload["audioResult"] | {"sourceContainerBits": 32}
         assert padded_mixed.read_bytes() == mixed.read_bytes()
-        write_pcm24(equal, 2, (-8388608, -8388608, 835, 835, -125, -125))
+        equal_samples = (-8388608, -8388608, 835, 835, -125, -125)
+        write_pcm24(equal, 2, equal_samples)
         invert = tools["portable_dsp_wav_invert_polarity"]
         inverted_reply = await exchange(process, "tools/call", {
             "name": invert["name"], "arguments": {
@@ -1429,9 +1433,20 @@ async def check_pcm24_channels(process, tools, directory):
             "operation": "invertPolarity", "resultVersion": 1, "sampleRateHz": 48000,
             "channels": 2, "frames": 3, "sourceChannel": "right", "saturatedSamples": 1, "sampleBits": 24,
         }
+        padded_equal.write_bytes(extensible_wav(2, 4, (sample * 256 for sample in equal_samples), valid_bits=24))
+        reply = await exchange(process, "tools/call", {
+            "name": invert["name"], "arguments": {
+                "source": padded_equal.name, "destination": padded_inverted.name, "sourceChannel": "right",
+            },
+        }, 544)
+        assert "32-bit container" in invert["description"] and not reply.get("isError"), reply
+        from_padded = reply["structuredContent"]
+        Draft202012Validator(invert["outputSchema"]).validate(from_padded)
+        assert from_padded["audioResult"] == inverted_output["audioResult"] | {"sourceContainerBits": 32}
+        assert padded_inverted.read_bytes() == inverted.read_bytes()
         combined = await exchange(process, "tools/call", {
             "name": downmix["name"], "arguments": {
-                "source": inverted_output["artifact"]["name"], "destination": cancelled.name,
+                "source": from_padded["artifact"]["name"], "destination": cancelled.name,
             },
         }, 520)
         assert not combined.get("isError") and combined["structuredContent"]["audioResult"]["sampleBits"] == 24

@@ -2263,7 +2263,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 
 ### Invert the polarity of a WAV
 
-Flip the sign of PCM16 or packed PCM24 samples in the selected channels. The output keeps the source sample width, and the PCM24 result includes `sampleBits: 24`. Use `all` for mono or stereo, or `left` or `right` for one stereo channel. The new WAV keeps the sample rate, frame count and channel order.
+Flip the sign of PCM16 or PCM24 samples in the selected channels. Use `all` for mono or stereo, or `left` or `right` for one stereo channel. The output keeps the sample rate, frame count and channel order. PCM24 input may be packed or use a 32-bit container with a zero low byte in every sample. The result is packed PCM24 with `sampleBits: 24`, plus `sourceContainerBits: 32` for the 32-bit container input.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right

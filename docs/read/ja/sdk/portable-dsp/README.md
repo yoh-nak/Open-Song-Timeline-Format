@@ -2362,7 +2362,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("restored.wav"
 <a id="invert-the-polarity-of-a-wav"></a>
 ### WAVの極性を反転する
 
-選択したチャンネルのPCM16または1サンプル3バイトのPCM24の符号を反転します。出力のビット深度を維持し、PCM24の結果には `sampleBits: 24` が入ります。 `all` でモノラルまたはステレオの全チャンネルを選択できます。 `left` あるいは `right` を指定するとステレオの片側を反転します。新しいWAVは元のサンプルレート、フレーム数、チャンネル順を保ちます。
+選択したチャンネルのPCM16・PCM24の符号を反転します。`all` は全チャンネル、`left` と `right` はステレオの片側を指定します。出力はサンプルレート、フレーム数、チャンネル順を保ちます。PCM24は3バイト格納、または各サンプルの下位1バイトがゼロの32ビットコンテナで入力できます。PCM24は3バイト格納で書き出し、結果に `sampleBits: 24` と、該当する場合は `sourceContainerBits: 32` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --invert-polarity input.wav inverted.wav right
