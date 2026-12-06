@@ -2144,6 +2144,8 @@ El primer y el último fotograma del fragmento quedan en silencio. Ambos canales
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### Convertir un WAV estéreo a mono
 
+El comando y MCP aceptan también WAV estéreo WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits si el byte bajo de cada muestra es cero. Promedian las muestras de 24 bits y escriben PCM24 mono empaquetado. El resultado incluye `sampleBits: 24` y `sourceContainerBits: 32`.
+
 La mezcla a mono admite WAV estéreo PCM16 o PCM24 empaquetado. La salida conserva la profundidad de bits, la frecuencia de muestreo y el número de tramas. El resultado PCM24 incluye `sampleBits: 24`.
 
 ```sh
@@ -2174,6 +2176,8 @@ El servidor MCP local ofrece `portable_dsp_wav_downmix` si el ejecutable lo admi
 
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### Exportar un canal de un WAV estéreo
+
+La selección de canal también acepta 24 bits válidos en un contenedor de 32 bits si el byte bajo de cada muestra es cero en ambos canales. Copia el canal seleccionado a PCM24 empaquetado y devuelve `sourceContainerBits: 32`.
 
 Selecciona el canal izquierdo o derecho de un WAV estéreo PCM16 o PCM24 empaquetado. La salida mono conserva las muestras elegidas, su profundidad de bits, la frecuencia de muestreo y el número de tramas. El resultado PCM24 incluye `sampleBits: 24`.
 

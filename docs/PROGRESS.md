@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナの24有効ビットWAVからモノラルを作る
+
+`e855b4b9` のトリムはWindows・macOS・UbuntuのCIを通過した。ダウンミックスと片チャンネル抽出は、32ビットコンテナの24有効ビットを直接読み、モノラルの3バイト格納PCM24を書き出す。WindowsのCLIとMCPでパック形式の入力と同じ出力を確認した。CLIでは左右を平均したときの正負の端数、4,096フレームをまたぐ抽出、未選択チャンネルの不正パディングによる出力中止を照合した。4言語ガイドを更新した。次は3 OSのCIを確認し、互換性のあるモノラル2本をステレオへ結合する入力対応を進める。正式リリースは保留。 [ダウンミックス](read/ja/sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [トリムのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645878129)
+
 ## 32ビットコンテナの24有効ビットWAVの前後をトリムする
 
 `4ac3544b` のノーマライズはWindows・macOS・UbuntuのCIを通過した。単体のWAVトリムも32ビットコンテナの24有効ビットを直接読み、残した範囲を3バイト格納のPCM24として書き出す。WindowsのCLIでは、しきい値と同じ振幅の端を除き、内部の無音と元の開始位置を保つことを確認した。ステレオで4,096フレームをまたぐ例、空データ、切り捨てる領域の不正なパディングも照合した。MCPでは元の5フレームから開始位置1の3フレームを出力し、後続フェードのサンプル値まで確認した。4言語ガイドを更新した。次はトリムのCIと、ステレオからモノへのダウンミックスの入力対応を進める。正式リリースは保留。 [WAVトリム](read/ja/sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav) · [ノーマライズのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645532673)

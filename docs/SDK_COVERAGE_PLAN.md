@@ -22,7 +22,7 @@ Standalone fades accept packed PCM24 and 24 valid bits in a 32-bit container. Bo
 
 Standalone edge trimming accepts packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 and report the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range, while MCP verifies the resulting packed output in a trim-to-fade chain. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
-Standalone downmix writes packed PCM24 mono for packed PCM24 stereo input. Windows CLI checks cancellation, ties rounded away from zero, both endpoints, block boundaries and empty audio. MCP validates the resulting mono samples and peak. [WAV downmix](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+Standalone downmix and channel selection read packed PCM24 stereo or 24 valid bits in a 32-bit container and write packed PCM24 mono. Windows CLI checks signed ties in the downmix, exact selected samples, endpoints, block boundaries and empty audio. MCP checks mono samples, peak and the source container width. [WAV downmix](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono) · [Channel selection](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
 
 Standalone polarity inversion supports packed PCM24 across all or one stereo channel. Windows CLI checks minimum-value saturation and reversible unsaturated samples. MCP verifies a right-channel inversion followed by downmix, including the one-step residual from the negative endpoint. [WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
 

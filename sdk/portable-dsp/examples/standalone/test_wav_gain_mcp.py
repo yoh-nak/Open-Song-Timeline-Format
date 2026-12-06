@@ -248,6 +248,10 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_trim"]["_meta"][key] == {"input": extended, "output": packed}
+        for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
+            assert tools[name]["_meta"][key] == {
+                "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
+            }
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -1243,14 +1247,18 @@ async def check_pcm24_in_32(process, tools, directory):
 
 async def check_pcm24_channels(process, tools, directory):
     stereo = directory / "24bit-stereo.wav"
+    padded = directory / "24bit-stereo-in32.wav"
     joined = directory / "24bit-rejoined.wav"
     mixed = directory / "24bit-mid.wav"
+    padded_mixed = directory / "24bit-in32-mid.wav"
     equal = directory / "24bit-equal-sides.wav"
     inverted = directory / "24bit-inverted.wav"
     cancelled = directory / "24bit-cancelled.wav"
     left, right = [-8388608, 1, -2], [8388607, -3, 4]
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
-    originals = [stereo, joined, mixed, equal, inverted, cancelled]
+    padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(left, right) for sample in pair),
+                                     valid_bits=24))
+    originals = [stereo, padded, joined, mixed, padded_mixed, equal, inverted, cancelled]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1271,6 +1279,18 @@ async def check_pcm24_channels(process, tools, directory):
             with wave.open(str(output), "rb") as audio:
                 assert audio.getparams()[:4] == (1, 3, 48000, 3)
                 assert audio.readframes(3) == b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
+            padded_out = directory / f"24bit-in32-{side}.wav"
+            originals.append(padded_out)
+            reply = await exchange(process, "tools/call", {
+                "name": selector["name"], "arguments": {
+                    "source": padded.name, "destination": padded_out.name, "sourceChannel": side,
+                },
+            }, request_id + 24)
+            assert "32-bit container" in selector["description"] and not reply.get("isError"), reply
+            selected = reply["structuredContent"]
+            Draft202012Validator(selector["outputSchema"]).validate(selected)
+            assert selected["audioResult"] == data["audioResult"] | {"sourceContainerBits": 32}
+            assert padded_out.read_bytes() == output.read_bytes()
             channels[side] = output.name
         reply = await exchange(process, "tools/call", {
             "name": join["name"], "arguments": channels | {"destination": joined.name},
@@ -1293,6 +1313,14 @@ async def check_pcm24_channels(process, tools, directory):
         with wave.open(str(mixed), "rb") as audio:
             assert audio.getparams()[:4] == (1, 3, 48000, 3)
             assert audio.readframes(3) == bytes.fromhex("ffffff ffffff 010000")
+        result = await exchange(process, "tools/call", {
+            "name": downmix["name"], "arguments": {"source": padded.name, "destination": padded_mixed.name},
+        }, 536)
+        assert "32-bit container" in downmix["description"] and not result.get("isError"), result
+        padded_payload = result["structuredContent"]
+        Draft202012Validator(downmix["outputSchema"]).validate(padded_payload)
+        assert padded_payload["audioResult"] == payload["audioResult"] | {"sourceContainerBits": 32}
+        assert padded_mixed.read_bytes() == mixed.read_bytes()
         write_pcm24(equal, 2, (-8388608, -8388608, 835, 835, -125, -125))
         invert = tools["portable_dsp_wav_invert_polarity"]
         inverted_reply = await exchange(process, "tools/call", {

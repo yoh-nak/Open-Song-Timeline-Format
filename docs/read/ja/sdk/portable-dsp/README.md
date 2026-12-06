@@ -2144,6 +2144,8 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### ステレオWAVをモノラルに変換する
 
+CLIとMCPは、有効24ビットを32ビットコンテナに格納し、各サンプルの下位1バイトがゼロのステレオWAVも読み込めます。左右の24ビットのサンプル値を平均し、モノラルの3バイト格納PCM24を書き出します。結果には `sampleBits: 24` と `sourceContainerBits: 32` が入ります。
+
 ステレオのPCM16または1サンプル3バイトのPCM24をモノラルに変換します。ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。
 
 ```sh
@@ -2174,6 +2176,8 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### ステレオWAVの片側を取り出す
+
+片チャンネルの抽出でも、両チャンネルの各サンプルの下位1バイトがゼロであれば、32ビットコンテナに格納された24有効ビットを読み込めます。選んだチャンネルのサンプル値はそのまま3バイト格納PCM24に書き出し、結果に `sourceContainerBits: 32` を記録します。
 
 ステレオのPCM16または1サンプル3バイトのPCM24から、左か右を指定してモノラルWAVを書き出します。選んだチャンネルのサンプル値、ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。
 

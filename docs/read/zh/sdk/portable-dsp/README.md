@@ -2144,6 +2144,8 @@ with wave.open("excerpt-source.wav", "wb") as output:
 <a id="convert-a-stereo-wav-to-mono"></a>
 ### 将立体声 WAV 转换为单声道
 
+CLI 和 MCP 也可读取 32 位容器中有 24 个有效位的立体声 WAVE_FORMAT_EXTENSIBLE，前提是每个样本的低字节为零。它们对左右 24 位样本求平均，生成紧凑单声道 PCM24。结果包含 `sampleBits: 24` 和 `sourceContainerBits: 32`。
+
 将立体声 PCM16 或三字节 PCM24 WAV 混合为单声道。输出保留位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
 
 ```sh
@@ -2174,6 +2176,8 @@ with wave.open("excerpt-source.wav", "wb") as output:
 
 <a id="export-one-channel-of-a-stereo-wav"></a>
 ### 导出立体声 WAV 的单个声道
+
+如果两个声道的样本低字节都为零，声道选择也可读取 32 位容器中的 24 个有效位。选中的声道按原样本值写为紧凑 PCM24，结果包含 `sourceContainerBits: 32`。
 
 从立体声 PCM16 或三字节 PCM24 WAV 中选取左声道或右声道。单声道输出保留选中的样本值、位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
 

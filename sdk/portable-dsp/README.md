@@ -2053,6 +2053,8 @@ The first and last excerpt frames become silent. Each channel follows the same 0
 
 ### Convert a stereo WAV to mono
 
+The CLI and MCP also accept stereo WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and a zero low byte for each sample. They average the 24-bit sample values and write packed PCM24 mono. The result includes `sampleBits: 24` and `sourceContainerBits: 32`.
+
 Use downmix to make a mono WAV from stereo PCM16 or packed PCM24. It preserves the sample width, sample rate and frame count. PCM24 results include `sampleBits: 24`.
 
 ```sh
@@ -2082,6 +2084,8 @@ For the local JSON adapter, send `describe_downmix` to read the input schema or 
 The local MCP server offers `portable_dsp_wav_downmix` when the executable supports it. The result reports two source channels and one output channel, along with the generated file name and the measured output peak.
 
 ### Export one channel of a stereo WAV
+
+Channel selection also reads stereo WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and a zero low byte on both channels. The selected channel is copied sample for sample to packed PCM24, and the receipt reports `sourceContainerBits: 32`.
 
 Select the left or right channel of a stereo PCM16 or packed PCM24 WAV. The mono output keeps the selected samples, sample width, sample rate and frame count. A PCM24 result includes `sampleBits: 24`.
 

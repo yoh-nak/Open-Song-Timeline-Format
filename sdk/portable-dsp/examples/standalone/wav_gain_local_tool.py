@@ -157,6 +157,12 @@ def describe_extraction(descriptor):
     }
 
 
+def pcm24_import_description(audio):
+    if "pcm-s24-in-s32le" in audio.get("inputOnlyEncodings", ()):
+        return " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
+    return ""
+
+
 def describe_tool(descriptor, *, normalize=False):
     name = "targetPeakLinear" if normalize else "linearGain"
     description = ("Target peak across all channels in linear amplitude."
@@ -171,10 +177,7 @@ def describe_tool(descriptor, *, normalize=False):
     except (KeyError, TypeError, ValueError) as error:
         raise ToolError("incompatible_descriptor") from error
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in audio.get("encodings", ()) else "PCM16"
-    packed_import = (
-        " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
-        if "pcm-s24-in-s32le" in audio.get("inputOnlyEncodings", ()) else ""
-    )
+    packed_import = pcm24_import_description(audio)
     return {
         "toolVersion": 1,
         "name": "portable_dsp_wav_normalize" if normalize else "portable_dsp_wav_gain",
@@ -219,10 +222,7 @@ def describe_wav_writer(descriptor, name, description, parameters, *, sources=No
 
 def describe_fade(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
-    packed_import = (
-        " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
-        if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()) else ""
-    )
+    packed_import = pcm24_import_description(descriptor["audio"])
     parameters = {}
     for name in ("fadeInFrames", "fadeOutFrames"):
         field = descriptor["parameters"][name]
@@ -240,7 +240,8 @@ def describe_downmix(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_downmix",
-        f"Average the left and right channels of a stereo {widths} WAV into a new mono WAV in the audio directory.",
+        f"Average the left and right channels of a stereo {widths} WAV into a new mono WAV in the audio directory."
+        + pcm24_import_description(descriptor["audio"]),
         {},
     ) | {"outputAudio": descriptor["outputAudio"]}
 
@@ -250,7 +251,8 @@ def describe_channel_selection(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_select_channel",
-        f"Copy one channel of a stereo {widths} WAV into a new mono WAV in the audio directory.",
+        f"Copy one channel of a stereo {widths} WAV into a new mono WAV in the audio directory."
+        + pcm24_import_description(descriptor["audio"]),
         {"sourceChannel": {"type": "string", "enum": channel["enum"]}},
     ) | {"outputAudio": descriptor["outputAudio"]}
 
@@ -325,10 +327,7 @@ def describe_dc_removal(descriptor):
 def describe_trim(descriptor):
     threshold = descriptor["parameters"]["thresholdLinear"]
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
-    packed_import = (
-        " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
-        if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()) else ""
-    )
+    packed_import = pcm24_import_description(descriptor["audio"])
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_trim",
         f"Trim quiet {widths} WAV edges and write the retained frame range to a new WAV in the audio directory."
