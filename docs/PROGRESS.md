@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPの保存と再起動を実ファイルの証跡で照合する
+
+developの `28134af2` から、厳密な保存試験でファイルの識別情報を確認し、直接保存したOSTFPの場合は報告された最終アーカイブと照合するようにした。Windowsで実VST3・CLAPのSQLite保存から再起動・Undoまでの7段階、証跡の再検証、JavaScriptの既定試験を実行した。直接保存は検証用に組み立てた記録で確認した。保存ファイルなし、空ファイル、メモリのみの報告、失敗時の残留ファイル、直接保存のハッシュ不一致を含む5件を拒否した。4言語の手順を更新した。次はmacOSのAUv3証跡を確認し、直接保存を行う外部ホストで照合する。独立DAWでの再現は未確認。正式リリースは保留。 [照合手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## マルチプラグイン操作の現状と共通ホスト契約を整理する
 
 developの `8506af22` を基準に、VST3・CLAP・AUv3の参照実装、ローカルJSONパイプとMCPの対応、AAXの公開条件を調査した。共通契約、ホスト、形式アダプター、クライアント接続の責務と、AIの編集提案・承認・復旧を設計資料に追記した。SDKと規格本文の変更を伴わない調査。独立DAWの実測とAAXの独立ホスト条件は未確認。次の実装工程では `check_parameter_checkpoint.py --host-adapter` を使う独立ホストから、保存・再起動・Undoの証跡を照合する。正式リリースは保留。 [調査・設計資料](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

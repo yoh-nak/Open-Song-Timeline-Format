@@ -128,7 +128,7 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 同じ保存済みOSTFPを途中で保存せず2回開きます。1回目にプレビューした提案は、保存内容が同じで実行時の改訂も1から始まる2回目のプロセスで `wrong-target` になります。revision 4では両方の起動を記録し、拒否された適用、操作結果の不在、PCM、利用可能なOSTFPの識別情報を、最後に確定した保存版とオフラインで照合します。
 
-OSTFPへの保存を確認する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。各段階に保存済みアーカイブの観測が必要になり、最初の適用でアーカイブが変化して保存改訂が1つ進むことを確認します。既定モードでは、OSTFPの識別情報を含まない音声と通信の記録も検証できます。
+OSTFPへの保存を確認する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。各段階でアーカイブの観測が必要です。実ファイルに保存する段階では、SQLiteに格納する場合は `medium: "sqlite"`、OSTFPを直接保存する場合は `medium: "file"` と報告します。チェッカーはプロセス終了後、指定先にある空でない保存ファイルの識別情報を記録します。直接保存の場合は最後に報告されたOSTFPと照合します。保存失敗時は指定先にファイルが残らないこと、最初の適用でアーカイブが変わり保存改訂が1つ進むことも確認します。既定モードでは、OSTFPの識別情報を含まない音声と通信の記録も検証できます。
 
 Windowsの配布ワークフローはVST3とCLAPの試験用モジュールをビルドして保存とUndoの厳密試験を行い、`windows-tools-checkpoint` をアップロードします。JSONを再検証するにはその成果物をダウンロードします。元の4つのバイナリがある場合は、`--identify` で `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` の識別情報を照合できます。
 

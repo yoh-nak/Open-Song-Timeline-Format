@@ -70,7 +70,7 @@ def check_identity(artifact):
 def saved_observations(rows, pcm):
     normalized = []
     for row, audio in zip(rows, pcm, strict=True):
-        assert row["phase"] == audio["phase"] and row["medium"] in ("memory", "sqlite")
+        assert row["phase"] == audio["phase"] and row["medium"] in ("memory", "sqlite", "file")
         assert type(row["storageRevision"]) is int and row["storageRevision"] > 0
         artifact = row["ostfp"]
         check_identity(artifact)
@@ -83,8 +83,22 @@ def saved_observations(rows, pcm):
 def check_saved_trace(stages, *, require_saved_ostfp=False):
     observations = {stage["stage"]: stage.get("adapterSavedObservations") for stage in stages}
     if require_saved_ostfp:
-        for stage, rows in observations.items():
+        for record in stages:
+            stage = record["stage"]
+            rows = observations[stage]
             assert rows, f"missing saved OSTFP observations at {stage}"
+            if stage == "save-failure":
+                assert "checkpointFile" not in record, "failed save left a checkpoint file"
+                continue
+            medium = rows[0]["medium"]
+            assert medium in ("sqlite", "file") and all(row["medium"] == medium for row in rows), (
+                f"missing consistent durable storage at {stage}")
+            artifact = record.get("checkpointFile")
+            assert artifact is not None, f"missing checkpoint file identity at {stage}"
+            check_identity(artifact)
+            assert artifact["byteLength"] > 0, f"empty checkpoint file at {stage}"
+            if medium == "file":
+                assert artifact == rows[-1]["ostfp"], f"checkpoint file does not match the final OSTFP at {stage}"
     if not any(observations.values()):
         return
     opening, first = observations["apply-and-retry"]
@@ -376,8 +390,10 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
     def replay(stage, requests):
         row = {"stage": stage}
         stages.append(row)
-        replies, pcm = run(adapter, locations.get(stage, path), requests, reopen=stage.startswith("reopen-"),
-                           timeout=timeout, record=row)
+        checkpoint = locations.get(stage, path)
+        replies, pcm = run(adapter, checkpoint, requests, reopen=stage.startswith("reopen-"), timeout=timeout, record=row)
+        if stage == "save-failure" and require_saved_ostfp:
+            assert not checkpoint.exists() and not checkpoint.is_symlink(), "failed save left a checkpoint path"
         if stage == "apply-and-retry":
             assert path.exists(), "the adapter did not create the checkpoint at the supplied path"
         if reference and stage in ("apply-and-retry", "reopen-after-undo"):
@@ -479,7 +495,7 @@ if __name__ == "__main__":
     evidence_args.add_argument("--evidence", type=Path, help="Write a JSON trace to a new file after all checks pass")
     evidence_args.add_argument("--verify-evidence", type=Path, help="Recheck a JSON trace without running the host")
     parser.add_argument("--require-saved-ostfp", action="store_true",
-                        help="Require OSTFP identity observations throughout the evidence trace")
+                        help="Require OSTFP observations and durable checkpoint file identities in the evidence trace")
     parser.add_argument("--require-device-bindings", action="store_true",
                         help="Require distinct stable saved channel and device IDs in instance listings")
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
