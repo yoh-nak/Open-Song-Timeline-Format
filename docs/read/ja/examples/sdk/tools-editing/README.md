@@ -1103,6 +1103,8 @@ Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECT
 
 チェッカーは、セッション停止後の空の一覧、nullのカタログ、応答記録の照会・プレビュー・適用・Undoの拒否を確認します。新しい接続では、プロジェクトの新しい識別子、維持されたデバイスの識別子、最新の値、OSTFP書き出しの一致を照合します。参照試験では、ジャーナルモードごとの証跡ディレクトリにclosed/を作り、閉じた場合のサンプルを入れます。
 
+中断した編集が一度も保存されず、別の保存も入らなかった場合は、kindをostf-tools-mcp-interrupted-saveにして閉じたセッションと同じ順に呼び出します。編集前のOSTFPをoriginal.ostfpとして書き出し、その識別情報をoriginalOstfpに記録します。チェッカーに--original-ostfp original.ostfpを渡すと、3つのOSTFPを元のデータと照合し、再オープン後の値が編集前と一致することを確認します。参照試験では、各ジャーナルモードのinterrupted/に証跡を書き出します。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

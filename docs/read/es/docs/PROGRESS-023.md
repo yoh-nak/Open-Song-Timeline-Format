@@ -14,6 +14,8 @@ Un verificador sin conexión comprueba las respuestas externas MCP y dos OSTFP e
 
 El verificador externo también cubre una sesión MCP cerrada tras fallar la reversión nativa. Comprueba que la conexión anterior no pueda descubrir, leer ni editar y que la nueva conserve el último OSTFP. La referencia de Windows verificó ambos casos con el diario de reversión de SQLite y WAL.
 
+El verificador también cubre una sesión MCP cerrada cuya escritura no llegó a confirmarse. Compara los OSTFP anterior, posterior al cierre y reabierto, y comprueba que el valor reabierto coincida con el original. La referencia de Windows probó el diario de reversión de SQLite y WAL.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta
 

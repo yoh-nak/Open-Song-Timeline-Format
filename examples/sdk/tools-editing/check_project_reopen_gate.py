@@ -17,6 +17,7 @@ from parameter_reply_schema import parameter_output_schemas
 
 KIND = "ostf-tools-mcp-reopen-gate"
 CLOSED_KIND = "ostf-tools-mcp-closed-session"
+INTERRUPTED_KIND = "ostf-tools-mcp-interrupted-save"
 BLOCKED = ("read_catalog", "apply_change", "read_change_receipt", "read_catalog", "read_catalog", "preview_change", "apply_change")
 CLOSED = (
     "read_catalog", "read_catalog", "apply_change", "read_change_receipt", "list_instances",
@@ -105,11 +106,14 @@ def check_closed_session(calls):
     return lead, peer, trigger, receipt
 
 
-def verify_evidence(report, blocked_ostfp, reopened_ostfp):
-    assert report["kind"] in (KIND, CLOSED_KIND) and type(report["version"]) is int and report["version"] == 1, "unknown trace version"
+def verify_evidence(report, blocked_ostfp, reopened_ostfp, *, original_ostfp=None):
+    kind = report["kind"]
+    assert kind in (KIND, CLOSED_KIND, INTERRUPTED_KIND), "unknown trace kind"
+    assert type(report["version"]) is int and report["version"] == 1, "unknown trace version"
     assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
     blocked, reopened = report["blocked"], report["reopened"]
-    closed = report["kind"] == CLOSED_KIND
+    closed = kind != KIND
+    interrupted = kind == INTERRUPTED_KIND
     check_session = check_closed_session if closed else check_blocked_session
     lead, peer, trigger, receipt = check_session(blocked["calls"])
     check_calls(reopened["calls"], REOPENED)
@@ -128,15 +132,23 @@ def verify_evidence(report, blocked_ostfp, reopened_ostfp):
     for old, new in ((lead, next_lead), (peer, next_peer)):
         assert (old["instanceId"], old["plugin"]) == (new["instanceId"], new["plugin"]), "reopen changed the device identity"
     parameter_id = trigger_edit["input"]["parameterId"]
+    previous, = (entry for entry in lead["parameters"] if entry["id"] == parameter_id)
     winner, = (entry for entry in next_lead["parameters"] if entry["id"] == parameter_id)
     edit = trigger_edit["input"]
-    assert "value" in winner and winner["value"] not in (edit["before"], edit["after"]), (
-        "the reopened catalog did not expose a distinct winning value")
+    assert "value" in winner and winner["type"] == previous["type"], "the reopened catalog did not expose the saved parameter type and value"
+    if interrupted:
+        assert winner["value"] == edit["before"], "an interrupted save changed the reopened value"
+    else:
+        assert winner["value"] not in (edit["before"], edit["after"]), "the reopened catalog did not expose a distinct winning value"
     assert undo["arguments"] == {**lookup, "projectRevision": next_lead["projectRevision"]}
     assert undo["reply"] == {"status": "no-undo"}, "the new project retained the stale session's Undo"
     before = observed_archive(blocked_ostfp, blocked["ostfp"])
     after = observed_archive(reopened_ostfp, reopened["ostfp"])
     assert before.original.identify() == after.original.identify(), "the blocked edits or reopen changed the winning OSTFP"
+    if interrupted:
+        assert original_ostfp is not None, "interrupted-save evidence needs the original OSTFP export"
+        original = observed_archive(original_ostfp, report["originalOstfp"])
+        assert original.original.identify() == after.original.identify(), "an interrupted save changed the original OSTFP"
     check_bindings(after, report["deviceBindings"], (next_lead, next_peer))
 
 
@@ -147,10 +159,13 @@ if __name__ == "__main__":
     parser.add_argument("report", type=Path)
     parser.add_argument("blocked_ostfp", type=Path)
     parser.add_argument("reopened_ostfp", type=Path)
+    parser.add_argument("--original-ostfp", type=Path, help="Original checkpoint before the interrupted save")
     args = parser.parse_args()
     report = decode_parameter_json(args.report.read_bytes())
-    verify_evidence(report, args.blocked_ostfp, args.reopened_ostfp)
-    if report["kind"] == CLOSED_KIND:
+    verify_evidence(report, args.blocked_ostfp, args.reopened_ostfp, original_ostfp=args.original_ostfp)
+    if report["kind"] == INTERRUPTED_KIND:
+        print("The interrupted save closed the session and reopening preserved the original OSTFP.")
+    elif report["kind"] == CLOSED_KIND:
         print("The closed session revoked access and reopening preserved the winning OSTFP.")
     else:
         print("Both devices required reopening and the new session preserved the winning OSTFP.")

@@ -172,6 +172,8 @@ An offline verifier checks an external host's MCP reopen trace and the exported 
 
 The same offline verifier can check a closed MCP session after unrecoverable native rollback, including revoked requests and the winning archive after reopen.
 
+The external MCP verifier distinguishes a saved winner from an interrupted save that never commits. The latter compares the blocked and reopened OSTFP to a separate pre-edit export.
+
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.

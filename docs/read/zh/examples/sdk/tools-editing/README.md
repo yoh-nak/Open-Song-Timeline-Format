@@ -1103,6 +1103,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 检查器要求关闭后实例列表为空、目录为 null，回执查询、预览、应用和撤销均返回拒绝。在新连接中检查新的项目标识、稳定的设备标识、最新参数值及相同的 OSTFP 导出。参考用例将关闭会话样本写入每种日志模式证据目录下的 closed/。
 
+如果中断编辑从未提交且没有其他保存，使用 kind ostf-tools-mcp-interrupted-save 和会话关闭时的调用顺序。将编辑前的检查点导出为 original.ostfp，并在 originalOstfp 中记录其标识。运行检查器时传入 --original-ostfp original.ostfp。检查器将三个归档与原文件核对，并要求重新打开后保持编辑前的参数值。参考用例会在每个日志模式的 interrupted/ 下写出这些证据。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

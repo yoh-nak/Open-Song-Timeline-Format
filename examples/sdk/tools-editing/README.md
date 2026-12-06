@@ -1054,6 +1054,8 @@ On the old connection, read both catalogs (first, then peer) and Apply on the fi
 
 The checker requires an empty instance list, null catalogs, and denied replies for receipt lookup, preview, Apply and Undo after closure. On the new connection it checks the fresh project identity, stable device identities, the latest value and the matching OSTFP exports. The reference fixture places the closed-session sample under closed/ within each journal-mode evidence directory.
 
+If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

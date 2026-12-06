@@ -14,6 +14,8 @@ An offline checker verifies external MCP replies and two OSTFP exports. It check
 
 The external checker now also covers an MCP session that closed after failed native rollback. It verifies that the old connection cannot discover, read or edit and that a new connection retains the latest OSTFP. The Windows reference verified both reopening cases with SQLite rollback journal and WAL.
 
+The checker also covers a closed MCP session whose attempted write never committed. It compares the OSTFP before the edit, after closure and after reopen and verifies that the reopened value matches the original. The Windows reference tested both SQLite rollback journal and WAL.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Keep both save receipts when a newer save precedes the reply
 

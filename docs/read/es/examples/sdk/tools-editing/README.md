@@ -1103,6 +1103,8 @@ En la conexión anterior, lea ambos catálogos en orden y aplique al primer disp
 
 El verificador exige una lista vacía, catálogos nulos y respuestas denegadas para consulta de recibo, vista previa, aplicación y reversión tras el cierre. En la nueva conexión comprueba la identidad nueva del proyecto, las identidades estables de los dispositivos, el último valor y la coincidencia de los OSTFP exportados. La referencia guarda el ejemplo de cierre en closed/ dentro del directorio de cada modo de diario.
 
+Si la edición interrumpida nunca se confirma y no hay otro guardado, use kind ostf-tools-mcp-interrupted-save y el orden de llamadas de sesión cerrada. Exporte el punto de control previo como original.ostfp y registre su identidad en originalOstfp. Ejecute el verificador con --original-ostfp original.ostfp. Comprueba los tres archivos y exige que el parámetro reabierto conserve el valor previo. La referencia guarda estas pruebas en interrupted/ para cada modo de diario.
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 

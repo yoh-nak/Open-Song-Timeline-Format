@@ -1,4 +1,22 @@
 {
+  "If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.": {
+    "en": "If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.",
+    "ja": "中断した編集が一度も保存されず、別の保存も入らなかった場合は、kindをostf-tools-mcp-interrupted-saveにして閉じたセッションと同じ順に呼び出します。編集前のOSTFPをoriginal.ostfpとして書き出し、その識別情報をoriginalOstfpに記録します。チェッカーに--original-ostfp original.ostfpを渡すと、3つのOSTFPを元のデータと照合し、再オープン後の値が編集前と一致することを確認します。参照試験では、各ジャーナルモードのinterrupted/に証跡を書き出します。",
+    "es": "Si la edición interrumpida nunca se confirma y no hay otro guardado, use kind ostf-tools-mcp-interrupted-save y el orden de llamadas de sesión cerrada. Exporte el punto de control previo como original.ostfp y registre su identidad en originalOstfp. Ejecute el verificador con --original-ostfp original.ostfp. Comprueba los tres archivos y exige que el parámetro reabierto conserve el valor previo. La referencia guarda estas pruebas en interrupted/ para cada modo de diario.",
+    "zh": "如果中断编辑从未提交且没有其他保存，使用 kind ostf-tools-mcp-interrupted-save 和会话关闭时的调用顺序。将编辑前的检查点导出为 original.ostfp，并在 originalOstfp 中记录其标识。运行检查器时传入 --original-ostfp original.ostfp。检查器将三个归档与原文件核对，并要求重新打开后保持编辑前的参数值。参考用例会在每个日志模式的 interrupted/ 下写出这些证据。"
+  },
+  "The external MCP verifier distinguishes a saved winner from an interrupted save that never commits. The latter compares the blocked and reopened OSTFP to a separate pre-edit export.": {
+    "en": "The external MCP verifier distinguishes a saved winner from an interrupted save that never commits. The latter compares the blocked and reopened OSTFP to a separate pre-edit export.",
+    "ja": "外部MCP検証器は、後から別の保存が入った場合と、中断した保存が一度も確定しなかった場合を区別します。後者では、停止後と再オープン後のOSTFPを別に書き出した編集前のファイルと照合します。",
+    "es": "El verificador MCP externo distingue un guardado ganador de un guardado interrumpido que nunca se confirma. Para este último compara los OSTFP bloqueado y reabierto con una exportación previa a la edición.",
+    "zh": "外部 MCP 检查器区分有新的胜出保存和中断保存从未提交的情况。后者会将阻止后与重新打开后的 OSTFP 同单独导出的编辑前文件核对。"
+  },
+  "保存が一度も確定しなかったまま閉じたMCPセッション向けの検証も追加した。編集前・停止後・再オープン後のOSTFPを照合し、再オープン後の値が編集前と一致することを確認する。Windows参照ホストのSQLiteロールバックジャーナルとWALで確認した。": {
+    "ja": "保存が一度も確定しなかったまま閉じたMCPセッション向けの検証も追加した。編集前・停止後・再オープン後のOSTFPを照合し、再オープン後の値が編集前と一致することを確認する。Windows参照ホストのSQLiteロールバックジャーナルとWALで確認した。",
+    "en": "The checker also covers a closed MCP session whose attempted write never committed. It compares the OSTFP before the edit, after closure and after reopen and verifies that the reopened value matches the original. The Windows reference tested both SQLite rollback journal and WAL.",
+    "es": "El verificador también cubre una sesión MCP cerrada cuya escritura no llegó a confirmarse. Compara los OSTFP anterior, posterior al cierre y reabierto, y comprueba que el valor reabierto coincida con el original. La referencia de Windows probó el diario de reversión de SQLite y WAL.",
+    "zh": "检查器还覆盖写入从未提交就关闭的 MCP 会话。它比较编辑前、关闭后及重新打开后的 OSTFP，并确认重新打开后的值与原值相同。Windows 参考用例测试了 SQLite 回滚日志和 WAL 两种模式。"
+  },
   "Verify recovery after the host closes the session": {
     "en": "Verify recovery after the host closes the session",
     "ja": "閉じたMCPセッションからの復旧を検証する",

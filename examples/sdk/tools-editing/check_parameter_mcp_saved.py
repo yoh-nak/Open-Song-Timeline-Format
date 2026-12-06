@@ -19,7 +19,9 @@ from jsonschema import Draft202012Validator
 
 from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
-from check_project_reopen_gate import CLOSED_KIND, KIND as REOPEN_GATE_KIND, verify_evidence as verify_reopen_gate
+from check_project_reopen_gate import (
+    CLOSED_KIND, INTERRUPTED_KIND, KIND as REOPEN_GATE_KIND, verify_evidence as verify_reopen_gate,
+)
 from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, fixture_binding, read_states
 from native_state_checkpoint import PROJECT, _store, _undo, _undo_key
 from ostf_sdk import ArtifactIdentity, ByteSequence
@@ -350,16 +352,37 @@ async def check_client(process, directory, paths):
     return original, vocal_saved, saved, later, winner
 
 
-async def check_recovery_client(process, directory, *, reopen, saved):
-    call, _ = await connect(process, directory)
+async def check_closed_access(call, lookup, vocal, revision):
+    assert await call("read_change_receipt", **lookup) == {"status": "denied"}
+    assert await call("list_instances") == {"instances": []}
+    for instance in ("bass", "vocal"):
+        assert await call("read_catalog", instanceId=instance) == {"catalog": None}
+    peer_edit = {"instanceId": "vocal", "proposal": make_typed_request(vocal, 75).decode()}
+    assert await call("preview_change", **peer_edit) == {"status": "denied"}
+    assert await call("apply_change", **peer_edit, requestId="peer-session-closed") == {"status": "denied"}
+    assert await call("undo_change", instanceId="bass", projectRevision=revision, requestId="closed-undo") == {"status": "denied"}
+
+
+def record_evidence_phase(directory, evidence, calls, archive, *, prefix, reopen):
+    phase = "reopened" if reopen else "blocked"
+    (directory / f"{prefix}-{phase}.ostfp").write_bytes(archive)
+    evidence[phase] = {"calls": list(calls), "ostfp": ByteSequence.capture(archive, LIMITS.max_archive_bytes).identify().as_dict()}
+
+
+async def check_recovery_client(process, directory, *, reopen, saved, evidence):
+    calls = []
+    call, _ = await connect(process, directory, calls=calls)
     lookup = {"instanceId": "bass", "requestId": "interrupted-bass"}
     catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
     assert catalog["parameters"][0]["value"] == 50 and catalog["projectRevision"] == 1
     proposal = make_typed_request(catalog, 37.5).decode()
     if not reopen:
+        vocal = (await call("read_catalog", instanceId="vocal"))["catalog"]
         assert await call("apply_change", **lookup, proposal=proposal) == {"status": "reopen-required"}
-        assert await call("list_instances") == {"instances": []}
-        assert await call("read_change_receipt", **lookup) == {"status": "denied"}
+        await check_closed_access(call, lookup, vocal, catalog["projectRevision"])
+        latest = saved_archive(directory, 7)
+        assert latest == saved
+        record_evidence_phase(directory, evidence, calls, latest, prefix="interrupted", reopen=False)
         assert await call("apply_change", **lookup, proposal=proposal) == {"status": "denied"}
         assert saved_archive(directory, 7) == saved
         return
@@ -370,12 +393,13 @@ async def check_recovery_client(process, directory, *, reopen, saved):
         assert store.read_save_receipt(PROJECT, witness["expected"], candidate, witness["operation"]) is None
         assert _undo(store, witness["operation"]) == {"state": "uncommitted"}
     assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
+    assert await call("undo_change", **lookup, projectRevision=1) == {"status": "no-undo"}
+    await call("read_catalog", instanceId="vocal")
+    latest = saved_archive(directory, 7)
+    assert latest == saved
+    record_evidence_phase(directory, evidence, calls, latest, prefix="interrupted", reopen=True)
     stale_proposal = make_typed_request({**catalog, "projectId": "interrupted-write"}, 37.5).decode()
     assert await call("apply_change", **lookup, proposal=stale_proposal) == {"status": "wrong-target"}
-    assert await call("undo_change", instanceId="bass", requestId="uncommitted-undo", projectRevision=1) == {
-        "status": "no-undo",
-    }
-    assert saved_archive(directory, 7) == saved
     applied = {"status": "applied", "revision": 2, "value": 37.5}
     assert await call("apply_change", **lookup, proposal=proposal) == applied
     assert await call("read_change_receipt", **lookup) == applied
@@ -442,14 +466,7 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
         proposal = make_typed_request(catalog, 62.5).decode()
         assert await call("apply_change", **lookup, proposal=proposal) == {"status": "reopen-required"}
         if rollback_fails:
-            assert await call("read_change_receipt", **lookup) == {"status": "denied"}
-            assert await call("list_instances") == {"instances": []}
-            for instance in ("bass", "vocal"):
-                assert await call("read_catalog", instanceId=instance) == {"catalog": None}
-            peer_edit = {"instanceId": "vocal", "proposal": make_typed_request(vocal, 75).decode()}
-            assert await call("preview_change", **peer_edit) == {"status": "denied"}
-            assert await call("apply_change", **peer_edit, requestId="peer-session-closed") == {"status": "denied"}
-            assert await call("undo_change", instanceId="bass", projectRevision=1, requestId="closed-undo") == {"status": "denied"}
+            await check_closed_access(call, lookup, vocal, catalog["projectRevision"])
         else:
             assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
             assert (await call("read_catalog", instanceId="bass"))["catalog"] == catalog
@@ -476,9 +493,7 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
     latest = saved_archive(directory, base + 2)
     assert latest == winner
     if evidence is not None:
-        phase = "reopened" if reopen else "blocked"
-        (directory / f"{mode}-{phase}.ostfp").write_bytes(latest)
-        evidence[phase] = {"calls": calls, "ostfp": ByteSequence.capture(latest, LIMITS.max_archive_bytes).identify().as_dict()}
+        record_evidence_phase(directory, evidence, calls, latest, prefix=mode, reopen=reopen)
 
 
 async def run_server(mode, directory, journal, paths, check_client):
@@ -497,6 +512,27 @@ async def run_server(mode, directory, journal, paths, check_client):
             await process.wait()
 
 
+def new_evidence(kind):
+    bindings = {key: fixture_binding(fmt) for key, fmt in (("vocal", "vst3"), ("bass", "clap"))}
+    return {
+        "kind": kind, "version": 1, "hostBuild": "OSTF Tools Windows VST3/CLAP MCP reference fixture",
+        "deviceBindings": {key: {"channelId": binding.channel_id, "deviceId": binding.device_id}
+                           for key, binding in bindings.items()},
+    }
+
+
+def check_and_export_evidence(directory, evidence, *, prefix, destination, original=None):
+    blocked, reopened = (directory / f"{prefix}-{phase}.ostfp" for phase in ("blocked", "reopened"))
+    verify_reopen_gate(evidence, blocked, reopened, original_ostfp=original)
+    if destination is not None:
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "blocked.ostfp").write_bytes(blocked.read_bytes())
+        (destination / "reopened.ostfp").write_bytes(reopened.read_bytes())
+        if original is not None:
+            (destination / "original.ostfp").write_bytes(original.read_bytes())
+        (destination / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+
+
 async def check(paths, evidence_output=None):
     rollback_archives = None
     with TemporaryDirectory(prefix="ostf-saved-mcp-") as workspace:
@@ -507,43 +543,36 @@ async def check(paths, evidence_output=None):
                 "--server", directory, journal, paths, lambda process: check_client(process, directory, paths),
             )
             saved = saved_archive(directory, 7)
+            exported = Path(workspace) / "evidence" / journal if evidence_output is not None else None
+            interrupted = new_evidence(INTERRUPTED_KIND)
+            original = directory / "interrupted-original.ostfp"
+            original.write_bytes(saved)
+            interrupted["originalOstfp"] = ByteSequence.capture(saved, LIMITS.max_archive_bytes).identify().as_dict()
             for mode, reopen in (("--interrupt-server", False), ("--reopen-server", True)):
                 await run_server(mode, directory, journal, paths, lambda process: check_recovery_client(
-                    process, directory, reopen=reopen, saved=saved,
+                    process, directory, reopen=reopen, saved=saved, evidence=interrupted,
                 ))
+            check_and_export_evidence(directory, interrupted, prefix="interrupted", original=original,
+                                      destination=exported / "interrupted" if exported is not None else None)
             undo_archives = []
             for mode, reopen in (("--interrupt-undo-server", False), ("--reopen-server", True)):
                 undo_archives.append(await run_server(mode, directory, journal, paths, lambda process: check_undo_recovery_client(
                     process, directory, reopen=reopen, before_apply=saved,
                 )))
             assert undo_archives[0] == undo_archives[1], "a failed Undo changed the committed archive across restart"
-            bindings = {key: fixture_binding(fmt) for key, fmt in (("vocal", "vst3"), ("bass", "clap"))}
             for interrupt_mode, winner, kind in (
                 ("--superseded-server", saved, CLOSED_KIND),
                 ("--superseded-restored-server", undo_archives[0], REOPEN_GATE_KIND),
             ):
-                evidence = {
-                    "kind": kind, "version": 1, "hostBuild": "OSTF Tools Windows VST3/CLAP MCP reference fixture",
-                    "deviceBindings": {key: {"channelId": binding.channel_id, "deviceId": binding.device_id}
-                                       for key, binding in bindings.items()},
-                }
+                evidence = new_evidence(kind)
                 (directory / "overtaking.ostfp").write_bytes(winner)
                 for mode, reopen in ((interrupt_mode, False), ("--reopen-server", True)):
                     await run_server(mode, directory, journal, paths, lambda process: check_superseded_client(
                         process, directory, reopen=reopen, winner=winner, rollback_fails=kind == CLOSED_KIND,
                         evidence=evidence,
                     ))
-                prefix = RECOVERY_MODES[interrupt_mode]
-                blocked, reopened = (directory / f"{prefix}-{phase}.ostfp" for phase in ("blocked", "reopened"))
-                verify_reopen_gate(evidence, blocked, reopened)
-                if evidence_output is not None:
-                    exported = Path(workspace) / "evidence" / journal
-                    if kind == CLOSED_KIND:
-                        exported /= "closed"
-                    exported.mkdir(parents=True, exist_ok=True)
-                    (exported / "blocked.ostfp").write_bytes(blocked.read_bytes())
-                    (exported / "reopened.ostfp").write_bytes(reopened.read_bytes())
-                    (exported / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+                destination = exported / "closed" if exported is not None and kind == CLOSED_KIND else exported
+                check_and_export_evidence(directory, evidence, prefix=RECOVERY_MODES[interrupt_mode], destination=destination)
             if rollback_archives is None:
                 rollback_archives = archives
             else:
