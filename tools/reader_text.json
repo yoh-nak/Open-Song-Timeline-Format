@@ -1,4 +1,40 @@
 {
+  "MCPクライアントからWAV用FIRを発見して実行する": {
+    "ja": "MCPクライアントからWAV用FIRを発見して実行する",
+    "en": "Discover and run WAV FIR from an MCP client",
+    "es": "Descubrir y ejecutar FIR para WAV desde un cliente MCP",
+    "zh": "从 MCP 客户端发现并运行 WAV FIR"
+  },
+  "developの7de4bfc6から、PCM16のローカルMCPアダプターにFIRを追加した。WindowsのMCP 1.30.0で、操作の発見、ステレオ出力とテール、日本語ファイル名、無効な係数やパス、数値エラー後に出力が残らないことを確認した。FIRを持たない2つの旧ライブラリでは一覧から省かれた。既存のディレイ・ローパスと解析の連携、4言語のガイド生成も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)": {
+    "ja": "developの7de4bfc6から、PCM16のローカルMCPアダプターにFIRを追加した。WindowsのMCP 1.30.0で、操作の発見、ステレオ出力とテール、日本語ファイル名、無効な係数やパス、数値エラー後に出力が残らないことを確認した。FIRを持たない2つの旧ライブラリでは一覧から省かれた。既存のディレイ・ローパスと解析の連携、4言語のガイド生成も通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#fir-wav)",
+    "en": "From develop 7de4bfc6, the local PCM16 MCP adapter offers FIR. On Windows with MCP 1.30.0, checks covered discovery, stereo output and tail, Japanese filenames, invalid coefficients or paths, and no published output after numeric errors. The tool stayed absent with two older libraries lacking FIR. Existing delay and low-pass inspection links and four-language guide generation also passed. [Four-language guide](../sdk/portable-dsp/README.md#fir-wav)",
+    "es": "Desde develop 7de4bfc6, el adaptador MCP local para PCM16 ofrece FIR. En Windows con MCP 1.30.0 se verificaron el descubrimiento, la salida estéreo y la cola, los nombres de archivo en japonés, los coeficientes o rutas inválidos y la ausencia de salida publicada tras un error numérico. La herramienta no se anunció con dos bibliotecas antiguas sin FIR. También pasaron la inspección de retardo y paso bajo y la generación de las guías en cuatro idiomas. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#fir-wav)",
+    "zh": "从 develop 7de4bfc6 起，本地 PCM16 MCP 适配器提供 FIR。Windows 上使用 MCP 1.30.0 验证了工具发现、立体声输出与尾音、日文文件名、无效系数或路径，以及数值错误后不发布输出。使用两份缺少 FIR 的旧库时列表未公布该工具。既有延迟与低通分析流程以及四语指南生成也通过。 [四语指南](../sdk/portable-dsp/README.md#fir-wav)"
+  },
+  "0856d2c2のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` でFIRを実行し、返されたファイル名を解析側に渡して、元の区間のピーク・RMSと追加テールを測る例を作る。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)": {
+    "ja": "0856d2c2のUbuntu単体とWindows・macOS配布が通過した。Ubuntu配布は既存の翻訳検証で停止した。次は `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` でFIRを実行し、返されたファイル名を解析側に渡して、元の区間のピーク・RMSと追加テールを測る例を作る。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)",
+    "en": "The Ubuntu standalone and Windows/macOS distribution jobs passed for 0856d2c2. Ubuntu distribution stopped at the existing translation check. Next, `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` would run FIR and pass its output filename to the inspector to measure peak and RMS over the original range and the appended tail. Formal release stayed on hold. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)",
+    "es": "Los trabajos independiente de Ubuntu y de distribución de Windows y macOS pasaron para 0856d2c2. La distribución de Ubuntu se detuvo en la comprobación de traducciones existente. El siguiente paso era ejecutar FIR en `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` y pasar el nombre de salida al inspector para medir el pico y RMS del intervalo original y de la cola añadida. El lanzamiento formal seguía en pausa. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)",
+    "zh": "0856d2c2 的 Ubuntu 独立任务以及 Windows、macOS 分发通过。Ubuntu 分发在既有翻译检查处停止。下一步是在 `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` 运行 FIR，并把返回的文件名传给检测器，测量原始区间的峰值与 RMS 和新增尾音。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)"
+  },
+  "MCPでFIRの出力を受け取り、ピーク・RMSとテールを測る": {
+    "ja": "MCPでFIRの出力を受け取り、ピーク・RMSとテールを測る",
+    "en": "Measure FIR output, peak, RMS and tail across MCP sessions",
+    "es": "Medir la salida FIR, el pico, el RMS y la cola entre sesiones MCP",
+    "zh": "在不同 MCP 会话中测量 FIR 的峰值、RMS 与尾音"
+  },
+  "developのd9fbfa43から、FIRが返したWAVの名前を、別のMCPセッションで動く解析に渡す例を追加した。WindowsのMCP 1.30.0で、入力と同じ区間のピークとRMS、追加テール単独の測定、正確なPCM、空のWAVを確認した。既存のディレイとローパスの連携も通過した。 [4言語の測定例](../sdk/portable-dsp/README.md#fir-mcp-analysis)": {
+    "ja": "developのd9fbfa43から、FIRが返したWAVの名前を、別のMCPセッションで動く解析に渡す例を追加した。WindowsのMCP 1.30.0で、入力と同じ区間のピークとRMS、追加テール単独の測定、正確なPCM、空のWAVを確認した。既存のディレイとローパスの連携も通過した。 [4言語の測定例](../sdk/portable-dsp/README.md#fir-mcp-analysis)",
+    "en": "From develop d9fbfa43, an example passes the WAV filename returned by FIR to an inspector in a separate MCP session. On Windows with MCP 1.30.0, it verified peak and RMS over the range matching the input, a separate tail measurement, exact PCM and an empty WAV. Existing delay and low-pass handoffs passed as well. [Four-language measurement example](../sdk/portable-dsp/README.md#fir-mcp-analysis)",
+    "es": "Desde develop d9fbfa43, un ejemplo pasa el nombre del WAV devuelto por FIR al inspector de otra sesión MCP. En Windows con MCP 1.30.0 se verificaron el pico y RMS del intervalo que coincide con la entrada, la medición separada de la cola, el PCM exacto y un WAV vacío. También pasaron las conexiones de retardo y paso bajo existentes. [Ejemplo de medición en cuatro idiomas](../sdk/portable-dsp/README.md#fir-mcp-analysis)",
+    "zh": "从 develop d9fbfa43 起，示例将 FIR 返回的 WAV 文件名传给另一 MCP 会话中的检测器。Windows 使用 MCP 1.30.0 验证了与输入相同区间的峰值和 RMS、单独测量新增尾音、精确的 PCM 与空 WAV。既有延迟和低通的衔接也通过。 [四语测量示例](../sdk/portable-dsp/README.md#fir-mcp-analysis)"
+  },
+  "次は `sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` で、Manifestに束縛されたbinary64係数素材をFIRに読み込む。係数数とバイト長、非有限値、素材の欠落、処理上限を両言語の共通データで検証する。正式リリースは保留。": {
+    "ja": "次は `sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` で、Manifestに束縛されたbinary64係数素材をFIRに読み込む。係数数とバイト長、非有限値、素材の欠落、処理上限を両言語の共通データで検証する。正式リリースは保留。",
+    "en": "The next step in `sdk/typescript/src/dsp-render.ts` and `sdk/python/src/ostf_sdk/_dsp_render.py` was to load Manifest-bound binary64 coefficient assets into FIR. Shared data would verify coefficient count and byte length, nonfinite values, missing assets and processing limits in both languages. Formal release stayed on hold.",
+    "es": "El siguiente paso en `sdk/typescript/src/dsp-render.ts` y `sdk/python/src/ostf_sdk/_dsp_render.py` era cargar en FIR recursos de coeficientes binary64 vinculados al Manifest. Los datos compartidos verificarían en ambos lenguajes el número de coeficientes y la longitud en bytes, valores no finitos, recursos ausentes y límites de procesamiento. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是在 `sdk/typescript/src/dsp-render.ts` 与 `sdk/python/src/ostf_sdk/_dsp_render.py` 中把 Manifest 绑定的 binary64 系数素材载入 FIR。计划使用两种语言共享的数据检查系数数量与字节长度、非有限值、素材缺失和处理上限。正式发布暂缓。"
+  },
   "共有ライブラリのFIRを独立したPythonコードから使う": {
     "ja": "共有ライブラリのFIRを独立したPythonコードから使う",
     "en": "Use the shared-library FIR from independent Python code",

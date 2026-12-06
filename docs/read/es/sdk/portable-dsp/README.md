@@ -1639,6 +1639,8 @@ Para MCP, pasa esos argumentos a la herramienta indicada abajo. Su esquema de sa
 portable_dsp_wav_compare_peaks
 ```
 
+Si alguna entrada tiene 24 bits válidos, la comparación devuelve `beforeSampleBits` y `afterSampleBits`. Para el PCM de 24 bits en contenedor de 32, indica `beforeSourceContainerBits: 32` o `afterSourceContainerBits: 32` en el lado correspondiente. Esto permite identificar el archivo que usó el contenedor de 32 bits cuando el procesador escribió PCM24 empaquetado. El pico y el RMS usan la escala completa de cada archivo y las mismas ventanas de fotogramas.
+
 <a id="include-the-change-in-rms-for-the-selected-range"></a>
 ### Incluir el cambio de RMS del intervalo seleccionado
 

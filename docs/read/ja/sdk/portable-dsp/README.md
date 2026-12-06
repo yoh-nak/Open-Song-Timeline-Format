@@ -1639,6 +1639,8 @@ MCPでは、下記のツールに同じ引数を渡します。出力スキー�
 portable_dsp_wav_compare_peaks
 ```
 
+どちらかの入力が24有効ビットの場合、比較結果に `beforeSampleBits` と `afterSampleBits` が入ります。32ビットコンテナ内の24有効ビットを読み取った側には、`beforeSourceContainerBits: 32` または `afterSourceContainerBits: 32` も入ります。処理後にパック形式のPCM24を書き出した場合でも、どちらが32ビットコンテナだったかを確認できます。ピークとRMSは、各ファイルのフルスケールを基準に同じフレーム区間で計算します。
+
 <a id="include-the-change-in-rms-for-the-selected-range"></a>
 ### 指定範囲のRMSの変化を比較する
 

@@ -1639,6 +1639,8 @@ python examples/standalone/wav_preview.py before.json comparison.json --compare 
 portable_dsp_wav_compare_peaks
 ```
 
+只要任一输入含 24 个有效位，对比结果就包含 `beforeSampleBits` 和 `afterSampleBits`。对于以 32 位容器存储的 24 位 PCM，对应一侧还会报告 `beforeSourceContainerBits: 32` 或 `afterSourceContainerBits: 32`。处理后写成紧凑 PCM24 时，仍可识别使用过 32 位容器的输入。峰值和 RMS 以各文件自身的满幅值为基准，并使用相同的帧窗口。
+
 <a id="include-the-change-in-rms-for-the-selected-range"></a>
 ### 比较所选范围内的均方根变化
 

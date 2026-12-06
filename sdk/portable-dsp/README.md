@@ -1565,6 +1565,8 @@ For MCP, pass those arguments to the tool below. Its output schema describes the
 portable_dsp_wav_compare_peaks
 ```
 
+When either input has 24 valid bits, the comparison reports `beforeSampleBits` and `afterSampleBits`. For 24-in-32 input, it also reports `beforeSourceContainerBits: 32` or `afterSourceContainerBits: 32` on the corresponding side. This identifies which source used a 32-bit container when a processor wrote packed PCM24. Peak and RMS use each file's own full-scale amplitude and the same frame windows.
+
 ### Include the change in RMS for the selected range
 
 Request RMS to add channel-ordered arrays for the original RMS, the processed RMS and the signed difference. RMS is calculated over the entire selected range, and the difference uses the same linear amplitude unit as the peak values. The window entries and the default result remain unchanged.

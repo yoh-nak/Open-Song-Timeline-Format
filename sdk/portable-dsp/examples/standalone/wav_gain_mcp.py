@@ -66,7 +66,25 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
         }
         rms_dependencies = {name: [key for key in rms_properties if key != name] for name in rms_properties}
         schema["properties"].update(rms_properties)
-        schema["dependentRequired"] = rms_dependencies
+        schema["dependentRequired"] = rms_dependencies.copy()
+        if pcm24:
+            schema["properties"].update({
+                "beforeSampleBits": {"enum": [16, 24]},
+                "afterSampleBits": {"enum": [16, 24]},
+            })
+            schema["dependentRequired"].update({
+                "beforeSampleBits": ["afterSampleBits"], "afterSampleBits": ["beforeSampleBits"],
+            })
+        if padded_pcm24:
+            schema["properties"].update({
+                "beforeSourceContainerBits": {"const": 32}, "afterSourceContainerBits": {"const": 32},
+            })
+            schema["allOf"] = [
+                {"if": {"required": [f"{side}SourceContainerBits"]},
+                 "then": {"required": [f"{side}SampleBits"],
+                          "properties": {f"{side}SampleBits": {"const": 24}}}}
+                for side in ("before", "after")
+            ]
         window = result["windows"]["items"]
         if "includeWindowRms" in input_properties:
             window["properties"].update(rms_properties)

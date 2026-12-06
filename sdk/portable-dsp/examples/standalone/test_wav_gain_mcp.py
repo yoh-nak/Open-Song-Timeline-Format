@@ -1087,6 +1087,7 @@ async def check_pcm24_in_32(process, tools, directory):
     source = directory / "24bit-in-32.wav"
     output = directory / "24bit-packed.wav"
     reference = directory / "24bit-independent.wav"
+    pcm16 = directory / "24bit-comparison-pcm16.wav"
     samples = (-8388608, 1, -1)
     write_pcm24(reference, 1, samples)
     source.write_bytes(extensible_wav(1, 4, (value * 256 for value in samples), valid_bits=24))
@@ -1111,8 +1112,33 @@ async def check_pcm24_in_32(process, tools, directory):
         Draft202012Validator(extract["outputSchema"]).validate(packed)
         assert packed["audioResult"]["sourceContainerBits"] == 32 and packed["audioResult"]["sampleBits"] == 24
         assert output.read_bytes() == reference.read_bytes()
+        compare = tools["portable_dsp_wav_compare_peaks"]
+        for before, after, side, request_id in ((source, output, "before", 524), (output, source, "after", 525)):
+            response = await exchange(process, "tools/call", {
+                "name": compare["name"], "arguments": {"before": before.name, "after": after.name,
+                                                       "framesPerWindow": 2, "includeWindowRms": True},
+            }, request_id)
+            assert not response.get("isError"), response
+            result = response["structuredContent"]
+            Draft202012Validator(compare["outputSchema"]).validate(result)
+            assert (result["beforeSampleBits"], result["afterSampleBits"]) == (24, 24)
+            assert result[f"{side}SourceContainerBits"] == 32
+            assert f"{'after' if side == 'before' else 'before'}SourceContainerBits" not in result
+            assert all(row["peakDeltaLinear"] == row["rmsDeltaLinear"] == [0] for row in result["windows"])
+        with wave.open(str(pcm16), "wb") as audio:
+            audio.setparams((1, 2, 48000, 3, "NONE", "not compressed"))
+            audio.writeframes(struct.pack("<3h", -32768, 0, 0))
+        response = await exchange(process, "tools/call", {
+            "name": compare["name"], "arguments": {"before": pcm16.name, "after": output.name,
+                                                   "framesPerWindow": 1, "includeWindowRms": True},
+        }, 526)
+        assert not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(compare["outputSchema"]).validate(result)
+        assert (result["beforeSampleBits"], result["afterSampleBits"]) == (16, 24)
+        assert [window["peakDeltaLinear"] for window in result["windows"]] == [[0], [2**-23], [2**-23]]
     finally:
-        for file in (source, output, reference):
+        for file in (source, output, reference, pcm16):
             file.unlink(missing_ok=True)
 
 

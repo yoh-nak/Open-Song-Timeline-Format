@@ -84,7 +84,11 @@ def read_aligned_previews(report, comparison):
 def sample_bits(report):
     bits = report.get("sampleBits", 16)
     if type(bits) is not int or bits not in (16, 24):
-        raise ValueError("Expected a PCM16 or packed PCM24 inspection.")
+        raise ValueError("Expected a PCM16 or PCM24 inspection.")
+    if "sourceContainerBits" in report:
+        container = report["sourceContainerBits"]
+        if type(container) is not int or container != 32 or bits != 24:
+            raise ValueError("Expected 24 valid bits for a 32-bit PCM container.")
     return bits
 
 
@@ -208,8 +212,9 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
                   include_window_peak_frames=False, include_stereo_window_similarity=False,
                   include_mid_side_window_rms=False, include_mid_side_window_peaks=False):
     timeline, original, processed = read_aligned_previews(report, comparison)
-    before_dc_max = 1 - 1 / (2 ** (sample_bits(report) - 1))
-    after_dc_max = 1 - 1 / (2 ** (sample_bits(comparison) - 1))
+    before_bits, after_bits = sample_bits(report), sample_bits(comparison)
+    before_dc_max = 1 - 1 / (2 ** (before_bits - 1))
+    after_dc_max = 1 - 1 / (2 ** (after_bits - 1))
     windows = []
     for before_window, after_window in zip(original, processed):
         before = before_window["peakLinear"]
@@ -297,6 +302,11 @@ def compare_peaks(report, comparison, *, include_rms=False, include_window_rms=F
         "framesPerWindow": timeline.frames_per_window,
         "windows": windows,
     }
+    if 24 in (before_bits, after_bits):
+        result.update(beforeSampleBits=before_bits, afterSampleBits=after_bits)
+        for field, inspected in (("beforeSourceContainerBits", report), ("afterSourceContainerBits", comparison)):
+            if "sourceContainerBits" in inspected:
+                result[field] = inspected["sourceContainerBits"]
     if include_rms:
         before_rms = read_rms(report, timeline.channels)
         after_rms = read_rms(comparison, timeline.channels)

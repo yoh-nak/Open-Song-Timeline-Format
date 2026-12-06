@@ -1132,6 +1132,31 @@ def check_compression_chain(command, directory):
     empty = json.loads(subprocess.check_output([*command, "empty.wav", "empty-compressed.wav", *options], timeout=30))
     assert empty["audioResult"]["outputFrames"] == 0 and empty["comparison"]["windows"] == []
 
+    if sys.version_info >= (3, 12):
+        source = directory / "compression-source-pcm24-in-32.wav"
+        destination = directory / "compressed-and-measured-pcm24.wav"
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 2, 48000, 384000, 8, 32, 22, 24, 3) + pcm_guid
+        before = (4194304, -2097152, 1048576, 128)
+        data = struct.pack("<4i", *(sample << 8 for sample in before))
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(data)) + data
+        source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        result = json.loads(subprocess.check_output([
+            *command, source.name, destination.name, *options, "--frames-per-window", "1",
+        ], timeout=30))
+        comparison = result["comparison"]
+        assert (comparison["beforeSampleBits"], comparison["afterSampleBits"]) == (24, 24)
+        assert comparison["beforeSourceContainerBits"] == 32 and "afterSourceContainerBits" not in comparison
+        assert result["audioResult"]["sourceContainerBits"] == 32
+        windows = comparison["windows"]
+        assert [window["startFrame"] for window in windows] == [0, 1]
+        for index, (original, filtered) in enumerate(zip(before, (2965821, -1482910, 835579, 102), strict=True)):
+            window = windows[index // 2]
+            channel = index % 2
+            assert window["beforePeakLinear"][channel] == window["beforeRmsLinear"][channel] == abs(original) / 8388608
+            assert window["afterPeakLinear"][channel] == window["afterRmsLinear"][channel] == abs(filtered) / 8388608
+        print("PCM24 container comparison: 24-in-32 input and packed compressor output retained their format and peaks.")
+
 
 def check_sine_chain(library, inspect_adapter, wav_tool, directory):
     script = Path(__file__).with_name("portable_dsp_delay_inspect_mcp.py")

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 24有効ビットのWAVを容器の違いが分かる形で比較する
+
+developの `342209c5` に対するWindows・macOS・UbuntuのCIで、PCM24音源の生成と別のMCPサーバーによる計測が通過した。WAV比較では、どちらかがPCM24の場合に両側の有効ビット数を返し、32ビットコンテナを使った側だけに容器のビット数を記録する。Windowsで32ビットコンテナとパック形式の両方向、PCM16とPCM24の比較、コンプレッサーで32ビットコンテナの入力をパック形式に書き出した場合のピークとRMSをPCMに照合した。4言語ガイドを更新し、履歴017は記録1659までの236見出し、248件の言語別リンク、184件の外部リンクを照合した。次は3 OSの比較試験と記録1660を確認する。正式リリースは保留。 [WAV比較の利用ガイド](read/ja/sdk/portable-dsp/README.md#export-the-peak-differences-as-json) · [音源計測のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642173543)
+
 ## PCM24音源を別のMCPサーバーで計測する
 
 developの `0ff08be7` に対するWindows・macOS・UbuntuのCIで、PCM24の単音、ディレイセンド、複数ボイスの書き出しが通過した。2つのローカルMCPサーバーを使う独立クライアントに `--sample-bits 24` を追加した。Windowsでは、インストール済みCライブラリで生成した音を独立ビルドのWAV検査に渡し、出力バイト列、ピークの整数値32、ピーク位置とRMSを照合した。2フレームのディレイ後は最初のピークがフレーム1から3に移った。Windows・macOSのCIからも検査サーバーに接続するようにした。4言語ガイドを更新し、履歴017は記録1657までの228見出し、240件の言語別リンク、180件の外部リンクを照合した。次は3 OSの検査結果と記録1658を確認する。正式リリースは保留。 [音源の計測ガイド](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp) · [音源書き出しのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641645479)
