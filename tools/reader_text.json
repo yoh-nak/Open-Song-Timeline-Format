@@ -1,4 +1,184 @@
 {
+  "模擬プラグインの公開パラメーターを操作する": {
+    "ja": "模擬プラグインの公開パラメーターを操作する",
+    "en": "Edit an exposed parameter of a simulated plug-in",
+    "es": "Editar un parámetro expuesto de un complemento simulado",
+    "zh": "操作模拟插件公开的参数"
+  },
+  "developの78a30599から、既存のOSTF Tools提案を使い、Node.js参照ホストでリバーブのミックスを35%から25%に変更してUndoで35%へ戻した。Windowsで参照試験3件と既存の交渉・編集試験14件が通過した。ネイティブ接続と保存・再読込は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)": {
+    "ja": "developの78a30599から、既存のOSTF Tools提案を使い、Node.js参照ホストでリバーブのミックスを35%から25%に変更してUndoで35%へ戻した。Windowsで参照試験3件と既存の交渉・編集試験14件が通過した。ネイティブ接続と保存・再読込は未検証。正式リリースは保留。 [再現手順](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "en": "From develop 78a30599, the Node.js reference host used an existing OSTF Tools proposal to change reverb mix from 35% to 25%, then undo it back to 35%. Windows passed three reference tests and 14 existing negotiation and editing tests. Native integration, saving and reopening had not been verified. Formal release stayed on hold. [Reproduction instructions](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "es": "Desde develop 78a30599, el host de referencia Node.js usó una propuesta existente de OSTF Tools para cambiar la mezcla de reverberación del 35% al 25% y volver al 35% con Undo. Windows pasó tres pruebas de referencia y 14 de negociación y edición existentes. La conexión nativa, el guardado y la reapertura seguían sin verificar. El lanzamiento formal seguía en pausa. [Pasos de reproducción](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "zh": "从 develop 78a30599 起，Node.js 参考宿主使用既有 OSTF Tools 提案，将混响混合量从 35% 改为 25%，再用 Undo 恢复 35%。Windows 通过三项参考测试及 14 项既有协商和编辑测试。原生接入、保存和重开尚未验证。正式发布暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)"
+  },
+  "次は同じ操作をPython参照ホストに接続し、同じ要求と結果を照合する。": {
+    "ja": "次は同じ操作をPython参照ホストに接続し、同じ要求と結果を照合する。",
+    "en": "Next was connecting the same operation to the Python reference host and comparing requests and results.",
+    "es": "Después se conectaría la misma operación al host Python de referencia para cotejar solicitudes y resultados.",
+    "zh": "下一步将相同操作接入 Python 参考宿主，核对同一请求和结果。"
+  },
+  "2つの参照ホストでプラグインの操作結果を照合する": {
+    "ja": "2つの参照ホストでプラグインの操作結果を照合する",
+    "en": "Compare plug-in operation results in two reference hosts",
+    "es": "Comparar resultados de operaciones de complementos en dos hosts de referencia",
+    "zh": "在两个参考宿主比较插件操作结果"
+  },
+  "developの62b298f5から、Python参照ホストを追加した。JavaScriptとPythonで同じ19工程を再生し、照会・確定・拒否・Undoの結果と要求バイト列のSHA-256が一致した。確定したミックス値は25.5%、Undo後は35%。WindowsでJavaScriptは18試験、Pythonは既存12試験に加え共通19工程の試験を通過した。検証対象は模擬バックエンド。正式リリースは保留。 [共通試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)": {
+    "ja": "developの62b298f5から、Python参照ホストを追加した。JavaScriptとPythonで同じ19工程を再生し、照会・確定・拒否・Undoの結果と要求バイト列のSHA-256が一致した。確定したミックス値は25.5%、Undo後は35%。WindowsでJavaScriptは18試験、Pythonは既存12試験に加え共通19工程の試験を通過した。検証対象は模擬バックエンド。正式リリースは保留。 [共通試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "en": "From develop 62b298f5, the Python reference host is available. JavaScript and Python replayed the same 19 steps and agreed on query, commit, refusal and Undo results and request-byte SHA-256. The committed mix was 25.5%, restored to 35% after Undo. On Windows JavaScript passed 18 tests and Python passed 12 existing tests plus the shared 19-step test. These checks used a simulated backend. Formal release stayed on hold. [Shared test](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "es": "Desde develop 62b298f5 se dispone de un host Python de referencia. JavaScript y Python reprodujeron los mismos 19 pasos y coincidieron en consultas, confirmaciones, rechazos, Undo y SHA-256 de las solicitudes. La mezcla confirmada fue del 25,5% y regresó al 35% con Undo. En Windows, JavaScript pasó 18 pruebas y Python pasó 12 existentes y la prueba común de 19 pasos. Las verificaciones usaron un backend simulado. El lanzamiento formal seguía en pausa. [Prueba común](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
+    "zh": "从 develop 62b298f5 起，新增 Python 参考宿主。JavaScript 和 Python 重放同样的 19 个步骤，查询、提交、拒绝、Undo 的结果及请求字节的 SHA-256 一致。提交后的混合量为 25.5%，Undo 后为 35%。Windows 上 JavaScript 通过 18 项，Python 通过既有 12 项及共用的 19 步测试。验证使用模拟后端。正式发布暂缓。 [共用测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)"
+  },
+  "次はVST3試験用モジュールに公開パラメーターを加え、ホストの操作を実際の処理ブロックで照合する。": {
+    "ja": "次はVST3試験用モジュールに公開パラメーターを加え、ホストの操作を実際の処理ブロックで照合する。",
+    "en": "Next was adding an exposed parameter to a VST3 test module and checking the host operation against real processing blocks.",
+    "es": "Después se añadiría un parámetro público al módulo de prueba VST3 y se verificaría la operación del host en bloques de procesamiento reales.",
+    "zh": "下一步给 VST3 测试模块增加公开参数，并以实际处理块核对宿主操作。"
+  },
+  "VST3の設定変更が音声に届くことを確認する": {
+    "ja": "VST3の設定変更が音声に届くことを確認する",
+    "en": "Verify that VST3 parameter changes reach the audio",
+    "es": "Verificar que los cambios de parámetro VST3 llegan al audio",
+    "zh": "确认 VST3 参数变化传到音频"
+  },
+  "developの88eff80fから、VST3試験モジュールの通常のエフェクトにGainを公開した。Windowsでコントローラー値の変更だけでは処理が変わらず、ブロック先頭のキューに値を渡すと4サンプルが35%→25.5%→35%と変わることを確認した。オフセット1は出力と処理値を維持したまま拒否した。既存Toolの発見とベロシティ提案も通過した。両SDKの提案との接続、保存・再読込、独立DAWでの検証は残る。正式リリースは保留。 [Windows再現手順](../sdk/cpp/README.md#windows-native-module-smoke-test)": {
+    "ja": "developの88eff80fから、VST3試験モジュールの通常のエフェクトにGainを公開した。Windowsでコントローラー値の変更だけでは処理が変わらず、ブロック先頭のキューに値を渡すと4サンプルが35%→25.5%→35%と変わることを確認した。オフセット1は出力と処理値を維持したまま拒否した。既存Toolの発見とベロシティ提案も通過した。両SDKの提案との接続、保存・再読込、独立DAWでの検証は残る。正式リリースは保留。 [Windows再現手順](../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "en": "From develop 88eff80f, the regular effect in the VST3 test module exposes Gain. On Windows, setting only the controller value left processing unchanged. Queuing values at the start of the block changed four samples from 35% to 25.5% and back to 35%. Offset 1 was rejected without changing output or processor value. Tool discovery and velocity proposals also passed. Connecting SDK proposals, saving and reopening, and validation in an independent DAW remained. Formal release stayed on hold. [Windows reproduction instructions](../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "es": "Desde develop 88eff80f, el efecto normal del módulo VST3 expone Gain. En Windows el valor del controlador por sí solo no alteró el procesamiento. Encolar el valor al inicio del bloque cambió cuatro muestras del 35% al 25,5% y de nuevo al 35%. El desplazamiento 1 se rechazó sin alterar salida ni valor del procesador. Pasaron el descubrimiento de Tools y las propuestas de velocidad. Quedaban la conexión con las propuestas de ambos SDK, el guardado y reapertura y un DAW independiente. El lanzamiento formal seguía en pausa. [Pasos de reproducción en Windows](../sdk/cpp/README.md#windows-native-module-smoke-test)",
+    "zh": "从 develop 88eff80f 起，VST3 测试模块的常规效果器公开 Gain。Windows 验证只改控制器值时处理不变，在块开头排入值后，四个采样按 35%→25.5%→35% 变化。偏移 1 被拒绝，保留输出和处理值。既有 Tool 发现和力度提案也通过。两套 SDK 的提案接入、保存重开和独立 DAW 验证尚待完成。正式发布暂缓。 [Windows 复现步骤](../sdk/cpp/README.md#windows-native-module-smoke-test)"
+  },
+  "次は共通パラメーター要求をネイティブホストへ渡し、許可した値変更とUndoを同じインスタンスで照合する。": {
+    "ja": "次は共通パラメーター要求をネイティブホストへ渡し、許可した値変更とUndoを同じインスタンスで照合する。",
+    "en": "Next was sending the common parameter request to the native host and checking an authorized change and Undo on the same instance.",
+    "es": "Después se enviaría la solicitud común al host nativo para comprobar un cambio autorizado y Undo en la misma instancia.",
+    "zh": "下一步向原生宿主发送共用参数请求，并在同一实例核对已授权变更和 Undo。"
+  },
+  "共通の編集要求とUndoを実VST3に接続する": {
+    "ja": "共通の編集要求とUndoを実VST3に接続する",
+    "en": "Connect shared edit requests and Undo to a live VST3",
+    "es": "Conectar la solicitud de edición común y Undo a un VST3 real",
+    "zh": "将共用编辑请求与 Undo 接入真实 VST3"
+  },
+  "developの4e2c1aa2から、両SDKが同じバイト列で生成した要求をPython参照ホストで検証し、開いたままのWindows VST3に反映した。適用とUndoで35%→25.5%→35%を読み戻し、各処理でモノラルの4サンプルを照合した。権限取り消しと別インスタンスを拒否した。別経路から50%に変更すると古いUndoとネイティブの古い値による書き込みを拒否し、50%を維持した。保存・再読込、タイムラインのオートメーション、独立DAWは今後の工程。正式リリースは保留。 [図解と再現手順](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)": {
+    "ja": "developの4e2c1aa2から、両SDKが同じバイト列で生成した要求をPython参照ホストで検証し、開いたままのWindows VST3に反映した。適用とUndoで35%→25.5%→35%を読み戻し、各処理でモノラルの4サンプルを照合した。権限取り消しと別インスタンスを拒否した。別経路から50%に変更すると古いUndoとネイティブの古い値による書き込みを拒否し、50%を維持した。保存・再読込、タイムラインのオートメーション、独立DAWは今後の工程。正式リリースは保留。 [図解と再現手順](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)",
+    "en": "From develop 4e2c1aa2, the Python reference host checked byte-identical requests from both SDKs and applied them to a running Windows VST3 instance. Apply and Undo read back 35%, 25.5% and 35%, with four mono samples checked at each stage. Revoked access and a different instance were rejected. After a separate change to 50%, stale Undo and stale native-value writes were rejected, retaining 50%. Save and reopen, timeline automation and independent DAW verification remained. Formal release stayed on hold. [Diagram and reproduction instructions](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)",
+    "es": "Desde develop 4e2c1aa2, el host Python validó solicitudes idénticas de ambos SDK y las aplicó a un VST3 abierto en Windows. Aplicar y deshacer devolvieron 35%, 25,5% y 35%, con cuatro muestras mono comprobadas por etapa. Se rechazaron permisos revocados y otra instancia. Tras un cambio externo al 50%, se rechazaron Undo obsoleto y escrituras con valor nativo antiguo, conservando el 50%. Quedaban guardado, reapertura, automatización y DAW independiente. El lanzamiento formal seguía en pausa. [Diagrama y pasos de reproducción](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)",
+    "zh": "从 develop 4e2c1aa2 起，Python 参考宿主验证两套 SDK 字节一致的请求并应用到持续运行的 Windows VST3。应用和 Undo 依次读回 35%、25.5%、35%，并核对各阶段四个单声道采样。撤权和另一实例的请求被拒绝。经另一途径改到 50% 后，过期 Undo 与基于陈旧原生值的写入被拒绝，保持 50%。保存重开、时间线自动化和独立 DAW 验证尚待完成。正式发布暂缓。 [图示与复现步骤](../examples/sdk/tools-editing/README.md#apply-the-same-request-to-a-live-vst3)"
+  },
+  "次は独立Portable DSPのCLAPゲインを同じ要求で操作し、CLAPのパラメーターと音声の読み戻しをVST3の結果と照合する。": {
+    "ja": "次は独立Portable DSPのCLAPゲインを同じ要求で操作し、CLAPのパラメーターと音声の読み戻しをVST3の結果と照合する。",
+    "en": "Next was using the same request for standalone Portable DSP CLAP gain and comparing CLAP parameter and audio readback with VST3.",
+    "es": "Después se usaría la misma solicitud para la ganancia CLAP de Portable DSP independiente y se compararía la lectura de parámetros y audio con VST3.",
+    "zh": "下一步将同一请求用于独立 Portable DSP 的 CLAP 增益，并与 VST3 比较参数和音频读回。"
+  },
+  "同じ操作でVST3とCLAPの音声を照合する": {
+    "ja": "同じ操作でVST3とCLAPの音声を照合する",
+    "en": "Compare VST3 and CLAP audio using the same operation",
+    "es": "Comparar el audio de VST3 y CLAP con la misma operación",
+    "zh": "用同一操作比较 VST3 与 CLAP 音频"
+  },
+  "developの996930ecから、独立版Portable DSPのCLAPゲインを共通の参照ホストへ接続した。Windowsで、VST3のID 17とCLAPのID 0を共通のGainに対応付け、同じ要求と結果で37.5%→25%→37.5%を確認した。別操作の50%は古いUndoで変わらない。CLAPのFloat32で正確に戻せない25.5%は変更前に拒否した。LLVM-MinGWで実行時ライブラリを解決できなかった初回ビルドを静的リンクでやり直し、CLAPのホスト・validator計8件と両形式のブリッジ試験が通過した。独立DAWとOSTFPへの状態保存は未検証。正式リリースは保留。 [比較の再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "ja": "developの996930ecから、独立版Portable DSPのCLAPゲインを共通の参照ホストへ接続した。Windowsで、VST3のID 17とCLAPのID 0を共通のGainに対応付け、同じ要求と結果で37.5%→25%→37.5%を確認した。別操作の50%は古いUndoで変わらない。CLAPのFloat32で正確に戻せない25.5%は変更前に拒否した。LLVM-MinGWで実行時ライブラリを解決できなかった初回ビルドを静的リンクでやり直し、CLAPのホスト・validator計8件と両形式のブリッジ試験が通過した。独立DAWとOSTFPへの状態保存は未検証。正式リリースは保留。 [比較の再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "en": "From develop 996930ec, standalone Portable DSP CLAP gain joins the common reference host. On Windows, VST3 ID 17 and CLAP ID 0 mapped to shared Gain and showed 37.5%, 25%, 37.5% with the same request and result. Stale Undo left a separate 50% change intact. CLAP rejected 25.5% beforehand because it cannot read it back exactly in Float32. An initial LLVM-MinGW build could not resolve the runtime library; a static-link rebuild passed eight CLAP host and validator checks and the bridge checks for both formats. Independent DAW use and OSTFP state storage remained unverified. Formal release stayed on hold. [Comparison reproduction instructions](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "Desde develop 996930ec, la ganancia CLAP de Portable DSP independiente se conecta al host de referencia común. En Windows, el ID 17 de VST3 y el ID 0 de CLAP se asignaron a Gain y dieron 37,5%, 25% y 37,5% con la misma solicitud y resultado. Un Undo obsoleto preservó un cambio separado al 50%. CLAP rechazó previamente el 25,5%, que no se puede releer exactamente en Float32. La primera compilación LLVM-MinGW no resolvió la biblioteca de ejecución. El enlace estático pasó ocho pruebas de host y validador CLAP, además de la comprobación de puente de ambos formatos. DAW independiente y estado en OSTFP seguían sin verificar. El lanzamiento formal seguía en pausa. [Pasos para reproducir la comparación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "从 develop 996930ec 起，独立 Portable DSP 的 CLAP 增益接入共用参考宿主。Windows 将 VST3 ID 17 和 CLAP ID 0 映射到共用 Gain，使用同一请求和结果核对了 37.5%、25%、37.5%。过期 Undo 不改另一操作写入的 50%。CLAP 的 Float32 无法准确读回 25.5%，因此提前拒绝。首次 LLVM-MinGW 构建找不到运行库；改为静态链接后通过八项 CLAP 宿主及验证器测试，以及两种格式的桥接测试。独立 DAW 和 OSTFP 状态保存未验证。正式发布暂缓。 [对比复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "次は変更後のプラグイン状態を取得し、同じモジュールの新規インスタンスで値と音声を復元する経路を検証する。": {
+    "ja": "次は変更後のプラグイン状態を取得し、同じモジュールの新規インスタンスで値と音声を復元する経路を検証する。",
+    "en": "Next was capturing the edited native state and restoring both value and audio in a new instance of the same module.",
+    "es": "Después se capturaría el estado nativo editado y se restaurarían valor y audio en otra instancia del mismo módulo.",
+    "zh": "下一步取得已编辑的原生状态，在同一模块的新实例中恢复数值和音频。"
+  },
+  "保存したプラグイン状態を新規インスタンスで復元する": {
+    "ja": "保存したプラグイン状態を新規インスタンスで復元する",
+    "en": "Restore saved plug-in state in a fresh instance",
+    "es": "Restaurar el estado guardado de un complemento en una instancia nueva",
+    "zh": "在新实例中恢复保存的插件状态"
+  },
+  "developの348a4b47から、確定後のネイティブ状態を形式別の一時ファイルへ保存し、新しく開いたWindows VST3とCLAPに読み込んだ。両形式で25%と音声が復元し、再取得した状態は原本と一致した。切り詰め、ヘッダー改変、余分なデータ、相手形式を拒否し、復元済みの値、音声、状態を維持した。VST3単独の25.5%とCLAPの既存試験8件も通過した。OSTFPへの保存と独立DAWでの動作は未検証。正式リリースは保留。 [状態復元の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)": {
+    "ja": "developの348a4b47から、確定後のネイティブ状態を形式別の一時ファイルへ保存し、新しく開いたWindows VST3とCLAPに読み込んだ。両形式で25%と音声が復元し、再取得した状態は原本と一致した。切り詰め、ヘッダー改変、余分なデータ、相手形式を拒否し、復元済みの値、音声、状態を維持した。VST3単独の25.5%とCLAPの既存試験8件も通過した。OSTFPへの保存と独立DAWでの動作は未検証。正式リリースは保留。 [状態復元の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "en": "From develop 348a4b47, committed native state was written to separate temporary files per format and loaded into newly opened Windows VST3 and CLAP instances. Both restored 25% and the expected audio, and their recaptured state matched the originals. Truncation, modified headers, trailing data and the other format were rejected while retaining restored values, audio and state. The VST3-only 25.5% case and eight existing CLAP tests passed. OSTFP storage and independent DAW operation were unverified. Formal release stayed on hold. [State restoration diagram](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "es": "Desde develop 348a4b47, el estado confirmado se guardó en archivos temporales separados por formato y se leyó en instancias nuevas VST3 y CLAP en Windows. Ambas restauraron el 25% y el audio esperado. El estado vuelto a capturar coincidió con el original. Se rechazaron los truncamientos, cabeceras alteradas, datos extra al final y el formato contrario, conservando valor, audio y estado restaurados. Pasaron el caso 25,5% solo VST3 y ocho pruebas CLAP existentes. El guardado OSTFP y el DAW independiente seguían sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de restauración de estado](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "zh": "从 develop 348a4b47 起，将提交后的原生状态按格式分别保存到临时文件，再读入 Windows 的新 VST3 和 CLAP 实例。两者恢复到 25% 及预期音频，重新取得的状态与原件相同。截断、头部篡改、尾部多余数据和另一格式均被拒绝，保留已恢复的数值、音频与状态。VST3 独有的 25.5% 案例和八项既有 CLAP 测试也通过。OSTFP 保存和独立 DAW 行为未验证。正式发布暂缓。 [状态恢复图示](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)"
+  },
+  "次はネイティブ状態をOSTFPのpluginState素材に束縛し、再読込で取り出した原本から新規インスタンスを復元する。": {
+    "ja": "次はネイティブ状態をOSTFPのpluginState素材に束縛し、再読込で取り出した原本から新規インスタンスを復元する。",
+    "en": "Next was binding native state to OSTFP pluginState assets and restoring fresh instances from the original bytes extracted on reopen.",
+    "es": "Después se enlazaría el estado nativo a recursos pluginState del OSTFP y se restaurarían instancias nuevas con los bytes originales extraídos al reabrir.",
+    "zh": "下一步将原生状态绑定到 OSTFP 的 pluginState 素材，并从重新读取所得原始字节恢复新实例。"
+  },
+  "OSTFPからプラグイン状態と音声を復元する": {
+    "ja": "OSTFPからプラグイン状態と音声を復元する",
+    "en": "Restore plug-in state and audio from OSTFP",
+    "es": "Restaurar estado y audio de complementos desde OSTFP",
+    "zh": "从 OSTFP 恢复插件状态与音频"
+  },
+  "developのed10fb12から、実VST3とCLAPの状態を同じOSTFPに保存し、Productionの各デバイスからManifest経由で解決した。JavaScriptとPythonの読込でプラグインID、バイト数、SHA-256が一致した。新規インスタンスへ読み込んだ後は両方とも25%となり、音声と再取得したバイト列も一致した。束縛の入れ替え、欠落、ZIP内のバイト改変は復元前に拒否した。現行の6.0スキーマでManifest・Production・Coreはエラー0件。WindowsのCLAPホストとvalidator計8件も通過した。独立DAW間でのプロジェクト復元は未検証。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)": {
+    "ja": "developのed10fb12から、実VST3とCLAPの状態を同じOSTFPに保存し、Productionの各デバイスからManifest経由で解決した。JavaScriptとPythonの読込でプラグインID、バイト数、SHA-256が一致した。新規インスタンスへ読み込んだ後は両方とも25%となり、音声と再取得したバイト列も一致した。束縛の入れ替え、欠落、ZIP内のバイト改変は復元前に拒否した。現行の6.0スキーマでManifest・Production・Coreはエラー0件。WindowsのCLAPホストとvalidator計8件も通過した。独立DAW間でのプロジェクト復元は未検証。正式リリースは保留。 [保存と再読込の図解](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "en": "From develop ed10fb12, real VST3 and CLAP state can be saved in the same OSTFP and resolved from each Production device through the Manifest. JavaScript and Python agreed on plug-in IDs, byte counts and SHA-256. New instances both returned 25% and matched audio and recaptured bytes. Swapped bindings, missing data and modified ZIP member bytes were rejected before restore. Current 6.0 schemas reported zero Manifest, Production and Core errors. All eight Windows CLAP host and validator checks passed. Restoration between independent DAWs remained unverified. Formal release stayed on hold. [Saving and reopening diagram](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "es": "Desde develop ed10fb12, los estados de VST3 y CLAP reales se guardan en el mismo OSTFP y cada dispositivo de Production los resuelve mediante el Manifest. JavaScript y Python coincidieron en ID, longitud y SHA-256. Las instancias nuevas devolvieron el 25% y coincidieron en audio y bytes recapturados. Se rechazaron vínculos intercambiados, faltantes y bytes alterados del ZIP antes de restaurar. Los esquemas 6.0 actuales no dieron errores en Manifest, Production ni Core. Pasaron las ocho pruebas Windows de host y validador CLAP. La restauración entre DAW independientes seguía sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de guardado y reapertura](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)",
+    "zh": "从 develop ed10fb12 起，真实 VST3 和 CLAP 状态可存于同一 OSTFP，并由各 Production 设备经 Manifest 解析。JavaScript 与 Python 读取的插件 ID、字节数、SHA-256 一致。新实例均恢复到 25%，音频与再取得的字节也一致。绑定交换、缺失及 ZIP 内字节篡改在恢复之前被拒绝。按现行 6.0 模式检查 Manifest、Production、Core 无错误，八项 Windows CLAP 宿主及验证器检查通过。独立 DAW 间恢复未验证。正式发布暂缓。 [保存与重开图示](../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)"
+  },
+  "次は既存OSTFPのプラグイン状態を編集後のバイト列へ条件付きで差し替え、別スロットとその他の素材が維持されることを確認する。": {
+    "ja": "次は既存OSTFPのプラグイン状態を編集後のバイト列へ条件付きで差し替え、別スロットとその他の素材が維持されることを確認する。",
+    "en": "Next was conditionally replacing one device's native state in an existing OSTFP and checking other slots and assets were preserved.",
+    "es": "Después se reemplazaría de forma condicional el estado de un dispositivo en un OSTFP existente para comprobar la conservación de otras ranuras y recursos.",
+    "zh": "下一步在现有 OSTFP 中有条件替换一个设备的原生状态，并核对其他槽位及素材保持不变。"
+  },
+  "既存OSTFPのVST3状態だけを差し替える": {
+    "ja": "既存OSTFPのVST3状態だけを差し替える",
+    "en": "Replace only the VST3 state in an existing OSTFP",
+    "es": "Reemplazar solo el estado VST3 de un OSTFP existente",
+    "zh": "仅替换现有 OSTFP 的 VST3 状态"
+  },
+  "developの1f30a9b2から、TypeScriptとPythonにOSTFP 2.0.0のネイティブ状態を条件付きで差し替えるAPIを追加した。Windowsで両SDKの更新済みZIPは完全一致し、新規インスタンスはVST3を62.5%、CLAPを25%で復元した。Core・関係のないWAV・CLAP状態をバイト単位で保持した。古いZIP識別子と別のプラグインIDは拒否し、同一状態は元のZIPを返し、長さ変更は両宣言へ反映した。正式リリースは保留。 [API契約](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実モジュールの再現手順](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)": {
+    "ja": "developの1f30a9b2から、TypeScriptとPythonにOSTFP 2.0.0のネイティブ状態を条件付きで差し替えるAPIを追加した。Windowsで両SDKの更新済みZIPは完全一致し、新規インスタンスはVST3を62.5%、CLAPを25%で復元した。Core・関係のないWAV・CLAP状態をバイト単位で保持した。古いZIP識別子と別のプラグインIDは拒否し、同一状態は元のZIPを返し、長さ変更は両宣言へ反映した。正式リリースは保留。 [API契約](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [実モジュールの再現手順](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)",
+    "en": "From develop 1f30a9b2, TypeScript and Python have an API for conditional native state replacement in OSTFP 2.0.0. On Windows, both updated ZIPs were identical and fresh instances restored VST3 to 62.5% and CLAP to 25%. Core, unrelated WAV and CLAP state were preserved byte for byte. Stale ZIP identities and different plug-in IDs were rejected. Identical state returned the original ZIP and length changes updated both declarations. Formal release stayed on hold. [API contract](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [Reproduction with real modules](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)",
+    "es": "Desde develop 1f30a9b2, TypeScript y Python ofrecen una API para sustituir condicionalmente el estado nativo de OSTFP 2.0.0. En Windows los ZIP actualizados fueron idénticos. Las instancias nuevas recuperaron VST3 al 62,5% y CLAP al 25%. Core, el WAV no afectado y el estado CLAP se conservaron byte a byte. Se rechazaron identificadores ZIP antiguos y otros ID de complemento. Un estado idéntico devolvió el ZIP original y el cambio de longitud actualizó ambas declaraciones. El lanzamiento formal seguía en pausa. [Contrato de la API](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [Reproducción con módulos reales](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)",
+    "zh": "从 develop 1f30a9b2 起，TypeScript 和 Python 提供有条件替换 OSTFP 2.0.0 原生状态的 API。Windows 上两套 SDK 的更新 ZIP 完全一致，新实例恢复到 VST3 62.5%、CLAP 25%。Core、无关 WAV 与 CLAP 状态逐字节保留。过期 ZIP 标识及不同插件 ID 被拒绝。状态相同时返回原 ZIP，长度变化更新到两处声明。正式发布暂缓。 [API 契约](../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state) · [真实模块复现步骤](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)"
+  },
+  "次は永続化済みのプロジェクトで、状態差し替えを他の編集と競合させ、確定・Undo・再読込の結果を照合する。": {
+    "ja": "次は永続化済みのプロジェクトで、状態差し替えを他の編集と競合させ、確定・Undo・再読込の結果を照合する。",
+    "en": "Next was making a state replacement compete with other edits in a persisted project and checking commit, Undo and reopen results.",
+    "es": "Después se haría competir la sustitución con otras ediciones en un proyecto persistente y se cotejarían confirmación, Undo y reapertura.",
+    "zh": "下一步在已持久化项目中让状态替换与其他编辑竞争，核对提交、Undo 和重开结果。"
+  },
+  "状態の保存とUndoをSQLiteで競合させる": {
+    "ja": "状態の保存とUndoをSQLiteで競合させる",
+    "en": "Test competing state saves and Undo with SQLite",
+    "es": "Probar guardados de estado en conflicto y Undo con SQLite",
+    "zh": "用 SQLite 验证状态保存与 Undo 的并发冲突"
+  },
+  "developの3f4972baから、ネイティブ状態差し替えをSQLiteの条件付き保存に接続した。準備した元ZIPと編集後の識別子を別のチェックポイントに保持し、別プロセスは確定レシートを照会してUndoを行う。WindowsのロールバックジャーナルとWALで、改訂3のUndoは元のOSTFPに完全一致した。別プロセスのCLAP保存が先行した場合は古いVST3保存を拒否し、未確定の編集にUndoを発行しなかった。改訂6へ保存が進んだ後の古いUndoも拒否した。両モードで再読込したZIPが一致し、実モジュールで改訂3の25%・25%と改訂6の62.5%・25%を照合した。独立DAWへの組み込みは未検証。正式リリースは保留。 [保存とUndoの図解](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)": {
+    "ja": "developの3f4972baから、ネイティブ状態差し替えをSQLiteの条件付き保存に接続した。準備した元ZIPと編集後の識別子を別のチェックポイントに保持し、別プロセスは確定レシートを照会してUndoを行う。WindowsのロールバックジャーナルとWALで、改訂3のUndoは元のOSTFPに完全一致した。別プロセスのCLAP保存が先行した場合は古いVST3保存を拒否し、未確定の編集にUndoを発行しなかった。改訂6へ保存が進んだ後の古いUndoも拒否した。両モードで再読込したZIPが一致し、実モジュールで改訂3の25%・25%と改訂6の62.5%・25%を照合した。独立DAWへの組み込みは未検証。正式リリースは保留。 [保存とUndoの図解](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)",
+    "en": "From develop 3f4972ba, native state replacement uses conditional SQLite saves. Separate checkpoints retain the original ZIP and edited identity. Another process queries the commit receipt and runs Undo. With rollback journal and WAL on Windows, revision 3 Undo matched the original OSTFP exactly. A CLAP save that won in another process caused the stale VST3 save to fail without issuing Undo for an uncommitted edit. Stale Undo after revision 6 was also rejected. Reopened ZIPs matched across modes and real modules confirmed 25% and 25% in revision 3, and 62.5% and 25% in revision 6. Independent DAW integration was unverified. Formal release stayed on hold. [Save and Undo diagram](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)",
+    "es": "Desde develop 3f4972ba, la sustitución de estado usa guardado SQLite condicional. Puntos de control separados retienen el ZIP original y la identidad editada. Otro proceso consulta el recibo y ejecuta Undo. Con diario de reversión y WAL en Windows, el Undo de revisión 3 coincidió con el OSTFP original. Si un guardado CLAP de otro proceso llegaba primero, se rechazaba el guardado VST3 obsoleto sin emitir Undo para la edición no confirmada. También se rechazó Undo obsoleto tras la revisión 6. Los ZIP reabiertos coincidieron en ambos modos. Los módulos reales confirmaron 25% y 25% en revisión 3, y 62,5% y 25% en revisión 6. La integración en DAW independiente seguía sin verificar. El lanzamiento formal seguía en pausa. [Diagrama de guardado y Undo](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)",
+    "zh": "从 develop 3f4972ba 起，原生状态替换接入 SQLite 条件保存。单独检查点保留原 ZIP 与编辑后标识，另一进程查询提交回执后执行 Undo。Windows 的回滚日志和 WAL 模式中，版本 3 的 Undo 与原 OSTFP 完全一致。另一进程的 CLAP 保存先完成时，拒绝旧 VST3 保存且不为未提交编辑发出 Undo。保存推进至版本 6 后的过期 Undo 也被拒绝。两模式重读 ZIP 一致，实际模块核对版本 3 为 25% 和 25%，版本 6 为 62.5% 和 25%。独立 DAW 集成未验证。正式发布暂缓。 [保存与 Undo 图示](../examples/sdk/tools-editing/README.md#save-and-undo-with-a-competing-writer)"
+  },
+  "次は確定後のプラグイン状態をProject Syncの許可されたビューへ反映し、古い改訂と権限の失効を検証する。": {
+    "ja": "次は確定後のプラグイン状態をProject Syncの許可されたビューへ反映し、古い改訂と権限の失効を検証する。",
+    "en": "Next was publishing committed plug-in state into authorized Project Sync views and checking stale revisions and revoked access.",
+    "es": "Después se publicaría el estado confirmado en vistas autorizadas de Project Sync para verificar revisiones obsoletas y revocación de permisos.",
+    "zh": "下一步将已提交插件状态反映到 Project Sync 授权视图，并检查过期版本和权限失效。"
+  },
+  "別のToolへ許可範囲内でプラグイン状態を同期する": {
+    "ja": "別のToolへ許可範囲内でプラグイン状態を同期する",
+    "en": "Sync plug-in state to another Tool within its permissions",
+    "es": "Sincronizar estado con otro Tool dentro de sus permisos",
+    "zh": "在权限范围内将插件状态同步到另一个 Tool"
+  },
+  "developのb040f67fから、実プラグインの状態を保存したSQLiteの8工程を両SDKのProject Syncへ接続した。CLAPを選択中のToolは選択を維持しながらVST3の25%→62.5%とUndoを背景で読み直し、もう一方のToolはVST3だけを取得した。通知は購読IDと改訂だけを渡す。権限を曲名だけに絞った後の旧購読の読み取りと遅延応答、重複通知、競合で拒否された保存を検証した。現在の確認範囲はプロセス内の参照実装。正式リリースは保留。 [同期の図解](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)": {
+    "ja": "developのb040f67fから、実プラグインの状態を保存したSQLiteの8工程を両SDKのProject Syncへ接続した。CLAPを選択中のToolは選択を維持しながらVST3の25%→62.5%とUndoを背景で読み直し、もう一方のToolはVST3だけを取得した。通知は購読IDと改訂だけを渡す。権限を曲名だけに絞った後の旧購読の読み取りと遅延応答、重複通知、競合で拒否された保存を検証した。現在の確認範囲はプロセス内の参照実装。正式リリースは保留。 [同期の図解](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)",
+    "en": "From develop b040f67f, the eight-step SQLite replay saving real plug-in state is connected to Project Sync in both SDKs. The Tool with CLAP selected retained its selection and refreshed the VST3 change from 25% to 62.5% and Undo in the background. The other Tool received only VST3. Notifications contain only subscription ID and revision. Checks covered reading an old subscription and a delayed reply after narrowing access to the song title, duplicate notices and rejected competing saves. Coverage was limited to the in-process reference implementation. Formal release stayed on hold. [Synchronization diagram](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)",
+    "es": "Desde develop b040f67f, la reproducción SQLite de ocho pasos con estado real se conectó a Project Sync en ambos SDK. El Tool con CLAP seleccionado conservó su selección y actualizó en segundo plano VST3 del 25% al 62,5% y el Undo. El otro Tool recibió solo VST3. Las notificaciones incluyen únicamente ID de suscripción y revisión. Se comprobaron la lectura de una suscripción antigua y la respuesta diferida al reducir el acceso al título, los avisos duplicados y guardados rechazados por conflicto. El alcance fue la referencia en el mismo proceso. El lanzamiento formal seguía en pausa. [Diagrama de sincronización](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)",
+    "zh": "从 develop b040f67f 起，保存真实插件状态的 SQLite 八步测试已接入两套 SDK 的 Project Sync。选中 CLAP 的 Tool 保留选择，在后台重新读取 VST3 从 25% 到 62.5% 的变化与 Undo；另一个 Tool 只获得 VST3。通知只传订阅 ID 和版本。测试涵盖权限收窄为曲名后读取旧订阅及延迟响应、重复通知、竞争导致的保存拒绝。验证范围是进程内参考实现。正式发布暂缓。 [同步图示](../examples/sdk/tools-editing/README.md#refresh-authorized-plug-in-views-in-another-tool)"
+  },
+  "次は既存のVST3 Project Sync搬送でこのビューをネイティブToolインスタンスへ届け、権限を絞った後も旧ビューが復活しないことを確認する。": {
+    "ja": "次は既存のVST3 Project Sync搬送でこのビューをネイティブToolインスタンスへ届け、権限を絞った後も旧ビューが復活しないことを確認する。",
+    "en": "Next was delivering the view to a native Tool using existing VST3 Project Sync transport and checking that a revoked view cannot reappear.",
+    "es": "Después se entregaría la vista a un Tool nativo con el transporte VST3 existente de Project Sync y se comprobaría que la vista revocada no reaparece.",
+    "zh": "下一步通过既有 VST3 Project Sync 传送将视图送到原生 Tool 实例，确认收窄权限后旧视图不会恢复。"
+  },
   "Cから発音中のノートのゲインを変える": {
     "ja": "Cから発音中のノートのゲインを変える",
     "en": "Change the gain of a sounding note from C",

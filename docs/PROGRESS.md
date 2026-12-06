@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ019のプラグイン状態とProject Syncを4言語化
+
+`develop` の `3276bf29` から、記録1801〜1810の10件を翻訳カタログに登録した。対象はOSTF Toolsの模擬パラメーター操作、VST3とCLAPの音声照合、OSTFPへの状態保存と復元、SQLiteの保存競合、Project Syncの権限付きビュー。4言語の表示で40件の見出し、44件のローカルリンクとリンク先のアンカーを照合した。アーカイブ019の未登録項目は912件から804件に減った。次は記録1811から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ018の全100件を4言語で公開
 
 `develop` の `11be9c1b` から、記録1781〜1800のノート別ゲインと周波数、和声的短音階、正確なサンプル位置、CLAPのPitch Bend、6/8のHarmonyとRhythmを翻訳した。アーカイブ018の全100件と4言語の索引を生成し、017と018の再生成チェックで未登録0件を確認した。018の400件の見出し、432件のローカルリンク、328件の文書内アンカー、12件の外部リンク、言語切り替えと識別子を照合した。全資料チェックの失敗はアーカイブ019・022と索引の未掲載に伴う12件。次はアーカイブ019の記録1801から続ける。正式リリースは保留。 [日本語版アーカイブ018](read/ja/docs/PROGRESS-018.md)
