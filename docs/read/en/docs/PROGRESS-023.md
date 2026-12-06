@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2277
+[All entries](PROGRESS.md) · 2201–2278
+
+<a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
+## Keep both save receipts when a newer save precedes the reply
+
+The test committed an Apply, committed another save through a separate connection, then lost the first response. The old MCP session required reopening when native rollback failed. The new session loaded the latest OSTFP and value. Storage retained both success receipts, and Undo of the earlier Apply could not overwrite the newer OSTFP. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.
 
 <a id="mcpの再接続で失敗した編集の応答記録を照合する"></a>
 ## Check an interrupted edit receipt after MCP reconnect

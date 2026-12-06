@@ -25,7 +25,10 @@ from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
 
 
-RECOVERY_MODES = {"--interrupt-server": "apply", "--interrupt-undo-server": "undo", "--reopen-server": "reopen"}
+RECOVERY_MODES = {
+    "--interrupt-server": "apply", "--interrupt-undo-server": "undo",
+    "--superseded-server": "supersede", "--reopen-server": "reopen",
+}
 
 
 def setup_recovery(stack, directory, store, backends, mode):
@@ -46,6 +49,14 @@ def setup_recovery(stack, directory, store, backends, mode):
                 assert expected == checkpoint.revision and backends["bass"].capture_state() != previous
                 witness = {"operation": operation, "expected": expected, "candidate": candidate.identify().as_dict()}
                 (directory / f"interrupted-{mode}.json").write_text(json.dumps(witness), encoding="utf-8")
+                if mode == "supersede":
+                    saved = replace(namespace, expected, candidate, operation)
+                    assert saved.state == "saved" and saved.revision == "11"
+                    winning = ByteSequence.capture((directory / "overtaking.ostfp").read_bytes(), LIMITS.max_archive_bytes)
+                    with closing(_store(directory / "session.sqlite")) as competitor:
+                        successor = competitor.replace(PROJECT, saved.revision, winning, "overtaking")
+                        assert successor.state == "saved" and successor.revision == "12"
+                    raise TimeoutError("simulated lost response after a newer commit")
                 raise TimeoutError("simulated interruption before project commit")
             return replace(namespace, expected, candidate, operation)
 
@@ -408,6 +419,33 @@ async def check_undo_recovery_client(process, directory, *, reopen, before_apply
     return saved_archive(directory, 10)
 
 
+async def check_superseded_client(process, directory, *, reopen, winner):
+    call, _ = await connect(process, directory)
+    lookup = {"instanceId": "bass", "requestId": "overtaken-apply"}
+    catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
+    assert catalog["projectRevision"] == 1
+    if not reopen:
+        assert catalog["parameters"][0]["value"] == 37.5
+        proposal = make_typed_request(catalog, 62.5).decode()
+        assert await call("apply_change", **lookup, proposal=proposal) == {"status": "reopen-required"}
+        assert await call("read_change_receipt", **lookup) == {"status": "denied"}
+        assert await call("list_instances") == {"instances": []}
+    else:
+        assert catalog["parameters"][0]["value"] == 50
+        assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
+        assert await call("undo_change", **lookup, projectRevision=1) == {"status": "no-undo"}
+        witness = json.loads((directory / "interrupted-supersede.json").read_text(encoding="utf-8"))
+        prior = ArtifactIdentity(witness["candidate"]["sha256"], witness["candidate"]["byteLength"])
+        latest = ByteSequence.capture(winner, LIMITS.max_archive_bytes).identify()
+        assert witness["expected"] == "10" and latest != prior
+        with closing(_store(directory / "session.sqlite")) as store:
+            first = store.read_save_receipt(PROJECT, "10", prior, witness["operation"])
+            second = store.read_save_receipt(PROJECT, "11", latest, "overtaking")
+            assert first is not None and first.revision == "11" and second is not None and second.revision == "12"
+            assert _undo(store, witness["operation"]) == {"state": "conflict"}
+    assert saved_archive(directory, 12) == winner
+
+
 async def run_server(mode, directory, journal, paths, check_client):
     process = await asyncio.create_subprocess_exec(
         sys.executable, str(Path(__file__).resolve()), mode, str(directory), journal, *paths,
@@ -444,6 +482,11 @@ async def check(paths):
                     process, directory, reopen=reopen, before_apply=saved,
                 )))
             assert undo_archives[0] == undo_archives[1], "a failed Undo changed the committed archive across restart"
+            (directory / "overtaking.ostfp").write_bytes(saved)
+            for mode, reopen in (("--superseded-server", False), ("--reopen-server", True)):
+                await run_server(mode, directory, journal, paths, lambda process: check_superseded_client(
+                    process, directory, reopen=reopen, winner=saved,
+                ))
             if rollback_archives is None:
                 rollback_archives = archives
             else:
@@ -454,6 +497,7 @@ async def check(paths):
             print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
             print(f"{journal}: closed-session Apply had no durable receipt; reopening allowed a fresh edit and exact Undo.")
             print(f"{journal}: closed-session Undo had no durable receipt; reopening preserved the committed Apply.")
+            print(f"{journal}: an overtaken Apply retained its durable receipt and could not Undo the newer project.")
 
 
 if __name__ == "__main__":

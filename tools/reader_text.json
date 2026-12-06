@@ -1,4 +1,22 @@
 {
+  "A saved Apply can be overtaken before its reply arrives. The MCP reference preserves the exact durable receipts for both saves. If rollback of the stale live device also fails, the client must reopen. The older Apply cannot Undo over the newer checkpoint.": {
+    "en": "A saved Apply can be overtaken before its reply arrives. The MCP reference preserves the exact durable receipts for both saves. If rollback of the stale live device also fails, the client must reopen. The older Apply cannot Undo over the newer checkpoint.",
+    "ja": "適用を保存した後、その応答が返る前に別の保存が入ることがあります。MCP参照ホストは両方の保存に対応する正確な成功記録を保持します。古いネイティブ状態へ戻せない場合は再オープンが必要です。先の適用のUndoでは後から保存された状態を上書きできません。",
+    "es": "Un guardado posterior puede adelantar a una aplicación confirmada antes de que llegue su respuesta. La referencia MCP conserva los recibos persistentes exactos de ambos guardados. Si falla también la restauración del dispositivo nativo, el cliente debe reabrir. La reversión de la aplicación anterior no puede sobrescribir el punto de control más reciente.",
+    "zh": "已保存的应用在回复到达前可能被后续保存超越。MCP 参考实现保留两次保存各自的精确持久回执。如果过期的原生设备状态也无法回滚，客户端需要重新打开。撤销此前的应用无法覆盖更新的检查点。"
+  },
+  "応答前に別の保存が入っても二つの成功記録を保つ": {
+    "ja": "応答前に別の保存が入っても二つの成功記録を保つ",
+    "en": "Keep both save receipts when a newer save precedes the reply",
+    "es": "Conservar ambos recibos si un guardado más reciente precede a la respuesta",
+    "zh": "较新的保存先于回复到达时保留两张回执"
+  },
+  "適用の保存、別接続からの次の保存、最初の応答の消失をこの順に再現した。ネイティブ状態を戻せない旧MCPセッションは再オープンを要求した。再接続後は最新のOSTFPと値を読み込めた。保存ストアに二つの成功記録が残り、先の適用のUndoでは新しいOSTFPを上書きできなかった。WindowsのVST3・CLAPでSQLiteのロールバックジャーナルとWALを照合した。": {
+    "ja": "適用の保存、別接続からの次の保存、最初の応答の消失をこの順に再現した。ネイティブ状態を戻せない旧MCPセッションは再オープンを要求した。再接続後は最新のOSTFPと値を読み込めた。保存ストアに二つの成功記録が残り、先の適用のUndoでは新しいOSTFPを上書きできなかった。WindowsのVST3・CLAPでSQLiteのロールバックジャーナルとWALを照合した。",
+    "en": "The test committed an Apply, committed another save through a separate connection, then lost the first response. The old MCP session required reopening when native rollback failed. The new session loaded the latest OSTFP and value. Storage retained both success receipts, and Undo of the earlier Apply could not overwrite the newer OSTFP. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.",
+    "es": "La prueba confirmó una aplicación, otro guardado desde una conexión distinta y luego perdió la primera respuesta. La sesión MCP anterior requirió reapertura al fallar la restauración nativa. La nueva sesión cargó el OSTFP y el valor más recientes. El almacenamiento conservó ambos recibos y la reversión de la aplicación anterior no pudo sobrescribir el OSTFP más reciente. VST3 y CLAP para Windows pasaron con el diario de reversión de SQLite y WAL.",
+    "zh": "测试先提交应用，再通过独立连接提交另一项保存，随后丢失第一项回复。原生回滚失败后，旧 MCP 会话要求重新打开。新会话载入最新的 OSTFP 和参数值。存储保留两张成功回执，撤销此前的应用无法覆盖较新的 OSTFP。Windows 上的 VST3 和 CLAP 测试在 SQLite 回滚日志与 WAL 两种模式下均通过。"
+  },
   "An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.": {
     "en": "An interrupted Undo has its own durable receipt identity. When Undo never commits, the reopened host retains the preceding Apply and its saved checkpoint. The Apply receipt remains in storage, while both request IDs from the closed MCP session are absent from the new connection.",
     "ja": "中断したUndoにも固有の保存記録の識別情報があります。Undoが確定していなければ、新しいホストはその前に確定した適用と保存済みOSTFPを保持します。適用の成功記録は保存ストアに残りますが、閉じたMCPセッションのどちらのリクエストIDも新しい接続には引き継がれません。",

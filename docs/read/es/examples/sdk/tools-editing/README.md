@@ -279,6 +279,8 @@ La prueba de guardado por MCP reinicia el proceso anfitrión tras una aplicació
 
 Una reversión interrumpida tiene su propia identidad de recibo persistente. Si nunca se confirma, el anfitrión reabierto conserva la aplicación anterior y su punto de control. El recibo de la aplicación permanece en el almacenamiento, mientras que los dos ID de solicitud de la sesión MCP cerrada no aparecen en la conexión nueva.
 
+Un guardado posterior puede adelantar a una aplicación confirmada antes de que llegue su respuesta. La referencia MCP conserva los recibos persistentes exactos de ambos guardados. Si falla también la restauración del dispositivo nativo, el cliente debe reabrir. La reversión de la aplicación anterior no puede sobrescribir el punto de control más reciente.
+
 En proyectos guardados, el anfitrión de referencia vuelve a comprobar el permiso justo antes de confirmar Apply o Undo. Si se revoca la escritura durante la preparación, restaura el estado nativo anterior y conserva el OSTFP guardado byte por byte, su revisión y el historial de deshacer.
 
 La prueba también revoca el permiso después de que SQLite registre el plan de deshacer y antes de confirmar la edición. El plan solo se puede usar con el recibo de guardado correspondiente. Cuando el anfitrión restablece el permiso de escritura, la misma solicitud se puede confirmar sobre la revisión que se conservó.

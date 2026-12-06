@@ -169,6 +169,8 @@ MCP 保存回放在应用中断且无法回滚后重启宿主进程。重新打�
 
 中断的撤销具有独立的持久回执标识。撤销未提交时，重新打开的宿主保留此前的应用及其保存检查点。应用回执仍留在存储中，但新连接没有已关闭 MCP 会话中的两个请求 ID。
 
+已保存的应用在回复到达前可能被后续保存超越。MCP 参考实现保留两次保存各自的精确持久回执。如果过期的原生设备状态也无法回滚，客户端需要重新打开。撤销此前的应用无法覆盖更新的检查点。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。
