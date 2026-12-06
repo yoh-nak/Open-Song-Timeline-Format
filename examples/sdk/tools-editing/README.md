@@ -92,6 +92,8 @@ To check mixed grants on one connection, mark one visible instance with `--read-
 python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
 ```
 
+The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.
+
 To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.
 
 ```console

@@ -100,6 +100,8 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
 ```
 
+macOSのAUv3パラメーターツリー試験でも、2つの実インスタンスに同じ権限検査を実行します。`copy` を読み取り専用とし、`mix` を編集してUndoします。ホスト確認の時点とUndo後に、両方のPCMを照合します。
+
 保存して開き直す試験は、下のコマンドで実行できます。専用の一時JSONを使い、新しいホストプロセスで2台のゲイン、プロジェクト改訂、音声を照合します。再読込後は古い提案を拒否し、操作結果の再照会は元の接続に限られます。
 
 ```console

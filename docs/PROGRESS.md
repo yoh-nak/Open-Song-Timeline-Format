@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3参照試験に読み取り専用ピアを追加する
+
+developの `c0e8c7c5` に対するGitHub Actionsで、JavaScriptの読み取り専用ピアと、Windowsの実CLAPの読み取り専用ピアが通過した。AUv3のパラメーターツリー参照試験にも同じ外部チェッカーを接続し、読み取り専用のcopyを保持したままmixを編集・Undoするケースを追加した。ホスト確認はmixの2回だけで、両機器のPCMとカタログがUndo後に復元されることを検査する。Windowsの模擬機器とAU向けOSTFP試験は通過した。実AUv3での試験は次のmacOS CIで確認する。4言語の手順を照合した。独立DAWと正式リリースは保留。 [実CLAPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47628730660/job/146016072226)
+
 ## 同じ接続の書き込み可能な機器と読み取り専用機器を照合する
 
 developの `d919c42d` から、外部ホスト用チェッカーで、同じ接続に読み取り専用の機器を1つ指定できるようにした。Windowsの実VST3とCLAPでは両方のゲインを読み取れたが、読み取り専用のCLAPへのPreviewとApplyは拒否され、ホスト確認、書き込み、応答記録、改訂変更は発生しなかった。VST3の編集とUndoは各1回で、CLAPの状態バイト列は維持された。JavaScript参照ホストと従来の両方を書き込めるケースも通過した。CIの試験と4言語の手順を追加した。独立DAW、AAX、正式リリースは保留。次はGitHub Actionsで同じ試験を照合する。 [外部ホストの権限を調べる手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

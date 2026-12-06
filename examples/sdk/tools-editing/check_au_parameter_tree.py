@@ -13,14 +13,14 @@ from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
-from check_parameter_pipe import check_manual_during_approval, run_connection
+from check_parameter_pipe import check_manual_during_approval, run_connection, run_external
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
     encode_draft_tool_proposal_request, inspect_edition_ostfp, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
     read_core_source_frame_positions, replace_ostfp_device_automation_point, replace_ostfp_plugin_state,
 )
-from parameter_pipe import dispatch_parameter_frame
+from parameter_pipe import dispatch_parameter_frame, serve_parameter_pipe
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
 
@@ -117,6 +117,30 @@ def check_pipe(instances):
     assert instances["copy"].render() == baseline
 
 
+def serve_read_only_pipe(instances):
+    session = ReferencePluginSession("tree-read-only-test", instances, lambda _: True, lambda *_: True)
+    baseline = [sample * 0.75 for sample in SOURCE_PCM]
+    lowered = [sample * 0.25 for sample in SOURCE_PCM]
+    approvals = []
+
+    def confirm(action, instance_id, _request):
+        approvals.append((action, instance_id))
+        assert instances["copy"].render() == baseline
+        assert instances["mix"].render() == (lowered if action == "undo" else baseline)
+        return True
+
+    client = ReferenceParameterClient(session, lambda _: True,
+                                      lambda instance_id, access, _: instance_id == "mix" or access == "read",
+                                      confirm)
+    serve_parameter_pipe(client, sys.stdin.buffer, sys.stdout.buffer)
+    assert approvals == [("apply", "mix"), ("undo", "mix")]
+    for instance_id, instance in instances.items():
+        catalog = session.catalog(instance_id)
+        assert catalog["projectRevision"] == 3
+        assert {row["id"]: row["value"] for row in catalog["parameters"]} == {LEAD: 75, OTHER: 50}
+        assert instance.render() == baseline
+
+
 def check(probe):
     def capture(instance):
         return NativeState(instance.format, instance.plugin_id, instance.capture_state())
@@ -140,6 +164,8 @@ def check(probe):
     with running_instances(probe) as fresh:
         check_pipe(fresh)
     print("Shared immediate gain replay passed over local JSON pipes with native AUv3; both PCM streams matched.")
+    run_external([sys.executable, str(Path(__file__).resolve()), "--serve-native-read-only-fixture", str(probe)],
+                 {instance: LEAD for instance in BINDINGS}, 30, read_only_instance="copy")
     with running_instances(probe) as fresh:
         check_timed_render(fresh)
     with running_instances(probe) as fresh:
@@ -647,6 +673,10 @@ def roundtrip_opening_gains(catalogs, applied_value):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--serve-native-read-only-fixture":
+        with running_instances(Path(sys.argv[2]).resolve(strict=True)) as devices:
+            serve_read_only_pipe(devices)
+        raise SystemExit(0)
     if len(sys.argv) != 2:
         raise SystemExit("usage: check_au_parameter_tree.py AU_PARAMETER_TREE_PROBE | --package-only")
     if sys.argv[1] == "--package-only":

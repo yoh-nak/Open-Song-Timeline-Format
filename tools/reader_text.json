@@ -1,4 +1,10 @@
 {
+  "The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.": {
+    "en": "The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.",
+    "ja": "macOSのAUv3パラメーターツリー試験でも、2つの実インスタンスに同じ権限検査を実行します。`copy` を読み取り専用とし、`mix` を編集してUndoします。ホスト確認の時点とUndo後に、両方のPCMを照合します。",
+    "es": "La prueba del árbol de parámetros AUv3 en macOS ejecuta el mismo comprobador de permisos mixtos con dos instancias nativas. Marca `copy` como de solo lectura, aplica y deshace `mix` y comprueba el PCM de ambas instancias al confirmar y tras deshacer.",
+    "zh": "macOS 的 AUv3 参数树测试使用两个原生实例执行同一混合授权检查。将 `copy` 设为只读，对 `mix` 应用并撤销编辑，在确认时及撤销之后核对两个实例的 PCM。"
+  },
   "To check mixed grants on one connection, mark one visible instance with `--read-only-instance INSTANCE`. Both gains remain readable. The checker verifies that Preview and Apply to the read-only gain are denied without a receipt or a project revision change. It then applies and undoes the writable gain while the read-only peer keeps its original value.": {
     "en": "To check mixed grants on one connection, mark one visible instance with `--read-only-instance INSTANCE`. Both gains remain readable. The checker verifies that Preview and Apply to the read-only gain are denied without a receipt or a project revision change. It then applies and undoes the writable gain while the read-only peer keeps its original value.",
     "ja": "1つの接続で権限が異なる場合を試すには、公開されている片方を `--read-only-instance INSTANCE` で指定します。両方のゲインは読み取れます。読み取り専用側ではPreviewとApplyが拒否され、保存の応答記録やプロジェクト改訂が変化しないことを確認します。続いて、読み取り専用側の値を保持したまま、もう片方を編集してUndoします。",

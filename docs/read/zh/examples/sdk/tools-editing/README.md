@@ -100,6 +100,8 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
 ```
 
+macOS 的 AUv3 参数树测试使用两个原生实例执行同一混合授权检查。将 `copy` 设为只读，对 `mix` 应用并撤销编辑，在确认时及撤销之后核对两个实例的 PCM。
+
 若要验证保存和重新打开，请运行下面的检查点示例。它使用独立的临时 JSON 文件，并在不同的宿主进程中核对两个设备的增益、项目修订和音频。重新打开后，旧提案会被拒绝，回执仍限于原连接。
 
 ```console
