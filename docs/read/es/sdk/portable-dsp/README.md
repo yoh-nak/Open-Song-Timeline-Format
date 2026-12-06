@@ -2312,7 +2312,7 @@ Pasa los mismos argumentos a `portable_dsp_wav_reverse` por MCP. Usa el nombre d
 <a id="add-silence-to-the-ends-of-a-wav"></a>
 ### Añadir silencio a los extremos de un WAV
 
-Añade las tramas de silencio indicadas antes y después de un WAV mono o estéreo en PCM16 o PCM24 empaquetado. Cero deja ese extremo intacto. El resultado conserva los bytes originales de las muestras, la profundidad de bits, la frecuencia de muestreo y el orden de canales. Para PCM24 incluye `sampleBits: 24`. Extrae `sourceFrames` desde `prefixFrames` para recuperar el audio original.
+Añade tramas de silencio antes y después de un WAV mono o estéreo PCM16 o PCM24. Cero omite ese extremo. El resultado conserva los valores de las muestras, la frecuencia de muestreo y el orden de canales. PCM24 puede llegar empaquetado o en un contenedor de 32 bits con el byte bajo de cada muestra en cero. Ambos casos producen PCM24 empaquetado y devuelven `sampleBits: 24`, con `sourceContainerBits: 32` para la entrada de 32 bits. Extrae `sourceFrames` desde `prefixFrames` para recuperar las muestras originales.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

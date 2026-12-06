@@ -2312,7 +2312,7 @@ MCPでも同じ引数を `portable_dsp_wav_reverse` に渡します。元のサ�
 <a id="add-silence-to-the-ends-of-a-wav"></a>
 ### WAVの先頭と末尾に無音を追加する
 
-モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24の先頭と末尾に、指定したフレーム数の無音を加えます。0を指定した側はそのままです。元のサンプルのバイト列、ビット深度、サンプルレート、チャンネル順を保ちます。PCM24の結果には `sampleBits: 24` が入ります。`prefixFrames` を開始位置、`sourceFrames` をフレーム数として切り出すと元の音声を取り出せます。
+モノラルまたはステレオのPCM16・PCM24の前後に無音フレームを追加します。0を指定した側には追加しません。元のサンプル値、サンプルレート、チャンネル順を保ちます。PCM24の入力には、3バイト格納と、各サンプルの下位1バイトがゼロの32ビットコンテナを使えます。出力は3バイト格納PCM24で、結果には `sampleBits: 24` と、該当する場合は `sourceContainerBits: 32` が入ります。`prefixFrames` から `sourceFrames` フレームを切り出すと、元のサンプル値を取り出せます。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

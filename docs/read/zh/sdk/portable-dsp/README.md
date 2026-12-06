@@ -2312,7 +2312,7 @@ reversed.wav   (0, 0)         (-8192, 1024)  (8192, -4096)
 <a id="add-silence-to-the-ends-of-a-wav"></a>
 ### 在 WAV 的两端添加静音
 
-在单声道或立体声 PCM16 或三字节 PCM24 WAV 的开头和结尾添加指定数量的静音帧。某侧设为 0 时保留该侧原样。输出保留原始样本字节、位深、采样率和声道顺序。PCM24 的结果包含 `sampleBits: 24`。从 `prefixFrames` 开始提取 `sourceFrames` 个帧即可恢复原始音频。
+在单声道或立体声 PCM16 或 PCM24 WAV 的两端添加静音帧。某侧设为 0 时跳过该侧。输出保留样本值、采样率和声道顺序。PCM24 可采用紧凑格式，也可使用每个样本低字节为零的 32 位容器。输出为紧凑 PCM24，结果包含 `sampleBits: 24`，32 位容器输入还包含 `sourceContainerBits: 32`。从 `prefixFrames` 开始提取 `sourceFrames` 个帧即可恢复原始样本。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100

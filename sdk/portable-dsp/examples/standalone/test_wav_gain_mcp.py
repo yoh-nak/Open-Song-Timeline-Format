@@ -249,6 +249,7 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_trim"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_pad_silence"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
@@ -1110,6 +1111,9 @@ async def check_pcm24_in_32(process, tools, directory):
     combined = directory / "24bit-concat-mixed.wav"
     expected_concat = directory / "24bit-concat-expected.wav"
     concat_tail = directory / "24bit-concat-tail.wav"
+    with_silence = directory / "24bit-in32-with-silence.wav"
+    expected_silence = directory / "24bit-in32-silence-expected.wav"
+    recovered = directory / "24bit-in32-recovered.wav"
     trim_source = directory / "24bit-trim-in-32.wav"
     trimmed = directory / "24bit-trimmed.wav"
     trimmed_fade = directory / "24bit-trimmed-and-faded.wav"
@@ -1139,6 +1143,30 @@ async def check_pcm24_in_32(process, tools, directory):
         Draft202012Validator(extract["outputSchema"]).validate(packed)
         assert packed["audioResult"]["sourceContainerBits"] == 32 and packed["audioResult"]["sampleBits"] == 24
         assert output.read_bytes() == reference.read_bytes()
+        padding = tools["portable_dsp_wav_pad_silence"]
+        response = await exchange(process, "tools/call", {
+            "name": padding["name"], "arguments": {
+                "source": source.name, "destination": with_silence.name, "prefixFrames": 4103, "suffixFrames": 1,
+            },
+        }, 540)
+        assert "32-bit container" in padding["description"] and not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(padding["outputSchema"]).validate(result)
+        coordinates = result["audioResult"]
+        assert coordinates == {
+            "operation": "padSilence", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+            "frames": 4107, "sourceFrames": 3, "prefixFrames": 4103, "suffixFrames": 1,
+            "sampleBits": 24, "sourceContainerBits": 32,
+        }
+        write_pcm24(expected_silence, 1, (0,) * 4103 + samples + (0,))
+        assert with_silence.read_bytes() == expected_silence.read_bytes()
+        response = await exchange(process, "tools/call", {
+            "name": extract["name"], "arguments": {
+                "source": result["artifact"]["name"], "destination": recovered.name,
+                "startFrame": coordinates["prefixFrames"], "frameCount": coordinates["sourceFrames"],
+            },
+        }, 541)
+        assert not response.get("isError") and recovered.read_bytes() == reference.read_bytes()
         gain = tools["portable_dsp_wav_gain"]
         response = await exchange(process, "tools/call", {
             "name": gain["name"], "arguments": {
@@ -1271,6 +1299,7 @@ async def check_pcm24_in_32(process, tools, directory):
     finally:
         for file in (source, output, reference, gained, expected_gain, invalid, rejected, faded, expected_fade,
                      quiet, normalized, expected_normalized, combined, expected_concat, concat_tail,
+                     with_silence, expected_silence, recovered,
                      trim_source, trimmed, trimmed_fade, expected_trim, pcm16):
             file.unlink(missing_ok=True)
 

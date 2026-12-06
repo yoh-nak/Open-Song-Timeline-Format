@@ -38,7 +38,7 @@ The standalone WAV extractor preserves packed PCM24 sample bytes and source form
 
 Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
-Standalone silence padding also supports packed PCM24, including the RIFF limit when the data chunk needs an alignment byte. Windows CLI and MCP verify the padded samples and restore the original audio through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+Standalone silence padding accepts packed PCM24 and 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI checks the RIFF size limit including its alignment byte. CLI and MCP verify the silent frames, source container width and exact sample recovery through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
 The standalone WAV tool concatenates compatible PCM24 files across packed and 32-bit container layouts. Windows CLI and MCP verify sample order, source frame counts, PCM16/PCM24 mismatch rejection, late padding rejection and exact extraction at the split. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナのPCM24 WAVに前後の無音を加える
+
+`6e3c77f9` のWAV連結はWindows・macOS・UbuntuのCIを通過した。単体WAVの無音追加も32ビットコンテナの24有効ビットを直接読み、元のサンプル値とチャンネル順を保って3バイト格納PCM24を書き出す。Windowsでは奇数バイトのモノラル、ステレオ、空入力、無音追加0、不正パディングを照合した。MCPでは先頭に4,103フレーム、末尾に1フレームを追加し、応答の位置から元の3フレームをバイト単位で復元した。4言語ガイドを更新した。次はCIと、ステレオのチャンネル順を保ったフレーム逆順処理を進める。正式リリースは保留。 [無音の追加](read/ja/sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav) · [連結のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647113329)
+
 ## 異なる格納形式のPCM24 WAVを再生順に連結する
 
 `b1c4c890` のステレオ結合はWindows・macOS・UbuntuのCIを通過した。単体WAV連結で、サンプルレート・チャンネル数・有効ビット数の同じWAVを、パック形式PCM24と32ビットコンテナの組み合わせでも扱えるようにした。WindowsのCLIでは、片側と両側の32ビットコンテナ入力、奇数・偶数バイトのモノラル、空入力、4,097フレームのステレオを検証した。不正なパディングはどちらの入力でも出力を残さず拒否した。MCPでは3フレームの後ろに2フレームを連結し、返された位置から後半を切り出して元と一致することを確認した。4言語ガイドを更新した。次は連結のCIを確認し、無音を加える処理にも入力対応を広げる。正式リリースは保留。 [WAV連結](read/ja/sdk/portable-dsp/README.md#append-one-wav-after-another) · [ステレオ結合のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646699187)

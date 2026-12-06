@@ -209,7 +209,7 @@ void describe_reverse() {
 void describe_padding() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << padding_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format
+              << ',' << import_pcm_audio_format
               << R"(,"parameters":{"prefixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
               << R"("suffixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})" << '\n';
 }
@@ -1124,9 +1124,12 @@ void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
 
 void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& destination,
                  std::uint32_t prefix, std::uint32_t suffix) {
-    const auto frame_size = wave.sample_bytes * wave.channels;
     const auto source_size = wave.data_size;
-    const auto size = source_size + (std::uint64_t{prefix} + suffix) * frame_size;
+    const auto source_frames = source_size / (wave.sample_bytes * wave.channels);
+    const bool pcm24_in_32 = wave.sample_bytes == 4;
+    if (pcm24_in_32) wave.sample_bytes = 3;
+    const auto frame_size = wave.sample_bytes * wave.channels;
+    const auto size = (std::uint64_t{source_frames} + prefix + suffix) * frame_size;
     if (size + (size & 1u) > std::numeric_limits<std::uint32_t>::max() - 36) {
         throw WaveError{"output_limit", "The padded output exceeds a RIFF WAVE header limit."};
     }
@@ -1142,7 +1145,7 @@ void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& d
             }
         };
         write_silence(prefix * frame_size);
-        copy_pcm(input, output, source_size);
+        copy_pcm(input, output, source_size, pcm24_in_32);
         write_silence(suffix * frame_size);
         write_data_padding(output, wave.data_size);
         return wave.data_size / frame_size;
@@ -1150,9 +1153,10 @@ void pad_silence(std::ifstream& input, Wave wave, const std::filesystem::path& d
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << padding_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
-              << ",\"frames\":" << frames << ",\"sourceFrames\":" << source_size / frame_size
+              << ",\"frames\":" << frames << ",\"sourceFrames\":" << source_frames
               << ",\"prefixFrames\":" << prefix << ",\"suffixFrames\":" << suffix;
     if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    if (pcm24_in_32) std::cout << ",\"sourceContainerBits\":32";
     std::cout << "}\n";
 }
 
@@ -1561,7 +1565,7 @@ int main(int argc, char** argv) {
             const auto prefix = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_padding_frames");
             const auto suffix = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_padding_frames");
             auto input = open_wave(argv[2]);
-            pad_silence(input, inspect_wave(input), argv[3], prefix, suffix);
+            pad_silence(input, inspect_wave(input, true), argv[3], prefix, suffix);
             return 0;
         }
         if (reverse) {

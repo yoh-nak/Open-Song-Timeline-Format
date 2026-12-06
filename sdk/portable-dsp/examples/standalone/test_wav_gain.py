@@ -2375,6 +2375,7 @@ def check_pcm24_polarity(tool, root):
 def check_pcm24_padding(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-padding"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     for label, channels, samples, prefix, suffix in (
         ("odd-mono", 1, (-8388608, 1), 1, 2),
         ("stereo", 2, (-1, 3, 8388607, -8388608), 4103, 1),
@@ -2398,6 +2399,25 @@ def check_pcm24_padding(tool, root):
         assert output.read_bytes() == expected.read_bytes()
         subprocess.check_output([tool, "--extract", output, restored, str(prefix), str(frames)])
         assert restored.read_bytes() == original and source.read_bytes() == original
+        padded = source.with_suffix(".in32.wav")
+        packed_output = output.with_suffix(".from-in32.wav")
+        padded_bytes = extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24)
+        padded.write_bytes(padded_bytes)
+        measured = json.loads(subprocess.check_output(
+            [tool, "--pad-silence", padded, packed_output, str(prefix), str(suffix)],
+        ))
+        assert measured == report | {"sourceContainerBits": 32}
+        assert packed_output.read_bytes() == expected.read_bytes() and padded.read_bytes() == padded_bytes
+        restored_padded = restored.with_suffix(".from-in32.wav")
+        subprocess.check_output([tool, "--extract", packed_output, restored_padded, str(prefix), str(frames)])
+        assert restored_padded.read_bytes() == original
+
+    invalid = root / "padding24-invalid-source.wav"
+    absent = root / "padding24-invalid-output.wav"
+    invalid.write_bytes(extensible_wav(1, 4, (256,) * 4096 + (1,), valid_bits=24))
+    denied = subprocess.run([tool, "--json-errors", "--pad-silence", invalid, absent, "2", "3"], capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave"
+    assert not absent.exists()
 
     empty = root / "padding24-source-empty.wav"
     existing = root / "padding24-expected-empty.wav"

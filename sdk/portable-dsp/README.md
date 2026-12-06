@@ -2215,7 +2215,7 @@ Pass the same arguments to `portable_dsp_wav_reverse` over MCP. Use the generate
 
 ### Add silence to the ends of a WAV
 
-Add a specified number of silent frames before and after a mono or stereo PCM16 or packed PCM24 WAV. A count of zero skips that side. The output keeps the original sample bytes, sample width, sample rate and channel order. The PCM24 result includes `sampleBits: 24`. Use `prefixFrames` as the start frame and `sourceFrames` as the count to recover the original audio with the extractor.
+Add silent frames before and after a mono or stereo PCM16 or PCM24 WAV. A count of zero skips that side. The output preserves the original sample values, sample rate and channel order. PCM24 inputs may be packed or use a 32-bit container with a zero low byte per sample. Both write packed PCM24 and report `sampleBits: 24`, with `sourceContainerBits: 32` for a 32-bit input container. Extract `sourceFrames` at `prefixFrames` to recover the original sample values.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --pad-silence input.wav padded.wav 7 4100
