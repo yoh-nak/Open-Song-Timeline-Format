@@ -3351,6 +3351,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 Use `--band-pass` with a new output directory to compare a 1200 Hz band-pass at Q 5. The SDKs read the same coefficients from OSTFP and render the 1200 Hz and 6000 Hz test tones.
 
+The bell EQ, notch and band-pass examples accept PCM16 and packed PCM24. They preserve the input sample width and report `sampleBits: 24` for packed PCM24 in the CLI and local MCP result.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

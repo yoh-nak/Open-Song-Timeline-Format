@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Isolate a frequency band in a PCM16 WAV with standalone Portable DSP."""
+"""Isolate a frequency band in a PCM16 or packed PCM24 WAV with standalone Portable DSP."""
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
 from portable_dsp_biquad import design_band_pass
@@ -8,7 +8,7 @@ from portable_dsp_filter_wav import describe_centered_biquad_wav, process_design
 
 def describe_band_pass_wav():
     return describe_centered_biquad_wav(
-        "portable_dsp_wav_band_pass", "Apply a unity-peak band-pass to PCM16 and write a new WAV.", "bandPass",
+        "portable_dsp_wav_band_pass", "Apply a unity-peak band-pass to a PCM16 or packed PCM24 WAV.", "bandPass",
         q_description="Positive Q. Higher values produce a narrower passband.", extra={},
     )
 

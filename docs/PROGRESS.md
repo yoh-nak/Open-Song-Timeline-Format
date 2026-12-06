@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 3種類のフィルターで24ビットWAVを処理する
+
+developの `2d9cb5e6` から、ピーキングEQ・ノッチ・バンドパスのCLIとローカルMCPを3バイト格納のPCM24に対応させた。Windowsのモノラル試験では、バンドパスが16ビットの最小刻みより小さい信号を保ち、257・1024フレームで処理した出力が一致した。奇数長のRIFFデータのパディング、0 dBのピーキングEQの全バイト一致、ノッチの減衰、途中で切れたファイルで出力が残らないことを確認した。新旧DLLのPCM16試験も通過した。前回のバンドパスOSTFP再生はUbuntu CIで通過した。次はハイパスとローパスで同じ入出力を使えるようにする。 [PCM24の利用手順](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp) · [OSTFPのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47592487054/job/145901833356)
+
 ## バンドパスをOSTFPに保存して再生する
 
 developの `45ca264b` から、既存のBiquad比較例に `--band-pass` を追加した。Windowsでは48 kHz・4,800ステレオフレームがPythonとJavaScriptのFloat64で全バイト一致し、Float32に丸めた結果は独立C ABIとも一致した。Q 5の試験で1200 Hzは0.000 dB、6000 Hzは−28.092 dBだった。両Validatorの診断は0件で、既存3フィルターのPython比較も通過した。次はUbuntu CIを確認し、既存のPCM24の読み書きを設計済みフィルターで共有できるか調べる。独立DAWでの検証は未実施。 [比較手順](../sdk/portable-dsp/README.md#band-pass-biquad-project)

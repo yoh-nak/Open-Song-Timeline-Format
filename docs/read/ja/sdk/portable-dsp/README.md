@@ -3456,6 +3456,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 `--band-pass` と新しい出力先を指定すると、中心1200 Hz・Q 5のバンドパスを比較できます。両SDKはOSTFPの同じ係数を読み、1200 Hzと6000 Hzの試験音を処理します。
 
+ピーキングEQ・ノッチ・バンドパスはPCM16と3バイト格納のPCM24を処理できます。入力のビット深度で新しいWAVを書き出し、PCM24の結果にはCLI・ローカルMCPともに `sampleBits: 24` が入ります。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

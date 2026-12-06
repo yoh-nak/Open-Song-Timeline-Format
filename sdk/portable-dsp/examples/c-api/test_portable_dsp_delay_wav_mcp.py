@@ -126,6 +126,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
                 assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
             else:
                 expected_files.update(await check_centered_filter(call, tools[name], library, directory))
+        if not without_band_pass:
+            expected_files.update(await check_pcm24_filters(call, tools[band_pass], tools[peaking_eq],
+                                                            tools[notch], library, directory))
         for name, effect, missing, samples in saturation_tools:
             if missing:
                 reply = await call("tools/call", {"name": name, "arguments": {}})
@@ -479,6 +482,63 @@ async def check_centered_filter(call, tool, library, directory):
     assert output.read_bytes() == written and source.read_bytes() == original
     print(f"{effect}: {gains[0]:.3f} dB at {center} Hz, {gains[1]:.3f} dB at {reference} Hz; CLI and MCP matched.")
     return {source.name, output.name, direct.name}
+
+
+async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, directory):
+    source = directory / "small-pcm24.wav"
+    output = directory / "band-pass-pcm24.wav"
+    direct = directory / "band-pass-pcm24-direct.wav"
+    frames = 4801
+    samples = [round(63 * math.sin(math.tau * frame / 40)) for frame in range(frames)]
+    data = b"".join(sample.to_bytes(3, "little", signed=True) for sample in samples)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((1, 3, 48000, frames, "NONE", "not compressed"))
+        audio.writeframes(data)
+    unpadded = source.read_bytes()
+    original = unpadded[:4] + struct.pack("<I", len(unpadded) - 7) + unpadded[8:] + b"\x00"
+    source.write_bytes(original)
+    assert "packed PCM24" in band_pass["description"]
+    arguments = {"source": source.name, "destination": output.name, "centerHz": 1200,
+                 "qualityFactor": 5, "blockFrames": 257}
+    result = await call("tools/call", {"name": band_pass["name"], "arguments": arguments})
+    assert not result.get("isError"), result
+    Draft202012Validator(band_pass["outputSchema"]).validate(result["structuredContent"])
+    receipt = await render_cli("portable_dsp_band_pass_wav.py", library, source, direct,
+                               "--center-hz", "1200", "--quality-factor", "5", "--block-frames", "1024")
+    assert receipt == result["structuredContent"]["audioResult"] and receipt["sampleBits"] == 24
+    written = output.read_bytes()
+    assert written == direct.read_bytes() and written != original
+    assert struct.unpack_from("<I", written, 4)[0] == len(written) - 8
+    assert struct.unpack_from("<I", written, 40)[0] == len(data) and written[-1] == 0
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 3, 48000, frames)
+        audio.setpos(frames - 480)
+        tail = audio.readframes(480)
+    filtered = [int.from_bytes(tail[index:index + 3], "little", signed=True)
+                for index in range(0, len(tail), 3)]
+    assert max(abs(observed - expected) for observed, expected in zip(filtered, samples[-480:], strict=True)) <= 1
+    identity = directory / "pcm24-bypass.wav"
+    reply = await call("tools/call", {"name": peaking_eq["name"], "arguments": arguments | {
+        "destination": identity.name, "gainDb": 0,
+    }})
+    assert not reply.get("isError") and identity.read_bytes() == original, reply
+    stopped = directory / "notch-pcm24.wav"
+    reply = await call("tools/call", {"name": notch["name"], "arguments": arguments | {"destination": stopped.name}})
+    assert not reply.get("isError") and reply["structuredContent"]["audioResult"]["sampleBits"] == 24, reply
+    with wave.open(str(stopped), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 3, 48000, frames)
+        audio.setpos(frames - 480)
+        assert audio.readframes(480) == bytes(480 * 3)
+    truncated = directory / "truncated-pcm24.wav"
+    truncated.write_bytes(original[:-2])
+    invalid = directory / "invalid-pcm24.wav"
+    reply = await call("tools/call", {"name": band_pass["name"], "arguments": arguments | {
+        "source": truncated.name, "destination": invalid.name,
+    }})
+    assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
+    assert source.read_bytes() == original
+    print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")
+    return {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
 
 
 async def check_saturation(call, tool, library, directory, source, effect, samples):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Bounded PCM16 WAV I/O for the standalone native processor examples."""
+"""Bounded integer PCM WAV I/O for the standalone native processor examples."""
 
 from array import array
 from contextlib import contextmanager
@@ -8,6 +8,7 @@ import operator
 import os
 from pathlib import Path
 import struct
+import sys
 import tempfile
 import wave
 
@@ -44,6 +45,19 @@ def describe_pcm16_wav(name, description, backend, *, required, optional, output
 
 def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0, sample_limit=32768,
                       compensate_latency=False):
+    return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2,),
+                            requested_tail_frames=requested_tail_frames, sample_limit=sample_limit,
+                            compensate_latency=compensate_latency)
+
+
+def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames):
+    """Process a PCM16 or packed PCM24 source at its original width and duration."""
+    return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3),
+                            requested_tail_frames=0, sample_limit=32768, compensate_latency=False)
+
+
+def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
+                     compensate_latency):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
@@ -58,17 +72,24 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
 
     with wave.open(str(source), "rb") as original:
         channels = original.getnchannels()
-        if channels not in (1, 2) or original.getsampwidth() != 2 or original.getcomptype() != "NONE":
-            raise ValueError("Expected an uncompressed mono or stereo PCM16 WAV.")
+        width = original.getsampwidth()
+        if channels not in (1, 2) or width not in widths or original.getcomptype() != "NONE":
+            formats = "PCM16 or packed PCM24" if 3 in widths else "PCM16"
+            raise ValueError(f"Expected an uncompressed mono or stereo {formats} WAV.")
         rate = original.getframerate()
         source_frames = original.getnframes()
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = source_frames + tail_frames
-        bytes_per_frame = 2 * channels
-        with new_pcm16_wav(destination, channels=channels, rate=rate, frames=output_frames) as output:
+        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=width) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
-                blocks = _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames)
-                if compensate_latency:
+                blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
+                if width == 3:
+                    for block in blocks:
+                        processor.process(block)
+                        _write_pcm24_samples(output, block)
+                    if original.readframes(1):
+                        raise ValueError("The input WAV ends with a partial PCM24 frame.")
+                elif compensate_latency:
                     _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
                 else:
                     for block in blocks:
@@ -77,8 +98,11 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
                     frames = min(block_frames, tail_frames - start)
                     write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
-    return {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
-            "outputFrames": output_frames, "tailFrames": tail_frames}
+    result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
+              "outputFrames": output_frames, "tailFrames": tail_frames}
+    if width == 3:
+        result["sampleBits"] = 24
+    return result
 
 
 def write_pcm16_block(processor, output, block, sample_limit):
@@ -86,32 +110,49 @@ def write_pcm16_block(processor, output, block, sample_limit):
     write_pcm16_samples(output, block, sample_limit)
 
 
-@contextmanager
 def new_pcm16_wav(destination, *, channels, rate, frames):
+    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=2)
+
+
+@contextmanager
+def _new_pcm_wav(destination, *, channels, rate, frames, width):
     """Publish a WAV only after the writer completes, without replacing a path."""
     destination = Path(destination)
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
-    if frames > (0xFFFFFFFF - 36) // (2 * channels):
-        raise ValueError("The output exceeds the PCM16 RIFF size limit.")
+    data_bytes = frames * width * channels
+    pad = data_bytes % 2
+    if 36 + data_bytes + pad > 0xFFFFFFFF:
+        raise ValueError(f"The output exceeds the PCM{width * 8} RIFF size limit.")
     with tempfile.TemporaryDirectory(prefix=".portable-dsp-", dir=destination.parent) as stage:
         candidate = Path(stage) / "output.wav"
         with wave.open(str(candidate), "wb") as output:
-            output.setparams((channels, 2, rate, frames, "NONE", "not compressed"))
+            output.setparams((channels, width, rate, frames, "NONE", "not compressed"))
             yield output
+        if pad:
+            # wave writes the data bytes without RIFF word alignment.
+            with candidate.open("r+b") as container:
+                container.seek(4)
+                container.write(struct.pack("<I", 36 + data_bytes + pad))
+                container.seek(0, os.SEEK_END)
+                container.write(b"\x00")
         if os.name == "nt":
             candidate.rename(destination)
         else:
             os.link(candidate, destination)
 
 
-def _read_pcm16_blocks(original, source_frames, bytes_per_frame, block_frames):
+def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
     for start in range(0, source_frames, block_frames):
         frames = min(block_frames, source_frames - start)
         raw = original.readframes(frames)
-        if len(raw) != frames * bytes_per_frame:
+        if len(raw) != frames * width * channels:
             raise ValueError("The input WAV ends before its declared frame count.")
-        yield array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
+        if width == 2:
+            yield array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
+        else:
+            yield array("f", (int.from_bytes(raw[index:index + 3], sys.byteorder, signed=True) / 8388608
+                              for index in range(0, len(raw), 3)))
 
 
 def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit):
@@ -143,3 +184,8 @@ def write_pcm16_samples(output, block, sample_limit=32768):
     upper = min(32767, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 32768 + math.copysign(0.5, value)))) for value in block)
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
+
+
+def _write_pcm24_samples(output, block):
+    pcm = (max(-8388608, min(8388607, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
+    output.writeframesraw(b"".join(value.to_bytes(3, sys.byteorder, signed=True) for value in pcm))

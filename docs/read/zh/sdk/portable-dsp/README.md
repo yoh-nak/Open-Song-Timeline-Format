@@ -3456,6 +3456,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 用 `--band-pass` 和新的输出目录比较中心频率为 1200 Hz、Q 为 5 的带通滤波器。两个 SDK 从 OSTFP 读取相同系数，处理 1200 Hz 和 6000 Hz 测试音。
 
+峰值均衡、陷波和带通示例支持 PCM16 和每个采样占 3 字节的 PCM24。输出保留输入位深，CLI 和本地 MCP 的 PCM24 结果都包含 `sampleBits: 24`。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Suppress a narrow frequency band in a PCM16 WAV with standalone Portable DSP."""
+"""Suppress a narrow band in a PCM16 or packed PCM24 WAV with standalone Portable DSP."""
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
 from portable_dsp_biquad import design_notch
@@ -8,7 +8,7 @@ from portable_dsp_filter_wav import describe_centered_biquad_wav, process_design
 
 def describe_notch_wav():
     return describe_centered_biquad_wav(
-        "portable_dsp_wav_notch", "Apply a notch filter to PCM16 and write a new WAV.", "notch",
+        "portable_dsp_wav_notch", "Apply a notch to a PCM16 or packed PCM24 WAV.", "notch",
         q_description="Positive Q. Higher values produce a narrower notch.", extra={},
     )
 

@@ -210,7 +210,7 @@ Use `--describe` to read the input and result schemas without loading the librar
 {"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
 ```
 
-The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. A new mono or stereo PCM16 WAV keeps the source sample rate and frame count.
+The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. The CLI and MCP accept mono or stereo PCM16 and packed PCM24 and keep the source sample width, sample rate and frame count. Results for packed PCM24 include `sampleBits: 24`.
 
 ### Remove a narrow tone with a notch filter
 
@@ -231,7 +231,7 @@ The stereo test `test_portable_dsp_biquad.py SHARED_LIBRARY` passes a 60 Hz tone
 
 #### Apply the notch to a WAV or over local MCP
 
-The WAV tool reads the input's sample rate and writes a new PCM16 WAV with the same channels and frame count. This example targets a 60 Hz hum.
+The WAV tool reads the input's sample rate and writes a new PCM16 or packed PCM24 WAV with the same sample width, channels and frame count. This example targets a 60 Hz hum.
 
 ```console
 python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
@@ -269,9 +269,11 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=
 
 The example `test_portable_dsp_biquad.py SHARED_LIBRARY` measures a steady 1,200 Hz tone at about 1.995 times its source amplitude and compares the Float32 output from two block sizes. Use the new symbol only when the installed preview exports it.
 
-### Apply a bell EQ to a PCM16 WAV
+### Apply a bell EQ to a PCM16 or PCM24 WAV
 
-The WAV tool uses the input file's sample rate to design the filter. It writes a new mono or stereo PCM16 WAV of the same duration. For example, cut a resonance centered at 1,200 Hz by 6 dB.
+<a name="apply-a-bell-eq-to-a-pcm16-wav"></a>
+
+The WAV tool uses the input file's sample rate to design the filter. It writes mono or stereo PCM16 or packed PCM24 at the original sample width and duration. For example, cut a resonance centered at 1,200 Hz by 6 dB.
 
 ```console
 python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6

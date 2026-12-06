@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Boost or cut a frequency band in a PCM16 WAV with standalone Portable DSP."""
+"""Boost or cut a band in a PCM16 or packed PCM24 WAV with standalone Portable DSP."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ from portable_dsp_filter_wav import describe_centered_biquad_wav, process_design
 
 def describe_peaking_eq_wav():
     return describe_centered_biquad_wav(
-        "portable_dsp_wav_peaking_eq", "Apply a bell EQ to PCM16 and write a new WAV.", "peaking-eq",
+        "portable_dsp_wav_peaking_eq", "Apply a bell EQ to a PCM16 or packed PCM24 WAV.", "peaking-eq",
         q_description="Audio EQ Cookbook peaking Q.",
         extra={"gainDb": {"type": "number", "description": "Signed gain at the center in dB. Zero produces bypass."}},
     )
