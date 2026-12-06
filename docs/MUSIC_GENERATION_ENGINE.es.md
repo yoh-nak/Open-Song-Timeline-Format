@@ -373,6 +373,8 @@ python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.t
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
 
+Los dos comandos pueden abrir un proyecto OSTFP 2.0. El SDK verifica la partitura Core declarada y su hash. La escucha lleva sus notas, tempo y numeración de compases al sintetizador sinusoidal. Si empaquetas el Core revisado, puedes pasar `composed-six-eight.ostfp` al mismo comando. El ejemplo admite hasta 16 MiB de archivo y 16 MiB de datos expandidos, 256 miembros y un Core de 64 KiB.
+
 Para exportar la escucha en PCM24 empaquetado, añade `--sample-bits 24` al comando MCP o al renderizador WAV directo. El valor predeterminado es PCM16. Ambas rutas usan los mismos compases y eventos de nota. El resultado MCP incluye `audioResult.sampleBits: 24`.
 
 Para usar el número de compás que aparece en una nota de arreglo, pasa `--display-bar` en lugar de `--start-bar`. Con `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selecciona el mismo audio que `--start-bar 2 --bars 1`. Las dos formas de escucha lo admiten. La selección por número visible requiere un origen de compás explícito en el Core.

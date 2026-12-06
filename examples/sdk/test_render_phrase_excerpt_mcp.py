@@ -9,6 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 import wave
 
+from ostf_sdk import OstfpLimits, package_score
+
 
 HERE = Path(__file__).resolve().parent
 RENDERER = (HERE.parents[1] / "sdk" / "portable-dsp" / "examples" / "c-api" / "portable_dsp_sine_voice_wav.py")
@@ -32,8 +34,8 @@ def check(library, directory):
     original = json.dumps(core).encode()
     score.write_bytes(original)
 
-    def mcp_command(destination, *flags):
-        return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, destination,
+    def mcp_command(destination, *flags, source=None):
+        return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, source or score, destination,
                 "--display-bar", "13", "--bars", "1", "--block-frames", "257", *flags]
 
     def render_direct(program_path, destination, *flags, sample_bits=16):
@@ -100,6 +102,15 @@ def check(library, directory):
         pcm = audio.readframes(120)
         values = (int.from_bytes(pcm[offset:offset + 3], "little", signed=True) for offset in range(0, len(pcm), 3))
         assert any(0 < abs(value) < 256 for value in values)
+    project = directory / "composed.ostfp"
+    limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+    archive = package_score(original, limits, "composed-audition", "Composed excerpt").original.copy_bytes()
+    project.write_bytes(archive)
+    project_audio = directory / "project.wav"
+    project_command = mcp_command(project_audio, *bass_flags, "--sample-bits", "24", source=project)
+    project_result = json.loads(subprocess.check_output(project_command, timeout=40))
+    assert project_result == bass24_result | {"artifact": {"name": project_audio.name, "mediaType": "audio/wav"}}
+    assert project_audio.read_bytes() == bass24.read_bytes() and project.read_bytes() == archive
 
     invalid = directory / "invalid.wav"
     failed = subprocess.run([sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, invalid,
@@ -152,6 +163,7 @@ def check(library, directory):
     print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
     print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
     print(f"Bass PCM24: both paths matched the isolated WAV; SHA-256 {sha256(bass24.read_bytes()).hexdigest()}.")
+    print("The same PCM24 excerpt reopened from an OSTFP Score and matched the standalone WAV.")
     print(f"Short bass note: both paths matched within the original frames; SHA-256 {sha256(short_bytes).hexdigest()}.")
     print("Custom Track and Sound Slot IDs: both paths reproduced the original WAV.")
 

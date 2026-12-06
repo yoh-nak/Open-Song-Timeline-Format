@@ -406,6 +406,8 @@ python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.t
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
 
+両方の試聴コマンドでOSTFP 2.0プロジェクトを開けます。SDKがManifestで宣言されたCoreスコアとハッシュを照合し、試聴ではそのノート、テンポ、小節番号を正弦波音源に渡します。たとえば確認済みのスコアを梱包した `composed-six-eight.ostfp` を、同じコマンドに指定できます。この例の上限はアーカイブと展開データが各16 MiB、メンバーが256件、Coreスコアが64 KiBです。
+
 パック形式のPCM24で試聴ファイルを書き出すには、MCP経由の試聴コマンドまたは直接WAVに書き出すレンダラーに `--sample-bits 24` を指定します。既定はPCM16です。どちらの経路でも同じ小節範囲とノートイベントを使い、MCPの結果には `audioResult.sampleBits: 24` が入ります。
 
 編曲メモなどの表示小節番号を使うときは、`--start-bar` の代わりに `--display-bar` を指定します。スコアが `timeline.barOrigin: 12` なら、`--display-bar 13 --bars 1` と `--start-bar 2 --bars 1` は同じ区間を再生します。通常の試聴とMCP経由の試聴で使えます。表示番号で指定するには、Coreに小節番号の起点が明記されている必要があります。

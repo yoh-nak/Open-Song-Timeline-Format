@@ -396,6 +396,8 @@ python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.t
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
 
+Either audition command can open an OSTFP 2.0 project. The SDK verifies the declared Score and its digest, then the audition uses its notes, tempo and bar numbering with the sine voice pool. For example, pass `composed-six-eight.ostfp` in the same command after packaging the reviewed score. The example accepts up to 16 MiB of archive data and 16 MiB of expanded data, 256 members, and a 64 KiB Score.
+
 For packed PCM24 audition output, add `--sample-bits 24` to the MCP command or the direct WAV renderer. The default is PCM16. The same bar selection and note events reach both renderers. The MCP result reports `audioResult.sampleBits: 24`.
 
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.

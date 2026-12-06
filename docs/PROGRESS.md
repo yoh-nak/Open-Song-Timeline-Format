@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFPのCoreスコアを開いて同じフレーズを試聴する
+
+`d6bcf81e` のPCM24試聴はWindows・macOS・UbuntuのCIを通過した。直接レンダー用の試聴プログラムとMCP試聴で、OSTFP 2.0からManifestが宣言するCoreスコアを読めるようにした。Windowsでは `scores/reviewed.ostf` を宣言したプロジェクトと単体スコアで同じ音符プログラムを得た。Coreのハッシュが不一致の場合は出力を作る前に拒否した。MCPでは同じPCM24フレーズのWAVが全バイト一致し、プロジェクトのバイト列を保持した。4言語ガイドを更新した。次はCIと、付随文書を含むOSTFPでの確認を進める。正式リリースは保留。 [作曲したフレーズの試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [PCM24試聴のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649356171)
+
 ## 生成したフレーズの試聴をMCPでPCM24にする
 
 Music Generation Engineの試聴例で `--sample-bits 24` を選べるようにした。Windowsでは、表示小節13のベースだけを保存済みベロシティーでレンダーし、MCPの257フレーム単位と直接レンダラーの4,096フレーム単位の出力がステレオ90,000フレームで全バイト一致した。PCM16の1段より小さい非ゼロのサンプル値を確認し、既定PCM16、短い音、独自トラックID、出力先の衝突も照合した。4言語の試聴ガイドを更新し、既存のUbuntuに加えてWindows・macOSのCIにも試聴試験を接続した。次はホストCIを確認し、OSTFP内のScoreを同じ試聴経路に接続する。正式リリースは保留。 [作曲した4小節の試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)

@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: MIT
 """Check source-clock projection of the two-bar Phrase audition."""
 
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
+
+from ostf_sdk import OstfpLimits, package_score
 
 
 class PhraseAuditionTests(unittest.TestCase):
@@ -39,6 +43,45 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn(b"Expected notes on the lead track", result.stderr)
             self.assertFalse(program.exists())
+
+    def test_ostfp_audition_uses_the_manifest_score_and_checks_its_digest(self):
+        score = subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12)
+        limits = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=8)
+        package = package_score(score, limits, "audition-test", "Audition")
+        score_path = "scores/reviewed.ostf"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "phrase.ostf"
+            project = root / "phrase.ostfp"
+            source.write_bytes(score)
+            with ZipFile(BytesIO(package.original.copy_bytes())) as old, ZipFile(project, "w") as new:
+                for member in old.namelist():
+                    content = old.read(member)
+                    if member == "manifest.json":
+                        manifest = json.loads(content)
+                        manifest["score"]["path"] = score_path
+                        content = json.dumps(manifest).encode("utf-8")
+                    new.writestr(score_path if member == package.score_path else member, content)
+            original = project.read_bytes()
+            standalone = root / "standalone.json"
+            from_project = root / "project.json"
+            flags = ("--start-bar", "2", "--bars", "1", "--part", "bass")
+            result = subprocess.check_output([sys.executable, self.preview, source, standalone, *flags], timeout=12)
+            project_result = subprocess.check_output([sys.executable, self.preview, project, from_project, *flags], timeout=12)
+            self.assertEqual(project_result, result)
+            self.assertEqual(from_project.read_bytes(), standalone.read_bytes())
+            self.assertEqual(project.read_bytes(), original)
+
+            damaged = root / "damaged.ostfp"
+            with ZipFile(project) as old, ZipFile(damaged, "w") as new:
+                for member in old.infolist():
+                    content = old.read(member)
+                    new.writestr(member, content + b" " if member.filename == score_path else content)
+            absent = root / "damaged.json"
+            refused = subprocess.run([sys.executable, self.preview, damaged, absent, *flags], capture_output=True, timeout=12)
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn(b"SHA", refused.stderr)
+            self.assertFalse(absent.exists())
 
     def test_saved_note_velocity_scales_gain_without_changing_events(self):
         core = json.loads(subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12))

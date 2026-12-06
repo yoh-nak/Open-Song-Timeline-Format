@@ -6,7 +6,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-from ostf_sdk import MAX_SAFE_INTEGER, SdkError, read_core_note_window
+from ostf_sdk import MAX_SAFE_INTEGER, OstfpLimits, SdkError, inspect_edition_ostfp, read_core_note_window
 from portable_dsp_preview_clock import source_frame_clock
 
 
@@ -14,9 +14,25 @@ SAMPLE_RATE = 48000
 ATTACK_FRAMES = 240
 RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
+PROJECT_LIMITS = OstfpLimits(max_archive_bytes=16 * 1024 * 1024, max_expanded_bytes=16 * 1024 * 1024, max_members=256)
 DRUM_CUES = ((55, .12), (180, .08), (1600, .04))
 PITCHED_PARTS = {"lead": .25, "bass": .2}
 PART_IDS = (*PITCHED_PARTS, "drums")
+
+
+def read_score(source):
+    with source.open("rb") as file:
+        packaged = file.peek(2).startswith(b"PK")
+        limit = PROJECT_LIMITS.max_archive_bytes if packaged else INPUT_LIMIT
+        data = file.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"The {'OSTFP' if packaged else 'Core'} exceeds the audition input limit.")
+    if packaged:
+        core = inspect_edition_ostfp(data, PROJECT_LIMITS).score.original
+        if core.byte_length > INPUT_LIMIT:
+            raise ValueError("The Core exceeds the audition input limit.")
+        return core.copy_bytes()
+    return data
 
 
 def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None,
@@ -128,7 +144,7 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
+    parser.add_argument("score", type=Path, help="Reviewed Core or OSTFP containing the reviewed Core Score")
     parser.add_argument("program", type=Path, help="Unused path for the independent DSP program")
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
@@ -146,10 +162,7 @@ def main():
     parser.add_argument("--hat-slot", default="hh", help="Sound Slot ID that uses the hi-hat cue.")
     options = parser.parse_args()
     try:
-        with options.score.open("rb") as file:
-            core = file.read(INPUT_LIMIT + 1)
-        if len(core) > INPUT_LIMIT:
-            raise ValueError("The Core exceeds the audition input limit.")
+        core = read_score(options.score)
         program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
                                                   bar_count=options.bars, drum_cues=options.drum_cues,
                                                   note_velocity=options.note_velocity, parts=options.part,

@@ -70,7 +70,7 @@ async def render(library, destination, program, *, block_frames, max_voices, max
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Installed Portable DSP C shared library")
-    parser.add_argument("score", type=Path, help="Reviewed Core from offline-phrase-sequence or compose-offline")
+    parser.add_argument("score", type=Path, help="Reviewed Core or OSTFP containing the reviewed Core Score")
     parser.add_argument("destination", type=Path, help="New WAV in an existing audio directory")
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")

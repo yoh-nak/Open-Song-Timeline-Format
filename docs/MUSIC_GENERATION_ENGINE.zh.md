@@ -373,6 +373,8 @@ python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.t
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
 
+两种试听命令都可打开 OSTFP 2.0 项目。SDK 验证清单中声明的 Core 和摘要，再将音符、速度和小节号用于正弦波试听。将已审核的 Core 打包后，可在同一命令中传入 `composed-six-eight.ostfp`。示例允许的上限为压缩包和展开数据各 16 MiB、256 个成员以及 64 KiB 的 Core。
+
 如需输出紧凑 PCM24 试听文件，请在 MCP 命令或直接 WAV 渲染器中添加 `--sample-bits 24`。默认格式为 PCM16。两种方式使用相同的小节范围和音符事件。MCP 结果包含 `audioResult.sampleBits: 24`。
 
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
