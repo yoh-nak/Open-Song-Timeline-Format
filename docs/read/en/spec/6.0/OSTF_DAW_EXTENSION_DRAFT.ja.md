@@ -1,6 +1,6 @@
 # OSTF interoperability for DAW extensions
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+[![English](../../../../images/nav/lang-en.svg)](OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 **Reading guide to the development draft.** A singing instrument, effect or Max for Live device may import a file, read a scoped view of the host project, follow committed revisions or propose edits. These capabilities are negotiated independently where applicable. Reading is required for live sync and proposals. Each extension can use the capabilities it needs without claiming the OSTF Tools Editing Profile.
 

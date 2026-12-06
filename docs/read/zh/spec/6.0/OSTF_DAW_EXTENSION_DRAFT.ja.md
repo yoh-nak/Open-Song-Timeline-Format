@@ -1,6 +1,6 @@
 # DAW 扩展的 OSTF 互操作
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 **开发草案阅读指南。** 歌声乐器、音频效果器或 Max for Live 设备可以导入文件、读取宿主工程的授权范围、跟踪已确认的修订或提出编辑。这些能力按需协商。实时同步和编辑提案需要读取能力。扩展可仅使用所需能力，无须声明符合 OSTF Tools 编辑配置。
 

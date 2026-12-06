@@ -1,6 +1,6 @@
 # Borrador de conexión y desconexión de IA en OSTF
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](OSTF_AI_CONNECTION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
 
 Los DAW compatibles con OSTF, OSTF Tools, los plugins en otros DAW y las aplicaciones externas comparten el ciclo de conexión. El gestor comprueba el proveedor, la autorización y las capacidades antes de enviar datos musicales delimitados. Si el proveedor lo permite, el inicio de sesión o una conexión administrada evitan introducir una clave manualmente. El DAW o el gestor de sesión externo decide si incorpora una propuesta y guarda la canción.
 

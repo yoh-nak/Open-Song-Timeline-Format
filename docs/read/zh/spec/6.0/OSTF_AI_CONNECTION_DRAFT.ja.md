@@ -1,6 +1,6 @@
 # OSTF 的 AI 连接与断开草案
 
-[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+[![English](../../../../images/nav/lang-en.svg)](../../../en/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) [![简体中文](../../../../images/nav/lang-zh.svg)](OSTF_AI_CONNECTION_DRAFT.ja.md)
 
 OSTF 兼容 DAW、OSTF Tools、其他 DAW 中的 OSTF 插件和独立应用可共用连接流程。连接管理器先确认提供方、授权和能力，再发送已批准范围内的音乐数据。若提供方支持，可通过登录或托管连接免去手动输入密钥。DAW 或外部会话管理器负责确认采纳并保存歌曲。
 

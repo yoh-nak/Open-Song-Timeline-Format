@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AI接続とDAW拡張の草案で言語切り替えを揃える
+
+developの `8e532712` から、AI接続とDAW拡張の英語・スペイン語・簡体字中国語の言語切り替えを標準のリンクに揃えた。564ページを対象にした構造検査では、この6件を解消し、残りは38件から32件になった。残る項目は開発計画のコード、開発履歴、OSTF Toolsマルチフォーマット設計の読者版。マルチフォーマット設計の未登録翻訳は609件で、次は共通構造、機能、アダプター対応表から着手する。独立DAWの実測と正式リリースは保留。 [マルチフォーマット設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## 検査・変換とTrack Freezeの仕様資料を4言語に揃える
 
 developの `db0d18b4` から、MusicXMLの冒頭テンポと再生タイミングの検査・変換、およびTrack Freeze草案の候補作成・保存・採取範囲を4言語で揃えた。2章計8ページで翻訳の未登録はゼロになり、コードブロックとローカルリンク204件を照合した。MusicXMLの条件付き保存では両SDKの操作とSQLite確定記録が一致した。Track Freezeの参照ホストでは保存16段階と競合3件が通過した。次はリポジトリ全体の読者版リンクと見出しを検査し、修正範囲を絞る。独立DAWの実測と正式リリースは保留。 [検査と変換](read/ja/spec/6.0/INSPECTION_AND_CONVERSION.md) · [Track Freeze草案](read/ja/spec/6.0/TRACK_FREEZE_DRAFT.md)
