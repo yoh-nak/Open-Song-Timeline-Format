@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. [Save recovery](guides/en/sessions.md#session-save-recovery)
+
 The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 The in-process OSTF Tools reference host rechecks local client authorization after native capture. Windows VST3 and CLAP fixture tests verify disconnect during catalog read, preview, Apply, receipt recovery and Undo. While Project Sync publication is pending, an authorized replay recovers its committed result and reports the pending publication; new writes and confirmed Undo wait for publication. Standalone DAW integration and external transport remain unverified. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)

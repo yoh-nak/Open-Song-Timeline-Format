@@ -64,6 +64,14 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [full_companions.py](../../../examples/sdk/full_companions.py) · [baseline-session-checkpoint.json](../../../sdk/fixtures/baseline-session-checkpoint.json)
 
+<a name="session-save-recovery"></a>
+
+### 保存响应丢失后的恢复
+
+固定 Distributed Session 0.7 的检查点示例将已提交的历史保存在 SQLite 中。重连后先读取已保存的历史，再使用同一事件 ID 和相同 JSON 内容重试。仅空白不同的 JSON 仍视为同一事件。在同一 ID 下更改轨道分配会返回 `SDK.IDEMPOTENCY_CONFLICT`，已保存的字节与修订保持不变。两个写入者基于同一修订提交不同候选时，仅一方成功。另一方需重新加载记录的状态，再准备后续编辑。
+
+[使用已安装 SDK 的检查点示例](../../../tools/check_installed_session_checkpoint.mjs)
+
 <a name="coedit"></a>
 
 ## 和其他乐手共同编曲

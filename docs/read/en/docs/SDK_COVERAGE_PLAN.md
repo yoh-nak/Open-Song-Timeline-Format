@@ -5,6 +5,8 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
+The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. [Save recovery](../../../guides/en/sessions.md#session-save-recovery)
+
 The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 [Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)

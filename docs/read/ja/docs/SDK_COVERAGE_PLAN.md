@@ -5,6 +5,8 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
+固定Distributed Session 0.7の配布SDK試験では、SQLiteの保存応答を失った後の復旧を検証します。同じ内容のJSONを再送すると確定済みの結果が返り、同じイベントIDで割り当てを変えた再送は拒否されます。2プロセスが同じ保存改訂に異なる有効な候補を送ると、確定した側のバイト列が保存されます。 [保存の復旧](../../../guides/ja/sessions.md#session-save-recovery)
+
 WindowsのMinGWでビルドする任意のCLAPモジュールは、コンパイラーのランタイムを静的にリンクします。ゲイン、リミッター、単音・8音の音源、および試験用プラグイン3種が、Windowsのシステムディレクトリーだけを `PATH` に設定してclap-validator 0.4.1を通過しました。 [ビルドと配布](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 [D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)

@@ -5,6 +5,8 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
+Las comprobaciones de Distributed Session 0.7 con los SDK instalados cubren la recuperación tras perder una confirmación de SQLite. El JSON equivalente reproduce el resultado y cambiar la asignación con el mismo ID se rechaza. Dos procesos compiten con puntos de control válidos distintos para una misma revisión. Los bytes guardados coinciden con los de la operación ganadora. [Recuperación del guardado](../../../guides/es/sessions.md#session-save-recovery)
+
 Los módulos CLAP opcionales compilados con MinGW en Windows enlazan estáticamente el entorno de ejecución del compilador. Los efectos de ganancia y limitación, los instrumentos de una y ocho voces y los tres plug-ins de prueba pasaron clap-validator 0.4.1 con solo directorios de sistema de Windows en `PATH`. [Compilación y distribución](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 [Leer los mensajes MIDI durante una nota sostenida](../../../guides/es/score.md#midi-messages) · [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)

@@ -64,6 +64,14 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [full_companions.py](../../../examples/sdk/full_companions.py) · [baseline-session-checkpoint.json](../../../sdk/fixtures/baseline-session-checkpoint.json)
 
+<a name="session-save-recovery"></a>
+
+### Recuperar un guardado cuando se pierde su respuesta
+
+El ejemplo de punto de control de Distributed Session 0.7 usa SQLite. Después de reconectar, lee el historial guardado y reintenta con el mismo ID de evento y contenido JSON. Cambiar solo los espacios en blanco conserva la identidad del evento. Cambiar la asignación con ese mismo ID da `SDK.IDEMPOTENCY_CONFLICT` y conserva los bytes y la revisión guardados. Si dos escritores envían candidatos diferentes contra la misma revisión, se guarda uno. El otro recarga el estado registrado antes de preparar otra edición.
+
+[Ejemplo de puntos de control con los SDK instalados](../../../tools/check_installed_session_checkpoint.mjs)
+
 <a name="coedit"></a>
 
 ## Colaborar en el mismo arreglo

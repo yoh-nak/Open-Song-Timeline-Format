@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布SDKで保存応答の途絶と異なる書き込みの競合を検証する
+
+developの `2185ad7f` から、固定Distributed Session 0.7のSQLite保存試験を強化した。保存の応答が失われた後、別言語のSDKが開き直すと、空白だけが違うJSONは同じイベントとして応答を復旧できた。同じイベントIDでトラックの割り当てを変えた再送は拒否され、保存改訂と保存済みのバイト列が維持された。競合試験では異なる2つの有効な候補を同じ改訂に送り、確定した方のバイト列だけを確認した。WindowsにインストールしたUbuntu製npmとwheelで試験4回が通過した。実VST3・CLAPの別試験では、最初のOSTFP公開の中断後にPCMが復元され、Undoの中断後にも元のZIPと両方のPCMが復元された。4言語ガイドとSDK対応範囲を更新した。独立DAWの適合確認と正式リリースは保留。次は配布CIを確認し、履歴015の再送拒否後の編集記録から続ける。 [保存応答の復旧手順](guides/ja/sessions.md#session-save-recovery)
+
 ## 5.4互換出力でFIRの再生を比較できるサンプルを追加する
 
 developの `aa29cb9b` から、WAVを係数に使うJavaScript・PythonのFIR例に `--candidate` を追加し、5.4原本、6.0候補、5.4互換出力の比較手順を4言語で掲載した。Ubuntuで生成したnpmとwheelをWindowsにインストールし、2種類のグラフでテールを含む各4個のFloat64サンプルが3形式すべてで一致することを確認した。従来のPCM24例と、候補入力の指定がない場合の拒否も確認した。別のパラメーター付きフィードバックグラフは、両SDKで同じ `SDK.UNSUPPORTED_FORMAT` 診断を返した。次は履歴015の再送拒否後の曲名編集の記録から続ける。独立DAWでの再生と正式リリースは保留。 [FIRと5.4互換出力の検証手順](guides/ja/audio.md#wav-fir-projection)

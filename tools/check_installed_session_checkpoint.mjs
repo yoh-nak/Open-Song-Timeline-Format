@@ -16,6 +16,9 @@ const { ByteSequence, initializeBaselineSessionHistory, commitBaselineSessionSta
   await import(pathToFileURL(resolve(npmDirectory, "dist/index.js")).href);
 const fixture = JSON.parse(await readFile(new URL("../sdk/fixtures/baseline-session-checkpoint.json", import.meta.url), "utf8"));
 const [score, snapshot, event] = ["scoreUtf8", "snapshotUtf8", "eventUtf8"].map(key => Buffer.from(fixture[key]));
+const changedAssignment = JSON.parse(fixture.eventUtf8);
+changedAssignment.payload.assignedTrackIds = [];
+const changedEvent = Buffer.from(JSON.stringify(changedAssignment));
 const lifecycleScoreTree = JSON.parse(fixture.scoreUtf8);
 lifecycleScoreTree.performancePlans[0].visits[0].ordinal = 0;
 const lifecycleScore = Buffer.from(JSON.stringify(lifecycleScoreTree));
@@ -153,6 +156,7 @@ from ostf_sdk import (OstfpLimits, SdkError, SqliteEfficientCheckpointStorage, c
 
 request = json.load(sys.stdin)
 event = base64.b64decode(request["event"], validate=True)
+changed_event = base64.b64decode(request["changedEvent"], validate=True)
 cap = 16384
 args = OstfpLimits(max_archive_bytes=cap, max_expanded_bytes=cap, max_members=10), 4096, "host"
 storage = SqliteEfficientCheckpointStorage(sys.argv[2], cap)
@@ -165,8 +169,20 @@ try:
     assert result["state"] == "saved" and result["revision"] == "2"
     reopened = read_baseline_session_history(storage, "typescript-ack-lost", cap, *args)
     assert reopened["revision"] == "2" and reopened["history"]["events"][0].copy_bytes() == event
+    before_retry = storage.read("typescript-ack-lost")
+    try:
+        commit_baseline_session_state_event(storage, "typescript-ack-lost", cap, changed_event, *args)
+    except SdkError as error:
+        assert error.diagnostic.code == "SDK.IDEMPOTENCY_CONFLICT"
+    else:
+        raise AssertionError("Changed assignment replayed after losing the save acknowledgement")
+    after_retry = storage.read("typescript-ack-lost")
+    assert after_retry.revision == before_retry.revision
+    assert after_retry.bytes.copy_bytes() == before_retry.bytes.copy_bytes()
     result = commit_baseline_session_state_event(storage, "typescript-ack-lost", cap, event, *args)
     assert result["state"] == "replayed" and result["revision"] == "2"
+    formatted = commit_baseline_session_state_event(storage, "typescript-ack-lost", cap, event + b" ", *args)
+    assert formatted["state"] == "replayed" and formatted["revision"] == "2"
 
     class Interrupted:
         committed = False
@@ -199,6 +215,7 @@ finally:
     storage.close()
 `, resolve(pythonSite), path], {
       input: JSON.stringify({ prepared: fixture.prepared, event: event.toString("base64"),
+        changedEvent: changedEvent.toString("base64"),
         start: startEvent.toString("base64"), stop: stopEvent.toString("base64") }),
       encoding: "utf8", timeout: 30000,
     });
@@ -210,9 +227,21 @@ finally:
         assert.equal(recovered.revision, "2");
         assert.deepEqual(await recovered.bytes.identify(), fixture.accepted);
       }
+      const beforeRetry = await db.read("python-ack-lost");
+      await assert.rejects(
+        commitBaselineSessionStateEvent(db, "python-ack-lost", cap, changedEvent, ...args),
+        error => error.diagnostic?.code === "SDK.IDEMPOTENCY_CONFLICT",
+      );
+      const afterRetry = await db.read("python-ack-lost");
+      assert.equal(afterRetry.revision, beforeRetry.revision);
+      assert.deepEqual(afterRetry.bytes.copyBytes(), beforeRetry.bytes.copyBytes());
       const resumed = await commitBaselineSessionStateEvent(db, "python-ack-lost", cap, event, ...args);
       assert.equal(resumed.state, "replayed");
       assert.equal(resumed.revision, "2");
+      const formatted = await commitBaselineSessionStateEvent(db, "python-ack-lost", cap,
+        Buffer.concat([event, Buffer.from(" ")]), ...args);
+      assert.equal(formatted.state, "replayed");
+      assert.equal(formatted.revision, "2");
       const lifecycleArgs = ["reordered-lifecycle", cap];
       const lifecycle = await readBaselineSessionHistory(db, ...lifecycleArgs, ...args);
       assert.equal(lifecycle.history.sessionStatus, "stopped");
@@ -244,6 +273,11 @@ finally:
 async function checkCompetingWrites(db, path) {
   const prepared = ByteSequence.capture(Buffer.from(pythonBytes.prepared, "base64"), cap);
   const candidate = ByteSequence.capture(accepted, cap);
+  const competingEvent = Buffer.from(JSON.stringify({ ...changedAssignment, eventId: "competing-assign" }));
+  assert.equal((await initializeBaselineSessionHistory(db, "competing-candidate", cap, score, snapshot, ...args)).state, "saved");
+  assert.equal((await commitBaselineSessionStateEvent(db, "competing-candidate", cap, competingEvent, ...args)).state, "saved");
+  const competing = (await db.read("competing-candidate")).bytes;
+  assert.notDeepEqual(competing.copyBytes(), candidate.copyBytes());
   assert.equal((await db.replace("race", undefined, prepared)).revision, "1");
   const original = await db.read("race");
   const child = spawn(resolve(python), ["-I", "-c", `
@@ -271,7 +305,7 @@ finally:
     for await (const line of lines) {
       outputs.push(line);
       if (line === "ready") {
-        child.stdin.end(accepted.toString("base64") + "\n");
+        child.stdin.end(Buffer.from(competing.copyBytes()).toString("base64") + "\n");
         local = await db.replace("race", original.revision, candidate);
       }
     }
@@ -282,7 +316,8 @@ finally:
     assert.deepEqual([local?.state, outputs[1]].sort(), ["conflict", "saved"]);
     const persisted = await db.read("race");
     assert.equal(persisted.revision, "2");
-    assert.deepEqual(persisted.bytes.copyBytes(), candidate.copyBytes());
+    const winner = local.state === "saved" ? candidate : competing;
+    assert.deepEqual(persisted.bytes.copyBytes(), winner.copyBytes());
   } finally {
     lines.close();
     if (child.exitCode === null) child.kill();

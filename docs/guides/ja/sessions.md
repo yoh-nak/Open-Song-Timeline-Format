@@ -64,6 +64,14 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [full_companions.py](../../../examples/sdk/full_companions.py) · [baseline-session-checkpoint.json](../../../sdk/fixtures/baseline-session-checkpoint.json)
 
+<a name="session-save-recovery"></a>
+
+### 保存の応答が途切れたときに復旧する
+
+固定Distributed Session 0.7の例では、SQLiteに確定した履歴を保存します。再接続後は保存済みの履歴を読み、同じイベントIDとJSON内容で再試行します。空白だけが違うJSONは同じイベントとして扱います。同じIDでトラックの割り当てを変えると `SDK.IDEMPOTENCY_CONFLICT` が返り、保存済みのバイト列と改訂が維持されます。2つの書き込みが同じ改訂に異なる候補を送ったときは一方が確定します。もう一方は保存済みの状態を読み直してから編集を続けます。
+
+[配布SDKを使う保存と復旧の試験例](../../../tools/check_installed_session_checkpoint.mjs)
+
 <a name="coedit"></a>
 
 ## 編曲案を持ち寄り、共同制作する

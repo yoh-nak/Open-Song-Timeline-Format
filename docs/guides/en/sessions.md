@@ -64,6 +64,14 @@ print(state["sessionId"], state["sessionStatus"], state["authorityParticipantId"
 
 [full_companions.py](../../../examples/sdk/full_companions.py) · [baseline-session-checkpoint.json](../../../sdk/fixtures/baseline-session-checkpoint.json)
 
+<a name="session-save-recovery"></a>
+
+### Recover a save after losing its response
+
+The fixed Distributed Session 0.7 checkpoint example uses SQLite. After reconnecting, read the saved history and retry the same event ID with the same JSON content. Changing only JSON whitespace still counts as the same event. Changing the assignment under the same ID causes `SDK.IDEMPOTENCY_CONFLICT` and leaves the saved bytes and revision intact. If two writers submit different checkpoints against the same revision, SQLite saves one and the losing writer reloads the recorded state before preparing another edit.
+
+[Installed SDK checkpoint example](../../../tools/check_installed_session_checkpoint.mjs)
+
 <a name="coedit"></a>
 
 ## Let two musicians edit one arrangement
