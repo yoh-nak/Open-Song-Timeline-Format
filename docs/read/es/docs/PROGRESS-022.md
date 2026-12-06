@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2196
+[Todos los registros](PROGRESS.md) · 2101–2197
+
+<a id="進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化"></a>
+## Revisar recarga externa y recuperación de conflictos del archivo 014
+
+Los registros 1361–1369 sobre recarga OSTFP, consulta tras perder una respuesta, protección de ediciones sin guardar y descarte y recarga tras conflictos se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014のvst3同期とostfp保存undoを4言語化"></a>
 ## Revisar sincronización VST3, guardado OSTFP y deshacer del archivo 014

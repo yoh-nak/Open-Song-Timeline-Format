@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2196
+[All entries](PROGRESS.md) · 2101–2197
+
+<a id="進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化"></a>
+## Review archive 014 external reload and save conflict recovery
+
+Records 1361–1369 on OSTFP reload, lost save reply lookup, protecting unsaved edits and explicit discard and reload after conflicts entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ014のvst3同期とostfp保存undoを4言語化"></a>
 ## Review archive 014 VST3 sync and OSTFP save and Undo

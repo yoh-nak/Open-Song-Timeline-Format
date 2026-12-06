@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化
+
+記録1361〜1369のOSTFP再読込、保存応答を失った場合の照会、未保存編集の保護、競合後の明示的な破棄・再読込を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 進捗アーカイブ014のVST3同期とOSTFP保存・Undoを4言語化
 
 記録1352〜1360の保存結果照会、VST3購読の差し替え、Coreと音声素材付きOSTFPの保存・Undo・同期を4言語の翻訳カタログに登録した。正式リリースは保留。
