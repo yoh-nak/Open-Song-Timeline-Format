@@ -59,6 +59,42 @@ class FirWavTests(unittest.TestCase):
         self.assertEqual(set(self.root.iterdir()), {self.source})
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_pcm24_impulse_and_odd_tail_keep_sub_pcm16_samples(self):
+        sample = (12).to_bytes(3, "little", signed=True)
+        self.source.write_bytes(
+            struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 40, b"WAVE", b"fmt ", 16,
+                        1, 1, 48000, 144000, 3, 24, b"data", len(sample)) + sample + b"\x00"
+        )
+        original = self.source.read_bytes()
+        expected = b"".join(value.to_bytes(3, "little", signed=True) for value in (6, 3, -2))
+        for block_frames in (1, 2, 4):
+            with self.subTest(block_frames=block_frames):
+                destination = self.root / f"pcm24-{block_frames}.wav"
+                result = process_fir_wav(library_path, self.source, destination, coefficients=self.kernel,
+                                         include_tail=True, block_frames=block_frames)
+                self.assertEqual(result, {"sampleRateHz": 48000, "channels": 1, "sourceFrames": 1,
+                                          "outputFrames": 3, "tailFrames": 2, "coefficientCount": 3,
+                                          "sampleBits": 24})
+                with wave.open(str(destination), "rb") as audio:
+                    self.assertEqual(audio.getparams()[:4], (1, 3, 48000, 3))
+                    self.assertEqual(audio.readframes(3), expected)
+                self.assertEqual(destination.read_bytes()[44:], expected + b"\x00")
+        self.assertEqual(self.source.read_bytes(), original)
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_pcm24_in_32_yields_packed_impulse_response(self):
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 1, 48000, 192000, 4, 32, 22, 24, 4) + pcm_guid
+        samples = struct.pack("<i", 12 << 8)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(samples)) + samples
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        result = process_fir_wav(library_path, self.source, self.destination, coefficients=self.kernel,
+                                 include_tail=True, block_frames=1)
+        self.assertEqual((result["sampleBits"], result["sourceContainerBits"], result["tailFrames"]), (24, 32, 2))
+        with wave.open(str(self.destination), "rb") as audio:
+            self.assertEqual(audio.getparams()[:4], (1, 3, 48000, 3))
+            self.assertEqual(audio.readframes(3), bytes.fromhex("060000 030000 feffff"))
+
     def test_empty_input_and_existing_destination(self):
         self.write_source((), 1)
         result = process_fir_wav(library_path, self.source, self.destination, coefficients=self.kernel, include_tail=True)
@@ -75,6 +111,7 @@ class FirWavTests(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertEqual(descriptor["name"], "portable_dsp_wav_fir")
         self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "fixed-fir"})
+        self.assertIn("pcm24", descriptor["audio"]["sampleFormats"])
         inputs = descriptor["inputSchema"]["properties"]
         self.assertEqual((inputs["coefficients"]["minItems"], inputs["includeTail"]["default"]), (1, False))
         self.write_source((16384,), 1)

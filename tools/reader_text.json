@@ -1,4 +1,40 @@
 {
+  "ローパスの出力をMCPの区間比較に渡す": {
+    "ja": "ローパスの出力をMCPの区間比較に渡す",
+    "en": "Send the low-pass output to an MCP window comparison",
+    "es": "Enviar la salida del paso bajo a una comparación por ventanas en MCP",
+    "zh": "将低通输出交给 MCP 分窗比较"
+  },
+  "developのde4da719から、既存の2接続MCPクライアントにローパス処理とピーク・RMS比較をつなぐ例を追加した。Windowsの独立試験と4言語の掲載例で、全3フレームを幅2で比較し、左ピークが `[32767,32768]/32768` から `[23987,22266]/32768` に変わることと、各区間のRMSを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)": {
+    "ja": "developのde4da719から、既存の2接続MCPクライアントにローパス処理とピーク・RMS比較をつなぐ例を追加した。Windowsの独立試験と4言語の掲載例で、全3フレームを幅2で比較し、左ピークが `[32767,32768]/32768` から `[23987,22266]/32768` に変わることと、各区間のRMSを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "en": "From develop de4da719, a new example links low-pass processing with peak and RMS comparison in the existing two-connection MCP client. The independent Windows test and four localized examples compared three frames in windows of two and verified that the left peaks changed from `[32767,32768]/32768` to `[23987,22266]/32768`, along with the RMS in each window. [Four-language guide](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "es": "Desde develop de4da719, un ejemplo une el paso bajo con la comparación de picos y RMS en el cliente MCP existente de dos conexiones. La prueba independiente en Windows y los ejemplos en cuatro idiomas compararon tres fotogramas en ventanas de dos y verificaron que los picos izquierdos pasaron de `[32767,32768]/32768` a `[23987,22266]/32768`, junto con el RMS de cada ventana. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "zh": "从 develop de4da719 起，示例在已有的双连接 MCP 客户端中串联低通处理、峰值与 RMS 比较。Windows 独立测试和四语示例以每窗两帧比较共三帧，验证了左声道峰值从 `[32767,32768]/32768` 变为 `[23987,22266]/32768`，也检查了各窗的 RMS。 [四语指南](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)"
+  },
+  "developのb8eb1757で、Ubuntuの2接続を使うローパスの比較試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)": {
+    "ja": "developのb8eb1757で、Ubuntuの2接続を使うローパスの比較試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)",
+    "en": "On develop b8eb1757, the Ubuntu low-pass comparison using two connections passed. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)",
+    "es": "En develop b8eb1757 pasó en Ubuntu la comparación de paso bajo con dos conexiones. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)",
+    "zh": "develop b8eb1757 通过了 Ubuntu 上使用两个连接的低通比较测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)"
+  },
+  "独立C++ランタイムに正規化係数の2次フィルターを追加する": {
+    "ja": "独立C++ランタイムに正規化係数の2次フィルターを追加する",
+    "en": "Add a normalized biquad to the standalone C++ runtime",
+    "es": "Añadir un filtro bicuadrático normalizado al entorno C++ independiente",
+    "zh": "为独立 C++ 运行库加入归一化二阶滤波器"
+  },
+  "developのb8eb1757から、Portable DSP単体に `Biquad` を追加した。5.4のPortable DSP §9.1と同じ係数順でbinary64の履歴を更新し、検査済みのブロックをFloat32で返す。WindowsでコアとCの試験7件が通過した。独立計算したインパルス、分割ブロック、チャンネル別バッファー、不安定な係数の拒否、非有限入力やオーバーフロー時のサンプルと履歴の保持を照合した。4言語の掲載コードもインストール済みライブラリでビルドして実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)": {
+    "ja": "developのb8eb1757から、Portable DSP単体に `Biquad` を追加した。5.4のPortable DSP §9.1と同じ係数順でbinary64の履歴を更新し、検査済みのブロックをFloat32で返す。WindowsでコアとCの試験7件が通過した。独立計算したインパルス、分割ブロック、チャンネル別バッファー、不安定な係数の拒否、非有限入力やオーバーフロー時のサンプルと履歴の保持を照合した。4言語の掲載コードもインストール済みライブラリでビルドして実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "en": "From develop b8eb1757, standalone Portable DSP adds `Biquad`. It updates binary64 history using the same coefficient order as Portable DSP §9.1 in 5.4, and returns validated blocks as Float32. Seven Windows core and C tests passed. They covered an independently calculated impulse, split blocks, planar buffers, rejection of unstable coefficients, and preservation of samples and history on nonfinite input or overflow. The four-language examples were built and run against the installed library. [Four-language guide](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "es": "Desde develop b8eb1757, Portable DSP independiente incluye `Biquad`. Actualiza el historial binary64 con el mismo orden de coeficientes que Portable DSP §9.1 de 5.4 y devuelve los bloques validados como Float32. Pasaron siete pruebas del núcleo y C en Windows, con un impulso calculado de forma independiente, bloques divididos, búferes por canal, rechazo de coeficientes inestables y conservación de muestras e historial ante entradas no finitas o desbordamientos. Los ejemplos en cuatro idiomas se compilaron y ejecutaron con la biblioteca instalada. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "zh": "从 develop b8eb1757 起，独立 Portable DSP 增加 `Biquad`。它按 5.4 的 Portable DSP §9.1 所规定的系数顺序更新 binary64 历史，并将验证后的音频块以 Float32 返回。Windows 通过了 7 项核心库和 C 测试，涵盖独立计算的冲激、分块、按声道分开的缓冲区、拒绝不稳定系数，以及输入非有限数或发生溢出时保留样本与历史。四语代码示例也使用已安装的库编译运行。 [四语指南](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)"
+  },
+  "developの754edf60で、2次フィルターを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)": {
+    "ja": "developの754edf60で、2次フィルターを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)",
+    "en": "On develop 754edf60, the Ubuntu standalone tests passed with the biquad. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)",
+    "es": "En develop 754edf60 pasaron en Ubuntu las pruebas independientes con el filtro bicuadrático. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)",
+    "zh": "develop 754edf60 在 Ubuntu 通过了包含二阶滤波器的独立测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)"
+  },
   "PCM16 WAVを小さなブロックでローパス処理する": {
     "ja": "PCM16 WAVを小さなブロックでローパス処理する",
     "en": "Apply a low-pass filter to PCM16 WAV in small blocks",

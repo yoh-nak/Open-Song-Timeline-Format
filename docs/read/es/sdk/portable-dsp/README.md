@@ -889,6 +889,8 @@ El descriptor expone los coeficientes, la opción de cola y los campos de result
 
 La herramienta rechaza destinos ocupados. Si falla la decodificación o hay un error numérico, elimina la salida temporal y conserva la entrada.
 
+La CLI y MCP también aceptan PCM24 empaquetado. Con Python 3.12 o posterior admiten WAVE_FORMAT_EXTENSIBLE con 24 bits válidos y relleno inferior de ceros en un contenedor de 32 bits. Ambas entradas producen PCM24 empaquetado con la cola FIR cuando se solicita. El resultado añade `sampleBits: 24` y, para la entrada extensible, `sourceContainerBits: 32`.
+
 <a id="discover-and-apply-wav-fir-over-mcp"></a>
 #### Descubre y aplica FIR a WAV mediante MCP
 

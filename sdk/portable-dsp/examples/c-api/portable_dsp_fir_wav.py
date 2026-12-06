@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Apply a fixed FIR kernel to a PCM16 WAV and write a new file."""
+"""Apply a fixed FIR kernel to a PCM16 or PCM24 WAV and write a new file."""
 
 import argparse
 from functools import partial
@@ -8,15 +8,15 @@ import math
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_fir import Fir
 from portable_dsp_native import ABI_VERSION
 
 
 def describe_fir_wav():
     """Return the file operation descriptor without loading a native library."""
-    return describe_pcm16_wav(
-        "portable_dsp_wav_fir", "Apply a finite impulse response to PCM16 samples and write a new WAV.",
+    return describe_pcm16_or_pcm24_wav(
+        "portable_dsp_wav_fir", "Apply a finite impulse response to PCM16 or packed PCM24 and write a new WAV.",
         {"abiVersion": ABI_VERSION, "requires": "fixed-fir"},
         required={"coefficients": {"type": "array", "items": {"type": "number"}, "minItems": 1,
                                    "description": "Finite FIR coefficients in order of increasing sample delay."}},
@@ -38,7 +38,7 @@ def process_fir_wav(library_path, source, destination, *, coefficients,
         raise ValueError("Expected a nonempty array of finite FIR coefficients.")
     if type(include_tail) is not bool:
         raise ValueError("include_tail must be a boolean.")
-    result = process_pcm16_wav(
+    result = process_pcm16_or_pcm24_wav(
         source, destination, prepare=partial(Fir, library_path, coefficients=kernel),
         block_frames=block_frames, requested_tail_frames=len(kernel) - 1 if include_tail else 0,
     )

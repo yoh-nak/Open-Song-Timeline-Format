@@ -653,6 +653,26 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
         assert audio.getparams()[:4] == (2, 3, 48000, frames + 1)
         assert audio.readframes(frames + 1) == bytes(6) + dc * frames
     files.update((output.name, direct.name))
+    if "portable_dsp_wav_fir" in tools:
+        tool = tools["portable_dsp_wav_fir"]
+        output = directory / "fir-pcm24.wav"
+        direct = directory / "fir-pcm24-cli.wav"
+        arguments = {"source": source.name, "destination": output.name, "coefficients": [1, -1],
+                     "blockFrames": 127, "includeTail": True}
+        reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+        assert not reply.get("isError"), reply
+        payload = reply["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(payload)
+        receipt = await render_cli("portable_dsp_fir_wav.py", library, source, direct,
+                                   "--coefficients-json", "[1,-1]", "--block-frames", "256", "--include-tail")
+        assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
+        assert output.read_bytes() == direct.read_bytes()
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 3, 48000, frames + 1)
+            tail = (-129).to_bytes(3, "little", signed=True) + (63).to_bytes(3, "little", signed=True)
+            assert audio.readframes(frames + 1) == dc + bytes(6 * (frames - 1)) + tail
+        files.update((output.name, direct.name))
+        print("Packed PCM24 FIR: CLI and MCP matched, including the last tap of the response.")
     print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
     return files
 

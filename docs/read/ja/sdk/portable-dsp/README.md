@@ -889,6 +889,8 @@ python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_d
 
 保存先にファイルがある場合は処理を拒否します。デコードや数値処理の失敗時は作業中の出力を取り除き、入力を保ちます。
 
+CLIとMCPはパック形式のPCM24に対応します。Python 3.12以降では、32ビットコンテナに24有効ビットを格納し、下位のパディングがゼロのWAVE_FORMAT_EXTENSIBLEも入力できます。どちらも指定したFIRのテールを含めてパック形式のPCM24で出力します。結果には `sampleBits: 24` が加わり、拡張形式の入力では `sourceContainerBits: 32` も返ります。
+
 <a id="discover-and-apply-wav-fir-over-mcp"></a>
 #### MCPでWAV用FIRを見つけて実行する
 

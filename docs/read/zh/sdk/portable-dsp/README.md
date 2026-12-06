@@ -889,6 +889,8 @@ python -B examples/c-api/portable_dsp_fir_wav.py c-abi-install/lib/libportable_d
 
 工具拒绝已被占用的目标。解码失败或发生数值错误时，删除临时输出并保留输入。
 
+CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本还支持 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，低位填充为零。两种输入均输出紧凑 PCM24，可包含请求的 FIR 尾音。结果增加 `sampleBits: 24`，扩展格式输入另有 `sourceContainerBits: 32`。
+
 <a id="discover-and-apply-wav-fir-over-mcp"></a>
 #### 通过 MCP 发现并应用 WAV FIR
 

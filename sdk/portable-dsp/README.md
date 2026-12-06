@@ -847,6 +847,8 @@ The descriptor exposes the coefficient array, tail option and result fields with
 
 The tool rejects an occupied destination. A failed input decode or numeric error removes the staged output and leaves the input intact.
 
+The CLI and MCP also accept packed PCM24 and, with Python 3.12 or later, WAVE_FORMAT_EXTENSIBLE with 24 valid bits and zero low padding bits in a 32-bit container. Both inputs yield packed PCM24, including the optional FIR tail. The result adds `sampleBits: 24` and reports `sourceContainerBits: 32` for the extensible input.
+
 #### Discover and apply WAV FIR over MCP
 
 The PCM16 stdio adapter offers portable_dsp_wav_fir when the installed library exports the FIR functions. A client calls tools/list to get the coefficient and tail schema, then passes WAV file names in the configured audio directory.

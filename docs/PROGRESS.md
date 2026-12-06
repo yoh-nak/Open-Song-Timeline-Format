@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVのFIR処理でPCM24のインパルス応答を保持する
+
+developの `78ca77ff` に対するWindows・macOS・UbuntuのCIで、前回追加したPCM24固定ディレイの試験が通過した。WAV用FIRのCLIとMCPにも、パック形式のPCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを追加した。WindowsではFIRの7件とディレイの6件、現行・旧CライブラリのMCP試験が通過した。FIRの最終タップまでを含め、ブロック幅が異なるCLIとMCPのPCMとWAVが一致した。モノラルではPCM16の量子化幅より小さいサンプル、丸め、奇数バイトのパディングを確認した。4言語ガイドを更新し、履歴017は記録1647までの188見出し、188件の言語別リンク、152件の外部リンクを照合した。次は3 OSのFIR試験と記録1648を確認する。正式リリースは保留。 [FIRの利用ガイド](read/ja/sdk/portable-dsp/README.md#apply-a-fixed-impulse-response-to-a-pcm16-wav) · [固定ディレイのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639383958)
+
 ## WAVの固定ディレイでPCM24とテールを保持する
 
 developの `9670dcaa` に対するWindows・macOS・UbuntuのCIで、インストール済みCヘッダーにある公開関数48件をすべて取得できた。固定ディレイのCLIとMCPは、パック形式のPCM24と、Python 3.12以降では32ビットコンテナに入った24有効ビットの入力を扱えるようになった。24ビット入力は指定したテールを含めてパック形式のPCM24で出力する。WindowsではディレイWAV6件と共通のWAV処理28件が通過し、現行版と旧版のMCPで、ブロック幅を変えてもPCMが一致することを確認した。4言語の利用ガイドを更新し、履歴017は記録1645までの180見出し、180件の言語別リンク、144件の外部リンクを確認した。次は3 OSのCIと記録1646を確認する。正式リリースは保留。 [固定ディレイの利用方法](read/ja/sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python) · [3 OSの公開関数検査](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638849797)
