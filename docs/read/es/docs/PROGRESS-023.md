@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2222
+[Todos los registros](PROGRESS.md) · 2201–2223
+
+<a id="sdk対応範囲計画のmcp保存undoと中断復旧を4言語化"></a>
+## Revisar en cuatro idiomas el guardado y deshacer por MCP y la recuperación
+
+El catálogo de cuatro idiomas incorpora las pruebas del guardado denegado al revocar permisos, reintento de deshacer, guardado directo de OSTFP y recuperación tras interrupciones, y revisión de evidencia sin conexión. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の操作権限と混在形式の検証記録を4言語化"></a>
 ## Revisar permisos y pruebas entre formatos en cuatro idiomas

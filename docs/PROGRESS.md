@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画のMCP保存・Undoと中断復旧を4言語化
+
+権限取り消し時の保存拒否、Undoの再送、OSTFPの直接保存と中断復旧、オフライン証跡の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画の操作権限と混在形式の検証記録を4言語化
 
 カタログ更新、提案とUndoの権限、要求の再送、VST3・CLAP・AUv3の混在試験の記録を4言語の翻訳カタログに登録した。正式リリースは保留。

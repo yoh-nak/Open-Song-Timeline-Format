@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2222
+[All entries](PROGRESS.md) · 2201–2223
+
+<a id="sdk対応範囲計画のmcp保存undoと中断復旧を4言語化"></a>
+## Review MCP checkpoint, Undo and interruption recovery in four languages
+
+Added four-language evidence for save denial after grant revocation, Undo retries, direct OSTFP save and interruption recovery, and offline evidence verification. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の操作権限と混在形式の検証記録を4言語化"></a>
 ## Review permissions and mixed-format coverage in four languages
