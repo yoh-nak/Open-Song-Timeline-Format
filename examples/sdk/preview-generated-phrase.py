@@ -15,9 +15,15 @@ ATTACK_FRAMES = 240
 RELEASE_FRAMES = 2400
 INPUT_LIMIT = 65536
 DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
+PITCHED_PARTS = {"lead": .25, "bass": .2}
+PART_IDS = (*PITCHED_PARTS, "drums")
 
 
-def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False):
+def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None):
+    if parts is None:
+        parts = PART_IDS if drum_cues else tuple(PITCHED_PARTS)
+    elif drum_cues or not parts or any(part not in PART_IDS for part in parts):
+        raise ValueError("Select one or more of lead, bass and drums, or use drum cues with the default parts.")
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     if display_bar is not None:
@@ -72,7 +78,9 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
             {"frame": off, "kind": "note-off", "noteId": note_id},
         ))
 
-    for track_id, gain in (("lead", .25), ("bass", .2)):
+    for track_id, gain in PITCHED_PARTS.items():
+        if track_id not in parts:
+            continue
         notes = sorted(
             read_core_note_window(core, start_tick, end_tick, INPUT_LIMIT, 2000, track_id=track_id),
             key=lambda note: note.start_tick,
@@ -87,7 +95,7 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
             add_note(note, 440 * 2 ** ((note.pitch - 69) / 12), gain)
             previous_end = note.end_tick
 
-    if drum_cues:
+    if "drums" in parts:
         notes = read_core_note_window(core, start_tick, end_tick, INPUT_LIMIT, 2000, track_id="drums")
         if not notes:
             raise ValueError("Expected notes on the drums track for this audition.")
@@ -111,7 +119,9 @@ def main():
     start.add_argument("--start-bar", type=int, help="One-based bar counted from Source Tick zero (default: 1).")
     start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
     parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from the selected start.")
-    parser.add_argument("--drum-cues", action="store_true", help="Add pitched cue sounds for bd, sd and hh.")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--drum-cues", action="store_true", help="Add pitched drum cues to lead and bass.")
+    selection.add_argument("--part", action="append", choices=PART_IDS, help="Audition only this part. Repeat to include others.")
     parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
     options = parser.parse_args()
     try:
@@ -121,7 +131,7 @@ def main():
             raise ValueError("The Core exceeds the audition input limit.")
         program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
                                                   bar_count=options.bars, drum_cues=options.drum_cues,
-                                                  note_velocity=options.note_velocity)
+                                                  note_velocity=options.note_velocity, parts=options.part)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")

@@ -63,6 +63,27 @@ class PhraseAuditionTests(unittest.TestCase):
                     event["linearGain"] = expected_gains[event["noteId"]]
             self.assertEqual(actual, original)
 
+    def test_selected_parts_ignore_absent_unselected_tracks(self):
+        core = json.loads(subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12))
+        core["tracks"] = [track for track in core["tracks"] if track["id"] != "lead"]
+        del core["song"]["primaryMelodyTrackId"]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "phrase.ostf"
+            source.write_text(json.dumps(core), encoding="utf-8")
+            program = Path(directory) / "parts.json"
+            command = [sys.executable, self.preview, source, program]
+            receipt = json.loads(subprocess.check_output([*command, "--part", "drums", "--part", "bass"], timeout=12))
+            self.assertEqual(set(receipt["tracks"]), {"bass", "drums"})
+            self.assertEqual(receipt["eventCount"], sum(receipt["tracks"].values()) * 2)
+            gains = {event["linearGain"] for event in json.loads(program.read_bytes())["events"] if event["kind"] == "note-on"}
+            self.assertEqual(gains, {.2, .12, .08, .04})
+            missing_program = Path(directory) / "missing.json"
+            missing = subprocess.run([sys.executable, self.preview, source, missing_program, "--part", "lead"],
+                                     capture_output=True, timeout=12)
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn(b"Track or Clip does not resolve", missing.stderr)
+            self.assertFalse(missing_program.exists())
+
     def test_fixed_three_four_keeps_display_numbers_out_of_the_sample_clock(self):
         completed = subprocess.check_output([
             sys.executable, self.directory / "offline-phrase-sequence.py", self.directory / "phrase-two-bars-waltz.ostf",

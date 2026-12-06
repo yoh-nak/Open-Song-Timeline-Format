@@ -34,22 +34,22 @@ def check(library, directory):
 
     def mcp_command(destination, *flags):
         return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, destination,
-                "--display-bar", "13", "--bars", "1", "--drum-cues", "--block-frames", "257", *flags]
+                "--display-bar", "13", "--bars", "1", "--block-frames", "257", *flags]
 
     def render_direct(program_path, destination, *flags):
         subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program_path, "--start-bar", "2",
-                        "--bars", "1", "--drum-cues", *flags], check=True, capture_output=True, timeout=30)
+                        "--bars", "1", *flags], check=True, capture_output=True, timeout=30)
         return json.loads(subprocess.check_output([
             sys.executable, RENDERER, library, program_path, destination,
             "--block-frames", "4096", "--voice-pool", "4", "65536",
         ], timeout=30))
 
-    command = mcp_command(output)
+    command = mcp_command(output, "--drum-cues")
     observed = json.loads(subprocess.check_output(command, timeout=40))
     assert observed["excerpt"] == {"startBar": 2, "displayBar": 13, "barCount": 1, "frames": 90000, "eventCount": 24,
                                   "tracks": {"lead": 2, "bass": 2, "drums": 8}}
     assert observed["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
-    receipt = render_direct(program, direct)
+    receipt = render_direct(program, direct, "--drum-cues")
     assert observed["audioResult"] == receipt == {"sampleRateHz": 48000, "channels": 2, "outputFrames": 90000,
                                                  "eventCount": 24, "maxVoices": 4, "maxStorageBytes": 65536}
     written = output.read_bytes()
@@ -64,12 +64,23 @@ def check(library, directory):
     expressive = directory / "velocity.wav"
     expressive_program = directory / "velocity.json"
     expressive_direct = directory / "velocity-direct.wav"
-    expressive_result = json.loads(subprocess.check_output(mcp_command(expressive, "--note-velocity"), timeout=40))
+    expressive_flags = ("--drum-cues", "--note-velocity")
+    expressive_result = json.loads(subprocess.check_output(mcp_command(expressive, *expressive_flags), timeout=40))
     assert expressive_result["excerpt"] == {**observed["excerpt"], "noteVelocity": True}
-    expressive_receipt = render_direct(expressive_program, expressive_direct, "--note-velocity")
+    expressive_receipt = render_direct(expressive_program, expressive_direct, *expressive_flags)
     assert expressive_result["audioResult"] == expressive_receipt == receipt
     expressive_bytes = expressive.read_bytes()
     assert expressive_bytes == expressive_direct.read_bytes() and expressive_bytes != written
+
+    bass = directory / "bass.wav"
+    bass_direct = directory / "bass-direct.wav"
+    bass_flags = ("--part", "bass", "--note-velocity")
+    bass_result = json.loads(subprocess.check_output(mcp_command(bass, *bass_flags), timeout=40))
+    assert bass_result["excerpt"] == {**observed["excerpt"], "tracks": {"bass": 2}, "eventCount": 4, "noteVelocity": True}
+    bass_receipt = render_direct(directory / "bass.json", bass_direct, *bass_flags)
+    assert bass_result["audioResult"] == bass_receipt == {**receipt, "eventCount": 4}
+    bass_bytes = bass.read_bytes()
+    assert bass_bytes == bass_direct.read_bytes() and bass_bytes != expressive_bytes
     assert score.read_bytes() == original
 
     invalid = directory / "invalid.wav"
@@ -78,6 +89,7 @@ def check(library, directory):
     assert failed.returncode == 1 and b"Expected notes" in failed.stderr and not invalid.exists()
     print(f"Phrase excerpt: local MCP and CLI matched all 90000 PCM16 stereo frames; SHA-256 {sha256(written).hexdigest()}.")
     print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
+    print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
 
 
 if __name__ == "__main__":
