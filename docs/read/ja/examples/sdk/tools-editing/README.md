@@ -124,6 +124,8 @@ OSTFPの保存も検証する場合は、`--evidence` または `--verify-eviden
 
 Windowsの配布CIはVST3の参照モジュールとCLAPゲインをビルドし、保存とUndoを検証して `windows-tools-checkpoint` を出力します。取得したJSONは単独で再検証できます。元の4バイナリも手元にある場合は、`--identify` に `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` を指定して照合できます。
 
+macOSのCIも `macos-tools-checkpoint` を出力します。別のLinuxジョブが両方を取得し、プラグインを起動せずに再検証します。手動で照合する場合も `--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定して、対象の試験を確認できます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

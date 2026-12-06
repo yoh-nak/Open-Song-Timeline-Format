@@ -124,6 +124,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 Windows 分发工作流会构建 VST3 参考模块和 CLAP 增益模块，验证保存和撤销，并上传 `windows-tools-checkpoint`。下载后可单独复核 JSON。如果也拥有四个原始二进制文件，可通过 `--identify` 指定 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 以核对标识。
 
+macOS 工作流也会发布 `macos-tools-checkpoint`。独立的 Linux 任务会下载两份报告，无需启动插件即可复核。使用 `--verify-evidence` 时可加上 `--expect-fixture au` 或 `--expect-fixture vst3-clap` 来核对报告对应的原生测试。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

@@ -121,6 +121,8 @@ Use `--require-saved-ostfp` with `--evidence` or `--verify-evidence` when the te
 
 The Windows distribution workflow builds the VST3 reference module and CLAP gain module, runs the strict save and Undo check, and uploads `windows-tools-checkpoint`. Download that artifact to recheck the JSON. When the four original binaries are available, use `--identify` with `vst3-probe`, `vst3-module`, `clap-probe` and `clap-module` to match them against their recorded identities.
 
+The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job downloads both reports and rechecks them without opening a plug-in. Use `--expect-fixture au` or `--expect-fixture vst3-clap` with `--verify-evidence` to require the expected native fixture.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WindowsとmacOSの保存記録をLinuxで再検証する
+
+developの `5c466cd5` から、macOSでAUv3の証跡も公開し、別Linuxジョブが両方をダウンロードして厳密モードで再検証するようにした。最初のWindows CIで公開された `windows-tools-checkpoint` を取得し、実VST3・CLAPの操作、PCM、保存・Undoの記録をローカルで再照合した。新しい `--expect-fixture` で同じ記録をAUとして渡した場合の拒否も確認した。前回のmacOSジョブは実AUv3の厳密検証を通過。今回追加したLinuxジョブは未実行。次は `tools-checkpoint-evidence` が両方の公開記録を受け取ったことを確認する。 [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/job/145883959592) · [Windowsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/artifacts/15960598863)
+
 ## Windows CIでVST3・CLAPの保存とUndoを照合する
 
 developの `d56489a9` から、Windowsの配布CIにVST3・CLAPの保存・再起動・Undoの照合を追加した。SteinbergのMITヘッダーとCLAPヘッダーのコミットを固定し、ローカルのVisual Studio 2022 Releaseで両方をビルドした。厳密モードで保存OSTFPとPCMの照合が通り、4バイナリの識別情報もオフラインで再検証した。`actionlint` は通過した。前回のmacOS CIでは実AUv3の保存記録を必須にした試験が通過した。次はGitHubのWindowsジョブが出力する `windows-tools-checkpoint` を再検証する。 [Windowsの再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586323707/job/145882077366)

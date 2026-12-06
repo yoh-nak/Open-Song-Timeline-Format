@@ -67,6 +67,11 @@ jobs:
           PYTHONPATH=sdk/python/src "$python" examples/sdk/tools-editing/check_saved_au_mcp.py "$RUNNER_TEMP/ostf-au-parameter-tree"
           PYTHONPATH=sdk/python/src "$python" examples/sdk/tools-editing/check_timed_audio_mcp.py
           PYTHONPATH=sdk/python/src "$python" examples/sdk/tools-editing/check_timed_audio_mcp.py "$RUNNER_TEMP/ostf-au-parameter-tree"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-tools-checkpoint
+          path: ${{ runner.temp }}/auv3-checkpoint-trace.json
+          if-no-files-found: error
 
   portable-dsp-clap:
     runs-on: ubuntu-24.04
@@ -169,6 +174,27 @@ jobs:
           name: windows-tools-checkpoint
           path: ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
           if-no-files-found: error
+
+  tools-checkpoint-evidence:
+    needs: [tools-au-reference, portable-dsp-clap-validator]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-tools-checkpoint'
+          path: ${{ runner.temp }}/tools-checkpoint-evidence
+      - name: Recheck the published native traces offline
+        run: |
+          checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
+          evidence="$RUNNER_TEMP/tools-checkpoint-evidence"
+          python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-checkpoint-trace.json" \
+            --expect-fixture au --require-saved-ostfp
+          python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
+            --expect-fixture vst3-clap --require-saved-ostfp
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04
