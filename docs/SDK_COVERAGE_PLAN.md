@@ -662,6 +662,8 @@ The Windows OSTFP reference also holds a read transaction while each SDK writer 
 
 With a separate SQLite database in WAL mode, both SDK writers commit while an existing read transaction is open. A fresh SDK connection sees the exact committed OSTFP and matching receipt. The existing reader sees both after ending its previous read transaction.
 
+The Windows native Project Sync fixture also passed from independently installed Ubuntu CI npm and wheel packages. The isolated consumer replayed scoped VST3 reads, stale notices and proposals, reconnect, receipt recovery, and exact saved Undo/Redo for standalone Core and audio-bearing OSTFP. Both bindings reopened the WAL checkpoints and retained the audio asset. [Installed packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
 A fixture-induced receipt insertion failure in WAL mode rolls the checkpoint update back too. Existing and fresh readers both see the earlier exact OSTFP and no new receipt. Removing the fault and retrying the same Save advances the revision once in each SDK.
 
 The four reader editions document read-only recovery by operation ID and the verified differences in reader visibility between the default rollback journal and WAL. [Save receipts and SQLite isolation](read/en/examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id) · [Reopened Project Sync host and competing saves](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening)

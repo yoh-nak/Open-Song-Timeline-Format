@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布SDKで実VST3の同期と保存復旧を再検証する
+
+developの `77d5cf05` で、UbuntuのCI成果物 `15975421026` からインストールしたnpmとPython wheelをWindowsの隔離環境で使用した。実VST3の単体Coreと音声付きOSTFPの試験が通過し、購読の再接続、古い通知・提案の拒否、SQLite WALでの競合と応答の復旧、Undo／RedoによるZIPの完全復元、両言語の再読込での素材保持を確認した。開発履歴015は5件を4言語に追加し、先頭61件のリンクと見出し244箇所を照合した。履歴015には未登録の翻訳が291件残る。次は配布ジョブを確認し、同じノートを含む古い改訂の応答を拒否した記録から翻訳を再開する。独立DAW、AAXのホスト対応、正式リリースは保留。 [使用したCI成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
 ## 共通操作照会のPython API実例リンクを再生成する
 
 developの `8b7c26e4` から、Windows、macOS、Ubuntuの配布ジョブで停止したPython ToolsのAPI索引を再生成した。`negotiate_draft_tool` の実例リンクが、操作の宣言を照合する外部ホスト用チェッカーを指すようになった。生成後に `--write` なしでAPI索引を照合し、差分が実例リンク1箇所であることを確認した。次は3OSの配布ジョブを確認する。正式リリースは保留。 [Ubuntuの停止箇所](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834820)
