@@ -203,7 +203,84 @@ sequenceDiagram
 
 別の操作が同じOSTFPを保存しても、元の保存結果は未確認のままです。Undoは新しいプロジェクト改訂を発行するため、現行SDKの再読込条件は引き続き適用されます。
 
-管理役は現在の改訂を確認したうえで、手元の編集を明示的に破棄し、保存済みのOSTFPを読み直せます。次の保存では、再読込したパッケージと一緒に取得した保存先の改訂を使います。 [編集の破棄と再読込](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+<a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
+### 手元の編集を破棄して保存済みOSTFPを読み直す
+
+セッション管理側は、作業中のプロジェクト改訂を確認し、その手元の編集履歴を破棄することを明示的に確定します。その改訂と、接続先のストレージから読み取って検証したOSTFPを `discardAndReloadSaved` または `discard_and_reload_saved` に渡します。置き換えに成功すると、既存の購読に新しいビューを公開し、従来のUndo・Redo履歴を消去し、同じ読み取りで得た保存トークンを引き継ぎます。古いプロジェクト改訂を渡した場合やビューの生成に失敗した場合は、セッションを維持します。次回の保存では引き継いだトークンを使います。
+
+```mermaid
+sequenceDiagram
+    participant Admin as Session manager
+    participant Store as SQLite
+    participant Session as OSTF SDK session
+    participant Clients as Subscribed tools
+    Admin->>Store: Read and verify the externally saved OSTFP
+    Admin->>Admin: Confirm discarding the reviewed local revision
+    Admin->>Session: Discard and reload with that project revision and the stored bytes
+    Session-->>Clients: New saved revision after successful replacement
+    Admin->>Store: Save a later edit against the token from the accepted read
+```
+
+`--ostfp` の例は、両SDKで、古い改訂を使った確認、ビュー生成の失敗、作業中のバイト列が保存済みパッケージと同じ場合の置き換え、履歴の消去、次の条件付き保存を検証します。
+
+Windowsのネイティブプローブは、確定した再読込の前後に取得した曲名と選択ノートのスナップショットを使います。2つの試験用Toolは古い改訂の応答を拒否し、それぞれの既存の読み取り範囲で新しい改訂を要求します。曲名は変わりますが、選択ノートのバイト列は同じです。繰り返し読み取るとキャッシュ済みのビューを使います。
+
+再読込後の改訂で、参照ホストは同じToolインスタンスのノート権限をセクション権限に置き換えます。旧接続で待機していた通知を破棄し、古い読み取り元は新たな取得を拒否します。SDKクライアントも、失効した購読から遅れて届いたスナップショットを拒否します。セクション権限で読み取りはできますが、曲名は変更できません。
+
+次に曲名を編集すると、それまでの曲名購読と、置き換え後のセクション購読の両方に1つの改訂を通知します。2つのToolはそれぞれ1回取得します。その後の条件付き保存ではプロジェクト改訂は進まず、新たな同期通知もありません。保存したOSTFPを開き直すと、編集後と同じ曲名とセクションのビューを得られます。
+
+続いてセクションToolの接続を解除し、新しいセッションで保存済みOSTFPを開き直して接続します。新規購読は改訂1から始まります。ホストは旧接続で待機していた改訂9の通知を破棄します。古い読み取り元は取得を拒否し、曲名Toolは自身の接続を維持します。
+
+```mermaid
+sequenceDiagram
+    participant Host as Windows reference host
+    participant Title as Title Tool
+    participant Notes as Note Tool
+    Host-->>Title: Confirmed reload revision
+    Host-->>Notes: Confirmed reload revision
+    Note over Title,Notes: Earlier revision replies are rejected
+    Title->>Host: Read the title at the new revision
+    Notes->>Host: Read the selected notes at the new revision
+    Host-->>Title: Restored title
+    Host-->>Notes: Same notes, new revision
+    Host-->>Notes: Replace the note grant with a section grant
+    Note over Host,Notes: Drop the notice queued on the revoked attachment
+    Host-->>Title: Send one new revision for the next edit
+    Host-->>Notes: Send the next revision to the section grant
+    Note over Host,Notes: Save persists that revision without a new notice
+    Host-->>Notes: Reopen the saved OSTFP and attach a new subscription at revision 1
+    Note over Host,Notes: Discard the old session's queued revision-9 notice
+```
+
+別プロセスのNode.js IPC例では、エディターとエフェクトが個別に購読します。再読込が確定すると両方が更新され、旧プロジェクト改訂の待機中ビューは破棄されます。新しい管理プロセスが、その後の編集で保存したパッケージを開き直し、新規購読を発行します。
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    participant Reopened as New manager process
+    participant Python as Python manager process
+    participant Competing as Competing JavaScript manager
+    Editor->>Manager: Submit a title edit
+    Note over Manager: Save conflicts, then manager confirms discard and reload
+    Manager-->>Editor: New revision on the existing title subscription
+    Manager-->>Effect: New revision on the existing timing subscription
+    Note over Editor,Effect: Drop queued views from the previous revision
+    Manager->>Reopened: Next edit saved, then new manager opens the same archive
+    Note over Reopened: Issue fresh subscriptions at session revision 1
+    opt Optional Python manager
+        Reopened-->>Python: Same saved SQLite checkpoint
+        Note over Python: Check the ZIP, WAV and original Save receipt
+        Competing-->>Python: Save a newer revision to the shared SQLite file
+        Note over Python: Stale Save fails, manager confirms discard and reload
+        Note over Python: Save a new title against the reloaded revision
+        Python-->>Reopened: A fresh JavaScript manager opens the Python save
+        Note over Reopened: Check the new ZIP, unchanged WAV and receipts
+    end
+```
+
+[独立プロセスで参加する例を実行する](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 プロセス間通信の実行例では、別プロセスのエディターとエフェクトが再読込後も購読を継続し、古い応答を拒否します。次の保存後は、新しい管理プロセスでパッケージを同じバイト列のまま開きます。
 

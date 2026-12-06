@@ -203,7 +203,84 @@ Si dos operaciones pendientes guardan ZIP idénticos, el comprobante corresponde
 
 Una escritura idéntica de otra operación deja el guardado original sin confirmar. Deshacer publica una revisión nueva y sigue sujeto a la condición de recarga.
 
-Tras revisar la revisión actual, el gestor puede descartar explícitamente los cambios locales y recargar el OSTFP guardado. El siguiente guardado usa la revisión de almacenamiento leída con el paquete. [Descartar y recargar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+<a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
+### Descartar las ediciones locales y recargar el OSTFP guardado
+
+El gestor revisa primero la revisión del proyecto en curso y confirma explícitamente el descarte del historial local. Pasa esa revisión y el OSTFP verificado del almacenamiento vinculado a `discardAndReloadSaved` o `discard_and_reload_saved`. Si el reemplazo se completa, publica las vistas en las suscripciones existentes, borra el historial anterior de Undo y Redo y adopta el token de almacenamiento de la misma lectura. Una revisión anterior o un fallo al generar la vista deja intacta la sesión. El siguiente guardado usa el token adoptado.
+
+```mermaid
+sequenceDiagram
+    participant Admin as Session manager
+    participant Store as SQLite
+    participant Session as OSTF SDK session
+    participant Clients as Subscribed tools
+    Admin->>Store: Read and verify the externally saved OSTFP
+    Admin->>Admin: Confirm discarding the reviewed local revision
+    Admin->>Session: Discard and reload with that project revision and the stored bytes
+    Session-->>Clients: New saved revision after successful replacement
+    Admin->>Store: Save a later edit against the token from the accepted read
+```
+
+El ejemplo `--ostfp` comprueba en ambos SDK la confirmación con una revisión obsoleta, un fallo al generar la vista, el reemplazo cuando los bytes de trabajo ya coinciden con el paquete guardado, el borrado del historial y el siguiente guardado condicional.
+
+La sonda nativa de Windows usa instantáneas del título y las notas seleccionadas tomadas antes y después de confirmar la recarga. Ambos Tools de prueba rechazan respuestas con revisiones anteriores y solicitan la nueva revisión a sus fuentes originales de alcance limitado. Cambia el título y se conservan los bytes de las notas seleccionadas. Una lectura repetida usa la vista en caché.
+
+En la revisión de recarga, el host de referencia reemplaza el permiso de notas por uno de secciones en la misma instancia de Tool. Descarta el aviso pendiente del vínculo anterior y la fuente anterior rechaza nuevas capturas. El cliente SDK rechaza una instantánea en cola de la suscripción revocada. El permiso de secciones permite leer y no autoriza cambiar el título.
+
+La siguiente edición del título publica una revisión en la suscripción de título que se mantuvo y en la suscripción de secciones de reemplazo. Los dos Tools capturan una vez. El guardado condicional posterior conserva la revisión del proyecto y no emite otro aviso. Al reabrir el OSTFP guardado se obtienen las mismas vistas de título y secciones que después de editar.
+
+Después, el Tool de secciones se desconecta y se vuelve a conectar al OSTFP guardado en una sesión nueva. La nueva suscripción empieza en la revisión 1. El host descarta el aviso de revisión 9 en cola del vínculo anterior. La fuente anterior rechaza capturas y el Tool de título conserva su propia conexión.
+
+```mermaid
+sequenceDiagram
+    participant Host as Windows reference host
+    participant Title as Title Tool
+    participant Notes as Note Tool
+    Host-->>Title: Confirmed reload revision
+    Host-->>Notes: Confirmed reload revision
+    Note over Title,Notes: Earlier revision replies are rejected
+    Title->>Host: Read the title at the new revision
+    Notes->>Host: Read the selected notes at the new revision
+    Host-->>Title: Restored title
+    Host-->>Notes: Same notes, new revision
+    Host-->>Notes: Replace the note grant with a section grant
+    Note over Host,Notes: Drop the notice queued on the revoked attachment
+    Host-->>Title: Send one new revision for the next edit
+    Host-->>Notes: Send the next revision to the section grant
+    Note over Host,Notes: Save persists that revision without a new notice
+    Host-->>Notes: Reopen the saved OSTFP and attach a new subscription at revision 1
+    Note over Host,Notes: Discard the old session's queued revision-9 notice
+```
+
+El ejemplo IPC de Node.js usa un editor y un efecto con suscripciones independientes. Ambos se actualizan cuando se confirma la recarga y descartan las vistas en cola de la revisión anterior del proyecto. Un gestor nuevo vuelve a abrir el paquete guardado tras la siguiente edición y emite suscripciones nuevas.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    participant Reopened as New manager process
+    participant Python as Python manager process
+    participant Competing as Competing JavaScript manager
+    Editor->>Manager: Submit a title edit
+    Note over Manager: Save conflicts, then manager confirms discard and reload
+    Manager-->>Editor: New revision on the existing title subscription
+    Manager-->>Effect: New revision on the existing timing subscription
+    Note over Editor,Effect: Drop queued views from the previous revision
+    Manager->>Reopened: Next edit saved, then new manager opens the same archive
+    Note over Reopened: Issue fresh subscriptions at session revision 1
+    opt Optional Python manager
+        Reopened-->>Python: Same saved SQLite checkpoint
+        Note over Python: Check the ZIP, WAV and original Save receipt
+        Competing-->>Python: Save a newer revision to the shared SQLite file
+        Note over Python: Stale Save fails, manager confirms discard and reload
+        Note over Python: Save a new title against the reloaded revision
+        Python-->>Reopened: A fresh JavaScript manager opens the Python save
+        Note over Reopened: Check the new ZIP, unchanged WAV and receipts
+    end
+```
+
+[Ejecutar el ejemplo de participantes independientes](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 En el ejemplo de IPC local, el editor y el efecto funcionan en procesos separados y conservan sus suscripciones tras recargar. Ambos rechazan respuestas anteriores. Un nuevo gestor abre el paquete exacto después del siguiente guardado.
 

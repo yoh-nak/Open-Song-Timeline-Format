@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 手元の編集を破棄して保存済みOSTFPを開く手順を揃える
+
+developの `324aafec` から、Project Syncの明示的な破棄と再読込を4言語版に反映した。再読込の成功時に既存の購読へ公開し、以前のUndo・Redo履歴を消去して、その読み取りの保存トークンを引き継ぐ条件を記載した。古い確認やビュー生成の失敗ではセッションを維持する。WindowsのVST3参照例と別プロセスのNode.js例を含め、各言語でシーケンス図3点、API・コマンド表記3件、ローカルリンク21件を照合した。未収録翻訳は312件から282件に減った。 [破棄と再読込の仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
 ## 保存管理プロセスの停止からの復旧を4言語で揃える
 
 developの `166c5252` から、管理プロセス停止後に元の操作の保存結果と現在のOSTFPを別々に照会する手順と、保持ZIPを元の操作ID・保存改訂で再送する条件を4言語に反映した。各言語で2つのシーケンス図と21件のローカルリンクを照合した。Windowsで両SDKの参照試験を実行し、停止後の8ケース、保持ZIPの5ケース、同じZIPを別操作IDで再送する2通りの順序が一致した。Project Sync文書の未収録翻訳は333件から312件に減った。 [停止後の復旧](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops) · [保持ZIPでの再試行](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)

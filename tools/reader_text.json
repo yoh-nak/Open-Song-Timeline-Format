@@ -1,4 +1,58 @@
 {
+  "Discard local edits and reload the stored OSTFP": {
+    "en": "Discard local edits and reload the stored OSTFP",
+    "ja": "手元の編集を破棄して保存済みOSTFPを読み直す",
+    "es": "Descartar las ediciones locales y recargar el OSTFP guardado",
+    "zh": "丢弃本地编辑并重新加载已保存的 OSTFP"
+  },
+  "The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.": {
+    "en": "The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.",
+    "ja": "セッション管理側は、作業中のプロジェクト改訂を確認し、その手元の編集履歴を破棄することを明示的に確定します。その改訂と、接続先のストレージから読み取って検証したOSTFPを `discardAndReloadSaved` または `discard_and_reload_saved` に渡します。置き換えに成功すると、既存の購読に新しいビューを公開し、従来のUndo・Redo履歴を消去し、同じ読み取りで得た保存トークンを引き継ぎます。古いプロジェクト改訂を渡した場合やビューの生成に失敗した場合は、セッションを維持します。次回の保存では引き継いだトークンを使います。",
+    "es": "El gestor revisa primero la revisión del proyecto en curso y confirma explícitamente el descarte del historial local. Pasa esa revisión y el OSTFP verificado del almacenamiento vinculado a `discardAndReloadSaved` o `discard_and_reload_saved`. Si el reemplazo se completa, publica las vistas en las suscripciones existentes, borra el historial anterior de Undo y Redo y adopta el token de almacenamiento de la misma lectura. Una revisión anterior o un fallo al generar la vista deja intacta la sesión. El siguiente guardado usa el token adoptado.",
+    "zh": "管理器先核对当前工作项目修订号，并明确确认丢弃本地编辑历史。它将该修订号和从绑定存储中读取并验证的 OSTFP 传入 `discardAndReloadSaved` 或 `discard_and_reload_saved`。替换成功后，向现有订阅发布视图、清除原来的撤销和重做历史，并采用同一次读取取得的存储令牌。项目修订号过期或视图生成失败时，会话保持原样。下次保存使用所采用的令牌。"
+  },
+  "The `--ostfp` example verifies stale confirmation, failed view generation, replacement when working bytes already match the saved package, cleared history and the next conditional Save in both bindings.": {
+    "en": "The `--ostfp` example verifies stale confirmation, failed view generation, replacement when working bytes already match the saved package, cleared history and the next conditional Save in both bindings.",
+    "ja": "`--ostfp` の例は、両SDKで、古い改訂を使った確認、ビュー生成の失敗、作業中のバイト列が保存済みパッケージと同じ場合の置き換え、履歴の消去、次の条件付き保存を検証します。",
+    "es": "El ejemplo `--ostfp` comprueba en ambos SDK la confirmación con una revisión obsoleta, un fallo al generar la vista, el reemplazo cuando los bytes de trabajo ya coinciden con el paquete guardado, el borrado del historial y el siguiente guardado condicional.",
+    "zh": "`--ostfp` 示例在两个 SDK 中验证以过期修订确认、视图生成失败、工作字节与已保存包相同时的替换、清除历史以及下一次条件保存。"
+  },
+  "The Windows native probe then uses the title and selected-note snapshots taken before and after the confirmed reload. Both fixture Tools reject replies tagged with an older revision and request the new revision through their original scoped sources. The title changes while the selected-note bytes stay the same. A repeated read uses the cached view.": {
+    "en": "The Windows native probe then uses the title and selected-note snapshots taken before and after the confirmed reload. Both fixture Tools reject replies tagged with an older revision and request the new revision through their original scoped sources. The title changes while the selected-note bytes stay the same. A repeated read uses the cached view.",
+    "ja": "Windowsのネイティブプローブは、確定した再読込の前後に取得した曲名と選択ノートのスナップショットを使います。2つの試験用Toolは古い改訂の応答を拒否し、それぞれの既存の読み取り範囲で新しい改訂を要求します。曲名は変わりますが、選択ノートのバイト列は同じです。繰り返し読み取るとキャッシュ済みのビューを使います。",
+    "es": "La sonda nativa de Windows usa instantáneas del título y las notas seleccionadas tomadas antes y después de confirmar la recarga. Ambos Tools de prueba rechazan respuestas con revisiones anteriores y solicitan la nueva revisión a sus fuentes originales de alcance limitado. Cambia el título y se conservan los bytes de las notas seleccionadas. Una lectura repetida usa la vista en caché.",
+    "zh": "Windows 原生探针使用确认重新加载前后取得的曲名和所选音符快照。两个测试 Tool 都拒绝带旧修订号的响应，并通过各自原有范围的读取源请求新修订。曲名改变，所选音符的字节保持相同。重复读取使用缓存视图。"
+  },
+  "At the reload revision, the reference host replaces the note Tool's grant with a section grant for the same Tool instance. It drops the notice queued under the old attachment, and the old source refuses new captures. The SDK client rejects a queued snapshot from the revoked subscription. The section grant has read access and cannot change the title.": {
+    "en": "At the reload revision, the reference host replaces the note Tool's grant with a section grant for the same Tool instance. It drops the notice queued under the old attachment, and the old source refuses new captures. The SDK client rejects a queued snapshot from the revoked subscription. The section grant has read access and cannot change the title.",
+    "ja": "再読込後の改訂で、参照ホストは同じToolインスタンスのノート権限をセクション権限に置き換えます。旧接続で待機していた通知を破棄し、古い読み取り元は新たな取得を拒否します。SDKクライアントも、失効した購読から遅れて届いたスナップショットを拒否します。セクション権限で読み取りはできますが、曲名は変更できません。",
+    "es": "En la revisión de recarga, el host de referencia reemplaza el permiso de notas por uno de secciones en la misma instancia de Tool. Descarta el aviso pendiente del vínculo anterior y la fuente anterior rechaza nuevas capturas. El cliente SDK rechaza una instantánea en cola de la suscripción revocada. El permiso de secciones permite leer y no autoriza cambiar el título.",
+    "zh": "在重新加载对应的修订中，参考主机将同一 Tool 实例的音符授权替换为段落授权。主机丢弃旧绑定排队的通知，旧读取源拒绝新的获取请求。SDK 客户端拒绝来自已撤销订阅的排队快照。段落授权允许读取，不能修改曲名。"
+  },
+  "The next title edit publishes one revision to the unchanged title subscription and the replacement section subscription. Both Tools capture once. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and section views as the edit.": {
+    "en": "The next title edit publishes one revision to the unchanged title subscription and the replacement section subscription. Both Tools capture once. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and section views as the edit.",
+    "ja": "次に曲名を編集すると、それまでの曲名購読と、置き換え後のセクション購読の両方に1つの改訂を通知します。2つのToolはそれぞれ1回取得します。その後の条件付き保存ではプロジェクト改訂は進まず、新たな同期通知もありません。保存したOSTFPを開き直すと、編集後と同じ曲名とセクションのビューを得られます。",
+    "es": "La siguiente edición del título publica una revisión en la suscripción de título que se mantuvo y en la suscripción de secciones de reemplazo. Los dos Tools capturan una vez. El guardado condicional posterior conserva la revisión del proyecto y no emite otro aviso. Al reabrir el OSTFP guardado se obtienen las mismas vistas de título y secciones que después de editar.",
+    "zh": "下一次曲名编辑会向保持不变的曲名订阅和替换后的段落订阅发布同一个修订。两个 Tool 各获取一次。随后的条件保存不推进项目修订号，也不发送新的同步通知。重新打开已保存的 OSTFP 会得到与编辑后相同的曲名和段落视图。"
+  },
+  "The section Tool then detaches and reconnects to the saved OSTFP in a fresh session. The new subscription starts at revision 1. The host discards the queued revision-9 notice from the old attachment. The previous source rejects captures, and the title Tool remains on its own connection.": {
+    "en": "The section Tool then detaches and reconnects to the saved OSTFP in a fresh session. The new subscription starts at revision 1. The host discards the queued revision-9 notice from the old attachment. The previous source rejects captures, and the title Tool remains on its own connection.",
+    "ja": "続いてセクションToolの接続を解除し、新しいセッションで保存済みOSTFPを開き直して接続します。新規購読は改訂1から始まります。ホストは旧接続で待機していた改訂9の通知を破棄します。古い読み取り元は取得を拒否し、曲名Toolは自身の接続を維持します。",
+    "es": "Después, el Tool de secciones se desconecta y se vuelve a conectar al OSTFP guardado en una sesión nueva. La nueva suscripción empieza en la revisión 1. El host descarta el aviso de revisión 9 en cola del vínculo anterior. La fuente anterior rechaza capturas y el Tool de título conserva su propia conexión.",
+    "zh": "随后解除段落 Tool 的连接，并在新会话中重新打开已保存的 OSTFP 后再接入。新订阅从修订 1 开始。主机丢弃旧绑定中排队的修订 9 通知，旧读取源拒绝获取，而曲名 Tool 保持自己的连接。"
+  },
+  "The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.": {
+    "en": "The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.",
+    "ja": "別プロセスのNode.js IPC例では、エディターとエフェクトが個別に購読します。再読込が確定すると両方が更新され、旧プロジェクト改訂の待機中ビューは破棄されます。新しい管理プロセスが、その後の編集で保存したパッケージを開き直し、新規購読を発行します。",
+    "es": "El ejemplo IPC de Node.js usa un editor y un efecto con suscripciones independientes. Ambos se actualizan cuando se confirma la recarga y descartan las vistas en cola de la revisión anterior del proyecto. Un gestor nuevo vuelve a abrir el paquete guardado tras la siguiente edición y emite suscripciones nuevas.",
+    "zh": "独立的 Node.js IPC 示例使用各自订阅的编辑器和效果器。确认重新加载时两者都更新，并丢弃旧项目修订中排队的视图。新的管理进程重新打开后续编辑所保存的包并发出新订阅。"
+  },
+  "[Run the independent participant example](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)": {
+    "en": "[Run the independent participant example](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)",
+    "ja": "[独立プロセスで参加する例を実行する](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)",
+    "es": "[Ejecutar el ejemplo de participantes independientes](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)",
+    "zh": "[运行独立参与方示例](../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)"
+  },
   "Recover after the OSTFP manager stops": {
     "en": "Recover after the OSTFP manager stops",
     "ja": "OSTFPの管理プロセスが停止した後に復旧する",

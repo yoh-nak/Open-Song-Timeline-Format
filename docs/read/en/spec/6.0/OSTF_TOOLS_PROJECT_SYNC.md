@@ -191,7 +191,83 @@ When two pending operations hold identical ZIPs, the receipt belongs to the oper
 
 Identical OSTFP bytes written by another operation leave the original save unconfirmed. Undo publishes a new project revision, so the current reload guard still applies.
 
-After reviewing the current project revision, the manager can explicitly discard local edits and reload the saved OSTFP. The next Save uses the storage revision obtained with that package. [Discard and reload](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+### Discard local edits and reload the stored OSTFP
+
+The manager first reviews the working project revision and explicitly confirms discarding its local history. It passes that revision and the verified OSTFP from the bound storage to `discardAndReloadSaved` or `discard_and_reload_saved`. Successful replacement publishes to the existing subscriptions, clears the previous Undo and Redo history, and takes the storage token from the same read. An older project revision or a projection failure leaves the session intact. The next Save uses the adopted storage token.
+
+```mermaid
+sequenceDiagram
+    participant Admin as Session manager
+    participant Store as SQLite
+    participant Session as OSTF SDK session
+    participant Clients as Subscribed tools
+    Admin->>Store: Read and verify the externally saved OSTFP
+    Admin->>Admin: Confirm discarding the reviewed local revision
+    Admin->>Session: Discard and reload with that project revision and the stored bytes
+    Session-->>Clients: New saved revision after successful replacement
+    Admin->>Store: Save a later edit against the token from the accepted read
+```
+
+The `--ostfp` example verifies stale confirmation, failed view generation, replacement when working bytes already match the saved package, cleared history and the next conditional Save in both bindings.
+
+The Windows native probe then uses the title and selected-note snapshots taken before and after the confirmed reload. Both fixture Tools reject replies tagged with an older revision and request the new revision through their original scoped sources. The title changes while the selected-note bytes stay the same. A repeated read uses the cached view.
+
+At the reload revision, the reference host replaces the note Tool's grant with a section grant for the same Tool instance. It drops the notice queued under the old attachment, and the old source refuses new captures. The SDK client rejects a queued snapshot from the revoked subscription. The section grant has read access and cannot change the title.
+
+The next title edit publishes one revision to the unchanged title subscription and the replacement section subscription. Both Tools capture once. The subsequent conditional Save leaves the project revision unchanged and emits no new sync notice. Reopening the stored OSTFP produces the same title and section views as the edit.
+
+The section Tool then detaches and reconnects to the saved OSTFP in a fresh session. The new subscription starts at revision 1. The host discards the queued revision-9 notice from the old attachment. The previous source rejects captures, and the title Tool remains on its own connection.
+
+```mermaid
+sequenceDiagram
+    participant Host as Windows reference host
+    participant Title as Title Tool
+    participant Notes as Note Tool
+    Host-->>Title: Confirmed reload revision
+    Host-->>Notes: Confirmed reload revision
+    Note over Title,Notes: Earlier revision replies are rejected
+    Title->>Host: Read the title at the new revision
+    Notes->>Host: Read the selected notes at the new revision
+    Host-->>Title: Restored title
+    Host-->>Notes: Same notes, new revision
+    Host-->>Notes: Replace the note grant with a section grant
+    Note over Host,Notes: Drop the notice queued on the revoked attachment
+    Host-->>Title: Send one new revision for the next edit
+    Host-->>Notes: Send the next revision to the section grant
+    Note over Host,Notes: Save persists that revision without a new notice
+    Host-->>Notes: Reopen the saved OSTFP and attach a new subscription at revision 1
+    Note over Host,Notes: Discard the old session's queued revision-9 notice
+```
+
+The separate Node.js IPC example uses an editor and an effect with independent subscriptions. Both update on the confirmed reload and discard queued views from the old project revision. A fresh manager reopens the package saved by the subsequent edit and issues new subscriptions.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    participant Reopened as New manager process
+    participant Python as Python manager process
+    participant Competing as Competing JavaScript manager
+    Editor->>Manager: Submit a title edit
+    Note over Manager: Save conflicts, then manager confirms discard and reload
+    Manager-->>Editor: New revision on the existing title subscription
+    Manager-->>Effect: New revision on the existing timing subscription
+    Note over Editor,Effect: Drop queued views from the previous revision
+    Manager->>Reopened: Next edit saved, then new manager opens the same archive
+    Note over Reopened: Issue fresh subscriptions at session revision 1
+    opt Optional Python manager
+        Reopened-->>Python: Same saved SQLite checkpoint
+        Note over Python: Check the ZIP, WAV and original Save receipt
+        Competing-->>Python: Save a newer revision to the shared SQLite file
+        Note over Python: Stale Save fails, manager confirms discard and reload
+        Note over Python: Save a new title against the reloaded revision
+        Python-->>Reopened: A fresh JavaScript manager opens the Python save
+        Note over Reopened: Check the new ZIP, unchanged WAV and receipts
+    end
+```
+
+[Run the independent participant example](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 In the local IPC example, separate editor and effect processes keep their subscriptions after reload and reject old replies. A new manager reopens the exact package after the next Save.
 

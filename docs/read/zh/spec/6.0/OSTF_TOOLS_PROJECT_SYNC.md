@@ -203,7 +203,84 @@ sequenceDiagram
 
 即使其他操作写入相同的 OSTFP 字节，原保存操作也仍未确认。撤销会发布新的项目修订，仍受当前重新加载条件约束。
 
-管理器核对当前项目修订后，可以显式放弃本地编辑并重新加载已保存的 OSTFP。下一次保存会使用随包读取的存储修订。 [放弃编辑并重新加载](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+<a id="discard-local-edits-and-reload-the-stored-ostfp"></a>
+### 丢弃本地编辑并重新加载已保存的 OSTFP
+
+管理器先核对当前工作项目修订号，并明确确认丢弃本地编辑历史。它将该修订号和从绑定存储中读取并验证的 OSTFP 传入 `discardAndReloadSaved` 或 `discard_and_reload_saved`。替换成功后，向现有订阅发布视图、清除原来的撤销和重做历史，并采用同一次读取取得的存储令牌。项目修订号过期或视图生成失败时，会话保持原样。下次保存使用所采用的令牌。
+
+```mermaid
+sequenceDiagram
+    participant Admin as Session manager
+    participant Store as SQLite
+    participant Session as OSTF SDK session
+    participant Clients as Subscribed tools
+    Admin->>Store: Read and verify the externally saved OSTFP
+    Admin->>Admin: Confirm discarding the reviewed local revision
+    Admin->>Session: Discard and reload with that project revision and the stored bytes
+    Session-->>Clients: New saved revision after successful replacement
+    Admin->>Store: Save a later edit against the token from the accepted read
+```
+
+`--ostfp` 示例在两个 SDK 中验证以过期修订确认、视图生成失败、工作字节与已保存包相同时的替换、清除历史以及下一次条件保存。
+
+Windows 原生探针使用确认重新加载前后取得的曲名和所选音符快照。两个测试 Tool 都拒绝带旧修订号的响应，并通过各自原有范围的读取源请求新修订。曲名改变，所选音符的字节保持相同。重复读取使用缓存视图。
+
+在重新加载对应的修订中，参考主机将同一 Tool 实例的音符授权替换为段落授权。主机丢弃旧绑定排队的通知，旧读取源拒绝新的获取请求。SDK 客户端拒绝来自已撤销订阅的排队快照。段落授权允许读取，不能修改曲名。
+
+下一次曲名编辑会向保持不变的曲名订阅和替换后的段落订阅发布同一个修订。两个 Tool 各获取一次。随后的条件保存不推进项目修订号，也不发送新的同步通知。重新打开已保存的 OSTFP 会得到与编辑后相同的曲名和段落视图。
+
+随后解除段落 Tool 的连接，并在新会话中重新打开已保存的 OSTFP 后再接入。新订阅从修订 1 开始。主机丢弃旧绑定中排队的修订 9 通知，旧读取源拒绝获取，而曲名 Tool 保持自己的连接。
+
+```mermaid
+sequenceDiagram
+    participant Host as Windows reference host
+    participant Title as Title Tool
+    participant Notes as Note Tool
+    Host-->>Title: Confirmed reload revision
+    Host-->>Notes: Confirmed reload revision
+    Note over Title,Notes: Earlier revision replies are rejected
+    Title->>Host: Read the title at the new revision
+    Notes->>Host: Read the selected notes at the new revision
+    Host-->>Title: Restored title
+    Host-->>Notes: Same notes, new revision
+    Host-->>Notes: Replace the note grant with a section grant
+    Note over Host,Notes: Drop the notice queued on the revoked attachment
+    Host-->>Title: Send one new revision for the next edit
+    Host-->>Notes: Send the next revision to the section grant
+    Note over Host,Notes: Save persists that revision without a new notice
+    Host-->>Notes: Reopen the saved OSTFP and attach a new subscription at revision 1
+    Note over Host,Notes: Discard the old session's queued revision-9 notice
+```
+
+独立的 Node.js IPC 示例使用各自订阅的编辑器和效果器。确认重新加载时两者都更新，并丢弃旧项目修订中排队的视图。新的管理进程重新打开后续编辑所保存的包并发出新订阅。
+
+```mermaid
+sequenceDiagram
+    participant Editor as Editor process
+    participant Manager as Session manager
+    participant Effect as Effect process
+    participant Reopened as New manager process
+    participant Python as Python manager process
+    participant Competing as Competing JavaScript manager
+    Editor->>Manager: Submit a title edit
+    Note over Manager: Save conflicts, then manager confirms discard and reload
+    Manager-->>Editor: New revision on the existing title subscription
+    Manager-->>Effect: New revision on the existing timing subscription
+    Note over Editor,Effect: Drop queued views from the previous revision
+    Manager->>Reopened: Next edit saved, then new manager opens the same archive
+    Note over Reopened: Issue fresh subscriptions at session revision 1
+    opt Optional Python manager
+        Reopened-->>Python: Same saved SQLite checkpoint
+        Note over Python: Check the ZIP, WAV and original Save receipt
+        Competing-->>Python: Save a newer revision to the shared SQLite file
+        Note over Python: Stale Save fails, manager confirms discard and reload
+        Note over Python: Save a new title against the reloaded revision
+        Python-->>Reopened: A fresh JavaScript manager opens the Python save
+        Note over Reopened: Check the new ZIP, unchanged WAV and receipts
+    end
+```
+
+[运行独立参与方示例](../../../../../examples/sdk/daw-extensions/README.md#recover-an-ostfp-with-independent-participants)
 
 本地进程间通信示例中，独立的编辑器和效果器进程在重新加载后保留各自的订阅，并拒绝旧响应。下一次保存后，新管理器会打开字节完全一致的包。
 
