@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2201
+[Todos los registros](PROGRESS.md) · 2201–2202
+
+<a id="進捗アーカイブ021のparameter-catalogとproject-syncを4言語化"></a>
+## Revisar el catálogo de parámetros y Project Sync del archivo 021
+
+Los registros 2033–2042 sobre automatización guardada, catálogo, suscripciones y recuperación de Project Sync y contrato multiformato se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021の承認中の競合と再起動検証を4言語化"></a>
 ## Revisar conflictos durante la aprobación y reinicios del archivo 021
