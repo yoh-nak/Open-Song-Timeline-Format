@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Python APIリファレンスのサンプル参照を更新する
+
+developの `3e684023` から、Biquad比較例の行移動に合わせてPythonリファレンスを再生成した。変更は `inspect_native_ostfp_candidate` と `render_portable_dsp_serial` のサンプルリンク2件。配布CIと同じ検査をWindowsで再現し、再生成後は `tools/check_public_api_index.mjs` の読み取り専用検査が通過した。次は配布CIで索引とPCM24の検証結果を確認する。 [配布CIでの検出](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463942)
+
 ## ハイパスとローパスで24ビットWAVを処理する
 
 developの `d7f8a48f` から、ハイパスとローパスにも3バイト格納のPCM24入出力を追加した。Windowsの481フレームのステレオ試験では、ローパスが16ビットの最小刻みより小さい正負の直流値を保ち、ハイパスはその値を除去した。CLIの256フレーム処理とMCPの127フレーム処理は新旧DLLとも全バイト一致した。前回のPortable DSP CIは通過した。配布チェックではPython音声APIリファレンスの生成差分が検出されたため、次は `tools/check_public_api_index.mjs` で差分の原因を確認する。 [利用手順](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav) · [Portable DSP CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463708) · [配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463942)
