@@ -1,4 +1,9 @@
 {
+  "Add `--artifacts artifacts/daw-project-sync-exports` to the live command to retain the exact trace and both OSTFP exports in a new directory. To verify them again without launching the DAW, pass that directory and the original report. The checker compares the three SHA-256 hashes, matches the embedded trace to `project-sync.json`, and repeats the Project Sync and OSTFP checks.": {
+    "ja": "実行コマンドに `--artifacts artifacts/daw-project-sync-exports` を追加すると、観測した記録と2つのOSTFPを新しいディレクトリに保存できます。DAWを起動せずに再検証するには、そのディレクトリと最初の報告書を指定します。検証器は3ファイルのSHA-256を照合し、報告書内の記録が `project-sync.json` と一致することを確認してから、Project SyncとOSTFPの検証を再実行します。",
+    "es": "Añade `--artifacts artifacts/daw-project-sync-exports` al comando de ejecución para conservar la traza exacta y los dos archivos OSTFP en un directorio nuevo. Para verificarlos de nuevo sin iniciar la DAW, indica ese directorio y el informe original. El comprobador coteja los tres SHA-256 y la traza del informe con `project-sync.json`, y repite las comprobaciones de Project Sync y OSTFP.",
+    "zh": "在实际运行命令中添加 `--artifacts artifacts/daw-project-sync-exports`，即可将原始跟踪记录和两个 OSTFP 导出文件保存在新目录中。若要在不启动 DAW 的情况下重新核验，请传入该目录和原始报告。检查器会比对三个文件的 SHA-256，将报告中的记录与 `project-sync.json` 核对，并重复执行 Project Sync 和 OSTFP 检查。"
+  },
   "Keep note editing separate from pitch-only views": {
     "en": "Keep note editing separate from pitch-only views",
     "ja": "ノート編集と音程専用ビューを分ける",

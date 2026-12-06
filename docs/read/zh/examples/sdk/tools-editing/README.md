@@ -974,6 +974,12 @@ python examples/sdk/tools-editing/check.py `
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
+在实际运行命令中添加 `--artifacts artifacts/daw-project-sync-exports`，即可将原始跟踪记录和两个 OSTFP 导出文件保存在新目录中。若要在不启动 DAW 的情况下重新核验，请传入该目录和原始报告。检查器会比对三个文件的 SHA-256，将报告中的记录与 `project-sync.json` 核对，并重复执行 Project Sync 和 OSTFP 检查。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
+```
+
 使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。
 
 | 阶段 | 修订号 | 观测内容 |

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立DAWのProject Sync記録をオフラインで検証する
+
+developの `f708c3a7` から、検証済みの通知記録と2つのOSTFPを `--artifacts` で保持し、`--verify-evidence` でDAW起動なしに照合できるようにした。Windowsで試験用アダプターの回帰試験4件が通過した。ファイルのSHA-256不一致、SHA-256を更新しても内容が変わったWAV、報告書内の通知記録の変更を拒否した。CIと4言語の再現手順を更新した。前回のWindows・macOS・Linux CIは通過。今回のCIと独立DAWでの実測は未確認。次は新しいCIと独立DAWの実行記録を照合する。正式リリースは保留。 [オフライン検証手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## Project Syncの保存試験とノート編集を4言語で揃える
 
 developの `50e9bd39` から、保存・Undoの実行コマンドと、ノート編集権限・音程専用ビューの引き継ぎを4言語版に反映した。各版に原文と同じ36点の図を収録し、既存の見出し参照とローカルリンクを照合した。Project Syncの未登録翻訳は63件からゼロになった。Windowsで単体Coreの実VST3試験と、両SDKのOSTFP試験を実行し、再読込後のノート・音程、バイト単位のUndo、Redo後のベロシティ編集を再検証した。前回のWindows・macOS・Linux CIは通過。次は独立ホスト向け検証ツールと証跡の要件を照合する。独立DAWは未確認で、正式リリースは保留。 [ノート編集と音程専用ビュー](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607798778)

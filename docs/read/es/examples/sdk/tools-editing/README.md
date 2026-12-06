@@ -974,6 +974,12 @@ Abre dos instancias del mismo Tool VST3. El verificador entrega al adaptador un 
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
+Añade `--artifacts artifacts/daw-project-sync-exports` al comando de ejecución para conservar la traza exacta y los dos archivos OSTFP en un directorio nuevo. Para verificarlos de nuevo sin iniciar la DAW, indica ese directorio y el informe original. El comprobador coteja los tres SHA-256 y la traza del informe con `project-sync.json`, y repite las comprobaciones de Project Sync y OSTFP.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
+```
+
 Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.
 
 | Etapa | Revisión | Observaciones |

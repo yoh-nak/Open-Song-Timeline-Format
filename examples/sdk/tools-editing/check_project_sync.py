@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -9,6 +10,9 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 FIXTURE = Path(__file__).resolve().parent.parent / "mixer-sends" / "two-sends.ostfp"
+EVIDENCE_KIND = "OSTF-Tools-Project-Sync-Adapter-Trace"
+PACKAGES = ("saved.ostfp", "reopened.ostfp")
+EXPORTS = (*PACKAGES, "project-sync.json")
 TRACK_ID, CLIP_ID, NOTE_ID = "lite.melody", "lite.clip.2", "lite.note.2.1"
 SLOTS = ("editor", "observer")
 STAGES = (
@@ -98,29 +102,29 @@ def check_trace(trace, note):
                   "missing replay of the retired observer's notice and reply")
 
 
-def check_package(path, expected_score, original):
-    with ZipFile(path) as saved:
+def check_package(name, content, expected_score, original):
+    with ZipFile(BytesIO(content)) as saved:
         manifest = json.loads(original.read("manifest.json"))
         score_path = manifest["score"]["path"]
         production = next(item for item in manifest["documents"] if item["role"] == "productionSession")
         production_path = production["path"]
-        require(sorted(saved.namelist()) == sorted(original.namelist()), f"{path.name}: ZIP members changed")
+        require(sorted(saved.namelist()) == sorted(original.namelist()), f"{name}: ZIP members changed")
         for member in set(original.namelist()) - {"manifest.json", score_path, production_path}:
-            require(saved.read(member) == original.read(member), f"{path.name}: changed member {member}")
+            require(saved.read(member) == original.read(member), f"{name}: changed member {member}")
         score = saved.read(score_path)
-        require(json.loads(score) == expected_score, f"{path.name}: unexpected Score edit")
+        require(json.loads(score) == expected_score, f"{name}: unexpected Score edit")
         manifest["score"]["sha256"] = sha256(score)
         expected_production = json.loads(original.read(production_path))
         expected_production["score"]["sha256"] = sha256(score)
         production_bytes = saved.read(production_path)
-        require(json.loads(production_bytes) == expected_production, f"{path.name}: Production changed")
+        require(json.loads(production_bytes) == expected_production, f"{name}: Production changed")
         production["sha256"] = sha256(production_bytes)
-        require(json.loads(saved.read("manifest.json")) == manifest, f"{path.name}: Manifest changed or invalid digests")
+        require(json.loads(saved.read("manifest.json")) == manifest, f"{name}: Manifest changed or invalid digests")
 
 
-def run_adapter(command, native, directory):
+def run_adapter(command, native, directory, fixture):
     working = directory / "work.ostfp"
-    working.write_bytes(FIXTURE.read_bytes())
+    working.write_bytes(fixture)
     case = directory / "case.json"
     case.write_text(json.dumps({
         "mode": "project-sync", "traceVersion": 1, "native": [str(path) for path in native],
@@ -128,47 +132,85 @@ def run_adapter(command, native, directory):
         "noteIds": [NOTE_ID, "lite.note.2.2"],
     }), encoding="utf-8")
     subprocess.run([*command, working, case, directory], timeout=120, check=True)
-    trace_path = directory / "project-sync.json"
-    trace = json.loads(trace_path.read_bytes())
-    with ZipFile(FIXTURE) as original:
+    return read_exports(directory)
+
+
+def read_exports(directory):
+    return {name: (directory / name).read_bytes() for name in EXPORTS}
+
+
+def check_exports(exports, fixture):
+    trace = json.loads(exports["project-sync.json"])
+    with ZipFile(BytesIO(fixture)) as original:
         score_path = json.loads(original.read("manifest.json"))["score"]["path"]
         score = json.loads(original.read(score_path))
         note = selected_note(score)
         check_trace(trace, note)
         note["velocity"] = 90
-        for name in ("saved.ostfp", "reopened.ostfp"):
-            check_package(directory / name, score, original)
-    return {
-        "fixtureSha256": sha256(FIXTURE.read_bytes()),
-        "outputs": {name: sha256((directory / name).read_bytes())
-                    for name in ("saved.ostfp", "reopened.ostfp", "project-sync.json")},
-        "trace": trace,
-    }
+        for name in PACKAGES:
+            check_package(name, exports[name], score, original)
+    return trace
+
+
+def export_hashes(exports):
+    return {name: sha256(exports[name]) for name in EXPORTS}
+
+
+def verify_evidence(report, exports, fixture):
+    require(report.get("kind") == EVIDENCE_KIND, "Unsupported Project Sync evidence kind")
+    require(report.get("fixtureSha256") == sha256(fixture), "Original fixture SHA-256 differs from the report")
+    require(report.get("outputs") == export_hashes(exports),
+            "Saved package, reopened package or trace SHA-256 differs from the report")
+    observed = check_exports(exports, fixture)
+    require(json.dumps(report.get("trace"), sort_keys=True) == json.dumps(observed, sort_keys=True),
+            "Embedded trace differs from project-sync.json")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vst3", nargs=2, type=Path, required=True, metavar=("LOADER", "MODULE"))
-    parser.add_argument("--host-adapter", type=Path, required=True)
+    parser.add_argument("--vst3", nargs=2, type=Path, metavar=("LOADER", "MODULE"))
+    parser.add_argument("--host-adapter", type=Path)
     parser.add_argument("--adapter-arg", action="append", default=[])
-    parser.add_argument("--host-build", required=True)
-    parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--host-build")
+    evidence = parser.add_mutually_exclusive_group(required=True)
+    evidence.add_argument("--evidence", type=Path)
+    evidence.add_argument("--verify-evidence", type=Path)
+    parser.add_argument("--artifacts", type=Path, help="New export directory for a live run, or existing directory for verification")
     args = parser.parse_args()
+    fixture = FIXTURE.read_bytes()
+    if args.verify_evidence is not None:
+        if args.artifacts is None or any((args.vst3, args.host_adapter, args.adapter_arg, args.host_build)):
+            parser.error("Offline verification requires --artifacts and does not launch a host adapter.")
+        verify_evidence(json.loads(args.verify_evidence.read_bytes()), read_exports(args.artifacts), fixture)
+        print(f"{len(STAGES)} Project Sync stages and both OSTFP exports verified offline")
+        return
+    if not (args.vst3 and args.host_adapter and args.host_build and args.host_build.strip()):
+        parser.error("A live run requires --vst3, --host-adapter and --host-build.")
     if args.evidence.exists():
         parser.error("The evidence file must not already exist.")
+    if args.artifacts is not None and (args.artifacts.exists() or args.artifacts.is_symlink()):
+        parser.error("The artifact directory must not already exist.")
     adapter = args.host_adapter.resolve(strict=True)
     native = tuple(path.resolve(strict=True) for path in args.vst3)
     with TemporaryDirectory(prefix="ostf-tools-project-sync-") as directory:
-        result = run_adapter([adapter, *args.adapter_arg], native, Path(directory))
+        exports = run_adapter([adapter, *args.adapter_arg], native, Path(directory), fixture)
+    trace = check_exports(exports, fixture)
+    if args.artifacts is not None:
+        args.artifacts.mkdir()
+        for name, content in exports.items():
+            with (args.artifacts / name).open("xb") as file:
+                file.write(content)
     with args.evidence.open("x", encoding="utf-8") as output:
         json.dump({
-            "kind": "OSTF-Tools-Project-Sync-Adapter-Trace",
+            "kind": EVIDENCE_KIND,
             "hostBuild": args.host_build,
             "adapterSha256": sha256(adapter.read_bytes()),
             "loaderSha256": sha256(native[0].read_bytes()),
             "toolSha256": sha256(native[1].read_bytes()),
             "checkerSha256": sha256(Path(__file__).read_bytes()),
-            **result,
+            "fixtureSha256": sha256(fixture),
+            "outputs": export_hashes(exports),
+            "trace": trace,
         }, output, ensure_ascii=False, indent=2)
         output.write("\n")
     print(f"{len(STAGES)} Project Sync stages and both OSTFP exports checked")

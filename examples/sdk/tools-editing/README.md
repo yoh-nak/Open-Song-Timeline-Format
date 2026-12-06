@@ -927,6 +927,12 @@ Run the scoped scenario with two instances of the same VST3. The separate checke
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
+Add `--artifacts artifacts/daw-project-sync-exports` to the live command to retain the exact trace and both OSTFP exports in a new directory. To verify them again without launching the DAW, pass that directory and the original report. The checker compares the three SHA-256 hashes, matches the embedded trace to `project-sync.json`, and repeats the Project Sync and OSTFP checks.
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
+```
+
 Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
 
 | Stage | Revision | Observations |

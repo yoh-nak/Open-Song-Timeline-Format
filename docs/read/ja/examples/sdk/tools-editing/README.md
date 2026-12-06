@@ -974,6 +974,12 @@ python examples/sdk/tools-editing/check.py `
 python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --host-adapter PATH_TO_ADAPTER.exe --host-build "DAW name and exact build" --evidence artifacts/daw-project-sync-evidence.json
 ```
 
+実行コマンドに `--artifacts artifacts/daw-project-sync-exports` を追加すると、観測した記録と2つのOSTFPを新しいディレクトリに保存できます。DAWを起動せずに再検証するには、そのディレクトリと最初の報告書を指定します。検証器は3ファイルのSHA-256を照合し、報告書内の記録が `project-sync.json` と一致することを確認してから、Project SyncとOSTFPの検証を再実行します。
+
+```powershell
+python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifacts/daw-project-sync-evidence.json --artifacts artifacts/daw-project-sync-exports
+```
+
 編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。
 
 | 段階 | 改訂 | 観測内容 |

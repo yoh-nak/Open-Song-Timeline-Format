@@ -92,13 +92,13 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
         with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:
             output = Path(directory) / "saved.ostfp"
             score = export_edit(output, original)
-            checker.check_package(output, score, original)
+            checker.check_package(output.name, output.read_bytes(), score, original)
             export_edit(output, original, {"assets/phrase.wav": b"changed audio"})
             with self.assertRaisesRegex(ValueError, "changed member"):
-                checker.check_package(output, score, original)
+                checker.check_package(output.name, output.read_bytes(), score, original)
             export_edit(output, original, {"production.json": original.read("production.json")})
             with self.assertRaisesRegex(ValueError, "Production changed"):
-                checker.check_package(output, score, original)
+                checker.check_package(output.name, output.read_bytes(), score, original)
 
     def test_cli_writes_report_only_for_checked_outputs(self):
         with TemporaryDirectory() as directory, ZipFile(checker.FIXTURE) as original:
@@ -124,11 +124,35 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
                 "--adapter-arg", str(edited), "--adapter-arg", str(trace_path), "--host-build", "Mock adapter",
             ]
             evidence = root / "valid.json"
-            result = subprocess.run([*command, "--evidence", evidence], capture_output=True, check=True, timeout=15)
+            exports = root / "exports"
+            result = subprocess.run([*command, "--evidence", evidence, "--artifacts", exports],
+                                    capture_output=True, check=True, timeout=15)
             self.assertIn(b"9 Project Sync stages", result.stdout)
             report = json.loads(evidence.read_bytes())
             self.assertEqual(report["trace"], self.trace)
             self.assertEqual(report["outputs"]["reopened.ostfp"], checker.sha256(edited.read_bytes()))
+            self.assertEqual({path.name for path in exports.iterdir()}, set(checker.EXPORTS))
+            offline = [sys.executable, checker.__file__, "--verify-evidence", evidence, "--artifacts", exports]
+            result = subprocess.run(offline, capture_output=True, check=True, timeout=15)
+            self.assertIn(b"verified offline", result.stdout)
+            reopened = exports / "reopened.ostfp"
+            reopened.write_bytes(reopened.read_bytes() + b"extra bytes")
+            result = subprocess.run(offline, capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"SHA-256 differs", result.stderr)
+            export_edit(reopened, original, {"assets/phrase.wav": b"changed audio"})
+            altered_report = copy.deepcopy(report)
+            altered_report["outputs"]["reopened.ostfp"] = checker.sha256(reopened.read_bytes())
+            evidence.write_text(json.dumps(altered_report), encoding="utf-8")
+            result = subprocess.run(offline, capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"changed member assets/phrase.wav", result.stderr)
+            reopened.write_bytes(edited.read_bytes())
+            report["trace"]["stages"][0]["revision"] = 2
+            evidence.write_text(json.dumps(report), encoding="utf-8")
+            result = subprocess.run(offline, capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Embedded trace differs", result.stderr)
             self.trace["stages"][4]["notices"] = [{"subscriptionId": "C", "projectRevision": 2}]
             trace_path.write_text(json.dumps(self.trace), encoding="utf-8")
             failed_evidence = root / "invalid.json"
