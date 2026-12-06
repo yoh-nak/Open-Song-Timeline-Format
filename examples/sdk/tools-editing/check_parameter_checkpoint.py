@@ -168,25 +168,41 @@ def plugin_identity(plugin):
     return identity
 
 
-def check_discovery(replies, instance_ids, previous):
+def check_discovery(replies, instance_ids, previous, *, require_device_bindings):
     entries = {}
     for entry in replies[0]["instances"]:
         instance_id = entry["instanceId"]
         assert isinstance(instance_id, str) and instance_id.strip(), "invalid listed instance ID"
         assert instance_id not in entries, "duplicate listed instance ID"
-        entries[instance_id] = plugin_identity(entry["plugin"])
+        entries[instance_id] = entry
     identities = {}
     for instance_id, reply in zip(instance_ids, replies[1:], strict=True):
         catalog = reply["catalog"]
         assert catalog["instanceId"] == instance_id, "catalog lists a different instance"
         identity = plugin_identity(catalog["plugin"])
-        assert entries.get(instance_id) == identity, "instance listing and catalog disagree about the plug-in"
-        identities[instance_id] = identity
-    assert previous is None or identities == previous, "a fixture instance changed plug-in identity after restart"
+        entry = entries.get(instance_id)
+        assert entry is not None and plugin_identity(entry["plugin"]) == identity, \
+            "instance listing and catalog disagree about the plug-in"
+        binding = None
+        if "savedDevice" in entry:
+            saved = entry["savedDevice"]
+            assert isinstance(saved, dict) and saved.keys() == {"channelId", "deviceId"}, "invalid saved device binding"
+            binding = (saved["channelId"], saved["deviceId"])
+            assert all(isinstance(value, str) and value.strip() for value in binding), "invalid saved device binding"
+        identities[instance_id] = (identity, binding)
+    saved_ids = [binding[1] for _, binding in identities.values() if binding is not None]
+    if require_device_bindings or saved_ids:
+        assert len(saved_ids) == len(instance_ids), "missing saved device binding"
+    assert len(saved_ids) == len(set(saved_ids)), "fixture instances alias the same saved device"
+    if previous is not None:
+        for instance_id, (identity, binding) in identities.items():
+            old_identity, old_binding = previous[instance_id]
+            assert identity == old_identity, "a fixture instance changed plug-in identity after restart"
+            assert binding == old_binding, "a fixture instance changed saved device binding after restart"
     return identities
 
 
-def with_session_discovery(replay, instance_ids):
+def with_session_discovery(replay, instance_ids, *, require_device_bindings):
     identities = None
 
     def discover_session(stage, requests):
@@ -198,12 +214,12 @@ def with_session_discovery(replay, instance_ids):
         tail = requests[catalogs:]
         if not tail:
             replies, pcm = replay(stage, prefix)
-            identities = check_discovery(replies, instance_ids, identities)
+            identities = check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings)
             return replies[1:], pcm
 
         def checked_next(replies):
             # Validate the reopened target before the first receipt or edit request.
-            check_discovery(replies, instance_ids, identities)
+            check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings)
             first = tail[0]
             return first(replies[1:]) if callable(first) else first
 
@@ -304,7 +320,7 @@ def check(replay, fixture, instance_ids):
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
 
 
-def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids):
+def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, require_device_bindings):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
 
@@ -323,7 +339,7 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    check(with_session_discovery(replay, instance_ids), fixture, instance_ids)
+    check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings), fixture, instance_ids)
     if reference:
         assert list(directory.iterdir()) == [path]
 
@@ -341,10 +357,12 @@ def valid_instance_ids(ids):
             and ids[0] != ids[1])
 
 
-def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None):
+def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
+                   require_device_bindings=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2), "unsupported trace"
+    assert not require_device_bindings or version == 2, "saved device binding evidence needs trace revision 2"
     fixture = report["fixture"]
     assert fixture in FIXTURE_PCM, "unknown fixture"
     assert expected_fixture is None or fixture == expected_fixture, f"expected fixture {expected_fixture}, got {fixture}"
@@ -386,7 +404,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
         return replies, row["pcm"]
 
     if version == 2:
-        replay = with_session_discovery(replay, instance_ids)
+        replay = with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings)
     check(replay, fixture, instance_ids)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
 
@@ -407,6 +425,8 @@ if __name__ == "__main__":
     evidence_args.add_argument("--verify-evidence", type=Path, help="Recheck a JSON trace without running the host")
     parser.add_argument("--require-saved-ostfp", action="store_true",
                         help="Require OSTFP identity observations throughout the evidence trace")
+    parser.add_argument("--require-device-bindings", action="store_true",
+                        help="Require distinct stable saved channel and device IDs in instance listings")
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
                         help="Require the named fixture when rechecking evidence without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
@@ -435,7 +455,7 @@ if __name__ == "__main__":
         try:
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
                            require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture,
-                           source_commit=options.source_commit)
+                           source_commit=options.source_commit, require_device_bindings=options.require_device_bindings)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -471,7 +491,8 @@ if __name__ == "__main__":
             evidence["sourceCommit"] = options.source_commit
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
-                   evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids)
+                   evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids,
+                   require_device_bindings=options.require_device_bindings)
     if evidence is not None:
         check_saved_trace(evidence["stages"], require_saved_ostfp=options.require_saved_ostfp)
         with options.evidence.open("x", encoding="utf-8") as output:

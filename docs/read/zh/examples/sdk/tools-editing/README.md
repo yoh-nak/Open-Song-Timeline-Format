@@ -128,6 +128,8 @@ macOS 工作流也会发布 `macos-tools-checkpoint`。独立的 Linux 任务会
 
 CI 通过 `--source-commit` 记录源码提交的完整 SHA。要在本地执行同样的核对，请检出报告中的提交，并在 `--verify-evidence` 中附上该 SHA。验证时也会核对检查器本身的文件标识。旧报告仍可在省略此选项时复核。
 
+要核对已保存设备，请加上 `--require-device-bindings`。参考宿主的测试实例列表会返回 `savedDevice.channelId` 和 `savedDevice.deviceId`。两台实例必须对应不同的已保存设备，重启后对应关系必须保持一致。同一通道中可以有两台同款插件。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

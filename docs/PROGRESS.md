@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再起動後に保存済みデバイスとの対応を照合する
+
+developの `b3569871` から、ネイティブ参照ホストの試験用一覧に、インスタンスが対応する保存済みチャンネルとデバイスのIDを載せる。`--require-device-bindings` 付きのWindows実VST3・CLAP試験で保存と再起動、Undoと証跡再検証が通過した。製品IDを維持したまま、保存先を共有、入れ替え、欠落させた再起動証跡を拒否した。前回のLinux CIはWindowsとmacOSの両方で作成コミットと検証ツールの一致を確認した。次は同じ製品を2台使うmacOSのAUv3試験とLinux再検証を確認する。 [前回のLinux CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587477776/job/145886186704) · [検証手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 公開した検証記録を作成コミットと照合する
 
 developの `7884dc3a` から `--source-commit` を追加し、CIは双方で作成時のGit SHAを保存する。LinuxではそのSHAと実際に実行する検証ツールのファイル識別情報も照合する。Windowsの実VST3・CLAP参照で試験用SHAの記録と照合が通過し、異なるSHAや検証ツールのハッシュを差し替えた記録は拒否された。従来の記録も既定のモードで照合できた。前回のLinuxジョブはWindowsとmacOSから取得した両方の証跡を再検証した。次は今回のGit SHA付きCI結果を確認し、同じ手順を別実装のホストに適用する。 [前回のLinuxジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587252208/job/145885437189)

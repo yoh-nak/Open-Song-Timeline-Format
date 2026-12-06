@@ -128,6 +128,8 @@ El flujo de macOS también publica `macos-tools-checkpoint`. Un trabajo independ
 
 CI registra el SHA completo del código fuente con `--source-commit`. Para repetir la comprobación, usa el checkout del commit registrado y pasa su SHA completo con `--verify-evidence`. También se coteja la identidad del archivo del comprobador. Los informes anteriores se pueden verificar sin esta opción.
 
+Para comprobar los dispositivos guardados, añade `--require-device-bindings`. La lista de instancias de la prueba incluye `savedDevice.channelId` y `savedDevice.deviceId`. Cada instancia debe identificar un dispositivo guardado distinto y conservar su vínculo al reiniciar. Se admite el mismo producto en dos instancias de un canal.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

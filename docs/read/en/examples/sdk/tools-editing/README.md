@@ -125,6 +125,8 @@ The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job
 
 CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.
 
+For a saved-device replay, add `--require-device-bindings`. The reference host lists `savedDevice.channelId` and `savedDevice.deviceId` for each selected instance. Both instances must name distinct saved devices, and each binding must survive restart. The same product can appear twice, even on one channel. This field belongs to the checkpoint test's instance listing.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

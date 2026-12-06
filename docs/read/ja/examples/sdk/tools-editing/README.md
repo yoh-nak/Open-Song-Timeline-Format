@@ -128,6 +128,8 @@ macOSのCIも `macos-tools-checkpoint` を出力します。別のLinuxジョブ
 
 CIは `--source-commit` でソースの完全なGit SHAを記録します。手元で同じ照合を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` とともにそのSHAを指定します。検証ツール自身のファイル識別情報も照合します。従来の記録はこのオプションを省略して再検証できます。
 
+保存先のデバイスも照合する場合は `--require-device-bindings` を指定します。参照ホストの試験用一覧は、各インスタンスの `savedDevice.channelId` と `savedDevice.deviceId` を返します。再起動後も同じ対応を維持し、2台を別々の保存済みデバイスに結び付けます。同じ製品を同じチャンネルに2台挿す場合にも使えます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

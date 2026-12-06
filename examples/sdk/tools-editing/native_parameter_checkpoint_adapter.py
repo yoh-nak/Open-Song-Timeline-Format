@@ -20,14 +20,22 @@ class UnwritableCheckpoint(SqliteEfficientCheckpointStorage):
 
 
 class ObservedClient(ReferenceParameterClient):
-    def __init__(self, session, sync, store, render):
+    def __init__(self, session, sync, store, render, bindings):
         super().__init__(session, lambda _: True, lambda *_: True, lambda *_: True)
         self.sync = sync
         self.store = store
         self.measure = render
+        self.bindings = bindings
         self.before = None
         self.saved_revision = int(store.read(PROJECT).revision)
         self.report("open")
+
+    def list_instances(self):
+        rows = super().list_instances()
+        for row in rows:
+            binding = self.bindings[row["instanceId"]]
+            row["savedDevice"] = {"channelId": binding.channel_id, "deviceId": binding.device_id}
+        return rows
 
     def report(self, phase):
         self.pcm = self.measure()
@@ -90,4 +98,4 @@ def serve(instances, checkpoint, reopen, render):
         project_id = "native-checkpoint-" + store.read(PROJECT).revision
         session, sync = open_saved_plugin_session(project_id, instances, store, capture_views,
                                                    lambda _: True, lambda *_: True, bindings=bindings)
-        serve_parameter_pipe(ObservedClient(session, sync, store, render), sys.stdin.buffer, sys.stdout.buffer)
+        serve_parameter_pipe(ObservedClient(session, sync, store, render, bindings), sys.stdin.buffer, sys.stdout.buffer)
