@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 静的リンクしたCLAPとVST3の保存・再起動・Undoを照合する
+
+developの `66f7544d` で、MinGWのCLAPゲインと実VST3の参照例を同じWindowsホストで操作した。SQLiteに保存する場合と、OSTFPを直接保存してSQLiteに操作記録を残す場合の両方で、再起動後の両PCM、旧提案の拒否、Undoによる復元を照合した。2種類の証跡は、別実行で入力バイナリー4点のハッシュとともに再検証できた。GitHub ActionsではLinuxのCLAP試験、WindowsのCLAP検査と保存証跡、Portable DSP単体、VST3 Project Sync、AU参照例、証跡の横断照合が通過した。履歴015はTrack Freezeの5件を4言語へ追加し、先頭35件のリンク140本を確認した。未登録翻訳は573件から519件。独立DAWと正式リリースは保留。次は配布ジョブの結果を確認し、フリーズ宣言の検査記録から履歴を続ける。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656) · [保存と再検証の手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## WindowsのCLAPサンプルをコンパイラーのDLLなしで読み込む
 
 developの `cd2e24c1` から、MinGWでビルドするCLAPモジュールへコンパイラーのランタイムを静的リンクした。変更前の8音サイン波音源は、コンパイラーのDLLを検索できない環境でWindowsエラー126になった。インストール済みの独立Portable DSPとCLAP 1.2.7ヘッダーを使った修正後のビルドでは、参照ホスト4件とclap-validator 0.4.1の7件が通過。Windowsのシステムディレクトリーだけを `PATH` に設定しても7件が通り、全モジュールでコンパイラーDLLへの参照が消え、公開シンボルが `clap_entry` のみであることを確認した。利用手順と対応範囲を4言語で更新した。実DAWでの動作は未確認で、正式リリースは保留。次は履歴015のMIDIフリーズと2種類のセンドの検証記録を整え、新しいCI結果を確認する。 [CLAPのビルドと配布](read/ja/sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
