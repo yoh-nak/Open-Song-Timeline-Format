@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## UbuntuのSDK証跡保存とVST3再接続後の操作を確認する
+
+developの `15572d8b` で、GitHub ActionsのUbuntuジョブが隔離インストール・候補スキーマ検証、SDK証跡照合、成果物保存を順に通過した。翻訳検査は不足を検出し、完全版ソースの作成は予定どおり停止した。WindowsのローカルVST3試験では、単体Coreと音声付きOSTFPの再接続、閲覧権限ごとの読み取り、条件付き保存、バイト単位のUndo・Redo、古い保存改訂の拒否を照合した。履歴015の7件の翻訳を追加し、先頭45件のリンクと見出し180箇所を4言語で確認した。未登録翻訳は483件から414件。次は音程のみの権限からベロシティ編集を拒否した記録を翻訳する。独立DAWは未検証で、正式リリースは保留。 [UbuntuのSDK証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [VST3同期仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
 ## SDKの配布証跡を文書検査より先に保存する
 
 developの `554ba75e` から配布CIの順序を変更した。前回はWindowsとmacOSの配布チェックが通過し、Ubuntuも隔離インストールと候補スキーマ検証を通過したが、未登録翻訳9,478件で停止し、SDKの検証証跡を保存できなかった。今回は証跡の照合と保存を先に実行する。2種の文書検査は両方実行し、片方でも失敗すれば完全版ソースの作成に進まない。シェルで4通りの検査結果を確認した。ローカルでは同一コミットから作った完全版ソースZIP 2本のSHA-256が一致し、展開後に収録2,578件のハッシュ、文書995件のリンク先2,675件、継承サンプル13件と6.0の曲ファイル2種を検証した。履歴015の翻訳を3件追加し、先頭38件のリンク先152件を4言語で照合した。次はUbuntuの証跡保存を確認し、Redo後の実VST3提案の記録から履歴を続ける。正式リリースは保留。 [前回のUbuntu配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656/job/145985810416)
