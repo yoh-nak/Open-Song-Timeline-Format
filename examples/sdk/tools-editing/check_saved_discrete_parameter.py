@@ -13,7 +13,7 @@ from check_native_parameter import open_native, require
 from check_native_switch import NativeSwitchAdapter, discrete_mapping
 from native_plugin_state_package import DeviceBinding, LIMITS, NativeState, PRODUCTION, build_package, read_bound_states
 from native_state_checkpoint import PROJECT, _store, _undo
-from ostf_sdk import ByteSequence, ProjectSyncClient
+from ostf_sdk import ByteSequence, ProjectSyncClient, SdkError
 from parameter_pipe import decode_parameter_json, dispatch_parameter_frame, encode_parameter_reply
 from plugin_parameter_host import ReferenceParameterClient
 from saved_parameter_backend import open_saved_plugin_session
@@ -267,7 +267,7 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                     with reopen_pair() as (fresh_lead, fresh_peer):
                         fresh = {"lead": fresh_lead, "peer": fresh_peer}
                         fresh_adapters = {key: NativeSwitchAdapter(native, descriptor, domain) for key, native in fresh.items()}
-                        _, fresh_sync = open_saved_plugin_session(
+                        fresh_session, fresh_sync = open_saved_plugin_session(
                             "fresh-discrete-project", fresh_adapters, store, capture_views,
                             lambda _: True, lambda *_: True, bindings=BINDINGS,
                         )
@@ -279,6 +279,50 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                                     and fresh_lead.render_pcm() == external_lead.render_pcm()
                                     and fresh_peer.render_pcm() == external_peer.render_pcm(),
                                     "fresh reopen did not load the latest typed states and audio")
+
+                            proposal = wire_edit(external.read_catalog("lead"), initial).encode()
+                            require(external.apply_change("lead", proposal, request_id="failed-rollback-target") == {
+                                "status": "applied", "revision": 6, "value": initial,
+                            }, "could not save the state for the failed rollback")
+                            latest = store.read(PROJECT)
+                            subscription = fresh_sync.subscribe("all")
+                            pending = wire_edit(fresh_session.catalog("peer"), initial).encode()
+                            target = external_lead.capture_state()
+                            restore = fresh_lead.restore_state
+
+                            def refuse_restore_and_rollback(state):
+                                if state == target:
+                                    require(restore(state), "the failure fixture did not change the live device")
+                                return False
+
+                            with patch.object(fresh_lead, "restore_state", side_effect=refuse_restore_and_rollback):
+                                require(fresh_session.reconcile_saved_checkpoint() == {
+                                    "status": "reopen-required", "sessionClosed": True,
+                                }, "a failed rollback left the session open")
+                            require(latest.revision == "8" and store.read(PROJECT).bytes.identify() == latest.bytes.identify()
+                                    and fresh_session.list_instances() == [] and fresh_session.catalog("peer") is None
+                                    and fresh_session.propose("peer", pending, confirmed=True) == {"status": "denied"},
+                                    "the closed host exposed its catalog, accepted an edit or changed the saved archive")
+                            try:
+                                fresh_sync.read(subscription.subscription_id, subscription.project_revision)
+                            except SdkError as error:
+                                require(error.diagnostic.code == "SDK.STALE_ARTIFACT", "closed sync returned the wrong error")
+                            else:
+                                raise RuntimeError("a previous Project Sync subscription survived the failed rollback")
+
+                            _, restored_sync = open_saved_plugin_session(
+                                "recovered-discrete-project", fresh_adapters, store, capture_views,
+                                lambda _: True, lambda *_: True, bindings=BINDINGS,
+                            )
+                            try:
+                                restored = json.loads(restored_sync.subscribe("all").view.copy_bytes())
+                                require(restored == {"lead": initial, "peer": edited}
+                                        and all(type(value) is type(edited) for value in restored.values())
+                                        and fresh_lead.render_pcm() == external_lead.render_pcm()
+                                        and fresh_peer.render_pcm() == external_peer.render_pcm(),
+                                        "the next session did not load the last saved values and audio")
+                            finally:
+                                restored_sync.close()
                         finally:
                             fresh_sync.close()
                 finally:

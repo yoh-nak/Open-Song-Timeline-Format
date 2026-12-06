@@ -157,6 +157,8 @@ La referencia simula que el adaptador del plug-in informa de un fallo tras carga
 
 Si un segundo guardado adelanta al punto de control tipado durante la restauración nativa, el anfitrión de referencia restaura el estado activo anterior y conserva la revisión actual de Project Sync. Al reabrir, carga el archivo guardado más reciente y publica los valores tipados restaurados en una nueva sesión.
 
+Si fallan tanto la restauración nativa como su reversión, la referencia cierra la sesión del proyecto afectado. Los clientes de catálogo y edición pierden el acceso, y las suscripciones de Project Sync existentes dejan de leerla. Una nueva sesión puede cargar el último OSTFP confirmado.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

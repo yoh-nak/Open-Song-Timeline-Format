@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2273
+[All entries](PROGRESS.md) · 2201–2274
+
+<a id="プラグイン状態を復元できないときはセッションを閉じる"></a>
+## Close a session when plug-in state rollback fails
+
+The test injected an adapter failure after a native Boolean or choice restore, followed by a rollback failure. The reference host closed catalog, edit, and existing Project Sync access. A fresh session reopened the saved OSTFP and restored both instances’ values and audio. Four Windows native VST3 and CLAP cases passed.
 
 <a id="再同期中に新しい保存があれば最新のostfpを開き直す"></a>
 ## Reopen the newest OSTFP after a save overtakes reload

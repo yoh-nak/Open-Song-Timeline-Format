@@ -590,6 +590,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 如果原生恢复期间第二次保存超越了正在载入的带类型检查点，参考宿主会恢复之前的实时状态并保留当前 Project Sync 修订。重新打开时，会载入最新保存的归档并在新会话中发布恢复的带类型值。
 
+如果原生恢复与回滚均失败，参考宿主会关闭受影响的工程会话。现有目录和编辑客户端失去访问权限，现有 Project Sync 订阅也无法继续读取。新会话可以载入最后一次提交的 OSTFP。
+
 对于 VST3 或 CLAP，运行 `check_saved_discrete_parameter.py` 并传入格式、模式（`switch` 或 `choice`）、探针和模块。对于 AUv3，运行 `check_au_parameter_tree.py --saved-discrete` 并传入已编译的 AU 参数树探针。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

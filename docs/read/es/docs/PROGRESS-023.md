@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2273
+[Todos los registros](PROGRESS.md) · 2201–2274
+
+<a id="プラグイン状態を復元できないときはセッションを閉じる"></a>
+## Cerrar la sesión si falla la reversión del estado del plug-in
+
+La prueba inyectó un fallo de adaptador tras restaurar un valor booleano o una opción, seguido de un fallo de reversión. El anfitrión de referencia cerró el acceso al catálogo, a la edición y a las suscripciones existentes de Project Sync. Una sesión nueva reabrió el OSTFP y recuperó los valores y el audio de ambas instancias. Pasaron cuatro casos de VST3 y CLAP nativos en Windows.
 
 <a id="再同期中に新しい保存があれば最新のostfpを開き直す"></a>
 ## Reabrir el OSTFP más reciente si otro guardado adelanta a la recarga

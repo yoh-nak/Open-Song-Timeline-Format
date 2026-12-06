@@ -1,4 +1,22 @@
 {
+  "If both native restore and its rollback fail, the reference closes the affected project session. Existing catalog and edit clients lose access, and existing Project Sync subscriptions can no longer read it. A new session can load the last committed OSTFP.": {
+    "en": "If both native restore and its rollback fail, the reference closes the affected project session. Existing catalog and edit clients lose access, and existing Project Sync subscriptions can no longer read it. A new session can load the last committed OSTFP.",
+    "ja": "ネイティブ状態の取り込みと取り込み前の状態への復元が両方失敗すると、参照ホストは対象のプロジェクトセッションを閉じます。既存のカタログと編集のクライアントはアクセスできなくなり、Project Syncの購読からも読み取れなくなります。新しいセッションでは最後に保存したOSTFPを開けます。",
+    "es": "Si fallan tanto la restauración nativa como su reversión, la referencia cierra la sesión del proyecto afectado. Los clientes de catálogo y edición pierden el acceso, y las suscripciones de Project Sync existentes dejan de leerla. Una nueva sesión puede cargar el último OSTFP confirmado.",
+    "zh": "如果原生恢复与回滚均失败，参考宿主会关闭受影响的工程会话。现有目录和编辑客户端失去访问权限，现有 Project Sync 订阅也无法继续读取。新会话可以载入最后一次提交的 OSTFP。"
+  },
+  "プラグイン状態を復元できないときはセッションを閉じる": {
+    "ja": "プラグイン状態を復元できないときはセッションを閉じる",
+    "en": "Close a session when plug-in state rollback fails",
+    "es": "Cerrar la sesión si falla la reversión del estado del plug-in",
+    "zh": "插件状态回滚失败时关闭会话"
+  },
+  "真偽値・選択肢の取り込みで、アダプターが状態を変えた後に失敗し、元の状態への復元も失敗するケースを模擬した。参照ホストはカタログ・編集・既存のProject Sync購読を停止した。保存済みOSTFPを開き直した新しいセッションでは、両インスタンスの値と音声を復元できた。Windowsの実VST3・CLAPで4件通過した。": {
+    "ja": "真偽値・選択肢の取り込みで、アダプターが状態を変えた後に失敗し、元の状態への復元も失敗するケースを模擬した。参照ホストはカタログ・編集・既存のProject Sync購読を停止した。保存済みOSTFPを開き直した新しいセッションでは、両インスタンスの値と音声を復元できた。Windowsの実VST3・CLAPで4件通過した。",
+    "en": "The test injected an adapter failure after a native Boolean or choice restore, followed by a rollback failure. The reference host closed catalog, edit, and existing Project Sync access. A fresh session reopened the saved OSTFP and restored both instances’ values and audio. Four Windows native VST3 and CLAP cases passed.",
+    "es": "La prueba inyectó un fallo de adaptador tras restaurar un valor booleano o una opción, seguido de un fallo de reversión. El anfitrión de referencia cerró el acceso al catálogo, a la edición y a las suscripciones existentes de Project Sync. Una sesión nueva reabrió el OSTFP y recuperó los valores y el audio de ambas instancias. Pasaron cuatro casos de VST3 y CLAP nativos en Windows.",
+    "zh": "测试在原生布尔值或选项恢复后注入适配器故障，随后模拟回滚失败。参考宿主关闭了目录、编辑和现有 Project Sync 的访问。新会话重新打开已保存的 OSTFP，恢复两个实例的值和音频。Windows 上四项原生 VST3 和 CLAP 测试均通过。"
+  },
   "If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.": {
     "en": "If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.",
     "ja": "ネイティブ状態の復元中に別ホストがさらに新しい改訂を保存した場合、参照ホストは取り込み前の状態に戻し、Project Syncの改訂を保持します。開き直すと最新の保存済みOSTFPを読み込み、新しいセッションで型付きの値を公開します。",
