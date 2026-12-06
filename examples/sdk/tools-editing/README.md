@@ -112,6 +112,8 @@ Use `--verify-evidence FILE` to recheck a report without running the host. The c
 
 If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_ID BACKING_ID` before `--host-adapter`. Use the IDs from the host's catalog. The two IDs must be distinct and remain stable across the fixture's restarts. Keep the PCM observation keys `lead` and `backing` because those labels identify the test signals. The evidence records the ID mapping and uses it during offline verification. Earlier reports use the default IDs `lead` and `backing`.
 
+New evidence uses revision 2. At opening and after each restart, the checker calls `list-instances` and compares each selected instance’s format and product ID with its catalog. Duplicate IDs and a changed product stop the check before the checker sends an edit. Revision 1 reports still replay with their original request sequence.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

@@ -118,6 +118,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 外部ホスト独自のインスタンスIDを使う場合は、`--host-adapter` の前に `--instance-ids LEAD_ID BACKING_ID` を指定します。カタログに載っている、再起動後も同じ2つの異なるIDを渡します。PCM記録の `lead` と `backing` は試験信号の識別に使います。証跡にIDの対応が入り、オフライン再検証でもその対応を使います。従来の証跡は既定のID `lead` と `backing` で照合します。
 
+証跡の revision 2 では、初回と再起動後に `list-instances` を呼び、選んだ各インスタンスの形式と製品IDをカタログと照合します。IDの重複や再起動後の製品変更があれば、編集要求を送る前に試験を中止します。revision 1 の証跡も元の要求順で再検証できます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

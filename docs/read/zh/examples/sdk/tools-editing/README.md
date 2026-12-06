@@ -118,6 +118,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 如果外部宿主使用自己的实例 ID，请在 `--host-adapter` 之前指定 `--instance-ids LEAD_ID BACKING_ID`。请使用目录中两个不同且重启后保持不变的 ID。PCM 记录中的 `lead` 和 `backing` 用于标识测试信号。报告会记录 ID 映射，供离线验证使用。旧报告使用默认 ID `lead` 和 `backing`。
 
+修订版 2 的报告在首次打开和每次重启后记录 `list-instances`，并将所选实例的格式和产品 ID 与各自的目录核对。遇到重复 ID 或产品变化时，检查器会在发送编辑请求之前停止测试。修订版 1 的报告仍可按原有请求顺序复核。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

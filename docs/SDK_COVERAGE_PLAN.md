@@ -70,6 +70,8 @@ The shared checkpoint also covers two instances of the same VST3 product on one 
 
 The external checkpoint checker accepts two host-issued instance IDs and records their role mapping for offline replay. On Windows, the separate JavaScript host verified custom IDs across Apply, restart and Undo and the verifier rejected a swapped mapping. Independent DAW evidence remains pending. [External checkpoint replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
+Revision 2 evidence includes the authorized instance listing when opening and after each restart. The checker compares format and product identity with the parameter catalog before dispatch. Windows JavaScript evidence replay rejects duplicated IDs, catalog mismatches and product substitution across restarts. Revision 1 reports retain their original replay path. [Evidence replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 The shared session reloads the next external checkpoint into both devices before publishing the new view. The native test forces a failure on the second device, observes rollback with no notice, and retries successfully. [Multi-device reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)
 
 A competing process saves a newer ZIP between the two native restores in the Windows VST3/CLAP and VST3/VST3 replays. The live states roll back without publication, and a reopened session continues editing from the winning durable revision. [Competing save during reload](../examples/sdk/tools-editing/README.md#reload-an-external-multi-device-save)

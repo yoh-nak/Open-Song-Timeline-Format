@@ -155,6 +155,62 @@ def read_catalog_requests(instance_ids):
     return [frame("read-catalog", instanceId=instance_id) for instance_id in instance_ids]
 
 
+def plugin_identity(plugin):
+    identity = (plugin["format"], plugin["pluginId"])
+    assert all(isinstance(value, str) and value.strip() for value in identity), "invalid plug-in identity"
+    return identity
+
+
+def check_discovery(replies, instance_ids, previous):
+    entries = {}
+    for entry in replies[0]["instances"]:
+        instance_id = entry["instanceId"]
+        assert isinstance(instance_id, str) and instance_id.strip(), "invalid listed instance ID"
+        assert instance_id not in entries, "duplicate listed instance ID"
+        entries[instance_id] = plugin_identity(entry["plugin"])
+    identities = {}
+    for instance_id, reply in zip(instance_ids, replies[1:], strict=True):
+        catalog = reply["catalog"]
+        assert catalog["instanceId"] == instance_id, "catalog lists a different instance"
+        identity = plugin_identity(catalog["plugin"])
+        assert entries.get(instance_id) == identity, "instance listing and catalog disagree about the plug-in"
+        identities[instance_id] = identity
+    assert previous is None or identities == previous, "a fixture instance changed plug-in identity after restart"
+    return identities
+
+
+def with_session_discovery(replay, instance_ids):
+    identities = None
+
+    def discover_session(stage, requests):
+        nonlocal identities
+        if stage != "discover" and not stage.startswith("reopen-"):
+            return replay(stage, requests)
+        catalogs = len(instance_ids)
+        prefix = [frame("list-instances"), *requests[:catalogs]]
+        tail = requests[catalogs:]
+        if not tail:
+            replies, pcm = replay(stage, prefix)
+            identities = check_discovery(replies, instance_ids, identities)
+            return replies[1:], pcm
+
+        def checked_next(replies):
+            # Validate the reopened target before the first receipt or edit request.
+            check_discovery(replies, instance_ids, identities)
+            first = tail[0]
+            return first(replies[1:]) if callable(first) else first
+
+        def without_listing(entry):
+            if not callable(entry):
+                return entry
+            return lambda replies: entry(replies[1:])
+
+        replies, pcm = replay(stage, [*prefix, checked_next, *map(without_listing, tail[1:])])
+        return replies[1:], pcm
+
+    return discover_session
+
+
 def discover(replay, initial_pcm, instance_ids):
     read_catalogs = read_catalog_requests(instance_ids)
     replies, pcm = replay("discover", read_catalogs)
@@ -260,7 +316,7 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    check(replay, fixture, instance_ids)
+    check(with_session_discovery(replay, instance_ids), fixture, instance_ids)
     if reference:
         assert list(directory.iterdir()) == [path]
 
@@ -280,7 +336,8 @@ def valid_instance_ids(ids):
 
 def check_evidence(path, files):
     report = json.loads(path.read_bytes())
-    assert report["kind"] == TRACE_KIND and type(report["version"]) is int and report["version"] == 1, "unsupported trace"
+    version = report["version"]
+    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2), "unsupported trace"
     assert report["fixture"] in FIXTURE_PCM, "unknown fixture"
     mapping = report.get("instanceIds", dict(zip(DEVICES, DEVICES, strict=True)))
     assert isinstance(mapping, dict) and mapping.keys() == set(DEVICES), "invalid instance mapping"
@@ -314,6 +371,8 @@ def check_evidence(path, files):
             saved_observations(row["adapterSavedObservations"], row["pcm"])
         return replies, row["pcm"]
 
+    if version == 2:
+        replay = with_session_discovery(replay, instance_ids)
     check(replay, report["fixture"], instance_ids)
     check_saved_trace(stages)
 
@@ -369,7 +428,7 @@ if __name__ == "__main__":
             parser.error("cannot identify the host adapter executable")
         evidence = {
             "kind": TRACE_KIND,
-            "version": 1,
+            "version": 2,
             "fixture": options.fixture,
             "hostBuild": options.host_build,
             "checker": file_identity(Path(__file__)),

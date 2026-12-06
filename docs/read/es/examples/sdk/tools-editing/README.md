@@ -118,6 +118,8 @@ Usa `--verify-evidence FILE` para volver a comprobar el informe sin iniciar el h
 
 Si un host externo usa sus propios identificadores de instancia, añade `--instance-ids LEAD_ID BACKING_ID` antes de `--host-adapter`. Usa dos identificadores distintos del catálogo que se mantengan tras reiniciar el host. Las claves `lead` y `backing` del registro PCM identifican las señales de prueba. El informe guarda la correspondencia de identificadores para verificarla sin conexión. Los informes anteriores usan los identificadores predeterminados `lead` y `backing`.
 
+Los informes de revisión 2 incluyen `list-instances` al abrir y tras cada reinicio. El comprobador coteja el formato y el ID de producto de cada instancia seleccionada con su catálogo. Los ID duplicados o un cambio de producto detienen la prueba antes de enviar una edición. Los informes de revisión 1 se verifican con su secuencia original.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```
