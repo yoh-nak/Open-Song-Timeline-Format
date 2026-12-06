@@ -1,4 +1,184 @@
 {
+  "Pythonから音源とディレイを一つのWAVへ書き出す": {
+    "ja": "Pythonから音源とディレイを一つのWAVへ書き出す",
+    "en": "Export an instrument and delay to one WAV from Python",
+    "es": "Exportar un instrumento y un retardo a un solo WAV desde Python",
+    "zh": "从 Python 将音源和延迟写入同一 WAV"
+  },
+  "developのff5b2ca3から、C ABIの音源と固定ディレイを使い、直接音と戻りを加算してからPCM16に書き出せるようにした。Windowsの直接レンダー試験6件と既存のMCP回帰が通過。8フレームの出力をC++実行例の値と照合し、加算後のクリップ処理、不正なゲインと上書きの拒否を確認した。1,920フレーム遅延の1秒ステレオ例は、処理単位257と4,096で同じWAVになった。別OSのCIは未確認。正式リリースは保留。 [機械可読の入出力と実行手順](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)": {
+    "ja": "developのff5b2ca3から、C ABIの音源と固定ディレイを使い、直接音と戻りを加算してからPCM16に書き出せるようにした。Windowsの直接レンダー試験6件と既存のMCP回帰が通過。8フレームの出力をC++実行例の値と照合し、加算後のクリップ処理、不正なゲインと上書きの拒否を確認した。1,920フレーム遅延の1秒ステレオ例は、処理単位257と4,096で同じWAVになった。別OSのCIは未確認。正式リリースは保留。 [機械可読の入出力と実行手順](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)",
+    "en": "From develop ff5b2ca3, the C ABI instrument and fixed delay can sum direct sound and return before writing PCM16. Six Windows direct-render tests and existing MCP regressions passed. The eight-frame output matched the C++ example. Checks covered clipping after mixing and refusal of invalid gain and overwrites. A one-second stereo example with 1,920 frames of delay produced the same WAV with blocks of 257 and 4,096 frames. CI on other systems was unconfirmed. Formal release stayed on hold. [Machine-readable input, output and instructions](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)",
+    "es": "Desde develop ff5b2ca3, el instrumento y el retardo fijo de la ABI C suman señal directa y retorno antes de escribir PCM16. En Windows pasaron seis pruebas de renderizado directo y las regresiones MCP existentes. La salida de ocho cuadros coincidió con el ejemplo C++. Se verificaron la saturación tras la suma y el rechazo de ganancias inválidas y sobrescrituras. El ejemplo estéreo de un segundo, con 1920 cuadros de retardo, produjo el mismo WAV con bloques de 257 y 4096 cuadros. Quedaba sin confirmar la CI de otros sistemas. El lanzamiento formal seguía en pausa. [Entrada, salida e instrucciones legibles por máquina](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)",
+    "zh": "从 develop ff5b2ca3 起，可用 C ABI 音源和固定延迟将直达声与返回相加后写成 PCM16。Windows 上六项直接渲染测试和既有 MCP 回归通过。八帧输出与 C++ 示例一致，并验证了相加后的限幅、拒绝无效增益和覆盖。一秒立体声示例延迟 1,920 帧，在 257 和 4,096 帧分块下产出相同 WAV。其他系统的 CI 尚未确认。正式发布暂缓。 [机器可读的输入、输出和使用步骤](read/ja/sdk/portable-dsp/README.md#render-sine-delay-send-wav)"
+  },
+  "次は同じ処理をローカルMCPの個別ツールとして公開し、音源だけの処理とディレイを混ぜる処理をツール一覧から選べるようにする。": {
+    "ja": "次は同じ処理をローカルMCPの個別ツールとして公開し、音源だけの処理とディレイを混ぜる処理をツール一覧から選べるようにする。",
+    "en": "Next was exposing the mix as a separate local MCP tool so callers could choose either instrument-only rendering or a mix with delay.",
+    "es": "Después se ofrecería la mezcla como herramienta separada de MCP local para elegir entre renderizar solo el instrumento o mezclarlo con retardo.",
+    "zh": "下一步将相同处理公开为独立的本地 MCP 工具，以便在工具列表选择仅音源渲染或混合延迟。"
+  },
+  "ローカルMCPで音源とディレイを一度に処理する": {
+    "ja": "ローカルMCPで音源とディレイを一度に処理する",
+    "en": "Process an instrument and delay together over local MCP",
+    "es": "Procesar un instrumento y su retardo juntos con MCP local",
+    "zh": "通过本地 MCP 同时处理音源和延迟"
+  },
+  "developの3107789bから、ローカルMCPで発音リストとディレイ設定をまとめて渡せる `portable_dsp_wav_sine_delay_send` を追加した。Windowsで現行DLLのstdio回帰と独立WAV検査、旧DLL2種類の試験が通過した。8フレームの例で、1フレームずつ処理するMCPと3フレームずつ処理する直接コマンドのWAVが全バイト一致。範囲外の遅延・ゲイン、出力先の上書き、音声フォルダ外へのパスを拒否し、旧ライブラリではツールを表示しないことを確認した。正式リリースは保留。 [4言語の引数と実行手順](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)": {
+    "ja": "developの3107789bから、ローカルMCPで発音リストとディレイ設定をまとめて渡せる `portable_dsp_wav_sine_delay_send` を追加した。Windowsで現行DLLのstdio回帰と独立WAV検査、旧DLL2種類の試験が通過した。8フレームの例で、1フレームずつ処理するMCPと3フレームずつ処理する直接コマンドのWAVが全バイト一致。範囲外の遅延・ゲイン、出力先の上書き、音声フォルダ外へのパスを拒否し、旧ライブラリではツールを表示しないことを確認した。正式リリースは保留。 [4言語の引数と実行手順](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)",
+    "en": "From develop 3107789b, local MCP offers `portable_dsp_wav_sine_delay_send` with a note list and delay settings. Windows passed stdio regressions on the current DLL, separate WAV inspection and tests with two older DLLs. The eight-frame example gave identical WAV bytes with one-frame MCP blocks and three-frame direct CLI blocks. Checks covered out-of-range delay or gain, overwrites, paths outside the audio folder and hiding the tool with older libraries. Formal release stayed on hold. [Arguments and instructions in four languages](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)",
+    "es": "Desde develop 3107789b, MCP local ofrece `portable_dsp_wav_sine_delay_send` con la lista de notas y los ajustes de retardo. En Windows pasaron las regresiones stdio de la DLL actual, la inspección WAV independiente y las pruebas con dos DLL anteriores. El ejemplo de ocho cuadros dio bytes WAV idénticos con bloques de un cuadro por MCP y tres por CLI directa. Se comprobaron el rechazo de retardo o ganancia fuera de rango, las sobrescrituras y rutas fuera del directorio de audio y la ausencia de la herramienta con bibliotecas anteriores. El lanzamiento formal seguía en pausa. [Argumentos e instrucciones en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)",
+    "zh": "从 develop 3107789b 起，本地 MCP 的 `portable_dsp_wav_sine_delay_send` 可同时接收音符列表和延迟设置。Windows 通过当前 DLL 的 stdio 回归、独立 WAV 检测及两种旧 DLL 的测试。八帧示例中，MCP 每块一帧、直接命令每块三帧，WAV 字节一致。检查了拒绝越界的延迟或增益、覆盖和音频目录外路径，以及旧库不显示该工具。正式发布暂缓。 [四语参数与操作步骤](read/ja/sdk/portable-dsp/README.md#mix-sine-delay-send-over-mcp)"
+  },
+  "次はMusic Generation Engineの外部Providerについて、既存の生成・候補検証を再利用できるローカルプロセス接続の範囲を調べる。": {
+    "ja": "次はMusic Generation Engineの外部Providerについて、既存の生成・候補検証を再利用できるローカルプロセス接続の範囲を調べる。",
+    "en": "Next was scoping a local process connection for external Music Generation Engine Providers that can reuse candidate generation and validation.",
+    "es": "Después se estudiaría una conexión a procesos locales para Providers externos de Music Generation Engine que reutilizara la generación y validación de candidatos.",
+    "zh": "下一步研究 Music Generation Engine 的外部 Provider 如何通过本地进程连接复用已有生成与候选验证。"
+  },
+  "別プロセスのHarmony候補を既存のSDKで検証する": {
+    "ja": "別プロセスのHarmony候補を既存のSDKで検証する",
+    "en": "Validate Harmony candidates from another process with the existing SDK",
+    "es": "Validar candidatos de Harmony de otro proceso con el SDK existente",
+    "zh": "用现有 SDK 验证另一个进程返回的 Harmony 候选"
+  },
+  "developの9a758baaから、JavaScriptホストから独立Pythonプロセスに調・拍の小さなコンテキストを渡し、返った4つの度数を既存のHarmony Providerとして検証する例を追加した。元スコアのバイト、識別情報、保護範囲はホスト内で管理する。Windowsで実行例と回帰試験2件が通過し、C・F・Dm・Gの4コードを生成した。相関IDの不一致、終止先の不一致、4 KiB超の出力、3秒のタイムアウトを拒否した。公開APIや規格スキーマの変更は不要だった。実サービスの接続と別OSでの実行は未検証。正式リリースは保留。 [4言語の設計図と再現手順](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)": {
+    "ja": "developの9a758baaから、JavaScriptホストから独立Pythonプロセスに調・拍の小さなコンテキストを渡し、返った4つの度数を既存のHarmony Providerとして検証する例を追加した。元スコアのバイト、識別情報、保護範囲はホスト内で管理する。Windowsで実行例と回帰試験2件が通過し、C・F・Dm・Gの4コードを生成した。相関IDの不一致、終止先の不一致、4 KiB超の出力、3秒のタイムアウトを拒否した。公開APIや規格スキーマの変更は不要だった。実サービスの接続と別OSでの実行は未検証。正式リリースは保留。 [4言語の設計図と再現手順](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "en": "From develop 9a758baa, a JavaScript host example sends limited key and meter context to an independent Python process and validates the four returned degrees as an existing Harmony Provider. The host retains the original score bytes, identifiers and protected ranges. Windows passed the example and two regressions, yielding C, F, Dm and G. The host rejected mismatched correlation IDs, incorrect endings, output larger than 4 KiB and a three-second timeout. Public APIs and normative schemas required no change. Live service connections and other systems were unverified. Formal release stayed on hold. [Design diagram and reproducible steps in four languages](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "es": "Desde develop 9a758baa, un host JavaScript envía un contexto reducido de tonalidad y compás a un proceso Python independiente y valida los cuatro grados que devuelve como un Provider de Harmony existente. El host conserva los bytes originales, identificadores e intervalos protegidos. En Windows pasaron el ejemplo y dos regresiones, con los acordes C, F, Dm y G. Se rechazaron ID de correlación distintos, finales incorrectos, salida superior a 4 KiB y espera de tres segundos. Las API públicas y los esquemas normativos no requirieron cambios. Quedaban sin verificar los servicios reales y otros sistemas. El lanzamiento formal seguía en pausa. [Diagrama de diseño y pasos reproducibles en cuatro idiomas](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "zh": "从 develop 9a758baa 起，JavaScript 宿主示例将精简的调性和拍号上下文交给独立 Python 进程，并用现有 Harmony Provider 验证对方返回的四个级数。源乐谱字节、标识符和保护区留在宿主。Windows 通过示例和两项回归，生成 C、F、Dm、G 四个和弦。拒绝相关 ID 不匹配、结尾不符、超过 4 KiB 的输出和三秒超时。无需更改公共 API 或规范模式。真实服务连接和其他系统执行尚未验证。正式发布暂缓。 [四语设计图和复现步骤](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)"
+  },
+  "次は独立Portable DSPのCLAP音源のパラメーター公開を調べ、ホストで設定できる単音音源の最初の操作を検証する。": {
+    "ja": "次は独立Portable DSPのCLAP音源のパラメーター公開を調べ、ホストで設定できる単音音源の最初の操作を検証する。",
+    "en": "Next was reviewing parameter exposure for the standalone Portable DSP CLAP instrument and verifying its first host-controlled operation.",
+    "es": "Después se revisaría cómo exponer parámetros en el instrumento CLAP independiente de Portable DSP y se verificaría su primera operación controlada por el host.",
+    "zh": "下一步研究独立 Portable DSP CLAP 音源公开参数的方式，验证宿主可调整的首个操作。"
+  },
+  "CLAP音源にホストから操作できる出力ゲインを追加する": {
+    "ja": "CLAP音源にホストから操作できる出力ゲインを追加する",
+    "en": "Add host-controlled output gain to the CLAP instrument",
+    "es": "Añadir ganancia de salida controlada por el host al instrumento CLAP",
+    "zh": "给 CLAP 音源增加宿主可控的输出增益"
+  },
+  "developのc5c8297aから、独立CLAP音源に0〜1の `Output Gain` を公開した。MIDI発音とゲイン変更を同じブロックに送り、左右同じ位置で値が変わること、同位置の最後の値が有効なこと、処理外の値更新、範囲外イベントの拒否、ミュート解除後の位相を動的ホストで確認した。WindowsのCLAP CTestは6件通過。clap-validator 0.4.1では28件通過、16件スキップ、失敗・警告は0件だった。実DAWとプリセット保存は未検証。正式リリースは保留。 [音源と出力ゲイン](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)": {
+    "ja": "developのc5c8297aから、独立CLAP音源に0〜1の `Output Gain` を公開した。MIDI発音とゲイン変更を同じブロックに送り、左右同じ位置で値が変わること、同位置の最後の値が有効なこと、処理外の値更新、範囲外イベントの拒否、ミュート解除後の位相を動的ホストで確認した。WindowsのCLAP CTestは6件通過。clap-validator 0.4.1では28件通過、16件スキップ、失敗・警告は0件だった。実DAWとプリセット保存は未検証。正式リリースは保留。 [音源と出力ゲイン](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "en": "From develop c5c8297a, the standalone CLAP instrument exposes `Output Gain` from 0 to 1. The dynamic host sent MIDI and gain events in one block. It checked simultaneous changes on both channels, last value winning at the same position, updates outside processing, rejection of out-of-range events and phase after unmuting. Windows passed six CLAP CTests. clap-validator 0.4.1 reported 28 passes, 16 skips and zero failures or warnings. Real DAWs and preset saving were unverified. Formal release stayed on hold. [Instrument and output gain](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "es": "Desde develop c5c8297a, el instrumento CLAP independiente expone `Output Gain` de 0 a 1. El host dinámico envió MIDI y cambios de ganancia en el mismo bloque. Comprobó cambios simultáneos en ambos canales, prioridad del último cambio en la misma posición, actualizaciones fuera del procesamiento, rechazo de eventos fuera de rango y fase tras quitar el silencio. En Windows pasaron seis CTest de CLAP. clap-validator 0.4.1 registró 28 aprobadas, 16 omitidas y cero fallos o avisos. Los DAW reales y el guardado de presets seguían sin verificar. El lanzamiento formal seguía en pausa. [Instrumento y ganancia de salida](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "zh": "从 develop c5c8297a 起，独立 CLAP 音源提供范围为 0 至 1 的 `Output Gain`。动态宿主在同一块内发送 MIDI 和增益事件，核对左右同时变化、同一位置最后值生效、处理之外的值更新、拒绝越界事件及解除静音后的相位。Windows 通过六项 CLAP CTest。clap-validator 0.4.1 通过 28 项、跳过 16 项，失败和警告均为零。实际 DAW 和预设保存尚未验证。正式发布暂缓。 [音源和输出增益](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)"
+  },
+  "次は出力ゲインをCLAPの状態ストリームに保存し、新しい音源インスタンスへの復元を動的ホストで確認する。": {
+    "ja": "次は出力ゲインをCLAPの状態ストリームに保存し、新しい音源インスタンスへの復元を動的ホストで確認する。",
+    "en": "Next was saving output gain to CLAP state and restoring it to a new instrument instance using the dynamic host.",
+    "es": "Después se guardaría la ganancia de salida en el estado CLAP y se restauraría en una instancia nueva mediante el host dinámico.",
+    "zh": "下一步将输出增益保存到 CLAP 状态流，并在动态宿主中验证恢复到新的音源实例。"
+  },
+  "CLAP音源の出力ゲインを保存・復元する": {
+    "ja": "CLAP音源の出力ゲインを保存・復元する",
+    "en": "Save and restore CLAP instrument output gain",
+    "es": "Guardar y restaurar la ganancia de salida del instrumento CLAP",
+    "zh": "保存和恢复 CLAP 音源的输出增益"
+  },
+  "developの954ab220から、独立CLAP音源が出力ゲインを12バイトの状態ストリームに保存し、別インスタンスに復元できるようにした。短い読み書き、途中で切れた入力、別モジュールの識別、値の異常と余分な末尾を照合。処理中のオートメーションが復元値を上書きしないことと、再度発音したA4に復元値が反映されることを確認した。既存ゲインエフェクトの状態バイトも元どおり一致。WindowsのCLAP CTestは6件通過。独立Validatorは33件通過、11件スキップ、失敗・警告0件だった。実DAWへの保存は未検証。正式リリースは保留。 [4言語の状態形式](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)": {
+    "ja": "developの954ab220から、独立CLAP音源が出力ゲインを12バイトの状態ストリームに保存し、別インスタンスに復元できるようにした。短い読み書き、途中で切れた入力、別モジュールの識別、値の異常と余分な末尾を照合。処理中のオートメーションが復元値を上書きしないことと、再度発音したA4に復元値が反映されることを確認した。既存ゲインエフェクトの状態バイトも元どおり一致。WindowsのCLAP CTestは6件通過。独立Validatorは33件通過、11件スキップ、失敗・警告0件だった。実DAWへの保存は未検証。正式リリースは保留。 [4言語の状態形式](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "en": "From develop 954ab220, the standalone CLAP instrument saves output gain in a 12-byte state stream and can restore it in another instance. Checks covered short reads and writes, truncated input, module identity, invalid values and extra trailing bytes. In-process automation did not overwrite the restored value, and it took effect on the next A4 note. The gain effect kept its existing state bytes. Windows passed six CLAP CTests. The independent validator reported 33 passes, 11 skips and zero failures or warnings. Real DAW persistence was unverified. Formal release stayed on hold. [State format in four languages](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "es": "Desde develop 954ab220, el instrumento CLAP independiente guarda la ganancia de salida en un flujo de estado de 12 bytes y la restaura en otra instancia. Se comprobaron lecturas y escrituras cortas, entradas truncadas, identidad del módulo, valores inválidos y bytes finales sobrantes. La automatización durante el procesamiento no sobrescribió el valor restaurado, que se aplicó a la siguiente nota A4. El efecto de ganancia conservó sus bytes de estado. En Windows pasaron seis CTest de CLAP. El validador independiente registró 33 aprobadas, 11 omitidas y cero fallos o avisos. El guardado en un DAW real seguía sin verificar. El lanzamiento formal seguía en pausa. [Formato de estado en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "zh": "从 develop 954ab220 起，独立 CLAP 音源将输出增益保存到 12 字节状态流，并可在另一实例中恢复。检查了短读短写、输入截断、模块标识、异常值和多余的尾随字节。处理中的自动化不会覆盖恢复值，下一次发出的 A4 使用恢复值。原有增益效果器的状态字节保持一致。Windows 通过六项 CLAP CTest。独立验证器通过 33 项、跳过 11 项，失败和警告均为零。真实 DAW 保存尚未验证。正式发布暂缓。 [四语状态格式](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)"
+  },
+  "次はMusic Generation Engineに戻り、外部Harmony Providerの同じJSONをPythonホストからも利用する範囲と検証条件を確認する。": {
+    "ja": "次はMusic Generation Engineに戻り、外部Harmony Providerの同じJSONをPythonホストからも利用する範囲と検証条件を確認する。",
+    "en": "Next was returning to Music Generation Engine to verify how a Python host can use the same external Harmony Provider JSON.",
+    "es": "Después se retomaría Music Generation Engine para verificar el uso del mismo JSON del Provider externo de Harmony desde un host Python.",
+    "zh": "下一步回到 Music Generation Engine，核对 Python 宿主如何使用同一外部 Harmony Provider 的 JSON 及其验证条件。"
+  },
+  "2言語のホストから同じHarmony Providerを使う": {
+    "ja": "2言語のホストから同じHarmony Providerを使う",
+    "en": "Use the same Harmony Provider from hosts in two languages",
+    "es": "Usar el mismo Provider de Harmony desde hosts en dos lenguajes",
+    "zh": "从两种语言的宿主使用同一个 Harmony Provider"
+  },
+  "developのf9e9cef3から、Pythonホストでも別プロセスの同じHarmony Providerを利用できるようにした。Windowsのホスト間試験2件が通過。C・F・Dm・Gの候補を採用したCoreは両言語で同じSHA-256になった。返信IDの不一致、異なる終止、上限を超える出力、タイムアウトを各ホストで拒否した。Pythonは別プロセスの標準出力を上限まで読み、超過時にプロセスを終了する。実AI接続と他OSの実行は未検証。正式リリースは保留。 [4言語の実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)": {
+    "ja": "developのf9e9cef3から、Pythonホストでも別プロセスの同じHarmony Providerを利用できるようにした。Windowsのホスト間試験2件が通過。C・F・Dm・Gの候補を採用したCoreは両言語で同じSHA-256になった。返信IDの不一致、異なる終止、上限を超える出力、タイムアウトを各ホストで拒否した。Pythonは別プロセスの標準出力を上限まで読み、超過時にプロセスを終了する。実AI接続と他OSの実行は未検証。正式リリースは保留。 [4言語の実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "en": "From develop f9e9cef3, the Python host can use the same out-of-process Harmony Provider. Both Windows cross-host tests passed. Core with adopted C, F, Dm and G candidates had the same SHA-256 in both languages. Each host rejected mismatched reply IDs, incorrect endings, oversized output and timeouts. Python reads stdout up to a limit and terminates an over-limit process. Live AI connectivity and other systems were unverified. Formal release stayed on hold. [Runnable examples in four languages](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "es": "Desde develop f9e9cef3, el host Python puede usar el mismo Provider de Harmony en otro proceso. Pasaron dos pruebas entre hosts en Windows. Core con C, F, Dm y G adoptados obtuvo el mismo SHA-256 en ambos lenguajes. Cada host rechazó ID de respuesta incompatibles, finales distintos, salida por encima del límite y tiempos de espera agotados. Python lee la salida estándar hasta el límite y termina el proceso si lo supera. La conexión con IA real y otros sistemas seguían sin verificar. El lanzamiento formal seguía en pausa. [Ejemplos ejecutables en cuatro idiomas](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "zh": "从 develop f9e9cef3 起，Python 宿主也可使用同一独立进程 Harmony Provider。Windows 两项跨宿主测试通过。采纳 C、F、Dm、G 候选所得 Core 在两种语言中 SHA-256 一致。各宿主会拒绝响应 ID 不符、结尾不同、输出超限及超时。Python 读取标准输出至上限，超过时终止进程。真实 AI 接入和其他系统执行尚未验证。正式发布暂缓。 [四语运行示例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)"
+  },
+  "次は独立Portable DSPの複数の音源をC++アプリで組み合わせ、和音の発音とノートオフを個別に扱う手順を検証する。": {
+    "ja": "次は独立Portable DSPの複数の音源をC++アプリで組み合わせ、和音の発音とノートオフを個別に扱う手順を検証する。",
+    "en": "Next was combining multiple standalone Portable DSP voices in C++ to verify chord playback and individual note-offs.",
+    "es": "Después se combinarían varias voces de Portable DSP independiente en C++ para verificar acordes y liberaciones de notas individuales.",
+    "zh": "下一步在 C++ 应用中组合多个独立 Portable DSP 音源，验证和弦发声与单独处理音符关闭。"
+  },
+  "独立したC++アプリで3音の和音を鳴らす": {
+    "ja": "独立したC++アプリで3音の和音を鳴らす",
+    "en": "Play a three-note chord from an independent C++ application",
+    "es": "Tocar un acorde de tres notas desde una aplicación C++ independiente",
+    "zh": "在独立 C++ 应用中发出三音和弦"
+  },
+  "developのa96cbd0bから、C4・E4・G4を3つの `SineVoice` で発音し、個別のノートIDでリリースさせる実行例を加えた。48 kHzの128フレームで、一括処理と17フレームずつの処理が全サンプルで一致し、各音の振幅とエンベロープ式にも一致した。Windowsの独立アプリCTestは8件通過。今回はWAVの回帰を省略した。音源の自動割当とボイスの再利用は後続。正式リリースは保留。 [和音の発音・リリース図と実行例](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)": {
+    "ja": "developのa96cbd0bから、C4・E4・G4を3つの `SineVoice` で発音し、個別のノートIDでリリースさせる実行例を加えた。48 kHzの128フレームで、一括処理と17フレームずつの処理が全サンプルで一致し、各音の振幅とエンベロープ式にも一致した。Windowsの独立アプリCTestは8件通過。今回はWAVの回帰を省略した。音源の自動割当とボイスの再利用は後続。正式リリースは保留。 [和音の発音・リリース図と実行例](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)",
+    "en": "From develop a96cbd0b, a runnable example plays C4, E4 and G4 on three `SineVoice` instances and releases them by note ID. Over 128 frames at 48 kHz, whole-buffer processing and 17-frame blocks matched at every sample and matched the amplitudes and envelope formulas for each note. Windows passed eight standalone application CTests. WAV regression was skipped for this run. Automatic allocation and voice reuse remained for later. Formal release stayed on hold. [Chord note and release diagram and example](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)",
+    "es": "Desde develop a96cbd0b, un ejemplo toca C4, E4 y G4 en tres instancias de `SineVoice` y libera cada nota por su ID. En 128 cuadros a 48 kHz, procesar todo junto o en bloques de 17 dio muestras idénticas, acordes con las amplitudes y las fórmulas de envolvente de cada nota. En Windows pasaron ocho CTest de aplicación independiente. En esta ocasión se omitió la regresión de WAV. La asignación automática y la reutilización de voces quedaron para después. El lanzamiento formal seguía en pausa. [Diagrama de acordes, liberación y ejemplo](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)",
+    "zh": "从 develop a96cbd0b 起，运行示例用三个 `SineVoice` 实例为 C4、E4、G4 发声，按各自音符 ID 释放。48 kHz 下的 128 帧一次处理或按 17 帧分块，逐样本一致，也符合各音的振幅与包络公式。Windows 通过八项独立应用 CTest。本次省略 WAV 回归，自动分配与复用声部留待后续。正式发布暂缓。 [和弦发声、释放图与示例](read/ja/sdk/portable-dsp/README.md#mix-three-instrument-voices)"
+  },
+  "次は固定した音ごとの割当を置き換えられる、複数ボイスの割当・解除時の振る舞いを設計する。": {
+    "ja": "次は固定した音ごとの割当を置き換えられる、複数ボイスの割当・解除時の振る舞いを設計する。",
+    "en": "Next was designing allocation and release for multiple voices as a replacement for fixed assignment per note.",
+    "es": "Después se diseñarían la asignación y liberación de varias voces para sustituir la asignación fija de cada nota.",
+    "zh": "下一步设计多声部的动态分配与释放，以替换按音符固定分配的做法。"
+  },
+  "C++の音源に同時発音数とノートIDによるボイス割当を追加する": {
+    "ja": "C++の音源に同時発音数とノートIDによるボイス割当を追加する",
+    "en": "Add polyphony and note-ID voice allocation to the C++ instrument",
+    "es": "Añadir polifonía y asignación por ID de nota al instrumento C++",
+    "zh": "为 C++ 音源增加复音及按音符 ID 分配声部"
+  },
+  "developの4bfd664fから、`SineVoicePool` がノートIDで空きボイスを割り当て、リリース終了後に再利用できるようにした。発音数・イベント数・メモリを準備時に指定し、空き不足や不正イベントのブロックは再生状態と出力を変更せず拒否する。WindowsのライブラリCTest 12件、独立インストールを使うアプリのCTest 8件が通過。固定で3声を割り当てた実行例と全サンプルが一致し、チャンネル別出力、ブロックをまたいだリリース、同じIDでの再発音も確認した。処理時間の上限は未測定。正式リリースは保留。 [C++ APIと使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)": {
+    "ja": "developの4bfd664fから、`SineVoicePool` がノートIDで空きボイスを割り当て、リリース終了後に再利用できるようにした。発音数・イベント数・メモリを準備時に指定し、空き不足や不正イベントのブロックは再生状態と出力を変更せず拒否する。WindowsのライブラリCTest 12件、独立インストールを使うアプリのCTest 8件が通過。固定で3声を割り当てた実行例と全サンプルが一致し、チャンネル別出力、ブロックをまたいだリリース、同じIDでの再発音も確認した。処理時間の上限は未測定。正式リリースは保留。 [C++ APIと使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "en": "From develop 4bfd664f, `SineVoicePool` assigns free voices by note ID and reuses them after release. Voice count, event capacity and memory are configured during preparation. Exhausted capacity or invalid events reject a block with playback state and output unchanged. Windows passed 12 library and eight independent installed-consumer CTests. All samples matched the fixed three-voice example. Checks covered planar output, release across blocks and retriggering the same ID. Worst-case processing time was unmeasured. Formal release stayed on hold. [C++ API and usage](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "es": "Desde develop 4bfd664f, `SineVoicePool` asigna voces libres por ID de nota y las reutiliza al finalizar la liberación. Al preparar se configuran voces, capacidad de eventos y memoria. Si faltan voces o hay eventos inválidos, se rechaza el bloque y se conservan estado y salida. En Windows pasaron 12 CTest de biblioteca y ocho del consumidor de la instalación independiente. Todas las muestras coincidieron con las del ejemplo de tres voces fijas. Se comprobaron salida por canal, liberación entre bloques y reactivación del mismo ID. El tiempo máximo de procesamiento seguía sin medir. El lanzamiento formal seguía en pausa. [API y uso desde C++](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "zh": "从 develop 4bfd664f 起，`SineVoicePool` 按音符 ID 分配空闲声部，释放结束后可复用。准备时指定发声数、事件容量和内存。没有空闲声部或事件无效时拒绝整个块，保持播放状态及输出。Windows 通过库 CTest 12 项和独立安装消费者八项。样本与固定分配三个声部的示例逐一一致，并验证逐声道输出、跨块释放及同一 ID 再次发声。处理时间上限尚未测量。正式发布暂缓。 [C++ API 与用法](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)"
+  },
+  "次は独立C ABIで同じボイス割当を利用できるようにし、既存のABI 1シンボルを保持していることを確認する。": {
+    "ja": "次は独立C ABIで同じボイス割当を利用できるようにし、既存のABI 1シンボルを保持していることを確認する。",
+    "en": "Next was exposing the same allocation through the standalone C ABI while retaining existing ABI 1 symbols.",
+    "es": "Después se expondría la misma asignación mediante la ABI C independiente, conservando los símbolos existentes de ABI 1.",
+    "zh": "下一步通过独立 C ABI 提供相同声部分配，并确认保留既有 ABI 1 符号。"
+  },
+  "複数ボイスの音源をC ABIから使う": {
+    "ja": "複数ボイスの音源をC ABIから使う",
+    "en": "Use a polyphonic instrument through the C ABI",
+    "es": "Usar un instrumento polifónico mediante la ABI C",
+    "zh": "通过 C ABI 使用复音音源"
+  },
+  "developのd4076e03から、C ABI 1に複数ボイス用の作成・描画・リセット・解放を追加した。WindowsのライブラリCTest 12件と独立Cのインストール試験1件が通過。Cの例で2音の同時発音とリリース終了時のボイス再利用を照合し、容量・メモリ上限を超えた場合に出力が変わらないことも確認した。Windows DLLは従来の33公開関数を保持し、4関数が増えた。正式リリースは保留。 [C ABIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)": {
+    "ja": "developのd4076e03から、C ABI 1に複数ボイス用の作成・描画・リセット・解放を追加した。WindowsのライブラリCTest 12件と独立Cのインストール試験1件が通過。Cの例で2音の同時発音とリリース終了時のボイス再利用を照合し、容量・メモリ上限を超えた場合に出力が変わらないことも確認した。Windows DLLは従来の33公開関数を保持し、4関数が増えた。正式リリースは保留。 [C ABIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "en": "From develop d4076e03, C ABI 1 adds creation, rendering, reset and destruction for multiple voices. Windows passed 12 library CTests and one independent C installation test. The C example checked two simultaneous notes and reuse after release. Exceeding capacity or memory bounds left output unchanged. The Windows DLL retained 33 existing exports and added four. Formal release stayed on hold. [C ABI and example](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "es": "Desde develop d4076e03, la ABI C 1 añade creación, renderizado, reinicio y liberación para varias voces. En Windows pasaron 12 CTest de biblioteca y una prueba independiente de instalación en C. El ejemplo C verificó dos notas simultáneas y la reutilización tras la liberación. Exceder la capacidad o el límite de memoria conservó la salida. La DLL de Windows retuvo 33 exportaciones y añadió cuatro. El lanzamiento formal seguía en pausa. [ABI C y ejemplo](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "zh": "从 develop d4076e03 起，C ABI 1 增加复音创建、渲染、重置和释放。Windows 通过库 CTest 12 项及一个独立 C 安装测试。C 示例核对双音同时发声和释放结束后复用声部。超过容量或内存上限时保持输出。Windows DLL 保留已有 33 个公开函数并新增四个。正式发布暂缓。 [C ABI 与示例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)"
+  },
+  "次は同じ複数ボイスをPythonから呼び出し、単音までの旧DLLを区別できることを確認する。": {
+    "ja": "次は同じ複数ボイスをPythonから呼び出し、単音までの旧DLLを区別できることを確認する。",
+    "en": "Next was calling the same voice pool from Python and detecting older monophonic-only DLLs.",
+    "es": "Después se llamaría al mismo grupo de voces desde Python y se detectarían las DLL anteriores que solo admitían monofonía.",
+    "zh": "下一步从 Python 调用同一复音池，并验证可区分仅支持单音的旧 DLL。"
+  },
+  "Pythonの独立アプリから複数ボイスを呼び出す": {
+    "ja": "Pythonの独立アプリから複数ボイスを呼び出す",
+    "en": "Call a polyphonic instrument from an independent Python application",
+    "es": "Llamar a un instrumento polifónico desde una aplicación Python independiente",
+    "zh": "从独立 Python 应用调用复音音源"
+  },
+  "developのeff80eb7から、Python標準のctypesで `SineVoicePool` を利用できるようにした。Windowsではプール試験3件、単音試験4件、WAV試験6件と現行DLLのローカルMCP回帰が通過。2音が発音中に片方をリリースしてボイスを再利用でき、空き不足で拒否したブロックでは出力と状態を保持した。単音のみの旧ABI 1 DLLで単音を利用でき、プール機能の不在を明示することも確認した。正式リリースは保留。 [4言語のPython実行例](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)": {
+    "ja": "developのeff80eb7から、Python標準のctypesで `SineVoicePool` を利用できるようにした。Windowsではプール試験3件、単音試験4件、WAV試験6件と現行DLLのローカルMCP回帰が通過。2音が発音中に片方をリリースしてボイスを再利用でき、空き不足で拒否したブロックでは出力と状態を保持した。単音のみの旧ABI 1 DLLで単音を利用でき、プール機能の不在を明示することも確認した。正式リリースは保留。 [4言語のPython実行例](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)",
+    "en": "From develop eff80eb7, Python can call `SineVoicePool` through standard-library ctypes. Windows passed three pool tests, four monophonic tests, six WAV tests and local MCP regressions with the current DLL. With two notes sounding, one voice can be released and reused. A block rejected for lack of free voices preserves state and output. With an older monophonic-only ABI 1 DLL, the single voice stays usable and the missing pool is reported explicitly. Formal release stayed on hold. [Python example in four languages](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)",
+    "es": "Desde develop eff80eb7, Python llama a `SineVoicePool` con ctypes de la biblioteca estándar. En Windows pasaron tres pruebas de grupo, cuatro monofónicas, seis WAV y las regresiones de MCP local con la DLL actual. Con dos notas activas se puede liberar y reutilizar una voz. Si se rechaza un bloque por falta de voces, se conservan estado y salida. Con una DLL anterior de ABI 1 solo monofónica se conserva el uso de la voz única y se informa expresamente de la ausencia del grupo. El lanzamiento formal seguía en pausa. [Ejemplo Python en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)",
+    "zh": "从 develop eff80eb7 起，Python 可用标准库 ctypes 调用 `SineVoicePool`。Windows 通过三项声部池、四项单音、六项 WAV 测试及当前 DLL 的本地 MCP 回归。双音发声期间可释放并复用其中一个声部，因空闲声部不足而拒绝的块保持输出和状态。只支持单音的旧 ABI 1 DLL 仍可使用单音，并明确报告不支持声部池。正式发布暂缓。 [四语 Python 示例](read/ja/sdk/portable-dsp/README.md#python-sine-voice-pool)"
+  },
+  "次はJSONの絶対フレームに重なるノートを指定し、複数ボイスでPCM16 WAVを作るコマンドと検証例を追加する。": {
+    "ja": "次はJSONの絶対フレームに重なるノートを指定し、複数ボイスでPCM16 WAVを作るコマンドと検証例を追加する。",
+    "en": "Next was a command and test example that renders overlapping notes at absolute JSON frame positions to polyphonic PCM16 WAV.",
+    "es": "Después se añadirían un comando y un ejemplo de comprobación para renderizar notas superpuestas en posiciones absolutas de cuadros en JSON a WAV PCM16 polifónico.",
+    "zh": "下一步添加命令和测试示例，在 JSON 中指定绝对帧上的重叠音符，以复音输出 PCM16 WAV。"
+  },
   "単音音源をチャンネル別バッファーに出力する": {
     "ja": "単音音源をチャンネル別バッファーに出力する",
     "en": "Render a monophonic instrument to separate channel buffers",

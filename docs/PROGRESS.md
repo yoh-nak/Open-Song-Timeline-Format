@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ018のディレイ・CLAP状態・複数ボイスを4言語化
+
+`develop` の `62f2efce` から、記録1711〜1720の10件を翻訳カタログに登録した。音源とディレイのミックス、別プロセスの和声生成、CLAP音源のゲイン保存・復元、C++・C ABI・Pythonからの複数ボイス利用が対象。確認済みの20件を4言語で表示し、80件の見出しとリンク、リンク先のアンカー、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は1245件から1110件に減った。次は記録1721から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ018の単音音源とCLAPの記録を4言語化
 
 `develop` の `d007c04f` から、記録1701〜1710の10件を翻訳カタログに登録した。単音音源のチャンネル別出力、CLAPでのMIDI入力、C ABI・Python・MCPからの利用、PhraseのOSTFP適用、CLAPリミッターの非正規化数処理が対象。4言語の表示で40件の見出しとリンク、そのアンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1371件から1245件に減った。次は記録1711から続ける。正式リリースは保留。
