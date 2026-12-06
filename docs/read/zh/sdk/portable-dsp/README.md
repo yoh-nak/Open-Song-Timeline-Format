@@ -3376,6 +3376,8 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+在 Windows 上使用 MinGW 构建时，编译器运行库会静态链接到 CLAP 模块中。宿主的 `PATH` 无需包含编译器的 DLL 即可加载模块。分发二进制文件时，请附上适用的工具链运行库许可声明。
+
 测试宿主加载已构建的模块，并检查立体声 Float32 处理，包括独立输入输出和原地处理。Gain 参数使用线性振幅。自动化在指定帧生效，同一帧有多个变更时采用最后一个值。
 
 此预览包含一个增益参数和立体声音频端口。真实 DAW 验证和自定义界面有待后续实现。分发模块时，请保留 Portable DSP 与 CLAP SDK 的 MIT 许可证声明。

@@ -5,7 +5,7 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
-
+使用 MinGW 构建的 Windows 可选 CLAP 模块静态链接编译器运行库。在 `PATH` 仅包含 Windows 系统目录时，增益和限幅效果器、单音和八音乐器，以及三个测试插件均通过了 clap-validator 0.4.1。 [构建与分发](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
 

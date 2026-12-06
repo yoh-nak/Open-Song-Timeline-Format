@@ -5,7 +5,7 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
-
+WindowsのMinGWでビルドする任意のCLAPモジュールは、コンパイラーのランタイムを静的にリンクします。ゲイン、リミッター、単音・8音の音源、および試験用プラグイン3種が、Windowsのシステムディレクトリーだけを `PATH` に設定してclap-validator 0.4.1を通過しました。 [ビルドと配布](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 [D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 

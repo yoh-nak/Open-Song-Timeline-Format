@@ -1,4 +1,10 @@
 {
+  "The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)": {
+    "en": "The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "ja": "WindowsのMinGWでビルドする任意のCLAPモジュールは、コンパイラーのランタイムを静的にリンクします。ゲイン、リミッター、単音・8音の音源、および試験用プラグイン3種が、Windowsのシステムディレクトリーだけを `PATH` に設定してclap-validator 0.4.1を通過しました。 [ビルドと配布](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "es": "Los módulos CLAP opcionales compilados con MinGW en Windows enlazan estáticamente el entorno de ejecución del compilador. Los efectos de ganancia y limitación, los instrumentos de una y ocho voces y los tres plug-ins de prueba pasaron clap-validator 0.4.1 con solo directorios de sistema de Windows en `PATH`. [Compilación y distribución](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "zh": "使用 MinGW 构建的 Windows 可选 CLAP 模块静态链接编译器运行库。在 `PATH` 仅包含 Windows 系统目录时，增益和限幅效果器、单音和八音乐器，以及三个测试插件均通过了 clap-validator 0.4.1。 [构建与分发](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)"
+  },
   "元のPCM WAVと素材の宣言値を照合": {
     "en": "Compare original PCM WAV data with declared asset metadata",
     "ja": "元のPCM WAVと素材の宣言値を照合",

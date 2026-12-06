@@ -3376,6 +3376,8 @@ cmake --build clap-build --config Release
 ctest --test-dir clap-build -C Release --output-on-failure
 ```
 
+En Windows, las compilaciones con MinGW enlazan estáticamente el entorno de ejecución del compilador en los módulos CLAP. El anfitrión puede cargarlos sin tener las DLL del compilador en su `PATH`. Al distribuir los binarios, incluye los avisos aplicables del entorno de ejecución.
+
 El anfitrión de prueba carga el módulo y comprueba el procesamiento estéreo Float32 con búferes de entrada y salida separados y compartidos. El parámetro Gain usa amplitud lineal. La automatización se aplica en su trama. Si coinciden varios cambios en la misma trama, se aplica el último.
 
 Esta versión preliminar incluye un parámetro de ganancia y puertos de audio estéreo. Las pruebas en una DAW y la interfaz propia siguen pendientes. Si distribuye el módulo, conserve los avisos MIT de Portable DSP y del SDK de CLAP.

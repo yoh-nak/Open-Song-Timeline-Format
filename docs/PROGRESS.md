@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WindowsのCLAPサンプルをコンパイラーのDLLなしで読み込む
+
+developの `cd2e24c1` から、MinGWでビルドするCLAPモジュールへコンパイラーのランタイムを静的リンクした。変更前の8音サイン波音源は、コンパイラーのDLLを検索できない環境でWindowsエラー126になった。インストール済みの独立Portable DSPとCLAP 1.2.7ヘッダーを使った修正後のビルドでは、参照ホスト4件とclap-validator 0.4.1の7件が通過。Windowsのシステムディレクトリーだけを `PATH` に設定しても7件が通り、全モジュールでコンパイラーDLLへの参照が消え、公開シンボルが `clap_entry` のみであることを確認した。利用手順と対応範囲を4言語で更新した。実DAWでの動作は未確認で、正式リリースは保留。次は履歴015のMIDIフリーズと2種類のセンドの検証記録を整え、新しいCI結果を確認する。 [CLAPのビルドと配布](read/ja/sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
 ## Portable DSPの独立ソース配布を検証しフリーズ履歴を整える
 
 developの `c6a6d4c9` からPortable DSPの単体ソースZIPを作成し、ZIPと一覧にある135ファイルのSHA-256を検証した。展開したソースからWindowsでライブラリをビルドし、ライブラリ14件、インストール先を使う独立C++プログラム14件、Cプログラム1件が通過した。MCP 1.30.0ではOSTF SDKを検索パスに入れずに、WAVの単体処理、C ABIで処理したWAVの検査、CLIとのWAV照合を確認した。Track Freezeの候補作成64件が両SDKで通過した。関連する履歴015の11件を翻訳し、先頭30件とリンク120本を4言語で照合した。未登録翻訳は684件から573件になった。次はMIDIフリーズと2種類のセンドの検証記録から続ける。独立DAWでの採取は未確認で、正式リリースは保留。 [Portable DSP単体ビルド](read/ja/sdk/portable-dsp/README.md#build-and-run)

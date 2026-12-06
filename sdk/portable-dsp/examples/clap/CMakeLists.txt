@@ -5,6 +5,11 @@ project(PortableDSPCLAP LANGUAGES CXX)
 find_package(PortableDSP CONFIG REQUIRED)
 find_path(CLAP_INCLUDE_DIR NAMES clap/clap.h REQUIRED)
 
+if(MINGW)
+    # A Windows host loading the module may not have the compiler's DLLs on PATH.
+    string(APPEND CMAKE_MODULE_LINKER_FLAGS " -static")
+endif()
+
 add_library(portable_dsp_gain_clap MODULE gain_plugin.cpp)
 target_include_directories(portable_dsp_gain_clap SYSTEM PRIVATE "${CLAP_INCLUDE_DIR}")
 target_link_libraries(portable_dsp_gain_clap PRIVATE PortableDSP::portable_dsp)
