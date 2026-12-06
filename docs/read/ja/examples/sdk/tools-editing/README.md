@@ -1074,6 +1074,26 @@ python examples/sdk/tools-editing/check.py `
   --evidence artifacts/daw-tools-reference-evidence.json
 ```
 
+<a id="verify-project-wide-reopening-from-an-external-host"></a>
+### 外部ホストのプロジェクト再オープンを検証する
+
+書き込み可能なプラグインを2つ持つ試験用プロジェクトを使います。最初のインスタンスへの有効な編集を保存した後、応答を返す前に第三の値を含む新しい改訂を保存します。ネイティブの復元が成功する条件で、以下のMCP呼び出しを記録し、各段階で保存ストアの最新OSTFPを書き出します。
+
+| 段階 | MCP呼び出し順 |
+| --- | --- |
+| 再オープン待ち | 旧ホストの順序は、最初のインスタンスへのread_catalog、apply_change、read_change_receipt、read_catalogと、もう一方へのread_catalog、preview_change、apply_changeです。 |
+| 再オープン後 | 新しいホストの順序は、最初のインスタンスへのread_catalog、read_change_receipt、undo_changeと、もう一方へのread_catalogです。両方の応答記録の照会と再オープン後のUndoには最初のApplyのリクエストIDを使います。 |
+
+trace.jsonにはkindとしてostf-tools-mcp-reopen-gate、versionとして1を使います。hostBuildの正確な値、インスタンスIDごとのchannelIdとdeviceIdをまとめたdeviceBindings、blockedとreopenedの観測を記録します。各観測のcallsにはtool、arguments、replyを、ostfpにはsha256とbyteLengthを入れます。replyにはMCPのstructuredContentを使い、tool名のostf_は省略します。
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp
+```
+
+チェッカーは両デバイスとアーカイブ内の状態の紐付け、最新OSTFPのバイト単位の一致を照合します。トレースはホストが実際に返した応答の記録です。DAWの保存競合と音声動作を実証するときは、ホスト側のトランザクション記録と音声の測定結果も添えます。
+
+Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECTORYを渡すと、SQLiteのジャーナルモードごとに手本となるトレースと2つのOSTFPを書き出します。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

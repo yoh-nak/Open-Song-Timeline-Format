@@ -1074,6 +1074,26 @@ python examples/sdk/tools-editing/check.py `
   --evidence artifacts/daw-tools-reference-evidence.json
 ```
 
+<a id="verify-project-wide-reopening-from-an-external-host"></a>
+### Verificar la reapertura del proyecto en un anfitrión externo
+
+Use un proyecto desechable con dos instancias de plug-in editables. Guarde una edición válida en la primera instancia y, antes de entregar su respuesta, guarde un punto de control más reciente con un tercer valor. Permita que se complete la restauración nativa. Capture las llamadas MCP y exporte el OSTFP ganador tras cada fase.
+
+| Fase | Llamadas MCP en orden |
+| --- | --- |
+| Bloqueado | Anfitrión bloqueado: read_catalog (primero), apply_change (primero), read_change_receipt (primero), read_catalog (primero), read_catalog (otro), preview_change (otro), apply_change (otro). |
+| Reabierto | Anfitrión nuevo: read_catalog (primero), read_change_receipt (primero), undo_change (primero), read_catalog (otro). Use el ID de la primera aplicación para ambas consultas de recibo y para la reversión tras reabrir. |
+
+Use kind ostf-tools-mcp-reopen-gate y version 1 en trace.json. Registre hostBuild, el mapa deviceBindings de ID de instancia a channelId y deviceId y las observaciones blocked y reopened. Cada observación incluye calls con tool, arguments y reply, además de ostfp con sha256 y byteLength. Use structuredContent de MCP como reply y omita ostf_ del nombre de la herramienta.
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp
+```
+
+El verificador comprueba ambos dispositivos, sus estados vinculados y el OSTFP ganador exacto. La traza recoge las respuestas observadas del anfitrión. Para demostrar la carrera de guardado y el audio en un DAW, adjunte sus mediciones de transacciones y audio.
+
+La referencia de Windows escribe una traza de ejemplo y ambos OSTFP por modo de diario SQLite cuando se indica --reopen-evidence DIRECTORY a check_parameter_mcp_saved.py.
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 

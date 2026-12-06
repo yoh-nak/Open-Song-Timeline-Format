@@ -1074,6 +1074,26 @@ python examples/sdk/tools-editing/check.py `
   --evidence artifacts/daw-tools-reference-evidence.json
 ```
 
+<a id="verify-project-wide-reopening-from-an-external-host"></a>
+### 验证外部宿主的工程重新打开
+
+使用包含两个可写插件实例的测试工程。在第一个实例保存有效编辑后、返回回复前，以第三个值保存更新的检查点。让原生回滚成功。记录下面的 MCP 调用，并在每个阶段从存储导出胜出的 OSTFP。
+
+| 阶段 | MCP 调用顺序 |
+| --- | --- |
+| 已阻止 | 旧宿主依次调用 read_catalog（第一个）、apply_change（第一个）、read_change_receipt（第一个）、read_catalog（第一个）、read_catalog（另一个）、preview_change（另一个）、apply_change（另一个）。 |
+| 重新打开后 | 新宿主依次调用 read_catalog（第一个）、read_change_receipt（第一个）、undo_change（第一个）、read_catalog（另一个）。两次查询回执和重新打开后的撤销均使用首次应用的请求 ID。 |
+
+在 trace.json 中使用 kind ostf-tools-mcp-reopen-gate 和 version 1。记录准确的 hostBuild、将实例 ID 映射至 channelId 与 deviceId 的 deviceBindings，以及 blocked 和 reopened 观察记录。每个阶段的 calls 包含 tool、arguments、reply，ostfp 包含 sha256 和 byteLength。reply 使用 MCP 的 structuredContent，工具名省略 ostf_。
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp
+```
+
+检查器核对两个设备、归档中的状态绑定和胜出 OSTFP 的精确内容。跟踪记录宿主实际返回的回复。要证明 DAW 中的保存竞争与音频行为，请附上宿主的事务记录和音频测量结果。
+
+给 check_parameter_mcp_saved.py 提供 --reopen-evidence DIRECTORY 时，Windows 参考用例会按 SQLite 日志模式写出示例跟踪和两个 OSTFP 导出文件。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

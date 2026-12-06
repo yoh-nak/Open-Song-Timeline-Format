@@ -1,11 +1,13 @@
 """Replay host-thread MCP edits at the SQLite OSTFP commit boundary."""
 
 import asyncio
+from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 from io import BytesIO
 import json
 from pathlib import Path
+from shutil import copytree
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
@@ -17,7 +19,8 @@ from jsonschema import Draft202012Validator
 
 from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
-from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
+from check_project_reopen_gate import KIND as REOPEN_GATE_KIND, verify_evidence as verify_reopen_gate
+from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, fixture_binding, read_states
 from native_state_checkpoint import PROJECT, _store, _undo, _undo_key
 from ostf_sdk import ArtifactIdentity, ByteSequence
 from parameter_mcp import serve_parameter_mcp
@@ -194,7 +197,7 @@ def preserved_members(source):
         return archive.read(manifest["score"]["path"]), archive.read(SOURCE_WAV)
 
 
-async def connect(process, directory):
+async def connect(process, directory, *, calls=None):
     await exchange(process, "initialize", {
         "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "ostf-saved", "version": "1"},
     }, 1)
@@ -212,7 +215,10 @@ async def connect(process, directory):
         params = call_args(name, arguments)
         result = await exchange(process, "tools/call", params, request)
         reply_schemas[params["name"]].validate(result["structuredContent"])
-        return result["structuredContent"]
+        reply = result["structuredContent"]
+        if calls is not None:
+            calls.append({"tool": name, "arguments": arguments, "reply": reply})
+        return reply
 
     async def interrupt(phase, name, **arguments):
         nonlocal request
@@ -421,8 +427,9 @@ async def check_undo_recovery_client(process, directory, *, reopen, before_apply
     return saved_archive(directory, 10)
 
 
-async def check_superseded_client(process, directory, *, reopen, winner, rollback_fails):
-    call, _ = await connect(process, directory)
+async def check_superseded_client(process, directory, *, reopen, winner, rollback_fails, evidence=None):
+    calls = [] if evidence is not None else None
+    call, _ = await connect(process, directory, calls=calls)
     lookup = {"instanceId": "bass", "requestId": "overtaken-apply"}
     catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
     assert catalog["projectRevision"] == 1
@@ -446,6 +453,8 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
         assert catalog["parameters"][0]["value"] == after
         assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
         assert await call("undo_change", **lookup, projectRevision=1) == {"status": "no-undo"}
+        if evidence is not None:
+            await call("read_catalog", instanceId="vocal")
         witness = json.loads((directory / f"interrupted-{mode}.json").read_text(encoding="utf-8"))
         prior = ArtifactIdentity(witness["candidate"]["sha256"], witness["candidate"]["byteLength"])
         latest = ByteSequence.capture(winner, LIMITS.max_archive_bytes).identify()
@@ -456,7 +465,12 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
             assert first is not None and first.revision == str(base + 1)
             assert second is not None and second.revision == str(base + 2)
             assert _undo(store, witness["operation"]) == {"state": "conflict"}
-    assert saved_archive(directory, base + 2) == winner
+    latest = saved_archive(directory, base + 2)
+    assert latest == winner
+    if evidence is not None:
+        phase = "reopened" if reopen else "blocked"
+        (directory / f"{phase}.ostfp").write_bytes(latest)
+        evidence[phase] = {"calls": calls, "ostfp": ByteSequence.capture(latest, LIMITS.max_archive_bytes).identify().as_dict()}
 
 
 async def run_server(mode, directory, journal, paths, check_client):
@@ -475,7 +489,7 @@ async def run_server(mode, directory, journal, paths, check_client):
             await process.wait()
 
 
-async def check(paths):
+async def check(paths, evidence_output=None):
     rollback_archives = None
     with TemporaryDirectory(prefix="ostf-saved-mcp-") as workspace:
         for journal in ("delete", "wal"):
@@ -495,6 +509,12 @@ async def check(paths):
                     process, directory, reopen=reopen, before_apply=saved,
                 )))
             assert undo_archives[0] == undo_archives[1], "a failed Undo changed the committed archive across restart"
+            bindings = {key: fixture_binding(fmt) for key, fmt in (("vocal", "vst3"), ("bass", "clap"))}
+            evidence = {
+                "kind": REOPEN_GATE_KIND, "version": 1, "hostBuild": "OSTF Tools Windows VST3/CLAP MCP reference fixture",
+                "deviceBindings": {key: {"channelId": binding.channel_id, "deviceId": binding.device_id}
+                                   for key, binding in bindings.items()},
+            }
             for interrupt_mode, winner, rollback_fails in (
                 ("--superseded-server", saved, True),
                 ("--superseded-restored-server", undo_archives[0], False),
@@ -503,7 +523,15 @@ async def check(paths):
                 for mode, reopen in ((interrupt_mode, False), ("--reopen-server", True)):
                     await run_server(mode, directory, journal, paths, lambda process: check_superseded_client(
                         process, directory, reopen=reopen, winner=winner, rollback_fails=rollback_fails,
+                        evidence=None if rollback_fails else evidence,
                     ))
+            verify_reopen_gate(evidence, directory / "blocked.ostfp", directory / "reopened.ostfp")
+            if evidence_output is not None:
+                exported = Path(workspace) / "evidence" / journal
+                exported.mkdir(parents=True)
+                for phase in ("blocked", "reopened"):
+                    (exported / f"{phase}.ostfp").write_bytes((directory / f"{phase}.ostfp").read_bytes())
+                (exported / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
             if rollback_archives is None:
                 rollback_archives = archives
             else:
@@ -515,13 +543,17 @@ async def check(paths):
             print(f"{journal}: closed-session Apply had no durable receipt; reopening allowed a fresh edit and exact Undo.")
             print(f"{journal}: closed-session Undo had no durable receipt; reopening preserved the committed Apply.")
             print(f"{journal}: an overtaken Apply retained its durable receipt and could not Undo the newer project.")
+        if evidence_output is not None:
+            copytree(Path(workspace) / "evidence", evidence_output)
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 7 and (args[0] == "--server" or args[0] in RECOVERY_MODES) and args[2] in {"delete", "wal"}:
         asyncio.run(serve_fixture(Path(args[1]), args[2], args[3:], recovery=RECOVERY_MODES.get(args[0])))
-    elif len(args) == 4:
-        asyncio.run(check(args))
     else:
-        raise SystemExit("usage: check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE")
+        parser = ArgumentParser(description=__doc__)
+        parser.add_argument("paths", nargs=4, metavar="FIXTURE")
+        parser.add_argument("--reopen-evidence", type=Path, help="Write MCP reopen evidence to a new directory")
+        options = parser.parse_args()
+        asyncio.run(check(options.paths, options.reopen_evidence))

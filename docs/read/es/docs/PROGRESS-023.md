@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2278
+[Todos los registros](PROGRESS.md) · 2201–2279
+
+<a id="外部daw向けにmcp再オープンの検証手順を追加"></a>
+## Añadir evidencia de reapertura MCP para un DAW externo
+
+Un verificador sin conexión comprueba las respuestas externas MCP y dos OSTFP exportados. Verifica las propuestas válidas antes del bloqueo, la identidad de la sesión nueva, los estados vinculados de ambos dispositivos y los bytes exactos del OSTFP ganador. La referencia de Windows ejecutó ambos modos de diario SQLite. Sigue pendiente una medición en un DAW independiente.
 
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta

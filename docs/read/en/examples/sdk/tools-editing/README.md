@@ -1031,6 +1031,25 @@ python examples/sdk/tools-editing/check.py `
   --evidence artifacts/daw-tools-reference-evidence.json
 ```
 
+### Verify project-wide reopening from an external host
+
+Use a disposable project with two writable plug-in instances. After saving a valid edit on the first instance, save a newer checkpoint with a third value before delivering the first reply. Let native rollback succeed. Capture the MCP calls below and export the winning OSTFP from storage after each phase.
+
+| Phase | MCP calls in order |
+| --- | --- |
+| Blocked | Blocked host: read_catalog (first), apply_change (first), read_change_receipt (first), read_catalog (first), read_catalog (peer), preview_change (peer), apply_change (peer). |
+| Reopened | Fresh host: read_catalog (first), read_change_receipt (first), undo_change (first), read_catalog (peer). Use the first Apply request ID for both receipt lookups and for the reopened Undo. |
+
+Use kind ostf-tools-mcp-reopen-gate and version 1 in trace.json. Record the exact hostBuild, a deviceBindings map from instance ID to channelId and deviceId, and the blocked and reopened observations. Each observation contains calls with tool, arguments and reply, plus the OSTFP identity in ostfp with sha256 and byteLength. Record MCP structuredContent as the reply and omit ostf_ from the tool name.
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp
+```
+
+The checker verifies both devices, the archived state bindings and the exact winning OSTFP. The trace records the host's observed tool replies. To demonstrate the storage race and native audio behavior in a DAW, retain the host's own transaction and audio measurements with this evidence.
+
+The Windows reference fixture writes an example trace and both OSTFP exports per SQLite journal mode when check_parameter_mcp_saved.py is given --reopen-evidence DIRECTORY.
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

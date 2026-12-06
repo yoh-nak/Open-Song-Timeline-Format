@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部DAW向けにMCP再オープンの検証手順を追加
+
+外部ホストのMCP応答とOSTFPの2つの書き出しをオフラインで照合できるようにした。ゲート前に有効だった提案、再オープン後のセッションの識別、2つのデバイスの状態参照、最新のOSTFPがバイト単位で一致することを検証する。Windows参照ホストでSQLiteの2モードを計測した。独立DAWによる実測は引き続き必要。
+
 ## 応答前に別の保存が入っても二つの成功記録を保つ
 
 適用の保存、別接続からの次の保存、最初の応答の消失をこの順に再現した。ネイティブ状態を戻せない旧MCPセッションは再オープンを要求した。再接続後は最新のOSTFPと値を読み込めた。保存ストアに二つの成功記録が残り、先の適用のUndoでは新しいOSTFPを上書きできなかった。WindowsのVST3・CLAPでSQLiteのロールバックジャーナルとWALを照合した。

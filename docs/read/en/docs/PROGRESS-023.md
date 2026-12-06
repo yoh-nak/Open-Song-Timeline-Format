@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2278
+[All entries](PROGRESS.md) · 2201–2279
+
+<a id="外部daw向けにmcp再オープンの検証手順を追加"></a>
+## Add external DAW evidence for MCP reopening
+
+An offline checker verifies external MCP replies and two OSTFP exports. It checks proposals that were valid before the gate, the reopened session identity, the saved state bindings for both devices and the exact winning OSTFP bytes. The Windows reference ran in both SQLite journal modes. Measured evidence from an independent DAW is still needed.
 
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Keep both save receipts when a newer save precedes the reply

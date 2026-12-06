@@ -1,4 +1,88 @@
 {
+  "Verify project-wide reopening from an external host": {
+    "en": "Verify project-wide reopening from an external host",
+    "ja": "外部ホストのプロジェクト再オープンを検証する",
+    "es": "Verificar la reapertura del proyecto en un anfitrión externo",
+    "zh": "验证外部宿主的工程重新打开"
+  },
+  "Use a disposable project with two writable plug-in instances. After saving a valid edit on the first instance, save a newer checkpoint with a third value before delivering the first reply. Let native rollback succeed. Capture the MCP calls below and export the winning OSTFP from storage after each phase.": {
+    "en": "Use a disposable project with two writable plug-in instances. After saving a valid edit on the first instance, save a newer checkpoint with a third value before delivering the first reply. Let native rollback succeed. Capture the MCP calls below and export the winning OSTFP from storage after each phase.",
+    "ja": "書き込み可能なプラグインを2つ持つ試験用プロジェクトを使います。最初のインスタンスへの有効な編集を保存した後、応答を返す前に第三の値を含む新しい改訂を保存します。ネイティブの復元が成功する条件で、以下のMCP呼び出しを記録し、各段階で保存ストアの最新OSTFPを書き出します。",
+    "es": "Use un proyecto desechable con dos instancias de plug-in editables. Guarde una edición válida en la primera instancia y, antes de entregar su respuesta, guarde un punto de control más reciente con un tercer valor. Permita que se complete la restauración nativa. Capture las llamadas MCP y exporte el OSTFP ganador tras cada fase.",
+    "zh": "使用包含两个可写插件实例的测试工程。在第一个实例保存有效编辑后、返回回复前，以第三个值保存更新的检查点。让原生回滚成功。记录下面的 MCP 调用，并在每个阶段从存储导出胜出的 OSTFP。"
+  },
+  "Phase": {
+    "en": "Phase",
+    "ja": "段階",
+    "es": "Fase",
+    "zh": "阶段"
+  },
+  "MCP calls in order": {
+    "en": "MCP calls in order",
+    "ja": "MCP呼び出し順",
+    "es": "Llamadas MCP en orden",
+    "zh": "MCP 调用顺序"
+  },
+  "Blocked": {
+    "en": "Blocked",
+    "ja": "再オープン待ち",
+    "es": "Bloqueado",
+    "zh": "已阻止"
+  },
+  "Reopened": {
+    "en": "Reopened",
+    "ja": "再オープン後",
+    "es": "Reabierto",
+    "zh": "重新打开后"
+  },
+  "Blocked host: read_catalog (first), apply_change (first), read_change_receipt (first), read_catalog (first), read_catalog (peer), preview_change (peer), apply_change (peer).": {
+    "en": "Blocked host: read_catalog (first), apply_change (first), read_change_receipt (first), read_catalog (first), read_catalog (peer), preview_change (peer), apply_change (peer).",
+    "ja": "旧ホストの順序は、最初のインスタンスへのread_catalog、apply_change、read_change_receipt、read_catalogと、もう一方へのread_catalog、preview_change、apply_changeです。",
+    "es": "Anfitrión bloqueado: read_catalog (primero), apply_change (primero), read_change_receipt (primero), read_catalog (primero), read_catalog (otro), preview_change (otro), apply_change (otro).",
+    "zh": "旧宿主依次调用 read_catalog（第一个）、apply_change（第一个）、read_change_receipt（第一个）、read_catalog（第一个）、read_catalog（另一个）、preview_change（另一个）、apply_change（另一个）。"
+  },
+  "Fresh host: read_catalog (first), read_change_receipt (first), undo_change (first), read_catalog (peer). Use the first Apply request ID for both receipt lookups and for the reopened Undo.": {
+    "en": "Fresh host: read_catalog (first), read_change_receipt (first), undo_change (first), read_catalog (peer). Use the first Apply request ID for both receipt lookups and for the reopened Undo.",
+    "ja": "新しいホストの順序は、最初のインスタンスへのread_catalog、read_change_receipt、undo_changeと、もう一方へのread_catalogです。両方の応答記録の照会と再オープン後のUndoには最初のApplyのリクエストIDを使います。",
+    "es": "Anfitrión nuevo: read_catalog (primero), read_change_receipt (primero), undo_change (primero), read_catalog (otro). Use el ID de la primera aplicación para ambas consultas de recibo y para la reversión tras reabrir.",
+    "zh": "新宿主依次调用 read_catalog（第一个）、read_change_receipt（第一个）、undo_change（第一个）、read_catalog（另一个）。两次查询回执和重新打开后的撤销均使用首次应用的请求 ID。"
+  },
+  "Use kind ostf-tools-mcp-reopen-gate and version 1 in trace.json. Record the exact hostBuild, a deviceBindings map from instance ID to channelId and deviceId, and the blocked and reopened observations. Each observation contains calls with tool, arguments and reply, plus the OSTFP identity in ostfp with sha256 and byteLength. Record MCP structuredContent as the reply and omit ostf_ from the tool name.": {
+    "en": "Use kind ostf-tools-mcp-reopen-gate and version 1 in trace.json. Record the exact hostBuild, a deviceBindings map from instance ID to channelId and deviceId, and the blocked and reopened observations. Each observation contains calls with tool, arguments and reply, plus the OSTFP identity in ostfp with sha256 and byteLength. Record MCP structuredContent as the reply and omit ostf_ from the tool name.",
+    "ja": "trace.jsonにはkindとしてostf-tools-mcp-reopen-gate、versionとして1を使います。hostBuildの正確な値、インスタンスIDごとのchannelIdとdeviceIdをまとめたdeviceBindings、blockedとreopenedの観測を記録します。各観測のcallsにはtool、arguments、replyを、ostfpにはsha256とbyteLengthを入れます。replyにはMCPのstructuredContentを使い、tool名のostf_は省略します。",
+    "es": "Use kind ostf-tools-mcp-reopen-gate y version 1 en trace.json. Registre hostBuild, el mapa deviceBindings de ID de instancia a channelId y deviceId y las observaciones blocked y reopened. Cada observación incluye calls con tool, arguments y reply, además de ostfp con sha256 y byteLength. Use structuredContent de MCP como reply y omita ostf_ del nombre de la herramienta.",
+    "zh": "在 trace.json 中使用 kind ostf-tools-mcp-reopen-gate 和 version 1。记录准确的 hostBuild、将实例 ID 映射至 channelId 与 deviceId 的 deviceBindings，以及 blocked 和 reopened 观察记录。每个阶段的 calls 包含 tool、arguments、reply，ostfp 包含 sha256 和 byteLength。reply 使用 MCP 的 structuredContent，工具名省略 ostf_。"
+  },
+  "The checker verifies both devices, the archived state bindings and the exact winning OSTFP. The trace records the host's observed tool replies. To demonstrate the storage race and native audio behavior in a DAW, retain the host's own transaction and audio measurements with this evidence.": {
+    "en": "The checker verifies both devices, the archived state bindings and the exact winning OSTFP. The trace records the host's observed tool replies. To demonstrate the storage race and native audio behavior in a DAW, retain the host's own transaction and audio measurements with this evidence.",
+    "ja": "チェッカーは両デバイスとアーカイブ内の状態の紐付け、最新OSTFPのバイト単位の一致を照合します。トレースはホストが実際に返した応答の記録です。DAWの保存競合と音声動作を実証するときは、ホスト側のトランザクション記録と音声の測定結果も添えます。",
+    "es": "El verificador comprueba ambos dispositivos, sus estados vinculados y el OSTFP ganador exacto. La traza recoge las respuestas observadas del anfitrión. Para demostrar la carrera de guardado y el audio en un DAW, adjunte sus mediciones de transacciones y audio.",
+    "zh": "检查器核对两个设备、归档中的状态绑定和胜出 OSTFP 的精确内容。跟踪记录宿主实际返回的回复。要证明 DAW 中的保存竞争与音频行为，请附上宿主的事务记录和音频测量结果。"
+  },
+  "The Windows reference fixture writes an example trace and both OSTFP exports per SQLite journal mode when check_parameter_mcp_saved.py is given --reopen-evidence DIRECTORY.": {
+    "en": "The Windows reference fixture writes an example trace and both OSTFP exports per SQLite journal mode when check_parameter_mcp_saved.py is given --reopen-evidence DIRECTORY.",
+    "ja": "Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECTORYを渡すと、SQLiteのジャーナルモードごとに手本となるトレースと2つのOSTFPを書き出します。",
+    "es": "La referencia de Windows escribe una traza de ejemplo y ambos OSTFP por modo de diario SQLite cuando se indica --reopen-evidence DIRECTORY a check_parameter_mcp_saved.py.",
+    "zh": "给 check_parameter_mcp_saved.py 提供 --reopen-evidence DIRECTORY 时，Windows 参考用例会按 SQLite 日志模式写出示例跟踪和两个 OSTFP 导出文件。"
+  },
+  "An offline verifier checks an external host's MCP reopen trace and the exported OSTFP from both phases. Windows reference evidence covers SQLite rollback journal and WAL.": {
+    "en": "An offline verifier checks an external host's MCP reopen trace and the exported OSTFP from both phases. Windows reference evidence covers SQLite rollback journal and WAL.",
+    "ja": "オフライン検証器は外部ホストのMCP再オープントレースと両段階のOSTFPを照合します。Windows参照ホストの証跡はSQLiteのロールバックジャーナルとWALに対応します。",
+    "es": "Un verificador sin conexión comprueba la traza MCP de reapertura externa y el OSTFP exportado en ambas fases. La referencia de Windows cubre los modos de diario de reversión SQLite y WAL.",
+    "zh": "离线检查器核对外部宿主的 MCP 重新打开跟踪及两个阶段导出的 OSTFP。Windows 参考证据覆盖 SQLite 回滚日志和 WAL。"
+  },
+  "外部DAW向けにMCP再オープンの検証手順を追加": {
+    "ja": "外部DAW向けにMCP再オープンの検証手順を追加",
+    "en": "Add external DAW evidence for MCP reopening",
+    "es": "Añadir evidencia de reapertura MCP para un DAW externo",
+    "zh": "添加外部 DAW 的 MCP 重新打开证据"
+  },
+  "外部ホストのMCP応答とOSTFPの2つの書き出しをオフラインで照合できるようにした。ゲート前に有効だった提案、再オープン後のセッションの識別、2つのデバイスの状態参照、最新のOSTFPがバイト単位で一致することを検証する。Windows参照ホストでSQLiteの2モードを計測した。独立DAWによる実測は引き続き必要。": {
+    "ja": "外部ホストのMCP応答とOSTFPの2つの書き出しをオフラインで照合できるようにした。ゲート前に有効だった提案、再オープン後のセッションの識別、2つのデバイスの状態参照、最新のOSTFPがバイト単位で一致することを検証する。Windows参照ホストでSQLiteの2モードを計測した。独立DAWによる実測は引き続き必要。",
+    "en": "An offline checker verifies external MCP replies and two OSTFP exports. It checks proposals that were valid before the gate, the reopened session identity, the saved state bindings for both devices and the exact winning OSTFP bytes. The Windows reference ran in both SQLite journal modes. Measured evidence from an independent DAW is still needed.",
+    "es": "Un verificador sin conexión comprueba las respuestas externas MCP y dos OSTFP exportados. Verifica las propuestas válidas antes del bloqueo, la identidad de la sesión nueva, los estados vinculados de ambos dispositivos y los bytes exactos del OSTFP ganador. La referencia de Windows ejecutó ambos modos de diario SQLite. Sigue pendiente una medición en un DAW independiente.",
+    "zh": "离线检查器核对外部 MCP 回复和两个 OSTFP 导出文件，检查阻止前有效的提案、重新打开后的会话标识、两个设备的已保存状态绑定和胜出 OSTFP 的精确字节。Windows 参考用例覆盖两种 SQLite 日志模式。独立 DAW 的实测仍待完成。"
+  },
   "When recovery requires reopening the project and native rollback succeeds, the reference retains the last published catalog and refuses new writes and previews on every instance in that project. The client can reopen to read the latest checkpoint and build proposals against its current revision.": {
     "en": "When recovery requires reopening the project and native rollback succeeds, the reference retains the last published catalog and refuses new writes and previews on every instance in that project. The client can reopen to read the latest checkpoint and build proposals against its current revision.",
     "ja": "ネイティブ状態を元に戻せてもプロジェクトの再オープンが必要な場合、参照ホストは最後に公開したカタログを保持し、そのプロジェクトのすべてのインスタンスで新しい書き込みとプレビューを拒否します。開き直せば最新の保存済みデータを読み、その改訂に対する提案を作れます。",
