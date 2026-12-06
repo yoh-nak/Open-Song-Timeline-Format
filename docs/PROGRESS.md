@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016の録音テンポ検証12件を4言語で確認する
+
+developの `3e81d222` から、記録1501〜1512の候補生成、条件付き保存、Undo・Redo、複数録音とDAW向け出力検証を4言語で確認した。対象12件で原文見出しと48リンクの参照先を照合し、アーカイブ016の未登録翻訳は1401件から1281件に減った。MusicXML再生例の84テストが通過した。WindowsとmacOSの実プラグイン試験も通過した。Ubuntuの配布CIは読者向け資料の検証まで進み、未掲載の履歴ページで停止した。次は記録1513のフレーム位置照合から続ける。アーカイブ全体の掲載と正式リリースは保留。 [MusicXML再生の検証手順](read/ja/examples/sdk/musicxml-playback/README.md) · [Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631412149/job/146024577785)
+
 ## 永続化したUndo準備と権限取り消しをWindows CIで照合する
 
 developの `d1151142` に対するWindows CIで、SQLiteにUndoの準備記録を作った後の権限取り消しをロールバックジャーナルとWALの両方で確認した。その時点の準備記録はUndoできず、権限を戻した後は同じリクエストを確定できた。同じ実行のmacOSでは実AUv3の保存MCP試験が通過した。開発履歴016の記録1501〜1600を再開対象として確認した。独立DAW、AAX、正式リリースは保留。 [Windows MCPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848553) · [macOS AUv3のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848539)
