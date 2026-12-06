@@ -3349,6 +3349,8 @@ Use the PCM16 WAV CLI or call the local MCP tool `portable_dsp_wav_band_pass` wi
 python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
 ```
 
+Use `--band-pass` with a new output directory to compare a 1200 Hz band-pass at Q 5. The SDKs read the same coefficients from OSTFP and render the 1200 Hz and 6000 Hz test tones.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

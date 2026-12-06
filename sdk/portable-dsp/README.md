@@ -3434,6 +3434,19 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 Use `--notch` and a fresh output directory to run the same comparison with a 60 Hz notch at Q 1 and test tones at 60 and 120 Hz. Both SDKs replay the same five coefficients stored in OSTFP.
 
+<a name="band-pass-biquad-project"></a>
+
+### Reuse a band-pass in an OSTF project
+
+Run the same comparison with `--band-pass` to save a 1200 Hz, Q 5 design in the existing Serial Biquad. The separate 1200 Hz and 6000 Hz channels make the passband and attenuation visible in the reported RMS gains. Use a fresh output directory.
+
+```console
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --band-pass --output-directory band-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs band-pass-check
+```
+
+The two SDKs agreed on all 4800 stereo Float64 frames in the Windows comparison. Rounding to Float32 matched the standalone runtime. Both Validators reported zero diagnostics. The signal and coefficient paths follow the diagram below.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

@@ -3454,6 +3454,8 @@ Procesa un WAV PCM16 con este comando o llama a `portable_dsp_wav_band_pass` por
 python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
 ```
 
+Usa `--band-pass` y un directorio de salida nuevo para comparar un paso de banda de 1200 Hz con Q 5. Ambos SDK leen los mismos coeficientes de OSTFP y procesan tonos de 1200 y 6000 Hz.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

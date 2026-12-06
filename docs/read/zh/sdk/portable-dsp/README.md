@@ -3454,6 +3454,8 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
 ```
 
+用 `--band-pass` 和新的输出目录比较中心频率为 1200 Hz、Q 为 5 的带通滤波器。两个 SDK 从 OSTFP 读取相同系数，处理 1200 Hz 和 6000 Hz 测试音。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

@@ -3454,6 +3454,8 @@ PCM16 WAVは下のコマンドで処理できます。ローカルMCPでは `por
 python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
 ```
 
+`--band-pass` と新しい出力先を指定すると、中心1200 Hz・Q 5のバンドパスを比較できます。両SDKはOSTFPの同じ係数を読み、1200 Hzと6000 Hzの試験音を処理します。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する
