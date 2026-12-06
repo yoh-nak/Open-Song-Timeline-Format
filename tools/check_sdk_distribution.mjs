@@ -288,6 +288,7 @@ run(process.execPath, ["--test", join(typescript, "tests", "music-generation.tes
 run(python, ["-I", join(pythonSource, "tests", "test_music_generation.py")]);
 const phraseSequenceFiles = [
   "phrase-two-bars.ostf", "phrase-two-bars-waltz.ostf", "phrase-two-bars-six-eight.ostf",
+  "phrase-routing.ostfp", "phrase-routing-waltz.ostfp", "offline-phrase.mjs", "offline-phrase.py",
   "composition-four-bars.ostf", "composition-four-bars-six-eight.ostf", "composition-with-intro.ostf",
   "offline-phrase-sequence.mjs", "offline-phrase-sequence.py",
   "compose-offline.mjs", "compose-offline.py", "test_offline_phrase_sequence.py",

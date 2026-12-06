@@ -221,6 +221,13 @@ Ambos SDK leyeron 4 notas de melodía, 3 de bajo y 12 golpes desde Source Tick 1
 
 Ejecuta cualquiera de los ejemplos `offline-phrase` con `--waltz --existing-project` para usar el proyecto en 3/4 con enrutamiento. Los dos SDK reabrieron el mismo proyecto de 6219 bytes, con las tres rutas al máster y el adjunto intactos. [Proyecto en 3/4 con enrutamiento](../examples/sdk/phrase-routing-waltz.ostfp)
 
+En cualquiera de los dos lenguajes, añade `--output-project reviewed.ostfp` para guardar el proyecto generado en una ruta nueva. Los comandos siguientes permiten escuchar el segundo compás en PCM24. El WAV usa las notas del Core empaquetado y el OSTFP conserva el enrutamiento de producción y el adjunto.
+
+```sh
+python examples/sdk/offline-phrase.py --waltz --existing-project --output-project reviewed.ostfp
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY reviewed.ostfp audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues --sample-bits 24
+```
+
 TypeScript/JavaScript y Python ya generan y aplican los tres candidatos en un Core. Los ejemplos producen los mismos 2.891 bytes. Las pruebas cubren una parte inválida, una entrada obsoleta y el límite de tamaño del resultado.
 
 <a name="sequence-two-phrase-bars"></a>

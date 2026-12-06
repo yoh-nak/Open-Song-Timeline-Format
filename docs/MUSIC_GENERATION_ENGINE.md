@@ -227,6 +227,13 @@ Both SDKs reopened the assembled witness and read 4 lead notes, 3 bass notes and
 
 Run either offline Phrase example with `--waltz --existing-project` to use the routed 3/4 sample. Both SDKs reopened the same 6219-byte project, preserved the three mixer routes to master and retained the bound attachment. [Routed 3/4 project](../examples/sdk/phrase-routing-waltz.ostfp)
 
+With either language, add `--output-project reviewed.ostfp` to save the generated project to an unused path. To audition its generated second bar as PCM24, run the following commands. The rehearsal WAV uses the packaged Score's notes, while the saved OSTFP carries the production routing and attachment.
+
+```sh
+python examples/sdk/offline-phrase.py --waltz --existing-project --output-project reviewed.ostfp
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY reviewed.ostfp audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues --sample-bits 24
+```
+
 TypeScript/JavaScript and Python can now generate and apply the three candidates in one Core. The examples produce the same 2,891 bytes. The tests cover a rejected part, stale input and a byte-limit failure after the parts have been checked.
 
 <a name="sequence-two-phrase-bars"></a>

@@ -235,6 +235,13 @@ TypeScript／JavaScriptとPythonにこのRhythmを実装しました。内蔵Pro
 
 `offline-phrase` の両言語の例に `--waltz --existing-project` を付けると、ルーティング付きの3/4サンプルを使います。両SDKが同じ6219バイトのOSTFPを再読込し、マスターへの3ルートと添付ファイルを保持しました。 [ルーティング付き3/4プロジェクト](../examples/sdk/phrase-routing-waltz.ostfp)
 
+どちらの言語でも `--output-project reviewed.ostfp` を追加すると、生成したプロジェクトを未使用のパスに書き出せます。次の例では、第2小節をPCM24で試聴します。試聴WAVは梱包済みスコアのノートを使い、OSTFPには制作ルーティングと添付ファイルも含まれます。
+
+```sh
+python examples/sdk/offline-phrase.py --waltz --existing-project --output-project reviewed.ostfp
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY reviewed.ostfp audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues --sample-bits 24
+```
+
 TypeScript／JavaScriptとPythonで、3候補を生成し一つのCoreに反映できるようにしました。実行例の2,891バイトは両SDKで一致し、不正なパート、古い入力、出力の容量超過で適用全体を止めることを検証しました。
 
 <a name="sequence-two-phrase-bars"></a>

@@ -1,11 +1,20 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 import { generatePhrase, materializeOstfpPhraseCandidate, materializePhraseCandidate,
   openProject, readCoreNoteWindow } from "ostf-sdk-development";
 
-const waltz = process.argv.includes("--waltz");
-const sixEight = process.argv.includes("--six-eight");
-const existing = process.argv.includes("--existing-project");
+const { values: options } = parseArgs({ options: {
+  waltz: { type: "boolean" },
+  "six-eight": { type: "boolean" },
+  "existing-project": { type: "boolean" },
+  "output-project": { type: "string" },
+} });
+const waltz = options.waltz;
+const sixEight = options["six-eight"];
+const existing = options["existing-project"];
+const outputProject = options["output-project"];
 if (sixEight && (waltz || existing)) throw new Error("--six-eight selects the standalone Core example.");
+if (outputProject !== undefined && !existing) throw new Error("--output-project requires --existing-project.");
 const bar = waltz || sixEight ? 1440 : 1920;
 const request = {
   id: "one-bar-band",
@@ -26,6 +35,7 @@ async function prepareScore() {
     const candidate = await generatePhrase(project.score.original.copyBytes(), request, maxBytes);
     const output = await materializeOstfpPhraseCandidate(archive, await project.original.identify(), limits, request, candidate);
     const reopened = await openProject(output.copyBytes(), limits);
+    if (outputProject !== undefined) await writeFile(outputProject, output.copyBytes(), {flag: "wx"});
     console.log("OSTFP", await output.identify());
     return reopened.score.original.copyBytes();
   }

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 制作ルーティング付きの生成フレーズをOSTFPに保存して試聴する
+
+`0bdd7cbf` のOSTFP試聴はWindows・macOS・UbuntuのCIを通過した。JavaScriptとPythonのフレーズ生成例に `--output-project` を追加した。Windowsでは3/4のサンプルを両言語で保存し、出力全体の一致、宣言されたCoreハッシュ、マスターへの3ルートと添付ファイル、既存出力の上書き拒否を確認した。生成済みOSTFPの第2小節をMCPでPCM24にすると、取り出した単体CoreからのWAVに全バイト一致し、プロジェクトも試聴前後で同じだった。インストール済みSDK検証に保存例を組み込み、4言語ガイドを更新した。次はホストCIと、独立ホストまたは共通クライアントの相互運用を進める。正式リリースは保留。 [ルーティング付きの作曲と試聴](MUSIC_GENERATION_ENGINE.ja.md) · [OSTFP試聴のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649854000)
+
 ## OSTFPのCoreスコアを開いて同じフレーズを試聴する
 
 `d6bcf81e` のPCM24試聴はWindows・macOS・UbuntuのCIを通過した。直接レンダー用の試聴プログラムとMCP試聴で、OSTFP 2.0からManifestが宣言するCoreスコアを読めるようにした。Windowsでは `scores/reviewed.ostf` を宣言したプロジェクトと単体スコアで同じ音符プログラムを得た。Coreのハッシュが不一致の場合は出力を作る前に拒否した。MCPでは同じPCM24フレーズのWAVが全バイト一致し、プロジェクトのバイト列を保持した。4言語ガイドを更新した。次はCIと、付随文書を含むOSTFPでの確認を進める。正式リリースは保留。 [作曲したフレーズの試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [PCM24試聴のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649356171)

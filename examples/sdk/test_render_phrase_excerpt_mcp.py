@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import wave
 
-from ostf_sdk import OstfpLimits, package_score
+from ostf_sdk import OstfpLimits, open_project, package_score
 
 
 HERE = Path(__file__).resolve().parent
@@ -112,6 +112,35 @@ def check(library, directory):
     assert project_result == bass24_result | {"artifact": {"name": project_audio.name, "mediaType": "audio/wav"}}
     assert project_audio.read_bytes() == bass24.read_bytes() and project.read_bytes() == archive
 
+    routed_project = directory / "generated-routing.ostfp"
+    subprocess.run([sys.executable, HERE / "offline-phrase.py", "--existing-project", "--waltz",
+                    "--output-project", routed_project], check=True, capture_output=True, timeout=30)
+    routed_bytes = routed_project.read_bytes()
+    reopened = open_project(routed_bytes, limits)
+    source_fixture = open_project((HERE / "phrase-routing-waltz.ostfp").read_bytes(), limits)
+    assert reopened.read_member("settings.txt").copy_bytes() == source_fixture.read_member("settings.txt").copy_bytes()
+    routes = json.loads(reopened.read_member("production.json").copy_bytes())
+    assert [(channel["trackId"], channel["outputChannelId"]) for channel in routes["channels"][:3]] == [
+        ("lead", "master"), ("bass", "master"), ("drums", "master"),
+    ]
+    routed_score = directory / "generated-routing.ostf"
+    routed_score.write_bytes(reopened.score.original.copy_bytes())
+    routed_wav = directory / "generated-routing.wav"
+    routed_standalone_wav = directory / "generated-routing-standalone.wav"
+
+    def audition_routed(source, destination):
+        return json.loads(subprocess.check_output([
+            sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, source, destination,
+            "--start-bar", "2", "--bars", "1", "--drum-cues", "--sample-bits", "24",
+        ], timeout=40))
+
+    routed_package_result = audition_routed(routed_project, routed_wav)
+    routed_score_result = audition_routed(routed_score, routed_standalone_wav)
+    assert routed_package_result["excerpt"] == routed_score_result["excerpt"]
+    assert routed_package_result["audioResult"] == routed_score_result["audioResult"]
+    assert routed_wav.read_bytes() == routed_standalone_wav.read_bytes()
+    assert routed_project.read_bytes() == routed_bytes
+
     invalid = directory / "invalid.wav"
     failed = subprocess.run([sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, invalid,
                              "--start-bar", "5", "--bars", "1"], capture_output=True, timeout=30)
@@ -164,6 +193,7 @@ def check(library, directory):
     print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
     print(f"Bass PCM24: both paths matched the isolated WAV; SHA-256 {sha256(bass24.read_bytes()).hexdigest()}.")
     print("The same PCM24 excerpt reopened from an OSTFP Score and matched the standalone WAV.")
+    print("Generated OSTFP with production routing and an attachment matched its extracted Score audition.")
     print(f"Short bass note: both paths matched within the original frames; SHA-256 {sha256(short_bytes).hexdigest()}.")
     print("Custom Track and Sound Slot IDs: both paths reproduced the original WAV.")
 

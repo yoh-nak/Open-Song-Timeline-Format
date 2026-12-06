@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Check the two-bar composition example with both SDKs."""
 
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 
 class PhraseSequenceTests(unittest.TestCase):
@@ -72,6 +74,34 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertEqual(result.stdout, b"")
                     self.assertIn(b"enabled empty Clip", result.stderr)
                     self.assertEqual(path.read_bytes(), original)
+
+    def test_both_sdks_save_the_same_phrase_project_with_routing(self):
+        fixture = self.directory / "phrase-routing-waltz.ostfp"
+        original = fixture.read_bytes()
+        with ZipFile(fixture) as archive:
+            settings = archive.read("settings.txt")
+            original_production = json.loads(archive.read("production.json"))
+        commands = self.commands_for("offline-phrase")
+        with tempfile.TemporaryDirectory() as directory:
+            outputs = [Path(directory) / name for name in ("javascript.ostfp", "python.ostfp")]
+            for command, output in zip(commands, outputs, strict=True):
+                args = [*command, "--waltz", "--existing-project", "--output-project", output]
+                subprocess.run(args, env=self.environment, capture_output=True, check=True, timeout=12)
+                published = output.read_bytes()
+                duplicate = subprocess.run(args, env=self.environment, capture_output=True, timeout=12)
+                self.assertNotEqual(duplicate.returncode, 0)
+                self.assertEqual(output.read_bytes(), published)
+            self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
+            with ZipFile(outputs[0]) as archive:
+                manifest = json.loads(archive.read("manifest.json"))
+                score = archive.read(manifest["score"]["path"])
+                digest = sha256(score).hexdigest()
+                self.assertEqual(manifest["score"]["sha256"], digest)
+                production = json.loads(archive.read("production.json"))
+                original_production["score"]["sha256"] = digest
+                self.assertEqual(production, original_production)
+                self.assertEqual(archive.read("settings.txt"), settings)
+            self.assertEqual(fixture.read_bytes(), original)
 
     def test_both_sdks_arrange_four_generated_chords(self):
         for arguments, labels, roots in (

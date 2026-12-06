@@ -221,6 +221,13 @@ TypeScript／JavaScript 与 Python 已实现此节奏范围。两种 SDK 的内�
 
 在任一 `offline-phrase` 示例中加入 `--waltz --existing-project` 可使用带路由的 3/4 工程。两个 SDK 重新打开了相同的 6219 字节 OSTFP，保留了通往主输出的三条路由和附件。 [带路由的 3/4 工程](../examples/sdk/phrase-routing-waltz.ostfp)
 
+两种语言的示例都可添加 `--output-project reviewed.ostfp`，将生成项目写入未使用的路径。以下命令以 PCM24 试听第二小节。试听 WAV 使用包内 Core 的音符，保存的 OSTFP 包含制作路由与附件。
+
+```sh
+python examples/sdk/offline-phrase.py --waltz --existing-project --output-project reviewed.ostfp
+python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY reviewed.ostfp audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues --sample-bits 24
+```
+
 TypeScript／JavaScript 与 Python 现可生成并将三个候选应用到同一个 Core。两个示例输出的 2,891 字节完全一致。测试覆盖拒绝无效声部、过期输入和超出输出限制的情况。
 
 <a name="sequence-two-phrase-bars"></a>

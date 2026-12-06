@@ -1,16 +1,22 @@
+from argparse import ArgumentParser
 import json
 from pathlib import Path
-import sys
 
 from ostf_sdk import (BassGenerationRequest, MelodyGenerationRequest, OstfpLimits, PhraseGenerationRequest,
                       RhythmGenerationRequest, generate_phrase, materialize_ostfp_phrase_candidate,
                       materialize_phrase_candidate, open_project, read_core_note_window)
 
-waltz = "--waltz" in sys.argv
-six_eight = "--six-eight" in sys.argv
-existing = "--existing-project" in sys.argv
+parser = ArgumentParser(description="Generate and inspect one bar of lead, bass and drums.")
+parser.add_argument("--waltz", action="store_true")
+parser.add_argument("--six-eight", action="store_true")
+parser.add_argument("--existing-project", action="store_true", help="Use the example OSTFP with production routing.")
+parser.add_argument("--output-project", type=Path, help="Save the resulting OSTFP to a new path.")
+options = parser.parse_args()
+waltz, six_eight, existing = options.waltz, options.six_eight, options.existing_project
 if six_eight and (waltz or existing):
-    raise SystemExit("--six-eight selects the standalone Core example.")
+    parser.error("--six-eight selects the standalone Core example.")
+if options.output_project is not None and not existing:
+    parser.error("--output-project requires --existing-project.")
 bar = 1440 if waltz or six_eight else 1920
 request = PhraseGenerationRequest(
     "one-bar-band",
@@ -30,6 +36,9 @@ def prepare_score():
         candidate = generate_phrase(project.score.original.copy_bytes(), request, max_bytes)
         output = materialize_ostfp_phrase_candidate(archive, project.original.identify(), limits, request, candidate)
         reopened = open_project(output.copy_bytes(), limits)
+        if options.output_project is not None:
+            with options.output_project.open("xb") as file:
+                file.write(output.copy_bytes())
         print("OSTFP", output.identify())
         return reopened.score.original.copy_bytes()
     source = (directory / "phrase-clips.ostf").read_bytes()
