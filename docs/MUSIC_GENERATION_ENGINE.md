@@ -277,6 +277,8 @@ For this investigation, both existing SDK Validators accepted a hand-authored co
 
 Place the proposed offline engine next to external AI under Generation. Both yield candidates. Show adopted chords moving to Core, optional measurements entering from Analysis, and DSP processing audio on the preview or render path. Keep the proposal label until SDK evidence supports a declared operation.
 
+<a id="generation-bar-numbering"></a>
+
 ## Source Ticks and bar numbering
 
 Generation starts use Source Ticks measured from tick 0. At 480 PPQ in 4/4, the first two bars start at 0 and 1920. Setting `timeline.barOrigin` to 1 changes the displayed bar numbers. Harmony, Melody, Bass, Rhythm and Phrase preserve both the positions and the saved numbering.

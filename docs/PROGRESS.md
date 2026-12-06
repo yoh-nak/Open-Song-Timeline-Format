@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ018のtanh実測とHarmonyの種子・拍子を4言語化
+
+`develop` の `e37690e2` から、記録1751〜1760の10件を翻訳カタログに登録した。対象はtanhの実測曲線とWAV・MCP処理、Harmonyの種子、生成位置と表示小節番号、固定3/4の和声生成。リンク検証で日本語の見出しを使うリンクが他言語では対応する節へ移動できないことを確認し、4言語のガイドに共通のアンカーを追加した。確認済みの60件を4言語で表示し、240件の見出し、228件のローカルリンク、212件の文書内アンカー、12件の外部リンクを照合した。アーカイブ018の未登録項目は699件から555件に減った。次は記録1761から続ける。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)
+
 ## 進捗アーカイブ018のハードクリップとtanhサチュレーションを4言語化
 
 `develop` の `aed1eb10` から、記録1741〜1750の10件を翻訳カタログに登録した。対象は2小節のPhrase試聴、共有ライブラリごとに異なるMCPの即時停止対応、C++・C・Python・WAV・MCPのハードクリップ、独立C++のtanhサチュレーション。確認済みの50件を4言語で表示し、200件の見出し、188件のローカルリンク、176件の文書内アンカー、12件の外部リンクとコミット識別子・バージョン番号を照合した。アーカイブ018の未登録項目は831件から699件に減った。次は記録1751から続ける。正式リリースは保留。
@@ -1752,7 +1756,7 @@ developの7bb0c278から、Harmony生成はSource Tick 0の拍子を読み、固
 
 ## 生成位置と表示用の小節番号を分ける
 
-developの7e334414から、継承するComplete Manual第26節に合わせ、Harmonyと各パートの生成位置をSource Tick 0から計算した。WindowsでTypeScriptビルド、JavaScript 114件、Python 101件が通過。小節番号を1に設定したCoreで、Harmonyは0、Phraseの3パートは1920に生成され、1 Tickずらした依頼は拒否された。生成済みCoreを読み直して小節番号も保持されたことを確認した。API索引と対象の4言語版も検証した。他環境での実行は未確認。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#生成位置と小節番号)
+developの7e334414から、継承するComplete Manual第26節に合わせ、Harmonyと各パートの生成位置をSource Tick 0から計算した。WindowsでTypeScriptビルド、JavaScript 114件、Python 101件が通過。小節番号を1に設定したCoreで、Harmonyは0、Phraseの3パートは1920に生成され、1 Tickずらした依頼は拒否された。生成済みCoreを読み直して小節番号も保持されたことを確認した。API索引と対象の4言語版も検証した。他環境での実行は未確認。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)
 
 次はHarmonyの四小節生成を固定3/4へ拡張し、既存の4/4と照合する。
 

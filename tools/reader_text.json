@@ -1,4 +1,184 @@
 {
+  "独立C APIからtanhサチュレーションを呼ぶ": {
+    "ja": "独立C APIからtanhサチュレーションを呼ぶ",
+    "en": "Call tanh saturation through the standalone C API",
+    "es": "Llamar a la saturación tanh mediante la API C independiente",
+    "zh": "通过独立 C API 调用 tanh 饱和"
+  },
+  "developの0ba6b21eから、`portable_dsp_c_process_tanh_saturation` をABI 1へ追加した。WindowsでネイティブCTest 14件と、独立インストールしたCのCTest 1件が通過。入力±0.25の対称性、空バッファーの扱い、非有限値を含むときの入力保持を確認した。既存の38公開関数を維持し、新関数だけを追加した。正式リリースは保留。 [Cで使う手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)": {
+    "ja": "developの0ba6b21eから、`portable_dsp_c_process_tanh_saturation` をABI 1へ追加した。WindowsでネイティブCTest 14件と、独立インストールしたCのCTest 1件が通過。入力±0.25の対称性、空バッファーの扱い、非有限値を含むときの入力保持を確認した。既存の38公開関数を維持し、新関数だけを追加した。正式リリースは保留。 [Cで使う手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "en": "From develop 0ba6b21e, ABI 1 exports `portable_dsp_c_process_tanh_saturation`. Windows passed 14 native CTests and one installed-library C CTest. Checks covered symmetry at ±0.25, empty buffers and input preservation on nonfinite values. It retained all 38 existing exports and added only the new function. Formal release stayed on hold. [Using the C API](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "es": "Desde develop 0ba6b21e, la ABI 1 exporta `portable_dsp_c_process_tanh_saturation`. Windows superó 14 CTest nativos y uno desde C con la biblioteca instalada. Se comprobaron la simetría con ±0,25, los búferes vacíos y la conservación de la entrada ante valores no finitos. Se conservaron las 38 exportaciones y solo se añadió la nueva función. El lanzamiento formal seguía en pausa. [Uso de la API C](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "zh": "从 develop 0ba6b21e 起，ABI 1 导出 `portable_dsp_c_process_tanh_saturation`。Windows 通过 14 项原生 CTest 和一项使用已安装库的 C CTest。检查了 ±0.25 输入的对称性、空缓冲区及非有限值导致失败时保留输入。保留原有 38 个导出函数，仅增加新函数。正式发布暂缓。 [C API 使用步骤](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)"
+  },
+  "次はPythonから実行し、インストールしたハードクリップとtanhの入出力カーブを実測する。": {
+    "ja": "次はPythonから実行し、インストールしたハードクリップとtanhの入出力カーブを実測する。",
+    "en": "Next was running from Python and measuring input-output curves for installed hard clipping and tanh.",
+    "es": "Después se ejecutaría desde Python y se medirían las curvas de entrada y salida del recorte duro y de tanh instalados.",
+    "zh": "下一步从 Python 运行，实测已安装库的硬削波与 tanh 输入输出曲线。"
+  },
+  "独立Pythonからtanhサチュレーションを使う": {
+    "ja": "独立Pythonからtanhサチュレーションを使う",
+    "en": "Use tanh saturation from standalone Python",
+    "es": "Usar la saturación tanh desde Python independiente",
+    "zh": "从独立 Python 使用 tanh 饱和"
+  },
+  "developの6baa8c43から、Pythonの `TanhSaturator` を追加した。Windowsで新旧のインストール済みDLLを使い、tanh 3件・ハードクリップ3件・WAV 3件が通過した。作例の設定で入力±0.25に対して約±0.315398544を確認。旧DLLではtanhを利用できないことを通知し、ハードクリップは実行できた。GitHub Actions 47485400039の独立DSPとCLAPジョブも成功している。全資料チェックには別途未翻訳が残る。正式リリースは保留。 [Pythonの利用方法](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)": {
+    "ja": "developの6baa8c43から、Pythonの `TanhSaturator` を追加した。Windowsで新旧のインストール済みDLLを使い、tanh 3件・ハードクリップ3件・WAV 3件が通過した。作例の設定で入力±0.25に対して約±0.315398544を確認。旧DLLではtanhを利用できないことを通知し、ハードクリップは実行できた。GitHub Actions 47485400039の独立DSPとCLAPジョブも成功している。全資料チェックには別途未翻訳が残る。正式リリースは保留。 [Pythonの利用方法](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "en": "From develop 6baa8c43, Python exposes `TanhSaturator`. On Windows, the old and new installed DLLs passed three tanh, three hard-clip and three WAV tests. The example turned input ±0.25 into about ±0.315398544. With the old DLL, tanh was reported unavailable and hard clipping still worked. Standalone DSP and CLAP jobs in GitHub Actions 47485400039 also passed. The full documentation check still lacked translations. Formal release stayed on hold. [Python usage](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "es": "Desde develop 6baa8c43, Python expone `TanhSaturator`. En Windows, las DLL instaladas nueva y antigua superaron tres pruebas de tanh, tres de recorte duro y tres de WAV. El ejemplo transformó ±0,25 en aproximadamente ±0,315398544. Con la DLL antigua se informó de que tanh no estaba disponible y siguió funcionando el recorte duro. También pasaron DSP independiente y CLAP en GitHub Actions 47485400039. La comprobación completa de documentación aún tenía traducciones pendientes. El lanzamiento formal seguía en pausa. [Uso desde Python](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)",
+    "zh": "从 develop 6baa8c43 起，Python 提供 `TanhSaturator`。Windows 用新旧已安装 DLL 通过三项 tanh、三项硬削波、三项 WAV 测试。示例把 ±0.25 输入转为约 ±0.315398544。旧 DLL 明确报告 tanh 不可用，硬削波仍可执行。GitHub Actions 47485400039 的独立 DSP 和 CLAP 任务也通过。全量文档检查仍有未译内容。正式发布暂缓。 [Python 用法](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation)"
+  },
+  "次は同じインストール済みライブラリで両処理の入出力を測り、カーブをSVGで比較できるようにする。": {
+    "ja": "次は同じインストール済みライブラリで両処理の入出力を測り、カーブをSVGで比較できるようにする。",
+    "en": "Next was measuring both operations with the same installed library and comparing the curves in an SVG.",
+    "es": "Después se medirían ambas operaciones con la misma biblioteca instalada y se compararían las curvas en un SVG.",
+    "zh": "下一步用同一个已安装库测量两种处理，并通过 SVG 比较曲线。"
+  },
+  "ハードクリップとtanhの入出力を図で比較する": {
+    "ja": "ハードクリップとtanhの入出力を図で比較する",
+    "en": "Plot and compare the hard-clip and tanh transfer curves",
+    "es": "Comparar en una gráfica las curvas de recorte duro y tanh",
+    "zh": "在图中比较硬削波和 tanh 的输入输出"
+  },
+  "developの686ed2a8から、同じインストール済みFloat32ライブラリで−1〜＋1の257点を実測し、原音・ハードクリップ・tanhのSVGを作成する手順を追加した。入力0.25はハードクリップで0.375、tanhで約0.315398544だった。tanhの独立した指数式との最大絶対誤差は約2.97×10⁻⁸。Windowsで同じSVGを2回生成して全バイト一致、3本の曲線に各257点を確認した。5つのREADMEから図へのリンクを照合し、レンダリングも確認した。正式リリースは保留。 [実測カーブと再現コマンド](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)": {
+    "ja": "developの686ed2a8から、同じインストール済みFloat32ライブラリで−1〜＋1の257点を実測し、原音・ハードクリップ・tanhのSVGを作成する手順を追加した。入力0.25はハードクリップで0.375、tanhで約0.315398544だった。tanhの独立した指数式との最大絶対誤差は約2.97×10⁻⁸。Windowsで同じSVGを2回生成して全バイト一致、3本の曲線に各257点を確認した。5つのREADMEから図へのリンクを照合し、レンダリングも確認した。正式リリースは保留。 [実測カーブと再現コマンド](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)",
+    "en": "From develop 686ed2a8, the procedure measures 257 points from −1 to +1 with the same installed Float32 library and draws an SVG with dry, hard-clipped and tanh curves. Input 0.25 produced 0.375 for hard clipping and about 0.315398544 for tanh, whose maximum absolute error against an independent exponential formula was about 2.97×10⁻⁸. Two Windows SVG generations matched byte for byte, with 257 points in each curve. Links from five READMEs and the figure's rendering were checked. Formal release stayed on hold. [Measured curves and reproduction command](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)",
+    "es": "Desde develop 686ed2a8, el procedimiento mide 257 puntos de −1 a +1 con la misma biblioteca Float32 instalada y crea un SVG con las curvas original, recortada y tanh. Una entrada de 0,25 dio 0,375 con recorte duro y aproximadamente 0,315398544 con tanh. Su error absoluto máximo frente a una fórmula exponencial independiente fue de unos 2,97×10⁻⁸. Dos generaciones del SVG en Windows coincidieron byte a byte y cada curva tuvo 257 puntos. Se comprobaron los enlaces desde cinco README y la visualización de la figura. El lanzamiento formal seguía en pausa. [Curvas medidas y comando de reproducción](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)",
+    "zh": "从 develop 686ed2a8 起，用同一已安装 Float32 库实测 −1 至 +1 的 257 个点，生成原声、硬削波和 tanh 曲线的 SVG。输入 0.25 时，硬削波得到 0.375，tanh 约为 0.315398544；与独立指数公式相比，tanh 的最大绝对误差约为 2.97×10⁻⁸。Windows 两次生成的 SVG 字节完全一致，三条曲线各有 257 点。核对了五个 README 的图片链接及渲染。正式发布暂缓。 [实测曲线与复现命令](read/ja/sdk/portable-dsp/README.md#measured-saturation-curves)"
+  },
+  "次は既存のPCM16処理を再利用して、tanhのWAV CLIと機械可読の入出力を追加する。": {
+    "ja": "次は既存のPCM16処理を再利用して、tanhのWAV CLIと機械可読の入出力を追加する。",
+    "en": "Next was reusing PCM16 processing for a tanh WAV CLI with machine-readable input and output.",
+    "es": "Después se reutilizaría el procesamiento PCM16 para una CLI WAV de tanh con entrada y salida legibles por máquina.",
+    "zh": "下一步复用 PCM16 处理，增加带机器可读输入输出的 tanh WAV CLI。"
+  },
+  "tanhサチュレーションをPCM16 WAVに適用する": {
+    "ja": "tanhサチュレーションをPCM16 WAVに適用する",
+    "en": "Apply tanh saturation to PCM16 WAV",
+    "es": "Aplicar saturación tanh a un WAV PCM16",
+    "zh": "对 PCM16 WAV 应用 tanh 饱和"
+  },
+  "developの9beb5812から、独立tanh処理をPCM16 WAVに適用するCLIと機械可読の説明を追加した。WindowsでtanhのWAV試験2件、既存ハードクリップWAV 3件、ローカルMCPの回帰試験が通過した。設定drive 2、ceiling 0.5、mix 0.5で±20,439・±10,335・±5,834を測定し、1と2フレームの処理単位で全バイトが一致した。tanhを備える前のDLLや不正な混合比ではWAVを作らなかった。正式リリースは保留。 [tanh WAV CLIの手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)": {
+    "ja": "developの9beb5812から、独立tanh処理をPCM16 WAVに適用するCLIと機械可読の説明を追加した。WindowsでtanhのWAV試験2件、既存ハードクリップWAV 3件、ローカルMCPの回帰試験が通過した。設定drive 2、ceiling 0.5、mix 0.5で±20,439・±10,335・±5,834を測定し、1と2フレームの処理単位で全バイトが一致した。tanhを備える前のDLLや不正な混合比ではWAVを作らなかった。正式リリースは保留。 [tanh WAV CLIの手順](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)",
+    "en": "From develop 9beb5812, a CLI applies standalone tanh to PCM16 WAV and provides a machine-readable description. Windows passed two tanh WAV tests, three existing hard-clip WAV tests and local MCP regressions. Drive 2, ceiling 0.5 and mix 0.5 measured ±20,439, ±10,335 and ±5,834, with byte-identical output for one- and two-frame blocks. A DLL predating tanh or an invalid mix produced no WAV. Formal release stayed on hold. [Tanh WAV CLI instructions](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)",
+    "es": "Desde develop 9beb5812, una CLI aplica tanh independiente a WAV PCM16 y ofrece una descripción legible por máquina. Windows superó dos pruebas WAV de tanh, tres WAV de recorte duro existentes y las regresiones MCP locales. Con drive 2, ceiling 0,5 y mix 0,5 se midieron ±20 439, ±10 335 y ±5834, con salida idéntica byte a byte en bloques de uno y dos cuadros. Una DLL anterior a tanh o una mezcla inválida no generó WAV. El lanzamiento formal seguía en pausa. [Instrucciones de la CLI WAV con tanh](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)",
+    "zh": "从 develop 9beb5812 起，CLI 将独立 tanh 处理应用到 PCM16 WAV，并提供机器可读说明。Windows 通过两项 tanh WAV、三项既有硬削波 WAV 和本地 MCP 回归。drive 2、ceiling 0.5、mix 0.5 下测得 ±20,439、±10,335、±5,834，以一帧或两帧为块的输出逐字节一致。早于 tanh 的 DLL 或无效混合比例不会生成 WAV。正式发布暂缓。 [tanh WAV CLI 步骤](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-wav)"
+  },
+  "次は、ライブラリが対応する場合にだけローカルMCPからtanhのWAV処理を利用できるようにする。": {
+    "ja": "次は、ライブラリが対応する場合にだけローカルMCPからtanhのWAV処理を利用できるようにする。",
+    "en": "Next was making tanh WAV processing available over local MCP only with a supporting library.",
+    "es": "Después se haría accesible el procesamiento tanh de WAV desde MCP local solo con una biblioteca compatible.",
+    "zh": "下一步仅在库支持时，才通过本地 MCP 提供 tanh WAV 处理。"
+  },
+  "ローカルMCPにtanhサチュレーションを追加する": {
+    "ja": "ローカルMCPにtanhサチュレーションを追加する",
+    "en": "Add tanh saturation to local MCP",
+    "es": "Añadir saturación tanh a MCP local",
+    "zh": "在本地 MCP 中增加 tanh 饱和"
+  },
+  "developの2a6b768dから、インストール済みライブラリが提供する場合に `portable_dsp_wav_tanh_saturation` を公開した。Windowsでtanh対応・ハードクリップのみ・両方を備える前の3種類のDLLを使って試験した。新しいtanh経路は、処理単位を変えた直接CLIと全バイト一致。旧ライブラリでの非公開、不正な上限の拒否、既存WAVの非上書きも確認した。正式リリースは保留。 [MCPの呼び出し例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)": {
+    "ja": "developの2a6b768dから、インストール済みライブラリが提供する場合に `portable_dsp_wav_tanh_saturation` を公開した。Windowsでtanh対応・ハードクリップのみ・両方を備える前の3種類のDLLを使って試験した。新しいtanh経路は、処理単位を変えた直接CLIと全バイト一致。旧ライブラリでの非公開、不正な上限の拒否、既存WAVの非上書きも確認した。正式リリースは保留。 [MCPの呼び出し例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)",
+    "en": "From develop 2a6b768d, MCP exposes `portable_dsp_wav_tanh_saturation` when the installed library provides it. Windows checks used three DLLs: with tanh, with only hard clipping, and from before both. The new tanh path matched direct CLI bytes with differing block sizes. Tests also checked hiding the tool for old libraries, rejecting an invalid ceiling and preserving existing WAVs. Formal release stayed on hold. [MCP invocation example](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)",
+    "es": "Desde develop 2a6b768d, MCP anuncia `portable_dsp_wav_tanh_saturation` cuando la biblioteca instalada lo ofrece. Windows probó tres DLL: con tanh, con solo recorte duro y anterior a ambos. La ruta nueva de tanh coincidió byte a byte con la CLI directa con tamaños de bloque distintos. Se comprobaron la ausencia de la herramienta con bibliotecas antiguas, el rechazo de un techo inválido y la conservación de WAV existentes. El lanzamiento formal seguía en pausa. [Ejemplo de invocación MCP](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)",
+    "zh": "从 develop 2a6b768d 起，若已安装库支持，则 MCP 公开 `portable_dsp_wav_tanh_saturation`。Windows 测试了三种 DLL：支持 tanh、仅支持硬削波和两者均未提供。新 tanh 路径与不同分块长度的直接 CLI 输出逐字节一致。亦验证旧库不公开工具、拒绝无效上限及不覆盖现有 WAV。正式发布暂缓。 [MCP 调用示例](read/ja/sdk/portable-dsp/README.md#standalone-tanh-saturation-over-mcp)"
+  },
+  "次はtanhの出力を独立WAV検査につなぎ、ピークとRMSをPCMの実測値と照合する。": {
+    "ja": "次はtanhの出力を独立WAV検査につなぎ、ピークとRMSをPCMの実測値と照合する。",
+    "en": "Next was passing tanh output to a separate WAV inspector and checking peak and RMS against measured PCM.",
+    "es": "Después se pasaría la salida tanh a un inspector WAV independiente para cotejar el pico y RMS con el PCM medido.",
+    "zh": "下一步将 tanh 输出交给独立 WAV 检测工具，以 PCM 实测值核对峰值和 RMS。"
+  },
+  "tanh処理前後を独立WAV検査で照合する": {
+    "ja": "tanh処理前後を独立WAV検査で照合する",
+    "en": "Compare before and after tanh with independent WAV inspection",
+    "es": "Cotejar el antes y después de tanh con inspección WAV independiente",
+    "zh": "通过独立 WAV 检测核对 tanh 处理前后"
+  },
+  "developの26ae1c00から、ローカルMCPのtanh処理と独立WAV検査をつなげた。Windowsで新DLLとハードクリップのみの旧DLLを使う試験が通過した。新DLLの処理結果は、3フレームを2と1フレームの窓で比較できる。最初の窓の左ピークは約0.74985、RMSは約0.63378で、WAVから読んだPCMで照合した。元WAVは全バイト一致。GitHub Actions 47486504937で前工程のDSP・CLAPジョブを確認した。正式リリースは保留。 [独立検査の例](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)": {
+    "ja": "developの26ae1c00から、ローカルMCPのtanh処理と独立WAV検査をつなげた。Windowsで新DLLとハードクリップのみの旧DLLを使う試験が通過した。新DLLの処理結果は、3フレームを2と1フレームの窓で比較できる。最初の窓の左ピークは約0.74985、RMSは約0.63378で、WAVから読んだPCMで照合した。元WAVは全バイト一致。GitHub Actions 47486504937で前工程のDSP・CLAPジョブを確認した。正式リリースは保留。 [独立検査の例](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)",
+    "en": "From develop 26ae1c00, local MCP tanh processing connects to a separate WAV inspector. Windows passed checks with the new DLL and an older hard-clip-only DLL. The new result covered three frames in windows of two and one. The first window's left peak was about 0.74985 and RMS about 0.63378, matching PCM read from WAV. The original WAV stayed byte-identical. GitHub Actions 47486504937 verified the DSP and CLAP jobs from the preceding milestone. Formal release stayed on hold. [Independent inspection example](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)",
+    "es": "Desde develop 26ae1c00, el procesamiento tanh de MCP local se enlaza con un inspector WAV independiente. Windows superó las comprobaciones con la DLL nueva y otra anterior con solo recorte duro. El resultado nuevo comparó tres cuadros en ventanas de dos y uno. El pico izquierdo de la primera ventana fue de unos 0,74985 y el RMS de unos 0,63378, de acuerdo con el PCM leído. El WAV original se conservó byte a byte. GitHub Actions 47486504937 confirmó las tareas de DSP y CLAP del paso anterior. El lanzamiento formal seguía en pausa. [Ejemplo de inspección independiente](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)",
+    "zh": "从 develop 26ae1c00 起，将本地 MCP 的 tanh 处理接到独立 WAV 检测器。Windows 使用新 DLL 和仅支持硬削波的旧 DLL 的测试均通过。新 DLL 结果把三帧分为两帧和一帧比较。首窗口的左声道峰值约 0.74985、RMS 约 0.63378，与从 WAV 读出的 PCM 吻合。原 WAV 字节不变。GitHub Actions 47486504937 确认了上一阶段的 DSP 与 CLAP 任务。正式发布暂缓。 [独立检测示例](read/ja/sdk/portable-dsp/README.md#compare-standalone-tanh-saturation)"
+  },
+  "次はMusic Generation EngineのHarmonyで、同じシードから同じ候補を生成し、候補の採用時にもシードを照合する。": {
+    "ja": "次はMusic Generation EngineのHarmonyで、同じシードから同じ候補を生成し、候補の採用時にもシードを照合する。",
+    "en": "Next was making a Harmony seed reproduce the same candidate in Music Generation Engine and verifying the seed on adoption.",
+    "es": "Después se haría que la misma semilla de Harmony reprodujera el candidato en Music Generation Engine y se cotejaría la semilla al adoptarlo.",
+    "zh": "下一步让 Music Generation Engine 的 Harmony 从同一种子生成同一候选，并在采纳时核对种子。"
+  },
+  "Harmonyのコード進行をシードで選ぶ": {
+    "ja": "Harmonyのコード進行をシードで選ぶ",
+    "en": "Choose a Harmony chord progression by seed",
+    "es": "Elegir una progresión de Harmony mediante una semilla",
+    "zh": "按种子选择 Harmony 和弦进行"
+  },
+  "developの726c1ccfから、Harmonyの依頼とProviderの入力に任意の32ビットシードを追加した。Cメジャーの `--plagal-ending --seed 4` はC・Dm・F・C。WindowsでJavaScript 113件とPython 100件が通過し、TypeScriptの追加確認で負のゼロから0への正規化も照合した。同じ設定のCoreは両SDKで879バイトが一致、Validatorの診断は0件。既存OSTFPでも同じ進行を再読込できた。両SDKで不正なシードと採用時の不一致を拒否した。Coreの保存形式は従来どおり。正式リリースは保留。 [シード指定の使い方](MUSIC_GENERATION_ENGINE.ja.md)": {
+    "ja": "developの726c1ccfから、Harmonyの依頼とProviderの入力に任意の32ビットシードを追加した。Cメジャーの `--plagal-ending --seed 4` はC・Dm・F・C。WindowsでJavaScript 113件とPython 100件が通過し、TypeScriptの追加確認で負のゼロから0への正規化も照合した。同じ設定のCoreは両SDKで879バイトが一致、Validatorの診断は0件。既存OSTFPでも同じ進行を再読込できた。両SDKで不正なシードと採用時の不一致を拒否した。Coreの保存形式は従来どおり。正式リリースは保留。 [シード指定の使い方](MUSIC_GENERATION_ENGINE.ja.md)",
+    "en": "From develop 726c1ccf, Harmony requests and Provider inputs accept an optional 32-bit seed. In C major, `--plagal-ending --seed 4` gives C, Dm, F, C. Windows passed 113 JavaScript and 100 Python tests, with an extra TypeScript check normalizing negative zero to 0. Both SDKs produced identical 879-byte Core output with zero Validator diagnostics, and the existing OSTFP example read the same progression back. Both SDKs rejected invalid seeds and seed mismatches on adoption. Core serialization stayed the same. Formal release stayed on hold. [Using seeds](MUSIC_GENERATION_ENGINE.ja.md)",
+    "es": "Desde develop 726c1ccf, las solicitudes de Harmony y entradas del Provider aceptan una semilla opcional de 32 bits. En do mayor, `--plagal-ending --seed 4` da C, Dm, F, C. Windows pasó 113 pruebas de JavaScript y 100 de Python, con una comprobación adicional en TypeScript de la normalización de cero negativo a 0. Ambos SDK produjeron el mismo Core de 879 bytes sin diagnósticos y el ejemplo OSTFP releyó la misma progresión. Ambos SDK rechazaron semillas inválidas y discrepancias al adoptar. Se conservó la serialización de Core. El lanzamiento formal seguía en pausa. [Uso de semillas](MUSIC_GENERATION_ENGINE.ja.md)",
+    "zh": "从 develop 726c1ccf 起，Harmony 请求及 Provider 输入增加可选 32 位种子。C 大调下，`--plagal-ending --seed 4` 得到 C、Dm、F、C。Windows 通过 113 项 JavaScript 和 100 项 Python 测试，TypeScript 额外核对了负零归一为 0。两个 SDK 的 879 字节 Core 输出一致，Validator 无诊断，既有 OSTFP 示例也读回相同进行。两套 SDK 均拒绝无效种子和采纳时种子不一致的情况。Core 保存格式不变。正式发布暂缓。 [种子用法](MUSIC_GENERATION_ENGINE.ja.md)"
+  },
+  "次はローカルの別プロセスProviderへもシードを渡し、2言語のホストが同じ結果を確認できるようにする。": {
+    "ja": "次はローカルの別プロセスProviderへもシードを渡し、2言語のホストが同じ結果を確認できるようにする。",
+    "en": "Next was passing the seed to a local separate-process Provider and checking equal results in both host languages.",
+    "es": "Después se pasaría la semilla a un Provider local en un proceso separado para comprobar resultados iguales en los dos lenguajes de host.",
+    "zh": "下一步向本地独立进程 Provider 传递种子，确认两种语言的宿主得到相同结果。"
+  },
+  "両言語のホストからローカルProviderへシードを渡す": {
+    "ja": "両言語のホストからローカルProviderへシードを渡す",
+    "en": "Pass the seed to a local Provider from both host languages",
+    "es": "Pasar la semilla al Provider local desde ambos lenguajes",
+    "zh": "从两种语言的宿主向本地 Provider 传递种子"
+  },
+  "developの91b85cc9から、JavaScriptとPythonのホスト例で `--seed 9` を指定し、同じワーカーにシードを渡せるようにした。WindowsでProvider試験3件が通過。両方の出力はC・Dm・F・Gで、CoreのSHA-256も一致した。シードを省略した従来例と、相関ID不一致などの拒否も確認した。正式リリースは保留。 [ローカルProviderの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)": {
+    "ja": "developの91b85cc9から、JavaScriptとPythonのホスト例で `--seed 9` を指定し、同じワーカーにシードを渡せるようにした。WindowsでProvider試験3件が通過。両方の出力はC・Dm・F・Gで、CoreのSHA-256も一致した。シードを省略した従来例と、相関ID不一致などの拒否も確認した。正式リリースは保留。 [ローカルProviderの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "en": "From develop 91b85cc9, JavaScript and Python examples pass `--seed 9` to the same local worker. Three Windows Provider tests passed. Both returned C, Dm, F, G and the Core SHA-256 matched. Checks covered the existing seedless example and rejection of mismatched correlation IDs. Formal release stayed on hold. [Local Provider example](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "es": "Desde develop 91b85cc9, los ejemplos de JavaScript y Python pasan `--seed 9` al mismo proceso local. Pasaron tres pruebas del Provider en Windows. Ambos devolvieron C, Dm, F, G y el mismo SHA-256 de Core. Se comprobó el ejemplo existente sin semilla y el rechazo de identificadores de correlación incompatibles. El lanzamiento formal seguía en pausa. [Ejemplo del Provider local](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "zh": "从 develop 91b85cc9 起，JavaScript 和 Python 宿主示例通过 `--seed 9` 向同一本地工作进程传递种子。Windows 三项 Provider 测试通过。两者均输出 C、Dm、F、G，Core 的 SHA-256 一致。也核对了省略种子的原示例及拒绝关联 ID 不符等情况。正式发布暂缓。 [本地 Provider 示例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)"
+  },
+  "次は生成時の拍子の対応を広げる前に、`barOrigin` の扱いを修正する。継承仕様のComplete Manual第26節では表示用の小節番号を表すが、Windowsの両SDKで `barOrigin: 1` のときにSource Tick 0が拒否され、1が小節の先頭として受理される不一致を再現した。": {
+    "ja": "次は生成時の拍子の対応を広げる前に、`barOrigin` の扱いを修正する。継承仕様のComplete Manual第26節では表示用の小節番号を表すが、Windowsの両SDKで `barOrigin: 1` のときにSource Tick 0が拒否され、1が小節の先頭として受理される不一致を再現した。",
+    "en": "Before expanding supported meters, the next step was correcting `barOrigin`. Section 26 of the inherited Complete Manual defines it as a displayed bar number, but both Windows SDKs reproduced incorrect rejection of Source Tick 0 and acceptance of 1 as the start when `barOrigin: 1`.",
+    "es": "Antes de ampliar los compases admitidos se corregiría `barOrigin`. La sección 26 del Complete Manual heredado lo define como el número de compás mostrado. Sin embargo, ambos SDK en Windows reprodujeron el rechazo de Source Tick 0 y la aceptación de 1 como inicio con `barOrigin: 1`.",
+    "zh": "扩大生成时支持的拍号前，下一步修正 `barOrigin`。继承规范 Complete Manual 第 26 节将它定义为显示用的小节编号，但 Windows 上两套 SDK 均复现 `barOrigin: 1` 时拒绝 Source Tick 0、却将 1 当作小节起点的问题。"
+  },
+  "生成位置と表示用の小節番号を分ける": {
+    "ja": "生成位置と表示用の小節番号を分ける",
+    "en": "Separate generation positions from displayed bar numbers",
+    "es": "Separar las posiciones de generación de los números de compás visibles",
+    "zh": "分离生成位置与显示用的小节编号"
+  },
+  "developの7e334414から、継承するComplete Manual第26節に合わせ、Harmonyと各パートの生成位置をSource Tick 0から計算した。WindowsでTypeScriptビルド、JavaScript 114件、Python 101件が通過。小節番号を1に設定したCoreで、Harmonyは0、Phraseの3パートは1920に生成され、1 Tickずらした依頼は拒否された。生成済みCoreを読み直して小節番号も保持されたことを確認した。API索引と対象の4言語版も検証した。他環境での実行は未確認。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)": {
+    "ja": "developの7e334414から、継承するComplete Manual第26節に合わせ、Harmonyと各パートの生成位置をSource Tick 0から計算した。WindowsでTypeScriptビルド、JavaScript 114件、Python 101件が通過。小節番号を1に設定したCoreで、Harmonyは0、Phraseの3パートは1920に生成され、1 Tickずらした依頼は拒否された。生成済みCoreを読み直して小節番号も保持されたことを確認した。API索引と対象の4言語版も検証した。他環境での実行は未確認。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "en": "From develop 7e334414, Harmony and part placement use Source Tick 0 per section 26 of the inherited Complete Manual. Windows passed the TypeScript build, 114 JavaScript and 101 Python tests. With displayed bar numbering set to 1, Harmony began at 0 and the three Phrase parts at 1920, while a request offset by one Tick was rejected. Reopening the generated Core preserved the bar number. The API index and relevant four-language pages were verified. Other environments were unverified. Formal release stayed on hold. [Generation positions and bar numbers](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "es": "Desde develop 7e334414, las posiciones de Harmony y de las partes se calculan desde Source Tick 0 según la sección 26 del Complete Manual heredado. En Windows pasaron la compilación TypeScript, 114 pruebas JavaScript y 101 Python. Con la numeración visible en 1, Harmony comenzó en 0 y las tres partes de Phrase en 1920. Se rechazó una solicitud desplazada un Tick. Reabrir el Core conservó el número. Se verificaron el índice de API y las páginas pertinentes en cuatro idiomas. Otros entornos seguían sin verificar. El lanzamiento formal seguía en pausa. [Posiciones de generación y números de compás](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "zh": "从 develop 7e334414 起，依照继承的 Complete Manual 第 26 节，从 Source Tick 0 计算 Harmony 与各声部的生成位置。Windows 的 TypeScript 构建、114 项 JavaScript 和 101 项 Python 测试通过。显示小节编号为 1 时，Harmony 在 0 处生成，Phrase 三个声部在 1920 处生成，偏移一个 Tick 的请求被拒绝。重新读取生成的 Core 后小节编号保留。验证了 API 索引及相关四语页面。其他环境尚未验证。正式发布暂缓。 [生成位置和小节编号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)"
+  },
+  "次はHarmonyの四小節生成を固定3/4へ拡張し、既存の4/4と照合する。": {
+    "ja": "次はHarmonyの四小節生成を固定3/4へ拡張し、既存の4/4と照合する。",
+    "en": "Next was extending four-bar Harmony generation to fixed 3/4 and checking it alongside existing 4/4.",
+    "es": "Después se ampliaría la generación de Harmony de cuatro compases a 3/4 fijo y se comprobaría junto al 4/4 existente.",
+    "zh": "下一步将 Harmony 四小节生成扩展到固定 3/4，并与原有 4/4 一并验证。"
+  },
+  "固定3/4のHarmonyを4小節生成する": {
+    "ja": "固定3/4のHarmonyを4小節生成する",
+    "en": "Generate four bars of Harmony in fixed 3/4",
+    "es": "Generar cuatro compases de Harmony en 3/4 fijo",
+    "zh": "生成固定 3/4 的四小节 Harmony"
+  },
+  "developの7bb0c278から、Harmony生成はSource Tick 0の拍子を読み、固定3/4または4/4の小節を4つ使う。WindowsでTypeScriptビルド、JavaScript 115件、Python 102件が通過。480・960 PPQでコードの長さと保存後の位置を照合し、途中で拍子が変わるケースと小節先頭からずれる依頼を拒否した。両言語の `--waltz` の例で、960 PPQの0・2880・5760・8640にC・F・G・Cを再読込した。Melody・Bass・Rhythm・Phraseは固定4/4の範囲。正式リリースは保留。 [Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)": {
+    "ja": "developの7bb0c278から、Harmony生成はSource Tick 0の拍子を読み、固定3/4または4/4の小節を4つ使う。WindowsでTypeScriptビルド、JavaScript 115件、Python 102件が通過。480・960 PPQでコードの長さと保存後の位置を照合し、途中で拍子が変わるケースと小節先頭からずれる依頼を拒否した。両言語の `--waltz` の例で、960 PPQの0・2880・5760・8640にC・F・G・Cを再読込した。Melody・Bass・Rhythm・Phraseは固定4/4の範囲。正式リリースは保留。 [Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "en": "From develop 7bb0c278, Harmony reads the meter at Source Tick 0 and uses four fixed 3/4 or 4/4 bars. Windows passed the TypeScript build, 115 JavaScript and 102 Python tests. Checks covered chord lengths and saved positions at 480 and 960 PPQ. Meter changes and requests off the bar boundary were rejected. Both `--waltz` examples read back C, F, G and C at 0, 2880, 5760 and 8640 with 960 PPQ. Melody, Bass, Rhythm and Phrase still cover fixed 4/4. Formal release stayed on hold. [Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "es": "Desde develop 7bb0c278, Harmony lee el compás en Source Tick 0 y usa cuatro compases fijos de 3/4 o 4/4. En Windows pasaron la compilación TypeScript, 115 pruebas de JavaScript y 102 de Python. Se cotejaron longitudes de acordes y posiciones guardadas a 480 y 960 PPQ. Se rechazaron cambios de compás y solicitudes fuera del principio del compás. Ambos ejemplos `--waltz` releyeron C, F, G y C en 0, 2880, 5760 y 8640 con 960 PPQ. Melody, Bass, Rhythm y Phrase siguen con 4/4 fijo. El lanzamiento formal seguía en pausa. [API de Harmony](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)",
+    "zh": "从 develop 7bb0c278 起，Harmony 读取 Source Tick 0 的拍号，使用四个固定 3/4 或 4/4 小节。Windows 的 TypeScript 构建、115 项 JavaScript 和 102 项 Python 测试通过。检查了 480 与 960 PPQ 下的和弦长度及保存位置，拒绝中途变拍和偏离小节起点的请求。两种语言的 `--waltz` 示例以 960 PPQ 读回 0、2880、5760、8640 的 C、F、G、C。Melody、Bass、Rhythm 和 Phrase 仍限于固定 4/4。正式发布暂缓。 [Harmony API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)"
+  },
+  "次は3/4のコード進行を独立Portable DSPで試聴し、処理単位を変えてもWAVのバイト列が一致することを確認する。": {
+    "ja": "次は3/4のコード進行を独立Portable DSPで試聴し、処理単位を変えてもWAVのバイト列が一致することを確認する。",
+    "en": "Next was auditioning a 3/4 progression on standalone Portable DSP and checking byte-identical WAV output across block sizes.",
+    "es": "Después se escucharía una progresión en 3/4 con Portable DSP independiente y se verificaría la igualdad byte a byte del WAV con distintos bloques.",
+    "zh": "下一步使用独立 Portable DSP 试听 3/4 和弦进行，确认不同处理块长生成的 WAV 字节一致。"
+  },
   "Phrase APIリファレンスから2小節の実行例を開く": {
     "ja": "Phrase APIリファレンスから2小節の実行例を開く",
     "en": "Open the two-bar example from the Phrase API reference",
