@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ019のパラメーター型とブロック自動化を4言語化
+
+`develop` の `fce1b5c9` から、記録1811〜1820の10件を翻訳カタログに登録した。対象はVST3のProject Sync搬送、型付きカタログと提案、VST3・CLAPの真偽値と選択式、CLAPのブロックオートメーション。確認済みの20件を4言語で表示し、80件の見出し、84件のローカルリンクとリンク先アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は804件から687件に減った。次は記録1821から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ019のプラグイン状態とProject Syncを4言語化
 
 `develop` の `3276bf29` から、記録1801〜1810の10件を翻訳カタログに登録した。対象はOSTF Toolsの模擬パラメーター操作、VST3とCLAPの音声照合、OSTFPへの状態保存と復元、SQLiteの保存競合、Project Syncの権限付きビュー。4言語の表示で40件の見出し、44件のローカルリンクとリンク先のアンカーを照合した。アーカイブ019の未登録項目は912件から804件に減った。次は記録1811から続ける。正式リリースは保留。
