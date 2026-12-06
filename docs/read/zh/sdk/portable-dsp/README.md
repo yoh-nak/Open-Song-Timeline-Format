@@ -3448,6 +3448,12 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 使用 `design_band_pass` 试听或测量特定频段。中心频率的增益为 0 dB，Q 越大，通带越窄。使用相同的采样率准备 `Biquad`。可选的 C ABI 函数为 `portable_dsp_c_design_band_pass`。 [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
 
+可使用下方命令处理 PCM16 WAV，也可通过本地 MCP 调用 `portable_dsp_wav_band_pass`，传入 `source`、`destination`、`centerHz` 和 `qualityFactor`。安装的库支持该操作时，工具才会显示。
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

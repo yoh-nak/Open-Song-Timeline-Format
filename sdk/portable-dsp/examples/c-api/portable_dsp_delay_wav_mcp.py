@@ -14,6 +14,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
+from portable_dsp_band_pass_wav import describe_band_pass_wav, process_band_pass_wav
 from portable_dsp_compressor_wav import describe_compressor_wav, process_compressor_wav
 from portable_dsp_delay import FixedDelay
 from portable_dsp_delay_wav import describe_delay_wav, process_delay_wav
@@ -72,6 +73,7 @@ def available_operations(library):
         ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
          center_fields | {"gain_db": "gainDb"}),
         ("biquad", ("portable_dsp_c_design_notch",), describe_notch_wav, process_notch_wav, center_fields),
+        ("biquad", ("portable_dsp_c_design_band_pass",), describe_band_pass_wav, process_band_pass_wav, center_fields),
     ):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):

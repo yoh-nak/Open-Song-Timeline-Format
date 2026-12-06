@@ -196,6 +196,22 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=
     band.process(block)
 ```
 
+#### Apply the band-pass to a WAV or over local MCP
+
+From the standalone Portable DSP directory, run:
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
+Use `--describe` to read the input and result schemas without loading the library. Call `portable_dsp_wav_band_pass` on the [local MCP adapter](#apply-high-pass-over-local-mcp) with the same settings:
+
+```json
+{"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
+```
+
+The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. A new mono or stereo PCM16 WAV keeps the source sample rate and frame count.
+
 ### Remove a narrow tone with a notch filter
 
 Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

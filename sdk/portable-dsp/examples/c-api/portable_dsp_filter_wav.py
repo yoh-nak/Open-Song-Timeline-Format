@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Shared PCM16 command and descriptor for cutoff-based filters."""
+"""Shared PCM16 commands and descriptors for designed filters."""
 
 import argparse
 import json
@@ -38,6 +38,31 @@ def process_designed_biquad_wav(library_path, source, destination, *, design, se
                       channels=channels, coefficients=coefficients)
 
     return process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames)
+
+
+def run_centered_wav_cli(description, describe, process, argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv == ["--describe"]:
+        print(json.dumps(describe()))
+        return
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--describe", action="store_true", help="Print the JSON descriptor without loading a library.")
+    parser.add_argument("library")
+    parser.add_argument("source")
+    parser.add_argument("destination")
+    parser.add_argument("--center-hz", type=float, required=True)
+    parser.add_argument("--quality-factor", type=float, required=True)
+    parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    options = parser.parse_args(argv)
+    if options.describe:
+        parser.error("--describe must be used on its own")
+    try:
+        result = process(options.library, options.source, options.destination,
+                         center_hz=options.center_hz, quality_factor=options.quality_factor,
+                         block_frames=options.block_frames)
+    except (OSError, ArithmeticError, ValueError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
+        parser.exit(1, f"{error}\n")
+    print(json.dumps(result))
 
 
 def run_cutoff_wav_cli(description, describe, process, argv=None):

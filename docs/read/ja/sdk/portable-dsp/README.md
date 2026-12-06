@@ -3448,6 +3448,12 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 `design_band_pass` は特定の周波数帯を試聴・測定するときに使います。中心周波数は0 dBで、Qを上げると通過帯域が狭くなります。設計時と同じサンプルレートで `Biquad` を用意します。対応するC ABIは `portable_dsp_c_design_band_pass` です。 [利用例](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
 
+PCM16 WAVは下のコマンドで処理できます。ローカルMCPでは `portable_dsp_wav_band_pass` に `source`、`destination`、`centerHz`、`qualityFactor` を渡します。対応するライブラリを読み込んだときにこの操作が表示されます。
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

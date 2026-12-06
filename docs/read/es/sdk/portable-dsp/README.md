@@ -3448,6 +3448,12 @@ Usa `--notch` y un directorio de salida nuevo para comparar un filtro de rechazo
 
 Usa `design_band_pass` para escuchar o medir una banda. La ganancia central es unitaria y un Q mayor estrecha la banda. Prepara `Biquad` a la misma frecuencia de muestreo. La función opcional de la ABI de C es `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
 
+Procesa un WAV PCM16 con este comando o llama a `portable_dsp_wav_band_pass` por MCP local con `source`, `destination`, `centerHz` y `qualityFactor`. La operación aparece si la biblioteca instalada la admite.
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

@@ -3343,6 +3343,12 @@ Use `--notch` and a fresh output directory to compare a 60 Hz notch at Q 1. Both
 
 Use `design_band_pass` for auditioning or measuring a frequency band. Gain is unity at the center, and increasing Q narrows the band. Prepare `Biquad` at the same sample rate. The optional C ABI export is `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
 
+Use the PCM16 WAV CLI or call the local MCP tool `portable_dsp_wav_band_pass` with `source`, `destination`, `centerHz` and `qualityFactor`. The adapter exposes the operation when the installed library supports it.
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project
