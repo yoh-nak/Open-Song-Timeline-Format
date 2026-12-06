@@ -1,4 +1,184 @@
 {
+  "単音音源をチャンネル別バッファーに出力する": {
+    "ja": "単音音源をチャンネル別バッファーに出力する",
+    "en": "Render a monophonic instrument to separate channel buffers",
+    "es": "Renderizar un instrumento monofónico en búferes por canal",
+    "zh": "将单音音源输出到逐声道缓冲区"
+  },
+  "developの81811b6eから、`SineVoice` にチャンネル別Float32出力を追加した。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 6件が通過。2種類のレイアウトで出力が一致し、ブロック間で切り替えても位相と発音・リリースを引き継いだ。重複バッファー、チャンネル数の不一致、ヌルチャンネルを拒否して出力を保持した。 [チャンネル別出力の実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)": {
+    "ja": "developの81811b6eから、`SineVoice` にチャンネル別Float32出力を追加した。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 6件が通過。2種類のレイアウトで出力が一致し、ブロック間で切り替えても位相と発音・リリースを引き継いだ。重複バッファー、チャンネル数の不一致、ヌルチャンネルを拒否して出力を保持した。 [チャンネル別出力の実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)",
+    "en": "From develop 81811b6e, `SineVoice` supports planar Float32 output. Windows Clang 23.1.6 passed 11 library CTests and six independent consumer CTests using the installed library. Both layouts matched, with phase, note onset and release preserved when switching between blocks. Aliased buffers, mismatched channel counts and null channels were rejected with output unchanged. [Planar output example](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)",
+    "es": "Desde develop 81811b6e, `SineVoice` admite salida Float32 por canal. Clang 23.1.6 en Windows superó 11 pruebas CTest de la biblioteca y seis de una aplicación independiente que usa la biblioteca instalada. Las dos disposiciones coincidieron y al cambiar entre bloques se conservaron la fase, el inicio y la liberación de las notas. Se rechazaron búferes solapados, cantidades de canales incompatibles y canales nulos, conservando la salida. [Ejemplo de salida por canal](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)",
+    "zh": "从 develop 81811b6e 起，`SineVoice` 支持逐声道 Float32 输出。Windows Clang 23.1.6 通过库 CTest 11 项，以及使用已安装库的独立应用 CTest 六项。两种布局输出一致，在块之间切换时保留相位、发声和释放状态。缓冲区重叠、声道数不符和空声道会被拒绝，输出保持原状。 [逐声道输出示例](read/ja/sdk/portable-dsp/README.md#standalone-sine-planar)"
+  },
+  "次はこの出力を使う独立CLAPインストラメントを作り、ホストからのMIDIイベントで発音を検証する。正式リリースは保留。": {
+    "ja": "次はこの出力を使う独立CLAPインストラメントを作り、ホストからのMIDIイベントで発音を検証する。正式リリースは保留。",
+    "en": "Next was a standalone CLAP instrument with this output path, tested using MIDI events from a host. Formal release stayed on hold.",
+    "es": "Después se crearía un instrumento CLAP independiente con esa salida y se probaría con eventos MIDI del host. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步使用该输出创建独立 CLAP 乐器，并用宿主的 MIDI 事件验证发声。正式发布暂缓。"
+  },
+  "独立CLAPインストラメントでMIDIから発音する": {
+    "ja": "独立CLAPインストラメントでMIDIから発音する",
+    "en": "Play notes from MIDI in a standalone CLAP instrument",
+    "es": "Tocar notas MIDI en un instrumento CLAP independiente",
+    "zh": "用独立 CLAP 乐器播放 MIDI 音符"
+  },
+  "developのd5562c4aから、インストール済みPortable DSPで動く独立ステレオCLAP音源を追加した。Windows Clang 23.1.6とCLAP 1.2.7でCTest 6件が通過。48 kHzのA4、チャンネルの異なるノートオフの無視、ベロシティー0でのリリース、リセットを検証した。最初のValidator検証では音源が低いレートで有効化できなかったため、8 kHzでも利用でき、ナイキスト周波数以上の音だけを省くようにした。修正後の音源はclap-validator 0.4.1で19件通過、25件スキップ、失敗・警告0件。 [4言語のMIDI入力と音源ソース](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)": {
+    "ja": "developのd5562c4aから、インストール済みPortable DSPで動く独立ステレオCLAP音源を追加した。Windows Clang 23.1.6とCLAP 1.2.7でCTest 6件が通過。48 kHzのA4、チャンネルの異なるノートオフの無視、ベロシティー0でのリリース、リセットを検証した。最初のValidator検証では音源が低いレートで有効化できなかったため、8 kHzでも利用でき、ナイキスト周波数以上の音だけを省くようにした。修正後の音源はclap-validator 0.4.1で19件通過、25件スキップ、失敗・警告0件。 [4言語のMIDI入力と音源ソース](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "en": "From develop d5562c4a, a standalone stereo CLAP instrument uses installed Portable DSP. Windows Clang 23.1.6 with CLAP 1.2.7 passed six CTests covering A4 at 48 kHz, ignoring note-off on a different channel, velocity-zero release and reset. The initial validator run found the instrument could not activate at low rates. After the fix it worked at 8 kHz and skipped only notes at or above Nyquist. clap-validator 0.4.1 reported 19 passes, 25 skips and zero failures or warnings for the instrument. [MIDI input and instrument source in four languages](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "es": "Desde develop d5562c4a, un instrumento CLAP estéreo independiente usa Portable DSP instalado. Clang 23.1.6 en Windows con CLAP 1.2.7 pasó seis CTest: A4 a 48 kHz, ignorar la liberación de nota de otro canal, liberar con velocidad cero y reiniciar. La primera validación detectó que el instrumento no se activaba a bajas frecuencias de muestreo. Tras la corrección funcionó a 8 kHz y omitió solo las notas que alcanzaban o superaban Nyquist. clap-validator 0.4.1 registró 19 aprobadas, 25 omitidas y cero fallos o avisos para el instrumento. [Entrada MIDI y código del instrumento en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)",
+    "zh": "从 develop d5562c4a 起，独立立体声 CLAP 音源使用已安装的 Portable DSP。Windows Clang 23.1.6 与 CLAP 1.2.7 通过六项 CTest，验证 48 kHz 的 A4、忽略其他声道的音符关闭、力度为零时释放及重置。首次验证发现低采样率下不能激活音源。修复后可在 8 kHz 运行，仅跳过达到或超过奈奎斯特频率的音符。clap-validator 0.4.1 对该音源通过 19 项、跳过 25 项，失败和警告均为零。 [四语 MIDI 输入和音源源码](read/ja/sdk/portable-dsp/README.md#clap-sine-instrument)"
+  },
+  "制作で使うDAWとリアルタイム性能は未検証。既存CLAPリミッターは今回もCTestを通過し、独立Validatorでは非正規化数の入力で遅くなる警告が1件出た。次は独立音源のC ABIを追加し、この速度差は別工程で確認する。正式リリースは保留。": {
+    "ja": "制作で使うDAWとリアルタイム性能は未検証。既存CLAPリミッターは今回もCTestを通過し、独立Validatorでは非正規化数の入力で遅くなる警告が1件出た。次は独立音源のC ABIを追加し、この速度差は別工程で確認する。正式リリースは保留。",
+    "en": "Production DAWs and real-time performance were unverified. The existing CLAP limiter passed CTest again and the independent validator issued one slowdown warning on subnormal inputs. Next was the instrument C ABI, with the slowdown to be checked separately. Formal release stayed on hold.",
+    "es": "Los DAW de producción y el rendimiento en tiempo real seguían sin verificar. El limitador CLAP existente volvió a pasar CTest y el validador independiente avisó una vez de lentitud con entradas subnormales. Después se añadiría la ABI C del instrumento y se estudiaría esa lentitud por separado. El lanzamiento formal seguía en pausa.",
+    "zh": "制作 DAW 和实时性能尚未验证。既有 CLAP 限制器再次通过 CTest，独立验证器对次正规数输入报出一次速度下降警告。下一步为独立音源增加 C ABI，另行检查速度差。正式发布暂缓。"
+  },
+  "独立したCアプリから単音音源を呼ぶ": {
+    "ja": "独立したCアプリから単音音源を呼ぶ",
+    "en": "Call a monophonic instrument from an independent C application",
+    "es": "Llamar a un instrumento monofónico desde una aplicación C independiente",
+    "zh": "从独立 C 应用调用单音音源"
+  },
+  "developの3c60d6c4から、C ABI 1に音源の作成・描画・リセット・解放を追加した。Windows Clang 23.1.6でライブラリCTest 11件と、インストール済みライブラリだけを使うCのCTest 1件が通過。DLLは既存29シンボルを保持し、新しい4シンボルを公開した。Cの実行例ではステレオの発音とリリース、ナイキスト周波数の拒否、イベント容量の境界、不正イベントで出力を保持することを確認した。 [4言語のC APIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)": {
+    "ja": "developの3c60d6c4から、C ABI 1に音源の作成・描画・リセット・解放を追加した。Windows Clang 23.1.6でライブラリCTest 11件と、インストール済みライブラリだけを使うCのCTest 1件が通過。DLLは既存29シンボルを保持し、新しい4シンボルを公開した。Cの実行例ではステレオの発音とリリース、ナイキスト周波数の拒否、イベント容量の境界、不正イベントで出力を保持することを確認した。 [4言語のC APIと実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)",
+    "en": "From develop 3c60d6c4, C ABI 1 gained instrument creation, rendering, reset and destruction. Windows Clang 23.1.6 passed 11 library CTests and one C consumer CTest using installed files only. The DLL retained 29 symbols and exported four more. The C example verified stereo note onset and release, rejection at Nyquist, event capacity limits and unchanged output on invalid events. [C API and example in four languages](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)",
+    "es": "Desde develop 3c60d6c4, la ABI C 1 admite crear, renderizar, reiniciar y liberar el instrumento. Clang 23.1.6 en Windows pasó 11 CTest de biblioteca y uno de un consumidor C que solo usa los archivos instalados. La DLL conservó 29 símbolos y exportó cuatro más. El ejemplo C comprobó el inicio y la liberación estéreo, el rechazo a Nyquist, los límites de capacidad de eventos y la conservación de la salida ante eventos inválidos. [API C y ejemplo en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)",
+    "zh": "从 develop 3c60d6c4 起，C ABI 1 增加音源创建、渲染、重置和释放。Windows Clang 23.1.6 通过库 CTest 11 项及仅使用安装文件的 C 消费者 CTest 一项。DLL 保留 29 个符号并新增四个。C 示例验证了立体声发声和释放、奈奎斯特频率拒绝、事件容量边界及无效事件时保留输出。 [四语 C API 和示例](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice)"
+  },
+  "次は同じ音源をPythonから使い、古いABI 1で音源機能を見分けられることを検証する。正式リリースは保留。": {
+    "ja": "次は同じ音源をPythonから使い、古いABI 1で音源機能を見分けられることを検証する。正式リリースは保留。",
+    "en": "Next was using the same instrument from Python and checking detection of instrument support on older ABI 1 libraries. Formal release stayed on hold.",
+    "es": "Después se usaría el mismo instrumento desde Python para comprobar la detección de la función con bibliotecas antiguas de ABI 1. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步从 Python 使用同一音源，验证能否识别旧 ABI 1 库是否支持音源。正式发布暂缓。"
+  },
+  "独立したPythonアプリで単音音源を使う": {
+    "ja": "独立したPythonアプリで単音音源を使う",
+    "en": "Use a monophonic instrument in an independent Python application",
+    "es": "Usar un instrumento monofónico en una aplicación Python independiente",
+    "zh": "在独立 Python 应用中使用单音音源"
+  },
+  "developのf8658da6から、Python標準のctypesでPortable DSPの単音音源を呼び出す実行例を追加した。Windowsの音源試験4件が通過し、旧ABI 1で音源シンボルを見つけられない場合の通知も確認した。インストール済みDLLから8フレームを生成し、想定した振幅と一致した。共通ラッパーを使う既存エフェクト31件とMCPの回帰試験が通過。別の旧DLL向け任意試験2件をスキップした。 [PythonのAPIと実行手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)": {
+    "ja": "developのf8658da6から、Python標準のctypesでPortable DSPの単音音源を呼び出す実行例を追加した。Windowsの音源試験4件が通過し、旧ABI 1で音源シンボルを見つけられない場合の通知も確認した。インストール済みDLLから8フレームを生成し、想定した振幅と一致した。共通ラッパーを使う既存エフェクト31件とMCPの回帰試験が通過。別の旧DLL向け任意試験2件をスキップした。 [PythonのAPIと実行手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "en": "From develop f8658da6, a runnable example calls the Portable DSP monophonic instrument via Python's ctypes. Four Windows instrument tests passed, including reporting missing instrument symbols on older ABI 1. The installed DLL generated eight frames at the expected amplitudes. The 31 existing effect tests using the shared wrapper and the MCP regressions passed. Two optional tests for another older DLL were skipped. [Python API and instructions](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "es": "Desde develop f8658da6, un ejemplo ejecutable llama al instrumento monofónico de Portable DSP con ctypes de Python. Pasaron cuatro pruebas del instrumento en Windows, incluida la notificación de símbolos de instrumento ausentes en la ABI 1 antigua. La DLL instalada generó ocho cuadros con las amplitudes esperadas. Pasaron 31 pruebas de efectos existentes con el adaptador compartido y las regresiones de MCP. Se omitieron dos pruebas opcionales de otra DLL antigua. [API e instrucciones de Python](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "zh": "从 develop f8658da6 起，可运行示例通过 Python 标准库 ctypes 调用 Portable DSP 单音音源。Windows 四项音源测试通过，也确认了旧 ABI 1 缺少音源符号时会通知。安装的 DLL 生成八帧，振幅符合预期。使用共用封装的 31 项既有效果测试和 MCP 回归通过，另一旧 DLL 的两项可选测试跳过。 [Python API 与使用步骤](read/ja/sdk/portable-dsp/README.md#python-sine-voice)"
+  },
+  "次は絶対フレーム位置を持つ機械可読の発音リストから、単体でPCM16 WAVを書き出す導線を作る。正式リリースは保留。": {
+    "ja": "次は絶対フレーム位置を持つ機械可読の発音リストから、単体でPCM16 WAVを書き出す導線を作る。正式リリースは保留。",
+    "en": "Next was writing standalone PCM16 WAV from a machine-readable note list with absolute frame positions. Formal release stayed on hold.",
+    "es": "Después se escribiría WAV PCM16 en modo independiente desde una lista de notas legible por máquina con posiciones de cuadro absolutas. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步从带绝对帧位置的机器可读发声列表独立写出 PCM16 WAV。正式发布暂缓。"
+  },
+  "JSONの発音リストを単独でWAVに書き出す": {
+    "ja": "JSONの発音リストを単独でWAVに書き出す",
+    "en": "Export a JSON note list to WAV with a standalone tool",
+    "es": "Exportar una lista JSON de notas a WAV con una herramienta independiente",
+    "zh": "用独立工具将 JSON 发声列表导出为 WAV"
+  },
+  "developの6d2b2353から、絶対サンプルフレームの発音イベントを受け取り、PCM16 WAVと機械可読の結果を返す独立CLIを追加した。Windowsの対象試験4件、既存PCM16処理27件、MCPの回帰が通過。1秒のサンプルは48 kHzステレオ、48,000フレーム、4イベント、192,044バイトで、ブロック長257と4,096で同じWAVになった。イベントの順序、空WAV、不正な計画、JSONキーの重複、既存ファイルを保持することを確認した。 [4言語のコマンドとJSON例](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)": {
+    "ja": "developの6d2b2353から、絶対サンプルフレームの発音イベントを受け取り、PCM16 WAVと機械可読の結果を返す独立CLIを追加した。Windowsの対象試験4件、既存PCM16処理27件、MCPの回帰が通過。1秒のサンプルは48 kHzステレオ、48,000フレーム、4イベント、192,044バイトで、ブロック長257と4,096で同じWAVになった。イベントの順序、空WAV、不正な計画、JSONキーの重複、既存ファイルを保持することを確認した。 [4言語のコマンドとJSON例](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "en": "From develop 6d2b2353, a standalone CLI takes note events at absolute sample frames and returns PCM16 WAV and a machine-readable result. Windows passed four targeted tests, 27 existing PCM16 tests and MCP regression checks. The one-second stereo example at 48 kHz had 48,000 frames, four events and 192,044 bytes, with matching WAV output at block sizes 257 and 4,096. Checks covered event order, empty WAV, invalid plans, duplicate JSON keys and preserving existing files. [Command and JSON example in four languages](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "es": "Desde develop 6d2b2353, una CLI independiente recibe eventos de nota en cuadros absolutos y devuelve WAV PCM16 y un resultado legible por máquina. En Windows pasaron cuatro pruebas específicas, 27 existentes de PCM16 y las regresiones de MCP. El ejemplo estéreo de un segundo a 48 kHz tuvo 48 000 cuadros, cuatro eventos y 192 044 bytes. El WAV coincidió con bloques de 257 y 4096 cuadros. Se comprobaron orden de eventos, WAV vacío, planes inválidos, claves JSON duplicadas y conservación de archivos existentes. [Comando y ejemplo JSON en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "zh": "从 develop 6d2b2353 起，独立 CLI 接收绝对采样帧上的音符事件，返回 PCM16 WAV 和机器可读结果。Windows 四项专项、27 项既有 PCM16 处理及 MCP 回归均通过。一秒示例为 48 kHz 立体声、48,000 帧、四个事件和 192,044 字节，在 257 和 4,096 帧分块下得到相同 WAV。检查了事件顺序、空 WAV、无效计划、重复 JSON 键和保留已有文件。 [四语命令和 JSON 示例](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)"
+  },
+  "次は同じJSONをローカルMCPの引数から渡せるようにし、CLIと同じバイト列になるか検証する。正式リリースは保留。": {
+    "ja": "次は同じJSONをローカルMCPの引数から渡せるようにし、CLIと同じバイト列になるか検証する。正式リリースは保留。",
+    "en": "Next was accepting the same JSON through local MCP arguments and checking that byte output matches the CLI. Formal release stayed on hold.",
+    "es": "Después se pasaría el mismo JSON como argumento de MCP local y se verificaría la coincidencia byte a byte con la CLI. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步让本地 MCP 通过参数接受同一 JSON，并验证输出字节与 CLI 一致。正式发布暂缓。"
+  },
+  "ローカルMCPから発音リストをWAVにする": {
+    "ja": "ローカルMCPから発音リストをWAVにする",
+    "en": "Render a note list to WAV over local MCP",
+    "es": "Renderizar una lista de notas a WAV mediante MCP local",
+    "zh": "通过本地 MCP 将发声列表转换为 WAV"
+  },
+  "developの60ef12a6から、既存のstdioアダプターで発音リストをJSON引数として受け取る `portable_dsp_wav_sine_voice` を追加した。Windowsでは現行DLLと旧ABI 1 DLL 2種類のMCP試験が通過。8フレームのステレオ出力が直接CLIのWAVと全バイト一致し、出力先の上書きと音声フォルダ外へのパスを拒否した。旧DLLのツール一覧には音源が現れない。正式リリースは保留。 [ローカルMCPの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)": {
+    "ja": "developの60ef12a6から、既存のstdioアダプターで発音リストをJSON引数として受け取る `portable_dsp_wav_sine_voice` を追加した。Windowsでは現行DLLと旧ABI 1 DLL 2種類のMCP試験が通過。8フレームのステレオ出力が直接CLIのWAVと全バイト一致し、出力先の上書きと音声フォルダ外へのパスを拒否した。旧DLLのツール一覧には音源が現れない。正式リリースは保留。 [ローカルMCPの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "en": "From develop 60ef12a6, the existing stdio adapter offers `portable_dsp_wav_sine_voice` with the note list as a JSON argument. Windows MCP tests passed with the current DLL and two older ABI 1 DLLs. Eight stereo frames matched the direct CLI WAV byte for byte. The tool rejected overwrites and paths outside the audio directory and stayed undiscoverable with old DLLs. Formal release stayed on hold. [Local MCP guide](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "es": "Desde develop 60ef12a6, el adaptador stdio ofrece `portable_dsp_wav_sine_voice` con la lista de notas como argumento JSON. Las pruebas MCP en Windows pasaron con la DLL actual y dos DLL anteriores de ABI 1. Ocho cuadros estéreo coincidieron byte a byte con el WAV de la CLI directa. La herramienta rechazó sobrescrituras y rutas fuera del directorio de audio y no se anunció con DLL antiguas. El lanzamiento formal seguía en pausa. [Guía de MCP local](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)",
+    "zh": "从 develop 60ef12a6 起，现有 stdio 适配器增加 `portable_dsp_wav_sine_voice`，以 JSON 参数接收发声列表。Windows 使用当前 DLL 和两种旧 ABI 1 DLL 的 MCP 测试均通过。八帧立体声输出与直接 CLI 的 WAV 逐字节一致，拒绝覆盖和音频目录外的路径，亦不会在旧 DLL 的工具列表中出现。正式发布暂缓。 [本地 MCP 使用方法](read/ja/sdk/portable-dsp/README.md#sine-voice-program-over-mcp)"
+  },
+  "次は既存の独立WAV検査サーバーとつなぎ、音源を呼び出したクライアントが生成結果のサンプルを別接続で測定できる例を追加する。": {
+    "ja": "次は既存の独立WAV検査サーバーとつなぎ、音源を呼び出したクライアントが生成結果のサンプルを別接続で測定できる例を追加する。",
+    "en": "Next was connecting the existing separate WAV inspector so the caller could measure generated samples over another connection.",
+    "es": "Después se conectaría el inspector WAV independiente para que el cliente pudiera medir las muestras generadas mediante otra conexión.",
+    "zh": "下一步连接现有的独立 WAV 检测服务器，让生成音频的客户端通过另一个连接测量样本。"
+  },
+  "別のローカルMCP接続で発音と無音の区間を測る": {
+    "ja": "別のローカルMCP接続で発音と無音の区間を測る",
+    "en": "Measure notes and silence over a separate local MCP connection",
+    "es": "Medir notas y silencio mediante otra conexión MCP local",
+    "zh": "通过另一本地 MCP 连接测量发声和静音区间"
+  },
+  "developの2b0078abから、レンダー側が返したWAV名を独立した検査サーバーに渡す実行例を追加した。WindowsでMCPの全回帰試験と直接レンダー4件が通過した。8フレームの試験でチャンネル別のピーク・ピーク位置・RMSを照合。1秒の実行例は直接CLIと同じWAVになり、50ミリ秒窓20個のうち450〜500ミリ秒と950〜1,000ミリ秒はピークとRMSがゼロだった。両方の発音区間のピークは最大0.25。Linux CIの実行結果は未確認。正式リリースは保留。 [4言語の実行手順と測定図](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)": {
+    "ja": "developの2b0078abから、レンダー側が返したWAV名を独立した検査サーバーに渡す実行例を追加した。WindowsでMCPの全回帰試験と直接レンダー4件が通過した。8フレームの試験でチャンネル別のピーク・ピーク位置・RMSを照合。1秒の実行例は直接CLIと同じWAVになり、50ミリ秒窓20個のうち450〜500ミリ秒と950〜1,000ミリ秒はピークとRMSがゼロだった。両方の発音区間のピークは最大0.25。Linux CIの実行結果は未確認。正式リリースは保留。 [4言語の実行手順と測定図](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)",
+    "en": "From develop 2b0078ab, a runnable example passes the WAV name from the renderer to an independent inspection server. Windows passed all MCP regressions and four direct-render tests. The eight-frame test checked per-channel peak, peak position and RMS. The one-second example matched the direct CLI WAV. Of 20 windows of 50 ms, 450–500 ms and 950–1,000 ms had zero peak and RMS. Both sounding intervals peaked at 0.25. Linux CI results were unconfirmed. Formal release stayed on hold. [Instructions and measurement chart in four languages](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)",
+    "es": "Desde develop 2b0078ab, un ejemplo pasa el nombre del WAV del renderizador a un servidor de inspección independiente. En Windows pasaron todas las regresiones MCP y cuatro pruebas de renderizado directo. Con ocho cuadros se verificaron pico, posición de pico y RMS por canal. El ejemplo de un segundo coincidió con el WAV de la CLI. De 20 ventanas de 50 ms, las de 450–500 ms y 950–1000 ms tuvieron pico y RMS cero. Los dos intervalos sonoros alcanzaron 0,25. Quedaba sin confirmar la CI de Linux. El lanzamiento formal seguía en pausa. [Instrucciones y gráfico de medición en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)",
+    "zh": "从 develop 2b0078ab 起，运行示例将渲染器返回的 WAV 名称传给独立检测服务器。Windows 通过全部 MCP 回归和四项直接渲染测试。八帧测试核对了每声道的峰值、峰值位置和 RMS。一秒示例与直接 CLI 的 WAV 相同；20 个 50 毫秒窗口中，450–500 和 950–1,000 毫秒的峰值与 RMS 均为零。两个发声区间的峰值均为 0.25。Linux CI 结果尚未确认。正式发布暂缓。 [四语步骤与测量图](read/ja/sdk/portable-dsp/README.md#inspect-sine-voice-over-mcp)"
+  },
+  "次は `sdk/typescript/src/package.ts` と `sdk/python/src/ostf_sdk/_package.py` のMelody採用処理を照合し、既存のルーティングを保持しながらPhraseの3パートを一度にOSTFPへ採用する範囲を決める。": {
+    "ja": "次は `sdk/typescript/src/package.ts` と `sdk/python/src/ostf_sdk/_package.py` のMelody採用処理を照合し、既存のルーティングを保持しながらPhraseの3パートを一度にOSTFPへ採用する範囲を決める。",
+    "en": "Next was reviewing Melody adoption in `sdk/typescript/src/package.ts` and `sdk/python/src/ostf_sdk/_package.py` and scoping adoption of all three Phrase parts into OSTFP while preserving routing.",
+    "es": "Después se revisaría la adopción de Melody en `sdk/typescript/src/package.ts` y `sdk/python/src/ostf_sdk/_package.py` y se definiría cómo aplicar las tres partes de Phrase al OSTFP conservando las rutas.",
+    "zh": "下一步核对 `sdk/typescript/src/package.ts` 和 `sdk/python/src/ostf_sdk/_package.py` 中的 Melody 应用处理，确定在保留既有路由的同时将 Phrase 三个声部一并应用到 OSTFP 的范围。"
+  },
+  "OSTFPにリード・ベース・ドラムをまとめて反映する": {
+    "ja": "OSTFPにリード・ベース・ドラムをまとめて反映する",
+    "en": "Apply lead, bass and drums together to OSTFP",
+    "es": "Aplicar juntos el solista, el bajo y la batería a OSTFP",
+    "zh": "将主奏、贝斯和鼓一起应用到 OSTFP"
+  },
+  "developの41fe89beから、TypeScript／JavaScriptとPythonのPhrase候補を既存OSTFPにまとめて採用するAPIを追加した。3本のミキサー経路と添付ファイルを保持し、ScoreとProductionに関係するManifestのハッシュ参照を更新する。入力ZIPと内蔵Coreの照合に失敗した場合、3つ目の候補が改変された場合、Audio Modelがある場合は適用を拒否した。WindowsではTypeScriptビルドとJavaScript 111件、Python 98件が通過した。出力OSTFPは両SDKで5,975バイトが一致し、Validatorの診断は0件。正式リリースは保留。 [実行例と4言語のAPIガイド](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)": {
+    "ja": "developの41fe89beから、TypeScript／JavaScriptとPythonのPhrase候補を既存OSTFPにまとめて採用するAPIを追加した。3本のミキサー経路と添付ファイルを保持し、ScoreとProductionに関係するManifestのハッシュ参照を更新する。入力ZIPと内蔵Coreの照合に失敗した場合、3つ目の候補が改変された場合、Audio Modelがある場合は適用を拒否した。WindowsではTypeScriptビルドとJavaScript 111件、Python 98件が通過した。出力OSTFPは両SDKで5,975バイトが一致し、Validatorの診断は0件。正式リリースは保留。 [実行例と4言語のAPIガイド](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "en": "From develop 41fe89be, TypeScript/JavaScript and Python can apply Phrase candidates together to an existing OSTFP. The API preserves three mixer routes and attachments while updating Manifest hash references for Score and Production. It rejects mismatched ZIP or embedded Core, changes to the third candidate, and projects with Audio Model. On Windows the TypeScript build and 111 JavaScript and 98 Python tests passed. Both 5,975-byte outputs matched and Validator returned zero diagnostics. Formal release stayed on hold. [Example and API guide in four languages](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "es": "Desde develop 41fe89be, TypeScript/JavaScript y Python permiten aplicar candidatos de Phrase juntos a un OSTFP existente. La API conserva tres rutas de mezcla y los adjuntos y actualiza las referencias de hash del Manifest para Score y Production. Rechaza discrepancias en el ZIP o Core integrado, cambios en el tercer candidato y proyectos con Audio Model. En Windows pasaron la compilación de TypeScript, 111 pruebas de JavaScript y 98 de Python. Las salidas de 5975 bytes coincidieron y Validator no emitió diagnósticos. El lanzamiento formal seguía en pausa. [Ejemplo y guía de API en cuatro idiomas](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "zh": "从 develop 41fe89be 起，TypeScript/JavaScript 和 Python 提供在已有 OSTFP 中一并应用 Phrase 候选的 API。它保留三条混音路由和附件，更新 Manifest 中 Score 和 Production 的哈希引用。输入 ZIP 或内嵌 Core 校验失败、第三个候选被修改或项目含 Audio Model 时拒绝。Windows 上通过 TypeScript 构建、111 项 JavaScript 和 98 项 Python 测试。两个 SDK 的 5,975 字节输出一致，Validator 无诊断。正式发布暂缓。 [示例与四语 API 指南](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)"
+  },
+  "次は独立CLAPリミッターの微小信号処理をclap-validatorで再測定し、以前の警告が再現する条件を確認する。外部Providerの通信と複数小節のPhraseは後続。": {
+    "ja": "次は独立CLAPリミッターの微小信号処理をclap-validatorで再測定し、以前の警告が再現する条件を確認する。外部Providerの通信と複数小節のPhraseは後続。",
+    "en": "Next was retesting subnormal-signal processing in the standalone CLAP limiter with clap-validator to reproduce the earlier warning. Networked Providers and multi-bar Phrase work remained for later.",
+    "es": "Después se volvería a medir el procesamiento de señales subnormales del limitador CLAP independiente con clap-validator para reproducir el aviso previo. La comunicación con Providers externos y Phrase de varios compases quedarían para más adelante.",
+    "zh": "下一步用 clap-validator 重测独立 CLAP 限制器的微小信号处理，确认先前警告的复现条件。外部 Provider 通信与多小节 Phrase 留待后续。"
+  },
+  "CLAPリミッターで非正規化数を処理し、ホスト設定を復元する": {
+    "ja": "CLAPリミッターで非正規化数を処理し、ホスト設定を復元する",
+    "en": "Handle subnormals and restore host settings in the CLAP limiter",
+    "es": "Procesar subnormales y restaurar los ajustes del host en el limitador CLAP",
+    "zh": "在 CLAP 限制器中处理次正规数并恢复宿主设置"
+  },
+  "developのff33986dから、x86-64の音声コールバック内だけでFloat32の非正規化数をゼロとして扱うようにした。Windowsのclap-validator 0.4.1で修正前の5回中1回に3.22倍の警告が再現し、修正後の5回に警告は出なかった。新しいホスト試験は修正前に失敗し、修正後は遅延後の無音と成功・エラー両方での浮動小数点設定の復元を確認した。CLAPのCTest 6件と独立ライブラリのCTest 11件が通過した。別のCPUアーキテクチャと実DAWの負荷は未測定。正式リリースは保留。 [CLAPリミッターの仕様](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)": {
+    "ja": "developのff33986dから、x86-64の音声コールバック内だけでFloat32の非正規化数をゼロとして扱うようにした。Windowsのclap-validator 0.4.1で修正前の5回中1回に3.22倍の警告が再現し、修正後の5回に警告は出なかった。新しいホスト試験は修正前に失敗し、修正後は遅延後の無音と成功・エラー両方での浮動小数点設定の復元を確認した。CLAPのCTest 6件と独立ライブラリのCTest 11件が通過した。別のCPUアーキテクチャと実DAWの負荷は未測定。正式リリースは保留。 [CLAPリミッターの仕様](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "en": "From develop ff33986d, Float32 subnormals are treated as zero only inside the x86-64 audio callback. Windows clap-validator 0.4.1 reproduced a 3.22× slowdown warning once in five pre-fix runs, and in none of five post-fix runs. The new host test failed before the fix and afterward confirmed silence after latency and restoration of floating-point settings on success and failure. Six CLAP and 11 standalone library CTests passed. Other CPU architectures and actual DAW load were unmeasured. Formal release stayed on hold. [CLAP limiter specification](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "es": "Desde develop ff33986d, los subnormales Float32 se tratan como cero solo dentro de la devolución de llamada de audio x86-64. En Windows clap-validator 0.4.1 reprodujo una advertencia de ralentización de 3,22 veces en una de cinco ejecuciones anteriores a la corrección y en ninguna de las cinco posteriores. La nueva prueba de host fallaba antes y después verificó silencio tras la latencia y la restauración de ajustes de coma flotante con éxito y con error. Pasaron seis CTest de CLAP y 11 de biblioteca independiente. Faltaban mediciones en otras arquitecturas y en un DAW real. El lanzamiento formal seguía en pausa. [Especificación del limitador CLAP](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "zh": "从 develop ff33986d 起，仅在 x86-64 音频回调内将 Float32 次正规数按零处理。Windows clap-validator 0.4.1 修复前五次中一次出现慢 3.22 倍的警告，修复后五次均无警告。新宿主测试在修复前失败，修复后核对了延迟后的静音，以及成功和出错时均恢复浮点设置。六项 CLAP CTest 和 11 项独立库 CTest 通过。其他 CPU 架构和真实 DAW 负载尚未测量。正式发布暂缓。 [CLAP 限制器规范](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)"
+  },
+  "次はPortable DSPの独立開発として、音源を既存のエフェクトやミキサーに接続する例と、その処理境界を確認する。": {
+    "ja": "次はPortable DSPの独立開発として、音源を既存のエフェクトやミキサーに接続する例と、その処理境界を確認する。",
+    "en": "Next for standalone Portable DSP was an example routing the voice to existing effects and a mixer, with processing boundary checks.",
+    "es": "Para Portable DSP independiente, después se conectaría el instrumento a efectos y a un mezclador existentes en un ejemplo y se comprobarían los límites del procesamiento.",
+    "zh": "独立 Portable DSP 的下一步是添加音源接入既有效果器和混音器的示例，并验证处理边界。"
+  },
+  "独立アプリで音源とディレイをミックスする": {
+    "ja": "独立アプリで音源とディレイをミックスする",
+    "en": "Mix an instrument and delay in a standalone application",
+    "es": "Mezclar un instrumento y un retardo en una aplicación independiente",
+    "zh": "在独立应用中混合音源和延迟"
+  },
+  "developの89400a3aから、インストール済みPortable DSPを使って直接音とディレイの戻りをミックスするC++例を追加した。48 kHzステレオの8フレームを一括と3・3・2フレームで処理し、全サンプルが一致。フレーム3は左右とも−0.375、フレーム7ではディレイの戻りだけが左右に0.125残った。Windows Clang 23.1.6の独立アプリCTestはWAV回帰を含む8件が通過した。他環境のCIは未確認。正式リリースは保留。 [信号経路の図と実行例](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)": {
+    "ja": "developの89400a3aから、インストール済みPortable DSPを使って直接音とディレイの戻りをミックスするC++例を追加した。48 kHzステレオの8フレームを一括と3・3・2フレームで処理し、全サンプルが一致。フレーム3は左右とも−0.375、フレーム7ではディレイの戻りだけが左右に0.125残った。Windows Clang 23.1.6の独立アプリCTestはWAV回帰を含む8件が通過した。他環境のCIは未確認。正式リリースは保留。 [信号経路の図と実行例](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)",
+    "en": "From develop 89400a3a, a C++ example using installed Portable DSP mixes direct sound and delay return. All samples matched when processing eight stereo frames at 48 kHz together or in blocks of 3, 3 and 2. Both channels were −0.375 at frame 3 and only the 0.125 delay return remained at frame 7. Eight standalone application CTests passed with Windows Clang 23.1.6, including WAV regression. CI on other systems was unconfirmed. Formal release stayed on hold. [Signal flow and runnable example](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)",
+    "es": "Desde develop 89400a3a, un ejemplo C++ con Portable DSP instalado mezcla señal directa y retorno de retardo. Las muestras coincidieron al procesar ocho cuadros estéreo a 48 kHz de una vez o en bloques de 3, 3 y 2. Ambos canales dieron −0,375 en el cuadro 3 y solo quedó el retorno de 0,125 en el cuadro 7. En Windows Clang 23.1.6 pasaron ocho CTest de la aplicación independiente, incluida la regresión WAV. Quedaba sin confirmar la CI de otros entornos. El lanzamiento formal seguía en pausa. [Flujo de señal y ejemplo ejecutable](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)",
+    "zh": "从 develop 89400a3a 起，使用已安装 Portable DSP 的 C++ 示例混合直达声和延迟返回。48 kHz 立体声八帧无论一次处理还是按 3、3、2 分块，全部样本一致。第 3 帧左右为 −0.375，第 7 帧左右仅余 0.125 的延迟返回。Windows Clang 23.1.6 的独立应用八项 CTest 通过，包括 WAV 回归。其他环境的 CI 尚未确认。正式发布暂缓。 [信号路径图和运行示例](read/ja/sdk/portable-dsp/README.md#mix-a-voice-with-delay)"
+  },
+  "次はこの構成をMCPコマンドから拡張する前に、同じ処理をインストール済みC ABIとPythonの既存WAVツールを組み合わせて再現できるか確認する。": {
+    "ja": "次はこの構成をMCPコマンドから拡張する前に、同じ処理をインストール済みC ABIとPythonの既存WAVツールを組み合わせて再現できるか確認する。",
+    "en": "Next was to reproduce the same processing with the installed C ABI and existing Python WAV tools before extending the MCP command.",
+    "es": "Después se reproduciría el mismo procesamiento con la ABI C instalada y las herramientas WAV de Python existentes antes de ampliar el comando MCP.",
+    "zh": "下一步先结合安装的 C ABI 和既有 Python WAV 工具复现同样处理，再扩展 MCP 命令。"
+  },
   "独立リミッターをC ABIから使う": {
     "ja": "独立リミッターをC ABIから使う",
     "en": "Use the standalone limiter through the C ABI",

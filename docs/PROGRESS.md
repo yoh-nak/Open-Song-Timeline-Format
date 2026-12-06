@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ018の単音音源とCLAPの記録を4言語化
+
+`develop` の `d007c04f` から、記録1701〜1710の10件を翻訳カタログに登録した。単音音源のチャンネル別出力、CLAPでのMIDI入力、C ABI・Python・MCPからの利用、PhraseのOSTFP適用、CLAPリミッターの非正規化数処理が対象。4言語の表示で40件の見出しとリンク、そのアンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1371件から1245件に減った。次は記録1711から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ017の全100件を4言語で公開
 
 `develop` の `804843cd` から、記録1681〜1700の先読みリミッター、メロディー・ベース・リズム・Phrase生成、独立サイン波音源を翻訳した。アーカイブ017の全100件と索引を4言語で生成し、未登録0件を確認した。400件の見出し、472件のローカルリンク、396件の文書内アンカー、外部リンク244件、言語切り替えとSHA-256値を照合した。次は未登録1371件のアーカイブ018を記録1701から進める。正式リリースは保留。 [日本語版アーカイブ017](read/ja/docs/PROGRESS-017.md)
