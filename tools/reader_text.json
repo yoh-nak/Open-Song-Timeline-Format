@@ -1,4 +1,124 @@
 {
+  "進捗アーカイブ018の一次ハイパスと3/4生成を4言語化": {
+    "en": "Review archive 018 first-order high-pass and 3/4 generation in four languages",
+    "ja": "進捗アーカイブ018の一次ハイパスと3/4生成を4言語化",
+    "es": "Revisar el pasaaltos de primer orden y la generación en 3/4 del archivo 018",
+    "zh": "以四种语言核对档案 018 的一阶高通与 3/4 生成"
+  },
+  "`develop` の `941c757e` から、記録1761〜1770の10件を翻訳カタログに登録した。対象は3/4でのHarmony試聴、一次ハイパスのC++・C・Python・WAV・MCPからの利用と実測、固定3/4のHarmony Provider・Melody・Bass。確認済みの70件を4言語で表示し、280件の見出し、268件のローカルリンク、248件の文書内アンカー、12件の外部リンク、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は555件から426件に減った。次は記録1771から続ける。正式リリースは保留。": {
+    "en": "At `develop` `941c757e`. Ten records (1761–1770) entered the catalog. They cover Harmony audition in 3/4, first-order high-pass use and measurements in C++, C, Python, WAV and MCP, and fixed-3/4 Harmony Provider, Melody and Bass. The first 70 reviewed entries rendered in four languages. Checks covered 280 headings, 268 local links, 248 document anchors, 12 external links, commit IDs and versions. Missing archive 018 segments fell from 555 to 426. Record 1771 was next. Formal release remained on hold.",
+    "ja": "`develop` の `941c757e` から、記録1761〜1770の10件を翻訳カタログに登録した。対象は3/4でのHarmony試聴、一次ハイパスのC++・C・Python・WAV・MCPからの利用と実測、固定3/4のHarmony Provider・Melody・Bass。確認済みの70件を4言語で表示し、280件の見出し、268件のローカルリンク、248件の文書内アンカー、12件の外部リンク、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は555件から426件に減った。次は記録1771から続ける。正式リリースは保留。",
+    "es": "En `develop` `941c757e`. Se añadieron 10 registros (1761–1770) sobre escucha de Harmony en 3/4, uso y medición del pasaaltos de primer orden en C++, C, Python, WAV y MCP y Harmony Provider, Melody y Bass en 3/4 fijo. Se mostraron 70 entradas revisadas en cuatro idiomas y se cotejaron 280 encabezados, 268 enlaces locales, 248 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 555 a 426. Seguía el registro 1771. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `941c757e`。翻译目录新增 10 条记录（1761–1770），涵盖 3/4 Harmony 试听、C++、C、Python、WAV 和 MCP 的一阶高通调用与实测，以及固定 3/4 的 Harmony Provider、Melody 和 Bass。四种语言呈现前 70 条记录，核对了 280 个标题、268 个本地链接、248 个文档锚点、12 个外部链接、提交 ID 和版本。档案 018 缺失片段从 555 降至 426。下一步从记录 1771 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018の3パート編曲とノート別ゲインを4言語化": {
+    "en": "Review archive 018 three-part arranging and per-note gain in four languages",
+    "ja": "進捗アーカイブ018の3パート編曲とノート別ゲインを4言語化",
+    "es": "Revisar el arreglo a tres partes y la ganancia por nota del archivo 018",
+    "zh": "以四种语言核对档案 018 的三声部编曲与逐音符增益"
+  },
+  "`develop` の `6f69a834` から、記録1771〜1780の10件を翻訳カタログに登録した。3/4のPhrase生成・OSTFP保存・ドラムを含む試聴、BiquadのSDK間照合、4小節の編曲・試聴・比較図、ノート別ゲインが対象。ドラムの試聴節には4言語で共通のリンク先を追加した。確認済みの80件を4言語で表示し、320件の見出し、312件のローカルリンク、284件の文書内アンカー、12件の外部リンクとコミット識別子・バージョン番号を照合した。アーカイブ018の未登録項目は426件から279件に減った。次は記録1781から続ける。正式リリースは保留。": {
+    "en": "At `develop` `6f69a834`. Ten records (1771–1780) entered the catalog. They cover 3/4 Phrase generation, saving to OSTFP and audition with drums, cross-SDK Biquad checks, a four-bar arrangement with audition and comparison figures, and per-note gain. The drum audition section gained a common link target in four languages. Checks on the 80 rendered entries covered 320 headings, 312 local links, 284 document anchors, 12 external links, commit IDs and versions. Missing archive 018 segments fell from 426 to 279. Record 1781 was next. Formal release remained on hold.",
+    "ja": "`develop` の `6f69a834` から、記録1771〜1780の10件を翻訳カタログに登録した。3/4のPhrase生成・OSTFP保存・ドラムを含む試聴、BiquadのSDK間照合、4小節の編曲・試聴・比較図、ノート別ゲインが対象。ドラムの試聴節には4言語で共通のリンク先を追加した。確認済みの80件を4言語で表示し、320件の見出し、312件のローカルリンク、284件の文書内アンカー、12件の外部リンクとコミット識別子・バージョン番号を照合した。アーカイブ018の未登録項目は426件から279件に減った。次は記録1781から続ける。正式リリースは保留。",
+    "es": "En `develop` `6f69a834`. Se añadieron 10 registros (1771–1780) sobre generación de Phrase en 3/4, guardado en OSTFP y escucha con batería, cotejo de Biquad entre SDK, arreglo de cuatro compases con escucha y figuras comparativas y ganancia por nota. La sección de escucha de batería recibió un destino común en cuatro idiomas. En 80 entradas se cotejaron 320 encabezados, 312 enlaces locales, 284 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes bajaron de 426 a 279. Seguía el registro 1781. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `6f69a834`。翻译目录新增 10 条（1771–1780），涵盖 3/4 Phrase 生成、OSTFP 保存与包含鼓的试听、跨 SDK Biquad 核对、四小节编曲试听与比较图，以及逐音符增益。鼓试听章节增加了四种语言共用的链接目标。80 条记录共核对 320 个标题、312 个本地链接、284 个文档锚点、12 个外部链接、提交 ID 和版本。档案 018 缺失片段从 426 降至 279。下一步从记录 1781 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018の全100件を4言語で公開": {
+    "en": "Publish all 100 archive 018 entries in four languages",
+    "ja": "進捗アーカイブ018の全100件を4言語で公開",
+    "es": "Publicar las 100 entradas del archivo 018 en cuatro idiomas",
+    "zh": "以四种语言发布档案 018 全部 100 条记录"
+  },
+  "`develop` の `11be9c1b` から、記録1781〜1800のノート別ゲインと周波数、和声的短音階、正確なサンプル位置、CLAPのPitch Bend、6/8のHarmonyとRhythmを翻訳した。アーカイブ018の全100件と4言語の索引を生成し、017と018の再生成チェックで未登録0件を確認した。018の400件の見出し、432件のローカルリンク、328件の文書内アンカー、12件の外部リンク、言語切り替えと識別子を照合した。全資料チェックの失敗はアーカイブ019・022と索引の未掲載に伴う12件。次はアーカイブ019の記録1801から続ける。正式リリースは保留。 [日本語版アーカイブ018](read/ja/docs/PROGRESS-018.md)": {
+    "en": "At `develop` `11be9c1b`. Records 1781–1800 on per-note gain and frequency, harmonic minor, exact sample positions, CLAP Pitch Bend and 6/8 Harmony and Rhythm were translated. The 100 entries and four indexes were generated. Regeneration checks for 017 and 018 found zero missing translations. For 018, checks covered 400 headings, 432 local links, 328 anchors, 12 external links, language switching and identifiers. The full reader check reported 12 failures from missing archives 019 and 022 and their indexes. Next was archive 019 from record 1801. Formal release remained on hold. [Archive 018](read/ja/docs/PROGRESS-018.md)",
+    "ja": "`develop` の `11be9c1b` から、記録1781〜1800のノート別ゲインと周波数、和声的短音階、正確なサンプル位置、CLAPのPitch Bend、6/8のHarmonyとRhythmを翻訳した。アーカイブ018の全100件と4言語の索引を生成し、017と018の再生成チェックで未登録0件を確認した。018の400件の見出し、432件のローカルリンク、328件の文書内アンカー、12件の外部リンク、言語切り替えと識別子を照合した。全資料チェックの失敗はアーカイブ019・022と索引の未掲載に伴う12件。次はアーカイブ019の記録1801から続ける。正式リリースは保留。 [日本語版アーカイブ018](read/ja/docs/PROGRESS-018.md)",
+    "es": "En `develop` `11be9c1b`. Se tradujeron los registros 1781–1800 sobre ganancia y frecuencia por nota, menor armónica, posiciones de muestra exactas, Pitch Bend de CLAP y Harmony y Rhythm en 6/8. Se generaron 100 entradas y los cuatro índices. La regeneración de 017 y 018 no halló traducciones pendientes. En 018 se cotejaron 400 encabezados, 432 enlaces locales, 328 anclas, 12 externos, cambio de idioma e identificadores. La revisión completa señaló 12 fallos por la ausencia de los archivos 019 y 022 y sus índices. Seguía 019 desde el registro 1801. La publicación formal seguía en espera. [Archivo 018](read/ja/docs/PROGRESS-018.md)",
+    "zh": "在 `develop` `11be9c1b`。已翻译记录 1781–1800，涉及逐音符增益与频率、和声小调、精确采样位置、CLAP Pitch Bend 及 6/8 的 Harmony 与 Rhythm。生成了全部 100 条记录和四种语言索引。017 与 018 的重新生成检查未发现缺失翻译。档案 018 核对了 400 个标题、432 个本地链接、328 个文档锚点、12 个外部链接、语言切换和标识符。全量阅读资料检查因缺少档案 019、022 与对应索引报告 12 项失败。下一步从 1801 继续档案 019。正式发布仍暂缓。 [档案 018](read/ja/docs/PROGRESS-018.md)"
+  },
+  "進捗アーカイブ019のプラグイン状態とProject Syncを4言語化": {
+    "en": "Review archive 019 plug-in state and Project Sync in four languages",
+    "ja": "進捗アーカイブ019のプラグイン状態とProject Syncを4言語化",
+    "es": "Revisar el estado de plugins y Project Sync del archivo 019",
+    "zh": "以四种语言核对档案 019 的插件状态与 Project Sync"
+  },
+  "`develop` の `3276bf29` から、記録1801〜1810の10件を翻訳カタログに登録した。対象はOSTF Toolsの模擬パラメーター操作、VST3とCLAPの音声照合、OSTFPへの状態保存と復元、SQLiteの保存競合、Project Syncの権限付きビュー。4言語の表示で40件の見出し、44件のローカルリンクとリンク先のアンカーを照合した。アーカイブ019の未登録項目は912件から804件に減った。次は記録1811から続ける。正式リリースは保留。": {
+    "en": "At `develop` `3276bf29`. Ten records (1801–1810) entered the catalog. They cover OSTF Tools simulated parameters, VST3 and CLAP audio comparison, saving and restoring state in OSTFP, SQLite save contention and permission-scoped Project Sync views. Four-language rendering checked 40 headings and 44 local links and their anchors. Missing archive 019 segments fell from 912 to 804. Record 1811 was next. Formal release remained on hold.",
+    "ja": "`develop` の `3276bf29` から、記録1801〜1810の10件を翻訳カタログに登録した。対象はOSTF Toolsの模擬パラメーター操作、VST3とCLAPの音声照合、OSTFPへの状態保存と復元、SQLiteの保存競合、Project Syncの権限付きビュー。4言語の表示で40件の見出し、44件のローカルリンクとリンク先のアンカーを照合した。アーカイブ019の未登録項目は912件から804件に減った。次は記録1811から続ける。正式リリースは保留。",
+    "es": "En `develop` `3276bf29`. Se añadieron 10 registros (1801–1810) sobre parámetros simulados de OSTF Tools, comparación de audio VST3 y CLAP, guardado y restauración de estado en OSTFP, conflictos de guardado en SQLite y vistas de Project Sync limitadas por permisos. En cuatro idiomas se cotejaron 40 encabezados, 44 enlaces locales y sus anclas. Los segmentos pendientes bajaron de 912 a 804. Seguía el registro 1811. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `3276bf29`。翻译目录新增 10 条记录（1801–1810），涵盖 OSTF Tools 模拟参数、VST3 和 CLAP 音频对照、OSTFP 状态保存和恢复、SQLite 保存竞争及权限限定的 Project Sync 视图。四种语言呈现并核对 40 个标题、44 个本地链接与目标锚点。档案 019 缺失片段从 912 降至 804。下一步从记录 1811 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019のパラメーター型とブロック自動化を4言語化": {
+    "en": "Review archive 019 parameter types and block automation",
+    "ja": "進捗アーカイブ019のパラメーター型とブロック自動化を4言語化",
+    "es": "Revisar tipos de parámetros y automatización por bloques del archivo 019",
+    "zh": "核对档案 019 的参数类型与分块自动化"
+  },
+  "`develop` の `fce1b5c9` から、記録1811〜1820の10件を翻訳カタログに登録した。対象はVST3のProject Sync搬送、型付きカタログと提案、VST3・CLAPの真偽値と選択式、CLAPのブロックオートメーション。確認済みの20件を4言語で表示し、80件の見出し、84件のローカルリンクとリンク先アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は804件から687件に減った。次は記録1821から続ける。正式リリースは保留。": {
+    "en": "At `develop` `fce1b5c9`. Ten records (1811–1820) entered the catalog. They cover VST3 Project Sync transport, typed catalog and proposals, VST3 and CLAP Boolean and choice values, and CLAP block automation. Four-language rendering of 20 reviewed entries checked 80 headings, 84 local links and anchors, plus identifiers, numbers and code. Missing archive 019 segments fell from 804 to 687. Record 1821 was next. Formal release remained on hold.",
+    "ja": "`develop` の `fce1b5c9` から、記録1811〜1820の10件を翻訳カタログに登録した。対象はVST3のProject Sync搬送、型付きカタログと提案、VST3・CLAPの真偽値と選択式、CLAPのブロックオートメーション。確認済みの20件を4言語で表示し、80件の見出し、84件のローカルリンクとリンク先アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は804件から687件に減った。次は記録1821から続ける。正式リリースは保留。",
+    "es": "En `develop` `fce1b5c9`. Se añadieron 10 registros (1811–1820) sobre transporte Project Sync de VST3, catálogos y propuestas tipados, valores booleanos y opciones de VST3 y CLAP y automatización CLAP por bloques. En las 20 entradas mostradas en cuatro idiomas se cotejaron 80 encabezados, 84 enlaces locales y anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 804 a 687. Seguía el registro 1821. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `fce1b5c9`。翻译目录新增 10 条记录（1811–1820），涵盖 VST3 Project Sync 传输、带类型的目录与提案、VST3 和 CLAP 布尔及选项值、CLAP 分块自动化。20 条记录以四种语言呈现，核对 80 个标题、84 个本地链接与锚点、标识符、数值及代码。档案 019 缺失片段从 804 降至 687。下一步从记录 1821 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の保存済みオートメーションとVST3 Toolを4言語化": {
+    "en": "Review archive 019 saved automation and the VST3 Tool",
+    "ja": "進捗アーカイブ019の保存済みオートメーションとVST3 Toolを4言語化",
+    "es": "Revisar la automatización guardada y el Tool VST3 del archivo 019",
+    "zh": "核对档案 019 的已保存自动化与 VST3 Tool"
+  },
+  "`develop` の `9880dc4d` から、記録1821〜1830の10件を翻訳カタログに登録した。対象はVST3とCLAPの保存レーン再生、ブロック境界とシーク、保存競合時の編集とUndo、実VST3 Toolの同期と提案。確認済みの30件を4言語で表示し、120件の見出し、124件のローカルリンクとリンク先アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は687件から579件に減った。次は記録1831から続ける。正式リリースは保留。": {
+    "en": "At `develop` `9880dc4d`. Ten records (1821–1830) entered the catalog. They cover playback of saved VST3 and CLAP lanes, block boundaries and seeking, edits and Undo during save contention and native VST3 Tool sync and proposals. Four-language rendering of 30 reviewed entries checked 120 headings, 124 local links and anchors, identifiers, numbers and code. Missing archive 019 segments fell from 687 to 579. Record 1831 was next. Formal release remained on hold.",
+    "ja": "`develop` の `9880dc4d` から、記録1821〜1830の10件を翻訳カタログに登録した。対象はVST3とCLAPの保存レーン再生、ブロック境界とシーク、保存競合時の編集とUndo、実VST3 Toolの同期と提案。確認済みの30件を4言語で表示し、120件の見出し、124件のローカルリンクとリンク先アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は687件から579件に減った。次は記録1831から続ける。正式リリースは保留。",
+    "es": "En `develop` `9880dc4d`. Se añadieron 10 registros (1821–1830) sobre reproducción de carriles guardados de VST3 y CLAP, límites de bloque y búsqueda, edición y deshacer durante conflictos de guardado y sincronización y propuestas del Tool VST3 nativo. En las 30 entradas en cuatro idiomas se cotejaron 120 encabezados, 124 enlaces locales y anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 687 a 579. Seguía el registro 1831. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `9880dc4d`。翻译目录新增 10 条记录（1821–1830），涵盖 VST3 和 CLAP 已保存自动化轨的播放、块边界与定位、保存冲突时的编辑和撤销，以及实机 VST3 Tool 同步和提案。四种语言呈现 30 条记录，核对 120 个标题、124 个本地链接与锚点、标识符、数值和代码。档案 019 缺失片段从 687 降至 579。下一步从记录 1831 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の保存競合・再送・権限失効を4言語化": {
+    "en": "Review archive 019 save conflicts, retries and permission revocation",
+    "ja": "進捗アーカイブ019の保存競合・再送・権限失効を4言語化",
+    "es": "Revisar conflictos de guardado, reintentos y revocación de permisos del archivo 019",
+    "zh": "核对档案 019 的保存冲突、重试与权限失效"
+  },
+  "`develop` の `5590623b` から、記録1831〜1840の10件を翻訳カタログに登録した。対象は競合保存やUndo後のVST3提案取り直し、共通の数値編集と精度による拒否、同時再送の一度だけの適用、接続ごとの権限、確定した状態のOSTFP保存と同期。確認済みの40件を4言語で表示し、160件の見出し、164件のローカルリンク、160件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は579件から492件に減った。次は記録1841から続ける。正式リリースは保留。": {
+    "en": "At `develop` `5590623b`. Ten records (1831–1840) entered the catalog. They cover refreshing VST3 proposals after save conflicts or Undo, common numeric edits and precision-based rejection, applying concurrent retries once, per-connection permissions and saving and syncing committed state in OSTFP. Four-language rendering of 40 entries checked 160 headings, 164 local links, 160 document anchors, identifiers, numbers and code. Missing archive 019 segments fell from 579 to 492. Record 1841 was next. Formal release remained on hold.",
+    "ja": "`develop` の `5590623b` から、記録1831〜1840の10件を翻訳カタログに登録した。対象は競合保存やUndo後のVST3提案取り直し、共通の数値編集と精度による拒否、同時再送の一度だけの適用、接続ごとの権限、確定した状態のOSTFP保存と同期。確認済みの40件を4言語で表示し、160件の見出し、164件のローカルリンク、160件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は579件から492件に減った。次は記録1841から続ける。正式リリースは保留。",
+    "es": "En `develop` `5590623b`. Se añadieron 10 registros (1831–1840) sobre volver a pedir propuestas VST3 tras conflictos o deshacer, edición numérica común y rechazo por precisión, aplicar reintentos simultáneos una sola vez, permisos por conexión y guardar y sincronizar estado confirmado en OSTFP. En 40 entradas en cuatro idiomas se cotejaron 160 encabezados, 164 enlaces locales, 160 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 579 a 492. Seguía el registro 1841. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `5590623b`。翻译目录新增 10 条记录（1831–1840），涵盖保存冲突或撤销后重新获取 VST3 提案、通用数值编辑与精度拒绝、并发重试仅应用一次、按连接授权，以及将已提交状态保存至 OSTFP 并同步。四种语言呈现 40 条记录，核对 160 个标题、164 个本地链接、160 个文档锚点、标识符、数值和代码。档案 019 缺失片段从 579 降至 492。下一步从 1841 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の保存競合と応答消失からの復元を4言語化": {
+    "en": "Review archive 019 recovery from save conflicts and lost replies",
+    "ja": "進捗アーカイブ019の保存競合と応答消失からの復元を4言語化",
+    "es": "Revisar la recuperación de conflictos de guardado y respuestas perdidas del archivo 019",
+    "zh": "核对档案 019 的保存冲突与响应丢失恢复"
+  },
+  "`develop` の `11fb2959` から、記録1841〜1850の10件を翻訳カタログに登録した。対象は保存競合での音声復元、Apply・Undoの保存応答の回収、実プラグインの再オープンと同期、型付き提案検証API、保存済みオートメーション点の挿入。確認済みの50件を4言語で表示し、200件の見出し、204件のローカルリンク、200件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は492件から423件に減った。次は記録1851から続ける。正式リリースは保留。": {
+    "en": "At `develop` `11fb2959`. Ten records (1841–1850) entered the catalog. They cover audio restoration after save conflicts, recovering Apply and Undo save replies, reopening and synchronizing native plug-ins, the typed proposal validation API and inserting saved automation points. Four-language rendering of 50 entries checked 200 headings, 204 local links, 200 document anchors, identifiers, numbers and code. Missing archive 019 segments fell from 492 to 423. Record 1851 was next. Formal release remained on hold.",
+    "ja": "`develop` の `11fb2959` から、記録1841〜1850の10件を翻訳カタログに登録した。対象は保存競合での音声復元、Apply・Undoの保存応答の回収、実プラグインの再オープンと同期、型付き提案検証API、保存済みオートメーション点の挿入。確認済みの50件を4言語で表示し、200件の見出し、204件のローカルリンク、200件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は492件から423件に減った。次は記録1851から続ける。正式リリースは保留。",
+    "es": "En `develop` `11fb2959`. Se añadieron 10 registros (1841–1850) sobre restaurar audio tras conflictos de guardado, recuperar respuestas de Apply y deshacer, reabrir y sincronizar plugins nativos, la API de validación de propuestas tipadas e insertar puntos de automatización guardados. En 50 entradas en cuatro idiomas se cotejaron 200 encabezados, 204 enlaces locales, 200 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 492 a 423. Seguía el registro 1851. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `11fb2959`。翻译目录新增 10 条记录（1841–1850），涵盖保存冲突后的音频恢复、取回 Apply 和撤销的保存响应、重新打开与同步实机插件、带类型提案验证 API 和插入已保存自动化点。四种语言呈现 50 条记录，核对 200 个标题、204 个本地链接、200 个文档锚点、标识符、数值和代码。档案 019 缺失片段从 492 降至 423。下一步从 1851 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の点の挿入・削除と複数デバイス同期を4言語化": {
+    "en": "Review archive 019 point insertion and removal and multi-device sync",
+    "ja": "進捗アーカイブ019の点の挿入・削除と複数デバイス同期を4言語化",
+    "es": "Revisar inserción y eliminación de puntos y sincronización multidispositivo del archivo 019",
+    "zh": "核对档案 019 的点插入、删除及多设备同步"
+  },
+  "`develop` の `9e3d5824` から、記録1851〜1860の10件を翻訳カタログに登録した。対象は保存済みオートメーション点の挿入・削除とUndo、VST3とCLAPを同時に扱う参照ホスト、接続ごとの権限と結果の分離、確定後のビュー発行。確認済みの60件を4言語で表示し、240件の見出し、244件のローカルリンク、240件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は423件から330件に減った。次は記録1861から続ける。正式リリースは保留。": {
+    "en": "At `develop` `9e3d5824`. Ten records (1851–1860) entered the catalog. They cover inserting and removing saved automation points and Undo, a reference host with both VST3 and CLAP, connection-scoped permissions and results, and publishing views after commit. Four-language rendering of 60 entries checked 240 headings, 244 local links, 240 document anchors, identifiers, numbers and code. Missing archive 019 segments fell from 423 to 330. Record 1861 was next. Formal release remained on hold.",
+    "ja": "`develop` の `9e3d5824` から、記録1851〜1860の10件を翻訳カタログに登録した。対象は保存済みオートメーション点の挿入・削除とUndo、VST3とCLAPを同時に扱う参照ホスト、接続ごとの権限と結果の分離、確定後のビュー発行。確認済みの60件を4言語で表示し、240件の見出し、244件のローカルリンク、240件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は423件から330件に減った。次は記録1861から続ける。正式リリースは保留。",
+    "es": "En `develop` `9e3d5824`. Se añadieron 10 registros (1851–1860) sobre insertar, eliminar y deshacer puntos guardados de automatización, un host de referencia con VST3 y CLAP, permisos y resultados separados por conexión y publicación de vistas tras confirmar. En 60 entradas en cuatro idiomas se cotejaron 240 encabezados, 244 enlaces locales, 240 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 423 a 330. Seguía el registro 1861. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `9e3d5824`。翻译目录新增 10 条记录（1851–1860），涵盖插入、删除与撤销已保存自动化点、同时处理 VST3 和 CLAP 的参考宿主、按连接隔离权限和结果，以及提交后发布视图。四种语言呈现 60 条记录，核对 240 个标题、244 个本地链接、240 个文档锚点、标识符、数值和代码。档案 019 缺失片段从 423 降至 330。下一步从 1861 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ019の複数デバイス保存と再読込を4言語化": {
+    "en": "Review archive 019 multi-device save and reload",
+    "ja": "進捗アーカイブ019の複数デバイス保存と再読込を4言語化",
+    "es": "Revisar guardado y recarga multidispositivo del archivo 019",
+    "zh": "核对档案 019 的多设备保存及重载"
+  },
+  "`develop` の `5f48245a` から、記録1861〜1870の10件を翻訳カタログに登録した。対象はVST3・CLAPの共通OSTFP保存先、同製品インスタンスの識別、外部保存の再読込とロールバック、CLAPノート音量の実測、6/8生成、意味IDによるゲイン検出。確認済みの70件を4言語で表示し、280件の見出し、288件のローカルリンク、276件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は330件から249件に減った。次は記録1871から続ける。正式リリースは保留。": {
+    "en": "At `develop` `5f48245a`. Ten records (1861–1870) entered the catalog. They cover shared OSTFP destinations for VST3 and CLAP, identification of instances of the same product, reloading and rolling back external saves, CLAP note-volume measurements, 6/8 generation and gain discovery by semantic ID. Four-language rendering of 70 entries checked 280 headings, 288 local links, 276 document anchors, identifiers, numbers and code. Missing archive 019 segments fell from 330 to 249. Record 1871 was next. Formal release remained on hold.",
+    "ja": "`develop` の `5f48245a` から、記録1861〜1870の10件を翻訳カタログに登録した。対象はVST3・CLAPの共通OSTFP保存先、同製品インスタンスの識別、外部保存の再読込とロールバック、CLAPノート音量の実測、6/8生成、意味IDによるゲイン検出。確認済みの70件を4言語で表示し、280件の見出し、288件のローカルリンク、276件の文書内アンカー、識別子・数値・コード表記を照合した。アーカイブ019の未登録項目は330件から249件に減った。次は記録1871から続ける。正式リリースは保留。",
+    "es": "En `develop` `5f48245a`. Se añadieron 10 registros (1861–1870) sobre destinos OSTFP compartidos por VST3 y CLAP, identificación de instancias de un mismo producto, recarga y reversión de guardados externos, mediciones de volumen por nota CLAP, generación en 6/8 y detección de ganancia por ID semántico. En 70 entradas en cuatro idiomas se cotejaron 280 encabezados, 288 enlaces locales, 276 anclas, identificadores, cifras y código. Los segmentos pendientes bajaron de 330 a 249. Seguía el registro 1871. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `5f48245a`。翻译目录新增 10 条记录（1861–1870），涵盖 VST3 与 CLAP 共用 OSTFP 保存目标、识别同一产品的不同实例、外部保存的重载与回滚、CLAP 音符音量实测、6/8 生成及按语义 ID 发现增益。四种语言呈现 70 条记录，核对 280 个标题、288 个本地链接、276 个文档锚点、标识符、数值和代码。档案 019 缺失片段从 330 降至 249。下一步从 1871 继续。正式发布仍暂缓。"
+  },
   "AUv3とCLAPの保存・再起動・Undoの証跡を確認": {
     "en": "Check evidence for AUv3 and CLAP save, restart and Undo",
     "ja": "AUv3とCLAPの保存・再起動・Undoの証跡を確認",
