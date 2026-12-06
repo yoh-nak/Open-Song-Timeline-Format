@@ -429,6 +429,8 @@ With `--measurement-svg`, the same flag marks the Source Tick boundaries in the 
 
 ![Measured bass levels with each score's tempo change marked](images/phrase-tempo-comparison.svg)
 
+When using `--include-score-clock` with windowed measurement, `peakScorePositions` pairs each channel's `sampleFrame` with `sourceTickNumerator` and `sourceTickDenominator` for the same point in the score. Silent channels have a null entry. In a comparison, `comparedPeakScorePositions` uses the second score's tempo map and the second render's measured peaks. These are positions of measured audio samples. A peak can fall between integer Source Ticks while a note is sounding.
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.

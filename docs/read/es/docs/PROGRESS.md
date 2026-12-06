@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2292](PROGRESS-023.md) | — | Marcar los cambios de tempo en las comparaciones de frases |
+| [2201–2293](PROGRESS-023.md) | — | Relacionar los picos medidos con sus posiciones exactas en la partitura |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

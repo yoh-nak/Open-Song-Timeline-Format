@@ -3,7 +3,9 @@
 
 from argparse import ArgumentParser
 import asyncio
+from bisect import bisect_right
 from contextlib import AsyncExitStack
+from fractions import Fraction
 import json
 from pathlib import Path
 import subprocess
@@ -135,6 +137,28 @@ def inspect_render(inspector, wav_path, audio_result, window_args):
             "durationSeconds": inspection["frames"] / inspection["sampleRateHz"]}
 
 
+def peak_score_positions(inspection, score_clock):
+    boundaries = score_clock["boundaries"]
+    frames = [Fraction(int(row["frameNumerator"]), int(row["frameDenominator"])) for row in boundaries]
+
+    def locate(sample_frame):
+        if sample_frame is None:
+            return None
+        if type(sample_frame) is not int or not 0 <= sample_frame < inspection["frames"]:
+            raise ValueError("Portable DSP returned a peak outside the audition.")
+        index = bisect_right(frames, sample_frame) - 1
+        first_tick = boundaries[index]["sourceTick"]
+        next_tick = boundaries[index + 1]["sourceTick"]
+        source_tick = first_tick + (sample_frame - frames[index]) * (next_tick - first_tick) / (
+            frames[index + 1] - frames[index]
+        )
+        return {"sampleFrame": sample_frame, "sourceTickNumerator": str(source_tick.numerator),
+                "sourceTickDenominator": str(source_tick.denominator)}
+
+    return [{"startFrame": window["startFrame"], "peaks": [locate(frame) for frame in window["peakFrames"]]}
+            for window in inspection["windows"]]
+
+
 def run_measurement_preview(report_path, output, *arguments):
     completed = subprocess.run([sys.executable, WAV_PREVIEW, report_path, output, *arguments],
                                capture_output=True, text=True, encoding="utf-8", timeout=30)
@@ -245,6 +269,8 @@ def main():
             result = asyncio.run(render(library, destination, program, **render_options))
             if inspector is not None:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
+                if options.include_score_clock and window_args:
+                    result["peakScorePositions"] = peak_score_positions(result["inspection"], excerpt["scoreClock"])
             compared_inspection = None
             compared_score_clock = None
             if compared_program is not None:
@@ -253,6 +279,8 @@ def main():
                 compared_measurement = inspect_render(inspector, compared_wav, compared_result["audioResult"], window_args)
                 compared_inspection = compared_measurement["inspection"]
                 compared_score_clock = compared_excerpt.get("scoreClock")
+                if compared_score_clock is not None:
+                    result["comparedPeakScorePositions"] = peak_score_positions(compared_inspection, compared_score_clock)
                 result["comparedExcerpt"] = {"startBar": start_bar, "barCount": options.bars, **compared_excerpt}
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,

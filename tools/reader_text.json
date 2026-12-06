@@ -1,4 +1,22 @@
 {
+  "Phrase window reports can include the exact fractional Source Tick of each measured peak, using each score's own tempo map.": {
+    "en": "Phrase window reports can include the exact fractional Source Tick of each measured peak, using each score's own tempo map.",
+    "ja": "フレーズの区間測定結果には、各スコアのテンポマップを使って、測定ピークの正確な分数Source Tickを含められます。",
+    "es": "Los informes por ventanas de frases pueden incluir el Source Tick fraccionario exacto de cada pico medido con el mapa de tempo de cada partitura.",
+    "zh": "乐句窗口报告可使用各曲谱的速度图，包含每个实测峰值的精确分数 Source Tick。"
+  },
+  "試聴で測ったピークをスコア上の位置に対応付ける": {
+    "en": "Relate measured audition peaks to their exact score positions",
+    "ja": "試聴で測ったピークをスコア上の位置に対応付ける",
+    "es": "Relacionar los picos medidos con sus posiciones exactas en la partitura",
+    "zh": "将试听峰值对应到精确曲谱位置"
+  },
+  "フレーズ試聴で測定したピークごとに、正確な分数Source Tickを返せるようにした。Windowsで2つのテンポマップの換算を独立に照合し、境界が分数フレームの場合も丸める前の位置で換算することを確認した。": {
+    "en": "The Phrase audit reports the exact fractional Source Tick for each measured peak. Windows checked both tempo maps against independent frame-to-tick calculations, and a fractional-boundary fixture confirmed that positioning uses the exact boundary rather than its rounded display frame.",
+    "ja": "フレーズ試聴で測定したピークごとに、正確な分数Source Tickを返せるようにした。Windowsで2つのテンポマップの換算を独立に照合し、境界が分数フレームの場合も丸める前の位置で換算することを確認した。",
+    "es": "La escucha de frases informa el Source Tick fraccionario exacto de cada pico medido. Windows cotejó los dos mapas de tempo con cálculos independientes y una prueba con límite fraccionario comprobó que se usa el límite exacto sin redondear.",
+    "zh": "乐句试听可报告每个实测峰值的精确分数 Source Tick。Windows 测试独立核对了两个速度图的换算，并确认分数帧边界使用舍入前的位置。"
+  },
   "Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.": {
     "en": "Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.",
     "ja": "フレーズの測定SVGでは、共通のWAVフレーム尺度にスコアごとのSource Tick境界を表示できます。",

@@ -441,6 +441,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 ![2つのベース試聴の音量と、それぞれのテンポ変更位置](images/phrase-tempo-comparison.svg)
 
+`--include-score-clock` を区間測定と併用すると、`peakScorePositions` に各チャンネルの `sampleFrame` と、スコア上の同じ位置を表す `sourceTickNumerator`・`sourceTickDenominator` が入ります。無音のチャンネルはnullです。比較時の `comparedPeakScorePositions` は、2つ目のスコアのテンポマップと、その試聴で測定したピークを使います。音が鳴っている途中のピークは、整数のSource Tickの間に来ることがあります。
+
 編曲メモなどの表示小節番号を使うときは、`--start-bar` の代わりに `--display-bar` を指定します。スコアが `timeline.barOrigin: 12` なら、`--display-bar 13 --bars 1` と `--start-bar 2 --bars 1` は同じ区間を再生します。通常の試聴とMCP経由の試聴で使えます。表示番号で指定するには、Coreに小節番号の起点が明記されている必要があります。
 
 どちらの試聴コマンドでも `--note-velocity` を付けると、メロディー、ベース、有効にしたドラムの目印音のゲインに、ノートに保存した `velocity / 127` を掛けます。たとえば `64` なら通常のゲインの約半分です。値が省略されたノートには通常のゲインを使います。音程と発音位置は上の図と共通です。

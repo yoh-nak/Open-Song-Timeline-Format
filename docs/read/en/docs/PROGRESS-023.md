@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2292
+[All entries](PROGRESS.md) · 2201–2293
+
+<a id="試聴で測ったピークをスコア上の位置に対応付ける"></a>
+## Relate measured audition peaks to their exact score positions
+
+The Phrase audit reports the exact fractional Source Tick for each measured peak. Windows checked both tempo maps against independent frame-to-tick calculations, and a fractional-boundary fixture confirmed that positioning uses the exact boundary rather than its rounded display frame.
 
 <a id="フレーズ比較図にスコアのテンポ変更位置を示す"></a>
 ## Mark score tempo changes on Phrase comparison plots

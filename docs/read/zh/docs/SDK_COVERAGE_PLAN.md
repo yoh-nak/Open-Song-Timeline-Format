@@ -557,6 +557,8 @@ MCP 乐句示例可用独立 WAV 检查器测量临时试听，并在不保存�
 
 乐句测量 SVG 可在同一 WAV 帧尺度上分别标出各曲谱的 Source Tick 边界。
 
+乐句窗口报告可使用各曲谱的速度图，包含每个实测峰值的精确分数 Source Tick。
+
 示例在处理上限内打开 OSTFP 2.0，试听 Manifest 声明的 Core Score。Windows 验证非默认 Manifest 乐曲路径、拒绝被更改的 Score 字节，并确认经 MCP 生成的 PCM24 WAV 与独立 Core 完全相同。 [OSTFP Score 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 两个离线 Phrase 示例均可在指定新输出路径时保存已验证的带路由 OSTFP。Windows 核对 JavaScript 与 Python 归档字节一致，保留制作路由和一项附件，并确认生成工程的 PCM24 试听与提取的 Score 一致。 [带路由的乐句示例](../../../MUSIC_GENERATION_ENGINE.zh.md)

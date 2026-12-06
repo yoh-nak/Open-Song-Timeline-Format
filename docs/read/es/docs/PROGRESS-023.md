@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2292
+[Todos los registros](PROGRESS.md) · 2201–2293
+
+<a id="試聴で測ったピークをスコア上の位置に対応付ける"></a>
+## Relacionar los picos medidos con sus posiciones exactas en la partitura
+
+La escucha de frases informa el Source Tick fraccionario exacto de cada pico medido. Windows cotejó los dos mapas de tempo con cálculos independientes y una prueba con límite fraccionario comprobó que se usa el límite exacto sin redondear.
 
 <a id="フレーズ比較図にスコアのテンポ変更位置を示す"></a>
 ## Marcar los cambios de tempo en las comparaciones de frases

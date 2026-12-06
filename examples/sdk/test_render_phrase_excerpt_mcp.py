@@ -2,6 +2,7 @@
 """Verify a generated Core excerpt through the local MCP and direct WAV entry points."""
 
 from hashlib import sha256
+from fractions import Fraction
 import json
 from pathlib import Path
 import runpy
@@ -38,6 +39,43 @@ def check_legacy_output_discovery():
             assert expected in str(error)
         else:
             raise AssertionError("PCM24 selection should have been rejected")
+
+
+def check_fractional_peak_positions():
+    client = runpy.run_path(str(HERE / "render-phrase-excerpt-mcp.py"))
+    clock = {"boundaries": [
+        {"sourceTick": 1440, "frameNumerator": "0", "frameDenominator": "1"},
+        {"sourceTick": 1800, "frameNumerator": "18000", "frameDenominator": "1"},
+        {"sourceTick": 1801, "frameNumerator": "54200", "frameDenominator": "3"},
+        {"sourceTick": 2880, "frameNumerator": "216050", "frameDenominator": "3"},
+    ]}
+    measured = {"frames": 72017, "windows": [
+        {"startFrame": 0, "peakFrames": [None, 0]},
+        {"startFrame": 16000, "peakFrames": [18066, 18067]},
+    ]}
+    assert client["peak_score_positions"](measured, clock) == [
+        {"startFrame": 0, "peaks": [None, {
+            "sampleFrame": 0, "sourceTickNumerator": "1440", "sourceTickDenominator": "1",
+        }]},
+        {"startFrame": 16000, "peaks": [
+            {"sampleFrame": 18066, "sourceTickNumerator": "180099", "sourceTickDenominator": "100"},
+            {"sampleFrame": 18067, "sourceTickNumerator": "270151", "sourceTickDenominator": "150"},
+        ]},
+    ]
+
+
+def check_mapped_windows(positions, windows, *, change_frame, change_tick, frames_per_tick):
+    for mapped, measured in zip(positions, windows, strict=True):
+        assert mapped["startFrame"] == measured["startFrame"]
+        for peak, frame in zip(mapped["peaks"], measured["peakFrames"], strict=True):
+            if frame is None:
+                assert peak is None
+                continue
+            expected = 1440 + Fraction(frame, 50) if frame < change_frame else (
+                change_tick + Fraction(frame - change_frame) / frames_per_tick
+            )
+            assert peak["sampleFrame"] == frame
+            assert Fraction(int(peak["sourceTickNumerator"]), int(peak["sourceTickDenominator"])) == expected
 
 
 def check(library, directory, inspector=None):
@@ -239,6 +277,10 @@ def check(library, directory, inspector=None):
         assert baseline_excerpt == changed_excerpt
         assert baseline_excerpt == measured["excerpt"]
         assert compared["inspection"] == native and "artifact" not in compared
+        check_mapped_windows(compared["peakScorePositions"], native["windows"],
+                             change_frame=18000, change_tick=1800, frames_per_tick=Fraction(200, 3))
+        check_mapped_windows(compared["comparedPeakScorePositions"], after["windows"],
+                             change_frame=36000, change_tick=2160, frames_per_tick=75)
         for difference, base_window, louder_window in zip(compared["comparison"]["windows"], native["windows"],
                                                           after["windows"], strict=True):
             assert difference["rmsDeltaLinear"] == [b - a for a, b in zip(base_window["rmsLinear"], louder_window["rmsLinear"])]
@@ -377,6 +419,7 @@ if __name__ == "__main__":
     if len(sys.argv) not in (2, 3) or not __debug__:
         raise SystemExit("usage: python test_render_phrase_excerpt_mcp.py SHARED_LIBRARY [WAV_TOOL]")
     check_legacy_output_discovery()
+    check_fractional_peak_positions()
     with TemporaryDirectory(prefix="ostf-phrase-mcp-test-") as temporary:
         inspector = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else None
         check(Path(sys.argv[1]).resolve(strict=True), Path(temporary), inspector)

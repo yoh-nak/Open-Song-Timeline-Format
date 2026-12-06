@@ -408,6 +408,8 @@ Con `--measurement-svg`, la misma opción marca los límites de Source Tick en e
 
 ![Nivel medido del bajo con los cambios de tempo de cada partitura](images/phrase-tempo-comparison.svg)
 
+Con `--include-score-clock` y una medición por ventanas, `peakScorePositions` empareja el `sampleFrame` de cada canal con `sourceTickNumerator` y `sourceTickDenominator` para la misma posición en la partitura. Los canales silenciosos tienen un valor nulo. En una comparación, `comparedPeakScorePositions` usa el mapa de tempo y los picos medidos en la segunda partitura. Los picos medidos pueden caer entre dos Source Ticks enteros mientras suena una nota.
+
 Para usar el número de compás que aparece en una nota de arreglo, pasa `--display-bar` en lugar de `--start-bar`. Con `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selecciona el mismo audio que `--start-bar 2 --bars 1`. Las dos formas de escucha lo admiten. La selección por número visible requiere un origen de compás explícito en el Core.
 
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.

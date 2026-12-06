@@ -408,6 +408,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 ![带有各自速度变化标记的贝斯电平实测图](images/phrase-tempo-comparison.svg)
 
+将 `--include-score-clock` 与窗口测量一起使用时，`peakScorePositions` 将各声道的 `sampleFrame` 与曲谱同一位置的 `sourceTickNumerator` 和 `sourceTickDenominator` 配对。静音声道为 null。比较时，`comparedPeakScorePositions` 使用第二个曲谱的速度图及第二次试听实测的峰值。音符发声过程中的峰值可能落在两个整数 Source Tick 之间。
+
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
 
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。
