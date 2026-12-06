@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CIの試聴とVST3同期の保存証跡を照合する
+
+developの `75c21483` で、LinuxのPortable DSPジョブが試聴試験13件と独自IDでのCLI・MCP間のWAV比較を通過した。前回のWindows CIからVST3同期の証跡を取得し、9段階の記録と保存・再読込した2つのOSTFPを別実行で照合した。両ZIPは完全に一致し、ソースコミットを変えた場合と再読込ZIPの1バイトを変えた場合は拒否された。前回のWindows・macOS配布は通過し、UbuntuはSDKとスキーマの検証後に文書検査で停止した。開発履歴015の7件を追加し、先頭77件の見出しとリンク308箇所を4言語で確認した。未登録翻訳は141件。次はWindows VST3で保存競合と復旧を再現した9段階の記録から続ける。独立DAWと正式リリースは保留。 [Linux試聴試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627404987/job/146011891992) · [VST3同期の証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627017220/artifacts/15978450141)
+
 ## 独自のトラックとドラムスロットをCLIとMCPで試聴する
 
 developの `58885a18` から、試聴CLIとローカルMCPのホスト例に作曲例と共通のID指定を追加した。Windowsで、独自IDを指定してもノートプログラムのバイト列は既定IDの結果と一致し、結果報告には実際のトラックIDが入った。未割り当てスロットと重複トラックは出力を作らず拒否した。Portable DSPの直接レンダーとMCP経由で、元の試聴と同じ90,000フレームのステレオWAVになった。4言語の手順とAPI索引を照合した。次はGitHub Actionsの試聴試験と開発履歴015の残りを確認する。正式リリースは保留。 [独自IDでの生成と試聴](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
