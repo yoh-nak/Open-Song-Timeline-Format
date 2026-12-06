@@ -84,13 +84,68 @@ Windowsの参照例に `--ostfp` を付けると、WAVとProduction Sessionを�
 
 別の管理役が先に保存した場合は新しいパッケージが保持されます。保存失敗や再試行は通知を追加せず、ローカルのUndoだけが改訂を進めます。
 
-OSTFPの試験では、再読込したパッケージと一緒に取得したSQLiteの改訂を次の保存条件に引き継ぎます。その後の競合では、保存先の新しいパッケージと手元の編集が保たれます。 [再読込と保存改訂の図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+<a id="reload-an-ostfp-and-carry-its-storage-revision-forward"></a>
+### OSTFPを読み直して保存改訂を引き継ぐ
+
+同じ `--ostfp` の試験で、別のSQLite接続が保存した曲名の変更を読み直します。セッション管理側は、SDKが再読込を受理した後にだけ、その読み取りで得た保存改訂を採用します。バイト列が同じで保存改訂だけが新しい場合も、その改訂を採用し、プロジェクトの更新通知は送りません。再読込後に別の書き込みが確定すると、次の保存で競合を検出し、手元の編集と新しいOSTFPの両方を保持します。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Writer as Other writer
+    Manager->>Store: Read OSTFP bytes and storage revision
+    Note over Manager: If view projection fails, keep the current view and save baseline
+    Note over Manager: On successful retry, adopt the revision read with the package
+    Writer->>Store: Commit a newer revision
+    Manager->>Store: Save using the revision accepted at reload
+    Store-->>Manager: Conflict, keep the newer OSTFP
+    Note over Manager: Keep the unsaved local edit
+```
+
+`--ostfp` の実行にPythonの実行ファイルを追加すると、Python SDKでも再読込と書き込み競合の手順を繰り返せます。参照試験では、途中の外部保存、管理側の保存、手元で未保存の編集、最後の外部保存の4つのスナップショットについて、ZIP内の全メンバーを比較します。
+
+両方の例で最初の再読込時にビューの生成を失敗させます。現在のプロジェクト改訂、購読中のビュー、条件付き保存に使うトークンはそのままです。外部のパッケージもSQLiteに残ります。次の保存では、再試行して読み直しに成功したときに採用した保存改訂を使います。
 
 JavaScriptとPythonの試験では、保存済みのパッケージ、手元の未保存版、競合相手が保存したパッケージの全ZIPメンバーを照合します。
 
 再読込時にビューを生成できなければ、再試行が成功するまで既存のプロジェクト改訂と保存条件を維持します。
 
-両SDKの例では、保存応答が失われた間に別のSQLite接続が新しい曲名を保存します。管理役は記録から自分の保存結果を確認し、明示的な再読込で新しい曲名を表示します。 [保存結果の照会図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+<a id="recover-a-save-response-after-reload"></a>
+### 再読込後に保存の応答を取り戻す
+
+JavaScriptとPythonの例では、再読込後の最初の保存をSQLiteが確定し、直接の応答は破棄されます。セッション管理側が保存結果を確認する前に、別の接続が異なる曲名を保存します。管理側は自分の操作ID、期待していた保存改訂、書き込んだ正確なバイト列で結果を照会します。保存結果にはその操作が確定した改訂が記録されています。現在の保存改訂と新しい曲名はSQLiteに残り、明示的に再読込すると購読側にも新しい曲名が表示されます。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Save as SQLite write connection
+    participant Other as Other SQLite connection
+    Manager->>Save: Save the OSTFP against the revision read at reload
+    Note over Save: Commit the package and receipt together
+    Save--xManager: Save response lost
+    Other->>Save: Save a different title at a newer revision
+    Manager->>Other: Look up operation ID, prior revision and written bytes
+    Other-->>Manager: Return the original operation's revision
+    Manager->>Save: Read the latest package for explicit reload
+    Save-->>Manager: Return the newer package and revision
+```
+
+参照試験は、要求がSQLiteに届かなかった場合も検証します。別の書き込み側が同じZIPを異なる操作IDで確定します。最初の操作を照会しても保存結果はなく、古い保存改訂を条件に再送すると競合になります。セッションは手元の保留中の編集を保持し、どちらの操作でも同期通知を送りません。Undoで元のバイト列を新しいプロジェクト改訂として復元します。既存の再読込条件として、セッションは引き続き自身の保存改訂を基準にしている必要があります。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Other as Other writer
+    Manager-xStore: Save operation A never arrives
+    Other->>Store: Save identical OSTFP as operation B
+    Manager->>Store: Read the receipt for operation A
+    Store-->>Manager: No receipt for A
+    Manager->>Store: Replay operation A with the old storage revision
+    Store-->>Manager: Conflict
+    Note over Manager: Keep the working version pending
+```
 
 音声付きOSTFPの保存をSQLiteが確定する直前と直後に管理プロセスを停止します。次のプロセスで元の保存記録と現在のWAVを照合します。別の操作が同じバイト列を保存しても、元の記録がなければ保存は未確認です。 [停止後の保存復旧](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 

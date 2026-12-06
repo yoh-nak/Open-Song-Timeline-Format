@@ -76,13 +76,66 @@ Append a Python executable after `--ostfp` to compare the two reference hosts. T
 
 The competing-writer case preserves the newer saved package. Failed saves and retries add no notices. A local Undo still publishes its own revision.
 
-The OSTFP test carries forward the SQLite revision read with the reloaded package. A competing write after a reload protects the newer package and leaves the local edit available. [Reload and storage revision diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+### Reload an OSTFP and carry its storage revision forward
+
+The same `--ostfp` run reloads a title change made by another SQLite connection. The manager adopts the storage revision from that exact read only after the SDK accepts the reload. When a read returns identical bytes at a newer storage revision, the adapter adopts that revision and the project does not publish a notice. If another writer saves after the reload, the next Save detects the conflict and preserves both the local edit and the newer OSTFP.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Writer as Other writer
+    Manager->>Store: Read OSTFP bytes and storage revision
+    Note over Manager: If view projection fails, keep the current view and save baseline
+    Note over Manager: On successful retry, adopt the revision read with the package
+    Writer->>Store: Commit a newer revision
+    Manager->>Store: Save using the revision accepted at reload
+    Store-->>Manager: Conflict, keep the newer OSTFP
+    Note over Manager: Keep the unsaved local edit
+```
+
+Give the `--ostfp` run a Python executable to repeat the reload and competing-write sequence with the Python SDK. The reference run compares every ZIP member in four snapshots, including the intervening external Save, the manager's Save, the unsaved local edit and the final external Save.
+
+Both examples make view projection fail on the first reload. The current project revision, subscribed view and conditional-save token survive the failure. The external package stays in SQLite, and the next Save uses the revision adopted by the successful reload retry.
 
 The JavaScript and Python runs also compare every ZIP member of the saved package, the unsaved local version and the package saved by the competing writer.
 
 If view projection fails, the project and storage revisions stay at the previous baseline until a reload succeeds.
 
-Both examples simulate a lost Save response followed by a newer write from another SQLite connection. The manager confirms its earlier write from the receipt. An explicit reload then brings the newer song title into view. [Save receipt sequence](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+### Recover a Save response after reload
+
+In the JavaScript and Python examples, SQLite commits the first Save after reload and its direct response is discarded. Before the manager checks the receipt, another connection saves a different title. The manager looks up its operation ID, expected storage revision and exact written bytes. The receipt confirms the revision of that operation. The current storage revision and the newer song title remain in SQLite. An explicit reload makes that title visible to subscribers.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Save as SQLite write connection
+    participant Other as Other SQLite connection
+    Manager->>Save: Save the OSTFP against the revision read at reload
+    Note over Save: Commit the package and receipt together
+    Save--xManager: Save response lost
+    Other->>Save: Save a different title at a newer revision
+    Manager->>Other: Look up operation ID, prior revision and written bytes
+    Other-->>Manager: Return the original operation's revision
+    Manager->>Save: Read the latest package for explicit reload
+    Save-->>Manager: Return the newer package and revision
+```
+
+The same reference tests a request that never reaches SQLite. Another writer commits the identical ZIP using a different operation ID. Looking up the original operation returns no receipt, and replay against the old storage revision reports a conflict. The session retains the pending edit and emits no sync notice for either attempt. Undo restores the previous bytes as a new project revision. The existing reload guard still requires a session anchored to its saved revision.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Other as Other writer
+    Manager-xStore: Save operation A never arrives
+    Other->>Store: Save identical OSTFP as operation B
+    Manager->>Store: Read the receipt for operation A
+    Store-->>Manager: No receipt for A
+    Manager->>Store: Replay operation A with the old storage revision
+    Store-->>Manager: Conflict
+    Note over Manager: Keep the working version pending
+```
 
 The reference stops the manager before and after SQLite commits an audio-bearing OSTFP. The next process verifies the original operation receipt and the current WAV. Identical bytes from a different operation leave a missing receipt unconfirmed. [Recovery after stopping](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの再読込と保存応答の回復を4言語で揃える
+
+developの `921d6da3` から、OSTFP再読込で保存改訂を引き継ぐ手順と、保存応答を失った場合の復旧手順を4言語版に反映した。保存が確定して応答が届かなかった場合と、別の操作IDだけが同じZIPを保存した場合を区別した。各言語で3点のシーケンス図、22件のローカルリンク、既存の見出し参照先を照合した。Project Sync文書の未収録翻訳は360件から333件に減った。直前のAUv3と保存記録の再検証は通過した。 [再読込の仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward) · [保存応答の回復](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
 ## Project Syncの購読切り替えと外部DAWの検証手順を揃える
 
 developの `e9e6276a` から、購読の置き換え、新しいVST3読み取り元への接続、待機中の旧通知の破棄と、外部DAWが保存・再読込した記録を比較する手順を4言語の読者版に反映した。既存の見出し参照先を保持し、各言語で2つのシーケンス・検証図と24件のローカルリンクを照合した。Project Sync文書の未収録翻訳は384件から360件に減った。直前のAUv3と保存記録の再検証は通過した。 [購読切り替えの検証](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change) · [外部DAWの検証](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#check-an-external-daws-project-sync-trace)

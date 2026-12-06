@@ -84,13 +84,68 @@ Windows 参考测试从 VST3 获取添加音阶的提案，将编辑后的 Core 
 
 另一管理器先保存时，较新的包会保留。保存失败和重试不会增加通知。本地撤销仍会发布一个新修订。
 
-OSTFP 测试将随包读出的 SQLite 修订用作下一次保存的条件。重新加载后若发生写入冲突，较新的包和本地编辑都会保留。 [重新加载和存储修订流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+<a id="reload-an-ostfp-and-carry-its-storage-revision-forward"></a>
+### 重新读取 OSTFP 并继承存储修订号
+
+同一 `--ostfp` 测试会重新读取另一个 SQLite 连接保存的曲名更改。SDK 接受重新加载后，会话管理器才采用该次读取取得的存储修订号。如果字节完全相同但存储修订号更新，适配器仍会采用新修订号，而项目不发布通知。重新加载后若另一写入者先保存，下次保存将检测到冲突，并保留本地编辑和较新的 OSTFP。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Writer as Other writer
+    Manager->>Store: Read OSTFP bytes and storage revision
+    Note over Manager: If view projection fails, keep the current view and save baseline
+    Note over Manager: On successful retry, adopt the revision read with the package
+    Writer->>Store: Commit a newer revision
+    Manager->>Store: Save using the revision accepted at reload
+    Store-->>Manager: Conflict, keep the newer OSTFP
+    Note over Manager: Keep the unsaved local edit
+```
+
+给 `--ostfp` 测试传入 Python 可执行文件，即可用 Python SDK 重复重新加载与并发写入过程。参考测试逐一比较四份快照中的 ZIP 成员：中间的外部保存、管理器保存、尚未保存的本地编辑和最终的外部保存。
+
+两个示例均使首次重新加载的视图投影失败。当前项目修订号、订阅视图和条件保存令牌保持原样。外部包仍留在 SQLite。下一次保存使用重新加载重试成功时采用的存储修订号。
 
 JavaScript 和 Python 测试会逐一核对已保存的包、本地未保存的版本和另一连接所保存的包中的每个 ZIP 成员。
 
 若无法生成视图，项目修订和存储修订会保留到重新加载成功为止。
 
-两个示例都模拟了保存响应丢失后，另一条 SQLite 连接写入新版本的情况。管理器用回执确认自己的写入，再显式重新加载以显示新曲名。 [保存回执查询流程图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+<a id="recover-a-save-response-after-reload"></a>
+### 重新加载后恢复保存响应
+
+在 JavaScript 与 Python 示例中，SQLite 提交重新加载后的首次保存，该保存的直接响应被丢弃。管理器查询回执前，另一连接保存了不同的曲名。管理器按自己的操作 ID、预期存储修订号和精确写入字节查询回执。回执确认该操作的修订号。当前存储修订号与较新的曲名仍保留在 SQLite 中；显式重新加载后，订阅方才看到新曲名。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Save as SQLite write connection
+    participant Other as Other SQLite connection
+    Manager->>Save: Save the OSTFP against the revision read at reload
+    Note over Save: Commit the package and receipt together
+    Save--xManager: Save response lost
+    Other->>Save: Save a different title at a newer revision
+    Manager->>Other: Look up operation ID, prior revision and written bytes
+    Other-->>Manager: Return the original operation's revision
+    Manager->>Save: Read the latest package for explicit reload
+    Save-->>Manager: Return the newer package and revision
+```
+
+参考实现也测试请求根本未到达 SQLite 的情况。另一写入者使用不同的操作 ID 提交相同 ZIP。查询原操作没有回执，用旧存储修订号重试则返回冲突。会话保留待处理的本地编辑，两次尝试均不发送同步通知。撤销将原字节恢复为新的项目修订。现有重新加载条件仍要求会话以自己的已保存修订为基线。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Other as Other writer
+    Manager-xStore: Save operation A never arrives
+    Other->>Store: Save identical OSTFP as operation B
+    Manager->>Store: Read the receipt for operation A
+    Store-->>Manager: No receipt for A
+    Manager->>Store: Replay operation A with the old storage revision
+    Store-->>Manager: Conflict
+    Note over Manager: Keep the working version pending
+```
 
 示例在 SQLite 提交含音频的 OSTFP 前后停止管理进程。新进程核对原保存回执及当前的 WAV。另一操作写入相同字节时，如果没有原操作回执，原保存仍未确认。 [进程停止后的恢复](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 

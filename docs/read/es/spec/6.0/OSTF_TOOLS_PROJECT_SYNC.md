@@ -84,13 +84,68 @@ Añade el ejecutable de Python tras `--ostfp` para comparar los dos anfitriones.
 
 Cuando otro gestor guarda primero, se conserva el paquete más reciente. Los fallos de guardado y los reintentos no añaden avisos. Deshacer localmente sí publica una revisión.
 
-La prueba OSTFP conserva la revisión de SQLite leída con el paquete recargado. Si otra escritura se adelanta, se preservan tanto el paquete más reciente como la edición local. [Diagrama de recarga y revisión](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+<a id="reload-an-ostfp-and-carry-its-storage-revision-forward"></a>
+### Recargar un OSTFP y conservar su revisión de almacenamiento
+
+La misma prueba con `--ostfp` recarga un cambio de título guardado por otra conexión SQLite. El gestor adopta la revisión de almacenamiento obtenida en esa lectura exacta solo después de que el SDK acepte la recarga. Si los bytes son idénticos y la revisión de almacenamiento es posterior, el adaptador la adopta y el proyecto no publica un aviso. Si otro escritor guarda después de la recarga, el siguiente guardado detecta el conflicto y conserva tanto la edición local como el OSTFP más reciente.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Writer as Other writer
+    Manager->>Store: Read OSTFP bytes and storage revision
+    Note over Manager: If view projection fails, keep the current view and save baseline
+    Note over Manager: On successful retry, adopt the revision read with the package
+    Writer->>Store: Commit a newer revision
+    Manager->>Store: Save using the revision accepted at reload
+    Store-->>Manager: Conflict, keep the newer OSTFP
+    Note over Manager: Keep the unsaved local edit
+```
+
+Pasa un ejecutable de Python a la prueba `--ostfp` para repetir la recarga y la escritura en conflicto con el SDK de Python. La referencia compara cada miembro del ZIP en cuatro instantáneas: el guardado externo intermedio, el guardado del gestor, la edición local sin guardar y el guardado externo final.
+
+En ambos ejemplos falla la proyección de la vista durante la primera recarga. Se conservan la revisión del proyecto, la vista suscrita y el token para el guardado condicional. El paquete externo permanece en SQLite. El siguiente guardado usa la revisión adoptada cuando la recarga se completa en un reintento.
 
 Las pruebas de JavaScript y Python comparan cada miembro ZIP del paquete guardado, la versión local sin guardar y el paquete guardado por la otra conexión.
 
 Si falla la creación de una vista, las revisiones del proyecto y del almacenamiento se conservan hasta que la recarga se complete.
 
-Ambos ejemplos simulan una respuesta de guardado perdida seguida de una escritura más reciente desde otra conexión SQLite. El gestor confirma su propia escritura con el comprobante y muestra el título más reciente tras una recarga explícita. [Diagrama de consulta del comprobante](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+<a id="recover-a-save-response-after-reload"></a>
+### Recuperar la respuesta de un guardado después de recargar
+
+En los ejemplos JavaScript y Python, SQLite confirma el primer guardado tras recargar y se descarta su respuesta directa. Antes de que el gestor consulte el comprobante, otra conexión guarda un título distinto. El gestor busca el ID de su operación, la revisión de almacenamiento esperada y los bytes exactos que escribió. El comprobante confirma la revisión de esa operación. La revisión de almacenamiento actual y el título posterior permanecen en SQLite. Una recarga explícita muestra ese título a los suscriptores.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Save as SQLite write connection
+    participant Other as Other SQLite connection
+    Manager->>Save: Save the OSTFP against the revision read at reload
+    Note over Save: Commit the package and receipt together
+    Save--xManager: Save response lost
+    Other->>Save: Save a different title at a newer revision
+    Manager->>Other: Look up operation ID, prior revision and written bytes
+    Other-->>Manager: Return the original operation's revision
+    Manager->>Save: Read the latest package for explicit reload
+    Save-->>Manager: Return the newer package and revision
+```
+
+La referencia también prueba una solicitud que nunca llega a SQLite. Otro escritor confirma el ZIP idéntico con un ID de operación distinto. No hay comprobante para la operación original y repetirla con la revisión de almacenamiento antigua devuelve un conflicto. La sesión conserva la edición pendiente y no emite avisos de sincronización en ninguno de los dos intentos. Undo restaura los bytes anteriores como una revisión nueva del proyecto. La condición de recarga sigue exigiendo que la sesión esté anclada a su revisión guardada.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Session manager
+    participant Store as SQLite
+    participant Other as Other writer
+    Manager-xStore: Save operation A never arrives
+    Other->>Store: Save identical OSTFP as operation B
+    Manager->>Store: Read the receipt for operation A
+    Store-->>Manager: No receipt for A
+    Manager->>Store: Replay operation A with the old storage revision
+    Store-->>Manager: Conflict
+    Note over Manager: Keep the working version pending
+```
 
 El ejemplo detiene el gestor antes y después de confirmar en SQLite un OSTFP con audio. El siguiente proceso comprueba el comprobante original y el WAV actual. Guardar los mismos bytes con otra operación deja el resultado original sin confirmar si falta su comprobante. [Recuperación tras la interrupción](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
 
