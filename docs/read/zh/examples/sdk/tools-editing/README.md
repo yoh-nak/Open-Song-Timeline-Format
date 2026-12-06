@@ -126,6 +126,8 @@ Windows 分发工作流会构建 VST3 参考模块和 CLAP 增益模块，验证
 
 macOS 工作流也会发布 `macos-tools-checkpoint`。独立的 Linux 任务会下载两份报告，无需启动插件即可复核。使用 `--verify-evidence` 时可加上 `--expect-fixture au` 或 `--expect-fixture vst3-clap` 来核对报告对应的原生测试。
 
+CI 通过 `--source-commit` 记录源码提交的完整 SHA。要在本地执行同样的核对，请检出报告中的提交，并在 `--verify-evidence` 中附上该 SHA。验证时也会核对检查器本身的文件标识。旧报告仍可在省略此选项时复核。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

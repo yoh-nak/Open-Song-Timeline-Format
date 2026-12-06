@@ -126,6 +126,8 @@ El flujo de distribución en Windows compila el módulo de referencia VST3 y la 
 
 El flujo de macOS también publica `macos-tools-checkpoint`. Un trabajo independiente en Linux descarga ambos informes y los revisa sin abrir los plug-ins. Añade `--expect-fixture au` o `--expect-fixture vst3-clap` a `--verify-evidence` para exigir la prueba nativa correspondiente.
 
+CI registra el SHA completo del código fuente con `--source-commit`. Para repetir la comprobación, usa el checkout del commit registrado y pasa su SHA completo con `--verify-evidence`. También se coteja la identidad del archivo del comprobador. Los informes anteriores se pueden verificar sin esta opción.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

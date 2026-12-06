@@ -123,6 +123,8 @@ The Windows distribution workflow builds the VST3 reference module and CLAP gain
 
 The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job downloads both reports and rechecks them without opening a plug-in. Use `--expect-fixture au` or `--expect-fixture vst3-clap` with `--verify-evidence` to require the expected native fixture.
 
+CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

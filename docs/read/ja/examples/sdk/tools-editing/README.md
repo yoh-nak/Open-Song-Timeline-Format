@@ -126,6 +126,8 @@ Windowsの配布CIはVST3の参照モジュールとCLAPゲインをビルドし
 
 macOSのCIも `macos-tools-checkpoint` を出力します。別のLinuxジョブが両方を取得し、プラグインを起動せずに再検証します。手動で照合する場合も `--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定して、対象の試験を確認できます。
 
+CIは `--source-commit` でソースの完全なGit SHAを記録します。手元で同じ照合を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` とともにそのSHAを指定します。検証ツール自身のファイル識別情報も照合します。従来の記録はこのオプションを省略して再検証できます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

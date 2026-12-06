@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 公開した検証記録を作成コミットと照合する
+
+developの `7884dc3a` から `--source-commit` を追加し、CIは双方で作成時のGit SHAを保存する。LinuxではそのSHAと実際に実行する検証ツールのファイル識別情報も照合する。Windowsの実VST3・CLAP参照で試験用SHAの記録と照合が通過し、異なるSHAや検証ツールのハッシュを差し替えた記録は拒否された。従来の記録も既定のモードで照合できた。前回のLinuxジョブはWindowsとmacOSから取得した両方の証跡を再検証した。次は今回のGit SHA付きCI結果を確認し、同じ手順を別実装のホストに適用する。 [前回のLinuxジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587252208/job/145885437189)
+
 ## WindowsとmacOSの保存記録をLinuxで再検証する
 
 developの `5c466cd5` から、macOSでAUv3の証跡も公開し、別Linuxジョブが両方をダウンロードして厳密モードで再検証するようにした。最初のWindows CIで公開された `windows-tools-checkpoint` を取得し、実VST3・CLAPの操作、PCM、保存・Undoの記録をローカルで再照合した。新しい `--expect-fixture` で同じ記録をAUとして渡した場合の拒否も確認した。前回のmacOSジョブは実AUv3の厳密検証を通過。今回追加したLinuxジョブは未実行。次は `tools-checkpoint-evidence` が両方の公開記録を受け取ったことを確認する。 [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/job/145883959592) · [Windowsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586907802/artifacts/15960598863)

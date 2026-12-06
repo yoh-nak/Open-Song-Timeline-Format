@@ -52,10 +52,11 @@ jobs:
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --require-saved-ostfp \
-            --host-build "AUv3 distribution fixture" --evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --identify probe "$probe" \
+            --host-build "AUv3 distribution fixture" --source-commit "$GITHUB_SHA" \
+            --evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --identify probe "$probe" \
             --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
-            --verify-evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --require-saved-ostfp --identify probe "$probe"
+            --verify-evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --require-saved-ostfp --source-commit "$GITHUB_SHA" --identify probe "$probe"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -161,12 +162,12 @@ jobs:
           $trace = "$work/windows-tools-checkpoint.json"
           $checker = 'examples/sdk/tools-editing/check_parameter_checkpoint.py'
           python $checker --vst3-clap-fixture --require-saved-ostfp `
-            --evidence $trace --host-build "Windows reference $env:GITHUB_SHA" `
+            --evidence $trace --host-build 'Windows reference' --source-commit $env:GITHUB_SHA `
             --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
             --identify clap-probe $clapProbe --identify clap-module $clapModule `
             --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py `
             $vst3Probe $vst3Module $clapProbe $clapModule
-          python $checker --verify-evidence $trace --require-saved-ostfp `
+          python $checker --verify-evidence $trace --require-saved-ostfp --source-commit $env:GITHUB_SHA `
             --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
             --identify clap-probe $clapProbe --identify clap-module $clapModule
       - uses: actions/upload-artifact@v4
@@ -192,9 +193,9 @@ jobs:
           checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
           evidence="$RUNNER_TEMP/tools-checkpoint-evidence"
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-checkpoint-trace.json" \
-            --expect-fixture au --require-saved-ostfp
+            --expect-fixture au --require-saved-ostfp --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
-            --expect-fixture vst3-clap --require-saved-ostfp
+            --expect-fixture vst3-clap --require-saved-ostfp --source-commit "$GITHUB_SHA"
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04

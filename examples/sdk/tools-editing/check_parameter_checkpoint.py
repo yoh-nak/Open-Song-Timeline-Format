@@ -19,6 +19,7 @@ HOST = Path(__file__).with_name("parameter-pipe-host.mjs")
 PROJECT = "javascript-gain-project"
 DEVICES = ("lead", "backing")
 TRACE_KIND = "OSTF-Tools-Parameter-Checkpoint-Trace"
+COMMIT_PATTERN = "[0-9a-f]{40}"
 STAGES = ("discover", "save-failure", "apply-and-retry", "reopen-apply-and-undo", "reopen-after-undo")
 ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, 0], "backing": [-0.25, 0.0625, 0, 0.125]}
 LEAD_LOWERED = {**ORIGINAL, "lead": [0.125, -0.0625, 0.03125, 0]}
@@ -340,7 +341,7 @@ def valid_instance_ids(ids):
             and ids[0] != ids[1])
 
 
-def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None):
+def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None):
     report = json.loads(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2), "unsupported trace"
@@ -354,6 +355,11 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
     assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
     for artifact in (report["checker"], report["adapterExecutable"], *report["inputs"].values()):
         check_identity(artifact)
+    if "sourceCommit" in report:
+        assert fullmatch(COMMIT_PATTERN, report["sourceCommit"]), "invalid recorded source commit"
+    if source_commit is not None:
+        assert report.get("sourceCommit") == source_commit, "recorded source commit differs"
+        assert report["checker"] == file_identity(Path(__file__)), "recorded checker differs from this checkout"
     for label, path in files.items():
         assert report["inputs"].get(label) == file_identity(path), f"input identity differs: {label}"
     stages = report["stages"]
@@ -404,6 +410,7 @@ if __name__ == "__main__":
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
                         help="Require the named fixture when rechecking evidence without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
+    parser.add_argument("--source-commit", help="Record the source Git SHA, or require it and the same checker on replay")
     parser.add_argument("--identify", nargs=2, action="append", default=[], metavar=("LABEL", "FILE"),
                         help="Record an input file identity without embedding its path; may be repeated")
     parser.add_argument("--instance-ids", nargs=2, metavar=("LEAD", "BACKING"),
@@ -415,6 +422,10 @@ if __name__ == "__main__":
         parser.error("--require-saved-ostfp requires --evidence or --verify-evidence")
     if options.expect_fixture is not None and options.verify_evidence is None:
         parser.error("--expect-fixture requires --verify-evidence")
+    if options.source_commit is not None and (
+            not fullmatch(COMMIT_PATTERN, options.source_commit)
+            or (options.evidence is None and options.verify_evidence is None)):
+        parser.error("--source-commit needs a 40-digit lowercase Git SHA and --evidence or --verify-evidence")
     if len(inputs) != len(options.identify) or any(not label for label in inputs):
         parser.error("each --identify needs a distinct, nonempty label")
     if options.verify_evidence is not None:
@@ -423,7 +434,8 @@ if __name__ == "__main__":
             parser.error("evidence verification reads the fixture from the report and does not start a host")
         try:
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
-                           require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture)
+                           require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture,
+                           source_commit=options.source_commit)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -455,6 +467,8 @@ if __name__ == "__main__":
         }
         if options.instance_ids is not None:
             evidence["instanceIds"] = dict(zip(DEVICES, instance_ids, strict=True))
+        if options.source_commit is not None:
+            evidence["sourceCommit"] = options.source_commit
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids)
