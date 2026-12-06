@@ -56,6 +56,8 @@ C ABIをインストールすると、pkg-config用の `portable-dsp-c` も入�
 
 処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はネイティブインターフェースを表し、SDKの版とは別です。
 
+Appleプラットフォームでは、CMakeが構成時に `c_api.h` の公開宣言から共有ライブラリの公開シンボルを生成します。
+
 ```c
 #include <portable_dsp/c_api.h>
 

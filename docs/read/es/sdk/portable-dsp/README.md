@@ -56,6 +56,8 @@ La instalación de la ABI de C incluye un módulo pkg-config llamado `portable-d
 
 Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
+En las plataformas de Apple, CMake obtiene las exportaciones de la biblioteca compartida de las declaraciones públicas de `c_api.h` durante la configuración.
+
 ```c
 #include <portable_dsp/c_api.h>
 

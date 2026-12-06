@@ -21,6 +21,8 @@ endif()
 
 option(PORTABLE_DSP_BUILD_C_API "Build the optional shared Portable DSP C ABI preview" OFF)
 if(PORTABLE_DSP_BUILD_C_API)
+    set(portable_dsp_c_header "${CMAKE_CURRENT_SOURCE_DIR}/include/portable_dsp/c_api.h")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${portable_dsp_c_header}")
     add_library(portable_dsp_c SHARED src/c_api.cpp)
     add_library(PortableDSP::portable_dsp_c ALIAS portable_dsp_c)
     target_link_libraries(portable_dsp_c PRIVATE portable_dsp)
@@ -33,57 +35,27 @@ if(PORTABLE_DSP_BUILD_C_API)
     if(MINGW)
         target_link_options(portable_dsp_c PRIVATE -static)
     elseif(APPLE)
-        target_link_options(portable_dsp_c PRIVATE
-            "LINKER:-exported_symbol,_portable_dsp_c_abi_version"
-            "LINKER:-exported_symbol,_portable_dsp_c_capability_id"
-            "LINKER:-exported_symbol,_portable_dsp_c_process_gain"
-            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_process_planar"
-            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_gain_smoother_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_process_hard_clip"
-            "LINKER:-exported_symbol,_portable_dsp_c_process_tanh_saturation"
-            "LINKER:-exported_symbol,_portable_dsp_c_delay_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_delay_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_delay_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_delay_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_low_pass_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_low_pass_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_low_pass_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_low_pass_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_biquad_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_design_first_order_high_pass"
-            "LINKER:-exported_symbol,_portable_dsp_c_design_peaking_eq"
-            "LINKER:-exported_symbol,_portable_dsp_c_design_notch"
-            "LINKER:-exported_symbol,_portable_dsp_c_design_band_pass"
-            "LINKER:-exported_symbol,_portable_dsp_c_biquad_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_biquad_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_biquad_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_fir_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_fir_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_fir_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_fir_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_compressor_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_compressor_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_compressor_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_compressor_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_process"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_create_lookahead"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_latency_frames"
-            "LINKER:-exported_symbol,_portable_dsp_c_sample_peak_limiter_drain"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_render"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_destroy"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_create"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_render"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_reset"
-            "LINKER:-exported_symbol,_portable_dsp_c_sine_voice_pool_destroy"
-        )
+        # Derive Mach-O exports from the same public declarations used by C consumers.
+        file(READ "${portable_dsp_c_header}" portable_dsp_c_declaration_text)
+        set(portable_dsp_c_declaration_start "(^|\n)[ \t]*PORTABLE_DSP_C_API[ \t\r\n]+")
+        set(portable_dsp_c_symbol "PORTABLE_DSP_C_CALL[ \t\r\n]+(portable_dsp_c_[A-Za-z0-9_]+)[ \t\r\n]*\\(")
+        string(REGEX MATCHALL "${portable_dsp_c_declaration_start}"
+            portable_dsp_c_declaration_starts "${portable_dsp_c_declaration_text}")
+        string(REGEX MATCHALL
+            "${portable_dsp_c_declaration_start}[A-Za-z0-9_* \t\r\n]+${portable_dsp_c_symbol}"
+            portable_dsp_c_declarations "${portable_dsp_c_declaration_text}")
+        set(portable_dsp_c_exports "")
+        foreach(declaration IN LISTS portable_dsp_c_declarations)
+            string(REGEX REPLACE "^[^(]*${portable_dsp_c_symbol}$" "\\1" symbol "${declaration}")
+            list(APPEND portable_dsp_c_exports "LINKER:-exported_symbol,_${symbol}")
+        endforeach()
+        list(REMOVE_DUPLICATES portable_dsp_c_exports)
+        list(LENGTH portable_dsp_c_declaration_starts portable_dsp_c_declaration_count)
+        list(LENGTH portable_dsp_c_exports portable_dsp_c_export_count)
+        if(portable_dsp_c_export_count EQUAL 0 OR NOT portable_dsp_c_export_count EQUAL portable_dsp_c_declaration_count)
+            message(FATAL_ERROR "Could not derive unique Portable DSP C exports from ${portable_dsp_c_header}.")
+        endif()
+        target_link_options(portable_dsp_c PRIVATE ${portable_dsp_c_exports})
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_options(portable_dsp_c PRIVATE "LINKER:--exclude-libs,ALL")
     endif()
@@ -93,9 +65,7 @@ if(PORTABLE_DSP_BUILD_C_API)
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     )
     install(FILES include/portable_dsp/c_api.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/portable_dsp")
-    set(portable_dsp_pc_header "${CMAKE_CURRENT_SOURCE_DIR}/include/portable_dsp/c_api.h")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${portable_dsp_pc_header}")
-    file(STRINGS "${portable_dsp_pc_header}" portable_dsp_c_abi
+    file(STRINGS "${portable_dsp_c_header}" portable_dsp_c_abi
         REGEX "^#define PORTABLE_DSP_C_ABI_VERSION UINT32_C\\([0-9]+\\)$")
     string(REGEX REPLACE "^.*UINT32_C\\(([0-9]+)\\)$" "\\1"
         portable_dsp_c_abi "${portable_dsp_c_abi}")

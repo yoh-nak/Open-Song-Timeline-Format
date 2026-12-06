@@ -50,6 +50,8 @@ The C ABI installation also includes a `portable-dsp-c` pkg-config module. Point
 
 Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
+On Apple platforms, CMake derives the shared library exports from the public declarations in `c_api.h` at configuration time.
+
 ```c
 #include <portable_dsp/c_api.h>
 

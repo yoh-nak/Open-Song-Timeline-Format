@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2298
+[Todos los registros](PROGRESS.md) · 2201–2299
+
+<a id="apple向けc-abiの公開シンボルを公開ヘッダーから生成する"></a>
+## Generar las exportaciones de la ABI C de Apple a partir de la cabecera pública
+
+La configuración del enlazador de Portable DSP para Apple usa las declaraciones públicas de `c_api.h`. Una configuración CMake para Darwin en Windows coincidió con las 49 funciones anteriores, leyó una declaración multilínea y detectó declaraciones duplicadas o no reconocidas.
 
 <a id="wavとmcpの音源機能をネイティブ一覧から取得する"></a>
 ## Descubrir las funciones de los instrumentos WAV y MCP con la biblioteca nativa

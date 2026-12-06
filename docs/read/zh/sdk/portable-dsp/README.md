@@ -56,6 +56,8 @@ C ABI 安装包含名为 `portable-dsp-c` 的 pkg-config 模块。若前缀不�
 
 调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
+在 Apple 平台上，CMake 会在配置阶段根据 `c_api.h` 的公开声明生成共享库的导出符号。
+
 ```c
 #include <portable_dsp/c_api.h>
 

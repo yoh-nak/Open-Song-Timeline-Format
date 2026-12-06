@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2298
+[All entries](PROGRESS.md) · 2201–2299
+
+<a id="apple向けc-abiの公開シンボルを公開ヘッダーから生成する"></a>
+## Generate Apple C ABI exports from the public header
+
+The Portable DSP Apple linker configuration now uses the public declarations in `c_api.h`. A Darwin CMake configuration on Windows matched the previous 49 functions, read a multiline declaration and detected duplicate or unrecognized declarations at configuration time.
 
 <a id="wavとmcpの音源機能をネイティブ一覧から取得する"></a>
 ## Discover WAV and MCP instrument features from the native library

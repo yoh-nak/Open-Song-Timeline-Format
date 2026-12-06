@@ -619,6 +619,8 @@ La ABI C de Portable DSP cargada enumera los ID de procesadores, disposiciones, 
 
 Los ejemplos de CLI WAV y MCP local consultan el tipo de instrumento y los ID de evento para anunciar el corte y los ajustes de ganancia y frecuencia por nota. Las bibliotecas ABI 1 que carecen de enumeración usan sus pruebas de audio aisladas.
 
+En plataformas Apple, la biblioteca compartida de Portable DSP obtiene los símbolos C exportados de la cabecera pública durante la configuración de CMake. Las pruebas de instalación resuelven cada declaración pública en el binario compilado.
+
 El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónicas ID de nota y tiempos de liberación distintos. La aplicación suma sus salidas estéreo y comprueba el silencio después de la última liberación y la igualdad entre particiones. [Combinar voces independientes](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

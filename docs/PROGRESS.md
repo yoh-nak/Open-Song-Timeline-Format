@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Apple向けC ABIの公開シンボルを公開ヘッダーから生成する
+
+Apple向けPortable DSPのリンカー設定を `c_api.h` の公開宣言から生成するようにした。Windows上でDarwin向けにCMakeを構成し、従来と同じ49関数が対象になること、複数行の宣言を読み取れること、重複や未認識の宣言を構成時に検出できることを確認した。
+
 ## WAVとMCPの音源機能をネイティブ一覧から取得する
 
 正弦波音源、ディレイセンド、複音プールのWAVとMCPの例では、ノートの即時消音・音量変更・音程変更の可否をC ABIの機能IDから判断する。一覧がない旧版では、独立した音源で短い音声試験を行って対応項目を選ぶ。
