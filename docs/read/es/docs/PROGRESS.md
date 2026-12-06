@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2206](PROGRESS-023.md) | — | Revisar el diseño multiformato y la distribución de Portable DSP del archivo 021 |
+| [2201–2207](PROGRESS-023.md) | — | Revisar distribución, exportación 5.4 y edición inmediata del archivo 021 |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

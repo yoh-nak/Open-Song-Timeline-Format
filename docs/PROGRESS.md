@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ021の配布SDK・5.4互換出力・即時編集を4言語化
+
+記録2083〜2092の配布CI証跡とオフライン再検証、5.4互換OSTFPのFIR再生、外部ホストの操作照会と即時編集プロファイルを4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 進捗アーカイブ021のマルチフォーマット設計とPortable DSP配布を4言語化
 
 記録2073〜2082のOSTF Toolsのマルチフォーマット設計、Portable DSP独立配布、CLAPとVST3の保存・再起動・Undoの検証を4言語の翻訳カタログに登録した。正式リリースは保留。

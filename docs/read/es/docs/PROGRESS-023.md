@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2206
+[Todos los registros](PROGRESS.md) · 2201–2207
+
+<a id="進捗アーカイブ021の配布sdk54互換出力即時編集を4言語化"></a>
+## Revisar distribución, exportación 5.4 y edición inmediata del archivo 021
+
+Los registros 2083–2092 sobre evidencia de distribución y reverificación sin conexión, reproducción FIR compatible con 5.4, descubrimiento de operaciones y perfil de edición inmediata se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021のマルチフォーマット設計とportable-dsp配布を4言語化"></a>
 ## Revisar el diseño multiformato y la distribución de Portable DSP del archivo 021

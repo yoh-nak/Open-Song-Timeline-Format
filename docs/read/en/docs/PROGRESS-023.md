@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2206
+[All entries](PROGRESS.md) · 2201–2207
+
+<a id="進捗アーカイブ021の配布sdk54互換出力即時編集を4言語化"></a>
+## Review archive 021 distribution, 5.4 export and immediate edit
+
+Records 2083–2092 on distribution CI evidence and offline revalidation, 5.4-compatible FIR playback, external host operation discovery and immediate-edit profile entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ021のマルチフォーマット設計とportable-dsp配布を4言語化"></a>
 ## Review archive 021 multiformat design and Portable DSP distribution
