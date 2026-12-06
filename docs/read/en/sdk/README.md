@@ -12,6 +12,8 @@ Install the published SDK 0.6.0 from GitHub Releases. The specification and the 
 
 [Choose an SDK for your app and try the C++ and Rust examples](../../../OVERVIEW.md#choose-sdk)
 
+[Portable DSP standalone C++ preview](portable-dsp/README.md) shows how a standalone application applies fixed gain with the installed library. Run `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` from the repository root to archive only this component's source.
+
 SDK 0.5.0 lets you choose whether a track plays a pinned take or rests on each Visit of the same song. [Mute the accompaniment on the second pass](../../../guides/en/score.md#visit-parts)
 
 [OSTF overview and APIs by area](../../../OVERVIEW.md)

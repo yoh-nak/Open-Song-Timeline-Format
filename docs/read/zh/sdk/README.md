@@ -12,6 +12,8 @@
 
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../OVERVIEW.zh.md#choose-sdk)
 
+[Portable DSP 独立 C++ 预览](portable-dsp/README.md)展示了独立应用如何调用已安装的库来应用固定增益。在仓库根目录执行 `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp`，即可将这一组件的源码单独打包为 ZIP。
+
 SDK 0.5.0 支持在同一首歌的每次 Visit 中，选择让一条轨道播放指定录次或休止。[让伴奏在第二次演奏时休止](../../../guides/zh/score.md#visit-parts)
 
 [OSTF 全景图和分领域 API](../../../OVERVIEW.zh.md)

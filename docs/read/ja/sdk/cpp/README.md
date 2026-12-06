@@ -108,11 +108,11 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 TypeScript SDK を構築した後、実行 `node sdk/cpp/tests/ostfp_score_binding_fixtures.mjs artifacts` リポジトリの根から。ブロックされた 5.4 参照を、AGENTS.md の bootstrap コマンドで準備します。ポータブル DSP 候補者 OSTFP、生成されたテスト固定ディレクトリ、および準備された 5.4 例ディレクトリを、実行可能な構築に必要な 3 つの引数として送信します。 `tests/ostfp_manifest_json_win.cpp`」生成されたファイルは、スコアレジストリチェックを実行し、意図的に SDK フィクションを解除します。
 
 <a id="windows-native-module-smoke-test"></a>
-## WindowsでVST3モジュールを試験する
+## Windows Native モジュール タバコテスト
 
 LLVM-MinGW C++ コピーラーと同じヘッダー ルーツを使用して、PowerShell を使用します。充電器も構築をサポート `NDEBUG`.
 
-下の2ファイルをビルドしたら、`--fixture --parameter-audio` を指定してローダーで試験モジュールを開きます。通常のVST3エフェクトから `IEditController` でGainを読み取り、`IParameterChanges` を通じて正規化値をブロック先頭へ渡します。モノラルFloat32の4サンプルで35%、25.5%、復元後の35%を確認します。コントローラーだけを変更した場合と、不正なオフセットを拒否した場合、音声側のゲインは変わりません。JavaScriptとPythonの提案は別の試験です。
+以下の2ファイルをビルド後、`artifacts/curve-editor-fixture.vst3` を `--fixture --parameter-audio` 付きでローダーに渡します。プローブは `IEditController` で通常のVST3ゲインクラスを読み取り、コントローラーを更新し、`IParameterChanges` でオフセット0に正規化値をキュー登録します。モノラルのFloat32サンプル4個で35%、25.5%、復元後の35%を確認します。コントローラーだけへの書き込みや、拒否された0以外のオフセット指定では音声のゲインは変わりません。JavaScriptとPythonの提案ホストは個別に試験します。
 
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
@@ -120,16 +120,16 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 & (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3) --fixture
 ```
 
-Windowsの配布CIは、`$vstSdk` の直下にある `pluginterfaces` を使い、同じモジュールとプローブをVisual StudioとCMakeでビルドします。
+充電器は、Windowsモジュールを直接開き、工場に電話し、それぞれのオーディオコンポーネントで共有 IID を尋ねます。固定モードでは、1つのスピードツールと1つの普通のコンポーネントを期待します。別のプラグインを調べるには、その VST3 パッケージ内の Windows モジュールへのコースを通過し、それを無効にします。 `--fixture`」充電器は描写を印刷し、オーディオコンポーネントが数える。Exit 3 は、適切なコンポーネントなしで完成した発見を意味します。Exit 4 は、モジュール、コンポーネントライフサイクル、または発見エラーが発生したことを意味します。探査は工場の発見をカバーし、DAWパンドルスキャン、運用交渉、編集には別々のテストが必要です。
+
+Windows向けの配布ワークフローは、同じモジュールとプローブをVisual Studioでビルドします。`pluginterfaces` が `$vstSdk` の下にある場合は、上のコンパイラーコマンドと同じビルドを以下のCMakeコマンドで実行できます。
 
 ```powershell
 cmake -S sdk/cpp -B artifacts/windows-vst3 -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON "-DOSTF_CPP_VST3_SDK_ROOT=$vstSdk"
 cmake --build artifacts/windows-vst3 --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
 ```
 
-Visual Studioで生成した `ostf_vst3_fixture_probe.exe` と `ostf_vst3_gain_fixture.vst3` は `artifacts/windows-vst3/Release` にあります。[保存と再起動の試験](../../examples/sdk/tools-editing/README.md)の最初の2つのバイナリ引数として渡せます。
-
-充電器は、Windowsモジュールを直接開き、工場に電話し、それぞれのオーディオコンポーネントで共有 IID を尋ねます。固定モードでは、1つのスピードツールと1つの普通のコンポーネントを期待します。別のプラグインを調べるには、その VST3 パッケージ内の Windows モジュールへのコースを通過し、それを無効にします。 `--fixture`」充電器は描写を印刷し、オーディオコンポーネントが数える。Exit 3 は、適切なコンポーネントなしで完成した発見を意味します。Exit 4 は、モジュール、コンポーネントライフサイクル、または発見エラーが発生したことを意味します。探査は工場の発見をカバーし、DAWパンドルスキャン、運用交渉、編集には別々のテストが必要です。
+Visual Studioジェネレーターは `ostf_vst3_fixture_probe.exe` と `ostf_vst3_gain_fixture.vst3` を `artifacts/windows-vst3/Release` に出力します。[保存状態の再現試験](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)で、最初の2つのバイナリ引数に指定できます。
 
 インストールされた TypeScript および Python SDK に本土固定の説明器を移行するには、 `OSTF_VST3_PROBE` 実行可能な充電と、 `OSTF_VST3_FIXTURE` 再構築された匿名の固定に、その後配布チェックを実行します。予想される修正と運用を確認し、ホストが無視した場合の適用性を拒否する。 `edit-transaction`. [配布チェック](../../../../../tools/check_sdk_distribution.mjs)
 

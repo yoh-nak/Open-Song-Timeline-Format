@@ -112,7 +112,7 @@ clang++ -std=c++17 -I sdk/cpp/include sdk/cpp/src/ostfp_stored_zip.cpp sdk/cpp/s
 
 使用 LLVM-MinGW C++ 编译器和相同的头根,使用 PowerShell。加载器也支持建筑与 `NDEBUG`.
 
-构建下面的两个文件后，使用 `--fixture --parameter-audio` 运行加载器。探针通过 `IEditController` 读取普通 VST3 效果器的增益，并通过 `IParameterChanges` 将归一化值送入处理块的起点。四个单声道 Float32 样本验证 35%、25.5% 以及恢复后的 35%。仅修改控制器或拒绝不支持的偏移时，音频增益保持不变。JavaScript 与 Python 提案宿主另行测试。
+构建下方的两个文件后，用加载器打开 `artifacts/curve-editor-fixture.vst3`，并传入 `--fixture --parameter-audio`。探针通过 `IEditController` 读取普通 VST3 增益类，更新控制器，再通过 `IParameterChanges` 将归一化值加入偏移量为 0 的队列。用四个单声道 Float32 样本验证 35%、25.5% 和恢复后的 35%。仅写入控制器或被拒绝的非零偏移请求均不会改变音频增益。JavaScript 和 Python 提案宿主分别进行测试。
 
 ```powershell
 clang++ -std=c++17 -static -shared -I sdk/cpp/include -isystem $vstSdk sdk/cpp/tests/tools_vst3_fixture.cpp -o artifacts/curve-editor-fixture.vst3
@@ -120,16 +120,16 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 & (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3) --fixture
 ```
 
-Windows 分发工作流用 Visual Studio 和 CMake 构建相同的模块和探针。`pluginterfaces` 应位于 `$vstSdk` 下。
+加载器直接打开 Windows 模块,打电话给其工厂,并在每个音频组件上查询共享 IID。在固定模式中,它预期一个速度工具和一个普通组件。要查找另一个插件,请在其 VST3 包内进入 Windows 模块的路径并错过 `--fixture`是的充电器打印描述器和音频组件计算。Exit 3 是指没有合格的组件完成的发现。输出4 是指发生了一个模块、组件生命周期或发现错误。探测器涵盖工厂发现; DAW 包扫描、操作谈判和编辑需要单独的测试。
+
+Windows 分发工作流使用 Visual Studio 构建同一模块和探针。若 `pluginterfaces` 位于 `$vstSdk` 下，以下 CMake 命令与上面的编译器命令等效。
 
 ```powershell
 cmake -S sdk/cpp -B artifacts/windows-vst3 -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON "-DOSTF_CPP_VST3_SDK_ROOT=$vstSdk"
 cmake --build artifacts/windows-vst3 --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
 ```
 
-Visual Studio 会在 `artifacts/windows-vst3/Release` 生成 `ostf_vst3_fixture_probe.exe` 和 `ostf_vst3_gain_fixture.vst3`。可将它们作为[保存与重启测试](../../examples/sdk/tools-editing/README.md)的前两个二进制参数。
-
-加载器直接打开 Windows 模块,打电话给其工厂,并在每个音频组件上查询共享 IID。在固定模式中,它预期一个速度工具和一个普通组件。要查找另一个插件,请在其 VST3 包内进入 Windows 模块的路径并错过 `--fixture`是的充电器打印描述器和音频组件计算。Exit 3 是指没有合格的组件完成的发现。输出4 是指发生了一个模块、组件生命周期或发现错误。探测器涵盖工厂发现; DAW 包扫描、操作谈判和编辑需要单独的测试。
+Visual Studio 生成器会把 `ostf_vst3_fixture_probe.exe` 和 `ostf_vst3_gain_fixture.vst3` 放在 `artifacts/windows-vst3/Release` 中。可将两者作为[检查点重放](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)命令的前两个二进制文件参数。
 
 要将本地固定器的描述转移到安装的 TypeScript 和 Python SDK,设置 `OSTF_VST3_PROBE` 可执行的充电器和 `OSTF_VST3_FIXTURE` 到重建的匿名固定,然后运行分配检查。它检查预期的修订和运营,并在主机错过时拒绝适用性。 `edit-transaction`. [分销检查](../../../../../tools/check_sdk_distribution.mjs)
 

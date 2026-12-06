@@ -13,6 +13,8 @@ Instala el SDK 0.6.0 publicado en GitHub Releases. La especificación y el SDK t
 
 [Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../OVERVIEW.es.md#choose-sdk)
 
+[Vista previa de Portable DSP para C++ independiente](portable-dsp/README.md) muestra cómo una aplicación independiente puede aplicar una ganancia fija con la biblioteca instalada. Ejecuta `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` desde la raíz del repositorio para crear un ZIP con el código fuente de este componente.
+
 En el SDK 0.5.0 puedes elegir, para cada Visit de una canción, si una pista reproduce una toma fijada o guarda silencio. [Silenciar el acompañamiento en la segunda pasada](../../../guides/es/score.md#visit-parts)
 
 [Mapa de OSTF y API por área](../../../OVERVIEW.es.md)

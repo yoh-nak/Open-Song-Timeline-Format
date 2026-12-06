@@ -12,6 +12,8 @@
 
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../OVERVIEW.ja.md#choose-sdk)
 
+[Portable DSP 単体C++プレビュー](portable-dsp/README.md)では、インストールしたライブラリを独立アプリから呼び出して固定ゲインを処理できます。リポジトリのルートから `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` を実行すると、この部分のソースだけをZIPで取り出せます。
+
 SDK 0.5.0では、同じ曲の中でVisitごとにトラックの固定演奏と無音を選べます。 [2回目の伴奏を休ませる](../../../guides/ja/score.md#visit-parts)
 
 [OSTFの全体図と分野別API](../../../OVERVIEW.ja.md)
