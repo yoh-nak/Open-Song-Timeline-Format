@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布SDKで5.4互換OSTFPの素材と再生結果を照合する
+
+developの `8bbbc85c` で、Ubuntu製のnpmとPython wheelをWindowsにインストールした環境から、編集済み候補OSTFPを5.4互換のManifest 1.4.0・Core 5.4.0へ出力した。両ConverterのZIPはバイト単位で一致し、相手側のValidatorで診断0件。曲名・副題・WAV・係数ファイルを保持し、出力から省略した変換元履歴を両方が報告した。履歴は候補原本に残る。別の `serial-wav-fir.ostfp` を5.4から候補へ移行して書き戻し、2種類の直列FIRグラフを両SDKで再生した結果、3形式でテールを含むFloat64 PCMが完全に一致した。履歴015の3件を4言語へ追加し、先頭56件のリンク先と見出し224件を照合した。未登録翻訳は360件から339件。次は再送拒否後に新しく編集を保存する記録から続ける。独立DAWと正式リリースは保留。 [5.4への互換出力](../sdk/README.md#ostfp保持原本の出力)
+
 ## 配布SDK間で音声付きOSTFPの編集と原本復元を照合する
 
 developの `fb77435d` で、Ubuntuで作成したnpmとPython wheelをWindowsに独立インストールした環境から、音声付きOSTFPの日本語曲名・副題を両SDKで順序を入れ替えて保存した。最終ZIPはバイト単位で一致し、両Validatorで再読込した診断は0件。WAVとFIR係数のハッシュも維持された。両Converterで履歴から元の5.4 OSTFPをバイト単位で復元し、既存出力への上書きを拒否して保存済みZIPを保持することを確認した。履歴015には保存競合と再試行の4件を4言語で追加し、先頭53件のリンク先と見出し212件を照合した。未登録翻訳は384件から360件。次は明示的な破棄と再読込による競合復旧の記録から続ける。独立DAWと正式リリースは保留。 [使用した配布物と試験プロジェクト](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
