@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKの配布証跡を文書検査より先に保存する
+
+developの `554ba75e` から配布CIの順序を変更した。前回はWindowsとmacOSの配布チェックが通過し、Ubuntuも隔離インストールと候補スキーマ検証を通過したが、未登録翻訳9,478件で停止し、SDKの検証証跡を保存できなかった。今回は証跡の照合と保存を先に実行する。2種の文書検査は両方実行し、片方でも失敗すれば完全版ソースの作成に進まない。シェルで4通りの検査結果を確認した。ローカルでは同一コミットから作った完全版ソースZIP 2本のSHA-256が一致し、展開後に収録2,578件のハッシュ、文書995件のリンク先2,675件、継承サンプル13件と6.0の曲ファイル2種を検証した。履歴015の翻訳を3件追加し、先頭38件のリンク先152件を4言語で照合した。次はUbuntuの証跡保存を確認し、Redo後の実VST3提案の記録から履歴を続ける。正式リリースは保留。 [前回のUbuntu配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656/job/145985810416)
+
 ## 静的リンクしたCLAPとVST3の保存・再起動・Undoを照合する
 
 developの `66f7544d` で、MinGWのCLAPゲインと実VST3の参照例を同じWindowsホストで操作した。SQLiteに保存する場合と、OSTFPを直接保存してSQLiteに操作記録を残す場合の両方で、再起動後の両PCM、旧提案の拒否、Undoによる復元を照合した。2種類の証跡は、別実行で入力バイナリー4点のハッシュとともに再検証できた。GitHub ActionsではLinuxのCLAP試験、WindowsのCLAP検査と保存証跡、Portable DSP単体、VST3 Project Sync、AU参照例、証跡の横断照合が通過した。履歴015はTrack Freezeの5件を4言語へ追加し、先頭35件のリンク140本を確認した。未登録翻訳は573件から519件。独立DAWと正式リリースは保留。次は配布ジョブの結果を確認し、フリーズ宣言の検査記録から履歴を続ける。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656) · [保存と再検証の手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
