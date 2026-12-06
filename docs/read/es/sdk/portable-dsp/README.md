@@ -2287,7 +2287,7 @@ Pasa los mismos argumentos a `portable_dsp_wav_concatenate` por MCP. El nombre d
 <a id="reverse-a-wav-in-time"></a>
 ### Invertir un WAV en el tiempo
 
-Invierte el orden de las tramas de un WAV mono o estéreo en PCM16 o PCM24 empaquetado. Conserva las muestras de cada trama, el orden de canales, la profundidad de bits, la frecuencia de muestreo y el número de tramas. Para PCM24, el resultado incluye `sampleBits: 24`. Si los datos ocupan un número impar de bytes, añade el relleno RIFF fuera de los datos de audio.
+Invierte el orden de las tramas de un WAV mono o estéreo en PCM16 o PCM24. Conserva los valores de las muestras, el orden de canales, la frecuencia de muestreo y el número de tramas. PCM24 puede llegar empaquetado o en un contenedor de 32 bits con el byte bajo de cada muestra en cero. La salida PCM24 empaquetada devuelve `sampleBits: 24` y, para la entrada de 32 bits, `sourceContainerBits: 32`. Si los datos ocupan un número impar de bytes, se añade relleno RIFF fuera de los datos de audio.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

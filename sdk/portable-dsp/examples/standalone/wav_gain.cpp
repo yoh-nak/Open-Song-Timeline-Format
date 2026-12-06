@@ -203,7 +203,7 @@ void describe_concatenation() {
 void describe_reverse() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << reverse_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format << ",\"parameters\":{}}\n";
+              << ',' << import_pcm_audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_padding() {
@@ -1094,10 +1094,15 @@ void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::f
 void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
     const auto frame_size = wave.sample_bytes * wave.channels;
     const auto frames = wave.data_size / frame_size;
+    const bool pcm24_in_32 = wave.sample_bytes == 4;
+    auto reversed = wave;
+    if (pcm24_in_32) reversed.sample_bytes = 3;
+    const auto output_frame_size = reversed.sample_bytes * reversed.channels;
+    reversed.data_size = frames * output_frame_size;
     const auto written = write_new_wave(destination, [&](std::FILE* output) {
         constexpr std::uint32_t block_frames = 4096;
-        write_wave_header(output, wave);
-        std::array<Byte, block_frames * 2 * 3> block{};
+        write_wave_header(output, reversed);
+        std::array<Byte, block_frames * 2 * 4> block{};
         for (auto end = frames; end > 0;) {
             const auto count = std::min(end, block_frames);
             seek_frame_range(input, wave, {end - count, count});
@@ -1108,17 +1113,19 @@ void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem:
                 auto* last = block.data() + (count - index - 1) * frame_size;
                 std::swap_ranges(first, first + frame_size, last);
             }
-            write_exact(output, block.data(), bytes);
+            if (pcm24_in_32) pack_pcm24_in_place(block.data(), count * wave.channels);
+            write_exact(output, block.data(), count * output_frame_size);
             end -= count;
         }
-        write_data_padding(output, wave.data_size);
+        write_data_padding(output, reversed.data_size);
         return frames;
     });
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << reverse_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << written;
-    if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    if (reversed.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    if (pcm24_in_32) std::cout << ",\"sourceContainerBits\":32";
     std::cout << "}\n";
 }
 
@@ -1570,7 +1577,7 @@ int main(int argc, char** argv) {
         }
         if (reverse) {
             auto input = open_wave(argv[2]);
-            reverse_wave(input, inspect_wave(input), argv[3]);
+            reverse_wave(input, inspect_wave(input, true), argv[3]);
             return 0;
         }
         if (concatenate) {

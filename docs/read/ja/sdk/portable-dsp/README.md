@@ -2287,7 +2287,7 @@ MCPでも同じ引数を `portable_dsp_wav_concatenate` に渡します。出力
 <a id="reverse-a-wav-in-time"></a>
 ### WAVを逆再生用に書き出す
 
-モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24で、再生フレームの順序を反転します。各フレームのサンプル値、チャンネル順、ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。音声データが奇数バイトの場合は、データの外にRIFFのパディングを付けます。
+モノラルまたはステレオのPCM16・PCM24のフレーム順を反転し、各フレームのサンプル値、チャンネル順、サンプルレート、フレーム数を保ちます。PCM24は3バイト格納、または各サンプルの下位1バイトがゼロの32ビットコンテナを入力できます。出力は3バイト格納PCM24で、`sampleBits: 24` と、該当する入力では `sourceContainerBits: 32` を返します。音声データが奇数バイトの場合は、データの外にRIFFのパディングを付けます。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

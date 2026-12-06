@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナのPCM24 WAVをフレーム単位で逆順にする
+
+`0502a8f5` の無音追加はWindows・macOS・UbuntuのCIを通過した。単体WAVの逆順処理も32ビットコンテナの24有効ビットを直接読み、フレーム内のサンプル値と左右の順序を保って3バイト格納PCM24を書き出す。WindowsのCLIで奇数バイトのモノラル、空入力、8,201フレームのステレオを照合した。先頭フレームの不正パディングを後続ブロックの書き出し後に検出しても、出力が残らないことを確認した。MCPでも2回の反転で元のPCM24にバイト単位で戻った。4言語ガイドを更新した。次は逆順処理のCIと、極性反転の入力対応を進める。正式リリースは保留。 [WAVの逆順処理](read/ja/sdk/portable-dsp/README.md#reverse-a-wav-in-time) · [無音追加のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647475134)
+
 ## 32ビットコンテナのPCM24 WAVに前後の無音を加える
 
 `6e3c77f9` のWAV連結はWindows・macOS・UbuntuのCIを通過した。単体WAVの無音追加も32ビットコンテナの24有効ビットを直接読み、元のサンプル値とチャンネル順を保って3バイト格納PCM24を書き出す。Windowsでは奇数バイトのモノラル、ステレオ、空入力、無音追加0、不正パディングを照合した。MCPでは先頭に4,103フレーム、末尾に1フレームを追加し、応答の位置から元の3フレームをバイト単位で復元した。4言語ガイドを更新した。次はCIと、ステレオのチャンネル順を保ったフレーム逆順処理を進める。正式リリースは保留。 [無音の追加](read/ja/sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav) · [連結のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647113329)

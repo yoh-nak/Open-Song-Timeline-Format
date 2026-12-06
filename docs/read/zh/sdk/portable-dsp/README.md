@@ -2287,7 +2287,7 @@ combined.wav   [0  …  4096][4097 … 4102]
 <a id="reverse-a-wav-in-time"></a>
 ### 将 WAV 按时间倒序播放
 
-反转单声道或立体声 PCM16 或三字节 PCM24 WAV 的帧顺序。输出保留每帧的样本值、声道顺序、位深、采样率和帧数。PCM24 的结果包含 `sampleBits: 24`。音频数据长度为奇数时，在数据之外添加 RIFF 填充字节。
+反转单声道或立体声 PCM16 或 PCM24 WAV 的帧顺序，保留每帧的样本值、声道顺序、采样率和帧数。PCM24 输入可采用紧凑格式，也可使用每个样本低字节为零的 32 位容器。输出为紧凑 PCM24，结果包含 `sampleBits: 24`，32 位容器输入还包含 `sourceContainerBits: 32`。音频数据长度为奇数时，在音频数据之外添加 RIFF 填充字节。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

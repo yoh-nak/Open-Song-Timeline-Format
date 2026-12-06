@@ -2196,7 +2196,7 @@ Pass the same arguments to `portable_dsp_wav_concatenate` over MCP. The output f
 
 ### Reverse a WAV in time
 
-Reverse the frame order of a mono or stereo PCM16 or packed PCM24 WAV. The new WAV keeps the original sample bytes within each frame, channel order, sample width, sample rate and frame count. Its result includes `sampleBits: 24` for PCM24. An odd data length gets RIFF padding outside the sample data.
+Reverse the frame order of a mono or stereo PCM16 or PCM24 WAV while preserving the sample values, channel order, sample rate and frame count. PCM24 inputs may be packed or use a 32-bit container with a zero low byte per sample. The result is packed PCM24 with `sampleBits: 24`, plus `sourceContainerBits: 32` for the 32-bit container input. An odd data length gets RIFF padding outside the sample data.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --reverse input.wav reversed.wav

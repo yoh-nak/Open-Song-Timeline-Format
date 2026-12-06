@@ -250,6 +250,7 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_trim"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_pad_silence"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_reverse"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
@@ -1307,6 +1308,9 @@ async def check_pcm24_in_32(process, tools, directory):
 async def check_pcm24_channels(process, tools, directory):
     stereo = directory / "24bit-stereo.wav"
     padded = directory / "24bit-stereo-in32.wav"
+    reversed_wave = directory / "24bit-stereo-reversed.wav"
+    reversed_expected = directory / "24bit-stereo-reversed-expected.wav"
+    restored = directory / "24bit-stereo-restored.wav"
     joined = directory / "24bit-rejoined.wav"
     joined_padded = directory / "24bit-rejoined-mixed-widths.wav"
     padded_left = directory / "24bit-mono-left-in32.wav"
@@ -1319,11 +1323,29 @@ async def check_pcm24_channels(process, tools, directory):
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
     padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(left, right) for sample in pair),
                                      valid_bits=24))
-    originals = [stereo, padded, joined, joined_padded, padded_left, mixed, padded_mixed, equal, inverted, cancelled]
+    originals = [stereo, padded, reversed_wave, reversed_expected, restored, joined, joined_padded, padded_left,
+                 mixed, padded_mixed, equal, inverted, cancelled]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
     try:
+        reverse = tools["portable_dsp_wav_reverse"]
+        reply = await exchange(process, "tools/call", {
+            "name": reverse["name"], "arguments": {"source": padded.name, "destination": reversed_wave.name},
+        }, 542)
+        assert "32-bit container" in reverse["description"] and not reply.get("isError"), reply
+        result = reply["structuredContent"]
+        Draft202012Validator(reverse["outputSchema"]).validate(result)
+        receipt = {"operation": "reverse", "resultVersion": 1, "sampleRateHz": 48000,
+                   "channels": 2, "frames": 3, "sampleBits": 24}
+        assert result["audioResult"] == receipt | {"sourceContainerBits": 32}
+        write_pcm24(reversed_expected, 2, (sample for pair in zip(reversed(left), reversed(right)) for sample in pair))
+        assert reversed_wave.read_bytes() == reversed_expected.read_bytes()
+        reply = await exchange(process, "tools/call", {
+            "name": reverse["name"], "arguments": {"source": result["artifact"]["name"], "destination": restored.name},
+        }, 543)
+        assert not reply.get("isError") and reply["structuredContent"]["audioResult"] == receipt
+        assert restored.read_bytes() == stereo.read_bytes()
         channels = {}
         for request_id, side, samples in ((510, "left", left), (511, "right", right)):
             output = directory / f"24bit-{side}.wav"

@@ -36,7 +36,7 @@ Ubuntu 24.04 also passed the CLI and MCP WAV suites from the standalone source d
 
 The standalone WAV extractor preserves packed PCM24 sample bytes and source format in the selected frame range. Windows CLI checks cover odd mono data padding, empty extracts, and a stereo range spanning multiple copy blocks. The MCP response validates and the written WAV matches the CLI byte for byte. [WAV extraction](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
 
-Standalone reversal reorders packed PCM24 frames while retaining their sample bytes and format. Windows CLI verifies mono, empty and multi-block stereo files against independent expectations. Both CLI and MCP verify byte identity after two reversals of a canonical WAV. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+Standalone reversal reorders frames from packed PCM24 or 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI checks mono, empty and multi-block stereo files, including a padding error found after staged output. CLI and MCP verify exact recovery of the packed samples after two reversals. [WAV reversal](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
 
 Standalone silence padding accepts packed PCM24 and 24 valid bits in a 32-bit container and writes packed PCM24. Windows CLI checks the RIFF size limit including its alignment byte. CLI and MCP verify the silent frames, source container width and exact sample recovery through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
