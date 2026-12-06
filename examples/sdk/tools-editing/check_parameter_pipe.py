@@ -8,7 +8,9 @@ import sys
 from threading import Timer
 
 from check_native_parameter import open_native, require
-from immediate_parameter_replay import IMMEDIATE_GAIN_CAPABILITIES, make_typed_request, replay_immediate_gain
+from immediate_parameter_replay import (
+    IMMEDIATE_GAIN_CAPABILITIES, check_catalog_binding, make_typed_request, replay_immediate_gain,
+)
 from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description, parse_draft_tool_parameter_catalog
 from parameter_pipe import MAX_FRAME_BYTES, decode_parameter_json, serve_parameter_pipe
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferencePluginSession
@@ -82,15 +84,17 @@ def check_descriptor(descriptor, *, exact=False):
 
 
 def replay_devices(client, gain_ids, *, require_gain_identity=False, read_only_instance=None):
-    visible = [item["instanceId"] for item in client.list_instances()]
+    discovered = client.list_instances()
+    visible = [item["instanceId"] for item in discovered]
     require(len(visible) == 2 and len(set(visible)) == 2, "use a fixture with exactly two visible instances")
     require(gain_ids.keys() <= set(visible), "a configured gain instance was not discovered")
     require(read_only_instance is None or read_only_instance in visible, "the read-only instance was not discovered")
     catalogs = {}
     selected = {}
-    for target in visible:
+    for instance in discovered:
+        target = instance["instanceId"]
         catalog = client.read_catalog(target)
-        require(catalog is not None, f"no catalog for {target}")
+        check_catalog_binding(instance, catalog)
         rows = catalog["parameters"]
         if target in gain_ids:
             rows = [row for row in rows if row["id"] == gain_ids[target]]
@@ -106,6 +110,9 @@ def replay_devices(client, gain_ids, *, require_gain_identity=False, read_only_i
                 "with 25 in range and a different starting value")
         catalogs[target] = catalog
         selected[target] = parameter
+    first, second = visible
+    require(all(catalogs[first][field] == catalogs[second][field] for field in ("projectId", "projectRevision")),
+            "the discovered catalogs do not share a project revision")
     if read_only_instance is not None:
         proposal = make_typed_request({**catalogs[read_only_instance], "parameters": [selected[read_only_instance]]}, 25)
         request_id = "common-gain-read-only"
@@ -117,7 +124,6 @@ def replay_devices(client, gain_ids, *, require_gain_identity=False, read_only_i
                 "refused edit left a receipt")
         require(all(client.read_catalog(target) == before for target, before in catalogs.items()),
                 "refused edit changed an instance view or project revision")
-    first, second = visible
     for target, peer in ((first, second), (second, first)):
         if target != read_only_instance:
             replay_immediate_gain(client, target, peer, selected[target]["id"], lambda _: None)

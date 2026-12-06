@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2201–2264](PROGRESS-023.md) | — | Share the reply schema for the plug-in instance list |
+| [2201–2265](PROGRESS-023.md) | — | Check plug-in discovery against the catalog before editing |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
 | [2001–2100](PROGRESS-021.md) | — | Generate four bars using the project’s clip IDs |
 | [1901–2000](PROGRESS-020.md) | — | Replay published native Tools checkpoint evidence on Linux |

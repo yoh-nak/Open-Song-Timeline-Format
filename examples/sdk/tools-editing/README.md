@@ -237,6 +237,8 @@ The local pipe reference runs the client in a separate process. Run `python exam
 
 The reference pipe and MCP advertise a reply schema for instance discovery. The list contains each visible instance ID, native format and plug-in ID. An empty list is a successful reply. The external checker also accepts earlier hosts that omit this schema.
 
+Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.
+
 The same command replays the edit from a Node.js process on the same host. Build the TypeScript SDK with `npm run build` in `sdk/typescript` first. Node.js parses both typed catalogs and encodes its own proposals with the SDK. Python and Node.js each reuse the request ID `gain` on the same project with separate grants and receipts. The Node.js client checks that replaying the same bytes recovers its own result, changed bytes conflict, and Undo restores the native state in both formats.
 
 Start a new connection with `{"method":"describe"}`. The response identifies `ostf-tools-parameter-pipe`, gives its `revision` and `maxFrameBytes`, and returns a JSON Schema for each method's request in `methods[].inputSchema`. `hostConfirmation` marks the methods that require host approval for a new edit. `proposalCapabilities` can be passed to the SDK's Tools negotiation API. The description applies to the pipe protocol. List instances and read each catalog to learn the current grants for its parameters. A read-only client can discover `apply-change`, and the host will still reject its edit.

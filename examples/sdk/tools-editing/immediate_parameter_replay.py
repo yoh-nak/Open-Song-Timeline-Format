@@ -21,15 +21,27 @@ def make_typed_request(catalog, after):
     )
 
 
+def check_catalog_binding(instance, catalog):
+    """Confirm that a catalog describes the instance and product just discovered."""
+    instance_id = instance["instanceId"]
+    if (catalog is None or catalog["instanceId"] != instance_id
+            or catalog["plugin"] != instance["plugin"]):
+        raise RuntimeError(f"catalog identity does not match discovered instance {instance_id}")
+
+
 def replay_immediate_gain(client, target, peer, parameter_id, observe, *, proposal=None):
     """Observe the selected device and a peer at each step of the same client operation."""
-    assert {row["instanceId"] for row in client.list_instances()} == {target, peer}
+    discovered = client.list_instances()
+    bindings = {row["instanceId"]: row for row in discovered}
+    assert len(discovered) == 2 and bindings.keys() == {target, peer}
 
     def read_values(catalog):
         return {row["id"]: row["value"] for row in catalog["parameters"] if row["access"]["read"]}
 
     catalog = client.read_catalog(target)
     peer_catalog = client.read_catalog(peer)
+    check_catalog_binding(bindings[target], catalog)
+    check_catalog_binding(bindings[peer], peer_catalog)
     parameter, = [row for row in catalog["parameters"] if row["id"] == parameter_id]
     original = read_values(catalog)
     peer_original = read_values(peer_catalog)
@@ -45,7 +57,8 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     def check_state(expected_revision, expected_value):
         for instance_id, expected in ((target, {**original, parameter_id: expected_value}), (peer, peer_original)):
             view = client.read_catalog(instance_id)
-            assert view["instanceId"] == instance_id and view["projectId"] == catalog["projectId"], view
+            check_catalog_binding(bindings[instance_id], view)
+            assert view["projectId"] == catalog["projectId"], view
             assert view["projectRevision"] == expected_revision, view
             assert read_values(view) == expected, view
 
@@ -67,6 +80,7 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     assert client.read_change_receipt(target, stale_id) == {"status": "not-found"}
 
     current = client.read_catalog(target)
+    check_catalog_binding(bindings[target], current)
     current_parameter = next(row for row in current["parameters"] if row["id"] == parameter_id)
     different_proposal = make_typed_request({**current, "parameters": [current_parameter]}, before)
     assert client.preview_change(target, different_proposal) == {"status": "checked"}

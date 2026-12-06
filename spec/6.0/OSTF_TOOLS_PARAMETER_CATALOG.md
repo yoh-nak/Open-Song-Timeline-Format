@@ -22,6 +22,8 @@ The reference pipe and MCP also publish reply schemas for immediate Preview, App
 
 The reference pipe and MCP advertise a reply schema for instance discovery. The list contains each visible instance ID, native format and plug-in ID. An empty list is a successful reply. The external checker also accepts earlier hosts that omit this schema.
 
+Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.
+
 The Python and JavaScript reference hosts use the same reply schemas. The external checker accepts `--require-reply-schemas` to compare the advertised definitions and validate the actual replies.
 
 ## Values and conversion

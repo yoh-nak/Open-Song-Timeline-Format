@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 
 from check_native_parameter import make_typed_request, open_native
 from check_parameter_pipe import check_descriptor
+from immediate_parameter_replay import check_catalog_binding
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
@@ -133,11 +134,18 @@ async def check_client(process, mode):
     check_descriptor(await call("describe"))
     instances = (await call("list_instances"))["instances"]
     assert [row["instanceId"] for row in instances] == (["vocal"] if mode == "restricted" else ["vocal", "bass"])
+    opening_catalogs = {}
+    for instance in instances:
+        key = instance["instanceId"]
+        catalog = (await call("read_catalog", instanceId=key))["catalog"]
+        check_catalog_binding(instance, catalog)
+        opening_catalogs[key] = catalog
+    assert len({(catalog["projectId"], catalog["projectRevision"]) for catalog in opening_catalogs.values()}) == 1
     if mode == "revoke-during-approval":
         await check_revoked_writes(call)
         return
     if mode == "mixed-grants":
-        bass = (await call("read_catalog", instanceId="bass"))["catalog"]
+        bass = opening_catalogs["bass"]
         access = bass["parameters"][0]["access"]
         assert access["read"] and not access["write"], access
         proposal = make_typed_request(bass, 25).decode()
@@ -150,7 +158,7 @@ async def check_client(process, mode):
     for instance in instances:
         key = instance["instanceId"]
         catalog = (await call("read_catalog", instanceId=key))["catalog"]
-        assert catalog["plugin"] == instance["plugin"]
+        check_catalog_binding(instance, catalog)
         proposal = make_typed_request(catalog, 25).decode()
         route = {"instanceId": key, "requestId": "gain"}
         request = {**route, "proposal": proposal}

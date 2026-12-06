@@ -1,4 +1,22 @@
 {
+  "Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.": {
+    "en": "Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.",
+    "ja": "参照試験のクライアントは、編集を要求する前に各カタログのインスタンスID、ネイティブ形式、プラグインIDが一覧と一致することを確認します。2台を使う試験では、開始時の両カタログのプロジェクトと改訂番号も照合します。",
+    "es": "Antes de pedir una edición, la prueba de referencia comprueba que el ID de instancia, el formato nativo y el ID de complemento de cada catálogo coincidan con el descubrimiento. En la prueba con dos dispositivos, ambos catálogos iniciales deben describir el mismo proyecto y su misma revisión.",
+    "zh": "参考回放在请求编辑前，核对各目录与发现结果中的实例 ID、原生格式和插件 ID。使用两个设备的测试中，初始的两份目录还必须对应同一工程及其修订号。"
+  },
+  "編集の前にプラグイン一覧とカタログの一致を確認": {
+    "ja": "編集の前にプラグイン一覧とカタログの一致を確認",
+    "en": "Check plug-in discovery against the catalog before editing",
+    "es": "Comprobar el descubrimiento de complementos con su catálogo antes de editar",
+    "zh": "编辑前核对插件列表与参数目录"
+  },
+  "参照クライアントがインスタンスID、形式、製品IDと両デバイスのプロジェクト改訂を照合する。5件の不一致を編集前に拒否し、WindowsのVST3・CLAPのパイプとMCPで編集とUndoを確認した。": {
+    "ja": "参照クライアントがインスタンスID、形式、製品IDと両デバイスのプロジェクト改訂を照合する。5件の不一致を編集前に拒否し、WindowsのVST3・CLAPのパイプとMCPで編集とUndoを確認した。",
+    "en": "Reference clients match the instance ID, format and product ID, and compare the project revision across both devices. Five mismatches were rejected before editing. The Windows VST3 and CLAP pipe and MCP tests verified edit and Undo.",
+    "es": "Los clientes de referencia cotejan el ID de instancia, el formato y el ID de producto, y comparan la revisión del proyecto entre ambos dispositivos. Se rechazaron cinco discrepancias antes de editar. Las pruebas de canal y MCP con VST3 y CLAP en Windows verificaron la edición y su reversión.",
+    "zh": "参考客户端核对实例 ID、格式、产品 ID，并比较两个设备的工程修订号。在编辑前拒绝了五种不一致。Windows 的 VST3、CLAP 管道和 MCP 测试验证了编辑与撤销。"
+  },
   "音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)": {
     "ja": "音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",
     "en": "Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. [Reference tests](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)",

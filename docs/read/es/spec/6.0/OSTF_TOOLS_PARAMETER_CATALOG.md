@@ -28,6 +28,8 @@ El canal de referencia y MCP también publican los esquemas de respuesta de Prev
 
 El canal de referencia y MCP anuncian un esquema de respuesta para descubrir instancias. La lista incluye el ID de cada instancia visible, su formato nativo y el ID del complemento. Una lista vacía es una respuesta válida. El verificador externo también acepta anfitriones anteriores que omitan este esquema.
 
+Antes de pedir una edición, la prueba de referencia comprueba que el ID de instancia, el formato nativo y el ID de complemento de cada catálogo coincidan con el descubrimiento. En la prueba con dos dispositivos, ambos catálogos iniciales deben describir el mismo proyecto y su misma revisión.
+
 Los hosts de referencia Python y JavaScript usan los mismos esquemas de respuesta. El verificador externo acepta `--require-reply-schemas` para cotejar las definiciones anunciadas y validar las respuestas reales.
 
 <a id="values-and-conversion"></a>

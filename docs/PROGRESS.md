@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 編集の前にプラグイン一覧とカタログの一致を確認
+
+参照クライアントがインスタンスID、形式、製品IDと両デバイスのプロジェクト改訂を照合する。5件の不一致を編集前に拒否し、WindowsのVST3・CLAPのパイプとMCPで編集とUndoを確認した。
+
 ## プラグイン一覧の応答スキーマを共通化
 
 JSONパイプとMCPで一覧応答の形を公開した。JavaScript参照ホストのパイプ検証とWindowsのVST3・CLAPネイティブMCP試験が通過した。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2264
+[All entries](PROGRESS.md) · 2201–2265
+
+<a id="編集の前にプラグイン一覧とカタログの一致を確認"></a>
+## Check plug-in discovery against the catalog before editing
+
+Reference clients match the instance ID, format and product ID, and compare the project revision across both devices. Five mismatches were rejected before editing. The Windows VST3 and CLAP pipe and MCP tests verified edit and Undo.
 
 <a id="プラグイン一覧の応答スキーマを共通化"></a>
 ## Share the reply schema for the plug-in instance list

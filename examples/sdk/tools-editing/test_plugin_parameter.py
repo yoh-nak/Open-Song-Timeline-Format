@@ -6,12 +6,13 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import SdkError, encode_draft_tool_proposal_request
-from check_parameter_pipe import check_descriptor, read_reply
+from check_parameter_pipe import check_descriptor, read_reply, replay_devices
 from parameter_pipe import MAX_FRAME_BYTES, describe_parameter_pipe
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
@@ -40,6 +41,31 @@ class SimulatedReverb:
 
 
 class ParameterReferenceTest(unittest.TestCase):
+    def test_replay_rejects_an_inconsistent_discovered_catalog_before_editing(self):
+        fixture = HERE.parents[2] / "sdk" / "fixtures" / "tool-parameter-catalog.json"
+        catalog = json.loads(fixture.read_text(encoding="utf-8"))["catalog"]
+        catalog = {**catalog, "parameters": catalog["parameters"][:1]}
+        lead = {**catalog, "instanceId": "lead", "plugin": {"format": "vst3", "pluginId": "first"}}
+        peer = {**catalog, "instanceId": "peer", "plugin": {"format": "clap", "pluginId": "second"}}
+        for changes, diagnostic in (
+            ({"instanceId": "lead"}, "catalog identity"),
+            ({"plugin": {"format": "vst3", "pluginId": "second"}}, "catalog identity"),
+            ({"plugin": {"format": "clap", "pluginId": "first"}}, "catalog identity"),
+            ({"projectId": "other-project"}, "do not share a project revision"),
+            ({"projectRevision": peer["projectRevision"] + 1}, "do not share a project revision"),
+        ):
+            with self.subTest(changes=changes):
+                client = Mock()
+                client.list_instances.return_value = [
+                    {key: item[key] for key in ("instanceId", "plugin")} for item in (lead, peer)
+                ]
+                client.read_catalog.side_effect = [lead, {**peer, **changes}]
+                with self.assertRaisesRegex(RuntimeError, diagnostic):
+                    replay_devices(client, {})
+                client.preview_change.assert_not_called()
+                client.apply_change.assert_not_called()
+                client.undo_change.assert_not_called()
+
     def test_external_client_requires_the_typed_edit_offer(self):
         descriptor = describe_parameter_pipe()
         check_descriptor(descriptor)

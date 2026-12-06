@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2264
+[Todos los registros](PROGRESS.md) · 2201–2265
+
+<a id="編集の前にプラグイン一覧とカタログの一致を確認"></a>
+## Comprobar el descubrimiento de complementos con su catálogo antes de editar
+
+Los clientes de referencia cotejan el ID de instancia, el formato y el ID de producto, y comparan la revisión del proyecto entre ambos dispositivos. Se rechazaron cinco discrepancias antes de editar. Las pruebas de canal y MCP con VST3 y CLAP en Windows verificaron la edición y su reversión.
 
 <a id="プラグイン一覧の応答スキーマを共通化"></a>
 ## Compartir el esquema de respuesta de la lista de instancias
