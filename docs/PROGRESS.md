@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 旧C ABIとの互換性試験をCIに組み込み、履歴017を開始する
+
+developの `36d14c93` から、WindowsとmacOSのPortable DSP WAVジョブで、ゲイン状態APIとnote-chokeの追加前の2版を構築して互換性試験に渡すようにした。公開リポジトリから固定コミットを取得できることとジョブの構文を確認した。Windowsでは前回の旧版との19テストに加え、今回も独立WAV MCP試験が通過した。履歴017の記録1601〜1612を4言語で確認し、48見出し、48件の言語別リンクと28件の外部リンクを照合した。掲載後のUbuntu CIでは016の欠落報告がなくなり、017〜019と022が残っている。次は新しい互換性ジョブのWindows・macOS結果と記録1613を確認する。正式リリースは保留。 [WAVステレオ解析の手順](read/ja/sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635148151/job/146036455417)
+
 ## 開発履歴016を4言語で掲載し旧C ABIの互換性を再検証する
 
 developの `b5f6bc19` から、記録1587〜1600のステレオ再結合、連結、逆再生、無音追加、極性反転、端点検査を4言語で確認し、履歴016の100件を全言語の索引に掲載した。翻訳の未登録は0件で、400見出し、388件の言語別リンクと236件の外部リンクを照合した。全体の資料検査から016の欠落は解消し、017〜019と022が残った。Windowsでは `10d798f4` と `c5acbae0` の旧C ABI 1ライブラリを別々に構築し、ゲイン変化と正弦波WAVの19テストを通過した。前回未実施の2件は、旧版で固定ゲインが使えることと、未対応のnote-chokeが案内・実行されないことを確認した。次はUbuntu CIの出力を照合し、記録1601から履歴017を進める。正式リリースは保留。 [履歴1501〜1600](read/ja/docs/PROGRESS-016.md)

@@ -1,4 +1,238 @@
 {
+  "WAVの左右チャンネルを比較する": {
+    "ja": "WAVの左右チャンネルを比較する",
+    "en": "Compare left and right WAV channels",
+    "es": "Comparar los canales izquierdo y derecho de un WAV",
+    "zh": "比较 WAV 左右通道"
+  },
+  "developの6803721bから、WAV検査に `--include-stereo-similarity` を追加した。ローカルJSONとstdio MCPでは `includeStereoSimilarity` を指定する。同じフレームの左右サンプルから正規化内積を求め、測定範囲に対して1つの `stereoSimilarity` を返す。モノラル、片側無音、空範囲は `null`。DCオフセットを含むサンプル値で計算する。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)": {
+    "ja": "developの6803721bから、WAV検査に `--include-stereo-similarity` を追加した。ローカルJSONとstdio MCPでは `includeStereoSimilarity` を指定する。同じフレームの左右サンプルから正規化内積を求め、測定範囲に対して1つの `stereoSimilarity` を返す。モノラル、片側無音、空範囲は `null`。DCオフセットを含むサンプル値で計算する。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "en": "From `6803721b`, `--include-stereo-similarity` and JSON/MCP `includeStereoSimilarity` return one `stereoSimilarity` value for the range. It is the normalized dot product of aligned stereo samples, including DC offset. Mono, a silent channel or an empty range returns `null`. [Four-language guide](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "es": "Desde `6803721b`, `--include-stereo-similarity` y `includeStereoSimilarity` en JSON/MCP devuelven un `stereoSimilarity` para el rango. Es el producto escalar normalizado de las muestras simultáneas, incluido el desplazamiento DC. Mono, un canal silencioso o un rango vacío devuelven `null`. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "zh": "从 `6803721b` 开始，`--include-stereo-similarity` 及 JSON/MCP 的 `includeStereoSimilarity` 对选区返回一个 `stereoSimilarity`。它计算同一帧左右样本的归一化内积，包含直流偏移。单声道、单侧静音或空区间返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)"
+  },
+  "Windowsで独立参照WAVの結果 `1, -1, 0, null, null` と原本保持を照合した。独立CTest 2件、MCP試験、4言語の掲載例の実行と生成チェックも通過した。次はUbuntuの独立ジョブを確認し、`test_wav_gain_mcp.py` で左右の比較から明示的な極性反転、再測定、モノラル化につなぐ。外部AIクライアントは未検証。正式リリースは保留。": {
+    "ja": "Windowsで独立参照WAVの結果 `1, -1, 0, null, null` と原本保持を照合した。独立CTest 2件、MCP試験、4言語の掲載例の実行と生成チェックも通過した。次はUbuntuの独立ジョブを確認し、`test_wav_gain_mcp.py` で左右の比較から明示的な極性反転、再測定、モノラル化につなぐ。外部AIクライアントは未検証。正式リリースは保留。",
+    "en": "Windows matched the independent outputs `1, -1, 0, null, null` and preserved source files. Two CTests, MCP and the four guide examples passed. Ubuntu and an MCP chain covering comparison, explicit polarity inversion, reinspection and downmix in `test_wav_gain_mcp.py` were next. External AI had not been verified. Formal release was on hold.",
+    "es": "Windows coincidió con `1, -1, 0, null, null` y conservó los archivos. Pasaron dos CTest, MCP y las guías. Quedaban Ubuntu y encadenar comparación, inversión explícita, reinspección y mezcla mono en `test_wav_gain_mcp.py`. Faltaba verificar IA externa. La publicación seguía en pausa.",
+    "zh": "Windows 得到与独立参考相同的 `1, -1, 0, null, null` 并保留原文件。两个 CTest、MCP 与四语言示例通过。下一步确认 Ubuntu，并在 `test_wav_gain_mcp.py` 串联比较、显式反转极性、复查和转单声道。外部 AI 未验证，正式发布暂缓。"
+  },
+  "極性を補正してモノラル化の結果を比較する": {
+    "ja": "極性を補正してモノラル化の結果を比較する",
+    "en": "Correct polarity and compare the resulting mono mix",
+    "es": "Corregir la polaridad y comparar la mezcla mono",
+    "zh": "校正极性并比较单声道结果"
+  },
+  "developのf74d509eから、MCPで左右を検査し、右の極性を明示的に反転し、再検査とモノラル化で確認する例を追加した。Windowsの独立クライアントで測定値が−1から1へ、モノラルPCMが `[0, 0, 0]` から `[8192, -4096, 0]` へ変わったことを確認した。4言語ガイドの掲載例も実行し、同じ結果を得た。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)": {
+    "ja": "developのf74d509eから、MCPで左右を検査し、右の極性を明示的に反転し、再検査とモノラル化で確認する例を追加した。Windowsの独立クライアントで測定値が−1から1へ、モノラルPCMが `[0, 0, 0]` から `[8192, -4096, 0]` へ変わったことを確認した。4言語ガイドの掲載例も実行し、同じ結果を得た。 [極性補正の例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "en": "From `f74d509e`, the MCP example compares channels, explicitly inverts the right channel, reinspects and downmixes. On Windows, similarity went from −1 to 1 and mono PCM from `[0, 0, 0]` to `[8192, -4096, 0]`. All four guide examples reproduced the result. [Polarity correction example](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "es": "Desde `f74d509e`, el ejemplo MCP compara canales, invierte explícitamente el derecho, vuelve a analizar y mezcla a mono. Windows reprodujo similitud de −1 a 1 y PCM de `[0, 0, 0]` a `[8192, -4096, 0]`. Coincidieron los cuatro ejemplos. [Ejemplo de corrección de polaridad](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "zh": "从 `f74d509e` 开始，MCP 示例先比较左右，显式反转右侧，再重新分析并转单声道。Windows 的相似度从 −1 变为 1，单声道 PCM 从 `[0, 0, 0]` 变为 `[8192, -4096, 0]`。四语言示例也得到相同结果。 [极性校正示例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)"
+  },
+  "極性補正の連携試験を含むdevelopのd845b78aでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で、左右の和と差を各々半分にした信号のRMSを返す検査を追加する。1サンプル値未満の振幅、逆極性のフルスケール4,103フレーム、無音、空範囲を含む丸め前の参照値を `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [極性補正のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)": {
+    "ja": "極性補正の連携試験を含むdevelopのd845b78aでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で、左右の和と差を各々半分にした信号のRMSを返す検査を追加する。1サンプル値未満の振幅、逆極性のフルスケール4,103フレーム、無音、空範囲を含む丸め前の参照値を `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [極性補正のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)",
+    "en": "Ubuntu CI for `d845b78a` passed the chain. Next was adding RMS of half the sum and half the difference in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Unrounded references cover sub-sample-unit amplitude, 4,103 opposite-polarity full-scale frames, silence and an empty range. Local reference: `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json`. Real external AI clients were unverified. Formal release was on hold. [Ubuntu polarity-check CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)",
+    "es": "Ubuntu CI de `d845b78a` superó la secuencia. Quedaba calcular el RMS de la mitad de la suma y de la diferencia en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. La referencia sin redondear incluye amplitud inferior a un paso, 4.103 fotogramas al máximo y con polaridad opuesta, silencio y rango vacío en `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json`. Faltaba probar IA externa. La publicación seguía en pausa. [CI Ubuntu de polaridad](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)",
+    "zh": "`d845b78a` 的 Ubuntu CI 通过连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 求左右和的一半与差的一半的 RMS。未舍入的参考覆盖低于一个样本量化步长、4,103 帧满幅反极性、静音及空范围，位于 `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json`。外部 AI 未验证，正式发布暂缓。 [极性校正的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)"
+  },
+  "WAVのMid/Side RMSを測る": {
+    "ja": "WAVのMid/Side RMSを測る",
+    "en": "Measure Mid/Side RMS in a WAV",
+    "es": "Medir RMS Mid/Side en un WAV",
+    "zh": "测量 WAV 的 Mid/Side RMS"
+  },
+  "developのee2eecc3から、`--include-mid-side-rms` とローカルJSON・stdio MCPの `includeMidSideRms` を追加した。左右の和と差をそれぞれ半分にして、PCM16に丸める前の線形振幅のRMSを返す。ステレオの無音または空範囲では両方ゼロ、モノラル入力では `null` を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)": {
+    "ja": "developのee2eecc3から、`--include-mid-side-rms` とローカルJSON・stdio MCPの `includeMidSideRms` を追加した。左右の和と差をそれぞれ半分にして、PCM16に丸める前の線形振幅のRMSを返す。ステレオの無音または空範囲では両方ゼロ、モノラル入力では `null` を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)",
+    "en": "From `ee2eecc3`, CLI `--include-mid-side-rms` and JSON/MCP `includeMidSideRms` return linear RMS before PCM16 rounding for the half-sum and half-difference. A silent or empty stereo range yields two zeros and mono yields `null`. [Four-language guide](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)",
+    "es": "Desde `ee2eecc3`, `--include-mid-side-rms` e `includeMidSideRms` devuelven RMS lineal de la mitad de la suma y de la diferencia antes del redondeo PCM16. Estéreo silencioso o vacío devuelve dos ceros y mono `null`. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)",
+    "zh": "从 `ee2eecc3` 开始，`--include-mid-side-rms` 和 JSON/MCP `includeMidSideRms` 返回左右半和及半差在 PCM16 舍入前的线性 RMS。立体声静音或空范围两者为零，单声道返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)"
+  },
+  "Windowsで独立参照の6条件に一致した。半刻みと逆極性のフルスケール近傍4,103フレームでも、Midの `1/65536` が保持された。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックも通過した。次はUbuntuで確認し、`test_wav_gain_mcp.py` でモノラル化の前後のRMSを比較する。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "Windowsで独立参照の6条件に一致した。半刻みと逆極性のフルスケール近傍4,103フレームでも、Midの `1/65536` が保持された。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックも通過した。次はUbuntuで確認し、`test_wav_gain_mcp.py` でモノラル化の前後のRMSを比較する。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "On Windows, six independent cases matched, including half steps and 4,103 opposite-polarity near-full-scale frames where Mid stayed at `1/65536`. Two CTests, MCP and guide generation passed. Ubuntu and comparing before-and-after downmix RMS in `test_wav_gain_mcp.py` were next. External AI was unverified. Formal release was on hold.",
+    "es": "En Windows coincidieron seis casos, incluidos medios pasos y 4.103 fotogramas casi al máximo con polaridad opuesta, donde Mid conserva `1/65536`. Pasaron dos CTest, MCP y las guías. Quedaban Ubuntu y comparar RMS antes y después de mezclar a mono en `test_wav_gain_mcp.py`. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "Windows 的 6 个独立案例一致，包括半步长及 4,103 帧接近满幅的反极性样本，Mid 仍为 `1/65536`。两个 CTest、MCP 和四语言生成通过。下一步确认 Ubuntu，并在 `test_wav_gain_mcp.py` 比较转单声道前后的 RMS。外部 AI 未验证，正式发布暂缓。"
+  },
+  "丸め前のMidと書き出したモノラルWAVを比較する": {
+    "ja": "丸め前のMidと書き出したモノラルWAVを比較する",
+    "en": "Compare unrounded Mid with the written mono WAV",
+    "es": "Comparar Mid sin redondear con el WAV mono escrito",
+    "zh": "比较未舍入的 Mid 和导出的单声道 WAV"
+  },
+  "developの82bf154fから、左右の平均がPCM16の半刻みに来る3フレームをMCPで検査・モノラル化・再検査する例を追加した。Windowsで丸め前のMid RMSが `1/65536`、書き出したPCMが `[1, -1, -1]`、そのRMSが `1/32768` になった。独立MCP試験と4言語の掲載例が通過した。 [処理前後の例](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)": {
+    "ja": "developの82bf154fから、左右の平均がPCM16の半刻みに来る3フレームをMCPで検査・モノラル化・再検査する例を追加した。Windowsで丸め前のMid RMSが `1/65536`、書き出したPCMが `[1, -1, -1]`、そのRMSが `1/32768` になった。独立MCP試験と4言語の掲載例が通過した。 [処理前後の例](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "en": "From `82bf154f`, MCP inspects, downmixes and reinspects three frames whose stereo mean falls between adjacent PCM16 values. Windows observed unrounded Mid RMS `1/65536`, mono PCM `[1, -1, -1]` and mono RMS `1/32768`. The independent MCP check and four guide examples passed. [Compare before and after](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "es": "Desde `82bf154f`, MCP analiza, mezcla a mono y reanaliza tres fotogramas cuya media cae entre valores PCM16 contiguos. Windows obtuvo RMS Mid `1/65536`, PCM mono `[1, -1, -1]` y RMS mono `1/32768`. Pasaron MCP independiente y las cuatro guías. [Comparar antes y después](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)",
+    "zh": "从 `82bf154f` 开始，MCP 对左右平均值落在相邻 PCM16 数值之间的 3 帧执行分析、转单声道和复查。Windows 得到舍入前 Mid RMS `1/65536`、导出 PCM `[1, -1, -1]`、单声道 RMS `1/32768`。独立 MCP 与四语言示例通过。 [比较处理前后](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)"
+  },
+  "半刻みの連携試験を含むdevelopの99c97b87でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` でMid/Sideのピークを選択範囲から調べる検査を追加する。処理のブロック境界に近い単発のピーク、正負端点、半刻み、無音、空範囲の参照を `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)": {
+    "ja": "半刻みの連携試験を含むdevelopの99c97b87でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` でMid/Sideのピークを選択範囲から調べる検査を追加する。処理のブロック境界に近い単発のピーク、正負端点、半刻み、無音、空範囲の参照を `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json` に用意した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)",
+    "en": "Ubuntu CI for `99c97b87` passed the half-step chain. Next was adding selected-range Mid/Side peaks in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. References for a peak near a block boundary, PCM endpoints, half steps, silence and an empty range are in `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu chain CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)",
+    "es": "El CI Ubuntu de `99c97b87` superó la secuencia. Quedaba añadir picos Mid/Side por rango en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Las referencias de pico junto al límite de bloque, extremos PCM, medio paso, silencio y vacío están en `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de la secuencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)",
+    "zh": "`99c97b87` 的 Ubuntu CI 通过半步长连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 获取选区 Mid/Side 峰值。块边界附近的峰值、PCM 端点、半步长、静音和空范围参考位于 `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json`。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)"
+  },
+  "WAVのMid/Sideピークを測る": {
+    "ja": "WAVのMid/Sideピークを測る",
+    "en": "Measure Mid/Side peaks in a WAV",
+    "es": "Medir picos Mid/Side de un WAV",
+    "zh": "测量 WAV 的 Mid/Side 峰值"
+  },
+  "developの92d522fbから、CLIの `--include-mid-side-peak` とローカルJSON・stdio MCPの `includeMidSidePeak` を追加した。指定範囲内で、PCM16への丸め前のMidとSideそれぞれの最大絶対振幅を返す。無音・空のステレオ範囲は両方ゼロ、モノラルでは `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)": {
+    "ja": "developの92d522fbから、CLIの `--include-mid-side-peak` とローカルJSON・stdio MCPの `includeMidSidePeak` を追加した。指定範囲内で、PCM16への丸め前のMidとSideそれぞれの最大絶対振幅を返す。無音・空のステレオ範囲は両方ゼロ、モノラルでは `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)",
+    "en": "From `92d522fb`, `--include-mid-side-peak` and JSON/MCP `includeMidSidePeak` return the maximum absolute Mid and Side amplitudes within the range before PCM16 rounding. Silent or empty stereo ranges yield zero for both; mono yields `null`. [Four-language guide](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)",
+    "es": "Desde `92d522fb`, `--include-mid-side-peak` e `includeMidSidePeak` devuelven amplitudes máximas absolutas de Mid y Side antes del redondeo PCM16. Estéreo silencioso o vacío devuelve cero en ambos; mono devuelve `null`. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)",
+    "zh": "从 `92d522fb` 开始，`--include-mid-side-peak` 和 JSON/MCP `includeMidSidePeak` 返回选区内 PCM16 舍入前的 Mid、Side 最大绝对振幅。立体声静音或空范围均为零，单声道返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)"
+  },
+  "Windowsで単発のピーク、半刻み、PCM16の端点を含む独立参照の6条件に一致した。独立CTest 2件、MCP試験と4言語ガイド例の実行が通過した。次はUbuntuで確認し、`wav_gain.cpp` でMidとSideのピークが最初に現れるファイル先頭基準のフレーム番号を返すオプションを追加する。正式リリースは保留。": {
+    "ja": "Windowsで単発のピーク、半刻み、PCM16の端点を含む独立参照の6条件に一致した。独立CTest 2件、MCP試験と4言語ガイド例の実行が通過した。次はUbuntuで確認し、`wav_gain.cpp` でMidとSideのピークが最初に現れるファイル先頭基準のフレーム番号を返すオプションを追加する。正式リリースは保留。",
+    "en": "Windows matched six independent cases including isolated peaks, half steps and PCM16 endpoints. Two CTests, MCP and the four guide examples passed. Ubuntu and returning the first file-relative frame for each peak in `wav_gain.cpp` were next. Formal release was on hold.",
+    "es": "Windows coincidió en seis casos con picos aislados, medios pasos y extremos PCM16. Pasaron dos CTest, MCP y los ejemplos. Quedaban Ubuntu y devolver el primer fotograma de cada pico desde el inicio del archivo en `wav_gain.cpp`. La publicación seguía en pausa.",
+    "zh": "Windows 六个独立参考案例一致，包括孤立峰值、半步长及 PCM16 端点。两个 CTest、MCP 和四语言示例通过。下一步验证 Ubuntu，并在 `wav_gain.cpp` 返回各峰值从文件开头计的首次帧位置。正式发布暂缓。"
+  },
+  "MidとSideのピーク位置を調べる": {
+    "ja": "MidとSideのピーク位置を調べる",
+    "en": "Find the first frame of each Mid and Side peak",
+    "es": "Encontrar el primer fotograma de cada pico Mid y Side",
+    "zh": "找出 Mid 和 Side 峰值的首次帧位置"
+  },
+  "developの85343676から、CLIの `--include-mid-side-peak-frames` と、ローカルJSON・stdio MCPの `includeMidSidePeakFrames` を追加した。MidとSideの最大絶対振幅が最初に現れる位置をファイル先頭基準で返す。ゼロの成分の位置は `null`、モノラルでは結果全体が `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)": {
+    "ja": "developの85343676から、CLIの `--include-mid-side-peak-frames` と、ローカルJSON・stdio MCPの `includeMidSidePeakFrames` を追加した。MidとSideの最大絶対振幅が最初に現れる位置をファイル先頭基準で返す。ゼロの成分の位置は `null`、モノラルでは結果全体が `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "en": "From `85343676`, CLI `--include-mid-side-peak-frames` and JSON/MCP `includeMidSidePeakFrames` return the earliest maximum absolute Mid and Side frames counted from file start. Zero components have `null` positions, and mono returns `null` for the whole result. [Four-language guide](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "es": "Desde `85343676`, `--include-mid-side-peak-frames` e `includeMidSidePeakFrames` devuelven el primer máximo absoluto de cada componente desde el inicio. Una componente cero tiene posición `null` y mono devuelve `null` para todo el resultado. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)",
+    "zh": "从 `85343676` 开始，`--include-mid-side-peak-frames` 和 JSON/MCP `includeMidSidePeakFrames` 返回从文件开头计的 Mid 与 Side 最大绝对振幅的首次位置。零分量的位置是 `null`，单声道的整个结果是 `null`。 [四语言指南](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)"
+  },
+  "Windowsの独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。範囲の開始を480から481に変えると、同値のMidピークの位置が480から481へ変わり、Sideは482のままだった。位置の検査を含むdevelopの8d39a3f7でUbuntu CIも通過した。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)": {
+    "ja": "Windowsの独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。範囲の開始を480から481に変えると、同値のMidピークの位置が480から481へ変わり、Sideは482のままだった。位置の検査を含むdevelopの8d39a3f7でUbuntu CIも通過した。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)",
+    "en": "Two Windows CTests, MCP, guide examples and generation checks passed. Moving the range start from 480 to 481 moved an equal Mid peak from 480 to 481 while Side stayed at 482. Ubuntu CI for `8d39a3f7` also passed. [Ubuntu peak-position CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)",
+    "es": "Pasaron dos CTest Windows, MCP, ejemplos y generación. Cambiar el inicio de 480 a 481 desplazó el pico Mid de igual amplitud a 481, mientras Side quedó en 482. El CI Ubuntu de `8d39a3f7` también pasó. [CI Ubuntu de posiciones](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)",
+    "zh": "Windows 两个 CTest、MCP、指南示例和生成检查通过。范围起点从 480 移到 481 时，同值 Mid 峰值位置从 480 移到 481，Side 仍为 482。`8d39a3f7` 的 Ubuntu CI 也通过。 [峰值位置的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)"
+  },
+  "次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` でピーク位置の前後をファイル内に収めて切り出し、ガイドに手順を載せる。WindowsのローカルJSONでは、ファイルの最初と最後にあるピークの周囲を既存APIで切り出し、参照PCM `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` と照合した。外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` でピーク位置の前後をファイル内に収めて切り出し、ガイドに手順を載せる。WindowsのローカルJSONでは、ファイルの最初と最後にあるピークの周囲を既存APIで切り出し、参照PCM `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` と照合した。外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "Next was extracting a bounded excerpt in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. Windows local JSON extracted around peaks at file start and end and matched `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json`. External AI was unverified. Formal release was on hold.",
+    "es": "Quedaba añadir una extracción acotada en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. JSON local Windows cotejó fragmentos de picos al comienzo y final con `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json`. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 增加限制在文件范围内的提取例。Windows 本地 JSON 提取了首尾峰值周围的 PCM，与 `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` 一致。外部 AI 未验证，正式发布暂缓。"
+  },
+  "ピーク位置の前後を切り出す": {
+    "ja": "ピーク位置の前後を切り出す",
+    "en": "Extract the frames around a peak",
+    "es": "Extraer los fotogramas alrededor de un pico",
+    "zh": "提取峰值前后的帧"
+  },
+  "developの5b7c688eから、MCPでMid/Sideのピーク位置を取得し、その前後1フレームを既存の切り出しツールに渡す例を追加した。6フレームの参照WAVでは、先頭のMidと末尾のSideに対し、ファイル範囲内の `[0, 2)` と `[4, 6)` を切り出した。Windowsで独立MCP試験と4言語の掲載例を実行し、両出力のPCMと原本の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)": {
+    "ja": "developの5b7c688eから、MCPでMid/Sideのピーク位置を取得し、その前後1フレームを既存の切り出しツールに渡す例を追加した。6フレームの参照WAVでは、先頭のMidと末尾のSideに対し、ファイル範囲内の `[0, 2)` と `[4, 6)` を切り出した。Windowsで独立MCP試験と4言語の掲載例を実行し、両出力のPCMと原本の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "en": "From `5b7c688e`, the MCP example finds Mid/Side peak positions and requests one neighboring frame on each side. For six frames, it extracted bounded ranges `[0, 2)` and `[4, 6)` at the first Mid and last Side peaks. Windows MCP and all guide examples matched the output PCM and preserved the source. [Four-language guide](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "es": "Desde `5b7c688e`, el ejemplo MCP localiza el pico Mid/Side y pide un fotograma adyacente a cada lado. En seis fotogramas se limitaron los rangos a `[0, 2)` y `[4, 6)` para el primer Mid y último Side. MCP Windows y las guías cotejaron PCM y conservaron el original. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)",
+    "zh": "从 `5b7c688e` 开始，MCP 示例获取 Mid/Side 峰值位置并请求其前后各一帧。6 帧样例中，首帧 Mid 与末帧 Side 的区间限制为 `[0, 2)` 和 `[4, 6)`。Windows MCP 和四语言示例核对输出 PCM，且保留源文件。 [四语言指南](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)"
+  },
+  "連携試験を含むdevelopの3dd5f321でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Sideピークを一度に取得するオプションを追加する。途中開始、短い最終区間、空範囲の独立参照を `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` に用意し、Windowsで既存APIを区間ごとに呼ぶと同じピークが得られることを確認した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)": {
+    "ja": "連携試験を含むdevelopの3dd5f321でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Sideピークを一度に取得するオプションを追加する。途中開始、短い最終区間、空範囲の独立参照を `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` に用意し、Windowsで既存APIを区間ごとに呼ぶと同じピークが得られることを確認した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)",
+    "en": "Ubuntu CI for `3dd5f321` passed the chain. Next was reporting multiple Mid/Side peak windows at once in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. The independent fixture in `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` includes an off-zero start, short final window and empty range. Window-by-window calls matched on Windows. External AI was unverified. Formal release was on hold. [Ubuntu chain CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)",
+    "es": "El CI Ubuntu de `3dd5f321` superó la secuencia. Quedaba informar picos Mid/Side de varias ventanas en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. La referencia `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` incluye inicio distinto de cero, ventana final corta y rango vacío. En Windows coincidió al medir cada ventana. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de la secuencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)",
+    "zh": "`3dd5f321` 的 Ubuntu CI 通过连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 一次返回多个窗口的 Mid/Side 峰值。独立参考 `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` 包含非零起点、短末窗及空区间。Windows 逐窗调用得到相同峰值。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)"
+  },
+  "区間ごとのMid/Sideピークを測る": {
+    "ja": "区間ごとのMid/Sideピークを測る",
+    "en": "Measure Mid/Side peaks across successive windows",
+    "es": "Medir picos Mid/Side en ventanas consecutivas",
+    "zh": "测量连续窗口的 Mid/Side 峰值"
+  },
+  "developの0e85cb1dから、CLIの `--include-mid-side-window-peaks` とローカルJSON・stdio MCPの `includeMidSideWindowPeaks` を追加した。正の区間幅を指定すると、区間ごとにPCM16へ丸める前のMid/Sideピークを返す。モノラル区間は `null`、空範囲は区間なし。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)": {
+    "ja": "developの0e85cb1dから、CLIの `--include-mid-side-window-peaks` とローカルJSON・stdio MCPの `includeMidSideWindowPeaks` を追加した。正の区間幅を指定すると、区間ごとにPCM16へ丸める前のMid/Sideピークを返す。モノラル区間は `null`、空範囲は区間なし。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)",
+    "en": "From `0e85cb1d`, CLI `--include-mid-side-window-peaks` and JSON/MCP `includeMidSideWindowPeaks` return pre-rounding peaks for each positive-width window. Mono window values are `null`, and an empty range has no windows. [Four-language guide](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)",
+    "es": "Desde `0e85cb1d`, `--include-mid-side-window-peaks` e `includeMidSideWindowPeaks` devuelven picos previos al redondeo en ventanas de longitud positiva. Las ventanas mono dan `null` y un rango vacío no produce ventanas. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)",
+    "zh": "从 `0e85cb1d` 开始，`--include-mid-side-window-peaks` 和 JSON/MCP `includeMidSideWindowPeaks` 按正宽度窗口返回舍入前的峰值。单声道窗口为 `null`，空范围没有窗口。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)"
+  },
+  "Windowsで独立参照の途中開始・短い最終区間・空範囲の値を照合した。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。次はUbuntuの独立ジョブを確認し、MCPでSideピークが強い区間から正確な位置と切り出し範囲を求める手順を検証する。正式リリースは保留。": {
+    "ja": "Windowsで独立参照の途中開始・短い最終区間・空範囲の値を照合した。独立CTest 2件、MCP試験、4言語ガイド例の実行と生成チェックが通過した。次はUbuntuの独立ジョブを確認し、MCPでSideピークが強い区間から正確な位置と切り出し範囲を求める手順を検証する。正式リリースは保留。",
+    "en": "Windows matched independent values for a shifted start, short final window and empty range. Two CTests, MCP and the four guides passed. Ubuntu and using MCP to locate and extract the strongest Side window were next. Formal release was on hold.",
+    "es": "Windows cotejó inicio desplazado, última ventana corta y rango vacío. Pasaron dos CTest, MCP y las cuatro guías. Quedaban Ubuntu y usar MCP para localizar y extraer la ventana de mayor pico Side. La publicación seguía en pausa.",
+    "zh": "Windows 的非零起点、短末窗及空范围与独立参考一致。两个 CTest、MCP 和四语言指南通过。下一步验证 Ubuntu，并用 MCP 查找和提取 Side 峰值最强的窗口。正式发布暂缓。"
+  },
+  "Sideピークが最も強い区間を切り出す": {
+    "ja": "Sideピークが最も強い区間を切り出す",
+    "en": "Extract the window with the strongest Side peak",
+    "es": "Extraer la ventana con el pico Side más alto",
+    "zh": "提取 Side 峰值最强的窗口"
+  },
+  "developのf582b613から、MCPで区間ごとのSideピークを比較し、最も強い区間の正確なピーク位置と前後のPCMを取得する例を追加した。Windowsで短い最終区間を選び、ファイルのフレーム9にあるピークと直前のフレームを切り出した。独立MCP試験と4言語ガイド例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)": {
+    "ja": "developのf582b613から、MCPで区間ごとのSideピークを比較し、最も強い区間の正確なピーク位置と前後のPCMを取得する例を追加した。Windowsで短い最終区間を選び、ファイルのフレーム9にあるピークと直前のフレームを切り出した。独立MCP試験と4言語ガイド例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "en": "From `f582b613`, MCP compares Side peaks across windows and extracts the exact peak and neighboring PCM from the strongest. Windows selected a short final window and extracted frame 9 and its predecessor. Independent MCP and all four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "es": "Desde `f582b613`, MCP compara ventanas, localiza el pico exacto de la más fuerte y extrae el PCM circundante. En Windows eligió la última ventana corta y extrajo el fotograma 9 y el anterior. Pasaron MCP independiente y las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)",
+    "zh": "从 `f582b613` 开始，MCP 比较各窗口 Side 峰值，并提取最强窗口的准确峰值位置与周围 PCM。Windows 选中短末窗，提取第 9 帧及前一帧。独立 MCP 与四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)"
+  },
+  "連携試験を含むdevelopの22f9dd62でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Side RMSを一度に返す検査を追加する。途中開始と短い最終区間の参照値を `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json` に用意し、既存のRMS検査を区間ごとに呼ぶと同じ値が得られることをWindowsで確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)": {
+    "ja": "連携試験を含むdevelopの22f9dd62でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのMid/Side RMSを一度に返す検査を追加する。途中開始と短い最終区間の参照値を `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json` に用意し、既存のRMS検査を区間ごとに呼ぶと同じ値が得られることをWindowsで確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)",
+    "en": "Ubuntu CI for `22f9dd62` passed. Next was adding per-window Mid/Side RMS in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Shifted-start and short final windows are in `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json`. Individual Windows calls agreed with the independent references. External AI remained unverified. Formal release was on hold. [Ubuntu chain CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)",
+    "es": "El CI Ubuntu de `22f9dd62` pasó. Quedaba añadir RMS Mid/Side por ventana en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Las referencias con inicio desplazado y ventana final corta están en `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json`. Las llamadas individuales en Windows coincidieron. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de la secuencia](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)",
+    "zh": "`22f9dd62` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加按窗 Mid/Side RMS。移位起点及短末窗的参考在 `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json`。Windows 逐窗调用与参考一致。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)"
+  },
+  "区間ごとのMid/Side RMSを測る": {
+    "ja": "区間ごとのMid/Side RMSを測る",
+    "en": "Measure windowed Mid/Side RMS",
+    "es": "Medir RMS Mid/Side por ventanas",
+    "zh": "按窗测量 Mid/Side RMS"
+  },
+  "developの6d00c7d7から、CLIの `--include-mid-side-window-rms` とローカルJSON・stdio MCPの `includeMidSideWindowRms` を追加した。区間ごとにPCM16へ丸める前のMid/Side RMSを返す。短い最終区間は実際のフレーム数で計算し、モノラル区間は `null`、空範囲には区間がない。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)": {
+    "ja": "developの6d00c7d7から、CLIの `--include-mid-side-window-rms` とローカルJSON・stdio MCPの `includeMidSideWindowRms` を追加した。区間ごとにPCM16へ丸める前のMid/Side RMSを返す。短い最終区間は実際のフレーム数で計算し、モノラル区間は `null`、空範囲には区間がない。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)",
+    "en": "From `6d00c7d7`, CLI `--include-mid-side-window-rms` and JSON/MCP `includeMidSideWindowRms` report pre-rounding RMS. A short final window uses its actual frame count. Mono window values are `null`; an empty range has no windows. [Four-language guide](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)",
+    "es": "Desde `6d00c7d7`, `--include-mid-side-window-rms` e `includeMidSideWindowRms` devuelven RMS previo al redondeo. La ventana final corta usa sus fotogramas reales. Mono da `null` y el rango vacío no genera ventanas. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)",
+    "zh": "从 `6d00c7d7` 开始，`--include-mid-side-window-rms` 和 JSON/MCP `includeMidSideWindowRms` 返回舍入前的 RMS。短末窗按实际帧数计算，单声道窗为 `null`，空范围没有窗口。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)"
+  },
+  "Windowsで独立参照WAVの途中開始・短い最終区間・空範囲を照合した。独立CTest 2件とMCP試験が通過した。4言語の掲載例ではSideピークが同じ2区間で、RMSが `0.25` と `0.25 / sqrt(2)` に分かれた。developのcd249abaでUbuntu CIも通過した。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)": {
+    "ja": "Windowsで独立参照WAVの途中開始・短い最終区間・空範囲を照合した。独立CTest 2件とMCP試験が通過した。4言語の掲載例ではSideピークが同じ2区間で、RMSが `0.25` と `0.25 / sqrt(2)` に分かれた。developのcd249abaでUbuntu CIも通過した。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)",
+    "en": "Windows checked a shifted start, short final window and empty range against an independent WAV. Two CTests and MCP passed. In the four guide examples, windows with equal Side peaks yielded RMS values `0.25` and `0.25 / sqrt(2)`. Ubuntu CI for `cd249aba` passed. [Ubuntu window RMS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)",
+    "es": "Windows cotejó inicio desplazado, final corto y vacío con un WAV independiente. Pasaron dos CTest y MCP. En las guías, dos ventanas con igual pico Side dieron RMS `0.25` y `0.25 / sqrt(2)`. El CI Ubuntu de `cd249aba` pasó. [CI Ubuntu de RMS por ventana](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)",
+    "zh": "Windows 用独立 WAV 核对移位起点、短末窗和空范围。两个 CTest 与 MCP 通过。四语言示例的两个窗口具有相同 Side 峰值，但 RMS 分别为 `0.25` 和 `0.25 / sqrt(2)`。`cd249aba` 的 Ubuntu CI 通过。 [分窗 RMS 的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)"
+  },
+  "次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとの左右の相似度を一度に返す。 `artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` に、同じ波形・逆極性・内積ゼロ・片側無音が連続する参照WAVの期待値を記録した。Windowsで既存のWAV検査を区間ごとに呼び、独立参照と一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとの左右の相似度を一度に返す。 `artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` に、同じ波形・逆極性・内積ゼロ・片側無音が連続する参照WAVの期待値を記録した。Windowsで既存のWAV検査を区間ごとに呼び、独立参照と一致した。外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "Next was computing per-window stereo similarity in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. `artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` records identical signals, opposite polarity, zero dot product and a silent side. Individual Windows calls agreed. External AI remained unverified. Formal release was on hold.",
+    "es": "Quedaba calcular similitud estéreo por ventana en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. `artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` contiene señales idénticas, opuestas, producto escalar cero y un lado silencioso. Las llamadas en Windows coincidieron. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 返回分窗立体声相似度。`artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` 记录同相、反相、内积为零和单侧静音。Windows 逐窗调用与参考一致。外部 AI 未验证，正式发布暂缓。"
+  },
+  "区間ごとにステレオの相似度を調べる": {
+    "ja": "区間ごとにステレオの相似度を調べる",
+    "en": "Compare stereo similarity across successive windows",
+    "es": "Comparar similitud estéreo por ventanas consecutivas",
+    "zh": "比较连续窗口的立体声相似度"
+  },
+  "developの1d787c8eから、CLIの `--include-stereo-window-similarity` とローカルJSON・stdio MCPの `includeStereoWindowSimilarity` を追加した。区間ごとの正規化内積を返し、片側が無音またはモノラル入力の場合は `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)": {
+    "ja": "developの1d787c8eから、CLIの `--include-stereo-window-similarity` とローカルJSON・stdio MCPの `includeStereoWindowSimilarity` を追加した。区間ごとの正規化内積を返し、片側が無音またはモノラル入力の場合は `null`。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)",
+    "en": "From `1d787c8e`, CLI `--include-stereo-window-similarity` and JSON/MCP `includeStereoWindowSimilarity` return a normalized dot product per window, with `null` if one side is silent or the input is mono. [Four-language guide](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)",
+    "es": "Desde `1d787c8e`, `--include-stereo-window-similarity` e `includeStereoWindowSimilarity` devuelven producto escalar normalizado por ventana. Devuelven `null` en mono o si un lado está en silencio. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)",
+    "zh": "从 `1d787c8e` 开始，`--include-stereo-window-similarity` 和 JSON/MCP `includeStereoWindowSimilarity` 返回各窗口的归一化内积，单侧静音或单声道为 `null`。 [四语言指南](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)"
+  },
+  "Windowsで独立参照の同一・逆極性・内積ゼロ・片側無音を含む測定と空範囲を照合した。独立CTest 2件、MCP試験、4言語の掲載例と、developの18e0951fのUbuntu CIが通過した。 [区間ごとの相似度のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)": {
+    "ja": "Windowsで独立参照の同一・逆極性・内積ゼロ・片側無音を含む測定と空範囲を照合した。独立CTest 2件、MCP試験、4言語の掲載例と、developの18e0951fのUbuntu CIが通過した。 [区間ごとの相似度のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)",
+    "en": "Windows matched the identical, opposite-polarity, orthogonal, one-silent-side and empty-range cases. Two CTests, MCP and four guide examples passed, as did Ubuntu CI for `18e0951f`. [Ubuntu window similarity CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)",
+    "es": "Windows cotejó señales iguales, opuestas, ortogonales, un lado silencioso y el rango vacío. Pasaron dos CTest, MCP, las cuatro guías y Ubuntu CI para `18e0951f`. [CI Ubuntu de similitud por ventana](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)",
+    "zh": "Windows 核对同相、反相、内积零、单侧静音与空范围。两个 CTest、MCP 和四语言示例通过，`18e0951f` 的 Ubuntu CI 也通过。 [分窗相似度的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)"
+  },
+  "次のMCP連携例に向け、WindowsのローカルJSONで、範囲全体の相似度がゼロのWAVから逆極性の2フレームだけを切り出し、モノラル出力が2フレームともゼロであることを確認した。参照は `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` に同じ連携試験を追加する。外部AIクライアントは未検証。正式リリースは保留。": {
+    "ja": "次のMCP連携例に向け、WindowsのローカルJSONで、範囲全体の相似度がゼロのWAVから逆極性の2フレームだけを切り出し、モノラル出力が2フレームともゼロであることを確認した。参照は `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` に同じ連携試験を追加する。外部AIクライアントは未検証。正式リリースは保留。",
+    "en": "Windows local JSON extracted two opposite-polarity frames from a WAV with whole-range similarity zero. Both output mono frames were zero. Reference: `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`. Adding this to `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` was next. External AI was unverified. Formal release was on hold.",
+    "es": "JSON local Windows extrajo dos fotogramas de polaridad opuesta de un WAV con similitud global cero. Ambos fotogramas mono fueron cero. Referencia: `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`. Quedaba añadirlo a `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "Windows 本地 JSON 从全区间相似度为零的 WAV 提取 2 帧反极性样本，转为单声道后两帧均为零。参考位于 `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 增加同一试验。外部 AI 未验证，正式发布暂缓。"
+  },
+  "逆極性の区間をモノラル試聴用に切り出す": {
+    "ja": "逆極性の区間をモノラル試聴用に切り出す",
+    "en": "Extract an opposite-polarity window for mono preview",
+    "es": "Extraer una ventana de polaridad opuesta para escucharla en mono",
+    "zh": "提取反极性窗口供单声道试听"
+  },
+  "developの428738cdから、MCPで相似度が負の区間を見つけ、切り出しとモノラル化をつなぐ例を追加した。全体の相似度がゼロで、区間ごとには `1, -1, null` となる参照WAVで検証した。Windowsの独立MCP試験では、ステレオの切り出しから作ったモノラルの2フレームがゼロになり、入力2ファイルのバイト列が保持された。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)": {
+    "ja": "developの428738cdから、MCPで相似度が負の区間を見つけ、切り出しとモノラル化をつなぐ例を追加した。全体の相似度がゼロで、区間ごとには `1, -1, null` となる参照WAVで検証した。Windowsの独立MCP試験では、ステレオの切り出しから作ったモノラルの2フレームがゼロになり、入力2ファイルのバイト列が保持された。4言語の掲載例も実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)",
+    "en": "From `428738cd`, MCP finds a negative-similarity window, extracts it and downmixes it. The fixture has global similarity zero and window values `1, -1, null`. In the Windows MCP test, both mono frames from the stereo excerpt were zero and the two input files stayed byte-identical. All four guide examples were run. [Four-language guide](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)",
+    "es": "Desde `428738cd`, MCP busca una ventana de similitud negativa, la extrae y mezcla a mono. La referencia tiene similitud global cero y ventanas `1, -1, null`. La prueba MCP en Windows dio dos fotogramas mono a cero y conservó ambos archivos de entrada. Se ejecutaron las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)",
+    "zh": "从 `428738cd` 开始，MCP 查找相似度为负的窗口，提取后转为单声道。参考的全局相似度为零，窗口依次为 `1, -1, null`。Windows MCP 试验得到两个零值单声道帧，两个输入文件字节未变。四语言指南示例也已运行。 [四语言指南](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)"
+  },
+  "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのDCオフセット検査を追加する。参照値を `artifacts/wav-window-dc-reference-h49va1zr/reference.json` に作成した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間ごとのDCオフセット検査を追加する。参照値を `artifacts/wav-window-dc-reference-h49va1zr/reference.json` に作成した。実際の外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "Next was checking Ubuntu CI and adding windowed DC-offset inspection in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Expected values are in `artifacts/wav-window-dc-reference-h49va1zr/reference.json`. External AI was unverified. Formal release was on hold.",
+    "es": "Quedaba comprobar Ubuntu y medir desplazamiento DC por ventana en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Los valores esperados están en `artifacts/wav-window-dc-reference-h49va1zr/reference.json`. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "下一步确认 Ubuntu CI，并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加分窗直流偏移检查。参考位于 `artifacts/wav-window-dc-reference-h49va1zr/reference.json`。外部 AI 未验证，正式发布暂缓。"
+  },
   "ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる": {
     "ja": "ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる",
     "en": "Join two mono WAVs as stereo through local JSON and MCP",

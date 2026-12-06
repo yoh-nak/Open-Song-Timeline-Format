@@ -425,7 +425,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Render WAV through the installed standalone C ABI
+      - name: Check installed C ABI WAV rendering and older library compatibility
         shell: pwsh
         env:
           PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
@@ -443,10 +443,28 @@ jobs:
           cmake --build $build --config Release
           cmake --install $build --config Release --prefix $install
           $library = Join-Path $install $env:PORTABLE_DSP_LIBRARY
+
+          # These snapshots predate the optional gain-smoother and note-choke APIs, respectively.
+          $beforeGainSmoother = '10d798f4269d86244501b90219c3e73c95f1ec06'
+          $beforeNoteChoke = 'c5acbae071a327c8e9c83606714c7129f70f3067'
+          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke
+          function Install-HistoricalAbi([string]$directory, [string]$revision) {
+            New-Item -ItemType Directory -Path $directory | Out-Null
+            $snapshot = Join-Path $directory 'source.tar'
+            git archive --format=tar "--output=$snapshot" $revision sdk/portable-dsp
+            tar -xf $snapshot -C $directory
+            cmake -S "$directory/sdk/portable-dsp" -B "$directory/build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
+            cmake --build "$directory/build" --config Release
+            cmake --install "$directory/build" --config Release --prefix "$directory/install"
+          }
+          $gainHistory = Join-Path $work.FullName 'before-smoother'
+          $chokeHistory = Join-Path $work.FullName 'before-choke'
+          Install-HistoricalAbi $gainHistory $beforeGainSmoother
+          Install-HistoricalAbi $chokeHistory $beforeNoteChoke
           $test = Join-Path $source 'examples/c-api/test_portable_dsp_sine_voice_wav.py'
-          python -B $test $library
+          python -B $test $library (Join-Path "$chokeHistory/install" $env:PORTABLE_DSP_LIBRARY)
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
-          python -B $gainTest $library
+          python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
 
   distribution:
     strategy:
