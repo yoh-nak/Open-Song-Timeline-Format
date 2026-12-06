@@ -154,6 +154,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             })
             assert bad.get("isError") and bad["structuredContent"]["code"] == "invalid_input"
             expected_files.add(filtered.name)
+        if not delay_only:
+            expected_files.update(await check_pcm24_cutoff_filters(call, tools, library, directory,
+                                                                   without_high_pass=without_high_pass))
         if without_high_pass:
             reply = await call("tools/call", {"name": high_pass, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
@@ -539,6 +542,44 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
     assert source.read_bytes() == original
     print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")
     return {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
+
+
+async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without_high_pass):
+    source = directory / "cutoff-pcm24.wav"
+    frames = 481
+    # Constant left and right channels below one PCM16 step, with different signs.
+    dc = (129).to_bytes(3, "little", signed=True) + (-63).to_bytes(3, "little", signed=True)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 3, 48000, frames, "NONE", "not compressed"))
+        audio.writeframes(dc * frames)
+    files = {source.name}
+    functions = ("low_pass",) if without_high_pass else ("low_pass", "high_pass")
+    for effect in functions:
+        tool = tools[f"portable_dsp_wav_{effect}"]
+        output = directory / f"{effect}-pcm24.wav"
+        direct = directory / f"{effect}-pcm24-cli.wav"
+        arguments = {"source": source.name, "destination": output.name, "cutoffHz": 12000, "blockFrames": 127}
+        result = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+        assert not result.get("isError"), result
+        payload = result["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(payload)
+        receipt = await render_cli(f"portable_dsp_{effect}_wav.py", library, source, direct,
+                                   "--cutoff-hz", "12000", "--block-frames", "256")
+        assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
+        assert output.read_bytes() == direct.read_bytes()
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (2, 3, 48000, frames)
+            audio.setpos(frames - 16)
+            expected = dc if effect == "low_pass" else bytes(6)
+            assert audio.readframes(16) == expected * 16
+        files.update((output.name, direct.name))
+    invalid = directory / "delay-unsupported-pcm24.wav"
+    reply = await call("tools/call", {"name": "portable_dsp_wav_delay", "arguments": {
+        "source": source.name, "destination": invalid.name, "delayFrames": 1,
+    }})
+    assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
+    print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
+    return files
 
 
 async def check_saturation(call, tool, library, directory, source, effect, samples):

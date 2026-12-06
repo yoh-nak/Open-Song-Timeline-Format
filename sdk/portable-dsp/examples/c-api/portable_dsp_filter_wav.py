@@ -13,10 +13,9 @@ from portable_dsp_native import ABI_VERSION
 
 def describe_cutoff_wav(name, description, native_feature):
     cutoff = {"type": "number", "exclusiveMinimum": 0}
-    return describe_pcm16_wav(
-        name, description, {"abiVersion": ABI_VERSION, "requires": native_feature},
-        required={"cutoffHz": cutoff | {"description": "Cutoff in hertz, below half the input sample rate."}},
-        optional={}, output={"cutoffHz": cutoff, "tailFrames": {"const": 0}},
+    return _describe_filter_wav(
+        name, description, native_feature,
+        {"cutoffHz": cutoff | {"description": "Cutoff in hertz, below half the input sample rate."}},
     )
 
 
@@ -25,6 +24,10 @@ def describe_centered_biquad_wav(name, description, native_feature, *, q_descrip
         "centerHz": {"type": "number", "exclusiveMinimum": 0, "description": "Center in Hz, below input Nyquist."},
         "qualityFactor": {"type": "number", "exclusiveMinimum": 0, "description": q_description},
     } | extra
+    return _describe_filter_wav(name, description, native_feature, settings)
+
+
+def _describe_filter_wav(name, description, native_feature, settings):
     descriptor = describe_pcm16_wav(
         name, description, {"abiVersion": ABI_VERSION, "requires": native_feature},
         required=settings, optional={}, output=settings | {"tailFrames": {"const": 0}},

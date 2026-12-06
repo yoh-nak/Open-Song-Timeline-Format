@@ -326,6 +326,8 @@ The OSTFP comparison also stores a 1200 Hz, Q 5 design in Serial Biquad. On Wind
 
 The bell EQ, notch and band-pass WAV commands and local MCP operations also accept packed PCM24 and retain the input sample width, reporting `sampleBits: 24`. Windows mono replay verified matching CLI/MCP band-pass bytes, sub-PCM16 input levels, odd RIFF padding, zero-gain bypass, notch attenuation and refusal to publish truncated output. [WAV usage](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp)
 
+The WAV high-pass and low-pass CLI and MCP operations also preserve packed PCM24. Windows stereo replay verified identical output across block sizes, including signed sub-PCM16 DC retained by the low-pass and removed by the high-pass. [Cutoff filter WAV usage](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)

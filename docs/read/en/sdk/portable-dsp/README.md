@@ -3353,6 +3353,8 @@ Use `--band-pass` with a new output directory to compare a 1200 Hz band-pass at 
 
 The bell EQ, notch and band-pass examples accept PCM16 and packed PCM24. They preserve the input sample width and report `sampleBits: 24` for packed PCM24 in the CLI and local MCP result.
 
+The high-pass and low-pass examples also preserve packed PCM24 in the CLI and over local MCP.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

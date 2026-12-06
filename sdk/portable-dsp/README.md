@@ -972,9 +972,11 @@ Keep the instance for consecutive Float32 blocks. Use process for interleaved sa
 
 Prepare and reset outside the audio callback. Processing allocates no memory and returns false on invalid block arguments before updating samples or history. Pass finite samples and serialize calls on the same instance.
 
-#### Apply a low-pass to a PCM16 WAV
+<a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
-The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.
+#### Apply a low-pass to a PCM16 or PCM24 WAV
+
+The offline low-pass and high-pass examples accept mono or stereo PCM16 and packed PCM24. Each keeps a single filter instance for the file and writes a new WAV at the original bit depth, sample rate, channel count and frame count. The cutoff is in hertz, and the block length is in frames.
 
 ```python
 import struct
@@ -996,11 +998,11 @@ Left output        23987        6427     -22266
 Right output           0           0          0
 ```
 
-The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.
+The WAV writer rounds to the nearest integer at the source bit depth, with ties away from zero. The JSON report includes the cutoff and frame counts, with `sampleBits: 24` for packed PCM24. Choose an unused destination.
 
 #### Discover and apply the WAV low-pass over MCP
 
-Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.
+Use `--describe` to read the request and output schemas without opening a WAV. The required `cutoffHz` must be below half the source sample rate.
 
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py --describe

@@ -3458,6 +3458,8 @@ Usa `--band-pass` y un directorio de salida nuevo para comparar un paso de banda
 
 Los ejemplos de ecualización de campana, rechazo y paso de banda admiten PCM16 y PCM24 empaquetado. Conservan la profundidad original y devuelven `sampleBits: 24` para PCM24, tanto en la CLI como en MCP local.
 
+Los ejemplos de paso alto y paso bajo también conservan PCM24, tanto en la CLI como en MCP local.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

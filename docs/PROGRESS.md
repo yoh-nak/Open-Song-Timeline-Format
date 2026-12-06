@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ハイパスとローパスで24ビットWAVを処理する
+
+developの `d7f8a48f` から、ハイパスとローパスにも3バイト格納のPCM24入出力を追加した。Windowsの481フレームのステレオ試験では、ローパスが16ビットの最小刻みより小さい正負の直流値を保ち、ハイパスはその値を除去した。CLIの256フレーム処理とMCPの127フレーム処理は新旧DLLとも全バイト一致した。前回のPortable DSP CIは通過した。配布チェックではPython音声APIリファレンスの生成差分が検出されたため、次は `tools/check_public_api_index.mjs` で差分の原因を確認する。 [利用手順](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav) · [Portable DSP CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463708) · [配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463942)
+
 ## 3種類のフィルターで24ビットWAVを処理する
 
 developの `2d9cb5e6` から、ピーキングEQ・ノッチ・バンドパスのCLIとローカルMCPを3バイト格納のPCM24に対応させた。Windowsのモノラル試験では、バンドパスが16ビットの最小刻みより小さい信号を保ち、257・1024フレームで処理した出力が一致した。奇数長のRIFFデータのパディング、0 dBのピーキングEQの全バイト一致、ノッチの減衰、途中で切れたファイルで出力が残らないことを確認した。新旧DLLのPCM16試験も通過した。前回のバンドパスOSTFP再生はUbuntu CIで通過した。次はハイパスとローパスで同じ入出力を使えるようにする。 [PCM24の利用手順](../sdk/portable-dsp/README.md#apply-the-band-pass-to-a-wav-or-over-local-mcp) · [OSTFPのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47592487054/job/145901833356)

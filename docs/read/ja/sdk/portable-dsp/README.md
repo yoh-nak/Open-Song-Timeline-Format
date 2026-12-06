@@ -3458,6 +3458,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 ピーキングEQ・ノッチ・バンドパスはPCM16と3バイト格納のPCM24を処理できます。入力のビット深度で新しいWAVを書き出し、PCM24の結果にはCLI・ローカルMCPともに `sampleBits: 24` が入ります。
 
+ハイパスとローパスも、CLIとローカルMCPでPCM24のビット深度を保持します。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する
