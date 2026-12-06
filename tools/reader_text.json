@@ -1,4 +1,184 @@
 {
+  "終止形と調を選んでPortable DSPで試聴する": {
+    "ja": "終止形と調を選んでPortable DSPで試聴する",
+    "en": "Choose a cadence and key to audition with Portable DSP",
+    "es": "Elegir una cadencia y una tonalidad para escucharlas con Portable DSP",
+    "zh": "选择终止式和调性并用 Portable DSP 试听"
+  },
+  "developの9438ecedから、試聴サンプルに `--ending` と `--mode` を追加した。Windowsの試聴テスト3件が通過し、独立Portable DSPのC ABIでC・Am・F・CとAm・F・Dm・Amをそれぞれ48 kHz、8秒のステレオPCM16 WAVにした。各WAVは257と4,096フレーム処理で全バイト一致し、全小節末で無音を確認した。既定のC・F・G・Cも以前と同じSHA-256だった。旧手順の4,096バイト制限ではこの環境のプール初期化が失敗したため、動作確認した65,536バイトに手順を更新した。他のOSと実DAWは未検証。正式リリースは保留。 [試聴の再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)": {
+    "ja": "developの9438ecedから、試聴サンプルに `--ending` と `--mode` を追加した。Windowsの試聴テスト3件が通過し、独立Portable DSPのC ABIでC・Am・F・CとAm・F・Dm・Amをそれぞれ48 kHz、8秒のステレオPCM16 WAVにした。各WAVは257と4,096フレーム処理で全バイト一致し、全小節末で無音を確認した。既定のC・F・G・Cも以前と同じSHA-256だった。旧手順の4,096バイト制限ではこの環境のプール初期化が失敗したため、動作確認した65,536バイトに手順を更新した。他のOSと実DAWは未検証。正式リリースは保留。 [試聴の再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "en": "From develop 9438eced, the audition example accepts `--ending` and `--mode`. Three Windows tests passed. The standalone Portable DSP C ABI rendered C, Am, F, C and Am, F, Dm, Am as separate eight-second stereo PCM16 WAVs at 48 kHz. Each WAV matched byte for byte with 257- and 4,096-frame blocks, with silence at every bar ending. The default C, F, G, C kept its previous SHA-256. The old 4,096-byte limit failed to initialize the pool on this machine, so the instructions were updated to the verified 65,536 bytes. Other OSes and real DAWs remained unverified. Formal release stayed on hold. [Reproducing the audition](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "es": "Desde develop 9438eced, el ejemplo de escucha acepta `--ending` y `--mode`. Pasaron tres pruebas en Windows. La ABI C de Portable DSP independiente renderizó C, Am, F, C y Am, F, Dm, Am como dos WAV PCM16 estéreo de ocho segundos a 48 kHz. Cada WAV coincidió byte a byte con bloques de 257 y 4096 cuadros, con silencio al final de cada compás. C, F, G, C conservó su SHA-256 anterior. El límite anterior de 4096 bytes no inicializaba el grupo de voces en ese equipo, así que se documentaron los 65 536 bytes verificados. Otros sistemas y DAW reales seguían sin verificar. El lanzamiento formal seguía en pausa. [Pasos para reproducir la escucha](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "zh": "从 develop 9438eced 起，试听示例增加 `--ending` 和 `--mode`。Windows 三项试听测试通过。独立 Portable DSP C ABI 将 C、Am、F、C 和 Am、F、Dm、Am 分别渲染为 48 kHz、八秒的立体声 PCM16 WAV。以 257 与 4,096 帧分块时每份 WAV 均逐字节一致，小节末尾均为静音。默认 C、F、G、C 的 SHA-256 不变。原步骤中 4,096 字节的上限在该环境无法初始化声部池，故将步骤更新至已验证的 65,536 字节。其他系统及真实 DAW 未验证。正式发布暂缓。 [试听复现步骤](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)"
+  },
+  "次は `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` で、1ブロックに実際に集中するイベント数を求め、長く疎な発音プログラムを同じメモリ制限で処理できるようにする。": {
+    "ja": "次は `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` で、1ブロックに実際に集中するイベント数を求め、長く疎な発音プログラムを同じメモリ制限で処理できるようにする。",
+    "en": "Next was measuring the maximum event count in a single block in `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` so long, sparse programs could run under the same memory limit.",
+    "es": "Después se calcularía la cantidad máxima de eventos por bloque en `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` para procesar secuencias largas y dispersas con el mismo límite de memoria.",
+    "zh": "下一步在 `sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py` 计算单块内事件的峰值数量，让长而稀疏的发声程序在同一内存限制下运行。"
+  },
+  "WAV合成のイベント領域をブロック単位で確保する": {
+    "ja": "WAV合成のイベント領域をブロック単位で確保する",
+    "en": "Allocate WAV synthesis event storage by block",
+    "es": "Reservar por bloque el espacio de eventos para sintetizar WAV",
+    "zh": "按块为 WAV 合成分配事件空间"
+  },
+  "developのdd5d55d7から、独立Portable DSPのWAVレンダラーが発音イベントの最も多いブロックに合わせてネイティブ領域を確保するようにした。Windowsで、分散した1,024イベントが4,096バイトでは旧実装で拒否されることを再現した。修正後は16と64フレームの処理単位で期待どおりのPCMが一致し、同じイベントを1ブロックに詰めると出力を作らず拒否した。WAVテスト8件とローカルMCPの回帰試験が通過した。2種類の試聴WAVも4,096バイトで以前と同じSHA-256になった。他のOSと実DAWは未検証。正式リリースは保留。 [独立DSPのWAV合成手順](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)": {
+    "ja": "developのdd5d55d7から、独立Portable DSPのWAVレンダラーが発音イベントの最も多いブロックに合わせてネイティブ領域を確保するようにした。Windowsで、分散した1,024イベントが4,096バイトでは旧実装で拒否されることを再現した。修正後は16と64フレームの処理単位で期待どおりのPCMが一致し、同じイベントを1ブロックに詰めると出力を作らず拒否した。WAVテスト8件とローカルMCPの回帰試験が通過した。2種類の試聴WAVも4,096バイトで以前と同じSHA-256になった。他のOSと実DAWは未検証。正式リリースは保留。 [独立DSPのWAV合成手順](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "en": "From develop dd5d55d7, the standalone Portable DSP WAV renderer sizes native storage to the busiest block. On Windows the old version rejected 1,024 spread-out events with 4,096 bytes. After the fix, 16- and 64-frame blocks produced the same expected PCM. Packing those events into one block was rejected without creating output. Eight WAV tests and local MCP regressions passed. Both audition WAVs again matched their previous SHA-256 with 4,096 bytes. Other OSes and real DAWs remained unverified. Formal release stayed on hold. [Standalone DSP WAV synthesis](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "es": "Desde develop dd5d55d7, el renderizador WAV independiente de Portable DSP dimensiona el almacenamiento nativo según el bloque con más eventos. En Windows la versión anterior rechazaba 1024 eventos repartidos con 4096 bytes. Tras corregirla, los bloques de 16 y 64 cuadros produjeron el mismo PCM esperado. Concentrar los eventos en un bloque se rechazó sin salida. Pasaron ocho pruebas WAV y las regresiones MCP locales. Los dos WAV de escucha mantuvieron su anterior SHA-256 con 4096 bytes. Otros sistemas y DAW reales seguían sin verificar. El lanzamiento formal seguía en pausa. [Síntesis WAV con DSP independiente](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "zh": "从 develop dd5d55d7 起，独立 Portable DSP WAV 渲染器按事件最多的块确定原生空间大小。Windows 复现旧版本在 4,096 字节限制下拒绝分散的 1,024 个事件。修复后 16 与 64 帧分块得到相同预期 PCM，把同样事件集中到一个块则拒绝且不生成文件。八项 WAV 和本地 MCP 回归通过。两种试听 WAV 在 4,096 字节限制下均保持原 SHA-256。其他系统和真实 DAW 未验证。正式发布暂缓。 [独立 DSP WAV 合成步骤](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)"
+  },
+  "次は各OSのCIでインストール済みPortable DSPから同じWAV試験が実行されているかを調べ、未設定の箇所を補う。": {
+    "ja": "次は各OSのCIでインストール済みPortable DSPから同じWAV試験が実行されているかを調べ、未設定の箇所を補う。",
+    "en": "Next was checking which OS CI jobs ran the same WAV tests against installed Portable DSP and filling the gaps.",
+    "es": "Después se comprobaría qué tareas de CI ejecutaban las mismas pruebas WAV con Portable DSP instalado y se completarían las faltantes.",
+    "zh": "下一步检查各系统 CI 是否用已安装的 Portable DSP 运行同样的 WAV 测试，并补齐缺少的任务。"
+  },
+  "WindowsとmacOSのCIで単体ZIPからWAV合成を検証する": {
+    "ja": "WindowsとmacOSのCIで単体ZIPからWAV合成を検証する",
+    "en": "Verify WAV synthesis from the standalone ZIP in Windows and macOS CI",
+    "es": "Verificar la síntesis WAV desde el ZIP independiente en la CI de Windows y macOS",
+    "zh": "在 Windows 与 macOS CI 中从独立 ZIP 验证 WAV 合成"
+  },
+  "developの0b07f9d5から、WindowsとmacOSにも単体ソースZIPを展開し、インストールしたC ABIでWAV合成を検証するジョブを追加した。Windowsの手元環境ではClang 23.1.6とMinGW向けDLL名を使い、ワークフローと同じ工程で8件が通過した。GitHub Actionsの47479999418では既存Ubuntuの単体ZIP・WAV・MCPジョブの成功を確認した。追加したホスト側MSVC・macOSは結果待ち。別のWindows CLAP検証では `windows.h` を含む参照ホストの `std::min` 3箇所でコンパイルに失敗している。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)": {
+    "ja": "developの0b07f9d5から、WindowsとmacOSにも単体ソースZIPを展開し、インストールしたC ABIでWAV合成を検証するジョブを追加した。Windowsの手元環境ではClang 23.1.6とMinGW向けDLL名を使い、ワークフローと同じ工程で8件が通過した。GitHub Actionsの47479999418では既存Ubuntuの単体ZIP・WAV・MCPジョブの成功を確認した。追加したホスト側MSVC・macOSは結果待ち。別のWindows CLAP検証では `windows.h` を含む参照ホストの `std::min` 3箇所でコンパイルに失敗している。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)",
+    "en": "From develop 0b07f9d5, Windows and macOS jobs extract the standalone source ZIP and test WAV synthesis against an installed C ABI. On local Windows, Clang 23.1.6 and MinGW DLL naming passed eight checks using the workflow's steps. GitHub Actions run 47479999418 confirmed the existing Ubuntu standalone ZIP, WAV and MCP jobs passed. Hosted MSVC and macOS results were pending. Separate Windows CLAP verification failed to compile at three `std::min` sites in a reference host including `windows.h`. Formal release stayed on hold. [Ubuntu verification results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)",
+    "es": "Desde develop 0b07f9d5, las tareas de Windows y macOS extraen el ZIP de código independiente y prueban síntesis WAV con la ABI C instalada. En Windows local, Clang 23.1.6 y la nomenclatura DLL de MinGW pasaron ocho pruebas siguiendo el flujo. La ejecución 47479999418 de GitHub Actions confirmó las tareas Ubuntu de ZIP, WAV y MCP. Quedaban pendientes MSVC alojado y macOS. Otra prueba CLAP en Windows fallaba al compilar en tres usos de `std::min` del host que incluía `windows.h`. El lanzamiento formal seguía en pausa. [Resultados de verificación en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)",
+    "zh": "从 develop 0b07f9d5 起，Windows 和 macOS 任务解压独立源码 ZIP，用安装后的 C ABI 验证 WAV 合成。本地 Windows 用 Clang 23.1.6 和 MinGW DLL 命名按工作流步骤通过八项。GitHub Actions 运行 47479999418 确认现有 Ubuntu 独立 ZIP、WAV、MCP 任务通过。托管 MSVC 和 macOS 结果待确认。另一 Windows CLAP 验证在包含 `windows.h` 的参考宿主三处 `std::min` 编译失败。正式发布暂缓。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47479999418/job/145548411275)"
+  },
+  "次は `sdk/portable-dsp/examples/clap/host_test.cpp` のWindowsビルドを修正し、GitHub ActionsのWAVとCLAPの結果を確認する。": {
+    "ja": "次は `sdk/portable-dsp/examples/clap/host_test.cpp` のWindowsビルドを修正し、GitHub ActionsのWAVとCLAPの結果を確認する。",
+    "en": "Next was fixing the Windows build in `sdk/portable-dsp/examples/clap/host_test.cpp` and checking the WAV and CLAP GitHub Actions results.",
+    "es": "Después se corregiría la compilación de Windows en `sdk/portable-dsp/examples/clap/host_test.cpp` y se revisarían los resultados WAV y CLAP de GitHub Actions.",
+    "zh": "下一步修复 `sdk/portable-dsp/examples/clap/host_test.cpp` 的 Windows 构建并检查 GitHub Actions 的 WAV 与 CLAP 结果。"
+  },
+  "WindowsのCLAPビルドとHarmonyの改行別照合を修正する": {
+    "ja": "WindowsのCLAPビルドとHarmonyの改行別照合を修正する",
+    "en": "Fix the Windows CLAP build and verify Harmony with both newline styles",
+    "es": "Corregir la compilación de CLAP en Windows y cotejar Harmony con ambos finales de línea",
+    "zh": "修复 Windows CLAP 构建并按两种换行核对 Harmony"
+  },
+  "developのcebae3aeで、GitHub ActionsのUbuntu・Windows・macOSの独立WAVジョブがすべて成功した。以前のWindows CIで見つかったCLAP参照ホストのコンパイル失敗は、Windowsヘッダーのマクロ展開を無効にして修正した。手元のWindows ClangでCLAP CTest 8件と、8ボイス音源の独立検証33件が通過し、独立検証は11件スキップ、警告0件。Harmonyのバイト照合は、改行を保存するSDKの動作に合わせ、LFの879バイトとCRLFの895バイトを両方確認するようにした。JavaScriptとPythonの対象試験は各17件通過した。修正後のホストCIは確認中。別の全言語資料チェックには未翻訳項目が残る。正式リリースは保留。 [独立WAVのCI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)": {
+    "ja": "developのcebae3aeで、GitHub ActionsのUbuntu・Windows・macOSの独立WAVジョブがすべて成功した。以前のWindows CIで見つかったCLAP参照ホストのコンパイル失敗は、Windowsヘッダーのマクロ展開を無効にして修正した。手元のWindows ClangでCLAP CTest 8件と、8ボイス音源の独立検証33件が通過し、独立検証は11件スキップ、警告0件。Harmonyのバイト照合は、改行を保存するSDKの動作に合わせ、LFの879バイトとCRLFの895バイトを両方確認するようにした。JavaScriptとPythonの対象試験は各17件通過した。修正後のホストCIは確認中。別の全言語資料チェックには未翻訳項目が残る。正式リリースは保留。 [独立WAVのCI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)",
+    "en": "At develop cebae3ae, the standalone WAV jobs passed on Ubuntu, Windows and macOS. Disabling Windows header macro expansion fixed the CLAP reference-host compilation error seen in CI. On local Windows Clang, eight CLAP CTests and 33 independent eight-voice validator checks passed, with 11 skips and no warnings. The Harmony byte checks now verify 879 LF bytes and 895 CRLF bytes to match SDK newline preservation. Seventeen targeted tests per language passed in JavaScript and Python. Updated hosted results were pending. A separate all-language documentation check had untranslated entries. Formal release stayed on hold. [Standalone WAV CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)",
+    "es": "En develop cebae3ae pasaron las tareas WAV independientes en Ubuntu, Windows y macOS. Desactivar la expansión de macros de los encabezados de Windows corrigió el fallo de compilación del host CLAP visto en CI. Con Clang local en Windows pasaron ocho CTest de CLAP y 33 verificaciones independientes del instrumento de ocho voces, con 11 omisiones y cero avisos. Harmony ahora comprueba 879 bytes con LF y 895 con CRLF para respetar la conservación de saltos del SDK. Pasaron 17 pruebas por lenguaje en JavaScript y Python. Los resultados alojados de la corrección estaban pendientes. La comprobación general de documentación tenía entradas por traducir. El lanzamiento formal seguía en pausa. [Resultados de CI de WAV independiente](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)",
+    "zh": "develop cebae3ae 上，Ubuntu、Windows 和 macOS 的独立 WAV 任务均通过。禁用 Windows 头文件的宏展开修复了 CI 中 CLAP 参考宿主的编译失败。本地 Windows Clang 通过八项 CLAP CTest 和八声部音源 33 项独立验证，后者跳过 11 项、零警告。Harmony 按 SDK 保留换行符的行为检查 LF 879 字节和 CRLF 895 字节。JavaScript 和 Python 各通过 17 项专项测试。修复后的托管 CI 仍待确认，另一全语言文档检查仍有未译条目。正式发布暂缓。 [独立 WAV CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481581072)"
+  },
+  "次は修正後のWindowsの結果を確認し、1小節のPhrase候補を複数小節に安全につなぐ条件を既存APIで調べる。": {
+    "ja": "次は修正後のWindowsの結果を確認し、1小節のPhrase候補を複数小節に安全につなぐ条件を既存APIで調べる。",
+    "en": "Next was checking the updated Windows results and using the existing API to determine when one-bar Phrase candidates can be chained safely.",
+    "es": "Después se revisarían los resultados actualizados de Windows y se usaría la API existente para determinar cuándo se pueden encadenar con seguridad candidatos de Phrase de un compás.",
+    "zh": "下一步核对修复后的 Windows 结果，使用既有 API 确定安全串接单小节 Phrase 候选的条件。"
+  },
+  "1小節のPhraseを2小節のアレンジにつなぐ": {
+    "ja": "1小節のPhraseを2小節のアレンジにつなぐ",
+    "en": "Chain one-bar Phrases into a two-bar arrangement",
+    "es": "Encadenar Phrases de un compás en un arreglo de dos compases",
+    "zh": "将单小节 Phrase 串成两小节编曲"
+  },
+  "developの14891bd2から、CとFの小節を順に生成するCore用の実行例を追加した。各小節のリード・ベース・ドラムは別の空クリップに入り、1小節目の検証済みCoreから2小節目を生成する。Windowsで両SDKの出力は4,311バイトで一致し、Core Validatorは診断0件。両言語を使う試験2件で、合計38イベントの位置と、2小節目の無効なクリップでは途中のCoreが出力されないことを確認した。複数小節のOSTFPトランザクションとライブ外部Providerは別工程。正式リリースは保留。 [2小節の実行例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)": {
+    "ja": "developの14891bd2から、CとFの小節を順に生成するCore用の実行例を追加した。各小節のリード・ベース・ドラムは別の空クリップに入り、1小節目の検証済みCoreから2小節目を生成する。Windowsで両SDKの出力は4,311バイトで一致し、Core Validatorは診断0件。両言語を使う試験2件で、合計38イベントの位置と、2小節目の無効なクリップでは途中のCoreが出力されないことを確認した。複数小節のOSTFPトランザクションとライブ外部Providerは別工程。正式リリースは保留。 [2小節の実行例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "en": "From develop 14891bd2, a Core example generates C and F bars in order. Lead, bass and drums go into separate empty clips for each bar, and bar two builds from validated Core after bar one. On Windows both SDKs wrote identical 4,311-byte output and Core Validator returned zero diagnostics. Two tests using both languages checked the positions of all 38 events and that an invalid second-bar clip produced no intermediate Core. Multi-bar OSTFP transactions and live external Providers remained separate work. Formal release stayed on hold. [Two-bar example](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "es": "Desde develop 14891bd2, un ejemplo de Core genera en orden compases de C y F. La voz principal, el bajo y la batería ocupan clips vacíos separados en cada compás. El segundo parte del Core validado tras el primero. En Windows los SDK escribieron 4311 bytes idénticos y Core Validator no emitió diagnósticos. Dos pruebas con ambos lenguajes comprobaron las posiciones de 38 eventos y la ausencia de un Core intermedio ante un clip inválido del segundo compás. Las transacciones OSTFP de varios compases y los Providers externos en directo quedaban para otro trabajo. El lanzamiento formal seguía en pausa. [Ejemplo de dos compases](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)",
+    "zh": "从 develop 14891bd2 起，Core 示例依次生成 C 和 F 小节。每小节的主奏、贝斯和鼓进入各自空片段，并基于已验证的第一小节 Core 生成第二小节。Windows 上两套 SDK 的 4,311 字节输出一致，Core Validator 无诊断。两项双语测试核对了全部 38 个事件的位置，且第二小节的无效片段不会写出中间 Core。多小节 OSTFP 事务与实时外部 Provider 留待另一阶段。正式发布暂缓。 [两小节示例](MUSIC_GENERATION_ENGINE.ja.md#sequence-two-phrase-bars)"
+  },
+  "次はWindowsのCLAP・SDK配布CIを確認し、2小節の作例を独立インストールしたSDKでも検証する。": {
+    "ja": "次はWindowsのCLAP・SDK配布CIを確認し、2小節の作例を独立インストールしたSDKでも検証する。",
+    "en": "Next was checking Windows CLAP and SDK distribution CI and verifying the two-bar example against independently installed SDKs.",
+    "es": "Después se revisaría la CI de distribución de SDK y CLAP en Windows y se verificaría el ejemplo de dos compases con SDK instalados de forma independiente.",
+    "zh": "下一步核查 Windows CLAP 与 SDK 分发 CI，并用独立安装的 SDK 验证两小节示例。"
+  },
+  "独立C++音源にノートの即時停止を追加する": {
+    "ja": "独立C++音源にノートの即時停止を追加する",
+    "en": "Add immediate note stopping to the standalone C++ instrument",
+    "es": "Añadir la detención inmediata de notas al instrumento C++ independiente",
+    "zh": "为独立 C++ 音源增加立即停止音符"
+  },
+  "developのf3e9f611から、音源の `note_choke` で指定したノートを発音中・リリース中ともサンプルフレーム単位で即座に止められる。プールは空いたボイスを同じフレームの後続イベントで再利用する。WindowsのClang 23.1.6でC ABIの既存例を含むCTest 12件が通過し、停止位置、別IDの扱い、不正入力時の保持、1ボイスの再利用を確認した。C ABIとCLAPでの即時停止、他OSの結果は別工程。正式リリースは保留。 [独立C++ APIの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)": {
+    "ja": "developのf3e9f611から、音源の `note_choke` で指定したノートを発音中・リリース中ともサンプルフレーム単位で即座に止められる。プールは空いたボイスを同じフレームの後続イベントで再利用する。WindowsのClang 23.1.6でC ABIの既存例を含むCTest 12件が通過し、停止位置、別IDの扱い、不正入力時の保持、1ボイスの再利用を確認した。C ABIとCLAPでの即時停止、他OSの結果は別工程。正式リリースは保留。 [独立C++ APIの使い方](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "en": "From develop f3e9f611, `note_choke` immediately stops a playing or releasing note at its sample frame. A pool can reuse the freed voice for a later event on the same frame. Windows Clang 23.1.6 passed 12 CTests including existing C ABI examples. Checks covered the stop position, other IDs, preservation on invalid input and one-voice reuse. C ABI and CLAP exposure and other OS results remained separate work. Formal release stayed on hold. [Standalone C++ API usage](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "es": "Desde develop f3e9f611, `note_choke` detiene inmediatamente una nota activa o en liberación en el cuadro indicado. El grupo puede reutilizar la voz liberada para un evento posterior del mismo cuadro. Clang 23.1.6 en Windows pasó 12 CTest, incluidos ejemplos existentes de ABI C. Se verificaron posición de corte, otros ID, conservación ante entrada inválida y reutilización con una voz. La exposición en ABI C y CLAP y otros sistemas quedaban para otra etapa. El lanzamiento formal seguía en pausa. [Uso de la API C++ independiente](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "zh": "从 develop f3e9f611 起，`note_choke` 可在指定采样帧立即停止正在发声或释放中的音符。声部池可在同一帧的后续事件复用腾出的声部。Windows Clang 23.1.6 通过 12 项 CTest，包括既有 C ABI 示例。检查了停止位置、其他 ID 的处理、无效输入时保留输出和单声部复用。C ABI 与 CLAP 的接入及其他系统验证另行进行。正式发布暂缓。 [独立 C++ API 用法](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)"
+  },
+  "次は既存のC ABIと互換性を保ったまま、このイベントを追加する。": {
+    "ja": "次は既存のC ABIと互換性を保ったまま、このイベントを追加する。",
+    "en": "Next was adding this event while preserving compatibility with the existing C ABI.",
+    "es": "Después se añadiría este evento conservando la compatibilidad con la ABI C existente.",
+    "zh": "下一步在保留既有 C ABI 兼容性的前提下添加此事件。"
+  },
+  "C ABIからもノートを即時停止する": {
+    "ja": "C ABIからもノートを即時停止する",
+    "en": "Stop a note immediately through the C ABI",
+    "es": "Detener una nota de inmediato mediante la ABI C",
+    "zh": "通过 C ABI 立即停止音符"
+  },
+  "developのc5acbae0から、Cの単音・複音音源に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を追加した。WindowsでネイティブCTest 12件とPythonの既存WAV試験8件が通過した。Cの例で指定位置からの無音化、同じフレームでの空きボイス再利用、ゲインが0以外の入力の拒否を確認した。新旧DLLの公開関数37個は一致した。以前のDLLは新イベントを出力を書き換えずに拒否し、更新版では3フレーム目から停止した。PythonラッパーとCLAPアダプターへの接続、他OSの検証は後続。正式リリースは保留。 [Cで音源を使う手順](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)": {
+    "ja": "developのc5acbae0から、Cの単音・複音音源に `PORTABLE_DSP_C_SINE_NOTE_CHOKE` を追加した。WindowsでネイティブCTest 12件とPythonの既存WAV試験8件が通過した。Cの例で指定位置からの無音化、同じフレームでの空きボイス再利用、ゲインが0以外の入力の拒否を確認した。新旧DLLの公開関数37個は一致した。以前のDLLは新イベントを出力を書き換えずに拒否し、更新版では3フレーム目から停止した。PythonラッパーとCLAPアダプターへの接続、他OSの検証は後続。正式リリースは保留。 [Cで音源を使う手順](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "en": "From develop c5acbae0, the monophonic and polyphonic C instruments accept `PORTABLE_DSP_C_SINE_NOTE_CHOKE`. Windows passed 12 native CTests and eight existing Python WAV tests. The C example confirmed silence from the selected frame, voice reuse in that frame and rejection of a nonzero gain. The 37 DLL exports matched across versions. The older DLL rejected the event without overwriting output, and the updated DLL stopped at frame 3. Python wrapper and CLAP integration and other OS checks were deferred. Formal release stayed on hold. [Using the instrument from C](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "es": "Desde develop c5acbae0, los instrumentos C mono y polifónicos aceptan `PORTABLE_DSP_C_SINE_NOTE_CHOKE`. En Windows pasaron 12 CTest nativos y ocho pruebas WAV de Python existentes. El ejemplo C comprobó silencio desde el cuadro elegido, reutilización en ese cuadro y rechazo de ganancia distinta de cero. Las 37 exportaciones coincidieron entre DLL. La DLL anterior rechazó el evento sin sobrescribir la salida y la actual detuvo el sonido en el cuadro 3. Quedaban pendientes Python, CLAP y otros sistemas. El lanzamiento formal seguía en pausa. [Uso del instrumento desde C](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)",
+    "zh": "从 develop c5acbae0 起，C 的单音和复音音源增加 `PORTABLE_DSP_C_SINE_NOTE_CHOKE`。Windows 通过 12 项原生 CTest 和八项既有 Python WAV 测试。C 示例验证指定位置开始静音、同帧复用声部及拒绝非零增益。新旧 DLL 的 37 个导出函数一致。旧 DLL 拒绝新事件且不改输出，新 DLL 从第 3 帧停止。Python 封装和 CLAP 接入及其他系统验证留待后续。正式发布暂缓。 [在 C 中使用音源](read/ja/sdk/portable-dsp/README.md#c-abi-sine-voice-pool)"
+  },
+  "次は独立Pythonラッパーに同じイベントを追加する。": {
+    "ja": "次は独立Pythonラッパーに同じイベントを追加する。",
+    "en": "Next was adding the same event to the standalone Python wrapper.",
+    "es": "Después se añadiría el mismo evento al adaptador Python independiente.",
+    "zh": "下一步在独立 Python 封装中加入同一事件。"
+  },
+  "インストール済みSDKで2小節の作例を検証する": {
+    "ja": "インストール済みSDKで2小節の作例を検証する",
+    "en": "Verify the two-bar example with installed SDKs",
+    "es": "Verificar el ejemplo de dos compases con los SDK instalados",
+    "zh": "使用已安装的 SDK 验证两小节示例"
+  },
+  "developのd2fd1badから、2小節の実行例をnpmパッケージとPython wheelの独立インストール先で動かす試験を配布検証に追加した。Windowsのローカル配布検証は最後まで通過し、出力バイトの一致と2小節目が失敗したときの出力停止を確認した。前工程のGitHub Actions 47481816902ではWindows CLAP検証と3 OSの独立SDKパッケージ試験が成功した。今回追加した作例のホストCIは結果待ちで、Ubuntuの全資料チェックには別途未翻訳項目が残る。正式リリースは保留。 [CIの結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)": {
+    "ja": "developのd2fd1badから、2小節の実行例をnpmパッケージとPython wheelの独立インストール先で動かす試験を配布検証に追加した。Windowsのローカル配布検証は最後まで通過し、出力バイトの一致と2小節目が失敗したときの出力停止を確認した。前工程のGitHub Actions 47481816902ではWindows CLAP検証と3 OSの独立SDKパッケージ試験が成功した。今回追加した作例のホストCIは結果待ちで、Ubuntuの全資料チェックには別途未翻訳項目が残る。正式リリースは保留。 [CIの結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)",
+    "en": "From develop d2fd1bad, distribution verification runs the two-bar example with separately installed npm packages and Python wheels. Local Windows distribution verification finished successfully, checking matching bytes and no output when bar two fails. Earlier GitHub Actions run 47481816902 passed Windows CLAP and isolated SDK package checks on three OSes. Hosted CI for the new example was pending. Ubuntu's full documentation check still had missing translations. Formal release stayed on hold. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)",
+    "es": "Desde develop d2fd1bad, la validación de distribución ejecuta el ejemplo de dos compases con paquetes npm y wheels de Python instalados por separado. Windows local completó la validación, con coincidencia de bytes y sin salida cuando fallaba el segundo compás. La ejecución previa 47481816902 de GitHub Actions aprobó CLAP en Windows y los paquetes aislados del SDK en tres sistemas. La CI alojada del ejemplo nuevo quedaba pendiente. La comprobación completa de documentación de Ubuntu aún tenía traducciones pendientes. El lanzamiento formal seguía en pausa. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)",
+    "zh": "从 develop d2fd1bad 起，分发验证在独立安装的 npm 和 Python wheel 环境运行两小节示例。本地 Windows 分发验证全部完成，核对字节一致和第二小节失败时无输出。前一阶段 GitHub Actions 运行 47481816902 通过 Windows CLAP 和三个系统的独立 SDK 包测试。新示例的托管 CI 待确认。Ubuntu 全量文档检查仍有未翻译条目。正式发布暂缓。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47481816902)"
+  },
+  "次は独立Portable DSPのPythonラッパーでノート即時停止を検証する。": {
+    "ja": "次は独立Portable DSPのPythonラッパーでノート即時停止を検証する。",
+    "en": "Next was testing immediate note stopping in the standalone Portable DSP Python wrapper.",
+    "es": "Después se verificaría la detención inmediata de notas en el adaptador Python independiente de Portable DSP.",
+    "zh": "下一步验证独立 Portable DSP 的 Python 封装能立即停止音符。"
+  },
+  "独立Python音源からノートを即時停止する": {
+    "ja": "独立Python音源からノートを即時停止する",
+    "en": "Stop notes immediately from the standalone Python instrument",
+    "es": "Detener notas de inmediato desde el instrumento Python independiente",
+    "zh": "从独立 Python 音源立即停止音符"
+  },
+  "developの5154f817から、Pythonの `SineEvent` に `note-choke` を追加した。Windowsで単音6件・複音4件・既存WAV 8件が通過した。リリース中の音を指定フレームで止め、1ボイスのプールでは同じフレームで次の音を鳴らせることを確認した。旧ABI 1 DLLは出力を変更せずに拒否し、その後は従来のノートで処理を続けられた。WAVのJSONとMCPでのイベント公開、CLAPへの接続は後続。正式リリースは保留。 [独立Pythonの利用手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)": {
+    "ja": "developの5154f817から、Pythonの `SineEvent` に `note-choke` を追加した。Windowsで単音6件・複音4件・既存WAV 8件が通過した。リリース中の音を指定フレームで止め、1ボイスのプールでは同じフレームで次の音を鳴らせることを確認した。旧ABI 1 DLLは出力を変更せずに拒否し、その後は従来のノートで処理を続けられた。WAVのJSONとMCPでのイベント公開、CLAPへの接続は後続。正式リリースは保留。 [独立Pythonの利用手順](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "en": "From develop 5154f817, Python `SineEvent` supports `note-choke`. Windows passed six monophonic, four polyphonic and eight existing WAV tests. A releasing note stopped at the selected frame, and a one-voice pool could start the next note at the same frame. An older ABI 1 DLL rejected the event with output unchanged and still processed ordinary notes afterward. WAV JSON and MCP exposure and CLAP integration were deferred. Formal release stayed on hold. [Standalone Python instructions](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "es": "Desde develop 5154f817, `SineEvent` de Python admite `note-choke`. En Windows pasaron seis pruebas monofónicas, cuatro polifónicas y ocho WAV existentes. Una nota en liberación se detuvo en el cuadro indicado y el grupo de una voz inició otra en ese mismo cuadro. Una DLL antigua de ABI 1 rechazó el evento conservando la salida y pudo seguir procesando notas normales. WAV JSON, MCP y CLAP quedaban para después. El lanzamiento formal seguía en pausa. [Instrucciones de Python independiente](read/ja/sdk/portable-dsp/README.md#python-sine-voice)",
+    "zh": "从 develop 5154f817 起，Python 的 `SineEvent` 增加 `note-choke`。Windows 通过六项单音、四项复音及八项已有 WAV 测试。释放中的音符在指定帧停止，单声部池可在同帧发出下一个音。旧 ABI 1 DLL 拒绝事件但不改输出，之后仍可处理原有音符事件。WAV JSON、MCP 和 CLAP 接入留待后续。正式发布暂缓。 [独立 Python 使用步骤](read/ja/sdk/portable-dsp/README.md#python-sine-voice)"
+  },
+  "次は、別途インストールされた共有ライブラリがこのイベントを扱えるかを、利用中の音源に触れずに判定できるようにする。": {
+    "ja": "次は、別途インストールされた共有ライブラリがこのイベントを扱えるかを、利用中の音源に触れずに判定できるようにする。",
+    "en": "Next was detecting whether a separately installed shared library supports the event without touching an active instrument.",
+    "es": "Después se detectaría si una biblioteca compartida instalada por separado admite el evento sin intervenir en un instrumento activo.",
+    "zh": "下一步验证能否在不触碰正在使用的音源时判断另行安装的共享库是否支持该事件。"
+  },
+  "WAVの発音プログラムで即時停止を使う": {
+    "ja": "WAVの発音プログラムで即時停止を使う",
+    "en": "Use immediate note stopping in a WAV note program",
+    "es": "Usar la detención inmediata de notas en un programa WAV",
+    "zh": "在 WAV 发声程序中使用立即停止"
+  },
+  "developの715593a5から、発音JSONの `note-choke` をWAV出力に反映し、`--describe LIBRARY` で実際の共有ライブラリが処理できるイベントを確認できるようにした。WindowsのWAV試験10件と既存MCP回帰が通過した。新DLLではフレーム3から停止し、旧DLLを指定した説明は従来のイベントだけを表示し、処理を拒否したときもWAVを作らなかった。MCPでの動的公開は後続。2小節作例を追加した後のCIでは参照索引の再生成が必要と判明した。正式リリースは保留。 [WAVの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)": {
+    "ja": "developの715593a5から、発音JSONの `note-choke` をWAV出力に反映し、`--describe LIBRARY` で実際の共有ライブラリが処理できるイベントを確認できるようにした。WindowsのWAV試験10件と既存MCP回帰が通過した。新DLLではフレーム3から停止し、旧DLLを指定した説明は従来のイベントだけを表示し、処理を拒否したときもWAVを作らなかった。MCPでの動的公開は後続。2小節作例を追加した後のCIでは参照索引の再生成が必要と判明した。正式リリースは保留。 [WAVの利用手順](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "en": "From develop 715593a5, note JSON `note-choke` affects WAV output, and `--describe LIBRARY` reports events supported by the actual shared library. Ten Windows WAV tests and existing MCP regressions passed. The new DLL stopped at frame 3. With an older DLL the description listed only existing events, and a rejected render did not create WAV output. Dynamic MCP exposure remained for later. CI after adding the two-bar example found that the reference index needed regeneration. Formal release stayed on hold. [WAV instructions](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "es": "Desde develop 715593a5, el `note-choke` de JSON se aplica a la salida WAV y `--describe LIBRARY` indica los eventos admitidos por la biblioteca compartida real. Pasaron diez pruebas WAV en Windows y las regresiones MCP existentes. La nueva DLL detuvo en el cuadro 3. Con la antigua, la descripción solo mostró los eventos previos y no se creó un WAV cuando se rechazó el renderizado. La publicación dinámica en MCP quedó pendiente. La CI del ejemplo de dos compases reveló que había que regenerar el índice de referencia. El lanzamiento formal seguía en pausa. [Instrucciones de WAV](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)",
+    "zh": "从 develop 715593a5 起，发声 JSON 的 `note-choke` 影响 WAV 输出，`--describe LIBRARY` 可查询所选共享库实际支持的事件。Windows 十项 WAV 测试和既有 MCP 回归通过。新 DLL 从第 3 帧停止，旧 DLL 的说明只列出原有事件，拒绝处理时不生成 WAV。MCP 动态公开留待后续。增加两小节示例后的 CI 发现需重新生成参考索引。正式发布暂缓。 [WAV 使用步骤](read/ja/sdk/portable-dsp/README.md#sine-voice-program-wav)"
+  },
+  "次は新しい作例を含めてAPI参照を再生成し、続けてMCPの機能一覧にライブラリごとの対応を反映する。": {
+    "ja": "次は新しい作例を含めてAPI参照を再生成し、続けてMCPの機能一覧にライブラリごとの対応を反映する。",
+    "en": "Next was regenerating the API reference with the new example, then reflecting each library's event support in MCP discovery.",
+    "es": "Después se regeneraría la referencia de API con el ejemplo nuevo y se reflejarían los eventos admitidos por cada biblioteca en el descubrimiento de MCP.",
+    "zh": "下一步重新生成包含新示例的 API 参考，并在 MCP 能力列表中体现各库的事件支持。"
+  },
   "JSONの複数ノートを一つのPCM16 WAVにする": {
     "ja": "JSONの複数ノートを一つのPCM16 WAVにする",
     "en": "Render multiple JSON notes to one PCM16 WAV",
