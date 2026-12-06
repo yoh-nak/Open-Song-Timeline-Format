@@ -1,4 +1,4 @@
-"""Describe the structure of an authorized catalog reply for tool clients."""
+"""Describe the immediate parameter replies made available to tool clients."""
 
 from ostf_sdk import MAX_SAFE_INTEGER
 
@@ -45,3 +45,19 @@ def catalog_output_schema():
         _object({"catalog": {"oneOf": [catalog, {"type": "null"}]}}),
         {"properties": {"status": text}, "required": ["status"], "not": {"required": ["catalog"]}},
     ]}
+
+
+def immediate_output_schemas():
+    checked = _object({"status": {"const": "checked"}})
+    applied = _object({
+        "status": {"const": "applied"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": MAX_SAFE_INTEGER},
+        "value": {"oneOf": [{"type": "number"}, {"type": "boolean"}, {"type": "string", "minLength": 1}]},
+    }, {"sync": {"const": "pending"}})
+    other = {
+        "properties": {"status": {"type": "string", "minLength": 1, "not": {"enum": ["checked", "applied"]}}},
+        "required": ["status"],
+    }
+    preview = {"type": "object", "oneOf": [checked, other]}
+    commit = {"type": "object", "oneOf": [applied, other]}
+    return {"preview-change": preview, "apply-change": commit, "read-change-receipt": commit, "undo-change": commit}

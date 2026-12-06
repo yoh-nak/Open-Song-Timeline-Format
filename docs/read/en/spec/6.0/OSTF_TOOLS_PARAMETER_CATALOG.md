@@ -22,6 +22,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{"catalog":null}` for an unavailable instance, and a transport error. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.
 
+The reference pipe and MCP also publish reply schemas for immediate Preview, Apply, receipt lookup and Undo. `checked` describes a successful Preview. `applied` carries the committed project revision and verified value. `sync: "pending"` means publication to Project Sync is pending after the edit committed.
+
 ## Values and conversion
 
 | Parameter type | Value and domain |

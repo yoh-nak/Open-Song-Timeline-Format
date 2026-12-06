@@ -25,6 +25,8 @@
 <a id="values-and-conversion"></a>
 参照実装の `read-catalog` とMCPの `ostf_read_catalog` は、応答のJSON Schemaを同じ定義から公開します。クライアントはカタログを取得できた場合、対象が見えない場合の `{"catalog":null}`、通信上のエラーを区別できます。値域やIDの重複、選択肢に含まれる値かどうかは、提案を作る前にSDKのパーサーで検証します。
 
+参照パイプとMCPは、即時編集のPreview、Apply、結果の再取得、Undoの応答スキーマも公開します。`checked` はPreviewの検証通過、`applied` は編集の確定を表し、確定したプロジェクト改訂と確認済みの値を返します。`sync: "pending"` は、確定済みの変更がProject Syncへの通知待ちであることを示します。
+
 ## 値と変換
 
 | パラメーター型 | 値と範囲 |

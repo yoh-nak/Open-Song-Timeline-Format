@@ -108,7 +108,14 @@ async def check_client(process, mode):
     assert not apply["annotations"]["readOnlyHint"]
     assert apply["inputSchema"]["required"] == ["instanceId", "proposal", "requestId"]
     assert apply["inputSchema"]["additionalProperties"] is False
-    catalog_schema = Draft202012Validator(tools["ostf_read_catalog"]["outputSchema"])
+    reply_schemas = {}
+    for name in ("read_catalog", "preview_change", "apply_change", "read_change_receipt", "undo_change"):
+        schema = tools["ostf_" + name]["outputSchema"]
+        Draft202012Validator.check_schema(schema)
+        reply_schemas[name] = Draft202012Validator(schema)
+    assert reply_schemas["apply_change"].is_valid({"status": "applied", "revision": 2, "value": 25, "sync": "pending"})
+    assert not reply_schemas["apply_change"].is_valid({"status": "applied", "value": 25})
+    assert not reply_schemas["preview_change"].is_valid({"status": "applied", "revision": 2, "value": 25})
     request_id = 2
 
     async def call(name, *, error=False, **arguments):
@@ -117,8 +124,8 @@ async def check_client(process, mode):
         result = await exchange(process, "tools/call", {"name": "ostf_" + name, "arguments": arguments}, request_id)
         assert result["isError"] is error, result
         assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
-        if name == "read_catalog":
-            catalog_schema.validate(result["structuredContent"])
+        if name in reply_schemas:
+            reply_schemas[name].validate(result["structuredContent"])
         return result["structuredContent"]
 
     check_descriptor(await call("describe"))

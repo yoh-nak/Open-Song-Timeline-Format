@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの即時編集結果をクライアントから検証する
+
+`develop` の `2a33ea5a` に対するmacOS AUv3とWindows VST3・CLAPのCIで、カタログ応答の検証が通過した。参照パイプとMCPにPreview、Apply、結果の再取得、Undoの応答スキーマを追加した。Windowsでは、ネイティブのVST3・CLAP編集、古い提案と権限取り消し、SQLiteのDELETE・WAL両モードでの結果の再取得とOSTFPの完全な復元を照合した。確定結果に改訂がなければ検証が失敗し、Project Syncへの通知待ちを表す応答は通過した。次はmacOSの保存試験でも即時編集の各応答を検証する。独立DAWとAAXは未検証、正式リリースは保留。 [応答の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [カタログ応答のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643519928)
+
 ## OSTF Toolsのカタログ応答をMCPから検証できるようにする
 
 `develop` の `e533a929` から、参照パイプの `read-catalog` とMCPの `ostf_read_catalog` に共通の応答JSON Schemaを公開した。WindowsのVST3・CLAPで許可済み、読み取り専用、非公開の応答を検証した。共通フィクスチャで数値・真偽値・選択肢を照合し、読み取り権限のない値を含む応答を拒否した。既存のWAV比較もWindows・macOS・UbuntuのCIで通過した。次はmacOSの `tools-au-reference` で `check_timed_audio_mcp.py` のAUv3結果を確認し、即時編集のPreviewとApplyの応答定義を追加する。独立DAWとAAXホストの検証は継続、正式リリースは保留。 [パラメーターカタログ](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [WAV比較のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642756740)

@@ -12,6 +12,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from zipfile import ZipFile
 
+from jsonschema import Draft202012Validator
+
 from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
 from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
@@ -152,7 +154,9 @@ async def check_client(process, directory, paths):
         "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "ostf-saved", "version": "1"},
     }, 1)
     await send(process, "notifications/initialized", {})
-    request = 1
+    tools = (await exchange(process, "tools/list", {}, 2))["tools"]
+    reply_schemas = {tool["name"]: Draft202012Validator(tool["outputSchema"]) for tool in tools if "outputSchema" in tool}
+    request = 2
 
     def call_args(name, arguments):
         return {"name": "ostf_" + name, "arguments": arguments}
@@ -160,7 +164,9 @@ async def check_client(process, directory, paths):
     async def call(name, **arguments):
         nonlocal request
         request += 1
-        result = await exchange(process, "tools/call", call_args(name, arguments), request)
+        params = call_args(name, arguments)
+        result = await exchange(process, "tools/call", params, request)
+        reply_schemas[params["name"]].validate(result["structuredContent"])
         return result["structuredContent"]
 
     async def interrupt(phase, name, **arguments):

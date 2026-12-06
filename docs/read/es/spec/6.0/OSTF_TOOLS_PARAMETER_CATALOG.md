@@ -25,6 +25,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="values-and-conversion"></a>
 El transporte de referencia publica un JSON Schema para `read-catalog`. La herramienta MCP `ostf_read_catalog` publica el mismo esquema de salida. El cliente distingue un catálogo visible, `{"catalog":null}` cuando la instancia no está disponible, y un error de transporte. Antes de preparar una propuesta, el analizador del SDK comprueba los límites, la unicidad de los identificadores y la pertenencia a las opciones declaradas.
 
+El transporte de referencia y MCP publican también esquemas de respuesta para la vista previa, la aplicación, la consulta del resultado y la reversión de una edición inmediata. `checked` indica que la vista previa pasó la validación. `applied` incluye la revisión confirmada y el valor verificado. `sync: "pending"` indica que la edición ya se confirmó y queda pendiente su publicación en Project Sync.
+
 ## Valores y conversión
 
 | Tipo de parámetro | Valor y dominio |

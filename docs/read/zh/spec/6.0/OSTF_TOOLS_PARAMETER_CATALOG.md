@@ -25,6 +25,8 @@
 <a id="values-and-conversion"></a>
 参考管道中的 `read-catalog` 与 MCP 工具 `ostf_read_catalog` 公布同一份响应 JSON Schema。客户端可区分可见目录、实例不可用时的 `{"catalog":null}` 和传输错误。准备提案前，请用 SDK 解析器校验取值范围、标识符唯一性和选项值是否已声明。
 
+参考管道与 MCP 也公开即时编辑的预览、应用、结果查询和撤销响应 Schema。`checked` 表示预览通过校验。`applied` 包含已提交的项目修订号和已验证的值。`sync: "pending"` 表示编辑已提交，正在等待向 Project Sync 发布。
+
 ## 值与转换
 
 | 参数类型 | 值与取值域 |
