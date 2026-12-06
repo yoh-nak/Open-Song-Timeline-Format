@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2239
+[All entries](PROGRESS.md) · 2201–2240
+
+<a id="編集送信前に2台の開始時カタログを照合する"></a>
+## Verify both opening catalogs before sending an edit
+
+The OSTF Tools checkpoint checker verifies that both devices in a new host process refer to the same project and report the expected opening revision and gains before the first edit. Windows VST3 and CLAP references passed save, reopen, Undo and evidence replay. The formal release remains on hold.
 
 <a id="sdk対応範囲計画の音高専用購読とwal保存競合を4言語化"></a>
 ## Review pitch-only subscriptions and WAL save conflicts in four languages

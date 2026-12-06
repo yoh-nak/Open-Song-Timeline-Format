@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2239
+[Todos los registros](PROGRESS.md) · 2201–2240
+
+<a id="編集送信前に2台の開始時カタログを照合する"></a>
+## Comprobar ambos catálogos iniciales antes de enviar una edición
+
+El verificador de checkpoints de OSTF Tools comprueba que ambos dispositivos de un nuevo proceso anfitrión correspondan al mismo proyecto y tengan la revisión y las ganancias iniciales esperadas antes de la primera edición. Las referencias VST3 y CLAP de Windows superaron las pruebas de guardado, reapertura, deshacer y verificación de evidencias. El lanzamiento formal sigue en pausa.
 
 <a id="sdk対応範囲計画の音高専用購読とwal保存競合を4言語化"></a>
 ## Revisar suscripciones de solo altura y conflictos WAL en cuatro idiomas

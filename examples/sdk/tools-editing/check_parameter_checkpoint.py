@@ -187,10 +187,10 @@ def check_catalogs(replies, original, revision, lead, backing):
         catalog = reply["catalog"]
         initial = original[key]
         assert (catalog["projectId"], catalog["instanceId"], catalog["projectRevision"]) == (
-            initial["projectId"], initial["instanceId"], revision)
+            initial["projectId"], initial["instanceId"], revision), f"{key} catalog has an unexpected project, instance or revision"
         initial_parameter, = initial["parameters"]
         parameter, = [row for row in catalog["parameters"] if row["id"] == initial_parameter["id"]]
-        assert parameter["value"] == value
+        assert parameter["value"] == value, f"{key} catalog has an unexpected value"
 
 
 def read_catalog_requests(instance_ids):
@@ -311,14 +311,14 @@ def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False
 
         def current_edit(replies):
             catalog = replies[0]["catalog"]
+            current = {key: {**row, "projectId": catalog["projectId"]} for key, row in original.items()}
+            check_catalogs(replies[:2], current, start, 75, 50)
             parameter_id = original["lead"]["parameters"][0]["id"]
-            assert catalog["instanceId"] == lead_id, "opening catalog names a different lead instance"
             return edit(gain_catalog(catalog, parameter_id), "lead-apply")
 
         requests = [*read_catalogs, *([current_edit] * before_receipt), original_receipt, *read_catalogs]
         replies, pcm = replay(stage, requests)
         current = {key: {**row, "projectId": replies[0]["catalog"]["projectId"]} for key, row in original.items()}
-        check_catalogs(replies[:2], current, start, 75, 50)
         return replies[2:], pcm, current
 
     replies, pcm, failed_open = initial_edit("save-failure", 1)

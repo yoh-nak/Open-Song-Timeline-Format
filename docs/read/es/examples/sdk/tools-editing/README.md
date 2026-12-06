@@ -154,6 +154,8 @@ Si el host omite la etiqueta `gain.linearMultiplier` en la ganancia de prueba, p
 
 La evidencia nativa de guardado usa la revisión 6. Antes de enviar propuestas en cada proceso anfitrión, el verificador consulta `list-instances` y coteja los dispositivos con sus catálogos. La revisión 6 añade esta comprobación antes del primer Apply y en la prueba de fallo de guardado. Los informes de las revisiones 1–5 conservan su orden original. La prueba de JavaScript genera la revisión 2.
 
+Antes del primer Apply en un nuevo proceso anfitrión, el verificador comprueba que ambos catálogos correspondan al mismo proyecto abierto y a las instancias esperadas, y que indiquen la revisión y las ganancias iniciales. Si hay una discrepancia, detiene la prueba antes de enviar la edición.
+
 Use `--require-instance-scope` cuando la conexión de prueba solo tenga permiso para ver los dos dispositivos de prueba. Durante el descubrimiento y las sesiones de edición tras reiniciar, `list-instances` debe devolver exactamente esos dos ID. La opción también comprueba los listados guardados con `--verify-evidence` en trazas de revisión 2 o posterior.
 
 La prueba abre dos veces el mismo OSTFP guardado. Una propuesta previsualizada en el primer proceso devuelve `wrong-target` en el segundo, aunque la revisión activa vuelva a empezar en 1 y el archivo sea idéntico. La revisión 4 registra ambas aperturas para cotejar sin conexión el rechazo, la ausencia de comprobante, el PCM y los identificadores OSTFP disponibles con el último punto de control confirmado.

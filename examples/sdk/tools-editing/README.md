@@ -146,6 +146,8 @@ If the host does not label the fixture gain with `gain.linearMultiplier`, pass `
 
 Native checkpoint evidence uses revision 6. The checker reads `list-instances` and compares the selected devices with their catalogs before proposals in every host process. Revision 6 adds this check before the first Apply and in the save-failure trial. Reports from revisions 1–5 are replayed in their original order. The JavaScript fixture produces revision 2.
 
+Before the first Apply in a fresh host process, the checker verifies that both selected catalogs refer to the same open project, identify the expected instances, and report the opening revision and gain values. A mismatch stops the run before it sends an edit.
+
 Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.
 
 The native check opens the same saved OSTFP twice without an intervening save. A proposal previewed in the first process returns `wrong-target` in the second, even though its live revision starts at 1 again and the saved content is identical. Revision 4 records both openings so offline verification can check the rejected Apply, absent receipt, PCM, and available OSTFP identifiers against the last confirmed checkpoint.

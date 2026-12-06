@@ -154,6 +154,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 原生保存证据使用修订版 6。检查器在每个宿主进程发送提案前读取 `list-instances`，并将所选设备与目录核对。修订版 6 将检查扩展到首次 Apply 和保存失败试验。修订版 1–5 的报告按原有顺序重放。JavaScript 测试生成修订版 2。
 
+在新的宿主进程中首次发送 Apply 之前，检查器会确认两个目录均指向同一个已打开的项目和预期实例，并报告初始修订号和增益值。出现不一致时，检查器会在发送编辑前停止。
+
 当测试连接仅获准查看两台测试设备时，使用 `--require-instance-scope`。在发现阶段和重启后的编辑会话中，`list-instances` 必须仅返回这两个 ID。使用 `--verify-evidence` 时，此选项也会检查修订版 2 及以后证据中记录的列表。
 
 原生测试在中间没有保存的情况下两次打开同一个已保存的 OSTFP。第一次进程预览的提案在第二次返回 `wrong-target`，即使运行修订号同样从 1 开始且保存内容相同。修订版 4 记录两次打开过程，离线时可按最后确认的检查点核对应用被拒、没有回执、PCM 及可用的 OSTFP 标识。

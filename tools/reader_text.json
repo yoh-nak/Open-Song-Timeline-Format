@@ -1,4 +1,28 @@
 {
+  "Before the first Apply in a fresh host process, the checker verifies that both selected catalogs refer to the same open project, identify the expected instances, and report the opening revision and gain values. A mismatch stops the run before it sends an edit.": {
+    "en": "Before the first Apply in a fresh host process, the checker verifies that both selected catalogs refer to the same open project, identify the expected instances, and report the opening revision and gain values. A mismatch stops the run before it sends an edit.",
+    "ja": "新しいホストプロセスで最初のApplyを送る前に、2台のカタログが同じプロジェクトと想定したインスタンスを指し、開始時の改訂とゲイン値を返すことを確認します。不一致があれば編集を送信する前に試験を止めます。",
+    "es": "Antes del primer Apply en un nuevo proceso anfitrión, el verificador comprueba que ambos catálogos correspondan al mismo proyecto abierto y a las instancias esperadas, y que indiquen la revisión y las ganancias iniciales. Si hay una discrepancia, detiene la prueba antes de enviar la edición.",
+    "zh": "在新的宿主进程中首次发送 Apply 之前，检查器会确认两个目录均指向同一个已打开的项目和预期实例，并报告初始修订号和增益值。出现不一致时，检查器会在发送编辑前停止。"
+  },
+  "The OSTF Tools checkpoint checker verifies both opening parameter catalogs before dispatching the first edit in a fresh host process. The Windows VST3 and CLAP reference passed saved OSTFP and offline replay. Independent DAW execution remains pending.": {
+    "en": "The OSTF Tools checkpoint checker verifies both opening parameter catalogs before dispatching the first edit in a fresh host process. The Windows VST3 and CLAP reference passed saved OSTFP and offline replay. Independent DAW execution remains pending.",
+    "ja": "OSTF Toolsのチェックポイント検査は、新しいホストプロセスで最初の編集を送る前に2台の開始時のパラメーターカタログを照合します。WindowsのVST3・CLAP参照ホストでOSTFP保存とオフライン照合を確認しました。独立DAWでの実行は未検証です。",
+    "es": "El verificador de checkpoints de OSTF Tools comprueba ambos catálogos iniciales antes de enviar la primera edición en un nuevo proceso anfitrión. La referencia de Windows con VST3 y CLAP superó la prueba de guardado OSTFP y la verificación sin ejecutar el anfitrión. Queda pendiente una prueba en una DAW independiente.",
+    "zh": "OSTF Tools 检查点检查器会在新的宿主进程中发送首次编辑前核对两个初始参数目录。Windows 上的 VST3 和 CLAP 参考宿主通过了 OSTFP 保存及离线重放验证。独立 DAW 的验证仍待完成。"
+  },
+  "編集送信前に2台の開始時カタログを照合する": {
+    "en": "Verify both opening catalogs before sending an edit",
+    "ja": "編集送信前に2台の開始時カタログを照合する",
+    "es": "Comprobar ambos catálogos iniciales antes de enviar una edición",
+    "zh": "发送编辑前核对两个初始参数目录"
+  },
+  "OSTF Toolsのチェックポイント検査で、新しいホストプロセスの2台が同じプロジェクトを指し、開始時の改訂とゲイン値が一致することを最初の編集前に確認する。WindowsのVST3・CLAP参照ホストで保存・再読込・Undoと記録の再照合を確認した。正式リリースは保留。": {
+    "en": "The OSTF Tools checkpoint checker verifies that both devices in a new host process refer to the same project and report the expected opening revision and gains before the first edit. Windows VST3 and CLAP references passed save, reopen, Undo and evidence replay. The formal release remains on hold.",
+    "ja": "OSTF Toolsのチェックポイント検査で、新しいホストプロセスの2台が同じプロジェクトを指し、開始時の改訂とゲイン値が一致することを最初の編集前に確認する。WindowsのVST3・CLAP参照ホストで保存・再読込・Undoと記録の再照合を確認した。正式リリースは保留。",
+    "es": "El verificador de checkpoints de OSTF Tools comprueba que ambos dispositivos de un nuevo proceso anfitrión correspondan al mismo proyecto y tengan la revisión y las ganancias iniciales esperadas antes de la primera edición. Las referencias VST3 y CLAP de Windows superaron las pruebas de guardado, reapertura, deshacer y verificación de evidencias. El lanzamiento formal sigue en pausa.",
+    "zh": "OSTF Tools 检查点检查器会在首次编辑前确认新宿主进程中的两个设备指向同一个项目，并报告预期的初始修订号和增益值。Windows 的 VST3 和 CLAP 参考宿主已通过保存、重新打开、撤销及证据重放验证。正式发布仍暂缓。"
+  },
   "The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.": {
     "en": "The existing title grant can then publish and save a new title at revision 5. The native title and pitch-only Tools each read once at the new revision. Save produces a matching receipt and no further captures or requests to the retired source.",
     "ja": "既存のタイトル権限で、新しいタイトルを改訂5として公開し、保存できます。ネイティブのタイトル用Toolと音高専用Toolは新しい改訂を各1回読み取ります。保存では対応する確定結果が記録され、追加のビュー取得や終了済みデータソースへの要求は発生しません。",

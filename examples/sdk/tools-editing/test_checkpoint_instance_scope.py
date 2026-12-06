@@ -2,10 +2,42 @@
 
 import unittest
 
-from check_parameter_checkpoint import DEVICES, REOPEN_STAGES, frame, read_catalog_requests, with_session_discovery
+from check_parameter_checkpoint import (
+    DEVICES, REOPEN_STAGES, ORIGINAL, check, frame, observation, read_catalog_requests, with_session_discovery,
+)
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_initial_apply_waits_for_both_catalogs_to_match_the_checkpoint(self):
+        for field, value in (("projectId", "other-project"), ("projectRevision", 2), ("value", 25)):
+            with self.subTest(field=field):
+                self.check_opening_catalog(field, value)
+
+    def check_opening_catalog(self, field, value):
+        sent = []
+
+        def replay(stage, requests):
+            project_id = "discover" if stage == "discover" else "save-failure"
+            replies = []
+            for request in requests:
+                request = request(replies) if callable(request) else request
+                sent.append((stage, request["method"]))
+                instance = request["instanceId"]
+                parameter = {"id": "gain", "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
+                             "value": 75 if instance == "lead" else 50, "access": {"read": True, "write": True}}
+                catalog = {"projectId": project_id, "instanceId": instance, "projectRevision": 1, "catalogRevision": 1,
+                           "parameters": [parameter]}
+                if stage == "save-failure" and instance == "backing":
+                    target = parameter if field == "value" else catalog
+                    target[field] = value
+                replies.append({"catalog": catalog})
+            return replies, [observation("open", 1, ORIGINAL)]
+
+        message = "unexpected value" if field == "value" else "unexpected project, instance or revision"
+        with self.assertRaisesRegex(AssertionError, message):
+            check(replay, "javascript", DEVICES, dict.fromkeys(DEVICES, "gain"), independent_openings=True)
+        self.assertEqual(sent, [(stage, "read-catalog") for stage in ("discover", "save-failure") for _ in DEVICES])
+
     def test_new_host_checks_visibility_and_binding_before_dispatch(self):
         for stage in ("save-failure", "apply-and-retry", *REOPEN_STAGES):
             for error in (None, "instance listing exceeds", "changed saved device binding"):
