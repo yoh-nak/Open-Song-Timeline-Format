@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 異なるプラグイン形式を1つのセッションで編集してUndoする
+
+`develop` の `c944684a` から、同じ参照ホストで別形式のプラグインを順に編集・Undoする試験を追加した。WindowsのVST3とCLAPで、対象の25%ゲインに対応する全PCMサンプルとUndo後の復元を照合し、相手側の音声と内部状態のバイト列が変わらないことを確認した。再送は同じ結果を返し、承認は各デバイスの適用とUndoに1回ずつだった。macOSのAUv3とCLAPを組み合わせる同じ試験を `tools-au-clap-reference` に追加した。前回のOSTFP試聴は3 OSのジョブを通過した。配布試験ではAPIリファレンスからサンプルへの行番号が古く失敗したため、参照を再生成した。次は混在試験と配布試験の結果を確認する。独立DAWの確認とAAXの接続条件は残る。正式リリースは保留。 [混在試験](../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47650300811)
+
 ## 制作ルーティング付きの生成フレーズをOSTFPに保存して試聴する
 
 `0bdd7cbf` のOSTFP試聴はWindows・macOS・UbuntuのCIを通過した。JavaScriptとPythonのフレーズ生成例に `--output-project` を追加した。Windowsでは3/4のサンプルを両言語で保存し、出力全体の一致、宣言されたCoreハッシュ、マスターへの3ルートと添付ファイル、既存出力の上書き拒否を確認した。生成済みOSTFPの第2小節をMCPでPCM24にすると、取り出した単体CoreからのWAVに全バイト一致し、プロジェクトも試聴前後で同じだった。インストール済みSDK検証に保存例を組み込み、4言語ガイドを更新した。次はホストCIと、独立ホストまたは共通クライアントの相互運用を進める。正式リリースは保留。 [ルーティング付きの作曲と試聴](MUSIC_GENERATION_ENGINE.ja.md) · [OSTFP試聴のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47649854000)

@@ -682,7 +682,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/au_mixer_project.py#L68)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し / Example](../../../examples/sdk/preview-generated-phrase.py#L31)
 
 ## inspect_native_ostfp_candidate
 
@@ -942,7 +942,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L31)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し / Example](../../../examples/sdk/offline-phrase.py#L37)
 
 ## open_project
 

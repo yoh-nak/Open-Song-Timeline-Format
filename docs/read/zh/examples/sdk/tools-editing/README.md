@@ -69,6 +69,8 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客户端操作流程。客户端选择一个设备，预览并确认将增益改为 25%，重试时获得相同的回执，再用 Undo 恢复原值。另一个设备保留原来的设置和音频。可运行上面的 Windows 命令，或运行 SDK 分发流程中的 AUv3 作业。
 
+若要在同一个参考会话中测试两种插件格式，请在 macOS 上使用 SDK 分发流程中 `tools-au-clap-reference` 构建的模块，运行 `check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE`。在 Windows 上，把 `--au AU_PROBE` 换成 `--vst3 VST3_PROBE VST3_MODULE`。客户端依次编辑并撤销两个设备，逐样本核对各自的输出，并验证另一个设备的原生状态保持不变。
+
 应用后用新请求 ID 重发原提案会返回 `stale`，且不生成回执。用原请求 ID 发送另一份有效提案会返回 `request-id-conflict`，并保留原回执。测试同时核对项目修订号、音频与撤销。
 
 同一测试也可从独立 Python 进程通过本地 JSON 管道运行。把相同的四个测试文件路径传给 `check_parameter_pipe.py`，即可确认只有成功的应用和撤销会请求批准并写入各设备。

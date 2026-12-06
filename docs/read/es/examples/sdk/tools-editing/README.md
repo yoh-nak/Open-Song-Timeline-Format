@@ -69,6 +69,8 @@ Las dos sesiones comprueban que Undo conserve un cambio manual posterior al 50 %
 
 Las pruebas de referencia de VST3 y CLAP en Windows y de AUv3 en macOS ejecutan la misma secuencia del cliente. El cliente selecciona un dispositivo, previsualiza el cambio al 25 %, lo confirma, recupera el mismo recibo al reintentar y restaura el valor original con Undo. El otro dispositivo conserva sus ajustes y su audio. Ejecuta el comando anterior en Windows o la tarea AUv3 del flujo de distribución del SDK.
 
+Para probar dos formatos en una sola sesión de referencia en macOS, ejecuta `check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` con los módulos que compila `tools-au-clap-reference` en el flujo de distribución del SDK. En Windows, sustituye `--au AU_PROBE` por `--vst3 VST3_PROBE VST3_MODULE`. El cliente edita y deshace el cambio en cada dispositivo por turno, coteja todas las muestras producidas con su resultado esperado y verifica que el estado nativo del otro dispositivo siga intacto.
+
 Si se reenvía la propuesta original con un ID nuevo tras aplicarla, se obtiene `stale` y no se crea un comprobante. Si se usa el ID original con otra propuesta válida, se obtiene `request-id-conflict` y se conserva el comprobante original. La prueba comprueba también la revisión, el audio y Undo.
 
 La misma prueba se ejecuta desde un proceso Python separado por un canal JSON local. Pasa las mismas cuatro rutas a `check_parameter_pipe.py` para comprobar que solo las operaciones de aplicación y Undo que prosperan solicitan aprobación y escriben en cada dispositivo.

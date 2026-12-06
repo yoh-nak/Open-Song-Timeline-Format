@@ -96,6 +96,35 @@ jobs:
             ${{ runner.temp }}/auv3-direct-ostfp.json
           if-no-files-found: error
 
+  tools-au-clap-reference:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap
+          ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
+          path: clap-sdk
+          persist-credentials: false
+      - name: Compare native AUv3 and CLAP in one Tools session
+        run: |
+          work="$RUNNER_TEMP/ostf-au-clap"
+          mkdir -p "$work"
+          cmake -S sdk/portable-dsp -B "$work/core" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build "$work/core" --parallel 2
+          cmake --install "$work/core" --prefix "$work/install"
+          cmake -S sdk/portable-dsp/examples/clap -B "$work/adapter" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$work/install" -DCLAP_INCLUDE_DIR="$GITHUB_WORKSPACE/clap-sdk/include"
+          cmake --build "$work/adapter" --parallel 2 --target portable_dsp_clap_test portable_dsp_gain_clap
+          probe="$work/ostf-au-parameter-tree"
+          xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm \
+            -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_mixed_native_parameter.py --au "$probe" \
+            --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap"
+
   portable-dsp-clap:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
