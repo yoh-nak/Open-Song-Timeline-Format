@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonのコンプレッサーを左右別のバッファで使う
+
+独立Pythonサンプルの `Compressor` に `supports_planar` と `process_planar` を追加した。左右別の処理とインターリーブ処理で同じエンベロープを使い、不正なバッファと非有限値を異なる例外で報告する。左右別の処理に対応する前のライブラリでも、従来のインターリーブ処理を確認した。
+
 ## Portable DSPのCコンプレッサーを左右別のバッファで使う
 
 C ABIにチャンネル別のコンプレッサー入出力を追加した。外部Cサンプルでは左のピークに対して左右が同じ比率で減衰し、バッファの重なりや非有限値を拒否した後も、インターリーブ処理でリリースが正しく続くことを確認した。

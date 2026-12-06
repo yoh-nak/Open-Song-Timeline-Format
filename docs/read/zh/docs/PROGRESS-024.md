@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2303
+[全部记录](PROGRESS.md) · 2301–2304
+
+<a id="pythonのコンプレッサーを左右別のバッファで使う"></a>
+## 使用分离的立体声缓冲区运行 Python 压缩器
+
+独立 Python 示例 `Compressor` 新增 `supports_planar` 和 `process_planar`。分声道与交错处理共享包络，并通过不同异常报告无效缓冲区和非有限值。还在加入分声道支持前的库上验证了交错处理。
 
 <a id="portable-dspのcコンプレッサーを左右別のバッファで使う"></a>
 ## 使用分离的立体声缓冲区运行 Portable DSP C 压缩器

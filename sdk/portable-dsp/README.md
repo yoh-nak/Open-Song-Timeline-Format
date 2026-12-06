@@ -614,6 +614,24 @@ The first pair becomes (2, −1). The second becomes approximately (0.3535534, �
 
 [Python client](examples/c-api/portable_dsp_compressor.py) · [C API and settings](#c-abi-compressor)
 
+##### Compress separate channels from Python
+
+Check `compressor.supports_planar` for the loaded library. `compressor.process_planar(inputs, outputs=None)` borrows one writable, contiguous native Float32 buffer per channel. All planes must have the same frame count. Omit `outputs` to update the input buffers. The same detector and release envelope carry over to `process`.
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2, release_frames=3) as compressor:
+    if compressor.supports_planar:
+        left, right = array("f", [4]), array("f", [-2])
+        compressor.process_planar((left, right))
+        print(list(left), list(right))  # [2.0] [-1.0]
+```
+
+Invalid routing raises `ValueError`. Non-finite input or a result outside the finite Float32 range raises `ArithmeticError`. Both leave the output and envelope intact. Older ABI 1 compressor libraries can still use `process` on an interleaved block.
+
 <a name="python-sample-peak-limiter"></a>
 
 #### Limit sample peaks from standalone Python

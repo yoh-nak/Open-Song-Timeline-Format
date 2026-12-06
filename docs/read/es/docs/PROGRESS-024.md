@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2303
+[Todos los registros](PROGRESS.md) · 2301–2304
+
+<a id="pythonのコンプレッサーを左右別のバッファで使う"></a>
+## Usar el compresor de Python con búferes estéreo separados
+
+El ejemplo autónomo de Python `Compressor` incorpora `supports_planar` y `process_planar`. El procesamiento por canal y el entrelazado comparten la envolvente y distinguen los búferes inválidos y los valores no finitos con excepciones distintas. También se comprobó el procesamiento entrelazado con una biblioteca anterior al soporte por canal.
 
 <a id="portable-dspのcコンプレッサーを左右別のバッファで使う"></a>
 ## Usar el compresor C de Portable DSP con búferes estéreo separados

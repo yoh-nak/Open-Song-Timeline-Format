@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2303
+[All entries](PROGRESS.md) · 2301–2304
+
+<a id="pythonのコンプレッサーを左右別のバッファで使う"></a>
+## Use the Python compressor with separate stereo buffers
+
+The standalone Python `Compressor` example adds `supports_planar` and `process_planar`. Separate-channel and interleaved processing share an envelope and report invalid buffers and non-finite values with different exceptions. Interleaved processing was also checked with a library predating separate-channel support.
 
 <a id="portable-dspのcコンプレッサーを左右別のバッファで使う"></a>
 ## Use the Portable DSP C compressor with separate stereo buffers

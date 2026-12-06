@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Pythonのコンプレッサーを左右別のバッファで使う": {
+    "en": "Use the Python compressor with separate stereo buffers",
+    "ja": "Pythonのコンプレッサーを左右別のバッファで使う",
+    "es": "Usar el compresor de Python con búferes estéreo separados",
+    "zh": "使用分离的立体声缓冲区运行 Python 压缩器"
+  },
+  "独立Pythonサンプルの `Compressor` に `supports_planar` と `process_planar` を追加した。左右別の処理とインターリーブ処理で同じエンベロープを使い、不正なバッファと非有限値を異なる例外で報告する。左右別の処理に対応する前のライブラリでも、従来のインターリーブ処理を確認した。": {
+    "en": "The standalone Python `Compressor` example adds `supports_planar` and `process_planar`. Separate-channel and interleaved processing share an envelope and report invalid buffers and non-finite values with different exceptions. Interleaved processing was also checked with a library predating separate-channel support.",
+    "ja": "独立Pythonサンプルの `Compressor` に `supports_planar` と `process_planar` を追加した。左右別の処理とインターリーブ処理で同じエンベロープを使い、不正なバッファと非有限値を異なる例外で報告する。左右別の処理に対応する前のライブラリでも、従来のインターリーブ処理を確認した。",
+    "es": "El ejemplo autónomo de Python `Compressor` incorpora `supports_planar` y `process_planar`. El procesamiento por canal y el entrelazado comparten la envolvente y distinguen los búferes inválidos y los valores no finitos con excepciones distintas. También se comprobó el procesamiento entrelazado con una biblioteca anterior al soporte por canal.",
+    "zh": "独立 Python 示例 `Compressor` 新增 `supports_planar` 和 `process_planar`。分声道与交错处理共享包络，并通过不同异常报告无效缓冲区和非有限值。还在加入分声道支持前的库上验证了交错处理。"
+  },
+  "The standalone Python `Compressor` example borrows separate Float32 channel buffers through `process_planar` and reports their availability through `supports_planar`. Older compressor libraries can still process interleaved audio through `process`.": {
+    "en": "The standalone Python `Compressor` example borrows separate Float32 channel buffers through `process_planar` and reports their availability through `supports_planar`. Older compressor libraries can still process interleaved audio through `process`.",
+    "ja": "独立Pythonサンプルの `Compressor` は `process_planar` でチャンネル別のFloat32バッファを借用し、対応の有無を `supports_planar` で示します。旧版のコンプレッサーでも `process` でインターリーブ処理ができます。",
+    "es": "El ejemplo autónomo de Python `Compressor` toma prestados búferes Float32 separados mediante `process_planar` e indica su disponibilidad con `supports_planar`. Las bibliotecas anteriores admiten audio entrelazado mediante `process`.",
+    "zh": "独立 Python 示例 `Compressor` 通过 `process_planar` 借用分声道 Float32 缓冲区，并通过 `supports_planar` 报告支持情况。较早的压缩器库仍可用 `process` 进行交错处理。"
+  },
   "Portable DSPのCコンプレッサーを左右別のバッファで使う": {
     "en": "Use the Portable DSP C compressor with separate stereo buffers",
     "ja": "Portable DSPのCコンプレッサーを左右別のバッファで使う",

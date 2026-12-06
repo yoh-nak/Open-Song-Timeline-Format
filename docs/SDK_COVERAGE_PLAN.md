@@ -624,6 +624,8 @@ The standalone Python `FixedDelay` example exposes `supports_planar` and borrows
 
 The Portable DSP C ABI compressor accepts separate Float32 channel buffers through `compressor-planar`. Planar and interleaved calls share the linked detector state, and both layouts preserve output and the envelope on invalid audio.
 
+The standalone Python `Compressor` example borrows separate Float32 channel buffers through `process_planar` and reports their availability through `supports_planar`. Older compressor libraries can still process interleaved audio through `process`.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

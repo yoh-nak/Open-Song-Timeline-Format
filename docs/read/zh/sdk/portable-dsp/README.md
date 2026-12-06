@@ -639,6 +639,26 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Python 客户端](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C API 与设置](#c-abi-compressor)
 
+<a id="compress-separate-channels-from-python"></a>
+
+##### 从 Python 压缩分离的声道缓冲区
+
+用 `compressor.supports_planar` 查询加载的库是否支持分声道处理。`compressor.process_planar(inputs, outputs=None)` 为每个声道借用一个可写、连续的原生 Float32 缓冲区。各声道帧数相同。省略 `outputs` 时原地更新输入。切换到 `process` 后仍沿用同一检测器和释放包络。
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2, release_frames=3) as compressor:
+    if compressor.supports_planar:
+        left, right = array("f", [4]), array("f", [-2])
+        compressor.process_planar((left, right))
+        print(list(left), list(right))  # [2.0] [-1.0]
+```
+
+无效的缓冲区路由抛出 `ValueError`，非有限输入或超出 Float32 有限范围的结果抛出 `ArithmeticError`。两种错误均保留输出与包络。带压缩器的较早 ABI 1 库仍可通过 `process` 处理交错音频。
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

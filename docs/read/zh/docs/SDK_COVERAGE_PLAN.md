@@ -629,6 +629,8 @@ Portable DSP C ABI 固定延迟通过 `delay-planar` 支持分声道 Float32 输
 
 Portable DSP C ABI 压缩器通过 `compressor-planar` 接收分离的 Float32 声道缓冲区。分声道与交错调用共享联动检测器的状态，拒绝无效音频时均保留输出与包络。
 
+独立 Python 示例 `Compressor` 通过 `process_planar` 借用分声道 Float32 缓冲区，并通过 `supports_planar` 报告支持情况。较早的压缩器库仍可用 `process` 进行交错处理。
+
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)

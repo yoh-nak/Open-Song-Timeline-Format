@@ -639,6 +639,26 @@ El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, �
 
 [Cliente en Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [API de C y ajustes](#c-abi-compressor)
 
+<a id="compress-separate-channels-from-python"></a>
+
+##### Comprimir canales separados desde Python
+
+Consulta `compressor.supports_planar` en la biblioteca cargada. `compressor.process_planar(inputs, outputs=None)` toma prestado un búfer Float32 nativo, contiguo y escribible por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Al cambiar a `process` se conservan el detector y la envolvente de liberación.
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2, release_frames=3) as compressor:
+    if compressor.supports_planar:
+        left, right = array("f", [4]), array("f", [-2])
+        compressor.process_planar((left, right))
+        print(list(left), list(right))  # [2.0] [-1.0]
+```
+
+El enrutamiento inválido produce `ValueError`. Una entrada no finita o una salida fuera del rango finito Float32 produce `ArithmeticError`. Ambos fallos conservan la salida y la envolvente. Las bibliotecas antiguas de la ABI 1 con compresor admiten `process` con audio entrelazado.
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

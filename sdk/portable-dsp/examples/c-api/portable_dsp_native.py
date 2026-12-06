@@ -176,10 +176,45 @@ class PreparedStream(PreparedHandle):
         """Process a writable native interleaved Float32 block in place."""
         handle = self._open_handle()
         count, frames, storage = self._float_block(samples)
-        status = self._process(handle, storage, frames, count)
+        self._check_process_status(
+            self._process(handle, storage, frames, count),
+            "The block exceeds the configured maximum frame count or the stream needs a reset.",
+        )
+
+    def _check_process_status(self, status, invalid_message):
         if status == 1:
-            raise ValueError("The block exceeds the configured maximum frame count or the stream needs a reset.")
+            raise ValueError(invalid_message)
         if status == 4:
             raise ArithmeticError(f"The Portable DSP {self._name} rejected a non-finite or out-of-range sample.")
         if status != 0:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+
+
+class PreparedPlanarStream(PreparedStream):
+    """Internal owner of a C processor with optional planar processing."""
+
+    def __init__(self, library_path, *, symbol, **options):
+        super().__init__(library_path, symbol=symbol, **options)
+        self._process_planar = getattr(self._library, f"portable_dsp_c_{symbol}_process_planar", None)
+        if self._process_planar is not None:
+            channel_pointers = ctypes.POINTER(ctypes.POINTER(ctypes.c_float))
+            self._process_planar.argtypes = [
+                ctypes.c_void_p, channel_pointers, channel_pointers, ctypes.c_size_t, ctypes.c_size_t,
+            ]
+            self._process_planar.restype = ctypes.c_int32
+
+    @property
+    def supports_planar(self):
+        """Return whether the loaded library exposes the optional planar entry point."""
+        return self._process_planar is not None
+
+    def process_planar(self, inputs, outputs=None):
+        """Borrow writable Float32 planes. Omit outputs to write in place."""
+        handle = self._open_handle()
+        if not self.supports_planar:
+            raise RuntimeError(f"The loaded Portable DSP library does not expose planar {self._name} processing.")
+        frames, input_ptrs, output_ptrs = self._planar_block(inputs, outputs)
+        self._check_process_status(
+            self._process_planar(handle, input_ptrs, output_ptrs, frames, self._channels),
+            f"Invalid Portable DSP {self._name} buffer routing or frame count.",
+        )

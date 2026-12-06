@@ -639,6 +639,26 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 [Pythonクライアント](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor.py) · [C APIと設定](#c-abi-compressor)
 
+<a id="compress-separate-channels-from-python"></a>
+
+##### Pythonで左右別のバッファをコンプレッサーに通す
+
+読み込んだライブラリの対応は `compressor.supports_planar` で確認します。`compressor.process_planar(inputs, outputs=None)` には、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。`process` へ切り替えても、左右共通の検出器とリリース状態を引き継ぎます。
+
+```python
+from array import array
+from portable_dsp_compressor import Compressor
+
+with Compressor("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, ratio=2, release_frames=3) as compressor:
+    if compressor.supports_planar:
+        left, right = array("f", [4]), array("f", [-2])
+        compressor.process_planar((left, right))
+        print(list(left), list(right))  # [2.0] [-1.0]
+```
+
+バッファの重なりなどの割り当てエラーでは `ValueError`、非有限の入力やFloat32の有限範囲を超える出力では `ArithmeticError` が発生します。いずれの場合も出力とエンベロープを保ちます。旧ABI 1でコンプレッサーを備えるライブラリでは、`process` でインターリーブ処理を使えます。
+
 <a name="python-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-from-standalone-python"></a>

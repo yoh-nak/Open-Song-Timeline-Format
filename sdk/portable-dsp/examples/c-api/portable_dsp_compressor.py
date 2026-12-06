@@ -7,7 +7,7 @@ import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream
+from portable_dsp_native import PreparedPlanarStream
 
 
 class _Settings(ctypes.Structure):
@@ -21,8 +21,8 @@ class _Settings(ctypes.Structure):
     ]
 
 
-class Compressor(PreparedStream):
-    """Own a linked input-detector compressor for interleaved Float32 blocks."""
+class Compressor(PreparedPlanarStream):
+    """Own a linked input-detector compressor for both Float32 layouts."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
                  threshold_db=0, ratio=1, knee_db=0, attack_frames=0, release_frames=0, makeup_db=0):
