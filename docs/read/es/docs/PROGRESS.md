@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2212](PROGRESS-023.md) | — | Revisar PCM24 y volumen por nota CLAP en el plan de cobertura |
+| [2201–2213](PROGRESS-023.md) | — | Verificación de las instancias visibles en la prueba de guardado de OSTF Tools |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

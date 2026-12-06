@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2212
+[All entries](PROGRESS.md) · 2201–2213
+
+<a id="ostf-toolsの保存試験で公開インスタンスを照合"></a>
+## Verify visible instances in the OSTF Tools save test
+
+The shared checker adds an option to require exactly two visible instances. JavaScript reference and evidence verification detected extra instances at initial discovery and on restart after Undo. Independent DAW verification is pending. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のpcm24処理とclapノート音量を4言語化"></a>
 ## Review PCM24 processing and CLAP note volume in the coverage plan

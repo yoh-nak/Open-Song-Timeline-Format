@@ -154,6 +154,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 原生检查点记录采用修订版 4。准备应用前，验证器从同一主机进程读取当前目录并选择公开的线性增益。修订版 1 至 3 仍按原请求顺序验证。JavaScript 测试生成修订版 2。从修订版 2 开始，验证器会在发现和重启后调用 `list-instances`，并将所选实例的格式及产品 ID 与目录比对。
 
+当测试连接仅获准查看两台测试设备时，使用 `--require-instance-scope`。在发现阶段和重启后的编辑会话中，`list-instances` 必须仅返回这两个 ID。使用 `--verify-evidence` 时，此选项也会检查修订版 2 及以后证据中记录的列表。
+
 原生测试在中间没有保存的情况下两次打开同一个已保存的 OSTFP。第一次进程预览的提案在第二次返回 `wrong-target`，即使运行修订号同样从 1 开始且保存内容相同。修订版 4 记录两次打开过程，离线时可按最后确认的检查点核对应用被拒、没有回执、PCM 及可用的 OSTFP 标识。
 
 需要核验 OSTFP 持久化时，在 `--evidence` 或 `--verify-evidence` 中使用 `--require-saved-ostfp`。该模式要求每个阶段都有归档观测记录。持久化阶段使用 SQLite 容器时报告 `medium: "sqlite"`，直接保存 OSTFP 时报告 `medium: "file"`。进程退出后，检查器记录指定路径中非空文件的指纹。直接保存时，还会将指纹与最后一次报告的 OSTFP 归档进行比对。保存失败的阶段不得留下文件。首次应用必须改变归档，并将存储修订号推进一次。默认模式也接受没有已保存 OSTFP 标识的音频与协议记录。

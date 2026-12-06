@@ -203,13 +203,15 @@ def plugin_identity(plugin):
     return identity
 
 
-def check_discovery(replies, instance_ids, previous, *, require_device_bindings):
+def check_discovery(replies, instance_ids, previous, *, require_device_bindings, require_instance_scope):
     entries = {}
     for entry in replies[0]["instances"]:
         instance_id = entry["instanceId"]
         assert isinstance(instance_id, str) and instance_id.strip(), "invalid listed instance ID"
         assert instance_id not in entries, "duplicate listed instance ID"
         entries[instance_id] = entry
+    if require_instance_scope:
+        assert entries.keys() == set(instance_ids), "instance listing exceeds or differs from the fixture scope"
     identities = {}
     for instance_id, reply in zip(instance_ids, replies[1:], strict=True):
         catalog = reply["catalog"]
@@ -237,7 +239,7 @@ def check_discovery(replies, instance_ids, previous, *, require_device_bindings)
     return identities
 
 
-def with_session_discovery(replay, instance_ids, *, require_device_bindings):
+def with_session_discovery(replay, instance_ids, *, require_device_bindings, require_instance_scope):
     identities = None
 
     def discover_session(stage, requests):
@@ -249,12 +251,14 @@ def with_session_discovery(replay, instance_ids, *, require_device_bindings):
         tail = requests[catalogs:]
         if not tail:
             replies, pcm = replay(stage, prefix)
-            identities = check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings)
+            identities = check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings,
+                                         require_instance_scope=require_instance_scope)
             return replies[1:], pcm
 
         def checked_next(replies):
             # Validate the reopened target before the first receipt or edit request.
-            check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings)
+            check_discovery(replies, instance_ids, identities, require_device_bindings=require_device_bindings,
+                                         require_instance_scope=require_instance_scope)
             first = tail[0]
             return first(replies[1:]) if callable(first) else first
 
@@ -396,7 +400,7 @@ def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids):
 
 
 def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, gain_ids, require_device_bindings,
-               require_saved_ostfp):
+               require_saved_ostfp, require_instance_scope):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
     stages = [] if evidence is None else evidence
@@ -416,7 +420,8 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    selected_ids = check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings),
+    selected_ids = check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
+                                                require_instance_scope=require_instance_scope),
                          fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
     if fixture != "javascript":
         check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids)
@@ -444,11 +449,12 @@ def valid_gain_ids(gain_ids, instance_ids):
 
 
 def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
-                   require_device_bindings=False):
+                   require_device_bindings=False, require_instance_scope=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4), "unsupported trace"
     assert not require_device_bindings or version >= 2, "saved device binding evidence needs trace revision 2 or later"
+    assert not require_instance_scope or version >= 2, "instance scope evidence needs trace revision 2 or later"
     fixture = report["fixture"]
     assert fixture in FIXTURE_PCM, "unknown fixture"
     assert version < 4 or fixture != "javascript", "reopen isolation evidence requires a native fixture"
@@ -493,7 +499,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
             saved_observations(row["adapterSavedObservations"], row["pcm"])
         return replies, row["pcm"]
 
-    main_replay = (with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings)
+    main_replay = (with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
+                                          require_instance_scope=require_instance_scope)
                    if version >= 2 else replay)
     selected_ids = check(main_replay, fixture, instance_ids, gain_ids, independent_openings=version >= 3)
     if version >= 4:
@@ -521,6 +528,8 @@ if __name__ == "__main__":
                         help="Require OSTFP observations and durable checkpoint file identities in the evidence trace")
     parser.add_argument("--require-device-bindings", action="store_true",
                         help="Require distinct stable saved channel and device IDs in instance listings")
+    parser.add_argument("--require-instance-scope", action="store_true",
+                        help="Require instance listings to contain exactly the two authorized fixture IDs")
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
                         help="Require the named fixture when rechecking evidence without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
@@ -551,7 +560,8 @@ if __name__ == "__main__":
         try:
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
                            require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture,
-                           source_commit=options.source_commit, require_device_bindings=options.require_device_bindings)
+                           source_commit=options.source_commit, require_device_bindings=options.require_device_bindings,
+                           require_instance_scope=options.require_instance_scope)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -594,7 +604,8 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids, gain_ids=gain_ids,
-                   require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp)
+                   require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp,
+                   require_instance_scope=options.require_instance_scope)
     if evidence is not None:
         with options.evidence.open("x", encoding="utf-8") as output:
             json.dump(evidence, output, ensure_ascii=False, indent=2)

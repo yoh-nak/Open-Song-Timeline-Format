@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2212
+[Todos los registros](PROGRESS.md) · 2201–2213
+
+<a id="ostf-toolsの保存試験で公開インスタンスを照合"></a>
+## Verificación de las instancias visibles en la prueba de guardado de OSTF Tools
+
+El verificador común incorpora una opción para limitar el listado a dos instancias. La prueba de referencia de JavaScript y la revisión de evidencias detectaron instancias adicionales en el descubrimiento inicial y tras reiniciar después de deshacer. Falta verificar un DAW independiente. El lanzamiento formal sigue en pausa.
 
 <a id="sdk対応範囲計画のpcm24処理とclapノート音量を4言語化"></a>
 ## Revisar PCM24 y volumen por nota CLAP en el plan de cobertura

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの保存試験で公開インスタンスを照合
+
+共通チェッカーに2台の公開範囲を検査するオプションを追加した。JavaScript参照試験と証跡の再検査を実行し、初回照会とUndo後の再起動で余分なインスタンスを検出した。独立DAWは未検証。正式リリースは保留。
+
 ## SDK対応範囲計画のPCM24処理とCLAPノート音量を4言語化
 
 単体WAVの極性反転、DC補正、PCM24のコンテナ互換、区間抽出、連結、クレストファクターと、CLAPのノート音量を4言語の翻訳カタログに登録した。正式リリースは保留。

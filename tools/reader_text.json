@@ -1,4 +1,28 @@
 {
+  "Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.": {
+    "en": "Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.",
+    "ja": "試験用の接続に2台だけの表示を許可した場合は `--require-instance-scope` を指定します。最初の照会と再起動後の編集セッションで、`list-instances` はその2台のIDだけを返す必要があります。`--verify-evidence` でも、改訂2以降の証跡に記録された一覧を検査できます。",
+    "es": "Use `--require-instance-scope` cuando la conexión de prueba solo tenga permiso para ver los dos dispositivos de prueba. Durante el descubrimiento y las sesiones de edición tras reiniciar, `list-instances` debe devolver exactamente esos dos ID. La opción también comprueba los listados guardados con `--verify-evidence` en trazas de revisión 2 o posterior.",
+    "zh": "当测试连接仅获准查看两台测试设备时，使用 `--require-instance-scope`。在发现阶段和重启后的编辑会话中，`list-instances` 必须仅返回这两个 ID。使用 `--verify-evidence` 时，此选项也会检查修订版 2 及以后证据中记录的列表。"
+  },
+  "The optional `--require-instance-scope` checks that the host lists only the two authorized fixture instances. The JavaScript checkpoint replay passed. Offline verification rejected an extra instance at initial discovery and after an Undo restart. Independent DAW evidence remains pending.": {
+    "en": "The optional `--require-instance-scope` checks that the host lists only the two authorized fixture instances. The JavaScript checkpoint replay passed. Offline verification rejected an extra instance at initial discovery and after an Undo restart. Independent DAW evidence remains pending.",
+    "ja": "任意の `--require-instance-scope` で、ホストが許可された試験用インスタンス2台だけを一覧に返すことを検査します。JavaScriptの保存・再読込試験は通過しました。オフライン検証では、最初の照会時とUndo後の再起動時に余分なインスタンスを拒否しました。独立DAWでの証跡は未取得です。",
+    "es": "La opción `--require-instance-scope` comprueba que el anfitrión solo enumere las dos instancias autorizadas de prueba. La reproducción del punto de control de JavaScript pasó. La verificación sin conexión rechazó una instancia adicional tanto en el descubrimiento inicial como tras reiniciar después de deshacer. Sigue pendiente la evidencia de un DAW independiente.",
+    "zh": "可选的 `--require-instance-scope` 检查宿主是否只列出获准的两台测试实例。JavaScript 检查点回放已通过。离线验证拒绝了初次发现以及撤销后重启时多出的实例。独立 DAW 的验证证据仍待补充。"
+  },
+  "OSTF Toolsの保存試験で公開インスタンスを照合": {
+    "en": "Verify visible instances in the OSTF Tools save test",
+    "ja": "OSTF Toolsの保存試験で公開インスタンスを照合",
+    "es": "Verificación de las instancias visibles en la prueba de guardado de OSTF Tools",
+    "zh": "在 OSTF Tools 保存测试中核对可见实例"
+  },
+  "共通チェッカーに2台の公開範囲を検査するオプションを追加した。JavaScript参照試験と証跡の再検査を実行し、初回照会とUndo後の再起動で余分なインスタンスを検出した。独立DAWは未検証。正式リリースは保留。": {
+    "en": "The shared checker adds an option to require exactly two visible instances. JavaScript reference and evidence verification detected extra instances at initial discovery and on restart after Undo. Independent DAW verification is pending. Formal release remains on hold.",
+    "ja": "共通チェッカーに2台の公開範囲を検査するオプションを追加した。JavaScript参照試験と証跡の再検査を実行し、初回照会とUndo後の再起動で余分なインスタンスを検出した。独立DAWは未検証。正式リリースは保留。",
+    "es": "El verificador común incorpora una opción para limitar el listado a dos instancias. La prueba de referencia de JavaScript y la revisión de evidencias detectaron instancias adicionales en el descubrimiento inicial y tras reiniciar después de deshacer. Falta verificar un DAW independiente. El lanzamiento formal sigue en pausa.",
+    "zh": "共用检查器新增仅允许列出两个实例的选项。运行了 JavaScript 参考测试和证据复核，检测到初次发现和撤销后重启时多出的实例。尚未验证独立 DAW。正式发布暂缓。"
+  },
   "Standalone polarity inversion reads packed PCM24 or 24 valid bits in a 32-bit container, applies to all or one stereo channel and writes packed PCM24. Windows CLI checks minimum-value saturation, reversible unsaturated samples and rejection of padding on either channel. MCP verifies the one-step residual after right-channel inversion and downmix. [WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)": {
     "en": "Standalone polarity inversion reads packed PCM24 or 24 valid bits in a 32-bit container, applies to all or one stereo channel and writes packed PCM24. Windows CLI checks minimum-value saturation, reversible unsaturated samples and rejection of padding on either channel. MCP verifies the one-step residual after right-channel inversion and downmix. [WAV polarity](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
     "ja": "単体の極性反転はパック形式PCM24または32ビットコンテナ内の24有効ビットを読み、全チャンネルまたはステレオの片側に適用してパック形式PCM24を書き出します。WindowsのCLIでは最小値の飽和、飽和しないサンプルの可逆性、左右どちらかに不正なパディングがある場合の拒否を確認しました。MCPでは右チャンネルを反転してダウンミックスした後に残る1段分を検証しました。 [WAVの極性反転](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
