@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM24 WAVのピークリミッターで整数の上限と長さを保つ
+
+developの `6bdcb3c9` に対するWindows・macOS・UbuntuのCIでPCM24コンプレッサーの試験が通過した。先読みの有無にかかわらず、ピークリミッターのCLIとMCPもパック形式のPCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを処理できるようにした。Windowsでリミッター9件と共通のWAV処理34件が通過した。PCM24で102.75段階に当たる上限を指定すると、出力の絶対値は102以下だった。先読み5フレームより短い1フレームの入力でも、遅延を補償して同じ長さで書き出した。現行版と旧版でCLIとMCPの結果が一致した。4言語ガイドを更新し、履歴017は記録1653までの212見出し、224件の言語別リンク、172件の外部リンクを照合した。次は3 OSのリミッター試験と記録1654を確認する。正式リリースは保留。 [ピークリミッターの利用ガイド](read/ja/sdk/portable-dsp/README.md#limit-peaks-in-a-pcm16-wav) · [コンプレッサーのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640565446)
+
 ## PCM24 WAVのコンプレッサーでリリースを測る
 
 developの `734412df` に対するWindows・macOS・UbuntuのCIでPCM24のサチュレーション試験が通過した。コンプレッサーのCLIとMCPもパック形式PCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを読み取れるようにした。WindowsのWAV試験7件が通過した。48 kHzステレオのリリース区間で小さな入力の整数値128が102になり、ブロック幅を変えても出力が一致した。現行版と旧版のCライブラリでCLIとMCPを照合し、32ビットコンテナの入力からも同じパック形式のサンプルが得られた。4言語ガイドを更新し、履歴017は記録1651までの204見出し、212件の言語別リンク、164件の外部リンクを照合した。次は3 OSのコンプレッサー試験と記録1652を確認する。正式リリースは保留。 [コンプレッサーの利用ガイド](read/ja/sdk/portable-dsp/README.md#compress-pcm16-wav) · [サチュレーションのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640174211)

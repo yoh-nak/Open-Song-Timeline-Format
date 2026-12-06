@@ -760,6 +760,8 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 At −1 dBFS the integer amplitude limit is 29,204. A full-scale pair (32767, −32768) becomes (29204, −29204). The limiter bounds the rounded samples so the file stays within the ceiling. At 0 dBFS it preserves the PCM16 endpoints, and at −120 dBFS the output samples are zero. The file becomes visible after successful processing. [WAV limiter source](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+Both limiter modes support packed PCM24 in the CLI and MCP. With Python 3.12 or later they also accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding bits. Both inputs produce packed PCM24 at the original sample rate and frame count. For PCM24, the result reports `sampleBits: 24` and the integer ceiling as `ceilingPcm24`. The extensible input also reports `sourceContainerBits: 32`. At half scale the ceiling is 4,194,304. A requested ceiling between integer steps is rounded down in magnitude so output samples stay within it.
+
 <a name="limit-wav-lookahead"></a>
 
 #### Compensate lookahead in a PCM16 WAV

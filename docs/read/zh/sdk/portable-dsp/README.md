@@ -792,6 +792,8 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFS 的整数振幅上限为 29,204。满幅的 (32767, −32768) 变为 (29204, −29204)。取整后的采样也受此上限约束。0 dBFS 保留 PCM16 的正负端点，−120 dBFS 的输出样本全为 0。处理成功后才发布输出文件。 [WAV 峰值限制器源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+两种限幅模式的 CLI 和 MCP 都支持紧凑 PCM24。Python 3.12 或更高版本还支持 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，低位填充为零。两种输入均输出紧凑 PCM24，并保留原始采样率和帧数。PCM24 结果返回 `sampleBits: 24` 与整数上限 `ceilingPcm24`，扩展格式输入还会返回 `sourceContainerBits: 32`。半幅时上限为 4,194,304。上限落在相邻整数之间时，对绝对值向下取整，确保输出样本不超出限制。
+
 <a name="limit-wav-lookahead"></a>
 
 <a id="compensate-lookahead-in-a-pcm16-wav"></a>

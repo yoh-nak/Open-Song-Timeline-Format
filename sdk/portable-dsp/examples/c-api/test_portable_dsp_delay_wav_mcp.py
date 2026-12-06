@@ -239,11 +239,15 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_limiter(call, tools["portable_dsp_wav_sample_peak_limiter"], library, directory, source))
+            expected_files.update(await check_pcm24_limiter(call, tools["portable_dsp_wav_sample_peak_limiter"],
+                                                            library, directory))
         if without_lookahead:
             reply = await call("tools/call", {"name": lookahead_name, "arguments": {}})
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_lookahead_limiter(call, tools[lookahead_name], library, directory))
+            expected_files.update(await check_pcm24_limiter(call, tools[lookahead_name], library, directory,
+                                                            lookahead=True))
         if not without_sine:
             expected_files.update(await check_sine_program(call, tools[sine_name], library, directory))
             expected_files.update(await check_sine_send(call, tools[send_name], library, directory))
@@ -378,6 +382,40 @@ async def check_limiter(call, tool, library, directory, source):
 async def render_cli(script, library, source, destination, *options):
     command = [sys.executable, "-B", Path(__file__).with_name(script), library, source, destination, *options]
     return json.loads(await asyncio.to_thread(subprocess.check_output, command, timeout=10))
+
+
+async def check_pcm24_limiter(call, tool, library, directory, *, lookahead=False):
+    mode = "lookahead" if lookahead else "peak"
+    source = directory / f"{mode}-input-pcm24.wav"
+    output = directory / f"{mode}-limited-pcm24.wav"
+    direct = directory / f"{mode}-limited-pcm24-cli.wav"
+    values = (2097152, -1048576, 1048576, -1048576, -8388608, 4194304)
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 3, 48000, 3, "NONE", "not compressed"))
+        audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True) for value in values))
+    ceiling = 20 * math.log10(0.5)
+    request = {"source": source.name, "destination": output.name, "ceilingDb": ceiling, "blockFrames": 1}
+    options = [f"--ceiling-db={ceiling}", "--block-frames", "3"]
+    if lookahead:
+        request |= {"lookaheadFrames": 2, "maxHistoryBytes": 1024}
+        options += ["--lookahead-frames", "2", "--max-history-bytes", "1024"]
+    reply = await call("tools/call", {"name": tool["name"], "arguments": request})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    receipt = await render_cli("portable_dsp_sample_peak_limiter_wav.py", library, source, direct, *options)
+    assert receipt == payload["audioResult"] and receipt["ceilingPcm24"] == 4194304
+    assert receipt["outputFrames"] == 3 and receipt["tailFrames"] == 0
+    assert output.read_bytes() == direct.read_bytes()
+    expected = (*values[:4], -4194304, 2097152)
+    if lookahead:
+        assert receipt["latencyFrames"] == 2
+        expected = tuple(value // 2 for value in values)
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, 3)
+        assert audio.readframes(3) == b"".join(value.to_bytes(3, "little", signed=True) for value in expected)
+    print(f"Packed PCM24 limiter ({mode}): CLI and MCP matched with an unchanged frame count.")
+    return {source.name, output.name, direct.name}
 
 
 async def check_lookahead_limiter(call, tool, library, directory):

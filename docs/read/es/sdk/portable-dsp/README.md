@@ -792,6 +792,8 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 A −1 dBFS el límite entero es 29 204. Un par a escala completa (32767, −32768) se convierte en (29204, −29204). El límite se aplica también tras redondear. A 0 dBFS se conservan los extremos de PCM16 y a −120 dBFS las muestras salen a cero. El archivo aparece tras procesarlo correctamente. [Código del limitador WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+Ambos modos del limitador aceptan PCM24 empaquetado en CLI y MCP. Con Python 3.12 o posterior también admiten WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits y relleno inferior de ceros. Ambas entradas producen PCM24 empaquetado con la frecuencia de muestreo y el número de fotogramas originales. Para PCM24, el resultado indica `sampleBits: 24` y el techo entero en `ceilingPcm24`. La entrada extensible también indica `sourceContainerBits: 32`. A media escala el techo es 4.194.304. Si el techo cae entre dos valores enteros, su magnitud se redondea hacia abajo para que ninguna muestra lo supere.
+
 <a name="limit-wav-lookahead"></a>
 
 <a id="compensate-lookahead-in-a-pcm16-wav"></a>

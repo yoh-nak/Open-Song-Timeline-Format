@@ -20,10 +20,10 @@ class SamplePeakLimiterWavTests(unittest.TestCase):
         self.source = self.root / "dry.wav"
         self.output = self.root / "limited.wav"
 
-    def write_source(self, channels, samples):
+    def write_source(self, channels, samples, *, width=2):
         with wave.open(str(self.source), "wb") as stream:
-            stream.setparams((channels, 2, 48000, 0, "NONE", "not compressed"))
-            stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+            stream.setparams((channels, width, 48000, 0, "NONE", "not compressed"))
+            stream.writeframes(b"".join(value.to_bytes(width, "little", signed=True) for value in samples))
 
     def read_output(self, path, channels, frames):
         with wave.open(str(path), "rb") as stream:
@@ -59,6 +59,38 @@ class SamplePeakLimiterWavTests(unittest.TestCase):
         self.assertEqual(limited["ceilingPcm16"], 0)
         self.assertEqual(self.read_output(quiet, 1, 4), (0, 0, 0, 0))
 
+    def test_pcm24_rounded_samples_do_not_exceed_requested_ceiling(self):
+        self.write_source(2, (8388607, -8388608, 32, -32), width=3)
+        original = self.source.read_bytes()
+        ceiling = 20 * math.log10(102.75 / 8388608)
+        for block in (1, 2, 4):
+            with self.subTest(block=block):
+                output = self.root / f"limited-pcm24-{block}.wav"
+                result = process_sample_peak_limiter_wav(library, self.source, output, ceiling_db=ceiling,
+                                                         block_frames=block)
+                self.assertEqual((result["sampleBits"], result["ceilingPcm24"]), (24, 102))
+                self.assertNotIn("ceilingPcm16", result)
+                with wave.open(str(output), "rb") as stream:
+                    self.assertEqual(stream.getparams()[:4], (2, 3, 48000, 2))
+                    self.assertEqual(stream.readframes(2), bytes.fromhex("660000 9affff 200000 e0ffff"))
+        self.assertEqual(self.source.read_bytes(), original)
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_lookahead_compensates_24_in_32_with_a_short_source(self):
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 1, 48000, 192000, 4, 32, 22, 24, 4) + pcm_guid
+        pcm = struct.pack("<i", 128 << 8)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        result = process_sample_peak_limiter_wav(library, self.source, self.output, ceiling_db=0,
+                                                 lookahead_frames=5, max_history_bytes=1024, block_frames=2)
+        self.assertEqual((result["sampleBits"], result["sourceContainerBits"], result["ceilingPcm24"]), (24, 32, 8388608))
+        self.assertEqual((result["latencyFrames"], result["outputFrames"], result["tailFrames"]), (5, 1, 0))
+        with wave.open(str(self.output), "rb") as stream:
+            self.assertEqual(stream.getparams()[:4], (1, 3, 48000, 1))
+            self.assertEqual(stream.readframes(1), bytes.fromhex("800000"))
+        self.assertEqual(self.output.read_bytes()[44:], bytes.fromhex("80000000"))
+
     def test_truncated_input_and_existing_destination_preserve_files(self):
         self.write_source(2, (32767, -32768, 8192, -4096))
         truncated = self.source.read_bytes()[:-1]
@@ -84,7 +116,7 @@ class SamplePeakLimiterWavTests(unittest.TestCase):
         self.assertEqual(invalid.stdout, b"")
         self.assertFalse(self.output.exists())
         result = json.loads(subprocess.check_output([*arguments, "--ceiling-db=-1"]))
-        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]) | {"ceilingPcm16"})
         self.assertEqual((result["outputFrames"], result["tailFrames"]), (0, 0))
         self.assertEqual(self.read_output(self.output, 1, 0), ())
 
@@ -140,7 +172,7 @@ class SamplePeakLimiterWavTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.source.write_bytes(original)
         result = json.loads(subprocess.check_output(ok))
-        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]))
+        self.assertEqual(set(result), set(descriptor["outputSchema"]["required"]) | {"ceilingPcm16"})
         self.assertEqual(result["latencyFrames"], 2)
         self.assertEqual(self.read_output(self.output, 1, 2), (7301, -29204))
         snapshot = self.output.read_bytes()

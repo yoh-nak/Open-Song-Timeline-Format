@@ -792,6 +792,8 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 −1 dBFSでは整数振幅を29,204までに制限し、フルスケールの左右 (32767, −32768) を (29204, −29204) にします。丸めたサンプルにも上限を適用します。0 dBFSではPCM16の最大・最小値を維持し、−120 dBFSでは出力の全サンプルが0です。全処理が成功すると出力ファイルを配置します。 [WAVリミッターのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter_wav.py)
 
+先読みの有無にかかわらず、CLIとMCPはパック形式のPCM24を処理できます。Python 3.12以降では、32ビットコンテナに24有効ビットを格納し、下位のパディングがゼロのWAVE_FORMAT_EXTENSIBLEも入力できます。どちらも元のサンプルレートとフレーム数を保ち、パック形式のPCM24で出力します。結果は `sampleBits: 24` と整数の上限 `ceilingPcm24` を返し、拡張形式を入力した場合は `sourceContainerBits: 32` も返します。振幅を半分に制限すると、整数の上限は4,194,304です。指定した上限が整数の間にある場合は、出力が超えないよう絶対値を切り下げます。
+
 <a name="limit-wav-lookahead"></a>
 
 <a id="compensate-lookahead-in-a-pcm16-wav"></a>

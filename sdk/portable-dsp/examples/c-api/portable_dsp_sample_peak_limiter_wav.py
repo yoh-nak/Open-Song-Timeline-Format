@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Limit a mono or stereo PCM16 WAV using the standalone Portable DSP library."""
+"""Limit a mono or stereo PCM16 or PCM24 WAV using the standalone Portable DSP library."""
 
 import argparse
 from functools import partial
@@ -9,7 +9,7 @@ import operator
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_native import ABI_VERSION
 from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter, SamplePeakLimiter
 
@@ -20,28 +20,36 @@ LOOKAHEAD = {"type": "integer", "minimum": 1, "maximum": 16777216}
 
 
 def describe_sample_peak_limiter_wav(*, lookahead=False):
-    """Describe processing and the PCM16 ceiling without loading a library."""
+    """Describe processing and the integer ceiling without loading a library."""
     required = {"ceilingDb": CEILING | {"description": "Output sample ceiling in dBFS."}}
-    output = {"tailFrames": {"const": 0}, "ceilingDb": CEILING, "releaseFrames": RELEASE,
-              "ceilingPcm16": {"type": "integer", "minimum": 0, "maximum": 32768}}
+    output = {"tailFrames": {"const": 0}, "ceilingDb": CEILING, "releaseFrames": RELEASE}
     operation = "sample_peak_limiter"
     backend = "sample-peak-limiter"
-    description = "Limit linked PCM16 sample peaks and write a new WAV."
+    description = "Limit linked PCM16 or packed PCM24 sample peaks and write a new WAV."
     if lookahead:
         operation += "_lookahead"
         backend += "-lookahead"
-        description = "Limit with positive lookahead and write a latency-compensated PCM16 WAV."
+        description = "Limit with positive lookahead and write a latency-compensated PCM16 or PCM24 WAV."
         required |= {
             "lookaheadFrames": LOOKAHEAD | {"description": "Lookahead in sample frames."},
             "maxHistoryBytes": {"type": "integer", "minimum": 1, "description": "Native history storage byte budget."},
         }
         output["latencyFrames"] = LOOKAHEAD | {"description": "Startup delay removed from the file."}
-    return describe_pcm16_wav(
+    descriptor = describe_pcm16_or_pcm24_wav(
         f"portable_dsp_wav_{operation}", description, {"abiVersion": ABI_VERSION, "requires": backend},
         required=required,
         optional={"releaseFrames": RELEASE | {"default": 0, "description": "Release time in sample frames."}},
         output=output,
     )
+    schema = descriptor["outputSchema"]
+    schema["properties"].update({
+        "ceilingPcm16": {"type": "integer", "minimum": 0, "maximum": 32768},
+        "ceilingPcm24": {"type": "integer", "minimum": 0, "maximum": 8388608},
+    })
+    schema["if"] = {"required": ["sampleBits"]}
+    schema["then"] = {"required": ["ceilingPcm24"], "not": {"required": ["ceilingPcm16"]}}
+    schema["else"] = {"required": ["ceilingPcm16"], "not": {"required": ["ceilingPcm24"]}}
+    return descriptor
 
 
 def process_sample_peak_limiter_wav(library_path, source, destination, *, ceiling_db, release_frames=0,
@@ -52,11 +60,13 @@ def process_sample_peak_limiter_wav(library_path, source, destination, *, ceilin
         raise ValueError("Ceiling must be between -120 and 0 dBFS.")
     if not RELEASE["minimum"] <= release_frames <= RELEASE["maximum"]:
         raise ValueError("Release must be between 0 and 16777216 frames.")
-    ceiling_pcm16 = math.floor(32768 * math.pow(10.0, ceiling_db / 20.0))
+    ceiling_linear = math.pow(10.0, ceiling_db / 20.0)
+    ceiling_pcm16 = math.floor(32768 * ceiling_linear)
+    ceiling_pcm24 = math.floor(8388608 * ceiling_linear)
     if (lookahead_frames is None) != (max_history_bytes is None):
         raise ValueError("Supply both positive lookahead frames and a history byte budget.")
     settings = {"ceiling_db": ceiling_db, "release_frames": release_frames}
-    report = {"ceilingDb": ceiling_db, "releaseFrames": release_frames, "ceilingPcm16": ceiling_pcm16}
+    report = {"ceilingDb": ceiling_db, "releaseFrames": release_frames}
     if lookahead_frames is not None:
         lookahead_frames = operator.index(lookahead_frames)
         settings |= {"lookahead_frames": lookahead_frames, "max_history_bytes": max_history_bytes}
@@ -64,8 +74,15 @@ def process_sample_peak_limiter_wav(library_path, source, destination, *, ceilin
         report["latencyFrames"] = lookahead_frames
     else:
         prepare = partial(SamplePeakLimiter, library_path, **settings)
-    result = process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames,
-                               sample_limit=ceiling_pcm16, compensate_latency=lookahead_frames is not None)
+    result = process_pcm16_or_pcm24_wav(
+        source, destination, prepare=prepare, block_frames=block_frames,
+        sample_limit_pcm16=ceiling_pcm16, sample_limit_pcm24=ceiling_pcm24,
+        compensate_latency=lookahead_frames is not None,
+    )
+    if result.get("sampleBits") == 24:
+        report["ceilingPcm24"] = ceiling_pcm24
+    else:
+        report["ceilingPcm16"] = ceiling_pcm16
     return result | report
 
 

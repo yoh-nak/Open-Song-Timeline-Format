@@ -3,6 +3,7 @@
 
 from array import array
 from contextlib import contextmanager
+from functools import partial
 import math
 import operator
 import os
@@ -48,7 +49,7 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
                       compensate_latency=False):
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2,),
                             requested_tail_frames=requested_tail_frames, sample_limit=sample_limit,
-                            compensate_latency=compensate_latency)
+                            sample_limit_pcm24=8388608, compensate_latency=compensate_latency)
 
 
 def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optional, output):
@@ -71,20 +72,25 @@ def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optiona
     return descriptor
 
 
-def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0):
+def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0,
+                              sample_limit_pcm16=32768, sample_limit_pcm24=8388608, compensate_latency=False):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
-                            requested_tail_frames=requested_tail_frames, sample_limit=32768, compensate_latency=False)
+                            requested_tail_frames=requested_tail_frames, sample_limit=sample_limit_pcm16,
+                            sample_limit_pcm24=sample_limit_pcm24, compensate_latency=compensate_latency)
 
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
-                     compensate_latency):
+                     sample_limit_pcm24, compensate_latency):
     block_frames = operator.index(block_frames)
     if block_frames <= 0:
         raise ValueError("Block length must be a positive frame count.")
     sample_limit = operator.index(sample_limit)
     if not 0 <= sample_limit <= 32768:
         raise ValueError("PCM16 amplitude limit must be between 0 and 32768.")
+    sample_limit_pcm24 = operator.index(sample_limit_pcm24)
+    if not 0 <= sample_limit_pcm24 <= 8388608:
+        raise ValueError("PCM24 amplitude limit must be between 0 and 8388608.")
     if compensate_latency and requested_tail_frames:
         raise ValueError("Latency compensation retains the source duration.")
     destination = Path(destination)
@@ -105,17 +111,19 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
         with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width)) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
-                if width != 2:
+                if compensate_latency:
+                    writer = (partial(write_pcm16_samples, sample_limit=sample_limit) if width == 2
+                              else partial(_write_pcm24_samples, sample_limit=sample_limit_pcm24))
+                    _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, writer)
+                elif width != 2:
                     for block in blocks:
                         processor.process(block)
-                        _write_pcm24_samples(output, block)
+                        _write_pcm24_samples(output, block, sample_limit_pcm24)
                     for start in range(0, tail_frames, block_frames):
                         frames = min(block_frames, tail_frames - start)
                         block = array("f", [0]) * (frames * channels)
                         processor.process(block)
-                        _write_pcm24_samples(output, block)
-                elif compensate_latency:
-                    _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
+                        _write_pcm24_samples(output, block, sample_limit_pcm24)
                 else:
                     for block in blocks:
                         write_pcm16_block(processor, output, block, sample_limit)
@@ -238,7 +246,7 @@ def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
             yield samples
 
 
-def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit):
+def _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, write_samples):
     if source_frames == 0:
         return
     latency = processor.latency_frames
@@ -249,7 +257,7 @@ def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, blo
         skip = min(discard, len(block) // channels)
         discard -= skip
         if skip * channels < len(block):
-            write_pcm16_samples(output, memoryview(block)[skip * channels:], sample_limit)
+            write_samples(output, memoryview(block)[skip * channels:])
 
     for block in blocks:
         processor.process(block)
@@ -269,6 +277,7 @@ def write_pcm16_samples(output, block, sample_limit=32768):
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
 
 
-def _write_pcm24_samples(output, block):
-    pcm = (max(-8388608, min(8388607, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
+def _write_pcm24_samples(output, block, sample_limit=8388608):
+    upper = min(8388607, sample_limit)
+    pcm = (max(-sample_limit, min(upper, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
     output.writeframesraw(b"".join(value.to_bytes(3, sys.byteorder, signed=True) for value in pcm))
