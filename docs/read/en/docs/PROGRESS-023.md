@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2221
+[All entries](PROGRESS.md) · 2201–2222
+
+<a id="sdk対応範囲計画の操作権限と混在形式の検証記録を4言語化"></a>
+## Review permissions and mixed-format coverage in four languages
+
+Added evidence for catalog refresh, proposal and Undo grants, request retries, and mixed VST3, CLAP, and AUv3 trials to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のportable-dspとカタログ更新を4言語化"></a>
 ## Review Portable DSP and catalog refresh coverage in four languages

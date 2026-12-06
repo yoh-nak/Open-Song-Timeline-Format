@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2221
+[Todos los registros](PROGRESS.md) · 2201–2222
+
+<a id="sdk対応範囲計画の操作権限と混在形式の検証記録を4言語化"></a>
+## Revisar permisos y pruebas entre formatos en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora pruebas de actualización de catálogos, permisos para propuestas y deshacer, reintentos y combinaciones de VST3, CLAP y AUv3. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のportable-dspとカタログ更新を4言語化"></a>
 ## Revisar Portable DSP y la actualización del catálogo en cuatro idiomas
