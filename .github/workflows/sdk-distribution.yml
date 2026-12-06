@@ -476,6 +476,26 @@ jobs:
           python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
+      - name: Check stateful C ABI processors from an external Python process
+        shell: pwsh
+        env:
+          PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav'
+          $source = Get-ChildItem -LiteralPath $work -Directory -Filter 'Portable-DSP-source-*'
+          $library = Join-Path "$work/install" $env:PORTABLE_DSP_LIBRARY
+          $consumer = New-Item -ItemType Directory -Path (Join-Path $work 'external-consumer')
+          Push-Location -LiteralPath $consumer.FullName
+          try {
+            foreach ($processor in 'delay', 'biquad', 'fir', 'compressor', 'sample_peak_limiter', 'sine_voice', 'sine_voice_pool') {
+              $test = Join-Path $source.FullName "examples/c-api/test_portable_dsp_${processor}.py"
+              python -B $test $library
+            }
+          } finally {
+            Pop-Location
+          }
       - name: Check packaged and older C ABI libraries over MCP
         shell: pwsh
         env:

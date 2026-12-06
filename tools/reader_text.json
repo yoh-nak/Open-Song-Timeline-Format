@@ -1,4 +1,40 @@
 {
+  "C ABIで音声ブロックをまたいで固定ディレイをかける": {
+    "ja": "C ABIで音声ブロックをまたいで固定ディレイをかける",
+    "en": "Apply fixed delay across audio blocks through the C ABI",
+    "es": "Aplicar un retardo fijo entre bloques de audio mediante la ABI de C",
+    "zh": "通过 C ABI 跨音频块应用固定延迟"
+  },
+  "developの2c13bc39から、準備済みの固定ディレイを不透明なCハンドルで保持し、Float32ブロックのインプレース処理、履歴リセット、解放をできるようにした。WindowsでコアとCの試験5件、インストール先を別フォルダーから使うC試験1件、既存Pythonゲイン試験4件が通過した。4言語の掲載Cコードもコンパイルして実行した。Windowsではディレイ追加後に必要になったコンパイラーの別DLLを静的リンクで解消した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)": {
+    "ja": "developの2c13bc39から、準備済みの固定ディレイを不透明なCハンドルで保持し、Float32ブロックのインプレース処理、履歴リセット、解放をできるようにした。WindowsでコアとCの試験5件、インストール先を別フォルダーから使うC試験1件、既存Pythonゲイン試験4件が通過した。4言語の掲載Cコードもコンパイルして実行した。Windowsではディレイ追加後に必要になったコンパイラーの別DLLを静的リンクで解消した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "en": "From develop 2c13bc39, an opaque C handle keeps a prepared fixed delay for in-place Float32 processing, history reset and disposal. Windows passed five core and C tests, one C test from a separate installation directory, and four existing Python gain tests. The C examples in all four languages also compiled and ran. On Windows, static linking removed the additional compiler DLL dependency introduced by the delay. [Four-language guide](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "es": "Desde develop 2c13bc39, un identificador opaco de C mantiene un retardo fijo preparado para procesar Float32 en el lugar, reiniciar el historial y liberar el objeto. En Windows se superaron cinco pruebas del núcleo y C, una prueba C desde otro directorio de instalación y cuatro pruebas existentes de ganancia en Python. También se compilaron y ejecutaron los ejemplos C en cuatro idiomas. La vinculación estática eliminó en Windows la dependencia de una DLL adicional del compilador introducida por el retardo. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "zh": "从 develop 2c13bc39 起，不透明的 C 句柄保存已创建的固定延迟，用于就地处理 Float32 音频块、重置历史和释放。Windows 上通过了 5 项核心库及 C 测试、1 项从独立安装目录使用的 C 测试和 4 项现有 Python 增益测试。四语 C 示例也均已编译运行。Windows 使用静态链接消除了添加延迟后引入的额外编译器 DLL 依赖。 [四语指南](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)"
+  },
+  "developの032a7108で、Ubuntuのインストール済みライブラリを使うCと既存Pythonゲインの試験が通過した。Windowsのインストール済みDLLにctypesで直接接続して、作成、2フレームのディレイをブロック境界をまたいで処理、リセット、破棄まで確認した。メモリー確保失敗の強制注入とmacOSのビルドは未実施。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)": {
+    "ja": "developの032a7108で、Ubuntuのインストール済みライブラリを使うCと既存Pythonゲインの試験が通過した。Windowsのインストール済みDLLにctypesで直接接続して、作成、2フレームのディレイをブロック境界をまたいで処理、リセット、破棄まで確認した。メモリー確保失敗の強制注入とmacOSのビルドは未実施。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)",
+    "en": "On develop 032a7108, the installed-library C and existing Python gain tests passed on Ubuntu. On Windows, ctypes used the installed DLL to create a delay, apply a two-frame delay across blocks, reset it and destroy it. Forced allocation failure and macOS builds were not tested. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)",
+    "es": "En develop 032a7108 pasaron en Ubuntu las pruebas C y las existentes de ganancia en Python con la biblioteca instalada. En Windows, ctypes usó la DLL instalada para crear un retardo de dos fotogramas, procesarlo entre bloques, reiniciarlo y liberarlo. Quedaron sin probar los fallos de asignación forzados y la compilación de macOS. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)",
+    "zh": "develop 032a7108 在 Ubuntu 上通过了使用已安装库的 C 测试及现有 Python 增益测试。Windows 通过 ctypes 直接调用已安装的 DLL，验证了创建、跨块处理两帧延迟、重置和释放。尚未强制注入内存分配失败，也未构建 macOS 版本。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)"
+  },
+  "インストール済みの固定ディレイをPythonから使う": {
+    "ja": "インストール済みの固定ディレイをPythonから使う",
+    "en": "Use the installed fixed delay from Python",
+    "es": "Usar desde Python el retardo fijo instalado",
+    "zh": "从 Python 使用已安装的固定延迟"
+  },
+  "developの032a7108から、PythonでCの固定ディレイを所有し、ブロック処理、履歴リセット、コンテキストを抜けるときの解放ができる独立例を追加した。Windowsでインストール済みDLLを使うディレイ試験5件、ゲイン試験4件と、4言語の掲載例が通過した。複数ブロックの履歴、無効なサイズでの入力・履歴の保持、例外時の解放、解放済みハンドルの拒否を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)": {
+    "ja": "developの032a7108から、PythonでCの固定ディレイを所有し、ブロック処理、履歴リセット、コンテキストを抜けるときの解放ができる独立例を追加した。Windowsでインストール済みDLLを使うディレイ試験5件、ゲイン試験4件と、4言語の掲載例が通過した。複数ブロックの履歴、無効なサイズでの入力・履歴の保持、例外時の解放、解放済みハンドルの拒否を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "en": "From develop 032a7108, a standalone example owns the C fixed delay in Python, processes blocks, resets history and releases the handle on context exit. Windows passed five delay and four gain tests against the installed DLL and the four-language reader examples. Tests covered history across blocks, preservation of input and history for invalid sizes, release on exceptions and rejection of a closed handle. [Four-language guide](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "es": "Desde develop 032a7108, un ejemplo independiente gestiona el retardo fijo de C desde Python, procesa bloques, reinicia el historial y libera el identificador al salir del contexto. En Windows pasaron cinco pruebas de retardo, cuatro de ganancia con la DLL instalada y los ejemplos en cuatro idiomas. Se comprobó el historial entre bloques, la conservación de la entrada y el historial con tamaños inválidos, la liberación al producirse excepciones y el rechazo de un identificador cerrado. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "zh": "从 develop 032a7108 起，独立示例在 Python 中持有 C 固定延迟，处理音频块、重置历史并在退出上下文时释放句柄。Windows 使用已安装 DLL 通过了 5 项延迟测试和 4 项增益测试，四语示例也通过。验证内容包括跨块历史、无效长度时保留输入和历史、异常时释放，以及拒绝已释放的句柄。 [四语指南](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)"
+  },
+  "developの1c005aedで、Ubuntuのインストール済みライブラリを使うPythonディレイ試験が通過した。Windowsで上下限を含む入力 `[(-32768,32767),(16384,-1200),(1,-1)]` に2フレームのディレイをかけ、無音2フレームに続いて元の3フレームがPCM16で正確に出ることをバッファー単位で確認した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)": {
+    "ja": "developの1c005aedで、Ubuntuのインストール済みライブラリを使うPythonディレイ試験が通過した。Windowsで上下限を含む入力 `[(-32768,32767),(16384,-1200),(1,-1)]` に2フレームのディレイをかけ、無音2フレームに続いて元の3フレームがPCM16で正確に出ることをバッファー単位で確認した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)",
+    "en": "On develop 1c005aed, the Python delay test using the installed library passed on Ubuntu. On Windows, the two-frame delay on boundary-inclusive input `[(-32768,32767),(16384,-1200),(1,-1)]` produced two silent frames followed by the three original frames exactly in PCM16. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)",
+    "es": "En develop 1c005aed pasó en Ubuntu la prueba Python de retardo con la biblioteca instalada. En Windows, un retardo de dos fotogramas sobre la entrada con extremos `[(-32768,32767),(16384,-1200),(1,-1)]` produjo dos fotogramas en silencio seguidos por los tres originales exactos en PCM16. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)",
+    "zh": "develop 1c005aed 在 Ubuntu 通过了使用安装库的 Python 延迟测试。Windows 对含极值的输入 `[(-32768,32767),(16384,-1200),(1,-1)]` 应用两帧延迟，验证 PCM16 中两帧静音后严格保留原始三帧。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)"
+  },
   "対応する区間ごとに左右チャンネルの類似度を比較する": {
     "ja": "対応する区間ごとに左右チャンネルの類似度を比較する",
     "en": "Compare left and right channel similarity in aligned windows",

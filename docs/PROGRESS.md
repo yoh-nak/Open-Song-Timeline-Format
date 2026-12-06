@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別ディレクトリのPythonからインストール済みのDSPを検証する
+
+developの `f040ad70` に対するCIで、WindowsとmacOSの配布用ソースZIPから現行版を構築し、旧3版とともにMCP試験が通過した。両OSのCIに、別ディレクトリからインストール済みC ABIを読み込むPython試験を追加した。対象はディレイ、バイクアッド、FIR、コンプレッサー、ピークリミッター、単音と複数音の正弦波です。Windowsでは現行版の37件が通過し、旧ライブラリを別途指定する9件はスキップだった。履歴017は記録1635〜1636を4言語で確認し、確認済み36件の144見出し、144件の言語別リンク、108件の外部リンクを照合した。次はインストール済みライブラリのCIと記録1637を確認する。正式リリースは保留。 [Windowsの配布用ZIPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557351) · [macOSの配布用ZIPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557373)
+
 ## Portable DSPの配布用ZIPから現行C ABIのMCP試験を実行する
 
 developの `49b0812e` に対するCIで、Windows・macOSともに旧ライブラリ3版のMCP試験とWAV・ゲインの互換性試験19件が通過した。WindowsではPortable DSPの配布用ソースZIPを展開し、Clang 23.1.6で現行ライブラリをビルド・インストールした。ZIP内の試験コードを使い、対応するノート操作、CLIとMCPのPCM、フィルターの周波数特性、不正なWAVの拒否を確認した。Windows・macOSのCIもZIP内の試験コードと依存一覧を使い、現行版と旧3版を同じ手順で試すようにした。履歴017の記録1629〜1634を4言語で確認し、確認済み34件の136見出し、136件の言語別リンク、100件の外部リンクを照合した。次は配布用ZIPを使うCIの結果と記録1635を確認する。正式リリースは保留。 [Windowsの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963822) · [macOSの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963782)
