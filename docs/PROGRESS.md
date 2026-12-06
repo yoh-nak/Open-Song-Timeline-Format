@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ネイティブ通知の振り分けと再接続後の提案を4言語で揃える
+
+developの `f79adfc2` から、接続トークンに基づく通知の振り分けと、再接続後の提案の適用条件を4言語版に反映した。Windowsで実VST3を使う両SDKの試験を実行し、読み取り待ちのToolを再接続した場合、旧通知や旧提案を拒否し、新しい接続の改訂を一度だけ取得することを確認した。両SDKの保存ZIPメンバーとUndoも一致した。各言語で図4点とローカルリンク20件を照合し、未収録翻訳は282件から246件に減った。 [通知の振り分け](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment) · [再接続後の提案](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
 ## 手元の編集を破棄して保存済みOSTFPを開く手順を揃える
 
 developの `324aafec` から、Project Syncの明示的な破棄と再読込を4言語版に反映した。再読込の成功時に既存の購読へ公開し、以前のUndo・Redo履歴を消去して、その読み取りの保存トークンを引き継ぐ条件を記載した。古い確認やビュー生成の失敗ではセッションを維持する。WindowsのVST3参照例と別プロセスのNode.js例を含め、各言語でシーケンス図3点、API・コマンド表記3件、ローカルリンク21件を照合した。未収録翻訳は312件から282件に減った。 [破棄と再読込の仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)

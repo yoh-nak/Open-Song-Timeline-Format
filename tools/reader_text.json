@@ -1,4 +1,76 @@
 {
+  "Route native notices by attachment": {
+    "en": "Route native notices by attachment",
+    "ja": "ネイティブ通知を接続ごとに振り分ける",
+    "es": "Dirigir los avisos nativos según la conexión",
+    "zh": "按绑定路由原生通知"
+  },
+  "The C++ reference host keeps one router per Tool. When it queues a notice, it stamps the revision with the current attachment token. Delivery calls the Tool only if the stamp still matches. Another Tool's stamp, a retired stamp and a notice stamped while detached are all discarded. A refused attachment change preserves the existing token. The host owns the source grants, serializes this work on the control path and detaches before releasing the Tool.": {
+    "en": "The C++ reference host keeps one router per Tool. When it queues a notice, it stamps the revision with the current attachment token. Delivery calls the Tool only if the stamp still matches. Another Tool's stamp, a retired stamp and a notice stamped while detached are all discarded. A refused attachment change preserves the existing token. The host owns the source grants, serializes this work on the control path and detaches before releasing the Tool.",
+    "ja": "C++の参照ホストはToolごとに1つの通知ルーターを持ちます。通知をキューに入れる際、改訂に現在の接続トークンを付けます。配信時までトークンが一致している場合だけToolを呼び出します。別のTool、失効済みの接続、未接続時のトークンが付いた通知は破棄されます。接続変更が拒否されると既存トークンは維持されます。ホストが読み取り元の権限を管理し、制御経路で処理を直列化し、Toolの解放前に接続を解除します。",
+    "es": "El host de referencia C++ mantiene un enrutador por Tool. Al encolar un aviso, marca la revisión con el token de la conexión vigente. Solo llama al Tool si la marca aún coincide al entregar el aviso. Descarta marcas de otro Tool, de una conexión retirada o del estado desconectado. Si rechaza un cambio de conexión, conserva el token existente. El host gestiona los permisos de la fuente, serializa el trabajo en la ruta de control y desconecta antes de liberar el Tool.",
+    "zh": "C++ 参考主机为每个 Tool 保留一个路由器。通知入队时，将当前连接令牌附到修订号上。发送时令牌仍匹配才调用 Tool。其他 Tool 的令牌、已退役的令牌以及断开期间的通知都会被丢弃。接入变更被拒时，现有令牌保持不变。主机管理源授权，在控制路径上串行处理，并在释放 Tool 前解除连接。"
+  },
+  "The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. Both sessions reach revision 3. The host mixes valid, delayed, duplicate and foreign notices. Each active Tool captures its own revision 3 once, even when its scope's bytes did not change. A delayed revision-2 notice after that capture causes no new read. The title Tool on the old attachment also keeps its current view.": {
+    "en": "The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. Both sessions reach revision 3. The host mixes valid, delayed, duplicate and foreign notices. Each active Tool captures its own revision 3 once, even when its scope's bytes did not change. A delayed revision-2 notice after that capture causes no new read. The title Tool on the old attachment also keeps its current view.",
+    "ja": "音声付きOSTFPの試験では、別のOSTFPセッションに3つ目のVST3 Toolを接続します。両セッションが改訂3に達し、ホストは有効な通知と、遅延・重複・別セッションの通知を混ぜて送ります。表示範囲のバイト列が同じ場合も、有効な各Toolは自分の改訂3を一度だけ取得します。その後に改訂2の通知が遅れても再取得は起きません。元の接続の曲名Toolは現在のビューを維持します。",
+    "es": "La prueba con OSTFP y audio conecta un tercer Tool VST3 a una sesión OSTFP aparte. Las dos sesiones alcanzan la revisión 3. El host mezcla avisos válidos, retrasados, duplicados y de otra sesión. Cada Tool activo captura su propia revisión 3 una vez, aunque los bytes de su alcance no cambien. Una notificación tardía de revisión 2 no provoca otra lectura. El Tool de título en la conexión anterior conserva su vista actual.",
+    "zh": "带音频的 OSTFP 测试还将第三个 VST3 Tool 接入独立的 OSTFP 会话。两个会话都达到修订 3，主机混发有效、延迟、重复及其他会话的通知。即使范围内的字节未变，每个活动 Tool 也仅获取一次自己的修订 3。获取后迟到的修订 2 不触发新读取。原连接中的曲名 Tool 也保留当前视图。"
+  },
+  "The test also holds the section source at revision 2 when its Tool requests revision 3. The early read returns no view and the other project continues to refresh. A delayed revision-2 notice leaves the pending minimum at 3. Once the section source reaches revision 3, the next read succeeds without another revision-3 notice.": {
+    "en": "The test also holds the section source at revision 2 when its Tool requests revision 3. The early read returns no view and the other project continues to refresh. A delayed revision-2 notice leaves the pending minimum at 3. Once the section source reaches revision 3, the next read succeeds without another revision-3 notice.",
+    "ja": "セクションToolが改訂3を要求した時点で、その読み取り元を改訂2に留める試験も行います。早すぎる読み取りではビューを返さず、別プロジェクトの更新は続きます。遅れて届いた改訂2の通知で、待機中の最低改訂3は変わりません。読み取り元が改訂3に達すると、改訂3の通知を受け直さなくても次の読み取りが成功します。",
+    "es": "La prueba también mantiene la fuente de secciones en revisión 2 cuando su Tool solicita la 3. La lectura prematura no devuelve una vista y el otro proyecto sigue actualizándose. Un aviso tardío de revisión 2 mantiene en 3 el mínimo pendiente. Al alcanzar la fuente la revisión 3, la siguiente lectura se completa sin otro aviso de revisión 3.",
+    "zh": "测试还在分段 Tool 请求修订 3 时，将它的读取源保持在修订 2。过早读取不返回视图，其他项目继续刷新。迟到的修订 2 通知不会降低正在等待的最低修订 3。源达到修订 3 后，下次读取可成功，无须再发修订 3 的通知。"
+  },
+  "The next read waits for revision 4 on the same source. This time the host detaches the Tool while the read is pending and opens a new title subscription at revision 1. The native host discards the old notice and the revoked source refuses new captures even after reaching revision 4. The JavaScript reference client rejects the delayed snapshot from the retired subscription while waiting for an edit in the new one.": {
+    "en": "The next read waits for revision 4 on the same source. This time the host detaches the Tool while the read is pending and opens a new title subscription at revision 1. The native host discards the old notice and the revoked source refuses new captures even after reaching revision 4. The JavaScript reference client rejects the delayed snapshot from the retired subscription while waiting for an edit in the new one.",
+    "ja": "次の読み取りは、同じ読み取り元の改訂4を待ちます。待機中にホストがToolの接続を解除し、改訂1から始まる曲名の購読を開きます。ネイティブホストは古い通知を破棄し、失効した読み取り元は改訂4に達しても新しい取得を拒否します。JavaScriptの参照クライアントは、新しい購読で編集を待つ間に届いた旧購読のスナップショットを拒否します。",
+    "es": "La lectura siguiente espera la revisión 4 de la misma fuente. Mientras está pendiente, el host desconecta el Tool y abre una suscripción de título en revisión 1. El host nativo descarta el aviso antiguo y la fuente revocada rechaza nuevas capturas incluso al alcanzar la revisión 4. El cliente JavaScript de referencia rechaza la instantánea tardía de la suscripción retirada mientras espera una edición en la nueva.",
+    "zh": "下一次读取等待同一源的修订 4。在等待期间，主机解除 Tool 连接，并打开从修订 1 开始的新曲名订阅。原生主机丢弃旧通知；已撤销的源即使达到修订 4，也拒绝新的获取。JavaScript 参考客户端在等待新订阅中的编辑时，拒绝旧订阅迟到的快照。"
+  },
+  "The probe also reads the JavaScript manager's first edit on the replacement attachment. Its revision-2 view is captured once despite another delayed revision-4 notice from the old session. Neither of the other Tools captures again.": {
+    "en": "The probe also reads the JavaScript manager's first edit on the replacement attachment. Its revision-2 view is captured once despite another delayed revision-4 notice from the old session. Neither of the other Tools captures again.",
+    "ja": "プローブは、置き換え後の接続でJavaScriptの管理プロセスが最初に行った編集も読み取ります。旧セッションから改訂4の通知が再度遅れて届いても、新しい改訂2のビューの取得は一度きりです。他の2つのToolは再取得しません。",
+    "es": "La sonda también lee la primera edición del gestor JavaScript en la conexión sustitutiva. La vista de revisión 2 se captura una vez, pese a otro aviso tardío de revisión 4 de la sesión anterior. Los otros dos Tools no vuelven a capturar.",
+    "zh": "探针也读取 JavaScript 管理器在替换后首次提交的编辑。即使旧会话又迟到一条修订 4 通知，新连接的修订 2 也只获取一次。其他两个 Tool 不再读取。"
+  },
+  "[C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)": {
+    "en": "[C++ reference host helper](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)",
+    "ja": "[C++参照ホストの補助コード](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)",
+    "es": "[Código auxiliar del host de referencia C++](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)",
+    "zh": "[C++ 参考主机辅助代码](../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)"
+  },
+  "Apply an edit proposal after reconnecting": {
+    "en": "Apply an edit proposal after reconnecting",
+    "ja": "再接続後に編集提案を適用する",
+    "es": "Aplicar una propuesta de edición después de reconectar",
+    "zh": "重新连接后应用编辑提案"
+  },
+  "The live Windows VST3 fixture returns the same scale proposal on the retired, read-only and writable attachments. Each request uses project revision 1 and the same harmonic context. The host associates each reply with the subscription used for that request. It refuses both the retired and read-only proposals without writing or publishing a revision. Adding edit permission issues a fresh grant, so the outstanding read-only proposal still fails. The host applies only the proposal acquired under the writable subscription.": {
+    "en": "The live Windows VST3 fixture returns the same scale proposal on the retired, read-only and writable attachments. Each request uses project revision 1 and the same harmonic context. The host associates each reply with the subscription used for that request. It refuses both the retired and read-only proposals without writing or publishing a revision. Adding edit permission issues a fresh grant, so the outstanding read-only proposal still fails. The host applies only the proposal acquired under the writable subscription.",
+    "ja": "Windowsの実VST3フィクスチャーは、失効済み、読み取り専用、書き込み可能な各接続に同じスケール提案を返します。各要求のプロジェクト改訂は1で、和声の文脈も同じです。ホストは応答を要求時の購読に結び付けます。失効済みと読み取り専用の提案は、書き込みも改訂通知も行わずに拒否します。編集権限を追加すると新しい権限が発行されるため、保留中の読み取り専用の提案は引き続き拒否されます。ホストは書き込み可能な購読で取得した提案だけを適用します。",
+    "es": "El módulo VST3 real de Windows devuelve la misma propuesta de escala en las conexiones retirada, de solo lectura y de escritura. Todas las solicitudes usan la revisión 1 y el mismo contexto armónico. El host vincula cada respuesta a la suscripción usada al solicitarla. Rechaza las propuestas retirada y de solo lectura sin escribir ni publicar una revisión. Añadir permiso de edición crea una concesión nueva; la propuesta pendiente de solo lectura sigue sin poder aplicarse. El host solo aplica la obtenida con la suscripción de escritura.",
+    "zh": "Windows 实际 VST3 测试模块在已退役、只读和可写连接上返回相同的音阶提案。所有请求使用项目修订 1 和相同的和声上下文。主机将每个回复与发起请求时使用的订阅绑定，拒绝已退役和只读订阅的提案，不写入也不发布修订。增加编辑授权会发放新授权，因此仍拒绝待处理的只读提案。主机只应用在可写订阅下取得的提案。"
+  },
+  "Before approving the writable proposal, the reference host changes the song title and saves revision 2. Although the harmony view and the subscription ID still match, the revision-1 proposal is stale. The rejection leaves the saved checkpoint and notifications intact. A fresh VST3 request uses the current score and returns the same payload bytes, which the host can now apply with revision 2 as its base.": {
+    "en": "Before approving the writable proposal, the reference host changes the song title and saves revision 2. Although the harmony view and the subscription ID still match, the revision-1 proposal is stale. The rejection leaves the saved checkpoint and notifications intact. A fresh VST3 request uses the current score and returns the same payload bytes, which the host can now apply with revision 2 as its base.",
+    "ja": "書き込み可能な提案を承認する前に、参照ホストが曲名を変更して改訂2を保存します。和声ビューと購読IDが一致していても、改訂1の提案は失効します。拒否は保存済みチェックポイントと通知状態を変えません。VST3へ現在のScoreを使って改めて要求すると同じ提案バイト列が返り、ホストは改訂2を基準に適用できます。",
+    "es": "Antes de aprobar la propuesta de escritura, el host cambia el título y guarda la revisión 2. Aunque la vista armónica y el ID de suscripción sigan coincidiendo, la propuesta de la revisión 1 queda obsoleta. Rechazarla conserva el punto de control y el estado de las notificaciones. Una solicitud VST3 nueva usa el Score actual y devuelve los mismos bytes de propuesta, que el host puede aplicar con la revisión 2 como base.",
+    "zh": "批准可写提案前，参考主机更改曲名并保存修订 2。即使和声视图与订阅 ID 仍相同，修订 1 的提案也已过期。拒绝不会改变已保存检查点或通知状态。使用当前 Score 请求新的 VST3 提案会返回相同的载荷字节，主机此时可基于修订 2 应用它。"
+  },
+  "The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Each Undo publishes a new project revision. The first saved Undo restores the title-only checkpoint, and the second restores the original OSTFP exactly. With a Python executable, both host bindings process the same native replies in independent SQLite files and compare every saved ZIP member.": {
+    "en": "The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Each Undo publishes a new project revision. The first saved Undo restores the title-only checkpoint, and the second restores the original OSTFP exactly. With a Python executable, both host bindings process the same native replies in independent SQLite files and compare every saved ZIP member.",
+    "ja": "参照試験では採用済みの提案IDを現在の改訂でもう一度送ります。Undoの前後どちらでも拒否されます。Undoごとに新しいプロジェクト改訂が公開されます。1回目のUndoの保存では曲名だけを変更したチェックポイント、2回目では元のOSTFPをバイト単位で復元します。Pythonの実行ファイルを指定すると、両ホストが同じネイティブ応答を独立したSQLiteファイルで処理し、保存したZIPの全メンバーを比較します。",
+    "es": "La referencia vuelve a enviar el ID de propuesta ya aceptado con la revisión actual. Se rechaza tanto antes como después de Undo. Cada Undo publica una revisión nueva del proyecto. El primer Undo guardado restaura el punto de control que solo cambia el título y el segundo restaura exactamente el OSTFP original. Con un ejecutable de Python, los dos hosts procesan los mismos mensajes nativos en archivos SQLite independientes y comparan cada miembro ZIP guardado.",
+    "zh": "参考测试以当前修订再次提交已接受的提案 ID。撤销前后均会被拒绝。每次撤销都会发布新的项目修订。第一次保存撤销结果时，恢复仅改曲名的检查点；第二次精确恢复原 OSTFP。提供 Python 可执行文件时，两种主机在独立的 SQLite 文件中处理相同的原生回复，并逐一比较已保存的 ZIP 成员。"
+  },
+  "The original ZIP at revision 5 has the same bytes as revision 1. The outstanding revision-1 proposal still expires because approval uses the current project revision. Redo publishes revisions 6 and 7 and restores the saved title and harmony views in order. Each Redo Save matches the bytes of its earlier checkpoint.": {
+    "en": "The original ZIP at revision 5 has the same bytes as revision 1. The outstanding revision-1 proposal still expires because approval uses the current project revision. Redo publishes revisions 6 and 7 and restores the saved title and harmony views in order. Each Redo Save matches the bytes of its earlier checkpoint.",
+    "ja": "改訂5で復元した元のZIPは改訂1と同じバイト列です。それでも承認時には最新のプロジェクト改訂を使うため、保留中の改訂1の提案は使えません。Redoは改訂6と7を公開し、曲名と和声のビューを順に復元します。Redo後に保存した各ZIPのバイト列は、対応する以前のチェックポイントと一致します。",
+    "es": "El ZIP original restaurado en la revisión 5 tiene los mismos bytes que en la revisión 1. La propuesta pendiente de revisión 1 sigue caducada porque la aprobación usa la revisión actual del proyecto. Redo publica las revisiones 6 y 7 y restaura en orden las vistas de título y armonía. Cada guardado de Redo coincide con los bytes de su punto de control anterior.",
+    "zh": "修订 5 恢复的原 ZIP 与修订 1 字节相同。由于批准使用当前项目修订，待处理的修订 1 提案仍不能应用。重做发布修订 6 和 7，并按顺序恢复曲名与和声视图。每次重做保存的字节都与它所对应的旧检查点一致。"
+  },
   "Discard local edits and reload the stored OSTFP": {
     "en": "Discard local edits and reload the stored OSTFP",
     "ja": "手元の編集を破棄して保存済みOSTFPを読み直す",

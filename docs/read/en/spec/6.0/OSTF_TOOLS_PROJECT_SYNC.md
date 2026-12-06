@@ -275,33 +275,92 @@ After reload, the Windows VST3 reference replaces the note Tool's grant with a s
 
 Reopening the saved OSTFP starts a new subscription at revision 1. The Windows host drops the previous session's queued notice and the title Tool keeps its own connection.
 
-<a id="route-native-notices-by-attachment"></a>
+### Route native notices by attachment
 
-The native reference host now routes queued notices through one router per Tool. A notice for another Tool or a former attachment is dropped even at the same revision. [Native notice routing](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+The C++ reference host keeps one router per Tool. When it queues a notice, it stamps the revision with the current attachment token. Delivery calls the Tool only if the stamp still matches. Another Tool's stamp, a retired stamp and a notice stamped while detached are all discarded. A refused attachment change preserves the existing token. The host owns the source grants, serializes this work on the control path and detaches before releasing the Tool.
 
-The Windows fixture also opens a third Tool on an unrelated OSTFP. Notifications in either direction are rejected by the other project's routers.
+```mermaid
+sequenceDiagram
+    participant Queue as Host control queue
+    participant A as Tool A router
+    participant B as Tool B router
+    Queue->>A: Deliver a notice stamped before A changed grants
+    A-->>Queue: Drop the old stamp
+    Queue->>A: Deliver a notice stamped for B
+    A-->>Queue: Drop the other Tool's stamp
+    Queue->>B: Deliver B's notice on its unchanged grant
+    B-->>Queue: Forward to Tool B
+```
 
-When notifications arrive out of order, each Tool reads its own latest revision once. Older, duplicate and foreign notices produce no further reads.
+The audio-bearing OSTFP test also attaches a third VST3 Tool to a separate OSTFP session. Both sessions reach revision 3. The host mixes valid, delayed, duplicate and foreign notices. Each active Tool captures its own revision 3 once, even when its scope's bytes did not change. A delayed revision-2 notice after that capture causes no new read. The title Tool on the old attachment also keeps its current view.
 
-If a source is behind, its Tool waits for the requested revision. Another project's Tool can refresh, and the first Tool retries once its source catches up.
+```mermaid
+sequenceDiagram
+    participant Queue as Mixed control queue
+    participant A as Reopened OSTFP Tool
+    participant B as Unrelated OSTFP Tool
+    Queue-->>A: Revision 3, then delayed revision 2
+    Queue-->>B: Revision 3, then duplicate revision 3
+    Note over Queue,B: Drop foreign and retired stamps
+    A->>Queue: Capture own revision 3 once
+    B->>Queue: Capture own revision 3 once
+```
 
-If the Tool disconnects while waiting, the replacement attachment reads from revision 1. Delayed notices and replies from the retired subscription cannot raise that minimum.
+The test also holds the section source at revision 2 when its Tool requests revision 3. The early read returns no view and the other project continues to refresh. A delayed revision-2 notice leaves the pending minimum at 3. Once the section source reaches revision 3, the next read succeeds without another revision-3 notice.
 
-The replacement Tool then reads its first edit at revision 2 once, even if an old revision-4 notice arrives again.
+The next read waits for revision 4 on the same source. This time the host detaches the Tool while the read is pending and opens a new title subscription at revision 1. The native host discards the old notice and the revoked source refuses new captures even after reaching revision 4. The JavaScript reference client rejects the delayed snapshot from the retired subscription while waiting for an edit in the new one.
 
-<a id="apply-an-edit-proposal-after-reconnecting"></a>
+The probe also reads the JavaScript manager's first edit on the replacement attachment. Its revision-2 view is captured once despite another delayed revision-4 notice from the old session. Neither of the other Tools captures again.
 
-Two native scale proposals can have identical bytes and the same project revision. The host rejects the revoked subscription's proposal and applies the one bound to the replacement subscription. [Proposal after reconnect](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+```mermaid
+sequenceDiagram
+    participant Tool
+    participant Host as Reference host
+    Tool->>Host: Request section view at revision 4
+    Host-->>Tool: Current source is behind
+    Host-->>Tool: Detach and open a new title subscription
+    Note over Host,Tool: Drop retired notices and replies
+    Tool->>Host: Read new title at revision 1
+    Host-->>Tool: First edit on the new subscription at revision 2
+    Tool->>Host: Read revision 2 once
+```
 
-The reference also rejects a duplicate proposal before and after Undo. Undo publishes a fresh revision and restores the exact preceding OSTFP when saved.
+[C++ reference host helper](../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
-Python and JavaScript hosts now process the same native proposals. Their saved ZIP members match, and both restore the exact source ZIP on saved Undo.
+### Apply an edit proposal after reconnecting
 
-Both hosts also reject an edit proposal on a read-only subscription. A fresh proposal can apply after the manager issues a new subscription with edit permission.
+The live Windows VST3 fixture returns the same scale proposal on the retired, read-only and writable attachments. Each request uses project revision 1 and the same harmonic context. The host associates each reply with the subscription used for that request. It refuses both the retired and read-only proposals without writing or publishing a revision. Adding edit permission issues a fresh grant, so the outstanding read-only proposal still fails. The host applies only the proposal acquired under the writable subscription.
 
-If the host saves a title change before approval, the old proposal expires even when the harmony view and subscription stay the same. A new VST3 request uses the current score. Both save the new scale with the edited title, then restore the title-only ZIP and the original ZIP in two saved Undos.
+Before approving the writable proposal, the reference host changes the song title and saves revision 2. Although the harmony view and the subscription ID still match, the revision-1 proposal is stale. The rejection leaves the saved checkpoint and notifications intact. A fresh VST3 request uses the current score and returns the same payload bytes, which the host can now apply with revision 2 as its base.
 
-Restoring the exact original ZIP never makes the old proposal current again. Redo restores both saved checkpoints and their title and harmony views.
+The reference submits the accepted proposal ID again at the current revision. It is rejected before and after Undo. Each Undo publishes a new project revision. The first saved Undo restores the title-only checkpoint, and the second restores the original OSTFP exactly. With a Python executable, both host bindings process the same native replies in independent SQLite files and compare every saved ZIP member.
+
+The original ZIP at revision 5 has the same bytes as revision 1. The outstanding revision-1 proposal still expires because approval uses the current project revision. Redo publishes revisions 6 and 7 and restores the saved title and harmony views in order. Each Redo Save matches the bytes of its earlier checkpoint.
+
+```mermaid
+sequenceDiagram
+    participant Tool as Windows VST3 Tool
+    participant Host as Reference host
+    participant Store as SQLite
+    Host->>Tool: Request scale proposal under old subscription at revision 1
+    Tool-->>Host: Return proposal bound to old subscription
+    Host->>Tool: Reconnect with a read-only subscription
+    Tool-->>Host: Return identical proposal bytes
+    Note over Host: Reject proposals under the retired and read-only subscriptions
+    Host->>Tool: Replace the grant and request a proposal under the writable subscription
+    Tool-->>Host: Return proposal bound to the writable subscription
+    Host->>Store: Change the title and save revision 2
+    Note over Host: Reject the pending proposal from revision 1
+    Host->>Tool: Request a new proposal from the revision 2 score
+    Tool-->>Host: Return identical payload bytes for the fresh request
+    Host->>Store: Apply and save the new scale with the edited title
+    Note over Host: Reject repeated proposal application
+    Host->>Store: Undo and save the exact title-only ZIP
+    Host->>Store: Undo again and save the exact original ZIP
+    Note over Host: Reject the never-applied revision 1 proposal at revision 5
+    Host->>Store: Redo and save the exact title-only ZIP at revision 6
+    Host->>Store: Redo and save the exact title and scale ZIP at revision 7
+```
 
 If another process saves a different title while Redo is unsaved, both hosts reject Save and retry. The editor keeps its local title and scale, and SQLite keeps the package saved by the other process.
 

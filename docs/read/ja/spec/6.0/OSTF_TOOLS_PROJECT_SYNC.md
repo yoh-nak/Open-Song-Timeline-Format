@@ -289,32 +289,93 @@ Windows VST3の参照試験では、再読込後に一方のToolの閲覧範囲�
 保存済みのOSTFPを開き直すと、新しい購読は改訂1から始まります。Windowsホストは旧セッションの保留通知を破棄し、曲名を読むToolは独立した元の接続を維持します。
 
 <a id="route-native-notices-by-attachment"></a>
+### ネイティブ通知を接続ごとに振り分ける
 
-ネイティブ参照ホストでは、Toolごとに通知を振り分けます。改訂番号が同じでも、別のToolや以前の接続宛ての通知は破棄します。 [ネイティブ通知の振り分け](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+C++の参照ホストはToolごとに1つの通知ルーターを持ちます。通知をキューに入れる際、改訂に現在の接続トークンを付けます。配信時までトークンが一致している場合だけToolを呼び出します。別のTool、失効済みの接続、未接続時のトークンが付いた通知は破棄されます。接続変更が拒否されると既存トークンは維持されます。ホストが読み取り元の権限を管理し、制御経路で処理を直列化し、Toolの解放前に接続を解除します。
 
-Windows VST3の参照試験では、3つ目のToolを別のOSTFPに接続し、双方のプロジェクトの通知が混ざらないことを確認します。
+```mermaid
+sequenceDiagram
+    participant Queue as Host control queue
+    participant A as Tool A router
+    participant B as Tool B router
+    Queue->>A: Deliver a notice stamped before A changed grants
+    A-->>Queue: Drop the old stamp
+    Queue->>A: Deliver a notice stamped for B
+    A-->>Queue: Drop the other Tool's stamp
+    Queue->>B: Deliver B's notice on its unchanged grant
+    B-->>Queue: Forward to Tool B
+```
 
-通知の到着順が前後しても、各Toolは自分の接続の最新改訂を一度だけ取得します。古い通知、重複通知、別プロジェクトの通知で追加の取得は起きません。
+音声付きOSTFPの試験では、別のOSTFPセッションに3つ目のVST3 Toolを接続します。両セッションが改訂3に達し、ホストは有効な通知と、遅延・重複・別セッションの通知を混ぜて送ります。表示範囲のバイト列が同じ場合も、有効な各Toolは自分の改訂3を一度だけ取得します。その後に改訂2の通知が遅れても再取得は起きません。元の接続の曲名Toolは現在のビューを維持します。
 
-読み取り元が遅れている場合、そのToolは要求した改訂を保持します。別のプロジェクトは先に更新でき、読み取り元が追いつけば追加通知なしで取得できます。
+```mermaid
+sequenceDiagram
+    participant Queue as Mixed control queue
+    participant A as Reopened OSTFP Tool
+    participant B as Unrelated OSTFP Tool
+    Queue-->>A: Revision 3, then delayed revision 2
+    Queue-->>B: Revision 3, then duplicate revision 3
+    Note over Queue,B: Drop foreign and retired stamps
+    A->>Queue: Capture own revision 3 once
+    B->>Queue: Capture own revision 3 once
+```
 
-読み取りを待っている間に再接続したToolは、改訂1から取得を始めます。失効した購読の遅延通知や応答を、新しい接続の要求に使うことはありません。
+セクションToolが改訂3を要求した時点で、その読み取り元を改訂2に留める試験も行います。早すぎる読み取りではビューを返さず、別プロジェクトの更新は続きます。遅れて届いた改訂2の通知で、待機中の最低改訂3は変わりません。読み取り元が改訂3に達すると、改訂3の通知を受け直さなくても次の読み取りが成功します。
 
-再接続先の最初の編集は改訂2として一度だけ取得します。旧接続から改訂4の通知が再び届いても、新しい接続の要求は変わりません。
+次の読み取りは、同じ読み取り元の改訂4を待ちます。待機中にホストがToolの接続を解除し、改訂1から始まる曲名の購読を開きます。ネイティブホストは古い通知を破棄し、失効した読み取り元は改訂4に達しても新しい取得を拒否します。JavaScriptの参照クライアントは、新しい購読で編集を待つ間に届いた旧購読のスナップショットを拒否します。
+
+プローブは、置き換え後の接続でJavaScriptの管理プロセスが最初に行った編集も読み取ります。旧セッションから改訂4の通知が再度遅れて届いても、新しい改訂2のビューの取得は一度きりです。他の2つのToolは再取得しません。
+
+```mermaid
+sequenceDiagram
+    participant Tool
+    participant Host as Reference host
+    Tool->>Host: Request section view at revision 4
+    Host-->>Tool: Current source is behind
+    Host-->>Tool: Detach and open a new title subscription
+    Note over Host,Tool: Drop retired notices and replies
+    Tool->>Host: Read new title at revision 1
+    Host-->>Tool: First edit on the new subscription at revision 2
+    Tool->>Host: Read revision 2 once
+```
+
+[C++参照ホストの補助コード](../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 <a id="apply-an-edit-proposal-after-reconnecting"></a>
+### 再接続後に編集提案を適用する
 
-同じ改訂番号とバイト列を持つ2つのスケール編集提案でも、失効した購読の提案は拒否されます。ホストは新しい購読に結び付いた提案を適用します。 [再接続後の編集提案](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+Windowsの実VST3フィクスチャーは、失効済み、読み取り専用、書き込み可能な各接続に同じスケール提案を返します。各要求のプロジェクト改訂は1で、和声の文脈も同じです。ホストは応答を要求時の購読に結び付けます。失効済みと読み取り専用の提案は、書き込みも改訂通知も行わずに拒否します。編集権限を追加すると新しい権限が発行されるため、保留中の読み取り専用の提案は引き続き拒否されます。ホストは書き込み可能な購読で取得した提案だけを適用します。
 
-採用済みの提案はUndoの前後で再適用が拒否されます。Undoは新しい改訂を通知し、保存すると編集前のOSTFPをバイト単位で復元します。
+書き込み可能な提案を承認する前に、参照ホストが曲名を変更して改訂2を保存します。和声ビューと購読IDが一致していても、改訂1の提案は失効します。拒否は保存済みチェックポイントと通知状態を変えません。VST3へ現在のScoreを使って改めて要求すると同じ提案バイト列が返り、ホストは改訂2を基準に適用できます。
 
-同じVST3提案をJavaScriptとPythonで処理すると、保存後の全同梱ファイルが一致し、Undoを保存すると両方とも編集前のZIPに戻ります。
+参照試験では採用済みの提案IDを現在の改訂でもう一度送ります。Undoの前後どちらでも拒否されます。Undoごとに新しいプロジェクト改訂が公開されます。1回目のUndoの保存では曲名だけを変更したチェックポイント、2回目では元のOSTFPをバイト単位で復元します。Pythonの実行ファイルを指定すると、両ホストが同じネイティブ応答を独立したSQLiteファイルで処理し、保存したZIPの全メンバーを比較します。
 
-両SDKは、読み取り専用の購読から届いた編集提案も拒否します。管理役が編集権限付きの購読を発行すると、その購読から取得した提案を適用できます。
+改訂5で復元した元のZIPは改訂1と同じバイト列です。それでも承認時には最新のプロジェクト改訂を使うため、保留中の改訂1の提案は使えません。Redoは改訂6と7を公開し、曲名と和声のビューを順に復元します。Redo後に保存した各ZIPのバイト列は、対応する以前のチェックポイントと一致します。
 
-承認前にホストが曲名を保存すると、和声の内容と購読IDが同じでも旧改訂の提案は失効します。最新のスコアでVST3に再依頼してから適用すると、変更後の曲名とスケールを一緒に保存できます。Undoのたびに保存し、1回目で曲名変更後、2回目で元のZIPを完全に復元しました。
-
-Undoで元のZIPに戻しても旧提案は失効したままです。Redoでは曲名と和声のビューが更新され、2つの保存時点を順番に復元します。
+```mermaid
+sequenceDiagram
+    participant Tool as Windows VST3 Tool
+    participant Host as Reference host
+    participant Store as SQLite
+    Host->>Tool: Request scale proposal under old subscription at revision 1
+    Tool-->>Host: Return proposal bound to old subscription
+    Host->>Tool: Reconnect with a read-only subscription
+    Tool-->>Host: Return identical proposal bytes
+    Note over Host: Reject proposals under the retired and read-only subscriptions
+    Host->>Tool: Replace the grant and request a proposal under the writable subscription
+    Tool-->>Host: Return proposal bound to the writable subscription
+    Host->>Store: Change the title and save revision 2
+    Note over Host: Reject the pending proposal from revision 1
+    Host->>Tool: Request a new proposal from the revision 2 score
+    Tool-->>Host: Return identical payload bytes for the fresh request
+    Host->>Store: Apply and save the new scale with the edited title
+    Note over Host: Reject repeated proposal application
+    Host->>Store: Undo and save the exact title-only ZIP
+    Host->>Store: Undo again and save the exact original ZIP
+    Note over Host: Reject the never-applied revision 1 proposal at revision 5
+    Host->>Store: Redo and save the exact title-only ZIP at revision 6
+    Host->>Store: Redo and save the exact title and scale ZIP at revision 7
+```
 
 Redoの結果を保存する前に別プロセスが曲名を保存すると、両SDKは保存と再試行を拒否します。編集中の曲名とスケールは手元に残り、先に保存されたOSTFPはSQLiteに残ります。
 

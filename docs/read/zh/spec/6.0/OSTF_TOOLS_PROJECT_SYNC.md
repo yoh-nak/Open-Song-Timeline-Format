@@ -289,32 +289,93 @@ Windows VST3 参考测试在重新加载后，将一个工具的权限从选中�
 重新打开已保存的 OSTFP 后，新订阅从修订 1 开始。宿主丢弃旧会话中排队的通知，读取曲名的工具保留自己的连接。
 
 <a id="route-native-notices-by-attachment"></a>
+### 按绑定路由原生通知
 
-原生参考宿主为每个工具单独管理通知。即使修订号相同，也会丢弃发给其他工具或旧连接的通知。 [原生通知路由](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+C++ 参考主机为每个 Tool 保留一个路由器。通知入队时，将当前连接令牌附到修订号上。发送时令牌仍匹配才调用 Tool。其他 Tool 的令牌、已退役的令牌以及断开期间的通知都会被丢弃。接入变更被拒时，现有令牌保持不变。主机管理源授权，在控制路径上串行处理，并在释放 Tool 前解除连接。
 
-Windows 参考测试还将第三个工具连接到另一份 OSTFP。两个项目的路由器都会拒绝对方的通知。
+```mermaid
+sequenceDiagram
+    participant Queue as Host control queue
+    participant A as Tool A router
+    participant B as Tool B router
+    Queue->>A: Deliver a notice stamped before A changed grants
+    A-->>Queue: Drop the old stamp
+    Queue->>A: Deliver a notice stamped for B
+    A-->>Queue: Drop the other Tool's stamp
+    Queue->>B: Deliver B's notice on its unchanged grant
+    B-->>Queue: Forward to Tool B
+```
 
-通知乱序到达时，各工具只读取一次自己连接的最新修订。旧通知、重复通知和其他项目的通知不会触发额外读取。
+带音频的 OSTFP 测试还将第三个 VST3 Tool 接入独立的 OSTFP 会话。两个会话都达到修订 3，主机混发有效、延迟、重复及其他会话的通知。即使范围内的字节未变，每个活动 Tool 也仅获取一次自己的修订 3。获取后迟到的修订 2 不触发新读取。原连接中的曲名 Tool 也保留当前视图。
 
-若读取源落后，工具会保留所请求的修订。另一项目可以先更新，源追上后无需额外通知即可再次读取。
+```mermaid
+sequenceDiagram
+    participant Queue as Mixed control queue
+    participant A as Reopened OSTFP Tool
+    participant B as Unrelated OSTFP Tool
+    Queue-->>A: Revision 3, then delayed revision 2
+    Queue-->>B: Revision 3, then duplicate revision 3
+    Note over Queue,B: Drop foreign and retired stamps
+    A->>Queue: Capture own revision 3 once
+    B->>Queue: Capture own revision 3 once
+```
 
-若工具在等待时断开，新连接从修订 1 读取。旧订阅延迟送达的通知和响应不会抬高新连接的最低修订。
+测试还在分段 Tool 请求修订 3 时，将它的读取源保持在修订 2。过早读取不返回视图，其他项目继续刷新。迟到的修订 2 通知不会降低正在等待的最低修订 3。源达到修订 3 后，下次读取可成功，无须再发修订 3 的通知。
 
-即使旧连接的修订 4 通知再次到达，工具也只读取一次新连接修订 2 的首次编辑。
+下一次读取等待同一源的修订 4。在等待期间，主机解除 Tool 连接，并打开从修订 1 开始的新曲名订阅。原生主机丢弃旧通知；已撤销的源即使达到修订 4，也拒绝新的获取。JavaScript 参考客户端在等待新订阅中的编辑时，拒绝旧订阅迟到的快照。
+
+探针也读取 JavaScript 管理器在替换后首次提交的编辑。即使旧会话又迟到一条修订 4 通知，新连接的修订 2 也只获取一次。其他两个 Tool 不再读取。
+
+```mermaid
+sequenceDiagram
+    participant Tool
+    participant Host as Reference host
+    Tool->>Host: Request section view at revision 4
+    Host-->>Tool: Current source is behind
+    Host-->>Tool: Detach and open a new title subscription
+    Note over Host,Tool: Drop retired notices and replies
+    Tool->>Host: Read new title at revision 1
+    Host-->>Tool: First edit on the new subscription at revision 2
+    Tool->>Host: Read revision 2 once
+```
+
+[C++ 参考主机辅助代码](../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 <a id="apply-an-edit-proposal-after-reconnecting"></a>
+### 重新连接后应用编辑提案
 
-两项原生音阶编辑提案可能具有完全相同的字节和修订号。宿主拒绝已撤销订阅的提案，并应用与新订阅绑定的提案。 [重连后的编辑提案](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+Windows 实际 VST3 测试模块在已退役、只读和可写连接上返回相同的音阶提案。所有请求使用项目修订 1 和相同的和声上下文。主机将每个回复与发起请求时使用的订阅绑定，拒绝已退役和只读订阅的提案，不写入也不发布修订。增加编辑授权会发放新授权，因此仍拒绝待处理的只读提案。主机只应用在可写订阅下取得的提案。
 
-示例在撤销前后都拒绝重复应用同一提案。撤销发布新修订，保存后按字节恢复编辑前的 OSTFP。
+批准可写提案前，参考主机更改曲名并保存修订 2。即使和声视图与订阅 ID 仍相同，修订 1 的提案也已过期。拒绝不会改变已保存检查点或通知状态。使用当前 Score 请求新的 VST3 提案会返回相同的载荷字节，主机此时可基于修订 2 应用它。
 
-JavaScript 和 Python 宿主处理相同的原生提案。两者保存后的 ZIP 成员完全一致，撤销后保存也都能逐字节恢复原始 ZIP。
+参考测试以当前修订再次提交已接受的提案 ID。撤销前后均会被拒绝。每次撤销都会发布新的项目修订。第一次保存撤销结果时，恢复仅改曲名的检查点；第二次精确恢复原 OSTFP。提供 Python 可执行文件时，两种主机在独立的 SQLite 文件中处理相同的原生回复，并逐一比较已保存的 ZIP 成员。
 
-两个宿主也会拒绝只读订阅中的编辑提案。管理器签发具有编辑权限的新订阅后，才能应用通过该订阅取得的提案。
+修订 5 恢复的原 ZIP 与修订 1 字节相同。由于批准使用当前项目修订，待处理的修订 1 提案仍不能应用。重做发布修订 6 和 7，并按顺序恢复曲名与和声视图。每次重做保存的字节都与它所对应的旧检查点一致。
 
-如果宿主在批准前保存了标题修改，即使和声视图和订阅保持不变，旧修订中的提案也会失效。宿主用当前乐谱重新向 VST3 请求提案，再将新音阶和已修改的标题一起保存。每次撤销后保存，先完整恢复仅修改标题的 ZIP，再完整恢复原始 ZIP。
-
-即使完整恢复原始 ZIP，旧提案仍然失效。重做依次恢复两个已保存的版本及其标题和和声视图。
+```mermaid
+sequenceDiagram
+    participant Tool as Windows VST3 Tool
+    participant Host as Reference host
+    participant Store as SQLite
+    Host->>Tool: Request scale proposal under old subscription at revision 1
+    Tool-->>Host: Return proposal bound to old subscription
+    Host->>Tool: Reconnect with a read-only subscription
+    Tool-->>Host: Return identical proposal bytes
+    Note over Host: Reject proposals under the retired and read-only subscriptions
+    Host->>Tool: Replace the grant and request a proposal under the writable subscription
+    Tool-->>Host: Return proposal bound to the writable subscription
+    Host->>Store: Change the title and save revision 2
+    Note over Host: Reject the pending proposal from revision 1
+    Host->>Tool: Request a new proposal from the revision 2 score
+    Tool-->>Host: Return identical payload bytes for the fresh request
+    Host->>Store: Apply and save the new scale with the edited title
+    Note over Host: Reject repeated proposal application
+    Host->>Store: Undo and save the exact title-only ZIP
+    Host->>Store: Undo again and save the exact original ZIP
+    Note over Host: Reject the never-applied revision 1 proposal at revision 5
+    Host->>Store: Redo and save the exact title-only ZIP at revision 6
+    Host->>Store: Redo and save the exact title and scale ZIP at revision 7
+```
 
 如果重做尚未保存时另一进程保存了不同的标题，两个宿主都会拒绝保存及重试。编辑器保留本地标题与音阶，SQLite 保留另一进程保存的项目。
 

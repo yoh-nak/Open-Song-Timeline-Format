@@ -289,32 +289,93 @@ Tras recargar, la prueba VST3 de Windows cambia el acceso de un Tool de notas a 
 El OSTFP guardado se vuelve a abrir en una nueva suscripción a partir de la revisión 1. El anfitrión descarta el aviso pendiente de la sesión anterior y el Tool de título conserva su conexión.
 
 <a id="route-native-notices-by-attachment"></a>
+### Dirigir los avisos nativos según la conexión
 
-El anfitrión nativo de referencia usa un enrutador por Tool. Descarta avisos dirigidos a otro Tool o a una conexión anterior, incluso si la revisión coincide. [Enrutamiento de avisos nativos](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+El host de referencia C++ mantiene un enrutador por Tool. Al encolar un aviso, marca la revisión con el token de la conexión vigente. Solo llama al Tool si la marca aún coincide al entregar el aviso. Descarta marcas de otro Tool, de una conexión retirada o del estado desconectado. Si rechaza un cambio de conexión, conserva el token existente. El host gestiona los permisos de la fuente, serializa el trabajo en la ruta de control y desconecta antes de liberar el Tool.
 
-La prueba de Windows también abre un tercer Tool en un OSTFP distinto. Los enrutadores de ambos proyectos rechazan los avisos del otro.
+```mermaid
+sequenceDiagram
+    participant Queue as Host control queue
+    participant A as Tool A router
+    participant B as Tool B router
+    Queue->>A: Deliver a notice stamped before A changed grants
+    A-->>Queue: Drop the old stamp
+    Queue->>A: Deliver a notice stamped for B
+    A-->>Queue: Drop the other Tool's stamp
+    Queue->>B: Deliver B's notice on its unchanged grant
+    B-->>Queue: Forward to Tool B
+```
 
-Si los avisos llegan fuera de orden, cada Tool lee su propia revisión más reciente una sola vez. Los avisos antiguos, duplicados o de otro proyecto no añaden lecturas.
+La prueba con OSTFP y audio conecta un tercer Tool VST3 a una sesión OSTFP aparte. Las dos sesiones alcanzan la revisión 3. El host mezcla avisos válidos, retrasados, duplicados y de otra sesión. Cada Tool activo captura su propia revisión 3 una vez, aunque los bytes de su alcance no cambien. Una notificación tardía de revisión 2 no provoca otra lectura. El Tool de título en la conexión anterior conserva su vista actual.
 
-Si una fuente va por detrás, su Tool conserva la revisión solicitada. El otro proyecto puede actualizarse y el primero vuelve a leer cuando su fuente se pone al día.
+```mermaid
+sequenceDiagram
+    participant Queue as Mixed control queue
+    participant A as Reopened OSTFP Tool
+    participant B as Unrelated OSTFP Tool
+    Queue-->>A: Revision 3, then delayed revision 2
+    Queue-->>B: Revision 3, then duplicate revision 3
+    Note over Queue,B: Drop foreign and retired stamps
+    A->>Queue: Capture own revision 3 once
+    B->>Queue: Capture own revision 3 once
+```
 
-Si el Tool se desconecta mientras espera, la nueva conexión lee desde la revisión 1. Los avisos y las respuestas retrasados de la suscripción anterior no elevan ese mínimo.
+La prueba también mantiene la fuente de secciones en revisión 2 cuando su Tool solicita la 3. La lectura prematura no devuelve una vista y el otro proyecto sigue actualizándose. Un aviso tardío de revisión 2 mantiene en 3 el mínimo pendiente. Al alcanzar la fuente la revisión 3, la siguiente lectura se completa sin otro aviso de revisión 3.
 
-El Tool lee una sola vez la primera edición de la nueva conexión, en la revisión 2, incluso si vuelve a llegar un aviso antiguo de la revisión 4.
+La lectura siguiente espera la revisión 4 de la misma fuente. Mientras está pendiente, el host desconecta el Tool y abre una suscripción de título en revisión 1. El host nativo descarta el aviso antiguo y la fuente revocada rechaza nuevas capturas incluso al alcanzar la revisión 4. El cliente JavaScript de referencia rechaza la instantánea tardía de la suscripción retirada mientras espera una edición en la nueva.
+
+La sonda también lee la primera edición del gestor JavaScript en la conexión sustitutiva. La vista de revisión 2 se captura una vez, pese a otro aviso tardío de revisión 4 de la sesión anterior. Los otros dos Tools no vuelven a capturar.
+
+```mermaid
+sequenceDiagram
+    participant Tool
+    participant Host as Reference host
+    Tool->>Host: Request section view at revision 4
+    Host-->>Tool: Current source is behind
+    Host-->>Tool: Detach and open a new title subscription
+    Note over Host,Tool: Drop retired notices and replies
+    Tool->>Host: Read new title at revision 1
+    Host-->>Tool: First edit on the new subscription at revision 2
+    Tool->>Host: Read revision 2 once
+```
+
+[Código auxiliar del host de referencia C++](../../../../../sdk/cpp/tests/tools_project_sync_reference_host.hpp)
 
 <a id="apply-an-edit-proposal-after-reconnecting"></a>
+### Aplicar una propuesta de edición después de reconectar
 
-Dos propuestas nativas de escala pueden coincidir en bytes y revisión. El gestor rechaza la propuesta de la suscripción revocada y aplica la vinculada a la nueva. [Propuestas tras reconectar](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+El módulo VST3 real de Windows devuelve la misma propuesta de escala en las conexiones retirada, de solo lectura y de escritura. Todas las solicitudes usan la revisión 1 y el mismo contexto armónico. El host vincula cada respuesta a la suscripción usada al solicitarla. Rechaza las propuestas retirada y de solo lectura sin escribir ni publicar una revisión. Añadir permiso de edición crea una concesión nueva; la propuesta pendiente de solo lectura sigue sin poder aplicarse. El host solo aplica la obtenida con la suscripción de escritura.
 
-El ejemplo rechaza la misma propuesta antes y después de deshacer. Deshacer publica una revisión nueva y, al guardar, restaura el OSTFP anterior byte por byte.
+Antes de aprobar la propuesta de escritura, el host cambia el título y guarda la revisión 2. Aunque la vista armónica y el ID de suscripción sigan coincidiendo, la propuesta de la revisión 1 queda obsoleta. Rechazarla conserva el punto de control y el estado de las notificaciones. Una solicitud VST3 nueva usa el Score actual y devuelve los mismos bytes de propuesta, que el host puede aplicar con la revisión 2 como base.
 
-Los gestores de JavaScript y Python procesan las mismas propuestas nativas. Coinciden todos los miembros ZIP guardados y ambos restauran el ZIP de origen al guardar tras deshacer.
+La referencia vuelve a enviar el ID de propuesta ya aceptado con la revisión actual. Se rechaza tanto antes como después de Undo. Cada Undo publica una revisión nueva del proyecto. El primer Undo guardado restaura el punto de control que solo cambia el título y el segundo restaura exactamente el OSTFP original. Con un ejecutable de Python, los dos hosts procesan los mismos mensajes nativos en archivos SQLite independientes y comparan cada miembro ZIP guardado.
 
-Ambos gestores también rechazan una propuesta recibida en una suscripción de solo lectura. Una propuesta nueva puede aplicarse tras conceder permiso de edición a la suscripción nueva.
+El ZIP original restaurado en la revisión 5 tiene los mismos bytes que en la revisión 1. La propuesta pendiente de revisión 1 sigue caducada porque la aprobación usa la revisión actual del proyecto. Redo publica las revisiones 6 y 7 y restaura en orden las vistas de título y armonía. Cada guardado de Redo coincide con los bytes de su punto de control anterior.
 
-Si el anfitrión guarda un cambio de título antes de aprobar la propuesta, esta caduca aunque la vista armónica y la suscripción sigan iguales. Una nueva solicitud al VST3 usa la partitura actual. Ambos guardan la escala con el título editado y restauran el ZIP con solo el título cambiado y el ZIP original al guardar tras cada acción de deshacer.
-
-Restaurar el ZIP original exacto mantiene caducada la propuesta anterior. Rehacer recupera ambos puntos guardados y sus vistas de título y armonía.
+```mermaid
+sequenceDiagram
+    participant Tool as Windows VST3 Tool
+    participant Host as Reference host
+    participant Store as SQLite
+    Host->>Tool: Request scale proposal under old subscription at revision 1
+    Tool-->>Host: Return proposal bound to old subscription
+    Host->>Tool: Reconnect with a read-only subscription
+    Tool-->>Host: Return identical proposal bytes
+    Note over Host: Reject proposals under the retired and read-only subscriptions
+    Host->>Tool: Replace the grant and request a proposal under the writable subscription
+    Tool-->>Host: Return proposal bound to the writable subscription
+    Host->>Store: Change the title and save revision 2
+    Note over Host: Reject the pending proposal from revision 1
+    Host->>Tool: Request a new proposal from the revision 2 score
+    Tool-->>Host: Return identical payload bytes for the fresh request
+    Host->>Store: Apply and save the new scale with the edited title
+    Note over Host: Reject repeated proposal application
+    Host->>Store: Undo and save the exact title-only ZIP
+    Host->>Store: Undo again and save the exact original ZIP
+    Note over Host: Reject the never-applied revision 1 proposal at revision 5
+    Host->>Store: Redo and save the exact title-only ZIP at revision 6
+    Host->>Store: Redo and save the exact title and scale ZIP at revision 7
+```
 
 Si otro proceso guarda un título diferente mientras Rehacer está pendiente, ambos anfitriones rechazan Guardar y el reintento. Se conservan las vistas locales y el proyecto guardado por el otro proceso.
 
