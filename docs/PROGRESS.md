@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナの24有効ビットWAVの前後をトリムする
+
+`4ac3544b` のノーマライズはWindows・macOS・UbuntuのCIを通過した。単体のWAVトリムも32ビットコンテナの24有効ビットを直接読み、残した範囲を3バイト格納のPCM24として書き出す。WindowsのCLIでは、しきい値と同じ振幅の端を除き、内部の無音と元の開始位置を保つことを確認した。ステレオで4,096フレームをまたぐ例、空データ、切り捨てる領域の不正なパディングも照合した。MCPでは元の5フレームから開始位置1の3フレームを出力し、後続フェードのサンプル値まで確認した。4言語ガイドを更新した。次はトリムのCIと、ステレオからモノへのダウンミックスの入力対応を進める。正式リリースは保留。 [WAVトリム](read/ja/sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav) · [ノーマライズのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645532673)
+
 ## 32ビットコンテナの24有効ビットWAVのピークをそろえる
 
 `8f02bc1e` のフェードはWindows・macOS・UbuntuのCIを通過した。単体のWAVノーマライズも32ビットコンテナから24有効ビットでピークを測り、3バイト格納のPCM24を書き出す。WindowsのCLIとMCPで、元のピークが `2^-22` の短い入力から、出力の整数値 `2097152, -1048576` と実測ピーク `0.25` を確認した。両端の非対称な最大値、無音、空データ、後続ブロックのステレオピーク、不正パディングも照合した。4言語ガイドを更新した。次はノーマライズのCIを確認し、元のフレーム位置を保ったトリムの入力対応を進める。正式リリースは保留。 [WAVノーマライズ](read/ja/sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak) · [フェードのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47645173479)

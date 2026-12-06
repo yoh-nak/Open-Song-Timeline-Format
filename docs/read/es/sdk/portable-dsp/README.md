@@ -3110,6 +3110,8 @@ El servidor MCP local ofrece `portable_dsp_wav_remove_dc_offset` si el ejecutabl
 <a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
 ### Recortar las partes de bajo volumen de los extremos de un WAV
 
+El comando y MCP aceptan WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits si el byte bajo de cada muestra es cero. El umbral se compara con las muestras de 24 bits. El intervalo conservado se escribe como PCM24 empaquetado. El resultado incluye `sampleBits: 24` y `sourceContainerBits: 32`, y `startFrame` conserva la posición en el WAV original.
+
 Especifica un umbral de amplitud lineal entre 0 y 1. El comando conserva el intervalo desde el primer fotograma hasta el último en que algún canal rebasa ese umbral en amplitud absoluta. Copia las muestras PCM16 o PCM24 empaquetado a un WAV nuevo con la profundidad original y conserva las tramas de bajo volumen dentro del intervalo. Un resultado PCM24 incluye `sampleBits: 24`. El campo `startFrame`, que empieza a contar en cero, indica dónde situar el fragmento en la línea temporal de origen.
 
 ```sh

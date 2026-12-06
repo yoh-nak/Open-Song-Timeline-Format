@@ -3110,6 +3110,8 @@ output        -2    -1     1     2
 <a id="trim-quiet-audio-from-the-ends-of-a-wav"></a>
 ### 修剪 WAV 两端的低电平音频
 
+CLI 和 MCP 可直接读取 32 位容器中有 24 个有效位的 WAVE_FORMAT_EXTENSIBLE，前提是每个样本的低字节为零。阈值与 24 位样本值比较，保留的范围写为紧凑 PCM24。结果包含 `sampleBits: 24` 和 `sourceContainerBits: 32`，`startFrame` 表示在原始 WAV 中的起始帧。
+
 明确指定 0 到 1 之间的线性振幅阈值。命令找出任一声道的绝对振幅超过阈值的首帧和末帧，并将包含这两个端点的 PCM 数据复制到新的 WAV 文件。区间内部的低电平帧会保留。输出保持 PCM16 或三字节 PCM24 的原位深。PCM24 结果包含 `sampleBits: 24`。用从零开始的 `startFrame` 在原时间线上定位剪出的片段。
 
 ```sh

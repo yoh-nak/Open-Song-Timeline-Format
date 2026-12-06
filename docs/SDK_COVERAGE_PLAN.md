@@ -20,7 +20,7 @@ Standalone peak normalization accepts packed PCM24 and 24 valid bits in a 32-bit
 
 Standalone fades accept packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 using the same fade schedule. Windows CLI checks both ramp endpoints and every sample of a stereo fade across block boundaries. MCP validates the reported peak and the input container width. [WAV fades](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
-Standalone edge trimming retains packed PCM24 samples and reports the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range. MCP verifies a PCM24 trim-to-fade chain with the trim source coordinates. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+Standalone edge trimming accepts packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 and report the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range, while MCP verifies the resulting packed output in a trim-to-fade chain. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 
 Standalone downmix writes packed PCM24 mono for packed PCM24 stereo input. Windows CLI checks cancellation, ties rounded away from zero, both endpoints, block boundaries and empty audio. MCP validates the resulting mono samples and peak. [WAV downmix](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
 

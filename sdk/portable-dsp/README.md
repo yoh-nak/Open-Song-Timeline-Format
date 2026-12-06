@@ -2993,6 +2993,8 @@ The local MCP server offers `portable_dsp_wav_remove_dc_offset` when the executa
 
 ### Trim quiet audio from the ends of a WAV
 
+The CLI and MCP accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container when each sample's low byte is zero. The threshold uses the 24-bit sample values. The retained range is written as packed PCM24. The receipt adds `sourceContainerBits: 32` alongside `sampleBits: 24`, and `startFrame` is the frame offset in the source.
+
 Use an explicit linear amplitude threshold from 0 to 1. The command keeps the range from the first to the last frame where any channel exceeds that threshold in absolute amplitude. It copies PCM16 or packed PCM24 samples to a new WAV at the source width and preserves quiet frames between those endpoints. PCM24 results include `sampleBits: 24`. Use the reported zero-based `startFrame` to place the output back on the source timeline.
 
 ```sh

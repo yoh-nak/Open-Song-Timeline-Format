@@ -1761,6 +1761,7 @@ def check_pcm24_dc_removal(tool, root):
 def check_pcm24_trim(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-trim"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     for label, channels, leading, retained, trailing in (
         ("odd-mono", 1, (-1,), (2, 0, -8388608), (1,)),
         ("stereo-boundary", 2, (1, -1) * 4096, (0, 2, 0, 0, -2, 1), (0, 1)),
@@ -1781,6 +1782,22 @@ def check_pcm24_trim(tool, root):
             "thresholdLinear": 1 / 2**23, "sampleBits": 24,
         }
         assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+        padded = source.with_suffix(".in32.wav")
+        padded_output = source.with_suffix(".in32-output.wav")
+        padded_bytes = extensible_wav(channels, 4, (value * 256 for value in leading + retained + trailing),
+                                      valid_bits=24)
+        padded.write_bytes(padded_bytes)
+        report = json.loads(subprocess.check_output([tool, "--trim", padded, padded_output, str(1 / 2**23)]))
+        assert report.pop("sourceContainerBits") == 32 and report == measured
+        assert padded_output.read_bytes() == expected.read_bytes() and padded.read_bytes() == padded_bytes
+
+    invalid = root / "trim24-padding.wav"
+    absent = root / "trim24-padding-output.wav"
+    invalid.write_bytes(extensible_wav(2, 4, (0, 0) * 4096 + (512, 0, 0, 1), valid_bits=24))
+    result = subprocess.run([tool, "--json-errors", "--trim", invalid, absent, str(1 / 2**23)], capture_output=True)
+    assert result.returncode == 1 and json.loads(result.stderr)["code"] == "invalid_wave"
+    assert not absent.exists()
 
 
 def check_trim(tool, root):
