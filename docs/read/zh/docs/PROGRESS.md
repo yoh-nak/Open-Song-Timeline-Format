@@ -7,7 +7,7 @@
 
 | 记录编号（最早为 1） | 日期 | 本页首个标题 |
 |---|---|---|
-| [2201–2294](PROGRESS-023.md) | — | 在 CMake 中选择已安装的 Portable DSP 组件 |
+| [2201–2295](PROGRESS-023.md) | — | 用 pkg-config 查找已安装的 Portable DSP C ABI |
 | [2101–2200](PROGRESS-022.md) | — | 将档案 014 全部 100 条记录列入四种语言索引 |
 | [2001–2100](PROGRESS-021.md) | — | 使用项目的片段 ID 生成四小节 |
 | [1901–2000](PROGRESS-020.md) | — | 在 Linux 复核 Windows 与 macOS 的记录 |

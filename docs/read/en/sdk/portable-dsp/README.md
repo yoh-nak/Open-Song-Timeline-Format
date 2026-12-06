@@ -49,6 +49,8 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
+The C ABI installation also includes a `portable-dsp-c` pkg-config module. Point `PKG_CONFIG_PATH` at the installed library directory's `pkgconfig` subdirectory if the prefix is outside the tool's search path. Query `pkg-config --cflags --libs portable-dsp-c` to obtain the header and linker options. Its `--modversion` reports the C ABI version. With prefix-relative install directories, the metadata follows a relocated installation.
+
 Compare the loaded ABI version with PORTABLE_DSP_C_ABI_VERSION before calling the processor. The ABI version describes this native interface and is separate from the SDK edition.
 
 ```c

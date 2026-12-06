@@ -52,6 +52,8 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
+C ABI 安装包含名为 `portable-dsp-c` 的 pkg-config 模块。若前缀不在工具的搜索路径内，请将 `PKG_CONFIG_PATH` 指向已安装库目录中的 `pkgconfig` 子目录。使用 `pkg-config --cflags --libs portable-dsp-c` 获取头文件和链接选项，`--modversion` 返回 C ABI 版本。安装目录相对于前缀时，移动后的安装仍能解析元数据。
+
 调用处理器之前，请将加载的 ABI 版本与 PORTABLE_DSP_C_ABI_VERSION 比较。ABI 版本描述原生接口，与 SDK 版本独立。
 
 ```c

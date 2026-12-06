@@ -52,6 +52,8 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
+La instalación de la ABI de C incluye un módulo pkg-config llamado `portable-dsp-c`. Si el prefijo está fuera de la ruta de búsqueda, apunta `PKG_CONFIG_PATH` al subdirectorio `pkgconfig` del directorio de bibliotecas instalado. Usa `pkg-config --cflags --libs portable-dsp-c` para obtener las opciones de cabecera y enlace. `--modversion` informa la versión de la ABI de C. Si los directorios son relativos al prefijo, los metadatos siguen funcionando tras mover la instalación.
+
 Antes de procesar, compare la versión ABI cargada con PORTABLE_DSP_C_ABI_VERSION. La versión ABI corresponde a esta interfaz nativa y se gestiona por separado de la edición del SDK.
 
 ```c

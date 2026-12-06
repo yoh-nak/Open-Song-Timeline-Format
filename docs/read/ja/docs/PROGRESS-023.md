@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2201–2294
+[記録一覧](PROGRESS.md) · 2201–2295
+
+## pkg-configでインストール済みPortable DSPのC ABIを見つける
+
+Portable DSPの任意C ABIにpkg-config情報を追加した。Windowsでは空白を含むインストール先で、ライブラリとヘッダーの独自の階層に対応し、メタデータの版が実際の共有ライブラリのABIと一致することを確認した。UbuntuのCIには移動後の検索とコンパイルの検証を追加した。
 
 ## CMakeでPortable DSPの必要なコンポーネントを指定する
 

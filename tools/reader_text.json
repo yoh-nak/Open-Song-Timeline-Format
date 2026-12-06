@@ -1,4 +1,22 @@
 {
+  "The Portable DSP C ABI install provides pkg-config metadata for non-CMake clients. The module reports the C ABI version and can locate headers and link libraries from prefix-relative install layouts.": {
+    "en": "The Portable DSP C ABI install provides pkg-config metadata for non-CMake clients. The module reports the C ABI version and can locate headers and link libraries from prefix-relative install layouts.",
+    "ja": "Portable DSPのC ABIは、CMakeを使わないクライアント向けにpkg-config情報をインストールします。C ABIの版を照会でき、プレフィックスからの相対配置でヘッダーとリンク用ライブラリを解決できます。",
+    "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
+    "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
+  },
+  "pkg-configでインストール済みPortable DSPのC ABIを見つける": {
+    "en": "Find the installed Portable DSP C ABI with pkg-config",
+    "ja": "pkg-configでインストール済みPortable DSPのC ABIを見つける",
+    "es": "Encontrar la ABI de C instalada de Portable DSP con pkg-config",
+    "zh": "用 pkg-config 查找已安装的 Portable DSP C ABI"
+  },
+  "Portable DSPの任意C ABIにpkg-config情報を追加した。Windowsでは空白を含むインストール先で、ライブラリとヘッダーの独自の階層に対応し、メタデータの版が実際の共有ライブラリのABIと一致することを確認した。UbuntuのCIには移動後の検索とコンパイルの検証を追加した。": {
+    "en": "The optional Portable DSP C ABI now installs pkg-config metadata. Windows verified a custom nested library and header layout in an install path with spaces and matched the metadata version to the shared library's runtime ABI. Ubuntu CI checks discovery and compilation after relocating the installation.",
+    "ja": "Portable DSPの任意C ABIにpkg-config情報を追加した。Windowsでは空白を含むインストール先で、ライブラリとヘッダーの独自の階層に対応し、メタデータの版が実際の共有ライブラリのABIと一致することを確認した。UbuntuのCIには移動後の検索とコンパイルの検証を追加した。",
+    "es": "La ABI de C opcional de Portable DSP instala metadatos pkg-config. Windows verificó una instalación con espacios y rutas personalizadas para bibliotecas y cabeceras, y cotejó la versión con la ABI de la biblioteca en ejecución. La CI de Ubuntu comprueba la detección y compilación después de mover la instalación.",
+    "zh": "Portable DSP 可选 C ABI 现在安装 pkg-config 元数据。Windows 测试验证了含空格的安装路径及自定义库和头文件目录，并将元数据版本与共享库运行时 ABI 核对。Ubuntu CI 验证移动安装后仍能查找和编译。"
+  },
   "The installed Portable DSP CMake package exposes Core and optional C ABI components and diagnoses missing required components at configuration time.": {
     "en": "The installed Portable DSP CMake package exposes Core and optional C ABI components and diagnoses missing required components at configuration time.",
     "ja": "Portable DSPのCMakeパッケージはCoreと任意のC ABIを公開し、必須コンポーネントが不足している場合は設定時に診断します。",

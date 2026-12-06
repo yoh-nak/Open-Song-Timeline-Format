@@ -485,6 +485,38 @@ jobs:
           cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
           cmake --build "$work/c-consumer-build" --config Release
           ctest --test-dir "$work/c-consumer-build" -C Release --output-on-failure
+      - name: Use the installed C ABI through pkg-config
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          cp -a "$work/c-abi-install" "$work/Relocated Portable DSP"
+          python -B - "$work" <<'PY'
+          import ctypes
+          import os
+          from pathlib import Path
+          import shlex
+          import subprocess
+          import sys
+
+          work = Path(sys.argv[1])
+          package = "portable-dsp-c"
+          isolated = os.environ | {"PKG_CONFIG_PATH": "", "PKG_CONFIG_LIBDIR": str(work / "install/lib/pkgconfig")}
+          assert subprocess.run(["pkg-config", "--exists", package], env=isolated).returncode != 0
+
+          prefix = work / "Relocated Portable DSP"
+          lib = prefix / "lib"
+          isolated["PKG_CONFIG_LIBDIR"] = str(lib / "pkgconfig")
+          version = subprocess.check_output(["pkg-config", "--modversion", package], env=isolated, text=True).strip()
+          native = ctypes.CDLL(str(lib / "libportable_dsp_c.so"))
+          assert version == str(native.portable_dsp_c_abi_version())
+          options = shlex.split(subprocess.check_output(["pkg-config", "--cflags", "--libs", package],
+                                                        env=isolated, text=True))
+          for flag, path in (("-I", prefix / "include"), ("-L", lib)):
+              assert any(arg.startswith(flag) and Path(arg[2:]).resolve() == path.resolve() for arg in options)
+          output = work / "pkg-config-example"
+          subprocess.run(["cc", "-std=c99", str(work / "c-consumer/main.c"), *options, "-lm",
+                          f"-Wl,-rpath,{lib}", "-o", str(output)], check=True)
+          subprocess.run([str(output)], check=True)
+          PY
       - name: Load the installed C ABI from Python
         run: |
           work="$RUNNER_TEMP/portable-dsp"

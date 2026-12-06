@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2294
+[全部记录](PROGRESS.md) · 2201–2295
+
+<a id="pkg-configでインストール済みportable-dspのc-abiを見つける"></a>
+## 用 pkg-config 查找已安装的 Portable DSP C ABI
+
+Portable DSP 可选 C ABI 现在安装 pkg-config 元数据。Windows 测试验证了含空格的安装路径及自定义库和头文件目录，并将元数据版本与共享库运行时 ABI 核对。Ubuntu CI 验证移动安装后仍能查找和编译。
 
 <a id="cmakeでportable-dspの必要なコンポーネントを指定する"></a>
 ## 在 CMake 中选择已安装的 Portable DSP 组件

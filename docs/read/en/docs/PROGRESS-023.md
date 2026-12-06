@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2294
+[All entries](PROGRESS.md) · 2201–2295
+
+<a id="pkg-configでインストール済みportable-dspのc-abiを見つける"></a>
+## Find the installed Portable DSP C ABI with pkg-config
+
+The optional Portable DSP C ABI now installs pkg-config metadata. Windows verified a custom nested library and header layout in an install path with spaces and matched the metadata version to the shared library's runtime ABI. Ubuntu CI checks discovery and compilation after relocating the installation.
 
 <a id="cmakeでportable-dspの必要なコンポーネントを指定する"></a>
 ## Select installed Portable DSP components in CMake

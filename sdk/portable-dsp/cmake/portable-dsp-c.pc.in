@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+prefix=@portable_dsp_pc_prefix@
+libdir=@portable_dsp_pc_libdir@
+includedir=@portable_dsp_pc_includedir@
+
+Name: Portable DSP C ABI
+Description: Independent audio processing library with the Portable DSP C ABI
+Version: @portable_dsp_c_abi@
+Libs: -L"${libdir}" -lportable_dsp_c
+Cflags: -I"${includedir}"

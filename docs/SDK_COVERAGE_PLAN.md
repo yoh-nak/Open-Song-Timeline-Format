@@ -608,6 +608,8 @@ The Portable DSP source ZIP can be staged by itself from committed sources. The 
 
 The installed Portable DSP CMake package exposes Core and optional C ABI components and diagnoses missing required components at configuration time.
 
+The Portable DSP C ABI install provides pkg-config metadata for non-CMake clients. The module reports the C ABI version and can locate headers and link libraries from prefix-relative install layouts.
+
 The installed-library C++ chord example gives three monophonic voices distinct note IDs and release times. The application sums their stereo outputs, checks silence after the last release, and verifies equal output across block partitions. [Independent voice composition](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 The C++ `SineVoicePool` allocates notes into a prepared capacity. The app chooses event and storage budgets. Slots remain occupied during release. The caller can keep strict block rejection or drop only unadmitted note-ons and read their count. Windows verified both policies, reuse, retrigger, planar output and exact equality with independent voice composition. [Voice allocation API](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -132,7 +132,7 @@ def package_portable_dsp() -> int:
     tree, tracked_modes = committed_sources(commit, prefix)
     members = {name.removeprefix(prefix): data for name, data in tree.items()}
     modes = {name.removeprefix(prefix): mode for name, mode in tracked_modes.items()}
-    required = {"CMakeLists.txt", "README.md", "LICENSE", "cmake/PortableDSPConfig.cmake.in",
+    required = {"CMakeLists.txt", "README.md", "LICENSE", "cmake/PortableDSPConfig.cmake.in", "cmake/portable-dsp-c.pc.in",
                 "examples/standalone/CMakeLists.txt", "examples/c-api/CMakeLists.txt", "examples/clap/CMakeLists.txt"}
     if not required <= members.keys():
         raise ValueError("Missing standalone Portable DSP source files")

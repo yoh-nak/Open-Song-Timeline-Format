@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## pkg-configでインストール済みPortable DSPのC ABIを見つける
+
+Portable DSPの任意C ABIにpkg-config情報を追加した。Windowsでは空白を含むインストール先で、ライブラリとヘッダーの独自の階層に対応し、メタデータの版が実際の共有ライブラリのABIと一致することを確認した。UbuntuのCIには移動後の検索とコンパイルの検証を追加した。
+
 ## CMakeでPortable DSPの必要なコンポーネントを指定する
 
 インストール済みPortable DSPのCMakeパッケージで、C ABIを設定時の必須条件にできるようにした。WindowsではCoreのみとC ABI付きの両方を別々の場所にインストールし、外部サンプルのビルドと、必須コンポーネントがない場合の拒否を確認した。
