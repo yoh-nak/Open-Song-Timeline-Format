@@ -48,6 +48,8 @@ The shared Python reference host can apply and undo Boolean and choice edits. Th
 
 The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.
 
+The saved reference replays Boolean and choice edits with two instances of the same plug-in product. The host saves the edited device state in OSTFP, publishes the typed values through Project Sync, and reopens both devices on fresh instances. Undo restores the original OSTFP bytes. The second device, Score and source WAV retain their original bytes throughout the edit.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

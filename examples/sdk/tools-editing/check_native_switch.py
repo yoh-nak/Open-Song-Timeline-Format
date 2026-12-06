@@ -18,6 +18,7 @@ class NativeSwitchAdapter:
         self._domain = domain
         self._values = {percent: value for value, percent in domain.items()}
         self.format, self.plugin_id = backend.format, backend.plugin_id
+        self.parameter_id = descriptor["id"]
         self.applications = []
 
     def snapshot(self):
@@ -41,9 +42,14 @@ class NativeSwitchAdapter:
         self.applications.append(percent)
         return {**result, "value": self._values[percent]}
 
+    def capture_state(self):
+        return self._backend.capture_state()
 
-def replay(backend, *, choice=False, choice_unity=100, observe=None):
-    can_write = True
+    def restore_state(self, state):
+        return self._backend.restore_state(state)
+
+
+def discrete_mapping(choice, choice_unity):
     if choice:
         # Catalog order differs from native order. The IDs drive the mapping.
         domain = {"double-level": 2 * choice_unity, "muted-level": 0, "unity-level": choice_unity}
@@ -59,6 +65,12 @@ def replay(backend, *, choice=False, choice_unity=100, observe=None):
         descriptor = {"id": "signal-enabled", "name": "Signal enabled", "type": "boolean"}
         initial, edited = True, False
         invalid_values = (0,)
+    return descriptor, domain, initial, edited, invalid_values
+
+
+def replay(backend, *, choice=False, choice_unity=100, observe=None):
+    can_write = True
+    descriptor, domain, initial, edited, invalid_values = discrete_mapping(choice, choice_unity)
     instance = "vocal-switch"
     adapter = NativeSwitchAdapter(backend, descriptor, domain)
     session = ReferencePluginSession("switch-song", {instance: adapter}, lambda _: True,

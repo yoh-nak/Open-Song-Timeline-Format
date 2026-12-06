@@ -1,4 +1,28 @@
 {
+  "The saved reference replays Boolean and choice edits with two instances of the same plug-in product. The host saves the edited device state in OSTFP, publishes the typed values through Project Sync, and reopens both devices on fresh instances. Undo restores the original OSTFP bytes. The second device, Score and source WAV retain their original bytes throughout the edit.": {
+    "en": "The saved reference replays Boolean and choice edits with two instances of the same plug-in product. The host saves the edited device state in OSTFP, publishes the typed values through Project Sync, and reopens both devices on fresh instances. Undo restores the original OSTFP bytes. The second device, Score and source WAV retain their original bytes throughout the edit.",
+    "ja": "保存の参照試験では、同一製品を2つ読み込んで真偽値と選択肢を編集します。ホストは変更したデバイス状態をOSTFPに保存し、Project Syncで型付きの値を公開して、両デバイスを新しいインスタンスで開き直します。Undoで元のOSTFPのバイト列を復元します。もう一方のデバイス、スコア、元のWAVのバイト列は編集を通して保持されます。",
+    "es": "La prueba de guardado reproduce cambios de booleanos y opciones con dos instancias del mismo producto. El anfitrión guarda el estado editado en OSTFP, publica los valores tipados mediante Project Sync y reabre ambos dispositivos en instancias nuevas. Deshacer restaura los bytes del OSTFP original. Los bytes del otro dispositivo, la partitura y el WAV fuente se conservan durante la edición.",
+    "zh": "保存回放使用同一插件产品的两个实例测试布尔和选项编辑。宿主将编辑后的设备状态保存到 OSTFP，经 Project Sync 发布带类型的值，并在新实例中重开两个设备。撤销恢复原始 OSTFP 的字节。另一设备、乐曲文件及源 WAV 的字节在编辑过程中保持不变。"
+  },
+  "Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.": {
+    "en": "Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.",
+    "ja": "VST3またはCLAPでは、形式、モード（`switch` または `choice`）、プローブ、モジュールを指定して `check_saved_discrete_parameter.py` を実行します。AUv3では、ビルドしたAUパラメーターツリーのプローブを指定して `check_au_parameter_tree.py --saved-discrete` を実行します。",
+    "es": "Para VST3 o CLAP, ejecuta `check_saved_discrete_parameter.py` con el formato, el modo (`switch` o `choice`), la sonda y el módulo. Para AUv3, ejecuta `check_au_parameter_tree.py --saved-discrete` con la sonda AU compilada.",
+    "zh": "对于 VST3 或 CLAP，运行 `check_saved_discrete_parameter.py` 并传入格式、模式（`switch` 或 `choice`）、探针和模块。对于 AUv3，运行 `check_au_parameter_tree.py --saved-discrete` 并传入已编译的 AU 参数树探针。"
+  },
+  "真偽値・選択肢の編集をOSTFPに保存して照合": {
+    "ja": "真偽値・選択肢の編集をOSTFPに保存して照合",
+    "en": "Save and verify Boolean and choice edits in OSTFP",
+    "es": "Guardar y verificar cambios booleanos y de opciones en OSTFP",
+    "zh": "将布尔和选项编辑保存到 OSTFP 并验证"
+  },
+  "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。AUv3の保存試験はWindowsで模擬実行し、macOS CIに実インスタンスの検証を追加した。": {
+    "ja": "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。AUv3の保存試験はWindowsで模擬実行し、macOS CIに実インスタンスの検証を追加した。",
+    "en": "Four native VST3 and CLAP tests on Windows verified reopening the edited OSTFP, preserving types in Project Sync, keeping the peer device state and audio, and restoring the exact original ZIP on Undo. The AUv3 save test passed simulation on Windows and was added to macOS CI for live verification.",
+    "es": "Cuatro pruebas nativas de VST3 y CLAP en Windows verificaron la reapertura del OSTFP editado, la conservación de tipos en Project Sync, el estado y audio del otro dispositivo y la restauración exacta del ZIP al deshacer. La prueba de guardado de AUv3 pasó en simulación en Windows y se añadió a CI de macOS para validación nativa.",
+    "zh": "Windows 上的四项原生 VST3、CLAP 测试验证了重新打开编辑后的 OSTFP、Project Sync 保留类型、另一设备的状态和音频不变，以及撤销后精确恢复原始 ZIP。AUv3 保存测试已在 Windows 模拟运行，并加入 macOS CI 进行原生验证。"
+  },
   "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。macOS CIでも実AUv3の真偽値・選択肢の両試験が通過した。": {
     "ja": "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。macOS CIでも実AUv3の真偽値・選択肢の両試験が通過した。",
     "en": "The adapter maps existing gain values to Boolean and choice values. The replay checks common-host edit and Undo, fresh-instance restore and unchanged peer PCM. The simulated AUv3 sequence and all four native VST3 and CLAP tests passed on Windows. Both live AUv3 cases passed on macOS CI.",

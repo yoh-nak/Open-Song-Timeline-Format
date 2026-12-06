@@ -147,6 +147,8 @@ TypeScriptとPythonは、草案の型付きパラメーターカタログを解�
 
 AUv3の参照試験では、アダプターで既知のゲイン値を真偽値と選択肢に対応づけます。ビルドしたプローブを指定して、AUパラメーターツリーのチェッカーを `--discrete` 付きで実行します。2台の出力測定、Undo、別インスタンスでの編集済み状態の復元を照合します。
 
+保存の参照試験では、同一製品を2つ読み込んで真偽値と選択肢を編集します。ホストは変更したデバイス状態をOSTFPに保存し、Project Syncで型付きの値を公開して、両デバイスを新しいインスタンスで開き直します。Undoで元のOSTFPのバイト列を復元します。もう一方のデバイス、スコア、元のWAVのバイト列は編集を通して保持されます。
+
 両SDKはネイティブAPIに渡す前に型付き提案を検証できます。共通試験は即時操作23件とブロック単位26件の判定を比較し、権限の優先順、古いカタログ、型付きの値、フレーム境界を確認します。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参照試験](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。

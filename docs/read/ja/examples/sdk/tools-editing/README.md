@@ -580,6 +580,10 @@ flowchart LR
 
 AUv3の参照試験では、アダプターで既知のゲイン値を真偽値と選択肢に対応づけます。ビルドしたプローブを指定して、AUパラメーターツリーのチェッカーを `--discrete` 付きで実行します。2台の出力測定、Undo、別インスタンスでの編集済み状態の復元を照合します。
 
+保存の参照試験では、同一製品を2つ読み込んで真偽値と選択肢を編集します。ホストは変更したデバイス状態をOSTFPに保存し、Project Syncで型付きの値を公開して、両デバイスを新しいインスタンスで開き直します。Undoで元のOSTFPのバイト列を復元します。もう一方のデバイス、スコア、元のWAVのバイト列は編集を通して保持されます。
+
+VST3またはCLAPでは、形式、モード（`switch` または `choice`）、プローブ、モジュールを指定して `check_saved_discrete_parameter.py` を実行します。AUv3では、ビルドしたAUパラメーターツリーのプローブを指定して `check_au_parameter_tree.py --saved-discrete` を実行します。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 ## CLAPの真偽値を適用してUndoする
 

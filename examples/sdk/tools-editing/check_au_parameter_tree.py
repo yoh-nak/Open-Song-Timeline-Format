@@ -15,6 +15,7 @@ from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
 from check_parameter_pipe import check_manual_during_approval, run_connection, run_external
 from check_native_switch import replay as replay_discrete_parameter
+from check_saved_discrete_parameter import check_saved_edit as check_saved_discrete_edit
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
@@ -68,6 +69,9 @@ class AudioUnitParameterTree:
         reply = self._send("render")
         assert reply["status"] == "rendered", reply
         return reply["samples"]
+
+    def render_pcm(self):
+        return [self.render()]
 
     def capture_state(self):
         reply = self._send("capture-state")
@@ -144,6 +148,22 @@ def check_discrete_parameters(probe):
             assert target.render() == rendered(edited) and peer.render() == rendered(75)
         print(f"AUv3 {'choice' if choice else 'switch'} adapter: shared pipe edit, receipt, Undo, "
               "fresh restore and peer isolation passed.")
+
+
+def check_saved_discrete_parameters(probe):
+    @contextmanager
+    def native_pair():
+        with running_instances(probe) as instances:
+            yield instances["mix"], instances["copy"]
+
+    for choice in (False, True):
+        initial = 50 if choice else 100
+        with TemporaryDirectory(prefix="ostf-auv3-discrete-") as directory, native_pair() as (lead, peer):
+            for native in (lead, peer):
+                assert native.compare_and_set(1, LEAD, 75, initial) == {"status": "applied", "value": initial}
+            check_saved_discrete_edit(lead, peer, native_pair, Path(directory), choice=choice, choice_unity=50)
+        print(f"AUv3 {'choice' if choice else 'switch'} adapter: saved OSTFP, fresh reopen, "
+              "Project Sync and exact Undo passed.")
 
 
 def serve_read_only_pipe(instances):
@@ -702,6 +722,9 @@ def roundtrip_opening_gains(catalogs, applied_value):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--saved-discrete":
+        check_saved_discrete_parameters(Path(sys.argv[2]).resolve(strict=True))
+        raise SystemExit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--discrete":
         check_discrete_parameters(Path(sys.argv[2]).resolve(strict=True))
         raise SystemExit(0)
@@ -710,7 +733,7 @@ if __name__ == "__main__":
             serve_read_only_pipe(devices)
         raise SystemExit(0)
     if len(sys.argv) != 2:
-        raise SystemExit("usage: check_au_parameter_tree.py [--discrete] AU_PARAMETER_TREE_PROBE | --package-only")
+        raise SystemExit("usage: check_au_parameter_tree.py [--discrete | --saved-discrete] AU_PARAMETER_TREE_PROBE | --package-only")
     if sys.argv[1] == "--package-only":
         gain = {"id": LEAD, "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
                 "access": {"write": True}}

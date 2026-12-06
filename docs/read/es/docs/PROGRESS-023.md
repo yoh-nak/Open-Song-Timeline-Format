@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2268
+[Todos los registros](PROGRESS.md) · 2201–2269
+
+<a id="真偽値選択肢の編集をostfpに保存して照合"></a>
+## Guardar y verificar cambios booleanos y de opciones en OSTFP
+
+Cuatro pruebas nativas de VST3 y CLAP en Windows verificaron la reapertura del OSTFP editado, la conservación de tipos en Project Sync, el estado y audio del otro dispositivo y la restauración exacta del ZIP al deshacer. La prueba de guardado de AUv3 pasó en simulación en Windows y se añadió a CI de macOS para validación nativa.
 
 <a id="auv3の真偽値選択肢の参照試験を追加"></a>
 ## Añadir la reproducción de referencia AUv3 para booleanos y opciones

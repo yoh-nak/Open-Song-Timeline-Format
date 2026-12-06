@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 真偽値・選択肢の編集をOSTFPに保存して照合
+
+WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。AUv3の保存試験はWindowsで模擬実行し、macOS CIに実インスタンスの検証を追加した。
+
 ## AUv3の真偽値・選択肢の参照試験を追加
 
 既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。macOS CIでも実AUv3の真偽値・選択肢の両試験が通過した。

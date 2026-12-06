@@ -80,6 +80,9 @@ jobs:
       - name: Replay AUv3 Boolean and choice mappings through the shared Tools host
         run: |
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py --discrete "$RUNNER_TEMP/ostf-au-parameter-tree"
+      - name: Save and reopen typed AUv3 edits and verify exact OSTFP Undo
+        run: |
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py --saved-discrete "$RUNNER_TEMP/ostf-au-parameter-tree"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -328,6 +331,19 @@ jobs:
           python $checker --vst3-choice "$vst/ostf_vst3_fixture_probe.exe" "$vst/ostf_vst3_choice_fixture.vst3"
           python $checker "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_switch_clap_fixture.clap"
           python $checker --clap-choice "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_choice_clap_fixture.clap"
+      - name: Save and reopen typed VST3 and CLAP edits and verify exact OSTFP Undo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          $vst = "$work/vst3/Release"
+          $clap = "$work/adapter/Release"
+          $checker = 'examples/sdk/tools-editing/check_saved_discrete_parameter.py'
+          foreach ($mode in @('switch', 'choice')) {
+            python $checker vst3 $mode "$vst/ostf_vst3_fixture_probe.exe" "$vst/ostf_vst3_${mode}_fixture.vst3"
+            python $checker clap $mode "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_${mode}_clap_fixture.clap"
+          }
 
   tools-vst3-project-sync:
     runs-on: windows-2022

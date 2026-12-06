@@ -147,6 +147,8 @@ TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数�
 
 AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两种离散编辑类型。运行 AU 参数树检查器时，请传入 `--discrete` 和已编译的探针。回放测量两个实例的输出，验证撤销，并在新实例中恢复编辑后的状态。
 
+保存回放使用同一插件产品的两个实例测试布尔和选项编辑。宿主将编辑后的设备状态保存到 OSTFP，经 Project Sync 发布带类型的值，并在新实例中重开两个设备。撤销恢复原始 OSTFP 的字节。另一设备、乐曲文件及源 WAV 的字节在编辑过程中保持不变。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2268
+[All entries](PROGRESS.md) · 2201–2269
+
+<a id="真偽値選択肢の編集をostfpに保存して照合"></a>
+## Save and verify Boolean and choice edits in OSTFP
+
+Four native VST3 and CLAP tests on Windows verified reopening the edited OSTFP, preserving types in Project Sync, keeping the peer device state and audio, and restoring the exact original ZIP on Undo. The AUv3 save test passed simulation on Windows and was added to macOS CI for live verification.
 
 <a id="auv3の真偽値選択肢の参照試験を追加"></a>
 ## Add AUv3 Boolean and choice reference replays
