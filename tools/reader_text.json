@@ -1,4 +1,82 @@
 {
+  "DAW拡張機能のOSTF相互運用を草案化": {
+    "en": "Draft OSTF interoperability for DAW extensions",
+    "ja": "DAW拡張機能のOSTF相互運用を草案化",
+    "es": "Redactar la interoperabilidad OSTF de extensiones DAW",
+    "zh": "起草 DAW 扩展的 OSTF 互操作规范"
+  },
+  "`develop` の `a5d84237` から、ファイル取込、ホスト取得、同期、編集提案を定義した。歌唱音源、エフェクト、M4Lを対象に、読み取り権限、再生時の状態切替、ホストによる確定・Undoを記載した。4言語の導線、仕様案と解説の相対リンク、STATUS.jsonの構文を確認。SDK変更や新しい接続の実行検証はこの工程の対象外。次は仕様案の適合試験表を基に、歌唱音源とエフェクトの取得・同期を同じプロジェクトで検証する。": {
+    "en": "From `develop` at `a5d84237`, the draft defined file import, host reads, synchronization and edit proposals. It covers singing instruments, effects and M4L, including read permission, playback state changes and host commit and Undo. Four-language navigation, relative links between draft and guide, and STATUS.json syntax were checked. SDK changes and runtime checks of new connections were outside this milestone. Next was checking the instrument and effect read and sync behavior in the same project using the conformance matrix.",
+    "ja": "`develop` の `a5d84237` から、ファイル取込、ホスト取得、同期、編集提案を定義した。歌唱音源、エフェクト、M4Lを対象に、読み取り権限、再生時の状態切替、ホストによる確定・Undoを記載した。4言語の導線、仕様案と解説の相対リンク、STATUS.jsonの構文を確認。SDK変更や新しい接続の実行検証はこの工程の対象外。次は仕様案の適合試験表を基に、歌唱音源とエフェクトの取得・同期を同じプロジェクトで検証する。",
+    "es": "Desde `develop` en `a5d84237`, el borrador definió importación, lectura del host, sincronización y propuestas de edición. Abarca instrumentos vocales, efectos y M4L, con permiso de lectura, cambios de estado en reproducción, confirmación y deshacer por el host. Se comprobaron la navegación en cuatro idiomas, los enlaces relativos entre borrador y guía y la sintaxis de STATUS.json. Los cambios del SDK y la ejecución de nuevas conexiones quedaron fuera de esta etapa. El siguiente paso era verificar lectura y sincronización de instrumento y efecto en el mismo proyecto según la matriz de conformidad.",
+    "zh": "从 `develop` 的 `a5d84237` 开始，草案定义了文件导入、宿主读取、同步与编辑提案，涵盖歌唱音源、效果器和 M4L 的读取权限、播放时切换状态以及宿主提交和撤销。核对了四种语言导航、草案与指南间的相对链接和 STATUS.json 语法。本阶段不涉及 SDK 变更及新连接的运行验证。下一步按一致性测试表在同一项目中验证音源和效果器的读取与同步。"
+  },
+  "[DAW拡張機能の相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)": {
+    "en": "[DAW extension interoperability draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)",
+    "ja": "[DAW拡張機能の相互運用仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)",
+    "es": "[Borrador de interoperabilidad de extensiones DAW](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)",
+    "zh": "[DAW 扩展互操作规范草案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)"
+  },
+  "DAW拡張機能の読み取り・同期プロファイルを具体化": {
+    "en": "Define the DAW extension read and sync profile",
+    "ja": "DAW拡張機能の読み取り・同期プロファイルを具体化",
+    "es": "Precisar el perfil de lectura y sincronización de extensiones DAW",
+    "zh": "明确 DAW 扩展读取与同步配置"
+  },
+  "`develop` の `02997877` から、改訂1の要求・許可・取得・終了、Source Tickの時間範囲、部分ビューと権限失効を定義した。TypeScript SDK 0.12.0-dev.0をビルドし、`node examples/sdk/daw-extensions/read-sync.mjs` でファイル取込の分離、歌詞とセクションの個別取得、確定とUndo、旧応答の破棄、権限失効、再接続、正当な空ビューを確認。既存のTools同期サンプルも通過した。": {
+    "en": "From `develop` at `02997877`, the draft defined revision 1 request, grant, read and end operations, Source Tick time ranges, partial views and revocation. TypeScript SDK 0.12.0-dev.0 built successfully. Running `node examples/sdk/daw-extensions/read-sync.mjs` verified separate file import, independent retrieval of lyrics and sections, commit and Undo, stale-reply discard, revocation, reconnect and a valid empty view. The existing Tools sync example also passed.",
+    "ja": "`develop` の `02997877` から、改訂1の要求・許可・取得・終了、Source Tickの時間範囲、部分ビューと権限失効を定義した。TypeScript SDK 0.12.0-dev.0をビルドし、`node examples/sdk/daw-extensions/read-sync.mjs` でファイル取込の分離、歌詞とセクションの個別取得、確定とUndo、旧応答の破棄、権限失効、再接続、正当な空ビューを確認。既存のTools同期サンプルも通過した。",
+    "es": "Desde `develop` en `02997877`, el borrador definió las operaciones de solicitar, conceder, leer y cerrar de la revisión 1, los intervalos en Source Tick, las vistas parciales y la revocación. Se compiló TypeScript SDK 0.12.0-dev.0. `node examples/sdk/daw-extensions/read-sync.mjs` verificó importación separada, lectura independiente de letra y secciones, confirmación y deshacer, descarte de respuestas antiguas, revocación, reconexión y una vista vacía válida. También pasó el ejemplo de sincronización de Tools.",
+    "zh": "从 `develop` 的 `02997877` 开始，定义了修订 1 的请求、授权、读取和结束操作、Source Tick 时间范围、部分视图与权限撤销。成功构建 TypeScript SDK 0.12.0-dev.0。运行 `node examples/sdk/daw-extensions/read-sync.mjs` 验证独立文件导入、分别获取歌词和段落、提交与撤销、丢弃旧响应、撤权、重连和有效空视图。现有 Tools 同步示例也通过。"
+  },
+  "実際の歌声・音声処理、VST3・M4Lの搬送、ホストへの書き戻しは未検証。次は `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` の読み出し契約を確認し、スコープ、旧応答、失効の試験を独立したネイティブ参照クライアントで再現する。 [図と手順](../examples/sdk/daw-extensions/README.md)": {
+    "en": "Actual singing and audio processing, VST3 and M4L transports and writes back to a host were unverified. Next was inspecting the read contract in `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` and reproducing scope, stale-reply and revocation cases in a separate native reference client. [Diagrams and instructions](../examples/sdk/daw-extensions/README.md)",
+    "ja": "実際の歌声・音声処理、VST3・M4Lの搬送、ホストへの書き戻しは未検証。次は `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` の読み出し契約を確認し、スコープ、旧応答、失効の試験を独立したネイティブ参照クライアントで再現する。 [図と手順](../examples/sdk/daw-extensions/README.md)",
+    "es": "La síntesis vocal y el procesamiento de audio reales, el transporte VST3 y M4L y la escritura en el host seguían sin comprobar. El siguiente paso era revisar el contrato de lectura en `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` y reproducir alcance, respuestas antiguas y revocación en un cliente nativo de referencia independiente. [Diagramas e instrucciones](../examples/sdk/daw-extensions/README.md)",
+    "zh": "实际歌声与音频处理、VST3 与 M4L 传输及回写宿主尚未验证。下一步检查 `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` 的读取契约，并在独立原生参考客户端重现范围、旧响应与撤权测试。 [图示与步骤](../examples/sdk/daw-extensions/README.md)"
+  },
+  "OSTF非対応DAWでのファイル保存とプラグイン間共有を策定": {
+    "en": "Define file saving and plug-in sharing for DAWs without OSTF support",
+    "ja": "OSTF非対応DAWでのファイル保存とプラグイン間共有を策定",
+    "es": "Definir guardado y uso compartido entre plugins en DAW sin soporte OSTF",
+    "zh": "定义不支持 OSTF 的 DAW 中文件保存与插件间共享"
+  },
+  "developの7009b07fから、独立取込・ファイル交換・共有セッションの違いと、管理役への明示参加、編集・Undo、保存競合、参照素材の保持を草案に追加した。4言語の案内先と進捗JSONを確認。SDK・搬送・外部保存の実装は未検証。次は仕様案の適合試験に沿って二つの参照クライアントと管理役の保存競合を再現する。 [共有セッション仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)": {
+    "en": "From develop 7009b07f, the draft describes independent import, file exchange and shared sessions, explicit participation with a coordinator, editing and Undo, save contention and preservation of referenced assets. Four-language navigation and progress JSON were checked. SDK, transport and external-save implementations were unverified. Next was reproducing a save conflict with two reference clients and the coordinator using the draft’s conformance tests. [Shared-session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)",
+    "ja": "developの7009b07fから、独立取込・ファイル交換・共有セッションの違いと、管理役への明示参加、編集・Undo、保存競合、参照素材の保持を草案に追加した。4言語の案内先と進捗JSONを確認。SDK・搬送・外部保存の実装は未検証。次は仕様案の適合試験に沿って二つの参照クライアントと管理役の保存競合を再現する。 [共有セッション仕様案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)",
+    "es": "Desde develop 7009b07f, el borrador describe importación independiente, intercambio de archivos y sesiones compartidas, participación explícita con un coordinador, edición y deshacer, conflictos de guardado y conservación de recursos referenciados. Se comprobaron la navegación en cuatro idiomas y el JSON de progreso. SDK, transporte y guardado externo seguían sin verificar. El siguiente paso era reproducir un conflicto con dos clientes de referencia y el coordinador siguiendo las pruebas del borrador. [Borrador de sesión compartida](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)",
+    "zh": "从 develop 7009b07f 开始，草案说明独立导入、文件交换与共享会话，明确加入协调器、编辑与撤销、保存冲突及引用素材保留。已核对四种语言导航与进度 JSON。SDK、传输及外部保存实现尚未验证。下一步按草案一致性测试，使用两个参考客户端与协调器重现保存冲突。 [共享会话草案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)"
+  },
+  "OSTF非対応DAW向けの共有セッションをSDKに実装": {
+    "en": "Implement shared sessions in the SDK for DAWs without OSTF support",
+    "ja": "OSTF非対応DAW向けの共有セッションをSDKに実装",
+    "es": "Implementar sesiones compartidas en el SDK para DAW sin soporte OSTF",
+    "zh": "在 SDK 中为不支持 OSTF 的 DAW 实现共享会话"
+  },
+  "developのb6f74bd2から、TypeScript／JavaScriptとPythonに共有セッション管理役を追加した。Coreスコアを使い、権限別の取得、古い提案・重複提案の拒否、確定・Undo・Redo、SQLiteの別接続による保存競合、単体 .ostf の別名出力を両言語で検証した。仕様のシーケンス図、公開API索引、リファレンス、再現例を更新した。実DAW、製品間通信、一般ファイルの条件付き上書きは未検証。次は共有セッションの参照例を独立プロセスに分け、購読を接続へ結び付けて失効と再接続を検証する。SDKの正式リリースは保留。 [図と再現手順](../examples/sdk/daw-extensions/README.md#manage-an-external-session)": {
+    "en": "From develop b6f74bd2, TypeScript/JavaScript and Python gained a shared-session coordinator. With a Core score, both languages verified permission-scoped reads, rejection of stale and duplicate proposals, commit, Undo and Redo, SQLite contention across connections and standalone .ostf Save As. Sequence diagrams, public API index, reference and example were updated. Real DAWs, cross-product communication and conditional overwrite of general files were unverified. Next was separating the reference session into processes and binding subscriptions to connections to verify revocation and reconnect. Formal SDK release remained on hold. [Diagrams and reproduction](../examples/sdk/daw-extensions/README.md#manage-an-external-session)",
+    "ja": "developのb6f74bd2から、TypeScript／JavaScriptとPythonに共有セッション管理役を追加した。Coreスコアを使い、権限別の取得、古い提案・重複提案の拒否、確定・Undo・Redo、SQLiteの別接続による保存競合、単体 .ostf の別名出力を両言語で検証した。仕様のシーケンス図、公開API索引、リファレンス、再現例を更新した。実DAW、製品間通信、一般ファイルの条件付き上書きは未検証。次は共有セッションの参照例を独立プロセスに分け、購読を接続へ結び付けて失効と再接続を検証する。SDKの正式リリースは保留。 [図と再現手順](../examples/sdk/daw-extensions/README.md#manage-an-external-session)",
+    "es": "Desde develop b6f74bd2, TypeScript/JavaScript y Python incorporaron un coordinador de sesiones compartidas. Con una partitura Core, se verificaron lecturas según permisos, rechazo de propuestas antiguas y duplicadas, confirmación, deshacer y rehacer, conflicto de guardado entre conexiones SQLite y exportar un .ostf con otro nombre. Se actualizaron diagramas, índice público de API, referencia y ejemplo. DAW reales, comunicación entre productos y sobrescritura condicional de archivos generales seguían sin verificar. El siguiente paso era separar procesos y vincular suscripciones a conexiones para comprobar revocación y reconexión. La publicación formal del SDK seguía en espera. [Diagramas y reproducción](../examples/sdk/daw-extensions/README.md#manage-an-external-session)",
+    "zh": "从 develop b6f74bd2 开始，TypeScript/JavaScript 和 Python 新增共享会话协调器。两种语言使用 Core 乐曲验证按权限读取、拒绝过期与重复提案、提交、撤销和重做、跨 SQLite 连接保存冲突与独立 .ostf 另存。更新了时序图、公开 API 索引、参考和示例。实际 DAW、产品间通信和普通文件条件覆盖尚未验证。下一步拆分参考会话进程，将订阅绑定到连接以验证撤权与重连。SDK 正式发布仍暂缓。 [图示与复现步骤](../examples/sdk/daw-extensions/README.md#manage-an-external-session)"
+  },
+  "TypeScriptのビルド、既存のToolsテスト14件、PythonのToolsテスト12件、読み取り・同期の参照例、公開API索引の再生成と照合、仕様・例のリンク確認が通過した。": {
+    "en": "The TypeScript build, 14 existing Tools tests, 12 Python Tools tests, read and sync reference example, public API index regeneration and comparison, and spec and example link checks passed.",
+    "ja": "TypeScriptのビルド、既存のToolsテスト14件、PythonのToolsテスト12件、読み取り・同期の参照例、公開API索引の再生成と照合、仕様・例のリンク確認が通過した。",
+    "es": "Pasaron la compilación de TypeScript, 14 pruebas existentes de Tools, 12 de Tools en Python, el ejemplo de lectura y sincronización, la regeneración y comparación del índice público de API y las comprobaciones de enlaces de la especificación y los ejemplos.",
+    "zh": "TypeScript 构建、现有 14 项 Tools 测试、Python 的 12 项 Tools 测试、读取与同步参考示例、公开 API 索引重新生成和核对，以及规范与示例链接检查均通过。"
+  },
+  "閲覧版検査で不足するアーカイブの範囲を表示": {
+    "en": "Report incomplete archive ranges in reader verification",
+    "ja": "閲覧版検査で不足するアーカイブの範囲を表示",
+    "es": "Indicar intervalos incompletos en la verificación de las ediciones",
+    "zh": "在阅读版检查中报告档案缺失范围"
+  },
+  "閲覧版の検査が、アーカイブごとの収録件数と索引の範囲を照合するようにした。記録1332〜1335のDAW拡張機能、読み取り・同期、共有セッションを4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Reader verification now compares each archive’s entry count and index range. Records 1332–1335 on DAW extensions, read and sync, and shared sessions entered the four-language translation catalog. Formal release remained on hold.",
+    "ja": "閲覧版の検査が、アーカイブごとの収録件数と索引の範囲を照合するようにした。記録1332〜1335のDAW拡張機能、読み取り・同期、共有セッションを4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "La verificación compara ahora la cantidad de entradas y el intervalo del índice de cada archivo. Los registros 1332–1335 sobre extensiones DAW, lectura y sincronización, y sesiones compartidas se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.",
+    "zh": "阅读版检查现在逐个核对档案的记录数量和索引范围。涉及 DAW 扩展、读取与同步以及共享会话的记录 1332–1335 已加入四种语言翻译目录。正式发布仍暂缓。"
+  },
   "進捗アーカイブ019のパラメーター再照会と6/8拍子を4言語化": {
     "en": "Review archive 019 parameter rescans and 6/8 meter",
     "ja": "進捗アーカイブ019のパラメーター再照会と6/8拍子を4言語化",

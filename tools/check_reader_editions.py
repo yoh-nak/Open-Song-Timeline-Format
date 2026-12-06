@@ -104,9 +104,8 @@ def main():
                 failures.append(f"Missing language choices: {page}")
             if source == HISTORY:
                 blocks = list(blocks)
-                history_headings = 0
-                for _, _, archive, chunk in history_parts(lang):
-                    if not (ROOT / archive).exists():
+                for first, last, archive, _ in history_parts(lang):
+                    if not (ROOT / archive).is_file():
                         failures.append(f"Missing history page: {archive}")
                         continue
                     checked.add(archive)
@@ -114,9 +113,15 @@ def main():
                     if switcher(source, archive) not in part_prose:
                         failures.append(f"Missing history language choices: {archive}")
                     blocks.extend(part_blocks)
-                    history_headings += len(part_names)
-                if history_headings != len(inspect(source)[2]):
-                    failures.append(f"Missing development history entries: {lang}")
+                    expected = last - first + 1
+                    if len(part_names) != expected:
+                        failures.append(
+                            f"History range {first}–{last} incomplete: {archive} "
+                            f"has {len(part_names)} of {expected} entries"
+                        )
+                    index_link = f"[{first}–{last}]({archive.name})"
+                    if not any(line.startswith(f"| {index_link} |") for line in prose.splitlines()):
+                        failures.append(f"Missing history index range {index_link}: {page}")
             if source not in HANDWRITTEN or source in AUTHORED_MANUALS:
                 if blocks != inspect(source)[1]:
                     failures.append(f"Code differs from source: {page}")

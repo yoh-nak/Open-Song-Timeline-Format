@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2192
+[All entries](PROGRESS.md) · 2101–2193
+
+<a id="閲覧版検査で不足するアーカイブの範囲を表示"></a>
+## Report incomplete archive ranges in reader verification
+
+Reader verification now compares each archive’s entry count and index range. Records 1332–1335 on DAW extensions, read and sync, and shared sessions entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ022を完成させ4言語の索引に掲載"></a>
 ## Complete archive 022 and list it in four language indexes

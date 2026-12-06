@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2101–2192](PROGRESS-022.md) | — | Completar el archivo 022 e incluirlo en los cuatro índices |
+| [2101–2193](PROGRESS-022.md) | — | Indicar intervalos incompletos en la verificación de las ediciones |
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |
 | [1801–1900](PROGRESS-019.md) | — | Eliminar el desplazamiento DC de un WAV de 24 bits |

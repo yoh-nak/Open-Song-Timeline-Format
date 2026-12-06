@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2192
+[Todos los registros](PROGRESS.md) · 2101–2193
+
+<a id="閲覧版検査で不足するアーカイブの範囲を表示"></a>
+## Indicar intervalos incompletos en la verificación de las ediciones
+
+La verificación compara ahora la cantidad de entradas y el intervalo del índice de cada archivo. Los registros 1332–1335 sobre extensiones DAW, lectura y sincronización, y sesiones compartidas se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ022を完成させ4言語の索引に掲載"></a>
 ## Completar el archivo 022 e incluirlo en los cuatro índices
