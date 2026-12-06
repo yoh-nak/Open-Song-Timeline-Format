@@ -5,7 +5,387 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2001–2024
+[Todos los registros](PROGRESS.md) · 2001–2100
+
+<a id="プロジェクトのクリップidを使って4小節を生成する"></a>
+## Generar cuatro compases con los ID de clip del proyecto
+
+En develop `8714ded1`. El ejemplo acepta ID de clip distintos de la plantilla. Usa el ID predeterminado si cubre el compás; si no, elige el único clip válido y vacío que cubra el compás entero. En Windows se eligió otro clip tras una introducción con el ID predeterminado y se escribió la primera nota en Tick 120 de un clip que empezaba 120 ticks antes. Dos candidatos en el cuarto compás no produjeron salida y conservaron entrada. JavaScript y Python coincidieron. Se actualizaron cuatro idiomas y enlaces de ejemplo API. La publicación formal seguía en espera. [Clips e intervalo de generación](../../../MUSIC_GENERATION_ENGINE.es.md#compose-after-an-intro)
+
+<a id="イントロを残して2小節目から4小節を生成する"></a>
+## Generar cuatro compases desde el segundo conservando la introducción
+
+En develop `900e0e10`. Los ejemplos JavaScript y Python añadieron `--start-tick`. Core en 3/4 y 480 PPQ generó C–F–G–C desde Source Tick 1440, preservando G y notas de introducción. Los SDK macOS instalados en Windows coincidieron y rechazaron solape y comienzo a mitad de compás. Ambos validadores dieron cero diagnósticos. Portable DSP autónomo produjo WAV estéreo idénticos de 308,571 cuadros con bloques de 257 y 4096. Se actualizaron ejemplos, cuatro idiomas y pruebas de distribución. Seguían pruebas en Actions. La publicación formal seguía en espera. [Generar y escuchar tras una introducción](../../../MUSIC_GENERATION_ENGINE.es.md#compose-after-an-intro)
+
+<a id="portable-dspのソースzipからwav検証を再現する"></a>
+## Reproducir la verificación WAV desde el ZIP fuente de Portable DSP
+
+En develop `4b6a0cd1`. Se cotejaron el ZIP fuente y 135 hashes. Windows compiló la ABI C desde el ZIP y pasó 14 pruebas nativas y ocho de pasa bajos WAV instalado. Actions pasó DSP autónomo, WAV Windows y macOS, CLAP y validador Linux y distribución Windows y macOS. Ubuntu paró en documentación. Se tradujeron cinco registros de guardado WAL, reintento y deshacer y rehacer, y se cotejaron 280 encabezados y enlaces de los primeros 70 de 015. Los pendientes bajaron de 255 a 204. Seguía el conflicto de dos OSTFP con el mismo ID sin usar. La publicación formal seguía en espera. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47625316294)
+
+<a id="portable-dspのwav処理でフォーマットの矛盾を拒否する"></a>
+## Rechazar campos WAV incoherentes en Portable DSP
+
+En develop `42cddc8f`. Actions pasó Portable DSP autónomo, WAV Windows y macOS y CLAP y validador Linux. El ejemplo Python ABI C rechaza ancho, bits válidos, tamaño de cuadro y bytes por segundo incoherentes antes de procesar. Pasó PCM16 extensible válido y CLI y MCP reconfirmaron igualdad entre 24-in-32 y PCM24 empaquetado. Ocho suites Windows pasaron 38 casos. Los cuatro manuales cotejaron 321 ejemplos y 231 anclas. Seguían CI nueva y cuatro registros WAL Redo de 015. La publicación formal seguía en espera. [Procedimiento de procesamiento WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="portable-dspのwav処理で不完全なフレームを拒否する"></a>
+## Rechazar cuadros incompletos al procesar WAV en Portable DSP
+
+En develop `693fc5f6`. El ejemplo Python ABI C comprueba la alineación antes de procesar. Antes se truncaba la cola PCM16 estéreo. Se rechazan un byte extra, una muestra de canal adicional o bytes parciales declarados faltantes, sin escribir salida. Ocho suites Windows pasaron 36 casos. CLI y MCP coincidieron para PCM24, 24-in-32 y relleno RIFF impar. Se conservan las figuras y se añadió texto en cuatro manuales. Seguía CI WAV. La publicación formal seguía en espera. [Procedimiento de procesamiento WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="macosで作成したsdk配布物をwindowsで再検証する"></a>
+## Reverificar en Windows los SDK compilados en macOS
+
+En develop `36060edf`. La distribución Windows y macOS pasó tras corregir el índice. Ubuntu pasó instalación y esquemas, subió artefactos y se detuvo en traducciones e historial. Se cotejaron commit y hashes de npm y wheel macOS antes de instalar sin conexión en Windows. Pasaron reenvío exacto SQLite, relevo entre lenguajes, conflicto, recuperación sin respuesta y eventos desordenados. Dos checkpoints coincidieron en hash. Pasó CI autónoma Portable DSP, WAV y CLAP. Se añadieron cuatro registros y se cotejaron 260 encabezados y enlaces de los primeros 65; los pendientes bajaron de 291 a 255. Seguían guardado Redo WAL y cuatro registros. La publicación formal seguía en espera. [Paquetes SDK de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
+
+<a id="配布sdkで実vst3の同期と保存復旧を再検証する"></a>
+## Reverificar sincronización y recuperación VST3 con los SDK distribuidos
+
+En develop `77d5cf05`. Se instalaron npm y wheel del artefacto Ubuntu `15975421026` en entornos Windows aislados. Pasaron VST3 nativo con Core y OSTFP con audio. Se cotejaron reconexión, rechazo de avisos y propuestas antiguas, conflictos WAL y recuperación de respuesta, restauración exacta del ZIP y conservación de recursos al recargar con ambos SDK. Se tradujeron cinco registros de 015 y se cotejaron 244 encabezados y enlaces de los primeros 61. Quedaban 291 segmentos. Seguían distribución y rechazo de una vista antigua con notas iguales. DAW independientes, host AAX y publicación formal pendientes. [Artefacto de CI utilizado](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="共通操作照会のpython-api実例リンクを再生成する"></a>
+## Regenerar el enlace de ejemplo de API Python para descubrir operaciones comunes
+
+En develop `8b7c26e4`. Se regeneró el índice de Python Tools que detuvo la distribución en Windows, macOS y Ubuntu. El ejemplo `negotiate_draft_tool` apunta al verificador para hosts externos que coteja declaraciones. La comprobación sin `--write` confirmó un único cambio de enlace. Seguían los tres trabajos de distribución. La publicación formal seguía en espera. [Punto de fallo en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834820)
+
+<a id="形式をまたぐ即時編集プロファイルを草案化する"></a>
+## Redactar un perfil de edición inmediata entre formatos
+
+En develop `1ccf3631`. La tarea macOS `145999834785` pasó descubrimiento en el host JavaScript, AUv3 nativo y guardado MCP. El borrador añadió un perfil optativo sobre propuestas tipadas, con declaraciones, lectura nativa, reintento, deshacer y evidencia de soporte. Se cotejaron vistas y enlaces de cuatro idiomas. Seguía medir lectura nativa o PCM y efecto en otro dispositivo en un DAW independiente. Soporte de host AAX independiente y publicación formal seguían pendientes. [Borrador del perfil de edición inmediata](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile)
+
+<a id="外部ホストが宣言するプラグイン編集操作を照会する"></a>
+## Consultar operaciones de edición declaradas por un host externo
+
+En develop `d7485836`. La tarea macOS `145998982667` pasó el host JavaScript, AUv3 nativo y guardado MCP. Antes de consultar dispositivos el SDK verifica la declaración de edición numérica de revisión 1. Rechaza revisiones no compatibles, operaciones ausentes, otros destinos y requisitos no disponibles. Pasaron JavaScript y VST3 y CLAP nativos locales; se cotejaron cuatro idiomas. Seguía `tools-au-reference` con el cambio. DAW independientes y conexión AAX sin verificar. La publicación formal seguía en espera. [Prueba de referencia macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
+<a id="プラグイン編集時に両インスタンスのカタログを照合する"></a>
+## Cotejar ambos catálogos de plugins durante la edición
+
+En develop `b5a57793`. La prueba de ganancia comprueba estructura, visibilidad, revisiones y valores en ambas instancias antes y después de Apply, reintento y deshacer. Pasaron VST3 y CLAP Windows y JavaScript. JavaScript también pasó con valor oculto y rechazó una respuesta que lo revelara u ofreciera revisión anterior para la otra instancia. Se cotejaron cuatro idiomas. Actions se detuvo antes de AUv3, por lo que se corrigió el orden de importación Python y se repitieron pruebas sin `PYTHONPATH`. Seguía `tools-au-reference`. DAW independientes, integración AAX y publicación formal pendientes. [Procedimiento de verificación común](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="配布sdkで保存応答の途絶と異なる書き込みの競合を検証する"></a>
+## Verificar pérdida de respuesta y escrituras en conflicto en los SDK distribuidos
+
+En develop `2185ad7f`. Las pruebas SQLite de Distributed Session 0.7 reabren con el otro SDK tras perder una respuesta. JSON con distinto espacio recuperó el mismo evento. Repetir el ID con otra asignación se rechazó, preservando revisión y bytes. Dos candidatos válidos en la misma revisión dejaron solo los bytes ganadores. Pasaron cuatro ejecuciones Windows con npm y wheel de Ubuntu. Pruebas VST3 y CLAP restauraron PCM tras interrumpir la primera publicación OSTFP y ZIP y ambos PCM tras interrumpir deshacer. Se actualizaron guías y cobertura. Seguían CI de distribución y archivo 015. Conformidad DAW independiente y publicación formal pendientes. [Recuperar una respuesta de guardado](../../../guides/es/sessions.md#session-save-recovery)
+
+<a id="54互換出力でfirの再生を比較できるサンプルを追加する"></a>
+## Añadir un ejemplo para comparar FIR en la exportación compatible con 5.4
+
+En develop `aa29cb9b`. Los ejemplos FIR JavaScript y Python con coeficientes WAV añadieron `--candidate` y una comparación en cuatro idiomas entre original 5.4, candidato 6.0 y salida compatible 5.4. Los paquetes Ubuntu en Windows produjeron cuatro muestras Float64 iguales con cola por grafo en dos grafos y tres formatos. Se comprobó PCM24 y rechazo sin opción de candidato. Otro grafo realimentado devolvió el mismo `SDK.UNSUPPORTED_FORMAT`. Seguía en 015 la edición de título tras rechazar un reintento. Reproducción en DAW independiente y publicación formal pendientes. [Verificación FIR y compatibilidad 5.4](../../../guides/es/audio.md#wav-fir-projection)
+
+<a id="配布sdkで54互換ostfpの素材と再生結果を照合する"></a>
+## Comparar medios y reproducción OSTFP compatible con 5.4 en SDK distribuidos
+
+En develop `8bbbc85c`. Los paquetes Ubuntu en Windows exportaron un candidato editado a Manifest 1.4.0 y Core 5.4.0. Coincidieron los ZIP y la validación cruzada no dio diagnósticos. Se conservaron título, subtítulo, WAV y coeficientes; se informó el historial omitido, retenido en el candidato original. Otro `serial-wav-fir.ostfp` se migró y proyectó de regreso. Dos grafos FIR serie produjeron PCM Float64 idéntico con colas en los tres formatos. Se añadieron tres registros a 015 y se cotejaron 56 encabezados y 224 destinos. Los pendientes bajaron de 360 a 339. Seguía guardar una edición tras rechazo de reintento. DAW independientes y publicación formal pendientes. [Exportación compatible con 5.4](../sdk/README.md#ostfp保持原本の出力)
+
+<a id="配布sdk間で音声付きostfpの編集と原本復元を照合する"></a>
+## Comparar edición y recuperación de OSTFP con audio en los SDK distribuidos
+
+En develop `fb77435d`. Los paquetes npm y wheel hechos en Ubuntu e instalados por separado en Windows editaron título y subtítulo japoneses en orden inverso. Los ZIP finales coincidieron byte a byte y los validadores los reabrieron sin diagnósticos. Se conservaron hashes WAV y FIR. Ambos convertidores recuperaron del historial el OSTFP 5.4 original y rechazaron sobrescribir la salida, conservando el ZIP. Se añadieron cuatro registros de conflicto y reintento a 015 y se cotejaron 53 encabezados y 212 destinos en cuatro idiomas. Los pendientes bajaron de 384 a 360. Seguía recuperación por descarte y recarga. DAW independientes y publicación formal seguían pendientes. [Paquetes y proyectos de prueba usados](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk配布物をwindowsで再検証する"></a>
+## Reverificar los paquetes SDK de Ubuntu en Windows
+
+En develop `ef884950`. De 155 elementos extraídos se cotejaron npm, wheel, perfiles, registros, esquemas y ejemplos con el commit `15572d8b`. Se rechazó otro commit y una mutación de un byte en una copia del wheel. Los paquetes originales se instalaron sin conexión en entornos Windows aislados; ambos SDK validaron Core publicado y OSTFP candidato sin diagnósticos. Se tradujeron cuatro registros de sincronización y se cotejaron los primeros 49 encabezados y 196 destinos. Los pendientes bajaron de 414 a 384. Seguía editar con la revisión nueva tras conflicto. DAW independientes y publicación formal seguían pendientes. [Paquetes y evidencia de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk証跡保存とvst3再接続後の操作を確認する"></a>
+## Verificar evidencia Ubuntu del SDK y operaciones tras reconectar VST3
+
+En develop `15572d8b`. Ubuntu pasó instalación aislada, esquemas candidatos, cotejo y publicación de evidencia. La falta de traducciones detuvo el empaquetado completo según lo previsto. VST3 Windows local verificó reconexión, lectura por permisos, guardado condicional, deshacer y rehacer byte a byte y rechazo de revisión antigua en Core y OSTFP con audio. Se añadieron siete registros a 015 y se cotejaron 180 enlaces y encabezados de las primeras 45 entradas. Los pendientes bajaron de 483 a 414. Seguía el rechazo de velocidad con permiso de solo altura. DAW independientes y publicación formal seguían pendientes. [Evidencia SDK de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [Especificación de sincronización VST3](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="sdkの配布証跡を文書検査より先に保存する"></a>
+## Guardar evidencia de distribución del SDK antes de revisar la documentación
+
+En develop `554ba75e`. La CI ahora coteja y guarda primero la evidencia. Antes, Windows y macOS pasaron la distribución y Ubuntu pasó instalación aislada y esquemas, pero 9,478 traducciones pendientes bloquearon el artefacto. Se ejecutan ambas verificaciones de documentación; cualquiera que falle impide empaquetar las fuentes completas. Se comprobaron cuatro resultados de shell. Dos ZIP del mismo commit coincidieron en SHA-256 y se verificaron 2,578 hashes, 2,675 destinos en 995 documentos, 13 ejemplos heredados y dos formatos de canción 6.0. Se tradujeron tres entradas de 015 y se cotejaron 152 enlaces de las primeras 38. Seguían evidencia Ubuntu y propuestas VST3 tras rehacer. La publicación formal seguía en espera. [Comprobación anterior de distribución en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656/job/145985810416)
+
+<a id="静的リンクしたclapとvst3の保存再起動undoを照合する"></a>
+## Cotejar guardado, reinicio y deshacer con CLAP estático y VST3
+
+En develop `66f7544d`. Un host Windows operó CLAP MinGW y VST3 nativo. Tanto guardar en SQLite como guardar OSTFP directo con recibos SQLite conservaron PCM tras reiniciar, rechazaron propuestas anteriores y restauraron mediante deshacer. Una verificación separada cotejó ambos registros y cuatro hashes de binarios. Pasaron en GitHub Actions CLAP Linux, CLAP y evidencias Windows, Portable DSP autónomo, Project Sync VST3, AU y la verificación cruzada. Se añadieron cinco registros de congelación a 015 y se cotejaron 140 enlaces de los primeros 35. Los pendientes bajaron de 573 a 519. DAW independientes y publicación formal seguían en espera. Seguían distribución y declaraciones de congelación. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656) · [Procedimiento de guardado y reverificación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="windowsのclapサンプルをコンパイラーのdllなしで読み込む"></a>
+## Cargar ejemplos CLAP en Windows sin DLL del compilador
+
+En develop `cd2e24c1`. Los módulos CLAP MinGW enlazan estáticamente los runtimes. Antes el instrumento sinusoidal de ocho voces daba error Windows 126 sin DLL del compilador. Con Portable DSP autónomo instalado y cabeceras CLAP 1.2.7 pasaron cuatro casos de host y siete de clap-validator 0.4.1. Los siete pasaron también con solo directorios de Windows en `PATH`. No quedan referencias a DLL del compilador y la única exportación es `clap_entry`. Se actualizaron instrucciones y cobertura en cuatro idiomas. DAW reales y publicación formal pendientes. Seguían congelación MIDI y dos envíos de 015 y la nueva CI. [Compilar y distribuir CLAP](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
+<a id="portable-dspの独立ソース配布を検証しフリーズ履歴を整える"></a>
+## Verificar la distribución fuente autónoma de Portable DSP y revisar el historial de congelación
+
+En develop `c6a6d4c9`. Se verificaron el ZIP autónomo y 135 hashes SHA-256 del inventario. Windows compiló el ZIP y pasó 14 pruebas de biblioteca, 14 C++ con biblioteca instalada y una C. Sin el SDK OSTF en la ruta, MCP 1.30.0 procesó WAV, inspeccionó la salida ABI C y cotejó con CLI. Pasaron 64 candidatos Track Freeze por SDK. Se tradujeron 11 registros de 015 y se cotejaron los primeros 30 y 120 enlaces en cuatro idiomas. Los pendientes bajaron de 684 a 573. Seguían congelación MIDI y dos modos de envío. Captura DAW independiente y publicación formal seguían pendientes. [Compilación autónoma de Portable DSP](../sdk/portable-dsp/README.md#build-and-run)
+
+<a id="履歴015の単体coreテンポ保存とフリーズ解除を4言語で照合する"></a>
+## Cotejar guardado de tempo Core y descongelación del archivo 015
+
+En develop `6c91da64`. Once registros cubren tempo MusicXML en Core, descongelación total y captura de otro render. Se generaron 19 en cuatro idiomas y se cotejaron 76 encabezados y enlaces. Los pendientes bajaron de 789 a 684. Python y JavaScript coincidieron en conflicto, recarga, deshacer y rehacer y recibos SQLite. Track Freeze verificó 16 etapas, tres conflictos, PCM de 360,000 cuadros y cuatro estados; pasaron 29 capturas sintéticas. Seguían DAW independientes, archivo completo y publicación formal. Seguía `726a4103` sobre guardado condicional y deshacer del nuevo render. [Procedimiento de referencia de Track Freeze](../examples/sdk/track-freeze/README.md)
+
+<a id="履歴015のテンポ保存と録音確認を4言語で照合する"></a>
+## Cotejar guardados de tempo y revisión de grabación del archivo 015
+
+En develop `c9465029`. Se generaron las ocho primeras entradas en cuatro idiomas y se cotejaron commits, resultados y enlaces sin texto de reserva. Los pendientes bajaron de 858 a 789. Pasaron 13 revisiones de región y siete pruebas de candidatos OSTFP. Python y JavaScript coincidieron en posiciones, cuadros de origen, guardado condicional, deshacer y rehacer y recibos SQLite. Seguían el archivo completo, DAW independientes y publicación formal. Seguía `58ecd776` sobre importar tempo MusicXML a Core. [Guía de reproducción MusicXML](../examples/sdk/musicxml-playback/README.md)
+
+<a id="開発計画を4言語で揃えportable-dspの単体テストを確認する"></a>
+## Alinear el plan y verificar las pruebas autónomas de Portable DSP
+
+En develop `cbde0258`. En los cuatro planes se resolvieron 165 segmentos sobre dependencias y alcance de Portable DSP, sincronización Tools, IA, extensiones DAW, Track Freeze, MusicXML y control multiformato. Quedaron 24 hallazgos de archivos 015–019 e índices. Windows Release con ABI C pasó las 14 pruebas CTest tras añadir las DLL de Clang al entorno de pruebas. Seguían DAW independientes y publicación formal. El siguiente paso era revisar en orden los 858 segmentos de `tools/render_reader_editions.py collect tools/reader_catalog --history-pages 15 --pending artifacts/ostf-reader-history-015-pending.json`. [Plan de desarrollo](DEVELOPMENT_PLAN.ja.md)
+
+<a id="ostf-toolsのマルチフォーマット設計を4言語に揃える"></a>
+## Alinear el diseño multiformato de OSTF Tools en cuatro idiomas
+
+En develop `e388c426`. Se añadieron control externo, render temporizado, Portable DSP y migración compatible a japonés, inglés, español y chino simplificado. No faltaron segmentos. La revisión de 568 páginas bajó de 32 a 28 hallazgos. En MCP 1.30.0 con ABI C de Portable DSP se recuperó el resultado tras cancelar la respuesta, con 768,000 bytes PCM iguales para ganancia fija y rampas de 512 cuadros. Seguían DAW independientes e investigación AAX. La publicación formal seguía en espera. Seguía cotejar los bloques de `docs/DEVELOPMENT_PLAN.ja.md` y sus ediciones y repetir `tools/check_reader_editions.py`. [Diseño multiformato](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="マルチフォーマット設計を翻訳し承認中に終了した接続を閉じる"></a>
+## Traducir el diseño multiformato y cerrar respuestas al acabar la conexión durante aprobación
+
+En develop `0b275a9b`. Las cuatro ediciones alinearon contrato, responsabilidades del host y adaptador y alcance VST3, CLAP, AU y AAX. No hubo texto de reserva y se conservó Mermaid. Los pendientes bajaron de 609 a 366. El canal Windows reprodujo el error al responder a un cliente que salía durante aprobación y pasó a cerrar la respuesta. Pasaron clientes Python y Node.js VST3 y CLAP, consulta de recibo, deshacer, conflicto de aprobación y host JavaScript independiente. Seguían operación externa, tiempo y Portable DSP. DAW independientes y AAX sin verificar. La publicación formal seguía en espera. [Diseño multiformato](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ai接続とdaw拡張の草案で言語切り替えを揃える"></a>
+## Alinear el cambio de idioma de los borradores de conexión IA y extensiones DAW
+
+En develop `8e532712`. Se normalizaron los selectores inglés, español y chino simplificado de ambos borradores. La revisión de 564 páginas resolvió seis hallazgos, de 38 a 32. Quedaban código del plan, historial y ediciones del diseño multiformato. El diseño tenía 609 segmentos pendientes. Seguían estructura común, capacidades y matriz de adaptadores. DAW independientes y publicación formal seguían pendientes. [Diseño multiformato](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="検査変換とtrack-freezeの仕様資料を4言語に揃える"></a>
+## Alinear inspección, conversión y Track Freeze en cuatro idiomas
+
+En develop `db0d18b4`. Las cuatro ediciones cubren inspección y conversión del tempo inicial y la temporización MusicXML, y candidatos, guardado y captura de Track Freeze. No quedaron omisiones en ocho páginas de dos capítulos. Se cotejaron bloques y 204 enlaces. Ambos SDK coincidieron en guardado condicional MusicXML y recibos SQLite. Track Freeze pasó 16 etapas de guardado y tres conflictos. Seguía revisar enlaces y encabezados del repositorio. DAW independientes y publicación formal seguían pendientes. [Inspección y conversión](../spec/6.0/INSPECTION_AND_CONVERSION.md) · [Borrador de Track Freeze](../spec/6.0/TRACK_FREEZE_DRAFT.md)
+
+<a id="musicxml再生ガイドの4言語版を公開する"></a>
+## Publicar la guía de reproducción MusicXML en cuatro idiomas
+
+En develop `9f025721`. Se tradujeron captura DAW, salida a 12 kHz y 48 kHz, historial y aprobación, adaptadores y diagnósticos JSON. Las cuatro páginas completas eliminaron 363 segmentos pendientes. Se cotejaron 45 bloques, tablas y 60 enlaces locales. Se exportaron audio sintético y OSTFP guardado en SQLite a ambas frecuencias. Pasaron validación aparte con historial y aprobación y seis diagnósticos por frecuencia. Seguían CI de distribución y recuento global. Audio de DAW independiente sin verificar. La publicación formal seguía en espera. [Guía de reproducción MusicXML](../examples/sdk/musicxml-playback/README.md)
+
+<a id="musicxmlの複数録音と競合時の保存手順を4言語に揃える"></a>
+## Alinear grabaciones múltiples de MusicXML y guardado en conflicto
+
+En develop `ef34f516`. Las cuatro ediciones cubren tiempos de varias grabaciones, aprobación, candidatos, guardado condicional y deshacer y rehacer tras sustituir WAV o mover una región. No hubo texto de reserva, coincidieron 36 bloques y los pendientes bajaron de 462 a 363. Coincidieron tiempos OSTFP, registros y recibos SQLite en tres ejemplos: varias grabaciones, WAV reemplazado por otro editor y traslado al tick 720. Seguían captura DAW y diagnósticos. La generación total, medición en DAW independiente y publicación formal seguían pendientes. [Importar varias grabaciones](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
+<a id="musicxmlのostfp取り込みと録音1件の確認手順を4言語に揃える"></a>
+## Alinear la importación MusicXML a OSTFP y la revisión de una grabación
+
+En develop `4d7476cb`. Las cuatro ediciones cubren crear y guardar condicionalmente candidatos OSTFP, revisar tiempos de región, aprobar y deshacer y rehacer. No hubo sustitución de traducción y coincidieron 26 bloques. Los pendientes bajaron de 645 a 462. Pasaron 27 pruebas de candidatos, tiempos y aprobación. Con y sin cambios de tempo, Python y JavaScript coincidieron en recibos, WAV, tiempos y deshacer y rehacer. Seguían varias grabaciones y su guardado. La generación total, medición DAW independiente y publicación formal seguían pendientes. [Revisión de tiempos de grabación](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+<a id="musicxmlの記譜再生テンポと単体coreの保存手順を翻訳する"></a>
+## Traducir tempo escrito y reproducido de MusicXML y guardado de Core
+
+En develop `d473f956`. Cuatro idiomas cubren tempo visible y de reproducción, extracción inicial, ubicación en Core, importación en partitura existente, conflictos, deshacer y rehacer. Coincidieron diez bloques y los enlaces al idioma correspondiente. Los pendientes bajaron de 906 a 645. Pasaron cuatro pruebas de tempo inicial, diez de plan y siete de creación. Python y JavaScript coincidieron en conflicto, recarga, deshacer, rehacer y recibos SQLite en Core. Seguían importación OSTFP y tiempo de grabación. No se completaron generación total ni medición DAW independiente. La publicación formal seguía en espera. [Guía original de reproducción MusicXML](../examples/sdk/musicxml-playback/README.md)
+
+<a id="sdk-apiリファレンスの4言語版を再生成する"></a>
+## Regenerar la referencia API del SDK en cuatro idiomas
+
+En develop `ebeb3813`. Se tradujeron los 240 segmentos sobre estado de plugins, consultas y propuestas tipadas y puntos de automatización. Se regeneraron las cuatro ediciones y se cotejaron 684 enlaces y diez bloques. TypeScript pasó 19 pruebas de catálogo; Python tres de catálogo y tres de propuestas. VST3 y CLAP nativos comprobaron reproducción y búsqueda, inserción y eliminación de puntos, Project Sync y restauración exacta del ZIP al deshacer. Seguían CI de distribución y la guía MusicXML. DAW independientes y publicación formal seguían pendientes. [Referencia API del SDK](../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+<a id="外部ostfセッションとtrack-freezeのapiを4言語に揃える"></a>
+## Alinear las API de sesiones OSTF externas y Track Freeze
+
+En develop `f03bc123`. Se actualizaron recarga y suscripción de sesiones externas, validación de declaraciones de Track Freeze, audio incrustado, candidatos condicionales, reemplazo y descongelación. Se cotejaron enlaces y anclas y se corrigieron anclas duplicadas. Los pendientes bajaron de 420 a 240. Ambos SDK comprobaron alcance, recarga y conflictos SQLite; pasaron 93 pruebas de congelación, 16 etapas y tres conflictos. Seguía completar las secciones restantes y regenerar todas las páginas. La publicación formal seguía en espera. [Referencia API de Track Freeze](../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="音楽生成apiの入力適用手順を4言語に揃える"></a>
+## Alinear entradas y aplicación de la API de generación musical
+
+En develop `caf849f9`. Se actualizaron cinco secciones en cuatro idiomas sobre acordes, melodía, bajo, batería y generación y aplicación de tres partes sin conexión. Se completó el tramo y se cotejaron Mermaid y enlaces. Los pendientes de la referencia bajaron de 618 a 420. JavaScript compilado y Python desde fuentes coincidieron en C–Dm–F–C con semilla, acordes con rutas, partes y frases en 6/8 y OSTFP con melodía enrutada y frase en 3/4. Seguían sesiones externas y Track Freeze. La publicación formal seguía en espera. [API de generación musical](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+<a id="track-freezeのmidi信号とdaw採取手順を4言語で公開する"></a>
+## Publicar en cuatro idiomas señal MIDI y captura DAW de Track Freeze
+
+En develop `93c04098`. Se tradujeron envíos MIDI pre y posfader, captura DAW y evidencia de edición, reemplazo y descongelación en lote. Se generaron cuatro páginas y los 333 segmentos pendientes llegaron a cero. Se cotejaron 28 bloques, tablas, cambio de idioma y enlaces locales. Pasaron MIDI de 360,000 cuadros, cuatro etapas de mezcla y 29 comprobaciones sintéticas de captura. Seguían pendientes DAW independientes y publicación formal. El siguiente paso era CI de distribución y la referencia API en cuatro idiomas. [Guía de Track Freeze](../examples/sdk/track-freeze/README.md)
+
+<a id="フリーズ音声の差し替え解除undoの手順を4言語に揃える"></a>
+## Alinear reemplazo de audio congelado, descongelación y deshacer
+
+En develop `65607744`. Las cuatro ediciones incorporaron reemplazo de audio, descongelación individual y en lote, edición congelada, guardado condicional, deshacer y rehacer. Hasta edición congelada no hubo texto de reserva y coincidieron 16 bloques. Los pendientes bajaron de 423 a 333. `check-host.py` cotejó 16 etapas y tres conflictos en JavaScript y Python y restauró los ZIP de descongelación en lote con deshacer y rehacer. Seguían envíos MIDI, captura DAW, `check-signal.py` y regresiones. No se completaron captura independiente ni las cuatro páginas. La publicación formal seguía en espera. [Ejemplo de reemplazo y deshacer](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="track-freezeの検査と保存候補を4言語に揃える"></a>
+## Alinear validación y candidatos de guardado de Track Freeze en cuatro idiomas
+
+En develop `58ac3c11`. Las cuatro ediciones generan secciones de declaraciones de congelación, comprobación WAV en ZIP, candidatos condicionales y dependencias Portable DSP. El tramo no tenía traducciones pendientes y coincidieron seis bloques. En toda la guía los pendientes bajaron de 552 a 423. Pasaron las pruebas comunes JavaScript y Python: 18 declaraciones, 11 WAV, 30 congelaciones, 10 reemplazos, 15 descongelaciones y nueve en lote. Seguían reemplazo, descongelación y guardado y deshacer del host con `check-host.py`. No se completaron la generación total ni la captura en DAW independiente. La publicación formal seguía en espera. [Original y ejemplos de Track Freeze](../examples/sdk/track-freeze/README.md)
+
+<a id="再読込のci通過を記録しsdkとcの入口を4言語で揃える"></a>
+## Registrar la CI de recarga y alinear las guías iniciales de SDK y C++
+
+En develop `11f3742a`. Pasaron recarga entre procesos en Windows (145957937376) y verificación Linux (145958325014). Las guías SDK y C++ cubren Portable DSP autónomo, ZIP fuente, compilación VST3 y verificación de audio en cuatro idiomas. Se completaron 39 segmentos de dos páginas y se verificaron diferencias y ocho enlaces al regenerarlas. Los binarios no cambiaron. Seguía revisar la guía Track Freeze por sección. DAW independientes y AAX sin verificar. La publicación formal seguía en espera. [Evidencia de GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/artifacts/15970358611)
+
+<a id="project-syncを別プロセスで再読込する"></a>
+## Recargar Project Sync en un proceso separado
+
+En develop `1e91e8d3`. El host cierra el editor e inicia otro proceso Node.js, restaura la partitura desde SQLite y renueva suscripciones de notas y alturas. VST3 nativo pasó nueve etapas y los OSTFP coincidieron byte a byte. Sin registro SQLite falló recargar aunque estuviera el OSTFP. Pasaron verificación sin conexión y cuatro regresiones. Se añadieron diez textos ingleses que bloquearon Ubuntu CI; pasaron las cuatro ediciones objetivo y 195 figuras. En el repositorio seguían faltando 12,583 segmentos. Seguían CI Windows y Linux e inventario SDK por página. DAW independientes y AAX sin verificar. La publicación formal seguía en espera. [Procedimiento del host de referencia](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの記録と検証スクリプトをgithub-actionsで照合した"></a>
+## Cotejar registros Project Sync y el verificador en GitHub Actions
+
+En develop `a15abce6`. Pasaron VST3 nativo Windows (145956293548) y la verificación Linux (145956679803). Coincidieron registro, dos OSTFP, commit de origen y SHA-256 del verificador. Seguía trasladar la recarga a otro proceso Node.js y restaurar desde SQLite tras cerrar el primero. DAW independientes y AAX sin verificar. La publicación formal seguía en espera. [Evidencia de GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609692203/artifacts/15970940969)
+
+<a id="project-syncの記録を取得元のコミットと照合する"></a>
+## Cotejar los registros de Project Sync con su commit de origen
+
+En develop `1acfec95`. GitHub Actions pasó VST3 nativo Windows y nueve etapas sin conexión en Linux. Registro y verificación añadieron `--source-commit` para cotejar commit Git y SHA-256 del verificador. VST3 local verificó nueve etapas y dos OSTFP. Cuatro regresiones cotejaron informes anteriores y rechazaron commit o script distinto. Se actualizaron cuatro idiomas. Seguía la CI con esta comprobación. DAW independientes sin verificar. La publicación formal seguía en espera. [CI de Windows y Linux](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609445820)
+
+<a id="windows-ciで実vst3のproject-sync記録を取りlinuxで照合する"></a>
+## Capturar registros Project Sync de VST3 en Windows CI y verificar en Linux
+
+En develop `447f53c7`. CMake añadió una opción para compilar el VST3 de perfil de edición y su cargador. CI Windows ejecuta nueve etapas y guarda informe y tres salidas; CI Linux los descarga y verifica. En Windows local se compiló el perfil, cargador y VST3 de ganancia con MSVC y pasaron nueve etapas y comprobación sin conexión. Se actualizaron cuatro idiomas. Pasó CI previa en tres sistemas. El trabajo Windows nuevo, la verificación Linux y DAW independientes seguían sin comprobar. La publicación formal seguía en espera. [Instrucciones de CI y prueba](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="実vst3の提案と参照ホストのproject-sync記録を照合する"></a>
+## Cotejar propuestas VST3 nativas y evidencia Project Sync del host de referencia
+
+En develop `ba477a1e`. Se conectó al verificador externo el host SDK TypeScript y SQLite. VST3 nativo Windows produjo una propuesta de velocidad. Dos clientes ejecutaron nueve etapas de suscripción, avisos, permisos, deshacer, rehacer y recarga. Se exportaron dos OSTFP de SQLite y se reverificaron con el registro. Pasaron cuatro regresiones y CI previa en tres sistemas. Se actualizaron cuatro idiomas. No se ejecutaron aún la CI nueva del host ni DAW independientes. Seguía la cobertura CI con VST3 nativo del perfil de edición. La publicación formal seguía en espera. [Procedimiento del host de referencia](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="独立dawのproject-sync記録をオフラインで検証する"></a>
+## Verificar sin conexión evidencia Project Sync de un DAW independiente
+
+En develop `f708c3a7`. El comprobador conserva avisos validados y dos OSTFP mediante `--artifacts` y verifica con `--verify-evidence` sin abrir DAW. Pasaron cuatro regresiones en Windows. Se rechazaron SHA-256 de archivo incorrecto, WAV alterados aun con SHA-256 actualizado y cambios en los avisos del informe. Se actualizaron CI y guías en cuatro idiomas. Pasó la CI previa en tres sistemas. Nueva CI y mediciones de DAW independientes sin verificar. Seguía cotejar ambas. La publicación formal seguía en espera. [Procedimiento de verificación sin conexión](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの保存試験とノート編集を4言語で揃える"></a>
+## Alinear pruebas de guardado y edición de notas de Project Sync
+
+En develop `50e9bd39`. Las cuatro ediciones cubren los comandos de guardado y deshacer y el traspaso de permisos de edición de notas y vistas de solo altura. Cada una conserva las 36 figuras y se cotejaron destinos y enlaces. Se resolvieron los 63 segmentos restantes. VST3 nativo en Windows con Core y OSTFP en ambos SDK verificó notas y alturas tras recargar, deshacer byte a byte y edición de velocidad tras rehacer. Pasó CI previa en tres sistemas. Seguía revisar herramientas de host independiente y sus requisitos de evidencia. DAW independientes sin verificar. La publicación formal seguía en espera. [Edición de notas y vistas de solo altura](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607798778)
+
+<a id="walで購読範囲を絞った後の編集と保存を4言語で揃える"></a>
+## Alinear la edición tras restringir una suscripción WAL
+
+En develop `269bc804`. Las cuatro ediciones cubren pasar a solo altura, rechazar la suscripción antigua y continuar con otra tras recargar. Se movieron diagramas a sus secciones y se cotejaron figuras y enlaces. Los segmentos pendientes bajaron de 108 a 63. VST3 nativo Windows y ambos SDK revisaron rechazo de propuestas antiguas o de solo lectura, conflicto tras recargar, reversión del recibo y guardado tras recarga explícita. Pasó CI previa en tres sistemas. Seguían editar notas, conservar vistas de altura y revisar traducciones restantes. DAW independientes sin verificar. La publicación formal seguía en espera. [Cambio de suscripción](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607466689)
+
+<a id="walの保存結果とundoredoの同期を4言語で揃える"></a>
+## Alinear guardado WAL y sincronización de deshacer y rehacer en cuatro idiomas
+
+En develop `52ba3fb6`. Las cuatro ediciones explican lecturas WAL antiguas y nuevas, fallo al escribir el recibo y guardados de deshacer y rehacer que restauran contenido idéntico. Se cotejaron cuatro diagramas y enlaces existentes. Los segmentos pendientes bajaron de 135 a 108. VST3 nativo Windows y ambos SDK revisaron lecturas durante dos guardados, reversión del recibo y un reintento, deshacer y rehacer con IDs distintos, avisos tardíos y vistas de ambos Tools. Pasó CI previa en tres sistemas. Seguían cambio de suscripción WAL, rechazo tras revocar y conflicto tras recargar. DAW independientes sin verificar. La publicación formal seguía en espera. [Diagramas WAL](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607152623)
+
+<a id="条件付き保存と確定記録の照合を4言語で揃える"></a>
+## Alinear guardados condicionales y verificación de recibos confirmados
+
+En develop `623cea01`. Las cuatro ediciones cubren recarga tras otro guardado, lectura de un recibo previo y cuándo SQLite muestra juntos contenido y recibo. Se incorporaron tres secuencias y se cotejaron figuras y enlaces. Los segmentos pendientes bajaron de 171 a 135. VST3 nativo Windows y ambos SDK revisaron interrupciones, contenido idéntico con IDs distintos, guardados simultáneos con el mismo ID y confirmación y reversión durante lectura. Pasó CI previa en tres sistemas. Seguían lecturas y escrituras WAL y reversión del recibo. DAW independientes sin verificar. La publicación formal seguía en espera. [Diagrama del recibo confirmado](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606833117)
+
+<a id="ビュー生成に失敗した編集undoredoの再試行を4言語で揃える"></a>
+## Alinear el reintento cuando falla una vista al editar, deshacer o rehacer
+
+En develop `24623458`. Las cuatro ediciones cubren revisión, historial, OSTFP guardado y apertura en otro proceso si falla una vista. Se añadió un diagrama de reintento y publicación a ambos Tools y se cotejaron enlaces y figuras. Los segmentos pendientes bajaron de 207 a 171. VST3 nativo Windows y ambos SDK verificaron conservar estado, actualizar una vez al reintentar, cambiar el historial de rehacer al confirmar velocidad y releer notas y WAV desde otro proceso. Pasó CI previa en tres sistemas. Seguían guardados condicionales y recibos entre procesos. DAW independientes sin verificar. La publicación formal seguía en espera. [Diagrama de reintento](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606500756)
+
+<a id="redo後の保存競合とtoolの同期を4言語で説明する"></a>
+## Explicar en cuatro idiomas el conflicto tras rehacer y la sincronización del Tool
+
+En develop `d50958f3`. Las cuatro ediciones cubren revisión de trabajo, suscripciones, recarga explícita y deshacer si otro proceso guarda tras rehacer. Se añadió un diagrama y se cotejaron figuras y enlaces. Los segmentos pendientes bajaron de 246 a 207. VST3 nativo Windows y ambos SDK revisaron conflictos, suscripciones al recargar, avisos tardíos, cambios de permisos y vistas antiguas tras deshacer. Pasó CI previa de Windows, macOS y Linux. Seguían fallo de vista y reintento de deshacer y rehacer. DAW independientes sin verificar. La publicación formal seguía en espera. [Conflicto de guardado tras rehacer](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605998665)
+
+<a id="外部ホストの公開パラメーターidで保存試験を実行する"></a>
+## Probar el guardado con el ID público de un parámetro del host externo
+
+En develop `37b8df78`. La prueba de guardado, reinicio y deshacer añadió `--gain-id`. Un host JavaScript sin etiquetas semánticas usó IDs propios y los VST3 y CLAP nativos usaron IDs públicos explícitos al guardar. Ambos registros pasaron sin conexión. Se rechazaron IDs intercambiados o vacíos e instancias ajenas. La recuperación inicial anterior pasó CI de macOS, Windows y Linux. Se actualizaron cuatro idiomas. Seguían CI nueva y conexión de DAW independientes. La publicación formal seguía en espera. [Especificar el ID](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+<a id="初回書き出しが中断したostfpを復旧する"></a>
+## Recuperar una exportación inicial OSTFP interrumpida
+
+En develop `2261a2e7`. Si se interrumpe la primera exportación tras confirmar SQLite, la recuperación coteja el recibo inicial y el temporal conservado. Pasaron cuatro interrupciones Windows, las de guardado inicial y deshacer con VST3 y CLAP, siete etapas directas y reverificación. Se rechazaron temporales alterados, interrupción previa al commit y borrado posterior del guardado. Pasaron cuatro verificaciones previas de AUv3, Windows y Linux. Quedaban la primera exportación macOS nueva y DAW independientes. Seguía la CI. La publicación formal seguía en espera. [Procedimiento de recuperación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+<a id="auv3をostfp直接保存とundo中断の共通試験に接続する"></a>
+## Incluir AUv3 en guardado directo OSTFP y deshacer interrumpido
+
+En develop `f38ef698`. Los adaptadores AUv3, VST3 y CLAP comparten argumentos de guardado directo y recarga. La CI macOS añadió guardado nativo directo y deshacer interrumpido, y Linux coteja evidencias directas de Windows y macOS. En Windows se comprobaron dos unitarias de almacenamiento, interrupción VST3 y CLAP nativos, arranque del comando AUv3 e instrucciones en cuatro idiomas. Pasaron Windows, macOS y Linux previos. La CI AUv3 nueva y la reverificación directa seguían pendientes. No se verificaron DAW independientes. La publicación formal seguía en espera. [Procedimiento de prueba AUv3](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605083741)
+
+<a id="実vst3clapでundoの保存中断と再起動を照合する"></a>
+## Cotejar guardado interrumpido de deshacer y reinicio con VST3 y CLAP
+
+En develop `2de26a7e`. CI Windows añadió interrumpir la exportación justo tras confirmar deshacer. En local, la solicitud original y el reintento exigieron recarga. El OSTFP recuperado coincidió con los bytes previos y volvió el PCM de ambas pistas. Tras reiniciar no se reutilizaron propuestas, recibos ni historial. La CI Windows previa falló al cargar SDK después del almacenamiento. Se corrigió el orden y se repitieron dos pruebas de almacenamiento y las nativas sin ajustes de entorno Python. Se actualizaron cuatro idiomas. Pasó AUv3 macOS previo. Quedaban CI nueva y DAW independientes. La publicación formal seguía en espera. [Procedimiento de prueba](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI Windows anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604792830/job/145940858599)
+
+<a id="中断したostfpの書き出しを保存記録から復旧する"></a>
+## Recuperar una exportación OSTFP interrumpida con el recibo
+
+En develop `df063825`. El ejemplo de escritor único añadió recuperación explícita comparando el OSTFP anterior al guardado con el recibo confirmado. Pasaron dos interrupciones, siete etapas directas de VST3 y CLAP Windows y la reverificación. Al interrumpir la exportación tras confirmar SQLite, la recarga normal rechazó la discrepancia. La recuperación cotejó salida al 25% y PCM de la otra pista. Pasó la CI previa de Windows, macOS y evidencia. Quedaban la CI nueva, DAW independientes y recuperación inicial o con varios escritores. Seguía CI Windows. La publicación formal seguía en espera. [Procedimiento de recuperación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI anterior](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604464361)
+
+<a id="実vst3clapで直接保存したostfpを開き直す"></a>
+## Reabrir un OSTFP guardado directamente con VST3 y CLAP nativos
+
+En develop `2b37e934`. El adaptador añadió guardado directo OSTFP. Un SQLite contiguo registra revisión y recibos. Al reabrir se comprueba el OSTFP antes de restaurar plugins nativos. Windows pasó siete etapas directas, reverificación y la ruta SQLite existente. Se rechazó la recarga con un byte distinto o sin registro SQLite. Se actualizaron cuatro idiomas y CI Windows. Pasaron AUv3 macOS previo y evidencia de ambos sistemas. Quedaban nueva CI y DAW independientes. Seguía cotejar guardado directo en Windows CI. La publicación formal seguía en espera. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prueba anterior de macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604101985/job/145938682067)
+
+<a id="ostfpの保存と再起動を実ファイルの証跡で照合する"></a>
+## Cotejar el guardado y reinicio OSTFP con evidencia de archivos
+
+En develop `28134af2`. Las pruebas estrictas verifican identidad de archivo y cotejan el OSTFP directo con el archivo final declarado. Windows ejecutó siete etapas VST3 y CLAP nativas con SQLite hasta reinicio y deshacer, reverificación y pruebas JavaScript predeterminadas. El guardado directo se comprobó con evidencia construida. Se rechazaron cinco casos: archivo ausente, vacío, informe solo en memoria, sobrantes tras fallo y hash directo incorrecto. Se actualizaron cuatro idiomas. Seguían evidencia macOS AUv3 y un host externo de guardado directo. DAW independientes sin verificar. La publicación formal seguía en espera. [Procedimiento de verificación](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="マルチプラグイン操作の現状と共通ホスト契約を整理する"></a>
+## Documentar el soporte multiformato y el contrato de host común
+
+En develop `8506af22`. La revisión cubrió referencias VST3, CLAP y AUv3, canal JSON local, MCP y condiciones de publicación AAX. El diseño documentó responsabilidades del contrato, host, adaptador y cliente y propuestas IA, aprobación y recuperación. Fue un estudio sin cambios de SDK ni normativos. Quedaban sin verificar las mediciones de DAW independientes y condiciones de host independiente AAX. Seguía cotejar evidencia de guardado, reinicio y deshacer con `check_parameter_checkpoint.py --host-adapter`. La publicación formal seguía en espera. [Notas de investigación y diseño](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ネイティブ通知の振り分けと再接続後の提案を4言語で揃える"></a>
+## Alinear el reparto de avisos nativos y las propuestas tras reconectar
+
+En develop `f79adfc2`. Las cuatro ediciones cubren el reparto por token de conexión y las condiciones para aplicar propuestas tras reconectar. Ambos SDK probaron VST3 nativo en Windows. Un Tool reconectado mientras espera rechaza avisos y propuestas anteriores y lee una vez la revisión nueva. Coincidieron los miembros ZIP guardados y deshacer. Se cotejaron cuatro diagramas y 20 enlaces por idioma. Los segmentos pendientes bajaron de 282 a 246. [Repartir avisos nativos](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment) · [Aplicar una propuesta tras reconectar](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="手元の編集を破棄して保存済みostfpを開く手順を揃える"></a>
+## Alinear el procedimiento para descartar cambios y reabrir OSTFP
+
+En develop `324aafec`. Las cuatro ediciones documentan descarte y recarga explícitos. Si la recarga tiene éxito, publica a suscriptores, limpia deshacer y rehacer anteriores y conserva el token de guardado de esa lectura. Una confirmación obsoleta o un fallo de vista conserva la sesión. Se incluyeron los ejemplos VST3 Windows y Node.js entre procesos al cotejar tres secuencias, tres literales de API y comandos y 21 enlaces por idioma. Los segmentos pendientes bajaron de 312 a 282. [Especificación de descarte y recarga](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="保存管理プロセスの停止からの復旧を4言語で揃える"></a>
+## Alinear la recuperación tras detenerse el coordinador en cuatro idiomas
+
+En develop `166c5252`. Las cuatro ediciones explican consultar por separado el recibo original y el OSTFP actual tras detenerse el coordinador, y reintentar el ZIP retenido con ID y revisión originales. Se cotejaron dos secuencias y 21 enlaces por idioma. Los SDK en Windows coincidieron en ocho casos de parada, cinco de ZIP retenido y ambos órdenes para ZIP idénticos con IDs distintos. Los segmentos pendientes bajaron de 333 a 312. [Recuperar tras detenerse el coordinador](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops) · [Reintentar con el ZIP retenido](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="project-syncの再読込と保存応答の回復を4言語で揃える"></a>
+## Alinear recarga Project Sync y recuperación de respuestas de guardado
+
+En develop `921d6da3`. Las cuatro ediciones explican conservar la revisión de almacenamiento al recargar OSTFP y recuperar una respuesta perdida. Distinguen un guardado confirmado cuya respuesta se perdió de otro ID que guardó bytes ZIP idénticos. Por idioma se cotejaron tres secuencias, 22 enlaces locales y destinos de encabezado existentes. Los segmentos pendientes bajaron de 360 a 333. Pasó la verificación anterior de AUv3 y evidencia de guardado. [Especificación de recarga](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward) · [Recuperar respuesta de guardado](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="project-syncの購読切り替えと外部dawの検証手順を揃える"></a>
+## Alinear cambios de suscripción de Project Sync y verificación de DAW externos
+
+En develop `e9e6276a`. Las cuatro ediciones documentan sustituir suscripciones, conectar otro lector VST3, descartar avisos pendientes antiguos y comparar registros de guardado y recarga de un DAW externo. Se conservaron las anclas. Se cotejaron dos diagramas de secuencia y verificación y 24 enlaces por idioma. Los segmentos pendientes de Project Sync bajaron de 384 a 360. Pasó la verificación anterior de AUv3 y evidencia de guardado. [Verificar cambio de suscripción](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change) · [Verificar un DAW externo](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#check-an-external-daws-project-sync-trace)
+
+<a id="parameter-catalog全体を4言語で再生成できるようにする"></a>
+## Permitir regenerar todo el catálogo de parámetros en cuatro idiomas
+
+En develop `395d4408`. Las cuatro ediciones incluyen propuestas tipadas, reparto a varios dispositivos, automatización por bloques y vistas tras guardar. Se resolvieron 177 segmentos y se regeneraron las cuatro ediciones. Se cotejaron 15 encabezados, 169 literales de API y JSON y 31 enlaces locales por idioma y 21 referencias entrantes. Pasó la verificación anterior de AUv3 y guardado; la distribución Ubuntu se detuvo en la comprobación global de traducciones. [Catálogo de parámetros](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="パラメーターの識別と値の変換を4言語で揃える"></a>
+## Alinear identificación y conversión de parámetros en cuatro idiomas
+
+En develop `edcdece3`. La introducción del catálogo concuerda con las revisiones de proyecto y catálogo, los cuatro permisos de lectura, escritura, automatización y modulación, valores numéricos, booleanos y de opción, conversión lineal y límite de 65,536 bytes. Se cotejaron 38 literales de API y JSON, diez filas, el cambio de idioma y los enlaces. Los segmentos pendientes bajaron de 264 a 177. Pasó la verificación anterior de AUv3 y evidencia de guardado. [Identidad y capacidades](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#identity-and-capabilities)
+
+<a id="保存点の置き換えとvst3提案の7項目を4言語で揃える"></a>
+## Alinear el reemplazo guardado y los siete campos de propuesta VST3
+
+En develop `462e862b`. El catálogo alinea el reemplazo de un punto guardado con la especificación. Una tabla enumera siete campos, entre ellos revisión como cadena decimal positiva, SHA-256 en minúsculas y valores normalizados anterior y nuevo. Se detallan seis campos enviados al Tool VST3, siete devueltos y las condiciones para confirmar y deshacer. En cuatro idiomas se cotejaron 13 literales y cuatro enlaces de reproducción. Los segmentos pendientes bajaron de 336 a 264. Pasó la verificación anterior de AUv3 y evidencia de guardado. [Especificación de reemplazo](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
+<a id="保存済みオートメーションの挿入と削除を4言語で参照できるようにする"></a>
+## Documentar en cuatro idiomas la inserción y eliminación de automatización guardada
+
+En develop `375f75e6`. Las secciones de inserción y eliminación de puntos guardados del catálogo concuerdan con la especificación sobre ticks libres, valores retenidos, guardado condicional, conflictos y vistas tras deshacer. Se cotejaron 25 literales de API y JSON y cuatro enlaces de reproducción en cada idioma. Los segmentos pendientes bajaron de 438 a 336. Pasó la verificación anterior de AUv3 y evidencia de guardado. [Especificación de inserción](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-insertion) · [Especificación de eliminación](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-removal)
+
+<a id="時間指定レンダーとpcm取得の契約を4言語で読めるようにする"></a>
+## Documentar renderizado temporizado y recuperación de PCM en cuatro idiomas
+
+En develop `2a96d7ac`. Las ediciones del catálogo en cuatro idiomas añadieron rampas lineales, consulta de ofertas temporizadas y PCM superior al límite en línea. Se conservaron las secciones previas y se cotejaron 62 literales de API y JSON, tres destinos de encabezado y enlaces a la prueba de referencia en cada idioma. Faltaban 438 segmentos del catálogo completo. Pasó la verificación anterior de evidencia AUv3, Windows y macOS. [Especificación de rampas lineales](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+<a id="ostf-toolsの保存と再起動の手順を4言語で更新する"></a>
+## Actualizar en cuatro idiomas los procedimientos de guardado y reinicio de OSTF Tools
+
+En develop `b08cfe9f`. Las guías en inglés, japonés, español y chino simplificado incorporaron evidencia de conflictos durante la aprobación, consulta de resultados, cotejo de dispositivos guardados y dos arranques desde la misma versión. Las cuatro conservan los comandos de prueba y no faltaban segmentos de la guía. Pasaron la CI macOS con AUv3 nativo y la verificación en Linux de evidencia de Windows y macOS. [Procedimiento de prueba](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI de AUv3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [Revalidar la evidencia de guardado](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)
+
+<a id="同じ保存版の再起動結果をオフラインで検証する"></a>
+## Verificar sin conexión el reinicio desde la misma versión
+
+En develop `56641aa9`. La evidencia de revisión 4 registra propuestas, rechazo, consulta de resultados, PCM, revisión guardada e identidad OSTFP al abrir el mismo paquete dos veces. La verificación rechazó cuatro alteraciones de resultado, recibo, PCM y hash OSTFP en los registros Windows. Se corrigió un problema de CI de AUv3 con varios parámetros seleccionando ganancia por su ID semántico publicado. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="同じ保存版を開き直しても前の提案を拒否する"></a>
+## Rechazar propuestas anteriores al reabrir la misma versión guardada
+
+En develop `bf016ddf`. VST3 y CLAP en Windows reprodujeron la aplicación de una propuesta anterior al reabrir el mismo OSTFP. El host de referencia emite una identidad nueva en cada arranque. En el host nuevo la propuesta anterior devuelve `wrong-target`. No cambian resultados, versión guardada, SHA-256 del OSTFP ni audio. La evidencia nativa pasó a revisión 3 y se mantuvo la verificación de registros anteriores. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="承認中に別のクライアントが保存したostfpを保つ"></a>
+## Conservar el OSTFP que otro cliente guardó durante la aprobación
+
+En develop `93e5b2c0`. Mientras un cambio VST3 por MCP esperaba aprobación, otro cliente del host cambió la ganancia CLAP del 50% al 12.5%. La propuesta VST3 aprobada quedó `stale` y solo el cliente que confirmó CLAP recuperó el resultado. Reabrir el OSTFP con otra instancia CLAP confirmó audio al 12.5%. Deshacer CLAP restauró byte a byte el OSTFP anterior. Windows cotejó el diario de reversión SQLite y WAL. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="mcp経由で承認中の値の競合を確認する"></a>
+## Verificar un cambio concurrente de valor durante la aprobación MCP
+
+En develop `ebb3e1e3`. Otro proceso MCP reprodujo un cambio de ganancia durante la aprobación en VST3 y CLAP. La propuesta anterior devolvió `isError: true` y `stale`, conservando el valor cambiado. Se cotejaron la revisión confirmada, la otra instancia, la consulta del resultado y el efecto en deshacer. Se actualizó en el ejemplo AUv3 el enlace a la referencia Python trasladada. [Procedimiento de prueba MCP](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="承認中に変わったプラグインの値を保持する"></a>
+## Conservar el valor del plugin si cambia durante la aprobación
+
+En develop `dd199efd`. Una prueba cambia la ganancia del host al 12.5% durante la aprobación de OSTF Tools. La propuesta del 25% pasó a `stale` al comprobarla tras aprobar, conservando el 12.5% y la otra instancia. VST3 y CLAP nativos en Windows confirmaron que el rechazo no dejó revisión confirmada, resultado ni entrada de deshacer. Se añadieron el mismo caso y la comparación PCM a la CI macOS de AUv3. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="古い提案と要求idの再利用を共通試験で照合する"></a>
+## Comprobar propuestas antiguas y reutilización de ID en la prueba común
+
+En develop `ce9e6980`. Se añadieron dos casos a la prueba común de ganancia. Reenviar una propuesta aplicada con otro ID devuelve `stale` sin guardar resultado. Usar el mismo ID para otra propuesta validada devuelve `request-id-conflict` y el resultado original se puede recuperar. VST3 y CLAP en Windows y el host JavaScript cotejaron revisiones, muestras de reproducción y deshacer. AUv3 macOS usa la misma prueba y quedaba verificarla en la CI actualizada. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 <a id="開発記録19012000を参照できるようにする"></a>
 ## Recuperar el acceso a los registros 1901–2000

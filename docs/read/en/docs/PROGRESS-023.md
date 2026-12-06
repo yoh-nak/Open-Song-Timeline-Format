@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2207
+[All entries](PROGRESS.md) · 2201–2208
+
+<a id="進捗アーカイブ021の全100件を4言語の索引に掲載"></a>
+## List all 100 archive 021 entries in the four language indexes
+
+Records 2093–2100 on distributed SDK revalidation, Portable DSP WAV input checks and four-bar generation after an intro were translated. All 100 archive 021 entries were added to the four indexes. Formal release remained on hold.
 
 <a id="進捗アーカイブ021の配布sdk54互換出力即時編集を4言語化"></a>
 ## Review archive 021 distribution, 5.4 export and immediate edit

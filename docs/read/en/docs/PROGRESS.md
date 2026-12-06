@@ -7,9 +7,9 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2201–2207](PROGRESS-023.md) | — | Review archive 021 distribution, 5.4 export and immediate edit |
+| [2201–2208](PROGRESS-023.md) | — | List all 100 archive 021 entries in the four language indexes |
 | [2101–2200](PROGRESS-022.md) | — | List all 100 archive 014 entries in the four language indexes |
-| [2001–2024](PROGRESS-021.md) | — | Restore navigation to development entries 1901–2000 |
+| [2001–2100](PROGRESS-021.md) | — | Generate four bars using the project’s clip IDs |
 | [1901–2000](PROGRESS-020.md) | — | Replay published native Tools checkpoint evidence on Linux |
 | [1801–1900](PROGRESS-019.md) | — | Remove DC offset from a 24-bit WAV |
 | [1701–1800](PROGRESS-018.md) | — | Place kick and snare on eighth-note positions in 6/8 |

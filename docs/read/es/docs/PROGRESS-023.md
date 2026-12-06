@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2207
+[Todos los registros](PROGRESS.md) · 2201–2208
+
+<a id="進捗アーカイブ021の全100件を4言語の索引に掲載"></a>
+## Incluir las 100 entradas del archivo 021 en los cuatro índices
+
+Se tradujeron los registros 2093–2100 sobre reverificación de SDK, comprobación de entrada WAV en Portable DSP y generación de cuatro compases tras una introducción. Las 100 entradas del archivo 021 se incorporaron a los cuatro índices. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021の配布sdk54互換出力即時編集を4言語化"></a>
 ## Revisar distribución, exportación 5.4 y edición inmediata del archivo 021

@@ -5,7 +5,387 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2001–2024
+[全部记录](PROGRESS.md) · 2001–2100
+
+<a id="プロジェクトのクリップidを使って4小節を生成する"></a>
+## 使用项目的片段 ID 生成四小节
+
+在 develop `8714ded1`。作曲示例接受不同于模板的片段 ID。默认 ID 覆盖目标小节时沿用，否则仅在恰有一个有效空片段覆盖整小节时选用。Windows 分发测试中，前奏有默认 ID 而下一小节使用另一片段，片段提前 120 tick 起始时首音保存在片段内 Tick 120。第四小节有两个候选时不输出并保留输入。JavaScript 与 Python 输出完全一致。更新四语步骤与 API 示例链接。正式发布仍暂缓。 [片段与生成范围](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-after-an-intro)
+
+<a id="イントロを残して2小節目から4小節を生成する"></a>
+## 保留前奏并从第二小节生成四小节
+
+在 develop `900e0e10`。JavaScript 和 Python 作曲示例新增 `--start-tick`。使用带 3/4 前奏且 480 PPQ 的 Core 从 Source Tick 1440 生成 C–F–G–C，保留前奏 G 和主旋律音符。Windows 安装的 macOS 分发两套 SDK 输出完全一致，拒绝与现有和弦重叠或起于小节中间。两 Validator 检查输入输出均零诊断。独立 Portable DSP 试听使用 257 与 4096 帧块时，308,571 帧立体声 WAV 一致。更新示例、四语说明与分发测试。下一步检查 Actions 分发测试。正式发布仍暂缓。 [前奏后生成与试听](../../../MUSIC_GENERATION_ENGINE.zh.md#compose-after-an-intro)
+
+<a id="portable-dspのソースzipからwav検証を再現する"></a>
+## 从 Portable DSP 源码 ZIP 复现 WAV 验证
+
+在 develop `4b6a0cd1`。核对 Portable DSP 源码 ZIP 及 135 项成员哈希。Windows 从解包源码构建 C ABI，14 项原生测试和八项安装后 WAV 低通通过。Actions 通过独立 DSP、Windows 与 macOS WAV、Linux CLAP 与验证器及 Windows 与 macOS SDK 分发。Ubuntu 分发在文档检查停止。补译五条 WAL 保存、失败重试及撤销重做记录，四语核对档案 015 前 70 条的 280 项标题与链接。缺译从 255 降至 204。下一步处理不同 OSTFP 使用相同未用操作 ID 的冲突。正式发布仍暂缓。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47625316294)
+
+<a id="portable-dspのwav処理でフォーマットの矛盾を拒否する"></a>
+## 在 Portable DSP 中拒绝矛盾的 WAV 格式字段
+
+在 develop `42cddc8f`。GitHub Actions 通过独立 Portable DSP、Windows 和 macOS WAV、Linux CLAP 与验证器。Python C ABI 示例在处理前拒绝容器宽度、有效位、帧宽及字节率之间的矛盾。有效扩展 PCM16 可处理，CLI 与 MCP 再次确认 24-in-32 与三字节打包 PCM24 输出一致。Windows 八个 WAV 测试套件通过 38 项，四语手册核对 321 个既有代码示例和 231 个锚点。下一步核对本次 CI，并从档案 015 的四条 WAL 重做保存记录继续。正式发布仍暂缓。 [WAV 处理步骤](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="portable-dspのwav処理で不完全なフレームを拒否する"></a>
+## 在 Portable DSP WAV 处理中拒绝不完整帧
+
+在 develop `693fc5f6`。Python C ABI 示例在处理前检查帧对齐。此前立体声 PCM16 会静默截去尾部；修复后拒绝额外一字节、一个声道额外样本与声明的部分字节缺失，均不写输出。Windows 八个 WAV 测试套件共 36 项通过，正常 PCM24、24-in-32 和奇数长度 RIFF 填充下 CLI 与 MCP 一致。图示仍适用，四语手册新增说明。下一步核对 WAV CI。正式发布仍暂缓。 [WAV 处理步骤](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="macosで作成したsdk配布物をwindowsで再検証する"></a>
+## 在 Windows 复验 macOS 构建的 SDK 分发包
+
+在 develop `36060edf`。API 索引修正后 Windows 与 macOS 分发通过。Ubuntu 通过隔离安装与架构验证，保存产物后停在翻译与履历检查。核对 macOS npm 与 wheel 的提交及哈希后在 Windows 离线安装。SQLite 精确重发、跨语言接管、保存冲突、响应丢失恢复与乱序事件均通过，两个检查点哈希与 macOS 记录一致。独立 Portable DSP、WAV、CLAP CI 通过。补译档案 015 四条，四语核对前 65 条的 260 项标题和链接。缺译从 291 降至 255。下一步核对 WAL 重做保存及四条记录。正式发布仍暂缓。 [macOS SDK 分发包](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
+
+<a id="配布sdkで実vst3の同期と保存復旧を再検証する"></a>
+## 使用分发 SDK 复验实机 VST3 同步与保存恢复
+
+在 develop `77d5cf05`。从 Ubuntu 产物 `15975421026` 将 npm 与 Python wheel 安装在 Windows 隔离环境。实机 VST3 在独立 Core 与含音频 OSTFP 通过。核对重连、拒绝旧通知和提案、WAL 冲突和响应恢复、撤销重做完整恢复 ZIP，以及两套 SDK 重载时保留素材。档案 015 补译五条，四语核对前 61 条的 244 项链接和标题，仍缺 291 个片段。下一步检查分发作业并翻译拒绝包含相同音符的旧修订视图。独立 DAW、AAX 宿主支持及正式发布仍暂缓。 [所用 CI 产物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="共通操作照会のpython-api実例リンクを再生成する"></a>
+## 重新生成通用操作发现的 Python API 示例链接
+
+在 develop `8b7c26e4`。重新生成导致 Windows、macOS 和 Ubuntu 分发作业停止的 Python Tools API 索引。`negotiate_draft_tool` 示例现指向验证操作声明的外部宿主检查器。不带 `--write` 复查确认仅变更一个示例链接。下一步核对三平台分发作业。正式发布仍暂缓。 [Ubuntu 停止位置](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834820)
+
+<a id="形式をまたぐ即時編集プロファイルを草案化する"></a>
+## 起草跨格式即时编辑配置
+
+在 develop `1ccf3631`。macOS Actions 作业 `145999834785` 通过加入操作查询的 JavaScript 参考宿主、实机 AUv3 和 MCP 保存测试。目录草案在现有带类型提案上增加可选配置，定义宿主声明、原生读回、重试与撤销及支持声明所需验证。核对四语视图及执行链接。下一步在独立 DAW 双设备试验中检查实际读回或 PCM 及对另一设备的影响。独立 AAX 宿主支持及正式发布仍暂缓。 [即时编辑配置草案](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile)
+
+<a id="外部ホストが宣言するプラグイン編集操作を照会する"></a>
+## 查询外部宿主声明的插件编辑操作
+
+在 develop `d7485836`。macOS GitHub Actions 作业 `145998982667` 通过 JavaScript 参考宿主、实机 AUv3 和 MCP 保存测试。查询设备前由 SDK 共用逻辑核对宿主修订 1 的数值编辑声明。验证拒绝不支持的修订、缺操作、不同目标及要求不可用能力。本地 JavaScript 参考宿主与实机 VST3、CLAP 通过，核对四语步骤。下一步检查此次变更的 `tools-au-reference`。独立 DAW 和 AAX 宿主接入尚未验证，正式发布仍暂缓。 [macOS 参考测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
+<a id="プラグイン編集時に両インスタンスのカタログを照合する"></a>
+## 编辑插件时核对两个实例的目录
+
+在 develop `b5a57793`。通用增益编辑测试检查目录结构、值公开权限，以及 Apply、重试与撤销前后两实例的项目修订和值。Windows 实机 VST3、CLAP 和 JavaScript 参考宿主通过。JavaScript 含隐藏值时也通过，并拒绝泄露隐藏值或给另一实例返回旧修订的响应。核对四语说明。Actions 在 AUv3 前停止，已修正 Python SDK 导入顺序并在未设置 `PYTHONPATH` 时重跑先行测试。下一步核对 `tools-au-reference`。独立 DAW、AAX 宿主接入及正式发布仍暂缓。 [共用检查步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="配布sdkで保存応答の途絶と異なる書き込みの競合を検証する"></a>
+## 使用分发 SDK 验证保存响应丢失与写入冲突
+
+在 develop `2185ad7f`。固定 Distributed Session 0.7 的 SQLite 测试在丢失保存响应后用另一 SDK 重开。仅空白不同的 JSON 可取回同一事件响应。同一事件 ID 更改轨道分配的重发被拒绝，保留保存修订与字节。同一修订上两个有效候选只保留成功写入的字节。Windows 安装 Ubuntu npm 与 wheel 后四次测试通过。另有实机 VST3 和 CLAP 测试在首次 OSTFP 发布中断后恢复 PCM，撤销中断后恢复原 ZIP 与两路 PCM。更新四语指南与 SDK 范围。下一步核对分发 CI 并继续档案 015。独立 DAW 一致性与正式发布仍暂缓。 [恢复保存响应](../../../guides/zh/sessions.md#session-save-recovery)
+
+<a id="54互換出力でfirの再生を比較できるサンプルを追加する"></a>
+## 新增比较 5.4 兼容输出的 FIR 播放示例
+
+在 develop `aa29cb9b`。JavaScript 与 Python 的 WAV 系数 FIR 示例新增 `--candidate`，并发布 5.4 原件、6.0 候选与 5.4 兼容输出的四语比较步骤。Windows 上 Ubuntu 包对两种图、三种格式各得到四个含尾音且完全一致的 Float64 采样。核对既有 PCM24 及未指定候选时拒绝。另一个带参数反馈图在两 SDK 均返回 `SDK.UNSUPPORTED_FORMAT`。下一步从档案 015 的重发拒绝后编辑曲名继续。独立 DAW 播放和正式发布仍暂缓。 [FIR 与 5.4 兼容验证](../../../guides/zh/audio.md#wav-fir-projection)
+
+<a id="配布sdkで54互換ostfpの素材と再生結果を照合する"></a>
+## 通过分发 SDK 核对兼容 5.4 的 OSTFP 素材与播放
+
+在 develop `8bbbc85c`。Windows 上安装的 Ubuntu npm 与 wheel 将编辑后的候选 OSTFP 输出为 Manifest 1.4.0、Core 5.4.0。两份 ZIP 逐字节一致，交叉 Validator 无诊断。保留曲名、副标题、WAV 与系数；报告了输出略去的迁移历史，候选原件仍保留。另将 `serial-wav-fir.ostfp` 从 5.4 迁移至候选再写回，两组串联 FIR 在两套 SDK 的三种格式中含尾音的 Float64 PCM 完全一致。档案 015 补译三条，核对前 56 条及 224 项链接目标与标题。缺译从 360 降至 339。下一步处理重发被拒后保存新编辑。独立 DAW 与正式发布仍暂缓。 [5.4 兼容输出](../sdk/README.md#ostfp保持原本の出力)
+
+<a id="配布sdk間で音声付きostfpの編集と原本復元を照合する"></a>
+## 用分发 SDK 核对含音频 OSTFP 编辑和原始恢复
+
+在 develop `fb77435d`。在 Windows 独立安装 Ubuntu 构建的 npm 与 Python wheel，两套 SDK 以相反顺序保存日语曲名与副标题。最终 ZIP 逐字节相同，两者 Validator 重开诊断为零，WAV 和 FIR 系数哈希保留。两种 Converter 均从历史逐字节恢复原 5.4 OSTFP，拒绝覆盖现有输出并保留已保存 ZIP。档案 015 增补四条冲突与重试记录，四语核对前 53 条、212 项链接目标与标题。缺译从 384 降至 360。下一步处理显式丢弃与重载恢复。独立 DAW 与正式发布仍暂缓。 [所用分发包和测试项目](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk配布物をwindowsで再検証する"></a>
+## 在 Windows 复验 Ubuntu SDK 分发产物
+
+在 develop `ef884950`。从 Ubuntu CI 解包的 155 项中核对 npm 包、Python wheel、实现配置、执行记录、候选架构与示例，对照提交 `15572d8b` 的验证报告。指定不同提交或将测试副本 wheel 改一字节时均拒绝。原产物离线安装到 Windows 隔离环境，两套 SDK 均以零诊断验证公开 Core 与 CI 候选 OSTFP。补译档案 015 四条同步记录，四语核对前 49 条及 196 项链接目标与标题。缺译从 414 降至 384。下一步处理冲突后按新修订继续编辑。独立 DAW 与正式发布仍暂缓。 [Ubuntu 分发包与证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk証跡保存とvst3再接続後の操作を確認する"></a>
+## 核对 Ubuntu SDK 证据保存及 VST3 重连后操作
+
+在 develop `15572d8b`。Ubuntu Actions 依次通过隔离安装、候选架构验证、SDK 证据核对与产物上传。缺译按预期阻止完整源码打包。本地 Windows VST3 核对独立 Core 与含音频 OSTFP 的重连、按权限读取、条件保存、逐字节撤销重做以及拒绝旧保存修订。档案 015 补译七条，四语核对前 45 条中 180 处链接和标题。缺译从 483 降至 414。下一步翻译仅音高权限拒绝力度编辑的记录。独立 DAW 验证与正式发布仍暂缓。 [Ubuntu SDK 证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [VST3 同步规范](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="sdkの配布証跡を文書検査より先に保存する"></a>
+## 在文档检查前保存 SDK 分发证据
+
+在 develop `554ba75e`。分发 CI 现在先核对并保存 SDK 证据。此前 Windows 和 macOS 分发通过，Ubuntu 通过隔离安装和候选架构验证，但 9,478 个缺译导致无法保存 SDK 证据。两项文档检查均运行，任一失败即不生成完整源码包。验证了四种 shell 结果。同一提交生成的两个完整源码 ZIP 的 SHA-256 一致，解包后核对 2,578 项哈希、995 份文档的 2,675 个链接目标、13 个继承示例及两种 6.0 乐曲格式。补译档案 015 三条，四语核对前 38 条的 152 个链接。下一步核对 Ubuntu 证据并从重做后实机 VST3 提案记录继续。正式发布仍暂缓。 [此前 Ubuntu 分发检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656/job/145985810416)
+
+<a id="静的リンクしたclapとvst3の保存再起動undoを照合する"></a>
+## 核对静态链接 CLAP 和 VST3 的保存、重启与撤销
+
+在 develop `66f7544d`。同一 Windows 宿主操作 MinGW CLAP 增益和实机 VST3。无论保存至 SQLite，还是直接保存 OSTFP 并将回执写入 SQLite，均核对重启 PCM、拒绝旧提案和撤销恢复。两套证据可在独立运行中连同四个输入二进制的哈希复验。GitHub Actions 通过 Linux CLAP、Windows CLAP 与保存证据、独立 Portable DSP、VST3 Project Sync、AU 参考示例及跨平台证据核对。档案 015 新增五条冻结记录，四语核对前 35 条中的 140 个链接。缺失从 573 降至 519。独立 DAW 与正式发布仍暂缓。下一步检查分发作业及冻结声明记录。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656) · [保存与复验步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="windowsのclapサンプルをコンパイラーのdllなしで読み込む"></a>
+## 无需编译器 DLL 即可加载 Windows CLAP 示例
+
+在 develop `cd2e24c1`。MinGW 构建的 CLAP 模块静态链接编译器运行库。修改前，缺少编译器 DLL 时八声部正弦音源触发 Windows 错误 126。使用已安装独立 Portable DSP 和 CLAP 1.2.7 头文件后，四项参考宿主测试和 clap-validator 0.4.1 七项测试通过。`PATH` 仅含 Windows 系统目录时七项仍通过。所有模块不再引用编译器 DLL，只导出 `clap_entry`。更新四语说明与范围。实际 DAW 与正式发布仍暂缓。下一步核对档案 015 的 MIDI 冻结与两种发送及新 CI。 [构建与分发 CLAP](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
+<a id="portable-dspの独立ソース配布を検証しフリーズ履歴を整える"></a>
+## 验证独立 Portable DSP 源码发布并整理冻结记录
+
+在 develop `c6a6d4c9`。核对独立源码 ZIP 和清单中 135 个 SHA-256。Windows 从 ZIP 构建，14 项库测试、14 项使用已安装库的独立 C++ 测试与一项 C 测试通过。不将 OSTF SDK 加入搜索路径，MCP 1.30.0 仍验证了 WAV 独立处理、C ABI 输出检查和 CLI WAV 对照。两套 SDK 的 64 项冻结候选测试通过。档案 015 新译十一条，四语核对前 30 条和 120 个链接。缺失从 684 降至 573。下一步检查 MIDI 冻结与两种发送。独立 DAW 采集及正式发布仍暂缓。 [独立 Portable DSP 构建](../sdk/portable-dsp/README.md#build-and-run)
+
+<a id="履歴015の単体coreテンポ保存とフリーズ解除を4言語で照合する"></a>
+## 核对档案 015 的独立 Core 速度保存与解冻
+
+在 develop `6c91da64`。新增翻译十一条，涵盖 MusicXML 速度导入独立 Core、批量解冻和重新渲染音频采集。前 19 条以四种语言呈现，核对 76 个标题和链接。缺失从 789 降至 684。Python 与 JavaScript 的 Core 保存冲突、重载、撤销重做和 SQLite 回执一致。Track Freeze 验证 16 个保存阶段、三个冲突、360,000 帧 PCM 和四个混音状态，29 项合成采集通过。独立 DAW 采集、全档案生成、正式发布仍暂缓。下一步从 `726a4103` 重渲染条件保存和撤销继续。 [Track Freeze 参考步骤](../examples/sdk/track-freeze/README.md)
+
+<a id="履歴015のテンポ保存と録音確認を4言語で照合する"></a>
+## 以四种语言核对档案 015 的速度保存与录音检查
+
+在 develop `c9465029`。档案 015 前八条以四种语言生成，核对原提交、报告结果与链接，无回退。缺失从 858 降至 789。13 项录音区域复核与七项 OSTFP 候选测试通过。Python 和 JavaScript 的录音位置及素材帧、OSTFP 条件保存、撤销重做和 SQLite 回执一致。完整档案生成、独立 DAW 实测及正式发布仍暂缓。下一步从 `58ecd776` 的 MusicXML 速度导入独立 Core 继续。 [MusicXML 播放指南](../examples/sdk/musicxml-playback/README.md)
+
+<a id="開発計画を4言語で揃えportable-dspの単体テストを確認する"></a>
+## 统一开发计划并验证独立 Portable DSP 测试
+
+在 develop `cbde0258`。四种语言开发计划补齐 165 个片段，包括 Portable DSP 依赖与预览范围、Tools 同步、AI 连接、DAW 扩展、Track Freeze、MusicXML 和多插件操作。结构检查剩档案 015–019 与索引 24 项。在测试环境加入 Clang 运行时 DLL 路径后，含 Portable DSP C ABI 的 Windows Release 通过全部 14 项 CTest。独立 DAW 实测与正式发布仍暂缓。下一步按顺序核对 `tools/render_reader_editions.py collect tools/reader_catalog --history-pages 15 --pending artifacts/ostf-reader-history-015-pending.json` 得到的 858 个片段。 [开发计划](DEVELOPMENT_PLAN.ja.md)
+
+<a id="ostf-toolsのマルチフォーマット設計を4言語に揃える"></a>
+## 以四种语言统一 OSTF Tools 多格式设计
+
+在 develop `e388c426`。日语、英语、西班牙语与简体中文版加入外部应用操作、定时渲染、Portable DSP 接入和兼容迁移。资料已无缺译。568 页结构检查问题从 32 降至 28。使用 Portable DSP C ABI 的 MCP 1.30.0 示例在固定增益及 512 帧渐变上取消响应后重取结果，768,000 字节 PCM 一致。独立 DAW 一致性验证与 AAX 调查仍待完成。正式发布仍暂缓。下一步核对 `docs/DEVELOPMENT_PLAN.ja.md` 与阅读版代码块并重跑 `tools/check_reader_editions.py`。 [多格式设计](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="マルチフォーマット設計を翻訳し承認中に終了した接続を閉じる"></a>
+## 翻译多格式设计并关闭审批期间已结束连接的回复
+
+在 develop `0b275a9b`。四语统一通用契约、宿主和适配器职责及 VST3、CLAP、AU、AAX 范围。范围内无回退并保留原 Mermaid。设计缺失从 609 降至 366。Windows 参考管道重现审批期间客户端退出导致回复错误，修复为退出后关闭回复。实机 VST3 与 CLAP 的 Python、Node.js 客户端、回执重查、撤销、审批中竞争编辑及独立 JavaScript 试验宿主通过。下一步处理外部操作、定时和 Portable DSP。独立 DAW 与 AAX 尚未验证，正式发布仍暂缓。 [多格式设计](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ai接続とdaw拡張の草案で言語切り替えを揃える"></a>
+## 统一 AI 连接与 DAW 扩展草案的语言切换
+
+在 develop `8e532712`。将两份草案英语、西班牙语和简体中文版切换为标准语言链接。564 页结构检查解决六项，问题从 38 降至 32。剩余涉及开发计划代码、开发履历与 OSTF Tools 多格式设计阅读版。设计缺 609 个片段。下一步从通用结构、功能和适配器矩阵开始。独立 DAW 实测和正式发布仍暂缓。 [多格式设计](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="検査変換とtrack-freezeの仕様資料を4言語に揃える"></a>
+## 以四种语言统一检查、转换与 Track Freeze 规范
+
+在 develop `db0d18b4`。四种语言版统一 MusicXML 初始速度与播放时间检查转换，以及 Track Freeze 草案候选、保存和采集范围。两章共八页无缺译，核对代码块和 204 条本地链接。两套 SDK 的 MusicXML 条件保存与 SQLite 回执一致。Track Freeze 参考宿主通过 16 个保存阶段和三个冲突测试。下一步检查全仓库阅读版链接和标题。独立 DAW 实测和正式发布仍暂缓。 [检查与转换](../spec/6.0/INSPECTION_AND_CONVERSION.md) · [Track Freeze 草案](../spec/6.0/TRACK_FREEZE_DRAFT.md)
+
+<a id="musicxml再生ガイドの4言語版を公開する"></a>
+## 发布四种语言的 MusicXML 播放指南
+
+在 develop `9f025721`。翻译 DAW 采集、12 kHz 与 48 kHz 输出、保存历史和审批、采集适配器及 JSON 诊断。四语全页生成，补齐 363 个片段。核对 45 个图和命令块、表格与 60 个本地链接。以两种采样率输出合成音频和 SQLite 中保存的 OSTFP，附保存历史与审批记录的独立验证及各采样率六项诊断通过。下一步检查分发 CI 和全仓库翻译统计。独立 DAW 出音尚未验证，正式发布仍暂缓。 [MusicXML 播放指南](../examples/sdk/musicxml-playback/README.md)
+
+<a id="musicxmlの複数録音と競合時の保存手順を4言語に揃える"></a>
+## 统一 MusicXML 多段录音与保存冲突流程
+
+在 develop `ef34f516`。四语说明多段录音时间比较、审批、候选创建、条件保存及替换 WAV 或移动区域后的撤销重做。范围内无回退，36 个图与命令块一致。缺失片段从 462 降至 363。多段录音标准例、另一编辑者替换 WAV 和移至 tick 720 三例中，两种 SDK 保存的 OSTFP 时间、操作记录与 SQLite 回执一致。下一步翻译 DAW 采集与诊断。四语全页生成、独立 DAW 实测及正式发布仍暂缓。 [导入多段录音](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
+<a id="musicxmlのostfp取り込みと録音1件の確認手順を4言語に揃える"></a>
+## 统一 MusicXML 导入 OSTFP 与单段录音检查
+
+在 develop `4d7476cb`。四语加入 OSTFP 候选创建及条件保存、录音区域时间比较、审批记录和保存后的撤销重做。范围内无翻译回退，26 个图和命令块一致。全指南缺失片段从 645 降至 462。候选、录音时间和已审批候选的 27 项测试通过。录音有无速度变化时，Python 和 JavaScript 的回执、WAV、时间、撤销与重做一致。下一步检查多段录音和保存。四语全页生成、独立 DAW 实测及正式发布仍暂缓。 [录音时间检查](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+<a id="musicxmlの記譜再生テンポと単体coreの保存手順を翻訳する"></a>
+## 翻译 MusicXML 记谱与播放速度及独立 Core 保存
+
+在 develop `d473f956`。四种语言说明显示与播放速度区别、提取初始速度、Core 中的保存位置、导入既有乐曲、保存冲突与撤销重做。十个图和命令块与原文一致，各版本链接对应语言乐曲指南。缺失片段从 906 降至 645。本地通过四项初始速度、十项候选规划和七项候选创建。Python 与 JavaScript 的独立 Core 保存冲突、重载、撤销重做和 SQLite 回执一致。下一步翻译 OSTFP 导入及录音时间确认。四语全页生成及独立 DAW 实测未完成。正式发布仍暂缓。 [MusicXML 播放原文指南](../examples/sdk/musicxml-playback/README.md)
+
+<a id="sdk-apiリファレンスの4言語版を再生成する"></a>
+## 重新生成四种语言的 SDK API 参考
+
+在 develop `ebeb3813`。翻译插件状态、带类型参数查询与提案、自动化点编辑等剩余 240 个片段，重新生成四语版本并核对 684 个本地链接及十个图例块。TypeScript 19 项目录测试通过，Python 三项目录测试与三项提案验证通过。实机 VST3 与 CLAP 测试模块验证保存自动化播放定位、插入删除点、Project Sync 与撤销完整恢复 ZIP。下一步核对分发 CI 和 MusicXML 播放指南。独立 DAW 验证和正式发布仍暂缓。 [SDK API 参考](../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+<a id="外部ostfセッションとtrack-freezeのapiを4言語に揃える"></a>
+## 以四种语言统一外部 OSTF 会话与 Track Freeze API
+
+在 develop `f03bc123`。四种语言更新外部会话重载与订阅变更、Track Freeze 声明检查、嵌入音频、条件保存候选、替换和解冻。核对链接与标题锚点，整理重复冻结锚点。API 参考缺失片段从 420 降至 240。两套 SDK 外部会话示例验证订阅范围、重载与 SQLite 冲突；93 项共用冻结测试、16 个保存阶段和三个冲突通过。下一步完成其余 API 参考章节并重新生成全页。正式发布仍暂缓。 [Track Freeze API 参考](../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="音楽生成apiの入力適用手順を4言語に揃える"></a>
+## 统一音乐生成 API 输入与应用步骤
+
+在 develop `caf849f9`。四种语言更新离线和弦进行、旋律、贝斯、鼓和三声部生成与应用五节。目标片段全部登记，核对 Mermaid 和文件链接。API 参考缺失片段从 618 降至 420。使用构建后的 JavaScript 和源码 Python SDK 核对带种子的 C–Dm–F–C、带路由和弦进行、6/8 声部和乐句，以及带路由旋律与 3/4 乐句 OSTFP。下一步处理外部 OSTF 会话和 Track Freeze API。正式发布仍暂缓。 [音乐生成 API](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+<a id="track-freezeのmidi信号とdaw採取手順を4言語で公開する"></a>
+## 以四种语言发布 Track Freeze MIDI 信号与 DAW 采集步骤
+
+在 develop `93c04098`。翻译了 MIDI 推子前后发送、DAW 采集、设备编辑、替换与批量解冻证据流程，并生成四语页面。缺失片段从 333 降为零。核对 28 个图与示例块、表格、语言切换和本地链接。360,000 帧 MIDI、四个混音阶段及 29 项合成文件 DAW 采集验证通过。独立 DAW 实测及正式发布仍暂缓。下一步检查分发 CI 与四语 SDK API 参考的缺失片段和链接。 [Track Freeze 指南](../examples/sdk/track-freeze/README.md)
+
+<a id="フリーズ音声の差し替え解除undoの手順を4言語に揃える"></a>
+## 统一冻结音频替换、解冻与撤销步骤
+
+在 develop `65607744`。四种语言版加入音频替换、单轨与批量解冻、冻结期间的设备编辑、条件保存及撤销重做。至冻结编辑部分无翻译回退，16 个图与示例块一致。缺失片段从 423 降至 333。本地 `check-host.py` 核对 JavaScript 与 Python 的 16 个保存阶段、三个冲突，并用撤销重做恢复批量解冻前后的 ZIP。下一步翻译 MIDI 发送与 DAW 采集，运行 `check-signal.py` 与采集回归。独立 DAW 采集及四语阅读页面未完成。正式发布仍暂缓。 [替换和撤销示例](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="track-freezeの検査と保存候補を4言語に揃える"></a>
+## 以四种语言统一 Track Freeze 检查与保存候选
+
+在 develop `58ac3c11`。四种语言版可生成冻结声明、ZIP 内 WAV 检查、条件保存候选与 Portable DSP 依赖章节。范围内无缺译，六个图与示例块和原文一致。全指南缺失片段从 552 降至 423。JavaScript 和 Python 共用测试通过：18 项声明、11 项 WAV、30 项冻结、10 项替换、15 项解冻、9 项批量解冻。下一步翻译替换、解冻和参考宿主保存撤销并运行 `check-host.py`。全页生成及独立 DAW 采集未完成。正式发布仍暂缓。 [Track Freeze 原文与示例](../examples/sdk/track-freeze/README.md)
+
+<a id="再読込のci通過を記録しsdkとcの入口を4言語で揃える"></a>
+## 记录重载 CI 并统一 SDK 和 C++ 入门指南
+
+在 develop `11f3742a`。Windows 跨进程重载（145957937376）与 Linux 离线验证（145958325014）通过。SDK 和 C++ 指南以四种语言说明独立 Portable DSP、源码 ZIP 制作、VST3 构建及音频验证。补齐两页的 39 个缺失片段，重生成后核对差异和八个链接。SDK 二进制未变。下一步逐节检查 Track Freeze 指南缺失。独立 DAW 和 AAX 尚未验证，正式发布仍暂缓。 [GitHub Actions 证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/artifacts/15970358611)
+
+<a id="project-syncを別プロセスで再読込する"></a>
+## 使用独立进程重载 Project Sync
+
+在 develop `1e91e8d3`。参考宿主退出编辑进程并启动另一 Node.js 进程，从 SQLite 恢复已保存乐曲并重新订阅音符和音高。本地实机 VST3 九阶段通过，保存与重载后 OSTFP 逐字节一致。无 SQLite 记录时即使同目录有 OSTFP 也无法重载。离线验证及四项回归通过。补齐阻断 Ubuntu CI 的十条英文文本，目标指南四语及 195 张图通过检查。整套资料仍缺 12,583 个翻译片段。下一步核对 Windows 与 Linux CI，并按页盘点 SDK 翻译。独立 DAW 和 AAX 尚未验证，正式发布仍暂缓。 [参考宿主步骤](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの記録と検証スクリプトをgithub-actionsで照合した"></a>
+## 在 GitHub Actions 中核对 Project Sync 记录与验证脚本
+
+在 develop `a15abce6`。Windows 实机 VST3 作业（145956293548）及 Linux 复验（145956679803）通过。共享记录、两个 OSTFP、源 Git 提交及验证脚本 SHA-256 均一致。下一步将参考宿主重载移到另一 Node.js 进程，关闭原进程后从 SQLite 恢复。独立 DAW 与 AAX 尚未验证，正式发布仍暂缓。 [GitHub Actions 证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609692203/artifacts/15970940969)
+
+<a id="project-syncの記録を取得元のコミットと照合する"></a>
+## 核对 Project Sync 记录的源提交
+
+在 develop `1acfec95`。GitHub Actions 的 Windows 实机 VST3 与 Linux 九阶段离线复验通过。记录与复验均新增 `--source-commit`，核对 Git 提交及验证脚本 SHA-256。本地实机 VST3 复验九阶段与两个 OSTFP。四项回归验证旧报告以及拒绝不同提交或脚本。更新四种语言步骤。下一步核对包含此检查的 CI。独立 DAW 尚未验证，正式发布仍暂缓。 [Windows 和 Linux CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609445820)
+
+<a id="windows-ciで実vst3のproject-sync記録を取りlinuxで照合する"></a>
+## 在 Windows CI 采集实机 VST3 Project Sync 记录并在 Linux 核对
+
+在 develop `447f53c7`。CMake 新增构建 Editing Profile 测试 VST3 与加载器的选项。Windows CI 运行九个阶段并保存报告与三个输出，Linux CI 下载并复验。本地 Windows 使用 MSVC 构建配置、加载器及现有增益测试 VST3，新配置九阶段及离线核对通过。更新四种语言说明。此前三平台 CI 通过，新 Windows 作业、Linux 核对和独立 DAW 实测尚未验证。正式发布仍暂缓。 [CI 与测试步骤](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="実vst3の提案と参照ホストのproject-sync記録を照合する"></a>
+## 核对实机 VST3 提案与参考宿主的 Project Sync 证据
+
+在 develop `ba477a1e`。将 TypeScript 与 SQLite SDK 参考宿主接入外部 DAW 检查器。Windows 实机 VST3 提供力度编辑提案，两个 SDK 客户端执行订阅、通知、权限变更、撤销重做和重载九个阶段。从 SQLite 导出保存和重载后的 OSTFP，与记录一起离线复验。检查器四项回归与此前三平台 CI 通过，更新四种语言步骤。本次参考宿主 CI 和独立 DAW 验证未执行。下一步核对包含实机 Editing Profile VST3 的 CI 范围。正式发布仍暂缓。 [参考宿主步骤](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="独立dawのproject-sync記録をオフラインで検証する"></a>
+## 离线验证独立 DAW 的 Project Sync 证据
+
+在 develop `f708c3a7`。检查器通过 `--artifacts` 保留已验证通知与两个 OSTFP，并用 `--verify-evidence` 在不启动 DAW 的情况下复验。Windows 四项适配器回归测试通过。拒绝文件 SHA-256 不符、即使更新 SHA-256 仍改变内容的 WAV、以及报告中通知记录被改动。更新 CI 与四种语言步骤。此前三平台 CI 通过，新 CI 和独立 DAW 实测尚未验证。下一步核对两者。正式发布仍暂缓。 [离线验证步骤](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの保存試験とノート編集を4言語で揃える"></a>
+## 以四种语言统一 Project Sync 保存测试与音符编辑
+
+在 develop `50e9bd39`。四种语言版记录保存和撤销命令、音符编辑权限与仅音高视图交接。各版保留与原文相同的 36 张图，核对标题引用和本地链接。Project Sync 剩余 63 个片段已补全。Windows 独立 Core 实机 VST3 与两套 SDK 的 OSTFP 测试复验重载后的音符和音高、逐字节撤销及重做后的力度编辑。此前三平台 CI 通过。下一步核对独立宿主验证工具及证据要求。独立 DAW 尚未验证，正式发布仍暂缓。 [音符编辑与仅音高视图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607798778)
+
+<a id="walで購読範囲を絞った後の編集と保存を4言語で揃える"></a>
+## 统一 WAL 订阅范围缩小后的编辑与保存
+
+在 develop `269bc804`。四种语言版涵盖切换到仅音高、拒绝旧订阅及重载后以新订阅继续编辑。将现有图移到对应章节，核对图与链接。缺失片段从 108 降至 63。Windows 实机 VST3 和两套 SDK 复验拒绝旧订阅和只读提案、重载后冲突、回执回滚及显式重载后保存。此前三平台 CI 通过。下一步对齐音符编辑与仅音高视图交接，并核对剩余翻译。独立 DAW 尚未验证，正式发布仍暂缓。 [订阅切换](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607466689)
+
+<a id="walの保存結果とundoredoの同期を4言語で揃える"></a>
+## 以四种语言统一 WAL 保存结果与撤销重做同步
+
+在 develop `52ba3fb6`。四种语言版说明 WAL 新旧读取内容、提交回执写入失败，以及恢复相同内容的撤销与重做保存。核对四张源图和现有链接，缺失片段从 135 降至 108。Windows 实机 VST3 与两套 SDK 复验跨两次保存读取、回执回滚及一次重试、不同 ID 的撤销与重做保存、迟到通知及两个 Tool 视图更新。此前三平台 CI 通过。下一步对齐 WAL 订阅切换、撤权后拒绝提案与重载后冲突。独立 DAW 尚未验证，正式发布仍暂缓。 [WAL 时序图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607152623)
+
+<a id="条件付き保存と確定記録の照合を4言語で揃える"></a>
+## 统一条件保存及提交回执核对
+
+在 develop `623cea01`。四种语言版说明另一宿主先保存后的重载、读取此前提交回执，以及 SQLite 保存内容与回执同时可见的条件。移入三个源时序图并核对现有图与链接。缺失片段从 171 降至 135。Windows 实机 VST3 和两套 SDK 复验保存前后中断、用不同 ID 保存相同内容、同一 ID 并发保存及读取期间提交或回滚。此前三平台 CI 通过。下一步对齐 WAL 读写及回执回滚。独立 DAW 尚未验证，正式发布仍暂缓。 [提交回执图解](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606833117)
+
+<a id="ビュー生成に失敗した編集undoredoの再試行を4言語で揃える"></a>
+## 统一编辑、撤销或重做时视图生成失败的重试流程
+
+在 develop `24623458`。四种语言版说明视图生成失败时的修订、撤销与重做历史、已保存 OSTFP 和独立进程打开流程。新增展示重试及向两个 Tool 发布的图，并核对现有图和链接。缺失片段从 207 降至 171。Windows 实机 VST3 与两套 SDK 复验失败时保留状态、重试仅更新一次、力度编辑提交时重做历史的变化，以及另一进程重读音符和 WAV。此前三平台 CI 通过。下一步对齐跨进程条件保存与回执。独立 DAW 尚未验证，正式发布仍暂缓。 [重试图解](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606500756)
+
+<a id="redo後の保存競合とtoolの同期を4言語で説明する"></a>
+## 以四种语言说明重做后的保存冲突和 Tool 同步
+
+在 develop `d50958f3`。四种语言版说明重做后另一进程先提交保存时的工作修订、订阅、显式重载与撤销。新增时序图并核对现有图与链接。缺失片段从 246 降至 207。Windows 实机 VST3 和两套 SDK 复验竞争、保留订阅的重载、延迟通知、权限切换与撤销后拒绝旧响应。此前 Windows、macOS 和 Linux CI 通过。下一步对齐视图生成失败及撤销重做重试。独立 DAW 尚未验证，正式发布仍暂缓。 [重做后的保存冲突](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605998665)
+
+<a id="外部ホストの公開パラメーターidで保存試験を実行する"></a>
+## 使用外部宿主公开参数 ID 运行保存测试
+
+在 develop `37b8df78`。保存、重启与撤销测试新增 `--gain-id`。无语义标签的 JavaScript 宿主使用自定义实例和增益 ID，实机 VST3 和 CLAP 也以指定公开 ID 核对直接保存。两份记录通过离线验证，ID 对调、空 ID 与无关实例均被拒绝。此前首次保存恢复通过 macOS、Windows 和 Linux CI。更新四种语言说明。下一步核对新 CI 与独立 DAW 连接。正式发布仍暂缓。 [指定 ID](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+<a id="初回書き出しが中断したostfpを復旧する"></a>
+## 恢复中断的首次 OSTFP 导出
+
+在 develop `2261a2e7`。首次导出在 SQLite 提交后中断时，恢复会核对初次回执及残留临时文件。Windows 四项中断、实机 VST3 和 CLAP 的初次保存及撤销中断、七个直接保存阶段和证据复验通过。临时文件被改、提交前中断、已保存文件后来删除均拒绝导出。此前 AUv3、Windows 与 Linux 四项证据核对通过。新的 macOS 初次保存与独立 DAW 实测尚未验证。下一步核对 CI 的初次保存。正式发布仍暂缓。 [恢复步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+<a id="auv3をostfp直接保存とundo中断の共通試験に接続する"></a>
+## 将 AUv3 接入 OSTFP 直接保存与撤销中断测试
+
+在 develop `f38ef698`。AUv3、VST3 和 CLAP 参考适配器共用直接保存和重载参数。macOS CI 新增实机 AUv3 直接保存与撤销中断，Linux 复验加入 Windows 与 macOS 的直接保存记录。本地 Windows 核对两项存储单测、实机 VST3/CLAP 撤销中断、AUv3 命令启动与四种语言说明。此前 Windows、macOS 和 Linux 证据 CI 通过；新增 AUv3 实机测试及直接保存复验等待 CI，独立 DAW 尚未验证。正式发布仍暂缓。 [AUv3 测试步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605083741)
+
+<a id="実vst3clapでundoの保存中断と再起動を照合する"></a>
+## 用实机 VST3 与 CLAP 核对撤销保存中断与重启
+
+在 develop `2de26a7e`。Windows CI 新增撤销提交后立即中断 OSTFP 导出的测试。本地 Windows 中原请求与重试均要求重载，恢复的 OSTFP 与编辑前逐字节一致，两轨 PCM 恢复。重启后旧提案、回执及撤销历史不可用。此前 Windows CI 在保存测试后加载 SDK 失败，已修正导入顺序，并忽略 Python 环境设置复跑两项存储测试和原生测试。更新了四种语言说明。此前 macOS AUv3 通过，新 CI 与独立 DAW 尚未验证。正式发布仍暂缓。 [测试步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604792830/job/145940858599)
+
+<a id="中断したostfpの書き出しを保存記録から復旧する"></a>
+## 使用保存回执恢复中断的 OSTFP 导出
+
+在 develop `df063825`。单写者直接保存示例新增显式恢复，将保存前 OSTFP 与已提交回执对照。两个中断用例、Windows 实机 VST3 和 CLAP 的七阶段直接保存与证据复验通过。SQLite 提交后中断导出时，普通重载拒绝不匹配，显式恢复核对目标 25% 输出及另一轨 PCM。此前 Windows、macOS 和证据 CI 通过；新 CI、独立 DAW、首次保存和多写者恢复尚未验证。下一步核对 Windows CI。正式发布仍暂缓。 [恢复步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604464361)
+
+<a id="実vst3clapで直接保存したostfpを開き直す"></a>
+## 重开使用实机 VST3 与 CLAP 直接保存的 OSTFP
+
+在 develop `2b37e934`。参考适配器新增直接保存 OSTFP。旁置 SQLite 记录保存修订及回执，重开时先核对 OSTFP 内容再恢复实机插件。Windows 通过七个直接保存阶段、证据复验与现有 SQLite 路径。更改一个字节或缺少 SQLite 记录时拒绝重载。更新四种语言说明及 Windows CI。此前 macOS AUv3 与两平台证据核对通过，新 CI 和独立 DAW 尚未验证。下一步核对 Windows CI 直接保存。正式发布仍暂缓。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [此前 macOS 测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604101985/job/145938682067)
+
+<a id="ostfpの保存と再起動を実ファイルの証跡で照合する"></a>
+## 用实际文件证据核对 OSTFP 保存与重启
+
+在 develop `28134af2`。严格保存测试验证文件标识，直接保存的 OSTFP 与报告中的最终归档核对。Windows 运行实机 VST3 和 CLAP 的 SQLite 保存至重启与撤销七阶段、证据复验及 JavaScript 默认测试。直接保存用构造的记录测试。拒绝五项：文件缺失、空文件、仅内存报告、失败后遗留文件和直接保存哈希不符。更新四种语言说明。下一步核对 macOS AUv3 证据及外部直接保存宿主。独立 DAW 尚未验证。正式发布仍暂缓。 [核对步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="マルチプラグイン操作の現状と共通ホスト契約を整理する"></a>
+## 整理多插件格式支持现状与通用宿主契约
+
+在 develop `8506af22`。调查覆盖 VST3、CLAP、AUv3 参考实现、本地 JSON 管道、MCP 与 AAX 发布条件。设计资料补充契约、宿主、格式适配器和客户端职责，以及 AI 提案、审批和恢复。本阶段不涉及 SDK 或规范正文变更。独立 DAW 实测及 AAX 独立宿主条件尚未确认。下一实现阶段使用 `check_parameter_checkpoint.py --host-adapter` 核对独立宿主的保存、重启及撤销证据。正式发布仍暂缓。 [调查与设计资料](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ネイティブ通知の振り分けと再接続後の提案を4言語で揃える"></a>
+## 统一原生通知路由与重连后的提案
+
+在 develop `f79adfc2`。四种语言版本说明按连接令牌分发通知及重连提案应用条件。两套 SDK 在 Windows 使用实机 VST3 测试。等待读取时重连的 Tool 拒绝旧通知和旧提案，仅获取新连接修订一次。保存 ZIP 成员和撤销结果在两套 SDK 间一致。每种语言核对四张图和 20 个本地链接。缺失片段从 282 降至 246。 [原生通知路由](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment) · [重连后应用提案](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="手元の編集を破棄して保存済みostfpを開く手順を揃える"></a>
+## 统一丢弃本地编辑并打开已保存 OSTFP 的步骤
+
+在 develop `324aafec`。四种语言的 Project Sync 版本说明显式丢弃与重载。成功重载后向现有订阅发布，清空旧撤销与重做历史，并继承读取到的保存令牌。过期确认或视图生成失败时保留会话。每种语言核对三个时序图、三处 API 和命令表记及 21 个本地链接，包含 Windows VST3 与 Node.js 跨进程示例。缺失片段从 312 降至 282。 [丢弃与重载规范](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="保存管理プロセスの停止からの復旧を4言語で揃える"></a>
+## 以四种语言统一保存协调进程停止后的恢复步骤
+
+在 develop `166c5252`。四种语言版说明协调进程停止后分别查询原操作结果与当前 OSTFP，并用原操作 ID 和存储修订重试保留 ZIP。每种语言核对两个时序图及 21 个本地链接。Windows 两套 SDK 参考测试在停止后八个用例、保留 ZIP 五个用例以及相同 ZIP 不同操作 ID 的两种重试顺序中结果一致。Project Sync 缺失片段从 333 降至 312。 [协调进程停止后恢复](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops) · [用保留 ZIP 重试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="project-syncの再読込と保存応答の回復を4言語で揃える"></a>
+## 以四种语言统一 Project Sync 重载与保存响应恢复
+
+在 develop `921d6da3`。四种语言版本说明重载 OSTFP 时继承存储修订及保存响应丢失后的恢复。区分已提交但响应丢失的保存与另一操作 ID 写入相同 ZIP。每种语言核对三个时序图、22 个本地链接和现有标题锚点。Project Sync 缺失片段从 360 降至 333。此前 AUv3 和保存证据复验通过。 [重载规范](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward) · [恢复保存响应](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="project-syncの購読切り替えと外部dawの検証手順を揃える"></a>
+## 统一 Project Sync 订阅切换与外部 DAW 验证步骤
+
+在 develop `e9e6276a`。四种语言阅读版记录替换订阅、连接新 VST3 读取来源、丢弃滞留旧通知，以及比较外部 DAW 保存和重载记录的流程。保留现有标题锚点。每种语言核对两个时序与验证图和 24 个本地链接。Project Sync 缺失片段从 384 降至 360。此前 AUv3 和保存证据复验通过。 [验证订阅切换](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change) · [验证外部 DAW](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#check-an-external-daws-project-sync-trace)
+
+<a id="parameter-catalog全体を4言語で再生成できるようにする"></a>
+## 让完整 Parameter Catalog 可用四种语言重新生成
+
+在 develop `395d4408`。四种语言版本加入带类型提案、多设备分发、分块自动化及保存后同步视图。补全 177 个缺失片段并重新生成四种语言版本。每种语言核对 15 个标题、169 处 API 与 JSON 表记及 31 个本地链接，并检查来自其他页面的 21 个标题引用。此前 AUv3 和保存证据复验通过，Ubuntu 分发停止于全仓库翻译检查。 [参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="パラメーターの識別と値の変換を4言語で揃える"></a>
+## 以四种语言统一参数标识与值转换
+
+在 develop `edcdece3`。Parameter Catalog 导言与规范一致，说明项目和目录修订、读取写入自动化调制四种权限、数值布尔选项、线性映射及 65,536 字节输入上限。核对了 38 处 API 和 JSON 表记、十行表、语言切换与参考链接。缺失片段从 264 降至 177。此前 AUv3 和保存证据复验通过。 [标识与能力](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#identity-and-capabilities)
+
+<a id="保存点の置き換えとvst3提案の7項目を4言語で揃える"></a>
+## 统一已保存点替换与 VST3 提案的七个字段
+
+在 develop `462e862b`。Parameter Catalog 阅读版的已保存点替换与规范一致。表列七个字段，包括正十进制修订字符串、小写 SHA-256 及替换前后归一化值。明确发送给 VST3 Tool 的六个字段、返回的七个字段及宿主提交与撤销条件。四种语言核对 13 处内联表记和四个复现链接。缺失片段从 336 降至 264。此前 AUv3 和保存证据复验通过。 [替换规范](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
+<a id="保存済みオートメーションの挿入と削除を4言語で参照できるようにする"></a>
+## 以四种语言编写已保存自动化点的插入与删除
+
+在 develop `375f75e6`。Parameter Catalog 阅读版新增已保存点的插入和删除独立章节，与规范中的空闲 Tick、保持值、条件保存、竞争及撤销后同步视图一致。每种语言核对 25 处 API 与 JSON 表记和四个复现链接。缺失片段从 438 降至 336。此前 AUv3 和保存证据复验通过。 [插入规范](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-insertion) · [删除规范](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-removal)
+
+<a id="時間指定レンダーとpcm取得の契約を4言語で読めるようにする"></a>
+## 以四种语言编写定时渲染与 PCM 获取契约
+
+在 develop `2a96d7ac`。四种语言的 Parameter Catalog 新增线性渐变、定时操作提议查询以及超出内联上限的 PCM 三节。保留现有章节，逐语言核对 62 处 API 与 JSON 内联表示、三个标题目标和参考测试链接。整个参数目录仍缺 438 个翻译片段。此前 AUv3 与 Windows、macOS 的证据复验通过。 [线性渐变规范](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+<a id="ostf-toolsの保存と再起動の手順を4言語で更新する"></a>
+## 以四种语言更新 OSTF Tools 保存与重启步骤
+
+在 develop `b08cfe9f`。英语、日语、西班牙语和简体中文指南加入审批冲突、操作结果重取、保存设备核对及两次从同一保存版本启动的证据说明。四种语言均保留测试命令，指南翻译检查无缺失。macOS 实机 AUv3 CI 及在 Linux 验证 Windows 与 macOS 证据的 CI 通过。 [测试步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存证据复验](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)
+
+<a id="同じ保存版の再起動結果をオフラインで検証する"></a>
+## 离线验证从同一保存版本重启的证据
+
+在 develop `56641aa9`。修订 4 证据记录两次打开同一 OSTFP 的提案、拒绝、结果查询、PCM、保存修订和 OSTFP 标识。重新验证 Windows 证据时，拒绝了四种篡改：结果、操作回执、PCM 和 OSTFP 哈希。macOS AUv3 CI 发现的多参数问题已修复，改为按公开语义 ID 选择增益。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="同じ保存版を開き直しても前の提案を拒否する"></a>
+## 重开同一保存版本时仍拒绝旧提案
+
+在 develop `bf016ddf`。Windows VST3 和 CLAP 重现了重开同一 OSTFP 后可应用旧提案的问题。参考宿主现在每次启动发放新标识。新宿主对旧提案返回 `wrong-target`，操作结果、保存版本、OSTFP 的 SHA-256 和音频保持不变。原生证据升级至修订 3，仍可验证旧记录。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="承認中に別のクライアントが保存したostfpを保つ"></a>
+## 保留审批期间由另一客户端保存的 OSTFP
+
+在 develop `93e5b2c0`。MCP VST3 修改等待审批期间，同一宿主的另一客户端将 CLAP 增益从 50% 改为 12.5%。审批后的 VST3 提案返回 `stale`，只有提交 CLAP 修改的客户端可获得结果。用新 CLAP 实例重开已保存 OSTFP，确认 12.5% 音频输出。CLAP 撤销逐字节恢复修改前 OSTFP。Windows 核对 SQLite 回滚日志与 WAL。 [复现步骤](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="mcp経由で承認中の値の競合を確認する"></a>
+## 经 MCP 验证审批期间的数值冲突
+
+在 develop `ebb3e1e3`。独立 MCP 进程重现了 VST3 与 CLAP 审批期间的增益变化。旧提案返回 `isError: true` 与 `stale`，保留修改后的值。核对已有提交修订、另一实例、操作结果获取及对撤销的影响。也更新了 AUv3 示例指向已迁移 Python API 参考的链接。 [MCP 测试步骤](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="承認中に変わったプラグインの値を保持する"></a>
+## 保留审批期间更改的插件值
+
+在 develop `dd199efd`。测试在 OSTF Tools 等待审批时由宿主将增益改为 12.5%。审批后复查时 25% 提案变为 `stale`，保留 12.5% 与另一实例。Windows 实机 VST3 和 CLAP 核对被拒提案未留下提交修订、操作结果或撤销记录。AUv3 新增同样的测试和 PCM 比较，由 macOS CI 执行。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="古い提案と要求idの再利用を共通試験で照合する"></a>
+## 在共用测试中核对过期提案和请求 ID 重用
+
+在 develop `ce9e6980`。共用增益编辑测试新增两个用例。以新请求 ID 重发已应用提案返回 `stale`，不保存结果。用同一请求 ID 发送另一已验证提案返回 `request-id-conflict`，原结果仍可查询。Windows VST3、CLAP 和 JavaScript 参考宿主核对提交修订、播放采样和撤销。macOS AUv3 调用同一测试，待更新后的 CI 核对。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 <a id="開発記録19012000を参照できるようにする"></a>
 ## 恢复开发记录 1901–2000 的访问

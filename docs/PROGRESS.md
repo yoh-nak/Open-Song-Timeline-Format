@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ021の全100件を4言語の索引に掲載
+
+記録2093〜2100の配布SDK再検証、Portable DSPのWAV入力検査、イントロを残した4小節生成を翻訳し、アーカイブ021の全100件を4言語の索引に掲載した。正式リリースは保留。
+
 ## 進捗アーカイブ021の配布SDK・5.4互換出力・即時編集を4言語化
 
 記録2083〜2092の配布CI証跡とオフライン再検証、5.4互換OSTFPのFIR再生、外部ホストの操作照会と即時編集プロファイルを4言語の翻訳カタログに登録した。正式リリースは保留。

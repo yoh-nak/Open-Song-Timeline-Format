@@ -5,7 +5,387 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2001–2024
+[All entries](PROGRESS.md) · 2001–2100
+
+<a id="プロジェクトのクリップidを使って4小節を生成する"></a>
+## Generate four bars using the project’s clip IDs
+
+At develop `8714ded1`. The composition example accepts clip IDs other than the template’s. The default ID is used when it covers the requested bar; otherwise the example selects the sole valid empty clip covering the whole bar. Windows distribution tests selected another clip after an intro with the default ID and wrote the first note at clip Tick 120 for a clip starting 120 ticks earlier. Two candidates in the fourth bar produced no output and preserved input. JavaScript and Python matched exactly. Four-language instructions and API example links were updated. Formal release remained on hold. [Clips and generation range](../../../MUSIC_GENERATION_ENGINE.md#compose-after-an-intro)
+
+<a id="イントロを残して2小節目から4小節を生成する"></a>
+## Generate four bars starting at bar two without losing the intro
+
+At develop `900e0e10`. JavaScript and Python composition examples gained `--start-tick`. A Core with a 3/4 intro and 480 PPQ generated C–F–G–C from Source Tick 1440 while retaining the intro G and lead notes. macOS-built SDKs installed on Windows matched exactly, rejecting overlap with existing chords and starts inside a bar. Both Validators reported zero diagnostics on input and output. Standalone Portable DSP audition matched 308,571-frame stereo WAVs at 257- and 4096-frame blocks. Examples, four-language procedures and distributed SDK tests were updated. Next was Actions distribution testing. Formal release remained on hold. [Generate and audition after an intro](../../../MUSIC_GENERATION_ENGINE.md#compose-after-an-intro)
+
+<a id="portable-dspのソースzipからwav検証を再現する"></a>
+## Reproduce WAV verification from the Portable DSP source ZIP
+
+At develop `4b6a0cd1`. The Portable DSP source ZIP and hashes for 135 members were verified. Windows built the C ABI from the extracted sources; 14 native tests and eight installed WAV low-pass tests passed. Actions passed standalone DSP, Windows and macOS WAV, Linux CLAP and validator and Windows and macOS SDK distribution. Ubuntu distribution stopped at documentation checks. Five WAL save, retry and Undo/Redo records were translated; 280 headings and links in the first 70 archive 015 entries were checked. Gaps fell from 255 to 204. Next was contention with two different OSTFPs using the same unused operation ID. Formal release remained on hold. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47625316294)
+
+<a id="portable-dspのwav処理でフォーマットの矛盾を拒否する"></a>
+## Reject inconsistent WAV format fields in Portable DSP
+
+At develop `42cddc8f`. GitHub Actions passed standalone Portable DSP, Windows and macOS WAV, and Linux CLAP and validator. The Python C ABI example now rejects inconsistent storage width, valid bits, frame width and byte rate before processing. Valid extensible PCM16 worked, and CLI and MCP reconfirmed that 24-in-32 matches packed three-byte PCM24. Eight Windows WAV suites passed 38 cases. Four-language manuals checked 321 existing code samples and 231 anchors. Next were CI for this change and the four archive 015 WAL Redo-save records. Formal release remained on hold. [WAV processing procedure](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="portable-dspのwav処理で不完全なフレームを拒否する"></a>
+## Reject incomplete frames in Portable DSP WAV processing
+
+At develop `693fc5f6`. The Python C ABI example checks frame alignment before processing. Prior stereo PCM16 output silently truncated trailing bytes; the fix rejects an extra byte, one extra channel sample and missing declared partial bytes without writing output. Eight Windows WAV suites passed 36 cases. CLI and MCP matched for valid PCM24, 24-in-32 and odd-length RIFF padding. The existing figures still fit and all four manuals gained text. Next was WAV CI. Formal release remained on hold. [WAV processing procedure](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
+<a id="macosで作成したsdk配布物をwindowsで再検証する"></a>
+## Reverify macOS-built SDK distribution on Windows
+
+At develop `36060edf`. Windows and macOS distribution passed after the API index fix. Ubuntu passed isolated install and schema verification, uploaded artifacts, then stopped at translation and history checks. macOS npm and wheel commits and hashes were verified before offline Windows install. Exact SQLite replay, cross-language handoff, contention, lost-response recovery and out-of-order events passed, with two checkpoint hashes matching macOS records. Standalone Portable DSP, WAV and CLAP CI passed. Four archive entries were added and 260 headings and links in the first 65 checked in four languages. Gaps fell from 291 to 255. Next were WAL Redo saves and four corresponding records. Formal release remained on hold. [macOS SDK packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
+
+<a id="配布sdkで実vst3の同期と保存復旧を再検証する"></a>
+## Reverify native VST3 sync and save recovery with distributed SDKs
+
+At develop `77d5cf05`. The npm package and Python wheel from Ubuntu artifact `15975421026` were installed in isolated Windows environments. Native VST3 tests passed on standalone Core and audio OSTFP. Checks covered reconnect, rejecting stale notices and proposals, WAL contention and reply recovery, exact ZIP restoration through Undo and Redo and asset preservation on reload across both SDKs. Five archive 015 records were translated and 244 heading and link occurrences in its first 61 checked in four languages. 291 segments remained. Next were distribution jobs and rejection of a stale view with identical notes. Independent DAWs, AAX host support and formal release remained pending. [CI artifact used](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="共通操作照会のpython-api実例リンクを再生成する"></a>
+## Regenerate the Python API example link for shared operation discovery
+
+At develop `8b7c26e4`. The Python Tools API index that stopped Windows, macOS and Ubuntu distribution jobs was regenerated. The `negotiate_draft_tool` example now points to the external-host checker that validates operation declarations. A check without `--write` confirmed the single example-link change. Next were distribution jobs on all three OSes. Formal release remained on hold. [Ubuntu failure location](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834820)
+
+<a id="形式をまたぐ即時編集プロファイルを草案化する"></a>
+## Draft a cross-format immediate-edit profile
+
+At develop `1ccf3631`. The macOS Actions job `145999834785` passed operation discovery in the JavaScript reference host, native AUv3 and MCP save tests. The catalog draft gained an optional profile over existing typed proposals, specifying host declarations, native readback, retry and Undo and evidence required for claiming support. Four-language views and procedure links were checked. Next was checking real readback or PCM and impact on a second device in an independent DAW. Independent AAX host support and formal release remained pending. [Immediate-edit profile draft](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile)
+
+<a id="外部ホストが宣言するプラグイン編集操作を照会する"></a>
+## Query plug-in editing operations declared by an external host
+
+At develop `d7485836`. The macOS GitHub Actions job `145998982667` passed the JavaScript reference host, native AUv3 and MCP save tests. Before querying devices the shared SDK now checks the host’s revision 1 numeric edit declaration. It rejects unsupported revisions, missing operations, different targets and unavailable feature requirements. Local JavaScript and native VST3 and CLAP checks passed and four-language instructions were checked. Next was `tools-au-reference` for this change. Independent DAWs and AAX host connections were unverified. Formal release remained on hold. [macOS reference test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
+<a id="プラグイン編集時に両インスタンスのカタログを照合する"></a>
+## Check both plug-in catalogs during edits
+
+At develop `b5a57793`. Shared gain-edit tests now check catalog structure and visibility, and both instances’ project revisions and values around Apply, retry and Undo. Native Windows VST3, CLAP and JavaScript reference tests passed. The JavaScript host also passed with a hidden value, and rejected a reply leaking that value or returning a stale revision for the other instance. Four-language procedures were checked. Actions stopped before AUv3, so Python SDK import order was fixed and earlier checks were repeated without `PYTHONPATH`. Next was macOS `tools-au-reference`. Independent DAWs, AAX host integration and formal release remained pending. [Shared check procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="配布sdkで保存応答の途絶と異なる書き込みの競合を検証する"></a>
+## Verify lost save replies and competing writes with distributed SDKs
+
+At develop `2185ad7f`. Fixed Distributed Session 0.7 SQLite tests now reopen with the other SDK after losing a reply. JSON differing only in whitespace recovered the same event response. Reusing the event ID with different track assignment was rejected, preserving revision and bytes. Two valid candidates at one revision left only the winning bytes. Four runs passed on Windows with Ubuntu npm and wheel. Separate native VST3 and CLAP tests recovered PCM after initial OSTFP publishing interruption and the original ZIP and both PCM outputs after Undo interruption. Four-language guides and coverage were updated. Next were distribution CI and archive 015 edit-after-retry-rejection records. Independent DAW conformance and formal release remained pending. [Recover a save reply](../../../guides/en/sessions.md#session-save-recovery)
+
+<a id="54互換出力でfirの再生を比較できるサンプルを追加する"></a>
+## Add an example comparing FIR playback across 5.4 compatibility export
+
+At develop `aa29cb9b`. JavaScript and Python WAV-coefficient FIR examples gained `--candidate` and a four-language comparison of the 5.4 original, 6.0 candidate and 5.4-compatible export. Ubuntu packages on Windows produced four equal Float64 samples including tails per graph across all three formats for two graphs. Existing PCM24 and rejection without the candidate option were checked. A different parameterized feedback graph returned the same `SDK.UNSUPPORTED_FORMAT` diagnostic in both SDKs. Next was archive 015 title editing after retry rejection. Independent DAW playback and formal release remained pending. [FIR and 5.4 compatibility verification](../../../guides/en/audio.md#wav-fir-projection)
+
+<a id="配布sdkで54互換ostfpの素材と再生結果を照合する"></a>
+## Compare media and playback in a 5.4-compatible OSTFP using distributed SDKs
+
+At develop `8bbbc85c`. Ubuntu-built npm and wheel installed on Windows exported an edited candidate to Manifest 1.4.0 and Core 5.4.0. The ZIPs matched byte for byte and cross-validation gave zero diagnostics. Title, subtitle, WAV and coefficients were preserved, with omitted migration history reported and retained in the candidate original. A separate `serial-wav-fir.ostfp` was migrated from 5.4 to candidate and projected back. Two serial FIR graphs yielded identical Float64 PCM including tails across all three formats in both SDKs. Three archive 015 entries were translated and first-56 headings and 224 destinations checked. Missing segments fell from 360 to 339. Next was saving a new edit after retry rejection. Independent DAWs and formal release remained pending. [5.4 compatibility export](../sdk/README.md#ostfp保持原本の出力)
+
+<a id="配布sdk間で音声付きostfpの編集と原本復元を照合する"></a>
+## Compare audio OSTFP edits and original recovery across distributed SDKs
+
+At develop `fb77435d`. Ubuntu-built npm and Python wheel installed independently on Windows edited Japanese title and subtitle in opposite orders. The final ZIPs were identical and both Validators reopened them with zero diagnostics. WAV and FIR coefficient hashes were preserved. Both Converters recovered the original 5.4 OSTFP byte for byte from history and refused existing output overwrite while preserving the saved ZIP. Four conflict and retry records were added to archive 015. The first 53 headings and 212 destinations were checked in four languages. Missing segments fell from 384 to 360. Next was discard-and-reload recovery. Independent DAWs and formal release remained pending. [Packages and test projects used](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk配布物をwindowsで再検証する"></a>
+## Reverify Ubuntu SDK distribution artifacts on Windows
+
+At develop `ef884950`. From 155 extracted Ubuntu CI items, the npm package, Python wheel, profiles, execution records, candidate schemas and examples were checked against commit `15572d8b`. A different commit and a one-byte mutation of a test-copy wheel were rejected. The original artifacts installed offline into isolated Windows environments. Both SDKs validated a published Core and CI candidate OSTFP with zero diagnostics. Four archive 015 sync records were translated; the first 49 headings and 196 destinations were checked across four languages. Missing segments fell from 414 to 384. Next was resuming edits at the new revision after contention. Independent DAWs and formal release remained pending. [Ubuntu packages and evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
+<a id="ubuntuのsdk証跡保存とvst3再接続後の操作を確認する"></a>
+## Verify Ubuntu SDK evidence and operations after VST3 reconnect
+
+At develop `15572d8b`. Ubuntu Actions passed isolated install, candidate schema verification, SDK evidence comparison and artifact upload in sequence. Missing translations stopped complete source packaging as intended. Local Windows VST3 verified reconnect, permission-scoped reads, conditional save, byte-exact Undo and Redo, and stale save revision rejection for Core and audio OSTFP. Seven entries were added to archive 015. Checks covered 180 links and headings for the first 45 entries across four languages. Missing segments fell from 483 to 414. Next was rejecting velocity edits under pitch-only permission. Independent DAWs and formal release remained pending. [Ubuntu SDK evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [VST3 sync specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="sdkの配布証跡を文書検査より先に保存する"></a>
+## Save SDK distribution evidence before documentation checks
+
+At develop `554ba75e`. Distribution CI now checks and saves SDK evidence first. Previously Windows and macOS distribution passed, and Ubuntu passed isolated installation and candidate schemas, but 9,478 missing translations stopped evidence upload. Both documentation checks run, and either failure blocks complete source packaging. Four shell outcomes were checked. Two complete source ZIPs from the same commit matched SHA-256, and extraction verified 2,578 file hashes, 2,675 link targets in 995 documents, 13 inherited examples and two 6.0 song formats. Three archive 015 entries were translated and 152 links in the first 38 checked in four languages. Next were Ubuntu evidence and native VST3 proposal records after Redo. Formal release remained on hold. [Previous Ubuntu distribution check](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656/job/145985810416)
+
+<a id="静的リンクしたclapとvst3の保存再起動undoを照合する"></a>
+## Check save, restart and Undo for statically linked CLAP and VST3
+
+At develop `66f7544d`. One Windows host operated the MinGW CLAP gain and native VST3 examples. Both SQLite save and direct OSTFP save with SQLite receipts preserved PCM after restart, rejected old proposals and restored state with Undo. Independent verification of both evidence sets included hashes of four input binaries. GitHub Actions passed Linux CLAP, Windows CLAP and save evidence, standalone Portable DSP, VST3 Project Sync, AU references and cross-platform evidence checks. Five Track Freeze records were added to archive 015 and 140 links in its first 35 were checked in four languages. Missing segments fell from 573 to 519. Independent DAWs and formal release remained on hold. Next were distribution CI and freeze declaration records. [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619075656) · [Save and revalidation procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="windowsのclapサンプルをコンパイラーのdllなしで読み込む"></a>
+## Load Windows CLAP examples without compiler DLLs
+
+At develop `cd2e24c1`. MinGW-built CLAP modules now link compiler runtimes statically. Before the change, the eight-voice sine instrument gave Windows error 126 when compiler DLLs were unavailable. A build using installed standalone Portable DSP and CLAP 1.2.7 headers passed four reference-host cases and seven clap-validator 0.4.1 cases. With only Windows system directories in `PATH`, all seven passed. No module referenced compiler DLLs, and `clap_entry` was the sole export. Procedures and coverage were updated in four languages. Real DAWs and formal release were pending. Next were archive 015 MIDI freeze and two send modes and new CI results. [Build and distribute CLAP](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
+<a id="portable-dspの独立ソース配布を検証しフリーズ履歴を整える"></a>
+## Verify standalone Portable DSP source distribution and review freeze history
+
+At develop `c6a6d4c9`. The standalone source ZIP and 135 listed SHA-256 entries were verified. Windows built from the ZIP and passed 14 library tests, 14 installed-library C++ tests and one C test. With no OSTF SDK on the search path, MCP 1.30.0 processed WAV, inspected C ABI output and compared WAVs with CLI. Sixty-four Track Freeze candidate tests passed per SDK. Eleven archive 015 records were translated. The first 30 and 120 links were checked in four languages. Missing segments fell from 684 to 573. Next were MIDI freeze and two send modes. Independent DAW capture and formal release remained pending. [Standalone Portable DSP build](../sdk/portable-dsp/README.md#build-and-run)
+
+<a id="履歴015の単体coreテンポ保存とフリーズ解除を4言語で照合する"></a>
+## Check archive 015 standalone Core tempo saves and bulk thaw
+
+At develop `6c91da64`. Eleven records cover MusicXML tempo import into standalone Core, bulk thaw and rerender capture. The first 19 rendered in four languages with 76 headings and links checked. Missing segments fell from 789 to 684. Python and JavaScript matched Core save contention, reload, Undo and Redo and SQLite receipts. Track Freeze verified 16 save stages, three conflicts, 360,000 PCM frames and four mixer states; 29 synthetic captures passed. Independent DAW capture, full archive generation and formal release remained on hold. Next was `726a4103` on conditional rerender save and Undo. [Track Freeze reference procedure](../examples/sdk/track-freeze/README.md)
+
+<a id="履歴015のテンポ保存と録音確認を4言語で照合する"></a>
+## Check archive 015 tempo saves and recording review in four languages
+
+At develop `c9465029`. The first eight archive 015 records rendered in four languages. Source commits, reported results and link destinations were checked with no fallback. Missing segments fell from 858 to 789. Thirteen recording region reviews and seven OSTFP candidate tests passed. Python and JavaScript matched recording positions and source frames, OSTFP conditional save, Undo and Redo and SQLite receipts. Full archive generation, independent DAW measurements and formal release remained pending. Next was `58ecd776` on MusicXML tempo import into standalone Core. [MusicXML playback guide](../examples/sdk/musicxml-playback/README.md)
+
+<a id="開発計画を4言語で揃えportable-dspの単体テストを確認する"></a>
+## Align the development plan and verify standalone Portable DSP tests
+
+At develop `cbde0258`. The four development plans resolved 165 missing segments on Portable DSP dependencies and preview scope, Tools sync, AI connections, DAW extensions, Track Freeze, MusicXML and multi-plug-in control. Structural checks left 24 archive 015–019 and index findings. A Windows Release build with Portable DSP C ABI passed all 14 CTest cases after adding Clang runtime DLL locations to the test environment. Independent DAW measurements and formal release remained pending. Next was reviewing 858 segments from `tools/render_reader_editions.py collect tools/reader_catalog --history-pages 15 --pending artifacts/ostf-reader-history-015-pending.json` in sequence. [Development plan](DEVELOPMENT_PLAN.ja.md)
+
+<a id="ostf-toolsのマルチフォーマット設計を4言語に揃える"></a>
+## Align the OSTF Tools multiformat design in four languages
+
+At develop `e388c426`. External application control, timed rendering, Portable DSP integration and compatible migration were added to Japanese, English, Spanish and Simplified Chinese editions. The design has no missing segments. Structural checks across 568 pages fell from 32 to 28 findings. In the MCP 1.30.0 Portable DSP C ABI example, result retrieval after canceling the reply matched 768,000 PCM bytes for fixed gain and 512-frame ramps. Independent DAW conformance and AAX research remained open. Formal release remained on hold. Next was comparing code blocks in `docs/DEVELOPMENT_PLAN.ja.md` and its editions and rerunning `tools/check_reader_editions.py`. [Multiformat design](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="マルチフォーマット設計を翻訳し承認中に終了した接続を閉じる"></a>
+## Translate the multiformat design and close replies when a connection ends during approval
+
+At develop `0b275a9b`. Four editions aligned shared contracts, host and adapter responsibilities and VST3, CLAP, AU and AAX scope. No fallback remained in scope and Mermaid was preserved. Design gaps fell from 609 to 366. Windows reference pipe reproduced a reply error for a client exiting during approval and was fixed to close replies after exit. Native VST3 and CLAP clients in Python and Node.js, receipt lookup and Undo, approval contention and the independent JavaScript test host passed. Next were external operations, timed processing and Portable DSP. Independent DAWs and AAX were unverified. Formal release remained on hold. [Multiformat design](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ai接続とdaw拡張の草案で言語切り替えを揃える"></a>
+## Align language switching for AI Connection and DAW Extension drafts
+
+At develop `8e532712`. English, Spanish and Simplified Chinese language selectors in both drafts were switched to the standard links. Structural checks across 564 pages resolved six findings, from 38 to 32. Remaining items involved development-plan code, history and the OSTF Tools multiformat design reader editions. The design had 609 missing segments. Next were shared structure, capabilities and the adapter matrix. Independent DAW measurements and formal release remained pending. [Multiformat design](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="検査変換とtrack-freezeの仕様資料を4言語に揃える"></a>
+## Align inspection, conversion and Track Freeze specifications in four languages
+
+At develop `db0d18b4`. Four editions now cover MusicXML opening tempo and playback timing inspection and conversion, and draft Track Freeze candidate, save and capture scope. No missing translations remained in eight pages across two chapters. Checks covered code blocks and 204 local links. Both SDKs matched MusicXML conditional saves and SQLite receipts. Track Freeze passed 16 host save stages and three conflicts. Next was repository-wide reader links and headings. Independent DAW measurements and formal release remained pending. [Inspection and conversion](../spec/6.0/INSPECTION_AND_CONVERSION.md) · [Track Freeze draft](../spec/6.0/TRACK_FREEZE_DRAFT.md)
+
+<a id="musicxml再生ガイドの4言語版を公開する"></a>
+## Publish the four-language MusicXML playback guide
+
+At develop `9f025721`. DAW capture, 12 kHz and 48 kHz output, save history and approval, capture adapters and JSON diagnostics were translated. Four complete pages removed 363 missing segments. Checks covered 45 figure and command blocks, tables and 60 local links. Synthetic audio and SQLite-saved OSTFP were exported at both rates. Separate verification with save history and approvals passed, along with six diagnostics per rate. Next were distribution CI and repository-wide translation counts. Independent DAW audio output was unverified. Formal release remained on hold. [MusicXML playback guide](../examples/sdk/musicxml-playback/README.md)
+
+<a id="musicxmlの複数録音と競合時の保存手順を4言語に揃える"></a>
+## Align MusicXML multi-recording review and save contention procedures
+
+At develop `ef34f516`. Four editions cover comparing multiple recording timings, approval, candidate creation, conditional save and Undo and Redo after WAV replacement or region movement. No fallback remained in scope and 36 figure and command blocks matched. Missing segments fell from 462 to 363. Python and JavaScript saved OSTFP timing, operation records and SQLite receipts matched in three examples: standard multiple recordings, WAV replacement by another editor and relocation to tick 720. Next were DAW capture and diagnostics. Full reader generation, independent DAW measurements and formal release remained on hold. [Import multiple recordings](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
+<a id="musicxmlのostfp取り込みと録音1件の確認手順を4言語に揃える"></a>
+## Align MusicXML import to OSTFP and single-recording review
+
+At develop `4d7476cb`. Four editions cover OSTFP candidate creation and conditional save, recorded region timing review, approval, and post-save Undo and Redo. No fallback remained in scope, and 26 figure and command blocks matched. Guide gaps fell from 645 to 462. Twenty-seven candidate, timing and approved-candidate checks passed. With and without tempo changes in the recording, Python and JavaScript matched receipts, WAV, timing and Undo and Redo. Next were multiple recordings and their saves. Full reader generation, independent DAW measurements and formal release remained on hold. [Recording timing review](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+<a id="musicxmlの記譜再生テンポと単体coreの保存手順を翻訳する"></a>
+## Translate MusicXML notation and playback tempo and standalone Core saves
+
+At develop `d473f956`. Four languages cover displayed versus playback tempo, initial-tempo extraction, storage in Core, importing into an existing score, save contention and Undo and Redo. Ten figure and command blocks matched and each edition links to the matching score guide. Missing segments fell from 906 to 645. Locally four initial-tempo, ten candidate planning and seven authoring checks passed. Python and JavaScript matched standalone Core save contention, reload, Undo and Redo and SQLite receipts. Next were OSTFP import and recording timing. Full reader generation and independent DAW measurements were incomplete. Formal release remained on hold. [MusicXML playback source guide](../examples/sdk/musicxml-playback/README.md)
+
+<a id="sdk-apiリファレンスの4言語版を再生成する"></a>
+## Regenerate the SDK API reference in four languages
+
+At develop `ebeb3813`. The remaining 240 segments on plug-in state, typed parameter lookups and proposals, and automation point editing were translated. All four editions were regenerated. Checks covered 684 local links and ten figure and example blocks. TypeScript passed 19 catalog tests. Python passed three catalog and three proposal validation tests. Native VST3 and CLAP test modules checked saved automation playback and seeking, point insertion and removal, Project Sync and exact ZIP restoration on Undo. Next were distribution CI and the MusicXML playback guide. Independent DAWs and formal release remained on hold. [SDK API reference](../sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+<a id="外部ostfセッションとtrack-freezeのapiを4言語に揃える"></a>
+## Align external OSTF session and Track Freeze APIs in four languages
+
+At develop `f03bc123`. Four editions updated external-session reload and subscription changes and Track Freeze declaration checks, embedded audio, conditional candidates, replacement and thaw. Links and heading targets were checked, and duplicate freeze anchors cleaned up. API reference gaps fell from 420 to 240. Both SDK examples checked subscription scope, reload and SQLite contention; 93 shared freeze tests, 16 save stages and three conflicts passed. Next was completing the remaining reference sections and regenerating all pages. Formal release remained on hold. [Track Freeze API reference](../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="音楽生成apiの入力適用手順を4言語に揃える"></a>
+## Align music generation API inputs and application procedures
+
+At develop `caf849f9`. Five sections on offline chord progression, melody, bass, drums and three-part generation and application were updated in four languages. All target segments were registered, and Mermaid and file links were checked. API reference gaps fell from 618 to 420. Built JavaScript and Python source SDKs matched seeded C–Dm–F–C, chord progression with routing, 6/8 part and phrase output, and OSTFP melody with routing and a 3/4 phrase. Next were external OSTF sessions and Track Freeze API sections. Formal release remained on hold. [Music generation API](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+<a id="track-freezeのmidi信号とdaw採取手順を4言語で公開する"></a>
+## Publish Track Freeze MIDI signal and DAW capture procedures in four languages
+
+At develop `93c04098`. MIDI pre/post-fader sends, DAW capture, device edits and evidence for replacement and bulk thaw were translated and four reader pages generated. Missing segments fell from 333 to zero. Checks covered 28 figure and example blocks, tables, language switching and local links. MIDI at 360,000 frames, four mixer stages and 29 synthetic DAW capture checks passed. Independent DAW measurements and formal release remained on hold. Next were distribution CI and missing entries and links in the four-language SDK API reference. [Track Freeze guide](../examples/sdk/track-freeze/README.md)
+
+<a id="フリーズ音声の差し替え解除undoの手順を4言語に揃える"></a>
+## Align freeze audio replacement, thaw and Undo procedures
+
+At develop `65607744`. Four-language changes cover replacement audio, single and bulk thaw, device edits while frozen, conditional save and Undo and Redo. Through frozen editing there was no translation fallback and 16 figure and example blocks matched. Missing segments fell from 423 to 333. Local `check-host.py` matched 16 save stages and three conflicts in JavaScript and Python, and Undo and Redo restored ZIPs around bulk thaw. Next were MIDI sends and DAW capture, `check-signal.py` and capture regressions. Independent DAW capture and four reader pages were incomplete. Formal release remained on hold. [Replacement and Undo example](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="track-freezeの検査と保存候補を4言語に揃える"></a>
+## Align Track Freeze validation and save candidates in four languages
+
+At develop `58ac3c11`. The four editions generate sections for freeze declarations, WAV checks inside ZIP, conditional save candidates and Portable DSP dependencies. No missing translations remained in scope and six figure and example blocks matched the source. Guide-wide gaps fell from 552 to 423. Shared JavaScript and Python tests passed: 18 declarations, 11 WAV checks, 30 freezes, 10 replacements, 15 thaws and nine bulk thaws. Next were replacement, thaw and host save and Undo, followed by `check-host.py`. Full generation and independent DAW capture were incomplete. Formal release remained on hold. [Track Freeze source and examples](../examples/sdk/track-freeze/README.md)
+
+<a id="再読込のci通過を記録しsdkとcの入口を4言語で揃える"></a>
+## Record reload CI and align the SDK and C++ entry guides
+
+At develop `11f3742a`. Windows cross-process reload (145957937376) and Linux offline verification (145958325014) passed. The SDK and C++ guides now cover standalone Portable DSP, source ZIP creation and VST3 build and audio verification in four languages. The two pages’ 39 missing segments were filled, editions regenerated and differences and eight links checked. SDK binaries were unchanged. Next was checking Track Freeze guide gaps by section. Independent DAWs and AAX were unverified. Formal release remained on hold. [GitHub Actions evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/artifacts/15970358611)
+
+<a id="project-syncを別プロセスで再読込する"></a>
+## Reload Project Sync in a separate process
+
+At develop `1e91e8d3`. The reference host exits the editing process and starts another Node.js process, restoring the saved score from SQLite and renewing note and pitch subscriptions. Native local VST3 passed nine stages and the saved and reloaded OSTFPs matched byte for byte. With no SQLite record, reload failed even if the OSTFP was present. Offline checks and four regressions passed. The ten missing English strings that stopped Ubuntu CI were added; the four target editions and 195 figures passed verification. Repository-wide, 12,583 translations remained missing. Next were Windows and Linux CI and a page-level SDK translation inventory. Independent DAWs and AAX were unverified; formal release remained on hold. [Reference-host procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの記録と検証スクリプトをgithub-actionsで照合した"></a>
+## Verify Project Sync records and verifier script in GitHub Actions
+
+At develop `a15abce6`. The native Windows VST3 job (145956293548) and Linux verification (145956679803) passed. The shared trace and two OSTFPs matched, as did the source Git commit and verifier SHA-256. Next was moving reference-host reload to a separate Node.js process and restoring from SQLite after exiting the first. Independent DAWs and AAX were unverified. Formal release remained on hold. [GitHub Actions evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609692203/artifacts/15970940969)
+
+<a id="project-syncの記録を取得元のコミットと照合する"></a>
+## Verify Project Sync records against the source commit
+
+At develop `1acfec95`. GitHub Actions passed the native Windows VST3 test and nine-stage offline verification on Linux. Recording and verification gained `--source-commit` to check the Git commit and verifier SHA-256. Local native VST3 reverified nine stages and two OSTFPs. Four regressions checked earlier reports and rejection of a different commit or script. Four-language procedures were updated. Next was CI with these checks. Independent DAWs were unverified. Formal release remained on hold. [Windows and Linux CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609445820)
+
+<a id="windows-ciで実vst3のproject-sync記録を取りlinuxで照合する"></a>
+## Collect native VST3 Project Sync records in Windows CI and verify on Linux
+
+At develop `447f53c7`. CMake gained an option to build the Editing Profile test VST3 and loader. Windows CI runs nine Project Sync stages and keeps the report and three outputs, and Linux CI downloads and verifies them. Locally Windows built the profile, loader and existing gain-test VST3 with MSVC and passed all nine stages and offline verification with the new profile. Four-language instructions were updated. Prior three-OS CI passed. The updated Windows job, Linux verification and independent DAW measurements were unverified. Formal release remained on hold. [CI and test instructions](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="実vst3の提案と参照ホストのproject-sync記録を照合する"></a>
+## Compare native VST3 proposals with reference-host Project Sync evidence
+
+At develop `ba477a1e`. The TypeScript and SQLite SDK reference host was connected to the external-DAW checker. Native Windows VST3 supplied a velocity edit proposal. Two SDK clients ran nine stages of subscription, notification, permission changes, Undo and Redo and reload. Saved and reloaded OSTFPs were exported from SQLite and verified offline with the trace. Four checker regressions and prior three-OS CI passed, and the four-language procedures were updated. New reference-host CI and independent DAW checks had not run. Next was CI coverage including native Editing Profile VST3. Formal release remained on hold. [Reference-host procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="独立dawのproject-sync記録をオフラインで検証する"></a>
+## Verify independent DAW Project Sync evidence offline
+
+At develop `f708c3a7`. The checker retains a validated notice trace and two OSTFPs via `--artifacts` and verifies them with `--verify-evidence` without launching a DAW. Four Windows adapter regression tests passed. It rejected a file SHA-256 mismatch, altered WAV even with an updated SHA-256, and changed notice records in the report. CI and four-language procedures were updated. Prior three-OS CI passed. New CI and measurements from independent DAWs were unverified. Next was comparing new CI and an independent DAW run. Formal release remained on hold. [Offline verification procedure](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="project-syncの保存試験とノート編集を4言語で揃える"></a>
+## Align Project Sync save tests and note edits in four languages
+
+At develop `50e9bd39`. The four editions cover save and Undo commands and preserving note-edit permission and pitch-only views. Each contains the same 36 figures as the source, with heading targets and local links checked. The remaining 63 Project Sync segments were resolved. Windows native standalone Core and OSTFP tests in both SDKs rechecked notes and pitch after reload, byte-exact Undo and velocity edits after Redo. Prior three-OS CI passed. Next was evaluating independent-host verification tools and evidence requirements. Independent DAWs were unverified. Formal release remained on hold. [Note editing and pitch-only views](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607798778)
+
+<a id="walで購読範囲を絞った後の編集と保存を4言語で揃える"></a>
+## Align editing after narrowing a WAL subscription
+
+At develop `269bc804`. The four editions cover switching to pitch-only, rejecting the old subscription and continuing edits under a new subscription after reload. Existing diagrams moved to their relevant sections and diagrams and links were checked. Missing segments fell from 108 to 63. Native Windows VST3 and both SDKs rechecked rejection of old and read-only proposals, contention after reload, receipt rollback and saving after explicit reload. Prior three-OS CI passed. Next were note editing, pitch-only view handoff and remaining translations. Independent DAWs remained unverified. Formal release remained on hold. [Subscription replacement](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607466689)
+
+<a id="walの保存結果とundoredoの同期を4言語で揃える"></a>
+## Align WAL save results and Undo and Redo synchronization in four languages
+
+At develop `52ba3fb6`. The four editions explain old and new WAL readers, failure to write a committed receipt, and Undo and Redo saves restoring identical content. Four source diagrams and existing links were checked. Missing segments fell from 135 to 108. Windows native VST3 and both SDKs rechecked reads across two saves, receipt rollback and one retry, Undo and Redo saves with separate IDs, delayed notices and both Tools’ views. Prior three-OS CI passed. Next were WAL subscription replacement, rejecting proposals after revocation and contention after reload. Independent DAWs were unverified. Formal release remained on hold. [WAL sequence diagrams](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607152623)
+
+<a id="条件付き保存と確定記録の照合を4言語で揃える"></a>
+## Align conditional saves and committed receipt verification
+
+At develop `623cea01`. Four editions cover reload after another host saves first, reading a prior operation’s committed receipt and when SQLite exposes saved content and receipt together. Three source sequence diagrams were added and existing figures and links checked. Missing segments fell from 171 to 135. Windows native VST3 and both SDKs rechecked interruption before and after save, identical content under different IDs, simultaneous saves using the same ID, and commit and rollback during reads. Prior three-OS CI passed. Next were WAL reads and writes and receipt rollback. Independent DAWs remained unverified; formal release remained on hold. [Committed receipt diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-which-save-committed-after-reopening) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606833117)
+
+<a id="ビュー生成に失敗した編集undoredoの再試行を4言語で揃える"></a>
+## Align retry after view generation fails during edit, Undo or Redo
+
+At develop `24623458`. The four editions now cover revision, Undo and Redo history, saved OSTFP and opening in a separate process when view generation fails. A diagram shows retry and publication to both Tools; existing figures and links were checked. Missing segments fell from 207 to 171. Native Windows VST3 and both SDKs rechecked preserved state on failure, one view update on retry, Redo history changes when velocity edits commit, and reading notes and WAV from another process. Prior three-OS CI passed. Next were separate-process conditional saves and receipts. Independent DAWs remained unverified; formal release remained on hold. [Retry diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47606500756)
+
+<a id="redo後の保存競合とtoolの同期を4言語で説明する"></a>
+## Explain post-Redo save contention and Tool sync in four languages
+
+At develop `d50958f3`. The four editions cover working revision, subscriptions, explicit reload and Undo after another process commits a save following Redo. A sequence diagram was added and existing figures and links checked. Missing segments fell from 246 to 207. Native Windows VST3 and both SDKs rechecked contention, retaining subscriptions during reload, delayed notices, permission changes and rejection of stale views after Undo. Prior Windows, macOS and Linux CI passed. Next were view generation failures and Undo/Redo retries. Independent DAWs remained unverified; formal release remained on hold. [Post-Redo save conflict](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605998665)
+
+<a id="外部ホストの公開パラメーターidで保存試験を実行する"></a>
+## Run save tests with an external host’s public parameter ID
+
+At develop `37b8df78`. The save, restart and Undo test added `--gain-id`. A JavaScript host without semantic tags used custom instance and gain IDs; native VST3 and CLAP direct save also used explicit public IDs. Both records passed offline verification. ID swaps, empty IDs and unrelated instances were rejected. Prior first-save recovery passed CI on macOS, Windows and Linux. Four-language procedures were updated. Next were new CI and independent DAW connection checks. Formal release remained on hold. [Specify the ID](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+<a id="初回書き出しが中断したostfpを復旧する"></a>
+## Recover an interrupted initial OSTFP export
+
+At develop `2261a2e7`. When first export stops after SQLite commits, recovery checks the initial receipt against the retained temporary file. Four Windows interruption cases, native VST3 and CLAP initial-save and Undo interruption, seven direct-save stages and revalidation passed. Altered temporary files, interruption before commit and later deletion of a saved file were rejected. Four prior AUv3, Windows and Linux evidence checks passed. New macOS initial-save and independent DAW measurements were unverified. Next was initial-save CI. Formal release remained on hold. [Recovery procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+<a id="auv3をostfp直接保存とundo中断の共通試験に接続する"></a>
+## Include AUv3 in direct OSTFP save and interrupted Undo tests
+
+At develop `f38ef698`. Reference adapters for AUv3, VST3 and CLAP share direct save and reload arguments. macOS CI gained native direct save and interrupted Undo, and Linux verification gained both Windows and macOS direct-save records. Local Windows checked two storage unit tests, native VST3 and CLAP Undo interruption, AUv3 command invocation and four-language procedures. Prior Windows, macOS and Linux evidence CI passed. New native AUv3 and direct-save revalidation were pending CI; independent DAWs were unverified. Formal release remained on hold. [AUv3 test procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605083741)
+
+<a id="実vst3clapでundoの保存中断と再起動を照合する"></a>
+## Check interrupted Undo storage and restart with native VST3 and CLAP
+
+At develop `2de26a7e`. Windows CI gained a test that interrupts OSTFP export immediately after Undo commits. Locally, the initial request and retry required reload. Recovered OSTFP matched the pre-edit bytes and both tracks’ PCM returned. Old proposals, receipts and Undo history could no longer be used after restart. The previous Windows run failed to load the SDK after storage tests, so import order was fixed and two storage and native tests reran without Python environment settings. Four-language procedures were updated. Prior macOS AUv3 passed. New CI and independent DAWs were unverified. Formal release remained on hold. [Test procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604792830/job/145940858599)
+
+<a id="中断したostfpの書き出しを保存記録から復旧する"></a>
+## Recover an interrupted OSTFP export using the save receipt
+
+At develop `df063825`. The single-writer direct-save example gained explicit recovery comparing the pre-save OSTFP with the committed receipt. Two interruption tests, seven native Windows VST3 and CLAP direct-save stages and evidence revalidation passed. When export stopped after SQLite commit, ordinary reopen rejected the mismatch; explicit recovery verified the target’s 25% output and the other track’s PCM. Prior Windows, macOS and evidence CI passed. New CI, independent DAWs, initial save and multiwriter recovery were unverified. Next was Windows CI. Formal release remained on hold. [Recovery procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604464361)
+
+<a id="実vst3clapで直接保存したostfpを開き直す"></a>
+## Reopen an OSTFP saved directly with native VST3 and CLAP
+
+At develop `2b37e934`. The reference adapter gained direct OSTFP save. A neighboring SQLite database records the revision and receipts. Reopen verifies OSTFP content before restoring native plug-ins. Windows passed seven direct-save stages, evidence revalidation and the existing SQLite path. Reopen rejected a one-byte change or missing SQLite record. Four-language procedures and Windows CI were updated. Prior macOS AUv3 and cross-OS evidence passed. New CI and independent DAWs remained unverified. Next was direct-save Windows CI. Formal release remained on hold. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [Prior macOS test](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604101985/job/145938682067)
+
+<a id="ostfpの保存と再起動を実ファイルの証跡で照合する"></a>
+## Check OSTFP save and restart against file evidence
+
+At develop `28134af2`. Strict save tests now verify file identity and compare directly saved OSTFP with the reported final archive. Windows ran the seven native VST3 and CLAP SQLite stages through restart and Undo, evidence revalidation and default JavaScript tests. Direct-save verification used a constructed record. Five negative cases included missing and empty files, memory-only reporting, leftovers after failure and a direct-save hash mismatch. Four-language procedures were updated. Next were macOS AUv3 evidence and an external direct-save host. Independent DAWs remained unverified. Formal release remained on hold. [Verification procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="マルチプラグイン操作の現状と共通ホスト契約を整理する"></a>
+## Document current multi-format support and the shared host contract
+
+At develop `8506af22`. The review covered VST3, CLAP and AUv3 references, local JSON pipe and MCP support, and AAX publication conditions. The design notes define responsibilities of contract, host, format adapter and client, and describe AI proposals, approval and recovery. This was a study without SDK or normative changes. Independent DAW measurements and AAX independent-host conditions were unverified. Next was comparing save, restart and Undo evidence from an independent host with `check_parameter_checkpoint.py --host-adapter`. Formal release remained on hold. [Research and design notes](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
+<a id="ネイティブ通知の振り分けと再接続後の提案を4言語で揃える"></a>
+## Align native notice routing and proposals after reconnect
+
+At develop `f79adfc2`. Four editions cover routing by connection token and conditions for applying proposals after reconnect. Both SDKs tested native VST3 on Windows. A Tool that reconnects while waiting rejects notices and proposals from the old link and fetches the new revision once. Saved ZIP members and Undo matched across SDKs. Four diagrams and 20 local links were checked per language. Missing translations fell from 282 to 246. [Route native notices](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment) · [Apply a proposal after reconnect](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="手元の編集を破棄して保存済みostfpを開く手順を揃える"></a>
+## Align the procedure for discarding local edits and reopening saved OSTFP
+
+At develop `324aafec`. The four Project Sync editions document explicit discard and reload. Successful reload publishes to existing subscriptions, clears earlier Undo and Redo, and carries forward the save token from the read. A stale confirmation or view generation failure preserves the session. The Windows VST3 and separate Node.js process examples were included in checks of three sequence diagrams, three API and command literals and 21 local links per language. Missing translations fell from 312 to 282. [Discard and reload specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="保存管理プロセスの停止からの復旧を4言語で揃える"></a>
+## Align recovery from save-coordinator shutdown in four languages
+
+At develop `166c5252`. The four editions document looking up the original operation’s receipt separately from the current OSTFP after a coordinator stops, and retrying a retained ZIP with original operation ID and storage revision. Two sequence diagrams and 21 local links were checked per language. Windows reference tests in both SDKs matched eight shutdown cases, five retained-ZIP cases and both retry orders for identical ZIPs with distinct IDs. Missing Project Sync segments fell from 333 to 312. [Recover after the coordinator stops](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops) · [Retry with the retained ZIP](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="project-syncの再読込と保存応答の回復を4言語で揃える"></a>
+## Align Project Sync reload and lost-save-response recovery in four languages
+
+At develop `921d6da3`. The four editions explain carrying forward the storage revision on OSTFP reload and recovering from a lost save reply. They distinguish a committed save with a lost reply from another operation ID saving identical ZIP bytes. Three sequence diagrams, 22 local links and existing heading targets were checked per language. Missing Project Sync segments fell from 360 to 333. Prior AUv3 and save-evidence revalidation passed. [Reload specification](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward) · [Recover the save response](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="project-syncの購読切り替えと外部dawの検証手順を揃える"></a>
+## Align Project Sync subscription changes and external DAW verification
+
+At develop `e9e6276a`. The four reader editions document replacing subscriptions, connecting a new VST3 reader, discarding queued old notices and comparing save and reload traces from an external DAW. Existing heading anchors were retained. Checks covered two sequence and verification diagrams and 24 local links per language. Missing Project Sync segments fell from 384 to 360. Prior AUv3 and save-evidence verification passed. [Verify subscription replacement](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change) · [Verify an external DAW](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#check-an-external-daws-project-sync-trace)
+
+<a id="parameter-catalog全体を4言語で再生成できるようにする"></a>
+## Make the full Parameter Catalog regenerable in four languages
+
+At develop `395d4408`. The four editions now cover typed proposals, routing to multiple devices, block automation and post-save sync views. All 177 missing segments were resolved and the four editions regenerated. Checks covered 15 headings, 169 API and JSON literals and 31 local links per language, plus 21 incoming heading references. Prior AUv3 and save-evidence revalidation passed; Ubuntu distribution stopped at the repository-wide translation check. [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+<a id="パラメーターの識別と値の変換を4言語で揃える"></a>
+## Align parameter identity and value conversion in four languages
+
+At develop `edcdece3`. The Parameter Catalog introduction now matches the spec on project and catalog revisions, four permissions for reading, writing, automation and modulation, numeric, Boolean and choice values, linear mapping and the 65,536-byte input limit. Checks covered 38 API and JSON literals, ten table rows, language switching and reference links. Missing segments fell from 264 to 177. Prior AUv3 and save-evidence verification passed. [Identity and capabilities](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#identity-and-capabilities)
+
+<a id="保存点の置き換えとvst3提案の7項目を4言語で揃える"></a>
+## Align persisted replacement and the seven VST3 proposal fields
+
+At develop `462e862b`. The Parameter Catalog reader editions now match the spec for replacing a saved point. A table lists seven fields including a positive decimal revision string, lowercase SHA-256 and normalized values before and after replacement. The guide identifies six fields sent to the VST3 Tool, seven returned fields, and host commit and Undo conditions. Four-language checks covered 13 inline literals and four reproduction links. Missing segments fell from 336 to 264. Prior AUv3 and save-evidence verification passed. [Replacement specification](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
+<a id="保存済みオートメーションの挿入と削除を4言語で参照できるようにする"></a>
+## Document persisted automation insertion and removal in four languages
+
+At develop `375f75e6`. Separate Parameter Catalog reader sections on inserting and removing saved points now match the spec on vacant ticks and held values, conditional save, contention and post-Undo sync views. Checks covered 25 API and JSON literals and four reproduction links in each language. Missing catalog segments fell from 438 to 336. The preceding AUv3 and save-evidence revalidation passed. [Insert specification](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-insertion) · [Remove specification](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-removal)
+
+<a id="時間指定レンダーとpcm取得の契約を4言語で読めるようにする"></a>
+## Document timed rendering and PCM retrieval in four languages
+
+At develop `2a96d7ac`. Four-language Parameter Catalog editions gained sections on linear ramps, looking up timed offers and PCM exceeding the inline limit. Existing sections were preserved, and 62 inline API and JSON literals, three heading targets and links to the reference test were checked in each language. Full catalog translation had 438 missing segments. Prior AUv3 and Windows/macOS evidence revalidation passed. [Linear ramp specification](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+<a id="ostf-toolsの保存と再起動の手順を4言語で更新する"></a>
+## Update OSTF Tools save and restart procedures in four languages
+
+At develop `b08cfe9f`. Guides in English, Japanese, Spanish and Simplified Chinese now describe evidence for contention during approval, retrieving operation results, matching saved devices and two startups from the same saved version. All four retain test commands, with zero missing translations in the guide check. Native macOS AUv3 CI and Linux verification of Windows and macOS evidence passed. [Test procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [Reverify save evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)
+
+<a id="同じ保存版の再起動結果をオフラインで検証する"></a>
+## Verify same-version restart evidence offline
+
+At develop `56641aa9`. Revision 4 evidence records proposals, rejection, receipt lookup, PCM, saved revision and OSTFP identity from opening the same package twice. Revalidation checked Windows evidence and rejected four mutations to outcome, receipt, PCM and OSTFP hash. An AUv3 CI issue with multiple parameters was fixed by selecting gain using its published semantic ID. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="同じ保存版を開き直しても前の提案を拒否する"></a>
+## Reject earlier proposals even when reopening the same saved version
+
+At develop `bf016ddf`. Windows VST3 and CLAP reproduced an earlier proposal being applied after reopening the same OSTFP. The reference host now issues a fresh identity on each startup. The old proposal returns `wrong-target` in the new host. Operation results, the saved version, OSTFP SHA-256 and audio remain unchanged. Native evidence moved to revision 3, with verification retained for earlier records. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="承認中に別のクライアントが保存したostfpを保つ"></a>
+## Preserve OSTFP saved by another client during approval
+
+At develop `93e5b2c0`. While an MCP VST3 change awaited approval, another client on the same host changed CLAP gain from 50% to 12.5%. The approved VST3 proposal became `stale`, and only the client that committed the CLAP change could retrieve its result. Reopening the saved OSTFP in a new CLAP instance confirmed 12.5% output. CLAP Undo restored the pre-edit OSTFP byte for byte. Windows checked SQLite rollback journal and WAL. [Reproduction procedure](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="mcp経由で承認中の値の競合を確認する"></a>
+## Verify a concurrent value change during MCP approval
+
+At develop `ebb3e1e3`. A separate MCP process reproduced a gain change during approval in VST3 and CLAP. The old proposal returned `isError: true` and `stale`, preserving the changed value. Checks covered the existing committed revision, the other instance, retrieving the operation result and impact on Undo. The AUv3 example’s link to the relocated Python API reference was updated. [MCP test procedure](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
+<a id="承認中に変わったプラグインの値を保持する"></a>
+## Preserve plug-in values changed during approval
+
+At develop `dd199efd`. A test changes host-side gain to 12.5% while OSTF Tools approval is pending. The proposal for 25% became `stale` when rechecked after approval, preserving the 12.5% value and the other instance. Native Windows VST3 and CLAP confirmed that the rejected proposal left no committed revision, operation result or Undo entry. The same test and PCM comparison were added for AUv3 to run on macOS CI. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
+<a id="古い提案と要求idの再利用を共通試験で照合する"></a>
+## Check stale proposals and request ID reuse in the shared test
+
+At develop `ce9e6980`. Two cases joined the common gain-edit test. Resending an applied proposal with a new request ID returns `stale` without saving a result. Using the same request ID for a different validated proposal returns `request-id-conflict`, and the original result remains retrievable. Windows VST3, CLAP and the JavaScript reference host verified committed revisions, playback samples and Undo. macOS AUv3 calls the same test and was to be checked in updated CI. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 <a id="開発記録19012000を参照できるようにする"></a>
 ## Restore navigation to development entries 1901–2000
