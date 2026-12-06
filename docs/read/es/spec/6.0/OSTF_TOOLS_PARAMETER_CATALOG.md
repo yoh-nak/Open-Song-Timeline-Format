@@ -94,6 +94,8 @@ La misma conexión puede llamar a `read-timed-audio` o `ostf_read_timed_audio` c
 
 Si se pierde la respuesta del renderizado completado, la misma conexión puede llamar a `read-timed-audio-result` u `ostf_read_timed_audio_result` con `instanceId` y `blockId` originales. El host usa ID de bloque distintos dentro de la conexión. Devuelve el descriptor retenido o `not-found` si ya no está disponible. Recuperar el descriptor y leer bytes aplican los mismos permisos y plazos. Una cancelación posterior a retener la captura puede suprimir la respuesta original y dejar disponible el descriptor. Cancelar antes del envío nativo no crea una captura.
 
+<a id="editing-a-persisted-device-step-point"></a>
+
 ## Reemplazar un punto de automatización guardado
 
 Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos. [Prueba](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
@@ -112,11 +114,21 @@ La eliminación retira un punto existente y conserva el carril. El carril debe r
 
 Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer.
 
-La inserción usa `insert-saved-device-automation-point`, el mismo destino y las funciones `edit-transaction` y `saved-automation-insert`. Su campo `before` es `null` cuando el tick está libre. El host verifica el ZIP revisado y rechaza un tick ocupado o una inserción que pierda la carrera. [Ejemplo](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+<a id="negotiating-a-persisted-insertion"></a>
+### Negociar la inserción de un punto guardado
 
-El Tool VST3 de referencia también devuelve propuestas de inserción por la interfaz nativa. El host comprueba que la posición siga libre antes del guardado.
+La operación opcional `insert-saved-device-automation-point` usa el mismo sobre de revisión 1 y destino `saved-device-automation-point`. Requiere las funciones del host `edit-transaction` y `saved-automation-insert`. Conserva los siete campos de la sustitución. Para insertar, `before` es `null` en JSON e indica que el Source Tick solicitado no contiene un punto guardado. `after` es un valor numérico normalizado en [0, 1]. Un valor retenido desde otro tick no ocupa la posición solicitada.
 
-La eliminación usa `remove-saved-device-automation-point` y `saved-automation-remove`. La propuesta incluye el valor revisado en `before` y JSON `null` en `after`. El host comprueba la revisión y el punto antes del guardado. [Reproducción](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+El host vincula la propuesta devuelta con el contexto emitido: operación de inserción, carril, tick, revisión base, hash del ZIP y ausencia esperada. Al confirmar, revisa de nuevo el permiso del carril y tick y guarda solo si coinciden la revisión actual y los bytes base exactos. Un tick ocupado en la revisión actual devuelve `occupied-point`. Un punto de control posterior devuelve `stale` durante la comprobación inicial, o `conflict` si gana el guardado condicional. Una inserción rechazada o en conflicto conserva el punto de control activo y el historial de Undo.
+
+El host de referencia comprueba la inserción con solicitudes codificadas por TypeScript y Python y con la ABI de propuestas VST3. El Tool de prueba de Windows anuncia la inserción y devuelve una propuesta para su carril y tick permitidos al recibir `before: null`. Declina otro carril o un contexto de sustitución numérica. El host comprueba si ya hay un punto antes de preparar o guardar. [Prueba de la propuesta de inserción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="negotiating-a-persisted-removal"></a>
+### Negociar la eliminación de un punto guardado
+
+La operación opcional `remove-saved-device-automation-point` usa el mismo sobre de revisión 1 y destino `saved-device-automation-point`. Requiere `edit-transaction` y `saved-automation-remove`. Entre los siete campos, `before` contiene el valor normalizado revisado y `after` es `null` en JSON. La solicitud al Tool omite `after` y la propuesta devuelta lo incluye.
+
+El host vincula la propuesta al contexto emitido y comprueba de nuevo el permiso, la revisión, el hash del ZIP y el valor exacto del punto. Si no hay punto, devuelve `missing-point`; si es el último del carril, `last-point`. Si otro escritor confirma una edición durante la preparación, el guardado condicional devuelve `conflict` y conserva el punto ganador. Una propuesta nueva requiere la revisión y el ZIP ganadores, y el valor comprobado. Undo de una eliminación confirmada restaura el archivo original. [Prueba de eliminación nativa](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
 
@@ -125,6 +137,10 @@ La eliminación usa `remove-saved-device-automation-point` y `saved-automation-r
 Los dos SDK extraen puntos con permisos limitados de los estados confirmados en SQLite. La edición y su reversión notifican las revisiones 2 y 3. Una vista previa, una denegación o una propuesta obsoleta no generan avisos. Si hay conflicto, solo se notifica el guardado ganador. Reducir el alcance invalida las respuestas anteriores. [Sincronizar la automatización tras guardar](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos instancias VST3 reproducen las siete etapas de cada SDK y comprueban los datos exactos, las respuestas tardías y las suscripciones revocadas.
+
+Para insertar, la vista autorizada de referencia usa `normalizedValue: null` si el tick solicitado está vacío. Describe si hay un punto guardado, incluso si el carril retiene un valor anterior. La prueba publica el punto nuevo tras guardar, `null` tras Undo y el punto ganador si hay conflicto en el mismo tick. Solo las revisiones confirmadas provocan lecturas de nuevas instantáneas. [Prueba de sincronización de inserción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+La eliminación utiliza la misma vista de ocupación del punto. Tras confirmar la eliminación, la fila contiene `null` y Undo restaura el valor del punto. Una eliminación rechazada deja la vista en la última revisión confirmada, incluido el valor del guardado que haya ganado el conflicto. [Prueba de sincronización de eliminación](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
 
 <a id="vst3-proposal-round-trip"></a>
 
@@ -135,5 +151,3 @@ El host envía los seis campos de selección por la ABI. El módulo devuelve una
 Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
 
 La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
-
-La vista de inserción usa `normalizedValue: null` si el tick solicitado está libre. La inserción, Deshacer y el guardado concurrente ganador publican sus valores una vez confirmados. [Reproducción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

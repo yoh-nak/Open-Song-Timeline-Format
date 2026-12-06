@@ -103,6 +103,8 @@ The same connection can use `read-timed-audio` or `ostf_read_timed_audio` with `
 
 If the completed render response is lost, the same connection can call `read-timed-audio-result` or `ostf_read_timed_audio_result` with the original `instanceId` and `blockId`. Hosts issue distinct block IDs within a connection. The reply is the retained render descriptor, or `not-found` when it is unavailable. The same grant and lifetime checks apply to descriptor recovery and byte reads. Cancellation after the snapshot has been retained can suppress the original reply while leaving the descriptor available. Cancellation before native dispatch does not create a snapshot.
 
+<a id="editing-a-persisted-device-step-point"></a>
+
 ## Replace a saved device automation point
 
 Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved. [Replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
@@ -121,11 +123,19 @@ Removal stages one existing point and preserves the lane. The lane must retain a
 
 Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal.
 
-Insertion uses `insert-saved-device-automation-point`, the same target, and the features `edit-transaction` and `saved-automation-insert`. Its `before` is JSON `null` for an unoccupied tick. The host verifies the reviewed ZIP and refuses a concurrent or already-occupied insertion. [Example](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+### Negotiating a persisted insertion
 
-The Windows reference Tool also returns scoped insertion proposals through the native VST3 interface. The host checks that the tick is still empty before saving.
+The optional reference operation `insert-saved-device-automation-point` uses the same envelope revision 1 and target `saved-device-automation-point`. Its required host features are `edit-transaction` and `saved-automation-insert`. It keeps the same seven fields as the replacement operation. For insertion, `before` is JSON `null`, meaning that the requested Source Tick has no saved point. `after` is one normalized number in [0, 1]. A held value from another tick does not occupy the requested tick.
 
-Removal uses `remove-saved-device-automation-point` and the `saved-automation-remove` feature. The proposal supplies the reviewed numeric `before` and JSON `null` as `after`. The host checks the revision and point before save. [Replay](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+The host binds a returned proposal to its issued context, including the insertion operation, lane, tick, base revision, ZIP hash and expected absence. The confirmation path rechecks the grant for that lane and tick and saves only against the current revision and exact base bytes. At the current revision, an occupied tick yields `occupied-point`. A newer checkpoint yields `stale` at initial verification or `conflict` if it wins the conditional save. A refused or conflicting insertion leaves the active checkpoint and Undo history intact.
+
+The reference host checks the insertion operation through TypeScript and Python request encodings and the native VST3 proposal ABI. The Windows Tool fixture advertises insertion and returns one proposal for its allowed lane and tick after receiving `before: null`. It declines a different lane or a numeric replacement context. The host independently checks actual point occupancy before staging or saving. [Insertion proposal replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+### Negotiating a persisted removal
+
+The optional `remove-saved-device-automation-point` operation uses the same envelope revision 1 and target `saved-device-automation-point`. It requires `edit-transaction` and `saved-automation-remove`. The seven fields carry the reviewed normalized value as `before` and JSON `null` as `after`. A request to the Tool omits `after`, and the returned proposal includes it.
+
+The host binds the proposal to the issued context and rechecks the grant, revision, ZIP hash and exact point value. A missing point yields `missing-point` and the last point of a lane yields `last-point`. If another writer commits during staging, conditional save returns `conflict` and preserves the winning point. A new proposal needs the winning revision, ZIP and reviewed value. Undo restores the original archive for the confirmed removal. [Native removal replay](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
 
@@ -134,6 +144,10 @@ Removal uses `remove-saved-device-automation-point` and the `saved-automation-re
 Both SDK hosts derive scoped points from committed SQLite checkpoints. Edit and Undo notify revisions 2 and 3. Preview, denial and stale rejection issue no notice. A competing save issues one notice for the winning checkpoint. Narrowing the editor's scope invalidates previous responses. [Sync saved automation after commit](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 On Windows append the two Sync probe paths to the edit command. Two VST3 Tool instances replay each SDK's seven stages and compare the exact views, late replies and revoked subscriptions.
+
+For insertion, the reference scoped view uses `normalizedValue: null` when the requested tick is empty. That value describes point occupancy even if the lane holds a value from a previous tick. The insertion replay publishes the new point after save, `null` after Undo and the winning point after a same-tick conflict. Only committed checkpoint revisions trigger new snapshot reads. [Insertion synchronization replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+Removal uses the same occupancy view. After a removal commits the row contains `null`, and Undo restores the point value. A rejected removal leaves the view at the last committed revision, including a concurrent winner's value. [Removal synchronization replay](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
 
 <a id="vst3-proposal-round-trip"></a>
 
@@ -144,5 +158,3 @@ The host sends the six selection fields through the proposal ABI. The fixture re
 A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.
 
 The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
-
-The insertion view uses `normalizedValue: null` to show that the requested tick has no saved point. Committed insertion, Undo and the winning competing save publish their own values. [Replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

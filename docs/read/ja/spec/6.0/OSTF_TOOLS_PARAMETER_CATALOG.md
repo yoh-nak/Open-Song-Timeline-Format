@@ -94,6 +94,8 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 完了したレンダーの応答を受け取れなかった場合、同じ接続から元の `instanceId` と `blockId` を `read-timed-audio-result` または `ostf_read_timed_audio_result` に渡せます。ホストは接続内で異なるブロックIDを使います。保存していたレンダーの記述子を返し、利用できなければ `not-found` を返します。記述子の再取得とバイト読み取りには同じ権限と期限が適用されます。音声保持後にキャンセルされると元の応答を送らず記述子を残す場合があります。ネイティブ処理に渡す前のキャンセルでは音声を保持しません。
 
+<a id="editing-a-persisted-device-step-point"></a>
+
 ## 保存したデバイスオートメーションの1点を置き換える
 
 元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。 [再現手順](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
@@ -112,11 +114,21 @@ CLAPの検証用スイッチでは、意味が分かっているネイティブ�
 
 両SDKが同じ保存編集提案をエンコードします。ホストは許可されたレーンとTick、改訂、ZIPのハッシュ、変更前の値を照合します。確定直前に権限を再確認し、改訂が一致するときだけ保存します。先に別の保存が行われた場合は競合で拒否し、拒否された提案にUndoは発行しません。
 
-挿入では同じ対象IDに対し、`insert-saved-device-automation-point` と機能 `edit-transaction`・`saved-automation-insert` を使います。`before` は空き位置を示すJSONの `null` です。確認したZIPを照合し、先に保存された変更や既存の点を上書きしません。 [再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+<a id="negotiating-a-persisted-insertion"></a>
+### 保存点の挿入をネゴシエートする
 
-Windowsの実VST3 Toolも、ネイティブの提案インターフェースから挿入案を返します。保存直前に空き位置を照合するのはホストです。
+任意の参照操作 `insert-saved-device-automation-point` は、置換と同じエンベロープrevision 1と対象 `saved-device-automation-point` を使います。必要なホスト機能は `edit-transaction` と `saved-automation-insert` です。入力は置換と同じ7項目です。挿入時の `before` はJSONの `null` で、指定のSource Tickに保存点がないことを示します。`after` は [0, 1] の正規化数値です。別のTickから値が保持されていても、指定Tickは占有されません。
 
-削除には `remove-saved-device-automation-point` と `saved-automation-remove` を使います。提案は照合済みの数値を `before`、JSONの `null` を `after` に入れます。ホストは保存前に改訂と既存点を確認します。 [再現手順](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+ホストは返された提案を、発行時の挿入操作、レーン、Tick、基準改訂、ZIPのハッシュ、対象が空いているという条件に結び付けます。確定時にはそのレーンとTickの権限を再確認し、現在の改訂と基準の正確なバイト列が一致する場合だけ保存します。現在の改訂で点がある場合は `occupied-point` です。新しいチェックポイントがあれば最初の検証で `stale`、条件付き保存で先に確定されれば `conflict` になります。拒否や競合では、挿入によって現在のチェックポイントやUndo履歴は変わりません。
+
+参照ホストでは、TypeScriptとPythonでエンコードした要求と、ネイティブVST3の提案ABIで挿入を照合します。Windowsの試験用Toolは挿入に対応することを示し、`before: null` を受け取ると、許可されたレーンとTickに1件の提案を返します。別のレーンや数値を置き換える要求は断ります。ステージングや保存の前に点の有無を確認するのはホストです。 [挿入提案の再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="negotiating-a-persisted-removal"></a>
+### 保存点の削除をネゴシエートする
+
+任意の `remove-saved-device-automation-point` は同じエンベロープrevision 1と対象 `saved-device-automation-point` を使います。必要な機能は `edit-transaction` と `saved-automation-remove` です。7項目のうち、`before` は確認済みの正規化値、`after` はJSONの `null` です。Toolへの要求では `after` を省き、返される提案に含めます。
+
+ホストは提案を発行済みの条件に結び付け、権限、改訂、ZIPのハッシュ、点の値の完全な一致を再確認します。点がなければ `missing-point`、レーンの最後の1点なら `last-point` です。ステージング中に別の書き込みが確定すると条件付き保存は `conflict` を返し、先に確定した点を保持します。新しい提案には確定済みの改訂、ZIP、確認した点の値が必要です。確定した削除のUndoでは元のアーカイブを復元します。 [ネイティブ削除の再現手順](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
 
@@ -125,6 +137,10 @@ Windowsの実VST3 Toolも、ネイティブの提案インターフェースか�
 両SDKのホストがSQLiteの確定済み改訂から閲覧範囲に応じたポイントを読み出します。編集とUndoは改訂2と3を通知します。プレビュー、拒否、古い提案では通知しません。保存競合では確定した側の改訂だけを通知します。閲覧範囲を曲名に狭めた後は以前の応答を拒否します。 [保存したオートメーションを確定後に同期する](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 Windowsでは保存編集コマンドに同期プローブとフィクスチャーのパスを追加します。各SDKの7工程を2つのVST3 Toolインスタンスで再生し、閲覧データのバイト列、遅延応答、解除済み購読を照合します。
+
+挿入の参照ビューでは、指定Tickに保存点がなければ `normalizedValue: null` を返します。前のTickから値が保持されていても、これは点の有無を示します。挿入の再現試験では保存後に新しい点、Undo後に `null`、同じTickで競合した場合は先に確定した点を公開します。新たにスナップショットを読むのは確定済み改訂が通知されたときだけです。 [挿入後の同期試験](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+削除も点の有無を表す同じビューを使います。削除が確定すると行は `null` になり、Undoすると点の値が戻ります。拒否された削除はビューを最後の確定改訂のままにします。競合で先に保存された値も保持されます。 [削除後の同期試験](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
 
 <a id="vst3-proposal-round-trip"></a>
 
@@ -135,5 +151,3 @@ Windowsでは保存編集コマンドに同期プローブとフィクスチャ�
 CLAP側の保存が先に確定すると改訂が進みます。その改訂でVST3 Toolから取得し直した提案は、CLAP側の保存を維持します。UndoでCLAP保存時と完全に同じZIPが戻っても、改訂は進むため古い提案は拒否されます。
 
 Windowsの実VST3 Tool2個でも競合側の7工程を再生します。改訂2から5までを再読込し、競合で負けた提案とUndo後の古い再送ではスナップショットを読み取りません。
-
-挿入時の同期ビューでは、指定したTickに保存点がなければ `normalizedValue: null` を返します。挿入とUndo、競合に勝った保存はそれぞれ確定後に値を通知します。 [再現手順](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)

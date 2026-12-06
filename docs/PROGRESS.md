@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存済みオートメーションの挿入と削除を4言語で参照できるようにする
+
+developの `375f75e6` から、Parameter Catalogの読者版に保存点の挿入・削除の専用節を設け、空きTickと保持値の違い、条件付き保存、競合、Undo後の同期ビューを仕様本文と揃えた。4言語で25個のAPI・JSON表記と4件の再現手順リンクを照合した。同文書の未収録翻訳は438件から336件に減った。直前のAUv3試験と保存記録の再検証は通過した。 [挿入の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-insertion) · [削除の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-removal)
+
 ## 時間指定レンダーとPCM取得の契約を4言語で読めるようにする
 
 developの `2a96d7ac` から、Parameter Catalogの線形ランプ、時間指定オファーの照会、インライン上限を超えるPCMの3節を4言語の読者版に反映した。既存節を保持し、62件のAPI・JSONのインライン表記、3つの見出し参照先、参照試験へのリンクを各言語で照合した。Parameter Catalog全体の翻訳検査では438件が未収録。前回のAUv3とWindows・macOS記録の再検証は通過した。 [日本語の線形ランプ仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)

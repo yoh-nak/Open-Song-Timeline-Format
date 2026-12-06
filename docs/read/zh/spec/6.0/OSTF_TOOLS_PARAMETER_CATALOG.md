@@ -94,6 +94,8 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 如果已完成渲染的响应丢失，可在同一连接中使用原 `instanceId` 和 `blockId` 调用 `read-timed-audio-result` 或 `ostf_read_timed_audio_result`。主机在同一连接内签发不同的块 ID。响应返回保留的渲染描述符，不可用时返回 `not-found`。恢复描述符与读取字节遵守相同的授权及有效期检查。快照已保留后取消，可能不发送原响应，但仍可取得描述符。原生派发前取消则不创建快照。
 
+<a id="editing-a-persisted-device-step-point"></a>
+
 ## 替换已保存的设备自动化点
 
 提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。 [重放验证](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
@@ -112,11 +114,21 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 
 两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。
 
-插入使用 `insert-saved-device-automation-point`、原目标以及 `edit-transaction` 和 `saved-automation-insert` 能力。`before` 为 JSON `null`，表示该 Tick 未占用。宿主核对已审阅的 ZIP，对已占用或并发冲突的位置拒绝插入。 [示例](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+<a id="negotiating-a-persisted-insertion"></a>
+### 协商插入已保存的自动化点
 
-Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由宿主确认目标位置仍为空。
+可选参考操作 `insert-saved-device-automation-point` 沿用替换操作的修订版 1 封装和目标 `saved-device-automation-point`。主机需具备 `edit-transaction` 和 `saved-automation-insert`。输入仍为相同的七个字段。插入时 `before` 为 JSON `null`，表示指定的 Source Tick 没有已保存的点。`after` 是 [0, 1] 内的归一化数值。从另一个 Tick 延续的值不会占用目标 Tick。
 
-删除使用 `remove-saved-device-automation-point` 与 `saved-automation-remove` 能力。提案的 `before` 为已审阅数值，`after` 为 JSON `null`。宿主在保存前核对修订和现有点。 [回放](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
+主机将返回的提案绑定到签发时的插入操作、自动化道、Tick、基础修订号、ZIP 哈希和目标应为空的条件。确认时重新检查该道和 Tick 的授权，仅在当前修订号及基础字节完全匹配时保存。当前修订中已有点则返回 `occupied-point`。较新的检查点在初次验证时会导致 `stale`，若其抢先完成条件保存则返回 `conflict`。被拒绝或冲突的插入不会改变当前检查点和撤销历史。
+
+参考主机通过 TypeScript 和 Python 编码的请求以及原生 VST3 提案 ABI 验证插入。Windows 测试 Tool 声明支持插入，并在收到 `before: null` 后为获准的自动化道和 Tick 返回一个提案。其他道或数值替换上下文会被拒绝。准备或保存前，主机会独立检查该位置是否已有点。 [插入提案重放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+<a id="negotiating-a-persisted-removal"></a>
+### 协商删除已保存的自动化点
+
+可选操作 `remove-saved-device-automation-point` 沿用修订版 1 封装和目标 `saved-device-automation-point`，需要 `edit-transaction` 和 `saved-automation-remove`。七个字段中的 `before` 为已确认的归一化值，`after` 为 JSON `null`。发给 Tool 的请求省略 `after`，Tool 返回的提案包含该字段。
+
+主机将提案绑定到签发的上下文，并再次检查授权、修订号、ZIP 哈希和点的精确数值。点不存在则返回 `missing-point`，若为该道的最后一个点则返回 `last-point`。准备期间若另一写入者先提交，条件保存会返回 `conflict` 并保留成功提交的点。新提案须使用成功提交的修订号、ZIP 和已确认点值。撤销已确认的删除会恢复原始归档。 [原生删除重放](../../examples/sdk/tools-editing/README.md#request-removal-of-a-saved-device-point)
 
 <a id="refreshing-saved-point-views-after-commit"></a>
 
@@ -125,6 +137,10 @@ Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由�
 两个 SDK 从已提交的 SQLite 检查点中提取授权范围内的点。编辑和撤销通知修订版 2 和 3。预览、拒绝和过期提案不产生通知。保存发生竞争时，仅通知成功提交的一方。缩小编辑器的查看范围后拒绝旧响应。 [保存后同步自动化](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
 
 在 Windows 上向保存编辑命令添加同步探针和测试模块的路径。两个 VST3 Tool 实例重放每个 SDK 的七个阶段，并核对视图字节、延迟响应和已撤销的订阅。
+
+在插入的参考范围视图中，目标 Tick 为空时使用 `normalizedValue: null`。即使自动化道仍保持前一个 Tick 的值，该字段也只反映当前位置是否有保存点。插入试验在保存后发布新点，撤销后发布 `null`，同一 Tick 冲突时发布成功提交的点。只有检查点的已提交修订才触发新的快照读取。 [插入同步重放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
+
+删除使用同一保存点占用视图。删除提交后，该行包含 `null`，撤销会恢复点值。删除被拒时，视图保留最后一次已提交的修订，包括并发中成功提交的值。 [删除同步重放](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
 
 <a id="vst3-proposal-round-trip"></a>
 
@@ -135,5 +151,3 @@ Windows VST3 参考 Tool 也通过原生接口返回插入提案。保存前由�
 CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤销恢复与 CLAP 保存时完全相同的 ZIP，并再次推进修订号。即使摘要相同，旧提案也依然过期。
 
 Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
-
-插入视图通过 `normalizedValue: null` 表示指定 Tick 没有保存点。插入、撤销和竞争获胜的保存会在提交后同步各自的值。 [回放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
