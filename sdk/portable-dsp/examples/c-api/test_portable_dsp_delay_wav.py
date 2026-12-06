@@ -61,6 +61,29 @@ class DelayWavTests(unittest.TestCase):
         self.assertEqual(self.run_delay(include_tail=True)["outputFrames"], 0)
         self.assertEqual(self.read_output(channels=1, frames=0), ())
 
+    def test_packed_pcm24_preserves_samples_and_pads_odd_output(self):
+        original = bytes.fromhex("010000 000080 ffff7f")
+        with wave.open(str(self.source), "wb") as audio:
+            audio.setparams((1, 3, 48000, 3, "NONE", "not compressed"))
+            audio.writeframes(original + b"\x00")
+        # The final byte aligns the RIFF data chunk and is outside its size.
+        container = self.source.read_bytes()
+        self.source.write_bytes(container[:40] + struct.pack("<I", len(original)) + container[44:])
+        for include_tail, block_frames, expected in (
+            (False, 2, bytes(6) + original[:3]),
+            (True, 1, bytes(6) + original),
+            (True, 3, bytes(6) + original),
+        ):
+            self.destination = self.root / f"pcm24-{include_tail}-{block_frames}.wav"
+            result = self.run_delay(block_frames=block_frames, include_tail=include_tail)
+            self.assertEqual(result["sampleBits"], 24)
+            self.assertEqual(result["outputFrames"], len(expected) // 3)
+            self.assertEqual(result["tailFrames"], 2 if include_tail else 0)
+            with wave.open(str(self.destination), "rb") as audio:
+                self.assertEqual(audio.getparams()[:4], (1, 3, 48000, len(expected) // 3))
+                self.assertEqual(audio.readframes(len(expected) // 3), expected)
+            self.assertEqual(self.destination.read_bytes()[44:], expected + b"\x00")
+
     def test_rejects_truncated_and_unsupported_input(self):
         self.write_source((1, -1, 2, -2))
         self.source.write_bytes(self.source.read_bytes()[:-2])
@@ -98,6 +121,8 @@ class DelayWavTests(unittest.TestCase):
         self.assertEqual(descriptor["name"], "portable_dsp_wav_delay")
         self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "fixed-delay"})
         self.assertEqual(descriptor["audio"]["channels"], [1, 2])
+        self.assertIn("pcm24", descriptor["audio"]["sampleFormats"])
+        self.assertEqual(descriptor["outputSchema"]["properties"]["sampleBits"], {"const": 24})
         schema = descriptor["inputSchema"]
         self.assertEqual(set(schema["required"]), {"source", "destination", "delayFrames"})
         self.assertEqual(schema["properties"]["delayFrames"]["minimum"], 1)

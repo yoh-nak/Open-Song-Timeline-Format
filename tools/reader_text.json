@@ -1,4 +1,40 @@
 {
+  "PCM16 WAVを小さなブロックでローパス処理する": {
+    "ja": "PCM16 WAVを小さなブロックでローパス処理する",
+    "en": "Apply a low-pass filter to PCM16 WAV in small blocks",
+    "es": "Aplicar un paso bajo a un WAV PCM16 en bloques pequeños",
+    "zh": "用小块对 PCM16 WAV 进行低通滤波"
+  },
+  "developのd9ca1ebdから、インストール済みのCライブラリを使い、PCM16 WAVをローパス処理して新しいWAVに書き出すPython例を追加した。ディレイとWAV入出力を共有する。WindowsでローパスWAV試験4件、ディレイWAV試験5件、MCP連携、4言語の掲載例が通過した。1・2・3フレームのどの区切り方でも出力PCMが一致し、端数が半分の場合の丸めも照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)": {
+    "ja": "developのd9ca1ebdから、インストール済みのCライブラリを使い、PCM16 WAVをローパス処理して新しいWAVに書き出すPython例を追加した。ディレイとWAV入出力を共有する。WindowsでローパスWAV試験4件、ディレイWAV試験5件、MCP連携、4言語の掲載例が通過した。1・2・3フレームのどの区切り方でも出力PCMが一致し、端数が半分の場合の丸めも照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "en": "From develop d9ca1ebd, a Python example uses the installed C library to low-pass filter a PCM16 WAV and write a new WAV. It shares WAV I/O with delay. On Windows, four low-pass WAV tests, five delay WAV tests, MCP integration and the four localized examples passed. Output PCM matched across block sizes of one, two and three frames, and rounding at half values was verified. [Four-language guide](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "es": "Desde develop d9ca1ebd, un ejemplo de Python usa la biblioteca C instalada para filtrar un WAV PCM16 y escribir un WAV nuevo. Comparte la entrada y salida WAV con el retardo. En Windows pasaron cuatro pruebas WAV de paso bajo, cinco de retardo, la integración MCP y los ejemplos en cuatro idiomas. El PCM de salida coincidió con bloques de uno, dos y tres fotogramas, y se verificó el redondeo de mitades. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "zh": "从 develop d9ca1ebd 起，Python 示例使用已安装的 C 库对 PCM16 WAV 进行低通滤波并写入新 WAV，与延迟共用 WAV 输入输出。Windows 上的 4 项低通 WAV 测试、5 项延迟 WAV 测试、MCP 集成和四语示例均通过。按 1、2、3 帧分块的输出 PCM 一致，也验证了半值舍入。 [四语指南](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)"
+  },
+  "developの4c2222d8で、Ubuntuのインストール済みライブラリを使うPCM16ローパス試験が通過した。 [UbuntuのWAV検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)": {
+    "ja": "developの4c2222d8で、Ubuntuのインストール済みライブラリを使うPCM16ローパス試験が通過した。 [UbuntuのWAV検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)",
+    "en": "On develop 4c2222d8, the PCM16 low-pass test using the installed library passed on Ubuntu. [Ubuntu WAV result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)",
+    "es": "En develop 4c2222d8 pasó en Ubuntu la prueba de paso bajo PCM16 con la biblioteca instalada. [Resultado WAV en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)",
+    "zh": "develop 4c2222d8 在 Ubuntu 通过了使用已安装库的 PCM16 低通测试。 [Ubuntu WAV 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)"
+  },
+  "WAVのローパス処理をローカルMCPで公開する": {
+    "ja": "WAVのローパス処理をローカルMCPで公開する",
+    "en": "Expose WAV low-pass filtering over local MCP",
+    "es": "Ofrecer el filtro WAV de paso bajo mediante MCP local",
+    "zh": "通过本地 MCP 提供 WAV 低通滤波"
+  },
+  "developの4c2222d8から、PCM16ローパスの機能記述を追加し、対応するC関数のあるライブラリを指定すると既存のローカルMCPから使えるようにした。WindowsでWAV試験10件、独立MCP試験、4言語の掲載例を実行した。ローパスの発見、出力PCM、ナイキスト周波数での拒否、ディレイのみを提供する従来のDLLでの起動と処理を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)": {
+    "ja": "developの4c2222d8から、PCM16ローパスの機能記述を追加し、対応するC関数のあるライブラリを指定すると既存のローカルMCPから使えるようにした。WindowsでWAV試験10件、独立MCP試験、4言語の掲載例を実行した。ローパスの発見、出力PCM、ナイキスト周波数での拒否、ディレイのみを提供する従来のDLLでの起動と処理を確認した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "en": "From develop 4c2222d8, the PCM16 low-pass descriptor makes the processor available over the existing local MCP server when the installed library exposes the matching C functions. Ten WAV tests, the independent MCP test and the four localized examples ran on Windows. They checked discovery, output PCM, rejection at Nyquist and startup and processing with an older DLL that only provides delay. [Four-language guide](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "es": "Desde develop 4c2222d8, la descripción del paso bajo PCM16 ofrece el filtro mediante el servidor MCP local existente cuando la biblioteca instalada dispone de las funciones C correspondientes. En Windows se ejecutaron diez pruebas WAV, la prueba MCP independiente y los ejemplos en cuatro idiomas. Se comprobó el descubrimiento, el PCM de salida, el rechazo en Nyquist y el arranque y procesamiento con una DLL antigua que solo ofrece retardo. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "zh": "从 develop 4c2222d8 起，新增 PCM16 低通功能描述。安装库提供相应的 C 函数时，现有本地 MCP 服务会提供该滤波器。Windows 上运行了 10 项 WAV 测试、独立 MCP 测试和四语示例，验证了功能发现、输出 PCM、拒绝奈奎斯特频率，以及使用仅提供延迟的旧 DLL 启动和处理。 [四语指南](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)"
+  },
+  "developのde4da719で、UbuntuのローカルMCP試験が通過した。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)": {
+    "ja": "developのde4da719で、UbuntuのローカルMCP試験が通過した。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)",
+    "en": "On develop de4da719, the local MCP test passed on Ubuntu. [Ubuntu MCP result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)",
+    "es": "En develop de4da719 pasó en Ubuntu la prueba MCP local. [Resultado MCP en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)",
+    "zh": "develop de4da719 在 Ubuntu 通过了本地 MCP 测试。 [Ubuntu MCP 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)"
+  },
   "WAVディレイの生成物を別のMCPツールで検査する": {
     "ja": "WAVディレイの生成物を別のMCPツールで検査する",
     "en": "Inspect the WAV delay output with a second MCP tool",

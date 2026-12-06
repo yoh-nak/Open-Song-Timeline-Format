@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVの固定ディレイでPCM24とテールを保持する
+
+developの `9670dcaa` に対するWindows・macOS・UbuntuのCIで、インストール済みCヘッダーにある公開関数48件をすべて取得できた。固定ディレイのCLIとMCPは、パック形式のPCM24と、Python 3.12以降では32ビットコンテナに入った24有効ビットの入力を扱えるようになった。24ビット入力は指定したテールを含めてパック形式のPCM24で出力する。WindowsではディレイWAV6件と共通のWAV処理28件が通過し、現行版と旧版のMCPで、ブロック幅を変えてもPCMが一致することを確認した。4言語の利用ガイドを更新し、履歴017は記録1645までの180見出し、180件の言語別リンク、144件の外部リンクを確認した。次は3 OSのCIと記録1646を確認する。正式リリースは保留。 [固定ディレイの利用方法](read/ja/sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python) · [3 OSの公開関数検査](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638849797)
+
 ## インストール済みのCヘッダーと共有ライブラリを照合する
 
 developの `4783e94a` に対するWindowsとmacOSのCIで、移設後のC試験1件、WAV回帰試験を含むC++試験15件、外部Python、現行版と旧版のMCP試験が通過した。Ubuntuの単体配布試験も通過した。インストール済みのCヘッダーにある関数をすべて共有ライブラリから取得できるかを、3 OSのCIで確認するようにした。Windowsの移設済みMSVC版・Clang版では公開48件をすべて読み込めた。現行ヘッダーと旧DLLを組み合わせた確認では、取得できない8件を報告して停止した。履歴017は記録1643まで4言語で確認し、172見出し、172件の言語別リンク、136件の外部リンクを照合した。次は3 OSの公開シンボル検査と記録1644を確認する。正式リリースは保留。 [Windowsの移設試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235660) · [macOSの移設試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235795)

@@ -578,6 +578,17 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
     assert output.read_bytes() == direct.read_bytes() == packed_output
 
     files = {source.name, output.name, direct.name}
+    delayed = directory / "delayed-24-in-32.wav"
+    delay_request = {"source": source.name, "destination": delayed.name, "delayFrames": 1, "includeTail": True}
+    reply = await call("tools/call", {"name": "portable_dsp_wav_delay", "arguments": delay_request})
+    assert not reply.get("isError"), reply
+    delay_result = reply["structuredContent"]["audioResult"]
+    assert delay_result["sampleBits"] == 24 and delay_result["sourceContainerBits"] == 32
+    with wave.open(str(delayed), "rb") as audio:
+        assert audio.getparams()[:4] == (1, 3, 48000, len(samples) + 1)
+        expected = bytes(3) + b"".join(sample.to_bytes(3, "little", signed=True) for sample in samples)
+        assert audio.readframes(len(samples) + 1) == expected
+    files.add(delayed.name)
     invalid = directory / "invalid-24-in-32-output.wav"
     for name, malformed in (
         ("pcm32-classic", make_wave(values, encoding=1)),
@@ -625,11 +636,23 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
             expected = dc if effect == "low_pass" else bytes(6)
             assert audio.readframes(16) == expected * 16
         files.update((output.name, direct.name))
-    invalid = directory / "delay-unsupported-pcm24.wav"
-    reply = await call("tools/call", {"name": "portable_dsp_wav_delay", "arguments": {
-        "source": source.name, "destination": invalid.name, "delayFrames": 1,
-    }})
-    assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
+    tool = tools["portable_dsp_wav_delay"]
+    output = directory / "delay-pcm24.wav"
+    direct = directory / "delay-pcm24-cli.wav"
+    arguments = {"source": source.name, "destination": output.name, "delayFrames": 1,
+                 "blockFrames": 127, "includeTail": True}
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    receipt = await render_cli("portable_dsp_delay_wav.py", library, source, direct,
+                               "--delay-frames", "1", "--block-frames", "256", "--include-tail")
+    assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
+    assert output.read_bytes() == direct.read_bytes()
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, frames + 1)
+        assert audio.readframes(frames + 1) == bytes(6) + dc * frames
+    files.update((output.name, direct.name))
     print("Packed PCM24 cutoff filters: CLI and MCP matched, with low-pass DC retained and high-pass DC removed when available.")
     return files
 

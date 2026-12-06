@@ -51,10 +51,30 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
                             compensate_latency=compensate_latency)
 
 
-def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames):
+def describe_pcm16_or_pcm24_wav(name, description, backend, *, required, optional, output):
+    extensible = sys.version_info >= (3, 12)
+    if extensible:
+        description += " Also accepts WAVE_FORMAT_EXTENSIBLE 24-in-32 PCM and writes packed PCM24."
+    descriptor = describe_pcm16_wav(name, description, backend, required=required, optional=optional, output=output)
+    audio = {"container": "riff-wave", "encoding": "pcm-s16le",
+             "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
+    descriptor["audio"].update(audio | {"sampleFormats": ["pcm16", "pcm24"]})
+    descriptor["outputAudio"] = audio
+    formats = "PCM16 or packed PCM24"
+    descriptor["outputSchema"]["properties"]["sampleBits"] = {"const": 24}
+    if extensible:
+        descriptor["audio"]["sampleFormats"].append("pcm24-in-32")
+        descriptor["audio"]["inputOnlyEncodings"] = ["pcm-s24-in-s32le"]
+        descriptor["outputSchema"]["properties"]["sourceContainerBits"] = {"const": 32}
+        formats = "PCM16, packed PCM24 or 24-in-32 PCM"
+    descriptor["inputSchema"]["properties"]["source"]["description"] = f"Input {formats} WAV path."
+    return descriptor
+
+
+def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames, requested_tail_frames=0):
     """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
     return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
-                            requested_tail_frames=0, sample_limit=32768, compensate_latency=False)
+                            requested_tail_frames=requested_tail_frames, sample_limit=32768, compensate_latency=False)
 
 
 def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requested_tail_frames, sample_limit,
@@ -89,14 +109,19 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                     for block in blocks:
                         processor.process(block)
                         _write_pcm24_samples(output, block)
+                    for start in range(0, tail_frames, block_frames):
+                        frames = min(block_frames, tail_frames - start)
+                        block = array("f", [0]) * (frames * channels)
+                        processor.process(block)
+                        _write_pcm24_samples(output, block)
                 elif compensate_latency:
                     _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit)
                 else:
                     for block in blocks:
                         write_pcm16_block(processor, output, block, sample_limit)
-                for start in range(0, tail_frames, block_frames):
-                    frames = min(block_frames, tail_frames - start)
-                    write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
+                    for start in range(0, tail_frames, block_frames):
+                        frames = min(block_frames, tail_frames - start)
+                        write_pcm16_block(processor, output, array("f", [0]) * (frames * channels), sample_limit)
 
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
               "outputFrames": output_frames, "tailFrames": tail_frames}

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Expose independent Portable DSP PCM16 processors through local MCP stdio."""
+"""Expose independent Portable DSP WAV processors through local MCP stdio."""
 
 import argparse
 import asyncio

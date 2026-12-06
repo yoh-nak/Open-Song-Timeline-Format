@@ -918,6 +918,8 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 The command returns a JSON frame count report after creating the output. It leaves the input bytes intact and publishes the output only after writing the complete WAV. An existing destination is refused. The output has a standard PCM header and omits ancillary metadata.
 
+The same CLI and MCP operation also accept packed PCM24. With Python 3.12 or later they accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding bits. Both 24-bit inputs produce packed PCM24, including any requested tail. The receipt adds `sampleBits: 24` and, for the extensible input, `sourceContainerBits: 32`. Full-width PCM32 remains outside the accepted input profile.
+
 #### Discover the WAV delay parameters
 
 Run --describe to get the JSON descriptor before selecting a library or opening a WAV. The descriptor names the operation, its required backend ABI and the accepted audio format. It includes inputSchema for the request parameters and outputSchema for the successful frame count report.

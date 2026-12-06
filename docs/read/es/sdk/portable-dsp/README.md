@@ -958,6 +958,8 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 El comando devuelve un informe JSON con recuentos de tramas después de crear la salida. Conserva los bytes de entrada y publica la salida una vez escrito el WAV completo. Rechaza un destino existente. La salida tiene una cabecera PCM estándar y omite los metadatos auxiliares.
 
+La misma operación de CLI y MCP también acepta PCM24 empaquetado. Con Python 3.12 o posterior admite WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits y relleno inferior a cero. Ambas entradas de 24 bits producen PCM24 empaquetado e incluyen la cola cuando se solicita. El resultado añade `sampleBits: 24` y, para la entrada extensible, `sourceContainerBits: 32`. El PCM de 32 bits válidos queda fuera del perfil admitido.
+
 <a id="discover-the-wav-delay-parameters"></a>
 #### Consultar los parámetros del retardo WAV
 

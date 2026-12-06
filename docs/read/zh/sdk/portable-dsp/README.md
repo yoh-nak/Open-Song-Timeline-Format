@@ -958,6 +958,8 @@ Tail included      (0, 0)           (0, 0)            (-32768, 32767)  (16384, -
 
 输出创建成功后，命令以 JSON 返回帧数报告。它保留输入字节，在完整写入 WAV 后才发布到目标路径。已有的目标会被拒绝。输出使用标准 PCM 头并省略附加元数据。
 
+同一 CLI 和 MCP 操作也支持紧凑 PCM24。Python 3.12 或更高版本还支持 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，且低位填充为零。两种 24 位输入均输出紧凑 PCM24，可包含请求的尾音。结果增加 `sampleBits: 24`，扩展格式输入另有 `sourceContainerBits: 32`。具有 32 个有效位的 PCM 不在支持范围内。
+
 <a id="discover-the-wav-delay-parameters"></a>
 #### 查询 WAV 延迟参数
 

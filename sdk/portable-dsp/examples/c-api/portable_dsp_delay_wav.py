@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Process a PCM16 WAV in blocks using the installed Portable DSP C delay ABI."""
+"""Process a PCM16 or PCM24 WAV in blocks using the installed Portable DSP C delay ABI."""
 
 import argparse
 from functools import partial
@@ -8,7 +8,7 @@ import operator
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
 
@@ -16,8 +16,8 @@ from portable_dsp_native import ABI_VERSION
 def describe_delay_wav():
     """Return the file operation's descriptor without loading a native library."""
     positive = {"type": "integer", "minimum": 1}
-    return describe_pcm16_wav(
-        "portable_dsp_wav_delay", "Delay PCM16 samples and write a new WAV. Optionally keep the tail.",
+    return describe_pcm16_or_pcm24_wav(
+        "portable_dsp_wav_delay", "Delay PCM16 or packed PCM24 samples and write a new WAV. Optionally keep the tail.",
         {"abiVersion": ABI_VERSION, "requires": "fixed-delay"},
         required={"delayFrames": positive | {"description": "Fixed delay in whole audio frames."}},
         optional={"includeTail": {"type": "boolean", "default": False,
@@ -32,7 +32,7 @@ def process_delay_wav(library_path, source, destination, *, delay_frames,
     delay_frames = operator.index(delay_frames)
     if delay_frames <= 0:
         raise ValueError("Delay length must be a positive frame count.")
-    result = process_pcm16_wav(
+    result = process_pcm16_or_pcm24_wav(
         source, destination, prepare=partial(FixedDelay, library_path, delay_frames=delay_frames),
         block_frames=block_frames, requested_tail_frames=delay_frames if include_tail else 0,
     )
