@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2247
+[Todos los registros](PROGRESS.md) · 2201–2248
+
+<a id="portable-dspのwav編集とチャンネル操作を4言語化"></a>
+## Revisar en cuatro idiomas la edición WAV y las operaciones de canal de Portable DSP
+
+Se añadieron al catálogo en cuatro idiomas las pruebas de fundidos, recorte, corrección de CC, operaciones de canal, concatenación, inversión temporal, adición de silencio e inversión de polaridad. Pasaron 19 pruebas pertinentes de PCM16 y PCM24 con la CLI WAV actual de Windows. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspの波形比較切り出し正規化を4言語化"></a>
 ## Revisar en cuatro idiomas la comparación, extracción y normalización de Portable DSP

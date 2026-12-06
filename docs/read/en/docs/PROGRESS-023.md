@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2247
+[All entries](PROGRESS.md) · 2201–2248
+
+<a id="portable-dspのwav編集とチャンネル操作を4言語化"></a>
+## Review Portable DSP WAV editing and channel operations in four languages
+
+Added four-language coverage of fades, trimming, DC correction, channel operations, concatenation, reversal, silence padding and polarity inversion. Nineteen relevant PCM16 and PCM24 checks passed against the current Windows WAV CLI. The formal release remains on hold.
 
 <a id="portable-dspの波形比較切り出し正規化を4言語化"></a>
 ## Review Portable DSP waveform comparison, extraction and normalization in four languages

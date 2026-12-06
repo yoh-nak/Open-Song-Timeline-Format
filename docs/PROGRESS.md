@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAV編集とチャンネル操作を4言語化
+
+フェード、トリム、DC補正、チャンネル操作、連結、逆再生、無音追加、極性反転の検証記録を4言語の翻訳カタログに登録した。現行WindowsのWAV CLIでPCM16とPCM24の関連19試験を確認した。正式リリースは保留。
+
 ## Portable DSPの波形比較・切り出し・正規化を4言語化
 
 ピーク位置からの切り出し、波形SVG、加工前後の比較、PCM16の切り出しと正規化の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
