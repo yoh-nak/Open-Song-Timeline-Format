@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2218
+[All entries](PROGRESS.md) · 2201–2219
+
+<a id="sdk対応範囲計画の状態復元とauv3の検証記録を4言語化"></a>
+## Review state restoration and AUv3 coverage in four languages
+
+Added reference results for plug-in state save and reload, typed parameters, AUv3 immediate edits and SQLite Undo to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のプラグイン編集と保存の検証記録を4言語化"></a>
 ## Review plug-in edit and save evidence in four languages

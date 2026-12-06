@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2218
+[Todos los registros](PROGRESS.md) · 2201–2219
+
+<a id="sdk対応範囲計画の状態復元とauv3の検証記録を4言語化"></a>
+## Revisar en cuatro idiomas el estado restaurado y las pruebas AUv3
+
+El catálogo en cuatro idiomas incorpora las pruebas de guardado y recarga de estados, parámetros tipados, edición inmediata AUv3 y deshacer con SQLite. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のプラグイン編集と保存の検証記録を4言語化"></a>
 ## Revisar las pruebas de edición y guardado de plug-ins en cuatro idiomas

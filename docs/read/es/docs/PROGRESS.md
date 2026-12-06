@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2218](PROGRESS-023.md) | — | Revisar las pruebas de edición y guardado de plug-ins en cuatro idiomas |
+| [2201–2219](PROGRESS-023.md) | — | Revisar en cuatro idiomas el estado restaurado y las pruebas AUv3 |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

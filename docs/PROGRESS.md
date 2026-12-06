@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の状態復元とAUv3の検証記録を4言語化
+
+プラグイン状態の保存・再読込、型付きパラメーター、AUv3の即時編集、SQLiteのUndoについて、参照試験の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のプラグイン編集と保存の検証記録を4言語化
 
 単一・複数のプラグイン編集、Project Sync購読、OSTFPの保存と再読込、競合時のロールバックについて、参照試験の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
