@@ -909,6 +909,8 @@ sequenceDiagram
     end
 ```
 
+#### Keep note editing separate from pitch-only views
+
 A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
 
 The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.

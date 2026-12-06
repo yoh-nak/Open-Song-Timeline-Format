@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの保存試験とノート編集を4言語で揃える
+
+developの `50e9bd39` から、保存・Undoの実行コマンドと、ノート編集権限・音程専用ビューの引き継ぎを4言語版に反映した。各版に原文と同じ36点の図を収録し、既存の見出し参照とローカルリンクを照合した。Project Syncの未登録翻訳は63件からゼロになった。Windowsで単体Coreの実VST3試験と、両SDKのOSTFP試験を実行し、再読込後のノート・音程、バイト単位のUndo、Redo後のベロシティ編集を再検証した。前回のWindows・macOS・Linux CIは通過。次は独立ホスト向け検証ツールと証跡の要件を照合する。独立DAWは未確認で、正式リリースは保留。 [ノート編集と音程専用ビュー](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607798778)
+
 ## WALで購読範囲を絞った後の編集と保存を4言語で揃える
 
 developの `269bc804` から、音程専用の購読への切り替え、旧購読の拒否、再読込後に新しい購読で編集を続ける手順を4言語版に反映した。既存の図を対応する節へ移し、図の内容と各版の既存リンクを照合した。未収録翻訳は108件から63件に減った。Windowsの実VST3と両SDKで、旧購読と読み取り専用購読からの提案拒否、再読込後の競合、確定記録のロールバック、明示的な再読込後の保存を再検証した。前回のWindows・macOS・Linux CIは通過。次はノート編集と音程専用ビューの引き継ぎを揃え、残りの翻訳を確認する。独立DAWは未確認で、正式リリースは保留。 [購読の切り替え](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607466689)

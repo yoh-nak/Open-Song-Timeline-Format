@@ -698,6 +698,8 @@ Both SDK hosts first refuse the identical title proposal under the retired full-
 
 The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Scope replacement and save conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)
 
+The four Project Sync readers include the saved edit commands, the note and pitch-only handoff, and all 36 source diagrams. Windows replay verified the standalone Core path, then the OSTFP path with both SDKs through the post-Redo velocity edit. [Note editing and pitch-only views](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#keep-note-editing-separate-from-pitch-only-views)
+
 After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.
 
 The same title grant can still apply a different title under a fresh proposal ID. Both SDKs save project revision 6, preserve the earlier receipt, and return a new receipt for the exact OSTFP. Both active VST3 views refresh once on the edit and stay cached through Save.

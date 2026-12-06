@@ -1,4 +1,106 @@
 {
+  "Keep note editing separate from pitch-only views": {
+    "en": "Keep note editing separate from pitch-only views",
+    "ja": "ノート編集と音程専用ビューを分ける",
+    "es": "Mantener separadas la edición de notas y las vistas de solo altura",
+    "zh": "将音符编辑与仅音高视图分开"
+  },
+  "Read views from a saved edit and Undo": {
+    "en": "Read views from a saved edit and Undo",
+    "ja": "保存した編集とUndoのビューを読む",
+    "es": "Leer las vistas de una edición guardada y su Undo",
+    "zh": "读取已保存编辑与撤销的视图"
+  },
+  "Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test, proposal loader and VST3 fixture. Build the TypeScript SDK, then run:": {
+    "en": "Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test, proposal loader and VST3 fixture. Build the TypeScript SDK, then run:",
+    "ja": "[ネイティブのビルド手順](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)に従い、Windowsの同期試験、提案ローダー、試験用VST3をビルドします。TypeScript SDKをビルドしたら、次のコマンドを実行します。",
+    "es": "Usa los [comandos de compilación nativa](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) para compilar la prueba de Windows, el cargador de propuestas y el VST3 de prueba. Compila el SDK de TypeScript y ejecuta lo siguiente.",
+    "zh": "使用[原生构建命令](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)构建 Windows 测试、提案加载器与 VST3 测试组件。构建 TypeScript SDK 后运行以下命令。"
+  },
+  "The reference host reads the selected harmony from Core and asks the VST3 fixture for an OSTF scale addition through the shared proposal interface. It applies that proposal and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two instances of the same VST3 module receive the resulting projections through the draft Project Sync binding. The proposal loader and synchronization test use separate instances.": {
+    "en": "The reference host reads the selected harmony from Core and asks the VST3 fixture for an OSTF scale addition through the shared proposal interface. It applies that proposal and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two instances of the same VST3 module receive the resulting projections through the draft Project Sync binding. The proposal loader and synchronization test use separate instances.",
+    "ja": "参照ホストはCoreから選択範囲の和声を読み、共通の提案インターフェースで試験用VST3にOSTFのスケール追加を依頼します。提案を適用してCoreスコアをSQLiteに保存します。別の接続でその保存時点を開き、一方のToolの取得範囲を選択ノートに絞り、Undoで元のバイト列を復元して保存します。同じVST3モジュールの2インスタンスが、草案段階のProject Sync接続を通じて、それぞれのビューを受け取ります。提案ローダーと同期試験には別々のインスタンスを使います。",
+    "es": "El host de referencia lee la armonía seleccionada desde Core y pide al VST3 de prueba añadir una escala OSTF mediante la interfaz de propuestas compartida. Aplica la propuesta y guarda la partitura Core en SQLite. Abre ese punto de control mediante otra conexión, restringe un Tool a su nota seleccionada y usa Undo para restaurar y guardar los bytes originales. Dos instancias del mismo módulo VST3 reciben las vistas mediante el enlace experimental de Project Sync. El cargador de propuestas y la prueba de sincronización usan instancias distintas.",
+    "zh": "参考主机从 Core 读取选中的和声，通过共享提案接口请求 VST3 测试组件添加 OSTF 音阶。主机应用提案并将 Core 乐曲保存至 SQLite。它通过另一个连接打开检查点，将一个 Tool 的范围缩小到所选音符，再通过撤销还原并保存原始字节。同一 VST3 模块的两个实例通过 Project Sync 草案绑定接收相应视图。提案加载器和同步测试使用不同实例。"
+  },
+  "Add `--ostfp` to run the same test with the [two-sends project](../../examples/sdk/mixer-sends/two-sends.ostfp). The SDK updates the Score SHA-256 in the Manifest and Production Session, then updates the Production Session SHA-256 in the Manifest. The recording bytes, asset binding, audio region and mixer settings are preserved. Undo restores the complete OSTFP ZIP byte for byte. The VST3 instances receive only the authorized Score views.": {
+    "en": "Add `--ostfp` to run the same test with the [two-sends project](../../examples/sdk/mixer-sends/two-sends.ostfp). The SDK updates the Score SHA-256 in the Manifest and Production Session, then updates the Production Session SHA-256 in the Manifest. The recording bytes, asset binding, audio region and mixer settings are preserved. Undo restores the complete OSTFP ZIP byte for byte. The VST3 instances receive only the authorized Score views.",
+    "ja": "`--ostfp` を付けると、[2系統のセンドを使うプロジェクト](../../examples/sdk/mixer-sends/two-sends.ostfp)で同じ試験を実行できます。SDKはManifestとProduction SessionにあるスコアのSHA-256を更新し、その後でManifestにあるProduction SessionのSHA-256を更新します。録音のバイト列、素材の紐付け、オーディオリージョン、ミキサーの設定は保持されます。UndoはOSTFPのZIP全体をバイト単位で復元します。VST3インスタンスには、許可されたスコアのビューだけが届きます。",
+    "es": "Añade `--ostfp` para ejecutar la misma prueba con el [proyecto de dos envíos](../../examples/sdk/mixer-sends/two-sends.ostfp). El SDK actualiza el SHA-256 de la partitura en el Manifest y en Production Session y, después, el SHA-256 de Production Session en el Manifest. Se conservan los bytes de la grabación, su enlace, la región de audio y los ajustes de mezcla. Undo restaura todo el ZIP de OSTFP byte a byte. Las instancias VST3 reciben solo las vistas autorizadas de la partitura.",
+    "zh": "添加 `--ostfp`，可用[两路发送示例项目](../../examples/sdk/mixer-sends/two-sends.ostfp)运行同一测试。SDK 先更新 Manifest 与 Production Session 中的乐曲 SHA-256，再更新 Manifest 中 Production Session 的 SHA-256。录音字节、素材绑定、音频片段和混音设置均保留。撤销逐字节恢复完整的 OSTFP ZIP。VST3 实例只收到获授权的乐曲视图。"
+  },
+  "Append a Python executable after `--ostfp` to run the Python reference host as well:": {
+    "en": "Append a Python executable after `--ostfp` to run the Python reference host as well:",
+    "ja": "Pythonの参照ホストも実行するには、`--ostfp` の後ろにPythonの実行コマンドを指定します。",
+    "es": "Añade el ejecutable de Python después de `--ostfp` para ejecutar también el host de referencia de Python.",
+    "zh": "要同时运行 Python 参考主机，请在 `--ostfp` 后附上 Python 可执行文件。"
+  },
+  "The Python host queries the same VST3 module and opens a separate SQLite database. The checker compares the requests, returned proposal bytes and the exact bytes of each saved archive member across both hosts. The Python and JavaScript hosts each restore the original ZIP in their own database on Undo. The native Project Sync run uses the JavaScript host's reloaded views.": {
+    "en": "The Python host queries the same VST3 module and opens a separate SQLite database. The checker compares the requests, returned proposal bytes and the exact bytes of each saved archive member across both hosts. The Python and JavaScript hosts each restore the original ZIP in their own database on Undo. The native Project Sync run uses the JavaScript host's reloaded views.",
+    "ja": "Pythonホストは同じVST3モジュールに提案を求め、別のSQLiteデータベースを開きます。検証ツールは両ホストの要求、提案のバイト列、保存したZIP内の各ファイルの正確なバイト列を比較します。UndoではPythonとJavaScriptのホストがそれぞれ自分のデータベースで元のZIPを復元します。ネイティブのProject Sync試験は、JavaScriptホストが読み直したビューを使います。",
+    "es": "El host Python consulta el mismo módulo VST3 y abre una base SQLite separada. La prueba compara las solicitudes, los bytes de las propuestas devueltas y los bytes exactos de cada miembro guardado entre ambos hosts. Con Undo, Python y JavaScript restauran el ZIP original en sus respectivas bases. La ejecución nativa de Project Sync usa las vistas recargadas por el host JavaScript.",
+    "zh": "Python 主机查询同一个 VST3 模块并打开独立的 SQLite 数据库。检查器比较两个主机的请求、返回提案的字节以及归档中每个已保存成员的精确字节。撤销时，Python 和 JavaScript 主机各自在自己的数据库恢复原 ZIP。原生 Project Sync 测试使用 JavaScript 主机重新加载的视图。"
+  },
+  "The OSTFP run also exercises a competing SQLite writer. A Save after the other write fails and leaves the current artifact and saved revision unchanged in the first host. A repeated Save adds no notice. An in-memory Undo publishes one new revision as usual. A stale Save of that Undo leaves the other writer's package intact.": {
+    "en": "The OSTFP run also exercises a competing SQLite writer. A Save after the other write fails and leaves the current artifact and saved revision unchanged in the first host. A repeated Save adds no notice. An in-memory Undo publishes one new revision as usual. A stale Save of that Undo leaves the other writer's package intact.",
+    "ja": "OSTFPでの試験では、別のSQLite書き込みも再現します。別の書き込みのあとに保存を試みると失敗し、元のホストが保持するファイルと最後に保存した改訂は変わりません。保存を繰り返しても通知は出ません。メモリ内のUndoは通常どおり改訂を一度進めます。そのUndoを古い保存改訂で書き込もうとしても、別プロセスが保存したパッケージは維持されます。",
+    "es": "La ejecución con OSTFP también prueba otro escritor SQLite. Guardar después de la escritura ajena falla y deja intactos el artefacto y la revisión guardada que mantiene el primer host. Repetir el guardado no añade avisos. Un Undo en memoria publica una revisión nueva como de costumbre. Guardar ese Undo con una revisión obsoleta conserva el paquete del otro escritor.",
+    "zh": "OSTFP 测试还运行另一个 SQLite 写入进程。其他写入完成后，原主机的保存会失败，原主机保有的文件与上次保存的修订不变。重复保存不会产生通知。内存中的撤销照常发布一次新修订。用过期存储修订保存该撤销时，另一进程的归档保持原样。"
+  },
+  "A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.": {
+    "en": "A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.",
+    "ja": "別のノートエディターが、プロジェクト改訂10で選択ノートのベロシティを変更します。音程専用Toolは許可範囲のビューを更新します。そのビューに含まれるのは、変化していない音程だけです。エディターは変更後のベロシティを読み取ります。Redoで得た保存改訂を条件に、新しい操作の確定記録を残して保存し、紐付いたWAVのバイト列を維持します。",
+    "es": "Otro editor de notas cambia la velocidad de la nota seleccionada en la revisión 10. El Tool de solo altura actualiza su vista autorizada, que contiene únicamente la misma altura. El editor lee la nueva velocidad. El guardado conserva el WAV vinculado exacto y crea su propio recibo contra la revisión de almacenamiento del Redo.",
+    "zh": "独立的音符编辑器在项目修订 10 修改选中音符的力度。仅音高 Tool 刷新授权视图，其中仍只有相同的音高。编辑器读取新力度。保存逐字节保留绑定的 WAV，并以重做后的存储修订为条件生成独立回执。"
+  },
+  "The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.": {
+    "en": "The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.",
+    "ja": "参照例では先に同じ提案を音程専用の購読から送ります。両ホストは編集処理を呼ぶ前に拒否します。作業中の改訂9、保存済みの状態、既存のビューは維持され、通知も確定記録も作られません。権限のあるノートエディターは、後から同じ提案IDを使えます。",
+    "es": "La referencia envía primero la misma propuesta por la suscripción de solo altura. Ambos hosts la rechazan antes de ejecutar el controlador. La revisión 9, el punto de control guardado y las vistas actuales quedan intactos. No hay aviso ni recibo nuevo, y el editor de notas autorizado aún puede usar el mismo ID de propuesta.",
+    "zh": "参考示例先通过仅音高订阅发送同一提案。两个主机在运行编辑处理器之前将其拒绝。项目修订 9、已保存检查点和既有视图保持原样。不生成新通知或回执，获授权的音符编辑器仍能使用同一提案 ID。"
+  },
+  "A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.": {
+    "en": "A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.",
+    "ja": "別SDKで動く新しいプロセスが、ベロシティを保存した時点を開きます。新しい購読はプロジェクト改訂1から始まり、前のプロセスから届く通知を無視し、以前の読み取りIDを拒否します。新しいノートのビューには保存したベロシティ、音程専用ビューには同じ音程が入ります。WAVと2件の保存確定記録も一致します。",
+    "es": "Un proceso nuevo con el otro SDK abre el punto de control de velocidad guardado. Las suscripciones nuevas empiezan en la revisión 1 del proyecto. El proceso ignora avisos anteriores y rechaza los ID de lectura previos. La vista de nota contiene la velocidad guardada, la vista de solo altura conserva la misma altura y el WAV y los dos recibos coinciden.",
+    "zh": "使用另一 SDK 的新进程打开已保存的力度检查点。新订阅从项目修订 1 开始，忽略上一进程的通知并拒绝旧读取 ID。新音符视图包含已保存力度，仅音高视图包含相同音高，WAV 和两条保存回执仍可核对。"
+  },
+  "The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.": {
+    "en": "The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.",
+    "ja": "Windowsの試験では、再読込したノートと音程専用のビューに試験用VST3を2インスタンス接続します。各インスタンスは改訂1を一度だけ取得します。読み取りの前後に旧接続で待機していた改訂10の通知を届けても拒否されます。ノート側には保存したベロシティが届き、音程専用側には音程だけが届きます。",
+    "es": "La reproducción en Windows conecta dos instancias VST3 de prueba a las vistas reabiertas de nota y de solo altura. Cada una lee una vez la revisión 1. El aviso pendiente de la revisión 10 de la conexión retirada se rechaza antes y después de la lectura. La instancia de nota recibe la velocidad guardada y la otra recibe solo la altura.",
+    "zh": "Windows VST3 复现将两个测试实例连接到重新打开的音符视图和仅音高视图。每个实例读取一次修订 1。旧绑定排队的修订 10 通知在读取前后均被拒绝。音符实例收到已保存力度，另一实例只收到音高。"
+  },
+  "If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.": {
+    "en": "If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.",
+    "ja": "新しいノートの読み取り元で改訂1をまだ取得できない間も、音程専用Toolは先に表示できます。ノートのToolは改訂1の要求を保留し、取得できるようになった時点で読み取ります。新しい変更通知は不要です。",
+    "es": "Si la fuente nueva de nota aún no ofrece la revisión 1, el Tool de solo altura puede mostrar su vista primero. El Tool de nota mantiene pendiente la revisión 1 y la lee al actualizar más tarde, cuando esté disponible. No hace falta otro aviso de cambio.",
+    "zh": "如果新的音符数据源尚未提供修订 1，仅音高 Tool 可以先显示自己的视图。音符 Tool 保持修订 1 的请求挂起，等该修订可用后在后续刷新中读取。无需发送新的变更通知。"
+  },
+  "The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.": {
+    "en": "The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.",
+    "ja": "開き直したホストは、新しい曲名編集の権限で曲名を変え、ベロシティ変更を保存した時点の改訂を条件に保存します。両VST3 Toolは改訂2を一度ずつ取得し、ノートと音程の値は維持されます。改訂2の通知を再送しても追加取得はありません。保存済みOSTFPのWAVと以前のベロシティ保存の確定記録は保持されます。",
+    "es": "El host reabierto edita el título con el nuevo permiso y guarda contra el punto de control de velocidad. Ambos Tools VST3 leen una vez la revisión 2 con los valores de nota y altura que ya tenían. Repetir el aviso de revisión 2 no añade lecturas. El OSTFP guardado conserva el WAV y el recibo anterior del guardado de velocidad.",
+    "zh": "重新打开的主机使用新的标题授权编辑标题，并以力度检查点的存储修订为条件保存。两个 VST3 Tool 都只读取一次修订 2，原有音符与音高值不变。重复的修订 2 通知不会触发额外读取。已保存的 OSTFP 保留 WAV 和先前力度保存的回执。"
+  },
+  "Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.": {
+    "en": "Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.",
+    "ja": "曲名の編集をUndoすると、ベロシティ変更を保存した時点のOSTFPがバイト単位で復元されます。両VST3 Toolは改訂3を一度ずつ取得します。Undo後の保存は独自の確定記録を作り、新しいプロジェクト通知は送りません。以前のベロシティ保存とこのUndo後の保存は、同じバイト列を異なる保存改訂として保持します。",
+    "es": "Undo de la edición del título restaura byte a byte el punto de control de velocidad. Ambos Tools VST3 leen una vez la revisión 3. Guardar Undo crea un recibo separado y no envía otro aviso de proyecto. El guardado de velocidad anterior y este guardado de Undo tienen los mismos bytes y revisiones de almacenamiento distintas.",
+    "zh": "撤销标题编辑会逐字节恢复力度检查点。两个 VST3 Tool 各自只读取一次修订 3。保存撤销操作会生成独立回执，但不发送新的项目通知。之前的力度保存与此次撤销保存具有相同字节，但存储修订不同。"
+  },
+  "Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.": {
+    "en": "Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.",
+    "ja": "Redoは曲名を編集したOSTFPをバイト単位で復元します。両Toolは改訂4を一度ずつ取得し、保存しても取得済みのビューを維持します。バイト列が同じでも、以前に曲名を保存したときの改訂を条件に書き込むと競合します。曲名の保存とRedoには別々の確定記録があります。",
+    "es": "Redo restaura exactamente el OSTFP con el título editado. Ambos Tools leen una vez la revisión 4 y conservan sus vistas en caché al guardar. Una escritura condicional basada en el guardado anterior del título entra en conflicto aunque los bytes coincidan. El guardado del título y el de Redo tienen recibos distintos.",
+    "zh": "重做精确恢复编辑标题后的 OSTFP。两个 Tool 都读取一次修订 4，保存时保留缓存视图。尽管检查点字节相同，以先前的标题保存为条件写入仍会冲突。标题保存与重做保存有不同回执。"
+  },
+  "After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.": {
+    "en": "After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.",
+    "ja": "Redoのあと、参照ホストは接続中のWindows VST3に、選択ノートのベロシティを75から65に変える提案を求めます。両SDKのホストは、音程専用の権限で送った同じ提案を編集処理の前に拒否します。ノートの編集権限で送ると一度だけ適用され、保存するOSTFPにはWAVが残ります。改訂5で、ノート側はベロシティ65を、音程専用側は変化していない音程を取得します。拒否と保存では更新は発生しません。",
+    "es": "Después de Redo, la referencia pide al VST3 de Windows conectado que proponga cambiar la velocidad de la nota seleccionada de 75 a 65. Ambos hosts SDK rechazan la propuesta idéntica con el permiso de solo altura antes de ejecutar el editor. El permiso de nota la acepta una sola vez y el OSTFP resultante conserva el WAV. En la revisión 5, el Tool de nota lee la velocidad 65 y el Tool de solo altura conserva la misma altura. El rechazo y el guardado no generan actualizaciones.",
+    "zh": "重做后，参考主机请求已连接的 Windows VST3 提议将所选音符的力度从 75 改为 65。两个 SDK 主机都在运行编辑器之前拒绝通过仅音高授权发送的相同提案。音符授权接受一次，所得 OSTFP 保留 WAV。在修订 5，音符 Tool 读到力度 65，仅音高 Tool 读到原有音高。拒绝与保存均不会触发刷新。"
+  },
   "Narrow a subscription and keep editing after reopening": {
     "en": "Narrow a subscription and keep editing after reopening",
     "ja": "購読範囲を絞り、再読込後も編集を続ける",

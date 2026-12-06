@@ -66,15 +66,44 @@ Test two open Tools on the same project, plus a Tool on a different open project
 
 The TypeScript and Python SDKs provide an in-process Project Sync host. The DAW supplies immutable views per authorized scope, serializes the host calls and polls notices on its control path. A notice stays available until the subscriber advances its revision. The host does not commit the DAW edit or schedule the poll. The reference examples use the same scale edit and Undo in both SDKs. A Windows reference test loads two instances of the same native test VST3 and checks that both read the edited and undone views after control-path notification. This is an experimental binding. Independent DAW interoperability remains open.
 
-<a id="read-views-from-a-saved-edit-and-undo"></a>
+### Read views from a saved edit and Undo
 
-The Windows reference obtains a scale proposal from the VST3 fixture, saves the edited Core to SQLite, and derives the synchronized views from the saved score. One Tool keeps the selected note through Undo, while the other reads the restored harmony. [Saved edit and Undo diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+Use the [native build commands](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) to build the Windows test, proposal loader and VST3 fixture. Build the TypeScript SDK, then run:
 
-Run the same Windows reference with `--ostfp` to use a project containing a WAV and a Production Session. The updated document hashes remain consistent, the audio bytes and routing are preserved, and saved Undo restores the complete ZIP. [OSTFP reference run](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3
+```
 
-Append a Python executable after `--ostfp` to compare the two reference hosts. They receive the same proposal, save byte-identical archive members and restore the original OSTFP on Undo.
+The reference host reads the selected harmony from Core and asks the VST3 fixture for an OSTF scale addition through the shared proposal interface. It applies that proposal and saves the Core score to SQLite. It opens that checkpoint through a separate connection, narrows one Tool to its selected note, and uses Undo to restore and save the original bytes. Two instances of the same VST3 module receive the resulting projections through the draft Project Sync binding. The proposal loader and synchronization test use separate instances.
 
-The competing-writer case preserves the newer saved package. Failed saves and retries add no notices. A local Undo still publishes its own revision.
+Add `--ostfp` to run the same test with the [two-sends project](../../../../../examples/sdk/mixer-sends/two-sends.ostfp). The SDK updates the Score SHA-256 in the Manifest and Production Session, then updates the Production Session SHA-256 in the Manifest. The recording bytes, asset binding, audio region and mixer settings are preserved. Undo restores the complete OSTFP ZIP byte for byte. The VST3 instances receive only the authorized Score views.
+
+Append a Python executable after `--ostfp` to run the Python reference host as well:
+
+```powershell
+node examples/sdk/tools-editing/project-sync-saved.mjs artifacts/tools-vst3-profile/project-sync-abi.exe artifacts/tools-vst3-profile/probe.exe artifacts/tools-vst3-profile/editing-profile.vst3 --ostfp python
+```
+
+The Python host queries the same VST3 module and opens a separate SQLite database. The checker compares the requests, returned proposal bytes and the exact bytes of each saved archive member across both hosts. The Python and JavaScript hosts each restore the original ZIP in their own database on Undo. The native Project Sync run uses the JavaScript host's reloaded views.
+
+The OSTFP run also exercises a competing SQLite writer. A Save after the other write fails and leaves the current artifact and saved revision unchanged in the first host. A repeated Save adds no notice. An in-memory Undo publishes one new revision as usual. A stale Save of that Undo leaves the other writer's package intact.
+
+```mermaid
+sequenceDiagram
+    participant Host as SDK reference host
+    participant P as VST3 proposal instance
+    participant Store as SQLite
+    participant A as Tool A
+    participant B as Tool B
+    Host->>P: Request edit for the selected harmony
+    P-->>Host: Scale addition proposal
+    Host->>Store: Save and reload Core with the added scale
+    Host-->>A: Notify revision 2, then narrow to the selected note
+    Host-->>B: Notify revision 2, read the saved harmony
+    Host->>Store: Undo, save and reload the original Core
+    Host-->>A: Revision 3, read the same selected note
+    Host-->>B: Revision 3, read the restored harmony
+```
 
 ### Reload an OSTFP and carry its storage revision forward
 
@@ -521,6 +550,195 @@ sequenceDiagram
     end
 ```
 
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Store as SQLite
+    participant Writer as Separate writer process
+    participant Tools as Title and harmony Tools
+    Host->>Store: Save the title-only checkpoint at project revision 8
+    Note over Host: Redo the scale at working revision 9
+    Writer->>Store: Save a different title against the same checkpoint
+    Host->>Store: Try Save with the previous storage revision
+    Store-->>Host: Conflict
+    Note over Tools: Keep the two revision 9 views without capturing again
+    Note over Host: Keep local title and scale views at revision 9
+    Note over Store: Keep the external title and its WAV
+    Host->>Store: With confirmation for revision 9, read the winning ZIP and adopt its storage token
+    Note over Host: Publish revision 10 and request a fresh scale proposal
+    Host-->>Tools: Notify revision 10
+    Tools->>Host: Capture each current scoped view once
+    Host->>Store: Apply the new proposal and save with the adopted token
+    Host->>Store: Undo and save the exact external ZIP again
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Tools as Title and harmony Tools
+    Note over Host: Queue the reload notice for revision 10
+    Host-->>Tools: Deliver scale edit notice for revision 11
+    Host-->>Tools: Deliver delayed revision 10 and duplicate revision 11
+    Tools->>Host: Request revision 11 for each scope
+    alt Both sources are ready
+        Host-->>Tools: Return both revision 11 views
+    else Harmony is still at revision 10
+        Host-->>Tools: Return title at revision 11 and keep harmony pending
+        Host-->>Tools: Deliver another older notice
+        Note over Host: Harmony source catches up
+        Tools->>Host: Retry pending harmony read at revision 11
+        Host-->>Tools: Return harmony at revision 11
+    end
+    Host-->>Tools: Deliver revision 10 again
+    Note over Tools: Keep revision 11 without further reads
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Harmony as Tool waiting for harmony
+    participant Title as Existing title Tool
+    Host-->>Harmony: Notify revision 11 while harmony is at 10
+    Host-->>Title: Return title at revision 11
+    Host->>Harmony: Revoke the harmony read grant and disconnect
+    Note over Host,Harmony: Refuse old reads and drop queued harmony notices
+    Host->>Harmony: Attach a new sections grant at revision 11
+    Harmony->>Host: Read the sections from the new grant
+    Host-->>Harmony: Notify Undo at revision 12 under the new grant
+    Host-->>Title: Notify Undo at revision 12 under the existing grant
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as OSTF host
+    participant Tool as VST3 Tool
+    Host->>Tool: Request scale proposal under editable harmony grant
+    Tool-->>Host: Pending scale proposal for revision 10
+    Note over Host: Replace harmony grant with read-only sections at revision 10
+    Tool->>Host: Submit captured proposal
+    Host-->>Tool: Reject expired grant before edit handler
+    Tool->>Host: Submit edit through the sections grant
+    Host-->>Tool: Reject operation without edit permission
+    Host->>Tool: Request a fresh proposal under an authorized grant
+```
+
+```mermaid
+sequenceDiagram
+    participant Tool as VST3 Tool
+    participant Host as OSTF host
+    participant Store as SQLite
+    Tool-->>Host: Pending proposal under harmony at revision 12
+    Note over Host: Reject unknown scope and keep harmony grant
+    Note over Tool: Keep the existing view at revision 12
+    Tool->>Host: Submit the proposal under the existing grant
+    Host->>Store: Apply and save revision 13
+    opt Edit notice arrives before Undo
+        Host-->>Tool: Notify edit and refresh once
+    end
+    Host->>Store: Undo and save the exact external ZIP at revision 14
+    Host-->>Tool: Notify Undo at revision 14
+    opt Edit notice was delayed
+        Host-->>Tool: Deliver queued revision 13 notice
+        Host-->>Tool: Return late revision 13 replies
+        Tool->>Host: Reject the replies and retry at revision 14
+    end
+    Host-->>Tool: Return the authorized revision 14 view
+    Tool->>Host: Submit an unapplied proposal from revision 12
+    Host-->>Tool: Reject the stale proposal
+    Host->>Tool: Request a fresh proposal at revision 14
+    Tool-->>Host: Return the same scale payload
+    Note over Host: Incomplete sections view prevents applying the first attempt
+    Note over Tool: Keep the revision 14 view
+    Tool->>Host: Retry the same proposal at revision 14
+    Note over Host: Candidate ready while published views stay at revision 14
+    Tool->>Host: Read during the in-flight edit
+    Host-->>Tool: Return the committed revision 14 view
+    Note over Host: Refuse a second edit, Save, grant replacement and Undo
+    Host->>Store: Save the fresh edit at revision 15
+    Host-->>Tool: Publish edit revision 15 once
+    Host->>Store: Undo and save revision 16
+    Host-->>Tool: Publish Undo revision 16 once
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Views as Scope projector
+    participant Store as SQLite
+    participant Tools as VST3 Tools
+    Host->>Views: Attempt Undo at revision 15
+    Views-->>Host: Sections view is missing
+    Note over Host: Keep revision 15 and the Undo entry
+    Host->>Views: Retry Undo with every view available
+    Host-->>Tools: Notify revision 16 and refresh each view once
+    Host->>Store: Save the original ZIP at revision 16
+    Host->>Views: Attempt Redo with a missing sections view
+    Note over Host: Keep revision 16 and the Redo entry
+    Host->>Views: Retry Redo with every view available
+    Host-->>Tools: Notify revision 17 and refresh each view once
+    Host->>Store: Save the edited ZIP at revision 17
+    Host-->>Tools: Notify the next Undo at revision 18
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as Reference host
+    participant Tool as VST3 Tool
+    participant History as Edit history
+    Tool->>Host: Propose velocity edit after scale Undo
+    Host-->>Tool: Reject edit because a view is missing
+    Host->>History: Redo the scale, then Undo to the same checkpoint
+    Tool->>Host: Propose the velocity edit again
+    Host->>History: Commit new edit and clear previous Redo
+    Host-->>Tool: Publish velocity 90
+    Host->>History: Undo the velocity edit
+    Host-->>Tool: Publish restored velocity 100
+```
+
+```mermaid
+sequenceDiagram
+    participant Editor as Saving host
+    participant Store as SQLite
+    participant Reader as Independent host
+    Editor->>Store: Save OSTFP with note velocity 90
+    Reader->>Store: Read the saved checkpoint
+    Store-->>Reader: Return OSTFP and storage revision
+    Note over Reader: Verify note and WAV, issue title and note grants at revision 1
+    Editor-->>Reader: Deliver a notice from the original subscription
+    Note over Reader: Reject the old subscription
+    Note over Reader: The VST3 replay drops the old attachment notice and captures each new view once
+    Note over Reader: Edit the title locally and publish revision 2 on the new grants
+    Note over Store: The saved OSTFP remains unchanged
+```
+
+```mermaid
+sequenceDiagram
+    participant Original as Original host
+    participant Store as SQLite
+    participant Reopened as Reopened host
+    participant Reader as Independent reader
+    Note over Original,Reopened: Prepare and retain the exact proposed identity
+    opt Writer exits before SQLite receives the write
+        Original->>Store: Look up the retained operation
+        Store-->>Original: No receipt, previous checkpoint intact
+        Original->>Reopened: Explicitly retry the same operation
+    end
+    Reopened->>Store: Save title against the observed velocity checkpoint
+    Note over Reopened: Exit without returning the Save response
+    Original->>Store: Confirm the commit by read-only receipt lookup
+    Note over Original: Undo locally at project revision 24
+    Original->>Store: Attempt Save against the older storage revision
+    Store-->>Original: Reject the stale Save
+    Reader->>Store: Open the new saved checkpoint
+    Store-->>Reader: Return new title, velocity 90 and the same WAV
+    Original->>Store: With explicit discard approval, read the winning package and token
+    Note over Original: Publish project revision 25 to the existing subscriptions
+    Original->>Store: Save a later title at project revision 26
+    Reader->>Store: Look up the reopened host's earlier Save receipt
+    Store-->>Reader: Return the earlier storage revision
+    Note over Reader: Read the latest OSTFP separately
+```
+
 #### Read WAL saves and follow Undo and Redo
 
 In the WAL reference case, an independent writer commits while an existing SQLite read transaction is still open. That transaction keeps its previous OSTFP and has no new receipt in its view. A fresh SDK connection opens the committed OSTFP and verifies its receipt under the same storage revision. Once the existing reader ends its old transaction, its next read sees the committed state too.
@@ -709,23 +927,61 @@ sequenceDiagram
     end
 ```
 
-A separate note editor changes the selected note's velocity. The editor sees the new value, and the pitch-only Tool refreshes to the same pitch at the new revision. The project keeps the exact WAV and records this Save separately. [Sequence diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+#### Keep note editing separate from pitch-only views
 
-The same proposal sent first through the pitch-only subscription is rejected before the edit handler runs. The project stays at the saved Redo revision, and the note editor can still submit the same proposal ID.
+A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
 
-The other SDK reopens the saved checkpoint in a fresh process. Fresh subscriptions start at revision 1 and ignore notices from the former process. The note view reads the saved velocity, the pitch-only view still reads only pitch, and both Save receipts and the WAV can be verified.
+The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.
 
-Two Windows VST3 reference instances each read once at revision 1 on the new attachments. Both ignore queued revision-10 notices from the retired connections.
+A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.
 
-When the note view is delayed, the pitch-only Tool reads first. The note Tool picks up revision 1 when its view becomes available. The host needs no extra change notice.
+The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.
 
-After reopening, a title edit advances both Tools to revision 2. Each reads once and keeps its note or pitch values. The Save keeps the bound WAV and the previous velocity receipt.
+If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.
 
-Undo restores the complete velocity checkpoint byte for byte. Both Tools read revision 3 once. Saving the restoration creates a new receipt without another Tool refresh.
+The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.
 
-Redo restores the title-edited OSTFP byte for byte. Both Tools read revision 4 once. Redo has its own Save receipt, and a write conditioned on the earlier matching revision conflicts.
+Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.
 
-The Windows VST3 then proposes changing the note's velocity from 75 to 65. Both reference hosts reject that proposal through the pitch-only grant and apply it once through the note grant. The WAV is retained and the pitch-only view still contains only the original pitch.
+Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.
+
+After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Note editor
+    participant Host as Reference host
+    participant Pitch as Pitch-only Tool
+    participant Store as SQLite checkpoint
+    Pitch->>Host: Submit the velocity proposal at revision 9
+    Host-->>Pitch: Reject the edit under the read-only grant
+    Editor->>Host: Change the selected note velocity at revision 9
+    Host-->>Editor: Revision 10 with the changed velocity
+    Host-->>Pitch: Notify revision 10
+    Pitch->>Host: Read the authorized view
+    Host-->>Pitch: Same pitch
+    Host->>Store: Save revised OSTFP with byte-identical WAV
+    Store-->>Host: Separate receipt based on the saved Redo
+    Note over Host,Store: The other SDK reopens the checkpoint
+    Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
+    Note over Editor: The new note view is still pending
+    Host-->>Editor: A later refresh reads the saved velocity at revision 1
+    Note over Host: The reopened host edits the title
+    Host-->>Editor: Read the same note at revision 2
+    Host-->>Pitch: Read the same pitch at revision 2
+    Host->>Store: Save the title edit against the velocity checkpoint
+    Note over Host: Undo restores the original title and the saved velocity
+    Host-->>Editor: Read revision 3 once
+    Host-->>Pitch: Read revision 3 once
+    Host->>Store: Save the restored OSTFP under a separate receipt
+    Note over Host: Redo restores the title edit
+    Host-->>Editor: Read revision 4 once
+    Host-->>Pitch: Read revision 4 once
+    Host->>Store: Save Redo under a separate receipt
+    Editor-->>Host: Propose the new note velocity
+    Host-->>Pitch: Refuse the same edit through the pitch-only grant
+    Host-->>Editor: Accept through the note grant and publish revision 5
+```
 
 With `--python`, another JavaScript writer saves first while Python is editing the inherited checkpoint. After the rejected Save, Python explicitly discards and reloads, then saves against the newer revision. A fresh JavaScript manager verifies the resulting ZIP, the unchanged WAV, three successful receipts and the absent receipt for the rejected operation.
 
