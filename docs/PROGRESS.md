@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014のVST3同期とOSTFP保存・Undoを4言語化
+
+記録1352〜1360の保存結果照会、VST3購読の差し替え、Coreと音声素材付きOSTFPの保存・Undo・同期を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 進捗アーカイブ014の認証付き復帰とSQLiteの保存確認を4言語化
 
 記録1344〜1351の認証付きHTTPでの生成ジョブ復帰と取消、共有セッションのプロセス間接続、SQLiteの保存競合と操作記録の照合を4言語の翻訳カタログに登録した。正式リリースは保留。

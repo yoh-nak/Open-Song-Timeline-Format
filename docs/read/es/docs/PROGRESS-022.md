@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2195
+[Todos los registros](PROGRESS.md) · 2101–2196
+
+<a id="進捗アーカイブ014のvst3同期とostfp保存undoを4言語化"></a>
+## Revisar sincronización VST3, guardado OSTFP y deshacer del archivo 014
+
+Los registros 1352–1360 sobre consulta de guardados, reemplazo de suscripciones VST3 y guardado, deshacer y sincronización de Core y OSTFP con audio se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014の認証付き復帰とsqliteの保存確認を4言語化"></a>
 ## Revisar la recuperación autenticada y la verificación de guardado SQLite del archivo 014

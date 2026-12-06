@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2195
+[All entries](PROGRESS.md) · 2101–2196
+
+<a id="進捗アーカイブ014のvst3同期とostfp保存undoを4言語化"></a>
+## Review archive 014 VST3 sync and OSTFP save and Undo
+
+Records 1352–1360 on save lookup, VST3 subscription replacement, and save, Undo and sync with Core and audio OSTFP entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ014の認証付き復帰とsqliteの保存確認を4言語化"></a>
 ## Review archive 014 authenticated recovery and SQLite save verification
