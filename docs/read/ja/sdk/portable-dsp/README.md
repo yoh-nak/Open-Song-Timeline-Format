@@ -201,6 +201,14 @@ int main(void) {
 
 `design_peaking_eq(48000, 1200, 1, 6)` は、1,200 Hzを中心に6 dB持ち上げる係数を計算します。正のQで帯域幅を調整し、同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_peaking_eq`、Pythonの利用例では `design_peaking_eq` を使えます。不正な設定はエラーになり、0 dBでは入力と同じ値を返す係数が得られます。
 
+### PCM16 WAVにピーキングEQをかける
+
+次の例は1,200 Hz付近を6 dB下げます。`--describe` で設定と結果のスキーマを確認できます。ローカルMCPの `portable_dsp_wav_peaking_eq` では、EQ設計に対応したライブラリで `centerHz`、`qualityFactor`、`gainDb` を使えます。
+
+```console
+python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
+```
+
 ### C ABIで固定のインパルス応答を適用する
 
 チャンネル数、最大ブロック長、遅れの小さい順に並べた有限な係数を渡してFIRのハンドルを作ります。ハンドルは係数をコピーします。末尾の無音を含むインターリーブ形式のFloat32音声は呼び出し側が渡します。

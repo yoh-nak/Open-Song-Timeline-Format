@@ -201,6 +201,14 @@ En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.0781
 
 Usa `design_peaking_eq(48000, 1200, 1, 6)` para calcular los coeficientes de un realce de 6 dB centrado en 1.200 Hz. El Q positivo regula el ancho de banda. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_peaking_eq` y el ejemplo de Python ofrece `design_peaking_eq`. Los ajustes no válidos dan error y 0 dB produce coeficientes de bypass exacto.
 
+### Aplica el ecualizador de campana a un WAV PCM16
+
+Este comando atenúa 6 dB alrededor de 1.200 Hz. `--describe` muestra los esquemas de parámetros y resultados. La herramienta MCP local `portable_dsp_wav_peaking_eq` acepta `centerHz`, `qualityFactor` y `gainDb` si la biblioteca instalada exporta el diseñador.
+
+```console
+python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
+```
+
 ### Aplica una respuesta al impulso fija a través de la ABI C
 
 Crea un identificador FIR con el número de canales, la longitud máxima del bloque y un array finito de coeficientes en orden ascendente de retardo. El identificador copia los coeficientes. El llamador aporta muestras Float32 entrelazadas, incluido el silencio final.

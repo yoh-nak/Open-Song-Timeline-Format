@@ -22,6 +22,7 @@ from portable_dsp_hard_clip_wav import describe_hard_clip_wav, process_hard_clip
 from portable_dsp_high_pass_wav import describe_high_pass_wav, process_high_pass_wav
 from portable_dsp_tanh_wav import describe_tanh_wav, process_tanh_wav
 from portable_dsp_low_pass_wav import describe_low_pass_wav, process_low_pass_wav
+from portable_dsp_peaking_eq_wav import describe_peaking_eq_wav, process_peaking_eq_wav
 from portable_dsp_sample_peak_limiter_wav import describe_sample_peak_limiter_wav, process_sample_peak_limiter_wav
 from portable_dsp_sine_voice import supports_note_choke, supports_note_frequency, supports_note_gain
 from portable_dsp_sine_voice_wav import (describe_sine_delay_send_wav, describe_sine_voice_pool_wav,
@@ -62,13 +63,16 @@ def available_operations(library):
             operations.append((describe(), processor, {
                 "drive": "drive", "ceiling": "ceiling", "mix": "mix", "block_frames": "blockFrames",
             }))
-    for processor, extra_symbols, describe, process in (
-        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav),
-        ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav),
+    cutoff_fields = {"cutoff_hz": "cutoffHz"}
+    for processor, extra_symbols, describe, process, fields in (
+        ("low_pass", (), describe_low_pass_wav, process_low_pass_wav, cutoff_fields),
+        ("biquad", ("portable_dsp_c_design_first_order_high_pass",), describe_high_pass_wav, process_high_pass_wav, cutoff_fields),
+        ("biquad", ("portable_dsp_c_design_peaking_eq",), describe_peaking_eq_wav, process_peaking_eq_wav,
+         {"center_hz": "centerHz", "quality_factor": "qualityFactor", "gain_db": "gainDb"}),
     ):
         symbols = tuple(f"portable_dsp_c_{processor}_{name}" for name in ("create", "process", "reset", "destroy"))
         if all(hasattr(backend, symbol) for symbol in (*symbols, *extra_symbols)):
-            operations.append((describe(), process, {"cutoff_hz": "cutoffHz", "block_frames": "blockFrames"}))
+            operations.append((describe(), process, fields | {"block_frames": "blockFrames"}))
     if all(hasattr(backend, f"portable_dsp_c_fir_{name}") for name in ("create", "process", "reset", "destroy")):
         operations.append((describe_fir_wav(), process_fir_wav, {
             "coefficients": "coefficients", "block_frames": "blockFrames", "include_tail": "includeTail",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ピーキングEQをWAVとローカルMCPから使う
+
+developの `5161b52b` から、PCM16 WAVのCLIとローカルMCPにピーキングEQを接続した。Windowsの48 kHzステレオ音で、1,200 Hzは+6.000 dB、6,000 Hzは+0.241 dBを実測した。257フレームのMCPと1024フレームのCLIは全バイト一致した。0 dBでは試験入力とバイト一致し、不正な周波数やQでは出力を生成せず、既存ファイルの上書きも拒否した。旧DLLではピーキングEQを公開せず、ハイパスの公開を確認した。次はLinux上のMCP検証を確認し、同じ係数をOSTFのBiquadで利用する例を検討する。 [WAVとMCPの入力例](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47589370819/job/145891864809)
+
 ## Portable DSPでピーキングEQの係数を作る
 
 developの `ea60f838` から、中心周波数・Q・増減量を指定してBiquad係数を作る `design_peaking_eq` を、独立したC++ API、共有C ABIプレビューとPythonの利用例に追加した。Windows Releaseで14件のネイティブテストと7件のPythonテストが通過した。48 kHzで1,200 Hzの+6 dBは入力の約1.995倍になり、257・1024フレームの処理でFloat32出力が一致した。極が丸めで安定範囲を外れる入力や不正な設定も確認した。前回の短いノートのUbuntu試聴は通過済み。次はLinux・macOSのCIと、独立したWAV入出力・MCPからの接続を確認する。 [EQ利用例](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band) · [前回のUbuntu試聴](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47588841263/job/145890187282)

@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 
 async def check(library, directory, *, delay_only, without_fir, without_compressor, without_limiter,
                 without_lookahead, without_sine, without_voice_pool, without_note_choke, without_hard_clip, without_tanh,
-                without_high_pass, without_note_gain, without_note_frequency):
+                without_high_pass, without_note_gain, without_note_frequency, without_peaking_eq):
     source = directory / "source.wav"
     samples = (-32768, 32767, 16384, -1200, 1, -1)
     with wave.open(str(source), "wb") as audio:
@@ -55,6 +55,9 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         high_pass = "portable_dsp_wav_high_pass"
         if not without_high_pass:
             expected_tools.add(high_pass)
+        peaking_eq = "portable_dsp_wav_peaking_eq"
+        if not without_peaking_eq:
+            expected_tools.add(peaking_eq)
         if not without_fir:
             expected_tools.add("portable_dsp_wav_fir")
         if not without_compressor:
@@ -105,6 +108,11 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             rejected = await call("tools/call", {"name": tool["name"], "arguments": params | overrides})
             assert rejected.get("isError") and rejected["structuredContent"] == {"errorVersion": 1, "code": code}
         expected_files = {source.name, destination.name}
+        if without_peaking_eq:
+            reply = await call("tools/call", {"name": peaking_eq, "arguments": {}})
+            assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
+        else:
+            expected_files.update(await check_peaking_eq(call, tools[peaking_eq], library, directory))
         for name, effect, missing, samples in saturation_tools:
             if missing:
                 reply = await call("tools/call", {"name": name, "arguments": {}})
@@ -351,6 +359,56 @@ async def check_lookahead_limiter(call, tool, library, directory):
         assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
     assert output.read_bytes() == written and source.read_bytes() == original
     return {source.name, output.name, cli_output.name}
+
+
+async def check_peaking_eq(call, tool, library, directory):
+    source = directory / "eq-tones.wav"
+    output = directory / "eq-boost.wav"
+    direct = directory / "eq-direct.wav"
+    bypass = directory / "eq-bypass.wav"
+    frames = 4800
+    signal = [round(4096 * math.sin(math.tau * frame * frequency / 48000))
+              for frame in range(frames) for frequency in (1200, 6000)]
+    with wave.open(str(source), "wb") as audio:
+        audio.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        audio.writeframes(struct.pack(f"<{len(signal)}h", *signal))
+    original = source.read_bytes()
+    arguments = {"source": source.name, "destination": output.name, "centerHz": 1200,
+                 "qualityFactor": 1, "gainDb": 6, "blockFrames": 257}
+    Draft202012Validator(tool["inputSchema"]).validate(arguments)
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    assert result["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
+    assert result["audioResult"] == {"sampleRateHz": 48000, "channels": 2, "sourceFrames": frames, "outputFrames": frames,
+                                    "tailFrames": 0, "centerHz": 1200, "qualityFactor": 1, "gainDb": 6}
+    receipt = await render_cli("portable_dsp_peaking_eq_wav.py", library, source, direct,
+                               "--center-hz", "1200", "--quality-factor", "1", "--gain-db", "6", "--block-frames", "1024")
+    assert receipt == result["audioResult"]
+    written = output.read_bytes()
+    assert written == direct.read_bytes() and written != original
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 2, 48000, frames)
+        audio.setpos(frames - 480)
+        processed = struct.unpack("<960h", audio.readframes(480))
+    original_tail = signal[-960:]
+    gains = [10 * math.log10(sum(x * x for x in processed[channel::2]) /
+                            sum(x * x for x in original_tail[channel::2])) for channel in range(2)]
+    assert abs(gains[0] - 6) < .01 and abs(gains[1]) < .5, gains
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments | {"destination": bypass.name, "gainDb": 0}})
+    assert not reply.get("isError") and bypass.read_bytes() == original
+    invalid = directory / "invalid-eq.wav"
+    for overrides, code in (({"centerHz": 24000}, "invalid_input"), ({"qualityFactor": 0}, "invalid_request"),
+                            ({"source": "../source.wav"}, "invalid_audio_name")):
+        reply = await call("tools/call", {"name": tool["name"],
+                                         "arguments": arguments | {"destination": invalid.name} | overrides})
+        assert reply.get("isError") and reply["structuredContent"]["code"] == code and not invalid.exists(), reply
+    repeated = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert repeated.get("isError") and repeated["structuredContent"]["code"] == "output_open"
+    assert output.read_bytes() == written and source.read_bytes() == original
+    print(f"Peaking EQ: {gains[0]:.3f} dB at 1200 Hz and {gains[1]:.3f} dB at 6000 Hz; CLI and MCP matched.")
+    return {source.name, output.name, direct.name, bypass.name}
 
 
 async def check_saturation(call, tool, library, directory, source, effect, samples):
@@ -714,6 +772,7 @@ if __name__ == "__main__":
     parser.add_argument("--without-hard-clip", action="store_true")
     parser.add_argument("--without-tanh", action="store_true")
     parser.add_argument("--without-high-pass", action="store_true")
+    parser.add_argument("--without-peaking-eq", action="store_true")
     options = parser.parse_args()
     if (options.inspect_adapter is None) != (options.wav_tool is None):
         parser.error("Supply the inspector adapter and executable together.")
@@ -735,7 +794,8 @@ if __name__ == "__main__":
                                                   or options.without_note_choke),
                           without_hard_clip=options.without_hard_clip or options.delay_only,
                           without_tanh=options.without_tanh or options.delay_only,
-                          without_high_pass=options.without_high_pass or options.delay_only))
+                          without_high_pass=options.without_high_pass or options.delay_only,
+                          without_peaking_eq=options.without_peaking_eq or options.without_high_pass or options.delay_only))
         if options.inspect_adapter is not None:
             check_chain(library, options.inspect_adapter.resolve(strict=True),
                         options.wav_tool.resolve(strict=True), directory, delay_only=options.delay_only,

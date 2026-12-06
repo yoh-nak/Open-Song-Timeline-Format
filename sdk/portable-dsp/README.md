@@ -207,6 +207,22 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=
 
 The example `test_portable_dsp_biquad.py SHARED_LIBRARY` measures a steady 1,200 Hz tone at about 1.995 times its source amplitude and compares the Float32 output from two block sizes. Use the new symbol only when the installed preview exports it.
 
+### Apply a bell EQ to a PCM16 WAV
+
+The WAV tool uses the input file's sample rate to design the filter. It writes a new mono or stereo PCM16 WAV of the same duration. For example, cut a resonance centered at 1,200 Hz by 6 dB.
+
+```console
+python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
+```
+
+Run the same script with `--describe` to obtain the parameter and result schemas without loading the native library. In the [local MCP WAV adapter](#apply-high-pass-over-local-mcp), call `portable_dsp_wav_peaking_eq` with the same settings. Use file names within the configured audio directory.
+
+```json
+{"source":"voice.wav","destination":"voice-eq.wav","centerHz":1200,"qualityFactor":2,"gainDb":-6}
+```
+
+The adapter advertises the tool when the library exports the EQ designer and the Biquad processing functions. The result reports the input sample rate, channels, frame count and the requested EQ settings. An invalid center for the input rate produces no output. An existing file is preserved.
+
 ### Apply a fixed impulse response through the C ABI
 
 Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.

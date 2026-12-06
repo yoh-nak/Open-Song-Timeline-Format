@@ -201,6 +201,14 @@ int main(void) {
 
 使用 `design_peaking_eq(48000, 1200, 1, 6)` 计算以 1,200 Hz 为中心、提升 6 dB 的归一化系数。正数 Q 用于控制带宽。处理前请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_peaking_eq`，Python 示例提供 `design_peaking_eq`。无效参数会返回错误，0 dB 产生精确旁路系数。
 
+### 对 PCM16 WAV 应用钟形均衡
+
+以下命令在 1,200 Hz 附近衰减 6 dB。`--describe` 可输出参数和结果的模式。如果已安装库提供该设计器，本地 MCP 工具 `portable_dsp_wav_peaking_eq` 可以接收 `centerHz`、`qualityFactor` 和 `gainDb`。
+
+```console
+python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
+```
+
 ### 通过 C ABI 应用固定脉冲响应
 
 使用声道数、最大块长度和按延迟升序排列的有限系数创建 FIR 句柄。句柄复制系数。调用方提供交错 Float32 采样，包括末尾静音。
