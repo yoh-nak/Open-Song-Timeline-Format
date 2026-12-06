@@ -1,4 +1,334 @@
 {
+  "PCM16 WAVのピークとRMSをCLI・MCPで取得": {
+    "ja": "PCM16 WAVのピークとRMSをCLI・MCPで取得",
+    "en": "Measure PCM16 WAV peaks and RMS through CLI and MCP",
+    "es": "Medir pico y RMS de WAV PCM16 por CLI y MCP",
+    "zh": "通过 CLI 和 MCP 测量 PCM16 WAV 的峰值和 RMS"
+  },
+  "developのd40854ddから、既存のPCM16 RIFF読込を使う読み取り専用の解析を追加した。CLIの `--inspect`、ローカルJSONの `inspect`、MCPの `portable_dsp_wav_inspect` が同じ結果形式を返す。Windowsで48 kHz・ステレオ4フレームの参照値と照合し、ピークは左0.5・右1.0、RMSは左約0.3535533905932738・右0.5と一致した。単体試験2件と独立MCP試験では、4,100フレームのブロック境界、モノラル、0フレーム、破損入力、入力のバイト保持、既存ゲイン処理も確認した。4言語のガイドを更新した。 [WAVの解析手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)": {
+    "ja": "developのd40854ddから、既存のPCM16 RIFF読込を使う読み取り専用の解析を追加した。CLIの `--inspect`、ローカルJSONの `inspect`、MCPの `portable_dsp_wav_inspect` が同じ結果形式を返す。Windowsで48 kHz・ステレオ4フレームの参照値と照合し、ピークは左0.5・右1.0、RMSは左約0.3535533905932738・右0.5と一致した。単体試験2件と独立MCP試験では、4,100フレームのブロック境界、モノラル、0フレーム、破損入力、入力のバイト保持、既存ゲイン処理も確認した。4言語のガイドを更新した。 [WAVの解析手順](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "en": "From `d40854dd`, CLI `--inspect`, local JSON `inspect` and MCP `portable_dsp_wav_inspect` share a read-only PCM16 RIFF reader and result format. Four stereo frames at 48 kHz gave peaks 0.5/1.0 and RMS 0.3535533905932738/0.5. Windows passed two standalone tests and an independent MCP test covering the 4,100-frame block crossing, mono, empty or damaged input, preservation of input bytes and gain regression. Four-language guides were updated. [Measure peak and RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "es": "Desde `d40854dd`, CLI `--inspect`, JSON `inspect` y MCP `portable_dsp_wav_inspect` comparten lector RIFF PCM16 en solo lectura y formato de resultado. Cuatro fotogramas estéreo a 48 kHz dieron picos 0,5/1,0 y RMS 0,3535533905932738/0,5. En Windows pasaron dos pruebas independientes y MCP con cruce de bloque en 4.100 fotogramas, mono, entrada vacía o dañada, conservación de bytes y ganancia. Se actualizaron las cuatro guías. [Medir pico y RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "zh": "从 `d40854dd` 开始，CLI `--inspect`、本地 JSON `inspect` 与 MCP `portable_dsp_wav_inspect` 共享只读 PCM16 RIFF 读取和结果格式。48 kHz 立体声 4 帧得到峰值左 0.5、右 1.0，RMS 左 0.3535533905932738、右 0.5。Windows 的两个单体测试和独立 MCP 验证覆盖 4,100 帧处理边界、单声道、空与损坏输入、保留源文件及增益。四语言指南已更新。 [测量峰值和 RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)"
+  },
+  "Ubuntu CIで独立サンプルとMCP試験が通過した。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリとリモート通信は検証待ち。正式リリースは保留。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)": {
+    "ja": "Ubuntu CIで独立サンプルとMCP試験が通過した。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリとリモート通信は検証待ち。正式リリースは保留。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)",
+    "en": "Ubuntu CI passed standalone and MCP. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote connectivity were unverified. Formal release was on hold. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)",
+    "es": "Ubuntu superó las pruebas independientes y MCP. Para repetir, usar `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaban IA externa y acceso remoto. La publicación seguía en pausa. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)",
+    "zh": "Ubuntu CI 的单体和 MCP 测试通过。用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测。外部 AI 与远程连接未验证，正式发布暂缓。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)"
+  },
+  "WAVの解析・ゲイン結果にMCPの出力スキーマを追加": {
+    "ja": "WAVの解析・ゲイン結果にMCPの出力スキーマを追加",
+    "en": "Add MCP output schemas for WAV analysis and gain",
+    "es": "Añadir esquemas MCP para análisis y ganancia WAV",
+    "zh": "为 WAV 分析和增益添加 MCP 输出架构"
+  },
+  "developのa3a4695fから、MCPのツール一覧に解析とゲインの成功結果のスキーマを追加した。Windowsの独立クライアントで実際の応答を照合し、範囲外の解析値と構造が不正なゲイン結果をスキーマが拒否することも確認した。次は既存の全フレーム測定に加え、指定フレーム範囲を測定できるようにする。": {
+    "ja": "developのa3a4695fから、MCPのツール一覧に解析とゲインの成功結果のスキーマを追加した。Windowsの独立クライアントで実際の応答を照合し、範囲外の解析値と構造が不正なゲイン結果をスキーマが拒否することも確認した。次は既存の全フレーム測定に加え、指定フレーム範囲を測定できるようにする。",
+    "en": "From `a3a4695f`, the MCP tool list publishes success schemas for inspection and gain. A Windows client verified live responses and rejection of out-of-range measurements and malformed gain results. Frame-range selection was next.",
+    "es": "Desde `a3a4695f`, la lista MCP incorpora esquemas de éxito de análisis y ganancia. Un cliente Windows verificó respuestas reales y rechazo de medidas fuera de rango y estructuras incorrectas. Quedaba seleccionar los fotogramas.",
+    "zh": "从 `a3a4695f` 开始，MCP 工具列表发布分析和增益的成功结果架构。Windows 客户端核对实际响应，并验证拒绝越界测量值和结构错误的增益结果。下一步加入指定帧范围。"
+  },
+  "3d72429dのUbuntu CIで、単体実行とMCPの出力スキーマ試験が通過した。次の範囲指定の照合用データは、ローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。フレーム4095から3フレームのRMSは、左約0.408248290463863、右約0.577350269189626。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)": {
+    "ja": "3d72429dのUbuntu CIで、単体実行とMCPの出力スキーマ試験が通過した。次の範囲指定の照合用データは、ローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。フレーム4095から3フレームのRMSは、左約0.408248290463863、右約0.577350269189626。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)",
+    "en": "Ubuntu CI for `3d72429d` passed standalone and schema tests. Local references in `artifacts/portable-dsp-wav-inspection-reference` give RMS about 0.408248290463863 left and 0.577350269189626 right for three frames from 4095. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)",
+    "es": "Ubuntu CI de `3d72429d` superó ejemplos y esquemas. En `artifacts/portable-dsp-wav-inspection-reference`, tres fotogramas desde 4095 tienen RMS aproximado 0,408248290463863 a la izquierda y 0,577350269189626 a la derecha. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)",
+    "zh": "`3d72429d` 的 Ubuntu CI 通过单体及架构测试。`artifacts/portable-dsp-wav-inspection-reference` 的参考中，从 4095 帧起 3 帧的 RMS 为左约 0.408248290463863、右约 0.577350269189626。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)"
+  },
+  "WAVの指定フレームだけを解析": {
+    "ja": "WAVの指定フレームだけを解析",
+    "en": "Inspect only a selected WAV frame range",
+    "es": "Analizar solo un rango de fotogramas WAV",
+    "zh": "只分析 WAV 的指定帧范围"
+  },
+  "developのa2e67643から、開始フレームとフレーム数の指定をCLI・ローカルJSON・MCPで受け付けるようにした。Windowsで4,100フレームのうちフレーム4095から3フレームを測定し、ピークは左0.5・右1.0、RMSは左約0.408248290463863・右約0.577350269189626という独立した参照値と一致した。終端の0フレーム指定、範囲外の拒否、従来の全体測定、既存のゲイン処理も検証した。単体試験2件、独立MCP試験、4言語ガイド生成が通過した。 [範囲指定の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)": {
+    "ja": "developのa2e67643から、開始フレームとフレーム数の指定をCLI・ローカルJSON・MCPで受け付けるようにした。Windowsで4,100フレームのうちフレーム4095から3フレームを測定し、ピークは左0.5・右1.0、RMSは左約0.408248290463863・右約0.577350269189626という独立した参照値と一致した。終端の0フレーム指定、範囲外の拒否、従来の全体測定、既存のゲイン処理も検証した。単体試験2件、独立MCP試験、4言語ガイド生成が通過した。 [範囲指定の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "en": "From `a2e67643`, CLI, JSON and MCP accept a start frame and length. Windows measured three of 4,100 frames starting at 4095. Peaks 0.5/1.0 and RMS 0.408248290463863/0.577350269189626 matched the reference. End-of-file zero frames, invalid ranges, whole-file analysis and gain were checked. Two standalone tests, MCP and four-language generation passed. [Select an analysis range](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "es": "Desde `a2e67643`, CLI, JSON y MCP aceptan inicio y longitud. En Windows, tres fotogramas desde 4095 de 4.100 coincidieron con picos 0,5/1,0 y RMS 0,408248290463863/0,577350269189626. Se probaron cero fotogramas al final, rangos inválidos, análisis completo y ganancia. Pasaron dos pruebas, MCP y las cuatro guías. [Seleccionar el rango de análisis](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "zh": "从 `a2e67643` 开始，CLI、JSON 和 MCP 接受起始帧及长度。Windows 取 4,100 帧中从 4095 开始的 3 帧，峰值左 0.5、右 1.0，RMS 左 0.408248290463863、右 0.577350269189626，与参考一致。末尾零帧、越界、全文件分析和增益也已验证。两个独立测试、MCP 和四语言生成通过。 [选择分析范围](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)"
+  },
+  "次はこの範囲読込を使い、波形プレビュー用に区間ごとのピークを取得する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` と `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。": {
+    "ja": "次はこの範囲読込を使い、波形プレビュー用に区間ごとのピークを取得する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` と `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。",
+    "en": "Window peaks for waveform previews were next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` and `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote use were unverified. Formal release was on hold.",
+    "es": "Quedaban los picos por ventana. Para repetir, usar `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` y `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaban IA externa y acceso remoto. La publicación seguía en pausa.",
+    "zh": "下一步是波形预览的分段峰值。使用 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` 和 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测。外部 AI 与远程连接未验证，正式发布暂缓。"
+  },
+  "cb7749a6のUbuntu CIで独立サンプルとMCPの範囲指定試験が通過した。次の波形プレビュー用に、4095から5フレームを2フレームずつ区切ったピークの期待値をローカルの `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)": {
+    "ja": "cb7749a6のUbuntu CIで独立サンプルとMCPの範囲指定試験が通過した。次の波形プレビュー用に、4095から5フレームを2フレームずつ区切ったピークの期待値をローカルの `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)",
+    "en": "Ubuntu CI for `cb7749a6` passed standalone and MCP. The peak reference groups five frames from 4095 into two-frame windows in `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)",
+    "es": "Ubuntu CI de `cb7749a6` superó ejemplos y MCP. La referencia de cinco fotogramas desde 4095 en ventanas de dos se guardó en `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)",
+    "zh": "`cb7749a6` 的 Ubuntu CI 通过单体和 MCP。`artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json` 保留从 4095 起 5 帧、按每段 2 帧划分的峰值参考。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)"
+  },
+  "WAVの波形プレビュー向けに区間ピークを取得": {
+    "ja": "WAVの波形プレビュー向けに区間ピークを取得",
+    "en": "Get window peaks for a waveform preview",
+    "es": "Obtener picos por ventana para una vista de onda",
+    "zh": "获取波形预览的分段峰值"
+  },
+  "developのbc90e027から、WAV解析に区間のフレーム数を指定すると、区間の開始位置・実フレーム数・チャンネル別ピークを返すようにした。Windowsでフレーム4095〜4099の独立した参照結果を照合し、2・2・1フレームの出力、読込ブロックをまたぐ区間、空範囲、無効な区間長、4096区間の上限を確認した。独立サンプルのCTest 2件、MCP経由の数値と上限エラー、4言語ガイドの生成が通過した。 [区間ピークの使い方](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)": {
+    "ja": "developのbc90e027から、WAV解析に区間のフレーム数を指定すると、区間の開始位置・実フレーム数・チャンネル別ピークを返すようにした。Windowsでフレーム4095〜4099の独立した参照結果を照合し、2・2・1フレームの出力、読込ブロックをまたぐ区間、空範囲、無効な区間長、4096区間の上限を確認した。独立サンプルのCTest 2件、MCP経由の数値と上限エラー、4言語ガイドの生成が通過した。 [区間ピークの使い方](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "en": "From `bc90e027`, analysis reports each window's start, actual frame count and channel peaks. The Windows reference spans frames 4095–4099 with windows of 2, 2 and 1 frames. It covers a read-block crossing, empty range, invalid window size and 4096-window limit. Two CTests, MCP values and errors, and four guides passed. [Use waveform peaks](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "es": "Desde `bc90e027`, el análisis devuelve inicio, cantidad real y picos de cada canal. En Windows se probaron 4095–4099 en ventanas de 2, 2 y 1, cruce de bloque, rango vacío, tamaño inválido y límite de 4096 ventanas. Pasaron dos CTest, valores y errores MCP y las cuatro guías. [Usar picos de la forma de onda](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)",
+    "zh": "从 `bc90e027` 开始，分析返回每段起始位置、实际帧数和各通道峰值。Windows 核对第 4095 至 4099 帧的 2、2、1 分段，覆盖跨读取块、空范围、无效段长和 4096 段上限。两个 CTest、MCP 数值和错误及四语言指南通过。 [使用波形分段峰值](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)"
+  },
+  "次は返された区間の位置とピークから波形を描く独立サンプルを作る。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。": {
+    "ja": "次は返された区間の位置とピークから波形を描く独立サンプルを作る。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリやリモート接続は未検証。正式リリースは保留。",
+    "en": "Drawing a standalone waveform was next. Repeat MCP using `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote connections were unverified. Formal release was on hold.",
+    "es": "Quedaba dibujar la onda independiente. Para repetir MCP, usar `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaban IA externa y acceso remoto. La publicación seguía en pausa.",
+    "zh": "下一步绘制独立波形。用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测 MCP。外部 AI 与远程连接未验证，正式发布暂缓。"
+  },
+  "acdfd449のUbuntu CIで、独立サンプルとMCPの区間ピーク試験が通過した。次の描画用に、幅500で2・2・1フレームを200・200・100に割り当てた参照データをローカルの `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)": {
+    "ja": "acdfd449のUbuntu CIで、独立サンプルとMCPの区間ピーク試験が通過した。次の描画用に、幅500で2・2・1フレームを200・200・100に割り当てた参照データをローカルの `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)",
+    "en": "Ubuntu CI for `acdfd449` passed standalone and MCP. `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` records widths 200, 200 and 100 for the 2, 2 and 1-frame windows in a 500-wide preview. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)",
+    "es": "Ubuntu CI de `acdfd449` superó ejemplos y MCP. `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` asigna anchos 200, 200 y 100 a ventanas de 2, 2 y 1 en un total de 500. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)",
+    "zh": "`acdfd449` 的 Ubuntu CI 通过相关测试。`artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` 将 2、2、1 帧分配为总宽 500 中的 200、200、100。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)"
+  },
+  "WAVの区間ピークをSVGで表示": {
+    "ja": "WAVの区間ピークをSVGで表示",
+    "en": "Draw WAV window peaks as SVG",
+    "es": "Dibujar picos de WAV en SVG",
+    "zh": "把 WAV 分段峰值绘制为 SVG"
+  },
+  "developのcba34c23から、区間ピークの解析JSONを読み、時間軸に沿ってチャンネル別の棒を描く独立Pythonサンプルを追加した。Windowsで5フレームの参照WAVを2・2・1フレームに分け、図の幅が200・200・100、棒の高さが左右のピークに対応することを確認した。Chromeで表示を確認し、同じ図を再生成できること、空・不正入力と上書き拒否も検査した。独立CTest 2件、MCPの回帰試験、4言語ガイドの生成が通過した。 [波形例と使い方](../sdk/portable-dsp/README.md#draw-the-waveform-preview)": {
+    "ja": "developのcba34c23から、区間ピークの解析JSONを読み、時間軸に沿ってチャンネル別の棒を描く独立Pythonサンプルを追加した。Windowsで5フレームの参照WAVを2・2・1フレームに分け、図の幅が200・200・100、棒の高さが左右のピークに対応することを確認した。Chromeで表示を確認し、同じ図を再生成できること、空・不正入力と上書き拒否も検査した。独立CTest 2件、MCPの回帰試験、4言語ガイドの生成が通過した。 [波形例と使い方](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "en": "From `cba34c23`, the standalone Python sample draws per-channel bars from analysis JSON. On Windows, windows of 2, 2 and 1 frames gave widths 200, 200 and 100 and heights matching peak levels. Chrome rendering, deterministic regeneration, empty and invalid input and overwrite refusal were verified. Two CTests, MCP and the guides passed. [Draw the waveform preview](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "es": "Desde `cba34c23`, el ejemplo Python dibuja las barras de cada canal desde JSON. En Windows, las ventanas de 2, 2 y 1 fotogramas dieron anchos 200, 200 y 100 y alturas acordes con los picos. Se verificó en Chrome, con regeneración idéntica, entradas inválidas o vacías y rechazo de sobrescritura. Pasaron dos CTest, MCP y las guías. [Dibujar la forma de onda](../sdk/portable-dsp/README.md#draw-the-waveform-preview)",
+    "zh": "从 `cba34c23` 开始，独立 Python 样例从 JSON 按通道绘制柱形。Windows 的 2、2、1 帧分段对应宽度 200、200、100，高度对应峰值。还在 Chrome 验证了显示及重生成一致、空或无效输入和拒绝覆盖。两个 CTest、MCP 及四语言生成通过。 [绘制波形预览](../sdk/portable-dsp/README.md#draw-the-waveform-preview)"
+  },
+  "次は加工前後を同じ時間軸で比較する独立例を追加する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。": {
+    "ja": "次は加工前後を同じ時間軸で比較する独立例を追加する。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。",
+    "en": "A before-and-after view on one time axis was next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. External AI and remote connections were unverified. Formal release was on hold.",
+    "es": "Quedaba comparar el antes y después en un mismo eje. Repetir con `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. Faltaban IA externa y conexión remota. La publicación seguía en pausa.",
+    "zh": "下一步在同一时间轴显示处理前后。用 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` 复测。外部 AI 和远程连接未验证，正式发布暂缓。"
+  },
+  "014be7beのUbuntu CIで、図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の比較例に向け、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` に加工前後の解析JSONとSVGを用意した。独立したPCM読込で、ゲイン0.5適用後の5フレームがすべて元の振幅の半分になることを確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)": {
+    "ja": "014be7beのUbuntu CIで、図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の比較例に向け、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` に加工前後の解析JSONとSVGを用意した。独立したPCM読込で、ゲイン0.5適用後の5フレームがすべて元の振幅の半分になることを確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)",
+    "en": "Ubuntu CI for `014be7be` passed standalone regeneration and MCP. A reference comparison in `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` includes analysis and SVG. An independent PCM reader confirmed that gain 0.5 halves all five frames. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)",
+    "es": "Ubuntu CI de `014be7be` superó regeneración y MCP. La comparación en `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` incluye análisis y SVG. Una lectura independiente confirmó que la ganancia 0,5 reduce a la mitad los cinco fotogramas. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)",
+    "zh": "`014be7be` 的 Ubuntu CI 通过再生成与 MCP。`artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` 保存分析与 SVG，独立 PCM 读取确认增益 0.5 使所有 5 帧振幅减半。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)"
+  },
+  "WAV加工前後のピークを同じ時間軸で比較": {
+    "ja": "WAV加工前後のピークを同じ時間軸で比較",
+    "en": "Compare WAV peaks before and after processing",
+    "es": "Comparar picos WAV antes y después",
+    "zh": "比较 WAV 处理前后的峰值"
+  },
+  "developの5e909c15から、波形表示の独立サンプルで2つの解析JSONを比較できるようにした。Windowsで0.5倍のゲインを適用したPCMと、同じフレーム座標で高さが半分になるSVGを照合した。サンプルレート、チャンネル数、解析の開始フレーム・長さ、区間幅が違う場合の拒否、従来の単一表示も確認した。Chromeで比較図を表示し、単体CTest 2件、MCPの回帰試験、4言語のガイド生成が通過した。 [比較図と使い方](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)": {
+    "ja": "developの5e909c15から、波形表示の独立サンプルで2つの解析JSONを比較できるようにした。Windowsで0.5倍のゲインを適用したPCMと、同じフレーム座標で高さが半分になるSVGを照合した。サンプルレート、チャンネル数、解析の開始フレーム・長さ、区間幅が違う場合の拒否、従来の単一表示も確認した。Chromeで比較図を表示し、単体CTest 2件、MCPの回帰試験、4言語のガイド生成が通過した。 [比較図と使い方](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "en": "From `5e909c15`, the preview accepts two analysis JSON files. Windows verified half-amplitude PCM and half-height SVG on the same frame coordinates after gain 0.5. Different rates, channels, analysis ranges or window sizes were rejected. Single-input SVG, Chrome rendering, two CTests, MCP regression and the guides passed. [Compare waveforms](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "es": "Desde `5e909c15`, la vista previa acepta dos análisis JSON. En Windows, la ganancia 0,5 dio PCM de media amplitud y SVG de media altura en las mismas coordenadas. Se rechazaron tasas, canales, rangos y ventanas distintos. Pasaron SVG de una entrada, Chrome, dos CTest, MCP y las guías. [Comparar formas de onda](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)",
+    "zh": "从 `5e909c15` 开始，预览可接受两个分析 JSON。Windows 核对应用增益 0.5 后 PCM 振幅减半，SVG 在同一帧坐标上的高度减半。采样率、通道、范围或窗宽不同会被拒绝。单输入显示、Chrome、两个 CTest、MCP 回归及四语言生成通过。 [比较波形图](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)"
+  },
+  "次は同じ区間のピークの増減を、外部プログラムから使えるJSONで返す。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。": {
+    "ja": "次は同じ区間のピークの増減を、外部プログラムから使えるJSONで返す。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。外部AIアプリやリモート接続は未検証。正式リリースは保留。",
+    "en": "Returning the window differences as JSON was next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. External AI and remote use were unverified. Formal release was on hold.",
+    "es": "Quedaba devolver diferencias por ventana como JSON. Repetir con `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. Faltaban IA externa y acceso remoto. La publicación seguía en pausa.",
+    "zh": "下一步以 JSON 返回分段差值。用 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` 复测。外部 AI 和远程连接未验证，正式发布暂缓。"
+  },
+  "824885fcのUbuntu CIで、比較図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の数値比較用に、WAVのPCMから「加工後−加工前」の区間ピーク差を計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)": {
+    "ja": "824885fcのUbuntu CIで、比較図を再生成する試験を含む独立サンプルとMCP試験が通過した。次の数値比較用に、WAVのPCMから「加工後−加工前」の区間ピーク差を計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)",
+    "en": "Ubuntu CI for `824885fc` passed regeneration and MCP. Independent PCM-derived deltas were saved to `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)",
+    "es": "Ubuntu CI de `824885fc` superó regeneración y MCP. Las diferencias calculadas de PCM se guardaron en `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)",
+    "zh": "`824885fc` 的 Ubuntu CI 通过图形再生成和 MCP。独立计算的 PCM 峰值差保存于 `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json`。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)"
+  },
+  "WAV加工前後の区間ピーク差をJSONで取得": {
+    "ja": "WAV加工前後の区間ピーク差をJSONで取得",
+    "en": "Export WAV window peak differences as JSON",
+    "es": "Exportar diferencias de pico WAV como JSON",
+    "zh": "将 WAV 的分段峰值差导出为 JSON"
+  },
+  "developの6b85e77dから、同じ区間の加工前・加工後ピークと「加工後−加工前」の差を、独立サンプルからJSONで出力できるようにした。Windowsで参照PCMと照合し、最初の区間が左−0.25・右−0.5、無音が左右0、入力を逆にすると符号が反転することを確認した。入力の保持、既存結果の上書き拒否、不一致の拒否、従来のSVG出力も確認した。独立CTest 2件、MCP回帰、4言語のガイド生成が通過した。 [数値比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)": {
+    "ja": "developの6b85e77dから、同じ区間の加工前・加工後ピークと「加工後−加工前」の差を、独立サンプルからJSONで出力できるようにした。Windowsで参照PCMと照合し、最初の区間が左−0.25・右−0.5、無音が左右0、入力を逆にすると符号が反転することを確認した。入力の保持、既存結果の上書き拒否、不一致の拒否、従来のSVG出力も確認した。独立CTest 2件、MCP回帰、4言語のガイド生成が通過した。 [数値比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "en": "From `6b85e77d`, the standalone example returns original peak, processed peak and their difference for each window. Independent Windows PCM confirmed −0.25 and −0.5 in the first window, zero in silence and reversed signs when swapping inputs. Input preservation, overwrite refusal, mismatches, existing SVG output, two CTests, MCP and the guides passed. [Export peak differences](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "es": "Desde `6b85e77d`, el ejemplo devuelve pico original, procesado y diferencia por ventana. PCM independiente en Windows confirmó −0,25 y −0,5 en la primera ventana, cero en silencio y signo invertido al intercambiar entradas. Se comprobaron conservación, rechazo de sobrescritura, discrepancias, SVG, dos CTest, MCP y las guías. [Exportar diferencias de pico](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "zh": "从 `6b85e77d` 开始，独立示例输出每段前后峰值和差值。Windows 的独立 PCM 参考确认首段为 −0.25、−0.5，静音为零，交换输入后符号反转。验证了原文件保留、拒绝覆盖与不匹配、既有 SVG，两个 CTest、MCP 和四语言生成均通过。 [导出峰值差](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)"
+  },
+  "b7394bcaのUbuntu CIで独立サンプルとMCP試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)": {
+    "ja": "b7394bcaのUbuntu CIで独立サンプルとMCP試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)",
+    "en": "Ubuntu CI for `b7394bca` passed standalone and MCP tests. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)",
+    "es": "Ubuntu CI de `b7394bca` superó las pruebas independientes y MCP. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)",
+    "zh": "`b7394bca` 的 Ubuntu CI 通过独立示例和 MCP。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)"
+  },
+  "ローカルJSONとMCPから2つのWAVを直接比較": {
+    "ja": "ローカルJSONとMCPから2つのWAVを直接比較",
+    "en": "Compare two WAVs directly using local JSON and MCP",
+    "es": "Comparar dos WAV directamente por JSON local y MCP",
+    "zh": "通过本地 JSON 和 MCP 直接比较两个 WAV"
+  },
+  "developのb7394bcaから、指定フォルダー内のWAVを2つ渡すと区間ピークの差を返す、読み取り専用の操作を追加した。WindowsでローカルJSONと独立MCPクライアントを使い、正負の差分、MCP出力スキーマとの一致、ファイルが変更・追加されないこと、フォルダー外の参照と異なるサンプルレートの拒否を照合した。独立CTest 2件・MCP試験・4言語のガイド生成が通過した。 [直接比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)": {
+    "ja": "developのb7394bcaから、指定フォルダー内のWAVを2つ渡すと区間ピークの差を返す、読み取り専用の操作を追加した。WindowsでローカルJSONと独立MCPクライアントを使い、正負の差分、MCP出力スキーマとの一致、ファイルが変更・追加されないこと、フォルダー外の参照と異なるサンプルレートの拒否を照合した。独立CTest 2件・MCP試験・4言語のガイド生成が通過した。 [直接比較の使い方](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "en": "From `b7394bca`, a read-only operation compares window peaks for files in the configured folder. Windows local JSON and MCP checked signed differences, the output schema, unchanged files, and rejection of outside-folder references and unequal sample rates. Two CTests, MCP and guide generation passed. [Compare files directly](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "es": "Desde `b7394bca`, una operación de solo lectura compara picos por ventana en la carpeta configurada. En Windows se comprobó signo, esquema, conservación de ficheros y rechazo de rutas externas y tasas distintas. Pasaron dos CTest, MCP y las guías. [Comparar directamente](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)",
+    "zh": "从 `b7394bca` 开始，配置目录中的文件可只读比较分段峰值。Windows 的本地 JSON 与 MCP 核对差值符号、输出架构、没有改动文件，以及拒绝目录外引用和不同采样率。两个独立 CTest、MCP 和四语言生成通过。 [直接比较文件](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)"
+  },
+  "d8ea1c50のUbuntu CIで、ローカルJSONの直接比較と独立MCP試験を含むPortable DSPの試験が通過した。次のRMS比較用に、入力PCMの5フレームから計算した値をローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)": {
+    "ja": "d8ea1c50のUbuntu CIで、ローカルJSONの直接比較と独立MCP試験を含むPortable DSPの試験が通過した。次のRMS比較用に、入力PCMの5フレームから計算した値をローカルの `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)",
+    "en": "Ubuntu CI for `d8ea1c50` passed direct comparison with JSON and MCP. A five-frame RMS reference was saved to `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)",
+    "es": "Ubuntu CI de `d8ea1c50` superó comparación JSON y MCP. La referencia RMS de cinco fotogramas está en `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)",
+    "zh": "`d8ea1c50` 的 Ubuntu CI 通过 JSON 与独立 MCP 比较。5 帧的 RMS 参考位于 `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json`。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)"
+  },
+  "WAVの解析範囲全体でRMSの変化を比較": {
+    "ja": "WAVの解析範囲全体でRMSの変化を比較",
+    "en": "Compare RMS changes across a WAV frame range",
+    "es": "Comparar el cambio RMS de un rango WAV",
+    "zh": "比较 WAV 选定范围的 RMS 变化"
+  },
+  "developのf4fe54dfから、比較のJSONにチャンネル別の範囲RMSを追加するオプションを、独立CLI・ローカルJSON・MCPに追加した。Windowsで5フレームのゲイン0.5の参照例を独立したPCM読込と照合し、RMS差は左約−0.158113883・右約−0.223606798だった。区間ピーク、オプション省略時の従来形式、空範囲の0、RMS情報がない解析の拒否、MCP出力スキーマも確認した。単体CTest 2件、独立MCP試験、4言語ガイド生成が通過した。 [RMS比較の使い方](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)": {
+    "ja": "developのf4fe54dfから、比較のJSONにチャンネル別の範囲RMSを追加するオプションを、独立CLI・ローカルJSON・MCPに追加した。Windowsで5フレームのゲイン0.5の参照例を独立したPCM読込と照合し、RMS差は左約−0.158113883・右約−0.223606798だった。区間ピーク、オプション省略時の従来形式、空範囲の0、RMS情報がない解析の拒否、MCP出力スキーマも確認した。単体CTest 2件、独立MCP試験、4言語ガイド生成が通過した。 [RMS比較の使い方](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "en": "From `f4fe54df`, CLI, JSON and MCP can add channel RMS to the comparison. Five Windows frames processed with gain 0.5 matched independent PCM deltas about −0.158113883 left and −0.223606798 right. Peak windows, the default format, zeros for empty ranges, missing RMS rejection and the output schema were checked. Two CTests, MCP and guides passed. [Include RMS changes](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "es": "Desde `f4fe54df`, CLI, JSON y MCP admiten RMS por canal en la comparación. Cinco fotogramas Windows con ganancia 0,5 coincidieron con diferencias independientes de −0,158113883 y −0,223606798. Se comprobaron picos, formato previo, cero para rangos vacíos, rechazo de RMS ausente y esquema. Pasaron dos CTest, MCP y las guías. [Incluir el cambio RMS](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)",
+    "zh": "从 `f4fe54df` 开始，CLI、JSON 与 MCP 的比较可以附带各通道 RMS。Windows 5 帧 0.5 倍增益与独立计算一致，RMS 差左约 −0.158113883、右约 −0.223606798。验证了分段峰值、默认格式、空范围为零、拒绝缺失 RMS 和输出架构。两个 CTest、MCP 与四语言指南通过。 [纳入 RMS 变化](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)"
+  },
+  "次は既存の範囲読込を使ってPCM16 WAVの指定区間を別ファイルに書き出し、元のサンプルとバイト単位で照合する。MCP比較の再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。": {
+    "ja": "次は既存の範囲読込を使ってPCM16 WAVの指定区間を別ファイルに書き出し、元のサンプルとバイト単位で照合する。MCP比較の再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。",
+    "en": "Next was exact PCM16 range extraction. Repeat MCP with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Formal release was on hold.",
+    "es": "Quedaba extraer PCM16 exacto. Repetir MCP con `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. La publicación seguía en pausa.",
+    "zh": "下一步精确提取 PCM16。使用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测 MCP。正式发布暂缓。"
+  },
+  "c5a40ee4のUbuntu CIで独立サンプルとMCPのRMS比較試験が通過した。次の切り出し用に、フレーム4095〜4097のPCMを独立に抽出した参照WAVとSHA-256をローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)": {
+    "ja": "c5a40ee4のUbuntu CIで独立サンプルとMCPのRMS比較試験が通過した。次の切り出し用に、フレーム4095〜4097のPCMを独立に抽出した参照WAVとSHA-256をローカルの `artifacts/portable-dsp-wav-inspection-reference` に用意した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)",
+    "en": "Ubuntu CI for `c5a40ee4` passed standalone and MCP RMS tests. The independent reference WAV and SHA-256 for frames 4095–4097 are in `artifacts/portable-dsp-wav-inspection-reference`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)",
+    "es": "Ubuntu CI de `c5a40ee4` superó ejemplos y RMS por MCP. El WAV y SHA-256 independientes de los fotogramas 4095–4097 están en `artifacts/portable-dsp-wav-inspection-reference`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)",
+    "zh": "`c5a40ee4` 的 Ubuntu CI 通过。第 4095 至 4097 帧的独立参考 WAV 和 SHA-256 位于 `artifacts/portable-dsp-wav-inspection-reference`。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)"
+  },
+  "PCM16 WAVの指定範囲を別のファイルに切り出す": {
+    "ja": "PCM16 WAVの指定範囲を別のファイルに切り出す",
+    "en": "Extract PCM16 frames to a new WAV",
+    "es": "Extraer fotogramas PCM16 a un nuevo WAV",
+    "zh": "将 PCM16 帧提取到新 WAV"
+  },
+  "developの835ef34fから、独立CLIの `--extract` で指定フレームのPCMを新規WAVに書き出せるようにした。Windowsでフレーム4095〜4097を独立生成した参照WAVと完全バイトで照合し、サンプルのSHA-256も一致した。全範囲、終端の0フレーム、日本語ファイル名、範囲外と上書きの拒否を確認した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)": {
+    "ja": "developの835ef34fから、独立CLIの `--extract` で指定フレームのPCMを新規WAVに書き出せるようにした。Windowsでフレーム4095〜4097を独立生成した参照WAVと完全バイトで照合し、サンプルのSHA-256も一致した。全範囲、終端の0フレーム、日本語ファイル名、範囲外と上書きの拒否を確認した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "en": "From `835ef34f`, CLI `--extract` writes selected frames into a new WAV. Windows frames 4095–4097 and their sample SHA-256 matched an independent WAV byte for byte. Whole-file and empty-end ranges, Japanese file names, invalid ranges and overwrite refusal were checked. Two CTests, MCP regression and guide generation passed. [Extract a WAV range](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "es": "Desde `835ef34f`, la CLI `--extract` escribe el rango en otro WAV. En Windows, 4095–4097 coincidió byte a byte con el WAV independiente y su SHA-256. Se probaron rango completo, vacío al final, nombres japoneses, límites inválidos y rechazo de sobrescritura. Pasaron dos CTest, MCP y las guías. [Extraer un rango WAV](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "zh": "从 `835ef34f` 开始，CLI `--extract` 将指定帧写入新 WAV。Windows 第 4095 至 4097 帧及样本 SHA-256 与独立 WAV 逐字节一致。验证了全部帧、末尾空范围、日文文件名、拒绝越界和拒绝覆盖。两个 CTest、MCP 回归和四语言生成通过。 [提取 WAV 范围](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)"
+  },
+  "724b506dのUbuntu CIで、独立CLIの切り出しと既存MCPの回帰試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)": {
+    "ja": "724b506dのUbuntu CIで、独立CLIの切り出しと既存MCPの回帰試験が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)",
+    "en": "Ubuntu CI for `724b506d` passed CLI extraction and MCP regression. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)",
+    "es": "Ubuntu CI de `724b506d` superó extracción CLI y regresión MCP. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)",
+    "zh": "`724b506d` 的 Ubuntu CI 通过 CLI 提取与已有 MCP 回归。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)"
+  },
+  "ローカルJSONとMCPからWAVを切り出す": {
+    "ja": "ローカルJSONとMCPからWAVを切り出す",
+    "en": "Extract WAV ranges using local JSON and MCP",
+    "es": "Extraer rangos WAV por JSON local y MCP",
+    "zh": "通过本地 JSON 与 MCP 提取 WAV"
+  },
+  "developの724b506dから、起動時に指定した音声フォルダー内でPCM16の切り出しを実行できるようにした。Windowsの独立MCPクライアントで出力スキーマ、PCMのバイト一致、日本語ファイル名、入力保持と上書き拒否を確認した。ローカルJSONでは範囲外・フォルダー外の拒否も照合した。独立CTest 2件、MCP試験と4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)": {
+    "ja": "developの724b506dから、起動時に指定した音声フォルダー内でPCM16の切り出しを実行できるようにした。Windowsの独立MCPクライアントで出力スキーマ、PCMのバイト一致、日本語ファイル名、入力保持と上書き拒否を確認した。ローカルJSONでは範囲外・フォルダー外の拒否も照合した。独立CTest 2件、MCP試験と4言語ガイド生成が通過した。 [切り出しの使い方](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "en": "From `724b506d`, PCM16 extraction works in the configured audio folder. Windows MCP verified schema, exact PCM, Japanese names, source preservation and refusal to overwrite. JSON rejected out-of-range and outside-folder inputs. Two CTests, MCP and four guides passed. [Extract a WAV range](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "es": "Desde `724b506d`, se puede extraer PCM16 en la carpeta configurada. MCP en Windows comprobó esquema, PCM exacto, nombres japoneses, conservación de entrada y rechazo de sobrescritura. JSON rechazó rangos inválidos y rutas externas. Pasaron dos CTest, MCP y las guías. [Extraer un rango WAV](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)",
+    "zh": "从 `724b506d` 开始，可在配置的音频目录中提取 PCM16。Windows MCP 检查了架构、PCM 精确匹配、日文文件名、保留输入和禁止覆盖。本地 JSON 拒绝越界并拒绝目录外引用。两个 CTest、MCP 和四语言生成通过。 [提取 WAV 范围](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)"
+  },
+  "次は既存のピーク解析とゲイン処理を使うピーク正規化を検証する。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。": {
+    "ja": "次は既存のピーク解析とゲイン処理を使うピーク正規化を検証する。MCPの再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。正式リリースは保留。",
+    "en": "Peak normalization was next. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Formal release was on hold.",
+    "es": "Quedaba normalizar picos. Para repetir, usar `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. La publicación seguía en pausa.",
+    "zh": "下一步验证峰值归一化。用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测，正式发布暂缓。"
+  },
+  "0235f76dのUbuntu CIでローカルJSONとMCPの切り出し試験が通過した。次の正規化用に、元のピーク0.5から目標0.75へ調整するゲイン1.5と、期待するPCMのSHA-256を独立計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)": {
+    "ja": "0235f76dのUbuntu CIでローカルJSONとMCPの切り出し試験が通過した。次の正規化用に、元のピーク0.5から目標0.75へ調整するゲイン1.5と、期待するPCMのSHA-256を独立計算し、ローカルの `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)",
+    "en": "Ubuntu CI for `0235f76d` passed the JSON and MCP extraction paths. Independent gain 1.5 and PCM SHA-256 for peak 0.5 to target 0.75 are stored in `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)",
+    "es": "Ubuntu CI de `0235f76d` superó JSON y MCP. Para un pico de 0,5 y objetivo 0,75, la ganancia 1,5 y el SHA-256 independiente están en `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)",
+    "zh": "`0235f76d` 的 Ubuntu CI 通过 JSON 与 MCP 提取。将峰值从 0.5 调至 0.75 的 1.5 倍增益和独立计算的 PCM SHA-256 位于 `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json`。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)"
+  },
+  "WAVのピークを指定値に正規化": {
+    "ja": "WAVのピークを指定値に正規化",
+    "en": "Normalize WAV to a target peak",
+    "es": "Normalizar WAV a un pico objetivo",
+    "zh": "将 WAV 归一化到目标峰值"
+  },
+  "developのf50ab092から、独立CLIの `--normalize` を追加した。全チャンネルの最大絶対値から共通ゲインを求め、変換後に実測したピークとクリップ数を結果JSONに含める。Windowsでピーク0.5を目標0.75にそろえた出力を独立PCMのSHA-256と照合した。正側と負側の上限、目標0、無音・空入力、不正な目標値、上書き拒否も確認した。独立CTest 2件、MCPの回帰試験、4言語ガイド生成が通過した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)": {
+    "ja": "developのf50ab092から、独立CLIの `--normalize` を追加した。全チャンネルの最大絶対値から共通ゲインを求め、変換後に実測したピークとクリップ数を結果JSONに含める。Windowsでピーク0.5を目標0.75にそろえた出力を独立PCMのSHA-256と照合した。正側と負側の上限、目標0、無音・空入力、不正な目標値、上書き拒否も確認した。独立CTest 2件、MCPの回帰試験、4言語ガイド生成が通過した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "en": "From `f50ab092`, CLI `--normalize` uses common gain from the largest absolute sample and reports the measured peak and clipped sample count. The Windows 0.5-to-0.75 case matched independent PCM SHA-256. Positive and negative limits, target zero, silence or empty input, bad targets and overwrite refusal were checked. Two CTests, existing MCP regression and the guides passed. [Normalize a WAV peak](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "es": "Desde `f50ab092`, `--normalize` calcula ganancia común a partir del máximo absoluto y devuelve pico medido y muestras recortadas. En Windows, de 0,5 a 0,75 coincidió con el SHA-256 PCM independiente. Se probaron límites positivos y negativos, objetivo cero, silencio o entrada vacía, objetivos inválidos y rechazo de sobrescritura. Pasaron dos CTest, MCP y las guías. [Normalizar el pico WAV](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "zh": "从 `f50ab092` 开始，CLI `--normalize` 用所有通道的最大绝对样本计算共同增益，并输出实测峰值与削波数。Windows 将 0.5 调至 0.75 的 PCM SHA-256 与独立参考一致。检查了正负上限、零目标、静音或空输入、无效目标以及拒绝覆盖。两个 CTest、MCP 回归与四语言生成通过。 [归一化 WAV 峰值](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)"
+  },
+  "2138361bのUbuntu CIで、独立CLIの正規化を含む `portable-dsp-standalone` が通過した。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)": {
+    "ja": "2138361bのUbuntu CIで、独立CLIの正規化を含む `portable-dsp-standalone` が通過した。再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)",
+    "en": "Ubuntu CI for `2138361b` passed `portable-dsp-standalone`, including normalization. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)",
+    "es": "Ubuntu CI de `2138361b` superó `portable-dsp-standalone` con normalización. Repetir con `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)",
+    "zh": "`2138361b` 的 Ubuntu CI 通过包含归一化的 `portable-dsp-standalone`。用 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` 复测。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)"
+  },
+  "ローカルJSONとMCPからWAVのピークを正規化": {
+    "ja": "ローカルJSONとMCPからWAVのピークを正規化",
+    "en": "Normalize WAV peaks using local JSON and MCP",
+    "es": "Normalizar picos WAV mediante JSON local y MCP",
+    "zh": "通过本地 JSON 和 MCP 归一化 WAV 峰值"
+  },
+  "developの2138361bから、ローカルJSONの `describe_normalization` と `normalize`、MCPの `portable_dsp_wav_normalize` を追加した。設定した音声フォルダー内で新しいWAVを作り、目標値、実測ピークとゲインを返す。Windowsの独立CTest 2件とMCPのstdio試験で、モノラル・ステレオそれぞれの期待PCMとのバイト一致、日本語ファイル名、無効な目標値、フォルダー外の出力拒否と既存ファイル保持を確認した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)": {
+    "ja": "developの2138361bから、ローカルJSONの `describe_normalization` と `normalize`、MCPの `portable_dsp_wav_normalize` を追加した。設定した音声フォルダー内で新しいWAVを作り、目標値、実測ピークとゲインを返す。Windowsの独立CTest 2件とMCPのstdio試験で、モノラル・ステレオそれぞれの期待PCMとのバイト一致、日本語ファイル名、無効な目標値、フォルダー外の出力拒否と既存ファイル保持を確認した。 [正規化の使い方](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "en": "From `2138361b`, JSON exposes `describe_normalization` and `normalize`, and MCP exposes `portable_dsp_wav_normalize`. It creates a new WAV in the configured folder and returns target, observed peak and gain. Windows verified exact mono and stereo PCM, Japanese names, invalid targets, outside-folder rejection and existing-file preservation in two CTests and an independent stdio replay. [Normalize a WAV peak](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "es": "Desde `2138361b`, JSON ofrece `describe_normalization` y `normalize`, y MCP `portable_dsp_wav_normalize`. Crea otro WAV en la carpeta configurada y devuelve objetivo, pico medido y ganancia. En Windows, dos CTest y un cliente MCP stdio verificaron PCM mono y estéreo exacto, nombres japoneses, objetivos inválidos, rutas externas y conservación de archivos. [Normalizar el pico WAV](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)",
+    "zh": "从 `2138361b` 开始，JSON 提供 `describe_normalization`、`normalize`，MCP 提供 `portable_dsp_wav_normalize`。在配置目录中创建新 WAV，返回目标值、实测峰值和增益。Windows 两个 CTest 与独立 MCP stdio 验证单声道及立体声 PCM 精确一致、日文文件名、无效目标、拒绝目录外输出、保留已有文件。 [归一化 WAV 峰值](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)"
+  },
+  "42c08a2dのUbuntu CIで `portable-dsp-standalone` が通過した。Windowsでは別途、4,100フレームのステレオ素材をローカルJSONで正規化し、前後33区間の比較で最大ピークが0.5から0.75になったことを確認した。比較結果はローカルの `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)": {
+    "ja": "42c08a2dのUbuntu CIで `portable-dsp-standalone` が通過した。Windowsでは別途、4,100フレームのステレオ素材をローカルJSONで正規化し、前後33区間の比較で最大ピークが0.5から0.75になったことを確認した。比較結果はローカルの `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json` に保存した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)",
+    "en": "Ubuntu CI for `42c08a2d` passed `portable-dsp-standalone`. Separately, local Windows JSON changed peak 0.5 to 0.75 in 4,100 stereo frames measured over 33 windows. See `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)",
+    "es": "Ubuntu CI de `42c08a2d` superó `portable-dsp-standalone`. JSON en Windows también cambió el pico 0,5 a 0,75 en 4.100 fotogramas estéreo y 33 ventanas. Resultado en `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)",
+    "zh": "`42c08a2d` 的 Ubuntu CI 通过 `portable-dsp-standalone`。Windows 另用本地 JSON 处理 4,100 帧立体声，33 个窗口的最高峰值从 0.5 变为 0.75。结果见 `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json`。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)"
+  },
+  "MCPでWAVを正規化して前後を比較": {
+    "ja": "MCPでWAVを正規化して前後を比較",
+    "en": "Normalize WAV over MCP and compare before and after",
+    "es": "Normalizar por MCP y comparar antes y después",
+    "zh": "通过 MCP 归一化 WAV 并比较前后"
+  },
+  "developのccd5cec9から、ステレオWAVを作るサンプルとMCPの2回の呼び出しを4言語のガイドに追加した。独立したWindowsのMCPクライアントで、正規化の結果に含まれるファイル名を使って比較した。最初の2フレームでは左のピークが0.5から0.25、右が1から0.5に下がり、後ろの2フレームは無音だった。全体のRMSが左右とも半分になり、比較後にファイルのバイト列が保持されることも確認した。 [再現手順](../sdk/portable-dsp/README.md#compare-levels-after-normalization)": {
+    "ja": "developのccd5cec9から、ステレオWAVを作るサンプルとMCPの2回の呼び出しを4言語のガイドに追加した。独立したWindowsのMCPクライアントで、正規化の結果に含まれるファイル名を使って比較した。最初の2フレームでは左のピークが0.5から0.25、右が1から0.5に下がり、後ろの2フレームは無音だった。全体のRMSが左右とも半分になり、比較後にファイルのバイト列が保持されることも確認した。 [再現手順](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "en": "From `ccd5cec9`, the four guides provide a stereo generator and two MCP calls. A Windows client compared using the output name returned by normalization. The first two frames changed peaks 0.5 to 0.25 on the left and 1 to 0.5 on the right. The last two frames stayed silent. Both RMS values halved, and comparison preserved file bytes. [Reproduce the comparison](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "es": "Desde `ccd5cec9`, las cuatro guías incluyen un generador estéreo y dos llamadas MCP. El cliente Windows compara con el nombre devuelto por la normalización. Los dos primeros fotogramas pasan de 0,5 a 0,25 y de 1 a 0,5; los dos del final siguen en silencio. Ambos RMS se reducen a la mitad y se conservan bytes. [Reproducir la comparación](../sdk/portable-dsp/README.md#compare-levels-after-normalization)",
+    "zh": "从 `ccd5cec9` 开始，四语言指南包含立体声示例生成及两次 MCP 调用。Windows 客户端用归一化结果的文件名比较，前两帧峰值左从 0.5 降至 0.25、右从 1 降至 0.5，后两帧保持静音。左右 RMS 均减半，比较不改变文件字节。 [复现对比](../sdk/portable-dsp/README.md#compare-levels-after-normalization)"
+  },
+  "bbe044feのUbuntu CIで独立MCP試験が通過した。Windowsでは4言語のガイドからサンプルとJSONを直接取り出し、すべて再現した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)": {
+    "ja": "bbe044feのUbuntu CIで独立MCP試験が通過した。Windowsでは4言語のガイドからサンプルとJSONを直接取り出し、すべて再現した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)",
+    "en": "Ubuntu CI for `bbe044fe` passed MCP. Windows reproduced snippets and JSON from all four guides. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)",
+    "es": "Ubuntu CI de `bbe044fe` superó MCP. Windows reprodujo código y JSON de las cuatro guías. Repetir con `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaba un cliente de IA real. La publicación seguía en pausa. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)",
+    "zh": "`bbe044fe` 的 Ubuntu CI 通过 MCP。Windows 复现了四语言指南的代码和 JSON。用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测。真实 AI 客户端未验证，正式发布暂缓。 [Ubuntu 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)"
+  },
+  "次のWAVフェードに向け、ステレオ4,100フレームで先頭5フレームと末尾9フレームを線形に変える期待PCMを独立計算した。ローカルの `artifacts/fade-reference-n47jb99r/reference.json` にPCMのSHA-256を記録した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に処理を追加し、先頭・末尾の無音と4,096フレームの処理境界をまたぐ結果を照合する。": {
+    "ja": "次のWAVフェードに向け、ステレオ4,100フレームで先頭5フレームと末尾9フレームを線形に変える期待PCMを独立計算した。ローカルの `artifacts/fade-reference-n47jb99r/reference.json` にPCMのSHA-256を記録した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に処理を追加し、先頭・末尾の無音と4,096フレームの処理境界をまたぐ結果を照合する。",
+    "en": "An independent 4,100-frame stereo fixture calculated linear fades of five leading and nine trailing frames. See PCM SHA-256 in `artifacts/fade-reference-n47jb99r/reference.json`. Implementing in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` and testing silent edges and the 4,096-frame boundary were next.",
+    "es": "Una referencia independiente de 4.100 fotogramas estéreo calcula fundidos lineales de cinco al comienzo y nueve al final. El SHA-256 PCM está en `artifacts/fade-reference-n47jb99r/reference.json`. Quedaba implementar en `sdk/portable-dsp/examples/standalone/wav_gain.cpp` y verificar extremos silentes y el límite de 4.096.",
+    "zh": "独立计算了 4,100 帧立体声前 5 帧和后 9 帧的线性淡变。PCM SHA-256 位于 `artifacts/fade-reference-n47jb99r/reference.json`。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 中实现，并核对首尾静音及 4,096 帧处理边界。"
+  },
+  "独立CLIでWAVの先頭・末尾にフェードをかける": {
+    "ja": "独立CLIでWAVの先頭・末尾にフェードをかける",
+    "en": "Fade the start and end of a WAV in the standalone CLI",
+    "es": "Aplicar fundidos al inicio y al final desde la CLI",
+    "zh": "用独立 CLI 对 WAV 首尾淡变"
+  },
+  "developのb2d96bf4から、`--fade` と `--describe-fade` を追加した。先頭・末尾の線形フェードは同じゲインを全チャンネルに適用し、フレーム数にゲイン0と1の両端を含める。0は省略、1フレームや重なる範囲は出力前に拒否する。既存のGainTimelineとGainSmootherでブロックをまたぐ状態を保持する。 [4言語ガイド](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)": {
+    "ja": "developのb2d96bf4から、`--fade` と `--describe-fade` を追加した。先頭・末尾の線形フェードは同じゲインを全チャンネルに適用し、フレーム数にゲイン0と1の両端を含める。0は省略、1フレームや重なる範囲は出力前に拒否する。既存のGainTimelineとGainSmootherでブロックをまたぐ状態を保持する。 [4言語ガイド](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "en": "From `b2d96bf4`, `--fade` and `--describe-fade` apply one linear envelope to all channels, counting both gain 0 and 1 endpoints. Zero skips a fade. One-frame and overlapping requests are rejected before output. GainTimeline and GainSmoother preserve state across blocks. [Four-language guide](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "es": "Desde `b2d96bf4`, `--fade` y `--describe-fade` usan una ganancia lineal común, contando los extremos 0 y 1. Cero omite el fundido. Los de un fotograma y los cruces se rechazan antes de escribir. GainTimeline y GainSmoother conservan el estado. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "zh": "从 `b2d96bf4` 开始，`--fade` 和 `--describe-fade` 对各通道应用共同的线性增益，帧数含增益 0 和 1 两端。零表示省略，一帧或重叠会在输出前拒绝。GainTimeline 与 GainSmoother 保留跨块状态。 [四语言指南](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)"
+  },
+  "Windowsでステレオ4,100フレーム、先頭5フレームと末尾9フレームの出力を参照PCMのSHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6` と照合した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。df1e299bのUbuntu CIでも `portable-dsp-standalone` が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)": {
+    "ja": "Windowsでステレオ4,100フレーム、先頭5フレームと末尾9フレームの出力を参照PCMのSHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6` と照合した。独立CTest 2件、既存MCPの回帰試験、4言語ガイド生成が通過した。df1e299bのUbuntu CIでも `portable-dsp-standalone` が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)",
+    "en": "Windows checked leading five and trailing nine frames of 4,100-frame stereo PCM against SHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6`. Two CTests, MCP regression and guide generation passed, as did Ubuntu `portable-dsp-standalone` for `df1e299b`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)",
+    "es": "Windows cotejó cinco fotogramas iniciales y nueve finales de 4.100 estéreo con SHA-256 PCM `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6`. Pasaron dos CTest, MCP y las guías, y `portable-dsp-standalone` en Ubuntu para `df1e299b`. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)",
+    "zh": "Windows 比对了 4,100 帧立体声前 5 帧和后 9 帧的结果，参考 PCM SHA-256 为 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6`。两个 CTest、MCP 回归和四语言生成通过，`df1e299b` 的 Ubuntu `portable-dsp-standalone` 也通过。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)"
+  },
+  "ローカルJSONとMCPからWAVにフェードをかける": {
+    "ja": "ローカルJSONとMCPからWAVにフェードをかける",
+    "en": "Fade WAV through local JSON and MCP",
+    "es": "Aplicar fundidos WAV por JSON local y MCP",
+    "zh": "通过本地 JSON 和 MCP 对 WAV 淡入淡出"
+  },
+  "developのdf1e299bから、ローカルJSONの `describe_fade` と `fade`、MCPの `portable_dsp_wav_fade` を追加した。音声フォルダー内に新しいWAVを作り、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、出力PCM、無効なフレーム数、重なるフェード、既存ファイルの保持を確認した。ガイド4言語に呼び出し例を追加した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)": {
+    "ja": "developのdf1e299bから、ローカルJSONの `describe_fade` と `fade`、MCPの `portable_dsp_wav_fade` を追加した。音声フォルダー内に新しいWAVを作り、ファイル名と実測ピークを返す。Windowsの独立CTestとMCPのstdio試験で、出力PCM、無効なフレーム数、重なるフェード、既存ファイルの保持を確認した。ガイド4言語に呼び出し例を追加した。 [WAVフェード](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "en": "From `df1e299b`, JSON has `describe_fade` and `fade`, and MCP has `portable_dsp_wav_fade`. The operation adds a WAV within the audio folder and reports its name and observed peak. Windows CTest and stdio verified PCM, invalid lengths, overlap and existing-file preservation. The four guides gained calls. [Fade a WAV](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "es": "Desde `df1e299b`, JSON ofrece `describe_fade` y `fade`, y MCP `portable_dsp_wav_fade`. Crea un WAV en la carpeta y devuelve el nombre y pico medido. CTest y stdio Windows verificaron PCM, longitud inválida, solapamiento y conservación de salidas existentes. Las cuatro guías incluyen llamadas. [Aplicar fundidos a un WAV](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)",
+    "zh": "从 `df1e299b` 开始，JSON 提供 `describe_fade` 和 `fade`，MCP 提供 `portable_dsp_wav_fade`。在音频目录创建新 WAV 并返回文件名和实测峰值。Windows 的 CTest 和 stdio 验证 PCM、无效长度、重叠及保留已有文件。四语言指南增加了调用示例。 [WAV 淡变](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)"
+  },
+  "06053926のUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは別途、4,100フレームの素材の4,090から10フレームをローカルJSONで切り出し、返ったファイル名を使って先頭2フレームと末尾3フレームにフェードをかけた。出力10フレームすべてが期待PCMと一致した。結果はローカルの `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json` に保存した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)": {
+    "ja": "06053926のUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは別途、4,100フレームの素材の4,090から10フレームをローカルJSONで切り出し、返ったファイル名を使って先頭2フレームと末尾3フレームにフェードをかけた。出力10フレームすべてが期待PCMと一致した。結果はローカルの `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json` に保存した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)",
+    "en": "Ubuntu CI for `06053926` passed CTest and MCP. A Windows JSON check extracted ten frames from 4,090 in a 4,100-frame source, faded the first two and last three, and matched all ten PCM frames. The report is in `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)",
+    "es": "Ubuntu CI de `06053926` superó CTest y MCP. En Windows se extrajeron diez fotogramas desde 4.090 de 4.100 y se aplicaron fundidos a los dos primeros y tres últimos. Coincidieron los diez. Informe en `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json`. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)",
+    "zh": "`06053926` 的 Ubuntu CI 通过 CTest 与 MCP。Windows 另从 4,100 帧的第 4,090 帧起提取 10 帧，并对前 2 帧和后 3 帧淡变，全部 10 帧 PCM 一致。报告位于 `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json`。 [Ubuntu 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)"
+  },
   "Portable DSPでシーク直後のゲインを復元": {
     "ja": "Portable DSPでシーク直後のゲインを復元",
     "en": "Restore Portable DSP gain immediately after seeking",

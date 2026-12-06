@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016のWAV解析・加工を4言語で確認する
+
+developの `2506ffeb` から、記録1557〜1572のピークとRMS、波形表示、区間抽出、正規化、フェードを4言語で確認した。確認済み72件を表示し、288見出し、276件の言語別リンク、132件の外部リンクと記録中のSHA-256を照合した。未登録翻訳は759件から507件に減った。Windowsではインストール済みPortable DSPで構築したWAV CLIと独立MCPクライアントの試験が通過した。Windows・macOSのSDK配布とC ABI経由のWAV処理もCIで通過した。UbuntuのSDK配布は読者向け資料の検査で停止している。次は記録1573から続ける。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [配布とWAV処理のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47633206710)
+
 ## 開発履歴016のCLAP接続とWAV処理を4言語で確認する
 
 developの `aac98091` から、記録1545〜1556のシーク、バッファー、CLAP状態の保存、WAV CLIとMCPの接続を4言語で確認した。確認済み56件の224見出し、216件の言語別リンク、68件の外部リンクを照合した。未登録翻訳は960件から759件に減った。Windowsではインストール済みPortable DSPを使うWAV CLIをMCPの独立クライアントで再検証した。Ubuntuの単体・CLAP、Windowsの独立CLAP検証、macOSのSDK配布が通過した。Ubuntu配布は未掲載の履歴で停止した。DAWの既存試験ログでは起動時のVST走査後に保存・出音の結果が得られていない。次は記録1557のピーク・RMS解析から続ける。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [Windows CLAP CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632774080/job/146028885062)
