@@ -12,15 +12,71 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 The official release of the SDK will be retained until the development of the joint editing, synchronization and conformity tests of the OSTF Tools is ongoing. Synchronization is verified in the order of the common SDK read and revision management, VST3 connection, and multiple hosts. A record of interoperability required to establish the specifications.
 
-<a id="フリーズの保存往復"></a>
-## The freezing rescue.
+The Windows VST3 reference test confirmed that switching subscriptions discards old notifications and follows revisions within the new read scope. Next, reproduce that switch through an independent DAW's control path together with edit, Save and Undo. [Native test diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-[Freeze of track.](../spec/6.0/TRACK_FREEZE_DRAFT.md)Following the production state reading and reference testing first implement. Decide the version connection at the stage in which you can verify the journey of freezing mixer editing and dismantling with MIDI and audio.
+The Windows WAL reference test covered reopening after saving velocity, reconnecting VST3, editing the song title, Undo and Redo, and applying a VST3 proposal after Redo while rejecting a proposal outside the grant. [Diagram and reference code](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+One synchronization interoperability suite remains on a third-party DAW. The checker compares notifications and reads for two real DAW subscriptions against the saved and reopened OSTFP. Running it requires a DAW-side integration because the current environment has no compatible adapter. If it reveals a defect, rerun the relevant checks after fixing it. [Verify synchronization in an external DAW](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="portable-dspを独立して開発配布する"></a>
+## Develop and distribute Portable DSP independently
+
+Portable DSP is a long-term OSTF SDK component for DAWs, standalone audio apps, plug-ins, audio analysis, offline and real-time processing, experiments and AI-assisted processing. Success means developers outside the OSTF ecosystem can obtain a standalone distribution, build effects and instruments in C++, and distribute them.
+
+```mermaid
+flowchart RL
+    Apps[Standalone apps] --> API[Public developer API]
+    Hosts[VST3 / CLAP / AU] --> Adapters[Optional format adapters]
+    Adapters --> API
+    Studio[OSTF Studio] --> Integration[OSTF document integration]
+    Integration --> API
+    Documents[Portable DSP graph specification] --> Integration
+    API --> Runtime[Host-independent runtime]
+    Runtime --> Algorithms[DSP algorithms]
+```
+
+| Layer | Contract owned by the layer |
+| --- | --- |
+| Specification | Define graphs, primitives, units, connections and numeric constraints. Published OSTF graphs contain existing references to Score and Production. The standalone runtime works without these documents. A storage format for general-purpose graphs is a separate design task. |
+| Runtime | Own buffer processing, preparation, reset and processing state. Document where setup can allocate memory and which constraints apply to the processing callback. |
+| Algorithms | Keep filters, delays and oscillators independent of the host. Verify numeric tolerances, sample rates, state, latency and tails for each algorithm. |
+| Public C++ API | Explore a processing lifecycle shared by effect processors and instruments. Candidate contracts include buffers, stable parameter IDs and units, sample-offset events, and versioning and migration of preset state. |
+| Plug-in adapters | Map buses, events, host state saves and call order for VST3, CLAP, AU and future formats to the common API. Keep format-specific SDKs and builds in the adapters. |
+| OSTF integration | The host resolves graphs, assets and automation from the project and passes them to the public API. OSTF Studio serves as both consumer and reference implementation. |
+
+The first implementation delivered a separately buildable C++17 library, in-place fixed gain and a standalone app linked to the installed library. The preview now includes setup and reset for stateful processing, delay and filters, and an optional C ABI. The standalone sine instrument and optional CLAP examples show how to connect a host. Verify compatibility and real-time performance in each target host before publishing support claims.
+
+Studio and external developers can contribute algorithms with clear licensing, independent test inputs and tolerances through the same process. Before migrating existing Studio processing, capture audio across presets, automation and block splits, then compare before and after. Include the shared code's MIT notice in distributions and check the terms for imported assets and external SDKs separately. The C++ ABI may change during preview. A stable release will define the compatibility scope and process for changes. [Standalone C++ build and API](../sdk/portable-dsp/README.md)
+
+<a id="aiへの接続切断"></a>
+## Connect to and disconnect from AI
+
+[AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) guided tests of recovery, status queries and cancellation with the SQLite reference provider. If a response is lost just after cancellation is saved, both SDKs can confirm acceptance by querying status after reconnecting. Tests with a live service and DAW depend on the respective integrations.
+
+<a id="daw拡張機能のostf連携"></a>
+## OSTF integration for DAW extensions
+
+[External files and shared sessions in a DAW without OSTF support](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) guided implementation and verification of atomic SQLite saves and operation records, cross-language queries and recovery after the coordinator stopped. Next, return to native read and sync tests and verify that after replacing a read grant, clients discard views obtained under the old subscription. Verify conditional replacement separately for each ordinary file store.
+
+[Interoperability draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) defines the read/sync profile revision 1 tested with in-process vocal instrument and effect examples. Next, exercise the VST3 grant scope, stale replies and subscription expiry, and determine which capabilities an M4L connection can expose. Verify playback position sync and Save and Undo of edit proposals for each applicable connection.
+
+<a id="フリーズの保存往復"></a>
+## Freeze, save and reopen
+
+[Track Freeze specification](../spec/6.0/TRACK_FREEZE_DRAFT.md) guided checks of save candidate creation, conditional Save, reopen and Undo in the reference host, and audio selection for a single audio region. For MIDI, the fixture generated PCM using a test instrument and insert, and measured processing switches during freeze and pre- and post-fader sends. [Verify saved state and audio](../examples/sdk/track-freeze/README.md#check-a-daw-capture) covers MIDI and a single audio region. Next, capture and compare saves and audio output for both through a DAW adapter. Decide version binding after verifying the round trip in a real host.
+
+Before staging a save, inspect the original audio region's source frames and fade ranges. For integer PCM WAVE supported by the SDK, compare actual frame count, sample rate and channels with the saved asset metadata. Check the Portable DSP graph and assets, and update hash references to Production in the freeze and unfreeze candidates. Check assets brought into use partway through by enable or bypass automation. The reference host checks covered fader changes, refusal to edit the original device, and unfreezing and editing in one save followed by Undo. [Independent DAW adapter entry point](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter) captures and compares output from the same operations. Next, use a compatible DAW adapter to capture MIDI and audio output.
+
+[Replace frozen audio with a new render](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render) replaces the selected track's record and retains the old WAV. [The reference host](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it) reproduced a conditional save conflict, selected the new WAV after reopening and confirmed that Undo and Redo restored the respective ZIP archives exactly. [Capture the replacement render](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render) also verifies these observations. Next, obtain output from a compatible DAW adapter.
+
+[Unfreeze all tracks](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save) checks all targets and unfreezes them in one candidate. [The reference host](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it) confirmed that one save unfroze both tracks and that Undo and Redo restored their respective ZIP archives exactly. [Capture an all-track unfreeze](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze) also checks save conflicts and both track signals. Decide version binding after comparing the outputs of a real DAW.
 
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagram MIDI, notation exchange and plug-in state
 
 Six illustrations cover MIDI 2.0, expression, DAWproject, MusicXML, notation marks and plug-in state. The proposed notation adapter preserves printed marks and reports derived playback decisions.
+
+We checked three kinds of notation marks in a MusicXML 4.0 sample and tested conditional saves for standalone Core and OSTFP with static routing in both SDKs. Python and JavaScript agreed on save conflicts, reapplication, Undo and Redo for one or multiple recordings. The DAW check can verify audio at 12 and 48 kHz together with the saved ZIP, save history and acceptance record. The develop SDK checks compare six kinds of JSON diagnostics. The 48 kHz check is pending output from an independent DAW. [DAW diagnostics guide in four languages](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
 
 [Conversion and playback design](../../../guides/en/score.md#format-exchange)
 
@@ -335,6 +391,10 @@ The entrance to the project. [Distribution schema verification procedure](../spe
 
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: Any OSTF Tools interoperate
+
+Compare the common request for one exposed instrument or effect parameter on a simulated backend before connecting VST3, CLAP and AU on macOS. Verify AAX integration terms for an independent host. [Reference tests](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+[Multi-format plug-in control proposal](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) records current conformance scope, format-specific conditions, the AI operation interface and tests for the minimum implementation.
 
 [OSTF Tools Profile Editing](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)It is a common receipt standard. In SDK, make a reference procedure that connects from choice to confirmation, endowing and re-read, and verify the same tool with two separate hosts.
 

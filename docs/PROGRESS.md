@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発計画を4言語で揃えPortable DSPの単体テストを確認する
+
+developの `cbde0258` から開発計画の未登録翻訳165件を解消し、Portable DSPの依存関係図と現行プレビューの範囲、Tools同期、AI接続、DAW拡張、Track Freeze、MusicXML、マルチプラグイン操作の記述を4言語に反映した。全体構造検査の残りは開発履歴015〜019と索引の24件。Portable DSPのC ABIを含むWindows Releaseビルドを作成し、テスト実行環境にClangのランタイムDLLの場所を追加してCTest 14件すべてが通過した。独立DAWでの実測は未確認で、正式リリースは保留。次は `tools/render_reader_editions.py collect tools/reader_catalog --history-pages 15 --pending artifacts/ostf-reader-history-015-pending.json` で得た翻訳待ち858件を履歴順に確認する。 [開発計画](read/ja/docs/DEVELOPMENT_PLAN.ja.md)
+
 ## OSTF Toolsのマルチフォーマット設計を4言語に揃える
 
 developの `e388c426` から、外部アプリの操作、時刻指定のレンダー、Portable DSPとの接続、互換性を保つ移行手順を加え、日本語・英語・スペイン語・簡体字中国語の読者版を生成した。対象資料の未登録翻訳はゼロ。全体構造検査は568ページを対象に実行し、指摘は32件から28件になった。Portable DSPのC ABIを使うMCP 1.30.0の参照例では、固定ゲインと512フレーム単位のランプの両方で、応答キャンセル後にレンダー結果を再取得し、PCM 768,000バイトの一致を確認した。独立DAWでの適合確認とAAXの調査が残る。正式リリースは保留。次は `docs/DEVELOPMENT_PLAN.ja.md` と読者版のコードブロックを照合して `tools/check_reader_editions.py` を再実行する。 [マルチフォーマット設計](read/ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

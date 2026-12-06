@@ -12,15 +12,71 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 La versión oficial de SDK se conservará hasta que se desarrolle el examen de edición, sincronización y adecuación de OSTF Tools. La sincronización se verifica en el orden de la lectura y la gestión de la modificación de SDK común, la conexión VST3 y varios anfitriones. El registro de las operaciones necesarias para determinar las especificaciones.
 
-<a id="フリーズの保存往復"></a>
-## El viaje de la fría.
+La prueba de referencia de VST3 en Windows confirmó que cambiar de suscripción descarta las notificaciones anteriores y sigue las revisiones dentro del nuevo alcance de lectura. El siguiente paso es reproducir el cambio en una DAW independiente junto con la edición, el guardado y Deshacer. [Diagrama de la prueba nativa](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-[Los fríos de la pista.](../spec/6.0/TRACK_FREEZE_DRAFT.md)A continuación, primero se realiza la lectura y el examen de referencia del estado de Production. Se decide la conexión de versiones en la etapa en que se puede comprobar el camino de edición y desactivación de freeze mixer en MIDI y audio.
+La prueba de referencia de WAL en Windows cubrió la reapertura tras guardar la velocidad, la reconexión de VST3, la edición del título, Deshacer y Rehacer, y la aplicación de una propuesta VST3 tras Rehacer con rechazo de una propuesta fuera del permiso. [Diagrama y código de referencia](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+Queda una prueba de interoperabilidad de sincronización en una DAW de terceros. El verificador compara las notificaciones y lecturas de dos suscripciones reales con el OSTFP guardado y reabierto. El entorno actual carece de un adaptador compatible y la ejecución requiere una integración en la DAW. Si la prueba detecta un defecto, vuelve a ejecutar las comprobaciones pertinentes tras corregirlo. [Verificar la sincronización en una DAW externa](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="portable-dspを独立して開発配布する"></a>
+## Desarrollo y distribución independientes de Portable DSP
+
+Portable DSP es un componente a largo plazo del SDK de OSTF para DAW, aplicaciones de audio independientes, plug-ins, análisis, procesamiento en tiempo real y sin conexión, experimentación y procesamiento asistido por IA. El objetivo se cumple cuando desarrolladores ajenos a OSTF pueden obtener una distribución independiente, crear efectos e instrumentos en C++ y distribuirlos.
+
+```mermaid
+flowchart RL
+    Apps[Standalone apps] --> API[Public developer API]
+    Hosts[VST3 / CLAP / AU] --> Adapters[Optional format adapters]
+    Adapters --> API
+    Studio[OSTF Studio] --> Integration[OSTF document integration]
+    Integration --> API
+    Documents[Portable DSP graph specification] --> Integration
+    API --> Runtime[Host-independent runtime]
+    Runtime --> Algorithms[DSP algorithms]
+```
+
+| Capa | Contrato de la capa |
+| --- | --- |
+| Especificación | Define grafos, primitivas, unidades, conexiones y restricciones numéricas. Los grafos OSTF publicados contienen referencias a Score y Production. El entorno independiente puede funcionar sin estos documentos. El formato de almacenamiento de grafos de propósito general se diseñará por separado. |
+| Entorno de ejecución | Gestiona los búferes, la preparación, el reinicio y el estado de procesamiento. Documenta dónde se puede asignar memoria durante la preparación y qué restricciones se aplican a la llamada de procesamiento. |
+| Algoritmos | Mantén los filtros, retardos y osciladores independientes del anfitrión. Verifica la tolerancia numérica, frecuencia de muestreo, estado, latencia y cola de cada algoritmo. |
+| API pública de C++ | Explora un ciclo de procesamiento común para efectos e instrumentos. El contrato podría incluir búferes, ID y unidades de parámetros estables, eventos con desplazamiento en muestras y versiones y migración del estado de preajustes. |
+| Adaptadores de plug-ins | Adapta los buses, eventos, guardado de estado por el anfitrión y orden de llamadas de VST3, CLAP, AU y otros formatos a la API común. Mantén los SDK y compilaciones específicos en los adaptadores. |
+| Integración con OSTF | El anfitrión resuelve los grafos, recursos y automatización del proyecto y los pasa a la API pública. OSTF Studio actúa como consumidor e implementación de referencia. |
+
+La primera implementación entregó una biblioteca C++17 compilable por separado, ganancia fija en el mismo búfer y una aplicación autónoma enlazada con la biblioteca instalada. La vista previa ya incluye preparación y reinicio para procesamiento con estado, retardos, filtros y una ABI de C opcional. El instrumento sinusoidal independiente y los ejemplos opcionales de CLAP muestran cómo conectar un anfitrión. Verifica la compatibilidad y el rendimiento en tiempo real en cada anfitrión de destino antes de anunciar la compatibilidad.
+
+Studio y los desarrolladores externos pueden aportar algoritmos con licencias claras, entradas de prueba independientes y tolerancias mediante el mismo proceso. Antes de migrar un proceso de Studio, captura audio con preajustes, automatización y distintas divisiones en bloques. Compara los resultados antes y después. Incluye el aviso MIT del código compartido en la distribución y comprueba por separado las condiciones de los recursos importados y los SDK externos. La ABI de C++ puede cambiar durante la vista previa. La versión estable definirá la compatibilidad y el proceso de cambios. [Compilación independiente y API de C++](../sdk/portable-dsp/README.md)
+
+<a id="aiへの接続切断"></a>
+## Conexión y desconexión de IA
+
+[Borrador de conexión con IA](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) sirvió para probar la recuperación, consulta de estado y cancelación con el proveedor de referencia SQLite. Si se pierde una respuesta justo después de guardar una cancelación, ambos SDK pueden confirmar su aceptación consultando el estado tras reconectarse. Las pruebas con servicios y DAW reales dependen de sus integraciones.
+
+<a id="daw拡張機能のostf連携"></a>
+## Integración de OSTF para extensiones de DAW
+
+[Archivos externos y sesiones compartidas en una DAW sin OSTF](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session) sirvió para implementar y verificar el guardado atómico en SQLite con registros de operación, consultas entre lenguajes y la recuperación tras detenerse el coordinador. Vuelve luego a las pruebas nativas de lectura y sincronización y verifica que, tras sustituir un permiso de lectura, el cliente descarte las vistas obtenidas con la suscripción anterior. Comprueba el reemplazo condicional de archivos para cada destino.
+
+[Borrador de interoperabilidad](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md) define la revisión 1 del perfil de lectura y sincronización probado con ejemplos de instrumento vocal y efecto en el mismo proceso. Después, prueba en VST3 el alcance de permisos, las respuestas obsoletas y la caducidad de suscripciones, y determina qué funciones puede exponer M4L. Comprueba por conexión la sincronización de la reproducción, el guardado y Deshacer de propuestas.
+
+<a id="フリーズの保存往復"></a>
+## Congelar, guardar y reabrir
+
+[Especificación de congelación de pistas](../spec/6.0/TRACK_FREEZE_DRAFT.md) sirvió para comprobar la creación de candidatos de guardado, el guardado condicional, la reapertura y Deshacer en el anfitrión de referencia, y la selección de audio en una sola región. Para MIDI, la prueba generó PCM con un instrumento de prueba y un efecto de inserción, y midió la conmutación en la congelación y los envíos pre y posfader. [Verificar el estado guardado y el audio](../examples/sdk/track-freeze/README.md#check-a-daw-capture) cubre MIDI y una región de audio. Después, captura y compara el guardado y la salida de audio de ambos mediante un adaptador de DAW. Decide la vinculación de versiones tras verificar el ciclo completo en un anfitrión real.
+
+Antes de preparar el guardado, inspecciona los fotogramas de origen y los fundidos de la región de audio original. En WAVE PCM entero compatible con el SDK, compara el número real de fotogramas, la frecuencia de muestreo y los canales con los metadatos guardados. Comprueba el grafo de Portable DSP y los recursos, y actualiza las referencias hash a Production de los candidatos de congelación y descongelación. Comprueba los recursos que se incorporan durante la reproducción mediante automatización de activación o bypass. En el anfitrión de referencia, comprobamos los cambios de fader, el rechazo de cambios en el dispositivo original y la descongelación y edición en un guardado seguido de Deshacer. [Punto de entrada para el adaptador de DAW independiente](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter) permite capturar y comparar el resultado de las mismas operaciones. Después, usa un adaptador de DAW compatible para capturar las salidas MIDI y de audio.
+
+[Sustituir audio congelado con un nuevo renderizado](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render) sustituye el registro de la pista seleccionada y conserva el WAV anterior. [El anfitrión de referencia](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it) reprodujo un conflicto de guardado condicional, seleccionó el nuevo WAV al reabrir y confirmó que Deshacer y Rehacer restauraron exactamente los ZIP respectivos. [Capturar el renderizado de reemplazo](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render) también permite verificar estas observaciones. El siguiente paso es obtener la salida de un adaptador de DAW compatible.
+
+[Descongelar todas las pistas](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save) comprueba todos los destinos y los descongela en un único candidato. [El anfitrión de referencia](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it) confirmó que un solo guardado descongeló ambas pistas y que Deshacer y Rehacer restauraron exactamente sus archivos ZIP respectivos. [Capturar la descongelación de todas las pistas](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze) también permite comprobar los conflictos de guardado y las señales de las dos pistas. Decide la vinculación de versiones después de comparar las salidas de una DAW real.
 
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## Diagramas de MIDI, notación y plugins
 
 Seis diagramas cubren MIDI 2.0, expresión, DAWproject, MusicXML, signos y estado de plugins. La propuesta conserva los signos y documenta las decisiones de reproducción.
+
+Comprobamos tres tipos de símbolos en una muestra de MusicXML 4.0 y probamos el guardado condicional de Core independiente y de OSTFP con enrutamiento estático en ambos SDK. Python y JavaScript coincidieron en los conflictos de guardado, la reaplicación, Deshacer y Rehacer para una o varias grabaciones. La prueba de DAW permite verificar audio a 12 y 48 kHz junto con el ZIP guardado, el historial y el registro de aceptación. Las pruebas del SDK en develop comparan seis diagnósticos JSON. La prueba a 48 kHz queda pendiente de la salida de una DAW independiente. [Guía de diagnóstico para DAW en cuatro idiomas](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
 
 [Diseño de conversión y reproducción](../../../guides/es/score.md#format-exchange)
 
@@ -335,6 +391,10 @@ La entrada en el proyecto. [Procedimiento de verificación del esquema de distri
 
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6: cualquier OSTF Tools interoperable
+
+Se comparará la solicitud común para un parámetro expuesto con un backend simulado antes de conectar VST3, CLAP y AU en macOS. Para AAX se verificarán las condiciones de integración en un host independiente. [Pruebas de referencia](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+[Propuesta de control de plug-ins multiformato](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) recoge el alcance de conformidad actual, las condiciones de cada formato, la interfaz de operación para IA y las pruebas de la implementación mínima.
 
 [OSTF Tools Configuración de perfiles](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)Se trata de un criterio común de admisión. En SDK, se establece un procedimiento de referencia que conecta desde la elección a la verificación, la descarga y la re-codificación, y se verifica la misma herramienta con dos hostes independientes.
 

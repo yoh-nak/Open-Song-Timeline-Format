@@ -37,7 +37,7 @@ flowchart RL
 | プラグインアダプター | VST3、CLAP、AUや将来の形式で、バス、イベント、ホストからの状態保存と呼び出し順を共通APIに対応付ける。形式固有のSDKやビルドはアダプターに置く。 |
 | OSTF統合 | ホストがプロジェクトからグラフ、素材、オートメーションを解決して公開APIへ渡す。OSTF Studioは利用側と参照実装を担う。 |
 
-初回の実装は、独立ビルドできるC++17のライブラリ、インプレースの固定ゲイン、インストール済みライブラリを使う単体アプリ。次はサンプルレート、最大ブロック長、準備と処理のライフサイクルを決め、状態を持つ遅延またはフィルターを検証する。その後にパラメーターとイベントを安定させ、形式ごとのアダプターを順に実装する。プラグイン形式への適合や実時間性能は、対象ホストで測定してから対応範囲を公表する。
+初回は独立ビルドできるC++17ライブラリ、インプレースの固定ゲイン、インストール済みライブラリを使う単体アプリを実装した。現在のプレビューには、状態を持つ処理の準備・リセット、遅延とフィルター、オプションのC ABIがある。単体の正弦波音源とオプションのCLAP例でホストへの接続を確認できる。対応範囲を公表する前に、対象ホストごとに互換性と実時間性能を測定する。
 
 Studioと外部の開発者は、ライセンスの明確なアルゴリズム、独立した試験入力、許容誤差を同じ方式で提供できる。Studioの既存処理を移す場合は、先にプリセット・オートメーション・ブロック分割を含む音声を採取し、移行前後を比較する。共有コードのMIT通知を配布物に含める。取り込む素材や外部SDKの条件は別途確認する。プレビュー期間はC++ ABIを固定せず、安定版で互換性の範囲と変更手順を定める。 [単体C++のビルドとAPI](../sdk/portable-dsp/README.md)
 
@@ -53,13 +53,13 @@ Studioと外部の開発者は、ライセンスの明確なアルゴリズム�
 
 ## フリーズの保存往復
 
-[トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、保存候補の作成、参照ホストでの条件付き保存・再読込・Undo、単一オーディオリージョンの音声選択を検証した。MIDIではテスト音源とインサートによるPCMを生成し、フリーズ中の処理の切替とプリ／ポストフェーダーのセンドを実測した。[保存と音声の照合手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)はMIDIと単一オーディオリージョンに対応する。次はDAWアダプターで両方の保存・音声出力を採取し、照合する。実ホストでの往復を確認した段階で版結合を決める。
+[トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、保存候補の作成、参照ホストでの条件付き保存・再読込・Undo、単一オーディオリージョンの音声選択を検証した。MIDIではテスト音源とインサートによるPCMを生成し、フリーズ中の処理の切替とプリ／ポストフェーダーのセンドを実測した。 [保存と音声の照合手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)はMIDIと単一オーディオリージョンに対応する。次はDAWアダプターで両方の保存・音声出力を採取し、照合する。実ホストでの往復を確認した段階で版結合を決める。
 
-保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。[独立DAW用アダプターの入口](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。
+保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。 [独立DAW用アダプターの入口](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。
 
-[再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
+[再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。 [参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。 [再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
 
-[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。[参照ホスト](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。[一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。
+[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。 [参照ホスト](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。 [一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。
 
 ## MIDI・楽譜の変換とプラグイン状態を図解
 

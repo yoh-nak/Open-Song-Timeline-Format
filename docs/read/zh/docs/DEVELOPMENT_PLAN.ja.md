@@ -12,15 +12,71 @@
 
 SDK 的正式发布将保留,直到OSTF Tools 共同编辑、同步和兼容测试的开发进展。同步时间以共享SDK的阅读和修复管理、VST3连接和多主机顺序进行。要確定相互運作所需的規格記錄。
 
-<a id="フリーズの保存往復"></a>
-## 冷冻的保存之旅
+Windows 上的 VST3 参考测试确认，切换订阅时宿主会丢弃旧通知，并跟踪新读取范围内的修订。下一步是在独立 DAW 的控制路径中结合编辑、保存和撤销复现该切换。 [原生测试图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
-[特拉克的冷冻特征](../spec/6.0/TRACK_FREEZE_DRAFT.md)沿着,先实施生产状态阅读和参考测试。在 MIDI 和音频中可以确认编辑和解除 freeze mixer 的路径的阶段,决定版本连接。
+Windows WAL 模式参考测试覆盖了保存力度后重新打开、VST3 重连、修改曲名、撤销与重做，以及重做后应用 VST3 提案和拒绝越权提案。 [示意图与参考代码](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+同步还剩一组第三方 DAW 互操作测试。检查器可将真实 DAW 中两组订阅的通知和读取结果与保存并重新打开的 OSTFP 比对。当前环境没有兼容适配器，运行需要 DAW 侧集成。如发现问题，修复后复测相关项目。 [在外部 DAW 中验证同步](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="portable-dspを独立して開発配布する"></a>
+## 独立开发与分发 Portable DSP
+
+Portable DSP 是 OSTF SDK 的长期组件，适用于 DAW、独立音频应用、插件、音频分析、离线和实时处理、实验及 AI 辅助处理。成功标准是 OSTF 生态之外的开发者可以获取独立发行包，用 C++ 创建并分发效果器和乐器。
+
+```mermaid
+flowchart RL
+    Apps[Standalone apps] --> API[Public developer API]
+    Hosts[VST3 / CLAP / AU] --> Adapters[Optional format adapters]
+    Adapters --> API
+    Studio[OSTF Studio] --> Integration[OSTF document integration]
+    Integration --> API
+    Documents[Portable DSP graph specification] --> Integration
+    API --> Runtime[Host-independent runtime]
+    Runtime --> Algorithms[DSP algorithms]
+```
+
+| 层 | 负责的契约 |
+| --- | --- |
+| 规范 | 定义图、基础算子、单位、连接和数值约束。已发布的 OSTF 图包含对 Score 和 Production 的现有引用。独立运行时无需这些文档即可使用，通用图的存储格式将另行设计。 |
+| 运行时 | 负责缓冲区处理、准备、重置和处理状态。明确准备阶段允许分配内存的范围，以及处理回调的限制。 |
+| 算法 | 让滤波器、延迟和振荡器等独立于宿主。分别验证各算法的数值容差、采样率、状态、延迟和尾音。 |
+| 公共 C++ API | 研究效果处理器与乐器共用的处理生命周期。候选契约包括缓冲区、稳定的参数 ID 和单位、带采样偏移的事件，以及预设状态的版本与迁移。 |
+| 插件适配器 | 将 VST3、CLAP、AU 及未来格式的总线、事件、宿主状态保存和调用顺序映射到通用 API。各格式专用 SDK 和构建留在适配器中。 |
+| OSTF 集成 | 宿主从项目中解析图、素材和自动化，并将它们交给公共 API。OSTF Studio 同时作为使用方和参考实现。 |
+
+首阶段实现了可独立构建的 C++17 库、原位固定增益和链接到已安装库的独立应用。当前预览已包括有状态处理的准备和重置、延迟与滤波器，以及可选 C ABI。独立正弦波乐器和可选 CLAP 示例展示了宿主接入方式。在宣称支持前，需在各目标宿主验证兼容性和实时性能。
+
+Studio 与外部开发者可以通过相同流程提供许可明确的算法、独立测试输入和误差容限。迁移现有 Studio 处理前，先采集涵盖预设、自动化及分块方式的音频，再比较迁移前后的结果。分发时应包含共享代码的 MIT 声明，并单独核对导入资源和外部 SDK 的条款。预览期间 C++ ABI 可能变化。稳定版将定义兼容范围和变更流程。 [独立 C++ 构建和 API](../sdk/portable-dsp/README.md)
+
+<a id="aiへの接続切断"></a>
+## 连接和断开 AI
+
+[AI 连接草案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)指导使用 SQLite 参考提供方验证恢复、状态查询和取消。如果保存取消操作后立即丢失响应，两种 SDK 均可在重连后查询状态以确认已受理。真实服务和 DAW 的验证取决于相应集成。
+
+<a id="daw拡張機能のostf連携"></a>
+## DAW 扩展的 OSTF 集成
+
+[不支持 OSTF 的 DAW 中的外部文件和共享会话](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)指导实现和验证 SQLite 保存与操作记录的原子提交、跨语言查询及协调方停止后的恢复。下一步回到原生读取与同步测试，确认替换读取授权后客户端舍弃旧订阅取得的视图。普通文件的条件替换需按存储目标分别验证。
+
+[互操作草案](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)定义了在同进程歌唱乐器和效果器示例中验证的读取与同步配置第 1 版。下一步在 VST3 中复现授权范围、过期响应和订阅失效，并确认 M4L 连接可提供的能力。针对各连接验证播放位置同步，以及编辑提案的保存和撤销。
+
+<a id="フリーズの保存往復"></a>
+## 冻结、保存与重新打开
+
+[轨道冻结规范](../spec/6.0/TRACK_FREEZE_DRAFT.md)指导验证保存候选的创建、参考宿主的条件保存、重新打开和撤销，以及单个音频区段的音频选择。MIDI 用例通过测试乐器和插入效果生成 PCM，并实测冻结期间的处理切换与推子前后发送。 [核对保存状态和音频](../examples/sdk/track-freeze/README.md#check-a-daw-capture)覆盖 MIDI 和单个音频区段。下一步经 DAW 适配器采集并比较两者的保存和音频输出。真实宿主完成往返验证后确定版本绑定。
+
+生成保存候选前，检查原音频区段的源帧和淡入淡出范围。对 SDK 能读取的整数 PCM WAVE，将实际帧数、采样率和声道数与保存的素材信息比对。检查 Portable DSP 图与素材，并在冻结和解冻候选中更新指向 Production 的哈希引用。还需检查因启用或旁路自动化而在中途使用的素材。参考宿主验证了推子变更、拒绝编辑原设备，以及在一次保存中解冻并编辑后执行撤销。 [独立 DAW 适配器入口](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)可采集并比对同一组操作的输出。下一步是通过兼容的 DAW 适配器采集 MIDI 和音频输出。
+
+[通过重新渲染替换冻结音频](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)替换所选轨道的记录，同时保留旧 WAV。 [参考宿主](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)复现了条件保存冲突，重新打开后选用新 WAV，并确认撤销和重做能精确恢复各自的 ZIP。 [采集替换渲染结果](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)也可核对这些结果。下一步是获取兼容 DAW 适配器的输出。
+
+[解除所有轨道的冻结](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)检查所有目标，并在同一个候选版本中解除冻结。 [参考宿主](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)确认一次保存可解冻两条轨道，撤销和重做可精确恢复各自的 ZIP。 [采集所有轨道解除冻结的结果](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)也可检查保存冲突和两条轨道的信号。核对真实 DAW 的输出后再确定版本绑定。
 
 <a id="midi楽譜の変換とプラグイン状態を図解"></a>
 ## 图解 MIDI、乐谱转换与插件状态
 
 六张图说明 MIDI 2.0、表情、DAWproject、MusicXML、乐谱标记与插件状态。提案保留原标记并记录生成播放值的决策。
+
+我们核对了 MusicXML 4.0 示例中的三种记谱符号，并在两种 SDK 中测试了独立 Core 和使用静态路由的 OSTFP 的条件保存。Python 与 JavaScript 在单段或多段录音的保存冲突、重新应用、撤销和重做方面结果一致。DAW 验证可同时复核 12 kHz 和 48 kHz 音频、保存的 ZIP、保存历史和验收记录。develop 分支的 SDK 检查会比对六类 JSON 诊断结果。48 kHz 验证仍需独立 DAW 提供输出。 [四语 DAW 诊断指南](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
 
 [转换与播放设计](../../../guides/zh/score.md#format-exchange)
 
@@ -335,6 +391,10 @@ SDK 和 Converter 都处理了固定Lite 部署、单核心和明确拉普OSTFP 
 
 <a id="m6任意のostf-tools相互運用"></a>
 ### M6:任何OSTF Tools相互操作
+
+先在模拟后端对照单个乐器或效果器公开参数的共通请求，再接入 VST3、CLAP 和 macOS AU。AAX 需核实独立宿主的集成条件。 [参考测试](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+[跨格式插件操作提案](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)记录当前适配范围、各格式的条件、AI 操作接口和最小实现的验证条件。
 
 [OSTF Tools 编辑档案](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)以共同的接收标准为基础。SDK 将从选择到确认、Undo 重新阅读连接的参考程序安排,并通过两个独立主机验证相同工具。
 

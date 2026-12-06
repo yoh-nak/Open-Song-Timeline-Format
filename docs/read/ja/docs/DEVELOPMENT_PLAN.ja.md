@@ -10,13 +10,66 @@
 
 SDKの正式リリースは、OSTF Toolsの共通編集・同期・適合試験の開発が進むまで保留する。同期は共通SDKの読み取りと改訂管理、VST3接続、複数ホストの順に確認する。仕様の確定に必要な相互運用の記録を揃える。
 
+WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。 [ネイティブ試験の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+WindowsのWALモード参照試験では、ベロシティ保存後の再読込、VST3再接続、曲名編集とUndo・Redo、Redo後のVST3提案の適用と権限外の拒否まで確認した。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+現時点で残る同期の検証は、第三者DAWでの相互運用試験1セット。専用チェッカーは、実DAWが記録する二つの購読の通知・読み取りと、保存・再読込したOSTFPを照合できる。作業環境には対応アダプターがないため、実行にはDAW側の接続実装が必要。不具合が出た場合は修正箇所を再検証する。 [外部DAWの同期検証手順](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+## Portable DSPを独立して開発・配布する
+
+Portable DSPはOSTF SDKの長期コンポーネントとして育てる。用途はDAW、独立したオーディオアプリ、プラグイン、音声解析、オフライン処理、リアルタイム処理、実験やAI支援の処理を含む。成功条件は、OSTFと無関係な開発者が、単体の配布物を入手してC++でエフェクトや音源を作り、配布できること。
+
+```mermaid
+flowchart RL
+    Apps[Standalone apps] --> API[Public developer API]
+    Hosts[VST3 / CLAP / AU] --> Adapters[Optional format adapters]
+    Adapters --> API
+    Studio[OSTF Studio] --> Integration[OSTF document integration]
+    Integration --> API
+    Documents[Portable DSP graph specification] --> Integration
+    API --> Runtime[Host-independent runtime]
+    Runtime --> Algorithms[DSP algorithms]
+```
+
+| 層 | 所有する契約 |
+| --- | --- |
+| 仕様 | グラフ、プリミティブ、単位、接続、数値条件を定義する。既刊OSTFのグラフにはScoreやProductionへの既存の参照がある。独立ランタイムは文書を介さず利用でき、汎用グラフの保存形式は将来別途設計する。 |
+| ランタイム | バッファー処理、準備、リセット、処理状態を所有する。メモリー割当が許される準備処理と、処理コールバックの制約を明示する。 |
+| アルゴリズム | フィルター、遅延、発振器などをホストから独立させる。数値の許容誤差、サンプルレート、状態、レイテンシー、テールを個別に検証する。 |
+| 公開C++ API | エフェクト用プロセッサーと楽器に共通する処理ライフサイクルを検討する。バッファー、安定したパラメーターID・単位、サンプルオフセット付きイベント、プリセットの状態版と移行を共通契約の候補とする。 |
+| プラグインアダプター | VST3、CLAP、AUや将来の形式で、バス、イベント、ホストからの状態保存と呼び出し順を共通APIに対応付ける。形式固有のSDKやビルドはアダプターに置く。 |
+| OSTF統合 | ホストがプロジェクトからグラフ、素材、オートメーションを解決して公開APIへ渡す。OSTF Studioは利用側と参照実装を担う。 |
+
+初回は独立ビルドできるC++17ライブラリ、インプレースの固定ゲイン、インストール済みライブラリを使う単体アプリを実装した。現在のプレビューには、状態を持つ処理の準備・リセット、遅延とフィルター、オプションのC ABIがある。単体の正弦波音源とオプションのCLAP例でホストへの接続を確認できる。対応範囲を公表する前に、対象ホストごとに互換性と実時間性能を測定する。
+
+Studioと外部の開発者は、ライセンスの明確なアルゴリズム、独立した試験入力、許容誤差を同じ方式で提供できる。Studioの既存処理を移す場合は、先にプリセット・オートメーション・ブロック分割を含む音声を採取し、移行前後を比較する。共有コードのMIT通知を配布物に含める。取り込む素材や外部SDKの条件は別途確認する。プレビュー期間はC++ ABIを固定せず、安定版で互換性の範囲と変更手順を定める。 [単体C++のビルドとAPI](../sdk/portable-dsp/README.md)
+
+## AIへの接続・切断
+
+[AI接続の仕様案](../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)に沿って、SQLite参照提供元での復帰・状態照会・取消を検証した。両SDKは、取消の保存直後に応答を失っても、再接続後の状態照会だけで受付を確認できる。実サービスと実DAWの検証は、接続先の実装が揃い次第進める。
+
+## DAW拡張機能のOSTF連携
+
+[非対応DAWでの外部ファイル操作と共有セッション](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)に沿って、SQLiteへの保存と操作記録の確定、別言語からの照会、管理役停止後の復帰を実装・検証した。次は読み取り・同期のネイティブ参照試験に戻り、読み取り許可を差し替えた後に、旧購読で取得済みのビューをクライアントが採用しないことを確認する。一般ファイルの条件付き置換は、保存先ごとに競合防止を検証する。
+
+[相互運用仕様案](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)の読み取り・同期プロファイル改訂1を、歌唱音源とエフェクトのプロセス内参照例で検証した。次はVST3側で許可範囲・古い応答・購読失効を再現し、M4L接続で提供可能な機能を確認する。実ホストの再生位置との同期と、編集提案の保存・Undoは対応する接続ごとに検証する。
+
 ## フリーズの保存往復
 
-[トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、Productionの状態読取と参照検査を先に実装する。MIDIとオーディオでフリーズ・ミキサー編集・解除の往復を確認できた段階で版結合を決める。
+[トラックのフリーズ仕様](../spec/6.0/TRACK_FREEZE_DRAFT.md)に沿って、保存候補の作成、参照ホストでの条件付き保存・再読込・Undo、単一オーディオリージョンの音声選択を検証した。MIDIではテスト音源とインサートによるPCMを生成し、フリーズ中の処理の切替とプリ／ポストフェーダーのセンドを実測した。 [保存と音声の照合手順](../examples/sdk/track-freeze/README.md#check-a-daw-capture)はMIDIと単一オーディオリージョンに対応する。次はDAWアダプターで両方の保存・音声出力を採取し、照合する。実ホストでの往復を確認した段階で版結合を決める。
+
+保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。 [独立DAW用アダプターの入口](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。
+
+[再レンダーによるフリーズ音声の差し替え](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)では、選択トラックの記録を置き換え、旧WAVを保持する。 [参照ホスト](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。 [再レンダーの採取手順](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。
+
+[全トラックのフリーズ解除](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)では全対象を検査し、記録を一つの候補で解除する。 [参照ホスト](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。 [一括解除の採取手順](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。
 
 ## MIDI・楽譜の変換とプラグイン状態を図解
 
 MIDI 2.0、表現制御、DAWproject、MusicXML、楽譜記号、プラグイン状態を6枚で図示した。楽譜記号を保持し、再生値の生成過程を記録する変換設計を追加した。
+
+MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、保存履歴と受け入れ記録を一式で再検証できる。6種類のJSON診断はdevelopのSDK検証で照合する。独立DAWの出力が利用可能になったら48 kHzの検証を行う。 [DAW診断の4言語ガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md)
 
 [変換と再生の設計](../../../guides/ja/score.md#format-exchange)
 
@@ -291,6 +344,10 @@ Efficient Exchangeでは13操作、Generation Exchange 1.1では10操作が基�
 草案での実行入口は [配布スキーマ検証手順](../spec/6.0/DRAFT_SCHEMA_BUNDLE.md) を参照してください。
 
 ### M6：任意のOSTF Tools相互運用
+
+音源・エフェクトの公開パラメーター操作は、単一値を扱う模擬バックエンドで共通要求を照合した後、VST3・CLAP・macOSのAUへ接続する。AAXは独立ホストの組み込み条件を確認する。 [参照試験](../examples/sdk/tools-editing/README.md#try-one-plug-in-parameter-edit)
+
+[マルチプラグイン操作の設計提案](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)に、現行の適合範囲、各形式の条件、AI操作への接続と最小実装の検証条件を記録する。
 
 [OSTF Tools編集プロファイル](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)を共通の受入基準とする。SDKで選択から確定・Undo・再読込までを接続する参照手順を整え、同じToolを2つの独立ホストで検証する。
 

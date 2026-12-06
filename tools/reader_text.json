@@ -1,4 +1,346 @@
 {
+  "初回は独立ビルドできるC++17ライブラリ、インプレースの固定ゲイン、インストール済みライブラリを使う単体アプリを実装した。現在のプレビューには、状態を持つ処理の準備・リセット、遅延とフィルター、オプションのC ABIがある。単体の正弦波音源とオプションのCLAP例でホストへの接続を確認できる。対応範囲を公表する前に、対象ホストごとに互換性と実時間性能を測定する。": {
+    "en": "The first implementation delivered a separately buildable C++17 library, in-place fixed gain and a standalone app linked to the installed library. The preview now includes setup and reset for stateful processing, delay and filters, and an optional C ABI. The standalone sine instrument and optional CLAP examples show how to connect a host. Verify compatibility and real-time performance in each target host before publishing support claims.",
+    "ja": "初回は独立ビルドできるC++17ライブラリ、インプレースの固定ゲイン、インストール済みライブラリを使う単体アプリを実装した。現在のプレビューには、状態を持つ処理の準備・リセット、遅延とフィルター、オプションのC ABIがある。単体の正弦波音源とオプションのCLAP例でホストへの接続を確認できる。対応範囲を公表する前に、対象ホストごとに互換性と実時間性能を測定する。",
+    "es": "La primera implementación entregó una biblioteca C++17 compilable por separado, ganancia fija en el mismo búfer y una aplicación autónoma enlazada con la biblioteca instalada. La vista previa ya incluye preparación y reinicio para procesamiento con estado, retardos, filtros y una ABI de C opcional. El instrumento sinusoidal independiente y los ejemplos opcionales de CLAP muestran cómo conectar un anfitrión. Verifica la compatibilidad y el rendimiento en tiempo real en cada anfitrión de destino antes de anunciar la compatibilidad.",
+    "zh": "首阶段实现了可独立构建的 C++17 库、原位固定增益和链接到已安装库的独立应用。当前预览已包括有状态处理的准备和重置、延迟与滤波器，以及可选 C ABI。独立正弦波乐器和可选 CLAP 示例展示了宿主接入方式。在宣称支持前，需在各目标宿主验证兼容性和实时性能。"
+  },
+  "フリーズの保存往復": {
+    "en": "Freeze, save and reopen",
+    "ja": "フリーズの保存往復",
+    "es": "Congelar, guardar y reabrir",
+    "zh": "冻结、保存与重新打开"
+  },
+  "トラックのフリーズ仕様": {
+    "en": "Track Freeze specification",
+    "ja": "トラックのフリーズ仕様",
+    "es": "Especificación de congelación de pistas",
+    "zh": "轨道冻结规范"
+  },
+  "AIへの接続・切断": {
+    "en": "Connect to and disconnect from AI",
+    "ja": "AIへの接続・切断",
+    "es": "Conexión y desconexión de IA",
+    "zh": "连接和断开 AI"
+  },
+  "AI接続の仕様案": {
+    "en": "AI connection draft",
+    "ja": "AI接続の仕様案",
+    "es": "Borrador de conexión con IA",
+    "zh": "AI 连接草案"
+  },
+  "DAW拡張機能のOSTF連携": {
+    "en": "OSTF integration for DAW extensions",
+    "ja": "DAW拡張機能のOSTF連携",
+    "es": "Integración de OSTF para extensiones de DAW",
+    "zh": "DAW 扩展的 OSTF 集成"
+  },
+  "DAW診断の4言語ガイド": {
+    "en": "DAW diagnostics guide in four languages",
+    "ja": "DAW診断の4言語ガイド",
+    "es": "Guía de diagnóstico para DAW en cuatro idiomas",
+    "zh": "四语 DAW 诊断指南"
+  },
+  "MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、保存履歴と受け入れ記録を一式で再検証できる。6種類のJSON診断はdevelopのSDK検証で照合する。独立DAWの出力が利用可能になったら48 kHzの検証を行う。": {
+    "en": "We checked three kinds of notation marks in a MusicXML 4.0 sample and tested conditional saves for standalone Core and OSTFP with static routing in both SDKs. Python and JavaScript agreed on save conflicts, reapplication, Undo and Redo for one or multiple recordings. The DAW check can verify audio at 12 and 48 kHz together with the saved ZIP, save history and acceptance record. The develop SDK checks compare six kinds of JSON diagnostics. The 48 kHz check is pending output from an independent DAW.",
+    "ja": "MusicXML 4.0のサンプルで3種類の記号を照合し、単体Coreと静的ルーティングのOSTFPの条件付き保存を両SDKで検証した。単一・複数録音の保存競合、再適用とUndo・RedoをPythonとJavaScriptで照合した。DAW検証では12 kHzと48 kHzの出音、保存ZIP、保存履歴と受け入れ記録を一式で再検証できる。6種類のJSON診断はdevelopのSDK検証で照合する。独立DAWの出力が利用可能になったら48 kHzの検証を行う。",
+    "es": "Comprobamos tres tipos de símbolos en una muestra de MusicXML 4.0 y probamos el guardado condicional de Core independiente y de OSTFP con enrutamiento estático en ambos SDK. Python y JavaScript coincidieron en los conflictos de guardado, la reaplicación, Deshacer y Rehacer para una o varias grabaciones. La prueba de DAW permite verificar audio a 12 y 48 kHz junto con el ZIP guardado, el historial y el registro de aceptación. Las pruebas del SDK en develop comparan seis diagnósticos JSON. La prueba a 48 kHz queda pendiente de la salida de una DAW independiente.",
+    "zh": "我们核对了 MusicXML 4.0 示例中的三种记谱符号，并在两种 SDK 中测试了独立 Core 和使用静态路由的 OSTFP 的条件保存。Python 与 JavaScript 在单段或多段录音的保存冲突、重新应用、撤销和重做方面结果一致。DAW 验证可同时复核 12 kHz 和 48 kHz 音频、保存的 ZIP、保存历史和验收记录。develop 分支的 SDK 检查会比对六类 JSON 诊断结果。48 kHz 验证仍需独立 DAW 提供输出。"
+  },
+  "OSTF統合": {
+    "en": "OSTF integration",
+    "ja": "OSTF統合",
+    "es": "Integración con OSTF",
+    "zh": "OSTF 集成"
+  },
+  "Portable DSPはOSTF SDKの長期コンポーネントとして育てる。用途はDAW、独立したオーディオアプリ、プラグイン、音声解析、オフライン処理、リアルタイム処理、実験やAI支援の処理を含む。成功条件は、OSTFと無関係な開発者が、単体の配布物を入手してC++でエフェクトや音源を作り、配布できること。": {
+    "en": "Portable DSP is a long-term OSTF SDK component for DAWs, standalone audio apps, plug-ins, audio analysis, offline and real-time processing, experiments and AI-assisted processing. Success means developers outside the OSTF ecosystem can obtain a standalone distribution, build effects and instruments in C++, and distribute them.",
+    "ja": "Portable DSPはOSTF SDKの長期コンポーネントとして育てる。用途はDAW、独立したオーディオアプリ、プラグイン、音声解析、オフライン処理、リアルタイム処理、実験やAI支援の処理を含む。成功条件は、OSTFと無関係な開発者が、単体の配布物を入手してC++でエフェクトや音源を作り、配布できること。",
+    "es": "Portable DSP es un componente a largo plazo del SDK de OSTF para DAW, aplicaciones de audio independientes, plug-ins, análisis, procesamiento en tiempo real y sin conexión, experimentación y procesamiento asistido por IA. El objetivo se cumple cuando desarrolladores ajenos a OSTF pueden obtener una distribución independiente, crear efectos e instrumentos en C++ y distribuirlos.",
+    "zh": "Portable DSP 是 OSTF SDK 的长期组件，适用于 DAW、独立音频应用、插件、音频分析、离线和实时处理、实验及 AI 辅助处理。成功标准是 OSTF 生态之外的开发者可以获取独立发行包，用 C++ 创建并分发效果器和乐器。"
+  },
+  "Portable DSPを独立して開発・配布する": {
+    "en": "Develop and distribute Portable DSP independently",
+    "ja": "Portable DSPを独立して開発・配布する",
+    "es": "Desarrollo y distribución independientes de Portable DSP",
+    "zh": "独立开发与分发 Portable DSP"
+  },
+  "Studioと外部の開発者は、ライセンスの明確なアルゴリズム、独立した試験入力、許容誤差を同じ方式で提供できる。Studioの既存処理を移す場合は、先にプリセット・オートメーション・ブロック分割を含む音声を採取し、移行前後を比較する。共有コードのMIT通知を配布物に含める。取り込む素材や外部SDKの条件は別途確認する。プレビュー期間はC++ ABIを固定せず、安定版で互換性の範囲と変更手順を定める。": {
+    "en": "Studio and external developers can contribute algorithms with clear licensing, independent test inputs and tolerances through the same process. Before migrating existing Studio processing, capture audio across presets, automation and block splits, then compare before and after. Include the shared code's MIT notice in distributions and check the terms for imported assets and external SDKs separately. The C++ ABI may change during preview. A stable release will define the compatibility scope and process for changes.",
+    "ja": "Studioと外部の開発者は、ライセンスの明確なアルゴリズム、独立した試験入力、許容誤差を同じ方式で提供できる。Studioの既存処理を移す場合は、先にプリセット・オートメーション・ブロック分割を含む音声を採取し、移行前後を比較する。共有コードのMIT通知を配布物に含める。取り込む素材や外部SDKの条件は別途確認する。プレビュー期間はC++ ABIを固定せず、安定版で互換性の範囲と変更手順を定める。",
+    "es": "Studio y los desarrolladores externos pueden aportar algoritmos con licencias claras, entradas de prueba independientes y tolerancias mediante el mismo proceso. Antes de migrar un proceso de Studio, captura audio con preajustes, automatización y distintas divisiones en bloques. Compara los resultados antes y después. Incluye el aviso MIT del código compartido en la distribución y comprueba por separado las condiciones de los recursos importados y los SDK externos. La ABI de C++ puede cambiar durante la vista previa. La versión estable definirá la compatibilidad y el proceso de cambios.",
+    "zh": "Studio 与外部开发者可以通过相同流程提供许可明确的算法、独立测试输入和误差容限。迁移现有 Studio 处理前，先采集涵盖预设、自动化及分块方式的音频，再比较迁移前后的结果。分发时应包含共享代码的 MIT 声明，并单独核对导入资源和外部 SDK 的条款。预览期间 C++ ABI 可能变化。稳定版将定义兼容范围和变更流程。"
+  },
+  "VST3、CLAP、AUや将来の形式で、バス、イベント、ホストからの状態保存と呼び出し順を共通APIに対応付ける。形式固有のSDKやビルドはアダプターに置く。": {
+    "en": "Map buses, events, host state saves and call order for VST3, CLAP, AU and future formats to the common API. Keep format-specific SDKs and builds in the adapters.",
+    "ja": "VST3、CLAP、AUや将来の形式で、バス、イベント、ホストからの状態保存と呼び出し順を共通APIに対応付ける。形式固有のSDKやビルドはアダプターに置く。",
+    "es": "Adapta los buses, eventos, guardado de estado por el anfitrión y orden de llamadas de VST3, CLAP, AU y otros formatos a la API común. Mantén los SDK y compilaciones específicos en los adaptadores.",
+    "zh": "将 VST3、CLAP、AU 及未来格式的总线、事件、宿主状态保存和调用顺序映射到通用 API。各格式专用 SDK 和构建留在适配器中。"
+  },
+  "WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。": {
+    "en": "The Windows VST3 reference test confirmed that switching subscriptions discards old notifications and follows revisions within the new read scope. Next, reproduce that switch through an independent DAW's control path together with edit, Save and Undo.",
+    "ja": "WindowsのVST3参照試験では、購読を切り替えたときにホストが旧通知を破棄し、新しい読み取り範囲の改訂に追従することを確認した。次は独立DAWの制御経路で、同じ購読切り替えを編集、保存、Undoと組み合わせて照合する。",
+    "es": "La prueba de referencia de VST3 en Windows confirmó que cambiar de suscripción descarta las notificaciones anteriores y sigue las revisiones dentro del nuevo alcance de lectura. El siguiente paso es reproducir el cambio en una DAW independiente junto con la edición, el guardado y Deshacer.",
+    "zh": "Windows 上的 VST3 参考测试确认，切换订阅时宿主会丢弃旧通知，并跟踪新读取范围内的修订。下一步是在独立 DAW 的控制路径中结合编辑、保存和撤销复现该切换。"
+  },
+  "WindowsのWALモード参照試験では、ベロシティ保存後の再読込、VST3再接続、曲名編集とUndo・Redo、Redo後のVST3提案の適用と権限外の拒否まで確認した。": {
+    "en": "The Windows WAL reference test covered reopening after saving velocity, reconnecting VST3, editing the song title, Undo and Redo, and applying a VST3 proposal after Redo while rejecting a proposal outside the grant.",
+    "ja": "WindowsのWALモード参照試験では、ベロシティ保存後の再読込、VST3再接続、曲名編集とUndo・Redo、Redo後のVST3提案の適用と権限外の拒否まで確認した。",
+    "es": "La prueba de referencia de WAL en Windows cubrió la reapertura tras guardar la velocidad, la reconexión de VST3, la edición del título, Deshacer y Rehacer, y la aplicación de una propuesta VST3 tras Rehacer con rechazo de una propuesta fuera del permiso.",
+    "zh": "Windows WAL 模式参考测试覆盖了保存力度后重新打开、VST3 重连、修改曲名、撤销与重做，以及重做后应用 VST3 提案和拒绝越权提案。"
+  },
+  "から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。": {
+    "en": " captures and compares output from the same operations. Next, use a compatible DAW adapter to capture MIDI and audio output.",
+    "ja": "から同じ操作の出力を採取して照合できる。次は対応する実DAWアダプターでMIDI・オーディオの出力を取得する。",
+    "es": " permite capturar y comparar el resultado de las mismas operaciones. Después, usa un adaptador de DAW compatible para capturar las salidas MIDI y de audio.",
+    "zh": "可采集并比对同一组操作的输出。下一步是通过兼容的 DAW 适配器采集 MIDI 和音频输出。"
+  },
+  "で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。": {
+    "en": " confirmed that one save unfroze both tracks and that Undo and Redo restored their respective ZIP archives exactly.",
+    "ja": "で、1回の保存で両トラックを解除し、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。",
+    "es": " confirmó que un solo guardado descongeló ambas pistas y que Deshacer y Rehacer restauraron exactamente sus archivos ZIP respectivos.",
+    "zh": "确认一次保存可解冻两条轨道，撤销和重做可精确恢复各自的 ZIP。"
+  },
+  "では、選択トラックの記録を置き換え、旧WAVを保持する。": {
+    "en": " replaces the selected track's record and retains the old WAV.",
+    "ja": "では、選択トラックの記録を置き換え、旧WAVを保持する。",
+    "es": " sustituye el registro de la pista seleccionada y conserva el WAV anterior.",
+    "zh": "替换所选轨道的记录，同时保留旧 WAV。"
+  },
+  "では全対象を検査し、記録を一つの候補で解除する。": {
+    "en": " checks all targets and unfreezes them in one candidate.",
+    "ja": "では全対象を検査し、記録を一つの候補で解除する。",
+    "es": " comprueba todos los destinos y los descongela en un único candidato.",
+    "zh": "检查所有目标，并在同一个候选版本中解除冻结。"
+  },
+  "でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。": {
+    "en": " also verifies these observations. Next, obtain output from a compatible DAW adapter.",
+    "ja": "でもこれらの観測を照合できる。次は対応するDAWアダプターから出力を取得する。",
+    "es": " también permite verificar estas observaciones. El siguiente paso es obtener la salida de un adaptador de DAW compatible.",
+    "zh": "也可核对这些结果。下一步是获取兼容 DAW 适配器的输出。"
+  },
+  "でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。": {
+    "en": " also checks save conflicts and both track signals. Decide version binding after comparing the outputs of a real DAW.",
+    "ja": "でも保存競合と両トラックの信号を確認できる。実DAWの出力を照合した後に版結合を決める。",
+    "es": " también permite comprobar los conflictos de guardado y las señales de las dos pistas. Decide la vinculación de versiones después de comparar las salidas de una DAW real.",
+    "zh": "也可检查保存冲突和两条轨道的信号。核对真实 DAW 的输出后再确定版本绑定。"
+  },
+  "で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。": {
+    "en": " reproduced a conditional save conflict, selected the new WAV after reopening and confirmed that Undo and Redo restored the respective ZIP archives exactly.",
+    "ja": "で条件付き保存の競合を再現し、再読込で新WAVを選び、Undo・RedoでそれぞれのZIPを完全に復元できることを確認した。",
+    "es": " reprodujo un conflicto de guardado condicional, seleccionó el nuevo WAV al reabrir y confirmó que Deshacer y Rehacer restauraron exactamente los ZIP respectivos.",
+    "zh": "复现了条件保存冲突，重新打开后选用新 WAV，并确认撤销和重做能精确恢复各自的 ZIP。"
+  },
+  "に、現行の適合範囲、各形式の条件、AI操作への接続と最小実装の検証条件を記録する。": {
+    "en": " records current conformance scope, format-specific conditions, the AI operation interface and tests for the minimum implementation.",
+    "ja": "に、現行の適合範囲、各形式の条件、AI操作への接続と最小実装の検証条件を記録する。",
+    "es": " recoge el alcance de conformidad actual, las condiciones de cada formato, la interfaz de operación para IA y las pruebas de la implementación mínima.",
+    "zh": "记录当前适配范围、各格式的条件、AI 操作接口和最小实现的验证条件。"
+  },
+  "に沿って、SQLiteへの保存と操作記録の確定、別言語からの照会、管理役停止後の復帰を実装・検証した。次は読み取り・同期のネイティブ参照試験に戻り、読み取り許可を差し替えた後に、旧購読で取得済みのビューをクライアントが採用しないことを確認する。一般ファイルの条件付き置換は、保存先ごとに競合防止を検証する。": {
+    "en": " guided implementation and verification of atomic SQLite saves and operation records, cross-language queries and recovery after the coordinator stopped. Next, return to native read and sync tests and verify that after replacing a read grant, clients discard views obtained under the old subscription. Verify conditional replacement separately for each ordinary file store.",
+    "ja": "に沿って、SQLiteへの保存と操作記録の確定、別言語からの照会、管理役停止後の復帰を実装・検証した。次は読み取り・同期のネイティブ参照試験に戻り、読み取り許可を差し替えた後に、旧購読で取得済みのビューをクライアントが採用しないことを確認する。一般ファイルの条件付き置換は、保存先ごとに競合防止を検証する。",
+    "es": " sirvió para implementar y verificar el guardado atómico en SQLite con registros de operación, consultas entre lenguajes y la recuperación tras detenerse el coordinador. Vuelve luego a las pruebas nativas de lectura y sincronización y verifica que, tras sustituir un permiso de lectura, el cliente descarte las vistas obtenidas con la suscripción anterior. Comprueba el reemplazo condicional de archivos para cada destino.",
+    "zh": "指导实现和验证 SQLite 保存与操作记录的原子提交、跨语言查询及协调方停止后的恢复。下一步回到原生读取与同步测试，确认替换读取授权后客户端舍弃旧订阅取得的视图。普通文件的条件替换需按存储目标分别验证。"
+  },
+  "に沿って、SQLite参照提供元での復帰・状態照会・取消を検証した。両SDKは、取消の保存直後に応答を失っても、再接続後の状態照会だけで受付を確認できる。実サービスと実DAWの検証は、接続先の実装が揃い次第進める。": {
+    "en": " guided tests of recovery, status queries and cancellation with the SQLite reference provider. If a response is lost just after cancellation is saved, both SDKs can confirm acceptance by querying status after reconnecting. Tests with a live service and DAW depend on the respective integrations.",
+    "ja": "に沿って、SQLite参照提供元での復帰・状態照会・取消を検証した。両SDKは、取消の保存直後に応答を失っても、再接続後の状態照会だけで受付を確認できる。実サービスと実DAWの検証は、接続先の実装が揃い次第進める。",
+    "es": " sirvió para probar la recuperación, consulta de estado y cancelación con el proveedor de referencia SQLite. Si se pierde una respuesta justo después de guardar una cancelación, ambos SDK pueden confirmar su aceptación consultando el estado tras reconectarse. Las pruebas con servicios y DAW reales dependen de sus integraciones.",
+    "zh": "指导使用 SQLite 参考提供方验证恢复、状态查询和取消。如果保存取消操作后立即丢失响应，两种 SDK 均可在重连后查询状态以确认已受理。真实服务和 DAW 的验证取决于相应集成。"
+  },
+  "に沿って、保存候補の作成、参照ホストでの条件付き保存・再読込・Undo、単一オーディオリージョンの音声選択を検証した。MIDIではテスト音源とインサートによるPCMを生成し、フリーズ中の処理の切替とプリ／ポストフェーダーのセンドを実測した。": {
+    "en": " guided checks of save candidate creation, conditional Save, reopen and Undo in the reference host, and audio selection for a single audio region. For MIDI, the fixture generated PCM using a test instrument and insert, and measured processing switches during freeze and pre- and post-fader sends.",
+    "ja": "に沿って、保存候補の作成、参照ホストでの条件付き保存・再読込・Undo、単一オーディオリージョンの音声選択を検証した。MIDIではテスト音源とインサートによるPCMを生成し、フリーズ中の処理の切替とプリ／ポストフェーダーのセンドを実測した。",
+    "es": " sirvió para comprobar la creación de candidatos de guardado, el guardado condicional, la reapertura y Deshacer en el anfitrión de referencia, y la selección de audio en una sola región. Para MIDI, la prueba generó PCM con un instrumento de prueba y un efecto de inserción, y midió la conmutación en la congelación y los envíos pre y posfader.",
+    "zh": "指导验证保存候选的创建、参考宿主的条件保存、重新打开和撤销，以及单个音频区段的音频选择。MIDI 用例通过测试乐器和插入效果生成 PCM，并实测冻结期间的处理切换与推子前后发送。"
+  },
+  "の読み取り・同期プロファイル改訂1を、歌唱音源とエフェクトのプロセス内参照例で検証した。次はVST3側で許可範囲・古い応答・購読失効を再現し、M4L接続で提供可能な機能を確認する。実ホストの再生位置との同期と、編集提案の保存・Undoは対応する接続ごとに検証する。": {
+    "en": " defines the read/sync profile revision 1 tested with in-process vocal instrument and effect examples. Next, exercise the VST3 grant scope, stale replies and subscription expiry, and determine which capabilities an M4L connection can expose. Verify playback position sync and Save and Undo of edit proposals for each applicable connection.",
+    "ja": "の読み取り・同期プロファイル改訂1を、歌唱音源とエフェクトのプロセス内参照例で検証した。次はVST3側で許可範囲・古い応答・購読失効を再現し、M4L接続で提供可能な機能を確認する。実ホストの再生位置との同期と、編集提案の保存・Undoは対応する接続ごとに検証する。",
+    "es": " define la revisión 1 del perfil de lectura y sincronización probado con ejemplos de instrumento vocal y efecto en el mismo proceso. Después, prueba en VST3 el alcance de permisos, las respuestas obsoletas y la caducidad de suscripciones, y determina qué funciones puede exponer M4L. Comprueba por conexión la sincronización de la reproducción, el guardado y Deshacer de propuestas.",
+    "zh": "定义了在同进程歌唱乐器和效果器示例中验证的读取与同步配置第 1 版。下一步在 VST3 中复现授权范围、过期响应和订阅失效，并确认 M4L 连接可提供的能力。针对各连接验证播放位置同步，以及编辑提案的保存和撤销。"
+  },
+  "はMIDIと単一オーディオリージョンに対応する。次はDAWアダプターで両方の保存・音声出力を採取し、照合する。実ホストでの往復を確認した段階で版結合を決める。": {
+    "en": " covers MIDI and a single audio region. Next, capture and compare saves and audio output for both through a DAW adapter. Decide version binding after verifying the round trip in a real host.",
+    "ja": "はMIDIと単一オーディオリージョンに対応する。次はDAWアダプターで両方の保存・音声出力を採取し、照合する。実ホストでの往復を確認した段階で版結合を決める。",
+    "es": " cubre MIDI y una región de audio. Después, captura y compara el guardado y la salida de audio de ambos mediante un adaptador de DAW. Decide la vinculación de versiones tras verificar el ciclo completo en un anfitrión real.",
+    "zh": "覆盖 MIDI 和单个音频区段。下一步经 DAW 适配器采集并比较两者的保存和音频输出。真实宿主完成往返验证后确定版本绑定。"
+  },
+  "アルゴリズム": {
+    "en": "Algorithms",
+    "ja": "アルゴリズム",
+    "es": "Algoritmos",
+    "zh": "算法"
+  },
+  "エフェクト用プロセッサーと楽器に共通する処理ライフサイクルを検討する。バッファー、安定したパラメーターID・単位、サンプルオフセット付きイベント、プリセットの状態版と移行を共通契約の候補とする。": {
+    "en": "Explore a processing lifecycle shared by effect processors and instruments. Candidate contracts include buffers, stable parameter IDs and units, sample-offset events, and versioning and migration of preset state.",
+    "ja": "エフェクト用プロセッサーと楽器に共通する処理ライフサイクルを検討する。バッファー、安定したパラメーターID・単位、サンプルオフセット付きイベント、プリセットの状態版と移行を共通契約の候補とする。",
+    "es": "Explora un ciclo de procesamiento común para efectos e instrumentos. El contrato podría incluir búferes, ID y unidades de parámetros estables, eventos con desplazamiento en muestras y versiones y migración del estado de preajustes.",
+    "zh": "研究效果处理器与乐器共用的处理生命周期。候选契约包括缓冲区、稳定的参数 ID 和单位、带采样偏移的事件，以及预设状态的版本与迁移。"
+  },
+  "グラフ、プリミティブ、単位、接続、数値条件を定義する。既刊OSTFのグラフにはScoreやProductionへの既存の参照がある。独立ランタイムは文書を介さず利用でき、汎用グラフの保存形式は将来別途設計する。": {
+    "en": "Define graphs, primitives, units, connections and numeric constraints. Published OSTF graphs contain existing references to Score and Production. The standalone runtime works without these documents. A storage format for general-purpose graphs is a separate design task.",
+    "ja": "グラフ、プリミティブ、単位、接続、数値条件を定義する。既刊OSTFのグラフにはScoreやProductionへの既存の参照がある。独立ランタイムは文書を介さず利用でき、汎用グラフの保存形式は将来別途設計する。",
+    "es": "Define grafos, primitivas, unidades, conexiones y restricciones numéricas. Los grafos OSTF publicados contienen referencias a Score y Production. El entorno independiente puede funcionar sin estos documentos. El formato de almacenamiento de grafos de propósito general se diseñará por separado.",
+    "zh": "定义图、基础算子、单位、连接和数值约束。已发布的 OSTF 图包含对 Score 和 Production 的现有引用。独立运行时无需这些文档即可使用，通用图的存储格式将另行设计。"
+  },
+  "ネイティブ試験の図": {
+    "en": "Native test diagram",
+    "ja": "ネイティブ試験の図",
+    "es": "Diagrama de la prueba nativa",
+    "zh": "原生测试图"
+  },
+  "バッファー処理、準備、リセット、処理状態を所有する。メモリー割当が許される準備処理と、処理コールバックの制約を明示する。": {
+    "en": "Own buffer processing, preparation, reset and processing state. Document where setup can allocate memory and which constraints apply to the processing callback.",
+    "ja": "バッファー処理、準備、リセット、処理状態を所有する。メモリー割当が許される準備処理と、処理コールバックの制約を明示する。",
+    "es": "Gestiona los búferes, la preparación, el reinicio y el estado de procesamiento. Documenta dónde se puede asignar memoria durante la preparación y qué restricciones se aplican a la llamada de procesamiento.",
+    "zh": "负责缓冲区处理、准备、重置和处理状态。明确准备阶段允许分配内存的范围，以及处理回调的限制。"
+  },
+  "フィルター、遅延、発振器などをホストから独立させる。数値の許容誤差、サンプルレート、状態、レイテンシー、テールを個別に検証する。": {
+    "en": "Keep filters, delays and oscillators independent of the host. Verify numeric tolerances, sample rates, state, latency and tails for each algorithm.",
+    "ja": "フィルター、遅延、発振器などをホストから独立させる。数値の許容誤差、サンプルレート、状態、レイテンシー、テールを個別に検証する。",
+    "es": "Mantén los filtros, retardos y osciladores independientes del anfitrión. Verifica la tolerancia numérica, frecuencia de muestreo, estado, latencia y cola de cada algoritmo.",
+    "zh": "让滤波器、延迟和振荡器等独立于宿主。分别验证各算法的数值容差、采样率、状态、延迟和尾音。"
+  },
+  "プラグインアダプター": {
+    "en": "Plug-in adapters",
+    "ja": "プラグインアダプター",
+    "es": "Adaptadores de plug-ins",
+    "zh": "插件适配器"
+  },
+  "ホストがプロジェクトからグラフ、素材、オートメーションを解決して公開APIへ渡す。OSTF Studioは利用側と参照実装を担う。": {
+    "en": "The host resolves graphs, assets and automation from the project and passes them to the public API. OSTF Studio serves as both consumer and reference implementation.",
+    "ja": "ホストがプロジェクトからグラフ、素材、オートメーションを解決して公開APIへ渡す。OSTF Studioは利用側と参照実装を担う。",
+    "es": "El anfitrión resuelve los grafos, recursos y automatización del proyecto y los pasa a la API pública. OSTF Studio actúa como consumidor e implementación de referencia.",
+    "zh": "宿主从项目中解析图、素材和自动化，并将它们交给公共 API。OSTF Studio 同时作为使用方和参考实现。"
+  },
+  "マルチプラグイン操作の設計提案": {
+    "en": "Multi-format plug-in control proposal",
+    "ja": "マルチプラグイン操作の設計提案",
+    "es": "Propuesta de control de plug-ins multiformato",
+    "zh": "跨格式插件操作提案"
+  },
+  "ランタイム": {
+    "en": "Runtime",
+    "ja": "ランタイム",
+    "es": "Entorno de ejecución",
+    "zh": "运行时"
+  },
+  "一括解除の採取手順": {
+    "en": "Capture an all-track unfreeze",
+    "ja": "一括解除の採取手順",
+    "es": "Capturar la descongelación de todas las pistas",
+    "zh": "采集所有轨道解除冻结的结果"
+  },
+  "仕様": {
+    "en": "Specification",
+    "ja": "仕様",
+    "es": "Especificación",
+    "zh": "规范"
+  },
+  "保存と音声の照合手順": {
+    "en": "Verify saved state and audio",
+    "ja": "保存と音声の照合手順",
+    "es": "Verificar el estado guardado y el audio",
+    "zh": "核对保存状态和音频"
+  },
+  "保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。": {
+    "en": "Before staging a save, inspect the original audio region's source frames and fade ranges. For integer PCM WAVE supported by the SDK, compare actual frame count, sample rate and channels with the saved asset metadata. Check the Portable DSP graph and assets, and update hash references to Production in the freeze and unfreeze candidates. Check assets brought into use partway through by enable or bypass automation. The reference host checks covered fader changes, refusal to edit the original device, and unfreezing and editing in one save followed by Undo.",
+    "ja": "保存候補を作る前に元の音声リージョンの参照フレームとフェード範囲を調べる。SDKが読み取れる整数PCM WAVEでは、実際のフレーム数、サンプルレート、チャンネル数を保存済みの素材情報と照合する。Portable DSPのグラフと素材を確認し、フリーズと解除の保存候補でProductionへのハッシュ参照を更新する。有効化とバイパスのオートメーションで途中から必要になる素材も検査する。参照ホストでは、フェーダー変更、元のデバイス編集の拒否、解除と編集をまとめた保存とUndoを照合した。",
+    "es": "Antes de preparar el guardado, inspecciona los fotogramas de origen y los fundidos de la región de audio original. En WAVE PCM entero compatible con el SDK, compara el número real de fotogramas, la frecuencia de muestreo y los canales con los metadatos guardados. Comprueba el grafo de Portable DSP y los recursos, y actualiza las referencias hash a Production de los candidatos de congelación y descongelación. Comprueba los recursos que se incorporan durante la reproducción mediante automatización de activación o bypass. En el anfitrión de referencia, comprobamos los cambios de fader, el rechazo de cambios en el dispositivo original y la descongelación y edición en un guardado seguido de Deshacer.",
+    "zh": "生成保存候选前，检查原音频区段的源帧和淡入淡出范围。对 SDK 能读取的整数 PCM WAVE，将实际帧数、采样率和声道数与保存的素材信息比对。检查 Portable DSP 图与素材，并在冻结和解冻候选中更新指向 Production 的哈希引用。还需检查因启用或旁路自动化而在中途使用的素材。参考宿主验证了推子变更、拒绝编辑原设备，以及在一次保存中解冻并编辑后执行撤销。"
+  },
+  "全トラックのフリーズ解除": {
+    "en": "Unfreeze all tracks",
+    "ja": "全トラックのフリーズ解除",
+    "es": "Descongelar todas las pistas",
+    "zh": "解除所有轨道的冻结"
+  },
+  "公開C++ API": {
+    "en": "Public C++ API",
+    "ja": "公開C++ API",
+    "es": "API pública de C++",
+    "zh": "公共 C++ API"
+  },
+  "再レンダーによるフリーズ音声の差し替え": {
+    "en": "Replace frozen audio with a new render",
+    "ja": "再レンダーによるフリーズ音声の差し替え",
+    "es": "Sustituir audio congelado con un nuevo renderizado",
+    "zh": "通过重新渲染替换冻结音频"
+  },
+  "再レンダーの採取手順": {
+    "en": "Capture the replacement render",
+    "ja": "再レンダーの採取手順",
+    "es": "Capturar el renderizado de reemplazo",
+    "zh": "采集替换渲染结果"
+  },
+  "単体C++のビルドとAPI": {
+    "en": "Standalone C++ build and API",
+    "ja": "単体C++のビルドとAPI",
+    "es": "Compilación independiente y API de C++",
+    "zh": "独立 C++ 构建和 API"
+  },
+  "参照ホスト": {
+    "en": "The reference host",
+    "ja": "参照ホスト",
+    "es": "El anfitrión de referencia",
+    "zh": "参考宿主"
+  },
+  "参照試験": {
+    "en": "Reference tests",
+    "ja": "参照試験",
+    "es": "Pruebas de referencia",
+    "zh": "参考测试"
+  },
+  "図と参照コード": {
+    "en": "Diagram and reference code",
+    "ja": "図と参照コード",
+    "es": "Diagrama y código de referencia",
+    "zh": "示意图与参考代码"
+  },
+  "外部DAWの同期検証手順": {
+    "en": "Verify synchronization in an external DAW",
+    "ja": "外部DAWの同期検証手順",
+    "es": "Verificar la sincronización en una DAW externa",
+    "zh": "在外部 DAW 中验证同步"
+  },
+  "層": {
+    "en": "Layer",
+    "ja": "層",
+    "es": "Capa",
+    "zh": "层"
+  },
+  "所有する契約": {
+    "en": "Contract owned by the layer",
+    "ja": "所有する契約",
+    "es": "Contrato de la capa",
+    "zh": "负责的契约"
+  },
+  "独立DAW用アダプターの入口": {
+    "en": "Independent DAW adapter entry point",
+    "ja": "独立DAW用アダプターの入口",
+    "es": "Punto de entrada para el adaptador de DAW independiente",
+    "zh": "独立 DAW 适配器入口"
+  },
+  "現時点で残る同期の検証は、第三者DAWでの相互運用試験1セット。専用チェッカーは、実DAWが記録する二つの購読の通知・読み取りと、保存・再読込したOSTFPを照合できる。作業環境には対応アダプターがないため、実行にはDAW側の接続実装が必要。不具合が出た場合は修正箇所を再検証する。": {
+    "en": "One synchronization interoperability suite remains on a third-party DAW. The checker compares notifications and reads for two real DAW subscriptions against the saved and reopened OSTFP. Running it requires a DAW-side integration because the current environment has no compatible adapter. If it reveals a defect, rerun the relevant checks after fixing it.",
+    "ja": "現時点で残る同期の検証は、第三者DAWでの相互運用試験1セット。専用チェッカーは、実DAWが記録する二つの購読の通知・読み取りと、保存・再読込したOSTFPを照合できる。作業環境には対応アダプターがないため、実行にはDAW側の接続実装が必要。不具合が出た場合は修正箇所を再検証する。",
+    "es": "Queda una prueba de interoperabilidad de sincronización en una DAW de terceros. El verificador compara las notificaciones y lecturas de dos suscripciones reales con el OSTFP guardado y reabierto. El entorno actual carece de un adaptador compatible y la ejecución requiere una integración en la DAW. Si la prueba detecta un defecto, vuelve a ejecutar las comprobaciones pertinentes tras corregirlo.",
+    "zh": "同步还剩一组第三方 DAW 互操作测试。检查器可将真实 DAW 中两组订阅的通知和读取结果与保存并重新打开的 OSTFP 比对。当前环境没有兼容适配器，运行需要 DAW 侧集成。如发现问题，修复后复测相关项目。"
+  },
+  "相互運用仕様案": {
+    "en": "Interoperability draft",
+    "ja": "相互運用仕様案",
+    "es": "Borrador de interoperabilidad",
+    "zh": "互操作草案"
+  },
+  "非対応DAWでの外部ファイル操作と共有セッション": {
+    "en": "External files and shared sessions in a DAW without OSTF support",
+    "ja": "非対応DAWでの外部ファイル操作と共有セッション",
+    "es": "Archivos externos y sesiones compartidas en una DAW sin OSTF",
+    "zh": "不支持 OSTF 的 DAW 中的外部文件和共享会话"
+  },
   "5. Portable DSPとの関係": {
     "en": "5. Relationship to Portable DSP",
     "ja": "5. Portable DSPとの関係",
