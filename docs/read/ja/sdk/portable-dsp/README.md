@@ -2261,7 +2261,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 <a id="append-one-wav-after-another"></a>
 ### WAVを再生順につなぐ
 
-PCM16同士、または1サンプル3バイトのPCM24同士を再生順に連結します。入力はサンプルレート、チャンネル数、ビット深度が同じものを指定します。サンプルのバイト列をそのままコピーし、PCM24の結果には `sampleBits: 24` が入ります。`firstFrames` が2本目の開始フレームです。
+サンプルレートとチャンネル数が同じPCM16同士、またはPCM24同士を再生順に連結します。PCM24は入力ごとに3バイト格納または32ビットコンテナ内の24有効ビットを使えます。32ビットコンテナでは各サンプルの下位1バイトがゼロである必要があります。PCM24の出力はサンプル値を保持して3バイト格納とし、`sampleBits: 24` と該当側の `firstSourceContainerBits: 32` または `secondSourceContainerBits: 32` を返します。`firstFrames` が2本目の開始フレームです。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

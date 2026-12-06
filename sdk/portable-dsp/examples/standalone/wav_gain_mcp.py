@@ -294,6 +294,9 @@ def output_schema(method, version, channels, max_windows=None, *, input_properti
     if method == "joinStereo" and padded_pcm24:
         for name in ("leftSourceContainerBits", "rightSourceContainerBits"):
             audio_result["properties"][name] = {"const": 32}
+    if method == "concatenate" and padded_pcm24:
+        for name in ("firstSourceContainerBits", "secondSourceContainerBits"):
+            audio_result["properties"][name] = {"const": 32}
     if method == "removeDcOffset":
         audio_result["allOf"] = [
             {

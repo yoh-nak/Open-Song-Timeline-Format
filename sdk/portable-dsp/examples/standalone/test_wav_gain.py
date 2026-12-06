@@ -2132,6 +2132,7 @@ def check_concatenation(tool, root):
 def check_pcm24_concatenation(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-concatenation"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     for label, channels, first_samples, second_samples in (
         ("odd-total", 1, (-8388608,), (1, 8388607)),
         ("even-total", 1, (-8388608,), (8388607,)),
@@ -2158,6 +2159,16 @@ def check_pcm24_concatenation(tool, root):
             subprocess.check_output([tool, "--extract", joined, restored, str(start), str(count)])
             assert restored.read_bytes() == originals[index]
         assert (first.read_bytes(), second.read_bytes()) == originals
+        padded = [file.with_suffix(".in32.wav") for file in (first, second)]
+        for file, samples in zip(padded, (first_samples, second_samples)):
+            file.write_bytes(extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24))
+        for wide in ((True, False), (False, True), (True, True)):
+            inputs = [padded[index] if use_padded else files[index] for index, use_padded in enumerate(wide)]
+            widths = {f"{side}SourceContainerBits": 32 for side, flag in zip(("first", "second"), wide) if flag}
+            dest = joined.with_suffix(f".in32-{int(wide[0])}{int(wide[1])}.wav")
+            measured = json.loads(subprocess.check_output([tool, "--concatenate", *inputs, dest]))
+            assert measured == report | widths
+            assert dest.read_bytes() == expected.read_bytes()
 
     mono16 = root / "concat16-format-mismatch.wav"
     with wave.open(str(mono16), "wb") as audio:
@@ -2171,6 +2182,12 @@ def check_pcm24_concatenation(tool, root):
         assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "incompatible_waves"
         assert not refused.exists()
     assert (mono16.read_bytes(), mono24.read_bytes()) == originals
+    invalid = root / "concat24-late-padding.wav"
+    invalid.write_bytes(extensible_wav(1, 4, (256,) * 4096 + (257,), valid_bits=24))
+    for left, right in ((mono24, invalid), (invalid, mono24)):
+        denied = subprocess.run([tool, "--json-errors", "--concatenate", left, right, refused], capture_output=True)
+        assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave"
+        assert not refused.exists()
 
 
 def check_reverse(tool, root):

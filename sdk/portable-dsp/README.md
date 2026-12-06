@@ -2166,7 +2166,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 
 ### Append one WAV after another
 
-Append two PCM16 or two packed PCM24 WAVs in playback order. Both inputs need the same sample rate, channel count and bit depth. The output copies samples without conversion and includes `sampleBits: 24` for PCM24. Use `firstFrames` to find the first frame of the second clip.
+Append two PCM16 or two PCM24 WAVs with the same sample rate and channel count in playback order. Each PCM24 input may use packed samples or a 32-bit container with 24 valid bits and zero low padding. The PCM24 output stores the original sample values in packed form. Its receipt reports `sampleBits: 24` and `firstSourceContainerBits: 32` or `secondSourceContainerBits: 32` for each applicable input. `firstFrames` is the output frame where the second input begins.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

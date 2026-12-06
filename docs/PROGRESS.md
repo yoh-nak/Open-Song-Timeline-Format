@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 異なる格納形式のPCM24 WAVを再生順に連結する
+
+`b1c4c890` のステレオ結合はWindows・macOS・UbuntuのCIを通過した。単体WAV連結で、サンプルレート・チャンネル数・有効ビット数の同じWAVを、パック形式PCM24と32ビットコンテナの組み合わせでも扱えるようにした。WindowsのCLIでは、片側と両側の32ビットコンテナ入力、奇数・偶数バイトのモノラル、空入力、4,097フレームのステレオを検証した。不正なパディングはどちらの入力でも出力を残さず拒否した。MCPでは3フレームの後ろに2フレームを連結し、返された位置から後半を切り出して元と一致することを確認した。4言語ガイドを更新した。次は連結のCIを確認し、無音を加える処理にも入力対応を広げる。正式リリースは保留。 [WAV連結](read/ja/sdk/portable-dsp/README.md#append-one-wav-after-another) · [ステレオ結合のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646699187)
+
 ## 異なるコンテナのPCM24モノラルWAVをステレオに結合する
 
 `d7707162` のダウンミックスと片チャンネル抽出はWindows・macOS・UbuntuのCIを通過した。単体のステレオ結合で、サンプルレートとフレーム数が同じPCM24モノラルWAVを、3バイト格納と32ビットコンテナを組み合わせて扱えるようにした。Windowsでは0フレームと4,103フレームで片側と両側の入力を照合し、左右のサンプルと入力ごとのコンテナ幅を確認した。データのバイト数が同じでもフレーム数が違う入力を拒否し、どちらかの後半に不正なパディングがある場合は出力が残らなかった。MCPでも混在入力と出力を照合した。4言語ガイドを更新した。次は結合のCIを確認し、ファイルを時間方向に連結する処理の入力対応を進める。正式リリースは保留。 [ステレオ結合](read/ja/sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo) · [チャンネル操作のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47646343589)

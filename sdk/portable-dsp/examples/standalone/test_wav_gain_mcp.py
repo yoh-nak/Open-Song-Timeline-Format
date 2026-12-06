@@ -248,6 +248,7 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_trim"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
@@ -1106,6 +1107,9 @@ async def check_pcm24_in_32(process, tools, directory):
     quiet = directory / "24bit-quiet-in-32.wav"
     normalized = directory / "24bit-normalized.wav"
     expected_normalized = directory / "24bit-normalized-expected.wav"
+    combined = directory / "24bit-concat-mixed.wav"
+    expected_concat = directory / "24bit-concat-expected.wav"
+    concat_tail = directory / "24bit-concat-tail.wav"
     trim_source = directory / "24bit-trim-in-32.wav"
     trimmed = directory / "24bit-trimmed.wav"
     trimmed_fade = directory / "24bit-trimmed-and-faded.wav"
@@ -1188,6 +1192,28 @@ async def check_pcm24_in_32(process, tools, directory):
         }
         write_pcm24(expected_normalized, 1, (2097152, -1048576))
         assert normalized.read_bytes() == expected_normalized.read_bytes()
+        concat = tools["portable_dsp_wav_concatenate"]
+        response = await exchange(process, "tools/call", {
+            "name": concat["name"], "arguments": {
+                "first": source.name, "second": normalized.name, "destination": combined.name,
+            },
+        }, 538)
+        assert "32-bit container" in concat["description"] and not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(concat["outputSchema"]).validate(result)
+        assert result["audioResult"] == {
+            "operation": "concatenate", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1,
+            "frames": 5, "firstFrames": 3, "secondFrames": 2, "sampleBits": 24, "firstSourceContainerBits": 32,
+        }
+        write_pcm24(expected_concat, 1, samples + (2097152, -1048576))
+        assert combined.read_bytes() == expected_concat.read_bytes()
+        response = await exchange(process, "tools/call", {
+            "name": extract["name"], "arguments": {
+                "source": result["artifact"]["name"], "destination": concat_tail.name,
+                "startFrame": result["audioResult"]["firstFrames"], "frameCount": result["audioResult"]["secondFrames"],
+            },
+        }, 539)
+        assert not response.get("isError") and concat_tail.read_bytes() == normalized.read_bytes()
         trim_source.write_bytes(extensible_wav(1, 4, (256, 512, 0, -512, -256), valid_bits=24))
         trim = tools["portable_dsp_wav_trim"]
         response = await exchange(process, "tools/call", {
@@ -1244,7 +1270,8 @@ async def check_pcm24_in_32(process, tools, directory):
         assert [window["peakDeltaLinear"] for window in result["windows"]] == [[0], [2**-23], [2**-23]]
     finally:
         for file in (source, output, reference, gained, expected_gain, invalid, rejected, faded, expected_fade,
-                     quiet, normalized, expected_normalized, trim_source, trimmed, trimmed_fade, expected_trim, pcm16):
+                     quiet, normalized, expected_normalized, combined, expected_concat, concat_tail,
+                     trim_source, trimmed, trimmed_fade, expected_trim, pcm16):
             file.unlink(missing_ok=True)
 
 

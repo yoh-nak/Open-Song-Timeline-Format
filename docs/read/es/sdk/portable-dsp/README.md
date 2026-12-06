@@ -2261,7 +2261,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 <a id="append-one-wav-after-another"></a>
 ### Añadir un WAV detrás de otro
 
-Concatena dos WAV PCM16 o dos WAV PCM24 empaquetados en orden de reproducción. Las entradas deben tener la misma frecuencia de muestreo, número de canales y profundidad de bits. Las muestras se copian directamente y el resultado incluye `sampleBits: 24` cuando corresponde. `firstFrames` indica dónde comienza el segundo fragmento.
+Concatena dos WAV PCM16 o dos PCM24 con la misma frecuencia de muestreo y número de canales. Cada entrada PCM24 puede estar empaquetada o usar un contenedor de 32 bits con 24 bits válidos y el byte bajo en cero. La salida conserva los valores PCM24 en formato empaquetado y devuelve `sampleBits: 24` y `firstSourceContainerBits: 32` o `secondSourceContainerBits: 32` para cada entrada aplicable. `firstFrames` indica dónde comienza el segundo archivo.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

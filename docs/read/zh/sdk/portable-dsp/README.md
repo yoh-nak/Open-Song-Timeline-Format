@@ -2261,7 +2261,7 @@ with wave.open("normalize-source.wav", "rb") as source, wave.open("rejoined.wav"
 <a id="append-one-wav-after-another"></a>
 ### 按播放顺序拼接 WAV
 
-按播放顺序拼接两个 PCM16 WAV 或两个三字节 PCM24 WAV。两个输入的采样率、声道数和位深必须一致。样本字节直接复制，PCM24 结果包含 `sampleBits: 24`。`firstFrames` 表示第二段的起始帧。
+按播放顺序拼接两个采样率和声道数相同的 PCM16 WAV 或两个 PCM24 WAV。每个 PCM24 输入可采用紧凑格式，也可使用低字节为零、有效位深为 24 位的 32 位容器。输出按紧凑 PCM24 保存样本值，返回 `sampleBits: 24` 和适用输入的 `firstSourceContainerBits: 32` 或 `secondSourceContainerBits: 32`。`firstFrames` 表示第二个文件的起始帧。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --concatenate first.wav second.wav combined.wav

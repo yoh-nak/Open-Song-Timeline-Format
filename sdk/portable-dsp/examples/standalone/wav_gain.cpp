@@ -197,7 +197,7 @@ void describe_stereo_join() {
 void describe_concatenation() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format << ",\"parameters\":{}}\n";
+              << ',' << import_pcm_audio_format << ",\"parameters\":{}}\n";
 }
 
 void describe_reverse() {
@@ -727,12 +727,20 @@ void write_data_padding(std::FILE* output, std::uint32_t data_size) {
     }
 }
 
-void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining) {
+void pack_pcm24_in_place(Byte* bytes, std::size_t samples) {
+    for (std::size_t sample = 0; sample < samples; ++sample) {
+        const auto value = read_pcm24_in_32(bytes + 4 * sample);
+        write_le(bytes + 3 * sample, 3, static_cast<std::uint32_t>(value));
+    }
+}
+
+void copy_pcm(std::ifstream& input, std::FILE* output, std::size_t remaining, bool pcm24_in_32 = false) {
     std::array<Byte, 4096 * 4> bytes{};
     while (remaining > 0) {
         const auto size = std::min(remaining, bytes.size());
         read_exact(input, bytes.data(), size);
-        write_exact(output, bytes.data(), size);
+        if (pcm24_in_32) pack_pcm24_in_place(bytes.data(), size / 4);
+        write_exact(output, bytes.data(), pcm24_in_32 ? (size / 4) * 3 : size);
         remaining -= size;
     }
 }
@@ -808,9 +816,9 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
         destination_wave.data_size = (wave.data_size / wave.sample_bytes) * destination_wave.sample_bytes;
     }
     write_wave_header(output, destination_wave);
-    if (!gain && !fade && !pcm24_in_32) {
-        copy_pcm(input, output, wave.data_size);
-        write_data_padding(output, wave.data_size);
+    if (!gain && !fade) {
+        copy_pcm(input, output, wave.data_size, pcm24_in_32);
+        write_data_padding(output, destination_wave.data_size);
         return {};
     }
     std::array<Byte, 4096 * 8> bytes{};
@@ -821,18 +829,11 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
         const auto size = std::min(remaining, 4096 * frame_size);
         read_exact(input, bytes.data(), size);
         const auto count = size / wave.sample_bytes;
-        if (pcm24_in_32) {
-            for (std::size_t sample = 0; sample < count; ++sample) {
-                const auto value = read_pcm24_in_32(bytes.data() + 4 * sample);
-                write_le(bytes.data() + 3 * sample, 3, static_cast<std::uint32_t>(value));
-            }
-        }
-        if (gain || fade) {
-            process_pcm(bytes.data(), count, destination_wave.sample_bytes, samples.data(), result, [&](float* block) {
-                if (fade) return fade->process(block, size / frame_size, wave.channels);
-                return portable_dsp::process_gain(block, count, *gain);
-            });
-        }
+        if (pcm24_in_32) pack_pcm24_in_place(bytes.data(), count);
+        process_pcm(bytes.data(), count, destination_wave.sample_bytes, samples.data(), result, [&](float* block) {
+            if (fade) return fade->process(block, size / frame_size, wave.channels);
+            return portable_dsp::process_gain(block, count, *gain);
+        });
         write_exact(output, bytes.data(), count * destination_wave.sample_bytes);
         remaining -= size;
     }
@@ -1055,32 +1056,38 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
 }
 
 void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::filesystem::path& destination) {
-    const auto first_wave = inspect_wave(first);
-    const auto second_wave = inspect_wave(second);
+    const auto first_wave = inspect_wave(first, true);
+    const auto second_wave = inspect_wave(second, true);
+    const bool pcm24 = first_wave.sample_bytes >= 3;
     if (first_wave.rate != second_wave.rate || first_wave.channels != second_wave.channels ||
-        first_wave.sample_bytes != second_wave.sample_bytes) {
-        throw WaveError{"incompatible_waves", "Both inputs need the same sample rate, channel count and sample width."};
+        pcm24 != (second_wave.sample_bytes >= 3)) {
+        throw WaveError{"incompatible_waves", "Both inputs need the same sample rate, channel count and bit depth."};
     }
-    const auto size = std::uint64_t{first_wave.data_size} + second_wave.data_size;
+    const auto first_frames = first_wave.data_size / (first_wave.sample_bytes * first_wave.channels);
+    const auto second_frames = second_wave.data_size / (second_wave.sample_bytes * second_wave.channels);
+    auto combined = first_wave;
+    combined.sample_bytes = pcm24 ? 3 : 2;
+    const auto frame_size = combined.sample_bytes * combined.channels;
+    const auto size = (std::uint64_t{first_frames} + second_frames) * frame_size;
     if (size + (size & 1u) > std::numeric_limits<std::uint32_t>::max() - 36) {
         throw WaveError{"output_limit", "The concatenated output exceeds a RIFF WAVE header limit."};
     }
-    auto combined = first_wave;
     combined.data_size = static_cast<std::uint32_t>(size);
-    const auto frame_size = combined.sample_bytes * combined.channels;
     const auto frames = write_new_wave(destination, [&](std::FILE* output) {
         write_wave_header(output, combined);
-        copy_pcm(first, output, first_wave.data_size);
-        copy_pcm(second, output, second_wave.data_size);
+        copy_pcm(first, output, first_wave.data_size, first_wave.sample_bytes == 4);
+        copy_pcm(second, output, second_wave.data_size, second_wave.sample_bytes == 4);
         write_data_padding(output, combined.data_size);
         return combined.data_size / frame_size;
     });
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << concatenate_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << combined.rate << ",\"channels\":" << combined.channels
-              << ",\"frames\":" << frames << ",\"firstFrames\":" << first_wave.data_size / frame_size
-              << ",\"secondFrames\":" << second_wave.data_size / frame_size;
+              << ",\"frames\":" << frames << ",\"firstFrames\":" << first_frames
+              << ",\"secondFrames\":" << second_frames;
     if (combined.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+    if (first_wave.sample_bytes == 4) std::cout << ",\"firstSourceContainerBits\":32";
+    if (second_wave.sample_bytes == 4) std::cout << ",\"secondSourceContainerBits\":32";
     std::cout << "}\n";
 }
 

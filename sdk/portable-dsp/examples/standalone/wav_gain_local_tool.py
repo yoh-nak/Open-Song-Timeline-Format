@@ -284,7 +284,8 @@ def describe_concatenation(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_concatenate",
-        f"Append two {widths} WAV files in playback order with matching sample rate, channel count and sample width.",
+        f"Append two {widths} WAV files in playback order with matching sample rate, channel count and valid bit depth."
+        + pcm24_import_description(descriptor["audio"]),
         {},
         sources={
             "first": "Name of the WAV that plays first.",

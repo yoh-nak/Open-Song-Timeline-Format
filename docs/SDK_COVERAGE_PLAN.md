@@ -40,7 +40,7 @@ Standalone reversal reorders packed PCM24 frames while retaining their sample by
 
 Standalone silence padding also supports packed PCM24, including the RIFF limit when the data chunk needs an alignment byte. Windows CLI and MCP verify the padded samples and restore the original audio through extraction. [WAV silence padding](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
 
-The standalone WAV tool also concatenates two packed PCM24 files with matching sample rate, channel count and sample width. Windows CLI and MCP checks verify the output sample order and rejection of mixed sample widths. The CLI extracts both sides and compares them with the original WAV bytes. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+The standalone WAV tool concatenates compatible PCM24 files across packed and 32-bit container layouts. Windows CLI and MCP verify sample order, source frame counts, PCM16/PCM24 mismatch rejection, late padding rejection and exact extraction at the split. [WAV concatenation](../sdk/portable-dsp/README.md#append-one-wav-after-another)
 
 Standalone stereo joining accepts compatible mono inputs with packed PCM24 or 24 valid bits in a 32-bit container. Each PCM24 side can use a different container width and the output uses packed PCM24. Windows CLI and MCP verified exact sample interleaving and reported the container width per padded input. CLI also checked odd-byte mono input, byte-rate limits, mismatched frame counts and PCM16 versus PCM24 rejection. [Stereo join](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
 
