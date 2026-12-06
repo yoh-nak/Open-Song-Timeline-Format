@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016のDAW出力検証と診断を4言語で確認する
+
+developの `9c6437bf` から、記録1513〜1528のフレーム照合、48 kHz出力、保存履歴、外部アダプター、JSON診断を4言語で確認した。確認済み28件を表示し、112リンクと原文見出し・コミット識別子を照合した。未登録翻訳は1281件から1152件に減った。12 kHzと48 kHzの合成キャプチャーで、両SDKによるネイティブ再生位置と参照ホストの保存履歴の自己検証が通過した。実DAWの採取は未実施。次は記録1529から、証跡JSONの構文エラーと内容エラーを区別する検証を続ける。正式リリースは保留。 [DAW出力の検証手順](read/ja/examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
 ## 開発履歴016の録音テンポ検証12件を4言語で確認する
 
 developの `3e81d222` から、記録1501〜1512の候補生成、条件付き保存、Undo・Redo、複数録音とDAW向け出力検証を4言語で確認した。対象12件で原文見出しと48リンクの参照先を照合し、アーカイブ016の未登録翻訳は1401件から1281件に減った。MusicXML再生例の84テストが通過した。WindowsとmacOSの実プラグイン試験も通過した。Ubuntuの配布CIは読者向け資料の検証まで進み、未掲載の履歴ページで停止した。次は記録1513のフレーム位置照合から続ける。アーカイブ全体の掲載と正式リリースは保留。 [MusicXML再生の検証手順](read/ja/examples/sdk/musicxml-playback/README.md) · [Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631412149/job/146024577785)
