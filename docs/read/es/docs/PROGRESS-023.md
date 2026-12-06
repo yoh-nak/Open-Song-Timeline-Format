@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2231
+[Todos los registros](PROGRESS.md) · 2201–2232
+
+<a id="sdk対応範囲計画の独立音源とボイスプールを4言語化"></a>
+## Revisar instrumentos independientes y conjuntos de voces en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora las pruebas de instrumentos senoidales autónomos, conjuntos de voces, enrutamiento con retardo, ABI C, Python y MCP. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のコンプレッサーと先読みリミッターを4言語化"></a>
 ## Revisar compresión y limitación con anticipación en cuatro idiomas

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2231
+[All entries](PROGRESS.md) · 2201–2232
+
+<a id="sdk対応範囲計画の独立音源とボイスプールを4言語化"></a>
+## Review standalone instruments and voice pools in four languages
+
+Added standalone sine instruments, voice pools, delay routing and C ABI, Python, and MCP evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のコンプレッサーと先読みリミッターを4言語化"></a>
 ## Review compression and lookahead limiting in four languages

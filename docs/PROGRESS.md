@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の独立音源とボイスプールを4言語化
+
+単体正弦波音源、ボイスプール、ディレイへのルーティング、C ABI・Python・MCPの試験記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のコンプレッサーと先読みリミッターを4言語化
 
 単体コンプレッサー、Source Tickのフレーム変換、クリップ処理、WAV・MCP・CLAPでの先読みとレイテンシーに関する検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
