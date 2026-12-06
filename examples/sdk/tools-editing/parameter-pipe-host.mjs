@@ -32,6 +32,11 @@ const fields = new Map([
   ["preview-change", ["instanceId", "proposal"]], ["apply-change", ["instanceId", "proposal", "requestId"]],
   ["read-change-receipt", ["instanceId", "requestId"]], ["undo-change", ["instanceId"]],
 ]);
+const replySchema = JSON.parse(readFileSync(new URL("./parameter-replies.schema.json", import.meta.url), "utf8"));
+const outputSchemas = new Map([
+  ["read-catalog", replySchema.catalog], ["preview-change", replySchema.preview],
+  ["apply-change", replySchema.commit], ["read-change-receipt", replySchema.commit], ["undo-change", replySchema.commit],
+]);
 const encoder = new TextEncoder();
 let revision = alternate ? 12 : 1;
 let undo;
@@ -91,6 +96,7 @@ function describe() {
     ] },
     methods: [...fields].map(([name, required]) => ({
       name, hostConfirmation: name === "apply-change" || name === "undo-change",
+      ...(outputSchemas.has(name) ? { outputSchema: outputSchemas.get(name) } : {}),
       inputSchema: {
         type: "object", additionalProperties: false, required: ["method", ...required],
         properties: {

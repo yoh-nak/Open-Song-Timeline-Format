@@ -292,19 +292,36 @@ def check(vst_paths, clap_paths):
     print("Native changes made during Apply approval survived with no receipt or Undo for the stale proposals.")
 
 
-def run_external(command, gain_ids, timeout, *, read_only_instance=None):
+def run_external(command, gain_ids, timeout, *, read_only_instance=None, require_reply_schemas=False):
     require(__debug__, "run the checker without Python optimization so replay assertions are enabled")
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        validators = {}
+
         def call(method, **arguments):
             request = json.dumps({"method": method, **arguments}).encode("utf-8") + b"\n"
             process.stdin.write(request)
             process.stdin.flush()
-            return read_reply(process.stdout)
+            reply = read_reply(process.stdout)
+            if method in validators:
+                validators[method].validate(reply)
+            return reply
 
         deadline = Timer(timeout, process.kill)
         deadline.start()
         try:
-            check_descriptor(call("describe"))
+            descriptor = call("describe")
+            check_descriptor(descriptor)
+            if require_reply_schemas:
+                from jsonschema import Draft202012Validator
+
+                from parameter_reply_schema import parameter_output_schemas
+
+                advertised = {method["name"]: method.get("outputSchema") for method in descriptor["methods"]}
+                expected = parameter_output_schemas()
+                for method, schema in expected.items():
+                    require(advertised.get(method) == schema, f"{method}: reply schema differs from the reference")
+                    Draft202012Validator.check_schema(schema)
+                    validators[method] = Draft202012Validator(schema)
             replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True,
                            read_only_instance=read_only_instance)
             process.stdin.close()
@@ -314,6 +331,8 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None):
             if process.poll() is None:
                 process.kill()
     print("External host: immediate gain, receipt retries, peer isolation and Undo passed at the JSON pipe boundary.")
+    if require_reply_schemas:
+        print("External host advertised matching schemas and all catalog and edit replies validated.")
     if read_only_instance is not None:
         print(f"Read-only instance {read_only_instance}: both edit requests refused without a receipt or revision change.")
 
@@ -346,6 +365,8 @@ def external_args(arguments):
     parser = ArgumentParser(description="Check an external OSTF host using a disposable two-device project.")
     parser.add_argument("--gain-id", action="append", nargs=2, metavar=("INSTANCE", "PARAMETER"), default=[])
     parser.add_argument("--read-only-instance", metavar="INSTANCE", help="Expect a visible peer with a read-only gain.")
+    parser.add_argument("--require-reply-schemas", action="store_true",
+                        help="Validate the five reference output schemas and replies (requires jsonschema).")
     parser.add_argument("--timeout", type=int, default=60, help="Total time in seconds, including host confirmation")
     parser.add_argument("--host-adapter", nargs=REMAINDER, required=True, metavar="ARG",
                         help="Host executable and all of its arguments. Put this option last.")
@@ -353,7 +374,8 @@ def external_args(arguments):
     gain_ids = dict(options.gain_id)
     if not options.host_adapter or options.timeout <= 0 or len(gain_ids) != len(options.gain_id):
         parser.error("supply a host command, a positive timeout and at most one gain ID per instance")
-    run_external(options.host_adapter, gain_ids, options.timeout, read_only_instance=options.read_only_instance)
+    run_external(options.host_adapter, gain_ids, options.timeout, read_only_instance=options.read_only_instance,
+                 require_reply_schemas=options.require_reply_schemas)
 
 
 if __name__ == "__main__":

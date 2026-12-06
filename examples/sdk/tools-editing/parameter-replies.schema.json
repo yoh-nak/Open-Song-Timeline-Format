@@ -1,0 +1,227 @@
+{
+  "catalog": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "revision": {"const": 1},
+                  "projectId": {"type": "string", "minLength": 1},
+                  "instanceId": {"type": "string", "minLength": 1},
+                  "projectRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+                  "catalogRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+                  "plugin": {
+                    "type": "object",
+                    "properties": {
+                      "format": {"type": "string", "minLength": 1},
+                      "pluginId": {"type": "string", "minLength": 1}
+                    },
+                    "required": ["format", "pluginId"],
+                    "additionalProperties": false
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "string", "minLength": 1},
+                            "name": {"type": "string", "minLength": 1},
+                            "access": {
+                              "type": "object",
+                              "properties": {
+                                "read": {"type": "boolean"},
+                                "write": {"type": "boolean"},
+                                "automate": {"type": "boolean"},
+                                "modulate": {"type": "boolean"}
+                              },
+                              "required": ["read", "write", "automate", "modulate"],
+                              "additionalProperties": false
+                            },
+                            "type": {"const": "number"},
+                            "unit": {"type": "string", "minLength": 1},
+                            "minimum": {"type": "number"},
+                            "maximum": {"type": "number"},
+                            "description": {"type": "string", "minLength": 1},
+                            "semantic": {
+                              "type": "object",
+                              "properties": {
+                                "id": {"type": "string", "minLength": 1},
+                                "source": {"enum": ["vendor", "adapter", "host"]}
+                              },
+                              "required": ["id", "source"],
+                              "additionalProperties": false
+                            },
+                            "value": {"type": "number"},
+                            "conversion": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {"const": "linear"},
+                                "nativeUnit": {"type": "string", "minLength": 1},
+                                "nativeMinimum": {"type": "number"},
+                                "nativeMaximum": {"type": "number"}
+                              },
+                              "required": ["kind", "nativeUnit", "nativeMinimum", "nativeMaximum"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["id", "name", "access", "type", "unit", "minimum", "maximum"],
+                          "additionalProperties": false,
+                          "if": {"properties": {"access": {"properties": {"read": {"const": true}}}}},
+                          "then": {"required": ["value"]},
+                          "else": {"not": {"required": ["value"]}}
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "string", "minLength": 1},
+                            "name": {"type": "string", "minLength": 1},
+                            "access": {
+                              "type": "object",
+                              "properties": {
+                                "read": {"type": "boolean"},
+                                "write": {"type": "boolean"},
+                                "automate": {"type": "boolean"},
+                                "modulate": {"type": "boolean"}
+                              },
+                              "required": ["read", "write", "automate", "modulate"],
+                              "additionalProperties": false
+                            },
+                            "type": {"const": "boolean"},
+                            "description": {"type": "string", "minLength": 1},
+                            "semantic": {
+                              "type": "object",
+                              "properties": {
+                                "id": {"type": "string", "minLength": 1},
+                                "source": {"enum": ["vendor", "adapter", "host"]}
+                              },
+                              "required": ["id", "source"],
+                              "additionalProperties": false
+                            },
+                            "value": {"type": "boolean"}
+                          },
+                          "required": ["id", "name", "access", "type"],
+                          "additionalProperties": false,
+                          "if": {"properties": {"access": {"properties": {"read": {"const": true}}}}},
+                          "then": {"required": ["value"]},
+                          "else": {"not": {"required": ["value"]}}
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "string", "minLength": 1},
+                            "name": {"type": "string", "minLength": 1},
+                            "access": {
+                              "type": "object",
+                              "properties": {
+                                "read": {"type": "boolean"},
+                                "write": {"type": "boolean"},
+                                "automate": {"type": "boolean"},
+                                "modulate": {"type": "boolean"}
+                              },
+                              "required": ["read", "write", "automate", "modulate"],
+                              "additionalProperties": false
+                            },
+                            "type": {"const": "choice"},
+                            "choices": {
+                              "type": "array",
+                              "minItems": 1,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {"type": "string", "minLength": 1},
+                                  "label": {"type": "string", "minLength": 1}
+                                },
+                                "required": ["id", "label"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "description": {"type": "string", "minLength": 1},
+                            "semantic": {
+                              "type": "object",
+                              "properties": {
+                                "id": {"type": "string", "minLength": 1},
+                                "source": {"enum": ["vendor", "adapter", "host"]}
+                              },
+                              "required": ["id", "source"],
+                              "additionalProperties": false
+                            },
+                            "value": {"type": "string", "minLength": 1}
+                          },
+                          "required": ["id", "name", "access", "type", "choices"],
+                          "additionalProperties": false,
+                          "if": {"properties": {"access": {"properties": {"read": {"const": true}}}}},
+                          "then": {"required": ["value"]},
+                          "else": {"not": {"required": ["value"]}}
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "revision",
+                  "projectId",
+                  "instanceId",
+                  "projectRevision",
+                  "catalogRevision",
+                  "plugin",
+                  "parameters"
+                ],
+                "additionalProperties": false
+              },
+              {"type": "null"}
+            ]
+          }
+        },
+        "required": ["catalog"],
+        "additionalProperties": false
+      },
+      {
+        "properties": {"status": {"type": "string", "minLength": 1}},
+        "required": ["status"],
+        "not": {"required": ["catalog"]}
+      }
+    ]
+  },
+  "preview": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {"status": {"const": "checked"}},
+        "required": ["status"],
+        "additionalProperties": false
+      },
+      {
+        "properties": {"status": {"type": "string", "minLength": 1, "not": {"enum": ["checked", "applied"]}}},
+        "required": ["status"]
+      }
+    ]
+  },
+  "commit": {
+    "type": "object",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {"const": "applied"},
+          "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+          "value": {"oneOf": [{"type": "number"}, {"type": "boolean"}, {"type": "string", "minLength": 1}]},
+          "sync": {"const": "pending"}
+        },
+        "required": ["status", "revision", "value"],
+        "additionalProperties": false
+      },
+      {
+        "properties": {"status": {"type": "string", "minLength": 1, "not": {"enum": ["checked", "applied"]}}},
+        "required": ["status"]
+      }
+    ]
+  }
+}

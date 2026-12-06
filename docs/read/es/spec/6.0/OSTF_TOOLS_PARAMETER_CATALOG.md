@@ -27,6 +27,8 @@ El transporte de referencia publica un JSON Schema para `read-catalog`. La herra
 
 El transporte de referencia y MCP publican también esquemas de respuesta para la vista previa, la aplicación, la consulta del resultado y la reversión de una edición inmediata. `checked` indica que la vista previa pasó la validación. `applied` incluye la revisión confirmada y el valor verificado. `sync: "pending"` indica que la edición ya se confirmó y queda pendiente su publicación en Project Sync.
 
+Los hosts de referencia de Python y JavaScript comparten los esquemas de respuesta. Usa `--require-reply-schemas` en el verificador externo para comparar las definiciones anunciadas y validar las respuestas.
+
 ## Valores y conversión
 
 | Tipo de parámetro | Valor y dominio |

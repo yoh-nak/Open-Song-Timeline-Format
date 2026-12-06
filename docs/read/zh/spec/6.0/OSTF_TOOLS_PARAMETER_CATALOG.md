@@ -27,6 +27,8 @@
 
 参考管道与 MCP 也公开即时编辑的预览、应用、结果查询和撤销响应 Schema。`checked` 表示预览通过校验。`applied` 包含已提交的项目修订号和已验证的值。`sync: "pending"` 表示编辑已提交，正在等待向 Project Sync 发布。
 
+Python 与 JavaScript 参考宿主使用同一组响应 Schema。为外部宿主检查程序指定 `--require-reply-schemas`，即可比对宿主公开的定义并校验实际响应。
+
 ## 值与转换
 
 | 参数类型 | 值与取值域 |

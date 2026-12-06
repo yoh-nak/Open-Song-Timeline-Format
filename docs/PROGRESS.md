@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PythonとJavaScriptの参照ホストで応答スキーマを共通化する
+
+`279f4c19` のmacOS AUv3保存試験で、即時編集の5種類の応答検証が通過した。参照ホストの定義を1つのJSONに移し、Pythonの従来の定義と構造が一致することを確認した。Windowsでは別プロセスのPythonクライアントでJavaScriptホストの定義と実際の応答を照合した。読み取り専用のデバイスと値が非公開のパラメーターを含む構成でも試験し、Undo後の両PCMが元に戻った。4言語の仕様を更新した。次は `tools-au-reference` の `check_parameter_pipe.py --require-reply-schemas` とネイティブAUv3の保存試験を確認する。正式リリースは保留。 [パラメーターカタログ](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [AUv3保存試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643918550/job/146064363599)
+
 ## AUv3の保存試験で即時編集の応答を検証する
 
 `develop` の `315012ee` を基に、既存のmacOS AUv3保存試験のクライアントにカタログ・Preview・Apply・結果取得・Undoの応答検証を追加した。Windows上の模擬ホストで、Applyと結果取得が改訂2・値25を返し、Undoが改訂3で値75を復元することを照合した。変更は試験クライアントのみのため、4言語の応答の説明がそのまま適用される。次はmacOSの `tools-au-reference` で `check_saved_au_mcp.py` のネイティブAUv3結果を確認する。正式リリースは保留。 [AUv3保存の参照手順](read/ja/examples/sdk/tools-editing/README.md)

@@ -27,6 +27,8 @@
 
 参照パイプとMCPは、即時編集のPreview、Apply、結果の再取得、Undoの応答スキーマも公開します。`checked` はPreviewの検証通過、`applied` は編集の確定を表し、確定したプロジェクト改訂と確認済みの値を返します。`sync: "pending"` は、確定済みの変更がProject Syncへの通知待ちであることを示します。
 
+PythonとJavaScriptの参照ホストは共通の応答スキーマを使います。外部ホストの試験に `--require-reply-schemas` を指定すると、ホストが公開した定義と実際の応答を照合できます。
+
 ## 値と変換
 
 | パラメーター型 | 値と範囲 |
