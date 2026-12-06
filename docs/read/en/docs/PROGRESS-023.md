@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2233
+[All entries](PROGRESS.md) · 2201–2234
+
+<a id="sdk対応範囲計画の共有セッションとproject-syncを4言語化"></a>
+## Review shared sessions and Project Sync in four languages
+
+Added audio-bearing OSTFP retry and recovery, subscription grant replacement, Project Sync snapshot refresh and storage revision carry-forward coverage to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のclap音源とdaw拡張接続を4言語化"></a>
 ## Review CLAP instruments and DAW extension connections in four languages

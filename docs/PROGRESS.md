@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の共有セッションとProject Syncを4言語化
+
+音声素材付きOSTFPの再送と復旧、購読権限の差し替え、Project Syncのスナップショット更新、保存改訂を引き継ぐ再読込の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のCLAP音源とDAW拡張接続を4言語化
 
 CLAP音源のホスト試験、AI接続とキャンセル後の結果取得、DAW拡張の共有セッションとSQLite保存の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
