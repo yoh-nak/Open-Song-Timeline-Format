@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Timer
 
 from check_parameter_pipe import make_typed_request
-from ostf_sdk import parse_draft_tool_parameter_catalog, SdkError
+from ostf_sdk import OstfpLimits, SdkError, inspect_edition_ostfp, parse_draft_tool_parameter_catalog
 from parameter_pipe import decode_parameter_json
 
 
@@ -21,6 +21,8 @@ PROJECT = "javascript-gain-project"
 DEVICES = ("lead", "backing")
 TRACE_KIND = "OSTF-Tools-Parameter-Checkpoint-Trace"
 COMMIT_PATTERN = "[0-9a-f]{40}"
+DIRECT_CHECKPOINT_LIMITS = OstfpLimits(max_archive_bytes=16 * 1024 * 1024, max_members=1000,
+                                      max_expanded_bytes=64 * 1024 * 1024)
 STAGES = ("discover", "save-failure", "apply-and-retry", "reopen-apply-and-undo", "reopen-after-undo")
 REOPEN_STAGES = ("reopen-unchanged-preview", "reopen-unchanged-retry")
 ORIGINAL = {"lead": [0.375, -0.1875, 0.09375, 0], "backing": [-0.25, 0.0625, 0, 0.125]}
@@ -213,6 +215,26 @@ def plugin_identity(plugin):
     identity = (plugin["format"], plugin["pluginId"])
     assert all(isinstance(value, str) and value.strip() for value in identity), "invalid plug-in identity"
     return identity
+
+
+def check_direct_checkpoint_bindings(checkpoint, row, instance_ids):
+    assert not checkpoint.is_symlink(), "direct OSTFP checkpoint is a symbolic link"
+    with checkpoint.open("rb") as file:
+        source = file.read(DIRECT_CHECKPOINT_LIMITS.max_archive_bytes + 1)
+    package = inspect_edition_ostfp(source, DIRECT_CHECKPOINT_LIMITS)
+    assert package.original.identify().as_dict() == row["adapterSavedObservations"][-1]["ostfp"], (
+        "inspected checkpoint bytes differ from the reported OSTFP")
+    listed = row["replies"][0]["instances"]
+    for instance_id in instance_ids:
+        entry, = (item for item in listed if item["instanceId"] == instance_id)
+        binding = entry["savedDevice"]
+        chain = package.inspect_production_device_chain(binding["channelId"])
+        slot = next((item for item in chain if item.device_id == binding["deviceId"]), None)
+        assert slot is not None and slot.plugin is not None, f"saved device missing from its channel: {instance_id}"
+        assert plugin_identity(slot.plugin) == plugin_identity(entry["plugin"]), (
+            f"saved device product differs from the listed plug-in: {instance_id}")
+        assert slot.state is not None and slot.state.status == "bound" and slot.state_bytes is not None, (
+            f"saved device has no bound native state: {instance_id}")
 
 
 def check_discovery(replies, instance_ids, previous, *, require_device_bindings, require_instance_scope):
@@ -449,6 +471,9 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
         stages.append(row)
         checkpoint = locations.get(stage, path)
         replies, pcm = run(adapter, checkpoint, requests, reopen=stage.startswith("reopen-"), timeout=timeout, record=row)
+        saved = row.get("adapterSavedObservations")
+        if require_saved_ostfp and require_device_bindings and saved and saved[-1]["medium"] == "file":
+            check_direct_checkpoint_bindings(checkpoint, row, instance_ids)
         if stage == "save-failure" and require_saved_ostfp:
             assert not checkpoint.exists() and not checkpoint.is_symlink(), "failed save left a checkpoint path"
         if stage == "apply-and-retry":

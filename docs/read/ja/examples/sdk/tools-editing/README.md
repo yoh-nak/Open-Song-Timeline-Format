@@ -168,6 +168,8 @@ Previewと別セッションでの再試行に先立ち、2台のカタログが
 
 OSTFPへの保存を確認する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。各段階でアーカイブの観測が必要です。実ファイルに保存する段階では、SQLiteに格納する場合は `medium: "sqlite"`、OSTFPを直接保存する場合は `medium: "file"` と報告します。チェッカーはプロセス終了後、指定先にある空でない保存ファイルの識別情報を記録します。直接保存の場合は最後に報告されたOSTFPと照合します。保存失敗時は指定先にファイルが残らないこと、最初の適用でアーカイブが変わり保存改訂が1つ進むことも確認します。既定モードでは、OSTFPの識別情報を含まない音声と通信の記録も検証できます。
 
+`--require-saved-ostfp` と `--require-device-bindings` を併用すると、実行時に直接保存された各OSTFPをSDKの閲覧機能で開きます。読み取ったバイト列を報告済みのハッシュと照合し、各デバイスを保存済みProductionのチャンネルから解決します。プラグイン形式、製品ID、紐付いたネイティブ状態を検証します。この適合試験の上限はZIPが16 MiB、メンバーが1,000件、展開したデータが64 MiBです。オフライン照合は記録された識別情報と応答順序を確認します。
+
 Windowsの配布ワークフローはVST3とCLAPの試験用モジュールをビルドして保存とUndoの厳密試験を行い、`windows-tools-checkpoint` をアップロードします。JSONを再検証するにはその成果物をダウンロードします。元の4つのバイナリがある場合は、`--identify` で `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` の識別情報を照合できます。
 
 macOSのワークフローも `macos-tools-checkpoint` を公開します。別のLinuxジョブが両方の記録をダウンロードし、プラグインを開かずに再検証します。`--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定すると、対象のネイティブ試験を明示できます。

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El verificador externo abre de forma independiente los checkpoints OSTFP directos si se exigen el archivo guardado y las vinculaciones de dispositivos. Localiza los dos dispositivos en los canales guardados de Production y verifica la identidad del producto y el estado del plug-in vinculado. La prueba con archivos directos VST3 y CLAP en Windows pasó.
+
 El verificador externo comprueba las respuestas de catálogo del anfitrión en ejecución y de las evidencias registradas. Una respuesta inválida detiene la secuencia antes de la siguiente solicitud. VST3 y CLAP en Windows superaron la ejecución y la verificación sin anfitrión.
 
 El verificador nativo comprueba ambos catálogos de ganancia guardada y una identidad de proyecto nueva antes de reintentar una propuesta sobre el mismo OSTFP sin cambios. VST3 y CLAP en Windows superaron la secuencia en ejecución y la verificación sin anfitrión.

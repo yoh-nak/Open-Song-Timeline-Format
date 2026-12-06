@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2252
+[All entries](PROGRESS.md) · 2201–2253
+
+<a id="直接保存したostfpからデバイスの紐付けを確認する"></a>
+## Verify device bindings from directly saved OSTFP files
+
+The checker compares the device IDs reported by the external host with Production in the directly saved OSTFP. The Windows VST3 and CLAP reference trial verified product identity and bound native state. The formal release remains on hold.
 
 <a id="外部ホストのカタログ応答を操作前に検証する"></a>
 ## Validate external host catalog replies before further operations

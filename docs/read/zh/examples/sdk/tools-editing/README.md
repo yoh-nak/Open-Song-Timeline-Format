@@ -168,6 +168,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 需要核验 OSTFP 持久化时，在 `--evidence` 或 `--verify-evidence` 中使用 `--require-saved-ostfp`。该模式要求每个阶段都有归档观测记录。持久化阶段使用 SQLite 容器时报告 `medium: "sqlite"`，直接保存 OSTFP 时报告 `medium: "file"`。进程退出后，检查器记录指定路径中非空文件的指纹。直接保存时，还会将指纹与最后一次报告的 OSTFP 归档进行比对。保存失败的阶段不得留下文件。首次应用必须改变归档，并将存储修订号推进一次。默认模式也接受没有已保存 OSTFP 标识的音频与协议记录。
 
+同时启用 `--require-saved-ostfp` 和 `--require-device-bindings` 时，在线检查器会使用 SDK 版读取器打开直接保存的各个 OSTFP 检查点。它会将报告中的归档哈希与读取的字节进行比较，并在已保存的 Production 声道中解析各设备，验证插件格式、产品 ID 和绑定的原生状态。此一致性检查的限制为 16 MiB ZIP、1,000 个成员和 64 MiB 解压数据。离线重放会核对记录的标识和响应顺序。
+
 Windows 分发工作流构建 VST3 参考模块和 CLAP 增益模块，运行严格的保存与撤销检查，并上传 `windows-tools-checkpoint`。下载该制品即可复核 JSON。有四个原始二进制文件时，可使用 `--identify` 配合 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 核对所记录的标识。
 
 macOS 工作流也会发布 `macos-tools-checkpoint`。一个独立的 Linux 作业下载两份报告，无须打开插件即可复核。在 `--verify-evidence` 中使用 `--expect-fixture au` 或 `--expect-fixture vst3-clap`，可指定预期的原生测试。

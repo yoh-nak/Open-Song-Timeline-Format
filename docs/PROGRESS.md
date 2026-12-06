@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 直接保存したOSTFPからデバイスの紐付けを確認する
+
+外部ホストが出したデバイスIDを直接保存されたOSTFPのProductionと照合します。WindowsのVST3・CLAP参照試験で、製品IDと紐付いたネイティブ状態を確認しました。正式リリースは保留。
+
 ## 外部ホストのカタログ応答を操作前に検証する
 
 外部ホスト適合試験で、実行時のカタログ応答と保存した試験記録を同じ規則で検証する。JSONキーの重複、未対応のカタログ、別インスタンスの応答では次の要求を送らない。WindowsのVST3・CLAP参照試験が通過した。正式リリースは保留。

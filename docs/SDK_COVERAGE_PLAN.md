@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The external checker independently opens direct OSTFP checkpoints when saved archive and device binding checks are both required. It resolves both devices within their saved Production channels and verifies product identity and bound plug-in state. The Windows VST3 and CLAP direct-file replay passed.
+
 The external checkpoint checker validates catalog replies from both a live host and recorded evidence. An invalid live reply stops the sequence before the next request. Windows VST3 and CLAP passed live and offline replay.
 
 The native checkpoint checker validates both saved gain catalogs and a fresh project identity before retrying a proposal against the same unchanged OSTFP. Windows VST3 and CLAP passed the live sequence and offline verification.

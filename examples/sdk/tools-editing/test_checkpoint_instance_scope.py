@@ -8,12 +8,40 @@ import unittest
 
 from check_parameter_checkpoint import (
     BOTH_LOWERED, DEVICES, FIXTURE_PCM, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check,
-    check_reopen_same_checkpoint, frame, observation, read_catalog_requests, run, with_session_discovery,
+    check_direct_checkpoint_bindings, check_reopen_same_checkpoint, file_identity, frame, observation,
+    read_catalog_requests, run, with_session_discovery,
 )
+from native_plugin_state_package import DeviceBinding, NativeState, build_package
 from ostf_sdk import SdkError
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_direct_ostfp_verifies_the_reported_device_binding(self):
+        bindings = [DeviceBinding(f"{role}-channel", f"{role}-effect") for role in DEVICES]
+        states = [NativeState("vst3", "test-vst3", b"lead"), NativeState("clap", "test-clap", b"backing")]
+        with TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "test.ostfp"
+            checkpoint.write_bytes(build_package(states, bindings=bindings))
+            identity = file_identity(checkpoint)
+            for mismatch, diagnostic in ((None, None), ("archive", "checkpoint bytes differ"),
+                                         ("channel", "missing from its channel"), ("product", "product differs")):
+                with self.subTest(mismatch=mismatch):
+                    entries = [{"instanceId": role, "plugin": {"format": state.format, "pluginId": state.plugin_id},
+                                "savedDevice": {"channelId": binding.channel_id, "deviceId": binding.device_id}}
+                               for role, state, binding in zip(DEVICES, states, bindings, strict=True)]
+                    reported = {**identity, "sha256": "0" * 64} if mismatch == "archive" else identity
+                    if mismatch == "channel":
+                        entries[0]["savedDevice"]["channelId"] = bindings[1].channel_id
+                    if mismatch == "product":
+                        entries[0]["savedDevice"], entries[1]["savedDevice"] = (
+                            entries[1]["savedDevice"], entries[0]["savedDevice"])
+                    row = {"replies": [{"instances": entries}], "adapterSavedObservations": [{"ostfp": reported}]}
+                    if diagnostic is None:
+                        check_direct_checkpoint_bindings(checkpoint, row, DEVICES)
+                    else:
+                        with self.assertRaisesRegex(AssertionError, diagnostic):
+                            check_direct_checkpoint_bindings(checkpoint, row, DEVICES)
+
     def test_live_reply_is_validated_before_the_next_request(self):
         catalog = {"revision": 1, "projectId": "project", "instanceId": "lead", "projectRevision": 1,
                    "catalogRevision": 1, "plugin": {"format": "VST3", "pluginId": "test"}, "parameters": []}

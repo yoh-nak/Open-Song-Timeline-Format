@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2252
+[Todos los registros](PROGRESS.md) · 2201–2253
+
+<a id="直接保存したostfpからデバイスの紐付けを確認する"></a>
+## Verificar las vinculaciones de dispositivos en archivos OSTFP directos
+
+El verificador compara los identificadores que declara el anfitrión externo con Production en el OSTFP guardado directamente. La prueba VST3 y CLAP en Windows confirmó la identidad del producto y el estado nativo vinculado. El lanzamiento formal sigue en pausa.
 
 <a id="外部ホストのカタログ応答を操作前に検証する"></a>
 ## Validar las respuestas de catálogo del anfitrión externo antes de seguir

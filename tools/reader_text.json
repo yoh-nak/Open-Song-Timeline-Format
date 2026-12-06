@@ -1,4 +1,28 @@
 {
+  "With both `--require-saved-ostfp` and `--require-device-bindings`, the live checker opens each direct OSTFP checkpoint with the SDK edition reader. It compares the reported archive hash with the bytes it reads and resolves each listed device in its saved Production channel. It verifies the plug-in format, product ID and bound native state. This conformance check reads up to 16 MiB of ZIP data and allows 1,000 members and 64 MiB of expanded data. Offline replay verifies the recorded identities and reply sequence.": {
+    "en": "With both `--require-saved-ostfp` and `--require-device-bindings`, the live checker opens each direct OSTFP checkpoint with the SDK edition reader. It compares the reported archive hash with the bytes it reads and resolves each listed device in its saved Production channel. It verifies the plug-in format, product ID and bound native state. This conformance check reads up to 16 MiB of ZIP data and allows 1,000 members and 64 MiB of expanded data. Offline replay verifies the recorded identities and reply sequence.",
+    "ja": "`--require-saved-ostfp` と `--require-device-bindings` を併用すると、実行時に直接保存された各OSTFPをSDKの閲覧機能で開きます。読み取ったバイト列を報告済みのハッシュと照合し、各デバイスを保存済みProductionのチャンネルから解決します。プラグイン形式、製品ID、紐付いたネイティブ状態を検証します。この適合試験の上限はZIPが16 MiB、メンバーが1,000件、展開したデータが64 MiBです。オフライン照合は記録された識別情報と応答順序を確認します。",
+    "es": "Con `--require-saved-ostfp` y `--require-device-bindings`, el verificador abre cada checkpoint OSTFP directo con el lector de edición del SDK. Compara la huella declarada con los bytes que lee y localiza cada dispositivo en su canal de Production guardado. Verifica el formato, el ID de producto y el estado nativo vinculado. Esta prueba admite hasta 16 MiB de ZIP, 1,000 miembros y 64 MiB tras la expansión. La verificación sin anfitrión comprueba las identidades registradas y la secuencia de respuestas.",
+    "zh": "同时启用 `--require-saved-ostfp` 和 `--require-device-bindings` 时，在线检查器会使用 SDK 版读取器打开直接保存的各个 OSTFP 检查点。它会将报告中的归档哈希与读取的字节进行比较，并在已保存的 Production 声道中解析各设备，验证插件格式、产品 ID 和绑定的原生状态。此一致性检查的限制为 16 MiB ZIP、1,000 个成员和 64 MiB 解压数据。离线重放会核对记录的标识和响应顺序。"
+  },
+  "The external checker independently opens direct OSTFP checkpoints when saved archive and device binding checks are both required. It resolves both devices within their saved Production channels and verifies product identity and bound plug-in state. The Windows VST3 and CLAP direct-file replay passed.": {
+    "en": "The external checker independently opens direct OSTFP checkpoints when saved archive and device binding checks are both required. It resolves both devices within their saved Production channels and verifies product identity and bound plug-in state. The Windows VST3 and CLAP direct-file replay passed.",
+    "ja": "保存アーカイブとデバイスの紐付けの両方を必須にすると、外部チェッカーは直接保存されたOSTFPを独立して開きます。保存済みProductionのチャンネルで両デバイスを解決し、製品IDと紐付いたプラグイン状態を検証します。WindowsのVST3・CLAPで直接保存の再現試験が通過しました。",
+    "es": "El verificador externo abre de forma independiente los checkpoints OSTFP directos si se exigen el archivo guardado y las vinculaciones de dispositivos. Localiza los dos dispositivos en los canales guardados de Production y verifica la identidad del producto y el estado del plug-in vinculado. La prueba con archivos directos VST3 y CLAP en Windows pasó.",
+    "zh": "同时要求保存归档与设备绑定检查时，外部检查器会独立打开直接保存的 OSTFP 检查点。它会在已保存的 Production 声道中解析两个设备，并验证产品标识和绑定的插件状态。Windows VST3 和 CLAP 的直接文件重放通过。"
+  },
+  "直接保存したOSTFPからデバイスの紐付けを確認する": {
+    "en": "Verify device bindings from directly saved OSTFP files",
+    "ja": "直接保存したOSTFPからデバイスの紐付けを確認する",
+    "es": "Verificar las vinculaciones de dispositivos en archivos OSTFP directos",
+    "zh": "从直接保存的 OSTFP 文件核对设备绑定"
+  },
+  "外部ホストが出したデバイスIDを直接保存されたOSTFPのProductionと照合します。WindowsのVST3・CLAP参照試験で、製品IDと紐付いたネイティブ状態を確認しました。正式リリースは保留。": {
+    "en": "The checker compares the device IDs reported by the external host with Production in the directly saved OSTFP. The Windows VST3 and CLAP reference trial verified product identity and bound native state. The formal release remains on hold.",
+    "ja": "外部ホストが出したデバイスIDを直接保存されたOSTFPのProductionと照合します。WindowsのVST3・CLAP参照試験で、製品IDと紐付いたネイティブ状態を確認しました。正式リリースは保留。",
+    "es": "El verificador compara los identificadores que declara el anfitrión externo con Production en el OSTFP guardado directamente. La prueba VST3 y CLAP en Windows confirmó la identidad del producto y el estado nativo vinculado. El lanzamiento formal sigue en pausa.",
+    "zh": "检查器将外部宿主报告的设备 ID 与直接保存的 OSTFP 中的 Production 进行核对。Windows 的 VST3 和 CLAP 参考测试确认了产品标识和绑定的原生状态。正式发布仍暂缓。"
+  },
   "The checker validates the adapter's live JSON replies and offline evidence with the same catalog rules. It rejects duplicate JSON members, unsupported catalogs and replies for a different instance before sending the next request.": {
     "en": "The checker validates the adapter's live JSON replies and offline evidence with the same catalog rules. It rejects duplicate JSON members, unsupported catalogs and replies for a different instance before sending the next request.",
     "ja": "アダプターの実行時のJSON応答とオフラインの試験記録を同じカタログ規則で検証します。JSONキーの重複、未対応のカタログ、別インスタンスの応答があれば、次の要求を送らずに停止します。",
