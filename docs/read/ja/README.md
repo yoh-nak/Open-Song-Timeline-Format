@@ -5,6 +5,7 @@
 ## 最初に読む
 
 - [OSTFの開発を始める](START_HERE.ja.md)
+- [Music Generation Engine 設計案](../../MUSIC_GENERATION_ENGINE.ja.md)
 - [OSTFの全体像](../../OVERVIEW.ja.md)
 - [Open Song Timeline Format 規格案内](docs/SPECIFICATION.md)
 - [OSTF SDK 図解APIリファレンス](../../../sdk/reference/README.ja.md)

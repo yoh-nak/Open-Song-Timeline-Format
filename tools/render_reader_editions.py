@@ -23,6 +23,7 @@ from reader_locales import (
     GUIDES,
     LANDINGS,
     LANGUAGES,
+    SIBLING_EDITIONS,
     edition,
     relative,
     switcher,
@@ -54,7 +55,7 @@ def put(p, data):
         p.write_bytes(data)
 
 
-HANDWRITTEN = {Path("docs/OVERVIEW.md"), Path("sdk/reference/README.md")} | JAPANESE_DRAFTS
+HANDWRITTEN = SIBLING_EDITIONS | JAPANESE_DRAFTS
 AUTHORED = {edition(src, lang) for src in HANDWRITTEN for lang in LANGUAGES}
 SHARED_WALKTHROUGHS = {Path("examples/sdk/daw-extensions/README.md")}
 

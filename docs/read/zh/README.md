@@ -5,6 +5,7 @@
 ## 入门
 
 - [开始 OSTF 开发](START_HERE.ja.md)
+- [Music Generation Engine 设计提案](../../MUSIC_GENERATION_ENGINE.zh.md)
 - [认识 OSTF 的整体结构](../../OVERVIEW.zh.md)
 - [Open Song Timeline Format 规范导读](docs/SPECIFICATION.md)
 - [OSTF SDK 图解 API 参考](../../../sdk/reference/README.zh.md)

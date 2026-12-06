@@ -5,6 +5,7 @@
 ## Start here
 
 - [Getting started with OSTF development](START_HERE.ja.md)
+- [Music Generation Engine proposal](../../MUSIC_GENERATION_ENGINE.md)
 - [How OSTF fits together](../../OVERVIEW.md)
 - [Open Song Timeline Format specifications](docs/SPECIFICATION.md)
 - [OSTF SDK illustrated API reference](../../../sdk/reference/README.md)

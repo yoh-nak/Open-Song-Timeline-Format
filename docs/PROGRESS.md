@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Music Generation Engineの4言語資料を文書索引につなぐ
+
+developの `2f07cc3a` から、Music Generation Engineの既存4言語版を同じ資料として登録した。生成側で言語ごとの原稿を重複収集しなくなり、翻訳カタログの不足件数は18,802件から15,946件になった。4言語索引、言語ボタン、共通アンカー10件と各ページのリンクを確認し、生成側のAPIリンクからも対応言語へ移動できることを検証した。全体検査には未収録翻訳、古いコード例、未生成の履歴ページが残る。次はカタログ収集結果を基に、生成対象の資料を順次復元する。 [設計資料](MUSIC_GENERATION_ENGINE.ja.md)
+
 ## WAVツールの対応形式をMCPから取得する
 
 developの `2e2545ae` から、フィルターと独立WAVツールの `tools/list` に入力と出力の形式情報を追加した。Windowsでは両サーバーの試験が通過し、32ビット枠の24ビットPCMを入力専用の形式として照会できること、検査ツールの形式情報に出力欄がないことを確認した。前回の24-in-32処理もUbuntuのPortable DSP CIで通過した。配布はAPI参照の修正後にWindowsとmacOSで通過し、Ubuntuではパッケージ検証の後に4言語カタログの不足18,715件で止まった。次はカタログの不足を既存差分と今回の変更で照合する。 [対応形式の取得](../sdk/portable-dsp/README.md#discover-input-and-output-wav-formats) · [Ubuntu配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593450748/job/145904919802)

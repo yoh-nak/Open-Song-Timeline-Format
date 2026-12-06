@@ -5,6 +5,7 @@
 ## Primeros pasos
 
 - [Primeros pasos en el desarrollo de OSTF](START_HERE.ja.md)
+- [Propuesta de Music Generation Engine](../../MUSIC_GENERATION_ENGINE.es.md)
 - [Cómo encajan las piezas de OSTF](../../OVERVIEW.es.md)
 - [Especificaciones de Open Song Timeline Format](docs/SPECIFICATION.md)
 - [Referencia ilustrada de la API de OSTF](../../../sdk/reference/README.es.md)
