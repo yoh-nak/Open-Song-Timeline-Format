@@ -27,6 +27,7 @@ MAX_SAMPLE_RATE = 768000
 MAX_NOTE_ID = 0xFFFFFFFF
 MAX_SEND_DELAY_FRAMES = 65536
 MAX_JSON_STORAGE_BYTES = min(sys.maxsize, (1 << 53) - 1)
+ENCODINGS_BY_SAMPLE_BITS = {16: "pcm-s16le", 24: "pcm-s24le"}
 
 
 def _integer_shape(minimum, maximum):
@@ -66,7 +67,10 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency
         "description": "Render a sine voice from absolute sample-frame note events to an unused PCM16 or packed PCM24 WAV path.",
         "backend": {"abiVersion": ABI_VERSION, "requires": "sine-voice"},
         "outputAudio": {"container": "riff-wave", "encoding": "pcm-s16le",
-                        "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]},
+                        "encodings": list(ENCODINGS_BY_SAMPLE_BITS.values()), "channels": [1, 2],
+                        "waveFormatTag": 1, "encodingBySampleBits": {
+                            str(bits): encoding for bits, encoding in ENCODINGS_BY_SAMPLE_BITS.items()
+                        }},
         "inputSchema": {
             "type": "object", "required": ["program", "destination"], "additionalProperties": False,
             "properties": {
@@ -74,7 +78,7 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency
                             "additionalProperties": False},
                 "destination": {"type": "string", "minLength": 1, "description": "Unused output WAV path."},
                 "blockFrames": _integer_shape(1, MAX_BLOCK_FRAMES) | {"default": DEFAULT_BLOCK_FRAMES},
-                "sampleBits": {"type": "integer", "enum": [16, 24], "default": 16,
+                "sampleBits": {"type": "integer", "enum": list(ENCODINGS_BY_SAMPLE_BITS), "default": 16,
                                "description": "Integer PCM output width."},
             },
         },
@@ -193,7 +197,7 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
     _integer(program["programVersion"], 1, 1, "Program version")
     rate = _integer(program["sampleRateHz"], 1, MAX_SAMPLE_RATE, "Sample rate")
     channels = _integer(program["channels"], 1, 2, "Channels")
-    if type(sample_bits) not in (int, float) or sample_bits not in (16, 24):
+    if type(sample_bits) not in (int, float) or sample_bits not in ENCODINGS_BY_SAMPLE_BITS:
         raise ValueError("Sample bits must be 16 or 24.")
     sample_bytes = int(sample_bits) // 8
     frames = _integer(program["frames"], 0, MAX_RIFF_AUDIO_BYTES // (channels * sample_bytes), "Output frames")
@@ -268,7 +272,7 @@ def main(argv=None):
     parser.add_argument("program")
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
-    parser.add_argument("--sample-bits", type=int, choices=(16, 24), default=16)
+    parser.add_argument("--sample-bits", type=int, choices=ENCODINGS_BY_SAMPLE_BITS, default=16)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--delay-send", nargs=3, metavar=("FRAMES", "DRY", "SEND"),
                       help="Mix a fixed-delay send and the direct sound with linear gains.")

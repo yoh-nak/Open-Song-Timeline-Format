@@ -62,6 +62,8 @@ WAV write descriptors expose the output format tag, the input-to-output encoding
 
 C ABI WAV file effects expose output format tags and encoding maps in CLI and MCP, and publish extensible valid-bit counts on Python 3.12 or later.
 
+The sine voice, sine delay send and sine voice pool WAV descriptors expose the classic PCM tag and the encoding selected by the requested sample width.
+
 Stereo join and concatenation expose their input-pair equality requirements through the CLI, local JSON tool and MCP.
 
 Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

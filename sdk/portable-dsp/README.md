@@ -616,6 +616,8 @@ A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind"
 
 PCM16 is the default for the single voice, delay send and voice pool. Add `--sample-bits 24` to the CLI command or `"sampleBits": 24` to the MCP request to write packed PCM24. The selected width applies to the output file and leaves the note program and frame counts unchanged. A PCM24 result includes `sampleBits: 24`. At 48 kHz, a 12 kHz note at linear gain 2⁻¹⁸ reaches a peak of 32 PCM24 steps. The PCM24 WAV can go directly to the delay, FIR or other PCM24 file processors.
 
+To discover the WAV a sine voice, delay send or voice pool will write, read outputAudio in the CLI descriptor or output in the MCP audio metadata. The waveFormatTag is 1 for classic integer PCM. Select the encoding from encodingBySampleBits with the requested sampleBits, or with the default 16 from the request schema. The program supplies the channel count and sample rate.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

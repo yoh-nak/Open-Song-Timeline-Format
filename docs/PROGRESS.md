@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノートから音を合成する前にWAV出力形式を確認する
+
+3つのサイン波合成ツールで、指定したビット幅に対応する出力エンコードと従来のPCMの形式タグを公開した。WindowsでCLIの既定値とMCPのPCM24指定を検証し、生成されたWAVのヘッダーと照合した。
+
 ## C ABIを使う音声処理のWAV形式を事前に確認する
 
 C ABIを使うWAVファイル用エフェクトでも、CLIとMCPで入力のビット幅と出力エンコードを照会できるようにした。WindowsのPython 3.12では、MCPのバンドパスで拡張形式の3種類の格納幅を処理し、結果のWAVヘッダーを公開情報と照合した。

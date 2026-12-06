@@ -68,6 +68,8 @@ WAV 写入描述符在 CLI、本地 JSON 工具和 MCP 中公布输出格式标�
 
 C ABI WAV 文件效果通过 CLI 和 MCP 公布输出格式标签及编码映射，并在 Python 3.12 及以后版本公布扩展格式的有效位数。
 
+正弦单音、延迟发送和复音 WAV 描述符公布经典 PCM 标签，以及请求位宽对应的编码。
+
 立体声合并和顺序连接通过 CLI、本地 JSON 工具和 MCP 公布两个输入必须相同的字段。
 
 当有效位数等于容器位宽，且声道掩码为前置中央单声道或前置左右立体声时，独立 WAV 工具还可读取 WAVE_FORMAT_EXTENSIBLE PCM16 与打包 PCM24。Windows CLI 验证两种位宽和布局，MCP 处理扩展格式单声道 PCM24。WAV 输出使用传统 PCM 头。 [WAV 输入格式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

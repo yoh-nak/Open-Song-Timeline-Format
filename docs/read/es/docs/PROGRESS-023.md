@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2284
+[Todos los registros](PROGRESS.md) · 2201–2285
+
+<a id="ノートから音を合成する前にwav出力形式を確認する"></a>
+## Consultar el formato WAV antes de sintetizar notas
+
+Las tres herramientas WAV de síntesis sinusoidal publican la codificación según la profundidad solicitada y la etiqueta PCM clásica. En Windows, los valores predeterminados de CLI y las solicitudes MCP para PCM24 empaquetado coincidieron con los encabezados WAV generados.
 
 <a id="c-abiを使う音声処理のwav形式を事前に確認する"></a>
 ## Consultar los formatos WAV de los efectos de la ABI de C

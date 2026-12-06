@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2284
+[All entries](PROGRESS.md) · 2201–2285
+
+<a id="ノートから音を合成する前にwav出力形式を確認する"></a>
+## Discover the output WAV format for synthesized notes
+
+The three sine WAV tools expose the output encoding by requested bit depth and the classic PCM format tag. Windows CLI defaults and MCP requests for packed PCM24 matched the generated WAV headers.
 
 <a id="c-abiを使う音声処理のwav形式を事前に確認する"></a>
 ## Discover WAV profiles for the C ABI file effects

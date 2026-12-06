@@ -1,4 +1,28 @@
 {
+  "To discover the WAV a sine voice, delay send or voice pool will write, read outputAudio in the CLI descriptor or output in the MCP audio metadata. The waveFormatTag is 1 for classic integer PCM. Select the encoding from encodingBySampleBits with the requested sampleBits, or with the default 16 from the request schema. The program supplies the channel count and sample rate.": {
+    "en": "To discover the WAV a sine voice, delay send or voice pool will write, read outputAudio in the CLI descriptor or output in the MCP audio metadata. The waveFormatTag is 1 for classic integer PCM. Select the encoding from encodingBySampleBits with the requested sampleBits, or with the default 16 from the request schema. The program supplies the channel count and sample rate.",
+    "ja": "サイン波の単音、ディレイセンド、複数音の合成が書き出すWAVの形式は、CLIのoutputAudioまたはMCPの音声メタデータのoutputで確認できます。waveFormatTagは従来の整数PCMを示す1です。リクエストのsampleBitsまたはスキーマの既定値16を使い、encodingBySampleBitsからエンコードを取得します。チャンネル数とサンプルレートはprogramで指定します。",
+    "es": "Para consultar el WAV que escribirá una voz sinusoidal, un envío con retardo o el grupo de voces, lea outputAudio en el descriptor CLI u output en los metadatos MCP. waveFormatTag es 1 para PCM entero clásico. Seleccione la codificación en encodingBySampleBits con el sampleBits solicitado, o con el valor 16 predeterminado por el esquema. El programa indica los canales y la frecuencia de muestreo.",
+    "zh": "要查询正弦单音、延迟发送或复音合成写出的 WAV 格式，请读取 CLI 描述符的 outputAudio 或 MCP 音频元数据的 output。经典整数 PCM 的 waveFormatTag 为 1。用请求中的 sampleBits 或架构默认值 16 在 encodingBySampleBits 中选择编码。声道数和采样率由 program 指定。"
+  },
+  "The sine voice, sine delay send and sine voice pool WAV descriptors expose the classic PCM tag and the encoding selected by the requested sample width.": {
+    "en": "The sine voice, sine delay send and sine voice pool WAV descriptors expose the classic PCM tag and the encoding selected by the requested sample width.",
+    "ja": "サイン波の単音、ディレイセンド、複数音のWAV記述子は、従来のPCMの形式タグと指定ビット幅に対応するエンコードを公開します。",
+    "es": "Los descriptores WAV de voz sinusoidal, envío con retardo y grupo de voces publican la etiqueta PCM clásica y la codificación seleccionada por el ancho de muestra.",
+    "zh": "正弦单音、延迟发送和复音 WAV 描述符公布经典 PCM 标签，以及请求位宽对应的编码。"
+  },
+  "ノートから音を合成する前にWAV出力形式を確認する": {
+    "en": "Discover the output WAV format for synthesized notes",
+    "ja": "ノートから音を合成する前にWAV出力形式を確認する",
+    "es": "Consultar el formato WAV antes de sintetizar notas",
+    "zh": "合成音符前查询 WAV 输出格式"
+  },
+  "3つのサイン波合成ツールで、指定したビット幅に対応する出力エンコードと従来のPCMの形式タグを公開した。WindowsでCLIの既定値とMCPのPCM24指定を検証し、生成されたWAVのヘッダーと照合した。": {
+    "en": "The three sine WAV tools expose the output encoding by requested bit depth and the classic PCM format tag. Windows CLI defaults and MCP requests for packed PCM24 matched the generated WAV headers.",
+    "ja": "3つのサイン波合成ツールで、指定したビット幅に対応する出力エンコードと従来のPCMの形式タグを公開した。WindowsでCLIの既定値とMCPのPCM24指定を検証し、生成されたWAVのヘッダーと照合した。",
+    "es": "Las tres herramientas WAV de síntesis sinusoidal publican la codificación según la profundidad solicitada y la etiqueta PCM clásica. En Windows, los valores predeterminados de CLI y las solicitudes MCP para PCM24 empaquetado coincidieron con los encabezados WAV generados.",
+    "zh": "三个正弦合成 WAV 工具公布请求位宽对应的编码和经典 PCM 标签。Windows 测试将 CLI 默认值和 MCP 请求的紧凑 PCM24 与生成的 WAV 文件头进行了核对。"
+  },
   "The C ABI file effects report the same WAV metadata names. In Python 3.12 and later, input.extensibleValidBitsByContainerBits lists 16 in 16, 24 in 24 and 24 in 32. On older Python versions, the descriptors advertise classic PCM16 and packed PCM24. The output.waveFormatTag is 1 and output.encodingByInputEncoding identifies the resulting encoding. The C ABI examples process the stored channel order. The standalone C++ WAV tools publish their own channel-mask restrictions.": {
     "en": "The C ABI file effects report the same WAV metadata names. In Python 3.12 and later, input.extensibleValidBitsByContainerBits lists 16 in 16, 24 in 24 and 24 in 32. On older Python versions, the descriptors advertise classic PCM16 and packed PCM24. The output.waveFormatTag is 1 and output.encodingByInputEncoding identifies the resulting encoding. The C ABI examples process the stored channel order. The standalone C++ WAV tools publish their own channel-mask restrictions.",
     "ja": "C ABIを使う音声ファイル用エフェクトも同じWAVメタデータ名を使います。Python 3.12以降では、input.extensibleValidBitsByContainerBitsに格納幅16・24・32ビットに対する有効16・24・24ビットを公開します。それ以前のPythonでは従来形式のPCM16と3バイト格納のPCM24を公開します。出力のoutput.waveFormatTagは1で、output.encodingByInputEncodingで出力のエンコードが分かります。C ABIのサンプルは保存されているチャンネルの順で処理します。独立C++ツールは独自のチャンネルマスク条件を公開します。",

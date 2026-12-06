@@ -196,6 +196,18 @@ class SineProgramTests(unittest.TestCase):
             render_sine_voice_pool_wav(library, too_dense, program=program, block_frames=frames, **settings)
         self.assertFalse(too_dense.exists())
 
+    def check_default_wav_profile(self, descriptor, output):
+        profile = descriptor["outputAudio"]
+        selection = descriptor["inputSchema"]["properties"]["sampleBits"]
+        self.assertEqual(selection["enum"], [16, 24])
+        self.assertEqual(profile["encodingBySampleBits"], {"16": "pcm-s16le", "24": "pcm-s24le"})
+        header = output.read_bytes()
+        tag, = struct.unpack_from("<H", header, 20)
+        bits, = struct.unpack_from("<H", header, 34)
+        self.assertEqual(profile["waveFormatTag"], tag)
+        self.assertEqual(selection["default"], bits)
+        self.assertEqual(profile["encodingBySampleBits"][str(bits)], profile["encoding"])
+
     def test_cli_descriptor_duplicate_keys_and_output_report(self):
         tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")
         invocation = [sys.executable, "-B", tool]
@@ -214,6 +226,7 @@ class SineProgramTests(unittest.TestCase):
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(report["outputFrames"], 8)
         self.assertEqual(self.samples(output, 2, 8)[2:4], (16384, 16384))
+        self.check_default_wav_profile(descriptor, output)
         options = ["--delay-send", "2", ".5", ".25"]
         mixed = self.directory / "mixed.wav"
         descriptor = json.loads(subprocess.check_output([*invocation, "--describe-delay-send"]))
@@ -222,6 +235,7 @@ class SineProgramTests(unittest.TestCase):
         report = json.loads(subprocess.check_output([*invocation, library, program, mixed, *options]))
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(self.samples(mixed, 2, 8)[-2:], (4096, 4096))
+        self.check_default_wav_profile(descriptor, mixed)
         chord = self.directory / "chord.wav"
         program.write_text(json.dumps(chord_example()), encoding="utf-8")
         descriptor = json.loads(subprocess.check_output([*invocation, "--describe-voice-pool"]))
@@ -231,6 +245,7 @@ class SineProgramTests(unittest.TestCase):
         ]))
         self.assertEqual(set(report), set(descriptor["outputSchema"]["required"]))
         self.assertEqual(self.samples(chord, 2, 8)[-2:], (-24576, -24576))
+        self.check_default_wav_profile(descriptor, chord)
 
     def test_library_specific_descriptors_and_pcm_for_note_choke(self):
         tool = Path(__file__).with_name("portable_dsp_sine_voice_wav.py")

@@ -868,7 +868,10 @@ async def check_pcm24_instruments(call, tools, library, directory):
         program_path = directory / f"{name}-pcm24.json"
         program_path.write_text(json.dumps(notes), encoding="utf-8")
         advertised = tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"]
-        assert advertised["output"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+        assert set(advertised) == {"output"}
+        profile = advertised["output"]
+        assert profile["encodings"] == ["pcm-s16le", "pcm-s24le"]
+        assert profile["encodingBySampleBits"] == {"16": "pcm-s16le", "24": "pcm-s24le"}
         request = {"program": notes, "destination": output.name, "blockFrames": 1, "sampleBits": 24} | controls
         reply = await call("tools/call", {"name": tool["name"], "arguments": request})
         assert not reply.get("isError"), reply
@@ -878,6 +881,10 @@ async def check_pcm24_instruments(call, tools, library, directory):
                                    "--block-frames", "5", "--sample-bits", "24", *options)
         assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
         assert output.read_bytes() == direct.read_bytes()
+        tag, = struct.unpack_from("<H", output.read_bytes(), 20)
+        bits, = struct.unpack_from("<H", output.read_bytes(), 34)
+        assert tag == profile["waveFormatTag"] == 1
+        assert profile["encodingBySampleBits"][str(bits)] == "pcm-s24le"
         with wave.open(str(output), "rb") as audio:
             assert audio.getparams()[:4] == (1, 3, 48000, 5)
             assert audio.readframes(5) == b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
