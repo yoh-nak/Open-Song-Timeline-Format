@@ -1,4 +1,244 @@
 {
+  "Stage the import inside an OSTFP": {
+    "en": "Stage the import inside an OSTFP",
+    "ja": "OSTFPへの取り込み候補を作る",
+    "es": "Preparar la importación en un OSTFP",
+    "zh": "暂存导入到 OSTFP"
+  },
+  "The Python reference command accepts OSTFP 2.0 with an embedded Core 6.0 score. Use `--preview` to get the complete ZIP, embedded Core and MusicXML SHA-256 values together with the member paths that would change. Supply those three digests and the same measure and mark IDs to emit a new OSTFP candidate.": {
+    "en": "The Python reference command accepts OSTFP 2.0 with an embedded Core 6.0 score. Use `--preview` to get the complete ZIP, embedded Core and MusicXML SHA-256 values together with the member paths that would change. Supply those three digests and the same measure and mark IDs to emit a new OSTFP candidate.",
+    "ja": "Pythonの参照コマンドはCore 6.0のスコアを含むOSTFP 2.0を受け取ります。`--preview` で、ZIP全体、埋め込まれたCore、MusicXMLのSHA-256と、変更対象のメンバーパスを取得します。この3つのダイジェストと同じ小節・記号IDを渡すと、新しいOSTFP候補を出力します。",
+    "es": "El comando Python acepta un OSTFP 2.0 con Core 6.0 incluido. Usa `--preview` para obtener el SHA-256 del ZIP completo, del Core y del MusicXML, y las rutas que cambiarían. Pasa esos tres hashes y los mismos ID de compás y marca para emitir un candidato OSTFP.",
+    "zh": "Python 参考命令接受内嵌 Core 6.0 的 OSTFP 2.0。用 `--preview` 获取整个 ZIP、内嵌 Core 和 MusicXML 的 SHA-256，以及会变化的成员路径。传入三项摘要与相同的小节和标记 ID，即可输出新的 OSTFP 候选。"
+  },
+  "| Package contents | Outcome |": {
+    "en": "| Package contents | Outcome |",
+    "ja": "| パッケージの内容 | 処理結果 |",
+    "es": "| Contenido del paquete | Resultado |",
+    "zh": "| 包内容 | 处理结果 |"
+  },
+  "| Core, local assets, and optionally one Production Session containing only static routing | Stage Core changes, rebind the supported hashes, preserve local assets and resource bindings, and reopen the new ZIP. |": {
+    "en": "| Core, local assets, and optionally one Production Session containing only static routing | Stage Core changes, rebind the supported hashes, preserve local assets and resource bindings, and reopen the new ZIP. |",
+    "ja": "| Core、ローカル素材、任意で静的ルーティングのみのProduction Session 1つ | Coreの変更候補を作り、対応するハッシュを再設定します。ローカル素材と紐付けを保持し、新しいZIPを開き直します。 |",
+    "es": "| Core, recursos locales y, opcionalmente, una Production Session con solo ruteo estático | Prepara los cambios de Core, actualiza los hashes compatibles, conserva los recursos locales y vínculos, y reabre el ZIP nuevo. |",
+    "zh": "| Core、本地素材，以及可选的一个仅含静态路由的 Production Session | 暂存 Core 更改，更新受支持的哈希绑定，保留本地素材和资源绑定，再重新打开新 ZIP。 |"
+  },
+  "| Existing values can all be reused | Return the original ZIP bytes. |": {
+    "en": "| Existing values can all be reused | Return the original ZIP bytes. |",
+    "ja": "| 既存の値をすべて再利用できる | 元のZIPのバイト列を返します。 |",
+    "es": "| Se pueden reutilizar todos los valores | Devuelve los bytes del ZIP original. |",
+    "zh": "| 所有现有值均可复用 | 返回原始 ZIP 字节。 |"
+  },
+  "| Audio arrangements, automation, plug-in state used by Production, any other companion document, a versioned Core identity, Manifest history, undeclared members or external assets | Stop and diagnose the dependency that requires review when changes are requested. |": {
+    "en": "| Audio arrangements, automation, plug-in state used by Production, any other companion document, a versioned Core identity, Manifest history, undeclared members or external assets | Stop and diagnose the dependency that requires review when changes are requested. |",
+    "ja": "| オーディオ配置、オートメーション、Productionが使うプラグイン状態、他の付随文書、バージョン付きCore識別情報、Manifest履歴、未宣言のメンバー、外部素材 | 変更要求があれば処理を止め、確認が必要な依存関係を診断します。 |",
+    "es": "| Arreglos de audio, automatización, estado de plug-ins usado por Production, otros documentos, identidad de Core con versión, historial del Manifest, miembros sin declarar o recursos externos | Si se solicita un cambio, detiene el proceso e identifica la dependencia que requiere revisión. |",
+    "zh": "| 音频编排、自动化、Production 使用的插件状态、其他配套文档、带版本的 Core 标识、Manifest 历史、未声明成员或外部素材 | 若请求变更，则停止并报告需要复核的依赖。 |"
+  },
+  "The ZIP output uses stored members. Unchanged member contents remain byte-identical even when ZIP packaging changes. The command emits the candidate on standard output and leaves the inputs intact.": {
+    "en": "The ZIP output uses stored members. Unchanged member contents remain byte-identical even when ZIP packaging changes. The command emits the candidate on standard output and leaves the inputs intact.",
+    "ja": "出力ZIPのメンバーは無圧縮です。ZIPの構造が変わっても、変更していないメンバーの内容はバイト単位で維持します。候補は標準出力に書き、入力ファイルは保持します。",
+    "es": "El ZIP de salida usa miembros sin comprimir. Los miembros sin cambios conservan sus bytes exactos aunque cambie el empaquetado. El comando emite el candidato por la salida estándar y conserva las entradas.",
+    "zh": "输出 ZIP 使用不压缩的成员。即使 ZIP 打包方式变更，未变成员的内容仍逐字节保留。命令通过标准输出写候选，并保留输入。"
+  },
+  "Save the OSTFP candidate and restore it with Undo": {
+    "en": "Save the OSTFP candidate and restore it with Undo",
+    "ja": "OSTFP候補を保存し、Undoで復元する",
+    "es": "Guardar el candidato OSTFP y restaurarlo con Undo",
+    "zh": "保存 OSTFP 候选并通过撤销恢复"
+  },
+  "Run the Python reference host with its temporary SQLite database and two independent connections.": {
+    "en": "Run the Python reference host with its temporary SQLite database and two independent connections.",
+    "ja": "一時SQLiteデータベースへの独立した2接続を持つPython参照ホストを実行します。",
+    "es": "Ejecuta el host de referencia de Python con dos conexiones independientes a una base SQLite temporal.",
+    "zh": "运行 Python 参考宿主，在临时 SQLite 数据库中使用两个独立连接。"
+  },
+  "The competing edit changes the Manifest and leaves the embedded Core bytes intact. The reference host still refuses the old proposal because it is bound to the old ZIP identity. After import, Undo and Redo, the checker opens the saved package and resolves the same WAV bytes and the same flute-to-master route. It also checks the Core and Production hashes against the Manifest and the Production score pin. The exercise uses temporary storage and static routing. DAW integration and packages with timing-dependent companions remain separate.": {
+    "en": "The competing edit changes the Manifest and leaves the embedded Core bytes intact. The reference host still refuses the old proposal because it is bound to the old ZIP identity. After import, Undo and Redo, the checker opens the saved package and resolves the same WAV bytes and the same flute-to-master route. It also checks the Core and Production hashes against the Manifest and the Production score pin. The exercise uses temporary storage and static routing. DAW integration and packages with timing-dependent companions remain separate.",
+    "ja": "競合する編集はManifestを変更し、埋め込まれたCoreのバイト列を保持します。それでも以前の提案は元のZIPに紐付くため拒否されます。取り込み・Undo・Redoの後に保存済みパッケージを開き、同じWAVと同じフルートからマスターへの経路を参照できることを確認します。CoreとProductionのハッシュをManifestと照合し、Productionのスコア参照も確認します。試験は一時ストレージと静的ルーティングを使います。DAW連携と、タイミングに依存する付随文書を含むパッケージは別途検証します。",
+    "es": "La edición concurrente cambia el Manifest y conserva los bytes de Core. La propuesta antigua se rechaza porque está ligada al ZIP anterior. Tras importar, deshacer y rehacer, se abre el paquete guardado y se resuelven el mismo WAV y la misma ruta de flauta al máster. Se contrastan los hashes de Core y Production con el Manifest y el enlace de partitura de Production. La prueba usa almacenamiento temporal y ruteo estático. La integración DAW y los documentos dependientes del tiempo requieren comprobaciones aparte.",
+    "zh": "竞争编辑改变 Manifest 而保留内嵌 Core 字节。旧提案仍因绑定旧 ZIP 标识而被拒绝。导入、撤销、重做后，验证器打开已保存包，解析同一 WAV 字节与同一路长笛到主输出的路由，并将 Core、Production 哈希与 Manifest 对照，检查 Production 的乐曲引用。此测试使用临时存储与静态路由。DAW 集成和涉及时间依赖配套文档的包需另行验证。"
+  },
+  "After building the TypeScript SDK, run both hosts with a Node.js version that provides `node:sqlite`.": {
+    "en": "After building the TypeScript SDK, run both hosts with a Node.js version that provides `node:sqlite`.",
+    "ja": "TypeScript SDKのビルド後、`node:sqlite` を提供するNode.jsで両ホストを実行します。",
+    "es": "Tras compilar el SDK de TypeScript, ejecuta ambos hosts con una versión de Node.js que incluya `node:sqlite`.",
+    "zh": "构建 TypeScript SDK 后，使用提供 `node:sqlite` 的 Node.js 运行两个宿主。"
+  },
+  "The JavaScript host independently edits the Manifest title and saves the Python-staged candidates in a separate database. The runner compares revisions, ZIP, Core, Production and WAV digests, and the output route. Python also reads the JavaScript database and checks all four successful Save receipts and the absence of a receipt for the rejected Save.": {
+    "en": "The JavaScript host independently edits the Manifest title and saves the Python-staged candidates in a separate database. The runner compares revisions, ZIP, Core, Production and WAV digests, and the output route. Python also reads the JavaScript database and checks all four successful Save receipts and the absence of a receipt for the rejected Save.",
+    "ja": "JavaScriptホストはManifestの曲名を独立に編集し、Pythonが作成した候補を別のデータベースに保存します。ランナーは改訂、ZIP・Core・Production・WAVのダイジェスト、出力経路を比較します。PythonからJavaScriptのデータベースを開き、成功した保存4件の確定記録と、拒否された保存の記録が存在しないことも確認します。",
+    "es": "El host JavaScript edita el título del Manifest por separado y guarda los candidatos preparados en Python en otra base. El ejecutor compara revisiones, hashes de ZIP, Core, Production y WAV y la ruta de salida. Python también lee la base de JavaScript y comprueba los cuatro recibos correctos y que el guardado rechazado no tenga recibo.",
+    "zh": "JavaScript 宿主独立编辑 Manifest 标题，并在单独数据库保存 Python 暂存的候选。运行器比较修订、ZIP、Core、Production、WAV 摘要和输出路由。Python 也读取 JavaScript 数据库，检查四条成功保存回执及被拒保存没有回执。"
+  },
+  "Compare tempo changes with a native Audio Region": {
+    "en": "Compare tempo changes with a native Audio Region",
+    "ja": "ネイティブ再生のAudio Regionでテンポ変更を比較する",
+    "es": "Comparar cambios de tempo en una región de audio nativa",
+    "zh": "比较原生音频区域中的速度变更"
+  },
+  "The authored OSTFP examples place the same 8,000 Hz WAV region at source ticks `[480, 1440)`, with 480 ticks per quarter note. They select source frames `[2000, 10400)` and play at the WAV's native sample rate. Tempo controls when the region opens and closes on the arrangement clock. The source window controls which part of the WAV is available.": {
+    "en": "The authored OSTFP examples place the same 8,000 Hz WAV region at source ticks `[480, 1440)`, with 480 ticks per quarter note. They select source frames `[2000, 10400)` and play at the WAV's native sample rate. Tempo controls when the region opens and closes on the arrangement clock. The source window controls which part of the WAV is available.",
+    "ja": "OSTFPの例では、同じ8,000 HzのWAVリージョンを、4分音符480 tickでソースの `[480, 1440)` に配置しています。ソースフレーム `[2000, 10400)` を選び、WAV本来のレートで再生します。テンポがアレンジ上の開始・終了時刻を決め、ソースの窓がWAVの利用可能範囲を決めます。",
+    "es": "Los ejemplos OSTFP colocan la misma región WAV de 8000 Hz en `[480, 1440)` ticks a 480 ticks por negra. Seleccionan los fotogramas `[2000, 10400)` y reproducen a la frecuencia nativa. El tempo fija la apertura y el cierre en el arreglo; la ventana del origen determina qué parte del WAV está disponible.",
+    "zh": "OSTFP 示例都将同一个 8,000 Hz WAV 区域放在源 tick `[480, 1440)`，每四分音符 480 tick。选取源帧 `[2000, 10400)`，以 WAV 原生采样率播放。速度决定编排时钟上的区域起止，源窗口决定 WAV 的可用范围。"
+  },
+  "| Saved tempo | Arrangement start | Arrangement end | Ideal source frame at region end | Source window |": {
+    "en": "| Saved tempo | Arrangement start | Arrangement end | Ideal source frame at region end | Source window |",
+    "ja": "| 保存テンポ | アレンジの開始 | アレンジの終了 | 終了時の理想ソースフレーム | ソースの窓 |",
+    "es": "| Tempo guardado | Inicio en arreglo | Fin en arreglo | Fotograma ideal al final | Ventana de origen |",
+    "zh": "| 保存速度 | 编排起点 | 编排终点 | 区域结束时理想源帧 | 源窗口 |"
+  },
+  "| 120 BPM | 1/2 s | 3/2 s | 10,000 | Playback ends with frames still available. |": {
+    "en": "| 120 BPM | 1/2 s | 3/2 s | 10,000 | Playback ends with frames still available. |",
+    "ja": "| 120 BPM | 1/2秒 | 3/2秒 | 10,000 | 利用可能なフレームを残して再生が終わります。 |",
+    "es": "| 120 BPM | 1/2 s | 3/2 s | 10 000 | La reproducción termina antes de agotar los fotogramas. |",
+    "zh": "| 120 BPM | 1/2 秒 | 3/2 秒 | 10,000 | 播放结束时仍有可用帧。 |"
+  },
+  "| 108.125 BPM | 96/173 s | 288/173 s | 1,882,000/173 | The selected window ends at frame 10,400. The remaining 207/3460 s are silent under the native playback rule. |": {
+    "en": "| 108.125 BPM | 96/173 s | 288/173 s | 1,882,000/173 | The selected window ends at frame 10,400. The remaining 207/3460 s are silent under the native playback rule. |",
+    "ja": "| 108.125 BPM | 96/173秒 | 288/173秒 | 1,882,000/173 | 窓はフレーム10,400で終わり、ネイティブ再生ルールでは残り207/3460秒が無音になります。 |",
+    "es": "| 108.125 BPM | 96/173 s | 288/173 s | 1 882 000/173 | La ventana termina en 10 400. Según la reproducción nativa, los últimos 207/3460 s son silencio. |",
+    "zh": "| 108.125 BPM | 96/173 秒 | 288/173 秒 | 1,882,000/173 | 所选窗口在帧 10,400 结束。按原生播放规则，剩余 207/3460 秒为静音。 |"
+  },
+  "| 120.1 BPM | 600/1201 s | 1800/1201 s | 12,002,000/1201 | Playback ends with frames still available. |": {
+    "en": "| 120.1 BPM | 600/1201 s | 1800/1201 s | 12,002,000/1201 | Playback ends with frames still available. |",
+    "ja": "| 120.1 BPM | 600/1201秒 | 1800/1201秒 | 12,002,000/1201 | 利用可能なフレームを残して再生が終わります。 |",
+    "es": "| 120.1 BPM | 600/1201 s | 1800/1201 s | 12 002 000/1201 | La reproducción termina antes de agotar los fotogramas. |",
+    "zh": "| 120.1 BPM | 600/1201 秒 | 1800/1201 秒 | 12,002,000/1201 | 播放结束时仍有可用帧。 |"
+  },
+  "The check reads ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. Native Visit phase and Comp crop checks use the decimal tempo in the original Core JSON. A separate 9,608 Hz example at 120.1 BPM advances exactly ten frames per tick, so the crop from tick 720 to 840 maps to source frames `[4400, 5600)`. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.": {
+    "en": "The check reads ideal frame coordinates through the SDK and computes arrangement seconds separately with exact arithmetic. Native Visit phase and Comp crop checks use the decimal tempo in the original Core JSON. A separate 9,608 Hz example at 120.1 BPM advances exactly ten frames per tick, so the crop from tick 720 to 840 maps to source frames `[4400, 5600)`. The JavaScript comparison uses a built TypeScript SDK. The check also verifies that the tempo importer defers an OSTFP with an authored Audio Region in both preview and staging. It uses temporary fixtures and describes expected native playback without rendering audio.",
+    "ja": "SDKから理想フレーム座標を取得し、アレンジ上の秒数を別途正確な演算で求めます。ネイティブVisitのphaseとCompの切り出し検査には元Core JSONの10進テンポを使います。120.1 BPM・9,608 Hzの別例は1 tickが正確に10フレームとなり、tick 720〜840の切り出しはソースフレーム `[4400, 5600)` に対応します。JavaScriptとの比較にはビルド済みのTypeScript SDKを使います。Audio RegionがあるOSTFPは、プレビューと候補作成のどちらでも確認待ちになることを検証します。一時素材を使い、ネイティブ再生時の想定値を求めます。実音声のレンダーは行いません。",
+    "es": "La prueba lee coordenadas ideales de fotograma mediante el SDK y calcula aparte los segundos exactos del arreglo. La fase de Visit nativo y el recorte Comp usan el tempo decimal del Core original. Otro caso a 9608 Hz y 120.1 BPM avanza diez fotogramas exactos por tick: el recorte de 720 a 840 corresponde a `[4400, 5600)`. La comparación usa el SDK de TypeScript compilado. Verifica que un OSTFP con Audio Region requiera revisión tanto en vista previa como en preparación. Usa archivos temporales y calcula el comportamiento previsto sin renderizar audio.",
+    "zh": "检查通过 SDK 读取理想帧坐标，并用精确运算另算编排秒数。原生 Visit 相位和 Comp 裁切检查使用原 Core JSON 的十进制速度。另一个 9,608 Hz、120.1 BPM 示例每 tick 恰好推进十帧，因此 tick 720 至 840 的裁切对应 `[4400, 5600)`。JavaScript 对比使用已构建的 TypeScript SDK。检查还验证含已写入 Audio Region 的 OSTFP 在预览和暂存时均需复核。使用临时素材，描述预期原生播放，不渲染音频。"
+  },
+  "Review timing before changing a project with a recording": {
+    "en": "Review timing before changing a project with a recording",
+    "ja": "録音を含むプロジェクトのタイミングを変更前に確認する",
+    "es": "Revisar los tiempos antes de cambiar un proyecto con una grabación",
+    "zh": "修改带录音的项目之前复核时序"
+  },
+  "Use the read-only review to compare the saved initial tempo with the one selected from MusicXML. It assumes that the region stays at its authored ticks and keeps the same source-frame window. Later saved tempo changes stay in the timeline, including changes inside the region.": {
+    "en": "Use the read-only review to compare the saved initial tempo with the one selected from MusicXML. It assumes that the region stays at its authored ticks and keeps the same source-frame window. Later saved tempo changes stay in the timeline, including changes inside the region.",
+    "ja": "読み取り専用の確認で、保存済みの初期テンポとMusicXMLの採用値を比較します。アレンジのtickとソースフレーム範囲は元のままと仮定します。リージョン内を含む後続の保存済みテンポはタイムラインに残します。",
+    "es": "La revisión de solo lectura compara el tempo inicial guardado con el elegido de MusicXML. Supone que la región conserva sus ticks y su ventana de fotogramas de origen. Los cambios guardados posteriores permanecen, incluso dentro de la región.",
+    "zh": "只读复核比较已保存的初始速度和从 MusicXML 选出的速度，假定区域保持原有 tick 和源帧窗口，并保留时间轴上的后续速度变更，包括区域内部的变更。"
+  },
+  "The report identifies the original OSTFP, embedded Core, MusicXML and WAV by SHA-256. It gives the old and proposed BPM, the region's ticks and declared source window, and two sets of exact rational values for start and end seconds, the last source-frame boundary reached, source-backed duration and silent tail. These values describe the region's ideal timing before mixing.": {
+    "en": "The report identifies the original OSTFP, embedded Core, MusicXML and WAV by SHA-256. It gives the old and proposed BPM, the region's ticks and declared source window, and two sets of exact rational values for start and end seconds, the last source-frame boundary reached, source-backed duration and silent tail. These values describe the region's ideal timing before mixing.",
+    "ja": "レポートは元のOSTFP、埋め込みCore、MusicXML、WAVのSHA-256を記録します。変更前と候補のBPM、リージョンのtick区間、宣言済みソースの窓を示します。開始・終了秒数、到達したソースフレームの終端、素材で再生できる長さ、末尾の無音の長さを変更前後の正確な有理数で示します。値はミキシング前の理想タイミングです。",
+    "es": "El informe identifica con SHA-256 el OSTFP original, el Core, el MusicXML y el WAV. Da el BPM anterior y propuesto, los ticks de la región y la ventana declarada. Informa antes y después, con racionales exactos, de los segundos de inicio y fin, el límite de fotograma alcanzado, la duración con audio de origen y la cola silenciosa. Son tiempos ideales antes de mezclar.",
+    "zh": "报告通过 SHA-256 标识原始 OSTFP、内嵌 Core、MusicXML 和 WAV，提供原 BPM、提议 BPM、区域 tick 和声明的源窗口。开始和结束秒数、最后到达的源帧边界、源音频覆盖时长及静音尾段均给出变更前后的精确有理数。这些值描述混音前的理想时序。"
+  },
+  "| What to review | Example with 120 → 108.125 BPM |": {
+    "en": "| What to review | Example with 120 → 108.125 BPM |",
+    "ja": "| 確認する項目 | 120 → 108.125 BPMの例 |",
+    "es": "| Qué revisar | Ejemplo de 120 → 108.125 BPM |",
+    "zh": "| 复核项目 | 120 → 108.125 BPM 示例 |"
+  },
+  "| Arrangement placement | The first sample moves from 1/2 s to 96/173 s. |": {
+    "en": "| Arrangement placement | The first sample moves from 1/2 s to 96/173 s. |",
+    "ja": "| アレンジ上の配置 | 最初のサンプルは1/2秒から96/173秒へ移動します。 |",
+    "es": "| Ubicación en el arreglo | La primera muestra pasa de 1/2 s a 96/173 s. |",
+    "zh": "| 编排位置 | 首个样本从 1/2 秒移到 96/173 秒。 |"
+  },
+  "| Available source window | The declared range stays `[2000, 10400)`. The old timing reaches frame 10,000 at the region end. The new timing runs out at frame 10,400 and leaves a 207/3460 s tail. |": {
+    "en": "| Available source window | The declared range stays `[2000, 10400)`. The old timing reaches frame 10,000 at the region end. The new timing runs out at frame 10,400 and leaves a 207/3460 s tail. |",
+    "ja": "| 利用できるソースの窓 | 宣言範囲は `[2000, 10400)` のままです。変更前はフレーム10,000で終了し、変更後はフレーム10,400で素材を使い切って末尾が207/3460秒の無音になります。 |",
+    "es": "| Ventana de origen | El intervalo declarado sigue siendo `[2000, 10400)`. Antes se alcanza el fotograma 10 000 al final. Después se agota en 10 400 y deja una cola de 207/3460 s. |",
+    "zh": "| 可用源窗口 | 声明范围保持 `[2000, 10400)`。变更前到区域结束时抵达帧 10,000；变更后在帧 10,400 耗尽，留下 207/3460 秒静音尾段。 |"
+  },
+  "This review applies to one unmuted native region, one locally bound PCM WAVE asset, static routing and a usable saved tempo at tick 0. Fades, pitch policies, automation, Takes/Comps, additional companion documents and unresolved source claims require separate review. The tool checks the WAVE rate, channels and available frames against the asset declaration. Proceeding with this timing would require an explicit decision to keep the tick and frame anchors and accept the calculated placement and tail. The report does not stage a project or replace its inputs.": {
+    "en": "This review applies to one unmuted native region, one locally bound PCM WAVE asset, static routing and a usable saved tempo at tick 0. Fades, pitch policies, automation, Takes/Comps, additional companion documents and unresolved source claims require separate review. The tool checks the WAVE rate, channels and available frames against the asset declaration. Proceeding with this timing would require an explicit decision to keep the tick and frame anchors and accept the calculated placement and tail. The report does not stage a project or replace its inputs.",
+    "ja": "対象は、ミュートされていないネイティブ再生リージョン1件、ローカルのPCM WAVE素材1件、静的ルーティング、tick 0の有効な保存済みテンポです。フェード、音程ポリシー、オートメーション、テイク・コンプ、他の付随文書、解決できないソース宣言は別途確認します。WAVEのレート、チャンネル数、利用可能フレームを素材宣言と照合します。このタイミングを使うには、tickとフレームのアンカーを保持し、新しい配置と無音の長さを受け入れる明示的な判断が必要です。レポートの作成時点ではプロジェクトの候補は作らず、入力も書き換えません。",
+    "es": "La revisión cubre una región nativa sin silenciar, un PCM WAVE local vinculado, ruteo estático y tempo válido en tick 0. Fundidos, políticas de afinación, automatización, tomas o comps, documentos adicionales y referencias de origen sin resolver se revisan por separado. Se cotejan frecuencia, canales y fotogramas disponibles con la declaración. Para continuar, hay que aceptar expresamente los anclajes de tick y fotograma, la ubicación y la cola calculada. El informe no prepara un proyecto ni cambia las entradas.",
+    "zh": "复核适用于一个未静音的原生区域、一个本地绑定的 PCM WAVE 素材、静态路由及 tick 0 的有效已保存速度。淡变、音高策略、自动化、Takes/Comps、其他配套文档和未解析的源声明需单独复核。工具核对 WAVE 采样率、声道和可用帧。若采用该时序，须明确决定保留 tick 与帧锚点并接受计算得到的位置和静音尾段。报告不会暂存项目或替换输入。"
+  },
+  "Record acceptance of the reviewed timing": {
+    "en": "Record acceptance of the reviewed timing",
+    "ja": "確認したタイミングへの承認を記録する",
+    "es": "Registrar la aceptación de los tiempos revisados",
+    "zh": "记录对已复核时序的接受"
+  },
+  "After reviewing the placement and silent tail, pass the displayed `reviewSha256` to record the decision. Use the same source files to verify that record before a later operation.": {
+    "en": "After reviewing the placement and silent tail, pass the displayed `reviewSha256` to record the decision. Use the same source files to verify that record before a later operation.",
+    "ja": "配置と末尾の無音を確認した後、表示された `reviewSha256` を渡して判断を記録します。後続処理の前に同じ元ファイルで記録を検証します。",
+    "es": "Tras revisar la ubicación y la cola silenciosa, pasa el `reviewSha256` mostrado para registrar la decisión. Verifica el registro con los mismos archivos antes de otra operación.",
+    "zh": "复核位置及静音尾段后，传入显示的 `reviewSha256` 记录决定。执行后续操作前，用同一组源文件验证此记录。"
+  },
+  "The record pins the full review and the OSTFP, embedded Core, MusicXML and WAV bytes. Verification recomputes the report from the current files. A Manifest-only edit or MusicXML reserialization requires a fresh review even if the proposed BPM is unchanged. This record binds the decision to reviewed content. The application owns user identity and authorization. The reference tool verifies acceptance without writing an OSTFP or publishing a candidate.": {
+    "en": "The record pins the full review and the OSTFP, embedded Core, MusicXML and WAV bytes. Verification recomputes the report from the current files. A Manifest-only edit or MusicXML reserialization requires a fresh review even if the proposed BPM is unchanged. This record binds the decision to reviewed content. The application owns user identity and authorization. The reference tool verifies acceptance without writing an OSTFP or publishing a candidate.",
+    "ja": "記録はレビュー全体とOSTFP・Core・MusicXML・WAVのバイト列を固定します。検証時は現在のファイルからレポートを再計算します。候補BPMが同じでも、Manifestだけの変更やMusicXMLの再シリアライズがあれば再確認が必要です。判断は確認済みの内容に紐付き、本人確認と権限管理はアプリが担当します。参照ツールは承認を検証し、OSTFPの書き込みや候補の公開は行いません。",
+    "es": "El registro fija la revisión completa y los bytes del OSTFP, Core, MusicXML y WAV. La comprobación recalcula el informe desde los archivos actuales. Si cambia solo el Manifest o se vuelve a serializar el MusicXML, se exige otra revisión aunque coincida el BPM. La decisión queda vinculada al contenido revisado, y la aplicación controla identidad y autorización. La herramienta valida la aceptación sin escribir un OSTFP ni publicar un candidato.",
+    "zh": "记录固定完整复核和 OSTFP、内嵌 Core、MusicXML、WAV 字节。验证用当前文件重新计算报告。即使提议 BPM 不变，只修改 Manifest 或重新序列化 MusicXML 也需要新复核。记录将决定绑定到已复核内容，应用负责用户身份和授权。参考工具验证接受，不写 OSTFP 或发布候选。"
+  },
+  "Stage the accepted recording tempo": {
+    "en": "Stage the accepted recording tempo",
+    "ja": "承認済みの録音テンポを保存候補にする",
+    "es": "Preparar el tempo de grabación aceptado",
+    "zh": "暂存已接受的录音速度"
+  },
+  "Use the separate staging command with the original files and the acceptance record. It emits the candidate OSTFP bytes on standard output.": {
+    "en": "Use the separate staging command with the original files and the acceptance record. It emits the candidate OSTFP bytes on standard output.",
+    "ja": "元のファイルと承認記録を別の候補作成コマンドに渡すと、標準出力にOSTFP候補のバイト列が出ます。",
+    "es": "Usa el comando separado de preparación con los archivos originales y el registro de aceptación. Emite el candidato OSTFP por la salida estándar.",
+    "zh": "将原始文件和接受记录传给独立的暂存命令，它向标准输出写出 OSTFP 候选字节。"
+  },
+  "The candidate changes Core playback BPM at tick 0 and updates the affected Manifest and Production hashes. Later tempo events, written tempo marks, the recording's tick and frame anchors, resource bindings and WAV bytes are preserved. After reopening the candidate, the reference command checks that the timing at the new saved tempo matches the accepted comparison. With the same BPM it returns the original ZIP bytes. A stale or invalid acceptance produces a diagnostic and no candidate bytes. Saving the candidate over a project and integrating it with a real DAW are separate steps.": {
+    "en": "The candidate changes Core playback BPM at tick 0 and updates the affected Manifest and Production hashes. Later tempo events, written tempo marks, the recording's tick and frame anchors, resource bindings and WAV bytes are preserved. After reopening the candidate, the reference command checks that the timing at the new saved tempo matches the accepted comparison. With the same BPM it returns the original ZIP bytes. A stale or invalid acceptance produces a diagnostic and no candidate bytes. Saving the candidate over a project and integrating it with a real DAW are separate steps.",
+    "ja": "候補はCoreのtick 0の再生BPMと、影響するManifest・Productionのハッシュを更新します。後続のテンポ、記譜されたテンポ記号、録音のtickとフレームのアンカー、紐付け、WAVのバイト列は保持します。候補を開き直して、保存後のタイミングが承認した比較と一致するかを照合します。BPMが同じ場合は元のZIPを返します。承認が古いか不正なら診断だけを返します。プロジェクトへの上書きとDAW連携は別途行います。",
+    "es": "El candidato modifica el BPM de reproducción en tick 0 del Core y los hashes afectados de Manifest y Production. Conserva los tempos posteriores, las marcas impresas, anclajes de tick y fotograma, vínculos y bytes WAV. Tras reabrirlo, comprueba que el tempo guardado se ajusta a la revisión aceptada. Con el mismo BPM devuelve el ZIP original. Una aceptación obsoleta o inválida devuelve un diagnóstico sin candidato. Guardar sobre el proyecto e integrar un DAW son pasos separados.",
+    "zh": "候选修改 Core tick 0 的播放 BPM，并更新受影响的 Manifest 和 Production 哈希。后续速度、书面速度标记、录音的 tick 与帧锚点、资源绑定和 WAV 字节均保留。重新打开候选后，参考命令核对新保存速度下的时序是否符合已接受的比较。BPM 相同则返回原 ZIP。过期或无效接受只产生诊断。覆盖项目保存和接入实际 DAW 是独立步骤。"
+  },
+  "Save accepted recording timing and undo it": {
+    "en": "Save accepted recording timing and undo it",
+    "ja": "承認済みの録音タイミングを保存してUndoする",
+    "es": "Guardar los tiempos de grabación aceptados y deshacer",
+    "zh": "保存已接受的录音时序并撤销"
+  },
+  "The Python reference host exercises a competing Save using two connections to a temporary SQLite database.": {
+    "en": "The Python reference host exercises a competing Save using two connections to a temporary SQLite database.",
+    "ja": "Python参照ホストは、一時SQLiteデータベースへの2接続を使って保存競合を検証します。",
+    "es": "El host de referencia Python prueba un guardado concurrente con dos conexiones a una base SQLite temporal.",
+    "zh": "Python 参考宿主使用临时 SQLite 数据库的两个连接演练竞争保存。"
+  },
+  "The second connection saves a Manifest title change while the first connection holds a candidate. The conditional write fails and the old acceptance also fails against the new ZIP. The example models explicitly accepting a fresh review before generating the new candidate. Undo restores the exact ZIP with the peer's title and the old recording timing. Redo restores the exact imported ZIP and the accepted timing. The check reopens each saved OSTFP and compares the WAV, region anchors, timing and written tempo mark. The original inputs are left intact.": {
+    "en": "The second connection saves a Manifest title change while the first connection holds a candidate. The conditional write fails and the old acceptance also fails against the new ZIP. The example models explicitly accepting a fresh review before generating the new candidate. Undo restores the exact ZIP with the peer's title and the old recording timing. Redo restores the exact imported ZIP and the accepted timing. The check reopens each saved OSTFP and compares the WAV, region anchors, timing and written tempo mark. The original inputs are left intact.",
+    "ja": "最初の接続が候補を保持している間に、別の接続でManifestの曲名変更を保存します。条件付き書込は失敗し、古い承認も新しいZIPには使えません。再確認を明示的に承認する操作を例示し、新しい候補を作ります。Undoは先に保存された曲名と旧タイミングを持つZIPを完全に復元し、Redoは取り込み済みのZIPと承認済みタイミングを復元します。保存された各OSTFPを開き直し、WAV、リージョンのアンカー、タイミング、楽譜のテンポ記号を比較します。元の入力は保持します。",
+    "es": "Mientras la primera conexión conserva un candidato, la segunda guarda un cambio de título en el Manifest. Falla la escritura condicional y el ZIP nuevo invalida la aceptación anterior. El ejemplo acepta expresamente otra revisión antes de generar un candidato nuevo. Undo restaura el ZIP exacto con el título del otro editor y los tiempos anteriores. Redo recupera el ZIP importado y los tiempos aceptados. Se reabren los OSTFP guardados y se cotejan WAV, anclajes, tiempos y marca impresa. Las entradas se conservan.",
+    "zh": "第一连接持有候选时，第二连接保存 Manifest 标题变更。条件写入失败，旧接受也无法用于新 ZIP。示例明确接受新复核再生成候选。撤销精确恢复带另一编辑方标题及旧录音时序的 ZIP，重做精确恢复已导入 ZIP 与已接受时序。检查重开每个已保存 OSTFP，对比 WAV、区域锚点、时序及谱面速度标记。保留原始输入。"
+  },
+  "After building the TypeScript SDK, use a Node.js version with `node:sqlite` to compare the reference hosts.": {
+    "en": "After building the TypeScript SDK, use a Node.js version with `node:sqlite` to compare the reference hosts.",
+    "ja": "TypeScript SDKをビルドし、`node:sqlite` のあるNode.jsで参照ホストを比較します。",
+    "es": "Tras compilar el SDK de TypeScript, usa Node.js con `node:sqlite` para comparar los hosts de referencia.",
+    "zh": "构建 TypeScript SDK 后，用含 `node:sqlite` 的 Node.js 比较参考宿主。"
+  },
+  "JavaScript checks that each acceptance identifies the exact input archive, Core, MusicXML and WAV. It also recomputes the recording timing from the SDK's native Visit phase. The hosts independently perform the competing Save and compare the saved ZIP hashes and timing. Each language reopens the other's database and verifies the successful Save receipts and the absence of a receipt for the refused Save.": {
+    "en": "JavaScript checks that each acceptance identifies the exact input archive, Core, MusicXML and WAV. It also recomputes the recording timing from the SDK's native Visit phase. The hosts independently perform the competing Save and compare the saved ZIP hashes and timing. Each language reopens the other's database and verifies the successful Save receipts and the absence of a receipt for the refused Save.",
+    "ja": "JavaScriptは、個々の承認が入力ZIP、Core、MusicXML、WAVと正確に対応することを確認し、SDKのネイティブVisitのphaseから録音タイミングを再計算します。両ホストは競合保存を独立に実行し、保存ZIPのハッシュとタイミングを比較します。相手のデータベースを互いに開いて、成功した保存の確定記録と、拒否された保存の記録がないことを確認します。",
+    "es": "JavaScript comprueba que cada aceptación fije los bytes exactos del archivo, Core, MusicXML y WAV. Recalcula los tiempos con la fase de Visit nativo del SDK. Ambos hosts realizan el guardado concurrente por separado y comparan los hashes y tiempos de los ZIP guardados. Cada lenguaje abre la base del otro y verifica los recibos correctos y la ausencia de recibo para el guardado rechazado.",
+    "zh": "JavaScript 检查每条接受记录均标识精确的输入 ZIP、Core、MusicXML 和 WAV，并从 SDK 的原生 Visit 相位重算录音时序。两宿主独立运行竞争保存，比较已保存 ZIP 的哈希和时序。各语言重新打开另一方数据库，检查成功保存回执以及被拒保存没有回执。"
+  },
+  "Use the same check with a later tempo change inside the recording.": {
+    "en": "Use the same check with a later tempo change inside the recording.",
+    "ja": "録音リージョン内に後続のテンポ変更がある例でも同じ検査を実行します。",
+    "es": "Repite la comprobación con un cambio de tempo posterior dentro de la grabación.",
+    "zh": "对录音内部存在后续速度变更的情况运行同一检查。"
+  },
+  "After Save, the region starts at `96/173` s and ends at `3169/2076` s. Both spans fit within the saved WAV source window, leaving zero silent tail. Undo restores the original 120 BPM at the start of the song and moves the recording end back to `17/12` s. Save, Undo and Redo preserve the 144 BPM event, source anchors and WAV bytes. This check measures the saved project and SDK frame positions. Audio output in a DAW remains unverified.": {
+    "en": "After Save, the region starts at `96/173` s and ends at `3169/2076` s. Both spans fit within the saved WAV source window, leaving zero silent tail. Undo restores the original 120 BPM at the start of the song and moves the recording end back to `17/12` s. Save, Undo and Redo preserve the 144 BPM event, source anchors and WAV bytes. This check measures the saved project and SDK frame positions. Audio output in a DAW remains unverified.",
+    "ja": "保存後のリージョンは `96/173` 秒から `3169/2076` 秒です。変更前後ともWAVの窓に収まり、末尾に無音はありません。Undoでは開始時の120 BPMが復元され、録音の終了は `17/12` 秒に戻ります。保存・Undo・Redoでは144 BPMのイベント、アンカー、WAVのバイト列を保持します。ここで測定するのは保存プロジェクトとSDKのフレーム位置です。DAWでの音声出力は未検証です。",
+    "es": "Tras guardar, la región empieza en `96/173` s y termina en `3169/2076` s. Las dos duraciones caben en la ventana WAV, sin cola silenciosa. Undo restaura los 120 BPM iniciales y el final en `17/12` s. Guardado, Undo y Redo conservan el evento de 144 BPM, los anclajes y los bytes del WAV. La prueba mide el proyecto guardado y las posiciones de fotograma del SDK. Falta verificar la salida de audio de un DAW.",
+    "zh": "保存后区域从 `96/173` 秒开始，到 `3169/2076` 秒结束。两种时长均在 WAV 源窗口内，无静音尾段。撤销恢复歌曲开头的 120 BPM，使录音结束回到 `17/12` 秒。保存、撤销和重做保留 144 BPM 事件、源锚点和 WAV 字节。测试测量已保存项目及 SDK 帧位置。尚未验证 DAW 音频输出。"
+  },
+  "録音リージョンはtick 480から1440です。保存後は途中のtick 960まで108.125 BPM、その後は144 BPMで時間を計算します。録音の終端は保存後が `3169/2076` 秒、Undo後が `17/12` 秒です。後続のテンポ変更、ソースフレームの指定、WAVの内容を維持したまま、両参照ホストで保存と復元を照合できます。": {
+    "en": "The recording region spans ticks 480 to 1440. After Save, timing uses 108.125 BPM up to tick 960 and 144 BPM afterward. The recording ends at `3169/2076` seconds after Save and `17/12` seconds after Undo. Both hosts compare Save and restore while preserving the later tempo, source frame window and WAV contents.",
+    "ja": "録音リージョンはtick 480から1440です。保存後は途中のtick 960まで108.125 BPM、その後は144 BPMで時間を計算します。録音の終端は保存後が `3169/2076` 秒、Undo後が `17/12` 秒です。後続のテンポ変更、ソースフレームの指定、WAVの内容を維持したまま、両参照ホストで保存と復元を照合できます。",
+    "es": "La región abarca los ticks 480 a 1440. Tras guardar, se calculan 108.125 BPM hasta el tick 960 y 144 BPM a partir de allí. El final es `3169/2076` s después de guardar y `17/12` s tras Undo. Los hosts comparan guardado y restauración conservando el tempo posterior, la ventana de fotogramas y el WAV.",
+    "zh": "录音区域从 tick 480 到 1440。保存后到 tick 960 以 108.125 BPM 计算，其后用 144 BPM。录音结束在保存后为 `3169/2076` 秒，撤销后为 `17/12` 秒。两参考宿主在保留后续速度、源帧范围和 WAV 内容的同时核对保存及恢复。"
+  },
   "[English guide](../../../docs/guides/en/score.md#exchange-notation-control) · [日本語ガイド](../../../docs/guides/ja/score.md#exchange-notation-control) · [Guía en español](../../../docs/guides/es/score.md#exchange-notation-control) · [简体中文指南](../../../docs/guides/zh/score.md#exchange-notation-control)": {
     "en": "[MusicXML notation and playback guide](../../../docs/guides/en/score.md#exchange-notation-control)",
     "ja": "[MusicXMLと記譜・再生のガイド](../../../docs/guides/ja/score.md#exchange-notation-control)",

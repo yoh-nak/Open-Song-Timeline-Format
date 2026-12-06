@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLのOSTFP取り込みと録音1件の確認手順を4言語に揃える
+
+developの `4d7476cb` から、OSTFP候補の作成と条件付き保存、録音リージョンのタイミング比較、承認記録、保存後のUndo・Redoまでを4言語に反映した。対象範囲で翻訳の代替表示はなく、図とコマンド26ブロックは原文と一致した。ガイド全体の未登録箇所は645件から462件に減った。OSTFP候補、録音タイミングの確認、承認済み候補の試験27件が通過した。録音内のテンポ変更がある場合とない場合の両方で、保存記録、WAV、タイミング、Undo・RedoがPythonとJavaScriptで一致した。次は複数録音の確認と保存手順。4言語全ページの生成、独立DAWでの実測、正式リリースは保留。 [録音タイミングの確認手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
 ## MusicXMLの記譜・再生テンポと単体Coreの保存手順を翻訳する
 
 developの `d473f956` から、表示テンポと再生テンポの区別、初期テンポの抽出、Core内の保存先、既存スコアへの取り込み、保存競合とUndo・Redoまでを4言語で確認した。図とコマンドの10ブロックは原文と一致し、各版から対応言語のスコアガイドへリンクできる。未登録箇所は906件から645件に減った。ローカルでMusicXML例とテンポ配置を検証し、初期テンポ4件、候補計画10件、候補作成7件が通過した。単体Coreの保存競合、再読込、Undo・Redo、SQLiteの確定記録はPythonとJavaScriptで一致した。次はOSTFPへの取り込みと録音タイミングの確認を翻訳する。4言語の全ページ生成と独立DAWでの実測は未完了。正式リリースは保留。 [MusicXML再生ガイドの原文](../examples/sdk/musicxml-playback/README.md)
