@@ -2975,7 +2975,7 @@ side-peak.wav                                    [-------]
 
 ### Center a WAV around zero
 
-Subtract each channel's mean to correct a constant DC offset in mono or stereo PCM16 or packed PCM24. The new WAV keeps its original sample width, sample rate and frame count. PCM24 results include `sampleBits: 24`.
+Subtract each channel's mean to correct a constant DC offset in mono or stereo PCM16 or PCM24. PCM24 may use packed samples or a 32-bit container with 24 valid bits and zero low padding. The correction uses the 24-bit sample values and writes packed PCM24 at the original sample rate and frame count. The result reports `sampleBits: 24` and, for the 32-bit input container, `sourceContainerBits: 32`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav

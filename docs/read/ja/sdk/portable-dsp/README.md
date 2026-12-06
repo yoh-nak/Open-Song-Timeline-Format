@@ -3086,7 +3086,7 @@ side-peak.wav                                    [-------]
 <a id="center-a-wav-around-zero"></a>
 ### WAVのDCオフセットを補正する
 
-モノラルまたはステレオのPCM16と1サンプル3バイトのPCM24で、各チャンネルからその平均値を差し引いてDCオフセットを補正します。ビット深度、サンプルレート、フレーム数を保ちます。PCM24の結果には `sampleBits: 24` が入ります。
+モノラルまたはステレオのPCM16・PCM24で、各チャンネルの平均値を差し引いてDCオフセットを補正します。PCM24は3バイト格納、または下位1バイトがゼロの32ビットコンテナで入力できます。24有効ビットのサンプル値で補正し、元のサンプルレートとフレーム数で3バイト格納PCM24を書き出します。結果には `sampleBits: 24` と、該当する場合は `sourceContainerBits: 32` が入ります。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav

@@ -3086,7 +3086,7 @@ side-peak.wav                                    [-------]
 <a id="center-a-wav-around-zero"></a>
 ### 校正 WAV 的直流偏移
 
-对单声道或立体声 PCM16 或三字节 PCM24 WAV，从各声道样本中减去该声道均值。输出保留位深、采样率和帧数。PCM24 结果包含 `sampleBits: 24`。
+对单声道或立体声 PCM16 或 PCM24 WAV，从各声道的样本中减去该声道均值。PCM24 可以采用紧凑格式，也可以使用低字节为零且有效位深为 24 位的 32 位容器。校正采用 24 位样本值，以原采样率和帧数写出紧凑 PCM24。结果包含 `sampleBits: 24`，32 位容器输入还包含 `sourceContainerBits: 32`。
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav

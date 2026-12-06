@@ -252,6 +252,7 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_pad_silence"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_reverse"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_invert_polarity"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_remove_dc_offset"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
@@ -1321,13 +1322,17 @@ async def check_pcm24_channels(process, tools, directory):
     inverted = directory / "24bit-inverted.wav"
     padded_equal = directory / "24bit-equal-in32.wav"
     padded_inverted = directory / "24bit-inverted-from-in32.wav"
+    offset_source = directory / "24bit-stereo-offset-in32.wav"
+    corrected = directory / "24bit-stereo-centered.wav"
+    expected_centered = directory / "24bit-stereo-centered-expected.wav"
     cancelled = directory / "24bit-cancelled.wav"
     left, right = [-8388608, 1, -2], [8388607, -3, 4]
     write_pcm24(stereo, 2, (sample for pair in zip(left, right) for sample in pair))
     padded.write_bytes(extensible_wav(2, 4, (sample * 256 for pair in zip(left, right) for sample in pair),
                                      valid_bits=24))
     originals = [stereo, padded, reversed_wave, reversed_expected, restored, joined, joined_padded, padded_left,
-                 mixed, padded_mixed, equal, inverted, padded_equal, padded_inverted, cancelled]
+                 mixed, padded_mixed, equal, inverted, padded_equal, padded_inverted, cancelled,
+                 offset_source, corrected, expected_centered]
     selector = tools["portable_dsp_wav_select_channel"]
     join = tools["portable_dsp_wav_join_stereo"]
     assert all("PCM24" in tool["description"] for tool in (selector, join))
@@ -1349,6 +1354,27 @@ async def check_pcm24_channels(process, tools, directory):
         }, 543)
         assert not reply.get("isError") and reply["structuredContent"]["audioResult"] == receipt
         assert restored.read_bytes() == stereo.read_bytes()
+        offset_source.write_bytes(extensible_wav(2, 4, (57 * 256, -7 * 256, 61 * 256, -5 * 256), valid_bits=24))
+        removal = tools["portable_dsp_wav_remove_dc_offset"]
+        reply = await exchange(process, "tools/call", {
+            "name": removal["name"], "arguments": {"source": offset_source.name, "destination": corrected.name},
+        }, 545)
+        assert "32-bit container" in removal["description"] and not reply.get("isError"), reply
+        result = reply["structuredContent"]
+        Draft202012Validator(removal["outputSchema"]).validate(result)
+        assert result["audioResult"] == {
+            "operation": "removeDcOffset", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 2,
+            "sampleBits": 24, "sourceContainerBits": 32, "clippedSamples": 0,
+            "sourceDcOffsetLinear": [59 / 2**23, -6 / 2**23], "outputDcOffsetLinear": [0, 0],
+        }
+        write_pcm24(expected_centered, 2, (-2, -1, 2, 1))
+        assert corrected.read_bytes() == expected_centered.read_bytes()
+        inspection = tools["portable_dsp_wav_inspect"]
+        reply = await exchange(process, "tools/call", {
+            "name": inspection["name"], "arguments": {"source": result["artifact"]["name"], "includeDcOffset": True},
+        }, 546)
+        assert not reply.get("isError")
+        assert [level["dcOffsetLinear"] for level in reply["structuredContent"]["levels"]] == [0, 0]
         channels = {}
         for request_id, side, samples in ((510, "left", left), (511, "right", right)):
             output = directory / f"24bit-{side}.wav"

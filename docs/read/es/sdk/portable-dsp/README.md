@@ -3086,7 +3086,7 @@ side-peak.wav                                    [-------]
 <a id="center-a-wav-around-zero"></a>
 ### Centrar un WAV en cero
 
-Resta la media de cada canal de un WAV mono o estéreo en PCM16 o PCM24 empaquetado. La salida conserva la profundidad, la frecuencia de muestreo y el número de tramas. El resultado de PCM24 incluye `sampleBits: 24`.
+Resta la media de cada canal de un WAV mono o estéreo en PCM16 o PCM24. PCM24 puede usar muestras empaquetadas o un contenedor de 32 bits con 24 bits válidos y el byte bajo en cero. La corrección usa los valores de 24 bits y escribe PCM24 empaquetado con la frecuencia y el número de tramas originales. El resultado incluye `sampleBits: 24` y, para el contenedor de entrada de 32 bits, `sourceContainerBits: 32`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --remove-dc-offset input.wav centered.wav

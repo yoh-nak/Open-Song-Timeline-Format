@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナのPCM24 WAVのDCオフセットを補正する
+
+`b8045d5e` の極性反転はWindows・macOS・UbuntuのCIを通過した。単体のDCオフセット除去も32ビットコンテナの24有効ビットを読み、各チャンネルの平均値を差し引いて3バイト格納PCM24を書き出す。WindowsのCLIで飽和、正負の端数処理、空入力、処理ブロックをまたぐステレオと不正パディングを照合した。MCPでは左右の平均がPCM24の59段分と−6段分の入力を補正し、出力を再検査して両チャンネルの平均がゼロになったことを確認した。単体WAVコマンドの入力判定を共通化し、4言語ガイドを更新した。次は3 OSのCIと、OSTF文書を使わずに複数の操作をつないだ場合の検証を進める。正式リリースは保留。 [DCオフセット除去](read/ja/sdk/portable-dsp/README.md#center-a-wav-around-zero) · [極性反転のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648197792)
+
 ## 32ビットコンテナのPCM24 WAVの極性を直接反転する
 
 `65c73628` の逆順処理はWindows・macOS・UbuntuのCIを通過した。単体の極性反転も32ビットコンテナの24有効ビットを直接入力し、3バイト格納PCM24を書き出す。Windowsではモノラル、左右の片チャンネル、空入力、処理ブロックをまたぐ飽和を照合した。未選択側の不正パディングは検出して出力を取り消した。MCPで右だけを反転したときの飽和1サンプルと、モノラルにしたときに残るPCM24の1段分を確認した。4言語ガイドを更新した。次は3 OSのCIと、DCオフセット除去の入力対応を進める。正式リリースは保留。 [WAVの極性反転](read/ja/sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [逆順処理のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47647843150)

@@ -1725,6 +1725,7 @@ def check_dc_removal(tool, root):
 def check_pcm24_dc_removal(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-dc-removal"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     full = 2**23
     for label, channels, samples, expected_samples, clipped in (
         ("odd-saturation", 2, (full - 1, -full, -full, full - 1, -full, full - 1),
@@ -1753,10 +1754,24 @@ def check_pcm24_dc_removal(tool, root):
             ],
         }
         assert output.read_bytes() == reference.read_bytes() and source.read_bytes() == original
+        padded = source.with_suffix(".in32.wav")
+        packed_output = output.with_suffix(".from-in32.wav")
+        padded_bytes = extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24)
+        padded.write_bytes(padded_bytes)
+        packed_report = json.loads(subprocess.check_output([tool, "--remove-dc-offset", padded, packed_output]))
+        assert packed_report == measured | {"sourceContainerBits": 32}
+        assert packed_output.read_bytes() == reference.read_bytes() and padded.read_bytes() == padded_bytes
         output_bytes = output.read_bytes()
         refused = subprocess.run([tool, "--json-errors", "--remove-dc-offset", source, output], capture_output=True)
         assert refused.returncode == 1 and json.loads(refused.stderr)["code"] == "output_open"
         assert output.read_bytes() == output_bytes
+
+    invalid = root / "dc24-invalid-padding.wav"
+    absent = root / "dc24-invalid-output.wav"
+    invalid.write_bytes(extensible_wav(2, 4, (256, -256) * 4096 + (0, 1), valid_bits=24))
+    denied = subprocess.run([tool, "--json-errors", "--remove-dc-offset", invalid, absent], capture_output=True)
+    assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave"
+    assert not absent.exists()
 
 
 def check_pcm24_trim(tool, root):
