@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みC ABIからWAV処理と解析を照合する
+
+Pythonの固定ゲイン・ディレイとMCPによる出力解析の説明を4言語の翻訳カタログに登録した。現行Windows DLLのMCP試験で、PCM24のフィルター処理と別プロセスのWAV解析を照合した。正式リリースは保留。
+
 ## Portable DSPのC ABIとフィルターの対応範囲を4言語化
 
 固定ゲインとディレイ、1次ローパス、2次フィルター、FIR、およびC・Python・MCPからの対応範囲を4言語の翻訳カタログに登録した。正式リリースは保留。

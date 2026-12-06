@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2244
+[全部记录](PROGRESS.md) · 2201–2245
+
+<a id="インストール済みc-abiからwav処理と解析を照合する"></a>
+## 验证已安装 C ABI 的 WAV 处理和分析
+
+在四种语言的目录中加入 Python 固定增益和延迟以及通过 MCP 分析输出的说明。使用当前 Windows DLL 的测试核对了 PCM24 滤波器处理和独立进程中的 WAV 分析。正式发布仍暂缓。
 
 <a id="portable-dspのc-abiとフィルターの対応範囲を4言語化"></a>
 ## 以四种语言核对 Portable DSP C ABI 和滤波器的支持范围

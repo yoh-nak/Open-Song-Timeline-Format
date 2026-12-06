@@ -1,4 +1,52 @@
 {
+  "標準ライブラリだけを使用する独立Python例で、インストール済みのC ABIから固定ゲインを呼び出せる。WindowsでABI版の照合、バッファーのレイアウト検査、インプレース処理を確認した。 [Pythonでの固定ゲイン](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)": {
+    "en": "The standalone Python example uses only the standard library to call fixed gain through the installed C ABI. Windows checks covered ABI version matching, buffer layout validation and in-place processing. [Fixed gain from Python](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "ja": "標準ライブラリだけを使用する独立Python例で、インストール済みのC ABIから固定ゲインを呼び出せる。WindowsでABI版の照合、バッファーのレイアウト検査、インプレース処理を確認した。 [Pythonでの固定ゲイン](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "es": "El ejemplo independiente de Python usa solo la biblioteca estándar para aplicar ganancia fija mediante la ABI de C instalada. En Windows se verificaron la versión de la ABI, la disposición del búfer y el procesamiento en el mismo búfer. [Ganancia fija desde Python](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "zh": "独立 Python 示例仅使用标准库，通过已安装的 C ABI 调用固定增益。Windows 测试核对了 ABI 版本、缓冲区布局以及原地处理。 [在 Python 中应用固定增益](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)"
+  },
+  "同じPython例から、固定ディレイのハンドルを所有してブロック処理、リセット、解放ができる。Windowsで不正ブロックの拒否、ブロック間の履歴、例外時の解放を確認した。 [Pythonでの固定ディレイ](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)": {
+    "en": "The same Python example owns a fixed-delay handle, processes blocks, resets and releases it. Windows checks covered rejection of invalid blocks, history across blocks and release after exceptions. [Fixed delay from Python](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "ja": "同じPython例から、固定ディレイのハンドルを所有してブロック処理、リセット、解放ができる。Windowsで不正ブロックの拒否、ブロック間の履歴、例外時の解放を確認した。 [Pythonでの固定ディレイ](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "es": "El mismo ejemplo de Python gestiona un identificador de retardo fijo, procesa bloques y puede reiniciarlo y liberarlo. En Windows se comprobaron el rechazo de bloques inválidos, el historial entre bloques y la liberación tras excepciones. [Retardo fijo desde Python](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)",
+    "zh": "同一个 Python 示例可持有固定延迟句柄、处理音频块、重置并释放句柄。Windows 测试核对了拒绝无效块、保留跨块历史以及发生异常时释放句柄。 [在 Python 中使用固定延迟](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)"
+  },
+  "固定ディレイを使う独立PythonのWAV例は、PCM16をブロック単位で処理し、元の長さと余韻を含む長さを選べる。WindowsでPCM16上下限の保持、短いモノラル入力、空入力、既存出力の保護を確認した。 [PythonでWAVに固定ディレイをかける](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)": {
+    "en": "The standalone Python WAV example applies fixed delay to PCM16 in blocks and can preserve the original duration or include the tail. Windows checks covered the PCM16 limits, short mono inputs, empty input and preservation of existing output. [Apply fixed delay to WAV from Python](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "ja": "固定ディレイを使う独立PythonのWAV例は、PCM16をブロック単位で処理し、元の長さと余韻を含む長さを選べる。WindowsでPCM16上下限の保持、短いモノラル入力、空入力、既存出力の保護を確認した。 [PythonでWAVに固定ディレイをかける](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "es": "El ejemplo WAV independiente de Python aplica un retardo fijo a PCM16 por bloques y permite mantener la duración original o incluir la cola. En Windows se comprobaron los límites de PCM16, entradas mono cortas, entradas vacías y la conservación de salidas existentes. [Aplicar un retardo fijo a WAV desde Python](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "zh": "独立 Python WAV 示例分块对 PCM16 应用固定延迟，可选择保留原始时长或包含延迟尾部。Windows 测试核对了 PCM16 正负边界、短单声道输入、空输入及对现有输出的保护。 [在 Python 中为 WAV 应用固定延迟](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)"
+  },
+  "外部クライアントはWAVディレイの機能記述から、必要なABI、入力の単位と既定値、成功時のフレーム集計を取得できる。Windowsでライブラリなしでの機能取得と実際の出力を確認した。 [WAVディレイの機能記述](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)": {
+    "en": "External clients can read the required ABI, input units and defaults, and result frame counts from the WAV delay capability description. Windows checks verified discovery without the library and the actual generated output. [WAV delay capability description](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "ja": "外部クライアントはWAVディレイの機能記述から、必要なABI、入力の単位と既定値、成功時のフレーム集計を取得できる。Windowsでライブラリなしでの機能取得と実際の出力を確認した。 [WAVディレイの機能記述](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "es": "Los clientes externos pueden consultar en la descripción del retardo WAV la ABI requerida, las unidades y los valores de entrada predeterminados y los recuentos de fotogramas del resultado. En Windows se verificaron el descubrimiento sin la biblioteca y la salida generada. [Descripción de capacidades del retardo WAV](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "zh": "外部客户端可从 WAV 延迟的能力说明获取所需 ABI、输入单位和默认值，以及成功结果中的帧数。Windows 测试确认了无需加载库即可查询能力，并核对了实际输出。 [WAV 延迟能力说明](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)"
+  },
+  "オプションのstdio MCPアダプターで、インストール済みCライブラリのPCM16 WAVディレイを音声フォルダー内のファイルに適用できる。Windowsで独立クライアントを使い、ツール発見、構造化出力、余韻、既存出力の保護を確認した。 [WAVディレイのローカルMCP](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)": {
+    "en": "The optional MCP stdio adapter applies PCM16 WAV delay with the installed C library to files under a selected audio directory. An independent Windows client verified tool discovery, structured output, the delay tail and protection of existing outputs. [Local MCP WAV delay](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "ja": "オプションのstdio MCPアダプターで、インストール済みCライブラリのPCM16 WAVディレイを音声フォルダー内のファイルに適用できる。Windowsで独立クライアントを使い、ツール発見、構造化出力、余韻、既存出力の保護を確認した。 [WAVディレイのローカルMCP](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "es": "El adaptador MCP opcional mediante entrada y salida estándar aplica retardo a WAV PCM16 con la biblioteca C instalada, dentro de una carpeta de audio seleccionada. Un cliente independiente en Windows verificó el descubrimiento, la salida estructurada, la cola del retardo y la protección de salidas existentes. [Retardo WAV mediante MCP local](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "zh": "可选 MCP 标准输入输出适配器使用已安装的 C 库，在指定音频目录内对 PCM16 WAV 应用延迟。Windows 的独立客户端核对了工具发现、结构化输出、延迟尾部和现有输出保护。 [通过本地 MCP 使用 WAV 延迟](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)"
+  },
+  "クライアント例で、ディレイが返したファイルをもう一つのMCPツールで検査できる。Windowsで両チャンネルのピーク位置の移動と、空入力のnullを照合した。 [ディレイ後のピーク位置の測定](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)": {
+    "en": "The client example can inspect a file returned by the delay tool using a second MCP tool. Windows checks verified the shift of peak positions on both channels and a null result for empty input. [Measure peak shifts after delay](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "ja": "クライアント例で、ディレイが返したファイルをもう一つのMCPツールで検査できる。Windowsで両チャンネルのピーク位置の移動と、空入力のnullを照合した。 [ディレイ後のピーク位置の測定](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "es": "El ejemplo de cliente puede inspeccionar el archivo devuelto por el retardo con una segunda herramienta MCP. En Windows se verificaron el desplazamiento del pico en ambos canales y el resultado nulo para una entrada vacía. [Medir el desplazamiento de picos tras el retardo](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "zh": "客户端示例可使用第二个 MCP 工具检查延迟工具返回的文件。Windows 测试核对了两个声道的峰值位置变化，以及空输入返回 null。 [测量延迟后的峰值位置变化](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)"
+  },
+  "インストール済みC ABIからWAV処理と解析を照合する": {
+    "en": "Verify WAV processing and analysis with the installed C ABI",
+    "ja": "インストール済みC ABIからWAV処理と解析を照合する",
+    "es": "Verificar el procesamiento y análisis WAV con la ABI de C instalada",
+    "zh": "验证已安装 C ABI 的 WAV 处理和分析"
+  },
+  "Pythonの固定ゲイン・ディレイとMCPによる出力解析の説明を4言語の翻訳カタログに登録した。現行Windows DLLのMCP試験で、PCM24のフィルター処理と別プロセスのWAV解析を照合した。正式リリースは保留。": {
+    "en": "Added four-language entries for Python fixed gain and delay and analysis of the output through MCP. Tests against the current Windows DLL compared PCM24 filtering and WAV analysis in a separate process. The formal release remains on hold.",
+    "ja": "Pythonの固定ゲイン・ディレイとMCPによる出力解析の説明を4言語の翻訳カタログに登録した。現行Windows DLLのMCP試験で、PCM24のフィルター処理と別プロセスのWAV解析を照合した。正式リリースは保留。",
+    "es": "Se añadieron entradas en cuatro idiomas sobre ganancia y retardo fijos desde Python y análisis de la salida mediante MCP. Las pruebas con la DLL actual de Windows cotejaron el filtrado PCM24 y el análisis WAV en otro proceso. El lanzamiento formal sigue en pausa.",
+    "zh": "在四种语言的目录中加入 Python 固定增益和延迟以及通过 MCP 分析输出的说明。使用当前 Windows DLL 的测试核对了 PCM24 滤波器处理和独立进程中的 WAV 分析。正式发布仍暂缓。"
+  },
   "任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)": {
     "en": "The optional C ABI preview reports the ABI version and applies fixed gain to caller-owned Float32 buffers. Windows checks used a standalone C consumer after installation and verified exported symbols and unchanged buffers after invalid arguments. [Fixed gain through the C ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
     "ja": "任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",

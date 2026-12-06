@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2244
+[Todos los registros](PROGRESS.md) · 2201–2245
+
+<a id="インストール済みc-abiからwav処理と解析を照合する"></a>
+## Verificar el procesamiento y análisis WAV con la ABI de C instalada
+
+Se añadieron entradas en cuatro idiomas sobre ganancia y retardo fijos desde Python y análisis de la salida mediante MCP. Las pruebas con la DLL actual de Windows cotejaron el filtrado PCM24 y el análisis WAV en otro proceso. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspのc-abiとフィルターの対応範囲を4言語化"></a>
 ## Revisar en cuatro idiomas la cobertura de la ABI de C y los filtros de Portable DSP
