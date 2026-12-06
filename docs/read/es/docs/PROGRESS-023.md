@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2240
+[Todos los registros](PROGRESS.md) · 2201–2241
+
+<a id="sdk対応範囲計画の同時保存とトラックフリーズを4言語化"></a>
+## Revisar guardado concurrente y congelación en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora la comprobación sin conexión de evidencias de Project Sync, conflictos con un mismo ID, el perfil de edición y la verificación de congelación de pistas. La publicación formal sigue en espera.
 
 <a id="編集送信前に2台の開始時カタログを照合する"></a>
 ## Comprobar ambos catálogos iniciales antes de enviar una edición

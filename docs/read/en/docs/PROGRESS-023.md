@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2240
+[All entries](PROGRESS.md) · 2201–2241
+
+<a id="sdk対応範囲計画の同時保存とトラックフリーズを4言語化"></a>
+## Review concurrent saves and Track Freeze in four languages
+
+Added offline Project Sync evidence, concurrent operation-ID conflicts, Editing Profile, and Track Freeze verification to the four-language catalog. Formal release remains on hold.
 
 <a id="編集送信前に2台の開始時カタログを照合する"></a>
 ## Verify both opening catalogs before sending an edit

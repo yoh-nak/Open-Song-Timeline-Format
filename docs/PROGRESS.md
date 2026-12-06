@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の同時保存とトラックフリーズを4言語化
+
+Project Sync証跡のオフライン照合、同一操作IDによる競合、編集プロファイル、トラックフリーズの検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 編集送信前に2台の開始時カタログを照合する
 
 OSTF Toolsのチェックポイント検査で、新しいホストプロセスの2台が同じプロジェクトを指し、開始時の改訂とゲイン値が一致することを最初の編集前に確認する。WindowsのVST3・CLAP参照ホストで保存・再読込・Undoと記録の再照合を確認した。正式リリースは保留。
