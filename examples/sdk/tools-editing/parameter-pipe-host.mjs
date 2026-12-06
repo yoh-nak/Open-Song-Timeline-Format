@@ -11,6 +11,7 @@ const maxFrameBytes = 128 * 1024;
 const { values: options } = parseArgs({ options: {
   checkpoint: { type: "string" }, reopen: { type: "boolean" }, "alternate-identity": { type: "boolean" },
   "lead-instance": { type: "string" }, "backing-instance": { type: "string" }, "omit-gain-semantic": { type: "boolean" },
+  "include-unreadable-parameter": { type: "boolean" },
 } });
 assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
 assert(!options["alternate-identity"] || options.checkpoint, "--alternate-identity requires --checkpoint");
@@ -105,13 +106,20 @@ function describe() {
 function catalog(instanceId) {
   const device = devices.get(instanceId);
   if (!device) return null;
+  const parameters = [{
+    id: device.id, name: "Output gain", type: "number", unit: "percent", minimum: 0, maximum: 100,
+    ...(options["omit-gain-semantic"] ? {} : { semantic: { id: "gain.linearMultiplier", source: "host" } }),
+    access: { read: true, write: true, automate: false, modulate: false }, value: device.value,
+  }];
+  if (options["include-unreadable-parameter"]) {
+    parameters.push({
+      id: "private-mode", name: "Private mode", type: "boolean",
+      access: { read: false, write: false, automate: false, modulate: false },
+    });
+  }
   return {
     revision: 1, projectId, instanceId, projectRevision: revision, catalogRevision, plugin,
-    parameters: [{
-      id: device.id, name: "Output gain", type: "number", unit: "percent", minimum: 0, maximum: 100,
-      ...(options["omit-gain-semantic"] ? {} : { semantic: { id: "gain.linearMultiplier", source: "host" } }),
-      access: { read: true, write: true, automate: false, modulate: false }, value: device.value,
-    }],
+    parameters,
   };
 }
 

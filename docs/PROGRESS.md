@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグイン編集時に両インスタンスのカタログを照合する
+
+developの `b5a57793` から、共通ゲイン編集の試験でカタログの構造と値の公開権限を照合し、Apply、再送、Undoの前後に両インスタンスのプロジェクト改訂と値を確認するようにした。Windowsの実VST3・CLAPとJavaScript参照ホストで通過した。JavaScriptでは値を公開しない項目を追加した状態でも通過し、その値を誤って返す応答と、もう一方に古い改訂を返す応答を拒否した。4言語の手順も確認した。次はGitHub Actionsの `tools-au-reference` で同じチェックとAUv3の結果を確認する。独立DAW、AAXのホスト組み込み、正式リリースは保留。 [共通チェックの手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 配布SDKで保存応答の途絶と異なる書き込みの競合を検証する
 
 developの `2185ad7f` から、固定Distributed Session 0.7のSQLite保存試験を強化した。保存の応答が失われた後、別言語のSDKが開き直すと、空白だけが違うJSONは同じイベントとして応答を復旧できた。同じイベントIDでトラックの割り当てを変えた再送は拒否され、保存改訂と保存済みのバイト列が維持された。競合試験では異なる2つの有効な候補を同じ改訂に送り、確定した方のバイト列だけを確認した。WindowsにインストールしたUbuntu製npmとwheelで試験4回が通過した。実VST3・CLAPの別試験では、最初のOSTFP公開の中断後にPCMが復元され、Undoの中断後にも元のZIPと両方のPCMが復元された。4言語ガイドとSDK対応範囲を更新した。独立DAWの適合確認と正式リリースは保留。次は配布CIを確認し、履歴015の再送拒否後の編集記録から続ける。 [保存応答の復旧手順](guides/ja/sessions.md#session-save-recovery)

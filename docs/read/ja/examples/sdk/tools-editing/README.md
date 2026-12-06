@@ -90,6 +90,8 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
 ```
 
+チェッカーは各カタログを検証します。読み取り権限がない項目の値はカタログから省略します。Apply、応答の再取得と再送、Undoの後は両インスタンスでプロジェクト改訂が一致する必要があります。JavaScript参照ホストに `--include-unreadable-parameter` を渡すと、値を読み取れない項目を同じカタログに加えて試せます。
+
 保存して開き直す試験は、下のコマンドで実行できます。専用の一時JSONを使い、新しいホストプロセスで2台のゲイン、プロジェクト改訂、音声を照合します。再読込後は古い提案を拒否し、操作結果の再照会は元の接続に限られます。
 
 ```console

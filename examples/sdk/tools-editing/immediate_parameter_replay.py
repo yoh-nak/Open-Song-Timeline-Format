@@ -21,13 +21,14 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     """Observe the selected device and a peer at each step of the same client operation."""
     assert {row["instanceId"] for row in client.list_instances()} == {target, peer}
 
-    def read_values(instance_id):
-        return {row["id"]: row["value"] for row in client.read_catalog(instance_id)["parameters"]}
+    def read_values(catalog):
+        return {row["id"]: row["value"] for row in catalog["parameters"] if row["access"]["read"]}
 
     catalog = client.read_catalog(target)
+    peer_catalog = client.read_catalog(peer)
     parameter, = [row for row in catalog["parameters"] if row["id"] == parameter_id]
-    original = read_values(target)
-    peer_original = read_values(peer)
+    original = read_values(catalog)
+    peer_original = read_values(peer_catalog)
     before = parameter["value"]
     after = 25
     assert parameter["unit"] == "percent" and before != after
@@ -35,14 +36,24 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
         proposal = make_typed_request({**catalog, "parameters": [parameter]}, after)
     request_id = f"common-gain-edit-{target}"
     revision = catalog["projectRevision"]
+    assert peer_catalog["projectId"] == catalog["projectId"] and peer_catalog["projectRevision"] == revision
+
+    def check_state(expected_revision, expected_value):
+        for instance_id, expected in ((target, {**original, parameter_id: expected_value}), (peer, peer_original)):
+            view = client.read_catalog(instance_id)
+            assert view["instanceId"] == instance_id and view["projectId"] == catalog["projectId"], view
+            assert view["projectRevision"] == expected_revision, view
+            assert read_values(view) == expected, view
+
     rejected = client.apply_change(peer, proposal, request_id=request_id)
     assert rejected == {"status": "wrong-target"}, rejected
     assert client.preview_change(target, proposal) == {"status": "checked"}
-    assert read_values(target) == original and read_values(peer) == peer_original
+    check_state(revision, before)
     observe(before)
 
     applied = {"status": "applied", "revision": revision + 1, "value": after}
     assert client.apply_change(target, proposal, request_id=request_id) == applied
+    check_state(revision + 1, after)
     assert client.read_change_receipt(target, request_id) == applied
     assert client.read_change_receipt(peer, request_id) == {"status": "not-found"}
     assert client.apply_change(target, proposal, request_id=request_id) == applied
@@ -57,19 +68,18 @@ def replay_immediate_gain(client, target, peer, parameter_id, observe, *, propos
     assert client.preview_change(target, different_proposal) == {"status": "checked"}
     assert client.apply_change(target, different_proposal, request_id=request_id) == {"status": "request-id-conflict"}
     assert client.read_change_receipt(target, request_id) == applied
-    assert client.read_catalog(target)["projectRevision"] == revision + 1
-    assert read_values(target) == {**original, parameter_id: after} and read_values(peer) == peer_original
     assert client.undo_change(peer, request_id=f"common-gain-wrong-undo-{target}",
                               expected_revision=revision + 1) == {"status": "no-undo"}
+    check_state(revision + 1, after)
     observe(after)
 
     undo_id = f"common-gain-undo-{target}"
     undone = {"status": "applied", "revision": revision + 2, "value": before}
     assert client.undo_change(target, request_id=undo_id, expected_revision=revision + 1) == undone
+    check_state(revision + 2, before)
     assert client.read_change_receipt(target, undo_id) == undone
     assert client.read_change_receipt(peer, undo_id) == {"status": "not-found"}
     assert client.undo_change(target, request_id=undo_id, expected_revision=revision + 1) == undone
-    assert client.read_catalog(target)["projectRevision"] == revision + 2
-    assert read_values(target) == original and read_values(peer) == peer_original
+    check_state(revision + 2, before)
     observe(before)
     return applied

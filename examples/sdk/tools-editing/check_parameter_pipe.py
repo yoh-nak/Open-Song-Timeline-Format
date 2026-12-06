@@ -7,6 +7,8 @@ import subprocess
 import sys
 from threading import Timer
 
+from ostf_sdk import parse_draft_tool_parameter_catalog
+
 from check_native_parameter import open_native, require
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from parameter_pipe import MAX_FRAME_BYTES, serve_parameter_pipe
@@ -31,7 +33,11 @@ class PipeReplayClient:
         return self.call("list-instances")["instances"]
 
     def read_catalog(self, instance_id):
-        return self.call("read-catalog", instanceId=instance_id)["catalog"]
+        catalog = self.call("read-catalog", instanceId=instance_id)["catalog"]
+        if catalog is None:
+            return None
+        source = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        return parse_draft_tool_parameter_catalog(source)
 
     def preview_change(self, instance_id, proposal):
         return self.call("preview-change", instanceId=instance_id, proposal=proposal.decode("utf-8"))

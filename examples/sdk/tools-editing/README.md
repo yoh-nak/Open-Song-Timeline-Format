@@ -82,6 +82,8 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
 ```
 
+The checker validates each returned catalog, including omission of values that the client cannot read. Both instances must report the same project revision after Apply, receipt retry and Undo. Use `--include-unreadable-parameter` on the JavaScript fixture to exercise a catalog with an additional descriptor without a readable value.
+
 To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.
 
 ```console
