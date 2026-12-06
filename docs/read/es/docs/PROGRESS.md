@@ -7,6 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
+| [2201–2201](PROGRESS-023.md) | — | Revisar conflictos durante la aprobación y reinicios del archivo 021 |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

@@ -1,4 +1,112 @@
 {
+  "古い提案と要求IDの再利用を共通試験で照合する": {
+    "en": "Check stale proposals and request ID reuse in the shared test",
+    "ja": "古い提案と要求IDの再利用を共通試験で照合する",
+    "es": "Comprobar propuestas antiguas y reutilización de ID en la prueba común",
+    "zh": "在共用测试中核对过期提案和请求 ID 重用"
+  },
+  "developの `ce9e6980` から、ゲイン変更の共通試験に2例を追加した。適用済みの提案を新しい要求IDで送ると `stale` になり、結果は保存されない。同じ要求IDを検査済みの別提案に使うと `request-id-conflict` になり、元の結果を再取得できる。WindowsのVST3・CLAPとJavaScriptの参照ホストで、確定改訂、再生サンプル、Undoを照合した。macOSのAUv3は同じ試験を呼び出すため、更新後のCIで確認する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "At develop `ce9e6980`. Two cases joined the common gain-edit test. Resending an applied proposal with a new request ID returns `stale` without saving a result. Using the same request ID for a different validated proposal returns `request-id-conflict`, and the original result remains retrievable. Windows VST3, CLAP and the JavaScript reference host verified committed revisions, playback samples and Undo. macOS AUv3 calls the same test and was to be checked in updated CI. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "developの `ce9e6980` から、ゲイン変更の共通試験に2例を追加した。適用済みの提案を新しい要求IDで送ると `stale` になり、結果は保存されない。同じ要求IDを検査済みの別提案に使うと `request-id-conflict` になり、元の結果を再取得できる。WindowsのVST3・CLAPとJavaScriptの参照ホストで、確定改訂、再生サンプル、Undoを照合した。macOSのAUv3は同じ試験を呼び出すため、更新後のCIで確認する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "En develop `ce9e6980`. Se añadieron dos casos a la prueba común de ganancia. Reenviar una propuesta aplicada con otro ID devuelve `stale` sin guardar resultado. Usar el mismo ID para otra propuesta validada devuelve `request-id-conflict` y el resultado original se puede recuperar. VST3 y CLAP en Windows y el host JavaScript cotejaron revisiones, muestras de reproducción y deshacer. AUv3 macOS usa la misma prueba y quedaba verificarla en la CI actualizada. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "在 develop `ce9e6980`。共用增益编辑测试新增两个用例。以新请求 ID 重发已应用提案返回 `stale`，不保存结果。用同一请求 ID 发送另一已验证提案返回 `request-id-conflict`，原结果仍可查询。Windows VST3、CLAP 和 JavaScript 参考宿主核对提交修订、播放采样和撤销。macOS AUv3 调用同一测试，待更新后的 CI 核对。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "承認中に変わったプラグインの値を保持する": {
+    "en": "Preserve plug-in values changed during approval",
+    "ja": "承認中に変わったプラグインの値を保持する",
+    "es": "Conservar el valor del plugin si cambia durante la aprobación",
+    "zh": "保留审批期间更改的插件值"
+  },
+  "developの `dd199efd` から、OSTF Toolsの承認中にホスト側でゲインを12.5%へ変更する試験を追加した。25%への提案は承認後の再照合で `stale` になり、12.5%の値と別インスタンスを保持した。WindowsのVST3とCLAPの実プラグインで、確定改訂・操作結果・Undo履歴に拒否した提案が残らないことを照合した。AUv3にも同じ試験とPCMの比較を追加し、macOS CIで実行する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "At develop `dd199efd`. A test changes host-side gain to 12.5% while OSTF Tools approval is pending. The proposal for 25% became `stale` when rechecked after approval, preserving the 12.5% value and the other instance. Native Windows VST3 and CLAP confirmed that the rejected proposal left no committed revision, operation result or Undo entry. The same test and PCM comparison were added for AUv3 to run on macOS CI. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "developの `dd199efd` から、OSTF Toolsの承認中にホスト側でゲインを12.5%へ変更する試験を追加した。25%への提案は承認後の再照合で `stale` になり、12.5%の値と別インスタンスを保持した。WindowsのVST3とCLAPの実プラグインで、確定改訂・操作結果・Undo履歴に拒否した提案が残らないことを照合した。AUv3にも同じ試験とPCMの比較を追加し、macOS CIで実行する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "En develop `dd199efd`. Una prueba cambia la ganancia del host al 12.5% durante la aprobación de OSTF Tools. La propuesta del 25% pasó a `stale` al comprobarla tras aprobar, conservando el 12.5% y la otra instancia. VST3 y CLAP nativos en Windows confirmaron que el rechazo no dejó revisión confirmada, resultado ni entrada de deshacer. Se añadieron el mismo caso y la comparación PCM a la CI macOS de AUv3. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "在 develop `dd199efd`。测试在 OSTF Tools 等待审批时由宿主将增益改为 12.5%。审批后复查时 25% 提案变为 `stale`，保留 12.5% 与另一实例。Windows 实机 VST3 和 CLAP 核对被拒提案未留下提交修订、操作结果或撤销记录。AUv3 新增同样的测试和 PCM 比较，由 macOS CI 执行。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "MCP経由で承認中の値の競合を確認する": {
+    "en": "Verify a concurrent value change during MCP approval",
+    "ja": "MCP経由で承認中の値の競合を確認する",
+    "es": "Verificar un cambio concurrente de valor durante la aprobación MCP",
+    "zh": "经 MCP 验证审批期间的数值冲突"
+  },
+  "developの `ebb3e1e3` から、VST3・CLAPで承認中にゲインを変更する操作をMCPの別プロセスから再現した。古い提案は `isError: true` と `stale` を返し、変更後の値を保持した。元の確定改訂、別インスタンス、操作結果の取得、Undoへの影響を照合した。AUv3の使用例で移動したPython APIリファレンスの参照先も更新した。 [MCPの試験手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)": {
+    "en": "At develop `ebb3e1e3`. A separate MCP process reproduced a gain change during approval in VST3 and CLAP. The old proposal returned `isError: true` and `stale`, preserving the changed value. Checks covered the existing committed revision, the other instance, retrieving the operation result and impact on Undo. The AUv3 example’s link to the relocated Python API reference was updated. [MCP test procedure](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "ja": "developの `ebb3e1e3` から、VST3・CLAPで承認中にゲインを変更する操作をMCPの別プロセスから再現した。古い提案は `isError: true` と `stale` を返し、変更後の値を保持した。元の確定改訂、別インスタンス、操作結果の取得、Undoへの影響を照合した。AUv3の使用例で移動したPython APIリファレンスの参照先も更新した。 [MCPの試験手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "es": "En develop `ebb3e1e3`. Otro proceso MCP reprodujo un cambio de ganancia durante la aprobación en VST3 y CLAP. La propuesta anterior devolvió `isError: true` y `stale`, conservando el valor cambiado. Se cotejaron la revisión confirmada, la otra instancia, la consulta del resultado y el efecto en deshacer. Se actualizó en el ejemplo AUv3 el enlace a la referencia Python trasladada. [Procedimiento de prueba MCP](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "zh": "在 develop `ebb3e1e3`。独立 MCP 进程重现了 VST3 与 CLAP 审批期间的增益变化。旧提案返回 `isError: true` 与 `stale`，保留修改后的值。核对已有提交修订、另一实例、操作结果获取及对撤销的影响。也更新了 AUv3 示例指向已迁移 Python API 参考的链接。 [MCP 测试步骤](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)"
+  },
+  "承認中に別のクライアントが保存したOSTFPを保つ": {
+    "en": "Preserve OSTFP saved by another client during approval",
+    "ja": "承認中に別のクライアントが保存したOSTFPを保つ",
+    "es": "Conservar el OSTFP que otro cliente guardó durante la aprobación",
+    "zh": "保留审批期间由另一客户端保存的 OSTFP"
+  },
+  "developの `93e5b2c0` から、MCP経由のVST3変更が承認を待つ間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%にする試験を追加した。承認後のVST3変更は `stale` になり、CLAPの確定結果は操作したクライアントだけが取得できた。保存済みOSTFPを新しいCLAPインスタンスで開き直し、12.5%の音声出力を確認した。CLAP側のUndoで変更直前のOSTFPにバイト単位で戻った。WindowsでSQLiteのrollback journalとWALを照合した。 [再現手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)": {
+    "en": "At develop `93e5b2c0`. While an MCP VST3 change awaited approval, another client on the same host changed CLAP gain from 50% to 12.5%. The approved VST3 proposal became `stale`, and only the client that committed the CLAP change could retrieve its result. Reopening the saved OSTFP in a new CLAP instance confirmed 12.5% output. CLAP Undo restored the pre-edit OSTFP byte for byte. Windows checked SQLite rollback journal and WAL. [Reproduction procedure](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "ja": "developの `93e5b2c0` から、MCP経由のVST3変更が承認を待つ間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%にする試験を追加した。承認後のVST3変更は `stale` になり、CLAPの確定結果は操作したクライアントだけが取得できた。保存済みOSTFPを新しいCLAPインスタンスで開き直し、12.5%の音声出力を確認した。CLAP側のUndoで変更直前のOSTFPにバイト単位で戻った。WindowsでSQLiteのrollback journalとWALを照合した。 [再現手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "es": "En develop `93e5b2c0`. Mientras un cambio VST3 por MCP esperaba aprobación, otro cliente del host cambió la ganancia CLAP del 50% al 12.5%. La propuesta VST3 aprobada quedó `stale` y solo el cliente que confirmó CLAP recuperó el resultado. Reabrir el OSTFP con otra instancia CLAP confirmó audio al 12.5%. Deshacer CLAP restauró byte a byte el OSTFP anterior. Windows cotejó el diario de reversión SQLite y WAL. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)",
+    "zh": "在 develop `93e5b2c0`。MCP VST3 修改等待审批期间，同一宿主的另一客户端将 CLAP 增益从 50% 改为 12.5%。审批后的 VST3 提案返回 `stale`，只有提交 CLAP 修改的客户端可获得结果。用新 CLAP 实例重开已保存 OSTFP，确认 12.5% 音频输出。CLAP 撤销逐字节恢复修改前 OSTFP。Windows 核对 SQLite 回滚日志与 WAL。 [复现步骤](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)"
+  },
+  "同じ保存版を開き直しても前の提案を拒否する": {
+    "en": "Reject earlier proposals even when reopening the same saved version",
+    "ja": "同じ保存版を開き直しても前の提案を拒否する",
+    "es": "Rechazar propuestas anteriores al reabrir la misma versión guardada",
+    "zh": "重开同一保存版本时仍拒绝旧提案"
+  },
+  "developの `bf016ddf` から、同じ保存版のOSTFPを開き直すと以前の提案を適用できる問題をWindowsのVST3・CLAPで再現した。参照ホストは起動ごとに新しい識別子を発行するようにした。新しいホストで以前の提案は `wrong-target` になり、操作結果、保存版、OSTFPのSHA-256と音声は変わらなかった。ネイティブ試験の記録をrevision 3にし、以前の記録も検証できるようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "At develop `bf016ddf`. Windows VST3 and CLAP reproduced an earlier proposal being applied after reopening the same OSTFP. The reference host now issues a fresh identity on each startup. The old proposal returns `wrong-target` in the new host. Operation results, the saved version, OSTFP SHA-256 and audio remain unchanged. Native evidence moved to revision 3, with verification retained for earlier records. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "developの `bf016ddf` から、同じ保存版のOSTFPを開き直すと以前の提案を適用できる問題をWindowsのVST3・CLAPで再現した。参照ホストは起動ごとに新しい識別子を発行するようにした。新しいホストで以前の提案は `wrong-target` になり、操作結果、保存版、OSTFPのSHA-256と音声は変わらなかった。ネイティブ試験の記録をrevision 3にし、以前の記録も検証できるようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "En develop `bf016ddf`. VST3 y CLAP en Windows reprodujeron la aplicación de una propuesta anterior al reabrir el mismo OSTFP. El host de referencia emite una identidad nueva en cada arranque. En el host nuevo la propuesta anterior devuelve `wrong-target`. No cambian resultados, versión guardada, SHA-256 del OSTFP ni audio. La evidencia nativa pasó a revisión 3 y se mantuvo la verificación de registros anteriores. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "在 develop `bf016ddf`。Windows VST3 和 CLAP 重现了重开同一 OSTFP 后可应用旧提案的问题。参考宿主现在每次启动发放新标识。新宿主对旧提案返回 `wrong-target`，操作结果、保存版本、OSTFP 的 SHA-256 和音频保持不变。原生证据升级至修订 3，仍可验证旧记录。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "同じ保存版の再起動結果をオフラインで検証する": {
+    "en": "Verify same-version restart evidence offline",
+    "ja": "同じ保存版の再起動結果をオフラインで検証する",
+    "es": "Verificar sin conexión el reinicio desde la misma versión",
+    "zh": "离线验证从同一保存版本重启的证据"
+  },
+  "developの `56641aa9` から、同じOSTFPを2回開いたときの提案、拒否、操作結果の照会、PCM、保存版とOSTFPの識別情報を試験記録のrevision 4に収録した。Windowsで生成した記録を再検証し、結果、操作結果、PCM、OSTFPのハッシュを改変した4件は拒否された。AUv3のCIで判明した複数パラメーターの扱いを修正し、公開された意味IDでゲインを選ぶようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)": {
+    "en": "At develop `56641aa9`. Revision 4 evidence records proposals, rejection, receipt lookup, PCM, saved revision and OSTFP identity from opening the same package twice. Revalidation checked Windows evidence and rejected four mutations to outcome, receipt, PCM and OSTFP hash. An AUv3 CI issue with multiple parameters was fixed by selecting gain using its published semantic ID. [Reproduction procedure](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "ja": "developの `56641aa9` から、同じOSTFPを2回開いたときの提案、拒否、操作結果の照会、PCM、保存版とOSTFPの識別情報を試験記録のrevision 4に収録した。Windowsで生成した記録を再検証し、結果、操作結果、PCM、OSTFPのハッシュを改変した4件は拒否された。AUv3のCIで判明した複数パラメーターの扱いを修正し、公開された意味IDでゲインを選ぶようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "es": "En develop `56641aa9`. La evidencia de revisión 4 registra propuestas, rechazo, consulta de resultados, PCM, revisión guardada e identidad OSTFP al abrir el mismo paquete dos veces. La verificación rechazó cuatro alteraciones de resultado, recibo, PCM y hash OSTFP en los registros Windows. Se corrigió un problema de CI de AUv3 con varios parámetros seleccionando ganancia por su ID semántico publicado. [Procedimiento de reproducción](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)",
+    "zh": "在 develop `56641aa9`。修订 4 证据记录两次打开同一 OSTFP 的提案、拒绝、结果查询、PCM、保存修订和 OSTFP 标识。重新验证 Windows 证据时，拒绝了四种篡改：结果、操作回执、PCM 和 OSTFP 哈希。macOS AUv3 CI 发现的多参数问题已修复，改为按公开语义 ID 选择增益。 [复现步骤](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)"
+  },
+  "OSTF Toolsの保存と再起動の手順を4言語で更新する": {
+    "en": "Update OSTF Tools save and restart procedures in four languages",
+    "ja": "OSTF Toolsの保存と再起動の手順を4言語で更新する",
+    "es": "Actualizar en cuatro idiomas los procedimientos de guardado y reinicio de OSTF Tools",
+    "zh": "以四种语言更新 OSTF Tools 保存与重启步骤"
+  },
+  "developの `b08cfe9f` から、承認中の競合、操作結果の再取得、保存済みデバイスの照合、同じ保存版を開く2回の起動を収録する記録を、英語・日本語・スペイン語・簡体字中国語のガイドに反映した。4言語とも試験コマンドを保持し、ガイドの翻訳検査で未収録は0件だった。macOSの実AUv3と、Windows・macOSの記録をLinuxで再検証するCIが通過した。 [日本語の試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存記録の再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)": {
+    "en": "At develop `b08cfe9f`. Guides in English, Japanese, Spanish and Simplified Chinese now describe evidence for contention during approval, retrieving operation results, matching saved devices and two startups from the same saved version. All four retain test commands, with zero missing translations in the guide check. Native macOS AUv3 CI and Linux verification of Windows and macOS evidence passed. [Test procedure](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [Reverify save evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)",
+    "ja": "developの `b08cfe9f` から、承認中の競合、操作結果の再取得、保存済みデバイスの照合、同じ保存版を開く2回の起動を収録する記録を、英語・日本語・スペイン語・簡体字中国語のガイドに反映した。4言語とも試験コマンドを保持し、ガイドの翻訳検査で未収録は0件だった。macOSの実AUv3と、Windows・macOSの記録をLinuxで再検証するCIが通過した。 [日本語の試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存記録の再検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)",
+    "es": "En develop `b08cfe9f`. Las guías en inglés, japonés, español y chino simplificado incorporaron evidencia de conflictos durante la aprobación, consulta de resultados, cotejo de dispositivos guardados y dos arranques desde la misma versión. Las cuatro conservan los comandos de prueba y no faltaban segmentos de la guía. Pasaron la CI macOS con AUv3 nativo y la verificación en Linux de evidencia de Windows y macOS. [Procedimiento de prueba](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [CI de AUv3](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [Revalidar la evidencia de guardado](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)",
+    "zh": "在 develop `b08cfe9f`。英语、日语、西班牙语和简体中文指南加入审批冲突、操作结果重取、保存设备核对及两次从同一保存版本启动的证据说明。四种语言均保留测试命令，指南翻译检查无缺失。macOS 实机 AUv3 CI 及在 Linux 验证 Windows 与 macOS 证据的 CI 通过。 [测试步骤](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [AUv3 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925459254) · [保存证据复验](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47599898774/job/145925797418)"
+  },
+  "時間指定レンダーとPCM取得の契約を4言語で読めるようにする": {
+    "en": "Document timed rendering and PCM retrieval in four languages",
+    "ja": "時間指定レンダーとPCM取得の契約を4言語で読めるようにする",
+    "es": "Documentar renderizado temporizado y recuperación de PCM en cuatro idiomas",
+    "zh": "以四种语言编写定时渲染与 PCM 获取契约"
+  },
+  "developの `2a96d7ac` から、Parameter Catalogの線形ランプ、時間指定オファーの照会、インライン上限を超えるPCMの3節を4言語の読者版に反映した。既存節を保持し、62件のAPI・JSONのインライン表記、3つの見出し参照先、参照試験へのリンクを各言語で照合した。Parameter Catalog全体の翻訳検査では438件が未収録。前回のAUv3とWindows・macOS記録の再検証は通過した。 [日本語の線形ランプ仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)": {
+    "en": "At develop `2a96d7ac`. Four-language Parameter Catalog editions gained sections on linear ramps, looking up timed offers and PCM exceeding the inline limit. Existing sections were preserved, and 62 inline API and JSON literals, three heading targets and links to the reference test were checked in each language. Full catalog translation had 438 missing segments. Prior AUv3 and Windows/macOS evidence revalidation passed. [Linear ramp specification](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "ja": "developの `2a96d7ac` から、Parameter Catalogの線形ランプ、時間指定オファーの照会、インライン上限を超えるPCMの3節を4言語の読者版に反映した。既存節を保持し、62件のAPI・JSONのインライン表記、3つの見出し参照先、参照試験へのリンクを各言語で照合した。Parameter Catalog全体の翻訳検査では438件が未収録。前回のAUv3とWindows・macOS記録の再検証は通過した。 [日本語の線形ランプ仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "es": "En develop `2a96d7ac`. Las ediciones del catálogo en cuatro idiomas añadieron rampas lineales, consulta de ofertas temporizadas y PCM superior al límite en línea. Se conservaron las secciones previas y se cotejaron 62 literales de API y JSON, tres destinos de encabezado y enlaces a la prueba de referencia en cada idioma. Faltaban 438 segmentos del catálogo completo. Pasó la verificación anterior de evidencia AUv3, Windows y macOS. [Especificación de rampas lineales](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)",
+    "zh": "在 develop `2a96d7ac`。四种语言的 Parameter Catalog 新增线性渐变、定时操作提议查询以及超出内联上限的 PCM 三节。保留现有章节，逐语言核对 62 处 API 与 JSON 内联表示、三个标题目标和参考测试链接。整个参数目录仍缺 438 个翻译片段。此前 AUv3 与 Windows、macOS 的证据复验通过。 [线性渐变规范](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)"
+  },
+  "進捗アーカイブ021の承認中の競合と再起動検証を4言語化": {
+    "en": "Review archive 021 approval conflicts and restart checks",
+    "ja": "進捗アーカイブ021の承認中の競合と再起動検証を4言語化",
+    "es": "Revisar conflictos durante la aprobación y reinicios del archivo 021",
+    "zh": "核对档案 021 的审批冲突与重启验证"
+  },
+  "記録2025〜2032の古い提案の拒否、承認待ちの編集競合、同じ保存版からの再起動、時間指定レンダーの記録を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Records 2025–2032 on rejecting stale proposals, edit conflicts during approval, reopening the same saved version and timed rendering entered the four-language translation catalog. Formal release remained on hold.",
+    "ja": "記録2025〜2032の古い提案の拒否、承認待ちの編集競合、同じ保存版からの再起動、時間指定レンダーの記録を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "Los registros 2025–2032 sobre rechazo de propuestas antiguas, conflictos durante la aprobación, reapertura desde la misma versión y renderizado temporizado se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.",
+    "zh": "涉及拒绝旧提案、审批期间的编辑冲突、从同一保存版本重新启动以及定时渲染的记录 2025–2032 已加入四种语言翻译目录。正式发布仍暂缓。"
+  },
   "再接続後に採用したVST3提案の再送とUndoを検証": {
     "en": "Verify retry and Undo of a VST3 proposal accepted after reconnect",
     "ja": "再接続後に採用したVST3提案の再送とUndoを検証",
