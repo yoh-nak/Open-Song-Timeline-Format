@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ保存版の再起動結果をオフラインで検証する
+
+developの `56641aa9` から、同じOSTFPを2回開いたときの提案、拒否、操作結果の照会、PCM、保存版とOSTFPの識別情報を試験記録のrevision 4に収録した。Windowsで生成した記録を再検証し、結果、操作結果、PCM、OSTFPのハッシュを改変した4件は拒否された。AUv3のCIで判明した複数パラメーターの扱いを修正し、公開された意味IDでゲインを選ぶようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 同じ保存版を開き直しても前の提案を拒否する
 
 developの `bf016ddf` から、同じ保存版のOSTFPを開き直すと以前の提案を適用できる問題をWindowsのVST3・CLAPで再現した。参照ホストは起動ごとに新しい識別子を発行するようにした。新しいホストで以前の提案は `wrong-target` になり、操作結果、保存版、OSTFPのSHA-256と音声は変わらなかった。ネイティブ試験の記録をrevision 3にし、以前の記録も検証できるようにした。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
