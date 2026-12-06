@@ -12,6 +12,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 When a saved Apply or Undo failed and its native plug-in could not roll back, the reference host raised an exception and kept catalog and Project Sync access open. It now returns a reopen-required status and closes existing clients and subscriptions. Eight native Windows VST3 and CLAP Apply and Undo cases passed, with values recovered from the last committed OSTFP.
 
+Eight Windows VST3 and CLAP Apply and Undo cases verified the same reopen response and session closure if the rollback fails after write access is revoked between native staging and saving. The existing MCP tests for successful rollback passed with both SQLite rollback journal and WAL.
+
 <a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
 ## Verify that an external client cannot edit a closed session
 

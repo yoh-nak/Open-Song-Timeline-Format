@@ -163,6 +163,8 @@ Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lis
 
 Una aplicación o reversión cuyo guardado falla puede dejar un cambio provisional en el plug-in nativo. Si no se puede revertir, el anfitrión de referencia devuelve reopen-required, cierra el acceso de clientes y Project Sync y permite que una sesión nueva cargue el último OSTFP confirmado.
 
+Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

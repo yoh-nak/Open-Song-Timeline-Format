@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Si fallaba un guardado de aplicación o reversión y el plug-in nativo no podía volver al estado anterior, el anfitrión de referencia lanzaba una excepción y mantenía abiertos el catálogo y Project Sync. Ahora devuelve reopen-required y cierra los clientes y las suscripciones existentes. Pasaron ocho casos nativos de aplicación y reversión en VST3 y CLAP para Windows, con valores recuperados del último OSTFP confirmado.
 
+Ocho casos de aplicación y reversión de VST3 y CLAP en Windows confirmaron la misma respuesta de reapertura y cierre si falla la reversión tras revocar la escritura entre la preparación nativa y el guardado. Las pruebas MCP de reversión correcta también pasaron con el diario de reversión de SQLite y WAL.
+
 <a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
 ## Verificar que un cliente externo no pueda editar una sesión cerrada
 

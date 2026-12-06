@@ -67,6 +67,8 @@ Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lis
 
 Una aplicación o reversión cuyo guardado falla puede dejar un cambio provisional en el plug-in nativo. Si no se puede revertir, el anfitrión de referencia devuelve reopen-required, cierra el acceso de clientes y Project Sync y permite que una sesión nueva cargue el último OSTFP confirmado.
 
+Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

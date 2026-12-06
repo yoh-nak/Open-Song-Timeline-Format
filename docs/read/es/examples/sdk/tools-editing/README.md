@@ -596,6 +596,8 @@ Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lis
 
 Una aplicación o reversión cuyo guardado falla puede dejar un cambio provisional en el plug-in nativo. Si no se puede revertir, el anfitrión de referencia devuelve reopen-required, cierra el acceso de clientes y Project Sync y permite que una sesión nueva cargue el último OSTFP confirmado.
 
+Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.
+
 Para VST3 o CLAP, ejecuta `check_saved_discrete_parameter.py` con el formato, el modo (`switch` o `choice`), la sonda y el módulo. Para AUv3, ejecuta `check_au_parameter_tree.py --saved-discrete` con la sonda AU compilada.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

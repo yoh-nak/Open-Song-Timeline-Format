@@ -60,6 +60,8 @@ After the session closes, a previously attached JSON-pipe client receives an emp
 
 A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.
 
+Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

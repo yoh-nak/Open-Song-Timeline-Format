@@ -1,7 +1,7 @@
 """Persist a typed native edit to OSTFP and reopen it through the common host."""
 
 from argparse import ArgumentParser
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from io import BytesIO
 import json
 from pathlib import Path
@@ -38,17 +38,19 @@ def wire_edit(catalog, after):
     })
 
 
-def wire_call(client, **request):
+def wire_call(client, *, before_write=None, **request):
     frame = json.dumps(request).encode() + b"\n"
-    return decode_parameter_json(encode_parameter_reply(dispatch_parameter_frame(client, frame)).encode("ascii"))
+    reply = dispatch_parameter_frame(client, frame, before_write=before_write)
+    return decode_parameter_json(encode_parameter_reply(reply).encode("ascii"))
 
 
-def check_unrecoverable_write(natives, adapters, store, initial, edited, *, undo):
+def check_unrecoverable_write(natives, adapters, store, initial, edited, *, undo, revoke):
     session, sync = open_saved_plugin_session(
         "undo-rollback" if undo else "apply-rollback", adapters, store, capture_views,
         lambda _: True, lambda *_: True, bindings=BINDINGS,
     )
     save = store.replace
+    write_allowed = True
 
     def interrupt_save(key, expected, candidate, operation):
         if key == PROJECT:
@@ -56,8 +58,15 @@ def check_unrecoverable_write(natives, adapters, store, initial, edited, *, undo
             raise TimeoutError("simulated interruption before saving")
         return save(key, expected, candidate, operation)
 
+    def revoke_after_staging():
+        nonlocal write_allowed
+        if natives["lead"].capture_state() != saved_state:
+            write_allowed = False
+
     try:
-        with closing(ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)) as client:
+        with closing(ReferenceParameterClient(
+            session, lambda _: True, lambda _, access, __: access != "write" or write_allowed, lambda *_: True,
+        )) as client:
             proposal = wire_edit(client.read_catalog("lead"), edited)
             if undo:
                 require(wire_call(client, method="apply-change", instanceId="lead", proposal=proposal,
@@ -69,10 +78,13 @@ def check_unrecoverable_write(natives, adapters, store, initial, edited, *, undo
             saved = store.read(PROJECT)
             saved_state = natives["lead"].capture_state()
             watcher = sync.subscribe("all")
-            with (patch.object(store, "replace", side_effect=interrupt_save),
+            save_context = nullcontext() if revoke else patch.object(store, "replace", side_effect=interrupt_save)
+            with (save_context,
                   patch.object(natives["lead"], "restore_state", return_value=False)):
-                require(wire_call(client, instanceId="lead", **request) == {"status": "reopen-required"},
+                guard = revoke_after_staging if revoke else None
+                require(wire_call(client, instanceId="lead", before_write=guard, **request) == {"status": "reopen-required"},
                         "the failed rollback did not return the documented wire status")
+            require(write_allowed is not revoke, "the interrupted path did not use the requested authorization state")
             require(store.read(PROJECT).bytes.identify() == saved.bytes.identify()
                     and store.read(PROJECT).revision == saved.revision
                     and wire_call(client, method="list-instances") == {"instances": []}
@@ -412,11 +424,12 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
             client.close()
             sync.close()
 
-        with closing(_store(directory / "discrete-write-rollback.sqlite")) as isolated_store:
-            require(isolated_store.replace(PROJECT, None, initial_archive, "seed").revision == "1",
-                    "could not seed the write rollback fixture")
-            for undo in (False, True):
-                check_unrecoverable_write(natives, adapters, isolated_store, initial, edited, undo=undo)
+        for label, revoke in (("interrupted", False), ("revoked", True)):
+            with closing(_store(directory / f"discrete-write-rollback-{label}.sqlite")) as isolated_store:
+                require(isolated_store.replace(PROJECT, None, initial_archive, "seed").revision == "1",
+                        "could not seed the write rollback fixture")
+                for undo in (False, True):
+                    check_unrecoverable_write(natives, adapters, isolated_store, initial, edited, undo=undo, revoke=revoke)
 
 
 if __name__ == "__main__":

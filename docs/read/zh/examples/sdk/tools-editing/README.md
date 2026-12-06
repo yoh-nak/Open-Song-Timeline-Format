@@ -596,6 +596,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 应用或撤销保存失败可能留下已暂存的原生插件更改。如果原生设备无法回滚，参考宿主会返回 reopen-required，关闭客户端和 Project Sync 的访问，并允许新会话载入最后一次提交的 OSTFP。
 
+在写入原生设备后撤销客户端的写入权限也可能需要回滚。如果回滚失败，同样关闭会话并返回 reopen-required。
+
 对于 VST3 或 CLAP，运行 `check_saved_discrete_parameter.py` 并传入格式、模式（`switch` 或 `choice`）、探针和模块。对于 AUv3，运行 `check_au_parameter_tree.py --saved-discrete` 并传入已编译的 AU 参数树探针。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

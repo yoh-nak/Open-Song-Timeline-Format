@@ -1,4 +1,16 @@
 {
+  "Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.": {
+    "en": "Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.",
+    "ja": "ネイティブに値を書き込んだ後でクライアントの書き込み権限を取り消す場合も、元の状態に戻す必要があります。復元できなければ、同じ再オープン応答を返してセッションを閉じます。",
+    "es": "Revocar el permiso de escritura de un cliente tras preparar el cambio nativo también puede requerir una reversión. Si falla, se cierra la sesión y se devuelve reopen-required.",
+    "zh": "在写入原生设备后撤销客户端的写入权限也可能需要回滚。如果回滚失败，同样关闭会话并返回 reopen-required。"
+  },
+  "ネイティブ書き込み後、保存前に書き込み権限を取り消した場合も、復元に失敗すれば同じ再オープン応答とセッション停止になることを、WindowsのVST3・CLAPで適用とUndoの計8件について確認した。復元に成功する既存のMCP試験も、SQLiteのロールバックジャーナルとWALの両方で通過した。": {
+    "ja": "ネイティブ書き込み後、保存前に書き込み権限を取り消した場合も、復元に失敗すれば同じ再オープン応答とセッション停止になることを、WindowsのVST3・CLAPで適用とUndoの計8件について確認した。復元に成功する既存のMCP試験も、SQLiteのロールバックジャーナルとWALの両方で通過した。",
+    "en": "Eight Windows VST3 and CLAP Apply and Undo cases verified the same reopen response and session closure if the rollback fails after write access is revoked between native staging and saving. The existing MCP tests for successful rollback passed with both SQLite rollback journal and WAL.",
+    "es": "Ocho casos de aplicación y reversión de VST3 y CLAP en Windows confirmaron la misma respuesta de reapertura y cierre si falla la reversión tras revocar la escritura entre la preparación nativa y el guardado. Las pruebas MCP de reversión correcta también pasaron con el diario de reversión de SQLite y WAL.",
+    "zh": "在原生写入后、保存前撤销写入权限时，Windows 上八项 VST3 和 CLAP 应用及撤销测试验证了回滚失败后同样返回需要重新打开并关闭会话。已有的 MCP 成功回滚测试也在 SQLite 回滚日志和 WAL 两种模式下通过。"
+  },
   "A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.": {
     "en": "A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.",
     "ja": "適用やUndoの保存に失敗した場合、実プラグインには書き込み途中の状態が残ることがあります。元の状態へ戻せない場合、参照ホストは再オープンが必要と応答し、クライアントとProject Syncのアクセスを閉じます。新しいセッションでは最後に保存したOSTFPを開けます。",

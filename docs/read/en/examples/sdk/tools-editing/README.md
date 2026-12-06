@@ -577,6 +577,8 @@ After the session closes, a previously attached JSON-pipe client receives an emp
 
 A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.
 
+Revoking a client's write grant after native staging can also require rollback. The same session closure and reopen-required reply apply if that rollback fails.
+
 Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.
 
 ## Apply and undo a Boolean CLAP switch
