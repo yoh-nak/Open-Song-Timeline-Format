@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016のDAW診断とPortable DSP単体試験を照合する
+
+developの `3f659e5e` から、記録1529〜1544の証跡エラー、拡張WAVの条件、Portable DSPの単体C++試験を4言語で確認した。確認済み44件の176見出しと、168件の言語別リンク、20件の外部リンクを照合した。未登録翻訳は1152件から960件に減った。DAW診断の12 kHz・48 kHzの計12例が通過した。WindowsではPortable DSPだけをコピーして構築し、単体13テストとインストール済みライブラリを使う独立アプリの14テストが通過した。macOSのSDK配布とUbuntuのPortable DSP単体CIも通過し、UbuntuのSDK配布は未掲載の履歴ページで停止した。次は記録1545から続ける。正式リリースは保留。 [Portable DSPの単体利用](read/ja/sdk/portable-dsp/README.md) · [Ubuntuの単体CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632179303/job/146027007903)
+
 ## 開発履歴016のDAW出力検証と診断を4言語で確認する
 
 developの `9c6437bf` から、記録1513〜1528のフレーム照合、48 kHz出力、保存履歴、外部アダプター、JSON診断を4言語で確認した。確認済み28件を表示し、112リンクと原文見出し・コミット識別子を照合した。未登録翻訳は1281件から1152件に減った。12 kHzと48 kHzの合成キャプチャーで、両SDKによるネイティブ再生位置と参照ホストの保存履歴の自己検証が通過した。実DAWの採取は未実施。次は記録1529から、証跡JSONの構文エラーと内容エラーを区別する検証を続ける。正式リリースは保留。 [DAW出力の検証手順](read/ja/examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
