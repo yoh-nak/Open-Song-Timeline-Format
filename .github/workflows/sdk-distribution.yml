@@ -31,6 +31,7 @@ jobs:
           python3 examples/sdk/tools-editing/test_check_project_sync.py
           python3 examples/sdk/tools-editing/test_plugin_parameter.py
           python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --include-unreadable-parameter
+          python3 examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
@@ -177,6 +178,9 @@ jobs:
           $vst3Module = "$work/vst3/Release/ostf_vst3_gain_fixture.vst3"
           $clapProbe = "$work/adapter/Release/portable_dsp_clap_test.exe"
           $clapModule = "$work/adapter/Release/portable_dsp_gain_clap.clap"
+          $pipeChecker = 'examples/sdk/tools-editing/check_parameter_pipe.py'
+          python $pipeChecker --read-only-instance bass --host-adapter python $pipeChecker --serve-native-read-only-fixture `
+            $vst3Probe $vst3Module $clapProbe $clapModule
           $trace = "$work/windows-tools-checkpoint.json"
           $checker = 'examples/sdk/tools-editing/check_parameter_checkpoint.py'
           python $checker --vst3-clap-fixture --require-saved-ostfp --require-device-bindings `

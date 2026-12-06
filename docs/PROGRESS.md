@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じ接続の書き込み可能な機器と読み取り専用機器を照合する
+
+developの `d919c42d` から、外部ホスト用チェッカーで、同じ接続に読み取り専用の機器を1つ指定できるようにした。Windowsの実VST3とCLAPでは両方のゲインを読み取れたが、読み取り専用のCLAPへのPreviewとApplyは拒否され、ホスト確認、書き込み、応答記録、改訂変更は発生しなかった。VST3の編集とUndoは各1回で、CLAPの状態バイト列は維持された。JavaScript参照ホストと従来の両方を書き込めるケースも通過した。CIの試験と4言語の手順を追加した。独立DAW、AAX、正式リリースは保留。次はGitHub Actionsで同じ試験を照合する。 [外部ホストの権限を調べる手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## 開発履歴015を4言語の索引から読めるようにする
 
 developの `820a9d2a` から、VST3の再接続、購読切り替え、保存競合、Undo／Redoの残り23件を翻訳し、履歴1401〜1500の4言語ページと各索引の行を生成した。100件の見出しと本文のリンク400箇所を照合し、履歴015の未登録翻訳は0件になった。直近のWindows配布とVST3同期のCIは通過した。Ubuntuは分離インストールとスキーマ検証に通り、未生成の履歴を含む文書検査で停止した。次は履歴016の、和声取得元が遅れた場合のVST3再生記録から続ける。正式リリースは保留。 [開発履歴1401〜1500](read/ja/docs/PROGRESS-015.md)

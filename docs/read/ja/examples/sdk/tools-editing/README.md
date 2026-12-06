@@ -94,6 +94,12 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 
 チェッカーは各カタログを検証します。読み取り権限がない項目の値はカタログから省略します。Apply、応答の再取得と再送、Undoの後は両インスタンスでプロジェクト改訂が一致する必要があります。JavaScript参照ホストに `--include-unreadable-parameter` を渡すと、値を読み取れない項目を同じカタログに加えて試せます。
 
+1つの接続で権限が異なる場合を試すには、公開されている片方を `--read-only-instance INSTANCE` で指定します。両方のゲインは読み取れます。読み取り専用側ではPreviewとApplyが拒否され、保存の応答記録やプロジェクト改訂が変化しないことを確認します。続いて、読み取り専用側の値を保持したまま、もう片方を編集してUndoします。
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
+```
+
 保存して開き直す試験は、下のコマンドで実行できます。専用の一時JSONを使い、新しいホストプロセスで2台のゲイン、プロジェクト改訂、音声を照合します。再読込後は古い提案を拒否し、操作結果の再照会は元の接続に限られます。
 
 ```console

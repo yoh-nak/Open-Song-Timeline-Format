@@ -94,6 +94,12 @@ Antes de consultar las instancias, el comprobador negocia la revisión 1 de la p
 
 El comprobador valida cada catálogo recibido, incluida la omisión de valores que el cliente no puede leer. Ambas instancias deben informar de la misma revisión del proyecto después de aplicar, reintentar una solicitud y deshacer. Usa `--include-unreadable-parameter` en el host JavaScript de referencia para probar un catálogo con un descriptor adicional sin valor legible.
 
+Para probar permisos distintos en una conexión, indica una instancia visible con `--read-only-instance INSTANCE`. Ambas ganancias se pueden leer. El comprobador verifica que la vista previa y la aplicación sobre la ganancia de solo lectura se rechacen sin recibo ni cambio de revisión. Después aplica y deshace un cambio en la ganancia editable y comprueba que la otra conserve su valor.
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
+```
+
 Para comprobar el guardado y la reapertura, ejecuta el ejemplo siguiente. Usa un archivo JSON temporal propio y verifica las ganancias, las revisiones y el audio de ambos dispositivos en nuevos procesos del host. Tras reabrir, se rechazan las propuestas antiguas y los recibos permanecen en su conexión original.
 
 ```console

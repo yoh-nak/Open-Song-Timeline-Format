@@ -94,6 +94,12 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node ex
 
 检查器验证返回的每个目录，包括是否省略了客户端没有权限读取的值。应用、重试和撤销后，两个实例必须报告相同的项目修订号。为 JavaScript 参考宿主指定 `--include-unreadable-parameter`，即可测试包含一个无可读值描述项的目录。
 
+要验证同一连接上的不同权限，请用 `--read-only-instance INSTANCE` 指定一个可见实例。两个增益均可读取。检查器验证只读增益上的预览与应用被拒绝，且不会生成回执或更改项目修订号。随后对可写增益执行应用与撤销，并确认只读设备保留原值。
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
+```
+
 若要验证保存和重新打开，请运行下面的检查点示例。它使用独立的临时 JSON 文件，并在不同的宿主进程中核对两个设备的增益、项目修订和音频。重新打开后，旧提案会被拒绝，回执仍限于原连接。
 
 ```console

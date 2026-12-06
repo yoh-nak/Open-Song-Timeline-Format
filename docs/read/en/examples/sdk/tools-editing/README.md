@@ -90,6 +90,12 @@ Before reading the instances, the checker negotiates proposal revision 1 and the
 
 The checker validates each returned catalog, including omission of values that the client cannot read. Both instances must report the same project revision after Apply, receipt retry and Undo. Use `--include-unreadable-parameter` on the JavaScript fixture to exercise a catalog with an additional descriptor without a readable value.
 
+To check mixed grants on one connection, mark one visible instance with `--read-only-instance INSTANCE`. Both gains remain readable. The checker verifies that Preview and Apply to the read-only gain are denied without a receipt or a project revision change. It then applies and undoes the writable gain while the read-only peer keeps its original value.
+
+```console
+python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance backing --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --read-only-backing
+```
+
 To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.
 
 ```console

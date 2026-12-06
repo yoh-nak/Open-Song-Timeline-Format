@@ -12,6 +12,7 @@ const { values: options } = parseArgs({ options: {
   checkpoint: { type: "string" }, reopen: { type: "boolean" }, "alternate-identity": { type: "boolean" },
   "lead-instance": { type: "string" }, "backing-instance": { type: "string" }, "omit-gain-semantic": { type: "boolean" },
   "include-unreadable-parameter": { type: "boolean" },
+  "read-only-backing": { type: "boolean" },
 } });
 assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
 assert(!options["alternate-identity"] || options.checkpoint, "--alternate-identity requires --checkpoint");
@@ -109,7 +110,8 @@ function catalog(instanceId) {
   const parameters = [{
     id: device.id, name: "Output gain", type: "number", unit: "percent", minimum: 0, maximum: 100,
     ...(options["omit-gain-semantic"] ? {} : { semantic: { id: "gain.linearMultiplier", source: "host" } }),
-    access: { read: true, write: true, automate: false, modulate: false }, value: device.value,
+    access: { read: true, write: !(options["read-only-backing"] && device.role === "backing"),
+      automate: false, modulate: false }, value: device.value,
   }];
   if (options["include-unreadable-parameter"]) {
     parameters.push({
@@ -212,8 +214,8 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 if (!options.checkpoint) {
-  assert.equal(revision, 5);
-  assert.deepEqual(devices.get("lead").writes, [25, 75]);
-  assert.deepEqual(devices.get("backing").writes, [25, 50]);
+  assert.equal(revision, options["read-only-backing"] ? 3 : 5);
+  assert.deepEqual(devices.get(leadInstance).writes, [25, 75]);
+  assert.deepEqual(devices.get(backingInstance).writes, options["read-only-backing"] ? [] : [25, 50]);
   process.stderr.write("Independent JavaScript gain fixture matched both PCM streams and restored both baselines.\n");
 }

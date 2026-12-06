@@ -71,10 +71,12 @@ def check_descriptor(descriptor, *, exact=False):
             "descriptor omitted the host approval requirement or Apply inputs")
 
 
-def replay_devices(client, gain_ids, *, require_gain_identity=False):
+def replay_devices(client, gain_ids, *, require_gain_identity=False, read_only_instance=None):
     visible = [item["instanceId"] for item in client.list_instances()]
     require(len(visible) == 2 and len(set(visible)) == 2, "use a fixture with exactly two visible instances")
     require(gain_ids.keys() <= set(visible), "a configured gain instance was not discovered")
+    require(read_only_instance is None or read_only_instance in visible, "the read-only instance was not discovered")
+    catalogs = {}
     selected = {}
     for target in visible:
         catalog = client.read_catalog(target)
@@ -86,14 +88,29 @@ def replay_devices(client, gain_ids, *, require_gain_identity=False):
             rows = [row for row in rows if row.get("semantic", {}).get("id") == "gain.linearMultiplier"]
         require(len(rows) == 1, f"use --gain-id to identify one gain for {target}")
         parameter, = rows
+        expected_write = target != read_only_instance
         require(parameter["type"] == "number" and parameter["unit"] == "percent"
-                and parameter["access"]["read"] and parameter["access"]["write"]
+                and parameter["access"]["read"] and parameter["access"]["write"] == expected_write
                 and parameter["minimum"] <= 25 <= parameter["maximum"] and parameter["value"] != 25,
-                f"use a readable and writable percentage gain for {target}, with 25 in range and a different starting value")
-        selected[target] = parameter["id"]
+                f"expected a readable percentage gain for {target} with write={expected_write}, "
+                "with 25 in range and a different starting value")
+        catalogs[target] = catalog
+        selected[target] = parameter
+    if read_only_instance is not None:
+        proposal = make_typed_request({**catalogs[read_only_instance], "parameters": [selected[read_only_instance]]}, 25)
+        request_id = "common-gain-read-only"
+        require(client.preview_change(read_only_instance, proposal) == {"status": "denied"},
+                "preview accepted an edit on the read-only instance")
+        require(client.apply_change(read_only_instance, proposal, request_id=request_id) == {"status": "denied"},
+                "Apply accepted an edit on the read-only instance")
+        require(client.read_change_receipt(read_only_instance, request_id) == {"status": "not-found"},
+                "refused edit left a receipt")
+        require(all(client.read_catalog(target) == before for target, before in catalogs.items()),
+                "refused edit changed an instance view or project revision")
     first, second = visible
     for target, peer in ((first, second), (second, first)):
-        replay_immediate_gain(client, target, peer, selected[target], lambda _: None)
+        if target != read_only_instance:
+            replay_immediate_gain(client, target, peer, selected[target]["id"], lambda _: None)
 
 
 def run_child(mode, parameter_id=None):
@@ -265,7 +282,7 @@ def check(vst_paths, clap_paths):
     print("Native changes made during Apply approval survived with no receipt or Undo for the stale proposals.")
 
 
-def run_external(command, gain_ids, timeout):
+def run_external(command, gain_ids, timeout, *, read_only_instance=None):
     require(__debug__, "run the checker without Python optimization so replay assertions are enabled")
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         def call(method, **arguments):
@@ -282,7 +299,8 @@ def run_external(command, gain_ids, timeout):
         deadline.start()
         try:
             check_descriptor(call("describe"))
-            replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True)
+            replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True,
+                           read_only_instance=read_only_instance)
             process.stdin.close()
             require(process.wait(timeout=5) == 0, "the external host did not close cleanly")
         finally:
@@ -290,24 +308,38 @@ def run_external(command, gain_ids, timeout):
             if process.poll() is None:
                 process.kill()
     print("External host: immediate gain, receipt retries, peer isolation and Undo passed at the JSON pipe boundary.")
+    if read_only_instance is not None:
+        print(f"Read-only instance {read_only_instance}: both edit requests refused without a receipt or revision change.")
 
 
-def serve_native_fixture(paths):
+def serve_native_fixture(paths, *, read_only_instance=None):
     with open_native(paths[:2], clap=False) as vst, open_native(paths[2:], clap=True) as clap:
         backends = {"vocal": vst, "bass": clap}
         session = ReferencePluginSession("mix", backends, lambda _: True, lambda *_: True)
-        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+        approvals = []
+
+        def confirm(action, instance, _request):
+            approvals.append((action, instance))
+            return True
+
+        client = ReferenceParameterClient(session, lambda _: True,
+                                          lambda key, access, _: key != read_only_instance or access == "read",
+                                          confirm)
         states = {key: backend.capture_state() for key, backend in backends.items()}
         initial = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
         serve_parameter_pipe(client, sys.stdin.buffer, sys.stdout.buffer)
+        require(approvals == [(action, key) for key in backends if key != read_only_instance for action in ("apply", "undo")],
+                "external replay unexpectedly requested host confirmation")
         for key, backend in backends.items():
-            require(backend.applications == [25, initial[key]] and backend.capture_state() == states[key],
+            writes = [] if key == read_only_instance else [25, initial[key]]
+            require(backend.applications == writes and backend.capture_state() == states[key],
                     "external replay did not restore the native fixture")
 
 
 def external_args(arguments):
     parser = ArgumentParser(description="Check an external OSTF host using a disposable two-device project.")
     parser.add_argument("--gain-id", action="append", nargs=2, metavar=("INSTANCE", "PARAMETER"), default=[])
+    parser.add_argument("--read-only-instance", metavar="INSTANCE", help="Expect a visible peer with a read-only gain.")
     parser.add_argument("--timeout", type=int, default=60, help="Total time in seconds, including host confirmation")
     parser.add_argument("--host-adapter", nargs=REMAINDER, required=True, metavar="ARG",
                         help="Host executable and all of its arguments. Put this option last.")
@@ -315,7 +347,7 @@ def external_args(arguments):
     gain_ids = dict(options.gain_id)
     if not options.host_adapter or options.timeout <= 0 or len(gain_ids) != len(options.gain_id):
         parser.error("supply a host command, a positive timeout and at most one gain ID per instance")
-    run_external(options.host_adapter, gain_ids, options.timeout)
+    run_external(options.host_adapter, gain_ids, options.timeout, read_only_instance=options.read_only_instance)
 
 
 if __name__ == "__main__":
@@ -325,8 +357,9 @@ if __name__ == "__main__":
         run_child(*arguments[1:])
     elif len(arguments) == 2 and arguments[0] == "--client":
         run_child(arguments[1])
-    elif arguments[:1] == ["--serve-native-fixture"] and len(arguments) == 5:
-        serve_native_fixture(arguments[1:])
+    elif len(arguments) == 5 and arguments[0] in {"--serve-native-fixture", "--serve-native-read-only-fixture"}:
+        read_only_instance = "bass" if arguments[0] == "--serve-native-read-only-fixture" else None
+        serve_native_fixture(arguments[1:], read_only_instance=read_only_instance)
     elif "--host-adapter" in arguments or arguments == ["--help"]:
         external_args(arguments)
     elif len(arguments) == 4:

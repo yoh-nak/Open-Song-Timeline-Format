@@ -1,4 +1,10 @@
 {
+  "To check mixed grants on one connection, mark one visible instance with `--read-only-instance INSTANCE`. Both gains remain readable. The checker verifies that Preview and Apply to the read-only gain are denied without a receipt or a project revision change. It then applies and undoes the writable gain while the read-only peer keeps its original value.": {
+    "en": "To check mixed grants on one connection, mark one visible instance with `--read-only-instance INSTANCE`. Both gains remain readable. The checker verifies that Preview and Apply to the read-only gain are denied without a receipt or a project revision change. It then applies and undoes the writable gain while the read-only peer keeps its original value.",
+    "ja": "1つの接続で権限が異なる場合を試すには、公開されている片方を `--read-only-instance INSTANCE` で指定します。両方のゲインは読み取れます。読み取り専用側ではPreviewとApplyが拒否され、保存の応答記録やプロジェクト改訂が変化しないことを確認します。続いて、読み取り専用側の値を保持したまま、もう片方を編集してUndoします。",
+    "es": "Para probar permisos distintos en una conexión, indica una instancia visible con `--read-only-instance INSTANCE`. Ambas ganancias se pueden leer. El comprobador verifica que la vista previa y la aplicación sobre la ganancia de solo lectura se rechacen sin recibo ni cambio de revisión. Después aplica y deshace un cambio en la ganancia editable y comprueba que la otra conserve su valor.",
+    "zh": "要验证同一连接上的不同权限，请用 `--read-only-instance INSTANCE` 指定一个可见实例。两个增益均可读取。检查器验证只读增益上的预览与应用被拒绝，且不会生成回执或更改项目修订号。随后对可写增益执行应用与撤销，并确认只读设备保留原值。"
+  },
   "Undo後に届く旧改訂の読み取り応答を拒否": {
     "en": "Reject stale read replies after Undo",
     "ja": "Undo後に届く旧改訂の読み取り応答を拒否",
