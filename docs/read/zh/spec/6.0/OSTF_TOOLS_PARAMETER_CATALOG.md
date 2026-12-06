@@ -95,24 +95,37 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 如果已完成渲染的响应丢失，可在同一连接中使用原 `instanceId` 和 `blockId` 调用 `read-timed-audio-result` 或 `ostf_read_timed_audio_result`。主机在同一连接内签发不同的块 ID。响应返回保留的渲染描述符，不可用时返回 `not-found`。恢复描述符与读取字节遵守相同的授权及有效期检查。快照已保留后取消，可能不发送原响应，但仍可取得描述符。原生派发前取消则不创建快照。
 
 <a id="editing-a-persisted-device-step-point"></a>
+## 编辑已保存的设备阶跃点
 
-## 替换已保存的设备自动化点
+包准备 API 通过归档的精确标识、自动化道 ID 和已有的 Source Tick 定位一个已保存点。取值归一化到 Production 的设备域 [0, 1]。准备操作更新点值和 Manifest 中的 Production 摘要，保留 Score、原生状态、其他道和 Production 的其余标记。主机事务确认后可以保存准备好的归档，并保留原 ZIP 以便撤销。块提案的范围仍限于一个渲染块。 [保存与撤销重放](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
-提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。 [重放验证](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+SDK 也可在同类自动化道的空闲 Source Tick 准备插入一个归一化数值点。它保留现有点并按 Tick 顺序插入，位置已占用时返回 `SDK.INVALID_ARGUMENT`。条件保存和恢复精确原归档的撤销使用同一主机事务。 [插入示例](../../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
-开发版 SDK 也能在同类轨道未占用的 Source Tick 插入一个归一化点。已有点的位置会被拒绝，宿主保留原始 ZIP 以便撤销。 [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
-
-删除操作移除一个现有点并保留轨道。轨道必须至少保留一个点。在设备轨道的新首点之前，基准值未解析。 [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+删除准备操作接收相同的归档标识、自动化道及已有 Source Tick，保留相邻点和自动化道。该道必须至少保留一个点。如果前面有点，空 Tick 会报告延续自该点的保持值。设备自动化道的新首点之前，基准值未解析。主机可通过恢复保留的归档进行撤销。 [删除示例](../../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
 
 <a id="negotiating-a-persisted-edit"></a>
+### 协商替换已保存的自动化点
 
-### 协商持久化编辑
+可选参考操作 `edit-saved-device-automation-point` 使用修订版 1 封装、目标 `saved-device-automation-point` 和主机能力 `edit-transaction`、`saved-automation-edit`。输入包含七个字段。
 
-`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+| 字段 | 含义 |
+|---|---|
+| `projectId` | 主机为该项目分配的不透明 ID。 |
+| `baseRevision` | 参考主机发出的正十进制修订字符串。 |
+| `baseSha256` | 基础归档字节的小写 SHA-256。 |
+| `laneId`、`atTick` | 已保存的自动化道和已有的整数 Source Tick。 |
+| `before`、`after` | 当前值和提案值，均归一化到 [0, 1]。 |
 
-`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+主机确认对该自动化道和 Tick 的保存编辑授权，比对当前修订号、归档标识和点值，并以完全相同的基础字节准备编辑。确认时重新检查授权，仅在修订号仍匹配时保存候选归档。预览、值未变化、拒绝授权或过期请求均保持当前检查点不变。撤销需要已提交的保存回执，并且只有已保存修订仍为当前修订时才恢复原归档。参考实现使用 SQLite 完成条件保存。
 
-两个 SDK 编码相同的保存编辑提案。宿主检查获准的轨道与 Tick、修订号、归档摘要和原值。确认后再次检查权限并按修订号条件保存。其他保存先完成时，本提案被拒绝且不产生撤销凭据。
+<a id="vst3-proposal-round-trip"></a>
+#### VST3 提案往返
+
+Windows 测试模块在发现描述符中声明持久化操作。主机通过现有 Tool 提案 ABI 发送六个上下文字段，省略 `after`。Tool 返回提案封装和全部七个字段。主机先将封装和上下文与原请求核对，再检查当前授权、修订号与归档标识。Tool 可以拒绝接受所选范围。测试模块提出将选定测试点的值减半，由主机决定是否提交。 [原生提案重放](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+保存发生冲突或撤销后，主机必须使用当前修订号、归档标识和点值请求新提案。恢复相同的归档字节会保留归档标识，但推进主机修订号。针对旧修订签发的提案仍然过期。参考实现以已提交的 CLAP 点更改为基础重新准备 VST3 编辑，应用或撤销 VST3 编辑时均保留另一条自动化道。
+
+Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。
 
 <a id="negotiating-a-persisted-insertion"></a>
 ### 协商插入已保存的自动化点
@@ -141,13 +154,3 @@ CLAP 测试开关明确将已知的原生值 0 和 1 映射到 JSON 布尔值。
 在插入的参考范围视图中，目标 Tick 为空时使用 `normalizedValue: null`。即使自动化道仍保持前一个 Tick 的值，该字段也只反映当前位置是否有保存点。插入试验在保存后发布新点，撤销后发布 `null`，同一 Tick 冲突时发布成功提交的点。只有检查点的已提交修订才触发新的快照读取。 [插入同步重放](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 删除使用同一保存点占用视图。删除提交后，该行包含 `null`，撤销会恢复点值。删除被拒时，视图保留最后一次已提交的修订，包括并发中成功提交的值。 [删除同步重放](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
-
-<a id="vst3-proposal-round-trip"></a>
-
-#### VST3 提案往返
-
-宿主通过提案 ABI 发送六项选择上下文。VST3 测试模块返回添加新值的提案。两个 SDK 与原生回复的字节一致。宿主核对上下文和权限，只保存已获批准的编辑。 [向 VST3 请求已保存点的编辑提案](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
-
-CLAP 先完成保存并推进修订号。新的 VST3 提案保留该保存。撤销恢复与 CLAP 保存时完全相同的 ZIP，并再次推进修订号。即使摘要相同，旧提案也依然过期。
-
-Windows 探针也在两个 VST3 Tool 实例中重放竞争保存的七个阶段。修订版 2 到 5 触发刷新。冲突和过期重试不会触发快照读取。

@@ -103,25 +103,35 @@ The same connection can use `read-timed-audio` or `ostf_read_timed_audio` with `
 
 If the completed render response is lost, the same connection can call `read-timed-audio-result` or `ostf_read_timed_audio_result` with the original `instanceId` and `blockId`. Hosts issue distinct block IDs within a connection. The reply is the retained render descriptor, or `not-found` when it is unavailable. The same grant and lifetime checks apply to descriptor recovery and byte reads. Cancellation after the snapshot has been retained can suppress the original reply while leaving the descriptor available. Cancellation before native dispatch does not create a snapshot.
 
-<a id="editing-a-persisted-device-step-point"></a>
+## Editing a persisted device step point
 
-## Replace a saved device automation point
+The package staging API identifies one stored point by the exact archive identity, lane ID and existing Source Tick. Its value is normalized in the Production device domain [0, 1]. The stage updates the point's value and the Manifest's Production digest. The Score, native state, other lanes and remaining Production tokens are preserved. A confirmed host transaction can install the staged archive and retain the original ZIP for Undo. The block proposal remains scoped to a render block. [Save and Undo replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
-Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved. [Replay](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+The SDK also stages insertion of one normalized numeric point at an unoccupied Source Tick in the same lane shape. It preserves the existing points, inserts in tick order, and returns `SDK.INVALID_ARGUMENT` for an occupied tick. Conditional save and exact-archive Undo use the same host transaction. [Insertion example](../../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
-The development SDK can also insert one normalized point at an empty Source Tick in the same lane shape. An occupied tick is rejected and the host retains the base ZIP for Undo. [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
-
-Removal stages one existing point and preserves the lane. The lane must retain at least one point. A position before the new first point of a device lane has an unresolved baseline. [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
-
-<a id="negotiating-a-persisted-edit"></a>
+The removal stage takes the same archive identity, lane and an existing Source Tick. It preserves the neighboring points and the lane. The lane must retain at least one point. With a preceding point, the empty tick reports its held value. Before the new first point of a device lane it reports an unresolved baseline. The host can Undo by restoring the pinned archive. [Removal example](../../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
 
 ### Negotiating a persisted edit
 
-`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+The optional reference operation `edit-saved-device-automation-point` uses envelope revision 1, target `saved-device-automation-point` and host features `edit-transaction` and `saved-automation-edit`. The input has seven fields.
 
-`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+| Field | Meaning |
+|---|---|
+| `projectId` | The host's opaque ID for this project. |
+| `baseRevision` | Positive decimal revision string emitted by the reference host. |
+| `baseSha256` | Lowercase SHA-256 of the base archive bytes. |
+| `laneId`, `atTick` | The persisted lane and an existing integer Source Tick. |
+| `before`, `after` | Current and proposed normalized values in [0, 1]. |
 
-Both SDKs encode the same saved edit. The host checks the permitted lane and tick, revision, archive digest and previous value. Confirmation rechecks the grant and saves conditionally. A competing save wins without issuing an Undo receipt to the losing proposal.
+The host verifies the saved edit grant for the lane and tick, compares the active revision, archive identity and point value, and stages against those exact bytes. On confirmation it checks the grant again and installs the candidate only if the revision still matches. A preview, unchanged value, denial or stale request leaves the active checkpoint unchanged. Undo requires a committed save receipt and restores the original archive only while the saved revision is still active. The reference uses SQLite for this conditional save.
+
+#### VST3 proposal round trip
+
+The Windows profile fixture advertises the persisted operation in its discovery descriptor. The host uses the existing Tool proposal ABI to send the six context fields without `after`. The Tool returns the proposal envelope and all seven input fields. The host compares the returned envelope and context fields with its request before checking the active grant, revision and archive identity. A Tool may decline a selection. The fixture halves the value of its selected test point and never commits the result. [Native proposal replay](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+After a conflicting save or an Undo, the host must use the current revision, archive identity and point value to request a fresh proposal. Restoring the same archive bytes keeps that archive identity but advances the host revision. A proposal issued for the earlier revision remains stale. The reference rebases a VST3 edit onto a committed CLAP point change and preserves that other lane when applying or undoing the VST3 edit.
+
+The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.
 
 ### Negotiating a persisted insertion
 
@@ -148,13 +158,3 @@ On Windows append the two Sync probe paths to the edit command. Two VST3 Tool in
 For insertion, the reference scoped view uses `normalizedValue: null` when the requested tick is empty. That value describes point occupancy even if the lane holds a value from a previous tick. The insertion replay publishes the new point after save, `null` after Undo and the winning point after a same-tick conflict. Only committed checkpoint revisions trigger new snapshot reads. [Insertion synchronization replay](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 Removal uses the same occupancy view. After a removal commits the row contains `null`, and Undo restores the point value. A rejected removal leaves the view at the last committed revision, including a concurrent winner's value. [Removal synchronization replay](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
-
-<a id="vst3-proposal-round-trip"></a>
-
-#### VST3 proposal round trip
-
-The host sends the six selection fields through the proposal ABI. The fixture returns the proposal with an added value. Both SDKs and the native reply produce the same bytes. The host verifies the context, handles authorization and commits the accepted edit. [Request a saved point edit from VST3](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
-
-A competing CLAP save advances the revision. A fresh native VST3 proposal preserves that save. Undo returns the exact ZIP for the CLAP save while advancing the revision again. The earlier proposal remains stale, even with the same digest.
-
-The Windows probe also replays the seven-stage competing-save trace in two VST3 Tool instances. Revisions 2 through 5 refresh the view. The conflict and stale retry cause no snapshot reads.

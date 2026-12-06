@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存点の置き換えとVST3提案の7項目を4言語で揃える
+
+developの `462e862b` から、Parameter Catalogの読者版で保存点の置き換えを仕様本文と揃えた。正の10進数を表す改訂文字列、小文字のSHA-256、置き換え前後の正規化値など7項目を表にした。VST3のToolに送る6項目と、返る7項目、ホストの確定とUndoの条件を明記した。4言語で13個のインライン表記と4件の再現手順リンクを照合し、同文書の未収録翻訳は336件から264件に減った。直前のAUv3と保存記録の再検証は通過した。 [置き換えの仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-edit)
+
 ## 保存済みオートメーションの挿入と削除を4言語で参照できるようにする
 
 developの `375f75e6` から、Parameter Catalogの読者版に保存点の挿入・削除の専用節を設け、空きTickと保持値の違い、条件付き保存、競合、Undo後の同期ビューを仕様本文と揃えた。4言語で25個のAPI・JSON表記と4件の再現手順リンクを照合した。同文書の未収録翻訳は438件から336件に減った。直前のAUv3試験と保存記録の再検証は通過した。 [挿入の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-insertion) · [削除の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#negotiating-a-persisted-removal)

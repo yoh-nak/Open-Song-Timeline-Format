@@ -95,24 +95,37 @@ La misma conexión puede llamar a `read-timed-audio` o `ostf_read_timed_audio` c
 Si se pierde la respuesta del renderizado completado, la misma conexión puede llamar a `read-timed-audio-result` u `ostf_read_timed_audio_result` con `instanceId` y `blockId` originales. El host usa ID de bloque distintos dentro de la conexión. Devuelve el descriptor retenido o `not-found` si ya no está disponible. Recuperar el descriptor y leer bytes aplican los mismos permisos y plazos. Una cancelación posterior a retener la captura puede suprimir la respuesta original y dejar disponible el descriptor. Cancelar antes del envío nativo no crea una captura.
 
 <a id="editing-a-persisted-device-step-point"></a>
+## Editar un punto escalonado guardado de un dispositivo
 
-## Reemplazar un punto de automatización guardado
+La API de preparación del paquete identifica un punto guardado por la identidad exacta del archivo, el ID del carril y un Source Tick existente. El valor está normalizado en el dominio de dispositivo de Production [0, 1]. Se actualizan el valor del punto y el resumen de Production en el Manifest. Se conservan el Score, el estado nativo, los demás carriles y el resto de los tokens de Production. Una transacción confirmada del host puede instalar el archivo preparado y conservar el ZIP original para Undo. La propuesta por bloques se limita a un bloque de renderizado. [Prueba de guardado y Undo](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
-Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos. [Prueba](../../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+El SDK también prepara la inserción de un punto numérico normalizado en un Source Tick libre dentro del mismo tipo de carril. Conserva los puntos anteriores, inserta en orden de tick y devuelve `SDK.INVALID_ARGUMENT` si la posición ya está ocupada. El guardado condicional y el Undo que restaura el archivo exacto usan la misma transacción del host. [Ejemplo de inserción](../../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
-El SDK de desarrollo también puede insertar un punto normalizado en un Source Tick libre del mismo tipo de carril. Una posición ocupada se rechaza y el host conserva el ZIP base para Deshacer. [SDK API](../../sdk/API_REFERENCE.md#insert-a-saved-device-automation-point)
-
-La eliminación retira un punto existente y conserva el carril. El carril debe retener al menos un punto. Antes del nuevo primer punto no se resuelve el valor base del dispositivo. [SDK API](../../sdk/API_REFERENCE.md#remove-a-saved-device-automation-point)
+La preparación de una eliminación recibe la misma identidad del archivo, el carril y un Source Tick existente. Conserva los puntos vecinos y el carril, que debe retener al menos un punto. Si existe un punto anterior, el tick vacío devuelve el valor retenido desde ese punto. Antes del nuevo primer punto de un carril de dispositivo, el valor base queda sin resolver. El host puede hacer Undo restaurando el archivo de referencia. [Ejemplo de eliminación](../../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
 
 <a id="negotiating-a-persisted-edit"></a>
+### Negociar la sustitución de un punto guardado
 
-### Negociar una edición persistente
+La operación de referencia opcional `edit-saved-device-automation-point` usa un sobre de revisión 1, el destino `saved-device-automation-point` y las funciones del host `edit-transaction` y `saved-automation-edit`. La entrada tiene siete campos.
 
-`edit-saved-device-automation-point` · `saved-device-automation-point` · `edit-transaction` · `saved-automation-edit`
+| Campo | Significado |
+|---|---|
+| `projectId` | ID opaco asignado por el host a este proyecto. |
+| `baseRevision` | Cadena de revisión decimal positiva emitida por el host de referencia. |
+| `baseSha256` | SHA-256 en minúsculas de los bytes del archivo base. |
+| `laneId`, `atTick` | Carril guardado y Source Tick entero existente. |
+| `before`, `after` | Valor actual y propuesto, normalizados en [0, 1]. |
 
-`projectId`, `baseRevision`, `baseSha256`, `laneId`, `atTick`, `before`, `after`
+El host comprueba el permiso para editar el carril y tick guardados, coteja la revisión activa, la identidad del archivo y el valor del punto, y prepara la edición sobre esos bytes exactos. Al confirmar vuelve a comprobar el permiso e instala el candidato solo si la revisión sigue coincidiendo. Una vista previa, un valor sin cambios, una denegación o una solicitud obsoleta conservan el punto de control activo. Undo requiere un comprobante de guardado confirmado y restaura el archivo original solo si la revisión guardada sigue activa. La referencia usa SQLite para este guardado condicional.
 
-Ambos SDK codifican la misma edición. El host comprueba la pista y el tick autorizados, la revisión, el resumen del archivo y el valor anterior. Al confirmar, vuelve a comprobar el permiso y guarda de forma condicional. La propuesta que pierde un conflicto de guardado no obtiene un recibo para deshacer.
+<a id="vst3-proposal-round-trip"></a>
+#### Intercambio de propuestas con VST3
+
+El módulo de prueba de Windows anuncia la operación persistente en su descriptor de descubrimiento. El host envía seis campos de contexto por la ABI existente de propuestas de Tool, sin `after`. El Tool devuelve el sobre y los siete campos. El host coteja el sobre y el contexto con su solicitud antes de comprobar el permiso activo, la revisión y la identidad del archivo. El Tool puede declinar la selección. El módulo de prueba propone la mitad del valor del punto seleccionado sin confirmar el cambio. [Prueba de la propuesta nativa](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
+
+Tras un guardado en conflicto o un Undo, el host solicita una propuesta nueva con la revisión actual, la identidad del archivo y el valor del punto. Restaurar los mismos bytes conserva la identidad del archivo, pero avanza la revisión del host. La propuesta de la revisión anterior sigue obsoleta. La referencia vuelve a preparar la edición VST3 sobre un cambio de punto CLAP ya confirmado y conserva ese otro carril al aplicar o deshacer la edición VST3.
+
+La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
 
 <a id="negotiating-a-persisted-insertion"></a>
 ### Negociar la inserción de un punto guardado
@@ -141,13 +154,3 @@ En Windows añada las rutas del ejecutable de prueba y del módulo Sync. Dos ins
 Para insertar, la vista autorizada de referencia usa `normalizedValue: null` si el tick solicitado está vacío. Describe si hay un punto guardado, incluso si el carril retiene un valor anterior. La prueba publica el punto nuevo tras guardar, `null` tras Undo y el punto ganador si hay conflicto en el mismo tick. Solo las revisiones confirmadas provocan lecturas de nuevas instantáneas. [Prueba de sincronización de inserción](../../examples/sdk/tools-editing/README.md#request-an-insertion-at-an-empty-source-tick)
 
 La eliminación utiliza la misma vista de ocupación del punto. Tras confirmar la eliminación, la fila contiene `null` y Undo restaura el valor del punto. Una eliminación rechazada deja la vista en la última revisión confirmada, incluido el valor del guardado que haya ganado el conflicto. [Prueba de sincronización de eliminación](../../examples/sdk/tools-editing/README.md#sync-removal-of-a-saved-device-point)
-
-<a id="vst3-proposal-round-trip"></a>
-
-#### Intercambio de propuestas con VST3
-
-El host envía los seis campos de selección por la ABI. El módulo devuelve una propuesta con el valor nuevo. Los dos SDK y la respuesta nativa producen los mismos bytes. El host verifica el contexto, autoriza y guarda la edición aceptada. [Solicitar una edición guardada a VST3](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3)
-
-Un guardado competidor de CLAP avanza la revisión. La propuesta nueva de VST3 conserva ese guardado. Deshacer restaura el ZIP exacto de CLAP y vuelve a avanzar la revisión. La propuesta anterior sigue obsoleta aunque coincida el resumen.
-
-La prueba de Windows también reproduce las siete etapas del guardado competidor en dos instancias VST3. Las revisiones 2 a 5 actualizan la vista. El conflicto y el reintento obsoleto no vuelven a leer datos.
