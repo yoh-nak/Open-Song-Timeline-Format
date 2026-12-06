@@ -62,6 +62,16 @@ A writer that saves while the device states are being restored supersedes the op
 
 When rollback fails, the closed reference session rejects catalog reads and proposal receipt recovery as well as new edits. This applies to all clients of that session, including trusted local routes. The next valid session opens the current durable checkpoint.
 
+## Cross-format immediate edit profile
+
+This optional development profile uses catalog revision 1 and the existing typed proposal. It applies to a host that can inspect and control a loaded instrument or effect through its native adapter. The host adapter maps native identity, values, flags and readback into the shared contract. The plug-in may expose its usual native controls. Hosting a plug-in and offering the common edit are separate capabilities.
+
+A host offering this profile must advertise the typed operation before accepting an edit. It must publish only instances visible to the connection and omit current values without a read grant. Preview must leave native state and project revision intact. On confirmed Apply the host must recheck the grant, target, revisions and current value at dispatch. It must report success only after verifying the native result in the advertised value domain and recording the commit. If the adapter cannot represent the requested value exactly in that domain, the host must reject the edit under this profile.
+
+The committed project revision must be visible from both devices in the same session. A connection retry with the same request ID and content must recover the original receipt without a second write. A changed request under that ID must be refused. Undo must verify the current revision and grant, restore the recorded value, and leave the other device unchanged. The host is responsible for its edit and Undo history. Automation, persistence after restart and sample-accurate audio behavior require separate evidence.
+
+For a conformance run, use two visible devices and replay discovery, preview, Apply, receipt recovery, stale and cross-target rejection, and Undo for each device. Record the host build, platform, each native format and the controls exercised. A protocol replay establishes client-visible behavior. A native claim also needs readback or measured output and confirmation that the peer device did not change. Reference replays cover VST3 and CLAP on Windows and AUv3 on macOS. Independent DAW execution and AAX interoperability are open. [Reproduce the common test](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## Block-scoped automation proposal reference
 
 The optional draft operation `automate-typed-plugin-parameter` uses revision 1 and target `plugin-parameter`. Its input carries the same project, instance, revisions, parameter ID, `before` and numeric `unit` as the immediate edit. Instead of `after`, it carries an opaque `blockId` and a nonempty `points` array of `{frameOffset, value}` records.

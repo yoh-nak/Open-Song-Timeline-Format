@@ -71,6 +71,17 @@ Si otro escritor guarda mientras se restauran los estados de dispositivo, su gua
 
 Si falla la reversión, la sesión cerrada rechaza lecturas del catálogo, recuperación de comprobantes y nuevas ediciones. Esto afecta a todos sus clientes, incluidas las rutas locales de confianza. La siguiente sesión válida abre el punto de control persistente actual.
 
+<a id="cross-format-immediate-edit-profile"></a>
+## Perfil de edición inmediata entre formatos
+
+Este perfil de desarrollo opcional utiliza la revisión 1 del catálogo y la propuesta tipada existente. Se aplica a un host que puede consultar y controlar un instrumento o efecto cargado mediante su adaptador nativo. El adaptador traduce la identidad nativa, los valores, los indicadores y la lectura posterior al contrato común. El plug-in puede exponer sus controles nativos habituales. Cargar un plug-in y ofrecer la edición común son capacidades distintas.
+
+El host que ofrece este perfil debe anunciar la operación tipada antes de aceptar una edición. Solo debe publicar las instancias visibles para la conexión y omitir los valores actuales sin permiso de lectura. La vista previa debe conservar el estado nativo y la revisión del proyecto. Al ejecutar una aplicación confirmada, el host vuelve a comprobar el permiso, el objetivo, las revisiones y el valor actual. Solo informa de éxito tras verificar el resultado nativo en el dominio publicado y registrar la confirmación. Si el adaptador no puede representar exactamente el valor solicitado en ese dominio, el host debe rechazar la edición bajo este perfil.
+
+La revisión confirmada del proyecto debe verse en ambos dispositivos de la sesión. Si la conexión reintenta el mismo ID con el mismo contenido, debe recuperar el recibo original sin repetir la escritura. Debe rechazarse otro contenido con ese ID. Al deshacer, el host verifica la revisión y el permiso vigentes, restaura el valor registrado y conserva el otro dispositivo. El host administra su historial de edición y reversión. La automatización, la persistencia tras reiniciar y la precisión de audio a nivel de muestra requieren pruebas propias.
+
+Para una prueba de conformidad, usa dos dispositivos visibles y repite descubrimiento, vista previa, aplicación, recuperación del recibo, rechazo de revisiones obsoletas o destinos incorrectos y reversión para cada dispositivo. Registra la compilación del host, la plataforma, cada formato nativo y los controles probados. La repetición del protocolo verifica el comportamiento visible para el cliente. Para confirmar el comportamiento nativo también se necesita una lectura posterior o una salida medida y comprobar que el otro dispositivo se mantuvo. Las pruebas de referencia cubren VST3 y CLAP en Windows y AUv3 en macOS. Está pendiente probar DAW independientes e interoperabilidad con AAX. [Reproducir la prueba común](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 <a id="block-scoped-automation-proposal-reference"></a>
 ## Propuestas de automatización por bloque
 
