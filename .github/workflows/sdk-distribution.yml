@@ -476,6 +476,26 @@ jobs:
           python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
+      - name: Build independent C and C++ consumers of the installed package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav'
+          $source = Get-ChildItem -LiteralPath $work -Directory -Filter 'Portable-DSP-source-*'
+          $python = (Get-Command python -CommandType Application).Source
+          foreach ($example in 'c-api', 'standalone') {
+            $consumer = Join-Path $work "$example-consumer"
+            $build = Join-Path $work "$example-consumer-build"
+            Copy-Item -LiteralPath (Join-Path $source.FullName "examples/$example") -Destination $consumer -Recurse
+            $cmakeOptions = @("-DCMAKE_PREFIX_PATH=$work/install")
+            if ($example -eq 'standalone') {
+              $cmakeOptions += "-DPython3_EXECUTABLE=$python"
+            }
+            cmake -S $consumer -B $build -DCMAKE_BUILD_TYPE=Release @cmakeOptions
+            cmake --build $build --config Release
+            ctest --test-dir $build -C Release --output-on-failure --no-tests=error
+          }
       - name: Check stateful C ABI processors from an external Python process
         shell: pwsh
         env:

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みのPortable DSPを独立したCとC++から使う
+
+developの `5209ccd3` に対するCIで、WindowsとmacOSともに外部Pythonの現行ライブラリ試験37件が通過し、追加の旧版を指定する9件はスキップだった。Windowsでは配布用ソースZIPのCとC++の利用例を別ディレクトリにコピーし、インストール済みCMakeパッケージを参照してClang 23.1.6でビルドした。Cは1件、C++はWAV回帰試験を含む15件が通過した。同じ接続をWindows・macOSのCIに追加した。公開APIと利用手順は既存のものを使う。次は両OSでCとC++の接続を照合し、履歴017は記録1637から再開する。正式リリースは保留。 [独立ビルドとインストールの手順](read/ja/sdk/portable-dsp/README.md) · [WindowsとmacOSのPython試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637637561)
+
 ## 別ディレクトリのPythonからインストール済みのDSPを検証する
 
 developの `f040ad70` に対するCIで、WindowsとmacOSの配布用ソースZIPから現行版を構築し、旧3版とともにMCP試験が通過した。両OSのCIに、別ディレクトリからインストール済みC ABIを読み込むPython試験を追加した。対象はディレイ、バイクアッド、FIR、コンプレッサー、ピークリミッター、単音と複数音の正弦波です。Windowsでは現行版の37件が通過し、旧ライブラリを別途指定する9件はスキップだった。履歴017は記録1635〜1636を4言語で確認し、確認済み36件の144見出し、144件の言語別リンク、108件の外部リンクを照合した。次はインストール済みライブラリのCIと記録1637を確認する。正式リリースは保留。 [Windowsの配布用ZIPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557351) · [macOSの配布用ZIPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637369554/job/146043557373)
