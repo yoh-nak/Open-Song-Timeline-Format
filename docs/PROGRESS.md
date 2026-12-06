@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016を4言語で掲載し旧C ABIの互換性を再検証する
+
+developの `b5f6bc19` から、記録1587〜1600のステレオ再結合、連結、逆再生、無音追加、極性反転、端点検査を4言語で確認し、履歴016の100件を全言語の索引に掲載した。翻訳の未登録は0件で、400見出し、388件の言語別リンクと236件の外部リンクを照合した。全体の資料検査から016の欠落は解消し、017〜019と022が残った。Windowsでは `10d798f4` と `c5acbae0` の旧C ABI 1ライブラリを別々に構築し、ゲイン変化と正弦波WAVの19テストを通過した。前回未実施の2件は、旧版で固定ゲインが使えることと、未対応のnote-chokeが案内・実行されないことを確認した。次はUbuntu CIの出力を照合し、記録1601から履歴017を進める。正式リリースは保留。 [履歴1501〜1600](read/ja/docs/PROGRESS-016.md)
+
 ## 開発履歴016のチャンネル処理を4言語で照合する
 
 developの `198a2b8a` から、記録1573〜1586の切り出しとフェード、モノラル化、DCオフセット、トリム、片側出力とステレオ結合を4言語で確認した。確認済み86件の344見出し、332件の言語別リンクと188件の外部リンク、PCM識別子を照合した。未登録翻訳は507件から261件に減った。WindowsではMinGWの実行時ライブラリを静的リンクしたPortable DSP C ABIをインストールし、ゲイン変化、正弦波WAV、コンプレッサーの22テストが通過した。旧ライブラリを使う互換性試験2件は未実施。WindowsとmacOSのC ABI WAV CIも通過した。次は記録1587〜1600を確認して履歴016を4言語で掲載する。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [Windows C ABI CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47634097436/job/146033080768)

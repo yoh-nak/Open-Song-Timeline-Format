@@ -1,0 +1,653 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-016.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-016.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-016.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-016.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 1501–1600
+
+<a id="ゲイン処理でクリップした件数を出力wavの端点件数と比較する"></a>
+## Compare gain clipping counts with WAV endpoint counts
+
+From `d373ee51`, the four guides chain MCP inspection, gain and reinspection. The input has one endpoint sample, the output three, and two samples clipped during processing. The sample 16,384 reaches exactly 32,767 under this gain. The Windows independent MCP test and guide examples checked PCM, counts and source preservation. [Inspect before and after gain](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)
+
+Ubuntu CI for `ff87d287` passed the chain. The next inspection in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` compares coincident left and right samples. Normalized dot-product references for identical, opposite polarity, orthogonal, one silent side and empty ranges are in `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json`. One silent side and empty ranges return `null` because the ratio is undefined. External AI was unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)
+
+<a id="wavでpcm16の端点に達したサンプルを数える"></a>
+## Count WAV samples at the PCM16 endpoints
+
+From `61f24589`, `--include-pcm16-limits` adds endpoint counts to inspection. Local JSON and MCP use `includePcm16Limits` to return per-channel `pcm16Limits` for −32,768 and 32,767. Counts cover the selected range independently of peak windows. [Four-language guide](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)
+
+Windows matched the reference for 4,103 frames, nine frames from 4,094, and an empty range, and preserved the input. Two CTests, MCP, four-language JSON examples and generation checks passed. Ubuntu CI and a before-and-after gain test in `test_wav_gain_mcp.py` were next to show endpoint counts and actual clips separately. External AI remained unverified. Formal release was on hold.
+
+<a id="極性反転からモノラル化へつなぐ"></a>
+## Chain polarity inversion into mono downmix
+
+From `8c5f0d2c`, an MCP test inverts only the right side of three matching stereo frames and then downmixes. Windows produced PCM `[0, -1, 0]` and peak `1/32768`, preserving input. In the saturated frame the average −0.5 rounds to −1. The four guides add this order and example. Generation checks passed. [Check cancellation after inversion](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)
+
+Ubuntu CI for `33c14294` passed the chain. Next was per-channel PCM16 endpoint counting in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. An endpoint may occur without clipping in a previous operation. Reference counts for all 4,103 frames, nine frames from 4,094, and the empty range are in `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)
+
+<a id="ローカルjsonとmcpでwavの極性を反転する"></a>
+## Invert WAV polarity through local JSON and MCP
+
+From `d8692fe2`, JSON adds `describe_polarity` and `invertPolarity`, and MCP adds `portable_dsp_wav_invert_polarity`. It exposes channel choice and returns a different output file and saturation count. Two Windows CTests and MCP passed. Replaying JSON from the four guides inverted only the right channel and gave a saturation count of one. The native Ubuntu CI passed. [Four-language guide](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [Native Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)
+
+Next was checking Ubuntu CI for the adapter and chaining one-sided inversion into downmix in `test_wav_gain_mcp.py` to verify cancellation and PCM16 limits. External AI remained unverified. Formal release was on hold.
+
+<a id="独立cliでwavの極性を反転する"></a>
+## Invert WAV polarity in the standalone CLI
+
+From `7ced3a55`, `--invert-polarity` and `--describe-polarity` create a WAV with negated PCM16 in all mono or stereo channels, or one stereo side. Negating −32,768 saturates to 32,767 and is counted. [Four-language guide](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)
+
+Windows matched the independent 4,103-frame left, right and all-channel outputs and counts of 821, 821 and 1,642. Two CTests covered mono, empty input and overwrite refusal; MCP regression and four-language generation passed. Ubuntu and JSON/MCP integration of `--describe-polarity` were next. Formal release was on hold.
+
+<a id="mcpで無音追加後に元の音声を取り出す"></a>
+## Recover the original audio after padding with MCP
+
+From `2c46aa2c`, the guides pass the padded file name and frame information into extraction. Windows reproduced all four examples and matched original PCM and format. The independent MCP test recovered four source frames starting at frame 2 from a seven-frame padded WAV. [Chain padding and extraction](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)
+
+Ubuntu CI for `187165a1` passed the independent MCP chain. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)
+
+The next step was PCM16 polarity inversion in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. The 4,103-frame left-only, right-only and all-channel reference PCM and saturation counts for negating −32,768 are in `artifacts/wav-polarity-reference-f21fd9yh/reference.json`.
+
+<a id="ローカルjsonとmcpでwavに無音を追加する"></a>
+## Pad WAVs with silence through local JSON and MCP
+
+From `5f9eb8ea`, JSON exposes `describe_padding` and `padSilence`, and MCP exposes `portable_dsp_wav_pad_silence`. Windows verified both padding lengths, empty inputs, RIFF limits and overwrite refusal. Extracting by the returned start position and original frame count recovered exact PCM. The four guides add calls and retain the placement diagram. [Add silence to a WAV](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+Ubuntu CI for `2c46aa2c` passed CTest and MCP stdio. The four Windows guide examples matched the 12,308-frame PCM reference. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)
+
+<a id="独立cliでwavの先頭と末尾に無音を追加する"></a>
+## Pad WAV edges with silence in the standalone CLI
+
+From `0f612f51`, `--pad-silence` and `--describe-padding` add specified silent frames before and after mono or stereo PCM16 and copy source PCM unchanged. The new file is written after checking header limits. Results include padding on both sides and the original frame count. [Four-language guide](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)
+
+Windows added seven frames before and 4,100 after an 8,201-frame source. The 12,308-frame PCM matched `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec`. Reference: `artifacts/wav-padding-reference-swmsc4pf/reference.json`. Two CTests, MCP regression and the four commands passed, as did Ubuntu standalone for `3c64d514`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)
+
+<a id="ローカルjsonとmcpでpcm16-wavを逆再生用に書き出す"></a>
+## Reverse PCM16 WAV through local JSON and MCP
+
+From `b51f034a`, JSON exposes `describe_reverse` and `reverse`, and MCP exposes `portable_dsp_wav_reverse`. Reversing twice recovered the exact bytes of mono, stereo and empty WAVs on Windows. Outside-folder input and output and overwrite were refused. The four guides add JSON calls and retain the frame diagram. [Reverse a WAV](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+Ubuntu CI for `0f612f51` passed CTest and MCP stdio. The four Windows examples matched the 8,201-frame reference. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)
+
+<a id="独立cliでpcm16-wavを逆再生用に書き出す"></a>
+## Reverse PCM16 WAV in the standalone CLI
+
+From `30a598d9`, `--reverse` and `--describe-reverse` read blocks starting from the end and reverse frames within each block. The new WAV preserves sample values, channel order, rate and frame count. [Four-language guide](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)
+
+Windows reversed 8,201 stereo frames and matched PCM SHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8`. Reference: `artifacts/wav-reverse-reference-k8hwg55f/reference.json`. Two CTests, MCP regression and all guide commands passed. Ubuntu standalone passed for `8c8047e3`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)
+
+<a id="ローカルjsonとmcpでpcm16-wavを再生順につなぐ"></a>
+## Append PCM16 WAVs through local JSON and MCP
+
+From `9a6ed3f7`, JSON exposes `describe_concatenation` and `concatenate`, and MCP exposes `portable_dsp_wav_concatenate`. Windows CTest and stdio checked passing extraction results, both input orders, join frame counts and empty inputs. The four guides add JSON examples and retain the CLI frame diagram. [Append WAVs](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+Ubuntu CI for `30a598d9` passed CTest and MCP stdio. The four Windows JSON examples matched 4,103 reference frames. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)
+
+<a id="独立cliでpcm16-wavを再生順につなぐ"></a>
+## Append one PCM16 WAV after another in the standalone CLI
+
+From `c039d600`, `--concatenate` and `--describe-concatenation` append WAVs with the same sample rate and channels in the given order. PCM from both inputs is copied verbatim. The first input's frame count marks the join. [Four-language guide](../sdk/portable-dsp/README.md#append-one-wav-after-another)
+
+Windows joined 4,097 and 6 frames and matched the 4,103-frame PCM identity `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb`. Two CTests, MCP regression and guide commands passed. Reference: `artifacts/wav-concat-reference-j8w_94tu/reference.json`. Ubuntu standalone passed for `8e437fc3`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)
+
+<a id="mcpでステレオwavを左右に分けて再結合する"></a>
+## Split and rejoin a stereo WAV through MCP
+
+From `7e06c87b`, the four guides split stereo and construct the join request from output channel labels and file names. Windows ran each guide and checked PCM and format equality. The independent MCP client also confirmed that swapping the input order swaps the channels. [Reproduce the split and join](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)
+
+Ubuntu CI for `c039d600` passed MCP. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)
+
+<a id="ローカルjsonとmcpでモノラルwav-2本をステレオに組み立てる"></a>
+## Join two mono WAVs as stereo through local JSON and MCP
+
+From `d33374d0`, JSON adds `describe_stereo_join` and `joinStereo`, and MCP adds `portable_dsp_wav_join_stereo`. Windows CTest and MCP stdio checked both inputs stay under the audio folder and mismatches and overwrites are refused. Splitting and rejoining restored the source PCM. Calls were added to the four guides and the channel diagram retained. [Join two mono WAVs](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+Ubuntu CI for `f946352b` passed CTest and MCP stdio. Windows ran the four JSON examples. A separate local JSON test split and rejoined 4,103 frames and matched the reference. Report: `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)
+
+<a id="独立cliでモノラルwav-2本をステレオに組み立てる"></a>
+## Join two mono WAVs as stereo in the standalone CLI
+
+From `245a1b80`, `--join-stereo` and `--describe-stereo-join` accept two mono PCM16 WAVs with the same rate and frame count. In a new file, the first supplies the left channel and the second the right. [Four-language guide](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)
+
+Windows matched 4,103 reference frames with PCM identity `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb`. Rate and length mismatches, RIFF limits and overwrite refusal were tested. Two CTests, MCP regression and guide generation passed, as did Ubuntu `portable-dsp-standalone` for `d33374d0`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279204269/job/144860367378)
+
+<a id="ローカルjsonとmcpでステレオwavの片側を取り出す"></a>
+## Export one stereo channel through local JSON and MCP
+
+From `9ce5bdb1`, JSON adds `describe_channel_selection` and `selectChannel` and MCP adds `portable_dsp_wav_select_channel`. Windows CTest and stdio checked left and right PCM, channel and peak, and refusal of invalid selection. The four guides retain the stereo diagrams and add JSON calls. [Export a single channel](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+Ubuntu CI for `e2940919` passed CTest and stdio. Windows ran JSON from all four guides and matched independent PCM. A real AI client was unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47278283334/job/144857301509)
+
+An interleaved reference of 4,103 frames matched the original stereo PCM. Rate and length mismatch inputs were prepared in `artifacts/wav-stereo-join-reference-oc47vdrm/`. The next step was adding stereo join in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` and checking `reference.json` for the PCM SHA-256.
+
+<a id="独立cliでステレオwavの片側を取り出す"></a>
+## Export one stereo WAV channel from the CLI
+
+From `39c26a52`, `--select-channel` and `--describe-channel-selection` copy left or right PCM16 into a mono WAV. The result identifies the selected channel and output peak. [Four-language guide](../sdk/portable-dsp/README.md#export-one-channel-of-a-stereo-wav)
+
+Windows compared 4,103 frames for each side byte for byte with independent references. Two CTests, MCP regression and four-language guide generation passed. Ubuntu `portable-dsp-standalone` passed for `9ce5bdb1`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47277957826/job/144856239489)
+
+<a id="mcpでトリム後にフェードをかけて元の位置を記録する"></a>
+## Fade a trimmed clip with MCP and keep its source position
+
+From `20358b32`, the four guides pass trim output to fade and store the original start in the client. Windows ran all snippets and matched five PCM frames corresponding to source frames 2–6. Independent MCP also refused a fade too long for the trimmed clip. [Reproduce the chained processing](../sdk/portable-dsp/README.md#fade-a-trimmed-clip-and-keep-its-source-position)
+
+Ubuntu CI for `594079b4` passed the MCP chain. A separate local JSON replay is in `artifacts/trim-fade-reference-z_jw0ngg/report.json`. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Real AI clients were unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47277316857/job/144854116456)
+
+Independent left and right PCM were extracted from a 4,103-frame stereo fixture. Both SHA-256 values and block-boundary samples are in `artifacts/wav-channel-reference-2dk1_0mj/reference.json`. Adding mono channel selection in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` was next.
+
+<a id="ローカルjsonとmcpでwavの先頭と末尾を切り詰める"></a>
+## Trim WAV edges through local JSON and MCP
+
+From `89659873`, JSON adds `describe_trim` and `trim` and MCP adds `portable_dsp_wav_trim`. Results include output name, the start frame in the source, and both frame counts. Windows matched reference PCM and refused overwrites. The independent MCP client inspected an empty trimmed WAV and found both peaks and RMS values equal to zero. Existing diagrams still describe the same threshold and selection rule in all four guides. [Trim quiet WAV edges](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+Ubuntu CI for `20358b32` passed standalone CTest and MCP stdio. Windows ran JSON directly from all four guides and matched the reference PCM. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47276885711/job/144852689992)
+
+<a id="独立cliでwavの先頭と末尾を切り詰める"></a>
+## Trim quiet WAV edges using the standalone CLI
+
+From `9aaabb51`, `--trim` and `--describe-trim` find the first and last frames where any channel exceeds the threshold and copy the PCM between them into a new WAV. If all frames are at or below the threshold, the WAV has zero frames. The result reports the original frame count and retained start frame. [Four-language guide](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
+
+Windows trimmed an 8,195-frame stereo source and matched three frames from index 4,095 byte for byte. The reference is in `artifacts/wav-trim-reference-vithhg9i/reference.json`. Two CTests, MCP regression and guide commands passed. Ubuntu `portable-dsp-standalone` passed for `27670061`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47276168674/job/144850331300)
+
+<a id="ローカルjsonとmcpでwavのdcオフセットを補正する"></a>
+## Correct WAV DC offset through local JSON and MCP
+
+From `08a3ba74`, JSON exposes `describe_dc_removal` and `removeDcOffset`, and MCP exposes `portable_dsp_wav_remove_dc_offset`. It reports offsets in channel order and total clips. Windows checked mono correction, stereo PCM and residual offset, clip count and overwrite refusal. Independent MCP remeasured the corrected WAV and matched the reported values. [Four-language guide](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+Ubuntu CI for `9aaabb51` passed CTest and MCP stdio. Windows ran the guide JSON and matched stereo reference PCM. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47275765289/job/144849008712)
+
+<a id="独立cliでwavのdcオフセットを補正する"></a>
+## Correct WAV DC offset in the standalone CLI
+
+From `469ef105`, `--remove-dc-offset` and `--describe-dc-removal` subtract each channel's mean, round to integer PCM16 and write a new WAV. They report measured offsets before and after and the clip count. [Four-language guide](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
+
+Windows matched the reference PCM byte for byte. A four-frame mono input reached zero mean. In a 4,100-frame stereo input, 2,050 samples clipped and residual offsets were about −0.125008 and 0.125. Reference: `artifacts/dc-removal-reference-ia21389v/reference.json`. Two CTests, MCP regression and four-language commands passed. Ubuntu `portable-dsp-standalone` passed for `31e8ecfa`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47274918951/job/144846234130)
+
+<a id="ローカルjsonとmcpでwavのdcオフセットを測る"></a>
+## Measure WAV DC offset through local JSON and MCP
+
+From `0c081462`, local JSON and MCP accept `includeDcOffset` when the executable supports it. True adds `dcOffsetLinear` per channel. Windows checked signed values, zero for an empty range, rejection of a wrong type, and compatibility with default inspection and peak comparison. Running the guides' JSON yielded 0.175 and −0.175 for five frames from 4,094. [Four-language guide](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+
+Ubuntu CI for `469ef105` passed standalone CTest and MCP stdio. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47274473088/job/144844762140)
+
+<a id="独立cliでwavのdcオフセットを測る"></a>
+## Measure WAV DC offset with the standalone CLI
+
+From `d630b290`, `--inspect --include-dc-offset` reports each PCM16 channel's signed mean amplitude as `dcOffsetLinear`. Range selection and peak windows can be used with it. [Four-language guide](../sdk/portable-dsp/README.md#measure-dc-offset-in-a-wav)
+
+Windows compared 4,101 frames against full-range offsets `5129/32808` and `-769/4101`, and offsets `7/40` and `-7/40` for five frames from 4,094. Empty range, signed PCM16 limits and default JSON were verified. Reference: `artifacts/dc-offset-reference-0c8z097e/reference.json`. Two CTests, MCP regression and the four guides passed. Ubuntu `portable-dsp-standalone` passed for `d64c1385`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47273815411/job/144842598420)
+
+<a id="mcpでモノラル変換したwavのレベルを測る"></a>
+## Measure a downmixed WAV with MCP
+
+From `efdbc178`, the four guides feed the mono output file name into MCP WAV analysis. Windows ran each example. Peak 0.25 in the first two frames, silence in the last two and whole-file RMS about 0.1768 matched. Independent MCP verified that analysis changed neither file bytes nor the audio folder listing. [Reproduce the test](../sdk/portable-dsp/README.md#measure-the-mono-wav-after-conversion)
+
+Ubuntu CI for `d630b290` passed independent MCP chaining. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47273340438/job/144841022205)
+
+<a id="ローカルjsonとmcpからステレオwavをモノラルへ変換"></a>
+## Convert stereo WAV to mono via local JSON and MCP
+
+From `c97b2fc6`, JSON exposes `describe_downmix` and `downmix`, and MCP exposes `portable_dsp_wav_downmix`. A new mono WAV is written to the audio folder. The result reports input and output channel counts, file name and peak. Windows CTest and MCP stdio verified PCM, schema, refusal of mono input and refusal to overwrite. [Four-language guide](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+Ubuntu CI for `2b68fdb8` passed standalone and stdio. Windows replayed JSON from all four guides and matched the reference PCM. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47272753160/job/144839067683)
+
+Local JSON analyzed a 4,101-frame mono downmix, matching the independent peak of 1.0 and RMS about 0.505. The report is in `artifacts/downmix-reference-xs1if33m/downmix-inspect-iajnpboz/report.json`.
+
+<a id="独立cliでステレオwavをモノラルへ変換"></a>
+## Convert stereo WAV to mono in the standalone CLI
+
+From `add0f74e`, `--downmix` and `--describe-downmix` average each left/right PCM16 sample pair, rounding ties away from zero. The new mono WAV keeps sample rate and frame count. The result includes the measured peak. [Four-language guide](../sdk/portable-dsp/README.md#convert-a-stereo-wav-to-mono)
+
+Windows matched all 4,101 output frames against PCM SHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7`. The check covered cancellation, signed limits, rounding, a 4,096-frame boundary, empty input and overwrite refusal. Two CTests, MCP regression and the guides passed. Ubuntu `portable-dsp-standalone` also passed for `c97b2fc6`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47272414558/job/144837971231)
+
+<a id="mcpでwavを切り出して両端にフェードをかける"></a>
+## Extract a WAV clip and fade its edges over MCP
+
+From `a60b281f`, the four guides pass the extracted file name to the fade call. All four snippets ran on Windows and produced the expected six PCM frames from an eight-frame source. Independent MCP checked Japanese names, preservation of the source and extracted file, and refusal of fades longer than the clip. [Reproduce the MCP chain](../sdk/portable-dsp/README.md#extract-a-clip-and-fade-its-edges)
+
+Ubuntu CI for `516b92c9` passed independent MCP. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47271694297/job/144835574115)
+
+For stereo downmix, a 4,101-frame reference covered ties rounding away from zero, cancellation and signed limits. `artifacts/downmix-reference-xs1if33m/reference.json` records PCM SHA-256 `e67eba3f7e22981ad2bef2686eec7bf2f0e02ce211a475699fa97325942434f7`. Adding the CLI in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` and checking this reference were next.
+
+<a id="ローカルjsonとmcpからwavにフェードをかける"></a>
+## Fade WAV through local JSON and MCP
+
+From `df1e299b`, JSON has `describe_fade` and `fade`, and MCP has `portable_dsp_wav_fade`. The operation adds a WAV within the audio folder and reports its name and observed peak. Windows CTest and stdio verified PCM, invalid lengths, overlap and existing-file preservation. The four guides gained calls. [Fade a WAV](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+Ubuntu CI for `06053926` passed CTest and MCP. A Windows JSON check extracted ten frames from 4,090 in a 4,100-frame source, faded the first two and last three, and matched all ten PCM frames. The report is in `artifacts/fade-reference-n47jb99r/extract-fade-ji057ryn/report.json`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270993698/job/144833266296)
+
+<a id="独立cliでwavの先頭末尾にフェードをかける"></a>
+## Fade the start and end of a WAV in the standalone CLI
+
+From `b2d96bf4`, `--fade` and `--describe-fade` apply one linear envelope to all channels, counting both gain 0 and 1 endpoints. Zero skips a fade. One-frame and overlapping requests are rejected before output. GainTimeline and GainSmoother preserve state across blocks. [Four-language guide](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+
+Windows checked leading five and trailing nine frames of 4,100-frame stereo PCM against SHA-256 `c0134d25f284a0cb9c2d8f2647fd574f1da55113fe3cdf69d8bd02f940c31fc6`. Two CTests, MCP regression and guide generation passed, as did Ubuntu `portable-dsp-standalone` for `df1e299b`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47270610271/job/144832032975)
+
+<a id="mcpでwavを正規化して前後を比較"></a>
+## Normalize WAV over MCP and compare before and after
+
+From `ccd5cec9`, the four guides provide a stereo generator and two MCP calls. A Windows client compared using the output name returned by normalization. The first two frames changed peaks 0.5 to 0.25 on the left and 1 to 0.5 on the right. The last two frames stayed silent. Both RMS values halved, and comparison preserved file bytes. [Reproduce the comparison](../sdk/portable-dsp/README.md#compare-levels-after-normalization)
+
+Ubuntu CI for `bbe044fe` passed MCP. Windows reproduced snippets and JSON from all four guides. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269892291/job/144829641221)
+
+An independent 4,100-frame stereo fixture calculated linear fades of five leading and nine trailing frames. See PCM SHA-256 in `artifacts/fade-reference-n47jb99r/reference.json`. Implementing in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` and testing silent edges and the 4,096-frame boundary were next.
+
+<a id="ローカルjsonとmcpからwavのピークを正規化"></a>
+## Normalize WAV peaks using local JSON and MCP
+
+From `2138361b`, JSON exposes `describe_normalization` and `normalize`, and MCP exposes `portable_dsp_wav_normalize`. It creates a new WAV in the configured folder and returns target, observed peak and gain. Windows verified exact mono and stereo PCM, Japanese names, invalid targets, outside-folder rejection and existing-file preservation in two CTests and an independent stdio replay. [Normalize a WAV peak](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+Ubuntu CI for `42c08a2d` passed `portable-dsp-standalone`. Separately, local Windows JSON changed peak 0.5 to 0.75 in 4,100 stereo frames measured over 33 windows. See `artifacts/portable-dsp-wav-inspection-reference/normalization-comparison-ymtt5d79/comparison.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47269360855/job/144827882047)
+<a id="wavのピークを指定値に正規化"></a>
+## Normalize WAV to a target peak
+
+From `f50ab092`, CLI `--normalize` uses common gain from the largest absolute sample and reports the measured peak and clipped sample count. The Windows 0.5-to-0.75 case matched independent PCM SHA-256. Positive and negative limits, target zero, silence or empty input, bad targets and overwrite refusal were checked. Two CTests, existing MCP regression and the guides passed. [Normalize a WAV peak](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
+
+Ubuntu CI for `2138361b` passed `portable-dsp-standalone`, including normalization. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268750407)
+
+<a id="ローカルjsonとmcpからwavを切り出す"></a>
+## Extract WAV ranges using local JSON and MCP
+
+From `724b506d`, PCM16 extraction works in the configured audio folder. Windows MCP verified schema, exact PCM, Japanese names, source preservation and refusal to overwrite. JSON rejected out-of-range and outside-folder inputs. Two CTests, MCP and four guides passed. [Extract a WAV range](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+Peak normalization was next. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Formal release was on hold.
+
+Ubuntu CI for `0235f76d` passed the JSON and MCP extraction paths. Independent gain 1.5 and PCM SHA-256 for peak 0.5 to target 0.75 are stored in `artifacts/portable-dsp-wav-inspection-reference/peak-normalization-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47268083147)
+
+<a id="pcm16-wavの指定範囲を別のファイルに切り出す"></a>
+## Extract PCM16 frames to a new WAV
+
+From `835ef34f`, CLI `--extract` writes selected frames into a new WAV. Windows frames 4095–4097 and their sample SHA-256 matched an independent WAV byte for byte. Whole-file and empty-end ranges, Japanese file names, invalid ranges and overwrite refusal were checked. Two CTests, MCP regression and guide generation passed. [Extract a WAV range](../sdk/portable-dsp/README.md#extract-a-pcm-frame-range-to-a-new-wav)
+
+Ubuntu CI for `724b506d` passed CLI extraction and MCP regression. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267725240)
+
+<a id="wavの解析範囲全体でrmsの変化を比較"></a>
+## Compare RMS changes across a WAV frame range
+
+From `f4fe54df`, CLI, JSON and MCP can add channel RMS to the comparison. Five Windows frames processed with gain 0.5 matched independent PCM deltas about −0.158113883 left and −0.223606798 right. Peak windows, the default format, zeros for empty ranges, missing RMS rejection and the output schema were checked. Two CTests, MCP and guides passed. [Include RMS changes](../sdk/portable-dsp/README.md#include-the-change-in-rms-for-the-selected-range)
+
+Next was exact PCM16 range extraction. Repeat MCP with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Formal release was on hold.
+
+Ubuntu CI for `c5a40ee4` passed standalone and MCP RMS tests. The independent reference WAV and SHA-256 for frames 4095–4097 are in `artifacts/portable-dsp-wav-inspection-reference`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47267074269)
+
+<a id="ローカルjsonとmcpから2つのwavを直接比較"></a>
+## Compare two WAVs directly using local JSON and MCP
+
+From `b7394bca`, a read-only operation compares window peaks for files in the configured folder. Windows local JSON and MCP checked signed differences, the output schema, unchanged files, and rejection of outside-folder references and unequal sample rates. Two CTests, MCP and guide generation passed. [Compare files directly](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+Ubuntu CI for `d8ea1c50` passed direct comparison with JSON and MCP. A five-frame RMS reference was saved to `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/rms-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47266421503)
+
+<a id="wav加工前後の区間ピーク差をjsonで取得"></a>
+## Export WAV window peak differences as JSON
+
+From `6b85e77d`, the standalone example returns original peak, processed peak and their difference for each window. Independent Windows PCM confirmed −0.25 and −0.5 in the first window, zero in silence and reversed signs when swapping inputs. Input preservation, overwrite refusal, mismatches, existing SVG output, two CTests, MCP and the guides passed. [Export peak differences](../sdk/portable-dsp/README.md#export-the-peak-differences-as-json)
+
+Ubuntu CI for `b7394bca` passed standalone and MCP tests. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47265999624)
+
+<a id="wav加工前後のピークを同じ時間軸で比較"></a>
+## Compare WAV peaks before and after processing
+
+From `5e909c15`, the preview accepts two analysis JSON files. Windows verified half-amplitude PCM and half-height SVG on the same frame coordinates after gain 0.5. Different rates, channels, analysis ranges or window sizes were rejected. Single-input SVG, Chrome rendering, two CTests, MCP regression and the guides passed. [Compare waveforms](../sdk/portable-dsp/README.md#compare-original-and-processed-waveforms)
+
+Returning the window differences as JSON was next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. External AI and remote use were unverified. Formal release was on hold.
+
+Ubuntu CI for `824885fc` passed regeneration and MCP. Independent PCM-derived deltas were saved to `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200/delta-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47264606338)
+
+<a id="wavの区間ピークをsvgで表示"></a>
+## Draw WAV window peaks as SVG
+
+From `cba34c23`, the standalone Python sample draws per-channel bars from analysis JSON. On Windows, windows of 2, 2 and 1 frames gave widths 200, 200 and 100 and heights matching peak levels. Chrome rendering, deterministic regeneration, empty and invalid input and overwrite refusal were verified. Two CTests, MCP and the guides passed. [Draw the waveform preview](../sdk/portable-dsp/README.md#draw-the-waveform-preview)
+
+A before-and-after view on one time axis was next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. External AI and remote connections were unverified. Formal release was on hold.
+
+Ubuntu CI for `014be7be` passed standalone regeneration and MCP. A reference comparison in `artifacts/portable-dsp-wav-inspection-reference/gain-comparison-1796356967783688200` includes analysis and SVG. An independent PCM reader confirmed that gain 0.5 halves all five frames. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47263603136)
+
+<a id="wavの波形プレビュー向けに区間ピークを取得"></a>
+## Get window peaks for a waveform preview
+
+From `bc90e027`, analysis reports each window's start, actual frame count and channel peaks. The Windows reference spans frames 4095–4099 with windows of 2, 2 and 1 frames. It covers a read-block crossing, empty range, invalid window size and 4096-window limit. Two CTests, MCP values and errors, and four guides passed. [Use waveform peaks](../sdk/portable-dsp/README.md#get-peaks-for-a-waveform-preview)
+
+Drawing a standalone waveform was next. Repeat MCP using `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote connections were unverified. Formal release was on hold.
+
+Ubuntu CI for `acdfd449` passed standalone and MCP. `artifacts/portable-dsp-wav-inspection-reference/preview-layout-reference.json` records widths 200, 200 and 100 for the 2, 2 and 1-frame windows in a 500-wide preview. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47261930615)
+
+<a id="wavの指定フレームだけを解析"></a>
+## Inspect only a selected WAV frame range
+
+From `a2e67643`, CLI, JSON and MCP accept a start frame and length. Windows measured three of 4,100 frames starting at 4095. Peaks 0.5/1.0 and RMS 0.408248290463863/0.577350269189626 matched the reference. End-of-file zero frames, invalid ranges, whole-file analysis and gain were checked. Two standalone tests, MCP and four-language generation passed. [Select an analysis range](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+Window peaks for waveform previews were next. Repeat with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` and `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote use were unverified. Formal release was on hold.
+
+Ubuntu CI for `cb7749a6` passed standalone and MCP. The peak reference groups five frames from 4095 into two-frame windows in `artifacts/portable-dsp-wav-inspection-reference/envelope-reference.json`. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47259809478)
+
+<a id="wavの解析ゲイン結果にmcpの出力スキーマを追加"></a>
+## Add MCP output schemas for WAV analysis and gain
+
+From `a3a4695f`, the MCP tool list publishes success schemas for inspection and gain. A Windows client verified live responses and rejection of out-of-range measurements and malformed gain results. Frame-range selection was next.
+
+Ubuntu CI for `3d72429d` passed standalone and schema tests. Local references in `artifacts/portable-dsp-wav-inspection-reference` give RMS about 0.408248290463863 left and 0.577350269189626 right for three frames from 4095. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258844690)
+
+<a id="pcm16-wavのピークとrmsをclimcpで取得"></a>
+## Measure PCM16 WAV peaks and RMS through CLI and MCP
+
+From `d40854dd`, CLI `--inspect`, local JSON `inspect` and MCP `portable_dsp_wav_inspect` share a read-only PCM16 RIFF reader and result format. Four stereo frames at 48 kHz gave peaks 0.5/1.0 and RMS 0.3535533905932738/0.5. Windows passed two standalone tests and an independent MCP test covering the 4,100-frame block crossing, mono, empty or damaged input, preservation of input bytes and gain regression. Four-language guides were updated. [Measure peak and RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
+
+Ubuntu CI passed standalone and MCP. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. External AI and remote connectivity were unverified. Formal release was on hold. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47258511632)
+
+<a id="ローカルmcpからportable-dspのwav処理を呼ぶ"></a>
+## Call Portable DSP WAV processing over local MCP
+
+From `6cae72d7`, a separate adapter exposes WAV gain over MCP. MCP Python SDK 1.30.0 (MIT) is pinned in its own environment. It reuses the local tool's inputs, processing and errors. A Windows Python 3.12 JSON-RPC client checked initialization for 2025-11-25, discovery, Japanese file names, PCM, structured results and refusal of overwrite, out-of-folder paths and invalid gains. Two standalone tests and four-language guides were checked. [Connection instructions](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [Official MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)
+
+Ubuntu CI for `12f82099` passed independent MCP testing and standalone C++ and WAV tests. Ubuntu CLAP and Windows validator tests passed. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)
+
+Read-only PCM16 analysis with per-channel peak and RMS was next. To repeat MCP, use `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Connection to an external AI application, remote communication and CLAP reopen in a real DAW were still open. Formal release was on hold.
+
+A local 48 kHz stereo fixture with four frames was created under `artifacts/portable-dsp-wav-inspection-reference`. With PCM16 divided by 32768, the expected peaks are left 0.5 and right 1.0. RMS is left 0.3535533905932738 and right 0.5.
+
+<a id="ローカルの外部ツールにwav処理を公開"></a>
+## Expose WAV processing to local external tools
+
+From `25a9169c`, a local adapter supports discovery and WAV processing over UTF-8 JSON. Discovery reflects the native executable's supported formats and gain range. Processing takes file names under the configured audio folder and returns the new WAV name and result or an error code. Two Windows Python 3.12 consumer tests covered Japanese names, PCM, absolute and parent paths, device names, missing input and denied overwrite. Guide generation passed in four languages. [Local JSON tool](../sdk/portable-dsp/README.md#use-the-local-json-tool)
+
+Ubuntu CI for `45bb6b4a` passed four core and two consumer tests, including refusal of symlinks targeting WAVs outside the folder. Ubuntu CLAP and Windows independent CLAP validation passed. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)
+
+The next step was to connect this interface to optional MCP stdio and check discovery, processing and errors from a separate client. The regression command is `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. REST and CLAP reopening in a real DAW were unverified. Formal release was on hold.
+
+<a id="外部pythonプロセスからportable-dspのwav処理を呼ぶ"></a>
+## Call Portable DSP WAV processing from an external Python process
+
+From `4e58a6ee`, a standard-library Python example launches the WAV tool as a separate process. `--json-errors` reports versioned error codes. Two installed-library Windows CTests passed. The replay verified discovery, PCM, result JSON and failures for invalid gain, missing input, broken WAV, unsupported format, existing output and missing executable. The four-language guide generation passed. [External Python client](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)
+
+Ubuntu CI for `e6c30acd` passed four core and two independent tests, including the external Python client. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)
+
+The next step was exposing discovery and execution to local external tools through `sdk/portable-dsp/examples/standalone/wav_gain_client.py`. Rerun with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. CLAP project reopen still needed an isolated DAW. Formal release was on hold.
+
+<a id="portable-dspのwav処理とパラメーターを取得"></a>
+## Discover WAV processing capabilities and parameters
+
+From `f9f2f4f2`, `portable_dsp_wav_gain --describe` reports the operation name, contract and result revisions, supported audio and channel counts, and gain units, numeric representation and range. Four core and two standalone tests passed on Windows, and boundary values produced the expected samples. Discovery, execution and structured errors from an external caller were next. [Usage instructions](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+Ubuntu CI for `6baf5a7e` passed four core and two standalone tests. A GCC warning about the file-close function's attributes was addressed by wrapping the close in a lambda. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)
+
+<a id="portable-dspでwavを加工する独立cli"></a>
+## Process WAV files with a standalone Portable DSP CLI
+
+From `e64b6392`, `portable_dsp_wav_gain` uses installed Portable DSP to read mono or stereo PCM16, apply linear gain and write a separate WAV and a JSON result. Windows Clang 23.1.6 passed four core tests and two consumer tests. Python's standard library checked 4,100 stereo frames, JSON, mono clipping, odd ancillary chunks, Japanese names, truncated input and overwrite refusal. Guide generation passed in four languages. [Apply gain to a WAV file](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
+CI for `f9f2f4f2` passed standalone and CLAP on Ubuntu and CLAP validation on Windows. MCP, REST, other formats and real DAW CLAP reopening remained open. Formal release was on hold. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)
+
+<a id="clapの状態復元と処理中のオートメーションを検証"></a>
+## Check CLAP state restore during audio automation
+
+From `643cc847`, the test host pauses the audio thread during event retrieval and restores the same gain, 0.5, on the main thread. After resuming, automation applies gain 0 to the current block and the restored 0.5 to the next. The Windows host, independent `clap-validator` 0.4.1 and four-language guide generation passed. [Save and restore CLAP gain](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+CI 47252970247 for `244f418e` passed the Ubuntu CLAP and standalone jobs and Windows host and validator. A local control without the revision update was rejected. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)
+
+The isolated REAPER 7.86 timed out scanning existing VST3 plug-ins at startup, before the project test. The next step was to verify CLAP gain save, reopen and exact PCM in a clean environment. Preparation files were stored locally in `artifacts/reaper-786-test`. Formal release was on hold.
+
+<a id="独立clap検証をwindows-ciに追加"></a>
+## Add independent CLAP validation to Windows CI
+
+From `4b06c25b`, an optional CTest uses official `clap-validator` 0.4.1. Windows verified the release ZIP SHA-256 and ran all 44 items for the gain effect. Thirty-two passed, twelve were inapplicable, and no failures or warnings occurred. This included exact state bytes, short stream I/O and automation sample positions. Four-language instructions and the Windows CI run use the same distribution. Real DAW reopening was unverified. Formal release was on hold. [Run independent CLAP validation](../sdk/portable-dsp/README.md#run-independent-clap-validation)
+
+Run 47247740907 for `3642f390` passed Windows independent CLAP validation, Ubuntu CLAP checks and Ubuntu standalone tests without CLAP. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)
+
+<a id="clapゲインの状態を保存して別インスタンスで復元"></a>
+## Save CLAP gain state and restore it in another instance
+
+From `5cc6de7f`, `clap.state` saves and restores gain using a 12-byte record with an identity and version and supports repeated short stream transfers. A Windows host verified the stored gain 0.5, a new instance's state and audio, and value-update notification. It checked read/write errors, wrong versions, non-finite values and trailing bytes. Invalid reads preserved the gain. The four-language guide was updated. Real DAW project reopening was unverified. Formal release was on hold. [Save and restore CLAP gain](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)
+
+Ubuntu CI 47246977958 for `b5ae1246` passed the CLAP save/restore and independent standalone tests. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)
+
+<a id="portable-dspの任意clapゲインエフェクトを試作"></a>
+## Prototype an optional CLAP gain effect with Portable DSP
+
+From `8b9a40ae`, a separate CMake project uses only installed Portable DSP and official CLAP 1.2.7. A stereo Float32 Gain change applies at its frame, with the last value winning when the frame is shared. A Windows fixture loaded the actual `.clap` and checked separate and in-place output, invalid events and parameter propagation. Headers were pinned to `29ffcc273be7c7c651f6c9953b99e69700e2387a`. Ubuntu CI and a four-language guide were added. Real DAW behavior, state saving and a custom UI were still future work. Formal release was on hold. [CLAP example](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
+
+Run 47246172335 for `d46dd54d` passed module loading and audio processing in the Ubuntu CLAP job and the standalone job without CLAP. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)
+
+<a id="portable-dspで別々の入力出力バッファーを扱う"></a>
+## Use separate input and output buffers
+
+From `ceb25228`, planar gain smoothing and delay gained overloads for distinct outputs. Independent inputs are preserved. A same-channel exact alias can be processed in-place. Partial overlap, cross-channel input/output overlap and overlapping outputs are refused before processing. Windows verified sample parity, mixed in-place and separate channels, retry after rejection and delay history. Four library tests, an installed-library app and four-language documentation passed. Host and real-time tests remained open. Formal release was on hold. [Separate-output contract](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)
+
+Run 47245174093 for `12eb78da` passed the Ubuntu standalone build, tests, install and independent app. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)
+
+<a id="portable-dspでチャンネル別の音声バッファーを処理"></a>
+## Process separate channel buffers in Portable DSP
+
+From `2b5abe32`, `GainSmoother` and `Delay` process each channel's Float32 array using `process_planar`. Gain and delay matched interleaved processing sample for sample, and switching layouts preserved state. Null channels, out-of-range events and delay channel mismatches were rejected without changing state or samples. Four Windows library tests, an installed-library app and the earlier Ubuntu standalone job 47243500937 passed. Real plug-in hosts and real-time performance were unverified. Formal release was on hold. [Process separate channel buffers](../sdk/portable-dsp/README.md#process-separate-channel-buffers)
+
+Run 47244326725 for `a63e504a` passed the Ubuntu standalone build, tests, install and independent app. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)
+
+<a id="portable-dspでシーク直後のゲインを復元"></a>
+## Restore Portable DSP gain immediately after seeking
+
+From `8bef4aa9`, `GainTimeline::restore_before` restores the smoother state immediately before the restart frame, using earlier scheduled points without processing audio again. An event exactly at the seek frame remains for ordinary block processing. On Windows, restarting at each of 14 frames matched continuous playback. The checks included a ramp in progress, retargeting, the 64-bit limit and invalid initial gain. Three library tests, an installed-library consumer and four-language guide generation passed. Plug-in hosts and real-time performance were unverified. Formal release was on hold. [Restore gain after a seek](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)
+
+<a id="portable-dspでゲインの予定を音声ブロックに割り当てる"></a>
+## Map scheduled gain changes to Portable DSP blocks
+
+`e58d0fff`. `GainTimeline` maps points on the host's absolute frame clock to block-relative `GainRampEvent` values. A boundary point moves to offset zero of the next block. Insufficient output capacity returns the required count without consuming events, and the same block can be retried. Windows verified frame positions above 2 to the 53rd power, 64-bit limits and whole-range parity with split output. Three library tests, an independent installed-library app and the four-language guide check passed. Restoring smoother state after seek and connecting a native host were later work. Formal release was on hold. [Map scheduled gain to audio blocks](../sdk/portable-dsp/README.md#map-scheduled-gain-to-audio-blocks)
+
+<a id="portable-dspでブロックをまたぐゲインのランプを処理"></a>
+## Ramp gain across block boundaries in Portable DSP
+
+`c87343ed`. `GainSmoother` moves linear amplitude gain from an event frame to the target over a specified duration in frames. It retains its state across blocks and starts a replacement ramp from the latest applied gain. Reset accepts a fixed value. Windows tests compared single-pass and split processing, interruption, empty blocks, reset and state retention on invalid events. Two library tests and the independent installed-library app passed. Examples and diagrams were updated in four languages. Host integration and real-time performance were unverified. Formal release was on hold. [Ramp gain across blocks](../sdk/portable-dsp/README.md#ramp-gain-across-block-boundaries)
+
+<a id="portable-dspでフレーム単位のゲイン変更を処理"></a>
+## Apply gain changes at individual frames in Portable DSP
+
+`3bf6e7b2`. `process_gain_events` switches gain for every channel from a specified frame. Events exactly on a boundary go at offset zero in the next block. Single-pass and split stereo processing matched in output and carried gain. Out-of-range, duplicate, unsorted or non-finite events are rejected before changing samples or state. Two Windows library tests and an independent installed-library consumer passed. Instructions and diagrams were updated in four languages. Host handoff at block boundaries and the smoothing contract were next. Formal release was on hold. [Gain event API](../sdk/portable-dsp/README.md#change-gain-at-a-frame-within-a-block)
+
+<a id="portable-dspの単体cに固定長ディレイを追加"></a>
+## Add a fixed-length delay to standalone Portable DSP C++
+
+`cf4b999a`. `ProcessSpec` sets sample rate, maximum block length and channel count. `Delay` delays by an integer number of frames. Preparation allocates the history, and processing uses no allocations. One-pass stereo processing and three blocks produced the same output and delay tail. Invalid calls preserved history and reset starts in silence. Two Windows library tests and an installed-library consumer passed. The four-language guide gained an API example and diagram. Host operation and real-time performance were unverified. Formal release was on hold. [Delay a stream across blocks](../sdk/portable-dsp/README.md#delay-a-stream-across-blocks)
+
+<a id="portable-dspの単体c実行を開始"></a>
+## Run Portable DSP in a standalone C++ application
+
+`90b1b967`. The development plan added Portable DSP as an independent OSTF SDK component. On Windows, copying only `sdk/portable-dsp` was enough to build, test and install it with Clang 23.1.6 and CMake. A separate C++ app used the installed target and produced two stereo frames `0.25, -0.25, 0.5, -0.5`. The four-language guide and MIT notice were added. Ubuntu standalone CI awaited the develop push. Adapters, real-time performance and Studio migration were unverified. The processing contract for sample rate, maximum block length, prepare and reset was next. Formal release was on hold. [Standalone C++ preview](../sdk/portable-dsp/README.md)
+
+<a id="拡張wavヘッダーの整数pcmを照合できるようにした"></a>
+## Verify integer PCM with an extensible WAV header
+
+`305510f1`. Shared PCM checks in TypeScript and Python now support integer `WAVE_FORMAT_EXTENSIBLE` with one or two channels and matching valid and stored bit depths. The checks verify extension size, subtype and channel mask. The DAW check read a 16-bit mono WAV and verified its samples and original SHA-256. Eighty-four MusicXML tests, the TypeScript 24-bit stereo regression and 64 cross-SDK freeze cases passed locally. The four-language guide and API contract were updated. Independent DAW output remained unverified. Formal release was on hold. [DAW diagnostic guide](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics) · [Extensible WAV header specification](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatextensible)
+
+<a id="dawの出音検証でriffwaveの構造も確認"></a>
+## Check RIFF/WAVE structure when verifying DAW audio
+
+`17748e3f`. The verifier now uses the SDK's PCM RIFF/WAVE structure checks. A wrong byte rate, duplicate data chunk or bytes past the RIFF boundary yields `wav-invalid` even when samples match. WAVs with correctly padded ancillary chunks pass. Eighty-three MusicXML tests and twelve diagnostics at 12 and 48 kHz passed locally. The four-language guide documents format tag 1. Independent DAW output remained unverified. Formal release was on hold. [Audio diagnostics](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#capture-json-diagnostics)
+
+<a id="daw診断を48-khzでも照合"></a>
+## Check DAW diagnostics at 48 kHz as well
+
+`844a58c6`. The fixture generates six cases at 12 and 48 kHz, and the `--check` JSON reports the rate checked. The mismatched 48 kHz case declares 12 kHz in its header while keeping the frame count. All twelve local cases passed, and 12 kHz `expectations.json` remained byte-identical. The develop Ubuntu job runs the rates separately and retains both reports. The four-language guide gained the 48 kHz command. Formal release was on hold. [Reproduce the diagnostic checks](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)
+
+GitHub Actions run 47236406998 for `576311bb` passed both rates and saved both reports. Independent DAW capture had not been performed. The next step was to use the 48 kHz request to compare audio and save traces when an adapter became available. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47236406998)
+
+<a id="dawアダプターの保存タイミング証跡を必須にできるようにした"></a>
+## Require saved and timing evidence from DAW adapters when needed
+
+`3e33d1b3`. `run-adapter --require-evidence` requires the save trace, timing acceptance before and after the conflict, and original MusicXML. The verifier compares the records with saved OSTFPs and lists missing files together in JSON. Evidence remains optional for the audio-only route. Eighty-two MusicXML tests passed locally across both routes, and commands and links were checked in four languages. The preceding run 47235036012 passed six DAW diagnostics. Ubuntu distribution stopped at untranslated reader material. Independent DAW output remained unverified. Formal release was on hold. [Require adapter evidence](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#require-adapter-evidence)
+
+<a id="dawの書き出し診断を4言語で案内"></a>
+## Explain DAW export diagnostics in four languages
+
+Run 47233073116 for `28e45e31` passed DAW diagnostics, Windows and macOS distribution, and Ubuntu and macOS native tests. Ubuntu distribution stopped at the reader check. A four-language guide maps six test procedures to error codes. All six passed locally, including exit 2 and revisions 3 and 2 for the stale Undo case. Using the per-file report from `tools/render_reader_editions.py collect` to review MusicXML terminology, numbers and sample positions was next. Independent DAW output remained unverified. Formal release was on hold. [Four-language diagnostic guide](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md) · [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47233073116)
+
+<a id="daw診断のci成功を確認しオフライン配布資料のリンクを修正"></a>
+## Verify DAW diagnostics and repair offline distribution links
+
+Run 47232017411 for `276ab9cf` passed the separate diagnostics job and saved all six JSON reports. Ubuntu distribution passed the API index, then stopped at an external link to the draft freeze specification in the offline spec. The draft section was removed from the specification entry page and the four reader editions regenerated. Candidate schemas and distribution layout passed locally. The Overview retains the freeze link. A per-file and per-language report confirmed that 4,999 translations across 21 files were missing, the same as before the change. Independent DAW output remained unverified. Formal release was on hold. [Diagnostic and distribution results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47232017411)
+
+<a id="ciを止めていたapi用例へのリンクを修正"></a>
+## Repair API example links that stopped CI
+
+GitHub Actions run 47231389051 for `42edd05e` failed TypeScript API freshness on all three OSes. The example call sites had moved, so both the TypeScript and JavaScript pages were regenerated. The API index and six DAW diagnostics passed locally. DAW diagnostics moved to their own Ubuntu job so their result is visible apart from distribution. The local catalogue before the progress entry still lacked 4,990 translations. Checking the separate job and filling translation gaps were next. Independent DAW output remained unverified. Formal release was on hold. [CI before the fix](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47231389051)
+
+<a id="developのciで診断再現データを照合"></a>
+## Check the DAW diagnostic fixtures in develop CI
+
+`35abf899`. The Ubuntu SDK verification job gained a step that creates and runs all six DAW diagnostic fixtures and retains the JSON. The same command passed locally. Checking the GitHub Actions report and using a 48 kHz request for real exports when available were next. Independent DAW output remained unverified. Formal release was on hold. [Use the diagnostic fixture](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
+
+<a id="6つの診断例を実際の検証コマンドで一括照合"></a>
+## Run six diagnostic fixtures through the verification CLI
+
+`d2087c8f`. The `--check` option runs all six cases and checks their exit codes and required JSON fields in stdout or stderr. It returns CI-readable JSON for every case even on mismatch. Restoring only the missing WAV made just that case fail to produce its expected error. Automating the command and retaining its JSON in develop CI was next. Independent DAW output remained unverified. Formal release was on hold. [Use the diagnostic fixture](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
+
+<a id="アダプター向けの診断再現データを追加"></a>
+## Add reproducible diagnostics for adapter developers
+
+`17119917`. A 12 kHz fixture reproduces six cases without launching a DAW. Missing WAV, wrong sample rate, wrong save stage, stale Undo revision, stale acceptance and malformed save-trace JSON produced the expected CLI exit codes and JSON fields. Eighty-one MusicXML tests passed. Running the cases together in CI was next. Independent DAW output remained unverified. Formal release was on hold. [Use the diagnostic fixture](../examples/sdk/musicxml-playback/README.md#diagnostic-fixture)
+
+<a id="証跡ファイルの読み取りエラーを切り分け"></a>
+## Distinguish evidence-file read errors
+
+`8458c94e`. JSON syntax, encoding and size failures are distinct from a save trace or acceptance mismatch. Syntax errors report line and column, encoding errors give a byte offset, and oversized inputs report the limit. Optional evidence is read before the audio comparison. Eighty-one MusicXML tests and synthetic checks at 12 and 48 kHz passed in both SDKs. Reproducible diagnostic codes and fields for adapter developers were next. Independent DAW output remained unverified. Formal release was on hold. [Use JSON diagnostics](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
+<a id="保存履歴と受け入れ記録の失敗箇所をjsonで返す"></a>
+## Return precise save-trace and acceptance failures as JSON
+
+From `fb90fac4`, save-trace errors identify the operation and field and carry expected and actual values. Acceptance errors identify which side of the conflict, the checked stage and the OSTFP and MusicXML digests. The CLI detected Undo referencing an old revision and reuse of the pre-conflict acceptance. Both SDKs' 48 kHz synthetic check passed. Distinguishing invalid evidence JSON or encoding from a failed content check was next. Independent DAW output remained unverified. Formal release was on hold. [Use JSON diagnostics](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
+<a id="wav書き出しの設定違いとアダプターの失敗を区別"></a>
+## Distinguish WAV export settings and adapter failures
+
+From `fffd70df`, WAV sample rate, channel count, bit depth and frame-count mismatches report expected and actual values. Invalid headers, truncated PCM, missing files, an unsuccessful exit and a timeout have distinct codes. The 12 and 48 kHz synthetic checks passed in both SDKs. Distinguishing the failed step and expected and actual values for save traces and acceptances was next. Independent DAW output remained unverified. Formal release was on hold. [Use JSON diagnostics](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
+<a id="取り違え診断をアダプター向けのjsonでも返す"></a>
+## Return wrong-file diagnostics as adapter-readable JSON
+
+From `af3fda7f`, the verifier adds `--diagnostics-json`. Codes identify wrong OSTFP state, changed source WAV, recording resource binding and audio mismatch. The result can also carry the first mismatching frame and matching candidates. The verifier emits one JSON result even when the adapter writes to stderr. Seventy-two MusicXML tests and both SDKs' 48 kHz synthetic checks passed. Structured settings, missing-files and timeout errors were next. Independent DAW output remained unverified. Formal release was on hold. [Use JSON diagnostics](../examples/sdk/musicxml-playback/README.md#capture-json-diagnostics)
+
+<a id="ostfpの保存段階と録音の参照先を診断"></a>
+## Diagnose wrong OSTFP stages and recording asset bindings
+
+From `afdc9a63`, an OSTFP from another stage now reports the matching content stage even if it is recompressed. If both WAVs remain intact and only a region binding changed, the diagnostic names the region, channel, actual asset ID and expected asset ID. Seventy MusicXML tests and both SDKs' 48 kHz synthetic self-check passed. Returning these diagnostics as adapter-readable JSON was next. Independent DAW output remained unverified. Formal release was on hold. [Diagnose mixed-up files](../examples/sdk/musicxml-playback/README.md#capture-mismatch-diagnostics)
+
+<a id="書き出したwavのチャンネルと保存段階の取り違えを診断"></a>
+## Diagnose exported WAVs with the wrong channel or stage
+
+From `afafadc9`, a changed source WAV inside OSTFP now reports the file name, channel, actual SHA-256 and expected SHA-256. A mismatching per-channel render is compared against every frame of the other reference WAVs. In the fixture, a Save-stage WAV contained the competing save's audio. The verifier reported both the competing save and Undo because they match. The synthetic 48 kHz self-check passed in both SDKs. Wrong OSTFP stages and changed resource bindings were next. Independent DAW output remained unverified. Formal release was on hold. [Diagnose mixed-up files](../examples/sdk/musicxml-playback/README.md#capture-mismatch-diagnostics)
+
+<a id="アダプターの部分出力と時間切れを検出"></a>
+## Detect partial adapter output and timeouts
+
+From `df53ee5b`, the verifier names every missing OSTFP, WAV and MusicXML file. It rejected a synthetic adapter that exited successfully with three files missing and checked the diagnostics for a timeout and exit code 7. Partial output is kept for investigation. Sixty-six MusicXML tests and both SDKs' 48 kHz self-check passed. Detecting exchanged stages or channels in exported files was next. Independent DAW output remained unverified. Formal release was on hold. [Run and verify an adapter](../examples/sdk/musicxml-playback/README.md#run-a-local-capture-adapter)
+
+<a id="指定したdawアダプターを実行しその出力を照合"></a>
+## Run a chosen DAW adapter and check its output
+
+From `14cde333`, the command checks prepared inputs and SHA-256, invokes a local adapter and verifies its OSTFPs, WAVs and optional save trace and acceptance records. A 48 kHz synthetic adapter passed in both SDKs. The command rejected changed inputs, an existing destination and a stale acceptance returned by an adapter that exited successfully. Sixty-four MusicXML tests passed. Partial output and timeouts were next. Independent DAW output remained unverified. Formal release was on hold. [Run and verify an adapter](../examples/sdk/musicxml-playback/README.md#run-a-local-capture-adapter)
+
+<a id="外部daw向けに操作と出力を定義した依頼を生成"></a>
+## Generate a request with steps and outputs for an external DAW
+
+From `beb009dc`, at 12 and 48 kHz, `prepare` records source OSTFP and MusicXML hashes, six actions including a save conflict, and the names of five OSTFPs and ten WAVs. The request expects no output for the rejected save. It defines Undo as restoring the other editor's state and Redo as restoring the tempo-imported state. Input digests matched at both rates and 61 MusicXML tests passed. Running a local adapter and verifying its output was next. Independent DAW output remained unverified. Formal release was on hold. [External adapter request](../examples/sdk/musicxml-playback/README.md#capture-adapter-request)
+
+<a id="daw向けの再現データ一式を出力"></a>
+## Export a full reproduction set for DAW verification
+
+From `502d5bfc`, the reference host exports five SQLite-saved OSTFPs, ten synthetic WAVs, the save trace, acceptance records, MusicXML and capture source information. The standard verifier reopens the 19-file 48 kHz set and both SDKs agree. The exporter leaves existing destinations intact and retains the reference-data label. Sixty MusicXML tests passed. File names and steps in a machine-readable adapter request were next. No independent DAW output had been captured. Formal release was on hold. [Export the reference capture](../examples/sdk/musicxml-playback/README.md#export-the-reference-capture)
+
+<a id="競合前後のテンポ受け入れ記録を照合"></a>
+## Verify tempo acceptances before and after a conflict
+
+From `c7bcef5c`, the verifier checks both acceptances against the submitted OSTFP and original MusicXML. It detects a stale record after a recording was moved, reformatted MusicXML, and reviewed positions absent from Save or Redo. The 48 kHz synthetic run checked both the save trace and the acceptance records. Sixty MusicXML tests passed. Exporting the reference host's actual saves together with both records was next. Independent DAW output remained unverified. Formal release was on hold. [Check the evidence used for the new review](../examples/sdk/musicxml-playback/README.md#submitted-review-proof)
+
+<a id="提出された保存履歴を5時点のostfpと照合"></a>
+## Compare a submitted save trace with five OSTFP snapshots
+
+From `9244e69d`, optional save-trace verification checks that a rejected save leaves the storage revision unchanged and that the retry, Undo and Redo reference the correct revisions and ZIPs. A recompressed Undo can be checked if the trace records its own SHA-256. Both SDKs verified the 48 kHz synthetic example, and 58 MusicXML tests passed. Checking tempo acceptances before and after the conflict was next. Independent DAW output remained unverified. Formal release was on hold. [Submitted save-trace format](../examples/sdk/musicxml-playback/README.md#submitted-save-trace)
+
+<a id="sqliteに保存したostfpを出音の検証に接続"></a>
+## Verify audio against OSTFPs saved in SQLite
+
+From `c00f62ee`, the 12 and 48 kHz self-checks use the reference host's SQLite saves. When another editor first saves a recording move, the host rejects the stale candidate and acceptance before reviewing again. Five OSTFPs spanning Save, Undo and Redo are read from SQLite. Both SDKs match ZIP identities and recording placements. Fifty-five MusicXML tests passed. The per-channel WAVs were synthetic. Checking externally submitted save traces against the ZIPs was next. No independent DAW output had been captured. Formal release was on hold. [Verify DAW saves and audio](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="提出されたostfpを両sdkで照合"></a>
+## Check submitted OSTFPs in both SDKs
+
+From `5a918798`, the offline command checks native Visit in Python and can check the same bytes in JavaScript. The synthetic 48 kHz run recorded distinct SHA-256 values for the recompressed Save ZIP and the SDK-generated Redo ZIP, with matching recording placements in both SDKs. Fifty-five MusicXML tests and the existing move-conflict case passed. Adding SQLite-backed Save and Undo/Redo to the 48 kHz fixture was next. Independent DAW output remained unverified. Formal release was on hold. [Verify DAW saves and audio](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="48-khzのsdk候補と再圧縮したostfpを照合"></a>
+## Compare SDK candidates and recompressed OSTFP at 48 kHz
+
+From `827237a2`, the self-check opens SDK-generated Save and Redo candidates at 12 and 48 kHz. Recompressing the 48 kHz candidate with DEFLATE keeps the required first two ZIP members in order. The SHA-256 changes while recording state, source WAVs and per-channel audio match. A project with the second source WAV modified and its hash updated is rejected. Fifty-five MusicXML tests passed. Cross-SDK playback comparison of submitted OSTFPs was next. Independent DAW output remained unverified. Formal release was on hold. [Run the 48 kHz check](../examples/sdk/musicxml-playback/README.md#capture-at-48-khz)
+
+<a id="48-khzのdaw書き出しを照合できるようにする"></a>
+## Verify DAW exports at 48 kHz
+
+From `94e5770b`, the fixture adds 48 kHz sources and mono PCM16 export while retaining the 12 kHz version. Python and JavaScript matched playback positions at five stages on two channels at both rates. After the 48 kHz save, recording two starts at frame 43200 and reaches its source end at frame 59200. Fifty-three MusicXML tests passed. SDK candidates and recompressed ZIPs were next. No independent DAW output had been captured. Formal release was on hold. [Verify DAW audio](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="daw検証のフレーム位置を両sdkで照合"></a>
+## Compare DAW verification frame positions in both SDKs
+
+From `39d39e9c`, native Visit in Python and JavaScript matched frame positions at five stages on two channels. The verifier reports the first mismatching frame, actual and expected values, and maximum error. Synthetic input exposed a one-frame playback delay at frame 10800 and unexpected audio at frame 15000. Fifty-two MusicXML tests passed. A 48 kHz option for DAWs unable to export at 12 kHz was next. Independent DAW output remained unverified. Formal release was on hold. [Verify DAW audio](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="dawの保存ファイルとチャンネル別wavを照合する手順を追加"></a>
+## Add a procedure to compare DAW saves with per-channel WAVs
+
+From `966bb830`, an offline check follows a tempo edit, Undo and Redo on two channels. It inspects five OSTFP snapshots and ten mono WAVs to compare source WAVs, playback starts, source frames and silence intervals. Fifty-two MusicXML tests and the CLI passed. The verifier detected a one-frame delay, audio in a silent interval and an Undo that also reverted another editor's move. Real DAW output had yet to be captured, and release was on hold. Comparing the expected values with native Visit in both SDKs was next. [Verify DAW saves and rendered audio](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)
+
+<a id="録音の配置を変更した相手の編集をundo後も保持"></a>
+## Keep a recording moved by another editor after Undo
+
+From `ed3dfb9a`, a save conflict moves a second recording from tick 1440 to 720. The new position crosses the change to 144 BPM, so a fresh review recalculates timing and silence. The recording starts at `144/173` seconds after the tempo edit and at `3/4` seconds after Undo. Saving, Undo and Redo retain the other writer's tick and both WAVs. Both SDKs matched ZIP and SQLite records, and 48 MusicXML tests passed. A procedure to verify a real DAW's saves and per-channel renders was next. Formal release was on hold. [Reproduce a conflicting recording move](../examples/sdk/musicxml-playback/README.md#multiple-recordings-move)
+
+<a id="別の編集者が差し替えたwavを再確認とundoで保持"></a>
+## Preserve a WAV replaced by another editor through review and Undo
+
+From `d03dae2c`, a second editor changes one sample inside the second WAV's read range, updates the Production and Manifest hashes and saves first. Core, the first WAV and both positions remain fixed. Both hosts reject the old candidate and record the new WAV hash during a fresh review. Reapplying, Undo and Redo all preserve the replacement. ZIP and SQLite save records match, and 48 MusicXML tests passed. A placement conflict for the second recording was next. Real DAW use was unverified, and formal release was on hold. [Reproduce a conflicting WAV replacement](../examples/sdk/musicxml-playback/README.md#multiple-recordings-replacement)
+
+<a id="複数録音のテンポ変更で保存競合とundoredoを照合"></a>
+## Compare tempo save conflicts and Undo/Redo with several recordings
+
+From `3166c6cf`, both implementations replayed another editor saving the Manifest first in an OSTFP with two WAVs. An unchanged Core still invalidated the old acceptance. Only a new review could authorize the candidate. Undo and Redo restored exact ZIP bytes and preserved both recording positions, WAVs, later tempo changes and tempo notation. Python and JavaScript checked each other's SQLite records. Forty-eight MusicXML tests passed. A conflict that replaces only the second WAV was next. Real DAW use was unverified, and formal release was on hold. [Save and restore several recordings](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)
+
+<a id="複数の録音を確認した記録からostfp候補を生成"></a>
+## Build an OSTFP candidate after reviewing several recordings
+
+From `14fced30`, the multi-recording acceptance produces an OSTFP candidate. Reopening it verifies every region's channel, placement, source frames and WAV. The byte comparison showed changes only to the opening BPM and affected reference hashes. JavaScript reopened the actual candidate and matched both channels against a separate OSTFP fixture. Forty-eight MusicXML tests and the CLI passed. Saving conflicts, Undo and Redo were next. Real DAW output was unverified, and formal release was on hold. [Build the multi-recording candidate](../examples/sdk/musicxml-playback/README.md#multiple-recordings-stage)
+
+<a id="複数の録音をまとめて確認済みとして記録"></a>
+## Record acceptance for several recordings together
+
+From `1b306d54`, a Python reference command records acceptance against the complete comparison and the SHA-256 of the original OSTFP, Core, MusicXML and every WAV. It rejected a one-sample edit to the second WAV, a Manifest-only save and a reordered WAV list in the record. Forty-seven MusicXML tests, CLI issuance and revalidation and SDK preview comparison passed. Generating a candidate while rechecking all accepted recordings was next. Real DAW output was unverified, and formal release was on hold. [Accept and revalidate several recordings](../examples/sdk/musicxml-playback/README.md#multiple-recordings-acceptance)
+
+<a id="チャンネルごとに異なるwavを使う録音の位置を両sdkで照合"></a>
+## Compare recordings backed by different WAVs in both SDKs
+
+From `7aa7ef84`, an OSTFP binds separate WAVs at 8,000 and 11,025 Hz. Python previews before and after the tempo edit matched JavaScript native Visit. The second recording moved but preserved source range `[1000,5000)` and `95/1764` seconds of silence. Forty-five MusicXML tests, earlier frame and comp checks, and two one-region save/restore examples passed. Recording one acceptance for all regions and WAVs was next. Real DAW output was unverified, and formal release was on hold. [Compare multiple recordings](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
+<a id="同じテンポ変更が複数の録音に与える影響を比較"></a>
+## Compare the effects of one tempo edit on multiple recordings
+
+From `ae8cee26`, the Python example gained `--all-recordings`. Two recordings on separate audio channels were checked. The second stays inside the 144 BPM segment, so its timeline time moves while its playback duration and final source frame stay fixed. Forty-five MusicXML tests and two existing save/restore examples passed with both implementations. Multi-region review was read-only. Checking two different WAV bindings with JavaScript native Visit was next. Real DAW use was unverified, and formal release was on hold. [Reproduce the multi-recording comparison](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
+<a id="録音区間の途中でテンポが切り替わる場合の保存と復元"></a>
+## Save and restore a recording that crosses a tempo change
+
+From `22f89c41`, a fixture places a change to 144 BPM at tick 960 inside the recording. JavaScript reads the Core BPM token as a rational and compares playback duration across the tempo boundary with the source frames computed by the SDK. Python and JavaScript matched on save conflict, reapplication, Undo/Redo, recording times, WAV and ZIP identities and SQLite save records. The previous fixture was retested. Reviewing the effect on multiple recordings was next. Real DAW output was unverified, and formal release was on hold. [Reproduce the recording tempo checks](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+<a id="確認済み録音テンポの保存と復元を両sdkで照合"></a>
+## Compare save and restore for an accepted recording tempo in both SDKs
+
+From `4ac3af4c`, the JavaScript reference host checked the acceptance against the original ZIP, Core, MusicXML and WAV, then replayed a save conflict, reapplication, Undo and Redo. ZIP identities, recording positions and silence intervals agreed with Python at every stage. Each implementation reopened the other's SQLite database and found four successful save records and no record for the refusal. A later tempo change inside the region was next. Real DAW playback was unverified, and formal release was on hold. [Reproduce in both hosts](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+<a id="確認済みの録音テンポを条件付き保存とundoに接続"></a>
+## Connect accepted recording tempo to conditional save and Undo
+
+From `4c5c5b1a`, the Python reference host reproduced a conflict where another writer saved only the Manifest. The acceptance expired even though the embedded Core matched. Saving required a fresh review and a rebuilt candidate. Undo and Redo restored the ZIP, recording positions and silence intervals for each stage. WAV and the notated tempo marks matched. The next step was to check save records and native playback positions in JavaScript. Formal release was on hold. [Save and restore recording tempo](../examples/sdk/musicxml-playback/README.md#native-region-tempo-save)
+
+<a id="確認済みの録音テンポからostfp候補を生成"></a>
+## Build an OSTFP candidate from the accepted recording tempo
+
+From `b7dd2877`, the reference command rechecks the acceptance record and updates the opening playback BPM and affected reference hashes. It preserves the recording ticks, source frame range, later tempos, notation marks and WAV. Six tests passed, along with CLI candidate creation, stale acceptance rejection, 6.0 schema validation and JavaScript readback of the WAV and native playback position. Conditional saving and Undo/Redo were next. Formal release was on hold. [Create the candidate from an accepted tempo](../examples/sdk/musicxml-playback/README.md#native-region-tempo-candidate)

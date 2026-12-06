@@ -1,4 +1,262 @@
 {
+  "ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる": {
+    "ja": "ローカルJSONとMCPでモノラルWAV 2本をステレオに組み立てる",
+    "en": "Join two mono WAVs as stereo through local JSON and MCP",
+    "es": "Unir dos WAV mono en estéreo mediante JSON y MCP",
+    "zh": "通过本地 JSON 和 MCP 将两个单声道 WAV 组合成立体声"
+  },
+  "developのd33374d0から、ローカルJSONの `describe_stereo_join` と `joinStereo`、MCPの `portable_dsp_wav_join_stereo` を追加した。Windowsの独立CTestとMCPのstdio試験では、どちらの入力も指定した音声フォルダー内に収まること、不一致と上書きを拒否することを確認した。左右を取り出して再結合すると元のステレオPCMと一致した。4言語のガイドに呼び出し例を追加し、左右配置の図を引き継いだ。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)": {
+    "ja": "developのd33374d0から、ローカルJSONの `describe_stereo_join` と `joinStereo`、MCPの `portable_dsp_wav_join_stereo` を追加した。Windowsの独立CTestとMCPのstdio試験では、どちらの入力も指定した音声フォルダー内に収まること、不一致と上書きを拒否することを確認した。左右を取り出して再結合すると元のステレオPCMと一致した。4言語のガイドに呼び出し例を追加し、左右配置の図を引き継いだ。 [ステレオの組み立て](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)",
+    "en": "From `d33374d0`, JSON adds `describe_stereo_join` and `joinStereo`, and MCP adds `portable_dsp_wav_join_stereo`. Windows CTest and MCP stdio checked both inputs stay under the audio folder and mismatches and overwrites are refused. Splitting and rejoining restored the source PCM. Calls were added to the four guides and the channel diagram retained. [Join two mono WAVs](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)",
+    "es": "Desde `d33374d0`, JSON añade `describe_stereo_join` y `joinStereo`, y MCP `portable_dsp_wav_join_stereo`. CTest y MCP stdio en Windows verificaron que ambas entradas quedan en la carpeta y se rechazan discrepancias y sobrescrituras. Separar y reunir restauró el PCM original. Las cuatro guías incluyen llamadas y conservan el diagrama. [Unir dos WAV mono](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)",
+    "zh": "从 `d33374d0` 开始，JSON 提供 `describe_stereo_join` 和 `joinStereo`，MCP 提供 `portable_dsp_wav_join_stereo`。Windows CTest 与 MCP stdio 确认两个输入均须位于音频目录，并拒绝不匹配及覆盖。分离再组合恢复原始 PCM。四语言指南新增调用示例并保留左右布局图。 [组合两个单声道 WAV](../sdk/portable-dsp/README.md#join-two-mono-wav-files-as-stereo)"
+  },
+  "f946352bのUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を直接実行した。別途ローカルJSONでも4,103フレームを左右に分けて再結合し、参照PCMと一致した。結果は `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json` に記録した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)": {
+    "ja": "f946352bのUbuntu CIで独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を直接実行した。別途ローカルJSONでも4,103フレームを左右に分けて再結合し、参照PCMと一致した。結果は `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json` に記録した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)",
+    "en": "Ubuntu CI for `f946352b` passed CTest and MCP stdio. Windows ran the four JSON examples. A separate local JSON test split and rejoined 4,103 frames and matched the reference. Report: `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)",
+    "es": "El CI Ubuntu de `f946352b` superó CTest y MCP stdio. Windows ejecutó los cuatro ejemplos JSON. Una prueba aparte separó y reunió 4.103 fotogramas y coincidió con la referencia. Informe: `artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json`. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)",
+    "zh": "`f946352b` 的 Ubuntu CI 通过 CTest 和 MCP stdio。Windows 运行了四语言 JSON 示例。独立 JSON 将 4,103 帧分离再组合，与参考 PCM 一致。报告：`artifacts/wav-stereo-join-reference-oc47vdrm/round-trip-qbbqdmqx/report.json`。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47279567967/job/144861562380)"
+  },
+  "MCPでステレオWAVを左右に分けて再結合する": {
+    "ja": "MCPでステレオWAVを左右に分けて再結合する",
+    "en": "Split and rejoin a stereo WAV through MCP",
+    "es": "Separar y reunir un WAV estéreo mediante MCP",
+    "zh": "用 MCP 分离并重组立体声 WAV"
+  },
+  "developの7e06c87bから、ステレオを左右に分け、結果のチャンネル名とファイル名から結合の入力を組み立てる手順を4言語のガイドに追加した。Windowsで各ガイドを実行し、PCMと音声の形式が一致することを確認した。独立MCP試験では、入力順を交換すると左右が入れ替わることも確認した。 [再現手順](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)": {
+    "ja": "developの7e06c87bから、ステレオを左右に分け、結果のチャンネル名とファイル名から結合の入力を組み立てる手順を4言語のガイドに追加した。Windowsで各ガイドを実行し、PCMと音声の形式が一致することを確認した。独立MCP試験では、入力順を交換すると左右が入れ替わることも確認した。 [再現手順](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "en": "From `7e06c87b`, the four guides split stereo and construct the join request from output channel labels and file names. Windows ran each guide and checked PCM and format equality. The independent MCP client also confirmed that swapping the input order swaps the channels. [Reproduce the split and join](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "es": "Desde `7e06c87b`, las cuatro guías separan el estéreo y construyen la unión con los nombres de canales y archivos devueltos. Windows ejecutó cada guía y comprobó igualdad de PCM y formato. El cliente MCP confirmó que invertir el orden intercambia izquierda y derecha. [Reproducir la separación y unión](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)",
+    "zh": "从 `7e06c87b` 开始，四语言指南分离左右通道，再根据返回的通道标签和文件名构造组合请求。Windows 执行各示例并确认 PCM 与音频格式一致。独立 MCP 也确认交换输入顺序会交换左右通道。 [复现分离与组合](../sdk/portable-dsp/README.md#split-and-rejoin-a-stereo-wav-with-mcp)"
+  },
+  "c039d600のUbuntu CIでも独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)": {
+    "ja": "c039d600のUbuntu CIでも独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)",
+    "en": "Ubuntu CI for `c039d600` passed MCP. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)",
+    "es": "El CI Ubuntu de `c039d600` superó MCP. Para repetir, usar `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaba verificar un cliente real de IA. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)",
+    "zh": "`c039d600` 的 Ubuntu CI 通过 MCP 测试。用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测。实际 AI 客户端未验证。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280167336/job/144863541310)"
+  },
+  "独立CLIでPCM16 WAVを再生順につなぐ": {
+    "ja": "独立CLIでPCM16 WAVを再生順につなぐ",
+    "en": "Append one PCM16 WAV after another in the standalone CLI",
+    "es": "Concatenar WAV PCM16 en orden de reproducción desde la CLI",
+    "zh": "用独立 CLI 按播放顺序拼接 PCM16 WAV"
+  },
+  "developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結し、新しいWAVに書き出す。両方の素材のPCMをそのままコピーし、つなぎ目の位置は結果に含まれる1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)": {
+    "ja": "developのc039d600から、`--concatenate` と `--describe-concatenation` を追加した。同じサンプルレートとチャンネル数のWAVを指定順に連結し、新しいWAVに書き出す。両方の素材のPCMをそのままコピーし、つなぎ目の位置は結果に含まれる1本目のフレーム数で特定できる。 [4言語ガイド](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "en": "From `c039d600`, `--concatenate` and `--describe-concatenation` append WAVs with the same sample rate and channels in the given order. PCM from both inputs is copied verbatim. The first input's frame count marks the join. [Four-language guide](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "es": "Desde `c039d600`, `--concatenate` y `--describe-concatenation` concatenan WAV del mismo número de canales y frecuencia en el orden dado. Copian el PCM íntegro de ambas entradas. El recuento de la primera indica el punto de unión. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "zh": "从 `c039d600` 开始，`--concatenate` 与 `--describe-concatenation` 按指定顺序拼接采样率和通道数一致的 WAV。两段 PCM 原样复制，第一段帧数就是连接点。 [四语言指南](../sdk/portable-dsp/README.md#append-one-wav-after-another)"
+  },
+  "Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。8e437fc3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)": {
+    "ja": "Windowsで4,097フレームと6フレームをつなぎ、出力4,103フレームを参照PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb` と照合した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過した。参照はローカルの `artifacts/wav-concat-reference-j8w_94tu/reference.json` に記録した。8e437fc3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)",
+    "en": "Windows joined 4,097 and 6 frames and matched the 4,103-frame PCM identity `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb`. Two CTests, MCP regression and guide commands passed. Reference: `artifacts/wav-concat-reference-j8w_94tu/reference.json`. Ubuntu standalone passed for `8e437fc3`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)",
+    "es": "Windows unió 4.097 y 6 fotogramas y cotejó los 4.103 con la identidad PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb`. Pasaron dos CTest, MCP y comandos de las guías. Referencia: `artifacts/wav-concat-reference-j8w_94tu/reference.json`. Ubuntu independiente pasó para `8e437fc3`. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)",
+    "zh": "Windows 将 4,097 帧与 6 帧连接成 4,103 帧，匹配参考 PCM `b769647e02fa4116cda37034df15472fea11d3feb4769a7f80ccc82361672cbb`。两个 CTest、MCP 回归和指南命令通过。参考位于 `artifacts/wav-concat-reference-j8w_94tu/reference.json`；`8e437fc3` 的 Ubuntu 单体任务也通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47280566756/job/144864865893)"
+  },
+  "ローカルJSONとMCPでPCM16 WAVを再生順につなぐ": {
+    "ja": "ローカルJSONとMCPでPCM16 WAVを再生順につなぐ",
+    "en": "Append PCM16 WAVs through local JSON and MCP",
+    "es": "Concatenar WAV PCM16 por JSON y MCP",
+    "zh": "通过本地 JSON 和 MCP 按播放顺序拼接 PCM16 WAV"
+  },
+  "developの9a6ed3f7から、ローカルJSONの `describe_concatenation` と `concatenate`、MCPの `portable_dsp_wav_concatenate` を追加した。Windowsの独立CTestとMCPのstdio試験で、切り出し結果の受け渡し、両方の入力順、境界のフレーム数と空入力を照合した。4言語のガイドにJSON例を追加し、コマンドライン版のフレーム図を引き継いだ。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)": {
+    "ja": "developの9a6ed3f7から、ローカルJSONの `describe_concatenation` と `concatenate`、MCPの `portable_dsp_wav_concatenate` を追加した。Windowsの独立CTestとMCPのstdio試験で、切り出し結果の受け渡し、両方の入力順、境界のフレーム数と空入力を照合した。4言語のガイドにJSON例を追加し、コマンドライン版のフレーム図を引き継いだ。 [WAVの連結](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "en": "From `9a6ed3f7`, JSON exposes `describe_concatenation` and `concatenate`, and MCP exposes `portable_dsp_wav_concatenate`. Windows CTest and stdio checked passing extraction results, both input orders, join frame counts and empty inputs. The four guides add JSON examples and retain the CLI frame diagram. [Append WAVs](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "es": "Desde `9a6ed3f7`, JSON añade `describe_concatenation` y `concatenate`, y MCP `portable_dsp_wav_concatenate`. CTest y stdio Windows comprobaron encadenar una extracción, ambos órdenes, el límite por fotogramas y entrada vacía. Las cuatro guías conservan el diagrama y añaden JSON. [Concatenar WAV](../sdk/portable-dsp/README.md#append-one-wav-after-another)",
+    "zh": "从 `9a6ed3f7` 开始，JSON 提供 `describe_concatenation` 与 `concatenate`，MCP 提供 `portable_dsp_wav_concatenate`。Windows CTest 和 stdio 核对了传递提取结果、两种输入顺序、连接帧数和空输入。四语言指南新增 JSON，并保留 CLI 帧示意图。 [拼接 WAV](../sdk/portable-dsp/README.md#append-one-wav-after-another)"
+  },
+  "30a598d9のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例をそのまま実行し、4,103フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)": {
+    "ja": "30a598d9のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例をそのまま実行し、4,103フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)",
+    "en": "Ubuntu CI for `30a598d9` passed CTest and MCP stdio. The four Windows JSON examples matched 4,103 reference frames. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)",
+    "es": "El CI Ubuntu de `30a598d9` superó CTest y MCP stdio. Los cuatro ejemplos JSON en Windows coincidieron con 4.103 fotogramas de referencia. Faltaba verificar un cliente real de IA. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)",
+    "zh": "`30a598d9` 的 Ubuntu CI 通过 CTest 与 MCP stdio。Windows 的四语言 JSON 示例与 4,103 帧参考 PCM 一致。实际 AI 客户端未验证。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281558455/job/144868152828)"
+  },
+  "独立CLIでPCM16 WAVを逆再生用に書き出す": {
+    "ja": "独立CLIでPCM16 WAVを逆再生用に書き出す",
+    "en": "Reverse PCM16 WAV in the standalone CLI",
+    "es": "Invertir en el tiempo un WAV PCM16 desde la CLI",
+    "zh": "用独立 CLI 反向输出 PCM16 WAV"
+  },
+  "developの30a598d9から、`--reverse` と `--describe-reverse` を追加した。WAVの末尾からブロック単位で読み込み、各ブロック内でもフレームを逆順にする。サンプル値、チャンネル順、サンプルレート、フレーム数を保った新しいWAVを書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)": {
+    "ja": "developの30a598d9から、`--reverse` と `--describe-reverse` を追加した。WAVの末尾からブロック単位で読み込み、各ブロック内でもフレームを逆順にする。サンプル値、チャンネル順、サンプルレート、フレーム数を保った新しいWAVを書き出す。 [4言語ガイド](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "en": "From `30a598d9`, `--reverse` and `--describe-reverse` read blocks starting from the end and reverse frames within each block. The new WAV preserves sample values, channel order, rate and frame count. [Four-language guide](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "es": "Desde `30a598d9`, `--reverse` y `--describe-reverse` leen bloques desde el final e invierten los fotogramas de cada bloque. El nuevo WAV conserva las muestras, el orden de los canales, la frecuencia y el total de fotogramas. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "zh": "从 `30a598d9` 开始，`--reverse` 与 `--describe-reverse` 从末尾逐块读取，并反转各块内的帧顺序。新 WAV 保留样本值、通道顺序、采样率和帧数。 [四语言指南](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)"
+  },
+  "Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、8c8047e3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)": {
+    "ja": "Windowsで8,201フレームのステレオを処理し、独立した参照PCMのSHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` と一致した。参照はローカルの `artifacts/wav-reverse-reference-k8hwg55f/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、8c8047e3のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)",
+    "en": "Windows reversed 8,201 stereo frames and matched PCM SHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8`. Reference: `artifacts/wav-reverse-reference-k8hwg55f/reference.json`. Two CTests, MCP regression and all guide commands passed. Ubuntu standalone passed for `8c8047e3`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)",
+    "es": "Windows invirtió 8.201 fotogramas estéreo y cotejó el SHA-256 PCM `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8`. Referencia: `artifacts/wav-reverse-reference-k8hwg55f/reference.json`. Pasaron dos CTest, MCP y las cuatro guías. Ubuntu independiente pasó para `8c8047e3`. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)",
+    "zh": "Windows 处理 8,201 帧立体声，与参考 PCM SHA-256 `effc17f239e4e95c8a17753480303e0a59566de21f1bc2b6fffae01044ac49b8` 一致。参考位于 `artifacts/wav-reverse-reference-k8hwg55f/reference.json`。两个 CTest、MCP 回归及四语言命令通过，`8c8047e3` 的 Ubuntu 单体任务也通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47281968339/job/144869478126)"
+  },
+  "ローカルJSONとMCPでPCM16 WAVを逆再生用に書き出す": {
+    "ja": "ローカルJSONとMCPでPCM16 WAVを逆再生用に書き出す",
+    "en": "Reverse PCM16 WAV through local JSON and MCP",
+    "es": "Invertir WAV PCM16 por JSON local y MCP",
+    "zh": "通过本地 JSON 和 MCP 反向输出 PCM16 WAV"
+  },
+  "developのb51f034aから、ローカルJSONの `describe_reverse` と `reverse`、MCPの `portable_dsp_wav_reverse` を追加した。Windowsでモノラル、ステレオ、0フレームのWAVを2回反転し、元のバイト列と一致することを確認した。音声フォルダー外への入出力と上書きの拒否も照合した。4言語のガイドにJSON例を追加し、フレーム反転の図を引き継いだ。 [WAVの逆再生](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)": {
+    "ja": "developのb51f034aから、ローカルJSONの `describe_reverse` と `reverse`、MCPの `portable_dsp_wav_reverse` を追加した。Windowsでモノラル、ステレオ、0フレームのWAVを2回反転し、元のバイト列と一致することを確認した。音声フォルダー外への入出力と上書きの拒否も照合した。4言語のガイドにJSON例を追加し、フレーム反転の図を引き継いだ。 [WAVの逆再生](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "en": "From `b51f034a`, JSON exposes `describe_reverse` and `reverse`, and MCP exposes `portable_dsp_wav_reverse`. Reversing twice recovered the exact bytes of mono, stereo and empty WAVs on Windows. Outside-folder input and output and overwrite were refused. The four guides add JSON calls and retain the frame diagram. [Reverse a WAV](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "es": "Desde `b51f034a`, JSON ofrece `describe_reverse` y `reverse`, y MCP `portable_dsp_wav_reverse`. Dos inversiones recuperaron los bytes exactos de WAV mono, estéreo y vacío en Windows. Se rechazaron rutas externas y sobrescritura. Las cuatro guías añaden JSON y conservan el diagrama. [Invertir un WAV](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)",
+    "zh": "从 `b51f034a` 开始，JSON 提供 `describe_reverse` 与 `reverse`，MCP 提供 `portable_dsp_wav_reverse`。Windows 中单声道、立体声及零帧文件反转两次后恢复原字节。拒绝目录外输入输出及覆盖。四语言指南新增 JSON 调用并保留帧反转图。 [反向输出 WAV](../sdk/portable-dsp/README.md#reverse-a-wav-in-time)"
+  },
+  "0f612f51のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、8,201フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)": {
+    "ja": "0f612f51のUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、8,201フレームの参照PCMと一致した。実際のAIクライアントとの接続は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)",
+    "en": "Ubuntu CI for `0f612f51` passed CTest and MCP stdio. The four Windows examples matched the 8,201-frame reference. A real AI client remained unverified. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)",
+    "es": "El CI Ubuntu de `0f612f51` superó CTest y MCP stdio. Los cuatro ejemplos Windows coincidieron con la referencia de 8.201 fotogramas. Faltaba probar un cliente real de IA. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)",
+    "zh": "`0f612f51` 的 Ubuntu CI 通过 CTest 和 MCP stdio。Windows 运行四语言示例，与 8,201 帧参考 PCM 一致。实际 AI 客户端未验证。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47282603822/job/144871574900)"
+  },
+  "独立CLIでWAVの先頭と末尾に無音を追加する": {
+    "ja": "独立CLIでWAVの先頭と末尾に無音を追加する",
+    "en": "Pad WAV edges with silence in the standalone CLI",
+    "es": "Añadir silencio a los extremos de WAV desde la CLI",
+    "zh": "用独立 CLI 给 WAV 首尾添加静音"
+  },
+  "developの0f612f51から、`--pad-silence` と `--describe-padding` を追加した。モノラル・ステレオのPCM16 WAVの前後に指定数の無音フレームを加え、元のPCMをそのままコピーする。出力のヘッダー上限を確認してから新しいWAVを作り、前後の追加数と元のフレーム数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)": {
+    "ja": "developの0f612f51から、`--pad-silence` と `--describe-padding` を追加した。モノラル・ステレオのPCM16 WAVの前後に指定数の無音フレームを加え、元のPCMをそのままコピーする。出力のヘッダー上限を確認してから新しいWAVを作り、前後の追加数と元のフレーム数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "en": "From `0f612f51`, `--pad-silence` and `--describe-padding` add specified silent frames before and after mono or stereo PCM16 and copy source PCM unchanged. The new file is written after checking header limits. Results include padding on both sides and the original frame count. [Four-language guide](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "es": "Desde `0f612f51`, `--pad-silence` y `--describe-padding` añaden la cantidad indicada antes y después de PCM16 mono o estéreo y copian el PCM intacto. Se genera otro WAV tras revisar los límites de cabecera. Se devuelven ambos rellenos y la longitud original. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "zh": "从 `0f612f51` 开始，`--pad-silence` 与 `--describe-padding` 在单声道或立体声 PCM16 前后添加指定的静音帧，原 PCM 保持不变。检查输出头部上限后创建新 WAV，返回前后新增数及原始帧数。 [四语言指南](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)"
+  },
+  "Windowsで8,201フレームを先頭7フレーム、末尾4,100フレームの無音で挟み、出力12,308フレームが参照PCM `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec` と一致した。参照はローカルの `artifacts/wav-padding-reference-swmsc4pf/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、3c64d514のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)": {
+    "ja": "Windowsで8,201フレームを先頭7フレーム、末尾4,100フレームの無音で挟み、出力12,308フレームが参照PCM `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec` と一致した。参照はローカルの `artifacts/wav-padding-reference-swmsc4pf/reference.json` に記録した。独立CTest 2件、既存MCP試験、4言語ガイドのコマンドが通過し、3c64d514のUbuntu CIでも `portable-dsp-standalone` が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)",
+    "en": "Windows added seven frames before and 4,100 after an 8,201-frame source. The 12,308-frame PCM matched `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec`. Reference: `artifacts/wav-padding-reference-swmsc4pf/reference.json`. Two CTests, MCP regression and the four commands passed, as did Ubuntu standalone for `3c64d514`. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)",
+    "es": "Windows añadió 7 fotogramas antes y 4.100 después de 8.201. El PCM de 12.308 fotogramas coincidió con `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec`. Referencia: `artifacts/wav-padding-reference-swmsc4pf/reference.json`. Pasaron dos CTest, MCP y comandos de las guías, y Ubuntu independiente para `3c64d514`. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)",
+    "zh": "Windows 为 8,201 帧在头部加 7 帧、尾部加 4,100 帧，12,308 帧 PCM 匹配 `903a4761000afbf72b544e8047d7416ca49d2c53b189e4119a7ccec823c167ec`。参考位于 `artifacts/wav-padding-reference-swmsc4pf/reference.json`。两个 CTest、MCP 回归及四语言命令通过，`3c64d514` 的 Ubuntu 单体任务也通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47283029222/job/144872977689)"
+  },
+  "ローカルJSONとMCPでWAVに無音を追加する": {
+    "ja": "ローカルJSONとMCPでWAVに無音を追加する",
+    "en": "Pad WAVs with silence through local JSON and MCP",
+    "es": "Añadir silencio a WAV por JSON y MCP",
+    "zh": "通过本地 JSON 和 MCP 添加 WAV 静音"
+  },
+  "developの5f9eb8eaから、ローカルJSONの `describe_padding` と `padSilence`、MCPの `portable_dsp_wav_pad_silence` を追加した。Windowsの独立CTestとMCP試験では、前後の無音の長さ、空入力、RIFF上限、上書き拒否を確認した。追加結果の開始位置と元のフレーム数を使って元のPCMを取り出し、バイト単位で一致した。4言語のガイドに呼び出し例を追加し、配置図は引き継いだ。 [WAVへの無音追加](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)": {
+    "ja": "developの5f9eb8eaから、ローカルJSONの `describe_padding` と `padSilence`、MCPの `portable_dsp_wav_pad_silence` を追加した。Windowsの独立CTestとMCP試験では、前後の無音の長さ、空入力、RIFF上限、上書き拒否を確認した。追加結果の開始位置と元のフレーム数を使って元のPCMを取り出し、バイト単位で一致した。4言語のガイドに呼び出し例を追加し、配置図は引き継いだ。 [WAVへの無音追加](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "en": "From `5f9eb8ea`, JSON exposes `describe_padding` and `padSilence`, and MCP exposes `portable_dsp_wav_pad_silence`. Windows verified both padding lengths, empty inputs, RIFF limits and overwrite refusal. Extracting by the returned start position and original frame count recovered exact PCM. The four guides add calls and retain the placement diagram. [Add silence to a WAV](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "es": "Desde `5f9eb8ea`, JSON ofrece `describe_padding` y `padSilence`, y MCP ofrece `portable_dsp_wav_pad_silence`. Windows comprobó ambos rellenos, entrada vacía, límites RIFF y rechazo de sobrescritura. Extraer desde la posición y longitud devueltas recuperó el PCM exacto. Las cuatro guías incluyen llamadas y conservan el diagrama. [Añadir silencio a un WAV](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)",
+    "zh": "从 `5f9eb8ea` 开始，JSON 提供 `describe_padding` 与 `padSilence`，MCP 提供 `portable_dsp_wav_pad_silence`。Windows 验证前后长度、空输入、RIFF 上限和拒绝覆盖。用返回的起始位置及原帧数提取可以恢复逐字节一致的 PCM。四语言指南新增调用并保留布局图。 [为 WAV 添加静音](../sdk/portable-dsp/README.md#add-silence-to-the-ends-of-a-wav)"
+  },
+  "2c46aa2cのUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、12,308フレームの参照PCMと一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)": {
+    "ja": "2c46aa2cのUbuntu CIでも独立CTestとMCPのstdio試験が通過した。Windowsでは4言語のJSON例を実行し、12,308フレームの参照PCMと一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)",
+    "en": "Ubuntu CI for `2c46aa2c` passed CTest and MCP stdio. The four Windows guide examples matched the 12,308-frame PCM reference. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)",
+    "es": "El CI Ubuntu de `2c46aa2c` superó CTest y MCP stdio. Los cuatro ejemplos de Windows coincidieron con 12.308 fotogramas de referencia. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)",
+    "zh": "`2c46aa2c` 的 Ubuntu CI 通过 CTest 与 MCP stdio。Windows 的四语言示例与 12,308 帧参考 PCM 一致。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284416370/job/144877538426)"
+  },
+  "MCPで無音追加後に元の音声を取り出す": {
+    "ja": "MCPで無音追加後に元の音声を取り出す",
+    "en": "Recover the original audio after padding with MCP",
+    "es": "Recuperar el audio original tras añadir silencio con MCP",
+    "zh": "通过 MCP 在添加静音后恢复原音频"
+  },
+  "developの2c46aa2cから、無音追加で返ったファイル名とフレーム情報を切り出しへ渡す実行例を4言語のガイドに追加した。Windowsで全言語の例を実行し、元のPCMと音声形式が一致した。独立MCP試験では、無音追加後の7フレームのうち、開始フレーム2から元の4フレームが返ることを確認した。 [無音追加と切り出しの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)": {
+    "ja": "developの2c46aa2cから、無音追加で返ったファイル名とフレーム情報を切り出しへ渡す実行例を4言語のガイドに追加した。Windowsで全言語の例を実行し、元のPCMと音声形式が一致した。独立MCP試験では、無音追加後の7フレームのうち、開始フレーム2から元の4フレームが返ることを確認した。 [無音追加と切り出しの実行例](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)",
+    "en": "From `2c46aa2c`, the guides pass the padded file name and frame information into extraction. Windows reproduced all four examples and matched original PCM and format. The independent MCP test recovered four source frames starting at frame 2 from a seven-frame padded WAV. [Chain padding and extraction](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)",
+    "es": "Desde `2c46aa2c`, las guías transfieren el nombre y los datos de fotogramas devueltos por el relleno a la extracción. Windows reprodujo los cuatro ejemplos y cotejó PCM y formato. MCP recuperó cuatro fotogramas desde el 2 en un WAV de siete. [Encadenar relleno y extracción](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)",
+    "zh": "从 `2c46aa2c` 开始，四语言指南将填充返回的文件名与帧信息传给提取。Windows 复现四个示例，PCM 和格式一致。独立 MCP 从填充后的 7 帧中从第 2 帧恢复原始 4 帧。 [串联静音填充和提取](../sdk/portable-dsp/README.md#recover-the-original-frames-after-adding-silence)"
+  },
+  "187165a1のUbuntu CIでも、無音追加から切り出しまでの独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)": {
+    "ja": "187165a1のUbuntu CIでも、無音追加から切り出しまでの独立MCP試験が通過した。再試験は `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`。実際のAIクライアントとの接続は未検証。正式リリースは保留。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)",
+    "en": "Ubuntu CI for `187165a1` passed the independent MCP chain. Repeat with `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. A real AI client remained unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)",
+    "es": "El CI Ubuntu de `187165a1` superó la secuencia MCP. Repetir con `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Faltaba un cliente real de IA. La publicación seguía en pausa. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)",
+    "zh": "`187165a1` 的 Ubuntu CI 通过 MCP 连续处理。使用 `python -B sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测。实际 AI 客户端未验证，正式发布暂缓。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47284807292/job/144878797329)"
+  },
+  "次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` にPCM16の極性反転を追加する。左・右・両方を反転した4,103フレームの参照PCMと、負の最大振幅−32,768を反転したときの飽和数をローカルの `artifacts/wav-polarity-reference-f21fd9yh/reference.json` に記録した。": {
+    "ja": "次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` にPCM16の極性反転を追加する。左・右・両方を反転した4,103フレームの参照PCMと、負の最大振幅−32,768を反転したときの飽和数をローカルの `artifacts/wav-polarity-reference-f21fd9yh/reference.json` に記録した。",
+    "en": "The next step was PCM16 polarity inversion in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. The 4,103-frame left-only, right-only and all-channel reference PCM and saturation counts for negating −32,768 are in `artifacts/wav-polarity-reference-f21fd9yh/reference.json`.",
+    "es": "Quedaba invertir la polaridad PCM16 en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Las referencias de 4.103 fotogramas para izquierda, derecha y ambas, y el recuento de saturación al negar −32.768, están en `artifacts/wav-polarity-reference-f21fd9yh/reference.json`.",
+    "zh": "下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 实现 PCM16 极性反转。左、右、双通道反转的 4,103 帧参考与反转 −32,768 时的饱和计数记录在 `artifacts/wav-polarity-reference-f21fd9yh/reference.json`。"
+  },
+  "独立CLIでWAVの極性を反転する": {
+    "ja": "独立CLIでWAVの極性を反転する",
+    "en": "Invert WAV polarity in the standalone CLI",
+    "es": "Invertir la polaridad de WAV desde la CLI",
+    "zh": "用独立 CLI 反转 WAV 极性"
+  },
+  "developの7ced3a55から、`--invert-polarity` と `--describe-polarity` を追加した。モノラルまたはステレオの全チャンネル、またはステレオの片側を指定し、PCM16の符号を反転したWAVを新規作成する。−32,768を反転した値は正側の上限32,767に収め、飽和した件数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)": {
+    "ja": "developの7ced3a55から、`--invert-polarity` と `--describe-polarity` を追加した。モノラルまたはステレオの全チャンネル、またはステレオの片側を指定し、PCM16の符号を反転したWAVを新規作成する。−32,768を反転した値は正側の上限32,767に収め、飽和した件数を返す。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "en": "From `7ced3a55`, `--invert-polarity` and `--describe-polarity` create a WAV with negated PCM16 in all mono or stereo channels, or one stereo side. Negating −32,768 saturates to 32,767 and is counted. [Four-language guide](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "es": "Desde `7ced3a55`, `--invert-polarity` y `--describe-polarity` crean otro WAV con PCM16 negado en todos los canales mono o estéreo, o en un lado. Al negar −32.768 se satura a 32.767 y se contabiliza. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)",
+    "zh": "从 `7ced3a55` 开始，`--invert-polarity` 与 `--describe-polarity` 输出新 WAV，可反转单声道或立体声全部通道，也可选一侧。−32,768 反转后饱和至 32,767，并计数。 [四语言指南](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav)"
+  },
+  "Windowsで左・右・両方を反転した4,103フレームが独立した参照PCMと一致し、飽和数は順に821・821・1,642だった。モノラル、空入力と上書き拒否を含む独立CTest 2件、既存MCP試験、4言語のガイド生成が通過した。次はUbuntuで確認し、`--describe-polarity` をローカルJSONとMCPに接続する。正式リリースは保留。": {
+    "ja": "Windowsで左・右・両方を反転した4,103フレームが独立した参照PCMと一致し、飽和数は順に821・821・1,642だった。モノラル、空入力と上書き拒否を含む独立CTest 2件、既存MCP試験、4言語のガイド生成が通過した。次はUbuntuで確認し、`--describe-polarity` をローカルJSONとMCPに接続する。正式リリースは保留。",
+    "en": "Windows matched the independent 4,103-frame left, right and all-channel outputs and counts of 821, 821 and 1,642. Two CTests covered mono, empty input and overwrite refusal; MCP regression and four-language generation passed. Ubuntu and JSON/MCP integration of `--describe-polarity` were next. Formal release was on hold.",
+    "es": "Windows cotejó 4.103 fotogramas a izquierda, derecha y ambos canales y los recuentos 821, 821 y 1.642. Pasaron dos CTest con mono, vacío y rechazo de sobrescritura, además de MCP y las cuatro guías. Quedaban Ubuntu y conectar `--describe-polarity` a JSON/MCP. La publicación seguía en pausa.",
+    "zh": "Windows 左、右与双通道的 4,103 帧均匹配参考，饱和数为 821、821、1,642。覆盖单声道、空输入和拒绝覆盖的两个 CTest、MCP 回归和四语言生成均通过。下一步验证 Ubuntu，并将 `--describe-polarity` 接入 JSON 与 MCP。正式发布暂缓。"
+  },
+  "ローカルJSONとMCPでWAVの極性を反転する": {
+    "ja": "ローカルJSONとMCPでWAVの極性を反転する",
+    "en": "Invert WAV polarity through local JSON and MCP",
+    "es": "Invertir polaridad WAV por JSON y MCP",
+    "zh": "通过本地 JSON 和 MCP 反转 WAV 极性"
+  },
+  "developのd8692fe2から、ローカルJSONの `describe_polarity` / `invertPolarity` とstdio MCPの `portable_dsp_wav_invert_polarity` を追加した。チャンネル指定を公開し、別名WAVと飽和数を返す。Windowsの独立CTest 2件とMCP試験が通過した。4言語ガイドからJSON例を抽出して実行し、右チャンネルだけが反転し、飽和数が1になることを照合した。ネイティブ変更のUbuntu CIは通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [ネイティブ変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)": {
+    "ja": "developのd8692fe2から、ローカルJSONの `describe_polarity` / `invertPolarity` とstdio MCPの `portable_dsp_wav_invert_polarity` を追加した。チャンネル指定を公開し、別名WAVと飽和数を返す。Windowsの独立CTest 2件とMCP試験が通過した。4言語ガイドからJSON例を抽出して実行し、右チャンネルだけが反転し、飽和数が1になることを照合した。ネイティブ変更のUbuntu CIは通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [ネイティブ変更のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)",
+    "en": "From `d8692fe2`, JSON adds `describe_polarity` and `invertPolarity`, and MCP adds `portable_dsp_wav_invert_polarity`. It exposes channel choice and returns a different output file and saturation count. Two Windows CTests and MCP passed. Replaying JSON from the four guides inverted only the right channel and gave a saturation count of one. The native Ubuntu CI passed. [Four-language guide](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [Native Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)",
+    "es": "Desde `d8692fe2`, JSON añade `describe_polarity` e `invertPolarity`, y MCP `portable_dsp_wav_invert_polarity`. Permite elegir canal y devuelve otro WAV y el número de saturaciones. Pasaron dos CTest Windows y MCP. Los cuatro ejemplos JSON invirtieron solo la derecha y contaron una saturación. Pasó el CI nativo Ubuntu. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [CI nativo Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)",
+    "zh": "从 `d8692fe2` 开始，JSON 提供 `describe_polarity` 与 `invertPolarity`，MCP 提供 `portable_dsp_wav_invert_polarity`。可选择通道，返回不同文件名及饱和次数。Windows 两个 CTest 和 MCP 通过。运行四语言指南的 JSON 后，只有右通道反转，饱和 1 次。Ubuntu 原生 CI 通过。 [四语言指南](../sdk/portable-dsp/README.md#invert-the-polarity-of-a-wav) · [原生 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47285682626/job/144881692759)"
+  },
+  "次はアダプター変更のUbuntu CIを確認し、`test_wav_gain_mcp.py` で片側の極性反転からモノラル化につなぎ、同じ波形の打ち消しとPCM16の上限を検証する。外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "次はアダプター変更のUbuntu CIを確認し、`test_wav_gain_mcp.py` で片側の極性反転からモノラル化につなぎ、同じ波形の打ち消しとPCM16の上限を検証する。外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "Next was checking Ubuntu CI for the adapter and chaining one-sided inversion into downmix in `test_wav_gain_mcp.py` to verify cancellation and PCM16 limits. External AI remained unverified. Formal release was on hold.",
+    "es": "Quedaba comprobar el adaptador en Ubuntu y combinar inversión unilateral y mezcla mono en `test_wav_gain_mcp.py` para verificar cancelación y límites PCM16. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "下一步检查适配器 Ubuntu CI，并在 `test_wav_gain_mcp.py` 连接单侧反转与单声道转换，验证同波形抵消与 PCM16 上限。外部 AI 客户端未验证，正式发布暂缓。"
+  },
+  "極性反転からモノラル化へつなぐ": {
+    "ja": "極性反転からモノラル化へつなぐ",
+    "en": "Chain polarity inversion into mono downmix",
+    "es": "Conectar inversión de polaridad y mezcla mono",
+    "zh": "将极性反转接到单声道转换"
+  },
+  "developの8c5f0d2cから、左右が同じ3フレームをMCPで右だけ反転してモノラル化する試験を追加した。WindowsでPCMが `[0, -1, 0]`、ピークが `1/32768` になり、入力WAVが保持された。上限に達したフレームでは左右の平均−0.5が−1に丸められる。4言語ガイドに処理順と数値例を追加し、生成チェックが通過した。  [処理例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)": {
+    "ja": "developの8c5f0d2cから、左右が同じ3フレームをMCPで右だけ反転してモノラル化する試験を追加した。WindowsでPCMが `[0, -1, 0]`、ピークが `1/32768` になり、入力WAVが保持された。上限に達したフレームでは左右の平均−0.5が−1に丸められる。4言語ガイドに処理順と数値例を追加し、生成チェックが通過した。  [処理例](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)",
+    "en": "From `8c5f0d2c`, an MCP test inverts only the right side of three matching stereo frames and then downmixes. Windows produced PCM `[0, -1, 0]` and peak `1/32768`, preserving input. In the saturated frame the average −0.5 rounds to −1. The four guides add this order and example. Generation checks passed. [Check cancellation after inversion](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)",
+    "es": "Desde `8c5f0d2c`, MCP invierte solo la derecha de tres fotogramas estéreo iguales y mezcla a mono. Windows dio PCM `[0, -1, 0]` y pico `1/32768` con entrada intacta. En el fotograma saturado, la media −0,5 se redondea a −1. Las cuatro guías incorporan el orden y ejemplo; pasó la generación. [Comprobar cancelación tras la inversión](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)",
+    "zh": "从 `8c5f0d2c` 开始，MCP 把相同的三帧左右声道仅右侧反转，再混为单声道。Windows 得到 PCM `[0, -1, 0]` 和峰值 `1/32768`，输入保留。饱和帧的均值 −0.5 舍入为 −1。四语言指南加入步骤和数值例，生成检查通过。 [验证反转后的相消](../sdk/portable-dsp/README.md#check-cancellation-after-a-polarity-inversion)"
+  },
+  "連携試験を含む33c14294のUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` のWAV検査で、選択範囲内の正負のPCM16端点をチャンネル別に数える。過去にクリッピングされたかどうかは端点の数から判定できないため、処理時のクリッピング報告と区別する。全4,103フレーム、4,094からの9フレーム、空の範囲について期待値を `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json` に準備した。外部AIクライアントとの検証は未実施。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)": {
+    "ja": "連携試験を含む33c14294のUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` のWAV検査で、選択範囲内の正負のPCM16端点をチャンネル別に数える。過去にクリッピングされたかどうかは端点の数から判定できないため、処理時のクリッピング報告と区別する。全4,103フレーム、4,094からの9フレーム、空の範囲について期待値を `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json` に準備した。外部AIクライアントとの検証は未実施。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)",
+    "en": "Ubuntu CI for `33c14294` passed the chain. Next was per-channel PCM16 endpoint counting in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. An endpoint may occur without clipping in a previous operation. Reference counts for all 4,103 frames, nine frames from 4,094, and the empty range are in `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)",
+    "es": "El CI Ubuntu de `33c14294` superó la secuencia. Quedaba contar extremos PCM16 por canal en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Un extremo no permite deducir si hubo recorte anterior. Los recuentos para 4.103 fotogramas, nueve desde 4.094 y el rango vacío están en `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)",
+    "zh": "`33c14294` 的 Ubuntu CI 通过连续处理。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 分通道计数 PCM16 端点。端点不能证明过去是否发生过削波。全 4,103 帧、从 4,094 起 9 帧及空范围的参考位于 `artifacts/wav-pcm16-limits-reference-m39z52eb/reference.json`。外部 AI 未验证，正式发布暂缓。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47286721622/job/144885049691)"
+  },
+  "WAVでPCM16の端点に達したサンプルを数える": {
+    "ja": "WAVでPCM16の端点に達したサンプルを数える",
+    "en": "Count WAV samples at the PCM16 endpoints",
+    "es": "Contar muestras WAV en los extremos PCM16",
+    "zh": "统计 WAV 中到达 PCM16 端点的样本"
+  },
+  "developの61f24589から、WAV検査に `--include-pcm16-limits` を追加した。ローカルJSONとstdio MCPでは `includePcm16Limits` を指定すると、各チャンネルの `pcm16Limits` に−32,768と32,767の件数が入る。件数は選択範囲単位で、ピークのウィンドウとは別に集計する。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)": {
+    "ja": "developの61f24589から、WAV検査に `--include-pcm16-limits` を追加した。ローカルJSONとstdio MCPでは `includePcm16Limits` を指定すると、各チャンネルの `pcm16Limits` に−32,768と32,767の件数が入る。件数は選択範囲単位で、ピークのウィンドウとは別に集計する。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "en": "From `61f24589`, `--include-pcm16-limits` adds endpoint counts to inspection. Local JSON and MCP use `includePcm16Limits` to return per-channel `pcm16Limits` for −32,768 and 32,767. Counts cover the selected range independently of peak windows. [Four-language guide](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "es": "Desde `61f24589`, `--include-pcm16-limits` añade recuentos al análisis. JSON y MCP admiten `includePcm16Limits` y devuelven `pcm16Limits` por canal de −32.768 y 32.767. El recuento cubre el rango seleccionado independientemente de las ventanas de pico. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "zh": "从 `61f24589` 开始，`--include-pcm16-limits` 为分析增加端点计数。JSON 与 MCP 通过 `includePcm16Limits` 在各通道 `pcm16Limits` 中返回 −32,768 和 32,767 的次数。计数覆盖选区，独立于峰值窗口。 [四语言指南](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)"
+  },
+  "Windowsで参照WAVの全4,103フレーム、4,094からの9フレーム、空範囲の件数と入力保持を照合した。独立CTest 2件、MCP試験、4言語のJSON例の実行と生成チェックも通過した。次はUbuntu CIを確認し、`test_wav_gain_mcp.py` にゲイン処理前後の検査を追加して、端点にある件数と実際にクリップした件数の違いを示す。外部AIクライアントは未検証。正式リリースは保留。": {
+    "ja": "Windowsで参照WAVの全4,103フレーム、4,094からの9フレーム、空範囲の件数と入力保持を照合した。独立CTest 2件、MCP試験、4言語のJSON例の実行と生成チェックも通過した。次はUbuntu CIを確認し、`test_wav_gain_mcp.py` にゲイン処理前後の検査を追加して、端点にある件数と実際にクリップした件数の違いを示す。外部AIクライアントは未検証。正式リリースは保留。",
+    "en": "Windows matched the reference for 4,103 frames, nine frames from 4,094, and an empty range, and preserved the input. Two CTests, MCP, four-language JSON examples and generation checks passed. Ubuntu CI and a before-and-after gain test in `test_wav_gain_mcp.py` were next to show endpoint counts and actual clips separately. External AI remained unverified. Formal release was on hold.",
+    "es": "Windows cotejó 4.103 fotogramas, nueve desde 4.094 y un rango vacío con entrada intacta. Pasaron dos CTest, MCP, JSON de las cuatro guías y generación. Quedaban Ubuntu y una prueba de ganancia en `test_wav_gain_mcp.py` para mostrar por separado extremos y muestras recortadas. Faltaba IA externa. La publicación seguía en pausa.",
+    "zh": "Windows 核对全 4,103 帧、从 4,094 起 9 帧和空范围，保留输入。两个 CTest、MCP、四语言 JSON 示例及生成检查均通过。下一步确认 Ubuntu CI，并在 `test_wav_gain_mcp.py` 核对增益前后，分别显示端点次数和实际削波次数。外部 AI 未验证，正式发布暂缓。"
+  },
+  "ゲイン処理でクリップした件数を出力WAVの端点件数と比較する": {
+    "ja": "ゲイン処理でクリップした件数を出力WAVの端点件数と比較する",
+    "en": "Compare gain clipping counts with WAV endpoint counts",
+    "es": "Comparar recortes por ganancia y extremos del WAV de salida",
+    "zh": "比较增益削波次数和输出 WAV 端点次数"
+  },
+  "developのd373ee51から、MCPで検査・ゲイン処理・再検査とつなぐ例を4言語ガイドに追加した。入力WAVには端点のサンプルが1個、出力には3個あり、処理時にクリップしたのは2個だった。16,384のサンプルはこのゲインで正側の端点32,767にちょうど達する。Windowsの独立MCP試験と各言語の掲載例を実行し、出力PCM、件数と原本の保持を照合した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)": {
+    "ja": "developのd373ee51から、MCPで検査・ゲイン処理・再検査とつなぐ例を4言語ガイドに追加した。入力WAVには端点のサンプルが1個、出力には3個あり、処理時にクリップしたのは2個だった。16,384のサンプルはこのゲインで正側の端点32,767にちょうど達する。Windowsの独立MCP試験と各言語の掲載例を実行し、出力PCM、件数と原本の保持を照合した。 [ゲイン処理前後の検査](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "en": "From `d373ee51`, the four guides chain MCP inspection, gain and reinspection. The input has one endpoint sample, the output three, and two samples clipped during processing. The sample 16,384 reaches exactly 32,767 under this gain. The Windows independent MCP test and guide examples checked PCM, counts and source preservation. [Inspect before and after gain](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "es": "Desde `d373ee51`, las cuatro guías encadenan análisis, ganancia y nuevo análisis por MCP. Hay una muestra en un extremo de entrada, tres de salida y dos recortes durante el proceso. La muestra 16.384 llega exactamente a 32.767. El cliente MCP Windows y los ejemplos cotejaron PCM, recuentos y conservación del original. [Analizar antes y después de la ganancia](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)",
+    "zh": "从 `d373ee51` 开始，四语言指南用 MCP 串联分析、增益和重新分析。输入有 1 个端点样本，输出有 3 个，处理时实际削波 2 个。样本 16,384 经此增益恰到正端点 32,767。Windows 独立 MCP 与指南示例核对了 PCM、计数和原文件保留。 [检查增益前后](../sdk/portable-dsp/README.md#inspect-before-and-after-applying-gain)"
+  },
+  "連携試験を含むdevelopのff87d287でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に、左右の同時刻のサンプルを比較する検査を追加する。正規化内積の参照値として、同一波形・逆極性・内積がゼロの組み合わせ・片側無音・空範囲を `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json` に用意した。片側無音と空範囲では比を計算できないため、参照値は `null` とした。外部AIクライアントは未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)": {
+    "ja": "連携試験を含むdevelopのff87d287でUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/wav_gain.cpp` に、左右の同時刻のサンプルを比較する検査を追加する。正規化内積の参照値として、同一波形・逆極性・内積がゼロの組み合わせ・片側無音・空範囲を `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json` に用意した。片側無音と空範囲では比を計算できないため、参照値は `null` とした。外部AIクライアントは未検証。正式リリースは保留。 [連携試験のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)",
+    "en": "Ubuntu CI for `ff87d287` passed the chain. The next inspection in `sdk/portable-dsp/examples/standalone/wav_gain.cpp` compares coincident left and right samples. Normalized dot-product references for identical, opposite polarity, orthogonal, one silent side and empty ranges are in `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json`. One silent side and empty ranges return `null` because the ratio is undefined. External AI was unverified. Formal release was on hold. [Ubuntu results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)",
+    "es": "El CI Ubuntu de `ff87d287` superó la secuencia. Quedaba comparar muestras simultáneas izquierda y derecha en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Las referencias del producto escalar normalizado para señales idénticas, opuestas, ortogonales, un lado silencioso y rangos vacíos están en `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json`. Los dos últimos casos dan `null` porque el cociente no está definido. Faltaba IA externa. La publicación seguía en pausa. [Resultados de Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)",
+    "zh": "`ff87d287` 的 Ubuntu CI 通过连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 比较左右同一时刻的样本。相同、反极性、内积为零、单侧静音和空范围的归一化内积参考位于 `artifacts/wav-stereo-similarity-reference-03yu1ryl/reference.json`。后两种比值未定义，返回 `null`。外部 AI 未验证，正式发布暂缓。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47291002192/job/144899122343)"
+  },
   "MCPでWAVを切り出して両端にフェードをかける": {
     "ja": "MCPでWAVを切り出して両端にフェードをかける",
     "en": "Extract a WAV clip and fade its edges over MCP",
