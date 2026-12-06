@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAV処理でフォーマットの矛盾を拒否する
+
+developの `42cddc8f` のGitHub Actionsで、Portable DSP単体、Windows・macOSのWAV、LinuxのCLAPとバリデーターが通過した。今回はPythonのC ABI使用例で、WAVヘッダーの格納幅・有効ビット数・フレーム幅・毎秒バイト数の矛盾を処理前に拒否するようにした。正常な拡張PCM16は処理し、従来対応していた24-in-32では、3バイト格納PCM24と同じ出力をCLIとMCPで再確認した。WindowsのWAV試験8本で38件が通過し、4言語のマニュアルは既存のコード例321件とアンカー231件を照合した。次は今回のCIを確認し、履歴015のWAL Redo保存4件の記録から続ける。正式リリースは保留。 [WAV処理の手順](read/ja/sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
+
 ## Portable DSPのWAV処理で不完全なフレームを拒否する
 
 developの `693fc5f6` から、PythonのC ABI使用例で、WAVの音声データ長が処理前にフレーム境界と一致するかを検査するようにした。ステレオPCM16で末尾の一部を切り捨てて出力していた挙動を再現したうえで、余分な1バイト、片チャンネル分の余分なサンプル、宣言した端数のバイトが欠けた入力を、いずれも出力せずに拒否することを確認した。WindowsのWAV試験8本で36件が通過し、正常なPCM24と24-in-32、奇数長のRIFFパディングでもCLIとMCPの結果が一致した。図の入力と出力は従来どおりのため、説明を4言語のマニュアルに追加した。次はGitHub Actionsで今回のWAV試験を確認する。正式リリースは保留。 [WAV処理の手順](read/ja/sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)

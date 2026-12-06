@@ -1066,7 +1066,7 @@ Right output           0           0          0
 
 Los valores se redondean al entero más próximo en la profundidad original y los empates se alejan de cero. El resultado PCM24 incluye `sampleBits: 24`. Elige un destino sin usar.
 
-Los ejemplos WAV de Python que usan la ABI de C rechazan entradas cuya longitud de audio declarada termina dentro de una trama. PCM16 estéreo requiere cuatro bytes por trama, por lo que se rechaza un bloque de datos que declara seis bytes antes de procesarlo. Se conserva la entrada y no se publica ninguna salida.
+Los ejemplos WAV de Python que usan la ABI de C rechazan entradas cuya longitud de audio declarada termina dentro de una trama. PCM16 estéreo requiere cuatro bytes por trama, por lo que se rechaza un bloque de datos que declara seis bytes antes de procesarlo. Se conserva la entrada y no se publica ninguna salida. La cabecera también debe declarar la tasa de bytes y el tamaño de trama correctos. En PCM16 extensible y PCM24 empaquetado todos los bits del contenedor deben ser válidos. La entrada 24-in-32 admite 24 bits válidos en un contenedor de 32 bits.
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
 #### Descubrir y aplicar el filtro paso bajo por MCP

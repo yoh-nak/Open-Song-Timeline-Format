@@ -64,6 +64,43 @@ class LowPassWavTests(unittest.TestCase):
                 self.assertEqual(set(self.root.iterdir()), {self.source})
                 self.assertEqual(self.source.read_bytes(), malformed)
 
+    def test_rejects_inconsistent_pcm_format_fields(self):
+        self.write_source((32767, 0))
+        original = self.source.read_bytes()
+        for name, offset, encoding, value in (
+            ("container bits", 34, "<H", 12),
+            ("frame alignment", 32, "<H", 2),
+            ("byte rate", 28, "<I", 96000),
+        ):
+            with self.subTest(field=name):
+                malformed = bytearray(original)
+                struct.pack_into(encoding, malformed, offset, value)
+                self.source.write_bytes(malformed)
+                with self.assertRaisesRegex(ValueError, "PCM WAV format"):
+                    process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=12000)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "wave requires Python 3.12 for extensible PCM")
+    def test_extensible_pcm16_requires_all_container_bits_to_be_valid(self):
+        self.write_source((32767, 0))
+        original = self.source.read_bytes()
+        fmt = bytearray(original[20:36])
+        struct.pack_into("<H", fmt, 0, 0xFFFE)
+        for valid_bits in (12, 16):
+            with self.subTest(valid_bits=valid_bits):
+                extension = struct.pack("<HHI", 22, valid_bits, 3) + bytes.fromhex("0100000000001000800000aa00389b71")
+                chunks = b"WAVEfmt " + struct.pack("<I", len(fmt) + len(extension)) + fmt + extension + original[36:]
+                self.source.write_bytes(b"RIFF" + struct.pack("<I", len(chunks)) + chunks)
+                if valid_bits == 12:
+                    with self.assertRaisesRegex(ValueError, "valid bits"):
+                        process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=12000)
+                    self.assertEqual(set(self.root.iterdir()), {self.source})
+                else:
+                    report = process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=12000)
+                    self.assertEqual(report["sourceFrames"], 1)
+                    with wave.open(str(self.destination), "rb") as audio:
+                        self.assertEqual(struct.unpack("=2h", audio.readframes(1)), (23987, 0))
+
     def test_half_sample_rounds_away_from_zero(self):
         self.write_source((1, -1))
         cutoff_for_half_gain_on_first_frame = 48000 * math.acos(0.75) / (2 * math.pi)

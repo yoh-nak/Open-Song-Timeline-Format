@@ -166,26 +166,31 @@ def _validate_pcm_chunks(stream, width, channels, rate):
                 return
             if end > riff_end:
                 break
-            if tag == b"fmt " and width == 4:
-                payload = stream.read(min(size, 40))
-                if not _is_pcm24_in_32(payload, size, channels, rate):
-                    raise ValueError("Expected WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container.")
+            if tag == b"fmt ":
+                _validate_pcm_format(stream.read(min(size, 40)), size, width, channels, rate)
             stream.seek(end)
     finally:
         stream.seek(offset)
     raise ValueError("The input WAV has no complete data chunk header.")
 
 
-def _is_pcm24_in_32(payload, size, channels, rate):
-    if len(payload) != 40:
-        return False
-    encoding, count, sample_rate, byte_rate, align, bits, extension, valid, _ = struct.unpack(
-        "<HHIIHHHHI", payload[:24]
-    )
-    return (encoding == 0xFFFE and count == channels and sample_rate == rate
-            and byte_rate == rate * align and align == channels * 4
-            and bits == 32 and extension >= 22 and size >= 18 + extension
-            and valid == 24 and payload[24:] == _PCM_SUBFORMAT)
+def _validate_pcm_format(payload, size, width, channels, rate):
+    if len(payload) < 16:
+        raise ValueError("Incomplete PCM WAV format chunk.")
+    encoding, count, sample_rate, byte_rate, align, bits = struct.unpack_from("<HHIIHH", payload)
+    if (count != channels or sample_rate != rate or bits != width * 8
+            or align != channels * width or byte_rate != rate * align):
+        raise ValueError("Inconsistent PCM WAV format: expected byte-aligned samples and matching frame and byte rates.")
+    if encoding == 1 and width in (2, 3):
+        return
+    if encoding != 0xFFFE or len(payload) < 40 or payload[24:] != _PCM_SUBFORMAT:
+        raise ValueError("Expected an integer PCM WAV format matching the supported sample widths.")
+    extension, valid = struct.unpack_from("<HH", payload, 16)
+    if extension < 22 or size < 18 + extension:
+        raise ValueError("Invalid extensible PCM WAV format chunk length.")
+    expected_valid = min(width, 3) * 8
+    if valid != expected_valid:
+        raise ValueError(f"Expected {expected_valid} valid bits in a {bits}-bit PCM WAV container.")
 
 
 def _read_pcm_blocks(original, source_frames, width, channels, block_frames):

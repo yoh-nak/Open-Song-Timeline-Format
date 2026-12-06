@@ -1022,7 +1022,7 @@ Right output           0           0          0
 
 The WAV writer rounds to the nearest integer at the source bit depth, with ties away from zero. The JSON report includes the cutoff and frame counts, with `sampleBits: 24` for packed PCM24. Choose an unused destination.
 
-The Python C ABI WAV examples reject inputs whose declared audio data length ends inside a frame. For example, stereo PCM16 requires four bytes per frame, so a data chunk declaring six bytes is rejected before rendering. The input is kept and no output is published.
+The Python C ABI WAV examples reject inputs whose declared audio data length ends inside a frame. For example, stereo PCM16 requires four bytes per frame, so a data chunk declaring six bytes is rejected before rendering. The input is kept and no output is published. The format header must also declare the correct byte rate and frame size. Extensible PCM16 and packed PCM24 require all container bits to be valid. The 24-in-32 input profile permits 24 valid bits in a 32-bit container.
 
 #### Discover and apply the WAV low-pass over MCP
 
