@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2226
+[Todos los registros](PROGRESS.md) · 2201–2227
+
+<a id="sdk対応範囲計画のfirと単体フィルター処理を4言語化"></a>
+## Revisar FIR y filtros autónomos en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora recursos FIR y formatos WAV, comparaciones con 5.4, limitación y compresión y pruebas de filtros autónomos. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の保存点同期と演奏順の対応を4言語化"></a>
 ## Revisar en cuatro idiomas la sincronización de puntos guardados y el orden de reproducción

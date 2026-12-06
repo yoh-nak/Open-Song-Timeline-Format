@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画のFIRと単体フィルター処理を4言語化
+
+FIRの素材とWAVの対応範囲、5.4との変換比較、リミッターとコンプレッサー、単体フィルターの検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画の保存点同期と演奏順の対応を4言語化
 
 保存済みの点の更新と競合、SDK各版の演奏順とノート検索、C++・Rustのリソース照合とPortable DSPの対応記録を4言語の翻訳カタログに登録した。正式リリースは保留。

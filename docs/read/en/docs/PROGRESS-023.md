@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2226
+[All entries](PROGRESS.md) · 2201–2227
+
+<a id="sdk対応範囲計画のfirと単体フィルター処理を4言語化"></a>
+## Review FIR and standalone filters in four languages
+
+Added FIR resources and WAV coverage, 5.4 projection comparisons, limiting and compression, and standalone filter evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の保存点同期と演奏順の対応を4言語化"></a>
 ## Review saved-point synchronization and playback scope in four languages
