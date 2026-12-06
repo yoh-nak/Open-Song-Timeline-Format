@@ -493,7 +493,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **返回值** `ToolAgreement | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L70)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
 
 ## parse_draft_note_splits
 
@@ -559,7 +559,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L69)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L71)
 
 ## parse_draft_tool_parameter_catalog
 

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2266
+[Todos los registros](PROGRESS.md) · 2201–2267
+
+<a id="配布ciで検出したapi例の行リンクを再生成"></a>
+## Regenerar los enlaces de línea de los ejemplos de API detectados en CI
+
+La comprobación del canal externo desplazó las líneas de los ejemplos en la referencia de API de Python. Se regeneraron los enlaces con Python 3.13.9, la versión de CI, y se actualizaron las cuatro ediciones.
 
 <a id="共通ホストで真偽値と選択肢の編集undoを検証"></a>
 ## Verificar los cambios booleanos y de opciones y su reversión en el anfitrión común

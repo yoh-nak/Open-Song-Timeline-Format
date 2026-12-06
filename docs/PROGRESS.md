@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 配布CIで検出したAPI例の行リンクを再生成
+
+外部パイプの検証コードを変更した際に、Python版APIリファレンスの例への行リンクが古くなっていた。CIと同じPython 3.13.9で生成し直し、4言語版に反映した。
+
 ## 共通ホストで真偽値と選択肢の編集・Undoを検証
 
 VST3とCLAPの真偽値・選択肢を共通ホストのJSONパイプ経路につないだ。4つのネイティブ試験で値と音声の復元、再送時の二重適用防止、別インスタンスへの状態復元を確認した。

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2266
+[All entries](PROGRESS.md) · 2201–2267
+
+<a id="配布ciで検出したapi例の行リンクを再生成"></a>
+## Regenerate API example line links flagged by distribution CI
+
+The external pipe check moved the Python API reference example lines. The links were regenerated with Python 3.13.9, the CI version, and applied to the four reading editions.
 
 <a id="共通ホストで真偽値と選択肢の編集undoを検証"></a>
 ## Verify Boolean and choice edits and Undo in the shared host

@@ -1,4 +1,16 @@
 {
+  "配布CIで検出したAPI例の行リンクを再生成": {
+    "ja": "配布CIで検出したAPI例の行リンクを再生成",
+    "en": "Regenerate API example line links flagged by distribution CI",
+    "es": "Regenerar los enlaces de línea de los ejemplos de API detectados en CI",
+    "zh": "重新生成分发 CI 发现过期的 API 示例行链接"
+  },
+  "外部パイプの検証コードを変更した際に、Python版APIリファレンスの例への行リンクが古くなっていた。CIと同じPython 3.13.9で生成し直し、4言語版に反映した。": {
+    "ja": "外部パイプの検証コードを変更した際に、Python版APIリファレンスの例への行リンクが古くなっていた。CIと同じPython 3.13.9で生成し直し、4言語版に反映した。",
+    "en": "The external pipe check moved the Python API reference example lines. The links were regenerated with Python 3.13.9, the CI version, and applied to the four reading editions.",
+    "es": "La comprobación del canal externo desplazó las líneas de los ejemplos en la referencia de API de Python. Se regeneraron los enlaces con Python 3.13.9, la versión de CI, y se actualizaron las cuatro ediciones.",
+    "zh": "外部管道检查的改动使 Python API 参考的示例行发生变化。使用与 CI 相同的 Python 3.13.9 重新生成链接，并更新四语阅读版。"
+  },
   "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. This gain comparison exercises immediate numeric edits. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)": {
     "en": "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. This gain comparison exercises immediate numeric edits. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
     "ja": "TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。このゲイン比較では数値の即時編集を検証します。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
