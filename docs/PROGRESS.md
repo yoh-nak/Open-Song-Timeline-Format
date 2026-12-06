@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 実AUv3のMCP保存と読み取り専用権限をCIで照合する
+
+developの `c0251b7a` に対するmacOS CIで、読み取り専用copyは表示されたまま編集を拒否し、追加の承認や応答記録が作られないことを確認した。書き込み可能なmixはApplyとUndoの応答を取り消してから、同じ接続で確定済みの応答を復旧できた。Undo後のOSTFPの完全一致、両機器のPCM、再読込後の権限境界も通過した。次はMCPで、編集中に書き込み権限が取り消された場合を既存の実機試験と照合する。独立DAW、AAX、正式リリースは保留。 [macOS AUv3 MCPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630174612/job/146020665501)
+
 ## AUv3のMCP保存試験に読み取り専用インスタンスを追加する
 
 developの `7d132d42` に対するWindows CIで、実VST3の編集・Undoと、同じMCP接続にある読み取り専用の実CLAPの維持を確認した。AUv3のSQLite保存試験にも同じ混合権限を加えた。読み取り専用copyへの編集拒否、mixの保存とUndoの応答復旧、copyのカタログと状態、両機器のPCMを検証する。ローカルでは模擬ゲインを使う2プロセス試験が通過し、4言語のガイドを照合した。次は実AUv3を使うmacOS CIで照合する。独立DAW、AAX、正式リリースは保留。 [Windows MCPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629873400/job/146019710116)
