@@ -330,16 +330,16 @@ Los diagnósticos distinguen argumentos o campos no válidos, referencias ausent
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
-<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
-## Convertir Source Ticks guardados en fotogramas
+<a id="map-saved-source-ticks-to-sample-frames"></a>
+## Convertir Source Ticks guardados en fotogramas de muestra
 
 `readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
 
-Pasa bytes de Core 5.4.0 o 6.0.0, Source Ticks en orden no decreciente, una frecuencia de 1 a 768000 Hz, un límite de bytes y un límite de trabajo. El tempo empieza en el tick cero. El SDK integra los tramos usando los BPM decimales tal como están escritos en JSON. Devuelve el Source Tick, la fracción exacta reducida como cadenas decimales y el fotograma entero más cercano, hacia el par en los empates. Conserva el orden de los ticks repetidos.
+Pasa bytes de Core 5.4.0 o 6.0.0, Source Ticks en orden no decreciente, frecuencia de 1 a 768000 Hz y límites de bytes y trabajo. El tempo empieza en el tick cero. El SDK integra los cambios escalonados con los tokens decimales BPM originales. Cada resultado contiene el Source Tick, una fracción exacta reducida en cadenas decimales y un fotograma entero redondeado al par más cercano. Los ticks duplicados conservan su posición. Todos usan el reloj de la línea de tiempo de origen.
 
-Los argumentos y los tempos inválidos tienen diagnósticos distintos. Si se supera el límite de trabajo, precisión o entero seguro, devuelve `SDK.RESOURCE_LIMIT` sin resultados parciales.
+Los argumentos y los datos de tempo inválidos tienen diagnósticos distintos. Superar el límite de comprobación, precisión o fotograma seguro devuelve `SDK.RESOURCE_LIMIT` sin resultado parcial.
 
 [JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
 
@@ -443,9 +443,7 @@ El límite de byte se aplica antes de la selección de formato. Una entrada que 
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### Render un gráfico portátil DSP
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
-
-Ejecutan el grafo seleccionado en el documento complementario Portable DSP 1.0.0 o 1.1.0 activo. Cada llamada comienza con el estado reiniciado, activo y sin bypass. Suministra PCM float64 entrelazado en orden little-endian, el `sampleRateHz` exacto, uno o dos `channels` y el booleano `includeTail`. El grafo usa una entrada principal y admite en serie ganancia fija, retardo entero, recorte duro, tanh, biquad y FIR en línea.
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (Async) y `render_portable_dsp_serial(project, graph_id, input_f64le, options)` ejecutar un gráfico explicitamente elegido del compañero activo Portable DSP 1.0.0 o 1.1.0. Cada llamada comienza con reset, activado y inadecuado. suministro interleaved float64 pequeños bajos, la exacta `sampleRateHz`Una o dos `channels`y el boolean `includeTail`. El grafo usa una entrada principal y admite ganancia fija, retardo entero, recorte duro, tanh, biquad y FIR en línea en serie. Suministra muestras decodificadas a la frecuencia del grafo.
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -461,38 +459,37 @@ En la saturación tanh estática, la señal procesada es el techo por la tanh de
 
 `kind: "biquad"` · `b0` · `b1` · `b2` · `a1` · `a2`
 
-Filtra el PCM decodificado con cinco coeficientes normalizados finitos. Los polos del denominador deben quedar dentro del círculo unitario. Cada canal parte con historial en cero y sigue la recurrencia float64 en el orden especificado. Los productos y resultados intermedios subnormales pasan a cero positivo. Un coeficiente inválido produce `SDK.INVALID_STRUCTURE`. Ante un fallo numérico, se indican la primera trama, el canal y el nodo afectados y se devuelven las tramas completas anteriores. `includeTail` procesa las `tailFrames` declaradas con entrada cero.
+Filtra el PCM decodificado con cinco coeficientes normalizados finitos. Los polos del denominador deben quedar dentro del círculo unitario. Cada canal parte con historial en cero y sigue la recurrencia float64 en el orden especificado. Los productos y resultados intermedios subnormales pasan a cero positivo. Un coeficiente inválido produce `SDK.INVALID_STRUCTURE`. Un fallo numérico identifica la primera trama, el canal y el nodo afectados y devuelve las tramas completas anteriores. `includeTail` procesa las `tailFrames` declaradas con entrada cero.
 
 [Respuesta al impulso](../../../guides/es/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-FIR usa de 1 a 262.144 coeficientes finitos en orden ascendente de retardo e inicia cada canal con historial en cero. Los coeficientes son comunes. Con `kernel.kind: "resource"`, el renderizador sigue el vínculo explícito del manifiesto y lee exactamente `coefficientCount` valores binary64 little-endian. Si falta el vínculo, devuelve `SDK.UNRESOLVED_RESOURCE`. Un tipo o tamaño incorrecto o un coeficiente no finito devuelve `SDK.INVALID_STRUCTURE`.
+FIR aplica entre 1 y 262.144 coeficientes finitos por retardo ascendente y parte de un historial en cero por canal. Los kernels en línea y de recursos de coeficientes son comunes. Para `kernel.kind: "resource"`, el renderizador sigue el vínculo explícito del manifiesto y lee exactamente `coefficientCount` valores binary64 little-endian. Si falta el vínculo, devuelve `SDK.UNRESOLVED_RESOURCE`. Un tipo o tamaño incorrecto, o un coeficiente no finito, devuelve `SDK.INVALID_STRUCTURE`.
 
 El límite de trabajo cuenta una unidad por coeficiente FIR y muestra de salida, incluida la cola, y una por muestra en los demás nodos. El almacenamiento de retardo incluye una muestra por coeficiente y canal del FIR, incluida la entrada actual. Se acumula directamente con las reglas float64 de redondeo y subnormales.
 
 [Respuesta al impulso FIR](../../../guides/es/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
 
-[Vínculo del recurso](../../../guides/es/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
+[Diagrama del vínculo del recurso](../../../guides/es/audio.md#resource-fir) · [OSTFP con coeficientes binary64](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON del grafo con recurso](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
 El renderizador lee intervalos WAV PCM8 sin signo, PCM16 con signo, PCM24 compacto, PCM32 o IEEE Float32 desde vínculos locales OSTFP de audioSource en la Production Session fijada. La frecuencia, los canales y el intervalo deben corresponder al recurso. mono-shared usa una ventana mono común y parallel usa un kernel por canal. PCM8 se decodifica con `(value - 128) / 128`. El divisor entero con signo es `2 ** (bits - 1)`. Los valores IEEE Float32 se convierten directamente, incluso por encima de uno. NaN o infinito dentro del intervalo devuelve `SDK.INVALID_STRUCTURE`. En WAV extensible, el ancho válido debe coincidir con el almacenado. Otras codificaciones devuelven `SDK.UNSUPPORTED_FORMAT`.
 
-[Diagrama del intervalo WAV](../../../guides/es/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+[Diagrama de la ventana WAV](../../../guides/es/audio.md#wav-fir) · [OSTFP con WAV](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON del grafo](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
-[Ejemplo PCM24](../../../guides/es/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+[Ejemplo y comparación PCM24](../../../guides/es/audio.md#wav24-fir) · [OSTFP con fuentes PCM24](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
-[Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
+[Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [OSTFP con fuentes PCM32](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
-[Ejemplo IEEE Float32](../../../guides/es/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+[Ejemplo IEEE Float32](../../../guides/es/audio.md#float32-fir) · [OSTFP con fuentes Float32](../../../../examples/sdk/serial-wav-float-fir.ostfp)
 
-[Ejemplo PCM8](../../../guides/es/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
+[Ejemplo PCM8](../../../guides/es/audio.md#pcm8-fir) · [OSTFP con fuente PCM8](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
-`maxFrames` limita las tramas de salida con la cola. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. La entrada, la salida y ese historial están limitados a 8.388.608 muestras cada uno. Se rechazan antes de procesar los grafos incompatibles y los excesos de presupuesto. El resultado incluye las identidades de entrada y archivo, el hash DSP, los recuentos de tramas, la compensación y `output` float64le inmutable. La trama de salida n se presenta en n−compensationFrames. Un error numérico devuelve `status: "partial"`, el lugar del fallo y solo las tramas completas. El nodo es null si falla la entrada. El grafo se procesa independientemente de la mezcla de Production y la automatización. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
+`maxFrames` Limita el resultado crudo, incluido el cuello seleccionado. `maxNodeSamples` limita tramas × canales × suma del trabajo de cada nodo. `maxDelaySamples` limita el historial total de retardo y FIR. Entrada, salida e historial se limitan a 8.388.608 muestras cada uno. Los grafos incompatibles y los excesos de presupuesto se rechazan antes de procesar. El resultado incluye identidades, hash DSP, tramas, compensación y los datos float64le inmutables `output`. Coloca el marco n en el marco de presentación n−compensaciónFrames. Los fallos numéricos regresan `status: "partial"`, el marco / canal y nodo fallido (nulo para la entrada), y sólo los cuadros completados. Esta operación hace que el gráfico seleccionado sea independiente de la mezcla de producción o de la automatización del dispositivo. [Proyecto vinculado](../../../../examples/sdk/serial-delay.ostfp) y [gráfico leído](../../../../examples/sdk/serial-delay.dsp.json)
 
-<a id="record-a-packaged-equality-observation"></a>
-El limitador de picos de muestra en serie aplica una ganancia común a ambos canales. La mayor amplitud absoluta fija la atenuación y la ganancia vuelve gradualmente a 1. Para una respuesta inmediata, fija lookaheadFrames en 0 e indica ceilingDb y releaseFrames. El techo se aplica a las muestras. [Aplicar la misma ganancia de limitación a ambos canales](../../../guides/es/audio.md#sample-peak-limiter)
+El limitador serial de pico de muestra aplica la misma ganancia a ambos canales. La máxima amplitud absoluta determina la atenuación y la recuperación tiende a ganancia unitaria. Para respuesta inmediata, usa lookaheadFrames igual a 0 y proporciona ceilingDb y releaseFrames. El techo se aplica a los valores de muestra. [Aplicar una ganancia a ambos canales estéreo](../../../guides/es/audio.md#sample-peak-limiter)
 
 Con anticipación positiva L, se emite la muestra n−L y se detecta el pico de n−L a n en todos los canales. maxDelaySamples contabiliza L × channels + 2 × (L + 1) por limitador con anticipación positiva. La anticipación cero no requiere historial. Declara tailFrames y compensationFrames en el grafo. includeTail procesa la cola declarada con entrada cero.
 
@@ -500,6 +497,7 @@ El compresor en serie detecta la mayor amplitud absoluta entre los canales de en
 
 [Compresor C++ para búferes Float32 independientes](portable-dsp/README.md#stereo-compression) · [ABI de C para compresión estéreo](portable-dsp/README.md#c-abi-compressor) · [Comprimir un WAV PCM16](portable-dsp/README.md#compress-pcm16-wav)
 
+<a id="record-a-packaged-equality-observation"></a>
 ### Recuerda un paquete de observación de igualdad
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (Async) y `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` mide una reivindicación de reproductividad activa 1.0.0 en un OSTFP fijo. suministrar fresco `observationId` y `environmentId`El actual `observer`, `operatingSystem` y `architecture` En `actor`. El SDK registra el tiempo UTC actual, su propio nombre y versión, la medición booleana, y los ID de los recursos inspeccionados. El presupuesto de byte cubre las operaciones locales y los recursos necesarios antes de la solicitud del selector.
@@ -556,17 +554,17 @@ Las siguientes ofertas cada uno lleva una reivindicación limitada autodeclarada
 | `serial-dsp` | `serial-gain-delay.v1` | DSP portátil 1.0.0, 1.1.0 | Render muestras para una cadena estática de ganancias y retraso integral. |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | DSP portátil 1.0.0, 1.1.0 | Renderiza un recorte duro fijo, solo o en serie con ganancia y retardo. |
 | `serial-dsp-tanh` | `serial-tanh.v1` | DSP portátil 1.0.0, 1.1.0 | Procesar con un saturador tanh estático y mezclar la salida con la señal original. |
-| `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica un filtro fijo de segundo orden con coeficientes normalizados e historial independiente por canal. |
-| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica convolución FIR directa con un kernel en línea compartido e historial independiente por canal. |
-| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Procesa FIR con coeficientes binary64 little-endian finitos vinculados en el manifiesto. |
-| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a un intervalo WAV PCM16 vinculado en modo mono-shared o parallel. |
-| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM24 compacto vinculado, incluido PCM extensible de ancho completo. |
-| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
-| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
-| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | Limita picos de muestra en todos los canales con anticipación positiva acotada. |
-| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | Procesa un compresor enlazado con su propia entrada como detector. |
-| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
+| `serial-dsp-biquad` | `serial-biquad.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica un filtro fijo de segundo orden con coeficientes normalizados e historial independiente por canal. |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica convolución FIR directa con un kernel en línea compartido e historial independiente por canal. |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Procesa FIR con coeficientes binary64 little-endian finitos vinculados en el manifiesto. |
+| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica FIR a un intervalo WAV PCM16 vinculado en modo mono-shared o parallel. |
+| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica FIR a WAV PCM24 compacto vinculado, incluido PCM extensible de ancho completo. |
+| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Aplica FIR a WAV PCM32 entero con signo vinculado, incluido PCM extensible de ancho completo. |
+| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Lee coeficientes FIR IEEE Float32 finitos de un intervalo WAV vinculado, incluido el subtipo flotante extensible. |
+| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | DSP portátil 1.0.0, 1.1.0 | Limita los picos de muestra estéreo sin anticipación. |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | DSP portátil 1.0.0, 1.1.0 | Limita picos de muestra en todos los canales con anticipación positiva acotada. |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | DSP portátil 1.0.0, 1.1.0 | Procesa un compresor enlazado con su propia entrada como detector. |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | DSP portátil 1.0.0, 1.1.0 | Lee coeficientes FIR PCM8 sin signo desde un intervalo WAV vinculado. |
 | `observed-equality` | `equality-observation.v1` | Reproducibilidad 1.0.0 | Escribe una observación independiente de los bajos almacenados o la igualdad de valor JSON en un OSTFP fijo. |
 
 <a id="selecting-a-declared-offer"></a>
@@ -719,13 +717,13 @@ inspectAudioVisit(planId, visitId, maxChecks) (Python: inspect_audio_visit) insp
 
 inspectLiveAudioComp(groupId, opciones) (Python: inspect_live_audio_comp(group_id, **Opciones)) resuelve un lanzamiento libre sin estado persistente. Los modos apoyados son fijos, manuales, ciclos, aleatorios y pesados. Default o faltando LiveSelection está fijado. Dale un ID de Comp manual (o null/None para silencio), un Índice de lanzamiento basado en cero, o una unidad uniforme que ofrece el llamadorDraw en [0,1], conforme a la política. Un índice de lanzamiento / descenso o un manual que no está disponible Comp devuelve la selección salvada con una razón de retroceso. Los candidatos autorizados invalidos, los valores de los llamadores invalidos y las selecciones regionales salvas inconsistentemente aumentan los diagnósticos. Los ID de la Región materializados devueltos no los permiten ni los lanzan. La API no crea capturas aleatorias ni modifica las opciones de Visit finitas.
 
-Los informes de Visit Finite también incluyen segmentos con límites de fuente originales, límites relativos a la visita que comienzan a cero, y marcadores de entrada visit-entry, continuos o cortados. Un marcador continuo indica la adhesibilidad de la fuente dentro del mismo Visit sólo. Cada esquina de la Región incluye sus límites relativos a la visita y los offsetes locales originales de la Región y su duración, que conservan el coordenado de entrada de la fada autorizada. En la ficha, la fase proporciona la coordenada exacta del marco descodificado a medida que las líneas de numerador de inicio/finto sobre una línea de denominador compartida. En el nativo, la fase integra el ritmo de puntuación original desde el comienzo de la Región, incluido el tiempo de fuente que la Visita pasa. Con la tasa de muestra declarada de Producción audioSource y un mapa de ritmo usable, devolve fracciones reducidas para las coordenadas ideales y un estado de exhausción de ventanas. La fase nativa y la comprobación del recorte del Comp integran los valores decimales exactos de BPM del JSON Core original. Los números y denominadores reducidos intermedio están captados en 4096 bits. Los metadatos ausentes, el ritmo inicial ausente, los mapas invalidos o impredeciados y los límites de precisión son estados de fase separados. La exhausción se evalúa frente a la ventana declarada de la Región, sin decodificar ni clipar la capa devuelta. No se produce ganancias de envelope, rotación de muestras reales, estrecho o audio.
+Los informes de Visit finitos incluyen tramos con límites de origen, límites relativos a Visit desde cero y marcadores visit-entry, continuous o hard-cut. continuous solo indica adyacencia en el origen dentro del mismo Visit. Cada corte conserva límites relativos al Visit, desplazamientos y duración originales de la Region para mantener la coordenada del fundido. En fit, phase da la coordenada exacta de fotograma decodificado como numeradores inicial y final y denominador común, en cadenas. En native integra el tempo original de Score desde el comienzo de la Region, incluido el tiempo saltado. Con la frecuencia audioSource de Production y un mapa válido, devuelve dos fracciones reducidas y un estado de agotamiento. El cálculo native y el recorte Comp integran los tokens BPM decimales exactos del Core original. Numeradores y denominadores reducidos intermedios tienen un máximo de 4096 bits. Metadatos o tempo inicial ausentes, mapas inválidos o desordenados y límites de precisión tienen estados separados. El agotamiento se coteja con la ventana declarada sin decodificar ni recortar el tramo. No se produce ganancia de envolvente, redondeo de muestras, estiramiento ni audio.
 
 inspectProductionAutomation(sourceTick) (Python: inspect_production_automation(source_tick)) evalúa cada línea de producción autorizada en un único Tico de puntuación original. Las líneas de resultados identifican el hilo y el objetivo exacto, con estado estático, punto, lineal, mantenido, sin solución-baseline o fuera-región. Antes del primer punto, se utiliza una propiedad estática tipificada cuando está disponible; los valores de parámetros del dispositivo opaco permanecen nulos/inresolvidos. Una línea de la Región es inactiva fuera de su vida medio abierta. Las Regiones de Take/Comp gestionadas no pueden ser dirigidas. Las líneas malformadas, los objetivos ambiguos, los valores fuera del dominio y los puntos/targets duplicados hacen que se diagnostique. Un punto de dispositivo explícito es una declaración normalizada, con la disponibilidad de los parámetros de plug-in que se deja al anfitrión. Las solicitudes no llevan estado entre Ticks y no emiten eventos ni modifican Regiones.
 
 inspectPlaybackAt(sourceTick) (Python: inspect_playback_at) sobrepasa la automatización boolean Source-Tick en la selección de Comp salvado sin modificar las banderas almacenadas. En la lista se encuentran las Regiones cuya vida de autor contiene el Tick, su Región efectiva y las banderas mute de los canales de posesión, y las verificaciones directas de audioSource para las Regiones no mutidas elegibles. El mute de canal se informa por separado porque una cadena lateral puede seguir consumindo la fuente. También devuelve las banderas activadas/bypass del dispositivo efectivo y las DSP portátiles reevaluadas y los requisitos declarados del país nativo. Los dispositivos activados de los parados conservan sus requisitos. El subreporte de itinerancia conserva la bandera y etiquetas declaradas que pasan cada extremo resolto, discapacitado, mutado o no resolto en el Tick solicitado. Se aplica a enviar automatización activada y fuente mute a los lados audibles, y se aplica a seguimientoMute y dispositivo de destino habilitar a las cadenas laterales. Las puertas laterales portátiles requieren un slot y un puerto mapeado; la disponibilidad del puerto nativo no está resuelta. Sidechains nunca contribuye a masterPathChannelIds, que lista posibles caminos principales después de las puertas locales y es cero para declaraciones invalidas o ciclicas. El informe de ruta incluye un subreporte solo cuando la ruta declarada es usable. Se lista los canales de fuente seleccionados, su subset con un camino audible para dominar después de mute, y las cadenas laterales que pasan localmente con una posible fuente de corriente superior seleccionada. Solo bus accesibilidad utiliza la salida y habilita los envíos antes de mute; las cadenas laterales nunca seleccionan fuentes. El informe no evalúa los señales de tap real, visitas/surridas en vivo, exhausción del marco de fuente, disponibilidad del render o audibilidad de la salida.
 
-Para saber si el fader de pista afecta a un envío, consulta `tapPoint` (`tap_point` en Python). Se obtiene de `preFader` incluso cuando el envío está desactivado. La ruta de salida no tiene punto de toma. [Ejemplo de congelación MIDI y envíos](../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+Para saber si el fader afecta al envío, lee `tapPoint` (`tap_point` en Python). Proviene del indicador guardado `preFader` y está disponible aunque el envío esté deshabilitado. Una ruta de salida no tiene punto de toma. [Ejemplo de congelación MIDI y envíos](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 inspectVisitPlayback(planId, visitId, visitTick, maxChecks) (Python: inspect_visit_playback) combina un finito Visit-relative Tick con Inspección de reproducción de producción. El Tick solicitado debe estar dentro de la Visita, excluyendo su final. El resultado de la visita contiene el mapa del segmento, las opciones de grupo interseccionadas y las líneas de un clic en la posición deseada. El resultado de reproducción utiliza la fuente original Tick, incluida la automatización y la ruta local. Un explicado Visit Comp override reemplaza sólo la elegibilidad de mute de salida gestionada para esta consulta. Las etiquetas de selección de la región todavía identifican las clasificaciones salvas; el estado efectivo de mute y predecesor de fuente refleja el sobreplato. El mute de la Región Ordinaria permanece sujeto a la automatización. Los scoreTracks (Python: score_tracks) informan el inventario de la habilitación del rastro, la realización explícita de la parte de la visita o del plan, la vinculación opcional del canal de rastro de producción y las banderas del canal Solo/master-path cuando se conoce. entrada fija identifica sólo la elegibilidad del nivel de rastro; abierta requiere la realización externa y no especificada permanece sin solución. Los rasgos de núcleo desactivados no cambian las Regiones de Producción de Audio. El informe de eventos fija / eventos fija incluye puertas de notas autorizadas activas y referencias MIDI exactamente en la fuente solicitada Tick para las pistas fijas apoyadas. Las puertas incluyen fuentes de ataque / lanzamiento, inicio, corte y banderas condicionales. Se excluyen Clips/Notes con discapacidad y notas de probabilidad cero; las probabilidades nunca se muestran. Los eventos MIDI dirigidos identifican puertas de destino activas, condicionales o inactivas. Las pistas de núcleo fija utilizan los Clips de Comp materializados de la selección salvada o el plan/visit exacto, incluyendo un cero explícito para silencio. Los Clips de candidato permanecen excluidos, y las banderas almacenadas se conservan. La consulta verifica la propiedad de los miembros, los intervalos, las banderas salvadas y la presencia de salida para los Comps de fuente. Se verifica para superlapping Clips candidate dentro de un Take, superlapping Clips de salida dentro de un Comp, superlapping grupos en el mismo Track, y Clips no gestionados intersectando un grupo. Se permiten intervalos medio abiertos. Un anchor de sección opcional debe resolver de forma única y intersectar el grupo Take. Un padre opcional Take debe resolver en el mismo grupo y su ancestración debe ser acíclico. Para los rasgos fijos inspeccionados, todos los rasgos del grupo de toma de núcleo salvos deben nombrar pares de Plan/Visit finitos únicos, intersectar el rango del grupo con un segmento de fuente seleccionado real y nombrar un Comp en el mismo grupo o especificar cero. Sólo la pareja deseada afecta a los eventos reportados. La Inspección de Visitas Core también verifica todos los Grupos de Tomada de Core para IDs de grupo únicos, Tracks de propietario válidos y Comps activos o nulo explícito. El inventario de reproducción de audio de producción diagnostica canales de grupo de toma inadecuados y los IDs comp activos salvos no resueltos antes de la visita de audio o la resolución en vivo. Los candidatos de política en vivo salvos deben referirse a los Comps locales actuales y cumplir con las reglas de peso específicas de modo. El historial de selección requiere un aumento estricto de los valores de secuencia y puede conservar los ID de Comp eliminados. Ni la política en vivo ni la historia proporcionan una selección final de Visit. La inspección de Audio Visit también valida todas las superridas de Production Audio Take Group salvadas, incluyendo sus IDs de Audio Comp local en grupo. Un sobrepase en otro Visit no afecta a los discos de audio solicitados. Los anchores de la sección de Audio Take Group deben resolver de manera única y intersectar el grupo. Los tomos parentescos deben resolver dentro del mismo grupo de tomos de audio, sin ciclos. Los intervalos de la Región del candidato dentro de un Audio Take deben ser desajustados. En el mismo canal, las ramas de Audio Take Group deben ser desjuntas, y las Regiones no gestionadas deben permanecer fuera de esas ramas incluso si son mutadas. La inspección de Audio Visit también verifica los mapas de Audio Comp completos y ordenados para todos los Grupos de Producción de Audio Take, incluidos los Comps inactivos. Los segmentos de fuente deben corresponder a una Región de audio del llamado Take y ajustar su intervalo. Una Comp totalmente silenciosa debe tener un rendimiento vacío y no hay transiciones. Las ventanas de transición deben contener estrictamente una unión entre los diferentes candidatos de fuente, se ajustan a ambos candidatos y a su espacio de selección vecino, y sean desajustados. Sólo la salida renderizada permite las transiciones igualPower o personalizadasRendered. Para las regiones de salida, cada sobrelap debe corresponder exactamente a una transición lineal declarada, con el fade-out y el fade-in que sale equivale a la longitud de la sobrelap. Cada ventana declarada necesita una cubierta de encendido. Las Regiones de Candidato y Despuesto Comp, incluyendo las Regiones de Despuesto, deben adaptarse al Grupo Take, mantener la duración total de la fade dentro de la Región y seleccionar una ventana de marco positiva dentro del anuncio de audioSource frameCount. Estos controles utilizan metadatos. Audio Visit cropChecks (Python: crop_checks) informa exactamente, diferente o no resuelto para los resultados de la Comp en modo regional. Las salida sin transición contenidas en una selección de fuentes se comparan con ese candidato: se usa las razas exactas de fase y tasa, y los nativos utilizan posiciones de marco integradas y límites de exhausción. diferios reportan una diferencia de la comparación ideal, incluyendo posible redondeo fraccional. gainStatus (Python: gain_status) comparará separadamente el candidato almacenado y el resultado ganadoDb. idealFrameRange (Python: ideal_frame_range) expone el inicio y fin ideales como números exactos y líneas denominadores cuando se pueden calcular, como los campos nombrados en TypeScript y un par ordenado en Python. Un denominador distinto de 1 expone un punto final fraccional. fadeStatus (Python: fade_status) informes exactos o diferentes cuando los rampas completos del candidato o el espacio plano pueden ser representados por los campos de la región de salida. no representable significa que la cosecha incluye sólo una parte de un rampo original. no resuelto significa que la cosecha se encuentra fuera del espacio único-candidato, libre de transición inspeccionado. El informe no asigna una regla de redondeo o certifica la salida renderizada o la decodificación de audio. Cada mapa de MIDI Comp Core inspectado debe cubrir su grupo en orden autorizado sin lacunas o sobreclaves. Cada región de fuente debe encajar el Clip referido dentro del llamado Take. Las regiones silenciosas no tienen referencias de fuente. Los enlaces opcionales de notas deben resolver a los candidatos y notas de salida en el grupo y Comp correspondiente, con pares de fuente/output únicos. Las puertas de entrada de nota con probabilidad no cero no deben intersectar silencio explícito. Estos cheques comparten el presupuesto existente de los paseos de eventos. Un actual Clip Choice admite sólo los Clips en su candidato seleccionado que están activados bajo las banderas de Clip salvadas. Explicit null excluye a todos los miembros. Compartir Clips en un grupo sigue al candidato seleccionado. Los rasgos afectados por una elección no actual, las dependencias de Clip Choice no resueltas, o la adhesión a varios grupos se reportan en los TrackIds no apoyados (Python: unsupported_track_ids). clipChoiceDependencyDiagnostics (Python: clip_choice_dependency_diagnostics) lleva códigos de diagnóstico Core y Pointers JSON. Las escaneas de Clip, Note, MIDI, Clip Choice y Core Take Group comparten el presupuesto del pasaporte del evento, separado del pasaporte de audio. midiEntryWarnings (Python: midi_entry_warnings) informa sobre el cambio de control no dirigido, el cambio de programa y el Pitch Bend en los Clips elegibles antes del inicio del curso de la fuente continua actual. Cada advertencia identifica el evento anterior, ejecuta la entrada Tick y el canal autorizado, o nulo si el canal se omitió. El aviso indica el estado de MIDI externo potencialmente no resuelto. busId y busStatus (Python: bus_id y bus_status) reportan la referencia lógica del Bus y su estado de declaración: resuelto, inexplicado, ausente o ambigüo. efectivoChannel (Python: efectivo_channel) utiliza el canal de evento autorizado, heredará un canal omitido en modo singleChannel, y es nulo si el evento y un solo canal Track no se acuerdan o no hay ningún canal disponible. midiEntryOrder (Python: midi_entry_order) reportan CC no dirigido, El programa Change y Pitch Bend se almacenan en la entrada del curso continuo actual. Cada línea incluye la ruta de eventos, el número CC cuando se aplique, el valor MIDI almacenado y la clave de pedido efectiva (default 1). Una llave repetida en el mismo Bus y canal resuelto es la llave ligada. Una resolución o canal de autobús ausente es una ruta no resuelta. clave única significa única dentro de este subset inspeccionado. La orden de ronda no especifica la orden de cable. midiEntryState (Python: midi_entry_state) informa el valor en la clave de orden más alta por Bus, canal y parámetro resuelto. Cada controlador es un parámetro separado. Si múltiples escriben a la misma parámetro comparte la clave más alta, su estado es clave ligada y su valor es cero. El informe se limita a los eventos de entrada en el subset apoyado. Cambios de programa en midiEntryState da el número de programa almacenado. Los separados midiEntryPrograms (Python: midi_entry_programs) reportan cada entrada apoyada Programa Cambio en una ruta resuelta y su última anterior CC 0 y CC 32 en la misma ruta en la entrada Tick. Los bajetas perdidos son nulos. Un banco de la misma clave escribe, un último escrito ligado del mismo byte bancario, o los cambios del programa ligados producen una orden ambigua. Los bytes ausentes sin tal conflicto producen bancos desaparecidos. El mapeo físico del puerto, las sobrecargas de estado, la iniciación del dispositivo y la transmisión MIDI permanecen fuera de la consulta.
 
@@ -1330,7 +1328,7 @@ El resultado es `measurementConsistency` comprobar la metrica de la observación
 
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
 
-Proporciona los argumentos de verificación de enlaces y un límite positivo de cuadros. Entrega cada archivo RIFF/WAVE de formato 1 completo y declara el decodificador little-endian con signo de 16 o 24 bits empaquetados. Los operandos pueden tener profundidades distintas. Compara la misma cantidad de cuadros con idéntica frecuencia y número de canales. Usa una ventana común o dos selectores de cuadros para limitar la comparación.
+Pasa los argumentos de verificación del vínculo y un límite positivo de fotogramas. Da los dos RIFF/WAVE completos y declara decodificación little endian con signo de 16 bits o empaquetada de 24. Admite PCM estándar y WAVE_FORMAT_EXTENSIBLE con subtipo PCM entero y bits válidos iguales a los del contenedor. Las profundidades pueden diferir. Compara igual número de fotogramas, igual frecuencia y canales. Una ventana compartida o dos selectores explícitos pueden limitar la comparación.
 
 `wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
 
@@ -1458,7 +1456,6 @@ Para un candidato 6.0.0, el lector de contexto de escala y el escritor independi
 `transferReviewedProductionHostExtension` / `transfer_reviewed_production_host_extension` toma la fuente de OSTFP 1.4 fija, su identidad revisada, el objetivo del candidato, su identidad revisada, límites, espacio de nombre, versión y los bytes JSON revisados por host. Ambos ZIPs deben corresponder a sus respectivas identidades. La fuente debe declarar la extensión y el candidato debe aceptarla como nueva entrada. El anfitrión determina la carga de pago y su aplicabilidad.
 
 El resultado es `inspectionScope` / `inspection_scope` Es `package` para el OSTFP 1.4 validado y los caminos candidatos. Ver el [Exemplos de extension Editar](../examples/sdk/candidate-production-host-extension.md). Para OSTFP 1.1.0 con Core 5.1.0 y Producción 0.4.0 es `legacy-production`. Este camino verifica el ZIP vinculado y los digestos de puntuación y producción, las versiones y la vinculación de puntuación. La validación completa del paquete y el soporte de edición/salva permanecen separados.
-
 
 
 
@@ -1592,99 +1589,62 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
-## Operaciones de congelación
-
-
-### Inspeccionar declaraciones de congelación
-
-`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
-
-Comprueba el JSON de Production frente al hash del Score activo y enumera los intervalos y recursos renderizados. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
-
-
-### Comprobar el render integrado
-
-`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
-
-Comprueba el WAV PCM vinculado y coteja sus fotogramas con la duración al tempo guardado. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
-
-
-### Preparar una congelación con un render externo
-
-`stageDraftTrackFreeze` / `stage_draft_track_freeze`
-
-Prepara el WAV renderizado por el host para el ZIP de entrada exacto y un guardado condicional. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
-
-
-### Sustituir un render de congelación
-
-`stageDraftTrackRerender` / `stage_draft_track_rerender`
-
-Vincula una congelación a un nuevo WAV y conserva los WAV anteriores y las demás congelaciones. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
-
-
-### Preparar una descongelación
-
-`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
-
-Comprueba las entradas de reproducción y elimina una congelación, conservando el render y los ajustes del mezclador. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
-
-
-### Preparar la descongelación de todas las pistas
-
-`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
-
-Comprueba todas las pistas congeladas y devuelve un candidato para un solo guardado condicional. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+<a id="replace-saved-vst3-or-clap-state"></a>
 
 <a id="replace-saved-plug-in-state"></a>
-<a id="replace-saved-vst3-or-clap-state"></a>
-## Reemplazar el estado guardado de VST3 o CLAP
+## Reemplazar el estado guardado del plug-in
 
-`replaceOstfpPluginState` y `replace_ostfp_plugin_state` toman la identidad exacta del ZIP, los identificadores del canal y del dispositivo, el formato y el ID del plug-in y los bytes capturados por el host. TypeScript devuelve `Promise<ByteSequence>` y Python devuelve `ByteSequence`. La operación admite OSTFP 2.0.0 con un solo documento Production y un recurso local `pluginState` exclusivo. El ZIP se vuelve a abrir para verificarlo; los demás miembros y vínculos se conservan. Un estado idéntico devuelve el ZIP original.
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` devuelve `Promise<ByteSequence>`. En Python, `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` devuelve `ByteSequence`. Pasa la identidad exacta del ZIP base, los ID guardados de canal y dispositivo, el formato `vst3`, `clap` o `au`, el ID exacto guardado del plug-in y los bytes no vacíos del estado nativo capturado por el host.
 
-Un ZIP obsoleto devuelve `SDK.STALE_ARTIFACT`; un ID de plug-in distinto o un estado vacío, `SDK.INVALID_ARGUMENT`; un objetivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`; y un recurso compartido u otra dependencia, `SDK.UNSUPPORTED_FORMAT`. El host confirma el resultado y gestiona Deshacer. [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+El escritor prepara un OSTFP 2.0.0 con un solo documento Production. El dispositivo requiere un vínculo local exclusivo `pluginState` con hash y longitud declarados. Actualiza el miembro de estado, ambas declaraciones de hash y longitud, y el hash de Production en el Manifest. Reabre el resultado. Conserva los bytes de los demás miembros y los descriptores de vínculos. Un estado idéntico devuelve el ZIP original.
+
+Un ZIP base cambiado devuelve `SDK.STALE_ARTIFACT`; un ID distinto o estado vacío, `SDK.INVALID_ARGUMENT`; y un dispositivo o vínculo ausente, `SDK.UNRESOLVED_RESOURCE`. Estado compartido, otras dependencias, historial, recursos externos o dependencias opacas de Production requieren revisión y devuelven `SDK.UNSUPPORTED_FORMAT`. El host autoriza la escritura, captura el estado y controla la confirmación y Undo. [Prueba con dos formatos](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
+## Leer un catálogo tipado de parámetros de plug-ins
 
-## Leer un catálogo tipado
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` y `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` validan un catálogo en borrador del host. Las filas contienen ID, nombre, capacidades y dominio numérico, booleano o de opciones. Una fila legible incluye su valor actual. Las numéricas incluyen unidad y pueden declarar un intervalo lineal nativo. La semántica es opcional e indica su procedencia.
 
-`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+La entrada es un objeto JSON UTF-8 de hasta 65 536 bytes. Dominios, accesos, valores, revisiones e ID duplicados inválidos devuelven `SDK.INVALID_STRUCTURE` con JSON Pointer. El exceso de tamaño, claves repetidas y errores de representación numérica usan los diagnósticos JSON comunes. El analizador lee descripciones y valores actuales. Aplicar valores o programar automatización requiere autorización y un adaptador.
 
-El host expone la vista autorizada de los parámetros de una instancia en un proyecto. El SDK lee hasta 65 536 bytes de JSON UTF-8 y rechaza claves o ID duplicados, campos desconocidos y valores incompatibles con el tipo o el permiso. Antes de aplicar el cambio, el host comprueba el destino, las revisiones y los permisos, y el adaptador comprueba el intervalo y la precisión nativos.
-
-[`SDK.INVALID_STRUCTURE` · Catálogo de parámetros de OSTF Tools](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+[Contrato de ejecución](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Ejemplos en vivo y compartidos](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
-## Comprobar una propuesta tipada de un plug-in
+## Comprobar una propuesta tipada de parámetros
 
-Pase el catálogo autorizado y la propuesta decodificados a `checkDraftToolParameterProposal` o `check_draft_tool_parameter_proposal`. Para automatización, pase también un `DraftToolParameterBlock` del host con `id` y `frameCount`. El tamaño es un entero positivo de 32 bits sin signo y los eventos usan offsets enteros crecientes dentro del bloque. Los valores numéricos usan la unidad del catálogo.
+`checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` y `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` cotejan una propuesta decodificada con el catálogo autorizado actual. Decodifica con `parseDraftToolParameterCatalog` y `parseDraftToolProposalRequest` o sus equivalentes de Python. El objetivo `plugin-parameter` admite `set-typed-plugin-parameter` para cambios inmediatos, `automate-typed-plugin-parameter` para pasos y `ramp-typed-plugin-parameter` para rampas lineales.
 
-El resultado `DraftToolParameterDecision` distingue formato o destino inválido (`invalid-proposal`, `wrong-target`), falta de permiso (`denied`), datos anteriores (`stale`, `catalog-changed`) y valores o puntos incorrectos (`invalid-value`, `stale-block`, `invalid-point`). `checked` indica que pasó la revisión y `unchanged` que el valor inmediato coincide. El host confirma y verifica la escritura final.
+Para automatización, pasa un `DraftToolParameterBlock` con `id` emitido por el host y un `frameCount` positivo de hasta 4 294 967 295. Los desplazamientos son fotogramas enteros, desde cero hasta uno menos que `frameCount`, estrictamente crecientes. Los valores numéricos exigen la unidad del catálogo. Los booleanos e ID de opción usan el tipo de catálogo y omiten la unidad.
 
-[Ejemplo ejecutable](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+Para una rampa lineal, negocia `offline-linear-render` y pasa `linearParameterIds` del host en el bloque. Solo es elegible un parámetro numérico listado que permita lectura y automatización. `{"frameOffset":508,"durationFrames":8,"value":25}` llega a 25 en el fotograma 516, en la unidad del catálogo. En un bloque de 512 el host debe continuar en el siguiente. Las duraciones son fotogramas enteros en `[1, frameCount]` y las rampas no se solapan. La comprobación no prepara un render ni cambia archivos. [Contrato de rampas lineales](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+| Resultado | Condition |
+| --- | --- |
+| `invalid-proposal`, `wrong-target` | La operación, entrada u objetivo es inválido o pertenece a otro proyecto abierto o instancia. |
+| `denied` | El parámetro no existe, no se puede leer o falta permiso de escritura o automatización. El host lo comprueba antes de devolver revisiones. |
+| `stale`, `catalog-changed` | La revisión del proyecto o del catálogo ha cambiado, o `before` difiere del valor actual. |
+| `invalid-value`, `stale-block`, `invalid-point` | Unidad o valor fuera del dominio, bloque ausente o distinto, o punto con forma o desplazamiento inválidos. |
+| `checked`, `unchanged` | La propuesta es válida o el cambio inmediato conservaría el valor actual. |
+
+El resultado `checked` es de solo lectura. El host confirma el cambio, comprueba permisos y valor nativo vigentes antes de enviarlo, y gestiona confirmación y Undo. [Contrato en borrador](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference) · [Comprobaciones ejecutables](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 <a id="replace-a-saved-device-automation-point"></a>
-
 ## Reemplazar un punto de automatización guardado
 
-`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` y `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` preparan la edición de un punto existente del carril numérico por pasos. Pasa la identidad exacta del ZIP base, el ID del carril, un Source Tick entero y un valor normalizado en [0, 1].
 
-Indique la identidad exacta del ZIP, el ID de la pista, un tick de origen entero existente y un valor normalizado entre 0 y 1. El SDK cambia un punto escalonado y el resumen criptográfico de Production. Conserva el resto de Production, la partitura, el estado y los recursos.
-
-`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
-
-[Prueba](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+Conserva los demás tokens de Production, la partitura y los bytes de otros miembros. Actualiza el hash y reabre el OSTFP. Un valor igual devuelve el ZIP original. Devuelve `SDK.INVALID_ARGUMENT` para argumentos inválidos, `SDK.STALE_ARTIFACT` para un ZIP distinto, `SDK.UNRESOLVED_RESOURCE` si falta el carril o punto y `SDK.UNSUPPORTED_FORMAT` si no admite el carril, la configuración de documentos o la dependencia. El host gestiona autorización, confirmación y Undo. [Guardado, audio y Undo](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
 <a id="insert-a-saved-device-automation-point"></a>
 ## Insertar un punto de automatización guardado
 
-Use `insertOstfpDeviceAutomationPoint` o `insert_ostfp_device_automation_point` con la identidad exacta del ZIP base, límites, ID del carril, Source Tick libre y valor normalizado en [0, 1]. Conserva los puntos existentes y actualiza el hash de Production. Un tick ocupado da `SDK.INVALID_ARGUMENT`, un ZIP obsoleto `SDK.STALE_ARTIFACT`, un carril ausente `SDK.UNRESOLVED_RESOURCE` y un formato sin soporte `SDK.UNSUPPORTED_FORMAT`.
+`insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` e `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` preparan un punto nuevo en el carril numérico por pasos. Pasa la identidad exacta del ZIP OSTFP base, el ID del carril, un Source Tick entero no negativo y un valor normalizado en [0, 1]. Inserta en orden ascendente, conserva tokens de Production y otros miembros, actualiza el hash de Production y verifica el punto al reabrir.
 
-[Ejemplo](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+Un tick ocupado o argumento inválido devuelve `SDK.INVALID_ARGUMENT`; otro ZIP, `SDK.STALE_ARTIFACT`; un carril ausente, `SDK.UNRESOLVED_RESOURCE`; y una estructura o dependencia no admitida, `SDK.UNSUPPORTED_FORMAT`. Rigen los límites ZIP y JSON. Se inserta en un tick vacío aunque su valor coincida con el retenido. El host gestiona guardado condicional y Undo. [Reproducción nativa y Undo](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
 ## Eliminar un punto de automatización guardado
 
-Pase la identidad exacta del ZIP base, límites, ID del carril y Source Tick existente a `removeOstfpDeviceAutomationPoint` o `remove_ostfp_device_automation_point`. El carril debe conservar un punto. Eliminar el inicial deja un valor base sin resolver hasta el siguiente punto. Un punto ausente devuelve `SDK.UNRESOLVED_RESOURCE` y eliminar el último devuelve `SDK.INVALID_ARGUMENT`.
+`removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` y `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` preparan la retirada de un punto del carril numérico por pasos. Pasa la identidad exacta del ZIP OSTFP base, el ID del carril y un Source Tick entero no negativo. Quita el punto y un separador, actualiza el hash de Production y reabre el ZIP; conserva los demás tokens y miembros.
 
-[Ejemplo](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+En el tick liberado se mantiene el valor anterior hasta el siguiente punto. Si se quitó el primero, se informa `unresolved-baseline` hasta el nuevo primer punto. Quitar el único punto o pasar un argumento inválido devuelve `SDK.INVALID_ARGUMENT`; ausencia de carril o punto, `SDK.UNRESOLVED_RESOURCE`; ZIP base distinto, `SDK.STALE_ARTIFACT`; y estructura o dependencia no compatible, `SDK.UNSUPPORTED_FORMAT`. El host controla el guardado condicional y Undo. [Prueba de eliminación nativa](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

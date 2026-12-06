@@ -428,29 +428,29 @@ Use a biquad to filter decoded PCM with a fixed set of normalized coefficients. 
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-A finite impulse response (FIR) filter applies the coefficient array in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. The kernel is shared across channels and the histories remain separate. For `kernel.kind: "resource"`, the renderer follows the DSP document's explicit Manifest binding and reads exactly `coefficientCount` little-endian binary64 values. Missing bindings report `SDK.UNRESOLVED_RESOURCE`. An incorrect resource kind, size or non-finite coefficient reports `SDK.INVALID_STRUCTURE`.
+A finite impulse response (FIR) filter applies coefficients in ascending lag order, starting each channel with zero input history. Supply 1 to 262,144 finite coefficients. Inline and coefficient-resource kernels are shared across channels and the histories remain separate. For `kernel.kind: "resource"`, the renderer follows the DSP document's explicit Manifest binding and reads exactly `coefficientCount` little-endian binary64 values. Missing bindings report `SDK.UNRESOLVED_RESOURCE`. An incorrect resource kind, size or non-finite coefficient reports `SDK.INVALID_STRUCTURE`.
 
 The work budget counts one unit per FIR tap per output sample, including the tail, and one unit per sample at every other node. The delay storage budget includes one sample per tap per channel of each FIR, including the current input slot. The renderer accumulates directly with the declared float64 rounding and subnormal rules.
 
 [FIR impulse response](../../../guides/en/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [Graph JSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
 
-[Resource binding](../../../guides/en/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
+[Resource binding diagram](../../../guides/en/audio.md#resource-fir) · [OSTFP with binary64 coefficients](../../../../examples/sdk/serial-resource-fir.ostfp) · [Resource graph JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
 The serial renderer can use unsigned PCM8, signed PCM16, packed PCM24, PCM32 or IEEE Float32 WAV windows from local OSTFP bindings for audioSource assets in the pinned Production Session. The actual sample rate, channel count and frame range must match the declared source. mono-shared applies one mono window to all channels. parallel selects a separate kernel for each corresponding channel. PCM8 is decoded as `(value - 128) / 128`. The signed integer amplitude divisor is `2 ** (bits - 1)`. IEEE Float32 values are promoted directly, including finite amplitudes above one. NaN or Infinity within the selected window reports `SDK.INVALID_STRUCTURE`. Extensible WAV must declare a valid width equal to its stored width. Unsupported encodings report `SDK.UNSUPPORTED_FORMAT`.
 
-[WAV window diagram](../../../guides/en/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+[WAV window diagram](../../../guides/en/audio.md#wav-fir) · [OSTFP with WAV sources](../../../../examples/sdk/serial-wav-fir.ostfp) · [Graph JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
-[PCM24 example](../../../guides/en/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+[PCM24 example and comparison](../../../guides/en/audio.md#wav24-fir) · [OSTFP with PCM24 sources](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
-[PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
+[PCM32 integer example](../../../guides/en/audio.md#wav32-fir) · [OSTFP with PCM32 sources](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
-[IEEE Float32 example](../../../guides/en/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+[IEEE Float32 example](../../../guides/en/audio.md#float32-fir) · [OSTFP with Float32 sources](../../../../examples/sdk/serial-wav-float-fir.ostfp)
 
-[PCM8 example](../../../guides/en/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
+[PCM8 example](../../../guides/en/audio.md#pcm8-fir) · [OSTFP with PCM8 source](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
-`maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds the combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
+`maxFrames` bounds the raw result including the selected tail. `maxNodeSamples` bounds frames × channels × the sum of per-node work units. `maxDelaySamples` bounds combined delay rings and FIR history. Input, output and that combined history storage are each limited to 8,388,608 scalar samples. An unsupported graph or exceeded budget fails before rendering. The result includes input and archive identities, DSP digest, raw frame counts, compensation and the immutable float64le `output`. Place raw frame n at presentation frame n−compensationFrames. Numerical failure returns `status: "partial"`, the failing frame/channel and node (null for input), and only the completed frames. This operation renders the selected graph independently of Production mixing or device automation. [Bound project](../../../../examples/sdk/serial-delay.ostfp) and [readable graph](../../../../examples/sdk/serial-delay.dsp.json)
 
 The serial sample-peak limiter applies one gain to both channels. The maximum absolute sample sets the attenuation, and release approaches unity over time. For immediate response, set lookaheadFrames to 0 and supply ceilingDb and releaseFrames. The ceiling concerns sample values. [Apply one limiter gain to both stereo channels](../../../guides/en/audio.md#sample-peak-limiter)
 
@@ -671,7 +671,7 @@ inspectProductionAutomation(sourceTick) (Python: inspect_production_automation(s
 
 inspectPlaybackAt(sourceTick) (Python: inspect_playback_at) overlays boolean Source-Tick automation on the saved Comp selection without modifying stored flags. It lists Regions whose authored lifetime contains the Tick, their effective Region and owning-channel mute flags, and direct audioSource checks for eligible unmuted Regions. Channel mute is reported separately because a sidechain may still consume the source. It also returns effective device enabled/bypass flags and reevaluated Portable DSP and declared native-state prerequisites. Enabled bypassed devices retain their prerequisites. The routing subreport preserves the declared enabled flag and labels each resolved edge passes, disabled, muted, or unresolved at the queried Tick. It applies send enabled automation and source mute to audible edges, and applies followMute and target device enablement to sidechains. Portable sidechain gates require a mapped slot and port; native port availability is unresolved. Sidechains never contribute to masterPathChannelIds, which lists possible master paths after the local gates and is null for invalid or cyclic declarations. The routing report includes a solo subreport when declared routing is usable. It lists selected source channels, their subset with an audible path to master after mute, and locally passing sidechains with a possible selected upstream source. Solo bus reachability uses output and enabled sends before mute; sidechains never select sources. The report does not evaluate actual tap signals, Visit/live overrides, source-frame exhaustion, renderer availability or output audibility.
 
-To determine whether moving a track fader affects a send, read the send edge’s `tapPoint` (Python `tap_point`). The value comes from the saved `preFader` flag, and is available even when the send is disabled. An output edge has no tap. [MIDI freeze and send example](../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+To determine whether moving a track fader affects a send, read the send edge’s `tapPoint` (Python `tap_point`). The value comes from the saved `preFader` flag, and is available even when the send is disabled. An output edge has no tap. [MIDI freeze and send example](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 inspectVisitPlayback(planId, visitId, visitTick, maxChecks) (Python: inspect_visit_playback) combines one finite Visit-relative Tick with Production playback inspection. The queried Tick must be inside the Visit, excluding its end. The visit result contains the segment map, intersecting group choices and one-Tick slices at the queried position. The playback result uses the mapped original source Tick, including automation and local routing. An explicit Visit Comp override replaces only managed output mute eligibility for this query. Region selection labels still identify saved classifications; effective mute and source prerequisite status reflect the overlay. Ordinary Region mute remains subject to automation. The scoreTracks (Python: score_tracks) inventory reports Track enablement, explicit Visit Part or Plan fallback realization, optional Production track-channel binding, and the channel Solo/master-path flags when known. fixed-input identifies Track-level eligibility only; open requires external realization and unspecified remains unresolved. Disabled Core Tracks do not change Production Audio Regions. The fixedEvents / fixed_events report includes active authored note gates and MIDI references exactly at the queried source Tick for supported fixed tracks. Gates include source attack/release, onset, cut and conditional flags. Disabled Clips/Notes and probability-zero notes are excluded; probabilities are never sampled. Targeted MIDI events identify active, conditional, or inactive target gates. Fixed Core tracks use materialized Comp Clips from the saved selection or the exact Plan/Visit override, including explicit null for silence. Take candidate Clips remain excluded, and stored flags are preserved. The query checks member ownership, intervals, saved flags and output presence for source-bearing Comps. It checks for overlapping candidate Clips within a Take, overlapping output Clips within a Comp, overlapping groups on the same Track, and unmanaged Clips intersecting a group. Adjacent half-open intervals are allowed. An optional Section anchor must resolve uniquely and intersect the Take Group. An optional parent Take must resolve in the same group and its ancestry must be acyclic. For inspected fixed Tracks, all saved Core Take Group overrides must name unique finite Plan/Visit pairs, intersect the group's range with an actual selected source segment, and name a Comp in the same group or specify null. Only the queried pair affects the reported events. Core Visit inspection also checks all Core Take Groups for unique group IDs, valid owner Tracks and group-local saved active Comps or explicit null. Production Audio playback inventory diagnoses invalid Take Group channels and unresolved saved active Comp IDs before Audio Visit or live resolution. Saved live policy candidates must reference distinct current local Comps and satisfy mode-specific weight rules. Selection history requires strictly increasing sequence values and may retain deleted Comp IDs. Neither live policy nor history supplies a finite Visit selection. Audio Visit inspection also validates all saved Production Audio Take Group overrides, including their group-local Audio Comp IDs. An override in another Visit does not affect the queried audio slices. Audio Take Group Section anchors must resolve uniquely and intersect the group. Parent Takes must resolve within the same Audio Take Group, with no cycles. Candidate Region intervals within one Audio Take must be disjoint. On the same channel, Audio Take Group ranges must be disjoint, and unmanaged Regions must stay outside those ranges even if muted. Audio Visit inspection also checks ordered, complete Audio Comp maps for all Production Audio Take Groups, including inactive Comps. Source segments must match an Audio Region of the named Take and fit its interval. A wholly silent Comp must have empty output and no transitions. Transition windows must strictly contain a junction between different source candidates, fit both candidates and their neighboring selection span, and be disjoint. Only rendered output allows equalPower or customRendered transitions. For regions output, each overlap must match exactly one declared linear transition, with the outgoing fade-out and incoming fade-in equal to the overlap length. Each declared window needs a matching overlap. Comp candidate and output Regions, including rendered output, must fit the Take Group, keep total fade duration within the Region, and select a positive frame window within the declared audioSource frameCount. These checks use metadata. Audio Visit cropChecks (Python: crop_checks) reports exact, differs, or unresolved for regions-mode Comp outputs. Transition-free outputs contained in one source selection are compared with that candidate: fit uses exact phase and rate ratios, and native uses integrated frame positions and exhaustion limits. differs reports a difference from the ideal comparison, including possible fractional rounding. gainStatus (Python: gain_status) separately compares the stored candidate and output gainDb. idealFrameRange (Python: ideal_frame_range) exposes the ideal start and end as exact numerator and denominator strings when calculable, as named fields in TypeScript and an ordered pair in Python. A denominator other than 1 exposes a fractional endpoint. fadeStatus (Python: fade_status) reports exact or differs when the candidate's full ramps or flat span can be represented by the output Region fields. unrepresentable means the crop includes only part of an original ramp. unresolved means the crop lies outside the inspected single-candidate, transition-free scope. The report does not assign a rounding rule or certify rendered output or audio decoding. Each inspected Core MIDI Comp map must cover its group in authored order without gaps or overlaps. Each source region must fit the referenced Clip within the named Take. Silence regions carry no source references. Optional Note links must resolve to candidate and output Notes in the relevant group and Comp respectively, with unique source/output pairs. Enabled output Note gates with nonzero probability must not intersect explicit silence. These checks share the existing event pass budget. A current Clip Choice admits only Clips in its selected candidate that are enabled under the saved Clip flags. Explicit null excludes all members. Shared Clips within one group follow the selected candidate. Tracks affected by a non-current choice, unresolved Clip Choice dependencies, or multi-group membership are reported in unsupportedTrackIds (Python: unsupported_track_ids). clipChoiceDependencyDiagnostics (Python: clip_choice_dependency_diagnostics) carries Core diagnostic codes and JSON Pointers. Clip, Note, MIDI, Clip Choice and Core Take Group scans share the event pass budget, separate from the audio pass. midiEntryWarnings (Python: midi_entry_warnings) reports untargeted Control Change, Program Change and Pitch Bend on eligible Clips before the start of the current continuous source run. Each warning identifies the earlier event, run entry Tick and authored channel, or null if the channel was omitted. The warning indicates potentially unresolved external MIDI state. busId and busStatus (Python: bus_id and bus_status) report the logical Bus reference and its declaration status: resolved, undeclared, missing, or ambiguous. effectiveChannel (Python: effective_channel) uses the authored event channel, inherits an omitted channel in singleChannel mode, and is null if the event and single-channel Track disagree or there is no available channel. midiEntryOrder (Python: midi_entry_order) reports untargeted CC, Program Change and Pitch Bend stored at the current continuous run's entry. Each row includes event routing, the CC number where applicable, the stored MIDI value, and the effective order key (default 1). A repeated key on the same resolved Bus and channel is tied-key. A missing Bus resolution or channel is unresolved-route. unique-key means unique within this inspected subset. Row order does not specify wire order. midiEntryState (Python: midi_entry_state) reports the value at the highest order key per resolved Bus, channel and parameter. Each controller is a separate parameter. If multiple writes to the same parameter share the highest key, its status is tied-key and its value is null. The report is limited to entry events in the supported subset. Program Change in midiEntryState gives the stored program number. The separate midiEntryPrograms (Python: midi_entry_programs) reports each supported entry Program Change on a resolved route and its latest preceding CC 0 and CC 32 on that same route at the entry Tick. Missing bytes are null. A same-key bank write, a tied latest write of the same bank byte, or tied Program Changes produce ambiguous-order. Absent bytes without such a conflict produce missing-bank. Physical port mapping, state overrides, device initialization and MIDI transmission remain outside the query.
 
@@ -1264,7 +1264,7 @@ The result's `measurementConsistency` checks the observation's matching metric s
 
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
 
-Pass the binding verification arguments and a positive frame budget. Supply each complete format-1 RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
+Pass the binding verification arguments and a positive frame budget. Supply each complete RIFF/WAVE file and declare its signed 16- or packed 24-bit little-endian decoder. Standard PCM and WAVE_FORMAT_EXTENSIBLE with the integer PCM subtype and equal valid and container bit depths are supported. Both operands may use different bit depths. Compare equal numbers of frames at matching sample rates and channel counts. A shared criterion window or two explicit frame selectors can limit the comparison.
 
 `wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
 
@@ -1518,61 +1518,15 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
-## Track freeze contracts
-
-
-### Inspect freeze declarations
-
-`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
-
-Checks the Production JSON against the active Score digest and lists each interval and render asset. [Full contract and example](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
-
-
-### Check an embedded freeze render
-
-`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
-
-Checks bound PCM WAV metadata and compares the frame count with the duration at the saved tempo. [Full contract and example](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
-
-
-### Stage an externally rendered freeze
-
-`stageDraftTrackFreeze` / `stage_draft_track_freeze`
-
-Stages the WAV rendered by the host against the exact input ZIP for a conditional Save. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
-
-
-### Replace a freeze render
-
-`stageDraftTrackRerender` / `stage_draft_track_rerender`
-
-Rebinds one freeze to a new WAV and retains earlier WAVs and other freeze records. [Full contract and example](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
-
-
-### Stage one unfreeze
-
-`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
-
-Checks the live inputs and removes one freeze record while keeping the render asset and mixer settings. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
-
-
-### Stage an all-track unfreeze
-
-`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
-
-Checks all frozen tracks and returns one candidate for a single conditional Save. [Full contract and example](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
-
-<a id="replace-saved-plug-in-state"></a>
 <a id="replace-saved-vst3-or-clap-state"></a>
-## Replace saved VST3 or CLAP state
 
-`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, `vst3` or `clap`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
+## Replace saved plug-in state
+
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, a format of `vst3`, `clap` or `au`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
 
 The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
 
 A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
-
-<a id="read-a-typed-plug-in-parameter-catalog"></a>
 
 ## Read a typed plug-in parameter catalog
 
@@ -1582,37 +1536,38 @@ The input is one UTF-8 JSON object of at most 65,536 bytes. Invalid domains, acc
 
 [Runtime contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [Live and shared fixture examples](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
-<a id="check-a-typed-plug-in-parameter-proposal"></a>
 ## Check a typed plug-in parameter proposal
 
-Pass a decoded catalog and request to `checkDraftToolParameterProposal` or `check_draft_tool_parameter_proposal`. For automation, also pass the host-issued `DraftToolParameterBlock` with `id` and `frameCount`. The block length is a positive uint32. Offsets are strictly increasing whole sample frames within the stated block. A numeric value uses the catalog unit. A Boolean or choice omits the unit.
+`checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` and `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` check a decoded draft proposal against the host's current authorized catalog. Decode wire data with `parseDraftToolParameterCatalog` and `parseDraftToolProposalRequest` or their Python equivalents. The supported operations on target `plugin-parameter` are `set-typed-plugin-parameter` for an immediate edit, `automate-typed-plugin-parameter` for steps and `ramp-typed-plugin-parameter` for linear ramps.
 
-The result is a `DraftToolParameterDecision`. It reports `invalid-proposal` or `wrong-target` for malformed or mistargeted proposals, `denied` for missing access, `stale` or `catalog-changed` for old state, and `invalid-value`, `stale-block` or `invalid-point` for invalid values or automation. `checked` accepts validation and `unchanged` indicates a no-op. Confirmation and the final permission and native value checks belong to the host.
+For automation, pass a `DraftToolParameterBlock` with a host-issued `id` and a positive `frameCount` up to 4,294,967,295. Offsets are whole sample frames from zero up to one less than `frameCount`, with strictly increasing offsets. Numeric values require the catalog's unit. Boolean values and choice IDs use their catalog types and omit the unit.
 
-[Runnable example](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+For a linear ramp, negotiate `offline-linear-render` and pass the host's `linearParameterIds` on the block. Only a numeric parameter listed there and granted both read and automation access is eligible. A point such as `{"frameOffset":508,"durationFrames":8,"value":25}` reaches 25 in the catalog unit at frame 516. The host must support continuation for this example in a 512-frame block. Durations are whole frames in `[1, frameCount]` and points must describe nonoverlapping ramps. Checking a proposal stages no render or file change. [Linear ramp contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
 
-<a id="replace-a-saved-device-automation-point"></a>
+| Result | Condition |
+| --- | --- |
+| `invalid-proposal`, `wrong-target` | The operation, input shape or target is invalid or belongs to a different open project or plug-in instance. |
+| `denied` | The parameter is absent, unreadable or lacks the required write or automation grant. The host checks this before reporting either revision. |
+| `stale`, `catalog-changed` | The project or catalog revision no longer matches, or `before` differs from the current value. |
+| `invalid-value`, `stale-block`, `invalid-point` | A unit or value is outside the declared domain, the automation block is absent or mismatched, or a point has an invalid shape or offset. |
+| `checked`, `unchanged` | The proposal passes validation, or an immediate edit would keep the current value. |
+
+A `checked` result is read-only. The host still confirms the edit, checks its current grants and native value before dispatch, and manages commit and Undo. [Draft contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference) · [Runnable checks](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 ## Replace a saved device automation point
 
-`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` and `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` stage an edit to one existing point of a numeric device step lane. Supply the exact base ZIP identity, lane ID, integer Source Tick and a normalized value in [0, 1].
 
-Pass the exact archive identity, lane ID, existing integer Source Tick and normalized value in [0, 1]. The writer changes one numeric step point and the Production digest. Other Production tokens, Score, state and asset bytes are preserved.
+The function preserves the other Production tokens, the Score and other member bytes. It updates the Manifest's Production digest and reopens the resulting OSTFP. An equal value returns the original ZIP. It reports `SDK.INVALID_ARGUMENT` for an invalid argument, `SDK.STALE_ARTIFACT` for a different base ZIP, `SDK.UNRESOLVED_RESOURCE` for a missing lane or point and `SDK.UNSUPPORTED_FORMAT` for an unsupported lane shape, companion arrangement or Production dependency. The host owns authorization, commit and Undo. [Save, audio and Undo example](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
-`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
-
-[Replay](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
-
-<a id="insert-a-saved-device-automation-point"></a>
 ## Insert a saved device automation point
 
-Use `insertOstfpDeviceAutomationPoint` or `insert_ostfp_device_automation_point` with the exact base ZIP identity, ZIP limits, lane ID, unoccupied Source Tick and normalized value in [0, 1]. The writer preserves existing points and other archive members and updates the Production digest. An occupied tick yields `SDK.INVALID_ARGUMENT`, a stale ZIP yields `SDK.STALE_ARTIFACT`, a missing lane yields `SDK.UNRESOLVED_RESOURCE`, and an unsupported lane or companion yields `SDK.UNSUPPORTED_FORMAT`.
+`insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` and `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` stage one new point in a numeric device step lane. Supply the exact base OSTFP ZIP identity, the lane ID, a nonnegative integer Source Tick and a normalized value in [0, 1]. The writer inserts in ascending tick order and preserves existing Production tokens and the other archive member contents. It updates the Manifest's Production digest and checks the reopened point.
 
-[Example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+An occupied tick or invalid argument returns `SDK.INVALID_ARGUMENT`. A different base ZIP yields `SDK.STALE_ARTIFACT`, a missing lane yields `SDK.UNRESOLVED_RESOURCE`, and an unsupported lane, companion arrangement or dependency yields `SDK.UNSUPPORTED_FORMAT`. Archive and JSON limits still apply. An empty tick receives a point even if its value equals the held value. The host manages conditional save and Undo. [Native playback and Undo example](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
-<a id="remove-a-saved-device-automation-point"></a>
 ## Remove a saved device automation point
 
-Use `removeOstfpDeviceAutomationPoint` or `remove_ostfp_device_automation_point` with the base ZIP identity, limits, lane ID and existing Source Tick. A lane must retain one point. Removing the first point exposes an unresolved baseline until the next point. A missing point yields `SDK.UNRESOLVED_RESOURCE`. Removing the last point yields `SDK.INVALID_ARGUMENT`.
+`removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` and `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` stage removal of an existing point from a numeric device step lane. Supply the exact base OSTFP ZIP identity, lane ID and nonnegative integer Source Tick. The writer removes the point and one separator, updates the Manifest's Production digest, and reopens the archive. Other point tokens and archive member contents are preserved.
 
-[Example](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+At the emptied tick, playback holds the previous point until the next one. If the first point was removed, the saved device lane reports `unresolved-baseline` until the new first point. Removing the only point or passing an invalid argument yields `SDK.INVALID_ARGUMENT`. A missing lane or point yields `SDK.UNRESOLVED_RESOURCE`, a different base ZIP yields `SDK.STALE_ARTIFACT`, and unsupported lane shapes, companion arrangements and dependencies yield `SDK.UNSUPPORTED_FORMAT`. The host manages the conditional save and Undo. [Native removal replay](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

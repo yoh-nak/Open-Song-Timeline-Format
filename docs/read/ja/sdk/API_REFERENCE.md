@@ -330,16 +330,16 @@ SDKの診断コードで、引数や保存フィールドの不正、参照切�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
-<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
-## スコアのSource Tickからサンプル位置を得る
+<a id="map-saved-source-ticks-to-sample-frames"></a>
+## 保存済みのSource Tickをサンプルフレームに変換する
 
 `readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
 
-Core 5.4.0または6.0.0のバイト列、昇順のSource Tick、1〜768000 Hzのサンプルレート、バイト数と検査回数の上限を渡します。テンポはTick 0から始まります。SDKは元のJSONに書かれた小数BPMから区間ごとに積分します。各結果にはSource Tick、既約分数の分子・分母の10進文字列、最も近いサンプルフレームが入ります。ちょうど半フレームなら偶数側に丸めます。同じTickを複数渡した場合も順序を維持します。
+Core 5.4.0または6.0.0のバイト列、非減少順のSource Tick、1〜768000 Hzのサンプルレート、バイト上限、処理上限を渡します。テンポはTick 0から始まります。SDKは元の10進BPM表記で段階的テンポを積分します。各結果はSource Tick、十進文字列で表す既約分数、最も近い偶数丸めの整数サンプルフレームを含みます。重複Tickも結果内の位置を保持します。すべてのTickを元のタイムラインクロックで扱います。
 
-不正な引数と不正なテンポデータには別の診断が返ります。検査回数・演算精度・安全な整数フレームの上限を超えた場合は、途中結果を返さず `SDK.RESOURCE_LIMIT` を報告します。
+要求の引数不正とテンポデータの不正は別の診断を返します。検査、精度、安全なフレーム数の上限を超えると `SDK.RESOURCE_LIMIT` を返し、部分結果は返しません。
 
 [JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
 
@@ -443,9 +443,7 @@ OSTFP 2.0.0 マニュアルを参照 `inspectEditionOstfp` / `inspect_edition_os
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### シリアルポータブル DSP グラフをリリース
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
-
-Portable DSP 1.0.0または1.1.0の有効な付随文書から、IDで選んだグラフを実行します。呼び出しごとにリセットし、有効かつバイパスなしの状態で始めます。グラフと同じレートのインターリーブfloat64リトルエンディアンPCM、`sampleRateHz`、1または2の `channels`、真偽値の `includeTail` を渡します。主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanh、2次フィルター、インラインFIRを直列につなげます。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。主入力は1つです。固定ゲイン、整数フレームのディレイ、ハードクリップ、tanh、2次フィルター、インラインFIRを直列につなげます。グラフと同じレートでデコードしたフレームを渡します。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -461,38 +459,37 @@ driveは入力振幅の倍率（0～64）、ceilingは処理音の振幅上限�
 
 `kind: "biquad"` · `b0` · `b1` · `b2` · `a1` · `a2`
 
-デコード済みPCMに、固定の正規化係数で2次フィルターを適用します。係数5つはすべて有限で、分母の極は単位円の内側に置きます。チャンネルごとにゼロ履歴から開始し、規定順でfloat64演算を行い、非正規化数となった積や途中結果を正のゼロにします。係数が無効なら `SDK.INVALID_STRUCTURE` を返します。数値エラーなら最初に失敗したフレーム、チャンネル、ノードを報告し、その直前までの完全なフレームを返します。`includeTail` は宣言された `tailFrames` の間、ゼロ入力を処理します。
+デコード済みPCMに、固定の正規化係数で2次フィルターを適用します。係数5つはすべて有限で、分母の極は単位円の内側に置きます。チャンネルごとにゼロ履歴から開始し、規定順でfloat64演算を行い、非正規化数となった積や途中結果を正のゼロにします。係数が無効なら `SDK.INVALID_STRUCTURE`. 数値エラーなら、最初に失敗したフレーム、チャンネル、ノードを報告し、その直前までの完全なフレームを返します。 `includeTail` は宣言された `tailFrames` の間、ゼロ入力を処理します。
 
 [インパルス応答](../../../guides/ja/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [グラフJSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な係数を遅れの小さい順に適用します。係数は各チャンネルで共通です。`kernel.kind: "resource"` の場合は、Manifestの明示的な束縛をたどり、`coefficientCount` 個のリトルエンディアンbinary64値を読みます。束縛がなければ `SDK.UNRESOLVED_RESOURCE`、リソースの種類や長さが違う場合や係数が非有限なら `SDK.INVALID_STRUCTURE` です。
+FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な係数を遅れの小さい順に適用します。インライン係数と係数リソースは全チャンネルで共有します。 `kernel.kind: "resource"` では、DSP文書のManifestで明示した束縛から指定数を読みます。 `coefficientCount` 個のリトルエンディアンbinary64値を読みます。束縛がなければ `SDK.UNRESOLVED_RESOURCE`。リソースの種類や長さが違う場合や係数が非有限の場合は `SDK.INVALID_STRUCTURE`.
 
 処理量は、テールを含む出力1サンプルについてFIRの1タップを1単位とし、ほかのノードは1サンプルを1単位とします。履歴の上限には、現在の入力を含め、FIRのタップ数×チャンネル数を加算します。float64の丸めと非正規化数の規則に従って直接積和を行います。
 
 [FIRのインパルス応答](../../../guides/ja/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [グラフJSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
 
-[係数リソースの束縛](../../../guides/ja/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
+[係数リソースの図解](../../../guides/ja/audio.md#resource-fir) · [binary64の係数を含むOSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [係数リソースのグラフJSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-参照先のProduction Sessionから、符号なしPCM8、符号付きPCM16、3バイトのPCM24、整数PCM32、IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。PCM8は `(value - 128) / 128` で変換します。符号付き整数値は `2 ** (bits - 1)` で割ります。IEEE Float32の有限な振幅は1を超えていてもそのまま読みます。選択範囲にNaNや無限大があれば `SDK.INVALID_STRUCTURE` を返します。拡張WAVの有効ビット数は保存幅と一致する必要があります。対応外のエンコーディングには `SDK.UNSUPPORTED_FORMAT` を返します。
+参照先のProduction Sessionから、符号なしPCM8、符号付きPCM16、3バイトのPCM24、整数PCM32、IEEE Float32 WAVの指定範囲を読みます。実際のレート、チャンネル数、範囲は素材の宣言と一致する必要があります。mono-shared は1つのモノラル応答を共有し、parallel は各チャンネルの応答を対応させます。PCM8は `(value - 128) / 128`で変換します。符号付き整数値は `2 ** (bits - 1)`。IEEE Float32の有限な振幅は1を超えていてもそのまま読みます。選択範囲にNaNや無限大があれば `SDK.INVALID_STRUCTURE`。拡張WAVの有効ビット数は保存幅と一致する必要があります。対応外のエンコーディングには `SDK.UNSUPPORTED_FORMAT`.
 
-[WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+[WAVの読み取り範囲の図](../../../guides/ja/audio.md#wav-fir) · [WAV素材入りOSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [グラフJSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
-[PCM24の例](../../../guides/ja/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+[PCM24の例と比較](../../../guides/ja/audio.md#wav24-fir) · [PCM24素材付きOSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
-[整数PCM32の例](../../../guides/ja/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
+[整数PCM32の例](../../../guides/ja/audio.md#wav32-fir) · [PCM32素材付きOSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
-[IEEE Float32の例](../../../guides/ja/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+[IEEE Float32の例](../../../guides/ja/audio.md#float32-fir) · [Float32素材付きOSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
 
-[PCM8の例](../../../guides/ja/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
+[PCM8の例](../../../guides/ja/audio.md#pcm8-fir) · [PCM8素材付きOSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
-`maxFrames` はテール込みの出力フレーム数を制限します。`maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。`maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le `output` が入ります。出力フレーム n の表示位置は n−compensationFrames です。数値エラーでは `status: "partial"`、失敗箇所と完了済みフレームを返します。入力で失敗した場合のノードIDはnullです。Productionのミックスやデバイスオートメーションから独立してグラフを処理します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
+`maxFrames` 原料の結果を制限し、選ばれた尾も含む。 `maxNodeSamples` はフレーム数×チャンネル数×各ノードの処理単位の合計を制限します。 `maxDelaySamples` はディレイとFIRの履歴を合わせた上限です。入力、出力、履歴はそれぞれ8,388,608サンプルが上限です。上限超過や未対応のグラフは処理前にエラーを返します。結果には入力とOSTFPの識別情報、DSP文書のダイジェスト、フレーム数、補償フレーム数、不変のfloat64le出力が入ります。 `output`」原料フレーム n をプレゼンテーションフレーム n−補償フレームに置く。数値失敗の回復 `status: "partial"`失敗したフレーム/チャンネルとノード(入力のためのゼロ)、完成したフレームのみ。この操作は、生産混合またはデバイス自動化に関係なく選択されたグラフを提供します。 [結合プロジェクト](../../../../examples/sdk/serial-delay.ostfp) そして、 [読みやすいグラフ](../../../../examples/sdk/serial-delay.dsp.json)
 
-<a id="record-a-packaged-equality-observation"></a>
-直列のサンプルピークリミッターは、左右の振幅の絶対値の最大値から減衰量を求め、左右に同じゲインを適用します。上限はサンプル値に対して働きます。先読みなしで使うときはlookaheadFramesを0にし、ceilingDbとreleaseFramesを指定します。リリース中は共通ゲインが1に近づきます。 [左右に同じゲインを適用してピークを抑える](../../../guides/ja/audio.md#sample-peak-limiter)
+直列のサンプルピークリミッターは、両チャンネルに同じゲインを適用します。サンプルの最大絶対値で減衰を決め、リリースでは時間とともにゲイン1へ戻ります。即時反応にするにはlookaheadFramesを0にし、ceilingDbとreleaseFramesを指定します。上限の対象はサンプル値です。[ステレオ両チャンネルに同じゲインを適用する](../../../guides/ja/audio.md#sample-peak-limiter)
 
 先読みがLフレームの場合、n−Lのサンプルを出力し、n−Lからnまでの全チャンネルの最大振幅でゲインを決めます。正の先読みではリミッター1個あたりL × channels + 2 × (L + 1)をmaxDelaySamplesに計上します。先読みゼロの履歴は0です。tailFramesとcompensationFramesはグラフで明示します。includeTailを有効にすると指定の末尾区間をゼロ入力で処理します。
 
@@ -500,6 +497,7 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 
 [単体のFloat32バッファを処理するC++コンプレッサー](portable-dsp/README.md#stereo-compression) · [ステレオコンプレッサーのC ABI](portable-dsp/README.md#c-abi-compressor) · [PCM16 WAVにコンプレッサーをかける](portable-dsp/README.md#compress-pcm16-wav)
 
+<a id="record-a-packaged-equality-observation"></a>
 ### 平等観測のパッケージを記録
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (アシンク)と `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 固定 OSTFP で有効な再生性 1.0.0 要求を測定します。新鮮な供給 `observationId` そして、 `environmentId`現実の `observer`, `operatingSystem` そして、 `architecture` 内 `actor`」SDK は現在の UTC 時間、その名前とバージョン、ボーレンの測定、および検査されたリソースのIDを記録します。バイト予算は、セレクターの申請前に必要な完全な分離地元事業者および資源をカバーします。
@@ -556,17 +554,17 @@ FIRはチャンネル別のゼロ履歴から始め、1〜262,144個の有限な
 | `serial-dsp` | `serial-gain-delay.v1` | ポータブル DSP 1.0.0、1.1.0 | 静的な利益チェーンと完全な遅延のためのレンダーサンプル。 |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定ハードクリップを単独で、またはゲイン・ディレイと直列にレンダリングする。 |
 | `serial-dsp-tanh` | `serial-tanh.v1` | ポータブル DSP 1.0.0、1.1.0 | 固定設定のtanhサチュレーターで処理した信号と原音を混ぜます。 |
-| `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 正規化係数とチャンネル別の履歴で、固定の2次フィルターを処理します。 |
-| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 共有インライン係数とチャンネル別の履歴でFIRの直接畳み込みを行います。 |
-| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | Manifestに束縛した有限のリトルエンディアンbinary64係数でFIRを処理します。 |
-| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したPCM16 WAVの指定範囲を共有またはチャンネル別のFIRに使います。 |
-| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した3バイトPCM24 WAVをFIRに使います。全ビットが有効な拡張PCMにも対応します。 |
-| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛した符号付き整数PCM32 WAVをFIRに使います。全ビットが有効な拡張PCMに対応します。 |
-| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
-| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 先読みゼロでステレオのサンプルピークを抑えます。 |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。 |
-| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | 自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 |
-| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
+| `serial-dsp-biquad` | `serial-biquad.v1` | ポータブル DSP 1.0.0、1.1.0 | 正規化係数とチャンネル別の履歴で、固定の2次フィルターを処理します。 |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 共有インライン係数とチャンネル別の履歴でFIRの直接畳み込みを行います。 |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | Manifestに束縛した有限のリトルエンディアンbinary64係数でFIRを処理します。 |
+| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛したPCM16 WAVの指定範囲を共有またはチャンネル別のFIRに使います。 |
+| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛した3バイトPCM24 WAVをFIRに使います。全ビットが有効な拡張PCMにも対応します。 |
+| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛した符号付き整数PCM32 WAVをFIRに使います。全ビットが有効な拡張PCMに対応します。 |
+| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛したWAV区間から、拡張浮動小数点形式も含む有限なIEEE Float32のFIR係数を読みます。 |
+| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | ポータブル DSP 1.0.0、1.1.0 | 先読みゼロでステレオのサンプルピークを抑えます。 |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | ポータブル DSP 1.0.0、1.1.0 | 上限を設けた先読み範囲で左右共通のサンプルピークを抑えます。 |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | ポータブル DSP 1.0.0、1.1.0 | 自身の入力を検出に使う固定設定の左右共通コンプレッサーをレンダリングします。 |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | ポータブル DSP 1.0.0、1.1.0 | 束縛したWAVの指定範囲から符号なしPCM8のFIR係数を読みます。 |
 | `observed-equality` | `equality-observation.v1` | 再生可能 1.0.0 | 固定 OSTFP に保存されたバイトまたは JSON 値等式の独立した観察を書く。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -719,13 +717,13 @@ inspectAudioVisit(planId、visitId、maxChecks) (Python: inspect_audio_visit) �
 
 inspectLiveAudioComp(groupId、オプション) (Python: inspect_live_audio_comp(group_id、 **オプション))は、持続状態なしで1つの自由打ち上げを解決します。サポートされたモードは固定、手動、サイクル、ランダム、重量です。デフォルトまたは欠けているライブセレクションが固定されています。マニュアル Comp ID (または null/None for silence)、ゼロベースのリリースインデックス、または通話者が提供する統一ユニットDraw in [0.1] を指定します。欠けているリリースインデックス/ダウンロードまたは不利用手順 Comp は、落下の理由で保存された選択を返します。障害のある著名な候補者、不適切な通話者の値と不一致に保存された地域選択の診断を高める。返品された物質化された地域IDは、それらを許可または開始しません。API は、ランダムな引き出しを作成したり、最終的な Visit オプションを変更したりしません。
 
-Finite Visit レポートには、オリジナルのソース制限、ゼロから始まる Visit-relative 制限、および訪問入力、継続またはハードカットの入力マークが含まれています。継続的なマークは、同じ訪問の内側のソース関連性のみを示しています。各地域のスライスには、その訪問関連の範囲とオリジナルの地域地元のオフセットと期間が含まれ、著作物の入力コードを保存します。フィットの下で、段階は、共有デナミターシートを上回るスタート/エンド番号列が正確に解読されたフレームの連携を提供します。原住民の段階では、地域開始からオリジナルのスコアペースを統合し、訪問によって切り替えられたソースタイムを含みます。宣言されたプロデュースオーディオソースサンプル率と使用可能なペースマップで、理想のコーディネートとウィンドウの枯<unk>状態の両方に減少したフレクションを返します。ネイティブ再生のフレーム位置とCompの切り出しは、元のCore JSONに書かれた十進BPMを正確な分数として積分します。中間縮小番号と名称は4096ビットでキャップされています。欠けているメタデータ、欠けている初期スピード、無効または不正確な地図、精度制限は別々の段階状態である。消耗は、返品されたスライドを解読またはクリップすることなく、宣言された地域のウィンドウに対して評価されます。包装収益、実際のサンプル回転、ストレッチまたはオーディオは生成されません。
+有限Visitの結果には、元の範囲、0を起点とするVisit相対範囲、visit-entry・continuous・hard-cutの進入マーカーを持つ区間も含まれます。continuousは同じVisit内で元の位置が隣接していることを示します。各リージョン断片にはVisit相対範囲と元のリージョン内のオフセット・長さが入り、設定済みフェードの入力座標を保ちます。fit時のphaseは、デコード後の正確なフレーム位置を共通分母と開始・終了の分子の文字列で示します。native時はリージョン開始位置から元のスコアのテンポを積分し、Visitが飛ばした時間も含めます。ProductionのaudioSourceのレートと有効なテンポマップがあれば、両座標の既約分数と窓の枯渇状態を返します。nativeのphaseとCompの切り出し検査は元Coreの正確な10進BPM表記を使い、中間の既約分子と分母は4096ビットまでです。メタデータ・初期テンポの欠落、不正または未整列のテンポマップ、精度上限は別々のphase状態です。枯渇は宣言上のリージョン範囲と照合し、デコードや断片の切り詰めはせず、エンベロープゲイン、実サンプルの丸め、伸縮、音声出力も行いません。
 
 inspectProductionAutomation(sourceTick) (Python: inspect_production_automation(source_tick)) は、各著作の生産ラインを1つのオリジナルのスコアティックで評価します。結果ラインは、静的、ポイント、線形、持つ、未解決のベースラインまたは外部地域の状態で、ラインと正確なターゲットを特定します。最初のポイントの前に、タイピングされた静的属性が利用可能なときに使用され、不透明なデバイスパラメーター値はゼロ/未解決となります。地域線は、半開生活の外で無活性です。マネジメント・トレイ/コンプ地域はターゲットにならない。歪んだ線、曖昧なターゲット、ドメイン外の値、複数のポイント/ターゲットが診断を引き起こす。明確なデバイスポイントは、プラグインパラメーターの可用性がホストに残されている標準化された宣言です。リクエストは、Ticksの間でステータスを持ち込んでおり、イベントを発行したり、地域を変更したりしない。
 
 inspectPlaybackAt(sourceTick) (Python: inspect_playback_at) は、保存された Comp セレクションに保存された Source-Tick 自動化を置き換えずに保存された旗を変更します。著作生涯には、Tick、その有効なRegionと持つチャンネルのムートフラッグが含まれ、適切な非ムート地域のための直接オーディオソースチェックが含まれています。チャンネルムートは別々に報告されているので、サイドチェーンはまだソースを消費する可能性があります。それはまた、効果的なデバイスが有効/バイパースの旗と再評価されたポータブルDSPと宣言された先住民の前提条件を返します。許可されたバイパスデバイスは、その前提条件を維持します。ルーティングサブレポートは、指定された許可国旗とラベルを保有し、それぞれの解決された端が、障害のある、変形された、または未解決の求められたチックに通過します。それは、有効な自動化とソースムートを聴く端に送信することを適用し、サイドチェーンに追跡とターゲットデバイスの有効性を適用します。ポータブルサイドチェーンゲートには、地図化されたスロットとポートが必要です; 国内のポートの利用可能性は解決されていません。サイドチェーンはマスターPathChannelIdsに貢献することはありません、それは地元の門の後で可能なマスターパスをリストし、無効またはサイクル宣言のためにゼロです。ルーティングレポートには、宣言されたルーティングが利用可能である場合のソロサブレポートが含まれています。それは選択されたソースチャンネル、それらのサブセットは、ムートの後にマスターするための聴覚可能なパスと、地元で通過するサイドチェーンと選択されたアップストリームソースを含む。ソロバスアクセスは出力とミット前に送信を有効にします; サイドチェーンは決してソースを選択しません。報告書は、実際のタップ信号、Visit/live overrides、ソースフレームの枯<unk>、レンダーの利用可能性、出力の聴力を評価しません。
 
-トラックのフェーダーがセンドに効くかは、センド経路の `tapPoint`（Pythonでは `tap_point`）で確認できます。保存済みの `preFader` から値を取得でき、無効なセンドでも同じです。通常の出力経路にタップはありません。 [MIDIフリーズとセンドの例](../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+フェーダーがセンドに効くかは、センド経路の `tapPoint`（Pythonは `tap_point`）で確認できます。保存された `preFader` から値を取得し、無効なセンドでも読めます。通常の出力経路にはセンド分岐位置がありません。[MIDIのフリーズとセンドの例](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 inspectVisitPlayback(プランId、訪問Id、訪問Tick、maxChecks)(Python: inspect_visit_playback)は、生産再生検査と一つの最終的な訪問関連のTickを組み合わせます。求められたチックは訪問の内部でなければならず、その終了を除く。訪問結果には、セグメントマップ、グループ選択の交差点、および求められた位置に1タックスライドが含まれています。プレイバックの結果は、自動化およびローカルルーティングを含む、地図化されたオリジナルソースTickを使用します。明示的な Visit Comp オーバーラインは、このリクエストのための管理された出力の適用性のみを置き換えます。地域選択のラベルはまだ保存された分類を特定し、効果的なムートとソースの前提条件の状態は上昇を反映します。通常の地域のムートは自動化の対象となります。スコアトラック(Python: score_tracks)の記録レポート トラックの有効性、明確な訪問部分またはプランの落下実現、オプションの生産トラックチャンネルの結合、および知られているときにソロ/マスター・パス・フラッグ。障害のあるコアトラックは、生産オーディオ地域を変更しない。fixedEvents / fixed_events レポートには、アクティブな著作のノートゲートとMIDI 参照が含まれています。ゲートには、ソース攻撃/リリース、起動、切断、条件旗が含まれています。障害のあるクリップ/ノートおよび確率ゼロノートは除外され、確率は決してサンプルされません。ターゲット MIDI イベントは、アクティブ、条件、または非アクティブのターゲットゲートを特定します。固定コアトラックは、保存された選択または正確なプラン/ビジット上線から材料化されたコンピュータクリップを使用し、沈黙のための明示的なゼロを含みます。候補者クリップは排除され、保存された旗は保存されます。クエリは、メンバーの所有権、間隔、保存されたフラッグ、出力コンプスの存在をチェックします。それは、タック内の候補のクリップを超え、コンピ内の出力クリップを超え、同じトラックのグループを超え、グループを交差する管理されていないクリップをチェックします。接近半開口は許可されています。オプションセクションアンカーはユニークに解決し、Takeグループを交差しなければなりません。オプションの親は、同じグループで解決しなければならず、その先祖はアサイクルでなければなりません。検証された固定トラックの場合、保存されたすべてのコア・タック・グループの過剰列は、ユニークな最終計画/訪問カップルを指定し、グループの範囲を実際の選択されたソースセグメントと交差し、同じグループにコンパを指定するか、ゼロを指定する必要があります。求められたカップルだけが報告されたイベントに影響を与える。Core Visit インスペクションはまた、すべての Core Take Group をユニークなグループ ID、有効なオーナー トラックおよびグループローカルで保存されたアクティブ Comps または明示的な null のためにチェックします。プロデュースオーディオプレビューインベントは、Audio Visit またはライブ解像度の前に不適切なTake Groupチャンネルと未解決のアクティブ Comp IDを保存します。保存されたライブポリシーの候補者は、現在の現地コンプスを別々に参照し、モード特定の重量ルールを満たす必要があります。選択の歴史は、順序値を大幅に増加させる必要があり、削除された Comp ID を保持することができます。ライブポリシーも歴史も最終的な訪問選択を提供しない。Audio Visit インスペクションは、グループローカル Audio Comp ID を含む、すべての保存された Production Audio Take Group オーバーラインを確認します。別の Visit で過剰に表示されることは、求められたオーディオスライスに影響を及ぼさない。Audio Take Group Section Anchors は、ユニークに解決し、グループを交差する必要があります。親取は、サイクルなしで同じオーディオ取るグループ内で解決しなければなりません。1 オーディオタック内の地域の候補者間隔は、分離する必要があります。同じチャンネルでは、Audio Take Groupのラインは分離されなければならず、管理されていない地域は、変動された場合でも、そのラインの外に留まる必要があります。Audio Visit インスペクションは、非アクティブ Comps を含むすべての Production Audio Take Group のオーダーされた、完全な Audio Comp マップもチェックします。ソースセグメントは、いわゆるTakeのオーディオ地域と一致し、その間隔に合う必要があります。完全に沈黙したコンピュータは、生産量が空っぽで、移行はありません。移行ウィンドウは、異なるソース候補者の間の結合を厳密に含み、候補者と隣接する選択スペースの両方に適応し、分離する必要があります。単なる rendered 出力は、equalPower または customRendered 移行を可能にします。出力地域の場合、各上層は正確に1つの宣言された線形移行と一致しなければならず、出力と入力の下層は上層の長さと同じである。すべての宣言されたウィンドウには、適合するスーパーラップが必要です。コンピュータ候補者および出力地域は、レンドされた出力を含む、Takeグループに適合し、地域内で総フード期間を維持し、宣言されたオーディオソースフレームカウント内でポジティブなフレームウィンドウを選択する必要があります。これらのチェックはメタデータを使用します。Audio Visit cropChecks (Python: crop_checks) は、地域モードのコンピュータの出力に対して正確かつ異なる、または未解決のレポートを報告します。1つのソースの選択に含まれる移行フリー出力は、その候補者と比較されます:フィットは正確な段階と速度の比率を使用し、先住民は統合されたフレームポジションと枯<unk>の限界を使用します. 異なる報告は理想的な比較から違いを報告します. gainStatus (Python: gain_status) 別々に保存された候補者と出力の得点を比較します. idealFrameRange (Python: ideal_frame_range) は、TypeScript の名称フィールドと Python の注文されたカップルとして、計算可能なときに正確な数値と名称列として理想的なスタートと終わりを示しています。1 以外の名称は、分割端点を示す。 fadeStatus (Python: fade_status) は、候補者の完全なランプまたはフラットスペースが出力地域フィールドによって表される場合、正確または異なるレポートを報告します. 不代表的な意味では、収穫はオリジナルのランプの一部のみを含みます. 不解決した意味では、収穫は検査された単一候補、移行のない範囲の外にあります。レポートは、回転ルールを割り当てたり、 rendered output または audio decoding を証明したりしません。検査された各コアMIDIコンパマップは、欠陥や過剰な欠陥なしに、著作命令でそのグループをカバーする必要があります。それぞれのソースエリアは、いわゆるTake内の参照クリップに合致する必要があります。沈黙の地域には、源の参照はありません。オプションのノートリンクは、関連するグループおよび Comp の候補者および出力ノートに、ユニークなソース/出力カップルで解決しなければなりません。非ゼロ確率のノートゲートは、明示的な沈黙を交差する必要はありません。これらのチェックは既存のイベントパス予算を共有します。現在のClip Choice は、保存された Clip フラッグの下で有効である選択された候補者のクリップのみを認めます。ゼロはすべてのメンバーを排除します。グループ内の共有クリップは、選択した候補者をフォローします。非現在の選択、未解決のClip Choice依存症、または複数のグループメンバーシップによって影響を受けたトラックは、サポートされていないTrackIds(Python: unsupported_track_ids)で報告されます。Clip、Note、MIDI、Clip Choice、Core Take Groupのスキャンはイベントパス予算を共有し、オーディオパスから別々にします. midiEntryWarnings(Python: midi_entry_warnings)は、現在の継続的なソースの実行開始前に、適切なクリップで無ターゲットコントロール変更、プログラム変更およびピッチベンドを報告しています。それぞれの警告は、以前のイベントを特定し、入力タックと著作チャンネルを実行し、チャンネルが無視された場合にゼロを指定します。警告は、潜在的に未解決の外部MIDI状態を示しています. busId と busStatus (Python: bus_id と bus_status) は、論理的なバス参照とその宣言の状態を報告します: 解決され、未解明、欠けている、または曖昧です. effectiveChannel (Python: effective_channel) は、著作されたイベントチャンネルを使用し、単一チャンネルモードで無視されたチャンネルを相続し、イベントと単一チャンネルトラックが異なる場合、または利用可能なチャンネルがない場合、ゼロです。プログラムの変更とPitch Bendは、現在の継続的な実行の入り口に保存されています。各行には、イベントルーティング、CC番号が適用される場合、保存されたMIDI値、および効果的なオーダーキー(デフォルト1)が含まれます。同じ解決されたバスとチャンネルの繰り返しキーが結びついている。バスの解像度やチャンネルが欠けているのは、未解決のルートです。midiEntryState (Python: midi_entry_state) は、解決されたバス、チャンネル、パラメーターごとに最高の注文キーで値を報告します。各コントローラーは別々のパラメーターです。複数が同じパラメーターで最も高いキーを共有する場合、その状態は関連鍵であり、その値はゼロです。報告書は、サポートされたサブセットの入力イベントに限定されています。midiEntryState でプログラムの変更は、保存されたプログラム番号を指定します。別々の midiEntryPrograms (Python: midi_entry_programs) は、解決されたルート上のプログラムの変更をサポートする各エントリーと、同じルート上の CC 0 と CC 32 の最新エントリーを報告します。欠けているバイトはゼロです。同じキー銀行の書き込み、同じバイトの最新の書き込み、または関連するプログラムの変更は、曖昧な注文を生み出します。このような紛争のない欠席のバイトは、失われた銀行を生み出します。物理的な港のマッピング、状態の過剰、デバイスのイニシアチブ化およびMIDI転送は、リクエストの外に残ります。
 
@@ -1321,7 +1319,7 @@ restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの
 
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
 
-束縛の検証引数と比較フレーム数の上限を渡します。各入力にはPCM方式1のRIFF/WAVEファイル全体を渡し、符号付き16ビットまたは3バイト詰め24ビットのリトルエンディアンデコーダーを宣言します。左右のファイルはビット深度が異なっていても比較できます。サンプルレート・チャンネル数・比較フレーム数を一致させ、必要に応じて共通の窓または各入力のフレーム範囲を指定します。
+素材の紐付け検証に必要な引数と正のフレーム上限を渡します。両方の完全なRIFF/WAVEを指定し、それぞれ符号付き16ビットまたはパック済み24ビットのリトルエンディアンを指定します。標準PCMと、有効ビット数と格納ビット数が同じ整数PCMのWAVE_FORMAT_EXTENSIBLEに対応します。両側のビット深度は異なっても構いません。フレーム数、サンプルレート、チャンネル数は揃えます。共通の比較範囲か両側のフレーム指定で範囲を制限できます。
 
 `wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
 
@@ -1448,7 +1446,6 @@ VST3 ホストの場合、C++ SDK `readVelocityProposal` これらのバイト�
 `transferReviewedProductionHostExtension` / `transfer_reviewed_production_host_extension` 固定 OSTFP 1.4 ソース、そのレビューされたアイデンティティ、候補者のターゲット、そのレビューされたアイデンティティ、制限、名称スペース、バージョン、ホストレビューされた JSON ビートを取得します。両方のZIPはそれぞれのアイデンティティと一致する必要があります。情報源は延長を宣言しなければならず、候補者はそれを新しい入力として受け入れなければならない。ホストは支払い負担とその適用性を決定します。
 
 結果は `inspectionScope` / `inspection_scope` は、 `package` OSTFP 1.4と候補者パスについての認定見る The [ホスト拡張編集例](../examples/sdk/candidate-production-host-extension.md)」OSTFP 1.1.0 で Core 5.1.0 と Production 0.4.0 では、 `legacy-production`」このパスは、結びついたZIPとスコアと生産の消化器、バージョン、スコアの結びつきをチェックします。完全パッケージ認証および編集/保存サポートは別々に残ります。
-
 
 
 
@@ -1580,99 +1577,62 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
-## トラックのフリーズ操作
-
-
-### フリーズ宣言を調べる
-
-`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
-
-Production JSONをアクティブなスコアのダイジェストと照合し、保存区間とレンダー素材を一覧にします。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
-
-
-### 同梱されたフリーズレンダーを調べる
-
-`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
-
-バインドされたPCM WAVの情報と、保存テンポから計算したフレーム数を照合します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
-
-
-### 外部レンダーを使ってフリーズを準備する
-
-`stageDraftTrackFreeze` / `stage_draft_track_freeze`
-
-ホストでレンダーしたWAVを、レンダー元のZIPと照合して条件付き保存用の候補に組み込みます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
-
-
-### フリーズレンダーを差し替える
-
-`stageDraftTrackRerender` / `stage_draft_track_rerender`
-
-一つのフリーズを新しいWAVに結び付け、以前のWAVと他のフリーズ記録を保持します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
-
-
-### レンダーを保持してフリーズ解除を準備する
-
-`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
-
-再生に必要な入力を確認し、レンダー素材とミキサー設定を保持したまま、一つのフリーズ記録を取り除きます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
-
-
-### 全トラックのフリーズ解除を準備する
-
-`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
-
-フリーズ中の全トラックを確認し、一回の条件付き保存に渡す候補を返します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+<a id="replace-saved-vst3-or-clap-state"></a>
 
 <a id="replace-saved-plug-in-state"></a>
-<a id="replace-saved-vst3-or-clap-state"></a>
-## 保存済みのVST3・CLAPの状態を差し替える
+## 保存済みのプラグイン状態を差し替える
 
-`replaceOstfpPluginState` と `replace_ostfp_plugin_state` は、元のOSTFPの識別子、チャンネルID、デバイスID、プラグイン形式とID、ホストが採取した状態を受け取ります。TypeScriptは `Promise<ByteSequence>`、Pythonは `ByteSequence` を返します。Production文書が1つで、対象の `pluginState` が専用のローカル素材であるOSTFP 2.0.0が対象です。編集後のZIPを読み直して確認し、他のメンバーと束縛を保持します。同じ状態なら元のZIPを返します。
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` は `Promise<ByteSequence>`、Pythonの `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` は `ByteSequence` を返します。元ZIPの正確な識別情報、保存済みのチャンネルとデバイスのID、`vst3`・`clap`・`au` の形式、保存されている正確なプラグインID、ホストが取得した空でないネイティブ状態を渡します。
 
-元のZIPが変わっていれば `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、対象や束縛がなければ `SDK.UNRESOLVED_RESOURCE`、共有素材や他の依存関係があれば `SDK.UNSUPPORTED_FORMAT` です。確定とUndoはホストが担当します。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+書き込み処理はProduction文書が1つあるOSTFP 2.0.0の候補を作ります。デバイスには専用のローカル `pluginState` 紐付けが必要で、ダイジェストと長さを宣言します。SDKは状態メンバー、両方のダイジェストと長さの宣言、ManifestのProductionダイジェストを更新し、結果を開き直します。他のメンバーと紐付けの記述は保持されます。状態が同一なら元のZIPを返します。
+
+元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
+## 型付きプラグインパラメーターのカタログを読む
 
-## 型付きカタログを読む
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` と `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` は、ホストの草案カタログを1つ検証します。各行にID、名前、操作権限、数値・真偽値・選択肢の定義があります。読める行は現在値を含みます。数値には単位があり、ネイティブの線形区間も宣言できます。意味情報は任意で、出典を記録します。
 
-`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+入力は上限65,536バイトのUTF-8 JSONオブジェクト1つです。不正な定義域、アクセスフラグ、値、改訂、重複IDはJSON Pointer付きの `SDK.INVALID_STRUCTURE` になります。入力超過、重複JSONキー、数値表現エラーには共通のJSON診断を使います。パーサーが読み取るのは説明と現在値です。値の適用やオートメーションの予約はホストの許可とアダプターを必要とします。
 
-ホストが許可した、プロジェクト内のプラグイン1インスタンス分のパラメーターを照会します。 SDKは最大65,536バイトのUTF-8 JSONを読み込み、重複キー・ID、未知の項目、型や権限と合わない値を拒否します。適用直前にホストが対象、改訂、権限を確認し、アダプターが実際の精度と範囲を検証します。
-
-[`SDK.INVALID_STRUCTURE` · OSTF Tools パラメーターカタログ](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+[実行時の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [実機と共通の実行例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
-## 型付きプラグイン編集案を検査する
+## 型付きプラグインパラメーターの提案を検証する
 
-`checkDraftToolParameterProposal` と `check_draft_tool_parameter_proposal` に、解析済みの許可カタログと提案を渡します。オートメーションにはホスト発行の `DraftToolParameterBlock`（`id`、`frameCount`）も渡します。フレーム数は正の32ビット符号なし整数で、点はブロック内の整数サンプルフレームを昇順に並べます。数値はカタログの単位を使い、真偽値と選択肢では単位を省きます。
+`checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` と `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` は、復号済みの草案提案をホストの現在の許可済みカタログと照合します。通信データは `parseDraftToolParameterCatalog` と `parseDraftToolProposalRequest`、またはPythonの対応APIで読み取ります。対象 `plugin-parameter` は `set-typed-plugin-parameter`（即時編集）、`automate-typed-plugin-parameter`（階段状変化）、`ramp-typed-plugin-parameter`（線形ランプ）に対応します。
 
-結果は `DraftToolParameterDecision` です。提案形式と対象は `invalid-proposal`・`wrong-target`、権限は `denied`、改訂や現在値の不一致は `stale`・`catalog-changed`、値とオートメーション点は `invalid-value`・`stale-block`・`invalid-point` で判別します。`checked` は事前検査の通過、`unchanged` は即時値に変更がないことを表します。適用確認と実機への書き込み前の再照合はホストが行います。
+オートメーションには、ホストが発行した `id` と4,294,967,295以下の正の `frameCount` を持つ `DraftToolParameterBlock` を渡します。オフセットは0から `frameCount` 未満の整数サンプルフレームで、狭義の昇順にします。数値にはカタログの単位が必要です。真偽値と選択肢IDは定義された型を使い、単位を省きます。
 
-[実行例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+線形ランプは `offline-linear-render` を合意し、ブロックにホストの `linearParameterIds` を渡します。そこに掲載された数値パラメーターで、読取とオートメーションの両方が許可されたものだけが対象です。`{"frameOffset":508,"durationFrames":8,"value":25}` はフレーム516でカタログ単位の25に達します。512フレームのブロックで使うならホストが次のブロックへ継続できる必要があります。長さは `[1, frameCount]` の整数フレームで、ランプは重ねられません。検証のみではレンダーやファイル変更を作りません。[線形ランプの契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+| 結果 | Condition |
+| --- | --- |
+| `invalid-proposal`, `wrong-target` | 操作・入力・対象が不正か、別のプロジェクトまたはプラグインインスタンスに属します。 |
+| `denied` | パラメーターが存在しない、読み取れない、または書込・オートメーションの必要な許可がありません。ホストは改訂を報告する前に確認します。 |
+| `stale`, `catalog-changed` | プロジェクトやカタログの改訂が変わったか、`before` が現在値と異なります。 |
+| `invalid-value`, `stale-block`, `invalid-point` | 単位・値が定義域外、ブロックがない・一致しない、またはポイントの構造やオフセットが不正です。 |
+| `checked`, `unchanged` | 提案が検証を通過したか、即時編集を適用しても現在値が変わりません。 |
+
+`checked` は検証結果です。実行前にホストが編集を確認し、現在の権限とネイティブ値を照合し、確定とUndoを管理します。[契約草案](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference) · [実行できる検証例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 <a id="replace-a-saved-device-automation-point"></a>
+## 保存済みデバイスオートメーションのポイントを差し替える
 
-## 保存したデバイスオートメーションの1点を置き換える
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` と `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` は、数値のデバイスステップレーンにある既存ポイント1点の変更候補を作ります。元ZIPの正確な識別情報、レーンID、整数Source Tick、[0, 1]の正規化値を渡します。
 
-`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
-
-元のZIPの識別情報、レーンID、既存の整数Source Tick、0〜1の正規化値を渡します。更新するのは数値ステップの1点とProductionのハッシュです。他のProductionの値、Score、ネイティブ状態、素材のバイト列を維持します。
-
-`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
-
-[再現手順](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+他のProductionトークン、スコア、他のメンバーのバイト列を保持し、ManifestのProductionダイジェストを更新して開き直します。同じ値を指定すると元のZIPを返します。不正な引数は `SDK.INVALID_ARGUMENT`、異なる元ZIPは `SDK.STALE_ARTIFACT`、レーンやポイントの欠落は `SDK.UNRESOLVED_RESOURCE`、未対応のレーン構造・付随文書構成・Production依存は `SDK.UNSUPPORTED_FORMAT` です。許可、確定、Undoはホストが担当します。[保存・音声・Undoの例](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
 <a id="insert-a-saved-device-automation-point"></a>
-## 保存済みのデバイス・オートメーション点を挿入する
+## 保存済みのオートメーションに点を挿入する
 
-`insertOstfpDeviceAutomationPoint`／`insert_ostfp_device_automation_point` に元のZIPの識別情報、ZIP上限、レーンID、空いているSource Tick、[0, 1]の正規化値を渡します。既存の点と他のZIPメンバーを保持し、Productionのダイジェストを更新します。点がある位置は `SDK.INVALID_ARGUMENT`、元のZIPが異なる場合は `SDK.STALE_ARTIFACT`、レーンがない場合は `SDK.UNRESOLVED_RESOURCE`、対応外のレーンや付随文書は `SDK.UNSUPPORTED_FORMAT` です。
+`insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` と `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` は、数値のデバイスステップレーンに新しいポイント1点を追加する候補を作ります。元のOSTFP ZIPの識別情報、レーンID、非負整数のSource Tick、[0, 1]の正規化値を渡します。tickの昇順で挿入し、他のProductionトークンとメンバーを保持します。ManifestのProductionダイジェストを更新し、開き直してポイントを確認します。
 
-[実機の再現手順](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+使用済みtickや不正な引数は `SDK.INVALID_ARGUMENT`、異なる元ZIPは `SDK.STALE_ARTIFACT`、レーンの欠落は `SDK.UNRESOLVED_RESOURCE`、未対応のレーン、付随文書構成、依存関係は `SDK.UNSUPPORTED_FORMAT` です。アーカイブとJSONの上限は適用されます。空きtickなら保持中の値と同じでもポイントを挿入します。条件付き保存とUndoはホストが管理します。[ネイティブ再生とUndoの例](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
-## 保存済みデバイス・オートメーションの点を削除する
+## 保存済みのオートメーション点を削除する
 
-`removeOstfpDeviceAutomationPoint`／`remove_ostfp_device_automation_point` に元のZIPの識別情報、上限、レーンID、既存のSource Tickを渡します。レーンには1点以上が必要です。先頭の点を削除した場合、新しい先頭点まで保存上の基準値は未解決です。点がなければ `SDK.UNRESOLVED_RESOURCE`、最後の1点の削除は `SDK.INVALID_ARGUMENT` です。
+`removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` と `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` は、数値のデバイスステップレーンから既存ポイント1点を削除する候補を作ります。元OSTFP ZIPの正確な識別情報、レーンID、非負整数のSource Tickを渡します。ポイントと区切り1つを削除し、ManifestのProductionダイジェストを更新して開き直します。他のポイントのトークンとメンバーの内容は保持します。
 
-[実機の再現手順](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+削除したtickでは、前のポイントの値を次まで保持します。先頭を削除した場合、次の先頭までは `unresolved-baseline` となります。唯一のポイントを削除するか引数が不正なら `SDK.INVALID_ARGUMENT`、レーンやポイントがなければ `SDK.UNRESOLVED_RESOURCE`、異なる元ZIPは `SDK.STALE_ARTIFACT`、未対応のレーン構造・付随文書構成・依存関係は `SDK.UNSUPPORTED_FORMAT` です。条件付き保存とUndoはホストが管理します。[ネイティブ削除の再現試験](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)

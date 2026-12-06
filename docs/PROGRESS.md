@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK APIリファレンスの4言語版を再生成する
+
+developの `ebeb3813` から、プラグイン状態の保存、型付きパラメーターの照会・提案、オートメーション点の編集などを翻訳し、未登録240件を解消した。4言語版を原文から再生成し、ローカルリンク684件と図・実行例10ブロックを照合した。TypeScriptのカタログ試験19件、Pythonのカタログ試験3件、提案検証3件が通過した。実VST3・CLAPの試験用モジュールで保存済みオートメーションの再生・シーク、点の挿入・削除、Project Sync、ZIPのUndoによる完全復元を確認した。次は配布CIとMusicXML再生ガイドを確認する。独立DAWの検証と正式リリースは保留。 [日本語のAPIリファレンス](read/ja/sdk/API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
 ## 外部OSTFセッションとTrack FreezeのAPIを4言語に揃える
 
 developの `f03bc123` から、外部OSTFセッションの再読込・購読変更と、Track Freezeの宣言検査、埋め込み音声、条件付き保存候補、差し替え、解除を4言語で更新した。対象節のリンクと見出し参照を照合し、重複したフリーズのアンカーを整理した。APIリファレンスの未登録箇所は420件から240件に減った。両SDKの外部セッション例は購読範囲、再読込、SQLite競合を検証し、フリーズの共通試験93件と保存16段階・競合3件が通過した。次はAPIリファレンスの残りを節ごとに揃え、全ページを再生成する。正式リリースは保留。 [Track FreezeのAPIリファレンス](read/ja/sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)

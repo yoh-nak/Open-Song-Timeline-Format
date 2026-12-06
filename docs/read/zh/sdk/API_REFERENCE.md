@@ -330,16 +330,16 @@ ZIP 已变更返回 `SDK.STALE_ARTIFACT`；缺少归属通道、原始音频绑�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
-<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
-## 将保存的 Source Tick 换算为采样帧
+<a id="map-saved-source-ticks-to-sample-frames"></a>
+## 将已保存的 Source Tick 映射到采样帧
 
 `readCoreSourceFramePositions(source, sourceTicks, sampleRateHz, maxInputBytes, maxChecks)` / `read_core_source_frame_positions(source, source_ticks, sample_rate_hz, max_input_bytes, max_checks)`
 
-提供 Core 5.4.0 或 6.0.0 的字节、非递减 Source Tick、1 至 768000 Hz 采样率，以及字节和工作限额。速度从 Tick 0 开始。SDK 使用 JSON 原有十进制 BPM 按区间积分。每项返回 Source Tick、十进制字符串形式的约分分子分母，以及最接近的整数帧，半帧时取偶数。重复 Tick 的顺序保持一致。
+传入 Core 5.4.0 或 6.0.0 字节、非递减 Source Tick、1 至 768000 Hz 采样率、字节及工作上限。速度从 Tick 零起，SDK 使用原始十进制 BPM 标记积分阶跃速度。每项输出源 Tick、用十进制字符串表示的精确约分分数，以及就近取偶的整数采样帧。重复 Tick 保持其结果位置。所有 Tick 使用源时间轴时钟。
 
-无效参数和无效速度数据分别报告诊断。超出工作、精度或安全整数限额时，返回 `SDK.RESOURCE_LIMIT`，并且没有部分结果。
+请求参数无效与速度数据无效具有不同诊断。超过检查、精度或安全帧上限返回 `SDK.RESOURCE_LIMIT`，不返回部分结果。
 
 [JavaScript](../../../../examples/sdk/preview-pitch-bend.mjs) · [Python](../../../../examples/sdk/preview-pitch-bend.py)
 
@@ -443,9 +443,7 @@ SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有�
 <a id="render-a-serial-portable-dsp-graph"></a>
 ### 播放一系列可携带 DSP 图表
 
-`renderPortableDspSerial(project, graphId, inputF64le, options)` · `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
-
-执行活动 Portable DSP 1.0.0 或 1.1.0 附属文档中指定的图。每次调用均从复位、启用且未旁通的状态开始。提供小端交错 float64 PCM、与图一致的 `sampleRateHz`、1 或 2 个 `channels` 及布尔值 `includeTail`。图使用一个主输入，可串联固定增益、整数延迟、硬削波、tanh 饱和、二阶滤波和内联 FIR。
+`renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。图使用一个主输入，可串联固定增益、整数延迟、硬削波、tanh、二阶滤波和内联 FIR。调用方提供与图采样率一致的解码采样。
 
 `algorithm: "hard-clip"` · `drive` · `ceiling` · `mix`
 
@@ -461,38 +459,37 @@ drive 将输入振幅乘以 0 至 64 的系数。ceiling 限制处理后信号�
 
 `kind: "biquad"` · `b0` · `b1` · `b2` · `a1` · `a2`
 
-用五个有限的归一化系数过滤解码后的 PCM。分母极点必须位于单位圆内。每个声道从全零历史开始，按规定顺序执行 float64 递推，将次正规乘积和中间结果置为正零。系数无效时返回 `SDK.INVALID_STRUCTURE`。数值错误会报告首次失败的帧、声道和节点，并返回该帧之前的完整帧。`includeTail` 会对声明的 `tailFrames` 处理零输入。
+用五个有限的归一化系数过滤解码后的 PCM。分母极点必须位于单位圆内。每个声道从全零历史开始，按规定顺序执行 float64 递推，将次正规乘积和中间结果置为正零。系数无效时返回 `SDK.INVALID_STRUCTURE`。数值错误会报告首次失败的帧、声道和节点，并返回该帧之前的完整帧。 `includeTail` 会处理声明的 `tailFrames` 帧零输入。
 
 [脉冲响应](../../../guides/zh/audio.md#biquad) · [OSTFP](../../../../examples/sdk/serial-biquad.ostfp) · [图 JSON](../../../../examples/sdk/serial-biquad.dsp.json) · [JavaScript](../../../../examples/sdk/render-biquad.mjs) · [Python](../../../../examples/sdk/render-biquad.py)
 
 `kind: "fir"` · `kernel.kind: "inline"` · `kernel.coefficients`
 
-FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全零历史开始并共用系数。当 `kernel.kind: "resource"` 时，渲染器沿清单的显式绑定读取恰好 `coefficientCount` 个小端 binary64 值。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。资源类型或长度不符、系数非有限时返回 `SDK.INVALID_STRUCTURE`。
+FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全零历史开始。内联及系数资源卷积核为各声道共用。当 `kernel.kind: "resource"` 时，渲染器沿 DSP 文档的显式清单绑定恰好读取 `coefficientCount` 个小端 binary64 值。缺少绑定时返回 `SDK.UNRESOLVED_RESOURCE`。资源类型或长度不符或系数非有限时返回 `SDK.INVALID_STRUCTURE`.
 
 工作量按每个输出采样的每个 FIR 抽头计一次，包括尾部，其他节点每采样计一次。延迟存储按每个 FIR 抽头每声道计一个采样，包括当前输入。直接累加遵循 float64 舍入及次正规数规则。
 
 [FIR 脉冲响应](../../../guides/zh/audio.md#inline-fir) · [OSTFP](../../../../examples/sdk/serial-inline-fir.ostfp) · [图 JSON](../../../../examples/sdk/serial-inline-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-inline-fir.mjs) · [Python](../../../../examples/sdk/render-inline-fir.py)
 
-[资源绑定](../../../guides/zh/audio.md#resource-fir) · [OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
+[资源绑定图](../../../guides/zh/audio.md#resource-fir) · [使用 binary64 系数的 OSTFP](../../../../examples/sdk/serial-resource-fir.ostfp) · [资源图 JSON](../../../../examples/sdk/serial-resource-fir.dsp.json)
 
 `kernel.kind: "audioAsset"` · `assetId` · `startFrame` · `frameCount` · `channelMapping`
 
-串联渲染器从固定 Production Session 读取本地 OSTFP 绑定的无符号 PCM8、有符号 PCM16、紧凑 PCM24、PCM32 或 IEEE Float32 WAV 区间。采样率、声道数和范围必须符合声明。mono-shared 共用单声道区间，parallel 分别使用对应声道的核。PCM8 解码公式为 `(value - 128) / 128`。有符号整数的振幅除数为 `2 ** (bits - 1)`。IEEE Float32 有限值直接提升，即使幅度大于一。选定区间包含 NaN 或无穷大时返回 `SDK.INVALID_STRUCTURE`。扩展 WAV 的有效位数必须等于存储位数。不支持的编码返回 `SDK.UNSUPPORTED_FORMAT`。
+串联渲染器从固定 Production Session 读取本地 OSTFP 绑定的无符号 PCM8、有符号 PCM16、紧凑 PCM24、PCM32 或 IEEE Float32 WAV 区间。采样率、声道数和范围必须符合声明。mono-shared 共用单声道区间，parallel 分别使用对应声道的核。PCM8 解码公式为 `(value - 128) / 128`。有符号整数的振幅除数为 `2 ** (bits - 1)`。IEEE Float32 有限值直接提升，即使幅度大于一。选定区间包含 NaN 或无穷大时返回 `SDK.INVALID_STRUCTURE`。扩展 WAV 的有效位数必须等于存储位数。不支持的编码返回 `SDK.UNSUPPORTED_FORMAT`.
 
-[WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
+[WAV 读取窗口示意图](../../../guides/zh/audio.md#wav-fir) · [含 WAV 源的 OSTFP](../../../../examples/sdk/serial-wav-fir.ostfp) · [处理图 JSON](../../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../../examples/sdk/render-wav-fir.py)
 
-[PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
+[PCM24 示例与比较](../../../guides/zh/audio.md#wav24-fir) · [含 PCM24 素材的 OSTFP](../../../../examples/sdk/serial-wav24-fir.ostfp)
 
-[整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
+[整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [含 PCM32 素材的 OSTFP](../../../../examples/sdk/serial-wav32-fir.ostfp)
 
-[IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
+[IEEE Float32 示例](../../../guides/zh/audio.md#float32-fir) · [含 Float32 素材的 OSTFP](../../../../examples/sdk/serial-wav-float-fir.ostfp)
 
-[PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
+[PCM8 示例](../../../guides/zh/audio.md#pcm8-fir) · [含 PCM8 素材的 OSTFP](../../../../examples/sdk/serial-wav8-fir.ostfp)
 
-`maxFrames` 限制含尾部的输出帧数。`maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。`maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及合计历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`。输出帧 n 对应呈现帧 n−compensationFrames。数值错误返回 `status: "partial"`、失败位置及此前完整帧。输入错误的节点为 null。渲染独立于 Production 混音和设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
+`maxFrames` 限制原料结果,包括所选择的尾巴。 `maxNodeSamples` 限制帧数 × 声道数 × 各节点工作量之和。 `maxDelaySamples` 限制延迟和 FIR 的合计历史采样。输入、输出及历史各自最多 8,388,608 个标量采样。超出上限或不受支持的图在渲染前报错。结果含输入和包标识、DSP 摘要、帧数、补偿及不可变的 float64le `output`是的将原料框 n 在介绍框 n−补偿框中放置。数字失败回归 `status: "partial"`,失败的框架/频道和节点(输入零),只有完成的框架。此操作将所选择的图表独立于生产混合或设备自动化。 [约束项目](../../../../examples/sdk/serial-delay.ostfp) 和 [可读的图形](../../../../examples/sdk/serial-delay.dsp.json)
 
-<a id="record-a-packaged-equality-observation"></a>
-串行采样峰值限幅器为两个声道应用相同的增益。绝对值最大的采样决定衰减量，增益在释放期间逐渐恢复到 1。如需立即响应，请将 lookaheadFrames 设为 0，并指定 ceilingDb 和 releaseFrames。上限作用于实际采样值。 [对立体声左右声道使用相同的限幅增益](../../../guides/zh/audio.md#sample-peak-limiter)
+串行样本峰值限制器对两声道应用相同增益。样本最大绝对值决定衰减，释放时逐步回到单位增益。需即时响应时将 lookaheadFrames 设为 0，并提供 ceilingDb 和 releaseFrames。上限针对样本值。[对两个立体声声道应用相同增益](../../../guides/zh/audio.md#sample-peak-limiter)
 
 当前瞻为正整数 L 时，限幅器输出 n−L 的采样，并检测 n−L 到 n 期间所有声道的峰值。每个正前瞻限幅器占用 maxDelaySamples 中的 L × channels + 2 × (L + 1) 个单位。零前瞻无需历史缓冲。在图中明确声明 tailFrames 和 compensationFrames。includeTail 对声明的尾音使用零输入。
 
@@ -500,6 +497,7 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 
 [用于独立 Float32 音频缓冲区的 C++ 压缩器](portable-dsp/README.md#stereo-compression) · [立体声压缩的 C ABI](portable-dsp/README.md#c-abi-compressor) · [压缩 PCM16 WAV](portable-dsp/README.md#compress-pcm16-wav)
 
+<a id="record-a-packaged-equality-observation"></a>
 ### 记录包装平等观察
 
 `recordPackagedEqualityObservation(project, claimId, actor, maxTotalResourceBytes)` (ASINC) 和 `record_packaged_equality_observation(project, claim_id, actor, max_total_resource_bytes)` 测量一个活跃的再生性 1.0.0 要求在固定 OSTFP。供应新鲜 `observationId` 和 `environmentId`事实上, `observer`, `operatingSystem` 和 `architecture` 在 `actor`是的SDK 记录了当前 UTC 时间、其自己的名称和版本、布莱恩测量和检查资源的 ID。比特预算覆盖了在选择者申请之前所需的完整区别的本地运营商和资源。
@@ -556,17 +554,17 @@ FIR 按延迟升序应用 1 至 262,144 个有限系数，各声道分别从全�
 | `serial-dsp` | `serial-gain-delay.v1` | 移动 DSP 1.0.0, 1.1.0 | 一个静态的利润链和完整的延迟的租赁样品。 |
 | `serial-dsp-hard-clip` | `serial-hard-clip.v1` | 移动 DSP 1.0.0, 1.1.0 | 单独渲染静态硬削波，或将其与增益和延迟串联。 |
 | `serial-dsp-tanh` | `serial-tanh.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用静态 tanh 饱和器渲染，并将湿声与原始信号混合。 |
-| `serial-dsp-biquad` | `serial-biquad.v1` | Portable DSP 1.0.0, 1.1.0 | 按归一化系数和各声道独立的历史状态渲染固定二阶滤波器。 |
-| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用共享的内联卷积核和各声道独立的历史执行 FIR 直接卷积。 |
-| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用清单绑定的有限小端 binary64 系数渲染 FIR。 |
-| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用已绑定的 PCM16 WAV 区间进行 mono-shared 或 parallel FIR。 |
-| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的紧凑 PCM24 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
-| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 使用绑定的有符号整数 PCM32 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
-| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
-| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 以前瞻为零的设置处理立体声采样峰值。 |
-| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | Portable DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅。 |
-| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | Portable DSP 1.0.0, 1.1.0 | 用自身输入触发检测的固定参数联动压缩器进行渲染。 |
-| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | Portable DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
+| `serial-dsp-biquad` | `serial-biquad.v1` | 移动 DSP 1.0.0, 1.1.0 | 按归一化系数和各声道独立的历史状态渲染固定二阶滤波器。 |
+| `serial-dsp-inline-fir` | `serial-inline-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用共享的内联卷积核和各声道独立的历史执行 FIR 直接卷积。 |
+| `serial-dsp-resource-fir` | `serial-resource-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用清单绑定的有限小端 binary64 系数渲染 FIR。 |
+| `serial-dsp-pcm16-fir` | `serial-pcm16-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用已绑定的 PCM16 WAV 区间进行 mono-shared 或 parallel FIR。 |
+| `serial-dsp-pcm24-fir` | `serial-pcm24-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用绑定的紧凑 PCM24 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
+| `serial-dsp-pcm32-fir` | `serial-pcm32-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用绑定的有符号整数 PCM32 WAV 渲染 FIR，包括全有效位宽的扩展 PCM。 |
+| `serial-dsp-float32-fir` | `serial-float32-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取有限的 IEEE Float32 FIR 系数，包括扩展浮点子类型。 |
+| `serial-dsp-zero-lookahead-limiter` | `serial-zero-lookahead-limiter.v1` | 移动 DSP 1.0.0, 1.1.0 | 以前瞻为零的设置处理立体声采样峰值。 |
+| `serial-dsp-lookahead-limiter` | `serial-lookahead-limiter.v1` | 移动 DSP 1.0.0, 1.1.0 | 使用有界正前瞻进行多声道联动采样峰值限幅。 |
+| `serial-dsp-internal-detector-compressor` | `serial-internal-detector-compressor.v1` | 移动 DSP 1.0.0, 1.1.0 | 用自身输入触发检测的固定参数联动压缩器进行渲染。 |
+| `serial-dsp-pcm8-fir` | `serial-pcm8-fir.v1` | 移动 DSP 1.0.0, 1.1.0 | 从绑定的 WAV 区间读取无符号 PCM8 FIR 系数。 |
 | `observed-equality` | `equality-observation.v1` | 可再生性 1.0.0 | 在固定 OSTFP 上写一个独立的存储比特或 JSON 值平等观察。 |
 
 <a id="selecting-a-declared-offer"></a>
@@ -719,13 +717,13 @@ inspectAudioVisit(planId, visitId, maxChecks) (Python: inspect_audio_visit) 检�
 
 inspectLiveAudioComp(groupId,选项) (Python: inspect_live_audio_comp(group_id, **选项))解决一个免费发射,没有持久状态。支持的模式是固定、手动、循环、随机和重量。默认或缺席的 LiveSelection 已固定。按政策适当,请输入手动 Comp ID(或零/无),以零为基础的启动Index,或由呼叫器提供的单一单元Draw in [0,1]。一个失去的启动指数/下载或不提供的手册 Comp 返回已保存的选择,有落后原因。残疾的作者候选人,残疾的呼叫者值和不一致的保存区域选择提高诊断。返回的物质化区域 ID 不允许或启动它们。API 不会创建随机引导,也不会改变终端访问选项。
 
-Finite Visit 报告还包括具有原始源界限、从零开始与访问相关界限以及访问输入、连续或硬切断的输入标记的部分。连续标记仅在同一访问中显示源属性。每个区域滑板都包含其与访问相关的边界,以及原始区域地点排序和长度,保留著作的滑板的输入协调。在匹配中,阶段提供了正确的解码框协调,因为开始/结束数字符串在一个共享的名称字符串上。在本地,阶段将从区域开始的原始得分速度集成,包括由访问交付的源时间。凭借声明的生产音频源样品率和可用的速度地图,它为理想坐标和窗口耗尽状态提供减少分裂。原速播放的帧位置和 Comp 裁剪检查使用原始 Core JSON 中精确的十进制 BPM 值进行积分。中间减少的数字和名称在 4096 位元中被捕获。缺少的甲数据、缺少的初始速度、无效或无效地图和准确性限制是单独的阶段状态。排泄被评估在宣布的区域窗口,而无需解码或切割返回的滑板。没有包装获益,实际样品旋转,伸展或音频产生。
+有限 Visit 报告还包括原始边界、从零开始的 Visit 相对边界，以及 visit-entry、continuous 或 hard-cut 进入标记。continuous 仅表示同一 Visit 内源数据相邻。每个 Region 切片含 Visit 相对边界及原 Region 内的偏移和时长，以保留淡变的输入坐标。fit 模式的 phase 用起止分子字符串和共享分母字符串表示精确解码帧坐标。native 模式从 Region 起点积分原乐曲速度，包含 Visit 跳过的源时间。有已声明的 Production audioSource 采样率及可用速度图时，返回两坐标的约分分数和窗口耗尽状态。native phase 与 Comp 裁切检查使用原 Core JSON 中精确的十进制 BPM 标记，中间约分的分子与分母上限为 4096 位。元数据或起始速度缺失、图无效或无序、精度上限分别有独立状态。耗尽仅按声明的 Region 窗口评估，不解码或裁剪返回切片，也不产生包络增益、实际采样舍入、拉伸或音频。
 
 inspectProductionAutomation(sourceTick) (Python: inspect_production_automation(source_tick)) 评估每个作者在一个原始 Score Tick 生产线。结果行标识路线和准确的目标,静态、点、线性、持有、未解决的基线或外部区域状态。在第一点之前,在可用时使用标记静态属性;不透明的设备参数值保持零/未解决。一个区域路线在其半开放寿命之外不活跃。管理的 Take/Comp 区域不能被针对。错误的线条、双重目标、域外值和双重点/目标引起了诊断。一个明确的设备点是正常的声明,插入参数可用性留给主机。请求不会在 Ticks 之间携带状态,也不会发出事件或修改区域。
 
 inspectPlaybackAt(sourceTick) (Python: inspect_playback_at) 将源点自动化放在保存的 Comp 选项上,而不会修改存储的旗帜。它列出其作者寿命包含Tick,其有效的区域和持有频道模特旗帜的地区,以及直接音频源检查可选不模特地区。频道变量被告知是单独的,因为一个侧链可能仍然消耗源。它还返回有效的设备启用/过渡旗帜和重新评估的移动DSP和宣布的原住民国家前提条件。可用的过渡设备保持其前提条件。路由子报告保留了声明的允许旗帜和标签,每个解决的边缘通过,残疾,混乱,或未解决在所需的点。它适用于向可听的边缘发送启用自动化和源头,并适用于跟踪和目标设备启用侧链。可携带的侧链门需要地图和港口;本地港口可用性未解决。Sidechains 永远不会为 masterPathChannelIds 做出贡献,该项目列出了当地门后可能的主路线,并为无效或循环声明提供零。路由报告包含一个单独的子报告,当声明路由可用时。它列出所选的源渠道,其子组,具有可听的路径,以便在潮流后掌握,并与可能选择的上流源的本地通行侧链。单人公交车可用性使用输出和启用发送,而侧链从未选择来源。该报告不评估实际的触摸信号、访问/直播过渡、源框耗尽、显示器可用性或输出听力。
 
-若要判断轨道推子是否影响发送，请读取发送路由的 `tapPoint`（Python 为 `tap_point`）。该值来自保存的 `preFader`，发送停用时也可读取。常规输出路由没有取样点。 [MIDI 冻结和发送示例](../../../../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+通过发送边的 `tapPoint`（Python 为 `tap_point`）确定推子是否影响发送。该值源自保存的 `preFader`，即使发送停用也可读取。输出边没有发送抽头。[MIDI 冻结与发送示例](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
 
 inspectVisitPlayback(planId, visitId, visitTick, maxChecks) (Python: inspect_visit_playback) 将一个最终的访问相关的 Tick 与生产播放检查相结合。所需的点必须在访问中,除非其结束。访问结果包含分区地图、跨组选项和单点列在所需位置。播放结果使用地图的原始来源Tick,包括自动化和本地路由。一个明确的 Visit Comp 超级取代了仅管理的输出不适当资格为此查询。区域选择标签仍然确定保存的分类;有效的模糊和来源前提状态反映了过度。常规区域模具仍然受自动化。scoreTracks (Python: score_tracks) 存储报告 Track enablement, explicit Visit Part or Plan fallback realization, optional Production track-channel binding, and the channel Solo/master-path flags when known. fixed-input identifies Track-level eligibility only; open requires external realization and unspecified remains unresolved. 固定输入仅识别 Track-level 可选性; 需要外部实现,而未确定的则不解决。故障的核心轨道不会改变生产音频区域。固定事件 / 固定事件报告包含活跃的作者笔记门和 MIDI 引用,准确地在所需的来源点击支持的固定轨道。门包括源攻击/释放,起点,切割和条件旗帜。缺陷的剪辑/笔记和概率零笔记被排除;概率永远不会被样本。针对的 MIDI 事件识别活跃、条件或不活跃的目标门。固定核心轨道使用从保存的选项或准确的计划/访问过渡中进行实质化计算剪辑,包括明确的零对沉默。取候选人剪辑仍然被排除,存储的旗帜保留。查询检查会员的所有权、间隔、保存旗帜和输出存在,以便源持有组合。它检查了在一个带内超越候选人剪辑,在一个计算机内超越输出剪辑,在同一轨道上超越群体,以及不受管理的剪辑跨越一个群体。允许接近半开放间隔。一个可选的 Section anchor 必须单独解决并跨越 Take Group。可选的父母必须在同一组中解决问题,其祖先必须是阿西克利。对于检查固定轨道,所有保存的 Core Take Group 超级字符必须指定独特的终端计划/访问对,将组范围与实际选择的源部分交叉,并在同一组中指定一个 Comp 或指定零。只有所需的夫妇会影响所报告的事件。Core Visit Inspection 还检查所有 Core Take Group 的独特集体 ID、有效的所有者轨道和集体本地存储的活跃组合或明确零。生产音频播放存储诊断不效的Take Group频道和未解决的存储活跃的 Comp ID在音频访问或直播分辨率之前。获取的现场政策候选人必须分别参考当前的本地组合,并满足模式特定的重量规则。选择历史需要严格增加序列值,并可能保留已删除的 Comp ID。无论是直播政策还是历史都不会提供最终的访问选择。Audio Visit 检查还验证了所有存储的 Production Audio Take Group 超级,包括其集体本地 Audio Comp ID。另一个访问中的过度排序不会影响所需的音频滑板。Audio Take Group Section Anchors 必须独特地解决并交叉组。父母接收必须在同一音频接收组内解决,没有周期。候选人区域间隔在一个音频带内必须分开。在同一频道上,Audio Take Group 列必须分离,而未管理的区域必须在这些列之外,即使是混乱。Audio Visit 检查还检查了所有 Production Audio Take Group 的订购、完整的 Audio Comp 地图,包括不活跃的 Comps。源部分必须匹配所谓的带的音频区域,并匹配其间隔。一个完全沉默的 Comp 必须有空白的产量,没有过渡。过渡窗口必须严格包含不同来源候选人之间的联系,适合候选人和邻近的选择范围,并且不加入。只有 rendered output 允许 equalPower 或 customRendered 过渡。对于区域输出,每个过渡必须匹配一个确认的线性过渡,出发的过渡和入门的过渡等于过渡长度。每個宣告的窗口都需要相匹配的超層。计算候选人和输出区域,包括显示输出,必须匹配 Take Group,保持区域内的总节奏时间,并在声明的 audioSource frameCount 中选择一个积极的框架窗口。这些检查使用甲状数据。Audio Visit cropChecks (Python:crop_checks) 报告对区域模式计算输出的准确、不同或未解决。一个源选中包含的过渡免费输出与该候选人进行比较:适合使用准确的阶段和速度比例,原住民使用集成框位置和耗尽限制。不同报告与理想比较的差异,包括可能的分裂环节。 gainStatus(Python: gain_status)分别比较存储的候选人和输出收益Db. idealFrameRange(Python: ideal_frame_range)展示了理想的开始和结束作为准确的数字和名称线,当可计算时,如TypeScript中的名称字段和Python中的订单对。一个名称不同于 1 显示一个分裂的终点. fadeStatus (Python: fade_status) 报告准确或不同,当候选人的完整拉姆或平面范围可以由输出区域字段代表。该报告不授予旋转规则或证实 rendered output 或音频解码。每个受检查的核心MIDI Comp地图必须以经典顺序覆盖其组,无缺陷或过渡。每个源区都必须符合所谓的Take中提到的Clip。沉默的地区没有来源参考。可选的笔记链接必须与候选人和输出笔记在相关组和 Comp 分别,与独特的来源/输出对。可启用的输出笔记门与非零概率不应跨越明确的沉默。这些支票共享现有活动过渡预算。目前的 Clip Choice 只允许在已保存的 Clip 旗帜下启用选定的候选人中的 Clips。明确零排除所有会员。共享单组中的剪辑跟随选定的候选人。由非当前选项、未解决的Clip Choice依赖或多组会员关系影响的轨道在未支持的TrackIds(Python: unsupported_track_ids)中报告。Clip、Note、MIDI、Clip Choice 和 Core Take Group 扫描共享事件通行预算,与音频通行分开. midiEntryWarnings (Python:midi_entry_warnings) 报告未针对的控制变更、程序变更和 Pitch Bend 在适当的剪辑上,在当前连续源运行开始之前。每個警告都會識別以前的事件、執行入口 Tick 和作者渠道,或零,如果渠道被忽略。警告表明潜在未解决的外部 MIDI 状态. busId 和 busStatus (Python: bus_id 和 bus_status) 报告逻辑 Bus 参考和声明状态: 已解决, 未解释, 缺少, 或 双重. 有效频道(Python: effective_channel) 使用作者事件频道, 继承一个错过的频道在单频道模式, 并是零 如果事件和单频道跟踪不同意或没有可用的频道. midiEntryOrder (Python: midi_entry_order) 报告不针对 CC,程序变更和Pitch Bend存储在当前连续运行输入时。每个行都包含事件路由、适用的CC号、存储的MIDI值以及有效订单密钥(默认1)。在同一解决的公交车和频道上重复的密钥是连接密钥。缺少的巴士分辨率或频道是未解决的路径,单一关键在这个检查的子组内是独特的。midiEntryState (Python: midi_entry_state) 报告最高订单密钥的值,每个解决的巴士、频道和参数。每个控制器都有一个单独的参数。如果多人写到相同的参数共享最高的密钥,其状态是附密钥,其值为零。该报告仅限于支持的子组中的输入事件。在 midiEntryState 中,程序更改显示存储的程序号码。单独的 midiEntryPrograms (Python: midi_entry_programs) 报告每个支持的输入在解决路线上的 Program Change 和其最新先前 CC 0 和 CC 32 在同一路线上在输入 Tick 上。缺少的比特是零。同一关键的银行写作,同一银行比特的最新写作,或同一关键的计划变更产生双重命令。没有这样的冲突的缺席比特产生失踪的银行。物理港口地图、状态过渡、设备启动和MIDI传输仍在请求之外。
 
@@ -1330,7 +1328,7 @@ restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OS
 
 `recomputeImplementationObservationPcm` / `recompute_implementation_observation_pcm`
 
-传入绑定校验参数和正数帧预算。为每个输入提供完整的格式 1 RIFF/WAVE 文件，并声明其有符号 16 位或紧凑 24 位小端解码器。两个输入的位深可以不同。采样率、声道数和比较帧数须相同。可通过公共窗口或各输入独立的帧选择器限制比较范围。
+传入绑定校验参数和正帧预算。提供完整 RIFF/WAVE 文件，分别声明有符号 16 位或打包 24 位小端解码。支持标准 PCM，以及有效位数与容器位数相同的整数 PCM 子型 WAVE_FORMAT_EXTENSIBLE。两个操作数位深可不同。以相同帧数、采样率和声道数比较。可用共享条件窗口或两个明确帧选择器限制比较。
 
 `wave-pcm-comparison` · `decodedAudio.decoderDescription` · `pcmWaveS16leDecoder` / `PCM_WAVE_S16LE_DECODER` · `pcmWaveS24leDecoder` / `PCM_WAVE_S24LE_DECODER`
 
@@ -1458,7 +1456,6 @@ const declaredOffer = profile.offers.find(offer => offer.id === "basic-reader-of
 `transferReviewedProductionHostExtension` / `transfer_reviewed_production_host_extension` 接收固定 OSTFP 1.4 源、其审查身份、候选人目标、其审查身份、限制、名称空间、版本以及主持审查的 JSON 比特。兩個 ZIP 必須匹配他們的相應身份。消息来源必须宣布延长,候选人必须接受作为新入口。主持人确定了付费负载及其可行性。
 
 结果是 `inspectionScope` / `inspection_scope` 是 `package` 批准 OSTFP 1.4 和候选人路径。看《 [主持扩展编辑例子](../examples/sdk/candidate-production-host-extension.md)是的对于 OSTFP 1.1.0 与核心 5.1.0 和生产 0.4.0 它是 `legacy-production`是的此路径检查了有限的 ZIP 和 Score 和 Production 排泄物、版本和 Score 连接。完整的包验证和编辑/保存支持仍然分开。
-
 
 
 
@@ -1592,99 +1589,62 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
-## 轨道冻结操作
-
-
-### 检查冻结声明
-
-`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
-
-将 Production JSON 与当前 Score 的摘要核对，列出各区间和渲染素材。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
-
-
-### 检查内嵌的冻结渲染
-
-`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
-
-检查绑定的 PCM WAV 信息，并按保存的速度计算时长和帧数进行核对。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
-
-
-### 用外部渲染结果暂存冻结
-
-`stageDraftTrackFreeze` / `stage_draft_track_freeze`
-
-核对渲染时的原始 ZIP，将宿主渲染的 WAV 暂存到候选项目，供条件保存。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
-
-
-### 替换冻结渲染
-
-`stageDraftTrackRerender` / `stage_draft_track_rerender`
-
-将一项冻结绑定到新 WAV，保留旧 WAV 和其他冻结记录。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
-
-
-### 暂存单轨解冻并保留渲染素材
-
-`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
-
-检查实时输入并移除一项冻结记录，同时保留渲染素材和混音设置。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
-
-
-### 在一个候选中解冻全部轨道
-
-`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
-
-检查全部冻结轨道，并返回一个供单次条件保存使用的候选结果。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+<a id="replace-saved-vst3-or-clap-state"></a>
 
 <a id="replace-saved-plug-in-state"></a>
-<a id="replace-saved-vst3-or-clap-state"></a>
-## 替换已保存的 VST3 或 CLAP 状态
+## 替换已保存的插件状态
 
-`replaceOstfpPluginState` 与 `replace_ostfp_plugin_state` 接收原始 ZIP 的精确标识、通道与设备 ID、插件格式与 ID，以及宿主捕获的字节。TypeScript 返回 `Promise<ByteSequence>`，Python 返回 `ByteSequence`。支持只含一个 Production 伴随文档且 `pluginState` 为独占本地资源的 OSTFP 2.0.0。生成后重新打开 ZIP 校验，保留其他成员与绑定。状态相同时返回原始 ZIP。
+`replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` 返回 `Promise<ByteSequence>`；Python 的 `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` 返回 `ByteSequence`。传入基准 ZIP 的精确标识、已保存的通道和设备 ID、`vst3`、`clap` 或 `au` 格式、精确的插件 ID，以及宿主采集的非空原生状态字节。
 
-ZIP 已变化时返回 `SDK.STALE_ARTIFACT`，插件 ID 不匹配或状态为空时返回 `SDK.INVALID_ARGUMENT`，目标或绑定缺失时返回 `SDK.UNRESOLVED_RESOURCE`，共享素材或其他依赖返回 `SDK.UNSUPPORTED_FORMAT`。提交与撤销由宿主管理。 [OSTFP](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+写入器暂存只有一个 Production 配套文档的 OSTFP 2.0.0。设备必须具有独占的本地 `pluginState` 绑定，并声明摘要和长度。写入器更新状态成员、两处摘要和长度声明及 Manifest 的 Production 摘要，再重新打开结果。其他成员字节和绑定描述保留。状态相同则返回原始 ZIP 字节。
+
+基准 ZIP 已变更返回 `SDK.STALE_ARTIFACT`，插件 ID 不同或状态为空返回 `SDK.INVALID_ARGUMENT`，设备或状态绑定缺失返回 `SDK.UNRESOLVED_RESOURCE`。共享状态、其他配套文档依赖、历史、外部素材或不透明的 Production 依赖需单独复核，并返回 `SDK.UNSUPPORTED_FORMAT`。宿主授权写入、采集原生状态并负责提交与撤销。[两种格式的重放](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 <a id="read-a-typed-plug-in-parameter-catalog"></a>
+## 读取带类型的插件参数目录
 
-## 读取带类型的参数目录
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` 和 `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog` 验证宿主提供的一个草案目录。各行含 ID、名称、能力与数值、布尔或选项域。可读行提供当前值。数值行包含单位，可声明原生线性区间。语义元数据可选，并标识其来源。
 
-`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog` · `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+输入是最大 65,536 字节的 UTF-8 JSON 对象。无效的域、访问标记、值、修订或重复 ID 返回带 JSON Pointer 的 `SDK.INVALID_STRUCTURE`。超限、JSON 键重复或数字表示错误使用共用 JSON 诊断。解析器读取说明与当前值。应用值或安排自动化需要宿主授权和适配器。
 
-宿主提供项目中一个插件实例的授权参数视图。 SDK 最多读取 65,536 字节的 UTF-8 JSON，并拒绝重复键或 ID、未知字段及与类型或权限不符的值。应用前，宿主核对目标、修订号和权限，适配器检查原生范围和精度。
-
-[`SDK.INVALID_STRUCTURE` · OSTF Tools 参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [运行示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+[运行时契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [实时与共享测试示例](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
 
 <a id="check-a-typed-plug-in-parameter-proposal"></a>
-## 检查类型化插件编辑提案
+## 检查带类型的插件参数提案
 
-将解析后的授权目录与提案传给 `checkDraftToolParameterProposal` 或 `check_draft_tool_parameter_proposal`。自动化还需要宿主签发的 `DraftToolParameterBlock`，其中包含 `id` 和 `frameCount`。帧数是正的 32 位无符号整数，采样帧偏移须在块内严格递增。数值采用目录中的单位。
+`checkDraftToolParameterProposal(catalog, request, block?): DraftToolParameterDecision` 和 `check_draft_tool_parameter_proposal(catalog, request, block=None) -> DraftToolParameterDecision` 使用宿主当前授权的目录检查已解码提案。用 `parseDraftToolParameterCatalog`、`parseDraftToolProposalRequest` 或对应的 Python API 解码。目标 `plugin-parameter` 支持即时编辑 `set-typed-plugin-parameter`、阶跃 `automate-typed-plugin-parameter` 和线性斜坡 `ramp-typed-plugin-parameter`。
 
-返回 `DraftToolParameterDecision`。格式或目标错误为 `invalid-proposal`、`wrong-target`，权限不足为 `denied`，状态过期为 `stale`、`catalog-changed`，值或自动化错误为 `invalid-value`、`stale-block`、`invalid-point`。`checked` 表示通过预检，`unchanged` 表示即时值无需更改。宿主负责确认以及写入前的授权和原生值检查。
+自动化须传入 `DraftToolParameterBlock`，其 `id` 由宿主签发，`frameCount` 为不超过 4,294,967,295 的正数。偏移为从零到小于 `frameCount` 的整数采样帧，严格递增。数值必须使用目录单位；布尔值和选项 ID 采用目录类型并省略单位。
 
-[可运行示例](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
+线性斜坡须协商 `offline-linear-render` 并在块上传入宿主的 `linearParameterIds`。仅允许位于列表且获准读和自动化的数值参数。`{"frameOffset":508,"durationFrames":8,"value":25}` 在帧 516 达到目录单位的 25。用于 512 帧块时宿主必须支持跨块延续。持续时间须为 `[1, frameCount]` 内的整数帧，各斜坡不得重叠。检查提案不会暂存渲染或文件更改。[线性斜坡契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#linear-ramps-in-an-issued-block)
+
+| 结果 | Condition |
+| --- | --- |
+| `invalid-proposal`, `wrong-target` | 操作、输入形状或目标无效，或属于另一打开的项目或插件实例。 |
+| `denied` | 参数缺失、无法读取，或缺少所需的写入或自动化授权。宿主先检查这一点，再报告修订。 |
+| `stale`, `catalog-changed` | 项目或目录修订不再匹配，或 `before` 与当前值不同。 |
+| `invalid-value`, `stale-block`, `invalid-point` | 单位或值超出声明域，自动化块不存在或不匹配，或控制点的形状或偏移无效。 |
+| `checked`, `unchanged` | 提案通过验证，或即时编辑将保持当前值。 |
+
+`checked` 结果为只读。宿主仍须确认编辑、派发前核对当前授权及原生值，并管理提交和撤销。[草案契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#typed-edit-proposal-reference) · [可运行检查](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 <a id="replace-a-saved-device-automation-point"></a>
+## 替换已保存的设备自动化控制点
 
-## 替换已保存的设备自动化点
+`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` 和 `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` 暂存数值阶跃设备轨道中一个已有点的编辑。传入基准 ZIP 精确标识、轨道 ID、整数 Source Tick 和 [0, 1] 的归一化值。
 
-`replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` · `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence`
-
-提供归档的精确标识、轨道 ID、现有整数源 Tick，以及 0 到 1 的归一化值。写入器更新一个数值阶跃点及 Production 摘要，并保留其他 Production 内容、乐曲、状态和素材字节。
-
-`SDK.INVALID_ARGUMENT` · `SDK.STALE_ARTIFACT` · `SDK.UNRESOLVED_RESOURCE` · `SDK.UNSUPPORTED_FORMAT`
-
-[重放验证](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
+保留其他 Production 标记、乐曲数据和成员字节，更新 Manifest 的 Production 摘要并重新打开 OSTFP。值相同则返回原 ZIP。无效参数返回 `SDK.INVALID_ARGUMENT`，基准 ZIP 不同返回 `SDK.STALE_ARTIFACT`，缺少轨道或点返回 `SDK.UNRESOLVED_RESOURCE`，不支持的轨道形状、配套文档或 Production 依赖返回 `SDK.UNSUPPORTED_FORMAT`。宿主负责授权、提交和撤销。[保存、音频和撤销示例](../examples/sdk/tools-editing/README.md#edit-and-undo-a-saved-device-automation-point)
 
 <a id="insert-a-saved-device-automation-point"></a>
-## 插入已保存的设备自动化点
+## 向已保存的设备自动化中插入点
 
-将原始 ZIP 标识、限制、轨道 ID、未占用的 Source Tick 和 [0, 1] 归一化值传入 `insertOstfpDeviceAutomationPoint` 或 `insert_ostfp_device_automation_point`。现有点和其他成员内容会保留，同时更新 Production 摘要。位置已占用时为 `SDK.INVALID_ARGUMENT`，基准 ZIP 不符时为 `SDK.STALE_ARTIFACT`，轨道缺失时为 `SDK.UNRESOLVED_RESOURCE`，格式不受支持时为 `SDK.UNSUPPORTED_FORMAT`。
+`insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value): Promise<ByteSequence>` 和 `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value) -> ByteSequence` 在数值阶跃轨道暂存一个新控制点。传入精确基准 OSTFP ZIP 标识、轨道 ID、非负整数 Source Tick 和 [0, 1] 的归一化值。按 tick 升序插入，保留现有 Production 标记及其他成员，更新 Manifest 的 Production 摘要并重开核对控制点。
 
-[实机示例](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
+已占用 tick 或无效参数返回 `SDK.INVALID_ARGUMENT`；不同基准 ZIP 返回 `SDK.STALE_ARTIFACT`；轨道缺失返回 `SDK.UNRESOLVED_RESOURCE`；不支持的轨道、配套结构或依赖返回 `SDK.UNSUPPORTED_FORMAT`。包和 JSON 上限仍适用。空 tick 即使值等于当前保持值也会插入点。宿主负责条件式保存和撤销。[原生播放和撤销示例](../examples/sdk/tools-editing/README.md#insert-a-saved-device-automation-point)
 
 <a id="remove-a-saved-device-automation-point"></a>
 ## 删除已保存的设备自动化点
 
-将原始 ZIP 标识、限制、轨道 ID 及现有 Source Tick 传给 `removeOstfpDeviceAutomationPoint` 或 `remove_ostfp_device_automation_point`。轨道至少保留一个点。删除首个点之后，直到新的首点前基准值仍未解析。点不存在时返回 `SDK.UNRESOLVED_RESOURCE`，删除唯一剩余点时返回 `SDK.INVALID_ARGUMENT`。
+`removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick): Promise<ByteSequence>` 和 `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick) -> ByteSequence` 暂存从数值阶跃轨道移除一个已有点。传入精确基准 OSTFP ZIP 标识、轨道 ID 和非负整数 Source Tick。删除控制点及一个分隔符，更新 Manifest 的 Production 摘要并重新打开包。其余控制点标记及包成员保留。
 
-[实机示例](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
+在已清空 tick，播放保持上一个点的值直至下一个点。若移除首点，则到新首点之前报告 `unresolved-baseline`。移除唯一点或传入无效参数返回 `SDK.INVALID_ARGUMENT`；缺少轨道或点返回 `SDK.UNRESOLVED_RESOURCE`；基准 ZIP 不同返回 `SDK.STALE_ARTIFACT`；不支持的结构、配套关系或依赖返回 `SDK.UNSUPPORTED_FORMAT`。宿主管理条件式保存及撤销。[原生删除重放](../examples/sdk/tools-editing/README.md#remove-a-saved-device-automation-point)
