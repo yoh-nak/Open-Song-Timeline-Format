@@ -1417,7 +1417,7 @@ El programa admite RIFF WAVE mono y estéreo en PCM16 o PCM24 empaquetado, y con
 
 Todas las operaciones WAV independientes aceptan PCM clásico y PCM entero `WAVE_FORMAT_EXTENSIBLE` con el mismo número de bits válidos y de almacenamiento, 16 o 24. La máscara debe indicar mono frontal central (`0x4`) o estéreo frontal izquierdo/derecho (`0x3`). La salida usa una cabecera PCM clásica. Las demás configuraciones de canales devuelven `unsupported_wave`. [WAVEFORMATEXTENSIBLE en Microsoft](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
 
-En un WAV extensible con 24 bits válidos y un contenedor de 32 bits, `--inspect` analiza los valores válidos y `--extract` guarda el intervalo en PCM24 empaquetado con los mismos valores. Ambos devuelven `sampleBits: 24` y `sourceContainerBits: 32`. El byte bajo de las muestras leídas debe ser cero. Para aplicar otra operación, extrae primero el intervalo. Para convertir todo el archivo, usa la trama inicial 0 y el número de tramas devuelto por `--inspect`.
+Para WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits, `--inspect` mide las muestras válidas y `--extract` copia las tramas seleccionadas a PCM24 empaquetado. El comando de ganancia y la herramienta MCP `portable_dsp_wav_gain` aceptan esta entrada directamente y escriben PCM24 empaquetado con la frecuencia, el número de canales y la cantidad de tramas originales. Estas operaciones devuelven `sampleBits: 24` y `sourceContainerBits: 32`. El byte bajo de cada muestra leída debe ser cero.
 
 Si la operación se completa, el programa escribe un objeto JSON en la salida estándar. En este ejemplo, un fotograma estéreo a 48 kHz pasa de (8192, -4096) a (4096, -2048).
 

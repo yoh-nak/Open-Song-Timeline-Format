@@ -1356,7 +1356,7 @@ The tool accepts mono and stereo RIFF WAVE with PCM16 or packed PCM24, and keeps
 
 All standalone WAV operations accept classic PCM and `WAVE_FORMAT_EXTENSIBLE` integer PCM with matching valid and container widths of 16 or 24 bits. The extensible channel mask must specify front-center mono (`0x4`) or front-left/right stereo (`0x3`). Output uses a classic PCM header. Other channel layouts return `unsupported_wave`. [Microsoft WAVEFORMATEXTENSIBLE](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
 
-For an extensible WAV with 24 valid bits in a 32-bit container, `--inspect` measures the valid samples. `--extract` writes the selected frames as packed PCM24, keeping every sample value. Both report `sampleBits: 24` and `sourceContainerBits: 32`. The frames they read must have a zero low byte. To process the file with another operation, first extract the desired range. For a whole-file conversion, use start frame 0 and the frame count returned by `--inspect`.
+For WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container, `--inspect` measures the valid samples and `--extract` copies selected frames to packed PCM24. The gain command and `portable_dsp_wav_gain` MCP tool accept this input directly and write packed PCM24 at the original sample rate, channel count and frame count. These operations report `sampleBits: 24` and `sourceContainerBits: 32`. Each sample they read must have a zero low byte.
 
 On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).
 

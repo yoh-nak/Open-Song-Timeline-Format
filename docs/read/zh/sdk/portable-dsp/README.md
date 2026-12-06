@@ -1417,7 +1417,7 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 独立 WAV 工具的各项操作支持传统整数 PCM，以及有效位数和存储位宽同为 16 或 24 位的 `WAVE_FORMAT_EXTENSIBLE` 整数 PCM。声道掩码须为前方中央单声道（`0x4`）或前方左右立体声（`0x3`）。输出使用传统 PCM 文件头。其他声道布局返回 `unsupported_wave`。 [Microsoft WAVEFORMATEXTENSIBLE 文档](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
 
-扩展 WAV 的有效位深为 24 位、存储宽度为 32 位时，`--inspect` 测量有效样本，`--extract` 将所选帧按原样本值写为三字节 PCM24。两种操作均返回 `sampleBits: 24` 和 `sourceContainerBits: 32`。所读取样本的低字节须为零。运行其他处理前，先提取所需区间。转换整个文件时，从第 0 帧开始，帧数取自 `--inspect` 返回的 `frames`。
+对于存储宽度为 32 位、有效位深为 24 位的 WAVE_FORMAT_EXTENSIBLE，`--inspect` 测量有效样本，`--extract` 将选定帧复制为紧凑 PCM24。增益命令和 MCP 工具 `portable_dsp_wav_gain` 可直接读取这种输入，输出紧凑 PCM24，并保留原采样率、声道数和帧数。这些操作返回 `sampleBits: 24` 和 `sourceContainerBits: 32`。读取的每个样本的低字节都须为零。
 
 成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。
 

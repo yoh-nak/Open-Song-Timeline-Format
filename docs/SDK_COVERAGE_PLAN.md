@@ -14,7 +14,7 @@ The four reader editions connect the simulated first parameter edit to the nativ
 
 Standalone Portable DSP WAV inspection and aligned comparison also accept mono or stereo packed PCM24 RIFF WAVE. Windows CLI and MCP checks cover signed sample decoding, normalized range and window measurements, and PCM16-to-PCM24 comparison. PCM16 endpoint counts require PCM16. [WAV inspection](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)
 
-Standalone WAV gain keeps packed PCM24 width and applies the same Portable DSP float32 gain stage before rounding and saturation. Windows CLI tests cover unity, ties, clipping and block boundaries; MCP reports the clipping count and matches the CLI WAV. [WAV gain](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+Standalone WAV gain applies the same Portable DSP Float32 stage before rounding and saturation. It accepts packed PCM24 and WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding. Both produce packed PCM24. Windows CLI and MCP tests checked width metadata, unity, ties, clipping and block boundaries. [WAV gain](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 Standalone peak normalization also preserves packed PCM24 width. Windows CLI and MCP verify requested versus measured peaks, including the asymmetric endpoints. CLI also covers silence, empty WAVs and peaks in a later stereo block. [WAV normalization](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 

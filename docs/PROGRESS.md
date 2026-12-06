@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナの24有効ビットWAVにゲインを適用する
+
+`2c5b08eb` のWindows・macOS CIで、OSTF Toolsのカタログ応答試験が通過した。Portable DSPの単体WAVゲインは32ビットコンテナの24有効ビットを直接読み、同じサンプルレート、チャンネル数、フレーム数の3バイト格納PCM24を書き出す。WindowsのCLIではゲイン1、0.5、2の結果がパック形式PCM24からの処理と一致した。モノラル・ステレオ、空データ、4096フレームをまたぐ入力、非ゼロのパディングを照合した。MCPで出力の整数値 `-4194304, 1, -1` と入力・出力のビット数を確認した。4言語ガイドを更新した。次は3 OSのCIを確認し、単体フェードの入力対応を進める。正式リリースは保留。 [WAVゲイン](read/ja/sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [OSTF ToolsのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47644311717)
+
 ## 未知の対象と形式不備のカタログ応答を外部クライアントで照合する
 
 `42aef0a6` を基に、外部パイプ試験で未登録のインスタンスが `catalog: null`、インスタンスIDのない要求が `invalid-request` になることを照合した。WindowsではNodeの模擬ホストとネイティブVST3・CLAPを使う参照ホストの双方で、公開された5種類の応答定義と実際の応答が一致した。読み取り専用のピアはPreviewとApplyを拒否し、結果の記録と改訂の変更がなかった。既存の4言語の説明が適用される試験変更で、次はWindows CIの `portable-dsp-clap-validator` とmacOSの `tools-au-reference` を確認する。正式リリースは保留。 [応答の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

@@ -1417,7 +1417,7 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 独立WAVツールの各操作は、従来のPCMに加え、`WAVE_FORMAT_EXTENSIBLE` の整数PCMを受け付けます。有効ビット数と格納幅がともに16または24ビットで、チャンネル配置が中央モノラル（`0x4`）か前方左右ステレオ（`0x3`）の入力が対象です。出力は従来のPCMヘッダーで書き出します。ほかのチャンネル配置では `unsupported_wave` を返します。 [MicrosoftのWAVEFORMATEXTENSIBLE仕様](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible)
 
-拡張WAVで有効24ビット・格納32ビットの場合、`--inspect` は有効なサンプル値を解析し、`--extract` は指定区間をサンプル値そのままで3バイトのPCM24に書き出します。両方の結果に `sampleBits: 24` と `sourceContainerBits: 32` が入ります。読み取る区間の各サンプルの下位1バイトは0である必要があります。ほかの加工に渡すときは先に必要な区間を切り出します。全体を変換する場合は、開始フレームを0、フレーム数を `--inspect` の `frames` に指定します。
+WAVE_FORMAT_EXTENSIBLEで有効24ビット・格納32ビットの場合、`--inspect` は有効サンプルを計測し、`--extract` は選択したフレームを3バイト格納のPCM24に書き出します。ゲインのCLIとMCPの `portable_dsp_wav_gain` には、このWAVを直接渡せます。出力はサンプルレート、チャンネル数、フレーム数を保った3バイト格納のPCM24です。各操作は `sampleBits: 24` と `sourceContainerBits: 32` を返します。読み取るサンプルの下位1バイトはゼロである必要があります。
 
 成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。
 

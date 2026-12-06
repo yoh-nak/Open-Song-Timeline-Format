@@ -70,7 +70,7 @@ def check_extensible_wave(tool, root):
     # Reusing supported layouts is safe; ambiguous or different speaker assignments must not be relabelled.
     failures = (
         ("unsupported_wave", extensible_wav(1, 3, (), subtype=3)),
-        ("unsupported_wave", extensible_wav(1, 4, (), valid_bits=24)),
+        ("unsupported_wave", extensible_wav(1, 4, (), valid_bits=32)),
         ("unsupported_wave", extensible_wav(1, 3, (), valid_bits=20)),
         ("unsupported_wave", extensible_wav(2, 3, (), mask=0)),
         ("unsupported_wave", extensible_wav(2, 3, (), mask=5)),
@@ -88,7 +88,7 @@ def check_extensible_wave(tool, root):
 
 
 def check_pcm24_in_32_import(tool, root):
-    for operation in ("--describe-inspection", "--describe-extraction"):
+    for operation in ("--describe", "--describe-inspection", "--describe-extraction"):
         descriptor = json.loads(subprocess.check_output([tool, operation]))
         assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     for label, channels, samples in (
@@ -106,6 +106,17 @@ def check_pcm24_in_32_import(tool, root):
         assert info.pop("sourceContainerBits") == 32
         assert info == json.loads(subprocess.check_output([tool, "--inspect", classic, *flags]))
 
+        for gain in ("1", "0.5", "2"):
+            rendered = source.with_suffix(f".gain-{gain}.wav")
+            expected = rendered.with_suffix(".expected.wav")
+            report = json.loads(subprocess.check_output([tool, source, rendered, gain]))
+            packed_report = json.loads(subprocess.check_output([tool, classic, expected, gain]))
+            assert report.pop("sourceContainerBits") == 32
+            assert report == packed_report and report["sampleBits"] == 24
+            assert rendered.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+            if gain == "1":
+                assert rendered.read_bytes() == classic.read_bytes()
+
         source_frames = len(samples) // channels
         for start, count in ((0, source_frames), (source_frames, 0), (1, 3)) if source_frames > 3 else ((0, 0),):
             output = source.with_suffix(f".{start}-{count}.wav")
@@ -122,13 +133,10 @@ def check_pcm24_in_32_import(tool, root):
     source = root / "pcm24-in-32-bad-padding.wav"
     source.write_bytes(extensible_wav(1, 4, (256,) * 8193 + (-255,), valid_bits=24))
     out = root / "pcm24-in-32-refused.wav"
-    for operation in (("--inspect", source), ("--extract", source, out, "0", "8194")):
+    for operation in (("--inspect", source), ("--extract", source, out, "0", "8194"), (source, out, "1")):
         denied = subprocess.run([tool, "--json-errors", *operation], capture_output=True)
         assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave" and not denied.stdout
         assert not out.exists()
-    unsupported_gain = subprocess.run([tool, "--json-errors", source, out, "1"], capture_output=True)
-    assert unsupported_gain.returncode == 1 and json.loads(unsupported_gain.stderr)["code"] == "unsupported_wave"
-    assert not out.exists()
 
 
 def check_pcm24_inspection(tool, root):
@@ -322,8 +330,8 @@ def check_descriptor(tool, root):
     }
     assert descriptor == {
         "descriptorVersion": 1, "operation": "gain", "resultVersion": 1, "errorVersion": 1,
-        "audio": {"container": "riff-wave", "encoding": "pcm-s16le",
-                  "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]},
+        "audio": {"container": "riff-wave", "encoding": "pcm-s16le", "encodings": ["pcm-s16le", "pcm-s24le"],
+                  "inputOnlyEncodings": ["pcm-s24-in-s32le"], "channels": [1, 2]},
         "parameters": {"linearGain": parameter},
     }
     source = root / "limits.wav"

@@ -244,7 +244,7 @@ async def check_protocol(executable, directory):
         packed = {"container": "riff-wave", "encoding": "pcm-s16le",
                   "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
         extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}
-        assert gain_tool["_meta"][key] == {"input": packed, "output": packed}
+        assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -1087,6 +1087,10 @@ async def check_pcm24_in_32(process, tools, directory):
     source = directory / "24bit-in-32.wav"
     output = directory / "24bit-packed.wav"
     reference = directory / "24bit-independent.wav"
+    gained = directory / "24bit-halved.wav"
+    expected_gain = directory / "24bit-halved-expected.wav"
+    invalid = directory / "24bit-invalid-padding.wav"
+    rejected = directory / "24bit-rejected-gain.wav"
     pcm16 = directory / "24bit-comparison-pcm16.wav"
     samples = (-8388608, 1, -1)
     write_pcm24(reference, 1, samples)
@@ -1112,6 +1116,26 @@ async def check_pcm24_in_32(process, tools, directory):
         Draft202012Validator(extract["outputSchema"]).validate(packed)
         assert packed["audioResult"]["sourceContainerBits"] == 32 and packed["audioResult"]["sampleBits"] == 24
         assert output.read_bytes() == reference.read_bytes()
+        gain = tools["portable_dsp_wav_gain"]
+        response = await exchange(process, "tools/call", {
+            "name": gain["name"], "arguments": {
+                "source": source.name, "destination": gained.name, "linearGain": 0.5,
+            },
+        }, 527)
+        assert "32-bit container" in gain["description"] and not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(gain["outputSchema"]).validate(result)
+        assert result["audioResult"]["sourceContainerBits"] == 32 and result["audioResult"]["sampleBits"] == 24
+        write_pcm24(expected_gain, 1, (-4194304, 1, -1))
+        assert gained.read_bytes() == expected_gain.read_bytes()
+        invalid.write_bytes(extensible_wav(1, 4, (256,) * 4096 + (-255,), valid_bits=24))
+        response = await exchange(process, "tools/call", {
+            "name": gain["name"], "arguments": {
+                "source": invalid.name, "destination": rejected.name, "linearGain": 0.5,
+            },
+        }, 528)
+        assert response["isError"] and response["structuredContent"] == {"errorVersion": 1, "code": "invalid_wave"}
+        assert not rejected.exists()
         compare = tools["portable_dsp_wav_compare_peaks"]
         for before, after, side, request_id in ((source, output, "before", 524), (output, source, "after", 525)):
             response = await exchange(process, "tools/call", {
@@ -1138,7 +1162,7 @@ async def check_pcm24_in_32(process, tools, directory):
         assert (result["beforeSampleBits"], result["afterSampleBits"]) == (16, 24)
         assert [window["peakDeltaLinear"] for window in result["windows"]] == [[0], [2**-23], [2**-23]]
     finally:
-        for file in (source, output, reference, pcm16):
+        for file in (source, output, reference, gained, expected_gain, invalid, rejected, pcm16):
             file.unlink(missing_ok=True)
 
 

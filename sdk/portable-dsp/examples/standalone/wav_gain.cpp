@@ -111,7 +111,7 @@ void describe() {
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format << ','
+              << ',' << import_pcm_audio_format << ','
               << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
               << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
               << ",\"maximum\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
@@ -798,13 +798,19 @@ void process_pcm(Byte* bytes, std::size_t count, std::uint32_t sample_bytes, flo
 
 WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, std::optional<float> gain,
                    FadeProcessor* fade) {
-    write_wave_header(output, wave);
-    if (!gain && !fade) {
+    const bool pcm24_in_32 = wave.sample_bytes == 4;
+    auto destination_wave = wave;
+    if (pcm24_in_32) {
+        destination_wave.sample_bytes = 3;
+        destination_wave.data_size = (wave.data_size / wave.sample_bytes) * destination_wave.sample_bytes;
+    }
+    write_wave_header(output, destination_wave);
+    if (!gain && !fade && !pcm24_in_32) {
         copy_pcm(input, output, wave.data_size);
         write_data_padding(output, wave.data_size);
         return {};
     }
-    std::array<Byte, 4096 * 6> bytes{};
+    std::array<Byte, 4096 * 8> bytes{};
     std::array<float, 4096 * 2> samples{};
     WriteResult result;
     const std::size_t frame_size = wave.sample_bytes * wave.channels;
@@ -812,14 +818,22 @@ WriteResult render(std::ifstream& input, std::FILE* output, const Wave& wave, st
         const auto size = std::min(remaining, 4096 * frame_size);
         read_exact(input, bytes.data(), size);
         const auto count = size / wave.sample_bytes;
-        process_pcm(bytes.data(), count, wave.sample_bytes, samples.data(), result, [&](float* block) {
-            if (fade) return fade->process(block, size / frame_size, wave.channels);
-            return portable_dsp::process_gain(block, count, *gain);
-        });
-        write_exact(output, bytes.data(), size);
+        if (pcm24_in_32) {
+            for (std::size_t sample = 0; sample < count; ++sample) {
+                const auto value = read_pcm24_in_32(bytes.data() + 4 * sample);
+                write_le(bytes.data() + 3 * sample, 3, static_cast<std::uint32_t>(value));
+            }
+        }
+        if (gain || fade) {
+            process_pcm(bytes.data(), count, destination_wave.sample_bytes, samples.data(), result, [&](float* block) {
+                if (fade) return fade->process(block, size / frame_size, wave.channels);
+                return portable_dsp::process_gain(block, count, *gain);
+            });
+        }
+        write_exact(output, bytes.data(), count * destination_wave.sample_bytes);
         remaining -= size;
     }
-    write_data_padding(output, wave.data_size);
+    write_data_padding(output, destination_wave.data_size);
     return result;
 }
 
@@ -854,38 +868,15 @@ void extract_wave(std::ifstream& input, Wave wave, const std::filesystem::path& 
     const auto frame_size = wave.sample_bytes * wave.channels;
     const auto source_frames = wave.data_size / frame_size;
     seek_frame_range(input, wave, range);
-    const bool pcm24_in_32 = wave.sample_bytes == 4;
-    if (pcm24_in_32) {
-        wave.sample_bytes = 3;
-        wave.data_size = range.count * wave.channels * wave.sample_bytes;
-        write_new_wave(path, [&](std::FILE* output) {
-            write_wave_header(output, wave);
-            std::array<Byte, 4096 * 8> bytes{};
-            for (std::size_t remaining = std::size_t{range.count} * frame_size; remaining > 0;) {
-                const auto size = std::min(remaining, bytes.size());
-                read_exact(input, bytes.data(), size);
-                const auto samples = size / 4;
-                for (std::size_t sample = 0; sample < samples; ++sample) {
-                    const auto value = read_pcm24_in_32(bytes.data() + 4 * sample);
-                    write_le(bytes.data() + 3 * sample, 3, static_cast<std::uint32_t>(value));
-                }
-                write_exact(output, bytes.data(), samples * 3);
-                remaining -= size;
-            }
-            write_data_padding(output, wave.data_size);
-            return range.count;
-        });
-    } else {
-        wave.data_size = range.count * frame_size;
-        write_wave(input, path, wave, std::nullopt);
-    }
+    wave.data_size = range.count * frame_size;
+    write_wave(input, path, wave, std::nullopt);
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"operation\":\"" << extraction_operation << "\",\"resultVersion\":" << result_version
               << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
               << ",\"frames\":" << range.count << ",\"startFrame\":" << range.start
               << ",\"sourceFrames\":" << source_frames;
-    if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
-    if (pcm24_in_32) std::cout << ",\"sourceContainerBits\":32";
+    if (wave.sample_bytes >= 3) std::cout << ",\"sampleBits\":24";
+    if (wave.sample_bytes == 4) std::cout << ",\"sourceContainerBits\":32";
     std::cout << "}\n";
 }
 
@@ -1644,7 +1635,7 @@ int main(int argc, char** argv) {
             throw WaveError{"invalid_gain", "Gain must be a finite nonnegative linear multiplier."};
         }
         auto input = open_wave(argv[1]);
-        const auto wave = inspect_wave(input);
+        const auto wave = inspect_wave(input, true);
         const auto written = write_wave(input, std::filesystem::path(argv[2]), wave, gain);
         std::cout.imbue(std::locale::classic());
         std::cout << "{\"operation\":\"" << operation << "\",\"resultVersion\":" << result_version << ",\"linearGain\":"
@@ -1652,7 +1643,8 @@ int main(int argc, char** argv) {
                   << ",\"sampleRateHz\":" << wave.rate << ",\"channels\":" << wave.channels
                   << ",\"frames\":" << wave.data_size / (wave.sample_bytes * wave.channels)
                   << ",\"clippedSamples\":" << written.clipped_samples;
-        if (wave.sample_bytes == 3) std::cout << ",\"sampleBits\":24";
+        if (wave.sample_bytes >= 3) std::cout << ",\"sampleBits\":24";
+        if (wave.sample_bytes == 4) std::cout << ",\"sourceContainerBits\":32";
         std::cout << "}\n";
     } catch (const WaveError& error) {
         report_error(json_errors, error);
