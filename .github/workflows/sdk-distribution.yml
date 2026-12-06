@@ -208,6 +208,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
       - name: Build and consume Portable DSP outside the checkout
         run: |
           work="$RUNNER_TEMP/portable-dsp"
@@ -260,6 +263,16 @@ jobs:
           python -B "$work/c-consumer/test_portable_dsp_fir_wav.py" "$work/c-abi-install/lib/libportable_dsp_c.so"
       - name: Verify Source Tick projection for generated Phrase auditions
         run: PYTHONPATH=sdk/python/src python -B examples/sdk/test_preview_generated_phrase.py
+      - name: Replay the native peaking EQ through both OSTF SDKs
+        run: |
+          work="$RUNNER_TEMP/portable-dsp"
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm run build --prefix sdk/typescript
+          PYTHONPATH=sdk/python/src python -B examples/sdk/compare-high-pass-biquad.py \
+            "$work/c-abi-install/lib/libportable_dsp_c.so" --peaking-eq --output-directory "$work/eq-project"
+          (cd sdk/typescript && node --input-type=module - "$work/eq-project" < ../../examples/sdk/compare-high-pass-biquad.mjs)
+          PYTHONPATH=sdk/python/src python -B -m ostf_sdk.validate_cli --auto "$work/eq-project/filter.ostfp"
+          node sdk/typescript/bin/ostf-validate.mjs --auto "$work/eq-project/filter.ostfp"
       - name: Verify optional WAV gain MCP over stdio
         run: |
           work="$RUNNER_TEMP/portable-dsp"

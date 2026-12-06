@@ -318,6 +318,8 @@ Standalone PCM16 WAV and local MCP can apply that same design and report the req
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)
 
+The same project comparison stores a native bell EQ in an existing `biquad` node and reopens it with both SDKs. Windows verified zero Validator diagnostics, matching Float64 serial output and matching Float32 bytes against the independent native runtime. The fixture measured +6.000 dB at its 1,200 Hz center and +0.241 dB at 6,000 Hz. [Peaking EQ project](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
 The four reader editions include the C ABI setup, Python processing, WAV command, local MCP request, and measured PCM16 windows for the same high-pass. [Reader guide](read/en/sdk/portable-dsp/README.md#streaming-dc-block)
 
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

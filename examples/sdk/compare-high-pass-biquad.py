@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""Compare an installed Portable DSP high-pass with the existing OSTF Serial Biquad."""
+"""Compare a native Portable DSP filter design with a saved OSTF Serial Biquad."""
 
 from argparse import ArgumentParser
 from array import array
 import hashlib
 from io import BytesIO
 import json
+from math import log10, sin, tau
 from pathlib import Path
 import struct
 import sys
@@ -17,7 +18,7 @@ from ostf_sdk import (OstfpLimits, inspect_native_ostfp_candidate, migrate_draft
 
 STANDALONE = Path(__file__).resolve().parents[2] / "sdk/portable-dsp/examples/c-api"
 sys.path.insert(0, str(STANDALONE))
-from portable_dsp_biquad import Biquad, design_first_order_high_pass
+from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_peaking_eq
 
 
 SAMPLE_RATE = 48000
@@ -27,7 +28,7 @@ COEFFICIENT_NAMES = ("b0", "b1", "b2", "a1", "a2")
 LIMITS = OstfpLimits(max_archive_bytes=65536, max_expanded_bytes=65536, max_members=12)
 
 
-def bind_high_pass(coefficients):
+def bind_biquad(coefficients, name):
     """Create a measured 6.0 project from the published Biquad example through SDK migration."""
     source = Path(__file__).with_name("serial-biquad.ostfp")
     with ZipFile(source) as template:
@@ -36,7 +37,7 @@ def bind_high_pass(coefficients):
         path = descriptor["path"]
         document = json.loads(template.read(path))
         graph, = document["graphs"]
-        graph["name"] = "Stereo first-order high-pass"
+        graph["name"] = name
         graph["channels"] = graph["inputs"][0]["channels"] = graph["nodes"][0]["channels"] = CHANNELS
         graph["tailFrames"] = 0
         graph["nodes"][0].update(zip(COEFFICIENT_NAMES, coefficients, strict=True))
@@ -51,10 +52,21 @@ def bind_high_pass(coefficients):
     return migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), LIMITS).output.copy_bytes()
 
 
-def compare(library):
-    coefficients = design_first_order_high_pass(library, sample_rate_hz=SAMPLE_RATE, cutoff_hz=20)
-    project = bind_high_pass(coefficients)
-    input_samples = array("f", [.25, -.125]) * FRAMES
+def compare(library, *, peaking_eq=False):
+    if peaking_eq:
+        center, reference, quality, gain = 1200, 6000, 1, 6
+        coefficients = design_peaking_eq(library, sample_rate_hz=SAMPLE_RATE, center_hz=center,
+                                         quality_factor=quality, gain_db=gain)
+        name = "Stereo peaking EQ"
+        input_samples = array("f", (.125 * sin(tau * frame * hz / SAMPLE_RATE)
+                                    for frame in range(FRAMES) for hz in (center, reference)))
+        settings = {"centerHz": center, "referenceHz": reference, "qualityFactor": quality, "gainDb": gain}
+    else:
+        coefficients = design_first_order_high_pass(library, sample_rate_hz=SAMPLE_RATE, cutoff_hz=20)
+        name = "Stereo first-order high-pass"
+        input_samples = array("f", [.25, -.125]) * FRAMES
+        settings = {"cutoffHz": 20}
+    project = bind_biquad(coefficients, name)
     native_samples = input_samples[:]
     with Biquad(library, sample_rate_hz=SAMPLE_RATE, max_block_frames=257,
                 channels=CHANNELS, coefficients=coefficients) as stream:
@@ -73,19 +85,29 @@ def compare(library):
     if native_f32 != struct.pack(f"<{len(native_samples)}f", *struct.unpack(f"<{len(native_samples)}d", output_f64)):
         raise RuntimeError("Native and OSTF serial samples differ after rounding to Float32.")
     report = {
-        "sampleRateHz": SAMPLE_RATE, "frames": FRAMES, "channels": CHANNELS, "cutoffHz": 20,
+        "sampleRateHz": SAMPLE_RATE, "frames": FRAMES, "channels": CHANNELS, **settings,
         "lastSamples": list(native_samples[-CHANNELS:]),
         "float32Sha256": hashlib.sha256(native_f32).hexdigest(),
     }
+    if peaking_eq:
+        # The last ten milliseconds contain whole cycles of both tones.
+        start = (FRAMES - 480) * CHANNELS
+        measured = [10 * log10(sum(x * x for x in native_samples[start + channel::CHANNELS]) /
+                               sum(x * x for x in input_samples[start + channel::CHANNELS]))
+                    for channel in range(CHANNELS)]
+        if abs(measured[0] - gain) > .001 or abs(measured[1]) > .5:
+            raise RuntimeError(f"Unexpected peaking EQ response {measured} dB.")
+        report["measuredGainDb"] = measured
     return report, project, input_f64, output_f64
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Installed Portable DSP shared library")
+    parser.add_argument("--peaking-eq", action="store_true", help="Use the two-tone 1200 Hz, Q 1, +6 dB bell EQ example.")
     parser.add_argument("--output-directory", type=Path, help="Unused directory for the comparison artifacts")
     options = parser.parse_args()
-    report, project, input_f64, output_f64 = compare(options.library)
+    report, project, input_f64, output_f64 = compare(options.library, peaking_eq=options.peaking_eq)
     if options.output_directory is not None:
         options.output_directory.mkdir()
         for file, data in (("filter.ostfp", project), ("source.f64le", input_f64), ("output.f64le", output_f64)):

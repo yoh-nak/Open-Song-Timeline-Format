@@ -3421,6 +3421,17 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 Las cuatro primeras ventanas contienen 1200 cuadros cada una. La última contiene un cuadro. La cuantización PCM16 puede redondear a cero una salida pequeña del filtro.
 
+<a name="peaking-eq-biquad-project"></a>
+
+### Reutiliza el ecualizador de campana en un proyecto OSTF
+
+La comparación con `--peaking-eq` guarda los cinco coeficientes del diseñador nativo en el nodo `biquad` de un proyecto 6.0. El grafo usa 48 kHz. Se procesan tonos de 1.200 Hz y 6.000 Hz y se comparan ambos SDK con el motor nativo independiente.
+
+```console
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --output-directory peaking-eq-check
+node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

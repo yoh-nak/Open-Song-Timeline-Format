@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ピーキングEQをOSTFプロジェクトに保存して再生する
+
+developの `757ed729` から、既存のBiquad比較例に `--peaking-eq` を追加した。独立ライブラリで設計した係数を既存ノードに書き込み、48 kHzのOSTFPを作る。Windowsでは2回の実行でOSTFPと入出力が一致し、PythonとJavaScriptの4800ステレオフレームはFloat64で全バイト一致した。Float32に丸めると独立C ABIとも全バイト一致した。両Validatorの診断は0件で、従来のハイパス比較も通過した。前回のUbuntu CIではWAVとMCPのEQが通過した。次は新しいプロジェクト再生をUbuntu CIで確認する。 [再現手順](../sdk/portable-dsp/README.md#peaking-eq-biquad-project) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47589739274/job/145893052590)
+
 ## ピーキングEQをWAVとローカルMCPから使う
 
 developの `5161b52b` から、PCM16 WAVのCLIとローカルMCPにピーキングEQを接続した。Windowsの48 kHzステレオ音で、1,200 Hzは+6.000 dB、6,000 Hzは+0.241 dBを実測した。257フレームのMCPと1024フレームのCLIは全バイト一致した。0 dBでは試験入力とバイト一致し、不正な周波数やQでは出力を生成せず、既存ファイルの上書きも拒否した。旧DLLではピーキングEQを公開せず、ハイパスの公開を確認した。次はLinux上のMCP検証を確認し、同じ係数をOSTFのBiquadで利用する例を検討する。 [WAVとMCPの入力例](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47589370819/job/145891864809)

@@ -3359,6 +3359,17 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 The first four rows measure 1200 frames each. The final row is the single remaining frame. A zero in the PCM16 output can result from quantization of a small filter output. [Two-server client](examples/c-api/portable_dsp_delay_inspect_mcp.py)
 
+<a name="peaking-eq-biquad-project"></a>
+
+### Reuse a peaking EQ in an OSTF project
+
+Use the existing comparison with `--peaking-eq` to write a 6.0 project. The native designer's five coefficients are stored on the existing `biquad` node. The project fixes the graph sample rate at 48 kHz. The comparison renders separate 1,200 Hz and 6,000 Hz test signals and compares the two SDKs with the independent native runtime.
+
+```console
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --output-directory peaking-eq-check
+node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

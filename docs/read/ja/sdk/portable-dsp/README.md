@@ -3421,6 +3421,17 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 最初の4つの窓は各1200フレームで、最後の窓は1フレームです。フィルター出力が小さい場合、PCM16への量子化で0になることがあります。
 
+<a name="peaking-eq-biquad-project"></a>
+
+### ピーキングEQをOSTFプロジェクトで再利用する
+
+既存の比較例に `--peaking-eq` を渡すと、独立ライブラリで設計した5個の係数が既存の `biquad` ノードに入った6.0のOSTFPを作ります。グラフは48 kHzです。1,200 Hzと6,000 Hzの試験音を再生し、両SDKの出力と独立ランタイムを照合できます。
+
+```console
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --output-directory peaking-eq-check
+node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

@@ -3421,6 +3421,17 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 前四个窗口各有 1200 帧，最后一个窗口只有 1 帧。滤波输出较小时，PCM16 量化可能将其舍入为零。
 
+<a name="peaking-eq-biquad-project"></a>
+
+### 在 OSTF 项目中复用钟形均衡
+
+用 `--peaking-eq` 运行比较示例可生成 6.0 项目，并将独立库设计的五个系数写入现有的 `biquad` 节点。处理图使用 48 kHz，分别处理 1,200 Hz 与 6,000 Hz 的测试信号，并比较两个 SDK 与独立原生运行时的输出。
+
+```console
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --output-directory peaking-eq-check
+node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
+```
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器
