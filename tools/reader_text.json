@@ -1,4 +1,76 @@
 {
+  "WAVディレイの生成物を別のMCPツールで検査する": {
+    "ja": "WAVディレイの生成物を別のMCPツールで検査する",
+    "en": "Inspect the WAV delay output with a second MCP tool",
+    "es": "Inspeccionar la salida del retardo WAV con otra herramienta MCP",
+    "zh": "用另一项 MCP 工具检查 WAV 延迟的输出"
+  },
+  "developの680f9228から、2つのMCPセッションでWAVディレイとピーク検査をつなぐクライアント例を追加した。ディレイのファイル名と出力フレーム数を次のツールに渡す。Windowsの独立試験と4言語の掲載コマンドで、左右ともピークがフレーム0から2へ移ること、出力のPCM一致、空入力では両方のピークと差分がnullになることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)": {
+    "ja": "developの680f9228から、2つのMCPセッションでWAVディレイとピーク検査をつなぐクライアント例を追加した。ディレイのファイル名と出力フレーム数を次のツールに渡す。Windowsの独立試験と4言語の掲載コマンドで、左右ともピークがフレーム0から2へ移ること、出力のPCM一致、空入力では両方のピークと差分がnullになることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "en": "From develop 680f9228, a client example chains WAV delay and peak inspection across two MCP sessions. It passes the delay output filename and frame count to the second tool. The Windows independent test and four-language commands verified that both channel peaks move from frame 0 to 2, the output PCM matches, and both peak positions and the difference are null for empty input. [Four-language guide](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "es": "Desde develop 680f9228, un cliente de ejemplo encadena el retardo WAV y la inspección de picos en dos sesiones MCP. Pasa el nombre del archivo y el número de fotogramas de salida a la segunda herramienta. La prueba independiente de Windows y los comandos en cuatro idiomas verificaron que el pico de ambos canales pasa del fotograma 0 al 2, que el PCM coincide y que, con una entrada vacía, ambas posiciones y la diferencia son null. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)",
+    "zh": "从 develop 680f9228 起，客户端示例通过两个 MCP 会话串联 WAV 延迟与峰值检查。它将延迟输出的文件名和帧数传给第二项工具。Windows 独立测试和四语命令验证了两声道的峰值均从第 0 帧移到第 2 帧，输出 PCM 一致，空输入时两个峰值位置及差值均为 null。 [四语指南](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)"
+  },
+  "developの58d2e56bで、Ubuntuの2接続を使うMCPクライアント試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)": {
+    "ja": "developの58d2e56bで、Ubuntuの2接続を使うMCPクライアント試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)",
+    "en": "On develop 58d2e56b, the Ubuntu MCP client test using two connections passed. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)",
+    "es": "En develop 58d2e56b pasó en Ubuntu la prueba del cliente MCP con dos conexiones. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)",
+    "zh": "develop 58d2e56b 通过了 Ubuntu 上使用两个连接的 MCP 客户端测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)"
+  },
+  "独立C++ランタイムに1次ローパスを追加する": {
+    "ja": "独立C++ランタイムに1次ローパスを追加する",
+    "en": "Add a one-pole low-pass to the standalone C++ runtime",
+    "es": "Añadir un paso bajo de un polo al entorno C++ independiente",
+    "zh": "为独立 C++ 运行库加入一阶低通"
+  },
+  "developの58d2e56bから、Portable DSP単体のC++ライブラリに `OnePoleLowPass` を追加した。インターリーブとチャンネル別のFloat32バッファーを処理し、各チャンネルの履歴をブロック間で保持する。WindowsでコアとCの試験6件が通過した。48 kHzと96 kHzでカットオフ6 kHzの振幅が約0.7071になること、インパルス応答、バッファーの重なりや無効な設定の拒否を照合した。4言語の掲載C++コードをインストール済みライブラリでビルドし、実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)": {
+    "ja": "developの58d2e56bから、Portable DSP単体のC++ライブラリに `OnePoleLowPass` を追加した。インターリーブとチャンネル別のFloat32バッファーを処理し、各チャンネルの履歴をブロック間で保持する。WindowsでコアとCの試験6件が通過した。48 kHzと96 kHzでカットオフ6 kHzの振幅が約0.7071になること、インパルス応答、バッファーの重なりや無効な設定の拒否を照合した。4言語の掲載C++コードをインストール済みライブラリでビルドし、実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "en": "From develop 58d2e56b, the standalone C++ library adds `OnePoleLowPass`. It processes interleaved and planar Float32 buffers and preserves per-channel history across blocks. Six Windows core and C tests covered an amplitude of about 0.7071 at a 6 kHz cutoff with 48 and 96 kHz sample rates, impulse response, and rejection of overlapping buffers or invalid settings. The C++ examples in all four languages were built and run against the installed library. [Four-language guide](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "es": "Desde develop 58d2e56b, la biblioteca C++ independiente incluye `OnePoleLowPass`. Procesa búferes Float32 entrelazados y por canal y conserva el historial de cada canal entre bloques. Seis pruebas del núcleo y C en Windows comprobaron una amplitud aproximada de 0.7071 en el corte de 6 kHz con muestreo a 48 y 96 kHz, la respuesta al impulso y el rechazo de búferes solapados o configuraciones inválidas. Los ejemplos C++ en cuatro idiomas se compilaron y ejecutaron con la biblioteca instalada. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "zh": "从 develop 58d2e56b 起，独立 C++ 库提供 `OnePoleLowPass`。它处理交错或按声道分开的 Float32 缓冲区，并跨块保留各声道的历史。Windows 的 6 项核心库和 C 测试验证了 48 kHz 与 96 kHz 采样率下 6 kHz 截止点的振幅约为 0.7071、冲激响应，以及拒绝重叠缓冲区和无效设置。四语 C++ 示例均使用已安装的库编译运行。 [四语指南](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)"
+  },
+  "developの9d9653c5で、1次ローパスを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)": {
+    "ja": "developの9d9653c5で、1次ローパスを含むUbuntuのスタンドアロン試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)",
+    "en": "On develop 9d9653c5, the Ubuntu standalone tests passed with the one-pole low-pass. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)",
+    "es": "En develop 9d9653c5 pasaron en Ubuntu las pruebas independientes que incluyen el paso bajo de un polo. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)",
+    "zh": "develop 9d9653c5 在 Ubuntu 通过了包含一阶低通的独立程序测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)"
+  },
+  "C ABIから1次ローパスを呼び出す": {
+    "ja": "C ABIから1次ローパスを呼び出す",
+    "en": "Call the one-pole low-pass through the C ABI",
+    "es": "Llamar al paso bajo de un polo mediante la ABI de C",
+    "zh": "通过 C ABI 调用一阶低通"
+  },
+  "developの9d9653c5から、オプションのC ABIに1次ローパスの作成、インターリーブ処理、リセット、解放を追加し、固定ディレイと共通の引数検査を使うようにした。WindowsでコアとCの試験6件、インストール済みの独立C試験1件、既存Pythonゲインとディレイの試験9件、4言語の掲載C例が通過した。公開シンボル10件と、2ブロックをまたぐインパルス応答を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)": {
+    "ja": "developの9d9653c5から、オプションのC ABIに1次ローパスの作成、インターリーブ処理、リセット、解放を追加し、固定ディレイと共通の引数検査を使うようにした。WindowsでコアとCの試験6件、インストール済みの独立C試験1件、既存Pythonゲインとディレイの試験9件、4言語の掲載C例が通過した。公開シンボル10件と、2ブロックをまたぐインパルス応答を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "en": "From develop 9d9653c5, the optional C ABI can create, process interleaved audio, reset and destroy a one-pole low-pass, with argument checks shared with fixed delay. Six core and C tests, one independent installed-library C test, nine existing Python gain and delay tests, and the four-language C examples passed on Windows. Ten exported symbols and an impulse response spanning two blocks were verified. [Four-language guide](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "es": "Desde develop 9d9653c5, la ABI de C opcional permite crear un paso bajo de un polo, procesar audio entrelazado, reiniciar y liberar el filtro. Comparte la validación de argumentos con el retardo fijo. En Windows pasaron seis pruebas del núcleo y C, una prueba C independiente de la biblioteca instalada, nueve pruebas existentes de ganancia y retardo en Python y los ejemplos C en cuatro idiomas. Se verificaron diez símbolos exportados y una respuesta al impulso en dos bloques. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "zh": "从 develop 9d9653c5 起，可选 C ABI 支持创建一阶低通、处理交错音频、重置和释放，并与固定延迟共用参数检查。Windows 通过了 6 项核心库和 C 测试、1 项使用已安装库的独立 C 测试、9 项既有 Python 增益与延迟测试，以及四语 C 示例。还验证了 10 个导出符号和跨两块的冲激响应。 [四语指南](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)"
+  },
+  "developの6ef6c181で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` をctypesから読み、分割したインパルス応答がC++の参照値に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)": {
+    "ja": "developの6ef6c181で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` をctypesから読み、分割したインパルス応答がC++の参照値に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)",
+    "en": "On develop 6ef6c181, the independent C test using the installed library passed on Ubuntu. On Windows, ctypes loaded `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` and the split impulse response matched the C++ reference. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)",
+    "es": "En develop 6ef6c181 pasó en Ubuntu la prueba C independiente con la biblioteca instalada. En Windows, ctypes cargó `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll` y la respuesta al impulso dividida coincidió con la referencia C++. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)",
+    "zh": "develop 6ef6c181 在 Ubuntu 通过了使用已安装库的独立 C 测试。Windows 使用 ctypes 加载 `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll`，确认分块冲激响应与 C++ 参考一致。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)"
+  },
+  "Pythonから1次ローパスを呼び出す": {
+    "ja": "Pythonから1次ローパスを呼び出す",
+    "en": "Call the one-pole low-pass from Python",
+    "es": "Llamar al paso bajo de un polo desde Python",
+    "zh": "从 Python 调用一阶低通"
+  },
+  "developの6ef6c181から、C ABIを通して1次ローパスを使う独立Python例を追加した。ディレイと共通のハンドル所有とFloat32バッファー検査を使い、ブロック処理、履歴のリセット、終了時の解放ができる。Windowsでインストール済みDLLを使う試験18件と、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)": {
+    "ja": "developの6ef6c181から、C ABIを通して1次ローパスを使う独立Python例を追加した。ディレイと共通のハンドル所有とFloat32バッファー検査を使い、ブロック処理、履歴のリセット、終了時の解放ができる。Windowsでインストール済みDLLを使う試験18件と、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "en": "From develop 6ef6c181, an independent Python example uses the C ABI for the one-pole low-pass. It shares handle ownership and Float32 buffer checks with delay, and supports block processing, history reset and release on exit. On Windows, 18 installed-DLL tests and the four localized examples passed. [Four-language guide](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "es": "Desde develop 6ef6c181, un ejemplo independiente de Python usa la ABI de C para el paso bajo de un polo. Comparte la gestión del identificador y las comprobaciones del búfer Float32 con el retardo, y permite procesar bloques, reiniciar el historial y liberar el filtro al salir. Windows pasó 18 pruebas con la DLL instalada y los ejemplos en cuatro idiomas. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "zh": "从 develop 6ef6c181 起，独立 Python 示例通过 C ABI 使用一阶低通。它与延迟共用句柄所有权管理和 Float32 缓冲区检查，支持分块处理、重置历史和退出时释放。Windows 使用已安装 DLL 的 18 项测试及四语示例均通过。 [四语指南](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)"
+  },
+  "developのd9ca1ebdで、Ubuntuのインストール済みライブラリを使うPythonローパス試験が通過した。Windowsでは48 kHz・12 kHzカットオフで入力 `[32767,0,0,0,-32768,0]` を1、2、3フレームのブロックに分け、期待するPCM16 `[23987,0,6427,0,-22266,0]` と照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)": {
+    "ja": "developのd9ca1ebdで、Ubuntuのインストール済みライブラリを使うPythonローパス試験が通過した。Windowsでは48 kHz・12 kHzカットオフで入力 `[32767,0,0,0,-32768,0]` を1、2、3フレームのブロックに分け、期待するPCM16 `[23987,0,6427,0,-22266,0]` と照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)",
+    "en": "On develop d9ca1ebd, the Python low-pass test using the installed library passed on Ubuntu. Windows processing at 48 kHz with a 12 kHz cutoff split input `[32767,0,0,0,-32768,0]` into blocks of one, two and three frames and matched expected PCM16 `[23987,0,6427,0,-22266,0]`. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)",
+    "es": "En develop d9ca1ebd pasó en Ubuntu la prueba de paso bajo en Python con la biblioteca instalada. En Windows, a 48 kHz y con un corte de 12 kHz, se dividió la entrada `[32767,0,0,0,-32768,0]` en bloques de uno, dos y tres fotogramas y se verificó el PCM16 esperado `[23987,0,6427,0,-22266,0]`. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)",
+    "zh": "develop d9ca1ebd 在 Ubuntu 通过了使用已安装库的 Python 低通测试。Windows 在 48 kHz 采样率、12 kHz 截止频率下，将输入 `[32767,0,0,0,-32768,0]` 按 1、2、3 帧分块处理，得到了预期的 PCM16 `[23987,0,6427,0,-22266,0]`。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)"
+  },
   "PythonからPCM16 WAVに固定ディレイをかける": {
     "ja": "PythonからPCM16 WAVに固定ディレイをかける",
     "en": "Apply a fixed delay to PCM16 WAV from Python",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## インストール済みのCヘッダーと共有ライブラリを照合する
+
+developの `4783e94a` に対するWindowsとmacOSのCIで、移設後のC試験1件、WAV回帰試験を含むC++試験15件、外部Python、現行版と旧版のMCP試験が通過した。Ubuntuの単体配布試験も通過した。インストール済みのCヘッダーにある関数をすべて共有ライブラリから取得できるかを、3 OSのCIで確認するようにした。Windowsの移設済みMSVC版・Clang版では公開48件をすべて読み込めた。現行ヘッダーと旧DLLを組み合わせた確認では、取得できない8件を報告して停止した。履歴017は記録1643まで4言語で確認し、172見出し、172件の言語別リンク、136件の外部リンクを照合した。次は3 OSの公開シンボル検査と記録1644を確認する。正式リリースは保留。 [Windowsの移設試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235660) · [macOSの移設試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47638515452/job/146047235795)
+
 ## MSVCでWAVサンプルを修正し、Portable DSPのインストール先を移す
 
 developの `7fd1e946` に対するWindows CIで、WAVサンプル内のラムダから参照する定数をMSVCが受理しなかった。バッファー幅を使用箇所の中で定義し、RMSの基準値には関数テンプレート内の静的な定数を使うよう修正した。macOSのCIはCの1件とC++の14件が通過し、WAV回帰試験は登録されていなかったため、CIで使用中のPythonを指定して登録を確認するようにした。WindowsではMSVC 19.44.35230.0でビルドし、空白を含むパスへインストール先を移してから、Cの1件とWAVを含むC++の15件、Pythonのディレイ5件、CLIとMCPの音声処理が通過した。履歴017は記録1639まで4言語で確認し、156見出し、156件の言語別リンク、120件の外部リンクを照合した。次はWindows・macOSの移設後のCIと記録1640を確認する。正式リリースは保留。 [修正前のWindows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307058) · [macOSのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307202)
