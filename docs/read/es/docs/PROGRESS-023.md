@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2219
+[Todos los registros](PROGRESS.md) · 2201–2220
+
+<a id="sdk対応範囲計画のmcpとオフライン音声処理を4言語化"></a>
+## Revisar MCP y el procesamiento sin conexión en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora las pruebas de guardado AUv3 por MCP, pasos y rampas temporizados, recuperación de PCM por fragmentos y preescucha con Portable DSP autónomo. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の状態復元とauv3の検証記録を4言語化"></a>
 ## Revisar en cuatro idiomas el estado restaurado y las pruebas AUv3

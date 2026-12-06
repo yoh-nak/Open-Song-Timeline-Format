@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2219
+[All entries](PROGRESS.md) · 2201–2220
+
+<a id="sdk対応範囲計画のmcpとオフライン音声処理を4言語化"></a>
+## Review MCP and offline audio coverage in four languages
+
+Added evidence for saved AUv3 edits over MCP, timed steps and ramps, chunked PCM retrieval, and standalone Portable DSP audition to the four-language translation catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の状態復元とauv3の検証記録を4言語化"></a>
 ## Review state restoration and AUv3 coverage in four languages
