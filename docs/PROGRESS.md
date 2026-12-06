@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 履歴015の単体Coreテンポ保存とフリーズ解除を4言語で照合する
+
+developの `6c91da64` から、単体CoreへのMusicXMLテンポ取り込み、全トラック解除と再レンダー音声の採取に関する履歴11件を追加で翻訳した。先頭19件を4言語で生成し、リンクと見出し76件を照合した。履歴015の未登録翻訳は789件から684件になった。単体Coreの保存競合・再読込・Undo・RedoとSQLite受付記録はPythonとJavaScriptで一致した。Track Freezeは保存16段階と競合3件、PCM 360,000フレームとミキサー4状態を確認し、模擬採取29件が通過した。独立DAWでの採取、履歴全ページ生成、正式リリースは保留。次は `726a4103` の再レンダーの条件付き保存とUndoから続ける。 [Track Freezeの参照手順](read/ja/examples/sdk/track-freeze/README.md)
+
 ## 履歴015のテンポ保存と録音確認を4言語で照合する
 
 developの `c9465029` から、履歴015の先頭8件を4言語で生成し、元の改訂、報告内容、リンク先を照合した。対象箇所の代替表示はなく、履歴015の未登録翻訳は858件から789件になった。録音リージョンのレビュー13件とOSTFP候補作成7件が通過し、録音位置・素材フレームと、OSTFPの条件付き保存・Undo・Redo・SQLite受付記録がPythonとJavaScriptで一致した。履歴015の全ページ生成、独立DAWでの実測、正式リリースは保留。次は `58ecd776` の単体CoreへのMusicXMLテンポ取り込みから履歴順に続ける。 [MusicXML再生ガイド](read/ja/examples/sdk/musicxml-playback/README.md)
