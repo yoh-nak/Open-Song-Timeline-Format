@@ -1,6 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
 
-The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. [Save recovery](guides/en/sessions.md#session-save-recovery)
+The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. The npm and wheel built by macOS CI were verified and installed offline on Windows. Both produced the original checkpoint identities and passed exact replay, handoff, competing writes, lost acknowledgement, and reordered lifecycle delivery. [Save recovery](guides/en/sessions.md#session-save-recovery) · [macOS candidate packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
 
 The optional Windows MinGW CLAP modules link the compiler runtime statically. The gain and limiter effects, single- and eight-voice instruments, and three test plug-ins passed clap-validator 0.4.1 with only Windows system directories on `PATH`. [Build and distribution](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 

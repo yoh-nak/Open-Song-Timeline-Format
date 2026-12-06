@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## macOSで作成したSDK配布物をWindowsで再検証する
+
+developの `36060edf` で、API索引修正後のWindows・macOS配布ジョブの成功を確認した。Ubuntuは分離インストールとスキーマの検証に通り、成果物を保存した後、翻訳と履歴ページの検査で止まった。macOSのnpmとwheelをダウンロードし、対象コミットとハッシュを照合してWindowsへオフラインでインストールした。SQLiteの完全再送、言語間の引き継ぎ、保存競合、応答途絶からの復旧、状態イベントの順序違いが通過し、2つのチェックポイントのハッシュがmacOSの記録と一致した。Portable DSP単体・WAV・CLAPのCIも通過した。履歴015の4件を翻訳し、先頭65件のリンクと見出し260箇所を4言語で確認した。未登録は291件から255件。次はWALでのRedo保存と4件の記録の照合から続ける。正式リリースは保留。 [macOSのSDK配布物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
+
 ## 配布SDKで実VST3の同期と保存復旧を再検証する
 
 developの `77d5cf05` で、UbuntuのCI成果物 `15975421026` からインストールしたnpmとPython wheelをWindowsの隔離環境で使用した。実VST3の単体Coreと音声付きOSTFPの試験が通過し、購読の再接続、古い通知・提案の拒否、SQLite WALでの競合と応答の復旧、Undo／RedoによるZIPの完全復元、両言語の再読込での素材保持を確認した。開発履歴015は5件を4言語に追加し、先頭61件のリンクと見出し244箇所を照合した。履歴015には未登録の翻訳が291件残る。次は配布ジョブを確認し、同じノートを含む古い改訂の応答を拒否した記録から翻訳を再開する。独立DAW、AAXのホスト対応、正式リリースは保留。 [使用したCI成果物](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
