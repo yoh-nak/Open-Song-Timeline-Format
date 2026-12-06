@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3とCLAPの保存・再起動・Undoの証跡を確認
+
+`develop` の `ae85b84d` でmacOSの混在試験が通過した。即時変更と、OSTFP保存後に別プロセスで開き直す試験の双方で、モノラルのAUv3とステレオのCLAPのPCM、両デバイスの保存先ID、Undoの結果を照合した。CI内で証跡を再検証し、GitHub Actionsに `macos-au-clap-checkpoint` があることを確認した。独立DAWとAAXは未検証。配布CIの進捗アーカイブ017を集計したところ、翻訳済みの登録が必要な項目は480件だった。次は開発記録1660から翻訳と検証を進める。正式リリースは保留。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [検証証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)
+
 ## AUv3とCLAPを同じOSTFPへ保存する参照試験
 
 `develop` の `646248b5` でmacOSの別プロセス版が通過した。次にAUv3とCLAPを別々のデバイスIDへ結び、同じOSTFPへの保存、プロセスを再起動しての復元、Undoを調べる試験をCIに追加した。音声はAUv3のモノラルとCLAPのステレオを個別に照合し、保存したデバイスID・ネイティブ状態・配布試験モジュールの識別情報を記録する。次はmacOSの保存試験結果と証跡を確認する。Ubuntuの配布試験では独立パッケージの検証後に、4言語の進捗アーカイブ017・018・019・022の欠落が残った。正式リリースは保留。 [macOSの別プロセス試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651319551/job/146087796685) · [Ubuntuの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954556)
