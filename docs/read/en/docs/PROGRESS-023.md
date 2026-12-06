@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2255
+[All entries](PROGRESS.md) · 2201–2256
+
+<a id="auv3とclapの保存状態をmacosとubuntuで照合する"></a>
+## Check saved AUv3 and CLAP state on macOS and Ubuntu
+
+Configured the macOS AUv3 and CLAP reference trial to export eight OSTFPs, including intermediate saves, and Ubuntu to recheck state per device. The formal release remains on hold.
 
 <a id="編集対象以外のプラグイン状態が変わらないことを照合する"></a>
 ## Verify that saved plug-in state changes only on the edited device

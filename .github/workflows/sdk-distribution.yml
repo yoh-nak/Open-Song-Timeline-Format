@@ -131,9 +131,11 @@ jobs:
         run: |
           work="$RUNNER_TEMP/ostf-au-clap"
           trace="$work/au-clap-checkpoint.json"
+          exports="$work/exports"
           export PYTHONPATH=sdk/python/src
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
             --au-clap-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --artifacts "$exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA" --host-build "AUv3 and CLAP reference" --evidence "$trace" \
             --identify au-probe "$work/ostf-au-parameter-tree" \
             --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
@@ -142,6 +144,7 @@ jobs:
             "$work/ostf-au-parameter-tree" "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap"
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$trace" \
             --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --artifacts "$exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA" \
             --identify au-probe "$work/ostf-au-parameter-tree" \
             --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
@@ -149,7 +152,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos-au-clap-checkpoint
-          path: ${{ runner.temp }}/ostf-au-clap/au-clap-checkpoint.json
+          path: |
+            ${{ runner.temp }}/ostf-au-clap/au-clap-checkpoint.json
+            ${{ runner.temp }}/ostf-au-clap/exports
           if-no-files-found: error
 
   portable-dsp-clap:
@@ -373,6 +378,7 @@ jobs:
             --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/macos-au-clap-checkpoint/au-clap-checkpoint.json" \
             --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --artifacts "$evidence/macos-au-clap-checkpoint/exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-direct-ostfp.json" \
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"

@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The macOS mixed AUv3 and CLAP workflow is configured to export all eight OSTFPs and require per-device native-state isolation in both the live and Linux offline checks. The hosted run records the result.
+
 The native checkpoint checker can verify that each Apply changes only its target's bound state bytes across two saved devices. Windows VST3 and CLAP passed the SQLite replay and offline verification with the two intermediate OSTFP exports.
 
 The external checkpoint checker can retain the six saved OSTFP exports from an opaque store and verify their bytes and device bindings offline. Windows VST3 and CLAP SQLite replay passed, and the checker rejected a missing export and a valid OSTFP from the wrong stage.

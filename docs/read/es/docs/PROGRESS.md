@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2255](PROGRESS-023.md) | — | Verificar que el estado guardado solo cambia en el dispositivo editado |
+| [2201–2256](PROGRESS-023.md) | — | Comprobar el estado guardado de AUv3 y CLAP en macOS y Ubuntu |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

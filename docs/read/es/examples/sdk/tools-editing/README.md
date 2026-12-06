@@ -178,6 +178,8 @@ El flujo de distribución de Windows compila el módulo de referencia VST3 y el 
 
 El flujo de macOS publica `macos-tools-checkpoint`. Un trabajo independiente de Linux descarga ambos informes y los verifica sin abrir plug-ins. Con `--verify-evidence`, usa `--expect-fixture au` o `--expect-fixture vst3-clap` para exigir la prueba nativa esperada.
 
+El flujo mixto AUv3 y CLAP en macOS también solicita las dos exportaciones OSTFP intermedias. El artefacto `macos-au-clap-checkpoint` reúne las ocho exportaciones en `exports`. El trabajo de Linux verifica sin anfitrión los cambios de estado guardado de ambos dispositivos.
+
 CI registra el SHA completo con `--source-commit`. Para repetir la comprobación local, usa el commit registrado y pasa su SHA completo con `--verify-evidence`. El verificador coteja ese SHA y la identidad de su propio archivo con el informe. Los informes anteriores pueden verificarse sin esta opción.
 
 Para verificar dispositivos guardados, añade `--require-device-bindings`. El host de referencia incluye `savedDevice.channelId` y `savedDevice.deviceId` en el listado de instancias seleccionadas. Deben identificar dispositivos guardados distintos y conservar su vínculo tras reiniciar. El mismo producto puede aparecer dos veces en un solo canal.

@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+macOS 的 AUv3 和 CLAP 混合工作流配置为导出八个 OSTFP，并在运行时和 Linux 离线检查中验证每个设备的原生状态隔离。运行结果记录在 CI 中。
+
 原生检查器可验证两台已保存设备中每次 Apply 只改变目标设备绑定的状态字节。Windows VST3 和 CLAP 通过了 SQLite 重放，并使用两个中间 OSTFP 验证了离线证据。
 
 外部检查器可从内部存储保留六个已保存 OSTFP 的导出，在离线环境验证字节和设备绑定。Windows 的 VST3 与 CLAP SQLite 重放通过，并检测到了缺失的导出以及来自其他阶段的有效 OSTFP。

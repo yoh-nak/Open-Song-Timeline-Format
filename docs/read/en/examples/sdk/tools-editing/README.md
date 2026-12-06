@@ -174,6 +174,8 @@ The Windows distribution workflow builds the VST3 reference module and CLAP gain
 
 The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job downloads both reports and rechecks them without opening a plug-in. Use `--expect-fixture au` or `--expect-fixture vst3-clap` with `--verify-evidence` to require the expected native fixture.
 
+The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.
+
 CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.
 
 For a saved-device replay, add `--require-device-bindings`. The reference host lists `savedDevice.channelId` and `savedDevice.deviceId` for each selected instance. Both instances must name distinct saved devices, and each binding must survive restart. The same product can appear twice, even on one channel. This field belongs to the checkpoint test's instance listing.

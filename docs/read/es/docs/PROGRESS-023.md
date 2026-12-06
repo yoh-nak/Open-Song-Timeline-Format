@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2255
+[Todos los registros](PROGRESS.md) · 2201–2256
+
+<a id="auv3とclapの保存状態をmacosとubuntuで照合する"></a>
+## Comprobar el estado guardado de AUv3 y CLAP en macOS y Ubuntu
+
+Se configuró la prueba de referencia AUv3 y CLAP en macOS para exportar ocho OSTFP, incluidos los guardados intermedios, y Ubuntu para volver a verificar el estado por dispositivo. El lanzamiento formal sigue en pausa.
 
 <a id="編集対象以外のプラグイン状態が変わらないことを照合する"></a>
 ## Verificar que el estado guardado solo cambia en el dispositivo editado

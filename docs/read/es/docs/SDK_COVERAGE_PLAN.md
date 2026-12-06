@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El flujo mixto AUv3 y CLAP en macOS está configurado para exportar ocho OSTFP y exigir el aislamiento del estado nativo por dispositivo tanto en ejecución como en la verificación externa en Linux. El resultado se registra en CI.
+
 El verificador nativo puede comprobar que cada aplicación modifica solo los bytes de estado vinculados al dispositivo objetivo. VST3 y CLAP en Windows superaron la secuencia SQLite y la verificación sin anfitrión con las dos exportaciones OSTFP intermedias.
 
 El verificador externo puede conservar las seis exportaciones OSTFP de un almacén opaco y verificar sin anfitrión sus bytes y vinculaciones de dispositivos. Pasó la secuencia SQLite de VST3 y CLAP en Windows, y se rechazaron una exportación ausente y un OSTFP válido de otra etapa.

@@ -178,6 +178,8 @@ Windowsの配布ワークフローはVST3とCLAPの試験用モジュールを�
 
 macOSのワークフローも `macos-tools-checkpoint` を公開します。別のLinuxジョブが両方の記録をダウンロードし、プラグインを開かずに再検証します。`--verify-evidence` に `--expect-fixture au` または `--expect-fixture vst3-clap` を指定すると、対象のネイティブ試験を明示できます。
 
+macOSのAUv3／CLAP混在試験でも中間のOSTFPを2個書き出します。`macos-au-clap-checkpoint` の `exports` ディレクトリに計8個を収録し、Linuxのジョブで両デバイスの保存状態の変化をオフラインで検証します。
+
 CIは `--source-commit` でソースの完全なSHAを記録します。ローカルで同じ検証を行うには、記録されたコミットをチェックアウトし、`--verify-evidence` に完全なSHAを指定します。検証ツールは期待するSHAと自分自身のファイル識別情報を記録と照合します。以前の記録はこの指定を省いて検証できます。
 
 保存済みデバイスを照合するには `--require-device-bindings` を追加します。参照ホストは、選択した各インスタンスの `savedDevice.channelId` と `savedDevice.deviceId` を一覧で返します。2台は異なる保存済みデバイスを指し、再起動後も対応が変わらない必要があります。同じ製品を同一チャンネルに2台挿すこともできます。

@@ -1,4 +1,28 @@
 {
+  "The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.": {
+    "en": "The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.",
+    "ja": "macOSのAUv3／CLAP混在試験でも中間のOSTFPを2個書き出します。`macos-au-clap-checkpoint` の `exports` ディレクトリに計8個を収録し、Linuxのジョブで両デバイスの保存状態の変化をオフラインで検証します。",
+    "es": "El flujo mixto AUv3 y CLAP en macOS también solicita las dos exportaciones OSTFP intermedias. El artefacto `macos-au-clap-checkpoint` reúne las ocho exportaciones en `exports`. El trabajo de Linux verifica sin anfitrión los cambios de estado guardado de ambos dispositivos.",
+    "zh": "macOS 上的 AUv3 和 CLAP 混合工作流也会请求两个中间 OSTFP 导出文件。`macos-au-clap-checkpoint` 产物的 `exports` 目录包含全部八个文件。Linux 作业会离线核对两个设备已保存状态的变化。"
+  },
+  "The macOS mixed AUv3 and CLAP workflow is configured to export all eight OSTFPs and require per-device native-state isolation in both the live and Linux offline checks. The hosted run records the result.": {
+    "en": "The macOS mixed AUv3 and CLAP workflow is configured to export all eight OSTFPs and require per-device native-state isolation in both the live and Linux offline checks. The hosted run records the result.",
+    "ja": "macOSのAUv3／CLAP混在ジョブは8個のOSTFPを書き出し、実行時とLinuxのオフライン検証でデバイス別のネイティブ状態を照合する設定です。実行結果はCIに記録されます。",
+    "es": "El flujo mixto AUv3 y CLAP en macOS está configurado para exportar ocho OSTFP y exigir el aislamiento del estado nativo por dispositivo tanto en ejecución como en la verificación externa en Linux. El resultado se registra en CI.",
+    "zh": "macOS 的 AUv3 和 CLAP 混合工作流配置为导出八个 OSTFP，并在运行时和 Linux 离线检查中验证每个设备的原生状态隔离。运行结果记录在 CI 中。"
+  },
+  "AUv3とCLAPの保存状態をmacOSとUbuntuで照合する": {
+    "en": "Check saved AUv3 and CLAP state on macOS and Ubuntu",
+    "ja": "AUv3とCLAPの保存状態をmacOSとUbuntuで照合する",
+    "es": "Comprobar el estado guardado de AUv3 y CLAP en macOS y Ubuntu",
+    "zh": "在 macOS 和 Ubuntu 核对 AUv3 与 CLAP 的保存状态"
+  },
+  "macOSのAUv3・CLAP参照試験に中間を含む8個のOSTFP書き出しを組み込み、Ubuntuでデバイス別状態を再照合するよう設定した。正式リリースは保留。": {
+    "en": "Configured the macOS AUv3 and CLAP reference trial to export eight OSTFPs, including intermediate saves, and Ubuntu to recheck state per device. The formal release remains on hold.",
+    "ja": "macOSのAUv3・CLAP参照試験に中間を含む8個のOSTFP書き出しを組み込み、Ubuntuでデバイス別状態を再照合するよう設定した。正式リリースは保留。",
+    "es": "Se configuró la prueba de referencia AUv3 y CLAP en macOS para exportar ocho OSTFP, incluidos los guardados intermedios, y Ubuntu para volver a verificar el estado por dispositivo. El lanzamiento formal sigue en pausa.",
+    "zh": "将 macOS 的 AUv3 和 CLAP 参考测试配置为导出八个 OSTFP（含中间保存），并在 Ubuntu 上重新核对每个设备的状态。正式发布仍暂缓。"
+  },
   "Add `--require-device-isolation` to verify saved native state before the first Apply and immediately after the second Apply. For these observations the adapter receives `--export-ostfp-observation PHASE PATH`, in addition to the final stage exports. The checker compares the bound native state bytes for both devices and requires each edit to change only its target. Pass the same flag and `--artifacts DIR` during offline verification.": {
     "en": "Add `--require-device-isolation` to verify saved native state before the first Apply and immediately after the second Apply. For these observations the adapter receives `--export-ostfp-observation PHASE PATH`, in addition to the final stage exports. The checker compares the bound native state bytes for both devices and requires each edit to change only its target. Pass the same flag and `--artifacts DIR` during offline verification.",
     "ja": "最初のApply前と2回目のApply直後のネイティブ状態を確かめるには、`--require-device-isolation` を追加します。その段階では、最終結果の書き出しに加えて、アダプターに `--export-ostfp-observation PHASE PATH` が渡ります。チェッカーは両デバイスの紐付いた状態のバイト列を比較し、編集対象の状態だけが変わることを確認します。オフライン検証にも同じフラグと `--artifacts DIR` を指定します。",
