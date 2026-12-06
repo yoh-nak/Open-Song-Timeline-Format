@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 最近の開発記録を4言語で復元する
+
+developの `784500a1` から、既存履歴の番号を保ちながら指定した範囲だけを再生成できるようにし、記録2001〜2023を4言語の索引につないだ。Portable DSP、生成フレーズの試聴、Toolsの保存確認の記録を対象にした。過去の索引行は保持した。次は未生成の履歴ページを同じ手順で照合する。 [履歴索引](read/ja/docs/PROGRESS.md)
+
 ## Portable DSPの4言語マニュアルを揃える
 
 developの `d87902be` から、バンドパス、ノッチ、ピーキングEQ、24ビットWAVとMCPの形式照会、OSTFP再生の説明を既存の4言語マニュアルに反映した。321件のコードブロックは各言語で原文と一致し、231件の原文アンカー、言語切り替え、351件のローカルリンクも確認した。既存の訳文を維持するマニュアルとして登録し、コードとアンカーの一致を全体検査で必須にした。直前のCIはWindows・macOS配布とPortable DSPが通過し、Ubuntuは全体の翻訳検査で止まった。全体収集では49,503件中14,365件が未収録。次は生成対象の進捗記録などを既存資料と照合する。 [Portable DSPマニュアル](read/ja/sdk/portable-dsp/README.md) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47595295605/job/145910742462)

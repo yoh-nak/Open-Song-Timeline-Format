@@ -7,6 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
+| [2001–2023](PROGRESS-021.md) | — | Restore recent development records |
 | [1301–1331](PROGRESS-014.md) | — | Explain OSTF Tools in five diagrams |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Check a take against an audio reference inside the project |
 | [1101–1200](PROGRESS-012.md) | — | Report the MIDI take reference failing before moving |

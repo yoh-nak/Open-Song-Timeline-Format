@@ -54,13 +54,22 @@ def history_parts(language):
         yield first + 1, last, path, "".join(batch)
 
 
-def render_history(reader, language):
+def render_history(reader, language, *, archive_numbers=None):
     index = edition(HISTORY, language)
     header, _ = history_sections()
     directory, numbers, dates, heading = LABELS[language]
-    rows = [f"| {numbers} | {dates} | {heading} |", "|---|---|---|"]
+    rows = {}
+    if archive_numbers is not None and (ROOT / index).is_file():
+        # Keep published ranges for archives this run does not regenerate.
+        for line in (ROOT / index).read_text("utf8").splitlines():
+            match = re.match(r"^\| \[\d+–\d+\]\(PROGRESS-(\d+)\.md\) \|", line)
+            if match:
+                rows[int(match[1])] = line
     pages = {}
     for first, last, path, content in history_parts(language):
+        number = (first - 1) // 100 + 1
+        if archive_numbers is not None and number not in archive_numbers:
+            continue
         intro = reader.render(HISTORY, language, page=path, data=header)
         body = reader.render(HISTORY, language, page=path, data=content)
         label = f"{first}–{last}"
@@ -73,8 +82,10 @@ def render_history(reader, language):
             else "—"
         )
         item = item.replace("|", "\\|")
-        rows.append(f"| [{label}]({path.name}) | {period} | {item} |")
+        rows[number] = f"| [{label}]({path.name}) | {period} | {item} |"
+    table = [f"| {numbers} | {dates} | {heading} |", "|---|---|---|"]
+    table.extend(rows[number] for number in sorted(rows, reverse=True))
     pages[index] = (
-        reader.render(HISTORY, language, data=header) + "\n" + "\n".join(rows) + "\n"
+        reader.render(HISTORY, language, data=header) + "\n" + "\n".join(table) + "\n"
     )
     return pages
