@@ -48,6 +48,8 @@ The saved reference replays Boolean and choice edits with two instances of the s
 
 The saved reference also commits a peer-device edit from a second host while the first host is awaiting confirmation. The first proposal becomes stale and leaves no receipt or native write. After explicit reconciliation, the winning OSTFP and typed Project Sync view agree. An Undo with an old revision leaves the winning archive intact.
 
+The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

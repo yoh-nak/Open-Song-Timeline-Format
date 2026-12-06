@@ -151,6 +151,8 @@ La prueba de guardado reproduce cambios de booleanos y opciones con dos instanci
 
 La prueba de guardado también confirma un cambio en el otro dispositivo desde un segundo anfitrión mientras el primero espera confirmación. La primera propuesta caduca sin dejar recibo ni escritura nativa. Tras la conciliación explícita, el OSTFP guardado y la vista tipada de Project Sync coinciden. Una reversión con una revisión antigua conserva el archivo que ganó el guardado.
 
+La referencia también comprueba un conflicto después de escribir un valor tipado en el plug-in. Si otro anfitrión guarda primero, el anfitrión original restaura el estado exacto del plug-in y conserva la vista actual de Project Sync. La edición rechazada carece de recibo y no se puede deshacer. Una conciliación explícita carga el estado guardado.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

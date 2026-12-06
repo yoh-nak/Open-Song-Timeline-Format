@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2270
+[All entries](PROGRESS.md) · 2201–2271
+
+<a id="保存直前に競合したプラグイン編集を取り消す"></a>
+## Roll back a plug-in edit that loses at save time
+
+A second host saved an Undo after the first host wrote a Boolean or choice to its plug-in. The first edit was rejected, native state and audio were restored, and the saved OSTFP was preserved. The rejected edit left no Apply receipt or active Undo. Reconciliation loaded the second host’s Undo. Four native Windows VST3 and CLAP cases passed. The earlier confirmation-stage conflict passed both native AUv3 cases in macOS CI.
 
 <a id="保存の競合後に型付きのプロジェクト状態を再同期"></a>
 ## Resynchronize typed project state after a competing save

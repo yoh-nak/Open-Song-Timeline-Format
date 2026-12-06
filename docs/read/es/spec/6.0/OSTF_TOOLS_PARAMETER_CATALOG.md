@@ -55,6 +55,8 @@ La prueba de guardado reproduce cambios de booleanos y opciones con dos instanci
 
 La prueba de guardado también confirma un cambio en el otro dispositivo desde un segundo anfitrión mientras el primero espera confirmación. La primera propuesta caduca sin dejar recibo ni escritura nativa. Tras la conciliación explícita, el OSTFP guardado y la vista tipada de Project Sync coinciden. Una reversión con una revisión antigua conserva el archivo que ganó el guardado.
 
+La referencia también comprueba un conflicto después de escribir un valor tipado en el plug-in. Si otro anfitrión guarda primero, el anfitrión original restaura el estado exacto del plug-in y conserva la vista actual de Project Sync. La edición rechazada carece de recibo y no se puede deshacer. Una conciliación explícita carga el estado guardado.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

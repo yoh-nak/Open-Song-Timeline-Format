@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2270
+[Todos los registros](PROGRESS.md) · 2201–2271
+
+<a id="保存直前に競合したプラグイン編集を取り消す"></a>
+## Revertir una edición de plug-in que pierde al guardar
+
+Un segundo anfitrión guardó una reversión tras la escritura de un valor booleano o de una opción en el plug-in del primero. Se rechazó la primera edición, se restauraron el estado nativo y el audio y se conservó el OSTFP guardado. La edición rechazada no dejó recibo ni reversión activa. La conciliación cargó la reversión del segundo anfitrión. Pasaron cuatro casos nativos VST3 y CLAP en Windows. El conflicto anterior durante la confirmación pasó los dos casos nativos AUv3 en la integración continua de macOS.
 
 <a id="保存の競合後に型付きのプロジェクト状態を再同期"></a>
 ## Resincronizar el estado tipado del proyecto tras un guardado concurrente

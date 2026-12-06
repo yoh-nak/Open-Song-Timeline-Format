@@ -1,4 +1,22 @@
 {
+  "The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.": {
+    "en": "The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.",
+    "ja": "参照試験では、真偽値・選択肢を実プラグインに書き込んだ後の保存競合も確認します。別ホストが先に保存した場合、元のホストはプラグイン状態をバイト単位で復元し、Project Syncのビューを保持します。古い編集に適用の応答記録や有効なUndoは残りません。明示的に再同期すると、先に保存された状態を読み込みます。",
+    "es": "La referencia también comprueba un conflicto después de escribir un valor tipado en el plug-in. Si otro anfitrión guarda primero, el anfitrión original restaura el estado exacto del plug-in y conserva la vista actual de Project Sync. La edición rechazada carece de recibo y no se puede deshacer. Una conciliación explícita carga el estado guardado.",
+    "zh": "参考测试还会检查写入原生插件后的保存冲突。如果第二个宿主先保存，原宿主将精确还原插件状态并保留当前的 Project Sync 视图。失败的编辑没有应用回执，也没有可用的撤销记录。显式同步后会载入先保存的状态。"
+  },
+  "保存直前に競合したプラグイン編集を取り消す": {
+    "ja": "保存直前に競合したプラグイン編集を取り消す",
+    "en": "Roll back a plug-in edit that loses at save time",
+    "es": "Revertir una edición de plug-in que pierde al guardar",
+    "zh": "回滚在保存时遭遇冲突的插件编辑"
+  },
+  "真偽値・選択肢をプラグインに書き込んだ後、別ホストが先にUndoを保存する競合を再現した。古い編集を拒否し、ネイティブ状態と音声を復元し、保存済みOSTFPを保持した。元の編集には適用の応答記録と有効なUndoがなく、再同期で別ホストのUndoを取り込んだ。Windowsの実VST3とCLAPで4件通過した。先行する確認待ちの競合は、macOS CIで実AUv3の2件が通過した。": {
+    "ja": "真偽値・選択肢をプラグインに書き込んだ後、別ホストが先にUndoを保存する競合を再現した。古い編集を拒否し、ネイティブ状態と音声を復元し、保存済みOSTFPを保持した。元の編集には適用の応答記録と有効なUndoがなく、再同期で別ホストのUndoを取り込んだ。Windowsの実VST3とCLAPで4件通過した。先行する確認待ちの競合は、macOS CIで実AUv3の2件が通過した。",
+    "en": "A second host saved an Undo after the first host wrote a Boolean or choice to its plug-in. The first edit was rejected, native state and audio were restored, and the saved OSTFP was preserved. The rejected edit left no Apply receipt or active Undo. Reconciliation loaded the second host’s Undo. Four native Windows VST3 and CLAP cases passed. The earlier confirmation-stage conflict passed both native AUv3 cases in macOS CI.",
+    "es": "Un segundo anfitrión guardó una reversión tras la escritura de un valor booleano o de una opción en el plug-in del primero. Se rechazó la primera edición, se restauraron el estado nativo y el audio y se conservó el OSTFP guardado. La edición rechazada no dejó recibo ni reversión activa. La conciliación cargó la reversión del segundo anfitrión. Pasaron cuatro casos nativos VST3 y CLAP en Windows. El conflicto anterior durante la confirmación pasó los dos casos nativos AUv3 en la integración continua de macOS.",
+    "zh": "第一个宿主将布尔值或选项写入插件后，第二个宿主先保存了撤销操作。第一项编辑被拒绝，原生状态和音频得到还原，已保存的 OSTFP 得以保留。被拒绝的编辑没有应用回执或可用的撤销记录。同步加载了第二个宿主的撤销结果。Windows 的四项原生 VST3 和 CLAP 测试均通过。先前在确认期间发生的冲突也通过了 macOS CI 上的两项原生 AUv3 测试。"
+  },
   "The saved reference also commits a peer-device edit from a second host while the first host is awaiting confirmation. The first proposal becomes stale and leaves no receipt or native write. After explicit reconciliation, the winning OSTFP and typed Project Sync view agree. An Undo with an old revision leaves the winning archive intact.": {
     "en": "The saved reference also commits a peer-device edit from a second host while the first host is awaiting confirmation. The first proposal becomes stale and leaves no receipt or native write. After explicit reconciliation, the winning OSTFP and typed Project Sync view agree. An Undo with an old revision leaves the winning archive intact.",
     "ja": "保存の参照試験では、最初のホストが確認を待つ間に、別ホストがもう一方のデバイスの編集を保存します。最初の提案は古い改訂として拒否され、応答記録やネイティブ書き込みは発生しません。明示的に取り込むと、保存されたOSTFPとProject Syncの型付きビューが一致します。古い改訂でのUndoは、先に保存されたアーカイブを保持します。",

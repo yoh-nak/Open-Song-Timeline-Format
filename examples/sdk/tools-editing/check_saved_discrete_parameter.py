@@ -6,12 +6,13 @@ from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from check_native_parameter import open_native, require
 from check_native_switch import NativeSwitchAdapter, discrete_mapping
 from native_plugin_state_package import DeviceBinding, LIMITS, NativeState, PRODUCTION, build_package, read_bound_states
-from native_state_checkpoint import PROJECT, _store
+from native_state_checkpoint import PROJECT, _store, _undo
 from ostf_sdk import ByteSequence, ProjectSyncClient
 from parameter_pipe import decode_parameter_json, dispatch_parameter_frame, encode_parameter_reply
 from plugin_parameter_host import ReferenceParameterClient
@@ -181,6 +182,42 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                             and call("undo-change", projectRevision=4, requestId="no-undo") == {"status": "no-undo"}
                             and store.read(PROJECT).bytes.copy_bytes() == winning_archive,
                             "an ineligible Undo was able to change the competing save")
+
+                    before_confirm = None
+                    before_late_edit = backend.capture_state()
+                    before_peer_undo = peer.capture_state()
+                    save = store.replace
+                    losing_operations = []
+
+                    def undo_peer_before_save(key, expected, candidate, operation):
+                        if key == PROJECT:
+                            require(expected == "4" and not losing_operations
+                                    and adapters["lead"].applications == [domain[edited], domain[initial], domain[edited]]
+                                    and backend.capture_state() != before_late_edit,
+                                    "the losing proposal did not reach the native device")
+                            losing_operations.append(operation)
+                            require(external.undo_change("peer", expected_revision=2, request_id="peer-undo") == {
+                                "status": "applied", "revision": 3, "value": initial,
+                            }, "the peer Undo did not win the final save race")
+                        return save(key, expected, candidate, operation)
+
+                    late_proposal = wire_edit(call("read-catalog")["catalog"], edited)
+                    with patch.object(store, "replace", side_effect=undo_peer_before_save):
+                        require(call("apply-change", proposal=late_proposal, requestId="late-race") == {"status": "stale"},
+                                "a native edit was reported as saved after losing its conditional write")
+                    require(store.read(PROJECT).revision == "5" and store.read(PROJECT).bytes.copy_bytes() == original
+                            and backend.capture_state() == before_late_edit and peer.capture_state() == before_peer_undo
+                            and backend.render_pcm() == baseline_pcm["lead"],
+                            "rolling back the local staging changed the winner or retained staged audio")
+                    require(len(losing_operations) == 1 and _undo(store, losing_operations[0]) == {"state": "uncommitted"}
+                            and call("read-change-receipt", requestId="late-race") == {"status": "not-found"}
+                            and sync.notice(watcher.snapshot.subscription_id, 4) is None,
+                            "the uncommitted edit created an active Undo, receipt or Project Sync notice")
+                    require(session.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 5},
+                            "the winning peer Undo did not reconcile")
+                    refresh(5, opening)
+                    require(all(native.render_pcm() == baseline_pcm[key] for key, native in natives.items()),
+                            "reconciling the peer Undo did not restore both audio outputs")
                 finally:
                     before_confirm = None
                     external.close()

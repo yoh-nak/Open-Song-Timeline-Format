@@ -151,6 +151,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 保存回放还会在第一个宿主等待确认时，由第二个宿主提交另一设备的编辑。第一个提案因过期被拒绝，且不留下回执或原生写入。显式同步后，先保存的 OSTFP 与带类型的 Project Sync 视图一致。使用旧修订号撤销时，先保存的归档保持原样。
 
+参考测试还会检查写入原生插件后的保存冲突。如果第二个宿主先保存，原宿主将精确还原插件状态并保留当前的 Project Sync 视图。失败的编辑没有应用回执，也没有可用的撤销记录。显式同步后会载入先保存的状态。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存直前に競合したプラグイン編集を取り消す
+
+真偽値・選択肢をプラグインに書き込んだ後、別ホストが先にUndoを保存する競合を再現した。古い編集を拒否し、ネイティブ状態と音声を復元し、保存済みOSTFPを保持した。元の編集には適用の応答記録と有効なUndoがなく、再同期で別ホストのUndoを取り込んだ。Windowsの実VST3とCLAPで4件通過した。先行する確認待ちの競合は、macOS CIで実AUv3の2件が通過した。
+
 ## 保存の競合後に型付きのプロジェクト状態を再同期
 
 先に別ホストが保存した変更を保ち、確認待ちだった提案をネイティブ書き込み・保存・応答記録なしで拒否した。取り込み後のProject Syncと音声を実VST3・CLAPの4試験と模擬AUv3で照合した。
