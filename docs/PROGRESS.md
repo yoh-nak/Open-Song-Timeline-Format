@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsのプラグイン形式の対象を更新
+
+VST3、CLAP、AUを開発対象とし、AAXを仕様提案と今後の計画から外した。
+
 ## 直接組み立てたOSTF Tools提案の改訂を検証
 
 真偽値の改訂をPythonで受理してしまう問題を修正した。TypeScriptとPythonで、直接組み立てた提案の改訂7件と既存の提案判定を照合した。

@@ -8,6 +8,8 @@
 
 **設計提案。** 調査対象は `develop` の `8506af22`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下の検証結果は開発ブランチの参照実装の記録。共通ホスト契約の追加は提案段階にある。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
+OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。
+
 ## 1. 現行実装
 
 | 領域 | 現在の到達点 |
@@ -18,7 +20,7 @@
 | 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
 | AI・外部アプリ | ローカルのJSONパイプとMCPで共通の操作を公開する参照実装がある。即時操作、結果照会、Undo、および一部の時刻指定レンダーを扱う。AI接続、委譲、切断には別の契約がある。自然言語から操作意図に合うパラメーターを選ぶ処理と、独立DAWに共通する接続は提案段階。 [AI接続仕様案](../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP参照実装](../../../../examples/sdk/tools-editing/parameter_mcp.py) |
 
-後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
 ## 2. 共通仕様とアダプターの境界
 
@@ -30,7 +32,6 @@ flowchart LR
     Core --> Host["DAWホスト<br/>対象解決・確定・Undo"]
     Host --> V["VST3"]
     Host --> U["AU"]
-    Host --> A["AAX<br/>利用条件の確認後"]
     Host --> C["CLAP"]
     Host --> D["Portable DSP<br/>明示的に選択した処理"]
 ```
@@ -66,9 +67,8 @@ flowchart LR
 | VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
 | CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |
 | AU | AudioToolboxのC APIで標準ミキサーの出力音量を操作する。別のAUv3参照ユニットで `AUAudioUnit.parameterTree` の64ビットID、即時変更・Undo、`fullStateForDocument` の保存・再読込、オフラインのステップと線形ランプを検証した。外部AUとツリーの動的再構成は未検証。 | macOSとXcodeのmacOS SDKを使用。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
-| AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |
 
-AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。Avidの別契約で提供されるPro Tools Scripting SDKで可能な操作も、独立DAWからAAXをロードする権限や機能とは別に確認する。 [AppleのAU対応OS](https://developer.apple.com/documentation/AudioUnit) · [Xcodeの対応表](https://developer.apple.com/xcode/system-requirements/) · [AvidのScripting SDK](https://developer.avid.com/scripting/)
+AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。[AppleのAU対応OS](https://developer.apple.com/documentation/AudioUnit) · [Xcodeの対応表](https://developer.apple.com/xcode/system-requirements/)
 
 ## 4. AI・外部アプリ共通の操作入口
 
@@ -127,9 +127,8 @@ WindowsのVST3・CLAP参照アダプターは同じOSTFP保存経路を使う。
 | VST3 | ステップ | Windows・48 kHz・4フレーム・モノ。フレーム1と3の出力、25%の保持値。 |
 | CLAP | ステップ | Windows・48 kHz・4フレーム・ステレオ。両チャンネルのフレーム1と3の出力、25%の保持値。 |
 | AUv3 | 線形ランプ | macOS・48 kHz・512フレーム・モノ。承認後のPCM、別インスタンスと再送の拒否。 |
-| AAX | 未実装・未検証 | Avidの公開SDK一覧はAAXプラグイン開発とPro Toolsのスクリプト操作を別に案内している。独立ホストへのAAX組み込み条件を裏付ける公開資料は確認できていない。 |
 
-[VST3・CLAPの再現試験](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avidの公開SDK一覧](https://developer.avid.com/audio/)
+[VST3・CLAPの再現試験](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3の検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385)
 
 MCPのレンダー応答では `audioFormat` からサンプルレート、フレーム数、チャンネル数とPCMの並び順を取得できる。たとえばCLAP参照プラグインは `planar` で、チャンネル0の4サンプルの後にチャンネル1の4サンプルが続く。音声のサンプル数や数値が形式に合わない場合は、ホストがエラーを返す。 [PCM応答の契約](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
 
@@ -153,7 +152,7 @@ C ABIでも、既存のC++ `GainSmoother` を保持するストリーム単位�
 | --- | --- |
 | 1. 共通の最小入口 | 既存のParameter Catalog revision 1と型付き提案を使い、照会・合意・即時数値変更・読み戻し・Undoをアダプター型に共通化する。TypeScript/Pythonの同じ要求をWindows実VST3・CLAPに通し、未公開ID、権限不足、古い改訂、値丸め、手動編集との競合、再送とUndoを照合する。低〜中コスト。次は既存のライブ参照例から共通コールバックを抽出できる境界を絞る。 |
 | 2. 実装との互換性 | 現在のVST3 Tool IID、提案リビジョン、保存済み自動化とProject Syncの試験を維持する。共通契約のためにCoreやOSTFPを移行する必要はない。ホストのネイティブ状態が保存できる場合は既存のProductionと素材の仕組みを用い、カタログや認可は実行時情報として扱う。 |
-| 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。AAXはAvidから確認できた条件で設計を判断する。中〜高コスト。 |
+| 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。中〜高コスト。 |
 | 4. 外部向けの接続 | 同じホスト契約を外部アプリやAIへ公開する任意のアダプターを設計する。MCPやRESTは候補。プロジェクト範囲と操作単位の認可、ユーザー確認、再送、切断後の復旧を検証する。中コスト。 |
 
 段階1の即時ゲインは参照実装がある。次の実装では、既存の `--host-adapter` を使って同じ要求列を独立したDAWの試験用プロジェクトで再現する。対象ともう1台の読み戻し、PCM、変更後の保存と再起動、Undoと再送を比較する。外部DAWから証跡を取るには、そのホストのテスト用アダプターと実行環境が必要になる。段階4のローカルMCPとJSONパイプも参照実装がある。ネットワーク越しの接続を採用する場合は、接続とプロジェクト権限の対応、失効、切断時点ごとの確定結果を別途検証する。

@@ -137,7 +137,7 @@ JavaScript 与 Python 的 Project Sync 参考宿主回放八个原生状态检�
 
 Windows VST3 ABI 探针在两个运行中的测试 Tool 实例中回放各 SDK 导出的参数视图。它拒绝旧修订应答及范围缩小前的通知。重复通知和被拒绝的写入不产生额外快照。 [原生回放](../examples/sdk/tools-editing/README.md#replay-the-parameter-views-through-vst3)
 
-TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数值、布尔值、选项、有效权限、修订及无效目录。Windows 参考测试用两个 SDK 在 Apply 前后及撤销后读取 VST3 与 CLAP 增益。布尔值和选项的即时写入各有原生试验。macOS 使用 Apple Multichannel Mixer 验证即时增益编辑及 OSTFP 打开值的恢复。样本 375 的计划变更被接受，PCM 从样本 376 开始渐变。AU 逐采样精确阶跃、第三方 AU、调制与 AAX 仍待验证。 [参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS 测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
+TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数值、布尔值、选项、有效权限、修订及无效目录。Windows 参考测试用两个 SDK 在 Apply 前后及撤销后读取 VST3 与 CLAP 增益。布尔值和选项的即时写入各有原生试验。macOS 使用 Apple Multichannel Mixer 验证即时增益编辑及 OSTFP 打开值的恢复。样本 375 的计划变更被接受，PCM 从样本 376 开始渐变。AU 逐采样精确阶跃、第三方 AU、调制 仍待验证。 [参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS 测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
@@ -225,7 +225,7 @@ VST3、CLAP 和 AUv3 参考客户端共用即时数值回放，涵盖发现、�
 
 发现前，即时编辑管道检查器借助 SDK 在宿主公告的提案能力中协商修订 1 和类型化编辑操作。本地参考试验在读取目录前拒绝不支持的修订、缺失的操作、不同的目标与不可用的前置能力。JavaScript 和 Windows 原生测试模块通过同一发现检查。托管 macOS 作业通过了更新的外部试验与原生 AUv3 用例。 [操作协商与回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834785)
 
-可选的跨格式即时编辑草案规定宿主侧契约，声明支持某插件格式需要原生证据。参考证据覆盖所列测试范围内的 VST3、CLAP 和 AUv3。外部管道检查器还可测试同一连接下两个增益可读但仅一个可写的情况。在 Windows 上，只读 CLAP 拒绝预览和 Apply，不产生回执、修订变更、原生写入或确认请求，并在 VST3 编辑与撤销期间保持精确原状态。macOS CI 中的原生 AUv3 回放使用两个实例，其中一个只读，并核对撤销前后的双路 PCM。外部检查器在协商前使用 SDK 验证宿主能力声明，拒绝不完整或超限的响应、重复 JSON 键和非 JSON 数值常量。 [AUv3 原生证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) 独立 DAW 运行和 AAX 宿主支持仍待验证。 [跨格式即时编辑配置](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile) · [混合权限回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+可选的跨格式即时编辑草案规定宿主侧契约，声明支持某插件格式需要原生证据。参考证据覆盖所列测试范围内的 VST3、CLAP 和 AUv3。外部管道检查器还可测试同一连接下两个增益可读但仅一个可写的情况。在 Windows 上，只读 CLAP 拒绝预览和 Apply，不产生回执、修订变更、原生写入或确认请求，并在 VST3 编辑与撤销期间保持精确原状态。macOS CI 中的原生 AUv3 回放使用两个实例，其中一个只读，并核对撤销前后的双路 PCM。外部检查器在协商前使用 SDK 验证宿主能力声明，拒绝不完整或超限的响应、重复 JSON 键和非 JSON 数值常量。 [AUv3 原生证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) 独立 DAW 运行仍待验证。 [跨格式即时编辑配置](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile) · [混合权限回放](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 一个参考会话可将即时编辑路由至两种不同原生插件格式中的任一个。Windows VST3 与 CLAP 和 macOS AUv3 与 CLAP 回放分别将设备 PCM 同其参考样本比较，并验证预览、Apply、重试与撤销期间另一设备的状态精确保留。Windows 组合还通过本地 JSON 管道测试，在批准时及独立客户端退出后采集原生 PCM。macOS JSON 管道试验已接入 CI。 [混合格式原生回放](../../../../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [macOS 进程内结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)
 

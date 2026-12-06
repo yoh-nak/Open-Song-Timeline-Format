@@ -9,6 +9,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 **Design proposal.** The snapshot under review is `8506af22` on `develop`. The published baselines are `ostf-v6.0.0` and `sdk-v0.6.0`. The observations below come from development-branch reference implementations. The common host contract is proposed. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
+OSTF Tools plug-in format adapters target VST3, CLAP and Audio Units (AU). The Audio Units reference tests use AUv3 on macOS.
+
 <a id="1-現行実装"></a>
 ## 1. Current implementation
 
@@ -20,7 +22,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 | Persistence and synchronization | Both SDKs verify replacement of an existing device step in OSTFP. A live VST3 Tool supplied the proposal; tests cover resubmission after conflict and refresh of two open Tools after commit and Undo. [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
 | AI and external apps | Local JSON pipes and MCP reference adapters expose immediate operations, receipts, Undo and some timed rendering. AI connection, delegation and disconnection have a separate contract. Selecting intent-matched parameters from natural language and a shared independent DAW connection are proposals. [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP reference](../../../../examples/sdk/tools-editing/parameter_mcp.py) |
 
-Later macOS reference tests queried and edited output gain in AudioToolbox's Apple Multichannel Mixer, reapplied it to a fresh instance and undid the edit. Offline samples after reapplication matched the edited samples, and Undo restored the baseline. Loading native state alone did not recover the saved gain. Independent DAWs, third-party AU, AAX and a general host API remain unverified. The SDK's VST3 Tool ABI carries OSTF edit proposals. Hosts query ordinary instrument and effect parameters through the native APIs. [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+Later macOS reference tests queried and edited output gain in AudioToolbox's Apple Multichannel Mixer, reapplied it to a fresh instance and undid the edit. Offline samples after reapplication matched the edited samples, and Undo restored the baseline. Loading native state alone did not recover the saved gain. Independent DAWs, third-party AU and a general host API remain unverified. The SDK's VST3 Tool ABI carries OSTF edit proposals. Hosts query ordinary instrument and effect parameters through the native APIs. [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
 <a id="2-共通仕様とアダプターの境界"></a>
 ## 2. Boundary between the common contract and adapters
@@ -33,7 +35,6 @@ flowchart LR
     Core --> Host["DAWホスト<br/>対象解決・確定・Undo"]
     Host --> V["VST3"]
     Host --> U["AU"]
-    Host --> A["AAX<br/>利用条件の確認後"]
     Host --> C["CLAP"]
     Host --> D["Portable DSP<br/>明示的に選択した処理"]
 ```
@@ -71,9 +72,8 @@ Common values include type and unit. Treat `% wet`, `dB` and normalized values a
 | VST3 | `IEditController` exposes ParamID, normalized and display values, and flags. Send a change queue to the processor. Share operations where exposed metadata and conversions are known. Matching numeric operations were tested on Windows. | Steinberg SDK 3.8 onward is under MIT as described in the cited license. Check the selected version and trademarks. The current OSTF IID contract continues. [Parameters and automation](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinberg license](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
 | CLAP | Read ID, plain value, range and flags in `clap.params`. Use events during processing and `flush` as applicable outside it. `clap.state` enables saving and restoring state. Reflect rescans in catalog revisions. | The official headers use MIT. Check extensions, threads and target granularity at runtime. Section 1 lists the Windows checks. [Parameters](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [State](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [License](https://github.com/free-audio/clap/blob/main/LICENSE) |
 | AU | Use AudioToolbox C API for standard mixer gain. A separate AUv3 reference unit verified 64-bit `AUAudioUnit.parameterTree` IDs, immediate edit and Undo, `fullStateForDocument` persistence, and offline steps and ramps. Third-party AU and dynamic tree rebuild remain unverified. | Uses macOS and the Xcode macOS SDK. Apple also publishes an iOS host example. Check OS, AU generation, signing and distribution separately. [Apple host example](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3 migration](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Apple terms](https://developer.apple.com/support/terms/) |
-| AAX | Consider public parameter access, notifications and state restore after confirming an Avid-authorized host path. Loading, querying and editing in an independent DAW remain unsupported. | The review located a plug-in development SDK requiring registration and a commercial clickwrap agreement. Developer testing requires an iLok license and distribution for regular Pro Tools requires PACE signing. The cited page did not establish independent host SDK, permissions or distribution rights. Confirm directly with Avid. [Avid AAX SDK](https://developer.avid.com/aax/) |
 
-Published AUv3 material describes macOS, iOS and tvOS extensions. OSTF reference testing here covers macOS. Check the selected Xcode matrix for the build host and execution OS separately, and use Apple's SDK terms and the distribution route. Pro Tools Scripting SDK features under Avid's separate agreement do not establish AAX loading permission or capability for independent DAWs. [Apple platforms](https://developer.apple.com/documentation/AudioUnit) · [Xcode matrix](https://developer.apple.com/xcode/system-requirements/) · [Avid Scripting SDK](https://developer.avid.com/scripting/)
+Published AUv3 material describes macOS, iOS and tvOS extensions. OSTF reference testing here covers macOS. Check the selected Xcode matrix for the build host and execution OS separately, and use Apple's SDK terms and the distribution route.[Apple AU platforms](https://developer.apple.com/documentation/AudioUnit) · [Xcode compatibility matrix](https://developer.apple.com/xcode/system-requirements/)
 
 <a id="4-ai外部アプリ共通の操作入口"></a>
 ## 4. Shared controls for AI and external apps
@@ -135,9 +135,8 @@ When the host enables timing on a connection, JSON `read-timed-offer` and MCP `o
 | VST3 | Step | Windows, 48 kHz, 4 mono frames. Output at frames 1 and 3 and retained 25% gain. |
 | CLAP | Step | Windows, 48 kHz, 4 stereo frames. Both channels at frames 1 and 3 and retained 25% gain. |
 | AUv3 | Linear ramp | macOS, 48 kHz, 512 mono frames. PCM after confirmation, refusal on a second instance and refusal of replay. |
-| AAX | Unimplemented and unverified | Avid lists AAX plug-in development and Pro Tools scripting separately. The review found no public evidence for the conditions of independent host integration. |
 
-[VST3 and CLAP replay](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avid SDK listing](https://developer.avid.com/audio/)
+[VST3 and CLAP replay](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 test results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385)
 
 An MCP render response provides sample rate, frame count, channels and PCM layout in `audioFormat`. The CLAP fixture returns `planar`: four samples of channel 0 followed by four of channel 1. The host reports an error if the number or values of samples violate the format. [PCM response contract](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
 
@@ -163,7 +162,7 @@ The common immediate gain test lists two authorized instances, sets the selected
 | --- | --- |
 | 1. Minimum shared entry point | Reuse Parameter Catalog revision 1 and typed proposals for lookup, negotiation, immediate numerical edit, readback and Undo. Run matching TypeScript/Python requests on Windows VST3 and CLAP. Check hidden IDs, missing grants, stale revisions, rounding, manual edits, retries and Undo. Low to medium cost. Next, identify the shared callback boundary in the live fixtures. |
 | 2. Compatibility with existing implementations | Keep VST3 Tool IID, proposal revisions, saved automation and Project Sync verification. The contract needs no Core or OSTFP migration. Use existing Production documents and assets where native state can be saved. Treat catalogs and grants as runtime data. |
-| 3. Extend coverage | Verify choices, booleans, saved point insertion and replacement, timed block events and state restore separately. On macOS verify AU enumeration, changes, restoration and tree updates. AAX design depends on confirmed Avid terms. Medium to high cost. |
+| 3. Extend coverage | Verify choices, booleans, saved point insertion and replacement, timed block events and state restore separately. On macOS verify AU enumeration, changes, restoration and tree updates.Medium to high cost. |
 | 4. External connection | Design optional access for external apps and AI through the same host contract. MCP and REST are options. Verify project and operation grants, user confirmation, retry and recovery after disconnect. Medium cost. |
 
 Immediate gain has a phase 1 reference implementation. Next, use `--host-adapter` to replay the same requests in a test project in an independent DAW. Compare readback and PCM for both devices, save and reopen, Undo and retries. This needs a host-specific test adapter and environment. Phase 4 already has local MCP and JSON pipe references. A network transport requires separate checks of connection grants, project binding, revocation and outcomes at each disconnect point.

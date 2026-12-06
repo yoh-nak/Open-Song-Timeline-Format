@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2262
+[全部记录](PROGRESS.md) · 2201–2263
+
+<a id="ostf-toolsのプラグイン形式の対象を更新"></a>
+## 更新 OSTF Tools 的插件格式范围
+
+开发范围为 VST3、CLAP 和 AU。已将 AAX 移出提案与路线图。
 
 <a id="直接組み立てたostf-tools提案の改訂を検証"></a>
 ## 验证直接构造的 OSTF Tools 提案修订号

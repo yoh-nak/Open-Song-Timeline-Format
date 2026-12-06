@@ -1,4 +1,130 @@
 {
+  "For a conformance run, use two visible devices and replay discovery, preview, Apply, receipt recovery, stale and cross-target rejection, and Undo for each device. Record the host build, platform, each native format and the controls exercised. A protocol replay establishes client-visible behavior. A native claim also needs readback or measured output and confirmation that the peer device did not change. Reference replays cover VST3 and CLAP on Windows and AUv3 on macOS. Independent DAW execution remains open.": {
+    "en": "For a conformance run, use two visible devices and replay discovery, preview, Apply, receipt recovery, stale and cross-target rejection, and Undo for each device. Record the host build, platform, each native format and the controls exercised. A protocol replay establishes client-visible behavior. A native claim also needs readback or measured output and confirmation that the peer device did not change. Reference replays cover VST3 and CLAP on Windows and AUv3 on macOS. Independent DAW execution remains open.",
+    "ja": "適合試験では、公開された2台のデバイスそれぞれで、照会、プレビュー、Apply、応答の復旧、古い提案と対象違いの拒否、Undoを再現します。ホストのビルド、実行環境、ネイティブ形式、操作した項目を記録します。通信の再現で確認できるのはクライアントから見える動作です。ネイティブ対応を示すには、値の読み戻しまたは出力の測定と、もう一方のデバイスが維持されたことの確認も必要です。参照試験はWindowsのVST3・CLAPとmacOSのAUv3で実施済みです。独立DAWでの実行は引き続き未検証です。",
+    "es": "Para una prueba de conformidad, usa dos dispositivos visibles y repite descubrimiento, vista previa, aplicación, recuperación del recibo, rechazo de revisiones obsoletas o destinos incorrectos y reversión para cada dispositivo. Registra la compilación del host, la plataforma, cada formato nativo y los controles probados. La repetición del protocolo verifica el comportamiento visible para el cliente. Para confirmar el comportamiento nativo también se necesita una lectura posterior o una salida medida y comprobar que el otro dispositivo se mantuvo. Las pruebas de referencia cubren VST3 y CLAP en Windows y AUv3 en macOS. Queda pendiente la ejecución en DAW independientes.",
+    "zh": "符合性测试使用两个可见设备，并为每个设备重放发现、预览、应用、回执恢复、拒绝过期或目标不符的提案以及撤销。记录宿主构建版本、平台、各原生格式和所测试的控件。协议重放验证客户端可见的行为。要验证原生行为，还需回读或测量输出，并确认另一设备未被改变。参考测试涵盖 Windows 上的 VST3、CLAP 和 macOS 上的 AUv3。独立 DAW 运行仍待验证。"
+  },
+  "Independent DAW execution remains open.": {
+    "en": "Independent DAW execution remains open.",
+    "ja": "独立DAWでの実行は引き続き未検証です。",
+    "es": "Queda pendiente la ejecución en DAW independientes.",
+    "zh": "独立 DAW 运行仍待验证。"
+  },
+  "Mixed-grant replay": {
+    "en": "Mixed-grant replay",
+    "ja": "異なる書き込み権限の再現試験",
+    "es": "Reproducción con permisos distintos",
+    "zh": "混合权限回放"
+  },
+  "Native AUv3 evidence": {
+    "en": "Native AUv3 evidence",
+    "ja": "AUv3のネイティブ証跡",
+    "es": "Evidencia nativa de AUv3",
+    "zh": "AUv3 原生证据"
+  },
+  "Parameter catalog": {
+    "en": "Parameter catalog",
+    "ja": "パラメーターカタログ",
+    "es": "Catálogo de parámetros",
+    "zh": "参数目录"
+  },
+  "Reproduce the common test": {
+    "en": "Reproduce the common test",
+    "ja": "共通試験を再現する",
+    "es": "Reproducir la prueba común",
+    "zh": "重现公共测试"
+  },
+  "The optional cross-format immediate edit draft defines the host-side contract and requires native evidence for a plug-in-format claim. The reference evidence covers VST3, CLAP and AUv3 in the stated fixture scope. The external pipe checker can also exercise a connection with two readable gains and only one writable gain. On Windows the CLAP peer refused Preview and Apply without a receipt or revision change, made no native writes or approval requests, and retained exact state while the VST3 edit and Undo completed. Hosted macOS CI also passed the native AUv3 replay of two instances with one read-only peer and matched both PCM streams before and after Undo. The external checker validates the host's capability declaration with the SDK parser before negotiation, and rejects incomplete or oversized replies, duplicate JSON keys and non-JSON numeric constants.": {
+    "en": "The optional cross-format immediate edit draft defines the host-side contract and requires native evidence for a plug-in-format claim. The reference evidence covers VST3, CLAP and AUv3 in the stated fixture scope. The external pipe checker can also exercise a connection with two readable gains and only one writable gain. On Windows the CLAP peer refused Preview and Apply without a receipt or revision change, made no native writes or approval requests, and retained exact state while the VST3 edit and Undo completed. Hosted macOS CI also passed the native AUv3 replay of two instances with one read-only peer and matched both PCM streams before and after Undo. The external checker validates the host's capability declaration with the SDK parser before negotiation, and rejects incomplete or oversized replies, duplicate JSON keys and non-JSON numeric constants.",
+    "ja": "形式をまたぐ任意の即時編集プロファイルの草案はホスト側の契約を定義し、プラグイン形式への対応を示すにはネイティブの証跡を求めます。参照試験は、記載した試験モジュールの範囲でVST3・CLAP・AUv3を扱います。外部パイプチェッカーでは、2台のゲインの読み取りが可能で、そのうち1台だけに書き込める接続も試せます。Windowsでは、読み取り専用のCLAPがPreviewとApplyを拒否しても、確定結果の記録、改訂変更、ネイティブ書き込み、確認要求は発生せず、VST3の編集とUndoの間もCLAPの状態は完全に保持されました。macOSのCIでは、読み取り専用の1台を含むAUv3の2インスタンスで、Undo前後の両PCMが一致しました。外部チェッカーは交渉前にSDKでホストの機能宣言を検証し、不完全または大きすぎる応答、JSONの重複キー、JSONで許されない数値定数を拒否します。",
+    "es": "El borrador opcional de edición inmediata entre formatos define el contrato del anfitrión y exige evidencia nativa para declarar un formato compatible. La referencia cubre VST3, CLAP y AUv3 dentro de las pruebas descritas. El verificador externo del canal también prueba una conexión con dos ganancias legibles y solo una editable. En Windows, el CLAP de solo lectura rechazó la vista previa y Apply sin recibo, cambio de revisión, escritura nativa ni solicitud de confirmación, y conservó su estado exacto durante la edición VST3 y su deshacer. En CI de macOS, la prueba nativa AUv3 con dos instancias, una de solo lectura, cotejó ambas salidas PCM antes y después de deshacer. El verificador externo usa el SDK para validar las capacidades antes de negociar y rechaza respuestas incompletas o demasiado grandes, claves JSON duplicadas y constantes numéricas ajenas a JSON.",
+    "zh": "可选的跨格式即时编辑草案规定宿主侧契约，声明支持某插件格式需要原生证据。参考证据覆盖所列测试范围内的 VST3、CLAP 和 AUv3。外部管道检查器还可测试同一连接下两个增益可读但仅一个可写的情况。在 Windows 上，只读 CLAP 拒绝预览和 Apply，不产生回执、修订变更、原生写入或确认请求，并在 VST3 编辑与撤销期间保持精确原状态。macOS CI 中的原生 AUv3 回放使用两个实例，其中一个只读，并核对撤销前后的双路 PCM。外部检查器在协商前使用 SDK 验证宿主能力声明，拒绝不完整或超限的响应、重复 JSON 键和非 JSON 数值常量。"
+  },
+  "TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Immediate Boolean and choice writes have their own native fixture replays. The macOS reference verifies immediate gain editing and OSTFP opening-value replay with the Apple Multichannel Mixer. A scheduled change at sample 375 was accepted, but its PCM output changed gradually from sample 376. Sample-exact AU step playback, third-party AU and modulation remain open.": {
+    "en": "TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Immediate Boolean and choice writes have their own native fixture replays. The macOS reference verifies immediate gain editing and OSTFP opening-value replay with the Apple Multichannel Mixer. A scheduled change at sample 375 was accepted, but its PCM output changed gradually from sample 376. Sample-exact AU step playback, third-party AU and modulation remain open.",
+    "ja": "TypeScriptとPythonは、草案の型付きパラメーターカタログを解釈します。共通試験は数値・真偽値・選択肢、実効権限、改訂、不正なカタログを扱います。WindowsではApplyの前後とUndo後に、両SDKでVST3・CLAPのゲインを読み取ります。真偽値と選択肢の即時変更は個別にネイティブ試験があります。macOSではApple Multichannel Mixerの即時ゲイン編集とOSTFPの初期値の再適用を確認しました。サンプル375の変更予約は受理され、PCMはサンプル376から徐々に変化しました。AUでサンプル単位のステップ再生、外部AU、モジュレーションは未検証です。",
+    "es": "TypeScript y Python interpretan el borrador del catálogo tipado. Los casos comunes cubren números, booleanos, opciones, permisos efectivos, revisiones y catálogos inválidos. En Windows ambos SDK leen la ganancia VST3 y CLAP antes y después de Apply y después de deshacer. Las escrituras inmediatas de booleanos y opciones tienen pruebas nativas propias. En macOS se verifican la edición inmediata y la restauración del valor inicial de OSTFP con Apple Multichannel Mixer. El cambio programado para la muestra 375 se aceptó y la salida PCM varió gradualmente desde la 376. Quedan pendientes los pasos AU exactos a nivel de muestra, AU de terceros, y modulación.",
+    "zh": "TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数值、布尔值、选项、有效权限、修订及无效目录。Windows 参考测试用两个 SDK 在 Apply 前后及撤销后读取 VST3 与 CLAP 增益。布尔值和选项的即时写入各有原生试验。macOS 使用 Apple Multichannel Mixer 验证即时增益编辑及 OSTFP 打开值的恢复。样本 375 的计划变更被接受，PCM 从样本 376 开始渐变。AU 逐采样精确阶跃、第三方 AU、调制 仍待验证。"
+  },
+  "macOS measurement": {
+    "en": "macOS measurement",
+    "ja": "macOSでの測定",
+    "es": "Medición en macOS",
+    "zh": "macOS 测量"
+  },
+  "3. 対応範囲の追加": {
+    "en": "3. Extend coverage",
+    "ja": "3. 対応範囲の追加",
+    "es": "3. Ampliar cobertura",
+    "zh": "3. 扩大支持范围"
+  },
+  "AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。": {
+    "en": "Published AUv3 material describes macOS, iOS and tvOS extensions. OSTF reference testing here covers macOS. Check the selected Xcode matrix for the build host and execution OS separately, and use Apple's SDK terms and the distribution route.",
+    "ja": "AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。",
+    "es": "La documentación AUv3 describe extensiones para macOS, iOS y tvOS. Los resultados OSTF aquí cubren macOS. Consulta la matriz del Xcode elegido para el entorno de compilación y ejecución y los términos de Apple para distribución.",
+    "zh": "AUv3 公开资料描述 macOS、iOS、tvOS 扩展；此处 OSTF 参考结果仅涵盖 macOS。分别在所用 Xcode 兼容表核对构建和运行环境，并按 Apple SDK 条款和分发路径操作。"
+  },
+  "AUv3の検証結果": {
+    "en": "AUv3 test results",
+    "ja": "AUv3の検証結果",
+    "es": "Resultados de las pruebas AUv3",
+    "zh": "AUv3 测试结果"
+  },
+  "AppleのAU対応OS": {
+    "en": "Apple AU platforms",
+    "ja": "AppleのAU対応OS",
+    "es": "Plataformas AU de Apple",
+    "zh": "Apple AU 支持平台"
+  },
+  "OSTF Toolsのプラグイン形式の対象を更新": {
+    "en": "Update the OSTF Tools plug-in format scope",
+    "ja": "OSTF Toolsのプラグイン形式の対象を更新",
+    "es": "Actualizar los formatos de complementos de OSTF Tools",
+    "zh": "更新 OSTF Tools 的插件格式范围"
+  },
+  "OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。": {
+    "en": "OSTF Tools plug-in format adapters target VST3, CLAP and Audio Units (AU). The Audio Units reference tests use AUv3 on macOS.",
+    "ja": "OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。",
+    "es": "Los adaptadores de OSTF Tools se centran en VST3, CLAP y Audio Units (AU). Las pruebas de referencia de Audio Units usan AUv3 en macOS.",
+    "zh": "OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。"
+  },
+  "VST3、CLAP、AUを開発対象とし、AAXを仕様提案と今後の計画から外した。": {
+    "en": "The development scope is VST3, CLAP and AU. AAX was removed from the proposal and roadmap.",
+    "ja": "VST3、CLAP、AUを開発対象とし、AAXを仕様提案と今後の計画から外した。",
+    "es": "El desarrollo abarca VST3, CLAP y AU. Se retiró AAX de la propuesta y la hoja de ruta.",
+    "zh": "开发范围为 VST3、CLAP 和 AU。已将 AAX 移出提案与路线图。"
+  },
+  "VST3・CLAPの再現試験": {
+    "en": "VST3 and CLAP replay",
+    "ja": "VST3・CLAPの再現試験",
+    "es": "Reproducción de VST3 y CLAP",
+    "zh": "VST3 与 CLAP 回放"
+  },
+  "Xcodeの対応表": {
+    "en": "Xcode compatibility matrix",
+    "ja": "Xcodeの対応表",
+    "es": "Matriz de compatibilidad de Xcode",
+    "zh": "Xcode 兼容表"
+  },
+  "macOS実行結果": {
+    "en": "macOS result",
+    "ja": "macOS実行結果",
+    "es": "Resultado en macOS",
+    "zh": "macOS 结果"
+  },
+  "後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。": {
+    "en": "Later macOS reference tests queried and edited output gain in AudioToolbox's Apple Multichannel Mixer, reapplied it to a fresh instance and undid the edit. Offline samples after reapplication matched the edited samples, and Undo restored the baseline. Loading native state alone did not recover the saved gain. Independent DAWs, third-party AU and a general host API remain unverified. The SDK's VST3 Tool ABI carries OSTF edit proposals. Hosts query ordinary instrument and effect parameters through the native APIs.",
+    "ja": "後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。",
+    "es": "En macOS se consultó y editó la ganancia del Apple Multichannel Mixer de AudioToolbox, se reaplicó a otra instancia y se deshizo. Las muestras sin conexión reaplicadas coincidieron con las editadas y Undo restauró el punto de partida. Cargar solo el estado nativo no recuperó la ganancia. DAW independientes, AU externos y la API general del host siguen sin comprobarse. El ABI VST3 Tool transporta propuestas; el host consulta parámetros de instrumentos y efectos con las API nativas.",
+    "zh": "后续 macOS 参考试验在 AudioToolbox 的 Apple Multichannel Mixer 上核验查询和编辑输出增益、向新实例重新应用及撤销。离线重放样本与编辑后相同，撤销恢复初值。仅加载原生状态未恢复保存时的增益。独立 DAW、第三方 AU 和通用宿主 API 尚未验证。SDK 的 VST3 Tool ABI 传输 OSTF 编辑提案；普通乐器及效果器参数由宿主经各自原生 API 取得。"
+  },
+  "選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。中〜高コスト。": {
+    "en": "Verify choices, booleans, saved point insertion and replacement, timed block events and state restore separately. On macOS verify AU enumeration, changes, restoration and tree updates.Medium to high cost.",
+    "ja": "選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。中〜高コスト。",
+    "es": "Verificar por separado opciones, booleanos, insertar y reemplazar puntos guardados, eventos de bloque y restauración. En macOS verificar enumeración, cambio, restauración y árbol de AU.Coste medio a alto.",
+    "zh": "分别验证选项、布尔、已保存点插入与替换、块内事件和状态恢复。在 macOS 实插件上核验 AU 枚举、修改、恢复及树更新。中至高成本。"
+  },
   "When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.": {
     "en": "When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.",
     "ja": "ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。",

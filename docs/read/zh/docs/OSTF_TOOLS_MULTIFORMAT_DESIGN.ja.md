@@ -9,6 +9,8 @@
 
 **设计提案。** 调查基于 `develop` 的 `8506af22`。已发布的比较基线为 `ostf-v6.0.0` 与 `sdk-v0.6.0`。下列观察来自开发分支参考实现。公共宿主契约仍处于提案阶段。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
+OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。
+
 <a id="1-現行実装"></a>
 ## 1. 当前实现
 
@@ -20,7 +22,7 @@
 | 持久化与同步 | 两套 SDK 核验 OSTFP 已有设备阶跃点替换。另有实时 VST3 Tool 提案、竞争后重新提交及提交和撤销后两个已打开 Tool 的刷新试验。[Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
 | AI 与外部应用 | 参考实现通过本地 JSON 管道及 MCP 公开即时操作、结果查询、撤销及部分定时渲染。AI 连接、委托和断开另有契约。按自然语言意图选择参数及面向独立 DAW 的通用连接仍是提案。[AI 连接草案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP 参考](../../../../examples/sdk/tools-editing/parameter_mcp.py) |
 
-后续 macOS 参考试验在 AudioToolbox 的 Apple Multichannel Mixer 上核验查询和编辑输出增益、向新实例重新应用及撤销。离线重放样本与编辑后相同，撤销恢复初值。仅加载原生状态未恢复保存时的增益。独立 DAW、第三方 AU、AAX 和通用宿主 API 尚未验证。SDK 的 VST3 Tool ABI 传输 OSTF 编辑提案；普通乐器及效果器参数由宿主经各自原生 API 取得。[macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
+后续 macOS 参考试验在 AudioToolbox 的 Apple Multichannel Mixer 上核验查询和编辑输出增益、向新实例重新应用及撤销。离线重放样本与编辑后相同，撤销恢复初值。仅加载原生状态未恢复保存时的增益。独立 DAW、第三方 AU 和通用宿主 API 尚未验证。SDK 的 VST3 Tool ABI 传输 OSTF 编辑提案；普通乐器及效果器参数由宿主经各自原生 API 取得。 [macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
 <a id="2-共通仕様とアダプターの境界"></a>
 ## 2. 公共契约与适配器的边界
@@ -33,7 +35,6 @@ flowchart LR
     Core --> Host["DAWホスト<br/>対象解決・確定・Undo"]
     Host --> V["VST3"]
     Host --> U["AU"]
-    Host --> A["AAX<br/>利用条件の確認後"]
     Host --> C["CLAP"]
     Host --> D["Portable DSP<br/>明示的に選択した処理"]
 ```
@@ -71,9 +72,8 @@ VST3 与 CLAP 测试适配器在同一参数目录中提供线性增益说明、
 | VST3 | 从 `IEditController` 取得 ParamID、归一化值、显示值和标记，并向处理器发送变更队列。仅在公开元数据与转换已知的范围内统一。Windows 已核验相应数值操作。 | 根据所引许可，Steinberg SDK 自 3.8 起使用 MIT。核对所选版本和商标条件。现有 OSTF IID 契约继续保留。[参数与自动化](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinberg 许可](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |
 | CLAP | 从 `clap.params` 取得 ID、原始值、范围及标记。处理中用事件，处理外按条件用 `flush`。存在 `clap.state` 时可保存和恢复状态。重扫反映到目录修订。 | 官方头文件使用 MIT。运行时检查扩展、线程和目标粒度。Windows 已验证范围见第 1 节。[参数](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状态](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [许可](https://github.com/free-audio/clap/blob/main/LICENSE) |
 | AU | AudioToolbox C API 操作标准混音器输出增益。另一个 AUv3 参考单元核验了 `AUAudioUnit.parameterTree` 64 位 ID、即时编辑与撤销、`fullStateForDocument` 保存与重开，以及离线阶跃和线性斜坡。第三方 AU 和动态重构尚未验证。 | 使用 macOS 和 Xcode macOS SDK。苹果也有 iOS 宿主示例。分别核对目标 OS、AU 世代、签名及分发条件。[Apple 宿主示例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3 迁移](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Apple 条款](https://developer.apple.com/support/terms/) |
-| AAX | 若确认 Avid 允许的宿主侧接入，再考虑公开参数、变更通知与状态恢复。独立 DAW 内的加载、查询和编辑仍不支持。 | 调查的公开页面介绍插件开发 SDK，要求注册及商业点击协议。Pro Tools Developer 验证需 iLok 许可，常规版使用的分发插件需 PACE 签名。该页未确认独立宿主 SDK、授权或分发权，须向 Avid 核实。[Avid AAX SDK](https://developer.avid.com/aax/) |
 
-AUv3 公开资料描述 macOS、iOS、tvOS 扩展；此处 OSTF 参考结果仅涵盖 macOS。分别在所用 Xcode 兼容表核对构建和运行环境，并按 Apple SDK 条款和分发路径操作。Avid 单独协议提供的 Pro Tools Scripting SDK 能力不能证明独立 DAW 有权或能够加载 AAX。[AU 支持系统](https://developer.apple.com/documentation/AudioUnit) · [Xcode 兼容表](https://developer.apple.com/xcode/system-requirements/) · [Avid Scripting SDK](https://developer.avid.com/scripting/)
+AUv3 公开资料描述 macOS、iOS、tvOS 扩展；此处 OSTF 参考结果仅涵盖 macOS。分别在所用 Xcode 兼容表核对构建和运行环境，并按 Apple SDK 条款和分发路径操作。[Apple AU 支持平台](https://developer.apple.com/documentation/AudioUnit) · [Xcode 兼容表](https://developer.apple.com/xcode/system-requirements/)
 
 <a id="4-ai外部アプリ共通の操作入口"></a>
 ## 4. AI 与外部应用共用的操作入口
@@ -135,9 +135,8 @@ Windows VST3、CLAP 参考适配器使用同一 OSTFP 保存路径。`--vst3-cla
 | VST3 | 阶跃 | Windows，48 kHz，4 帧单声道。帧 1、3 的输出以及保持的 25% 增益。 |
 | CLAP | 阶跃 | Windows，48 kHz，4 帧立体声。双声道帧 1、3 输出及保持的 25% 增益。 |
 | AUv3 | 线性斜坡 | macOS，48 kHz，512 帧单声道。确认后的 PCM、另一实例与重放被拒。 |
-| AAX | 未实现、未验证 | Avid 公开列表分别说明 AAX 插件开发和 Pro Tools 脚本。调查未找到可证明独立宿主集成条件的公开资料。 |
 
-[VST3 与 CLAP 重放](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385) · [Avid SDK 列表](https://developer.avid.com/audio/)
+[VST3 与 CLAP 回放](../../../../examples/sdk/tools-editing/check_timed_step_mcp.py) · [AUv3 测试结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47571709281/job/145835811385)
 
 MCP 渲染响应通过 `audioFormat` 提供采样率、帧数、声道数及 PCM 排列。CLAP 参考插件为 `planar`，声道 0 的四样本后接声道 1 的四样本。样本数或数值不符合格式时宿主返回错误。[PCM 响应契约](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#reference-timed-offer-discovery)
 
@@ -163,7 +162,7 @@ C ABI 也提供按流划分且保有 C++ `GainSmoother` 的句柄。创建时传
 | --- | --- |
 | 1. 公共最小入口 | 复用 Parameter Catalog 修订 1 与带类型提案，将查询、协商、即时数值编辑、读回、撤销通过适配器统一。将相同 TypeScript/Python 请求交给 Windows 原生 VST3、CLAP，核对非公开 ID、权限不足、旧修订、舍入、手动编辑竞争、重试及撤销。低至中成本。下一步识别现有实时参考用例可共用的回调边界。 |
 | 2. 实现兼容性 | 保留当前 VST3 Tool IID、提案修订、已保存自动化及 Project Sync 测试。公共契约无需迁移 Core 或 OSTFP。宿主可保存原生状态时使用现有 Production 与素材机制；目录与授权作为运行时信息。 |
-| 3. 扩大支持范围 | 分别验证选项、布尔、已保存点插入与替换、块内事件和状态恢复。在 macOS 实插件上核验 AU 枚举、修改、恢复及树更新。AAX 依据从 Avid 确认的条件决定设计。中至高成本。 |
+| 3. 扩大支持范围 | 分别验证选项、布尔、已保存点插入与替换、块内事件和状态恢复。在 macOS 实插件上核验 AU 枚举、修改、恢复及树更新。中至高成本。 |
 | 4. 外部连接 | 设计可选适配器，以同一宿主契约接入外部应用及 AI。MCP、REST 为候选。验证项目及操作授权、用户确认、重试与断开恢复。中等成本。 |
 
 阶段 1 的即时增益已有参考实现。下一步用 `--host-adapter`，在独立 DAW 测试项目中重放同一请求序列。比较目标及另一实例的读回、PCM、变更后保存与重启、撤销和重试。采集外部 DAW 证据需要宿主测试适配器和运行环境。阶段 4 也已有本地 MCP 与 JSON 管道参考。采用网络连接时，另行验证连接和项目授权对应关系、撤销授权，以及各断开时点的提交结果。

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2262
+[Todos los registros](PROGRESS.md) · 2201–2263
+
+<a id="ostf-toolsのプラグイン形式の対象を更新"></a>
+## Actualizar los formatos de complementos de OSTF Tools
+
+El desarrollo abarca VST3, CLAP y AU. Se retiró AAX de la propuesta y la hoja de ruta.
 
 <a id="直接組み立てたostf-tools提案の改訂を検証"></a>
 ## Validar la revisión de una propuesta de OSTF Tools construida directamente

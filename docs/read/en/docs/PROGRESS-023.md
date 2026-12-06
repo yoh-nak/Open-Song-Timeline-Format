@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2262
+[All entries](PROGRESS.md) · 2201–2263
+
+<a id="ostf-toolsのプラグイン形式の対象を更新"></a>
+## Update the OSTF Tools plug-in format scope
+
+The development scope is VST3, CLAP and AU. AAX was removed from the proposal and roadmap.
 
 <a id="直接組み立てたostf-tools提案の改訂を検証"></a>
 ## Validate the revision of a directly constructed OSTF Tools proposal
