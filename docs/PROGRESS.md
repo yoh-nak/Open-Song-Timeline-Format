@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのソースZIPからWAV検証を再現する
+
+developの `4b6a0cd1` で、Portable DSPのソースZIPと収録135件のハッシュを照合した。展開したソースからWindowsでC ABI付きのビルドを作り、14件のネイティブ試験とインストール後のWAVローパス試験8件が通過した。GitHub ActionsではPortable DSP単体、Windows・macOSのWAV、LinuxのCLAPとバリデーター、Windows・macOSのSDK配布が通過した。Ubuntuの配布は文書検査で停止した。開発履歴015はWALの保存・失敗時の再試行・Undo／Redoの記録5件を翻訳し、先頭70件のリンクと見出し280箇所を4言語で照合した。履歴015の未登録は255件から204件。次は同じ未使用操作IDに異なるOSTFPを送った競合試験の記録から続ける。正式リリースは保留。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47625316294)
+
 ## Portable DSPのWAV処理でフォーマットの矛盾を拒否する
 
 developの `42cddc8f` のGitHub Actionsで、Portable DSP単体、Windows・macOSのWAV、LinuxのCLAPとバリデーターが通過した。今回はPythonのC ABI使用例で、WAVヘッダーの格納幅・有効ビット数・フレーム幅・毎秒バイト数の矛盾を処理前に拒否するようにした。正常な拡張PCM16は処理し、従来対応していた24-in-32では、3バイト格納PCM24と同じ出力をCLIとMCPで再確認した。WindowsのWAV試験8本で38件が通過し、4言語のマニュアルは既存のコード例321件とアンカー231件を照合した。次は今回のCIを確認し、履歴015のWAL Redo保存4件の記録から続ける。正式リリースは保留。 [WAV処理の手順](read/ja/sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
