@@ -233,6 +233,49 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertIn(b"conflicts with the Score key", result.stderr)
                     self.assertEqual(path.read_bytes(), original)
 
+    def test_compose_targets_custom_tracks_and_drum_slots(self):
+        source = json.loads((self.directory / "composition-with-intro.ostf").read_bytes())
+        source["song"]["primaryMelodyTrackId"] = "voice"
+        for track, track_id in zip(source["tracks"], ("voice", "upright", "percussion"), strict=True):
+            track["id"] = track_id
+        source["tracks"][2]["drumKitId"] = "room-kit"
+        kit, = source["drumKits"]
+        kit["id"] = "room-kit"
+        kit["soundSlotIds"] = ["room-kick", "room-snare", "room-hat"]
+        for slot, name in zip(source["soundSlots"], kit["soundSlotIds"], strict=True):
+            slot["id"] = name
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mapped.ostf"
+            original = json.dumps(source).encode()
+            path.write_bytes(original)
+            arguments = [
+                path, "--start-tick", "1440", "--lead-track", "voice", "--bass-track", "upright",
+                "--drum-track", "percussion", "--kick-slot", "room-kick",
+                "--snare-slot", "room-snare", "--hat-slot",
+            ]
+            commands = self.commands_for("compose-offline")
+            outputs = [subprocess.check_output([*command, *arguments, "room-hat"], env=self.environment, timeout=12)
+                       for command in commands]
+            self.assertEqual(*outputs)
+            score = json.loads(outputs[0])
+            self.assertEqual(score["drumKits"], source["drumKits"])
+            self.assertEqual(score["tracks"][0]["clips"][0], source["tracks"][0]["clips"][0])
+            self.assertEqual([track["id"] for track in score["tracks"]], ["voice", "upright", "percussion"])
+            for clip in score["tracks"][2]["clips"]:
+                self.assertEqual({note["soundSlotId"] for note in clip["notes"]}, set(kit["soundSlotIds"]))
+            for command in commands:
+                for extra, error in (
+                    (["missing-slot"], b"must belong to the selected Drum Kit"),
+                    (["room-hat", "--bass-track", "voice"], b"Select three distinct Track IDs"),
+                ):
+                    result = subprocess.run([*command, *arguments, *extra], env=self.environment,
+                                            capture_output=True, timeout=12)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(error, result.stderr)
+            self.assertEqual(path.read_bytes(), original)
+
 
 if __name__ == "__main__":
     unittest.main()

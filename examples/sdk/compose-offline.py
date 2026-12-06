@@ -26,13 +26,19 @@ def find_clip_id(tracks, track_id, preferred_id, start, end):
     return matches[0]
 
 
-def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0):
+def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0,
+            lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh"):
+    if len({lead_track, bass_track, drum_track}) != 3:
+        raise ValueError("Select three distinct Track IDs for lead, bass and drums.")
     tonic = ("A" if mode in ("minor", "harmonic-minor") else "C") if key is None else key
     harmony = HarmonyGenerationRequest(
         id="composition", key=tonic, start_tick=start_tick, mode=mode, seed=seed, ending=ending,
     )
     progression = generate_harmony(source, harmony, LIMIT)
     core = materialize_harmony_candidate(source, harmony, progression, LIMIT).output.copy_bytes()
+    drum_kit = next((track.get("drumKitId") for track in json.loads(core)["tracks"] if track["id"] == drum_track), None)
+    if not drum_kit:
+        raise ValueError("The selected drum Track must declare a drumKitId.")
     for number, chord in enumerate(progression.chords, 1):
         start = chord.start
         end = start + chord.duration
@@ -42,10 +48,12 @@ def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0
         tracks = json.loads(core)["tracks"]
         phrase = PhraseGenerationRequest(
             f"phrase-{number}",
-            MelodyGenerationRequest(lead, "lead", find_clip_id(tracks, "lead", lead, start, end), start, root_pitch),
-            BassGenerationRequest(bass, "bass", find_clip_id(tracks, "bass", bass, start, end), start, root_pitch - 24),
-            RhythmGenerationRequest(drums, "drums", find_clip_id(tracks, "drums", drums, start, end),
-                                    start, "band-kit", "bd", "sd", "hh"),
+            MelodyGenerationRequest(lead, lead_track, find_clip_id(tracks, lead_track, lead, start, end),
+                                    start, root_pitch),
+            BassGenerationRequest(bass, bass_track, find_clip_id(tracks, bass_track, bass, start, end),
+                                  start, root_pitch - 24),
+            RhythmGenerationRequest(drums, drum_track, find_clip_id(tracks, drum_track, drums, start, end),
+                                    start, drum_kit, kick_slot, snare_slot, hat_slot),
         )
         candidate = generate_phrase(core, phrase, LIMIT)
         core = materialize_phrase_candidate(core, phrase, candidate, LIMIT).output.copy_bytes()
@@ -60,9 +68,16 @@ def main():
     parser.add_argument("--mode", choices=("major", "minor", "harmonic-minor"))
     parser.add_argument("--ending", choices=("tonic", "dominant", "plagal"))
     parser.add_argument("--start-tick", type=int, default=0, help="Source Tick at the start of the four prepared bars.")
+    parser.add_argument("--lead-track", default="lead", help="Core Track ID for the melody.")
+    parser.add_argument("--bass-track", default="bass", help="Core Track ID for the bass.")
+    parser.add_argument("--drum-track", default="drums", help="Core Track ID for the drums.")
+    parser.add_argument("--kick-slot", default="bd", help="Kick Sound Slot ID in the selected kit.")
+    parser.add_argument("--snare-slot", default="sd", help="Snare Sound Slot ID in the selected kit.")
+    parser.add_argument("--hat-slot", default="hh", help="Hi-hat Sound Slot ID in the selected kit.")
     options = parser.parse_args()
-    sys.stdout.buffer.write(compose(options.score.read_bytes(), key=options.key, mode=options.mode,
-                                    seed=options.seed, ending=options.ending, start_tick=options.start_tick))
+    arguments = vars(options).copy()
+    score = arguments.pop("score")
+    sys.stdout.buffer.write(compose(score.read_bytes(), **arguments))
 
 
 if __name__ == "__main__":

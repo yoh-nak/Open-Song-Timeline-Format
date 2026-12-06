@@ -21,12 +21,20 @@ const {positionals, values} = parseArgs({
   options: {
     seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"},
     "start-tick": {type: "string", default: "0"},
+    "lead-track": {type: "string", default: "lead"}, "bass-track": {type: "string", default: "bass"},
+    "drum-track": {type: "string", default: "drums"}, "kick-slot": {type: "string", default: "bd"},
+    "snare-slot": {type: "string", default: "sd"}, "hat-slot": {type: "string", default: "hh"},
   },
 });
 if (positionals.length > 1) throw new Error("Pass at most one composition template.");
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
 if (!/^\d+$/u.test(values["start-tick"])) throw new Error("Start Tick must be an unsigned integer.");
 
+const {"lead-track": leadTrack, "bass-track": bassTrack, "drum-track": drumTrack,
+  "kick-slot": kickSlotId, "snare-slot": snareSlotId, "hat-slot": hatSlotId} = values;
+if (new Set([leadTrack, bassTrack, drumTrack]).size !== 3) {
+  throw new Error("Select three distinct Track IDs for lead, bass and drums.");
+}
 const limit = 65536;
 const source = await readFile(positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url));
 const minor = values.mode === "minor" || values.mode === "harmonic-minor";
@@ -38,6 +46,8 @@ const harmony = {
 };
 const progression = await generateHarmony(source, harmony, limit);
 let core = (await materializeHarmonyCandidate(source, harmony, progression, limit)).output.copyBytes();
+const drumKitId = JSON.parse(Buffer.from(core).toString("utf8")).tracks.find(track => track.id === drumTrack)?.drumKitId;
+if (!drumKitId) throw new Error("The selected drum Track must declare a drumKitId.");
 const midiRoots = {C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71};
 for (const [index, chord] of progression.chords.entries()) {
   const number = index + 1;
@@ -50,11 +60,12 @@ for (const [index, chord] of progression.chords.entries()) {
   const {tracks} = JSON.parse(Buffer.from(core).toString("utf8"));
   const phrase = {
     id: `phrase-${number}`,
-    melody: {id: lead, trackId: "lead", clipId: findClipId(tracks, "lead", lead, startTick, endTick), startTick, rootPitch},
-    bass: {id: bass, trackId: "bass", clipId: findClipId(tracks, "bass", bass, startTick, endTick),
+    melody: {id: lead, trackId: leadTrack, clipId: findClipId(tracks, leadTrack, lead, startTick, endTick),
+      startTick, rootPitch},
+    bass: {id: bass, trackId: bassTrack, clipId: findClipId(tracks, bassTrack, bass, startTick, endTick),
       startTick, rootPitch: rootPitch - 24},
-    rhythm: {id: drums, trackId: "drums", clipId: findClipId(tracks, "drums", drums, startTick, endTick), startTick,
-      kitId: "band-kit", kickSlotId: "bd", snareSlotId: "sd", hatSlotId: "hh"},
+    rhythm: {id: drums, trackId: drumTrack, clipId: findClipId(tracks, drumTrack, drums, startTick, endTick), startTick,
+      kitId: drumKitId, kickSlotId, snareSlotId, hatSlotId},
   };
   const candidate = await generatePhrase(core, phrase, limit);
   core = (await materializePhraseCandidate(core, phrase, candidate, limit)).output.copyBytes();

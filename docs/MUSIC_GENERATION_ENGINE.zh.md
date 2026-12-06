@@ -332,7 +332,9 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 用下文的同一个独立渲染器试听第 2 至 5 小节。48 kHz、112 BPM 下，该选段共输出 308,571 个立体声帧。 [带前奏的 Core](../examples/sdk/composition-with-intro.ostf)
 
-此示例使用 ID 为 `lead`、`bass` 和 `drums` 的音轨。若 `lead-1` 等模板片段覆盖所选小节，就采用该片段。否则会选择该音轨上覆盖整个小节的唯一已启用空片段，使用其实际 ID。如果有两个或更多合格片段，需要先明确目标。若选定片段比小节早 120 tick 开始，生成的首个音符将保存在片段局部 Tick 120。
+此示例默认使用 ID 为 `lead`、`bass` 和 `drums` 的音轨。若 `lead-1` 等模板片段覆盖所选小节，就采用该片段。否则会选择该音轨上覆盖整个小节的唯一已启用空片段，使用其实际 ID。如果有两个或更多合格片段，需要先明确目标。若选定片段比小节早 120 tick 开始，生成的首个音符将保存在片段局部 Tick 120。
+
+要在其他音轨中生成，请通过 `--lead-track`、`--bass-track` 和 `--drum-track` 指定三个不同的 Core 音轨 ID。所选鼓音轨的 `drumKitId` 决定鼓组。使用 `--kick-slot`、`--snare-slot`、`--hat-slot` 指定该鼓组中的三个 Sound Slot ID。未知的槽位或重复音轨 ID 会使程序在输出乐曲前停止。上面的试听命令使用默认音轨和槽位 ID。
 
 <a name="audition-four-composed-bars"></a>
 

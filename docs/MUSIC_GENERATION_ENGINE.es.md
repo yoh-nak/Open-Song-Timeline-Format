@@ -332,7 +332,9 @@ python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.jso
 
 Escucha los compases 2–5 con el mismo renderizador independiente que se muestra abajo. A 48 kHz y 112 BPM, la selección produce 308 571 tramas estéreo. [Core con introducción](../examples/sdk/composition-with-intro.ostf)
 
-El ejemplo usa las pistas con ID `lead`, `bass` y `drums`. Si un Clip de plantilla como `lead-1` cubre el compás solicitado, se usa ese Clip. En los demás casos, se selecciona el único Clip habilitado y vacío de esa pista que cubra el compás completo, con su propio ID. Si hay dos Clips elegibles, hay que elegir el destino antes de componer. Si el Clip elegido comienza 120 ticks antes del compás, la primera nota se guarda en el Tick 120 local al Clip.
+Por defecto el ejemplo usa las pistas con ID `lead`, `bass` y `drums`. Si un Clip de plantilla como `lead-1` cubre el compás solicitado, se usa ese Clip. En los demás casos, se selecciona el único Clip habilitado y vacío de esa pista que cubra el compás completo, con su propio ID. Si hay dos Clips elegibles, hay que elegir el destino antes de componer. Si el Clip elegido comienza 120 ticks antes del compás, la primera nota se guarda en el Tick 120 local al Clip.
+
+Para componer en otras pistas, indica tres ID distintos de Core con `--lead-track`, `--bass-track` y `--drum-track`. La pista de batería seleccionada indica el kit en `drumKitId`. Usa `--kick-slot`, `--snare-slot` y `--hat-slot` para los tres ID de Sound Slot de ese kit. Un slot desconocido o un ID de pista repetido detiene la composición antes de emitir una partitura. El comando de escucha anterior usa las pistas y los slots predeterminados.
 
 <a name="audition-four-composed-bars"></a>
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 作曲先のトラックとドラムスロットを選ぶ
+
+developの `9bfbad0e` から、オフライン作曲例でリード・ベース・ドラムのトラックIDと3種類のドラムスロットIDを指定できるようにした。キットのIDはドラムトラックの `drumKitId` を使う。Windowsの配布SDK試験10件が通過し、独自IDのトラック、キット、スロットでJavaScriptとPythonの出力が一致した。イントロとキットの定義を保持し、未登録のスロットや重複トラック指定ではスコアを出力しなかった。4言語の手順とAPIの実例リンクを更新した。次は配布試験を確認する。試聴例のトラック・スロット指定と正式リリースは保留。 [トラックとスロットの指定](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
+
 ## プロジェクトのクリップIDを使って4小節を生成する
 
 developの `8714ded1` から、作曲例でテンプレートと異なるクリップIDを使えるようにした。既定IDのクリップが指定小節を覆う場合はその経路を保ち、それ以外は小節全体を覆う有効で空のクリップが1つのときに選ぶ。Windowsの配布SDK試験で、イントロに既定IDがあっても次の小節には別のクリップを選び、120 tick先行するクリップの最初の音をクリップ内Tick 120に保存した。4小節目に候補が2つある場合は出力せず、入力ファイルを保持した。JavaScriptとPythonの生成結果は完全に一致した。4言語の手順とAPIの実例リンクを更新した。正式リリースは保留。 [クリップと生成範囲](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
