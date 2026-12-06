@@ -564,6 +564,9 @@ jobs:
             --without-note-gain --without-peaking-eq
           & $mcpPython -B $test (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY) `
             --without-note-frequency --without-peaking-eq
+          $env:PYTHONPATH = (Resolve-Path 'sdk/python/src').Path
+          & $mcpPython -B examples/sdk/test_render_phrase_excerpt_mcp.py `
+            (Join-Path "$work/installed Portable DSP" $env:PORTABLE_DSP_LIBRARY)
 
   distribution:
     strategy:

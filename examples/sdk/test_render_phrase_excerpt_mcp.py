@@ -36,13 +36,16 @@ def check(library, directory):
         return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, destination,
                 "--display-bar", "13", "--bars", "1", "--block-frames", "257", *flags]
 
-    def render_direct(program_path, destination, *flags):
+    def render_direct(program_path, destination, *flags, sample_bits=16):
         subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program_path, "--start-bar", "2",
                         "--bars", "1", *flags], check=True, capture_output=True, timeout=30)
-        return json.loads(subprocess.check_output([
+        command = [
             sys.executable, RENDERER, library, program_path, destination,
             "--block-frames", "4096", "--voice-pool", "4", "65536",
-        ], timeout=30))
+        ]
+        if sample_bits == 24:
+            command.extend(("--sample-bits", "24"))
+        return json.loads(subprocess.check_output(command, timeout=30))
 
     command = mcp_command(output, "--drum-cues")
     observed = json.loads(subprocess.check_output(command, timeout=40))
@@ -82,6 +85,21 @@ def check(library, directory):
     bass_bytes = bass.read_bytes()
     assert bass_bytes == bass_direct.read_bytes() and bass_bytes != expressive_bytes
     assert score.read_bytes() == original
+
+    bass24 = directory / "bass24.wav"
+    bass24_direct = directory / "bass24-direct.wav"
+    bass24_result = json.loads(subprocess.check_output(
+        mcp_command(bass24, *bass_flags, "--sample-bits", "24"), timeout=40,
+    ))
+    bass24_receipt = render_direct(directory / "bass24.json", bass24_direct, *bass_flags, sample_bits=24)
+    assert bass24_result["excerpt"] == bass_result["excerpt"]
+    assert bass24_result["audioResult"] == bass24_receipt == bass_receipt | {"sampleBits": 24}
+    assert bass24.read_bytes() == bass24_direct.read_bytes()
+    with wave.open(str(bass24), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, 90000)
+        pcm = audio.readframes(120)
+        values = (int.from_bytes(pcm[offset:offset + 3], "little", signed=True) for offset in range(0, len(pcm), 3))
+        assert any(0 < abs(value) < 256 for value in values)
 
     invalid = directory / "invalid.wav"
     failed = subprocess.run([sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, invalid,
@@ -133,6 +151,7 @@ def check(library, directory):
     print(f"Phrase excerpt: local MCP and CLI matched all 90000 PCM16 stereo frames; SHA-256 {sha256(written).hexdigest()}.")
     print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
     print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
+    print(f"Bass PCM24: both paths matched the isolated WAV; SHA-256 {sha256(bass24.read_bytes()).hexdigest()}.")
     print(f"Short bass note: both paths matched within the original frames; SHA-256 {sha256(short_bytes).hexdigest()}.")
     print("Custom Track and Sound Slot IDs: both paths reproduced the original WAV.")
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 生成したフレーズの試聴をMCPでPCM24にする
+
+Music Generation Engineの試聴例で `--sample-bits 24` を選べるようにした。Windowsでは、表示小節13のベースだけを保存済みベロシティーでレンダーし、MCPの257フレーム単位と直接レンダラーの4,096フレーム単位の出力がステレオ90,000フレームで全バイト一致した。PCM16の1段より小さい非ゼロのサンプル値を確認し、既定PCM16、短い音、独自トラックID、出力先の衝突も照合した。4言語の試聴ガイドを更新し、既存のUbuntuに加えてWindows・macOSのCIにも試聴試験を接続した。次はホストCIを確認し、OSTFP内のScoreを同じ試聴経路に接続する。正式リリースは保留。 [作曲した4小節の試聴](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
+
 ## CLIとMCPをつないでPCM24を補正し、出力を検査する
 
 Windowsの単体MCP試験で、32ビットコンテナの24有効ビットを持つステレオ6フレームをCLIでトリムし、元の開始位置1の4フレームをMCPへ渡した。DC補正とゲイン0.5を適用し、検査で左右のピーク `1 / 2^23` と `3 / 2^23`、実効値、平均ゼロを照合した。出力のPCM24は独立した期待値とバイト単位で一致し、入力ファイルも確認した。4言語ガイドに入力形式の見つけ方と `artifact.name` による操作のつなぎ方を追加した。前回のUbuntu・Windows CIは通過し、macOSは確認を続けている。次は新しい通し試験のCIを確認し、Music Generation EngineとOSTF Toolsの既存計画から次の相互運用項目を選ぶ。正式リリースは保留。 [単体WAVガイド](read/ja/sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [DC除去のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648704001)

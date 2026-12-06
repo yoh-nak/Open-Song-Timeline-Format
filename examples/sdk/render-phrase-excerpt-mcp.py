@@ -41,19 +41,25 @@ def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, not
     return json.loads(program_path.read_bytes()), json.loads(result.stdout)
 
 
-async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes):
+async def render(library, destination, program, *, block_frames, max_voices, max_storage_bytes, sample_bits):
     server = StdioServerParameters(command=sys.executable, args=[str(ADAPTER), str(library), str(destination.parent)])
     async with AsyncExitStack() as stack:
         streams = await stack.enter_async_context(stdio_client(server))
         session = await stack.enter_async_context(ClientSession(*streams))
         await session.initialize()
         tools = await session.list_tools()
-        if not any(tool.name == POOL_TOOL for tool in tools.tools):
+        voice_pool = next((tool for tool in tools.tools if tool.name == POOL_TOOL), None)
+        if voice_pool is None:
             raise RuntimeError("The local adapter did not advertise the Portable DSP sine voice pool.")
-        reply = await session.call_tool(POOL_TOOL, {
+        arguments = {
             "program": program, "destination": destination.name, "blockFrames": block_frames,
             "maxVoices": max_voices, "maxStorageBytes": max_storage_bytes,
-        })
+        }
+        if sample_bits == 24:
+            if 24 not in voice_pool.inputSchema.get("properties", {}).get("sampleBits", {}).get("enum", ()):
+                raise RuntimeError("The local voice pool did not advertise PCM24 output.")
+            arguments["sampleBits"] = sample_bits
+        reply = await session.call_tool(POOL_TOOL, arguments)
     result = reply.structuredContent
     if reply.isError or not isinstance(result, dict):
         code = result.get("code") if isinstance(result, dict) else None
@@ -79,6 +85,8 @@ def main():
         parser.add_argument(f"--{option}", help=f"Override the audition {option} ID.")
     parser.add_argument("--block-frames", type=int, default=4096)
     parser.add_argument("--voice-pool", type=int, nargs=2, metavar=("VOICES", "BYTES"), default=(4, 65536))
+    parser.add_argument("--sample-bits", type=int, choices=(16, 24), default=16,
+                        help="Output PCM bit depth (default: 16).")
     options = parser.parse_args()
     try:
         library = options.library.resolve(strict=True)
@@ -90,7 +98,7 @@ def main():
                                        routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
         voices, storage = options.voice_pool
         result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
-                                    max_voices=voices, max_storage_bytes=storage))
+                                    max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     start_bar = 1 if options.start_bar is None else options.start_bar

@@ -396,6 +396,8 @@ python -m pip install -r sdk/portable-dsp/examples/standalone/requirements-mcp.t
 python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eight.ostf audio/second-bar.wav --start-bar 2 --bars 1 --drum-cues
 ```
 
+For packed PCM24 audition output, add `--sample-bits 24` to the MCP command or the direct WAV renderer. The default is PCM16. The same bar selection and note events reach both renderers. The MCP result reports `audioResult.sampleBits: 24`.
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.
