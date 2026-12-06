@@ -639,33 +639,95 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
-即使音符读取仍在等待，宿主也可以将订阅缩小为仅获取音高。旧数据源不再接收读取请求，标题工具会保留当前视图。
+<a id="narrow-a-subscription-and-keep-editing-after-reopening"></a>
+#### 缩小订阅范围并在重新打开后继续编辑
 
-原有标题权限仍可提交下一次编辑。两个工具各读取一次修订 5 中获得授权的视图，音高视图仍只包含音高。保存不会触发额外读取。
+在更换订阅的复现中，主机在修订 4 将待处理的完整音符绑定替换为仅音高视图。新视图只包含所选音符的音高。路由丢弃旧绑定中排队的通知，Tool 从替换数据源读取一次。旧数据源追上修订后也不会收到新请求。已有标题 Tool 保持在修订 4，读取次数不变。
 
-用已撤销的音符订阅或仅可读取音高的订阅提交同一标题编辑时，宿主都会拒绝，已保存的 OSTFP 和回执保持不变。通过有权编辑标题的订阅提交时，该提案只应用一次。
+已有标题授权仍可编辑。之后的标题编辑发布修订 5。两个活跃 Tool 各读取一次授权视图，缩小后的视图仍只有音高。保存记录新的 OSTFP 与回执，不触发额外读取。旧绑定继续隔离。
 
-用当前修订重新提交已应用的提案时，即使使用有权编辑标题的订阅，也会返回 `SDK.IDEMPOTENCY_CONFLICT`。已保存的 OSTFP、回执和工具视图保持不变。
+该编辑前，参考测试分别通过已撤销的音符订阅和仍有效的只读音高订阅发送同一提案。主机在分派编辑处理器前拒绝两者。修订、视图、已保存 OSTFP 的精确字节及之前的回执均保留。两次拒绝都不会触发原生 Tool 的额外读取。之后可通过获授权的标题订阅使用同一提案 ID 应用一次。
 
-随后仍可用原有标题权限和新的提案 ID 保存不同的标题。标题工具和音高工具各读取一次修订 6，两次保存各有独立的回执。
+经过授权的保存后，两个 SDK 主机使用当前项目修订和同一标题授权重发已应用的提案。主机在调用处理器前返回 `SDK.IDEMPOTENCY_CONFLICT`。较新的回执和 OSTFP 保持原样，两个 Tool 都不会再次读取视图。
 
-另一进程重新打开保存的 OSTFP 并核对最近两份回执。标题与音高工具各从新连接读取一次项目修订 1。发往旧连接的通知会被丢弃。
+同一标题授权随后用新的提案 ID 应用不同标题，并保存修订 6。两个活跃 Tool 各读取一次授权视图。仅音高视图保持在其范围内，新保存记录自己的回执，旧回执仍可查询。
 
-重新打开后，即使请求指定当前项目修订，宿主也会拒绝使用旧订阅进行编辑。以新的标题订阅提交同一编辑时，只会应用一次，并以重新打开时的存储修订为条件保存。
+使用另一 SDK 的独立进程重新打开精确的 OSTFP，核验绑定的 WAV 和最近两条回执。新的标题及仅音高授权从项目修订 1 开始。旧读取 ID 和修订 6 通知属于旧绑定。即使参考主机在读取前后送达旧通知，每个原生 Tool 也只从新源读取一次。
 
-如果另一个进程先保存，保存冲突会保留本地标题和仅限音高的读取范围。显式放弃本地编辑并重新读取后，已连接的工具会显示先保存的 OSTFP 标题。
+重新打开的主机还收到一条使用当前项目修订、但使用上一会话授权的标题提案。主机在调用处理器前拒绝该请求。通过新的标题授权提交同一提案，可在项目修订 2 应用，并以重新打开时读取的存储修订为条件保存。标题和仅音高 Tool 遇到有效编辑时各刷新一次。拒绝与保存均不增加读取次数。
 
-重新读取后的编辑以采用的存储修订为条件保存。WAV 字节和仅含音高的视图保持不变，新保存会生成独立于竞争保存的回执。
+随后，重新打开的主机保有本地标题编辑时，另一写入进程保存了不同的 OSTFP。该主机的条件保存发生冲突，普通重新加载拒绝丢弃编辑。明确丢弃并重新加载后，主机采用胜出的 OSTFP 和存储修订，保留仅音高授权并清除旧撤销历史。原生 Tool 在本地编辑和重新加载时各读取一次，被拒绝的保存不会触发读取。
 
-如果恢复后的第一次回执写入失败，正在编辑的内容和此前保存的 OSTFP 都会保留。排除故障后可以重试同一操作，无须再次读取视图。
+已有标题授权随后在项目修订 5 发布新编辑。主机以重新加载时采用的存储修订为条件保存。提交的 OSTFP 逐字节保留 WAV，仅音高视图内容不变。竞争保存和恢复后的保存分别拥有不同回执。被拒绝的保存没有回执，恢复后的保存也不会触发额外读取。
 
-如果另一进程在重试前完成保存，使用旧存储修订的重试会被拒绝。先保存的 OSTFP 和回执会保留，本地编辑也仍然可见。
+测试在恢复后的首次保存中注入回执插入故障。整个事务回滚，已采用的 OSTFP 和原回执保持完好。当前编辑保留在项目修订 5，失败尝试没有回执。移除故障后，以已采用的存储修订重试同一操作，只保存一次。两次尝试均不通知新的项目修订。
 
-显式放弃本地编辑并重新读取后，宿主可以用采用的存储修订保存新的编辑。此次保存有独立的回执，被拒绝的重试仍无回执。
+另一检查点的测试中，另一写入进程在回滚与重试之间提交保存。原操作仍无回执。重试使用原存储修订，因此发生冲突。实时编辑保留在项目修订 5，另一写入进程的 OSTFP 和回执保持完好，两个 Tool 都不会再次读取。
 
-撤销这次编辑会逐字节恢复之前重新读取的 OSTFP。保存撤销结果会为相同的文件字节生成新回执，存储修订与原回执不同。
+随后明确丢弃并重新加载，在项目修订 6 采用插入的保存，并清除已过时的撤销历史。新标题编辑在修订 7 发布，并以新采用的存储修订为条件保存。标题与仅音高视图在重新加载和编辑时各刷新一次。插入的保存与新保存的回执相互独立，被拒绝的重试仍无回执。
 
-重做会逐字节恢复编辑后的 OSTFP，并生成另一份回执。即使字节相同，使用该编辑的旧存储修订写入仍会返回冲突。
+撤销修订 7 的编辑，会在项目修订 8 逐字节恢复插入保存的 OSTFP。保存该撤销会创建独立回执。原回执对于同一字节及其早先的存储修订仍然有效。以该早期修订为条件的写入会发生冲突。
+
+重做在修订 9 逐字节恢复修订 7 编辑的 OSTFP，其中包括原 WAV。保存重做创建独立回执，并保留先前记录。尽管 OSTFP 字节相同，以较早编辑的保存修订为条件仍会冲突。两个活跃 Tool 在重做时各读取一次，保存时不再读取。
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    participant Title as Title Tool
+    Note over Notes: Full-note read for revision 4 is pending
+    Note over Title: Already displaying revision 4
+    Host->>Notes: Replace the source with a pitch-only grant
+    Host-->>Host: Discard queued notice from retired source
+    Notes->>Host: Read the newly authorized view once
+    Host-->>Notes: Only the selected pitch at revision 4
+    Note over Title: Keep the existing view without another read
+    Notes->>Host: Submit the title proposal under the retired grant and the pitch-only grant
+    Host-->>Notes: Refuse both and keep revision 4
+    Title->>Host: Submit the next authorized title edit
+    Host-->>Title: Notify revision 5
+    Host-->>Notes: Notify revision 5 for the pitch-only scope
+    Note over Title,Notes: Each Tool reads once, and Save adds no read
+    Title->>Host: Resend the applied proposal ID at revision 5
+    Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
+    Title->>Host: Submit a different title with a fresh proposal ID
+    Host-->>Title: Publish revision 6 and save under a new operation ID
+    Host-->>Notes: Notify revision 6 for the pitch-only scope
+    Note over Host: Reopen the saved OSTFP in an independent session
+    Host->>Title: Attach a fresh title source at revision 1
+    Host->>Notes: Attach a fresh pitch-only source at revision 1
+    Host-->>Host: Discard revision-6 notices for the former attachments
+    Title->>Host: Submit an edit at project revision 1 with the retired grant
+    Host-->>Title: Refuse the retired grant
+    Title->>Host: Submit the same edit through the fresh title grant
+    Host-->>Title: Publish project revision 2 and save against the reopened storage revision
+    Host-->>Notes: Notify revision 2 for the pitch-only scope
+    Title->>Host: Edit the title again at project revision 3
+    Note over Host: An independent writer saves a different title
+    Title->>Host: Try saving with the previously bound storage revision
+    Host-->>Title: Conflict, keep the local edit
+    Title->>Host: Confirm discard and reload of revision 3
+    Host-->>Title: Publish the winning title at revision 4
+    Host-->>Notes: Publish the same pitch-only scope at revision 4
+    Title->>Host: Submit a new title edit and save against the adopted storage revision
+    Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
+    Host-->>Notes: Publish revision 5 for the existing pitch-only scope
+    alt Storage revision still matches
+        Title->>Host: Retry the same Save after clearing the fault
+        Host-->>Title: Record the resumed Save, keep project revision 5
+    else Another writer commits first
+        Title->>Host: Retry the same Save against the original storage revision
+        Host-->>Title: Refuse the stale Save and keep the local edit
+        Title->>Host: Confirm discard and reload of revision 5
+        Host-->>Title: Publish the intervening title at revision 6
+        Title->>Host: Apply a new title and save against the adopted storage revision
+        Host-->>Title: Publish revision 7 and record the new Save
+        Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
+        Host-->>Title: Publish revision 8 and record the Undo Save
+        Title->>Host: Redo and save the exact edited OSTFP with another operation ID
+        Host-->>Title: Publish revision 9 and record the Redo Save
+    end
+```
 
 具有独立编辑权限的音符编辑器修改所选音符的力度。编辑器读到新力度，只订阅音高的工具在新修订中仍只读到相同的音高。项目保存时逐字节保留原 WAV，并生成单独的保存回执。 [时序图](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 

@@ -696,7 +696,7 @@ The existing title grant can then publish and save a new title at revision 5. Th
 
 Both SDK hosts first refuse the identical title proposal under the retired full-note grant and pitch-only read grant. The edit handler, project revision, views, checkpoint and receipt stay unchanged. The later submission under the existing title grant commits once.
 
-The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications)
+The four reader editions cover the WAL replay's delayed Undo notifications, replacement of a pending note read with a pitch-only subscription, and rejection of a retired grant after reopen. [WAL notification and grant replay](read/en/examples/sdk/tools-editing/README.md#refresh-wal-views-after-delayed-notifications) · [Scope replacement and save conflict diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening)
 
 After saving, both hosts replay that proposal through the authorized title grant at the current project revision. They return `SDK.IDEMPOTENCY_CONFLICT` and keep the newer receipt, exact OSTFP and scoped views. The VST3 replay captures no additional view.
 

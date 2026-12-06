@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WALで購読範囲を絞った後の編集と保存を4言語で揃える
+
+developの `269bc804` から、音程専用の購読への切り替え、旧購読の拒否、再読込後に新しい購読で編集を続ける手順を4言語版に反映した。既存の図を対応する節へ移し、図の内容と各版の既存リンクを照合した。未収録翻訳は108件から63件に減った。Windowsの実VST3と両SDKで、旧購読と読み取り専用購読からの提案拒否、再読込後の競合、確定記録のロールバック、明示的な再読込後の保存を再検証した。前回のWindows・macOS・Linux CIは通過。次はノート編集と音程専用ビューの引き継ぎを揃え、残りの翻訳を確認する。独立DAWは未確認で、正式リリースは保留。 [購読の切り替え](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#narrow-a-subscription-and-keep-editing-after-reopening) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607466689)
+
 ## WALの保存結果とUndo・Redoの同期を4言語で揃える
 
 developの `52ba3fb6` から、WALで古い読み取りと新しい読み取りが見る内容、確定記録の書き込み失敗、同じ内容を復元するUndo・Redoの保存を4言語版に反映した。元資料の図4点と既存のリンクを照合し、未収録翻訳は135件から108件に減った。Windowsの実VST3と両SDKで、2回の保存をまたぐ読み取り、確定記録のロールバックと1回の再試行、異なる操作IDによるUndo・Redoの保存、通知の遅延と両Toolのビュー更新を再検証した。前回のWindows・macOS・Linux CIは通過。次はWALでの購読切り替え、権限失効後の提案拒否、再読込後の競合を揃える。独立DAWは未確認で、正式リリースは保留。 [WALの図解](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-wal-saves-and-follow-undo-and-redo) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47607152623)

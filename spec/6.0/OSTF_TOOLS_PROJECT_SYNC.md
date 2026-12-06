@@ -820,6 +820,8 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
+#### Narrow a subscription and keep editing after reopening
+
 In the scope-replacement replay, the host replaces the pending full-note attachment with a pitch-only view at revision 4. The new view contains only the selected note's pitch. The router discards the old attachment's queued notice, and the Tool reads from the replacement source once. The retired source receives no further requests after catching up. The existing title Tool keeps revision 4 and its capture count.
 
 The existing title grant remains editable. A later title edit publishes revision 5. Both active Tools read their authorized views once, and the narrowed view still contains only pitch. Save records the new OSTFP and receipt without another capture. The retired attachment remains isolated.
@@ -847,60 +849,6 @@ Explicit discard and reload then adopts the intervening Save at project revision
 Undo of the revision-7 edit restores the intervening OSTFP byte for byte at project revision 8. Saving that Undo creates a separate receipt. The original receipt remains valid for the same bytes at its earlier storage revision, and a write conditioned on that earlier revision conflicts.
 
 Redo restores the revision-7 edit's exact OSTFP, including the original WAV, at project revision 9. Saving Redo creates a separate receipt and preserves the earlier records. A write conditioned on the earlier edit's storage revision conflicts despite the matching OSTFP bytes. Both active Tools capture once on Redo and do not capture again on Save.
-
-A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
-
-The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.
-
-A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.
-
-The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.
-
-If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.
-
-The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.
-
-Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.
-
-Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.
-
-After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.
-
-```mermaid
-sequenceDiagram
-    participant Editor as Note editor
-    participant Host as Reference host
-    participant Pitch as Pitch-only Tool
-    participant Store as SQLite checkpoint
-    Pitch->>Host: Submit the velocity proposal at revision 9
-    Host-->>Pitch: Reject the edit under the read-only grant
-    Editor->>Host: Change the selected note velocity at revision 9
-    Host-->>Editor: Revision 10 with the changed velocity
-    Host-->>Pitch: Notify revision 10
-    Pitch->>Host: Read the authorized view
-    Host-->>Pitch: Same pitch
-    Host->>Store: Save revised OSTFP with byte-identical WAV
-    Store-->>Host: Separate receipt based on the saved Redo
-    Note over Host,Store: The other SDK reopens the checkpoint
-    Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
-    Note over Editor: The new note view is still pending
-    Host-->>Editor: A later refresh reads the saved velocity at revision 1
-    Note over Host: The reopened host edits the title
-    Host-->>Editor: Read the same note at revision 2
-    Host-->>Pitch: Read the same pitch at revision 2
-    Host->>Store: Save the title edit against the velocity checkpoint
-    Note over Host: Undo restores the original title and the saved velocity
-    Host-->>Editor: Read revision 3 once
-    Host-->>Pitch: Read revision 3 once
-    Host->>Store: Save the restored OSTFP under a separate receipt
-    Note over Host: Redo restores the title edit
-    Host-->>Editor: Read revision 4 once
-    Host-->>Pitch: Read revision 4 once
-    Host->>Store: Save Redo under a separate receipt
-    Editor-->>Host: Propose the new note velocity
-    Host-->>Pitch: Refuse the same edit through the pitch-only grant
-    Host-->>Editor: Accept through the note grant and publish revision 5
-```
 
 ```mermaid
 sequenceDiagram
@@ -959,6 +907,60 @@ sequenceDiagram
         Title->>Host: Redo and save the exact edited OSTFP with another operation ID
         Host-->>Title: Publish revision 9 and record the Redo Save
     end
+```
+
+A separate note editor then changes the selected note's velocity at project revision 10. The pitch-only Tool refreshes its authorized view, which contains only the same pitch. The editor reads the new velocity. The Save keeps the exact bound WAV and uses its own receipt against the storage revision from Redo.
+
+The reference sends the same proposal through the pitch-only subscription first. Both hosts reject it before running the edit handler. Project revision 9, the saved checkpoint and the existing views stay intact. There is no new notice or receipt, and the same proposal ID remains usable by the authorized note editor.
+
+A fresh process using the other SDK opens the saved velocity checkpoint. Its new subscriptions start at project revision 1. It ignores the previous process's notices and rejects the previous read IDs. The new note view contains the saved velocity, the pitch-only view contains the same pitch, and the WAV and both Save receipts still match.
+
+The Windows VST3 replay connects two fixture instances to the reopened note and pitch-only views. Each reads revision 1 once. A queued revision-10 notice from the retired attachment is rejected before and after that read. The note instance receives the saved velocity and the pitch-only instance receives only pitch.
+
+If the fresh note source has yet to make revision 1 available, the pitch-only Tool can already display its view. The note Tool keeps revision 1 pending and reads it on a later refresh when available. No new change notice is needed.
+
+The reopened host then edits the title through its fresh title grant and saves against the velocity checkpoint. Both VST3 Tools read revision 2 once with their existing note and pitch values. A duplicate revision-2 notice causes no additional read. The saved OSTFP retains the WAV and the earlier velocity Save receipt.
+
+Undo of the title edit restores the velocity checkpoint byte for byte. Both VST3 Tools read revision 3 once. Saving Undo creates a separate receipt and sends no new project notice. The earlier velocity Save and this Undo Save have the same bytes and distinct storage revisions.
+
+Redo restores the exact title-edited OSTFP. Both Tools read revision 4 once and keep their cached views on Save. A conditional write based on the earlier title Save conflicts despite the matching checkpoint bytes. The title Save and Redo have distinct receipts.
+
+After Redo, the reference asks the attached Windows VST3 for a proposal to change the selected note's velocity from 75 to 65. Both SDK hosts refuse the identical proposal through the pitch-only grant before running an editor. The note grant accepts it once, and the resulting OSTFP retains the WAV. On revision 5 the note Tool reads velocity 65 and the pitch-only Tool reads the same pitch as before. Refusal and Save emit no refresh.
+
+```mermaid
+sequenceDiagram
+    participant Editor as Note editor
+    participant Host as Reference host
+    participant Pitch as Pitch-only Tool
+    participant Store as SQLite checkpoint
+    Pitch->>Host: Submit the velocity proposal at revision 9
+    Host-->>Pitch: Reject the edit under the read-only grant
+    Editor->>Host: Change the selected note velocity at revision 9
+    Host-->>Editor: Revision 10 with the changed velocity
+    Host-->>Pitch: Notify revision 10
+    Pitch->>Host: Read the authorized view
+    Host-->>Pitch: Same pitch
+    Host->>Store: Save revised OSTFP with byte-identical WAV
+    Store-->>Host: Separate receipt based on the saved Redo
+    Note over Host,Store: The other SDK reopens the checkpoint
+    Host-->>Pitch: New VST3 attachment reads only pitch at revision 1
+    Note over Editor: The new note view is still pending
+    Host-->>Editor: A later refresh reads the saved velocity at revision 1
+    Note over Host: The reopened host edits the title
+    Host-->>Editor: Read the same note at revision 2
+    Host-->>Pitch: Read the same pitch at revision 2
+    Host->>Store: Save the title edit against the velocity checkpoint
+    Note over Host: Undo restores the original title and the saved velocity
+    Host-->>Editor: Read revision 3 once
+    Host-->>Pitch: Read revision 3 once
+    Host->>Store: Save the restored OSTFP under a separate receipt
+    Note over Host: Redo restores the title edit
+    Host-->>Editor: Read revision 4 once
+    Host-->>Pitch: Read revision 4 once
+    Host->>Store: Save Redo under a separate receipt
+    Editor-->>Host: Propose the new note velocity
+    Host-->>Pitch: Refuse the same edit through the pitch-only grant
+    Host-->>Editor: Accept through the note grant and publish revision 5
 ```
 
 ### Verify a queued notice across a subscription change

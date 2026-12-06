@@ -639,33 +639,95 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
-El anfitrión puede sustituir la suscripción de notas pendiente por una que solo muestre la altura. La fuente anterior deja de recibir solicitudes y la herramienta de título conserva su vista.
+<a id="narrow-a-subscription-and-keep-editing-after-reopening"></a>
+#### Restringir una suscripción y seguir editando tras reabrir
 
-El permiso de título permite otra edición. Ambas herramientas leen una vez sus vistas autorizadas en la revisión 5. La vista de altura conserva su alcance limitado y guardar no genera lecturas adicionales.
+En la prueba de sustitución, el host reemplaza la conexión de nota completa que estaba pendiente por una vista de solo altura en la revisión 4. La vista nueva contiene únicamente la altura de la nota seleccionada. El enrutador descarta el aviso pendiente de la conexión retirada y el Tool lee una vez desde la fuente nueva. La fuente anterior no recibe nuevas solicitudes cuando se pone al día. El Tool de título conserva la revisión 4 y el mismo número de lecturas.
 
-La suscripción de notas retirada y la suscripción de solo lectura de altura rechazan la misma propuesta de título. El OSTFP guardado y su recibo quedan intactos. La suscripción autorizada de título aplica la propuesta una sola vez.
+El permiso de título existente sigue permitiendo editar. Una edición posterior del título publica la revisión 5. Los dos Tools activos leen una vez sus vistas autorizadas y la vista restringida sigue mostrando solo la altura. El guardado registra el nuevo OSTFP y su recibo sin otra lectura. La conexión retirada sigue aislada.
 
-Reenviar esa propuesta ya aplicada en la revisión actual devuelve `SDK.IDEMPOTENCY_CONFLICT`, incluso desde la suscripción de título autorizada. El OSTFP guardado, el recibo y las vistas se conservan.
+Antes de esa edición, la referencia envía la propuesta idéntica con la suscripción de nota retirada y con la suscripción activa de solo lectura de altura. El host rechaza ambas antes de ejecutar el controlador. Conserva la revisión, las vistas, el OSTFP guardado exacto y el recibo anterior. Los Tools nativos no realizan otra lectura por ninguno de los rechazos. El mismo ID de propuesta puede aplicarse después una vez con la suscripción de título autorizada.
 
-El mismo permiso de título puede guardar otro título con un ID de propuesta nuevo. Las herramientas de título y altura leen una sola vez la revisión 6. Los dos guardados tienen recibos separados.
+Tras el guardado autorizado, ambos hosts SDK reenvían la propuesta aplicada con la revisión actual y el mismo permiso de título. El host devuelve `SDK.IDEMPOTENCY_CONFLICT` antes de ejecutar el controlador. El recibo más reciente y el OSTFP quedan intactos y ninguno de los Tools vuelve a leer.
 
-Otro proceso vuelve a abrir el OSTFP guardado y verifica los dos recibos recientes. Las herramientas de título y altura leen una vez desde sus nuevas conexiones en la revisión 1 del proyecto. Se descartan los avisos de las conexiones anteriores.
+El mismo permiso de título aplica después un título distinto con un ID de propuesta nuevo y guarda la revisión 6. Ambos Tools activos leen una vez sus vistas autorizadas. La vista de solo altura mantiene su ámbito y el guardado nuevo genera su propio recibo. El recibo anterior sigue disponible.
 
-El anfitrión rechaza las ediciones con la suscripción anterior aunque indiquen la revisión actual. La misma edición se aplica una sola vez con la nueva suscripción de título y se guarda con la revisión de almacenamiento reabierta como condición.
+Un proceso independiente con el otro SDK reabre el OSTFP exacto y verifica el WAV vinculado y los dos recibos recientes. Los permisos nuevos de título y solo altura empiezan en la revisión 1 del proyecto. Los ID de lectura anteriores y los avisos de la revisión 6 pertenecen a conexiones antiguas. Cada Tool nativo lee una vez desde la fuente nueva, aunque el host entregue los avisos retirados antes y después de esa lectura.
 
-Si otro proceso guarda primero, el conflicto conserva el título local y el alcance de solo altura. Al descartar y recargar explícitamente, las herramientas conectadas reciben el título del OSTFP guardado primero.
+El host reabierto también recibe una propuesta de título con la revisión actual, pero con el permiso de la sesión anterior. La rechaza antes de ejecutar el controlador. La misma propuesta mediante el permiso nuevo se aplica en la revisión 2 y se guarda contra la revisión de almacenamiento leída al reabrir. Los Tools de título y solo altura se actualizan una vez con la edición válida. El rechazo y el guardado no añaden lecturas.
 
-La edición posterior se guarda con la revisión adoptada como condición. Conserva el WAV exacto y la vista de solo altura y registra un recibo separado del guardado competidor.
+Otro escritor guarda después un OSTFP distinto mientras el host reabierto conserva una edición de título local. El guardado condicional produce un conflicto y una recarga normal se niega a descartar la edición. Con descarte y recarga explícitos, el host adopta el OSTFP ganador y su revisión, conserva el permiso de solo altura y borra el historial de Undo anterior. Cada Tool nativo lee una vez con la edición local y una vez con la recarga. El guardado rechazado no añade lecturas.
 
-Si falla la escritura del primer recibo tras la recuperación, se conservan la edición en curso y el OSTFP guardado. Una vez eliminada la falla, se puede reintentar la misma operación sin otra lectura.
+El permiso de título existente publica entonces una edición nueva en la revisión 5. El host guarda contra la revisión de almacenamiento adoptada al recargar. El OSTFP confirmado conserva el WAV exacto y la vista de solo altura no cambia. El guardado competidor y el guardado reanudado tienen recibos distintos. El guardado rechazado carece de recibo y el reanudado no provoca otra lectura.
 
-Si otro proceso guarda antes del reintento, se rechaza la escritura con la revisión anterior. Se conservan el OSTFP y el recibo del otro proceso, y la edición local sigue visible.
+La prueba provoca un fallo al insertar el recibo en el primer guardado tras reanudar. Se revierte toda la transacción y se conservan el OSTFP adoptado y su recibo. La edición actual permanece en la revisión 5 y no existe recibo del intento fallido. Al eliminar el fallo y reintentar la misma operación contra la revisión adoptada, se guarda una vez. Ninguno de los intentos anuncia otra revisión del proyecto.
 
-Tras descartar y recargar explícitamente, el anfitrión puede aplicar y guardar una nueva edición usando la revisión de almacenamiento adoptada. Ese guardado tiene su propio recibo. El reintento rechazado sigue sin recibo.
+En otro punto de control, un escritor distinto confirma un guardado entre la reversión y el reintento. La operación original sigue sin recibo. El reintento usa su revisión de almacenamiento original y produce un conflicto. La edición en vivo permanece en la revisión 5, el OSTFP y el recibo del otro escritor quedan intactos y ningún Tool vuelve a leer.
 
-Deshacer esa edición restaura, byte por byte, el OSTFP del guardado intermedio. Guardar el Deshacer crea un recibo nuevo para los mismos bytes en otra revisión.
+El descarte y la recarga explícitos adoptan el guardado intermedio en la revisión 6 y borran el historial de Undo anterior. Una edición nueva del título se publica en la revisión 7 y se guarda contra la revisión de almacenamiento adoptada. Las vistas de título y solo altura se actualizan una vez con la recarga y otra con la edición. Los recibos intermedio y nuevo son independientes y el reintento rechazado sigue sin recibo.
 
-Rehacer restaura byte por byte el OSTFP editado con otro recibo. Una escritura basada en la revisión anterior de esa edición sigue devolviendo un conflicto.
+Undo de la edición de la revisión 7 restaura byte a byte el OSTFP intermedio en la revisión 8. Guardar Undo genera un recibo separado. El recibo original sigue siendo válido para esos mismos bytes en su revisión anterior de almacenamiento. Una escritura condicionada a esa revisión anterior produce un conflicto.
+
+Redo restaura exactamente el OSTFP de la edición de la revisión 7, incluido el WAV original, en la revisión 9. Guardar Redo crea un recibo independiente y conserva los anteriores. Una escritura contra la revisión de almacenamiento de la edición anterior produce un conflicto aunque coincidan los bytes del OSTFP. Ambos Tools leen una vez con Redo y no vuelven a leer al guardar.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    participant Title as Title Tool
+    Note over Notes: Full-note read for revision 4 is pending
+    Note over Title: Already displaying revision 4
+    Host->>Notes: Replace the source with a pitch-only grant
+    Host-->>Host: Discard queued notice from retired source
+    Notes->>Host: Read the newly authorized view once
+    Host-->>Notes: Only the selected pitch at revision 4
+    Note over Title: Keep the existing view without another read
+    Notes->>Host: Submit the title proposal under the retired grant and the pitch-only grant
+    Host-->>Notes: Refuse both and keep revision 4
+    Title->>Host: Submit the next authorized title edit
+    Host-->>Title: Notify revision 5
+    Host-->>Notes: Notify revision 5 for the pitch-only scope
+    Note over Title,Notes: Each Tool reads once, and Save adds no read
+    Title->>Host: Resend the applied proposal ID at revision 5
+    Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
+    Title->>Host: Submit a different title with a fresh proposal ID
+    Host-->>Title: Publish revision 6 and save under a new operation ID
+    Host-->>Notes: Notify revision 6 for the pitch-only scope
+    Note over Host: Reopen the saved OSTFP in an independent session
+    Host->>Title: Attach a fresh title source at revision 1
+    Host->>Notes: Attach a fresh pitch-only source at revision 1
+    Host-->>Host: Discard revision-6 notices for the former attachments
+    Title->>Host: Submit an edit at project revision 1 with the retired grant
+    Host-->>Title: Refuse the retired grant
+    Title->>Host: Submit the same edit through the fresh title grant
+    Host-->>Title: Publish project revision 2 and save against the reopened storage revision
+    Host-->>Notes: Notify revision 2 for the pitch-only scope
+    Title->>Host: Edit the title again at project revision 3
+    Note over Host: An independent writer saves a different title
+    Title->>Host: Try saving with the previously bound storage revision
+    Host-->>Title: Conflict, keep the local edit
+    Title->>Host: Confirm discard and reload of revision 3
+    Host-->>Title: Publish the winning title at revision 4
+    Host-->>Notes: Publish the same pitch-only scope at revision 4
+    Title->>Host: Submit a new title edit and save against the adopted storage revision
+    Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
+    Host-->>Notes: Publish revision 5 for the existing pitch-only scope
+    alt Storage revision still matches
+        Title->>Host: Retry the same Save after clearing the fault
+        Host-->>Title: Record the resumed Save, keep project revision 5
+    else Another writer commits first
+        Title->>Host: Retry the same Save against the original storage revision
+        Host-->>Title: Refuse the stale Save and keep the local edit
+        Title->>Host: Confirm discard and reload of revision 5
+        Host-->>Title: Publish the intervening title at revision 6
+        Title->>Host: Apply a new title and save against the adopted storage revision
+        Host-->>Title: Publish revision 7 and record the new Save
+        Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
+        Host-->>Title: Publish revision 8 and record the Undo Save
+        Title->>Host: Redo and save the exact edited OSTFP with another operation ID
+        Host-->>Title: Publish revision 9 and record the Redo Save
+    end
+```
 
 Un editor de notas con su propio permiso cambia la velocidad de la nota seleccionada. El editor ve el valor nuevo y la herramienta que solo recibe la altura vuelve a leer la misma altura en la nueva revisión. El proyecto conserva el WAV original byte por byte y el guardado genera un recibo propio. [Diagrama de secuencia](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 

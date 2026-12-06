@@ -639,33 +639,95 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
-ノートの読み取りが保留中でも、取得範囲を音程だけに切り替えられます。切り替え後は旧取得元に読み取り要求が届かず、曲名のToolは現在の表示を維持します。
+<a id="narrow-a-subscription-and-keep-editing-after-reopening"></a>
+#### 購読範囲を絞り、再読込後も編集を続ける
 
-切り替え後も、既存の曲名の権限で編集できます。曲名と音程の各Toolは改訂5を一度だけ取得し、音程の取得範囲もそのままです。保存だけでは追加取得しません。
+購読を切り替える試験では、読み取り待ちのノート全体の接続を、改訂4で音程専用のビューに置き換えます。新しいビューには選択ノートの音程だけが含まれます。振り分け処理は旧接続で待機していた通知を破棄し、Toolは新しい読み取り元から一度取得します。旧読み取り元が必要な改訂に追いついても、新しい要求は届きません。既存の曲名Toolは改訂4を維持し、取得回数も変わりません。
 
-同じ曲名編集を旧ノート購読や音程だけの読み取り購読から送ると拒否され、保存済みOSTFPと保存記録はそのままです。曲名の編集権限から送ると、一度だけ適用できます。
+既存の曲名購読には編集権限が残ります。その後の曲名編集で改訂5を公開すると、稼働中の両Toolは許可されたビューを一度ずつ取得し、範囲を狭めたビューには引き続き音程だけが含まれます。保存では新しいOSTFPと確定記録を残し、ビューの追加取得はありません。旧接続には影響しません。
 
-適用済みの提案を最新の改訂で再送すると、曲名の編集権限があっても `SDK.IDEMPOTENCY_CONFLICT` が返ります。保存済みOSTFP、保存記録、Toolの表示は維持されます。
+その編集に先立ち、参照試験では解除済みのノート購読と、現在有効な読み取り専用の音程購読から同じ提案を送ります。ホストは編集処理を呼ぶ前に両方を拒否します。改訂とビュー、保存済みOSTFPのバイト列、以前の確定記録はそのままです。ネイティブのToolはどちらの拒否でも追加取得しません。その後、編集権限のある曲名購読で同じ提案IDを一度適用できます。
 
-再送が拒否されたあとも、同じ曲名の権限から別の提案IDで曲名を編集・保存できます。曲名と音程の各Toolは改訂6を一度ずつ取得し、2回の保存は別々の記録に残ります。
+権限のある購読で保存したあと、両SDKのホストは、確定済みの提案を現在のプロジェクト改訂と同じ曲名の権限で再送します。ホストは編集処理を呼ぶ前に `SDK.IDEMPOTENCY_CONFLICT` を返します。直近の確定記録とOSTFPは維持され、両Toolとも追加のビューを取得しません。
 
-別プロセスで保存済みOSTFPを開き直すと、直近2件の保存記録を照合できます。曲名と音程の各Toolは、新しい接続からプロジェクト改訂1を一度だけ読み、以前の接続に宛てた通知は破棄されます。
+続いて同じ曲名の権限で、新しい提案IDを使って別の曲名を適用し、改訂6を保存します。稼働中の両Toolは許可されたビューを一度ずつ取得します。音程専用ビューは許可範囲を維持し、今回の保存は新しい確定記録を残します。以前の記録も引き続き照会できます。
 
-開き直したホストでは、現在のプロジェクト改訂を指定しても旧購読からの編集は拒否されます。同じ編集を新しい曲名購読から送ると一度だけ適用され、読み込んだ保存改訂を条件に保存されます。
+もう一方のSDKで動く独立プロセスが、保存されたOSTFPを開き直し、紐付いたWAVと直近2件の確定記録を照合します。新しい曲名・音程専用の購読はプロジェクト改訂1から始まります。以前の読み取りIDや改訂6の通知は、新しい接続のものではありません。参照ホストが旧通知を取得の前後に届けても、ネイティブの各Toolは新しい読み取り元から一度だけ取得します。
 
-別プロセスが先に保存して競合した場合、編集中の曲名と音程の取得範囲は維持されます。編集を破棄して再読込する操作を明示的に行うと、先に保存されたOSTFPの曲名が接続中のToolに反映されます。
+開き直したホストには、現在のプロジェクト改訂を指定しながら、以前のセッションの権限を使った曲名提案も届きます。ホストは編集処理を呼ぶ前に拒否します。同じ提案を新しい曲名の権限で送ると、プロジェクト改訂2で適用され、再読込時の保存改訂を条件に保存できます。曲名と音程専用のToolは有効な編集で一度ずつ取得し、拒否や保存で取得回数は増えません。
 
-再読込後の編集は、取り込んだ保存改訂を条件に保存できます。WAVのバイト列と音程だけの表示は維持され、先に確定した保存とは別に新しい保存記録が残ります。
+その後、開き直したホストが手元の曲名編集を保持している間に、別プロセスが異なるOSTFPを保存します。開き直したホストの条件付き保存は競合になり、通常の再読込は編集の破棄を拒否します。明示的に破棄して読み直すと、先に保存されたOSTFPとその保存改訂を採用し、音程専用の権限を維持して以前のUndo履歴を消去します。ネイティブの各Toolは手元の編集と再読込で一度ずつ取得し、保存の拒否では取得しません。
 
-復旧後の最初の保存で記録の書き込みに失敗しても、編集中の内容と保存済みOSTFPは維持されます。障害を除けば、表示を追加取得せず同じ操作を再試行できます。
+既存の曲名の権限で、新しい編集をプロジェクト改訂5として公開します。再読込で採用した保存改訂を条件に保存します。確定したOSTFPはWAVをバイト単位で保持し、音程専用ビューも同じ内容です。先に確定した保存と再開後の保存は、それぞれ別の確定記録を持ちます。拒否された保存には記録がなく、再開後の保存でもビューの追加取得はありません。
 
-再試行の前に別プロセスが保存した場合、古い保存改訂を指定した再試行は拒否されます。先に確定したOSTFPと保存記録が保たれ、編集中の内容も表示され続けます。
+試験では、再開後の最初の保存で確定記録の書き込みを失敗させます。トランザクション全体がロールバックし、再読込で採用したOSTFPとその確定記録はそのまま残ります。現在の編集はプロジェクト改訂5に保持され、失敗した操作の記録はありません。障害を除去し、同じ操作を採用済みの保存改訂に対して再試行すると、一度だけ保存されます。どちらの試行でも新しいプロジェクト改訂は通知されません。
 
-変更を明示的に破棄して再読込すると、取り込んだ保存改訂を条件に新しい編集を保存できます。新しい保存には独立した記録が残り、拒否された再試行には記録がありません。
+別の保存時点を使った試験では、ロールバックと再試行の間に別プロセスが保存を確定します。元の操作の確定記録はありません。再試行は元の保存改訂を条件にするため、競合が返ります。手元の編集はプロジェクト改訂5に残り、別プロセスのOSTFPと確定記録もそのままです。両Toolとも追加のビューを取得しません。
 
-その編集をUndoして保存すると、取り込んだOSTFPがバイト単位で復元されます。同じバイト列に対して、元の保存とは別の保存改訂と記録が残ります。
+明示的に破棄して読み直すと、間に確定した保存をプロジェクト改訂6として採用し、古いUndo履歴を消去します。新しい曲名編集を改訂7として公開し、読み直した保存改訂に対して保存します。曲名と音程専用のビューは、再読込と編集で一度ずつ更新されます。間に確定した保存と新しい保存には別々の確定記録があり、拒否された再試行には引き続き記録がありません。
 
-Redoを保存すると、編集後のOSTFPもバイト単位で復元され、別の保存記録が残ります。同じ内容だった過去の保存改訂での書き込みは拒否されます。
+改訂7の編集をUndoすると、改訂8で間に保存されたOSTFPをバイト単位で復元します。そのUndoを保存すると、独自の確定記録が作られます。同じバイト列に対する以前の確定記録も元の保存改訂で有効です。その古い保存改訂を条件とした書き込みは競合になります。
+
+Redoでは、元のWAVを含む改訂7のOSTFPを、改訂9でバイト単位で復元します。Redoを保存すると別の確定記録が作られ、以前の記録も残ります。OSTFPが同じでも、以前の編集を保存した時点の改訂を条件とした書き込みは競合になります。両ToolはRedoに対して一度取得し、その後の保存では追加取得しません。
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    participant Title as Title Tool
+    Note over Notes: Full-note read for revision 4 is pending
+    Note over Title: Already displaying revision 4
+    Host->>Notes: Replace the source with a pitch-only grant
+    Host-->>Host: Discard queued notice from retired source
+    Notes->>Host: Read the newly authorized view once
+    Host-->>Notes: Only the selected pitch at revision 4
+    Note over Title: Keep the existing view without another read
+    Notes->>Host: Submit the title proposal under the retired grant and the pitch-only grant
+    Host-->>Notes: Refuse both and keep revision 4
+    Title->>Host: Submit the next authorized title edit
+    Host-->>Title: Notify revision 5
+    Host-->>Notes: Notify revision 5 for the pitch-only scope
+    Note over Title,Notes: Each Tool reads once, and Save adds no read
+    Title->>Host: Resend the applied proposal ID at revision 5
+    Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
+    Title->>Host: Submit a different title with a fresh proposal ID
+    Host-->>Title: Publish revision 6 and save under a new operation ID
+    Host-->>Notes: Notify revision 6 for the pitch-only scope
+    Note over Host: Reopen the saved OSTFP in an independent session
+    Host->>Title: Attach a fresh title source at revision 1
+    Host->>Notes: Attach a fresh pitch-only source at revision 1
+    Host-->>Host: Discard revision-6 notices for the former attachments
+    Title->>Host: Submit an edit at project revision 1 with the retired grant
+    Host-->>Title: Refuse the retired grant
+    Title->>Host: Submit the same edit through the fresh title grant
+    Host-->>Title: Publish project revision 2 and save against the reopened storage revision
+    Host-->>Notes: Notify revision 2 for the pitch-only scope
+    Title->>Host: Edit the title again at project revision 3
+    Note over Host: An independent writer saves a different title
+    Title->>Host: Try saving with the previously bound storage revision
+    Host-->>Title: Conflict, keep the local edit
+    Title->>Host: Confirm discard and reload of revision 3
+    Host-->>Title: Publish the winning title at revision 4
+    Host-->>Notes: Publish the same pitch-only scope at revision 4
+    Title->>Host: Submit a new title edit and save against the adopted storage revision
+    Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
+    Host-->>Notes: Publish revision 5 for the existing pitch-only scope
+    alt Storage revision still matches
+        Title->>Host: Retry the same Save after clearing the fault
+        Host-->>Title: Record the resumed Save, keep project revision 5
+    else Another writer commits first
+        Title->>Host: Retry the same Save against the original storage revision
+        Host-->>Title: Refuse the stale Save and keep the local edit
+        Title->>Host: Confirm discard and reload of revision 5
+        Host-->>Title: Publish the intervening title at revision 6
+        Title->>Host: Apply a new title and save against the adopted storage revision
+        Host-->>Title: Publish revision 7 and record the new Save
+        Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
+        Host-->>Title: Publish revision 8 and record the Undo Save
+        Title->>Host: Redo and save the exact edited OSTFP with another operation ID
+        Host-->>Title: Publish revision 9 and record the Redo Save
+    end
+```
 
 別のノート編集権限で、選択したノートのベロシティを変更します。編集側は新しい値を読み取れます。音程のみを購読するToolは新しい改訂でも同じ音程だけを受け取ります。保存時には元のWAVがそのまま残り、今回の保存記録が作成されます。 [シーケンス図](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 

@@ -620,33 +620,94 @@ sequenceDiagram
     Host-->>Notes: Notes at revision 4
 ```
 
-The host can replace the pending full-note subscription with a pitch-only subscription. The old source receives no further read requests, and the title Tool keeps its current view.
+#### Narrow a subscription and keep editing after reopening
 
-The existing title grant can still publish another edit. Both Tools read their authorized views once at revision 5. The pitch-only view stays narrow, and saving causes no additional read.
+In the scope-replacement replay, the host replaces the pending full-note attachment with a pitch-only view at revision 4. The new view contains only the selected note's pitch. The router discards the old attachment's queued notice, and the Tool reads from the replacement source once. The retired source receives no further requests after catching up. The existing title Tool keeps revision 4 and its capture count.
 
-The retired note subscription and the active pitch-only subscription both refuse the same title proposal. The saved OSTFP and its receipt stay intact. The authorized title subscription applies that proposal once.
+The existing title grant remains editable. A later title edit publishes revision 5. Both active Tools read their authorized views once, and the narrowed view still contains only pitch. Save records the new OSTFP and receipt without another capture. The retired attachment remains isolated.
 
-Resending that applied proposal at the current revision returns `SDK.IDEMPOTENCY_CONFLICT` even through the authorized title subscription. The saved OSTFP, receipt and Tool views stay intact.
+Before that edit, the reference sends the identical proposal under the retired note subscription and the active pitch-only read subscription. The host rejects both before dispatching the edit handler. It keeps the revision, views, exact stored OSTFP and earlier receipt. The native Tools do not capture an additional view on either refusal. The same proposal ID can then be applied once using the authorized title subscription.
 
-The same title grant can then save a different title under a fresh proposal ID. The title and pitch Tools each read revision 6 once, and the two saves have distinct receipts.
+After the authorized Save, both SDK hosts resubmit the applied proposal using the current project revision and the same title grant. The host returns `SDK.IDEMPOTENCY_CONFLICT` before dispatching the handler. The newer receipt and OSTFP stay intact, and neither Tool captures another view.
 
-A separate process reopens the saved OSTFP and verifies both recent receipts. The title and pitch Tools each read once from a fresh attachment at project revision 1. Notices for their old attachments are discarded.
+The same title grant then applies a different title with a fresh proposal ID and saves revision 6. Both active Tools capture their authorized views once. The pitch-only view stays within its scope, and the fresh Save records its own receipt while the earlier receipt remains available.
 
-The reopened host refuses edits under the old subscription even if the request uses its current project revision. The same edit under a fresh title subscription applies once and saves against the reopened storage revision.
+An independent process using the other SDK reopens the exact OSTFP, checks its bound WAV and verifies both recent receipts. The new title and pitch-only grants start at project revision 1. The former read IDs and revision-6 notices do not belong to these attachments. The native Tools each capture once from the new source, even when the reference host delivers the retired notices before and after that read.
 
-If another process saves first, a conflicting Save leaves the local title and pitch scope intact. Explicit discard and reload reads the winning OSTFP and publishes its title to the already connected Tools.
+The reopened host also receives a title proposal under the previous session's grant with the reopened session's current project revision. It refuses that request before dispatching a handler. The same proposal under the new title grant applies at project revision 2 and saves against the reopened storage revision. The title and pitch-only Tools each refresh once on the valid edit. Refusal and Save leave the capture counts unchanged.
 
-A subsequent edit saves against the adopted storage revision. It keeps the exact WAV and the pitch-only view, and records a new receipt separately from the competing Save.
+A separate writer later saves a different OSTFP while the reopened host holds a local title edit. The reopened host's conditional Save conflicts and an ordinary reload refuses to discard that edit. On explicit discard and reload, the host adopts the winning OSTFP and its storage revision, keeps the pitch-only grant and clears earlier Undo history. The native Tools each capture the local edit and reload once. The refused Save adds no capture.
 
-If the first resumed receipt write fails, the working edit and previously saved OSTFP stay intact. After the fault is removed, the same operation can be retried without another view capture.
+The existing title grant then publishes a fresh edit at project revision 5. The host saves against the storage revision adopted on reload. The committed OSTFP retains the exact WAV and the pitch-only view remains unchanged. The competing and resumed Saves have distinct receipts. The refused Save has no receipt, and the resumed Save causes no extra view capture.
 
-If another process saves before the retry, the older retry is refused. The competing OSTFP and its receipt remain saved, and the local edit stays visible.
+The probe injects a receipt-insertion failure on the first resumed Save. The whole transaction rolls back, leaving the adopted OSTFP and its receipt intact. The current edit stays available at project revision 5, and no receipt exists for the failed attempt. Removing the fault and retrying the same operation saves once against the adopted storage revision. Neither attempt announces a new project revision.
 
-After explicit discard and reload, the host can apply and save a fresh edit using the intervening storage revision. That Save has its own receipt. The refused retry still has no receipt.
+On a separate checkpoint, another writer commits after the rollback and before the retry. The original operation still has no receipt. The retry uses its original storage revision and conflicts. The live edit stays at project revision 5, the other writer's OSTFP and receipt remain intact, and neither Tool captures another view.
 
-Undo of that edit restores the intervening OSTFP byte for byte. Saving the Undo creates a new receipt for the same bytes at a different storage revision.
+Explicit discard and reload then adopts the intervening Save at project revision 6 and clears the superseded Undo history. A fresh title edit is published at revision 7 and saved against the newly adopted storage revision. The title and pitch-only views refresh once on reload and once on edit. The intervening and fresh receipts are independent, and the refused retry still has no receipt.
 
-Redo restores the edited OSTFP byte for byte under another receipt. A write based on the earlier matching edit revision still conflicts.
+Undo of the revision-7 edit restores the intervening OSTFP byte for byte at project revision 8. Saving that Undo creates a separate receipt. The original receipt remains valid for the same bytes at its earlier storage revision, and a write conditioned on that earlier revision conflicts.
+
+Redo restores the revision-7 edit's exact OSTFP, including the original WAV, at project revision 9. Saving Redo creates a separate receipt and preserves the earlier records. A write conditioned on the earlier edit's storage revision conflicts despite the matching OSTFP bytes. Both active Tools capture once on Redo and do not capture again on Save.
+
+```mermaid
+sequenceDiagram
+    participant Host as VST3 reference host
+    participant Notes as Note Tool
+    participant Title as Title Tool
+    Note over Notes: Full-note read for revision 4 is pending
+    Note over Title: Already displaying revision 4
+    Host->>Notes: Replace the source with a pitch-only grant
+    Host-->>Host: Discard queued notice from retired source
+    Notes->>Host: Read the newly authorized view once
+    Host-->>Notes: Only the selected pitch at revision 4
+    Note over Title: Keep the existing view without another read
+    Notes->>Host: Submit the title proposal under the retired grant and the pitch-only grant
+    Host-->>Notes: Refuse both and keep revision 4
+    Title->>Host: Submit the next authorized title edit
+    Host-->>Title: Notify revision 5
+    Host-->>Notes: Notify revision 5 for the pitch-only scope
+    Note over Title,Notes: Each Tool reads once, and Save adds no read
+    Title->>Host: Resend the applied proposal ID at revision 5
+    Host-->>Title: SDK.IDEMPOTENCY_CONFLICT
+    Title->>Host: Submit a different title with a fresh proposal ID
+    Host-->>Title: Publish revision 6 and save under a new operation ID
+    Host-->>Notes: Notify revision 6 for the pitch-only scope
+    Note over Host: Reopen the saved OSTFP in an independent session
+    Host->>Title: Attach a fresh title source at revision 1
+    Host->>Notes: Attach a fresh pitch-only source at revision 1
+    Host-->>Host: Discard revision-6 notices for the former attachments
+    Title->>Host: Submit an edit at project revision 1 with the retired grant
+    Host-->>Title: Refuse the retired grant
+    Title->>Host: Submit the same edit through the fresh title grant
+    Host-->>Title: Publish project revision 2 and save against the reopened storage revision
+    Host-->>Notes: Notify revision 2 for the pitch-only scope
+    Title->>Host: Edit the title again at project revision 3
+    Note over Host: An independent writer saves a different title
+    Title->>Host: Try saving with the previously bound storage revision
+    Host-->>Title: Conflict, keep the local edit
+    Title->>Host: Confirm discard and reload of revision 3
+    Host-->>Title: Publish the winning title at revision 4
+    Host-->>Notes: Publish the same pitch-only scope at revision 4
+    Title->>Host: Submit a new title edit and save against the adopted storage revision
+    Host-->>Title: Publish revision 5, then roll back the first Save on receipt failure
+    Host-->>Notes: Publish revision 5 for the existing pitch-only scope
+    alt Storage revision still matches
+        Title->>Host: Retry the same Save after clearing the fault
+        Host-->>Title: Record the resumed Save, keep project revision 5
+    else Another writer commits first
+        Title->>Host: Retry the same Save against the original storage revision
+        Host-->>Title: Refuse the stale Save and keep the local edit
+        Title->>Host: Confirm discard and reload of revision 5
+        Host-->>Title: Publish the intervening title at revision 6
+        Title->>Host: Apply a new title and save against the adopted storage revision
+        Host-->>Title: Publish revision 7 and record the new Save
+        Title->>Host: Undo and save the exact intervening OSTFP with a new operation ID
+        Host-->>Title: Publish revision 8 and record the Undo Save
+        Title->>Host: Redo and save the exact edited OSTFP with another operation ID
+        Host-->>Title: Publish revision 9 and record the Redo Save
+    end
+```
 
 A separate note editor changes the selected note's velocity. The editor sees the new value, and the pitch-only Tool refreshes to the same pitch at the new revision. The project keeps the exact WAV and records this Save separately. [Sequence diagram](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
 
