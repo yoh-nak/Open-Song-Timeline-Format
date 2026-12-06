@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2223
+[Todos los registros](PROGRESS.md) · 2201–2224
+
+<a id="sdk対応範囲計画の初回保存復旧と型付き編集を4言語化"></a>
+## Revisar en cuatro idiomas la recuperación del primer guardado y las ediciones tipadas
+
+El catálogo de cuatro idiomas incorpora pruebas de recuperación del primer guardado interrumpido, sincronización tras conflictos, revisión de ediciones guardadas y deshacer, y valores booleanos y opciones en CLAP y VST3. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のmcp保存undoと中断復旧を4言語化"></a>
 ## Revisar en cuatro idiomas el guardado y deshacer por MCP y la recuperación

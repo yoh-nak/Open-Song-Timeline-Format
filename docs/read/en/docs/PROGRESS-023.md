@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2223
+[All entries](PROGRESS.md) · 2201–2224
+
+<a id="sdk対応範囲計画の初回保存復旧と型付き編集を4言語化"></a>
+## Review first-save recovery and typed edits in four languages
+
+Added evidence for interrupted first-save recovery, synchronization after conflicts, replay of saved edits and Undo, and CLAP and VST3 Boolean and choice cases to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のmcp保存undoと中断復旧を4言語化"></a>
 ## Review MCP checkpoint, Undo and interruption recovery in four languages
