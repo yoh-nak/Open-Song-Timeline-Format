@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2229
+[Todos los registros](PROGRESS.md) · 2201–2230
+
+<a id="sdk対応範囲計画のフレーズ試聴とostfp保存を4言語化"></a>
+## Revisar preescucha de frases y guardado OSTFP en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora generación de varios compases, selección de tramos, partes y velocidades, preescucha PCM24 y OSTFP, y verificación del guardado que conserva los ajustes de producción. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のオフライン生成とprovider連携を4言語化"></a>
 ## Revisar generación sin conexión y Providers en cuatro idiomas

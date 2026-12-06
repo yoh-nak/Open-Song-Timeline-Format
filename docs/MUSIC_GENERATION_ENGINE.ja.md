@@ -391,6 +391,8 @@ python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --ba
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
 ```
 
+<a name="audition-four-bars-in-68"></a>
+
 ### 固定6/8の4小節を試聴する
 
 固定6/8のテンプレートをどちらかの作曲例に渡します。480 PPQでは1小節は1440 Source Tickです。`--seed 4 --ending plagal` ではC・Dm・F・Cと、リード8音、ベース8音、ドラム32打を生成します。四分音符120 BPM・48 kHzで小節の開始は0・72000・144000・216000フレームです。独立レンダラーでは処理単位257と4096フレームで、6秒のステレオWAVが全バイト一致しました。 [6/8のCoreテンプレート](../examples/sdk/composition-four-bars-six-eight.ostf)

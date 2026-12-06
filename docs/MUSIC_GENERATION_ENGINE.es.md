@@ -358,6 +358,8 @@ python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --ba
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
 ```
 
+<a name="audition-four-bars-in-68"></a>
+
 ### Preescucha cuatro compases en 6/8
 
 Pasa la plantilla de 6/8 fijo a cualquiera de los compositores. Con 480 PPQ, cada compás ocupa 1440 Source Ticks. `--seed 4 --ending plagal` genera C–Dm–F–C, ocho notas melódicas, ocho de bajo y 32 golpes. A 120 BPM y 48 kHz, los compases empiezan en los cuadros 0, 72000, 144000 y 216000. El renderizador independiente produjo el mismo WAV estéreo de seis segundos con bloques de 257 y 4096 cuadros. [Plantilla Core 6/8](../examples/sdk/composition-four-bars-six-eight.ostf)

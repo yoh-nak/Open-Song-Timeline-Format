@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2229
+[All entries](PROGRESS.md) · 2201–2230
+
+<a id="sdk対応範囲計画のフレーズ試聴とostfp保存を4言語化"></a>
+## Review phrase audition and OSTFP saves in four languages
+
+Added multi-bar generation, audition range, part and velocity selection, PCM24 and OSTFP audition, and saves that preserve production settings to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のオフライン生成とprovider連携を4言語化"></a>
 ## Review offline generation and Provider integration in four languages

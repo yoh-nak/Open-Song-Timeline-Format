@@ -358,6 +358,8 @@ python examples/sdk/preview-generated-phrase.py composed.ostf composed.json --ba
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY composed.json composed.wav --voice-pool 4 4096
 ```
 
+<a name="audition-four-bars-in-68"></a>
+
 ### 试听四个 6/8 小节
 
 将固定 6/8 模板传入任一作曲示例。480 PPQ 时，每小节占 1440 Source Tick。`--seed 4 --ending plagal` 生成 C–Dm–F–C、八个主旋律音符、八个贝斯音符和 32 个鼓点。在 120 BPM、48 kHz 下，四个小节分别从第 0、72000、144000 和 216000 帧开始。独立渲染器以 257 帧和 4096 帧分块输出六秒立体声 WAV，文件字节完全相同。 [6/8 Core 模板](../examples/sdk/composition-four-bars-six-eight.ostf)
