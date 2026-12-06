@@ -1,4 +1,40 @@
 {
+  "Verify recovery after the host closes the session": {
+    "en": "Verify recovery after the host closes the session",
+    "ja": "閉じたMCPセッションからの復旧を検証する",
+    "es": "Verificar la recuperación tras cerrar la sesión",
+    "zh": "验证宿主关闭会话后的恢复"
+  },
+  "Use the same two-device save race, with native rollback failing so the host closes the session. Keep the same trace fields and set kind to ostf-tools-mcp-closed-session. Record the closed-host calls in the blocked observation and use the same reopened observation and checker as above.": {
+    "en": "Use the same two-device save race, with native rollback failing so the host closes the session. Keep the same trace fields and set kind to ostf-tools-mcp-closed-session. Record the closed-host calls in the blocked observation and use the same reopened observation and checker as above.",
+    "ja": "同じ2デバイスの保存競合を作り、ネイティブ状態を元に戻せずホストがセッションを閉じる条件で試験します。トレースのフィールドはそのままに、kindをostf-tools-mcp-closed-sessionにします。旧接続の呼び出しはblockedに記録し、reopenedとチェッカーは上と同じ形式を使います。",
+    "es": "Use la misma carrera entre dos dispositivos y haga que falle la restauración nativa para que el anfitrión cierre la sesión. Mantenga los campos de la traza y use kind ostf-tools-mcp-closed-session. Registre las llamadas de la sesión cerrada en blocked y use la misma observación reopened y el mismo verificador de arriba.",
+    "zh": "使用同样的双设备保存竞争，让原生回滚失败并使宿主关闭会话。保留相同的跟踪字段，并将 kind 设置为 ostf-tools-mcp-closed-session。将已关闭宿主的调用记录在 blocked 中，沿用上面的 reopened 观察记录与检查器。"
+  },
+  "On the old connection, read both catalogs (first, then peer) and Apply on the first instance. Look up that Apply receipt, list instances, and read both catalogs in the same order. Then preview and Apply on the peer and request Undo on the first instance using its last published revision and a fresh request ID.": {
+    "en": "On the old connection, read both catalogs (first, then peer) and Apply on the first instance. Look up that Apply receipt, list instances, and read both catalogs in the same order. Then preview and Apply on the peer and request Undo on the first instance using its last published revision and a fresh request ID.",
+    "ja": "旧接続で最初のインスタンス、もう一方の順にカタログを読み、最初のインスタンスにApplyします。その応答記録を照会し、インスタンス一覧を取得し、両カタログを同じ順で読みます。次にもう一方でプレビューと適用を試し、最初のインスタンスに最後の公開改訂と新しいリクエストIDでUndoを要求します。",
+    "es": "En la conexión anterior, lea ambos catálogos en orden y aplique al primer dispositivo. Consulte el recibo, enumere las instancias y vuelva a leer los catálogos en el mismo orden. Después, solicite vista previa y aplicación en el otro dispositivo y reversión en el primero con su última revisión publicada y un ID de solicitud nuevo.",
+    "zh": "通过旧连接依次读取第一个和另一个实例的目录，然后应用到第一个实例。查询该应用回执、列出实例，并按相同顺序读取两个目录。接着在另一个实例上预览和应用，最后使用上一发布修订和新的请求 ID 撤销第一个实例的编辑。"
+  },
+  "The checker requires an empty instance list, null catalogs, and denied replies for receipt lookup, preview, Apply and Undo after closure. On the new connection it checks the fresh project identity, stable device identities, the latest value and the matching OSTFP exports. The reference fixture places the closed-session sample under closed/ within each journal-mode evidence directory.": {
+    "en": "The checker requires an empty instance list, null catalogs, and denied replies for receipt lookup, preview, Apply and Undo after closure. On the new connection it checks the fresh project identity, stable device identities, the latest value and the matching OSTFP exports. The reference fixture places the closed-session sample under closed/ within each journal-mode evidence directory.",
+    "ja": "チェッカーは、セッション停止後の空の一覧、nullのカタログ、応答記録の照会・プレビュー・適用・Undoの拒否を確認します。新しい接続では、プロジェクトの新しい識別子、維持されたデバイスの識別子、最新の値、OSTFP書き出しの一致を照合します。参照試験では、ジャーナルモードごとの証跡ディレクトリにclosed/を作り、閉じた場合のサンプルを入れます。",
+    "es": "El verificador exige una lista vacía, catálogos nulos y respuestas denegadas para consulta de recibo, vista previa, aplicación y reversión tras el cierre. En la nueva conexión comprueba la identidad nueva del proyecto, las identidades estables de los dispositivos, el último valor y la coincidencia de los OSTFP exportados. La referencia guarda el ejemplo de cierre en closed/ dentro del directorio de cada modo de diario.",
+    "zh": "检查器要求关闭后实例列表为空、目录为 null，回执查询、预览、应用和撤销均返回拒绝。在新连接中检查新的项目标识、稳定的设备标识、最新参数值及相同的 OSTFP 导出。参考用例将关闭会话样本写入每种日志模式证据目录下的 closed/。"
+  },
+  "The same offline verifier can check a closed MCP session after unrecoverable native rollback, including revoked requests and the winning archive after reopen.": {
+    "en": "The same offline verifier can check a closed MCP session after unrecoverable native rollback, including revoked requests and the winning archive after reopen.",
+    "ja": "同じオフライン検証器で、ネイティブ状態を復元できず閉じたMCPセッションのアクセス停止と、再オープン後に最新のOSTFPが維持されることも照合できます。",
+    "es": "El mismo verificador sin conexión comprueba una sesión MCP cerrada tras un fallo irrecuperable, incluidas las solicitudes revocadas y el archivo ganador al reabrir.",
+    "zh": "同一个离线检查器也可核验原生回滚无法恢复后关闭的 MCP 会话，包括被撤销的请求和重新打开后的胜出归档。"
+  },
+  "ネイティブ状態を元に戻せず閉じたMCPセッションも、外部ホスト用チェッカーの対象にした。旧接続で一覧・カタログ・編集にアクセスできないことと、新しい接続で最新のOSTFPを引き継ぐことを照合する。Windows参照ホストのSQLiteロールバックジャーナルとWALで、両方の再オープン試験を検証した。": {
+    "ja": "ネイティブ状態を元に戻せず閉じたMCPセッションも、外部ホスト用チェッカーの対象にした。旧接続で一覧・カタログ・編集にアクセスできないことと、新しい接続で最新のOSTFPを引き継ぐことを照合する。Windows参照ホストのSQLiteロールバックジャーナルとWALで、両方の再オープン試験を検証した。",
+    "en": "The external checker now also covers an MCP session that closed after failed native rollback. It verifies that the old connection cannot discover, read or edit and that a new connection retains the latest OSTFP. The Windows reference verified both reopening cases with SQLite rollback journal and WAL.",
+    "es": "El verificador externo también cubre una sesión MCP cerrada tras fallar la reversión nativa. Comprueba que la conexión anterior no pueda descubrir, leer ni editar y que la nueva conserve el último OSTFP. La referencia de Windows verificó ambos casos con el diario de reversión de SQLite y WAL.",
+    "zh": "外部检查器还覆盖原生回滚失败后关闭的 MCP 会话，核验旧连接不能发现、读取或编辑，新连接保留最新 OSTFP。Windows 参考用例在 SQLite 回滚日志和 WAL 模式下验证了两个重新打开场景。"
+  },
   "Verify project-wide reopening from an external host": {
     "en": "Verify project-wide reopening from an external host",
     "ja": "外部ホストのプロジェクト再オープンを検証する",

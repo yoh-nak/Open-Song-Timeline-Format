@@ -1094,6 +1094,15 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECTORYを渡すと、SQLiteのジャーナルモードごとに手本となるトレースと2つのOSTFPを書き出します。
 
+<a id="verify-recovery-after-the-host-closes-the-session"></a>
+### 閉じたMCPセッションからの復旧を検証する
+
+同じ2デバイスの保存競合を作り、ネイティブ状態を元に戻せずホストがセッションを閉じる条件で試験します。トレースのフィールドはそのままに、kindをostf-tools-mcp-closed-sessionにします。旧接続の呼び出しはblockedに記録し、reopenedとチェッカーは上と同じ形式を使います。
+
+旧接続で最初のインスタンス、もう一方の順にカタログを読み、最初のインスタンスにApplyします。その応答記録を照会し、インスタンス一覧を取得し、両カタログを同じ順で読みます。次にもう一方でプレビューと適用を試し、最初のインスタンスに最後の公開改訂と新しいリクエストIDでUndoを要求します。
+
+チェッカーは、セッション停止後の空の一覧、nullのカタログ、応答記録の照会・プレビュー・適用・Undoの拒否を確認します。新しい接続では、プロジェクトの新しい識別子、維持されたデバイスの識別子、最新の値、OSTFP書き出しの一致を照合します。参照試験では、ジャーナルモードごとの証跡ディレクトリにclosed/を作り、閉じた場合のサンプルを入れます。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

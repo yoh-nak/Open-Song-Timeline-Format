@@ -1094,6 +1094,15 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 给 check_parameter_mcp_saved.py 提供 --reopen-evidence DIRECTORY 时，Windows 参考用例会按 SQLite 日志模式写出示例跟踪和两个 OSTFP 导出文件。
 
+<a id="verify-recovery-after-the-host-closes-the-session"></a>
+### 验证宿主关闭会话后的恢复
+
+使用同样的双设备保存竞争，让原生回滚失败并使宿主关闭会话。保留相同的跟踪字段，并将 kind 设置为 ostf-tools-mcp-closed-session。将已关闭宿主的调用记录在 blocked 中，沿用上面的 reopened 观察记录与检查器。
+
+通过旧连接依次读取第一个和另一个实例的目录，然后应用到第一个实例。查询该应用回执、列出实例，并按相同顺序读取两个目录。接着在另一个实例上预览和应用，最后使用上一发布修订和新的请求 ID 撤销第一个实例的编辑。
+
+检查器要求关闭后实例列表为空、目录为 null，回执查询、预览、应用和撤销均返回拒绝。在新连接中检查新的项目标识、稳定的设备标识、最新参数值及相同的 OSTFP 导出。参考用例将关闭会话样本写入每种日志模式证据目录下的 closed/。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

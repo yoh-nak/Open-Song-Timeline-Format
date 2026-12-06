@@ -1050,6 +1050,14 @@ The checker verifies both devices, the archived state bindings and the exact win
 
 The Windows reference fixture writes an example trace and both OSTFP exports per SQLite journal mode when check_parameter_mcp_saved.py is given --reopen-evidence DIRECTORY.
 
+### Verify recovery after the host closes the session
+
+Use the same two-device save race, with native rollback failing so the host closes the session. Keep the same trace fields and set kind to ostf-tools-mcp-closed-session. Record the closed-host calls in the blocked observation and use the same reopened observation and checker as above.
+
+On the old connection, read both catalogs (first, then peer) and Apply on the first instance. Look up that Apply receipt, list instances, and read both catalogs in the same order. Then preview and Apply on the peer and request Undo on the first instance using its last published revision and a fresh request ID.
+
+The checker requires an empty instance list, null catalogs, and denied replies for receipt lookup, preview, Apply and Undo after closure. On the new connection it checks the fresh project identity, stable device identities, the latest value and the matching OSTFP exports. The reference fixture places the closed-session sample under closed/ within each journal-mode evidence directory.
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

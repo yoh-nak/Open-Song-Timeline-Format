@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Un verificador sin conexión comprueba las respuestas externas MCP y dos OSTFP exportados. Verifica las propuestas válidas antes del bloqueo, la identidad de la sesión nueva, los estados vinculados de ambos dispositivos y los bytes exactos del OSTFP ganador. La referencia de Windows ejecutó ambos modos de diario SQLite. Sigue pendiente una medición en un DAW independiente.
 
+El verificador externo también cubre una sesión MCP cerrada tras fallar la reversión nativa. Comprueba que la conexión anterior no pueda descubrir, leer ni editar y que la nueva conserve el último OSTFP. La referencia de Windows verificó ambos casos con el diario de reversión de SQLite y WAL.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta
 

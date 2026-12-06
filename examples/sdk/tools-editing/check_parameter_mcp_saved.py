@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 
 from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
-from check_project_reopen_gate import KIND as REOPEN_GATE_KIND, verify_evidence as verify_reopen_gate
+from check_project_reopen_gate import CLOSED_KIND, KIND as REOPEN_GATE_KIND, verify_evidence as verify_reopen_gate
 from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, fixture_binding, read_states
 from native_state_checkpoint import PROJECT, _store, _undo, _undo_key
 from ostf_sdk import ArtifactIdentity, ByteSequence
@@ -436,12 +436,20 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
     mode = "supersede" if rollback_fails else "supersede-restored"
     base, before, after = (10, 37.5, 50) if rollback_fails else (12, 50, 37.5)
     if not reopen:
+        if rollback_fails:
+            vocal = (await call("read_catalog", instanceId="vocal"))["catalog"]
         assert catalog["parameters"][0]["value"] == before
         proposal = make_typed_request(catalog, 62.5).decode()
         assert await call("apply_change", **lookup, proposal=proposal) == {"status": "reopen-required"}
         if rollback_fails:
             assert await call("read_change_receipt", **lookup) == {"status": "denied"}
             assert await call("list_instances") == {"instances": []}
+            for instance in ("bass", "vocal"):
+                assert await call("read_catalog", instanceId=instance) == {"catalog": None}
+            peer_edit = {"instanceId": "vocal", "proposal": make_typed_request(vocal, 75).decode()}
+            assert await call("preview_change", **peer_edit) == {"status": "denied"}
+            assert await call("apply_change", **peer_edit, requestId="peer-session-closed") == {"status": "denied"}
+            assert await call("undo_change", instanceId="bass", projectRevision=1, requestId="closed-undo") == {"status": "denied"}
         else:
             assert await call("read_change_receipt", **lookup) == {"status": "not-found"}
             assert (await call("read_catalog", instanceId="bass"))["catalog"] == catalog
@@ -469,7 +477,7 @@ async def check_superseded_client(process, directory, *, reopen, winner, rollbac
     assert latest == winner
     if evidence is not None:
         phase = "reopened" if reopen else "blocked"
-        (directory / f"{phase}.ostfp").write_bytes(latest)
+        (directory / f"{mode}-{phase}.ostfp").write_bytes(latest)
         evidence[phase] = {"calls": calls, "ostfp": ByteSequence.capture(latest, LIMITS.max_archive_bytes).identify().as_dict()}
 
 
@@ -510,28 +518,32 @@ async def check(paths, evidence_output=None):
                 )))
             assert undo_archives[0] == undo_archives[1], "a failed Undo changed the committed archive across restart"
             bindings = {key: fixture_binding(fmt) for key, fmt in (("vocal", "vst3"), ("bass", "clap"))}
-            evidence = {
-                "kind": REOPEN_GATE_KIND, "version": 1, "hostBuild": "OSTF Tools Windows VST3/CLAP MCP reference fixture",
-                "deviceBindings": {key: {"channelId": binding.channel_id, "deviceId": binding.device_id}
-                                   for key, binding in bindings.items()},
-            }
-            for interrupt_mode, winner, rollback_fails in (
-                ("--superseded-server", saved, True),
-                ("--superseded-restored-server", undo_archives[0], False),
+            for interrupt_mode, winner, kind in (
+                ("--superseded-server", saved, CLOSED_KIND),
+                ("--superseded-restored-server", undo_archives[0], REOPEN_GATE_KIND),
             ):
+                evidence = {
+                    "kind": kind, "version": 1, "hostBuild": "OSTF Tools Windows VST3/CLAP MCP reference fixture",
+                    "deviceBindings": {key: {"channelId": binding.channel_id, "deviceId": binding.device_id}
+                                       for key, binding in bindings.items()},
+                }
                 (directory / "overtaking.ostfp").write_bytes(winner)
                 for mode, reopen in ((interrupt_mode, False), ("--reopen-server", True)):
                     await run_server(mode, directory, journal, paths, lambda process: check_superseded_client(
-                        process, directory, reopen=reopen, winner=winner, rollback_fails=rollback_fails,
-                        evidence=None if rollback_fails else evidence,
+                        process, directory, reopen=reopen, winner=winner, rollback_fails=kind == CLOSED_KIND,
+                        evidence=evidence,
                     ))
-            verify_reopen_gate(evidence, directory / "blocked.ostfp", directory / "reopened.ostfp")
-            if evidence_output is not None:
-                exported = Path(workspace) / "evidence" / journal
-                exported.mkdir(parents=True)
-                for phase in ("blocked", "reopened"):
-                    (exported / f"{phase}.ostfp").write_bytes((directory / f"{phase}.ostfp").read_bytes())
-                (exported / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+                prefix = RECOVERY_MODES[interrupt_mode]
+                blocked, reopened = (directory / f"{prefix}-{phase}.ostfp" for phase in ("blocked", "reopened"))
+                verify_reopen_gate(evidence, blocked, reopened)
+                if evidence_output is not None:
+                    exported = Path(workspace) / "evidence" / journal
+                    if kind == CLOSED_KIND:
+                        exported /= "closed"
+                    exported.mkdir(parents=True, exist_ok=True)
+                    (exported / "blocked.ostfp").write_bytes(blocked.read_bytes())
+                    (exported / "reopened.ostfp").write_bytes(reopened.read_bytes())
+                    (exported / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
             if rollback_archives is None:
                 rollback_archives = archives
             else:

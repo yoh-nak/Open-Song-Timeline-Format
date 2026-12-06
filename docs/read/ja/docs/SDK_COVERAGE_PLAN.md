@@ -175,6 +175,8 @@ MCPの保存試験では、適用の保存に失敗して元に戻せない場�
 
 オフライン検証器は外部ホストのMCP再オープントレースと両段階のOSTFPを照合します。Windows参照ホストの証跡はSQLiteのロールバックジャーナルとWALに対応します。
 
+同じオフライン検証器で、ネイティブ状態を復元できず閉じたMCPセッションのアクセス停止と、再オープン後に最新のOSTFPが維持されることも照合できます。
+
 両SDKはネイティブAPIに渡す前に型付き提案を検証できます。共通試験は即時操作23件とブロック単位26件の判定を比較し、権限の優先順、古いカタログ、型付きの値、フレーム境界を確認します。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参照試験](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。

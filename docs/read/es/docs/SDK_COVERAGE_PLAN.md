@@ -175,6 +175,8 @@ Si la recuperación exige reabrir el proyecto y la restauración nativa se compl
 
 Un verificador sin conexión comprueba la traza MCP de reapertura externa y el OSTFP exportado en ambas fases. La referencia de Windows cubre los modos de diario de reversión SQLite y WAL.
 
+El mismo verificador sin conexión comprueba una sesión MCP cerrada tras un fallo irrecuperable, incluidas las solicitudes revocadas y el archivo ganador al reabrir.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

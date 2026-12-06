@@ -175,6 +175,8 @@ MCP 保存回放在应用中断且无法回滚后重启宿主进程。重新打�
 
 离线检查器核对外部宿主的 MCP 重新打开跟踪及两个阶段导出的 OSTFP。Windows 参考证据覆盖 SQLite 回滚日志和 WAL。
 
+同一个离线检查器也可核验原生回滚无法恢复后关闭的 MCP 会话，包括被撤销的请求和重新打开后的胜出归档。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

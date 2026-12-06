@@ -1,4 +1,4 @@
-"""Verify an external host's project-wide reopen requirement from its MCP trace and OSTFP exports."""
+"""Verify project-wide reopening and terminal session recovery from MCP and OSTFP evidence."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -16,9 +16,15 @@ from parameter_reply_schema import parameter_output_schemas
 
 
 KIND = "ostf-tools-mcp-reopen-gate"
+CLOSED_KIND = "ostf-tools-mcp-closed-session"
 BLOCKED = ("read_catalog", "apply_change", "read_change_receipt", "read_catalog", "read_catalog", "preview_change", "apply_change")
+CLOSED = (
+    "read_catalog", "read_catalog", "apply_change", "read_change_receipt", "list_instances",
+    "read_catalog", "read_catalog", "preview_change", "apply_change", "undo_change",
+)
 REOPENED = ("read_catalog", "read_change_receipt", "undo_change", "read_catalog")
 REOPEN_REQUIRED = {"status": "reopen-required"}
+DENIED = {"status": "denied"}
 
 
 def check_calls(rows, expected):
@@ -34,7 +40,7 @@ def catalog(row):
     return parsed
 
 
-def proposal(row, observed):
+def proposal(row, observed, expected=REOPEN_REQUIRED):
     required = {"instanceId", "proposal"}
     if row["tool"] == "apply_change":
         required.add("requestId")
@@ -44,7 +50,7 @@ def proposal(row, observed):
     assert row["arguments"]["instanceId"] == observed["instanceId"], "proposal names the wrong instance"
     parsed = parse_draft_tool_proposal_request(row["arguments"]["proposal"].encode())
     assert check_draft_tool_parameter_proposal(observed, parsed) == "checked", "proposal was invalid before the gate"
-    assert row["reply"] == REOPEN_REQUIRED, "a valid proposal did not require project reopening"
+    assert row["reply"] == expected, f"expected {expected['status']} for a valid {row['tool']} proposal"
     return parsed
 
 
@@ -73,23 +79,48 @@ def check_bindings(package, bindings, catalogs):
             "saved device has no bound native state")
 
 
-def verify_evidence(report, blocked_ostfp, reopened_ostfp):
-    assert report["kind"] == KIND and type(report["version"]) is int and report["version"] == 1, "unknown trace version"
-    assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
-    blocked, reopened = report["blocked"], report["reopened"]
-    check_calls(blocked["calls"], BLOCKED)
-    check_calls(reopened["calls"], REOPENED)
-    open_lead, trigger, receipt, old_lead, old_peer, preview, apply = blocked["calls"]
-    new_lead, new_receipt, undo, new_peer = reopened["calls"]
+def check_blocked_session(calls):
+    check_calls(calls, BLOCKED)
+    open_lead, trigger, receipt, old_lead, old_peer, preview, apply = calls
     lead, peer = catalog(open_lead), catalog(old_peer)
     assert catalog(old_lead) == lead, "the blocked host changed its last published catalog"
+    assert proposal(preview, peer) == proposal(apply, peer), "peer preview and Apply used different proposals"
+    return lead, peer, trigger, receipt
+
+
+def check_closed_session(calls):
+    check_calls(calls, CLOSED)
+    open_lead, open_peer, trigger, receipt, listing, old_lead, old_peer, preview, apply, undo = calls
+    lead, peer = catalog(open_lead), catalog(open_peer)
+    assert listing["arguments"] == {} and listing["reply"] == {"instances": []}, "the closed host exposed an instance"
+    for row, previous in ((old_lead, lead), (old_peer, peer)):
+        assert row["arguments"] == {"instanceId": previous["instanceId"]}
+        assert row["reply"] == {"catalog": None}, "the closed host exposed a catalog"
+    assert proposal(preview, peer, DENIED) == proposal(apply, peer, DENIED), "peer preview and Apply used different proposals"
+    undo_request = undo["arguments"].get("requestId")
+    assert isinstance(undo_request, str) and undo_request.strip(), "missing Undo request ID"
+    assert undo["arguments"] == {"instanceId": lead["instanceId"], "projectRevision": lead["projectRevision"],
+                                 "requestId": undo_request}
+    assert undo["reply"] == DENIED, "the closed host accepted Undo"
+    return lead, peer, trigger, receipt
+
+
+def verify_evidence(report, blocked_ostfp, reopened_ostfp):
+    assert report["kind"] in (KIND, CLOSED_KIND) and type(report["version"]) is int and report["version"] == 1, "unknown trace version"
+    assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
+    blocked, reopened = report["blocked"], report["reopened"]
+    closed = report["kind"] == CLOSED_KIND
+    check_session = check_closed_session if closed else check_blocked_session
+    lead, peer, trigger, receipt = check_session(blocked["calls"])
+    check_calls(reopened["calls"], REOPENED)
+    new_lead, new_receipt, undo, new_peer = reopened["calls"]
     assert lead["instanceId"] != peer["instanceId"], "fixture requires two distinct plug-in instances"
     assert (lead["projectId"], lead["projectRevision"]) == (peer["projectId"], peer["projectRevision"])
     trigger_edit = proposal(trigger, lead)
-    assert proposal(preview, peer) == proposal(apply, peer), "peer preview and Apply used different proposals"
     lookup = {key: trigger["arguments"][key] for key in ("instanceId", "requestId")}
-    for row in (receipt, new_receipt):
-        assert row["arguments"] == lookup and row["reply"] == {"status": "not-found"}
+    assert receipt["arguments"] == new_receipt["arguments"] == lookup, "receipt query used the wrong request ID"
+    assert receipt["reply"] == (DENIED if closed else {"status": "not-found"}), "unexpected receipt reply from the old host"
+    assert new_receipt["reply"] == {"status": "not-found"}, "reopen exposed a receipt from the old session"
 
     next_lead, next_peer = catalog(new_lead), catalog(new_peer)
     assert next_lead["projectId"] != lead["projectId"], "reopen reused the blocked project identity"
@@ -117,5 +148,9 @@ if __name__ == "__main__":
     parser.add_argument("blocked_ostfp", type=Path)
     parser.add_argument("reopened_ostfp", type=Path)
     args = parser.parse_args()
-    verify_evidence(decode_parameter_json(args.report.read_bytes()), args.blocked_ostfp, args.reopened_ostfp)
-    print("Both devices required reopening and the new session preserved the winning OSTFP.")
+    report = decode_parameter_json(args.report.read_bytes())
+    verify_evidence(report, args.blocked_ostfp, args.reopened_ostfp)
+    if report["kind"] == CLOSED_KIND:
+        print("The closed session revoked access and reopening preserved the winning OSTFP.")
+    else:
+        print("Both devices required reopening and the new session preserved the winning OSTFP.")

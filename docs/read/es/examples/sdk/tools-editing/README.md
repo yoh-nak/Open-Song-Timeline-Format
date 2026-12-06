@@ -1094,6 +1094,15 @@ El verificador comprueba ambos dispositivos, sus estados vinculados y el OSTFP g
 
 La referencia de Windows escribe una traza de ejemplo y ambos OSTFP por modo de diario SQLite cuando se indica --reopen-evidence DIRECTORY a check_parameter_mcp_saved.py.
 
+<a id="verify-recovery-after-the-host-closes-the-session"></a>
+### Verificar la recuperación tras cerrar la sesión
+
+Use la misma carrera entre dos dispositivos y haga que falle la restauración nativa para que el anfitrión cierre la sesión. Mantenga los campos de la traza y use kind ostf-tools-mcp-closed-session. Registre las llamadas de la sesión cerrada en blocked y use la misma observación reopened y el mismo verificador de arriba.
+
+En la conexión anterior, lea ambos catálogos en orden y aplique al primer dispositivo. Consulte el recibo, enumere las instancias y vuelva a leer los catálogos en el mismo orden. Después, solicite vista previa y aplicación en el otro dispositivo y reversión en el primero con su última revisión publicada y un ID de solicitud nuevo.
+
+El verificador exige una lista vacía, catálogos nulos y respuestas denegadas para consulta de recibo, vista previa, aplicación y reversión tras el cierre. En la nueva conexión comprueba la identidad nueva del proyecto, las identidades estables de los dispositivos, el último valor y la coincidencia de los OSTFP exportados. La referencia guarda el ejemplo de cierre en closed/ dentro del directorio de cada modo de diario.
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 
