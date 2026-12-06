@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存の証跡を必須にして実VST3・CLAPを照合する
+
+developの `f9a39675` から、`--require-saved-ostfp` を追加した。WindowsでVST3、Portable DSP、CLAPの試験用プラグインとプローブを再ビルドし、revision 2の一覧・個別カタログ、両方のPCM、SQLiteに保存したOSTFP、Undo後のアーカイブを照合した。オフライン再検証では保存記録のない音声のみの証跡、初回一覧時の保存記録の欠落、初回適用でアーカイブまたは保存改訂が変わらない証跡を拒否した。前回のmacOS CIでは実AUv3のrevision 2が通過した。次は `tools-au-reference` で必須モードを確認し、独立DAWの試験でも全工程の保存記録を照合する。 [検証手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)
+
 ## 外部ホストの一覧から再起動後のプラグインを照合する
 
 developの `dabc4bac` から、初回と再起動後に `list-instances` を呼び、個別カタログの形式・製品IDと照合する。WindowsのJavaScript参照ホストで既定と固有のインスタンスIDを試し、revision 1と2の証跡を再検証した。重複ID、一覧とカタログの食い違い、再起動後に両方の応答をそろえて製品を差し替えた証跡を拒否した。手元の既存ネイティブバイナリでの試行は、読み込みまたはネイティブ状態の取得で止まった。前回のmacOS CIでは固有IDのJavaScript経路と実AUv3の保存・編集が通過した。次は今回の `tools-au-reference` で実AUv3のrevision 2を照合する。 [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585316510/job/145878877954) · [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

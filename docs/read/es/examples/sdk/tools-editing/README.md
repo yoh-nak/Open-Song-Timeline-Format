@@ -120,6 +120,8 @@ Si un host externo usa sus propios identificadores de instancia, añade `--insta
 
 Los informes de revisión 2 incluyen `list-instances` al abrir y tras cada reinicio. El comprobador coteja el formato y el ID de producto de cada instancia seleccionada con su catálogo. Los ID duplicados o un cambio de producto detienen la prueba antes de enviar una edición. Los informes de revisión 1 se verifican con su secuencia original.
 
+Añade `--require-saved-ostfp` a `--evidence` o `--verify-evidence` para comprobar la persistencia de OSTFP. El modo exige observaciones del archivo guardado en cada etapa y comprueba que la primera aplicación cambia el archivo y avanza una vez la revisión de almacenamiento. El modo predeterminado sigue aceptando informes de audio y protocolo sin esas observaciones.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

@@ -120,6 +120,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 修订版 2 的报告在首次打开和每次重启后记录 `list-instances`，并将所选实例的格式和产品 ID 与各自的目录核对。遇到重复 ID 或产品变化时，检查器会在发送编辑请求之前停止测试。修订版 1 的报告仍可按原有请求顺序复核。
 
+要验证 OSTFP 持久化，请在 `--evidence` 或 `--verify-evidence` 中加上 `--require-saved-ostfp`。此模式要求每个阶段都有归档保存记录，并检查首次应用是否改变归档、是否使存储修订号增加一次。没有 OSTFP 保存记录的音频和协议报告仍可在默认模式下复核。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

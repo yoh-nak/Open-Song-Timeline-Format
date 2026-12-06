@@ -114,6 +114,8 @@ If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_
 
 New evidence uses revision 2. At opening and after each restart, the checker calls `list-instances` and compares each selected instance’s format and product ID with its catalog. Duplicate IDs and a changed product stop the check before the checker sends an edit. Revision 1 reports still replay with their original request sequence.
 
+Use `--require-saved-ostfp` with `--evidence` or `--verify-evidence` when the test must prove OSTFP persistence. This mode requires saved archive observations at every stage and checks that the first Apply changes the archive and advances storage revision once. An audio-and-protocol trace without saved OSTFP identities still works in the default mode.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

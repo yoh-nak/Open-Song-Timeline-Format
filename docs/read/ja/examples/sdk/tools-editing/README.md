@@ -120,6 +120,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 証跡の revision 2 では、初回と再起動後に `list-instances` を呼び、選んだ各インスタンスの形式と製品IDをカタログと照合します。IDの重複や再起動後の製品変更があれば、編集要求を送る前に試験を中止します。revision 1 の証跡も元の要求順で再検証できます。
 
+OSTFPの保存も検証する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。全工程の保存記録を要求し、最初の適用でアーカイブが変わり、保存改訂が一つ進んだことを確認します。保存記録のない音声・操作の証跡は既定のモードで引き続き照合できます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

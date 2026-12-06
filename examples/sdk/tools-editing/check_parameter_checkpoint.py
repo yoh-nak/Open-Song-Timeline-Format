@@ -73,15 +73,21 @@ def saved_observations(rows, pcm):
     return normalized
 
 
-def check_saved_trace(stages):
+def check_saved_trace(stages, *, require_saved_ostfp=False):
     observations = {stage["stage"]: stage.get("adapterSavedObservations") for stage in stages}
+    if require_saved_ostfp:
+        for stage, rows in observations.items():
+            assert rows, f"missing saved OSTFP observations at {stage}"
     if not any(observations.values()):
         return
-    _, first = observations["apply-and-retry"]
+    opening, first = observations["apply-and-retry"]
     reopened, changed, undone = observations["reopen-apply-and-undo"]
     final, = observations["reopen-after-undo"]
     assert reopened["ostfp"] == first["ostfp"] == undone["ostfp"] == final["ostfp"], "reopened or undone OSTFP differs"
     assert changed["ostfp"] != first["ostfp"], "the second Apply did not change the saved OSTFP"
+    if require_saved_ostfp:
+        assert opening["ostfp"] != first["ostfp"], "the first Apply did not change the saved OSTFP"
+        assert first["storageRevision"] == opening["storageRevision"] + 1, "the first Apply did not advance storage once"
     assert [row["storageRevision"] for row in (reopened, changed, undone, final)] == [
         first["storageRevision"], first["storageRevision"] + 1,
         first["storageRevision"] + 2, first["storageRevision"] + 2,
@@ -334,7 +340,7 @@ def valid_instance_ids(ids):
             and ids[0] != ids[1])
 
 
-def check_evidence(path, files):
+def check_evidence(path, files, *, require_saved_ostfp=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2), "unsupported trace"
@@ -374,7 +380,7 @@ def check_evidence(path, files):
     if version == 2:
         replay = with_session_discovery(replay, instance_ids)
     check(replay, report["fixture"], instance_ids)
-    check_saved_trace(stages)
+    check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
 
 
 if __name__ == "__main__":
@@ -391,6 +397,8 @@ if __name__ == "__main__":
     evidence_args = parser.add_mutually_exclusive_group()
     evidence_args.add_argument("--evidence", type=Path, help="Write a JSON trace to a new file after all checks pass")
     evidence_args.add_argument("--verify-evidence", type=Path, help="Recheck a JSON trace without running the host")
+    parser.add_argument("--require-saved-ostfp", action="store_true",
+                        help="Require OSTFP identity observations throughout the evidence trace")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
     parser.add_argument("--identify", nargs=2, action="append", default=[], metavar=("LABEL", "FILE"),
                         help="Record an input file identity without embedding its path; may be repeated")
@@ -399,6 +407,8 @@ if __name__ == "__main__":
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
     inputs = dict(options.identify)
+    if options.require_saved_ostfp and options.evidence is None and options.verify_evidence is None:
+        parser.error("--require-saved-ostfp requires --evidence or --verify-evidence")
     if len(inputs) != len(options.identify) or any(not label for label in inputs):
         parser.error("each --identify needs a distinct, nonempty label")
     if options.verify_evidence is not None:
@@ -406,7 +416,8 @@ if __name__ == "__main__":
                 or options.instance_ids is not None):
             parser.error("evidence verification reads the fixture from the report and does not start a host")
         try:
-            check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()})
+            check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
+                           require_saved_ostfp=options.require_saved_ostfp)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -442,7 +453,7 @@ if __name__ == "__main__":
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids)
     if evidence is not None:
-        check_saved_trace(evidence["stages"])
+        check_saved_trace(evidence["stages"], require_saved_ostfp=options.require_saved_ostfp)
         with options.evidence.open("x", encoding="utf-8") as output:
             json.dump(evidence, output, ensure_ascii=False, indent=2)
             output.write("\n")
