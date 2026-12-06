@@ -364,16 +364,19 @@ class ReferencePluginSession:
                 return {"status": "unsupported"}
             result = self._reconcile_checkpoint(self._state.revision)
             if result.get("sessionClosed"):
-                self._closed = True
-                self._clients.clear()
-                for _, host in self._instances.values():
-                    host._typed_scopes.clear()
-                    host._undo = None
+                self._invalidate_session()
             elif result["status"] == "reconciled":
                 self._state.revision = result["revision"]
                 for _, host in self._instances.values():
                     host._undo = None
             return result
+
+    def _invalidate_session(self):
+        self._closed = True
+        self._clients.clear()
+        for _, host in self._instances.values():
+            host._typed_scopes.clear()
+            host._undo = None
 
     def enable_project_sync(self, capture_views):
         """Create the local publication channel before the first project edit."""
@@ -406,6 +409,9 @@ class ReferencePluginSession:
     def _dispatch(self, operation):
         revision = self._state.revision
         result = operation()
+        if result.get("sessionClosed"):
+            self._invalidate_session()
+            return {"status": result["status"]}
         if self._state.revision != revision:
             self.flush_project_sync()
         return self._with_sync_status(result)

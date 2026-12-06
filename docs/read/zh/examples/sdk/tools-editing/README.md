@@ -594,6 +594,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 会话关闭后，之前连接的 JSON 管道客户端会收到空的实例列表和 null 目录。预览、应用、查询回执和撤销均被拒绝。返回值沿用已发布的输出模式。
 
+应用或撤销保存失败可能留下已暂存的原生插件更改。如果原生设备无法回滚，参考宿主会返回 reopen-required，关闭客户端和 Project Sync 的访问，并允许新会话载入最后一次提交的 OSTFP。
+
 对于 VST3 或 CLAP，运行 `check_saved_discrete_parameter.py` 并传入格式、模式（`switch` 或 `choice`）、探针和模块。对于 AUv3，运行 `check_au_parameter_tree.py --saved-discrete` 并传入已编译的 AU 参数树探针。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

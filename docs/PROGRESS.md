@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 適用・Undoの保存に失敗し、復元できないセッションを閉じる
+
+保存に失敗した適用またはUndoでプラグインも元に戻せないと、参照ホストは例外を返し、カタログとProject Syncを開いたままにしていた。再オープンが必要との応答を返し、既存の接続と購読を閉じるよう修正した。Windowsの実VST3・CLAPで適用・Undoの計8件を検証し、最後に保存したOSTFPから値を復元できた。
+
 ## 閉じたセッションから外部クライアントが編集できないことを確認
 
 停止前に接続していたJSONパイプのクライアントで6種類の応答を照合した。停止後はインスタンス一覧が空、カタログがnullとなり、プレビュー・適用・応答記録の照会・Undoは拒否された。Windowsの実VST3・CLAPの4件で、応答が公開済みのJSON Schemaにも適合した。

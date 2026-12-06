@@ -65,6 +65,8 @@ Si fallan tanto la restauración nativa como su reversión, la referencia cierra
 
 Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lista de instancias vacía, un catálogo nulo y denegaciones para vista previa, aplicación, consulta de recibos y reversión. Las respuestas usan los esquemas de salida publicados.
 
+Una aplicación o reversión cuyo guardado falla puede dejar un cambio provisional en el plug-in nativo. Si no se puede revertir, el anfitrión de referencia devuelve reopen-required, cierra el acceso de clientes y Project Sync y permite que una sesión nueva cargue el último OSTFP confirmado.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

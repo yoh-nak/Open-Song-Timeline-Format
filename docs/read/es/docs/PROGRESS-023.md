@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2275
+[Todos los registros](PROGRESS.md) · 2201–2276
+
+<a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
+## Cerrar la sesión si no se puede revertir una aplicación o reversión fallida
+
+Si fallaba un guardado de aplicación o reversión y el plug-in nativo no podía volver al estado anterior, el anfitrión de referencia lanzaba una excepción y mantenía abiertos el catálogo y Project Sync. Ahora devuelve reopen-required y cierra los clientes y las suscripciones existentes. Pasaron ocho casos nativos de aplicación y reversión en VST3 y CLAP para Windows, con valores recuperados del último OSTFP confirmado.
 
 <a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
 ## Verificar que un cliente externo no pueda editar una sesión cerrada

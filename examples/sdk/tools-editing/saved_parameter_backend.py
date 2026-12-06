@@ -170,6 +170,14 @@ class SavedParameterBackend:
     def _restore(self, state):
         self._restore_native(self._native, state)
 
+    def _rollback_write(self, original):
+        try:
+            self._restore(original)
+        except (OSError, RuntimeError, SqliteError, SdkError, ValueError):
+            self._reopen_required = True
+            self._sync.close()
+            return {"status": "reopen-required", "sessionClosed": True}
+
     @staticmethod
     def _restore_native(native, state):
         require(native.restore_state(state) and native.capture_state() == state,
@@ -238,9 +246,11 @@ class SavedParameterBackend:
             _prepare(self._store, base, staged, operation)
             if before_commit is not None:
                 before_commit()
-        except BaseException:
+        except BaseException as error:
             # The plug-in already changed, but the project checkpoint has not committed.
-            self._restore(original)
+            failure = self._rollback_write(original)
+            if failure is not None and isinstance(error, Exception):
+                return failure
             raise
         try:
             saved = self._store.replace(PROJECT, base.revision, staged, operation)
@@ -274,7 +284,8 @@ class SavedParameterBackend:
     def _failed_save(self, state, original):
         if state == "reopen-required":
             self._reopen_required = True
-        self._restore(original)
+        if (failure := self._rollback_write(original)) is not None:
+            return failure
         return {"status": "stale" if state == "conflict" else state}
 
     def undo_compare_and_set(self, catalog_revision, parameter_id, before, after, *, before_commit=None):
@@ -294,8 +305,10 @@ class SavedParameterBackend:
             views = self._project_views(original_zip.copy_bytes(), state, result["value"])
             if before_commit is not None:
                 before_commit()
-        except BaseException:
-            self._restore(live)
+        except BaseException as error:
+            failure = self._rollback_write(live)
+            if failure is not None and isinstance(error, Exception):
+                return failure
             raise
         try:
             saved = _undo(self._store, operation)

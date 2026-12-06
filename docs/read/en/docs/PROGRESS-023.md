@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2275
+[All entries](PROGRESS.md) · 2201–2276
+
+<a id="適用undoの保存に失敗し復元できないセッションを閉じる"></a>
+## Close the session if a failed Apply or Undo cannot roll back
+
+When a saved Apply or Undo failed and its native plug-in could not roll back, the reference host raised an exception and kept catalog and Project Sync access open. It now returns a reopen-required status and closes existing clients and subscriptions. Eight native Windows VST3 and CLAP Apply and Undo cases passed, with values recovered from the last committed OSTFP.
 
 <a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
 ## Verify that an external client cannot edit a closed session

@@ -43,6 +43,64 @@ def wire_call(client, **request):
     return decode_parameter_json(encode_parameter_reply(dispatch_parameter_frame(client, frame)).encode("ascii"))
 
 
+def check_unrecoverable_write(natives, adapters, store, initial, edited, *, undo):
+    session, sync = open_saved_plugin_session(
+        "undo-rollback" if undo else "apply-rollback", adapters, store, capture_views,
+        lambda _: True, lambda *_: True, bindings=BINDINGS,
+    )
+    save = store.replace
+
+    def interrupt_save(key, expected, candidate, operation):
+        if key == PROJECT:
+            require(natives["lead"].capture_state() != saved_state, "the fixture did not reach native staging")
+            raise TimeoutError("simulated interruption before saving")
+        return save(key, expected, candidate, operation)
+
+    try:
+        with closing(ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)) as client:
+            proposal = wire_edit(client.read_catalog("lead"), edited)
+            if undo:
+                require(wire_call(client, method="apply-change", instanceId="lead", proposal=proposal,
+                                  requestId="for-undo") == {"status": "applied", "revision": 2, "value": edited},
+                        "could not prepare the committed edit for Undo")
+                request = {"method": "undo-change", "projectRevision": 2, "requestId": "rollback-failed"}
+            else:
+                request = {"method": "apply-change", "proposal": proposal, "requestId": "rollback-failed"}
+            saved = store.read(PROJECT)
+            saved_state = natives["lead"].capture_state()
+            watcher = sync.subscribe("all")
+            with (patch.object(store, "replace", side_effect=interrupt_save),
+                  patch.object(natives["lead"], "restore_state", return_value=False)):
+                require(wire_call(client, instanceId="lead", **request) == {"status": "reopen-required"},
+                        "the failed rollback did not return the documented wire status")
+            require(store.read(PROJECT).bytes.identify() == saved.bytes.identify()
+                    and store.read(PROJECT).revision == saved.revision
+                    and wire_call(client, method="list-instances") == {"instances": []}
+                    and wire_call(client, method="read-catalog", instanceId="lead") == {"catalog": None}
+                    and wire_call(client, method="read-change-receipt", instanceId="lead",
+                                  requestId="rollback-failed") == {"status": "denied"},
+                    "a terminal write retained client access or changed the committed project")
+            try:
+                sync.read(watcher.subscription_id, watcher.project_revision)
+            except SdkError as error:
+                require(error.diagnostic.code == "SDK.STALE_ARTIFACT", "a terminal write returned the wrong sync error")
+            else:
+                raise RuntimeError("a previous subscription survived an unrecoverable write")
+    finally:
+        sync.close()
+
+    _, recovered = open_saved_plugin_session(
+        "recovered-write", adapters, store, capture_views, lambda _: True, lambda *_: True, bindings=BINDINGS,
+    )
+    try:
+        view = json.loads(recovered.subscribe("all").view.copy_bytes())
+        expected = edited if undo else initial
+        require(type(view["lead"]) is type(expected) and view["lead"] == expected
+                and natives["lead"].capture_state() == saved_state, "reopen did not recover the committed device state")
+    finally:
+        recovered.close()
+
+
 def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_unity=100):
     descriptor, domain, initial, edited, _ = discrete_mapping(choice, choice_unity)
     natives = {"lead": backend, "peer": peer}
@@ -353,6 +411,12 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
         finally:
             client.close()
             sync.close()
+
+        with closing(_store(directory / "discrete-write-rollback.sqlite")) as isolated_store:
+            require(isolated_store.replace(PROJECT, None, initial_archive, "seed").revision == "1",
+                    "could not seed the write rollback fixture")
+            for undo in (False, True):
+                check_unrecoverable_write(natives, adapters, isolated_store, initial, edited, undo=undo)
 
 
 if __name__ == "__main__":

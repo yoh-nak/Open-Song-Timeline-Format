@@ -1,4 +1,22 @@
 {
+  "A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.": {
+    "en": "A failed saved Apply or Undo can leave a staged native change. If the native device cannot be rolled back, the reference host returns reopen-required, closes client and Project Sync access, and lets a new session load the last committed OSTFP.",
+    "ja": "適用やUndoの保存に失敗した場合、実プラグインには書き込み途中の状態が残ることがあります。元の状態へ戻せない場合、参照ホストは再オープンが必要と応答し、クライアントとProject Syncのアクセスを閉じます。新しいセッションでは最後に保存したOSTFPを開けます。",
+    "es": "Una aplicación o reversión cuyo guardado falla puede dejar un cambio provisional en el plug-in nativo. Si no se puede revertir, el anfitrión de referencia devuelve reopen-required, cierra el acceso de clientes y Project Sync y permite que una sesión nueva cargue el último OSTFP confirmado.",
+    "zh": "应用或撤销保存失败可能留下已暂存的原生插件更改。如果原生设备无法回滚，参考宿主会返回 reopen-required，关闭客户端和 Project Sync 的访问，并允许新会话载入最后一次提交的 OSTFP。"
+  },
+  "適用・Undoの保存に失敗し、復元できないセッションを閉じる": {
+    "ja": "適用・Undoの保存に失敗し、復元できないセッションを閉じる",
+    "en": "Close the session if a failed Apply or Undo cannot roll back",
+    "es": "Cerrar la sesión si no se puede revertir una aplicación o reversión fallida",
+    "zh": "应用或撤销失败且无法回滚时关闭会话"
+  },
+  "保存に失敗した適用またはUndoでプラグインも元に戻せないと、参照ホストは例外を返し、カタログとProject Syncを開いたままにしていた。再オープンが必要との応答を返し、既存の接続と購読を閉じるよう修正した。Windowsの実VST3・CLAPで適用・Undoの計8件を検証し、最後に保存したOSTFPから値を復元できた。": {
+    "ja": "保存に失敗した適用またはUndoでプラグインも元に戻せないと、参照ホストは例外を返し、カタログとProject Syncを開いたままにしていた。再オープンが必要との応答を返し、既存の接続と購読を閉じるよう修正した。Windowsの実VST3・CLAPで適用・Undoの計8件を検証し、最後に保存したOSTFPから値を復元できた。",
+    "en": "When a saved Apply or Undo failed and its native plug-in could not roll back, the reference host raised an exception and kept catalog and Project Sync access open. It now returns a reopen-required status and closes existing clients and subscriptions. Eight native Windows VST3 and CLAP Apply and Undo cases passed, with values recovered from the last committed OSTFP.",
+    "es": "Si fallaba un guardado de aplicación o reversión y el plug-in nativo no podía volver al estado anterior, el anfitrión de referencia lanzaba una excepción y mantenía abiertos el catálogo y Project Sync. Ahora devuelve reopen-required y cierra los clientes y las suscripciones existentes. Pasaron ocho casos nativos de aplicación y reversión en VST3 y CLAP para Windows, con valores recuperados del último OSTFP confirmado.",
+    "zh": "保存应用或撤销失败且原生插件无法回滚时，参考宿主此前抛出异常，并保留了目录和 Project Sync 访问。现在会返回 reopen-required 并关闭现有客户端和订阅。Windows 上八项原生 VST3 和 CLAP 应用及撤销测试均通过，并从最后一次提交的 OSTFP 恢复了值。"
+  },
   "After the session closes, a previously attached JSON-pipe client receives an empty instance list, a null catalog, and denied replies for preview, Apply, receipt lookup and Undo. These replies use the existing published output schemas.": {
     "en": "After the session closes, a previously attached JSON-pipe client receives an empty instance list, a null catalog, and denied replies for preview, Apply, receipt lookup and Undo. These replies use the existing published output schemas.",
     "ja": "セッションを閉じると、接続済みのJSONパイプクライアントには、空のインスタンス一覧とnullのカタログが返ります。プレビュー、適用、応答記録の照会、Undoは拒否されます。応答には既存の公開済み出力スキーマを使います。",
