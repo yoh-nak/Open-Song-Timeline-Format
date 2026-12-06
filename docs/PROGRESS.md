@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ022のAUv3・CLAP保存証跡とDSPの記録を4言語化
+
+`develop` の `f03e2bad` から記録2161〜2170の10件を翻訳カタログに登録した。AUv3とCLAPを同じOSTFPに保存して再起動・Undoした証跡、Portable DSPのFIR・リミッター・音源、オフライン生成の記録を扱う。先頭70件を4言語で表示し、見出し280件、ローカルリンク184件、文書内アンカー112件、外部URL252箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は186件から117件に減った。次は記録2171から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ022のPCM24試聴と混在プラグイン検証を4言語化
 
 `develop` の `ff0269f2` から、記録2151〜2160の10件を翻訳カタログに登録した。PCM24の逆順・極性・DC補正とCLI・MCPの連携、OSTFPと制作ルーティング付きの試聴、VST3・CLAP・AUv3を組み合わせた編集・Undo・保存の参照試験を扱う。先頭60件を4言語で表示し、見出し240件、ローカルリンク176件、文書内アンカー108件、外部URL244箇所の原文との一致、コード表記と主要な数値を照合した。外部URLの到達性は未確認。未登録項目は315件から186件に減った。次は記録2161から続ける。正式リリースは保留。

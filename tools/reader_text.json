@@ -1,4 +1,124 @@
 {
+  "AUv3とCLAPの保存・再起動・Undoの証跡を確認": {
+    "en": "Check evidence for AUv3 and CLAP save, restart and Undo",
+    "ja": "AUv3とCLAPの保存・再起動・Undoの証跡を確認",
+    "es": "Cotejar evidencia de guardado, reinicio y deshacer con AUv3 y CLAP",
+    "zh": "核对 AUv3 和 CLAP 保存、重启与撤销的证据"
+  },
+  "`develop` の `ae85b84d` でmacOSの混在試験が通過した。即時変更と、OSTFP保存後に別プロセスで開き直す試験の双方で、モノラルのAUv3とステレオのCLAPのPCM、両デバイスの保存先ID、Undoの結果を照合した。CI内で証跡を再検証し、GitHub Actionsに `macos-au-clap-checkpoint` があることを確認した。独立DAWとAAXは未検証。配布CIの進捗アーカイブ017を集計したところ、翻訳済みの登録が必要な項目は480件だった。次は開発記録1660から翻訳と検証を進める。正式リリースは保留。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [検証証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)": {
+    "en": "At `develop` `ae85b84d`. The mixed-format macOS tests passed. Immediate edits and reopening an OSTFP in a new process both checked AUv3 mono PCM, CLAP stereo PCM, the saved destination IDs for both devices and Undo results. CI revalidated the evidence and GitHub Actions had the `macos-au-clap-checkpoint` artifact. Independent DAWs and AAX were unverified. Archive 017 had 480 translation segments to register for distribution CI. Next was continuing translation and verification at record 1660. Formal release remained on hold. [macOS verification results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [Verification evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)",
+    "ja": "`develop` の `ae85b84d` でmacOSの混在試験が通過した。即時変更と、OSTFP保存後に別プロセスで開き直す試験の双方で、モノラルのAUv3とステレオのCLAPのPCM、両デバイスの保存先ID、Undoの結果を照合した。CI内で証跡を再検証し、GitHub Actionsに `macos-au-clap-checkpoint` があることを確認した。独立DAWとAAXは未検証。配布CIの進捗アーカイブ017を集計したところ、翻訳済みの登録が必要な項目は480件だった。次は開発記録1660から翻訳と検証を進める。正式リリースは保留。 [macOSの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [検証証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)",
+    "es": "En `develop` `ae85b84d`. Pasaron las pruebas de formatos mixtos en macOS. Tanto las ediciones inmediatas como la reapertura de un OSTFP en otro proceso cotejaron PCM mono de AUv3, PCM estéreo de CLAP, los IDs de destino guardados y los resultados de deshacer. CI volvió a validar la evidencia y GitHub Actions tenía el artefacto `macos-au-clap-checkpoint`. Los DAW independientes y AAX seguían sin verificar. Faltaban 480 segmentos de traducción del archivo 017 para la CI de distribución. El siguiente paso era continuar desde el registro 1660. La publicación formal seguía en espera. [Resultados de verificación en macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [Evidencia de verificación](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)",
+    "zh": "在 `develop` `ae85b84d`。macOS 混合格式测试通过。即时编辑与保存 OSTFP 后在新进程中重开两项测试均核对 AUv3 单声道 PCM、CLAP 立体声 PCM、两台设备保存的目标 ID 和撤销结果。CI 重新验证证据，并确认 GitHub Actions 中存在 `macos-au-clap-checkpoint` 产物。独立 DAW 和 AAX 尚未验证。分发 CI 的档案 017 尚需登记 480 个翻译片段。下一步从记录 1660 继续翻译与验证。正式发布仍暂缓。 [macOS 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/job/146088777144) · [验证证据](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651632199/artifacts/15988616486)"
+  },
+  "進捗アーカイブ017のFIR・リミッター・生成設計の記録を4言語化": {
+    "en": "Review archive 017 FIR, limiter and generation design in four languages",
+    "ja": "進捗アーカイブ017のFIR・リミッター・生成設計の記録を4言語化",
+    "es": "Revisar FIR, limitadores y el diseño de generación del archivo 017 en cuatro idiomas",
+    "zh": "以四种语言核对档案 017 的 FIR、限制器与生成设计"
+  },
+  "`develop` の `c7599f96` から、記録1660〜1670の11件を翻訳カタログに登録した。対象はOSTFPとWAVのFIR係数、ステレオリミッターと先読み、独立コンプレッサー、オフライン音楽生成の設計提案。確認済みの70件は4言語で訳文が表示され、280件の見出し、308件のローカルリンク先、216件の外部リンクの維持を照合した。アーカイブ017の未登録項目は480件から354件に減った。次は記録1671から続け、全100件が揃った時点で各言語のページと索引を書き出す。正式リリースは保留。": {
+    "en": "At `develop` `c7599f96`. Eleven records (1660–1670) were added to the translation catalog. They cover FIR coefficients in OSTFP and WAV, stereo limiting and lookahead, a standalone compressor and offline generation design. The 70 reviewed entries rendered in four languages with 280 headings, 308 local link destinations and 216 preserved external links checked. Missing archive 017 segments fell from 480 to 354. Next was record 1671, with pages and indexes to be written once all 100 entries were ready. Formal release remained on hold.",
+    "ja": "`develop` の `c7599f96` から、記録1660〜1670の11件を翻訳カタログに登録した。対象はOSTFPとWAVのFIR係数、ステレオリミッターと先読み、独立コンプレッサー、オフライン音楽生成の設計提案。確認済みの70件は4言語で訳文が表示され、280件の見出し、308件のローカルリンク先、216件の外部リンクの維持を照合した。アーカイブ017の未登録項目は480件から354件に減った。次は記録1671から続け、全100件が揃った時点で各言語のページと索引を書き出す。正式リリースは保留。",
+    "es": "En `develop` `c7599f96`. Se añadieron al catálogo 11 registros (1660–1670) sobre coeficientes FIR en OSTFP y WAV, limitador estéreo y anticipación, compresor autónomo y diseño de generación sin conexión. Las 70 entradas revisadas se mostraron en cuatro idiomas y se cotejaron 280 encabezados, 308 destinos locales y 216 enlaces externos conservados. Los segmentos pendientes del archivo 017 bajaron de 480 a 354. Seguía el registro 1671 y las páginas e índices se escribirían al reunir las 100 entradas. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `c7599f96`。翻译目录新增 11 条记录（1660–1670），涉及 OSTFP 与 WAV 的 FIR 系数、立体声限制器及前瞻、独立压缩器和离线音乐生成设计。70 条已核对记录以四种语言呈现，核对了 280 个标题、308 个本地链接目标和保留的 216 个外部链接。档案 017 的缺失片段从 480 降至 354。下一步从记录 1671 继续，100 条齐备后生成各语言页面与索引。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ017の独立コンプレッサーと和声生成を4言語化": {
+    "en": "Review archive 017 standalone compression and harmony generation in four languages",
+    "ja": "進捗アーカイブ017の独立コンプレッサーと和声生成を4言語化",
+    "es": "Revisar la compresión autónoma y la generación armónica del archivo 017 en cuatro idiomas",
+    "zh": "以四种语言核对档案 017 的独立压缩器与和声生成"
+  },
+  "`develop` の `366053c5` から、記録1671〜1680の10件を翻訳カタログに登録した。独立コンプレッサーのC ABI・Python・MCPからの利用、4小節のオフライン和声、既存OSTFPへの適用、C++のピークリミッターが対象。確認済みの80件を4言語で表示し、320件の見出し、348件のローカルリンク先、316件の文書内アンカー、240件の外部リンク、SHA-256値の維持を照合した。アーカイブ017の未登録項目は354件から228件に減った。次は記録1681から続ける。正式リリースは保留。": {
+    "en": "At `develop` `366053c5`. Ten records (1671–1680) entered the translation catalog. They cover standalone compression through C ABI, Python and MCP, offline four-bar harmony, application to existing OSTFP and a C++ peak limiter. The 80 reviewed entries rendered in four languages and checks covered 320 headings, 348 local links, 316 document anchors, 240 external links and preserved SHA-256 values. Missing archive 017 segments fell from 354 to 228. Record 1681 was next. Formal release remained on hold.",
+    "ja": "`develop` の `366053c5` から、記録1671〜1680の10件を翻訳カタログに登録した。独立コンプレッサーのC ABI・Python・MCPからの利用、4小節のオフライン和声、既存OSTFPへの適用、C++のピークリミッターが対象。確認済みの80件を4言語で表示し、320件の見出し、348件のローカルリンク先、316件の文書内アンカー、240件の外部リンク、SHA-256値の維持を照合した。アーカイブ017の未登録項目は354件から228件に減った。次は記録1681から続ける。正式リリースは保留。",
+    "es": "En `develop` `366053c5`. Se incorporaron 10 registros (1671–1680) al catálogo sobre compresión autónoma por ABI C, Python y MCP, armonía sin conexión de cuatro compases, aplicación a OSTFP existentes y un limitador de picos C++. Se mostraron 80 entradas en cuatro idiomas y se cotejaron 320 encabezados, 348 enlaces locales, 316 anclas, 240 enlaces externos y valores SHA-256. Los segmentos pendientes del archivo 017 bajaron de 354 a 228. Seguía el registro 1681. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `366053c5`。翻译目录新增 10 条记录（1671–1680），涵盖经 C ABI、Python 和 MCP 使用独立压缩器，离线生成四小节和声，将结果应用至既有 OSTFP，以及 C++ 峰值限制器。四种语言呈现已核对的 80 条记录，检查了 320 个标题、348 个本地链接、316 个文档锚点、240 个外部链接及 SHA-256 值。档案 017 缺失片段从 354 降至 228。下一步从记录 1681 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ017の全100件を4言語で公開": {
+    "en": "Publish all 100 archive 017 entries in four languages",
+    "ja": "進捗アーカイブ017の全100件を4言語で公開",
+    "es": "Publicar las 100 entradas del archivo 017 en cuatro idiomas",
+    "zh": "以四种语言发布档案 017 的全部 100 条记录"
+  },
+  "`develop` の `804843cd` から、記録1681〜1700の先読みリミッター、メロディー・ベース・リズム・Phrase生成、独立サイン波音源を翻訳した。アーカイブ017の全100件と索引を4言語で生成し、未登録0件を確認した。400件の見出し、472件のローカルリンク、396件の文書内アンカー、外部リンク244件、言語切り替えとSHA-256値を照合した。次は未登録1371件のアーカイブ018を記録1701から進める。正式リリースは保留。 [日本語版アーカイブ017](read/ja/docs/PROGRESS-017.md)": {
+    "en": "At `develop` `804843cd`. Records 1681–1700 on lookahead limiting, melody, bass, rhythm and Phrase generation, and a standalone sine instrument were translated. All 100 entries and indexes were generated for four languages with zero missing translations. Checks covered 400 headings, 472 local links, 396 document anchors, 244 external links, language switching and SHA-256 values. Next was archive 018 from record 1701, with 1371 missing segments. Formal release remained on hold. [Archive 017](read/ja/docs/PROGRESS-017.md)",
+    "ja": "`develop` の `804843cd` から、記録1681〜1700の先読みリミッター、メロディー・ベース・リズム・Phrase生成、独立サイン波音源を翻訳した。アーカイブ017の全100件と索引を4言語で生成し、未登録0件を確認した。400件の見出し、472件のローカルリンク、396件の文書内アンカー、外部リンク244件、言語切り替えとSHA-256値を照合した。次は未登録1371件のアーカイブ018を記録1701から進める。正式リリースは保留。 [日本語版アーカイブ017](read/ja/docs/PROGRESS-017.md)",
+    "es": "En `develop` `804843cd`. Se tradujeron los registros 1681–1700 sobre limitador con anticipación, generación de melodía, bajo, ritmo y Phrase, y un instrumento sinusoidal autónomo. Se generaron las 100 entradas y los índices en cuatro idiomas, sin traducciones pendientes. Se cotejaron 400 encabezados, 472 enlaces locales, 396 anclas, 244 enlaces externos, cambio de idioma y valores SHA-256. Seguía el archivo 018 desde 1701, con 1371 segmentos pendientes. La publicación formal seguía en espera. [Archivo 017](read/ja/docs/PROGRESS-017.md)",
+    "zh": "在 `develop` `804843cd`。翻译了记录 1681–1700，涉及前瞻限制、旋律、贝斯、节奏、Phrase 生成和独立正弦波音源。四种语言均生成全部 100 条记录及索引，缺失翻译为零。核对了 400 个标题、472 个本地链接、396 个文档锚点、244 个外部链接、语言切换和 SHA-256 值。下一步从记录 1701 处理档案 018，尚缺 1371 个片段。正式发布仍暂缓。 [档案 017](read/ja/docs/PROGRESS-017.md)"
+  },
+  "進捗アーカイブ018の単音音源とCLAPの記録を4言語化": {
+    "en": "Review archive 018 single-note instrument and CLAP in four languages",
+    "ja": "進捗アーカイブ018の単音音源とCLAPの記録を4言語化",
+    "es": "Revisar el instrumento monofónico de nota única y CLAP del archivo 018 en cuatro idiomas",
+    "zh": "以四种语言核对档案 018 的单音音源与 CLAP"
+  },
+  "`develop` の `d007c04f` から、記録1701〜1710の10件を翻訳カタログに登録した。単音音源のチャンネル別出力、CLAPでのMIDI入力、C ABI・Python・MCPからの利用、PhraseのOSTFP適用、CLAPリミッターの非正規化数処理が対象。4言語の表示で40件の見出しとリンク、そのアンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1371件から1245件に減った。次は記録1711から続ける。正式リリースは保留。": {
+    "en": "At `develop` `d007c04f`. Ten records (1701–1710) entered the translation catalog. They cover per-channel output of a single-note instrument, MIDI input in CLAP, use from C ABI, Python and MCP, applying Phrase to OSTFP and CLAP limiter handling of subnormal numbers. Four-language rendering checked 40 headings and links, their anchors, commit IDs and versions. Missing archive 018 segments fell from 1371 to 1245. Record 1711 was next. Formal release remained on hold.",
+    "ja": "`develop` の `d007c04f` から、記録1701〜1710の10件を翻訳カタログに登録した。単音音源のチャンネル別出力、CLAPでのMIDI入力、C ABI・Python・MCPからの利用、PhraseのOSTFP適用、CLAPリミッターの非正規化数処理が対象。4言語の表示で40件の見出しとリンク、そのアンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1371件から1245件に減った。次は記録1711から続ける。正式リリースは保留。",
+    "es": "En `develop` `d007c04f`. Se añadieron 10 registros (1701–1710) sobre salida por canal de un instrumento de nota única, entrada MIDI en CLAP, uso por ABI C, Python y MCP, aplicación de Phrase a OSTFP y tratamiento de subnormales en el limitador CLAP. En cuatro idiomas se cotejaron 40 encabezados y enlaces, sus anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1371 a 1245. Seguía el registro 1711. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `d007c04f`。翻译目录新增 10 条记录（1701–1710），涵盖单音音源的逐声道输出、CLAP MIDI 输入、从 C ABI、Python 与 MCP 调用、将 Phrase 应用于 OSTFP，以及 CLAP 限制器对次正规数的处理。四种语言呈现中核对了 40 个标题和链接、锚点、提交 ID 和版本。档案 018 缺失片段从 1371 降至 1245。下一步从记录 1711 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018のディレイ・CLAP状態・複数ボイスを4言語化": {
+    "en": "Review archive 018 delay, CLAP state and multiple voices in four languages",
+    "ja": "進捗アーカイブ018のディレイ・CLAP状態・複数ボイスを4言語化",
+    "es": "Revisar retardo, estado CLAP y varias voces del archivo 018 en cuatro idiomas",
+    "zh": "以四种语言核对档案 018 的延迟、CLAP 状态与多声部"
+  },
+  "`develop` の `62f2efce` から、記録1711〜1720の10件を翻訳カタログに登録した。音源とディレイのミックス、別プロセスの和声生成、CLAP音源のゲイン保存・復元、C++・C ABI・Pythonからの複数ボイス利用が対象。確認済みの20件を4言語で表示し、80件の見出しとリンク、リンク先のアンカー、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は1245件から1110件に減った。次は記録1721から続ける。正式リリースは保留。": {
+    "en": "At `develop` `62f2efce`. Ten records (1711–1720) entered the catalog. They cover mixing the instrument with delay, harmony generation in another process, saving and restoring CLAP instrument gain and using multiple voices from C++, C ABI and Python. The first 20 reviewed entries rendered in four languages, with 80 headings and links, link anchors, commit IDs and versions checked. Missing archive 018 segments fell from 1245 to 1110. Record 1721 was next. Formal release remained on hold.",
+    "ja": "`develop` の `62f2efce` から、記録1711〜1720の10件を翻訳カタログに登録した。音源とディレイのミックス、別プロセスの和声生成、CLAP音源のゲイン保存・復元、C++・C ABI・Pythonからの複数ボイス利用が対象。確認済みの20件を4言語で表示し、80件の見出しとリンク、リンク先のアンカー、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は1245件から1110件に減った。次は記録1721から続ける。正式リリースは保留。",
+    "es": "En `develop` `62f2efce`. Se añadieron 10 registros (1711–1720) sobre mezcla del instrumento y retardo, generación armónica en otro proceso, guardado y restauración de ganancia del instrumento CLAP y uso de varias voces desde C++, ABI C y Python. Las primeras 20 entradas revisadas se mostraron en cuatro idiomas y se cotejaron 80 encabezados y enlaces, sus anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1245 a 1110. Seguía el registro 1721. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `62f2efce`。翻译目录新增 10 条记录（1711–1720），涵盖音源与延迟混音、独立进程生成和声、保存和恢复 CLAP 音源增益及从 C++、C ABI 和 Python 使用多声部。四种语言呈现前 20 条已核对记录，并检查 80 个标题和链接、链接锚点、提交 ID 与版本。档案 018 缺失片段从 1245 降至 1110。下一步从记录 1721 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018のCLAP音源と単体ZIPの記録を4言語化": {
+    "en": "Review archive 018 CLAP instruments and standalone ZIP in four languages",
+    "ja": "進捗アーカイブ018のCLAP音源と単体ZIPの記録を4言語化",
+    "es": "Revisar instrumentos CLAP y el ZIP autónomo del archivo 018 en cuatro idiomas",
+    "zh": "以四种语言核对档案 018 的 CLAP 音源与独立 ZIP"
+  },
+  "`develop` の `30d1e8da` から、記録1721〜1730の10件を翻訳カタログに登録した。複数ボイスのWAV出力、CLAP音源と処理時間の計測、テンポ変更を含む試聴、独立ソースZIP、和声の変格終止が対象。確認済みの30件を4言語で表示し、120件の見出し、120件のローカルリンク、108件の文書内アンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1110件から975件に減った。次は記録1731から続ける。正式リリースは保留。": {
+    "en": "At `develop` `30d1e8da`. Ten records (1721–1730) entered the catalog. They cover multi-voice WAV output, CLAP instruments and measured processing time, audition across tempo changes, a standalone source ZIP and a plagal cadence. The 30 reviewed entries rendered in four languages with 120 headings, 120 local links, 108 document anchors, commit IDs and versions checked. Missing archive 018 segments fell from 1110 to 975. Record 1731 was next. Formal release remained on hold.",
+    "ja": "`develop` の `30d1e8da` から、記録1721〜1730の10件を翻訳カタログに登録した。複数ボイスのWAV出力、CLAP音源と処理時間の計測、テンポ変更を含む試聴、独立ソースZIP、和声の変格終止が対象。確認済みの30件を4言語で表示し、120件の見出し、120件のローカルリンク、108件の文書内アンカー、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は1110件から975件に減った。次は記録1731から続ける。正式リリースは保留。",
+    "es": "En `develop` `30d1e8da`. Se añadieron 10 registros (1721–1730) sobre WAV de varias voces, instrumentos CLAP y medición de tiempo de procesamiento, escucha con cambios de tempo, ZIP fuente autónomo y cadencia plagal. En 30 entradas revisadas en cuatro idiomas se cotejaron 120 encabezados, 120 enlaces locales, 108 anclas, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 1110 a 975. Seguía el registro 1731. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `30d1e8da`。翻译目录新增 10 条记录（1721–1730），涵盖多声部 WAV 输出、CLAP 音源与处理时间测量、跨速度变化的试听、独立源码 ZIP 和变格终止。四种语言呈现 30 条已核对记录，并检查 120 个标题、120 个本地链接、108 个文档锚点、提交 ID 和版本。档案 018 缺失片段从 1110 降至 975。下一步从记录 1731 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018のWAV合成・2小節生成・ノート即時停止を4言語化": {
+    "en": "Review archive 018 WAV synthesis, two-bar generation and immediate note stop",
+    "ja": "進捗アーカイブ018のWAV合成・2小節生成・ノート即時停止を4言語化",
+    "es": "Revisar síntesis WAV, generación de dos compases y parada inmediata en el archivo 018",
+    "zh": "核对档案 018 的 WAV 合成、两小节生成与立即停止音符"
+  },
+  "`develop` の `97174507` から、記録1731〜1740の10件を翻訳カタログに登録した。対象はWAV合成のメモリ割当と3 OSの検証、2小節のPhrase生成、C++・C・Python・WAVでのノート即時停止。確認済みの40件を4言語で表示し、160件の見出し、148件のローカルリンク、136件の文書内アンカー、12件の外部リンク、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は975件から831件に減った。次は記録1741から続ける。正式リリースは保留。": {
+    "en": "At `develop` `97174507`. Ten records (1731–1740) entered the catalog. They cover WAV synthesis allocation and three-OS verification, two-bar Phrase generation, and immediate note stop in C++, C, Python and WAV. The 40 reviewed entries rendered in four languages with 160 headings, 148 local links, 136 document anchors, 12 external links, commit IDs and versions checked. Missing archive 018 segments fell from 975 to 831. Record 1741 was next. Formal release remained on hold.",
+    "ja": "`develop` の `97174507` から、記録1731〜1740の10件を翻訳カタログに登録した。対象はWAV合成のメモリ割当と3 OSの検証、2小節のPhrase生成、C++・C・Python・WAVでのノート即時停止。確認済みの40件を4言語で表示し、160件の見出し、148件のローカルリンク、136件の文書内アンカー、12件の外部リンク、コミット識別子とバージョン番号を照合した。アーカイブ018の未登録項目は975件から831件に減った。次は記録1741から続ける。正式リリースは保留。",
+    "es": "En `develop` `97174507`. Se añadieron 10 registros (1731–1740) sobre asignación de memoria en síntesis WAV y verificación en tres sistemas, generación de Phrase de dos compases y parada inmediata de notas en C++, C, Python y WAV. En 40 entradas revisadas en cuatro idiomas se cotejaron 160 encabezados, 148 enlaces locales, 136 anclas, 12 enlaces externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 975 a 831. Seguía el registro 1741. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `97174507`。翻译目录新增 10 条记录（1731–1740），涵盖 WAV 合成内存分配与三平台验证、两小节 Phrase 生成，以及 C++、C、Python 和 WAV 的音符立即停止。四种语言呈现 40 条已核对记录，并检查 160 个标题、148 个本地链接、136 个文档锚点、12 个外部链接、提交 ID 和版本。档案 018 缺失片段从 975 降至 831。下一步从记录 1741 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018のハードクリップとtanhサチュレーションを4言語化": {
+    "en": "Review archive 018 hard clipping and tanh saturation",
+    "ja": "進捗アーカイブ018のハードクリップとtanhサチュレーションを4言語化",
+    "es": "Revisar el recorte duro y la saturación tanh del archivo 018",
+    "zh": "核对档案 018 的硬削波与 tanh 饱和"
+  },
+  "`develop` の `aed1eb10` から、記録1741〜1750の10件を翻訳カタログに登録した。対象は2小節のPhrase試聴、共有ライブラリごとに異なるMCPの即時停止対応、C++・C・Python・WAV・MCPのハードクリップ、独立C++のtanhサチュレーション。確認済みの50件を4言語で表示し、200件の見出し、188件のローカルリンク、176件の文書内アンカー、12件の外部リンクとコミット識別子・バージョン番号を照合した。アーカイブ018の未登録項目は831件から699件に減った。次は記録1751から続ける。正式リリースは保留。": {
+    "en": "At `develop` `aed1eb10`. Ten records (1741–1750) entered the catalog. They cover audition of a two-bar Phrase, MCP immediate-stop support by shared-library edition, hard clipping in C++, C, Python, WAV and MCP, and standalone C++ tanh saturation. The 50 reviewed entries rendered in four languages and checks covered 200 headings, 188 local links, 176 document anchors, 12 external links, commit IDs and versions. Missing archive 018 segments fell from 831 to 699. Record 1751 was next. Formal release remained on hold.",
+    "ja": "`develop` の `aed1eb10` から、記録1741〜1750の10件を翻訳カタログに登録した。対象は2小節のPhrase試聴、共有ライブラリごとに異なるMCPの即時停止対応、C++・C・Python・WAV・MCPのハードクリップ、独立C++のtanhサチュレーション。確認済みの50件を4言語で表示し、200件の見出し、188件のローカルリンク、176件の文書内アンカー、12件の外部リンクとコミット識別子・バージョン番号を照合した。アーカイブ018の未登録項目は831件から699件に減った。次は記録1751から続ける。正式リリースは保留。",
+    "es": "En `develop` `aed1eb10`. Se añadieron 10 registros (1741–1750) sobre escucha de Phrase de dos compases, compatibilidad de parada inmediata en MCP según la biblioteca compartida, recorte duro en C++, C, Python, WAV y MCP, y saturación tanh autónoma en C++. En 50 entradas revisadas en cuatro idiomas se cotejaron 200 encabezados, 188 enlaces locales, 176 anclas, 12 externos, IDs de commit y versiones. Los segmentos pendientes del archivo 018 bajaron de 831 a 699. Seguía el registro 1751. La publicación formal seguía en espera.",
+    "zh": "在 `develop` `aed1eb10`。翻译目录新增 10 条记录（1741–1750），涵盖两小节 Phrase 试听、不同共享库的 MCP 立即停止支持、C++、C、Python、WAV 与 MCP 硬削波，以及独立 C++ tanh 饱和。四种语言呈现 50 条已核对记录，并检查 200 个标题、188 个本地链接、176 个文档锚点、12 个外部链接、提交 ID 和版本。档案 018 缺失片段从 831 降至 699。下一步从记录 1751 继续。正式发布仍暂缓。"
+  },
+  "進捗アーカイブ018のtanh実測とHarmonyの種子・拍子を4言語化": {
+    "en": "Review archive 018 tanh measurements and Harmony seed and meter",
+    "ja": "進捗アーカイブ018のtanh実測とHarmonyの種子・拍子を4言語化",
+    "es": "Revisar mediciones tanh, semilla y compás de Harmony del archivo 018",
+    "zh": "核对档案 018 的 tanh 实测、Harmony 种子与拍号"
+  },
+  "`develop` の `e37690e2` から、記録1751〜1760の10件を翻訳カタログに登録した。対象はtanhの実測曲線とWAV・MCP処理、Harmonyの種子、生成位置と表示小節番号、固定3/4の和声生成。リンク検証で日本語の見出しを使うリンクが他言語では対応する節へ移動できないことを確認し、4言語のガイドに共通のアンカーを追加した。確認済みの60件を4言語で表示し、240件の見出し、228件のローカルリンク、212件の文書内アンカー、12件の外部リンクを照合した。アーカイブ018の未登録項目は699件から555件に減った。次は記録1761から続ける。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)": {
+    "en": "At `develop` `e37690e2`. Ten records (1751–1760) entered the catalog. They cover the measured tanh curve, WAV and MCP processing, the Harmony seed, generation positions and displayed bar numbers, and fixed 3/4 harmony. Links using Japanese headings did not reach the corresponding sections in other languages, so shared anchors were added to all four guides. The 60 reviewed entries rendered in four languages with 240 headings, 228 local links, 212 document anchors and 12 external links checked. Missing archive 018 segments fell from 699 to 555. Record 1761 was next. Formal release remained on hold. [Generation position and bar numbers](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "ja": "`develop` の `e37690e2` から、記録1751〜1760の10件を翻訳カタログに登録した。対象はtanhの実測曲線とWAV・MCP処理、Harmonyの種子、生成位置と表示小節番号、固定3/4の和声生成。リンク検証で日本語の見出しを使うリンクが他言語では対応する節へ移動できないことを確認し、4言語のガイドに共通のアンカーを追加した。確認済みの60件を4言語で表示し、240件の見出し、228件のローカルリンク、212件の文書内アンカー、12件の外部リンクを照合した。アーカイブ018の未登録項目は699件から555件に減った。次は記録1761から続ける。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "es": "En `develop` `e37690e2`. Se añadieron 10 registros (1751–1760) sobre curva tanh medida, procesamiento WAV y MCP, semilla de Harmony, posiciones de generación y numeración visible, y armonía en 3/4 fijo. Los enlaces con encabezados japoneses no llegaban a la sección correspondiente en otros idiomas; se añadieron anclas comunes a las cuatro guías. En 60 entradas se cotejaron 240 encabezados, 228 enlaces locales, 212 anclas y 12 enlaces externos. Los segmentos pendientes del archivo 018 bajaron de 699 a 555. Seguía el registro 1761. La publicación formal seguía en espera. [Posición de generación y números de compás](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)",
+    "zh": "在 `develop` `e37690e2`。翻译目录新增 10 条记录（1751–1760），涵盖 tanh 实测曲线与 WAV、MCP 处理、Harmony 种子、生成位置和显示小节编号，以及固定 3/4 和声。使用日文标题的链接无法跳转到其他语言的对应章节，因此为四种语言指南添加共用锚点。四种语言呈现 60 条已核对记录，检查了 240 个标题、228 个本地链接、212 个文档锚点和 12 个外部链接。档案 018 缺失片段从 699 降至 555。下一步从记录 1761 继续。正式发布仍暂缓。 [生成位置与小节编号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)"
+  },
   "32ビットコンテナのPCM24 WAVをフレーム単位で逆順にする": {
     "en": "Reverse PCM24 WAV frames from a 32-bit container",
     "ja": "32ビットコンテナのPCM24 WAVをフレーム単位で逆順にする",
