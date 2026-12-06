@@ -1,4 +1,136 @@
 {
+  "Replace a saved freeze render": {
+    "en": "Replace a saved freeze render",
+    "ja": "保存済みのフリーズレンダーを差し替える",
+    "es": "Reemplazar un render de congelación guardado",
+    "zh": "替换已保存的冻结渲染"
+  },
+  "Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` when the channel already has a freeze. Render the original source and device chain from the current project snapshot, using the same pre-fader tap as for a first freeze. Pass that frozen ZIP's SHA-256 and a new render asset ID.": {
+    "en": "Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` when the channel already has a freeze. Render the original source and device chain from the current project snapshot, using the same pre-fader tap as for a first freeze. Pass that frozen ZIP's SHA-256 and a new render asset ID.",
+    "ja": "フリーズ済みチャンネルには `stageDraftTrackRerender(source, limits, request, render)` または `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` を使います。現在のプロジェクトから元の音源とデバイスチェインをたどり、初回と同じプリフェーダー位置で再レンダーします。フリーズ済みZIPのSHA-256と新しいレンダー素材IDを渡します。",
+    "es": "Si el canal ya está congelado, usa `stageDraftTrackRerender(source, limits, request, render)` o `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`. Renderiza el origen y la cadena de dispositivos de la instantánea actual en el mismo punto prefader que en la primera congelación. Pasa el SHA-256 del ZIP congelado y un nuevo ID de recurso para el render.",
+    "zh": "通道已有冻结记录时，使用 `stageDraftTrackRerender(source, limits, request, render)` 或 `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`。根据当前快照，通过原始音源及设备链，在与首次冻结相同的推子前抽头渲染。传入已冻结 ZIP 的 SHA-256 和新的渲染素材 ID。"
+  },
+  "This standalone example reuses the fixture PCM from the freeze example. A host supplies a newly rendered WAVE. The candidate replaces one freeze record in its original array position and adds a new WAVE binding. It retains the old WAVE and its binding, current mixer settings and other freezes. An undecodable prior WAVE can be replaced if the ZIP and its member hashes are valid and the original live inputs resolve. Use the candidate as one conditional Save and one Undo step.": {
+    "en": "This standalone example reuses the fixture PCM from the freeze example. A host supplies a newly rendered WAVE. The candidate replaces one freeze record in its original array position and adds a new WAVE binding. It retains the old WAVE and its binding, current mixer settings and other freezes. An undecodable prior WAVE can be replaced if the ZIP and its member hashes are valid and the original live inputs resolve. Use the candidate as one conditional Save and one Undo step.",
+    "ja": "単体で動くこの例は、フリーズ例の試験用PCMを再利用します。実際のホストは新たにレンダーしたWAVEを渡します。候補はフリーズ記録1件を配列内の元の位置で差し替え、新しいWAVEへのバインディングを追加します。旧WAVEとそのバインディング、現在のミキサー設定、他のフリーズは保持します。ZIPとメンバーのハッシュが有効で、元の再生入力を解決できれば、以前のWAVEをデコードできない場合でも差し替えられます。候補を1回の条件付き保存と1回のUndoで扱います。",
+    "es": "Este ejemplo independiente reutiliza el PCM de prueba. El host proporciona un WAVE recién renderizado. El candidato sustituye un registro en su posición original y añade un vínculo al WAVE nuevo. Conserva el WAVE anterior y su vínculo, los ajustes del mezclador y las otras congelaciones. Un WAVE anterior ilegible se puede sustituir si el ZIP y los hashes de sus miembros son válidos y se resuelven las entradas originales. Aplica el candidato en un guardado condicional y un paso de Undo.",
+    "zh": "此独立示例复用冻结示例的测试 PCM。宿主会提供新渲染的 WAVE。候选在数组原位置替换一条冻结记录，并添加到新 WAVE 的绑定。旧 WAVE 及其绑定、当前混音设置和其他冻结记录均保留。只要 ZIP 及成员哈希有效、原始实时输入可解析，即使先前的 WAVE 无法解码也可替换。将候选作为一次条件式保存和一个撤销步骤处理。"
+  },
+  "Stage an unfreeze": {
+    "en": "Stage an unfreeze",
+    "ja": "フリーズ解除の候補を作る",
+    "es": "Preparar la descongelación",
+    "zh": "生成解除冻结候选"
+  },
+  "Pass the current saved archive to `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`. To extend the Python staging example above:": {
+    "en": "Pass the current saved archive to `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`. To extend the Python staging example above:",
+    "ja": "現在保存されているアーカイブを `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` に渡します。上のPythonの例に続ける場合は、以下を使います。",
+    "es": "Pasa el archivo guardado actual a `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`. Para ampliar el ejemplo anterior en Python, usa lo siguiente.",
+    "zh": "将当前已保存的包传给 `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)`。可按以下代码扩展上面的 Python 示例。"
+  },
+  "The check uses the digest of the current reviewed ZIP, so mixer edits made after freezing can be kept. The output drops the entire optional `trackFreezes` field when the last record is removed. The render still has its Manifest binding. For an already-live channel the function returns the input unchanged with no removed record. Before applying the candidate, the host confirms that the source and device chain can be activated in its environment.": {
+    "en": "The check uses the digest of the current reviewed ZIP, so mixer edits made after freezing can be kept. The output drops the entire optional `trackFreezes` field when the last record is removed. The render still has its Manifest binding. For an already-live channel the function returns the input unchanged with no removed record. Before applying the candidate, the host confirms that the source and device chain can be activated in its environment.",
+    "ja": "照合には確認済みの最新ZIPのダイジェストを使うため、フリーズ後のミキサー編集を維持できます。最後の記録を削除すると、結果から任意の `trackFreezes` フィールド全体がなくなります。レンダーへのManifestのバインディングは保持します。すでにライブ再生のチャンネルでは入力をそのまま返し、削除済みの記録は返しません。適用前に、ホストは元の音源とデバイスチェインを実行できることを確認します。",
+    "es": "La comprobación usa el hash del ZIP actual revisado, de modo que se conservan las ediciones posteriores del mezclador. Al quitar el último registro, se elimina todo el campo opcional `trackFreezes`. El render conserva su vínculo en el Manifest. Si el canal ya está activo, se devuelve la entrada intacta y sin registro eliminado. Antes de aplicar el candidato, el host comprueba que puede activar el origen y su cadena de dispositivos.",
+    "zh": "检查使用当前审核过的 ZIP 摘要，因此可保留冻结后的混音调整。移除最后一条记录时，输出会移除整个可选 `trackFreezes` 字段，渲染仍保留 Manifest 绑定。若通道已经实时运行，函数原样返回输入且无已移除记录。应用候选前，宿主须确认其环境能够激活原始音源和设备链。"
+  },
+  "`check-stage.py` also checks that removing one record leaves the other intact, that missing original audio blocks unfreeze, and that an undecodable saved render can still be retained through unfreeze.": {
+    "en": "`check-stage.py` also checks that removing one record leaves the other intact, that missing original audio blocks unfreeze, and that an undecodable saved render can still be retained through unfreeze.",
+    "ja": "`check-stage.py` は、1件だけ解除して他の記録を保持すること、元の音声がなければ解除を拒否すること、保存済みレンダーがデコード不能でも解除時に素材を保持できることも検証します。",
+    "es": "`check-stage.py` también verifica que quitar un registro conserve los demás, que falte el audio original impida descongelar y que se pueda conservar un render guardado ilegible al descongelar.",
+    "zh": "`check-stage.py` 还检查删除一条记录时其他记录保持不变、缺少原始音频时阻止解除，以及解除时仍可保留无法解码的旧渲染。"
+  },
+  "Unfreeze all tracks in one save": {
+    "en": "Unfreeze all tracks in one save",
+    "ja": "1回の保存で全トラックのフリーズを解除する",
+    "es": "Descongelar todas las pistas en un solo guardado",
+    "zh": "一次保存解除所有轨道的冻结"
+  },
+  "Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or the equivalent Python API to reactivate every saved frozen track together. The candidate preserves the old render WAVs and the current mixer settings. It removes the `trackFreezes` field when it clears the records. If the project has no records, the candidate is the exact original ZIP and the list of removed records is empty.": {
+    "en": "Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or the equivalent Python API to reactivate every saved frozen track together. The candidate preserves the old render WAVs and the current mixer settings. It removes the `trackFreezes` field when it clears the records. If the project has no records, the candidate is the exact original ZIP and the list of removed records is empty.",
+    "ja": "`stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` または対応するPython APIで、保存済みの全フリーズを一括解除します。候補は旧レンダーWAVと現在のミキサー設定を保持し、記録を消去すると `trackFreezes` フィールドを削除します。記録が初めからなければ、候補は元のZIPとバイト単位で一致し、削除した記録の一覧は空です。",
+    "es": "Usa `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` o la API equivalente de Python para reactivar a la vez todas las pistas congeladas. El candidato conserva los WAV anteriores y el mezclador actual. Al vaciar los registros, elimina el campo `trackFreezes`. Si el proyecto no tiene registros, devuelve el ZIP original exacto y una lista vacía de registros eliminados.",
+    "zh": "用 `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` 或等效的 Python API 一次恢复所有已保存的冻结轨道。候选会保留旧渲染 WAV 和当前混音设置。清空记录时移除 `trackFreezes` 字段。如果项目原本无记录，候选返回完全相同的 ZIP，已移除记录列表为空。"
+  },
+  "The test in `check-stage.py` freezes MIDI and audio in the same project. It verifies that both SDKs return the same ZIP and preserve the old WAVs and later mixer edits. If one track's original input is unavailable, there is no all-track candidate. The host verifies live playback availability and saves the successful candidate as one transaction.": {
+    "en": "The test in `check-stage.py` freezes MIDI and audio in the same project. It verifies that both SDKs return the same ZIP and preserve the old WAVs and later mixer edits. If one track's original input is unavailable, there is no all-track candidate. The host verifies live playback availability and saves the successful candidate as one transaction.",
+    "ja": "`check-stage.py` は同一プロジェクト内のMIDIとオーディオをフリーズして、両SDKが同じZIPを返し、古いWAVと後続のミキサー編集を保持することを確認します。1トラックでも元の入力を使えなければ、全トラックの解除候補は返りません。ホストはライブ再生の可否を確認し、候補を1回のトランザクションで保存します。",
+    "es": "`check-stage.py` congela MIDI y audio en el mismo proyecto. Comprueba que ambos SDK devuelven el mismo ZIP y mantienen los WAV previos y los cambios posteriores del mezclador. Si falta el origen de alguna pista, no se devuelve un candidato colectivo. El host confirma que se puede reproducir en vivo y guarda el candidato en una transacción.",
+    "zh": "`check-stage.py` 在同一项目中冻结 MIDI 和音频轨道，验证两套 SDK 返回同一 ZIP，并保留旧 WAV 和随后的混音调整。只要有一轨缺少原始输入，就不会返回全轨候选。宿主检查实时播放可用性，并将成功的候选作为一次事务保存。"
+  },
+  "Save and Undo in a reference host": {
+    "en": "Save and Undo in a reference host",
+    "ja": "参照ホストで保存とUndoを検証する",
+    "es": "Guardar y deshacer en un host de referencia",
+    "zh": "在参考宿主中验证保存与撤销"
+  },
+  "With the TypeScript build and Python SDK available, run `python examples/sdk/track-freeze/check-host.py`. The Node.js and Python reference hosts each open a temporary SQLite project and apply the draft operations through `ExternalOstfSession`. After each Save a separate connection reads the stored OSTFP and its receipt. The test changes the gain while frozen, then makes a second writer win a competing Save. The failed unfreeze creates no receipt and preserves that writer's stored project. After explicit reload, unfreeze retains the winning gain. One Undo restores the exact frozen ZIP.": {
+    "en": "With the TypeScript build and Python SDK available, run `python examples/sdk/track-freeze/check-host.py`. The Node.js and Python reference hosts each open a temporary SQLite project and apply the draft operations through `ExternalOstfSession`. After each Save a separate connection reads the stored OSTFP and its receipt. The test changes the gain while frozen, then makes a second writer win a competing Save. The failed unfreeze creates no receipt and preserves that writer's stored project. After explicit reload, unfreeze retains the winning gain. One Undo restores the exact frozen ZIP.",
+    "ja": "TypeScriptをビルドし、Python SDKを利用できる状態で `python examples/sdk/track-freeze/check-host.py` を実行します。Node.jsとPythonの参照ホストは一時SQLiteプロジェクトを開き、`ExternalOstfSession` から草案の操作を適用します。保存のたびに別接続で保存済みOSTFPと確定記録を読み取ります。フリーズ中にゲインを変更し、別の書き込み側が先に保存する競合を起こします。解除の失敗時に確定記録は作られず、先に保存されたプロジェクトを維持します。明示的な再読込後は先に保存されたゲインを保持して解除します。1回のUndoでフリーズ済みZIPを完全に復元します。",
+    "es": "Con TypeScript compilado y el SDK de Python disponible, ejecuta `python examples/sdk/track-freeze/check-host.py`. Cada host de referencia abre un proyecto SQLite temporal y aplica las operaciones en borrador mediante `ExternalOstfSession`. Otra conexión abre el OSTFP guardado y su recibo tras cada guardado. La prueba cambia la ganancia con la pista congelada y hace que el segundo escritor gane un guardado concurrente. La descongelación fallida no genera recibo y conserva el proyecto ganador. Tras recargar explícitamente, descongelar conserva la ganancia ganadora. Un Undo restaura el ZIP congelado exacto.",
+    "zh": "构建 TypeScript 并准备好 Python SDK 后，运行 `python examples/sdk/track-freeze/check-host.py`。Node.js 与 Python 参考宿主各打开一个临时 SQLite 项目，通过 `ExternalOstfSession` 应用草案操作。每次保存后，另一连接读取已保存的 OSTFP 及其回执。测试在冻结中调整增益，再让第二个写入方先保存。解除失败不会生成回执，且保留先写入的项目。显式重新加载后，解除操作保留先保存的增益。一次撤销可精确还原冻结时的 ZIP。"
+  },
+  "The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.": {
+    "en": "The reference audio path covers the single region in `two-sends.ostfp`. The test render has a different PCM sample at the same frame. The reader selects one input before the mixer and reports that sample, the selected asset and the saved gain for each phase. The hosts compare these observations and the saved ZIP digests. This exercise runs against a stored audio fixture. Native DAW playback and real plug-in rendering remain separate integration work.",
+    "ja": "参照ホストの音声経路は `two-sends.ostfp` の単一リージョンを使います。試験用レンダーは同じフレームに異なるPCMサンプルを持ちます。ミキサーに入る前に入力を1つ選び、各段階のサンプル、選択素材、保存ゲインを記録します。両ホストで観測値と保存ZIPのダイジェストを照合します。この試験では保存済みの音声素材を使い、実DAWでの再生とプラグインの実レンダーは別に検証します。",
+    "es": "La ruta de audio de referencia usa la única región de `two-sends.ostfp`. El render de prueba contiene una muestra PCM distinta en el mismo fotograma. El lector elige una entrada antes del mezclador y registra la muestra, el recurso elegido y la ganancia guardada en cada fase. Los hosts cotejan estas observaciones y los hashes de los ZIP guardados. El ejercicio usa un archivo de audio de prueba. La reproducción en un DAW y el render real de un plug-in requieren pruebas independientes.",
+    "zh": "参考音频路径使用 `two-sends.ostfp` 中的单一区域。测试渲染在同一帧有不同的 PCM 样本。读取器在混音器前选择一个输入，并报告各阶段的样本、所选素材及已保存的增益。两宿主核对这些观测和已保存 ZIP 的摘要。此测试使用已存储的音频样例，实际 DAW 播放与真实插件渲染需单独验证。"
+  },
+  "Save all-track unfreeze and undo it": {
+    "en": "Save all-track unfreeze and undo it",
+    "ja": "全トラックのフリーズ解除を保存しUndoする",
+    "es": "Guardar la descongelación de todas las pistas y deshacerla",
+    "zh": "保存全轨解除冻结并撤销"
+  },
+  "The reference hosts add a fixture WAV for the MIDI channel while the audio channel is already frozen. They publish both removals in one project revision. Before Save, the separate SQLite reader still sees the previously saved pair of freezes. A competing fader Save wins and the failed all-track Save has no receipt. After reload, the SDK rejects the previous ZIP digest and accepts the digest of the winning project.": {
+    "en": "The reference hosts add a fixture WAV for the MIDI channel while the audio channel is already frozen. They publish both removals in one project revision. Before Save, the separate SQLite reader still sees the previously saved pair of freezes. A competing fader Save wins and the failed all-track Save has no receipt. After reload, the SDK rejects the previous ZIP digest and accepts the digest of the winning project.",
+    "ja": "参照ホストではオーディオチャンネルがフリーズ済みの状態で、MIDIチャンネルにも試験用WAVを追加します。両方の解除をプロジェクトの1改訂として公開します。保存前に別のSQLite接続で読むと、保存済みの2件のフリーズが見えます。先にフェーダー変更が保存されると、一括解除の保存は失敗し確定記録も作られません。再読込後は以前のZIPダイジェストを拒否し、先に保存されたプロジェクトのダイジェストを受け付けます。",
+    "es": "Los hosts añaden un WAV de prueba al canal MIDI con el canal de audio ya congelado. Publican ambas descongelaciones como una sola revisión. Antes de guardar, la otra conexión SQLite sigue viendo las dos congelaciones. El guardado concurrente del fader gana y el intento colectivo no genera recibo. Tras recargar, el SDK rechaza el hash anterior del ZIP y acepta el del proyecto ganador.",
+    "zh": "参考宿主在音频通道已冻结时给 MIDI 通道加入测试 WAV。两项解除作为同一个项目修订发布。实际保存前，另一 SQLite 连接仍读到上次保存的两条冻结记录。推子调整抢先保存后，全轨保存失败且不生成回执。重新加载后，SDK 拒绝旧 ZIP 摘要，接受抢先保存项目的摘要。"
+  },
+  "One successful Save advances storage by one revision. The published reader reopens the resulting OSTFP with both tracks live and resolves both retained WAVs. Undo restores the exact winning ZIP with both freeze records. Redo restores the exact all-live ZIP. JavaScript and Python compare all 16 saved checkpoints, including the four new all-track checkpoints.": {
+    "en": "One successful Save advances storage by one revision. The published reader reopens the resulting OSTFP with both tracks live and resolves both retained WAVs. Undo restores the exact winning ZIP with both freeze records. Redo restores the exact all-live ZIP. JavaScript and Python compare all 16 saved checkpoints, including the four new all-track checkpoints.",
+    "ja": "保存が成功するとストレージの改訂が1つ進みます。公開仕様の読込機能でOSTFPを開き直すと両トラックがライブ再生に戻り、保持された2つのWAVを参照できます。Undoはフリーズ記録を2件含む競合側のZIPを完全に復元し、Redoは両トラックがライブ再生のZIPを完全に復元します。JavaScriptとPythonは、一括解除の新規4件を含む保存チェックポイント16件を比較します。",
+    "es": "Un guardado correcto avanza una revisión de almacenamiento. El lector del formato publicado vuelve a abrir el OSTFP con ambas pistas activas y resuelve ambos WAV conservados. Undo restaura el ZIP ganador exacto con las dos congelaciones. Redo restaura exactamente el ZIP con ambas pistas activas. JavaScript y Python comparan los 16 puntos guardados, incluidos los cuatro nuevos de la descongelación colectiva.",
+    "zh": "保存成功使存储修订增加一次。已发布格式的读取器重新打开 OSTFP 时，两轨均恢复实时播放，并可解析两个保留的 WAV。撤销精确还原包含两条冻结记录的抢先保存 ZIP，重做精确还原全轨实时播放的 ZIP。JavaScript 与 Python 核对 16 个保存检查点，包括 4 个新的一键解除检查点。"
+  },
+  "Save a replacement and undo it": {
+    "en": "Save a replacement and undo it",
+    "ja": "差し替えを保存しUndoする",
+    "es": "Guardar un reemplazo y deshacerlo",
+    "zh": "保存替换并撤销"
+  },
+  "The reference run first stages the replacement while a second connection saves a fader change. The replacement Save loses the comparison and produces no receipt. After reloading, a proposal carrying the previous ZIP digest is also rejected. The next proposal uses the reloaded ZIP digest and publishes one revision. A separate connection still reads the winning project until the host saves the replacement conditionally.": {
+    "en": "The reference run first stages the replacement while a second connection saves a fader change. The replacement Save loses the comparison and produces no receipt. After reloading, a proposal carrying the previous ZIP digest is also rejected. The next proposal uses the reloaded ZIP digest and publishes one revision. A separate connection still reads the winning project until the host saves the replacement conditionally.",
+    "ja": "参照試験では差し替え候補を作る間に、別接続がフェーダー変更を保存します。差し替えの保存は競合に負け、確定記録は作られません。再読込後も以前のZIPダイジェストを持つ提案は拒否されます。次の提案に再読込後のダイジェストを使うと、改訂が1つ公開されます。ホストが条件付き保存するまでは、別接続からは先に保存されたプロジェクトが見えます。",
+    "es": "La prueba prepara el reemplazo mientras otra conexión guarda un cambio de fader. El guardado del reemplazo pierde la comparación y no genera recibo. Tras recargar, también se rechaza una propuesta con el hash anterior del ZIP. La siguiente usa el hash recién leído y publica una revisión. La otra conexión sigue leyendo el proyecto ganador hasta que el host guarda el reemplazo de forma condicional.",
+    "zh": "参考测试在另一连接保存推子调整时生成替换候选。替换保存因比较失败而不生成回执。重新加载后，携带旧 ZIP 摘要的提案也会被拒绝。下一提案携带重新加载的摘要并发布一个修订。宿主执行条件式保存前，另一连接仍读取抢先保存的项目。"
+  },
+  "Reopening the saved project selects the new WAV before the fader, with the winning fader setting retained and both WAVs still bound. The fixture marks the same frame with opposite sample values so the test can distinguish the two inputs. Undo and Redo restore exactly the preceding and resulting ZIPs, respectively.": {
+    "en": "Reopening the saved project selects the new WAV before the fader, with the winning fader setting retained and both WAVs still bound. The fixture marks the same frame with opposite sample values so the test can distinguish the two inputs. Undo and Redo restore exactly the preceding and resulting ZIPs, respectively.",
+    "ja": "保存済みプロジェクトを開き直すと、先に確定したフェーダー値と両WAVのバインディングを維持したまま、プリフェーダーで新しいWAVを選びます。試験素材の同じフレームに正負が反対のサンプルを入れて、選ばれた入力を識別します。UndoとRedoはそれぞれ操作前と操作後のZIPを完全に復元します。",
+    "es": "Al reabrir el proyecto guardado se selecciona el WAV nuevo antes del fader, se conserva el fader ganador y ambos WAV siguen vinculados. El ejemplo usa muestras de signo contrario en el mismo fotograma para distinguir las entradas. Undo y Redo restauran exactamente los ZIP anterior y posterior, respectivamente.",
+    "zh": "重新打开项目时在推子前选择新 WAV，同时保留抢先保存的推子设置及两个 WAV 的绑定。测试素材在同一帧使用符号相反的样本来区分两路输入。撤销与重做分别精确还原操作前和操作后的 ZIP。"
+  },
+  "Edit a frozen track": {
+    "en": "Edit a frozen track",
+    "ja": "フリーズ中のトラックを編集する",
+    "es": "Editar una pista congelada",
+    "zh": "编辑冻结中的轨道"
+  },
+  "The reference host grants separate operations for changing gain, editing the source device's enabled lane and unfreezing with the device edit. Its device-only handler rejects a change on the frozen source. The combined handler stages unfreeze, applies the device edit and returns one complete candidate to `ExternalOstfSession.apply`. If the lane edit fails, the staged unfreeze stays local to the handler. Both rejection cases preserve the current revision, persisted ZIP and notification state.": {
+    "en": "The reference host grants separate operations for changing gain, editing the source device's enabled lane and unfreezing with the device edit. Its device-only handler rejects a change on the frozen source. The combined handler stages unfreeze, applies the device edit and returns one complete candidate to `ExternalOstfSession.apply`. If the lane edit fails, the staged unfreeze stays local to the handler. Both rejection cases preserve the current revision, persisted ZIP and notification state.",
+    "ja": "参照ホストは、ゲイン変更、元のデバイスの有効化レーン編集、解除とデバイス編集をまとめた操作に、別々の権限を与えます。デバイス単体の編集では、フリーズ中の音源に対する変更を拒否します。複合操作は解除候補にデバイス編集を適用し、完成した候補を1つだけ `ExternalOstfSession.apply` に返します。レーン編集に失敗すると、解除候補はハンドラー内に留まります。どちらの拒否でも現在の改訂、保存済みZIP、通知状態を維持します。",
+    "es": "El host de referencia concede por separado el cambio de ganancia, la edición del carril de activación del dispositivo original y la descongelación combinada con esa edición. La edición aislada se rechaza si el origen está congelado. La operación combinada prepara la descongelación, aplica la edición y entrega un único candidato completo a `ExternalOstfSession.apply`. Si falla la edición del carril, el candidato de descongelación queda dentro del manejador. Ambos rechazos conservan la revisión actual, el ZIP guardado y el estado de las notificaciones.",
+    "zh": "参考宿主分别授权调整增益、编辑原设备的启用自动化，以及解除冻结并同时编辑设备。原轨处于冻结时，单独编辑设备会被拒绝。组合操作先生成解除候选，再应用设备编辑，并把一个完整候选交给 `ExternalOstfSession.apply`。若自动化编辑失败，解除候选停留在处理器内。两种拒绝均保留当前修订、已保存 ZIP 和通知状态。"
+  },
+  "The test then changes the lane successfully in the combined operation and verifies that the new revision precedes the conditional Save. The live path now applies a fixture polarity effect to the sample, with the saved fader value retained. Undo once restores the exact frozen ZIP, and Redo restores the edited live ZIP. Both device-edit rejection cases run in JavaScript and Python. The host handlers in this example enforce the edit policy for the operations they own.": {
+    "en": "The test then changes the lane successfully in the combined operation and verifies that the new revision precedes the conditional Save. The live path now applies a fixture polarity effect to the sample, with the saved fader value retained. Undo once restores the exact frozen ZIP, and Redo restores the edited live ZIP. Both device-edit rejection cases run in JavaScript and Python. The host handlers in this example enforce the edit policy for the operations they own.",
+    "ja": "複合操作でレーンの変更に成功すると、新しい改訂が条件付き保存に先行します。再開した元の経路では試験用の極性反転エフェクトをサンプルに適用し、保存済みのフェーダー値を維持します。1回のUndoでフリーズ済みZIPを完全に復元し、Redoで編集済みのライブZIPを復元します。デバイス編集を拒否する2ケースをJavaScriptとPythonで照合します。この例では各操作の編集方針を担当ハンドラーが適用します。",
+    "es": "La prueba modifica el carril correctamente en la operación combinada y comprueba que la revisión nueva aparece antes del guardado condicional. La ruta activa ya aplica el efecto de inversión de polaridad a la muestra y conserva el fader guardado. Un Undo restaura el ZIP congelado exacto y Redo restaura el ZIP activo editado. Los dos rechazos de edición se prueban en JavaScript y Python. Cada manejador aplica la política de edición de las operaciones que gestiona.",
+    "zh": "测试随后通过组合操作成功更改自动化，并确认新修订先于条件式保存。实时路径会对样本应用测试极性反转效果，并保留已保存的推子值。一次撤销精确还原冻结 ZIP，重做恢复编辑后的实时 ZIP。JavaScript 与 Python 均运行两种设备编辑拒绝测试。示例中各宿主处理器负责落实所处理操作的编辑规则。"
+  },
   "Inspect draft track freeze declarations": {
     "en": "Inspect draft track freeze declarations",
     "ja": "トラックのフリーズ状態を調べる（草案）",

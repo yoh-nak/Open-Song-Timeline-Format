@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フリーズ音声の差し替え・解除・Undoの手順を4言語に揃える
+
+developの `65607744` から、音声の差し替え、単一・全トラックの解除、フリーズ中のデバイス編集、条件付き保存とUndo・Redoを4言語に反映した。フリーズ中の編集まで翻訳の代替表示はなく、図と実行例16ブロックは原文と一致した。未登録箇所は423件から333件に減った。ローカルの `check-host.py` は、JavaScriptとPythonの16保存段階と3件の保存競合が一致し、一括解除前後のZIPをUndo・Redoで復元できた。次はMIDIのセンドとDAW採取を翻訳し、`check-signal.py` と採取検証の回帰試験を実行する。独立DAWでの採取と4言語の読者ページ生成は未完了。正式リリースは保留。 [差し替えとUndoの実行例](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
 ## Track Freezeの検査と保存候補を4言語に揃える
 
 developの `58ac3c11` から、フリーズ宣言、ZIP内のWAV検査、条件付き保存候補、Portable DSPの依存関係を4言語で生成できるようにした。対象部分で未登録の翻訳はなく、図と実行例の6ブロックは原文と一致した。ガイド全体の未登録箇所は552件から423件に減った。JavaScriptとPythonの共通試験は、宣言18件、WAV検査11件、フリーズ30件、差し替え10件、解除15件、一括解除9件が通過した。次は差し替え・解除・参照ホストでの保存とUndoの節を翻訳し、`check-host.py` を実行する。4言語の全ページ生成と独立DAWでの採取は未完了。正式リリースは保留。 [Track Freezeの原文と実行例](../examples/sdk/track-freeze/README.md)
