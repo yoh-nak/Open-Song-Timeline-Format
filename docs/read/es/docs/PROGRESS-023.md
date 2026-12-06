@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2234
+[Todos los registros](PROGRESS.md) · 2201–2235
+
+<a id="sdk対応範囲計画のproject-sync再接続と競合を4言語化"></a>
+## Revisar reconexiones y conflictos de Project Sync en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora las pruebas de recarga y sustitución de suscripciones, avisos y respuestas tardíos, propuestas tras reconectar y conflictos de guardado después de rehacer. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の共有セッションとproject-syncを4言語化"></a>
 ## Revisar sesiones compartidas y Project Sync en cuatro idiomas

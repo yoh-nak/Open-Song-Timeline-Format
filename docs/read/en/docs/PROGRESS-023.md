@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2234
+[All entries](PROGRESS.md) · 2201–2235
+
+<a id="sdk対応範囲計画のproject-sync再接続と競合を4言語化"></a>
+## Review Project Sync reconnection and conflicts in four languages
+
+Added reload and subscription replacement, delayed notices and replies, proposals after reconnect, and save-conflict-after-Redo evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の共有セッションとproject-syncを4言語化"></a>
 ## Review shared sessions and Project Sync in four languages
