@@ -65,6 +65,8 @@ The replay also tests two retry cases. Resending the original proposal with a ne
 
 The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only the successful Apply and Undo request approval and write to each device.
 
+The native pipe scenario also changes the selected device to 12.5% while the client’s 25% proposal is awaiting host approval. Even when the approval returns yes, Apply reports `stale`. The test checks the new native value, the untouched peer, the unchanged project revision and the absence of a receipt or Undo entry for the rejected proposal. The AUv3 probe also compares rendered samples from both devices.
+
 For an Undo whose reply was lost, look up its receipt or resend the same request ID and the project revision supplied to the original Undo. The host returns the saved result without another approval, write, or revision change.
 
 To test another host, open a disposable project with exactly two visible instances. Each must expose a readable and writable percentage gain that can accept 25% and starts at a different value. The checker uses a gain marked `gain.linearMultiplier` or one selected with `--gain-id INSTANCE PARAMETER`. Pass the host executable and all its arguments after `--host-adapter`. The host handles confirmation. The checker verifies client-visible results and restoration of the catalog values. Use the host's own measurements to verify audio and persistence.

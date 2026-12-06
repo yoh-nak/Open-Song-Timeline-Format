@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 from au_mixer_project import build_au_project, gain_lane, read_au_gain_point
 from block_automation_host import AUTOMATION, LINEAR_RAMP, TARGET, OfflineStepOffer
-from check_parameter_pipe import run_connection
+from check_parameter_pipe import check_manual_during_approval, run_connection
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
 from native_plugin_state_package import LIMITS, PRODUCTION, TEMPLATE, DeviceBinding, NativeState, build_package, read_bound_states
 from ostf_sdk import (
@@ -112,6 +112,9 @@ def check_pipe(instances):
         assert catalog["projectRevision"] == 5
         assert {row["id"]: row["value"] for row in catalog["parameters"]} == {LEAD: 75, OTHER: 50}
         assert instance.render() == baseline
+    check_manual_during_approval(session, instances, LEAD)
+    assert instances["mix"].render() == [sample * 0.125 for sample in SOURCE_PCM]
+    assert instances["copy"].render() == baseline
 
 
 def check(probe):

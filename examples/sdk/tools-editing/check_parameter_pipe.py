@@ -105,6 +105,28 @@ def run_child(mode, parameter_id=None):
     if mode == "common":
         replay_devices(PipeReplayClient(), {instance: parameter_id for instance in visible} if parameter_id else {})
         return
+    if mode == "manual-during-approval":
+        client = PipeReplayClient()
+        target, peer = visible
+        catalog = client.read_catalog(target)
+        parameter, = [row for row in catalog["parameters"] if parameter_id is None or row["id"] == parameter_id]
+        peer_before = client.read_catalog(peer)
+        proposal = make_typed_request({**catalog, "parameters": [parameter]}, 25)
+        request_id = "manual-during-approval"
+        require(client.preview_change(target, proposal) == {"status": "checked"}, "initial proposal was not valid")
+        require(client.apply_change(target, proposal, request_id=request_id) == {"status": "stale"},
+                "Apply overwrote a native change made while approval was pending")
+        require(client.read_change_receipt(target, request_id) == {"status": "not-found"},
+                "the stale Apply left a receipt")
+        revision = catalog["projectRevision"]
+        require(client.undo_change(target, request_id="undo-stale", expected_revision=revision) == {"status": "no-undo"},
+                "the stale Apply created an Undo entry")
+        expected = {**catalog, "parameters": [
+            {**row, "value": 12.5} if row["id"] == parameter["id"] else row for row in catalog["parameters"]
+        ]}
+        require(client.read_catalog(target) == expected and client.read_catalog(peer) == peer_before,
+                "the rejected Apply changed the project revision, catalog or peer")
+        return
     require(visible == ["vocal", "bass"], "the granted devices were not discovered")
     if mode == "abandon":
         catalog = exchange("read-catalog", instanceId="bass")["catalog"]
@@ -148,7 +170,8 @@ def run_connection(session, mode, approvals, *, parameter_id=None, review=None):
             approvals.append((action, instance))
             if review is not None:
                 review(action, instance)
-            return mode == "common" or action != "apply" or approvals.count((action, instance)) > 1
+            return (mode in {"common", "manual-during-approval"} or action != "apply"
+                    or approvals.count((action, instance)) > 1)
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
                                           lambda _key, access, _parameter: mode != "restricted" or access == "read", confirm,
@@ -171,6 +194,22 @@ def run_connection(session, mode, approvals, *, parameter_id=None, review=None):
                     "a closed pipe retained its client grant")
         finally:
             deadline.cancel()
+
+
+def check_manual_during_approval(session, backends, parameter_id=None):
+    target = next(iter(backends))
+    backend = backends[target]
+    catalog = session.catalog(target)
+    parameter, = [row for row in catalog["parameters"] if parameter_id is None or row["id"] == parameter_id]
+    approvals = []
+
+    def review(action, instance):
+        require((action, instance) == ("apply", target), "unexpected approval after a rejected edit")
+        result = backend.compare_and_set(catalog["catalogRevision"], parameter["id"], parameter["value"], 12.5)
+        require(result["status"] == "applied" and result["value"] == 12.5, "native manual edit failed")
+
+    run_connection(session, "manual-during-approval", approvals, parameter_id=parameter_id, review=review)
+    require(approvals == [("apply", target)], "stale Apply requested extra approvals")
 
 
 def check(vst_paths, clap_paths):
@@ -199,8 +238,16 @@ def check(vst_paths, clap_paths):
             require(backend.applications == [25, initial[key]] * 3 and backend.capture_state() == states[key],
                     "the shared replay changed native state outside Apply and Undo")
         require(session.catalog("vocal")["projectRevision"] == 13, "the shared replay advanced an unexpected revision")
+        check_manual_during_approval(session, backends)
+        require(clap.capture_state() == states["bass"], "VST3 approval changed the CLAP state")
+        reversed_backends = {"bass": clap, "vocal": vst}
+        reversed_session = ReferencePluginSession("mix-clap-first", reversed_backends, lambda _: True, lambda *_: True)
+        check_manual_during_approval(reversed_session, reversed_backends)
+        for key, backend in backends.items():
+            require(backend.applications == [25, initial[key]] * 3 + [12.5], "stale Apply wrote to native state")
     print("Separate Python and Node.js clients verified VST3 and CLAP proposals, receipts, Undo and scope isolation.")
     print("Shared immediate gain replay passed over local JSON pipes with native VST3 and CLAP.")
+    print("Native changes made during Apply approval survived with no receipt or Undo for the stale proposals.")
 
 
 def run_external(command, gain_ids, timeout):
@@ -258,7 +305,8 @@ def external_args(arguments):
 
 if __name__ == "__main__":
     arguments = sys.argv[1:]
-    if arguments[:2] == ["--client", "common"] and len(arguments) in (2, 3):
+    if (len(arguments) in (2, 3) and arguments[0] == "--client"
+            and arguments[1] in {"common", "manual-during-approval"}):
         run_child(*arguments[1:])
     elif len(arguments) == 2 and arguments[0] == "--client":
         run_child(arguments[1])
