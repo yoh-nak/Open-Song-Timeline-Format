@@ -563,6 +563,8 @@ The saved reference also commits a peer-device edit from a second host while the
 
 The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.
 
+The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.
+
 Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.
 
 ## Apply and undo a Boolean CLAP switch

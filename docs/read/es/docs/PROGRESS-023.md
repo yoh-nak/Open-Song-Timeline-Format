@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2271
+[Todos los registros](PROGRESS.md) · 2201–2272
+
+<a id="プラグイン状態の取り込みに失敗しても再試行できる"></a>
+## Reintentar una recarga fallida del estado del plug-in
+
+La prueba simuló que un adaptador informa de un fallo tras cargar el estado nativo. El anfitrión recuperó el estado y el audio anteriores. Conservó el OSTFP guardado y la revisión de Project Sync y solo publicó una nueva revisión al completarse el reintento. Pasaron cuatro casos nativos VST3 y CLAP de Booleanos y opciones en Windows.
 
 <a id="保存直前に競合したプラグイン編集を取り消す"></a>
 ## Revertir una edición de plug-in que pierde al guardar

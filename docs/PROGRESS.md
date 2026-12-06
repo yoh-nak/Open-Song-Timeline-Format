@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## プラグイン状態の取り込みに失敗しても再試行できる
+
+ネイティブ状態の読み込み後にアダプターが失敗を返す状況を模擬し、ホストが取り込み前の状態と音声に戻すことを確認した。保存済みOSTFPとProject Syncの改訂を保持し、再試行の成功時にだけ新しい改訂を公開した。Windowsの実VST3・CLAPで真偽値と選択肢の4件が通過した。
+
 ## 保存直前に競合したプラグイン編集を取り消す
 
 真偽値・選択肢をプラグインに書き込んだ後、別ホストが先にUndoを保存する競合を再現した。古い編集を拒否し、ネイティブ状態と音声を復元し、保存済みOSTFPを保持した。元の編集には適用の応答記録と有効なUndoがなく、再同期で別ホストのUndoを取り込んだ。Windowsの実VST3とCLAPで4件通過した。先行する確認待ちの競合は、macOS CIで実AUv3の2件が通過した。

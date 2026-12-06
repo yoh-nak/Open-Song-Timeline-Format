@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2271
+[All entries](PROGRESS.md) · 2201–2272
+
+<a id="プラグイン状態の取り込みに失敗しても再試行できる"></a>
+## Retry a failed plug-in state reload
+
+The test simulated an adapter reporting failure after loading native state. The host recovered the prior state and audio. It preserved the saved OSTFP and Project Sync revision and published a new revision only when retry succeeded. Four native Windows VST3 and CLAP Boolean and choice cases passed.
 
 <a id="保存直前に競合したプラグイン編集を取り消す"></a>
 ## Roll back a plug-in edit that loses at save time

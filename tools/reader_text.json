@@ -1,4 +1,22 @@
 {
+  "The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.": {
+    "en": "The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.",
+    "ja": "参照試験では、保存した状態を読み込んだ後にプラグインアダプターが失敗を返す状況を模擬します。ホストは取り込み前の状態に戻し、公開済みの改訂を保持します。再試行に成功すると、保存状態を取り込み、新しい改訂を一度だけ公開します。",
+    "es": "La referencia simula que el adaptador del plug-in informa de un fallo tras cargar el estado guardado. El anfitrión restaura el estado activo anterior y conserva la revisión publicada. Un reintento correcto carga el estado guardado y publica una sola revisión nueva.",
+    "zh": "参考测试模拟插件适配器载入已保存状态后报告失败。宿主恢复先前的实时状态并保留已发布的修订。重试成功后会载入已保存状态，并发布一个新修订。"
+  },
+  "プラグイン状態の取り込みに失敗しても再試行できる": {
+    "ja": "プラグイン状態の取り込みに失敗しても再試行できる",
+    "en": "Retry a failed plug-in state reload",
+    "es": "Reintentar una recarga fallida del estado del plug-in",
+    "zh": "插件状态重新载入失败后重试"
+  },
+  "ネイティブ状態の読み込み後にアダプターが失敗を返す状況を模擬し、ホストが取り込み前の状態と音声に戻すことを確認した。保存済みOSTFPとProject Syncの改訂を保持し、再試行の成功時にだけ新しい改訂を公開した。Windowsの実VST3・CLAPで真偽値と選択肢の4件が通過した。": {
+    "ja": "ネイティブ状態の読み込み後にアダプターが失敗を返す状況を模擬し、ホストが取り込み前の状態と音声に戻すことを確認した。保存済みOSTFPとProject Syncの改訂を保持し、再試行の成功時にだけ新しい改訂を公開した。Windowsの実VST3・CLAPで真偽値と選択肢の4件が通過した。",
+    "en": "The test simulated an adapter reporting failure after loading native state. The host recovered the prior state and audio. It preserved the saved OSTFP and Project Sync revision and published a new revision only when retry succeeded. Four native Windows VST3 and CLAP Boolean and choice cases passed.",
+    "es": "La prueba simuló que un adaptador informa de un fallo tras cargar el estado nativo. El anfitrión recuperó el estado y el audio anteriores. Conservó el OSTFP guardado y la revisión de Project Sync y solo publicó una nueva revisión al completarse el reintento. Pasaron cuatro casos nativos VST3 y CLAP de Booleanos y opciones en Windows.",
+    "zh": "测试模拟适配器在载入原生状态后报告失败。宿主恢复先前的状态和音频，保留已保存的 OSTFP 和 Project Sync 修订，仅在重试成功后才发布新修订。Windows 上四项原生 VST3 和 CLAP 布尔值及选项测试均通过。"
+  },
   "The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.": {
     "en": "The reference also checks a conflict after a typed write reaches the live plug-in. If a second host saves first, the original host restores the exact prior plug-in state and keeps its current Project Sync view. The losing edit has no Apply receipt or usable Undo. Explicit reconciliation then loads the saved winner.",
     "ja": "参照試験では、真偽値・選択肢を実プラグインに書き込んだ後の保存競合も確認します。別ホストが先に保存した場合、元のホストはプラグイン状態をバイト単位で復元し、Project Syncのビューを保持します。古い編集に適用の応答記録や有効なUndoは残りません。明示的に再同期すると、先に保存された状態を読み込みます。",

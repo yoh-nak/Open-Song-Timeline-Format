@@ -57,6 +57,8 @@ La prueba de guardado también confirma un cambio en el otro dispositivo desde u
 
 La referencia también comprueba un conflicto después de escribir un valor tipado en el plug-in. Si otro anfitrión guarda primero, el anfitrión original restaura el estado exacto del plug-in y conserva la vista actual de Project Sync. La edición rechazada carece de recibo y no se puede deshacer. Una conciliación explícita carga el estado guardado.
 
+La referencia simula que el adaptador del plug-in informa de un fallo tras cargar el estado guardado. El anfitrión restaura el estado activo anterior y conserva la revisión publicada. Un reintento correcto carga el estado guardado y publica una sola revisión nueva.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

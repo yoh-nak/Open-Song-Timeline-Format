@@ -171,6 +171,22 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                             and winning_states["peer"].data == external_peer.capture_state(),
                             "the saved winner differs from the competing edit")
 
+                    restore_peer = peer.restore_state
+
+                    def report_failure_after_restore(state):
+                        restored = restore_peer(state)
+                        require(restored, "the failure fixture could not load its test state")
+                        return state != winning_states["peer"].data
+
+                    with patch.object(peer, "restore_state", side_effect=report_failure_after_restore):
+                        require(session.reconcile_saved_checkpoint() == {"status": "reload-failed"},
+                                "the host published a restore whose adapter reported failure")
+                    require(store.read(PROJECT).bytes.copy_bytes() == winning_archive
+                            and sync.notice(watcher.snapshot.subscription_id, 3) is None
+                            and peer.capture_state() == initial_states["peer"].data
+                            and peer.render_pcm() == baseline_pcm["peer"],
+                            "failed reload changed the saved winner, the live device or the published view")
+
                     require(session.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 4},
                             "the winning checkpoint did not reconcile")
                     refresh(4, {"lead": initial, "peer": edited})
