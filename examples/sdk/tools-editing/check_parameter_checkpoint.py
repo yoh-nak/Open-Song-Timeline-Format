@@ -375,7 +375,7 @@ def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False
     return {catalog["instanceId"]: catalog["parameters"][0]["id"] for catalog in original.values()}
 
 
-def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids):
+def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids, *, discover_before_retry=False):
     _, backing_id = instance_ids
     reads = read_catalog_requests(instance_ids)
     parameter_id = selected_ids[backing_id]
@@ -388,7 +388,11 @@ def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids):
     assert first[2] == {"status": "checked"}, "proposal was not eligible in its original host"
     old_edit = edit(gain_catalog(first[1]["catalog"], parameter_id), "previous-host")
     receipt = frame("read-change-receipt", instanceId=backing_id, requestId="previous-host")
-    second, second_pcm = replay(REOPEN_STAGES[1], [old_edit, receipt, *reads])
+    if discover_before_retry:
+        second, second_pcm = replay(REOPEN_STAGES[1], [*reads, old_edit, receipt])
+        second = second[2:] + second[:2]
+    else:
+        second, second_pcm = replay(REOPEN_STAGES[1], [old_edit, receipt, *reads])
     assert second[:2] == [{"status": "wrong-target"}, {"status": "not-found"}], (
         "reopening the same saved revision accepted a previous host's proposal", second[:2])
     rebound = second[2]["catalog"]["projectId"]
@@ -420,11 +424,11 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    selected_ids = check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
-                                                require_instance_scope=require_instance_scope),
-                         fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
+    scoped_replay = with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings,
+                                           require_instance_scope=require_instance_scope)
+    selected_ids = check(scoped_replay, fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
     if fixture != "javascript":
-        check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids)
+        check_reopen_same_checkpoint(scoped_replay, fixture, instance_ids, selected_ids, discover_before_retry=True)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
     if reference:
         assert list(directory.iterdir()) == [path]
@@ -452,7 +456,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
                    require_device_bindings=False, require_instance_scope=False):
     report = json.loads(path.read_bytes())
     version = report["version"]
-    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4), "unsupported trace"
+    assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5), "unsupported trace"
     assert not require_device_bindings or version >= 2, "saved device binding evidence needs trace revision 2 or later"
     assert not require_instance_scope or version >= 2, "instance scope evidence needs trace revision 2 or later"
     fixture = report["fixture"]
@@ -504,7 +508,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
                    if version >= 2 else replay)
     selected_ids = check(main_replay, fixture, instance_ids, gain_ids, independent_openings=version >= 3)
     if version >= 4:
-        check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids)
+        check_reopen_same_checkpoint(main_replay if version >= 5 else replay, fixture, instance_ids, selected_ids,
+                                     discover_before_retry=version >= 5)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
 
 
@@ -587,7 +592,7 @@ if __name__ == "__main__":
             parser.error("cannot identify the host adapter executable")
         evidence = {
             "kind": TRACE_KIND,
-            "version": 2 if options.fixture == "javascript" else 4,
+            "version": 2 if options.fixture == "javascript" else 5,
             "fixture": options.fixture,
             "hostBuild": options.host_build,
             "checker": file_identity(Path(__file__)),

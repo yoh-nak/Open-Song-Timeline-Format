@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2214
+[Todos los registros](PROGRESS.md) · 2201–2215
+
+<a id="ostf-toolsの再起動試験で提案前の公開範囲を照合"></a>
+## Verificar las instancias visibles antes de proponer tras un reinicio de Tools
+
+Las dos sesiones de la reapertura del mismo punto guardado comprueban el listado antes de enviar propuestas. VST3 y CLAP en Windows superaron el guardado y la reproducción de la evidencia de revisión 5. Ambas sesiones rechazaron una instancia adicional. También se verificó el orden de solicitudes de la revisión 4. El lanzamiento formal sigue en pausa.
 
 <a id="ostf-toolsのauv3clap混在試験で公開範囲を検査"></a>
 ## Verificar las instancias visibles en la prueba mixta de AUv3 y CLAP

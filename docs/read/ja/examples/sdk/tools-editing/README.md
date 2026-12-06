@@ -152,7 +152,7 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 ホストが試験対象のゲインに `gain.linearMultiplier` を付けていない場合は、対象ごとに `--gain-id INSTANCE PARAMETER` を `--host-adapter` より前に指定します。たとえば `--gain-id lead level-a --gain-id backing level-b` は、ホストが公開した2つのIDを選びます。対象はパーセント単位で読み書きできるゲインです。記録にIDの対応を保存し、再起動後の照合と `--verify-evidence` によるオフライン検証に使います。
 
-ネイティブの保存試験はrevision 4で記録します。検証ツールは適用案を作る前に、同じホストプロセスの最新カタログから公開された線形ゲインを選びます。revision 1〜3の記録も元の要求順で検証できます。JavaScriptの試験はrevision 2を出力します。revision 2以降では、発見時と再起動後に `list-instances` を呼び、選択したインスタンスの形式と製品IDをカタログと照合します。
+ネイティブの保存試験の証跡は改訂5です。初回と再起動後に `list-instances` を取得し、対象デバイスを現在のカタログと照合します。改訂5では同じ保存状態を開き直す追加試験の2セッションでも、PreviewやApplyの再送より先に一覧を確認します。改訂1〜4の証跡は当時の要求順で照合します。JavaScript試験の証跡は改訂2です。
 
 試験用の接続に2台だけの表示を許可した場合は `--require-instance-scope` を指定します。最初の照会と再起動後の編集セッションで、`list-instances` はその2台のIDだけを返す必要があります。`--verify-evidence` でも、改訂2以降の証跡に記録された一覧を検査できます。
 

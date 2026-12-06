@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2214
+[All entries](PROGRESS.md) · 2201–2215
+
+<a id="ostf-toolsの再起動試験で提案前の公開範囲を照合"></a>
+## Check instance visibility before proposals after a Tools restart
+
+Both sessions in the same-checkpoint reopen trial now check the instance listing before sending proposals. Windows VST3 and CLAP passed revision 5 save and evidence replay. Both sessions rejected an extra instance. Revision 4 request order also verified. Formal release remains on hold.
 
 <a id="ostf-toolsのauv3clap混在試験で公開範囲を検査"></a>
 ## Check instance visibility in the mixed AUv3 and CLAP Tools test

@@ -148,7 +148,7 @@ If an external host uses its own opaque instance IDs, pass `--instance-ids LEAD_
 
 If the host does not label the fixture gain with `gain.linearMultiplier`, pass `--gain-id INSTANCE PARAMETER` before `--host-adapter` for each affected instance. For example, `--gain-id lead level-a --gain-id backing level-b` selects two published IDs. Each must identify a readable and writable percentage gain. The evidence stores the mapping so `--verify-evidence` uses the same IDs after restart and without running the host.
 
-Native checkpoint evidence uses revision 4. The checker reads the current catalogs in the same host process and selects the published linear gain before preparing an Apply. It still verifies revision 1–3 reports with their original request sequences. The JavaScript fixture produces revision 2. From revision 2, the checker calls `list-instances` at discovery and after restart and compares each selected instance’s format and product ID with its catalog.
+Native checkpoint evidence uses revision 5. At discovery and after restart, the checker reads `list-instances` and compares the selected devices with their current catalogs. Revision 5 includes that listing in both sessions of the same-checkpoint restart trial, before Preview or retrying Apply. Reports from revisions 1–4 are replayed in their original order. The JavaScript fixture produces revision 2.
 
 Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.
 

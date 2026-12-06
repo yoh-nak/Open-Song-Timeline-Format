@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの再起動試験で提案前の公開範囲を照合
+
+同じ保存状態で別セッションを開く試験の両方で、提案の前に公開一覧を検査するようにした。WindowsのVST3・CLAPで改訂5の保存と証跡の検証が通過し、余分なインスタンスをどちらのセッションでも拒否した。改訂4の要求順も検証した。正式リリースは保留。
+
 ## OSTF ToolsのAUv3・CLAP混在試験で公開範囲を検査
 
 前回のWindows CIでVST3・CLAPの保存と証跡の照合が通過した。AUv3・CLAPの混在試験にも公開範囲の検査を追加し、macOSが出力した証跡をLinuxで再検査する工程に接続した。この変更のCI結果は未確認。正式リリースは保留。
