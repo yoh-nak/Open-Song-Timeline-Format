@@ -1,4 +1,22 @@
 {
+  "Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.": {
+    "en": "Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.",
+    "ja": "フレーズ試聴では、DSPプログラムを変えずにSource Tick境界の正確な相対フレーム位置を照会できます。比較時はスコアごとに対応表を持ちます。",
+    "es": "La escucha de frases expone los fotogramas relativos exactos en los límites de Source Tick. Cada partitura comparada tiene su propio reloj y el programa DSP se conserva.",
+    "zh": "乐句试听可公布 Source Tick 边界处的精确相对帧位置，DSP 程序保持原样。比较时每个曲谱携带自己的时钟表。"
+  },
+  "フレーズ試聴のフレーム位置をスコアのSource Tickに対応付ける": {
+    "en": "Relate Phrase audition frames to the Score's Source Ticks",
+    "ja": "フレーズ試聴のフレーム位置をスコアのSource Tickに対応付ける",
+    "es": "Relacionar los fotogramas de una frase con los Source Tick de la partitura",
+    "zh": "把乐句试听帧对应到曲谱的 Source Tick"
+  },
+  "フレーズ試聴でテンポの境界を正確な分数フレームと丸め後の整数フレームで照会できるようにした。Windowsでは、途中でテンポが変わる6/8の選択区間と分数フレームになる境界を検証し、MCP比較で両方のスコアの対応表を確認した。": {
+    "en": "The Phrase example can expose a tempo-boundary table with exact rational frames and rounded sample positions. Windows checked a cropped 6/8 excerpt with a tempo change, fractional frame boundaries, and separate clock summaries for both scores in an MCP comparison.",
+    "ja": "フレーズ試聴でテンポの境界を正確な分数フレームと丸め後の整数フレームで照会できるようにした。Windowsでは、途中でテンポが変わる6/8の選択区間と分数フレームになる境界を検証し、MCP比較で両方のスコアの対応表を確認した。",
+    "es": "El ejemplo de frases publica los límites de tempo con fotogramas racionales exactos y posiciones redondeadas. En Windows se comprobó un fragmento recortado de 6/8 con cambio de tempo, límites fraccionarios y resúmenes de reloj separados en una comparación MCP.",
+    "zh": "乐句示例可公布速度边界的精确分数帧和舍入后的样本帧。在 Windows 上验证了含速度变化的 6/8 裁切片段、分数帧边界，以及 MCP 比较中的两份时钟摘要。"
+  },
   "Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.": {
     "en": "Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.",
     "ja": "フレーズの区間測定では、サンプルレート、チャンネル数、フレーム数が一致する2つのCoreまたはOSTFPを比較できます。ピークとRMSの差を取得でき、同じ尺度で図示できます。",

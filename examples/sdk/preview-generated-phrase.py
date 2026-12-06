@@ -36,7 +36,8 @@ def read_score(source):
 
 
 def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False, parts=None,
-                 lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh"):
+                 lead_track="lead", bass_track="bass", drum_track="drums", kick_slot="bd", snare_slot="sd", hat_slot="hh",
+                 include_score_clock=False):
     if parts is None:
         parts = PART_IDS if drum_cues else tuple(PITCHED_PARTS)
     elif drum_cues or not parts or any(part not in PART_IDS for part in parts):
@@ -139,7 +140,27 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
     events.sort(key=lambda event: (event["frame"], event["kind"] == "note-on"))
     program = {"programVersion": 1, "sampleRateHz": SAMPLE_RATE, "channels": 2, "frames": local_frame(end_tick),
                "attackFrames": attack, "releaseFrames": release, "events": events}
-    return program, counts, start_bar
+    summary = {"tracks": counts, "frames": program["frames"], "eventCount": len(events)}
+    if display_bar is not None:
+        summary.update(startBar=start_bar, displayBar=display_bar)
+    if note_velocity:
+        summary["noteVelocity"] = True
+    if release < RELEASE_FRAMES:
+        summary.update(attackFrames=attack, releaseFrames=release)
+    if include_score_clock:
+        boundaries = [start_tick, *(change["at"] for change in timeline["tempoChanges"]
+                                    if start_tick < change["at"] < end_tick), end_tick]
+        positions = []
+        for tick in boundaries:
+            frame = frame_at(tick) - origin_frame
+            positions.append({
+                "sourceTick": int(tick), "frameNumerator": str(frame.numerator),
+                "frameDenominator": str(frame.denominator), "sampleFrame": round(frame),
+            })
+        summary["scoreClock"] = {
+            "ppq": ppq, "ticksPerBar": ticks_per_bar, "sampleRateHz": SAMPLE_RATE, "boundaries": positions,
+        }
+    return program, summary
 
 
 def main():
@@ -154,6 +175,8 @@ def main():
     selection.add_argument("--drum-cues", action="store_true", help="Add pitched drum cues to lead and bass.")
     selection.add_argument("--part", action="append", choices=PART_IDS, help="Audition only this part. Repeat to include others.")
     parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
+    parser.add_argument("--include-score-clock", action="store_true",
+                        help="Report exact excerpt-relative frame positions at Source Tick boundaries.")
     parser.add_argument("--lead-track", default="lead", help="Core Track ID for the lead audition part.")
     parser.add_argument("--bass-track", default="bass", help="Core Track ID for the bass audition part.")
     parser.add_argument("--drum-track", default="drums", help="Core Track ID for the drum audition part.")
@@ -163,24 +186,18 @@ def main():
     options = parser.parse_args()
     try:
         core = read_score(options.score)
-        program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
-                                                  bar_count=options.bars, drum_cues=options.drum_cues,
-                                                  note_velocity=options.note_velocity, parts=options.part,
-                                                  lead_track=options.lead_track, bass_track=options.bass_track,
-                                                  drum_track=options.drum_track, kick_slot=options.kick_slot,
-                                                  snare_slot=options.snare_slot, hat_slot=options.hat_slot)
+        program, summary = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
+                                        bar_count=options.bars, drum_cues=options.drum_cues,
+                                        note_velocity=options.note_velocity, parts=options.part,
+                                        lead_track=options.lead_track, bass_track=options.bass_track,
+                                        drum_track=options.drum_track, kick_slot=options.kick_slot,
+                                        snare_slot=options.snare_slot, hat_slot=options.hat_slot,
+                                        include_score_clock=options.include_score_clock)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")
     except (OSError, ValueError, SdkError) as error:
         parser.exit(1, f"{error}\n")
-    summary = {"tracks": counts, "frames": program["frames"], "eventCount": len(program["events"])}
-    if options.display_bar is not None:
-        summary.update(startBar=start_bar, displayBar=options.display_bar)
-    if options.note_velocity:
-        summary["noteVelocity"] = True
-    if program["releaseFrames"] < RELEASE_FRAMES:
-        summary.update(attackFrames=program["attackFrames"], releaseFrames=program["releaseFrames"])
     print(json.dumps(summary))
 
 

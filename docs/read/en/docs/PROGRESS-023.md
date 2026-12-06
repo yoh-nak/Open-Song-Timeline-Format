@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2290
+[All entries](PROGRESS.md) · 2201–2291
+
+<a id="フレーズ試聴のフレーム位置をスコアのsource-tickに対応付ける"></a>
+## Relate Phrase audition frames to the Score's Source Ticks
+
+The Phrase example can expose a tempo-boundary table with exact rational frames and rounded sample positions. Windows checked a cropped 6/8 excerpt with a tempo change, fractional frame boundaries, and separate clock summaries for both scores in an MCP comparison.
 
 <a id="フレーズの2つの版でピークとrmsを比較する"></a>
 ## Compare the measured levels of two Phrase auditions

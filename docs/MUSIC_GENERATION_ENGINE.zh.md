@@ -402,6 +402,8 @@ python examples/sdk/render-phrase-excerpt-mcp.py SHARED_LIBRARY composed-six-eig
 
 在按窗口测量时添加 `--compare-score revised.ostf`，可比较同一片段的两个版本。两个 Core 或 OSTFP 输入共用小节和声部选项。采样率、声道数和总帧数必须一致。`comparison` 报告第二次渲染相对第一次的峰值、RMS 和峰值帧差。可选 `--measurement-svg` 使用同一帧轴和振幅尺度显示结果。两个试听 WAV 都是临时文件。
 
+在程序预览或 MCP 试听中添加 `--include-score-clock`，片段摘要会包含 `scoreClock`。它列出 PPQ、每小节 tick 数、采样率，以及起始 Source Tick、区间内各速度变化和结束 Source Tick 对应的精确相对帧位置。`frameNumerator` 和 `frameDenominator` 为十进制字符串。边界间采用线性插值，最后仅舍入一次到最近的样本帧，中间值取偶数。比较时两个曲谱分别提供时钟表，便于在各自速度图中追踪同一音频位置。
+
 若要使用编曲备注中的显示小节号，请用 `--display-bar` 代替 `--start-bar`。Core 设置 `timeline.barOrigin: 12` 时，`--display-bar 13 --bars 1` 与 `--start-bar 2 --bars 1` 选择相同的音频。直接试听和 MCP 试听都支持此选项。按显示小节号选择时，Core 必须明确指定小节编号起点。
 
 在任一试听命令中加上 `--note-velocity`，即可将旋律、贝斯或已启用的鼓点提示音的增益乘以音符保存的 `velocity / 127`。例如，力度为 64 时，增益约为通常的一半。没有保存力度的音符使用通常的增益。音高和发音位置仍沿用乐曲文件中的数值。

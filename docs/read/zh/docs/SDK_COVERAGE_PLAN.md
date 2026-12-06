@@ -553,6 +553,8 @@ MCP 乐句示例可用独立 WAV 检查器测量临时试听，并在不保存�
 
 按窗口测量乐句时，可以比较采样率、声道数和帧数一致的两个 Core 或 OSTFP。结果包含峰值和 RMS 差异，并可在同一尺度下绘图。
 
+乐句试听可公布 Source Tick 边界处的精确相对帧位置，DSP 程序保持原样。比较时每个曲谱携带自己的时钟表。
+
 示例在处理上限内打开 OSTFP 2.0，试听 Manifest 声明的 Core Score。Windows 验证非默认 Manifest 乐曲路径、拒绝被更改的 Score 字节，并确认经 MCP 生成的 PCM24 WAV 与独立 Core 完全相同。 [OSTFP Score 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 两个离线 Phrase 示例均可在指定新输出路径时保存已验证的带路由 OSTFP。Windows 核对 JavaScript 与 Python 归档字节一致，保留制作路由和一项附件，并确认生成工程的 PCM24 试听与提取的 Score 一致。 [带路由的乐句示例](../../../MUSIC_GENERATION_ENGINE.zh.md)

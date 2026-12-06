@@ -215,7 +215,7 @@ def check(library, directory, inspector=None):
         saved_louder = louder_wav.read_bytes()
         before_comparison = set(directory.iterdir())
         compare_flags = (*bass_flags, "--sample-bits", "24", "--measure-with", inspector,
-                         "--measure-window-frames", "24000")
+                         "--measure-window-frames", "24000", "--include-score-clock")
         compared = json.loads(subprocess.check_output(
             mcp_command(None, *compare_flags, "--compare-score", compared_score, "--measurement-svg", compare_plot), timeout=60,
         ))
@@ -223,7 +223,14 @@ def check(library, directory, inspector=None):
             inspector, "--inspect", louder_wav, "--frames-per-window", "24000", "--include-window-rms",
             "--include-window-peak-frames",
         ], timeout=30))
-        assert compared["excerpt"] == compared["comparedExcerpt"] == measured["excerpt"]
+        baseline_excerpt = compared["excerpt"].copy()
+        assert compared["comparedExcerpt"] == baseline_excerpt
+        assert baseline_excerpt.pop("scoreClock")["boundaries"] == [
+            {"sourceTick": 1440, "frameNumerator": "0", "frameDenominator": "1", "sampleFrame": 0},
+            {"sourceTick": 1800, "frameNumerator": "18000", "frameDenominator": "1", "sampleFrame": 18000},
+            {"sourceTick": 2880, "frameNumerator": "90000", "frameDenominator": "1", "sampleFrame": 90000},
+        ]
+        assert baseline_excerpt == measured["excerpt"]
         assert compared["inspection"] == native and "artifact" not in compared
         for difference, base_window, louder_window in zip(compared["comparison"]["windows"], native["windows"],
                                                           after["windows"], strict=True):

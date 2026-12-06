@@ -349,6 +349,31 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertEqual(json.loads(result), {"tracks": {"lead": 2, "bass": 2}, "frames": 90000, "eventCount": 8})
             events = json.loads(program.read_bytes())["events"]
             self.assertEqual([event["frame"] for event in events if event.get("linearGain") == .25], [0, 42000])
+            clock_program = Path(directory) / "changing-clock.json"
+            summary = json.loads(subprocess.check_output([
+                sys.executable, self.preview, score, clock_program, "--start-bar", "2", "--bars", "1",
+                "--include-score-clock",
+            ], timeout=12))
+            self.assertEqual(clock_program.read_bytes(), program.read_bytes())
+            self.assertEqual(summary["scoreClock"], {
+                "ppq": 480, "ticksPerBar": 1440, "sampleRateHz": 48000, "boundaries": [
+                    {"sourceTick": 1440, "frameNumerator": "0", "frameDenominator": "1", "sampleFrame": 0},
+                    {"sourceTick": 1800, "frameNumerator": "18000", "frameDenominator": "1", "sampleFrame": 18000},
+                    {"sourceTick": 2880, "frameNumerator": "90000", "frameDenominator": "1", "sampleFrame": 90000},
+                ],
+            })
+            source["timeline"]["tempoChanges"].append({"at": 1801, "bpm": 120})
+            score.write_text(json.dumps(source), encoding="utf-8")
+            fractional_program = Path(directory) / "fractional.json"
+            fractional = json.loads(subprocess.check_output([
+                sys.executable, self.preview, score, fractional_program, "--start-bar", "2", "--bars", "1",
+                "--include-score-clock",
+            ], timeout=12))
+            self.assertEqual(fractional["scoreClock"]["boundaries"][2:], [
+                {"sourceTick": 1801, "frameNumerator": "54200", "frameDenominator": "3", "sampleFrame": 18067},
+                {"sourceTick": 2880, "frameNumerator": "216050", "frameDenominator": "3", "sampleFrame": 72017},
+            ])
+            self.assertEqual(fractional["frames"], 72017)
 
     def test_display_bar_resolves_against_the_saved_origin(self):
         source = json.loads(subprocess.check_output([

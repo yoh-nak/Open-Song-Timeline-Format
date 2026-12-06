@@ -23,7 +23,8 @@ PCM_ENCODINGS = {16: "pcm-s16le", 24: "pcm-s24le"}
 ROUTING_OPTIONS = ("lead-track", "bass-track", "drum-track", "kick-slot", "snare-slot", "hat-slot")
 
 
-def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, note_velocity, parts, routing):
+def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, note_velocity, parts, routing,
+            include_score_clock):
     command = [sys.executable, str(HERE / "preview-generated-phrase.py"), str(score), str(program_path), "--bars", str(bars)]
     if display_bar is not None:
         command.extend(("--display-bar", str(display_bar)))
@@ -35,6 +36,8 @@ def prepare(score, program_path, *, start_bar, display_bar, bars, drum_cues, not
         command.extend(("--part", part))
     if note_velocity:
         command.append("--note-velocity")
+    if include_score_clock:
+        command.append("--include-score-clock")
     for option, value in routing.items():
         if value is not None:
             command.extend((f"--{option}", value))
@@ -171,6 +174,8 @@ def main():
     selection.add_argument("--part", action="append", choices=("lead", "bass", "drums"),
                            help="Audition only this part. Repeat to include others.")
     parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
+    parser.add_argument("--include-score-clock", action="store_true",
+                        help="Report the Source Tick and exact audio-frame boundaries of the excerpt.")
     for option in ROUTING_OPTIONS:
         parser.add_argument(f"--{option}", help=f"Override the audition {option} ID.")
     parser.add_argument("--block-frames", type=int, default=4096)
@@ -210,6 +215,7 @@ def main():
             selection_options = {
                 "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
                 "drum_cues": options.drum_cues, "note_velocity": options.note_velocity, "parts": options.part,
+                "include_score_clock": options.include_score_clock,
                 "routing": {option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS},
             }
             program, excerpt = prepare(options.score, directory / "excerpt.json", **selection_options)

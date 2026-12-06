@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2290
+[Todos los registros](PROGRESS.md) · 2201–2291
+
+<a id="フレーズ試聴のフレーム位置をスコアのsource-tickに対応付ける"></a>
+## Relacionar los fotogramas de una frase con los Source Tick de la partitura
+
+El ejemplo de frases publica los límites de tempo con fotogramas racionales exactos y posiciones redondeadas. En Windows se comprobó un fragmento recortado de 6/8 con cambio de tempo, límites fraccionarios y resúmenes de reloj separados en una comparación MCP.
 
 <a id="フレーズの2つの版でピークとrmsを比較する"></a>
 ## Comparar los niveles de dos escuchas de frase

@@ -548,6 +548,8 @@ The Phrase measurement can save an SVG through the standalone waveform preview, 
 
 Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.
 
+Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.
+
 The example can open a bounded OSTFP 2.0 to audition its declared Core Score. Windows verified a nondefault Manifest Score path, refused altered Score bytes, and matched the standalone Core's PCM24 WAV exactly through MCP. [OSTFP Score audition](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
 Both offline Phrase examples can save the verified routed OSTFP when given a new output path. Windows matched the JavaScript and Python archive bytes, retained production routes and an attachment, and matched the generated project's PCM24 audition to the extracted Score. [Routed Phrase example](MUSIC_GENERATION_ENGINE.md)
