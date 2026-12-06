@@ -7,7 +7,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 | Entries (oldest = 1) | Dates | First heading on this page |
 |---|---|---|
-| [2101–2197](PROGRESS-022.md) | — | Review archive 014 external reload and save conflict recovery |
+| [2101–2198](PROGRESS-022.md) | — | Review archive 014 save handoff and retry |
 | [2001–2024](PROGRESS-021.md) | — | Restore navigation to development entries 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Replay published native Tools checkpoint evidence on Linux |
 | [1801–1900](PROGRESS-019.md) | — | Remove DC offset from a 24-bit WAV |

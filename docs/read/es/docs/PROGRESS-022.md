@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2197
+[Todos los registros](PROGRESS.md) · 2101–2198
+
+<a id="進捗アーカイブ014の保存引き継ぎと再試行を4言語化"></a>
+## Revisar el traspaso y reintento de guardados del archivo 014
+
+Los registros 1370–1379 sobre transferencia OSTFP entre JavaScript y Python, confirmación tras detenerse el coordinador, reintento con ZIP conservado y vistas de Tools VST3 se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化"></a>
 ## Revisar recarga externa y recuperación de conflictos del archivo 014

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2197
+[All entries](PROGRESS.md) · 2101–2198
+
+<a id="進捗アーカイブ014の保存引き継ぎと再試行を4言語化"></a>
+## Review archive 014 save handoff and retry
+
+Records 1370–1379 on OSTFP handoff between JavaScript and Python, confirming saves after a coordinator stops, retrying retained ZIPs and checking VST3 Tool views entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化"></a>
 ## Review archive 014 external reload and save conflict recovery

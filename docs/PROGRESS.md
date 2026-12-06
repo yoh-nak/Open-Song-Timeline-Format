@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014の保存引き継ぎと再試行を4言語化
+
+記録1370〜1379のJavaScript・Python間のOSTFP引き継ぎ、管理役の停止後の保存確認、保持したZIPからの再試行、VST3 Toolのビュー照合を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 進捗アーカイブ014の外部再読込と保存競合の復旧を4言語化
 
 記録1361〜1369のOSTFP再読込、保存応答を失った場合の照会、未保存編集の保護、競合後の明示的な破棄・再読込を4言語の翻訳カタログに登録した。正式リリースは保留。
