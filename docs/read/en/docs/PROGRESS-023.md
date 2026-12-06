@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2230
+[All entries](PROGRESS.md) · 2201–2231
+
+<a id="sdk対応範囲計画のコンプレッサーと先読みリミッターを4言語化"></a>
+## Review compression and lookahead limiting in four languages
+
+Added standalone compression, Source Tick frame mapping, clipping, and WAV, MCP, and CLAP lookahead and latency evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のフレーズ試聴とostfp保存を4言語化"></a>
 ## Review phrase audition and OSTFP saves in four languages

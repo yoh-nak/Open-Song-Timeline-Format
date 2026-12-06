@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2230
+[Todos los registros](PROGRESS.md) · 2201–2231
+
+<a id="sdk対応範囲計画のコンプレッサーと先読みリミッターを4言語化"></a>
+## Revisar compresión y limitación con anticipación en cuatro idiomas
+
+El catálogo en cuatro idiomas incorpora las pruebas de compresión autónoma, conversión de Source Tick a fotogramas, recorte, anticipación y latencia en WAV, MCP y CLAP. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のフレーズ試聴とostfp保存を4言語化"></a>
 ## Revisar preescucha de frases y guardado OSTFP en cuatro idiomas
