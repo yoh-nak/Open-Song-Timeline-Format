@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2242
+[Todos los registros](PROGRESS.md) · 2201–2243
+
+<a id="portable-dspのwav入出力と外部接続を4言語化"></a>
+## Revisar en cuatro idiomas el uso de WAV y clientes externos de Portable DSP
+
+Se añadieron al catálogo en cuatro idiomas las pruebas de ganancia WAV independiente, consulta de capacidades de la CLI, clientes Python, JSON local y MCP, y análisis WAV. El lanzamiento formal sigue en pausa.
 
 <a id="トラックフリーズの保存と解除の検証記録を4言語化"></a>
 ## Revisar en cuatro idiomas las pruebas de guardado y descongelación

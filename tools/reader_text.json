@@ -1,4 +1,82 @@
 {
+  "Portable DSPの単体C++実行": {
+    "en": "Run Portable DSP from standalone C++",
+    "ja": "Portable DSPの単体C++実行",
+    "es": "Ejecutar Portable DSP desde C++ independiente",
+    "zh": "在独立 C++ 程序中运行 Portable DSP"
+  },
+  "独立サンプルの `portable_dsp_wav_gain` は、モノラル・ステレオの16ビット整数PCM WAVに線形ゲインを適用し、新しいWAVと機械可読の結果を出力する。Windowsでは出力PCM、結果JSON、クリッピングと入力の上書き拒否を照合した。 [独立WAVサンプル](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)": {
+    "en": "The standalone `portable_dsp_wav_gain` example applies linear gain to mono or stereo 16-bit integer PCM WAV and produces a new WAV and a machine-readable result. Windows checks verified the output PCM, JSON result, clipping and refusal to overwrite the input. [Standalone WAV example](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "ja": "独立サンプルの `portable_dsp_wav_gain` は、モノラル・ステレオの16ビット整数PCM WAVに線形ゲインを適用し、新しいWAVと機械可読の結果を出力する。Windowsでは出力PCM、結果JSON、クリッピングと入力の上書き拒否を照合した。 [独立WAVサンプル](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "es": "El ejemplo independiente `portable_dsp_wav_gain` aplica ganancia lineal a WAV PCM entero de 16 bits mono o estéreo y genera un WAV nuevo y un resultado legible por máquina. En Windows se verificaron el PCM de salida, el resultado JSON, el recorte y el rechazo de la sobrescritura de la entrada. [Ejemplo WAV independiente](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "zh": "独立示例 `portable_dsp_wav_gain` 对单声道或立体声 16 位整数 PCM WAV 应用线性增益，生成新的 WAV 和机器可读结果。Windows 测试核对了输出 PCM、JSON 结果、削波以及拒绝覆盖输入。 [独立 WAV 示例](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)"
+  },
+  "`--describe` は処理機能、音声形式、ゲインの単位と範囲、結果の版をJSONで返す。Windowsで、定義の上下限を渡したWAV出力と実行結果の版を確認した。": {
+    "en": "`--describe` reports the processing capability, audio formats, gain unit and range, and result version in JSON. Windows checks verified the WAV outputs at both declared gain limits and the result version.",
+    "ja": "`--describe` は処理機能、音声形式、ゲインの単位と範囲、結果の版をJSONで返す。Windowsで、定義の上下限を渡したWAV出力と実行結果の版を確認した。",
+    "es": "`--describe` devuelve en JSON la operación, los formatos de audio, la unidad y el intervalo de ganancia y la versión del resultado. En Windows se verificaron las salidas WAV en ambos extremos declarados y la versión del resultado.",
+    "zh": "`--describe` 以 JSON 返回处理能力、音频格式、增益单位与范围及结果版本。Windows 测试核对了使用已声明增益上下限生成的 WAV 及结果版本。"
+  },
+  "任意のPythonクライアントはWAV CLIの機能を照会し、別プロセスで処理して結果を受け取る。Windowsで、生成したPCMと結果JSONの一致、失敗時のエラーコード、既存ファイルの保持を確認した。 [Pythonクライアントの使い方](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)": {
+    "en": "An optional Python client discovers the WAV CLI capabilities, runs processing in a separate process and receives the result. Windows checks compared the generated PCM and JSON result, error codes on failure, and preservation of existing files. [Python client usage](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "ja": "任意のPythonクライアントはWAV CLIの機能を照会し、別プロセスで処理して結果を受け取る。Windowsで、生成したPCMと結果JSONの一致、失敗時のエラーコード、既存ファイルの保持を確認した。 [Pythonクライアントの使い方](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "es": "Un cliente opcional en Python consulta las capacidades de la CLI WAV, ejecuta el procesamiento en otro proceso y recibe el resultado. En Windows se verificaron la correspondencia entre el PCM y el JSON, los códigos de error y la conservación de archivos existentes. [Uso del cliente Python](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "zh": "可选的 Python 客户端可查询 WAV CLI 的能力，在独立进程中执行处理并接收结果。Windows 测试核对了生成的 PCM 与 JSON 结果、失败时的错误代码及现有文件的保留。 [Python 客户端用法](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)"
+  },
+  "ローカルJSONアダプターは、対応形式とゲインの範囲から入力スキーマを返し、起動時に指定した音声フォルダー内のWAVを処理する。Windowsで日本語ファイル名、処理後のPCM、フォルダー外の参照と上書きの拒否を確認した。 [JSONアダプターの使い方](../sdk/portable-dsp/README.md#use-the-local-json-tool)": {
+    "en": "The local JSON adapter reports an input schema based on supported formats and gain range. It processes WAV files in the audio directory selected at startup. Windows checks verified Japanese filenames, processed PCM, and refusal of paths outside the directory and overwrites. [Local JSON adapter usage](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "ja": "ローカルJSONアダプターは、対応形式とゲインの範囲から入力スキーマを返し、起動時に指定した音声フォルダー内のWAVを処理する。Windowsで日本語ファイル名、処理後のPCM、フォルダー外の参照と上書きの拒否を確認した。 [JSONアダプターの使い方](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "es": "El adaptador JSON local devuelve un esquema de entrada basado en los formatos y el rango de ganancia admitidos. Procesa archivos WAV en la carpeta de audio indicada al iniciarlo. En Windows se verificaron los nombres de archivo en japonés, el PCM procesado y el rechazo de rutas externas y sobrescrituras. [Uso del adaptador JSON local](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "zh": "本地 JSON 适配器根据支持的格式及增益范围返回输入架构，并处理启动时指定音频目录中的 WAV。Windows 测试核对了日文文件名、处理后的 PCM，以及拒绝访问目录之外的路径和覆盖文件。 [本地 JSON 适配器用法](../sdk/portable-dsp/README.md#use-the-local-json-tool)"
+  },
+  "任意のMCP標準入出力アダプターは同じゲイン操作を公開する。Windowsの独立JSON-RPCクライアントで、ツール発見、PCM出力、構造化結果とエラーを照合した。 [MCPアダプターの使い方](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)": {
+    "en": "An optional MCP stdio adapter exposes the same gain operation. An independent JSON-RPC client on Windows checked tool discovery, PCM output, structured results and errors. [MCP adapter usage](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)",
+    "ja": "任意のMCP標準入出力アダプターは同じゲイン操作を公開する。Windowsの独立JSON-RPCクライアントで、ツール発見、PCM出力、構造化結果とエラーを照合した。 [MCPアダプターの使い方](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)",
+    "es": "Un adaptador MCP opcional mediante entrada y salida estándar expone la misma operación de ganancia. En Windows, un cliente JSON-RPC independiente comprobó el descubrimiento de herramientas, la salida PCM, los resultados estructurados y los errores. [Uso del adaptador MCP](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)",
+    "zh": "可选的 MCP 标准输入输出适配器提供相同的增益操作。Windows 上的独立 JSON-RPC 客户端核对了工具发现、PCM 输出、结构化结果和错误。 [MCP 适配器用法](../sdk/portable-dsp/README.md#connect-a-local-mcp-client)"
+  },
+  "読み取り専用のWAV解析は、モノラル・ステレオのPCM16からチャンネル別の線形ピークとRMSを返す。WindowsではCLIと独立MCPクライアントで数値と入力ファイルの保持を確認した。 [WAV解析の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)": {
+    "en": "Read-only WAV analysis returns per-channel linear peak and RMS for mono or stereo PCM16. Windows checks used the CLI and an independent MCP client to verify the values and that the input file was preserved. [WAV analysis usage](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "ja": "読み取り専用のWAV解析は、モノラル・ステレオのPCM16からチャンネル別の線形ピークとRMSを返す。WindowsではCLIと独立MCPクライアントで数値と入力ファイルの保持を確認した。 [WAV解析の使い方](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "es": "El análisis WAV de solo lectura devuelve el pico lineal y el RMS por canal para PCM16 mono o estéreo. En Windows se verificaron los valores y la conservación de la entrada mediante la CLI y un cliente MCP independiente. [Uso del análisis WAV](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)",
+    "zh": "只读 WAV 分析返回单声道或立体声 PCM16 各声道的线性峰值和 RMS。Windows 测试通过 CLI 和独立 MCP 客户端确认了数值及输入文件的保留。 [WAV 分析用法](../sdk/portable-dsp/README.md#measure-peak-and-rms-in-a-wav-file)"
+  },
+  "CLI・ローカルJSON・stdio MCPのWAV検査は、指定時に選択範囲の正負のPCM16端点をチャンネル別に数える。Windowsで全体・部分範囲・空範囲と他の検査項目との併用を検証した。 [PCM16端点の件数](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)": {
+    "en": "WAV inspection through the CLI, local JSON or MCP stdio can count occurrences of the positive and negative PCM16 limits per channel in a selected range. Windows checks covered full, partial and empty ranges and combining these counts with other measurements. [PCM16 limit sample counts](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "ja": "CLI・ローカルJSON・stdio MCPのWAV検査は、指定時に選択範囲の正負のPCM16端点をチャンネル別に数える。Windowsで全体・部分範囲・空範囲と他の検査項目との併用を検証した。 [PCM16端点の件数](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "es": "La inspección WAV mediante CLI, JSON local o MCP por entrada y salida estándar puede contar por canal los valores en los límites positivo y negativo de PCM16 dentro del intervalo seleccionado. En Windows se probaron intervalos completos, parciales y vacíos y el uso conjunto con otras mediciones. [Recuento de muestras en los límites PCM16](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)",
+    "zh": "通过 CLI、本地 JSON 或 MCP 标准输入输出检查 WAV 时，可按声道统计选定范围内达到 PCM16 正负边界的样本。Windows 测试覆盖了完整、部分和空范围，以及与其他检查项的组合。 [PCM16 边界样本计数](../sdk/portable-dsp/README.md#count-pcm16-limit-samples-in-a-wav)"
+  },
+  "CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM16サンプルの正規化内積も取得できる。Windowsで同じ波形・逆極性・内積ゼロ・片側無音・モノラル・空範囲を検証した。 [WAVの左右チャンネル比較](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)": {
+    "en": "WAV inspection through the CLI, local JSON or MCP stdio can report the normalized dot product of left and right PCM16 samples in a selected range. Windows checks covered identical waveforms, reversed polarity, zero dot product, one silent channel, mono and empty ranges. [Compare left and right WAV channels](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "ja": "CLI・ローカルJSON・stdio MCPのWAV検査では、指定範囲の左右PCM16サンプルの正規化内積も取得できる。Windowsで同じ波形・逆極性・内積ゼロ・片側無音・モノラル・空範囲を検証した。 [WAVの左右チャンネル比較](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "es": "La inspección WAV mediante CLI, JSON local o MCP por entrada y salida estándar puede devolver el producto escalar normalizado de las muestras PCM16 izquierda y derecha en el intervalo seleccionado. En Windows se verificaron señales idénticas, polaridad invertida, producto nulo, un canal en silencio, mono e intervalos vacíos. [Comparar los canales WAV izquierdo y derecho](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)",
+    "zh": "通过 CLI、本地 JSON 或 MCP 标准输入输出检查 WAV 时，可获得选定范围内左右 PCM16 样本的归一化内积。Windows 测试涵盖了相同波形、反极性、内积为零、单侧静音、单声道和空范围。 [比较 WAV 左右声道](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)"
+  },
+  "スタンドアロンの比較JSON・ローカルJSON・stdio MCPで、対応区間ごとに加工前後のステレオ類似度と符号付き差分を取得できる。Windowsで差分−2、内積ゼロ、片側無音やモノラルのnull、末尾の短い区間を確認した。 [区間ごとのステレオ類似度比較](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)": {
+    "en": "Standalone comparison JSON, local JSON and MCP stdio report before and after stereo similarity and their signed difference for each aligned window. Windows checks covered a difference of −2, zero dot product, null for one silent channel or mono, and a short final window. [Compare stereo similarity by window](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "ja": "スタンドアロンの比較JSON・ローカルJSON・stdio MCPで、対応区間ごとに加工前後のステレオ類似度と符号付き差分を取得できる。Windowsで差分−2、内積ゼロ、片側無音やモノラルのnull、末尾の短い区間を確認した。 [区間ごとのステレオ類似度比較](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "es": "El JSON de comparación independiente, el JSON local y MCP por entrada y salida estándar devuelven la similitud estéreo antes y después y su diferencia con signo para cada ventana alineada. En Windows se verificaron una diferencia de −2, producto escalar cero, un valor nulo en mono o con un canal en silencio y una última ventana corta. [Comparar similitud estéreo por ventana](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "zh": "独立比较 JSON、本地 JSON 及 MCP 标准输入输出会报告每个对齐区间处理前后的立体声相似度及有符号差值。Windows 测试核对了差值 −2、内积为零、单侧静音或单声道时的 null，以及较短的最后区间。 [按区间比较立体声相似度](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)"
+  },
+  "同じ比較経路で、対応区間ごとに加工前後のMid/Side RMSと符号付き差分を取得できる。Windowsで極性、無音、モノラル、PCM16を整数に丸める前の値を照合した。 [区間ごとのMid/Side RMS比較](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)": {
+    "en": "The same comparison routes report before and after Mid/Side RMS and their signed differences for each aligned window. Windows checks compared polarity, silence, mono and PCM16 values before rounding to integers. [Compare Mid/Side RMS by window](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "ja": "同じ比較経路で、対応区間ごとに加工前後のMid/Side RMSと符号付き差分を取得できる。Windowsで極性、無音、モノラル、PCM16を整数に丸める前の値を照合した。 [区間ごとのMid/Side RMS比較](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "es": "Las mismas vías de comparación devuelven los valores RMS Mid/Side antes y después y sus diferencias con signo para cada ventana alineada. En Windows se verificaron la polaridad, el silencio, el audio mono y los valores PCM16 previos al redondeo a enteros. [Comparar RMS Mid/Side por ventana](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "zh": "相同的比较接口会返回每个对齐区间处理前后的 Mid/Side RMS 及有符号差值。Windows 测试核对了极性、静音、单声道及 PCM16 舍入为整数之前的值。 [按区间比较 Mid/Side RMS](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)"
+  },
+  "Portable DSPのWAV入出力と外部接続を4言語化": {
+    "en": "Review Portable DSP WAV and external client documentation in four languages",
+    "ja": "Portable DSPのWAV入出力と外部接続を4言語化",
+    "es": "Revisar en cuatro idiomas el uso de WAV y clientes externos de Portable DSP",
+    "zh": "以四种语言核对 Portable DSP 的 WAV 和外部客户端文档"
+  },
+  "単体WAVゲイン、CLIの機能照会、Python・ローカルJSON・MCPからの接続、WAV解析の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Added four-language catalog entries for standalone WAV gain, CLI capability discovery, Python, local JSON and MCP clients, and WAV analysis. The formal release remains on hold.",
+    "ja": "単体WAVゲイン、CLIの機能照会、Python・ローカルJSON・MCPからの接続、WAV解析の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "Se añadieron al catálogo en cuatro idiomas las pruebas de ganancia WAV independiente, consulta de capacidades de la CLI, clientes Python, JSON local y MCP, y análisis WAV. El lanzamiento formal sigue en pausa.",
+    "zh": "在四种语言的目录中加入独立 WAV 增益、CLI 能力发现、Python、本地 JSON 与 MCP 客户端及 WAV 分析的验证说明。正式发布仍暂缓。"
+  },
   "The four localized editions cover declarations, bound render inspection, staging, replacement, unfreeze, reference Save and Undo, MIDI signal routing and all four DAW capture profiles. All 28 diagram and code blocks match the source. Local verification covered 360,000 PCM frames and 29 synthetic capture regressions. [Japanese reader guide](read/ja/examples/sdk/track-freeze/README.md)": {
     "en": "The four localized editions cover declarations, bound render inspection, staging, replacement, unfreeze, reference Save and Undo, MIDI signal routing and all four DAW capture profiles. All 28 diagram and code blocks match the source. Local verification covered 360,000 PCM frames and 29 synthetic capture regressions. [Japanese reader guide](read/ja/examples/sdk/track-freeze/README.md)",
     "ja": "4言語の閲覧版は、宣言、紐付けたレンダーの検査、保存準備、差し替え、解除、参照ホストのSaveとUndo、MIDIの信号経路、4つのDAWキャプチャープロファイルを扱います。28件の図とコードブロックが原文と一致し、ローカルでPCM 360,000フレームと29件の模擬キャプチャー回帰試験を確認しました。 [日本語ガイド](read/ja/examples/sdk/track-freeze/README.md)",

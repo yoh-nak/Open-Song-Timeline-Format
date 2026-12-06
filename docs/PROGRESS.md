@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAV入出力と外部接続を4言語化
+
+単体WAVゲイン、CLIの機能照会、Python・ローカルJSON・MCPからの接続、WAV解析の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## トラックフリーズの保存と解除の検証記録を4言語化
 
 トラックフリーズの再レンダー、差し替え、全トラック解除の検証記録を4言語の翻訳カタログに登録した。Node.jsとPythonの参照ホストで16段階の保存と3件の保存競合を照合した。正式リリースは保留。

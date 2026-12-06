@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2242
+[All entries](PROGRESS.md) · 2201–2243
+
+<a id="portable-dspのwav入出力と外部接続を4言語化"></a>
+## Review Portable DSP WAV and external client documentation in four languages
+
+Added four-language catalog entries for standalone WAV gain, CLI capability discovery, Python, local JSON and MCP clients, and WAV analysis. The formal release remains on hold.
 
 <a id="トラックフリーズの保存と解除の検証記録を4言語化"></a>
 ## Review Track Freeze save and unfreeze evidence in four languages
