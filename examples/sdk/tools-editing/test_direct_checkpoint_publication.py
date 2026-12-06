@@ -2,11 +2,15 @@
 
 from contextlib import closing
 from pathlib import Path
+from runpy import run_path
+import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
 
-from native_parameter_checkpoint_adapter import FileCheckpoint, PROJECT
+from check_parameter_checkpoint import VST3_CLAP_BOTH_LOWERED, VST3_CLAP_LEAD_LOWERED, edit, frame, gain_catalog, run
+from native_parameter_checkpoint_adapter import FileCheckpoint
+from native_state_checkpoint import PROJECT
 from ostf_sdk import ByteSequence, SdkError, SqliteEfficientCheckpointStorage
 
 
@@ -61,5 +65,71 @@ class DirectCheckpointPublicationTest(TestCase):
                 self.assertEqual(path.read_bytes(), prior.copy_bytes())
 
 
+def interrupt_undo_child(arguments):
+    adapter = Path(__file__).with_name("vst3_clap_checkpoint_adapter.py")
+    publish = FileCheckpoint._publish
+    publications = 0
+
+    def interrupt_after_commit(store, data):
+        nonlocal publications
+        publications += 1
+        if publications == 4:  # Seed, lead Apply, backing Apply, backing Undo.
+            raise OSError("interrupted after Undo journal commit")
+        publish(store, data)
+
+    with patch.object(FileCheckpoint, "_publish", interrupt_after_commit), patch.object(sys, "argv", [str(adapter), *arguments]):
+        run_path(str(adapter), run_name="__main__")
+
+
+def check_native_undo(probes):
+    tester = Path(__file__).resolve()
+    fixture = tester.with_name("vst3_clap_checkpoint_adapter.py")
+    child = [sys.executable, str(tester), "--interrupt-undo-child", "--direct-ostfp", *probes]
+    adapter = [sys.executable, str(fixture), "--direct-ostfp", *probes]
+    backing = frame("read-catalog", instanceId="backing")
+    with TemporaryDirectory() as directory:
+        checkpoint = Path(directory) / "fixture.ostfp"
+        saved_before_backing = b""
+        saved_after_backing = b""
+
+        def apply_backing(replies):
+            nonlocal saved_before_backing
+            saved_before_backing = checkpoint.read_bytes()
+            return edit(gain_catalog(replies[2]["catalog"]), "backing-apply")
+
+        def undo_backing(replies):
+            nonlocal saved_after_backing
+            saved_after_backing = checkpoint.read_bytes()
+            return frame("undo-change", instanceId="backing", projectRevision=replies[3]["revision"],
+                         requestId="backing-undo")
+
+        requests = [frame("read-catalog", instanceId="lead"),
+                    lambda replies: edit(gain_catalog(replies[0]["catalog"]), "lead-apply"),
+                    backing, apply_backing, undo_backing, undo_backing]
+        replies, pcm = run(child, checkpoint, requests)
+        assert replies[1]["status"] == replies[3]["status"] == "applied"
+        assert replies[4:] == [{"status": "reopen-required"}] * 2
+        assert len(pcm) == 3 and pcm[-1]["pcm"] == VST3_CLAP_BOTH_LOWERED
+        assert saved_before_backing != saved_after_backing == checkpoint.read_bytes()
+
+        stale_edit = edit(gain_catalog(replies[2]["catalog"]), "backing-apply")
+        reopened, pcm = run([*adapter, "--recover-publication"], checkpoint,
+                            [backing, frame("read-change-receipt", instanceId="backing", requestId="backing-undo"),
+                             stale_edit,
+                             lambda rows: frame("undo-change", instanceId="backing", requestId="fresh-undo",
+                                                projectRevision=rows[0]["catalog"]["projectRevision"])],
+                            reopen=True)
+        assert gain_catalog(reopened[0]["catalog"])["parameters"][0]["value"] == 50
+        assert reopened[1:] == [{"status": "not-found"}, {"status": "wrong-target"}, {"status": "no-undo"}]
+        assert len(pcm) == 1 and pcm[0]["pcm"] == VST3_CLAP_LEAD_LOWERED
+        assert checkpoint.read_bytes() == saved_before_backing
+    print("Interrupted native Undo restored the exact pre-edit OSTFP, both PCM streams and a fresh receipt scope.")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--interrupt-undo-child"]:
+        interrupt_undo_child(sys.argv[2:])
+    elif len(sys.argv) == 6 and sys.argv[1] == "--native":
+        check_native_undo(sys.argv[2:])
+    else:
+        main()

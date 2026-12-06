@@ -116,6 +116,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 
 実VST3・CLAPのコマンドで `vst3_clap_checkpoint_adapter.py` の直後に `--direct-ostfp` を追加すると、指定先にOSTFPをそのまま保存します。保存改訂と操作結果は隣接するSQLiteの記録ファイルに保持します。開き直すときはOSTFPを読み、記録とバイト単位で一致してからプラグインを復元します。2ファイルは一緒に使います。この試験は書き込みを1プロセスに限定します。通常の再読込では内容の不一致を拒否します。編集やUndoの保存が中断した場合は `--direct-ostfp --reopen --recover-publication` を指定して開きます。手元のファイルが保存直前の記録と一致し、現在の保存改訂に対応する受付結果がある場合に限り、ファイルを書き出します。
 
+Windowsの実プラグイン試験では、UndoをSQLiteに確定した直後にファイルの書き出しを中断します。元の要求と再送の両方で再読込が必要になることを確認し、復旧したOSTFPをバックトラックのゲイン変更前のファイルとバイト単位で照合します。再起動したホストは両トラックのPCMを復元し、前のセッションの編集を拒否して、新しい受付結果とUndo履歴で開始します。
+
 `--host-adapter` より前に `--evidence FILE --host-build LABEL` を指定すると、要求・応答、実測PCM、SHA-256の識別情報を新規JSONファイルに出力します。アダプタースクリプトやプラグインの識別情報も残すには `--identify LABEL FILE` を追加します。試験が失敗すると証跡は作成されません。ネイティブ試験では、SQLiteファイルとその中のOSTFPの識別情報を別々に記録します。
 
 ```console

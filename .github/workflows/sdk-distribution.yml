@@ -178,6 +178,8 @@ jobs:
             $vst3Probe $vst3Module $clapProbe $clapModule
           python $checker --verify-evidence $directTrace --require-saved-ostfp --require-device-bindings --source-commit $env:GITHUB_SHA
           python examples/sdk/tools-editing/test_direct_checkpoint_publication.py
+          python examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native `
+            $vst3Probe $vst3Module $clapProbe $clapModule
       - uses: actions/upload-artifact@v4
         with:
           name: windows-tools-checkpoint

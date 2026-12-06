@@ -108,6 +108,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 
 Add `--direct-ostfp` after `vst3_clap_checkpoint_adapter.py` in the native VST3/CLAP command to save the checkpoint as a raw OSTFP archive. The fixture keeps its storage revision and receipts in an adjacent SQLite journal. On reopen it reads the archive and requires an exact match with the journal before restoring the plug-ins. Use both files together. This fixture runs a single writer. Normal reopen refuses mismatched pairs. To finish an interrupted edit or Undo, reopen with `--direct-ostfp --reopen --recover-publication`. The fixture replaces the old file only if its exact identity matches the recorded predecessor and the journal has the receipt for the current checkpoint.
 
+The Windows native Undo interruption test commits Undo to the journal and interrupts the file replacement. It verifies that the first request and its retry require reopening, then compares the recovered OSTFP byte for byte with the file from before the backing gain edit. The restarted host restores both PCM streams, rejects the prior session’s edit, and starts with fresh receipts and Undo history.
+
 Add `--evidence FILE --host-build LABEL` before `--host-adapter` to record requests, replies, measured PCM, and SHA-256 identities in a new JSON file. Use `--identify LABEL FILE` for each adapter script or plug-in binary you want to identify. Failed checks leave no report. Native fixture reports distinguish the identity of the SQLite file from the OSTFP it contains.
 
 ```console
