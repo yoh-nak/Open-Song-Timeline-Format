@@ -1,0 +1,718 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-017.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-017.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-017.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-017.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 1601–1700
+
+<a id="独立cアプリでサイン波の単音音源を使う"></a>
+## 在独立 C++ 应用中使用单音正弦音源
+
+从 develop cf3010cb 起，Portable DSP 新增由音符事件触发的单音 `SineVoice`。Windows Clang 23.1.6 通过库 CTest 11 项和使用已安装库的独立程序 CTest 五项。左右八个采样相同，为 0、0.5、0、−1、0、0.5、0、0。验证了分块处理、发声中改频、忽略早先音符的关闭事件、重置及无效事件时保留状态。 [四语音源 API 与示例](../sdk/portable-dsp/README.md#standalone-sine-voice)
+
+这一步采用 C++ 交错输出。下一步支持直接写入逐声道缓冲区，并验证用作 CLAP 乐器输入的发音事件。正式发布暂缓。
+
+<a id="melodybassrhythmを一つのフレーズに反映する"></a>
+## 将 Melody、Bass 和 Rhythm 一并应用到 Phrase
+
+从 develop 37097efa 起，Phrase API 批量生成和核对同一 Core 与小节的三个候选。示例把主奏四音、贝斯三音和鼓击 12 次分别加入片段，两套 SDK 输出的 2,891 字节完全相同，Core Validator 无诊断。调用方在外部 Provider 运行期间修改输入时，仍按已获取的源数据处理。过期输入、篡改声部、重复轨道和 ID、不同小节及容量超限均拒绝整次应用。Windows 通过全部 110 项 JavaScript 和 97 项 Python SDK 测试。 [四语 Phrase API 与示例](../sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)
+
+Phrase 面向独立 Core 中的三个片段。下一步在独立 Portable DSP 中实现单音乐器基础组件，在指定帧处理发音和消音。正式发布暂缓。
+
+<a id="同じ小節に3パートを配置できることを確認する"></a>
+## 验证三声部可安排在同一小节
+
+从 develop 6d3a4271 起，四语 Phrase 设计将 Melody、Bass、Rhythm 绑定到同一原始 Core 和 4/4 小节。两个 SDK 从组合示例的 Source Tick 1920 起读到主奏四音、贝斯三音和鼓击 12 次。Core Validator 读取输入及 2,891 字节输出均无诊断。各片段首 Tick 为 240、480、480，但在整首歌的起点一致。 [三个声部的位置和输入](../../../MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
+
+下一步实现 Phrase API，对同一源字节重新验证每个声部，仅在全部有效时返回一个 Core。独立 Portable DSP 另行继续。正式发布暂缓。
+
+<a id="選んだドラムキットでオフラインのビートを生成する"></a>
+## 用所选鼓组离线生成节奏
+
+从 develop f84687cb 起，两个 SDK 可通过所选鼓组的 Sound Slot 生成并应用一小节。示例包含底鼓、军鼓和踩镲共 12 个事件，两套 1,919 字节输出完全一致，Core Validator 无诊断。检查了 Provider 顺序归一、同音槽重复发声、鼓组之外的音色、重复鼓组 ID、无法用整数 Tick 表示的网格、保护区、篡改候选和过期乐谱。Windows 通过全部 108 项 JavaScript 与 95 项 Python SDK 测试。 [四语 API 与运行示例](../sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)
+
+此操作支持独立 Core 的固定 4/4 和三个显式 Sound Slot。下一步验证同一小节中的 Melody、Bass、Rhythm 如何核对并作为一个 Phrase 应用。正式发布暂缓。
+
+<a id="rhythm-generator用のキットとノートの形を確認する"></a>
+## 确认 Rhythm Generator 的鼓组和音符结构
+
+从 develop b5e3a2bc 起，四语 4/4 节奏设计使用显式鼓组和三个 Sound Slot。两个 SDK 从手写 PPQ 480 示例读出位置和 ID 一致的两次底鼓、两次军鼓和八次踩镲，也保留同时发声。Core Validator 读取空输入和示例均无诊断。 [音符布局与输入乐谱](../../../MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
+
+下一步在两个 SDK 实现离线 Provider 与应用 API，验证鼓组外音槽、重复击打和选择范围。正式发布暂缓。
+
+<a id="独立clapリミッターからホストへ先読み遅延を返す"></a>
+## 从独立 CLAP 限制器向宿主报告前瞻延迟
+
+从 develop c41d789e 起，可选 CLAP 构建加入只使用已安装 Portable DSP 的立体声限制器。Windows Clang 23.1.6 和 CLAP 1.2.7 通过四项 CTest。48 kHz 的 48 帧和 44.1 kHz 的 45 帧在通知、延迟查询和实际输出中一致。检查了相同延迟重新启用、失败帧重试、重置和原位处理。clap-validator 0.4.1 结果为通过 18 项、跳过 26 项，失败和警告均为零。 [四语延迟报告与实现](../sdk/portable-dsp/README.md#clap-lookahead-limiter)
+
+制作 DAW 的延迟补偿和实时性能尚未验证。下一步验证使用显式 Core 鼓组和空片段的最小 Rhythm Generator。正式发布暂缓。
+
+<a id="選んだクリップにオフラインでベースを生成する"></a>
+## 在所选片段中离线生成贝斯
+
+从 develop 5349dd4a 起，TypeScript/JavaScript 和 Python 可在指定片段中提出并应用贝斯候选。PPQ 480 示例生成一个二分音符和两个四分音符。两个 1,332 字节输出完全一致，Core Validator 无诊断。验证了自定义 Provider、减三和弦的五度音、与既有演奏或保护区重叠、过期乐谱和修改候选。Windows 通过全部 106 项 JavaScript 和 93 项 Python SDK 测试。 [四语 API 与运行示例](../sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)
+
+贝斯生成覆盖独立 Core 的固定 4/4 一小节。下一步设计并验证独立 CLAP 适配器向宿主报告前瞻帧数。正式发布暂缓。
+
+<a id="オフラインベース生成の最初のスコア構造を確認する"></a>
+## 确认离线贝斯生成的初始乐谱结构
+
+从 develop aa771dd2 起，四语设计在现有贝斯片段中放置根音、五度音、根音。两个 SDK 重新读取手写 PPQ 480 示例，得到相同音高 36、43、36 和 Source Tick 范围 1920–2880、2880–3360、3360–3840。片段保存位置为 240、1200、1680。保留现有主奏轨，Core Validator 读取输入和输出均无诊断。 [设计和输入乐谱](../../../MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
+
+下一步复用片段选择和验证，通过两个 SDK 的 Provider 生成并应用同一模式。Portable DSP 将另外验证独立插件报告延迟。正式发布暂缓。
+
+<a id="ローカルmcpから先読みしたwavを出力する"></a>
+## 通过本地 MCP 输出前瞻处理后的 WAV
+
+从 develop c9d7c7f8 起，本地 PCM16 服务器提供前瞻操作。Windows 使用当前 DLL 和两个旧 DLL 检查可用操作。前瞻两帧时，MCP 与直接 CLI 在不同块长下得到相同 JSON 和逐字节一致的 WAV。容量不足、无效前瞻和覆盖均被拒绝。 [四语 MCP 参数和响应](../sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)
+
+插件宿主的延迟通知和实时性能尚未验证。四语指南已介绍该功能，目录重新生成仍缺部分译文。下一步在现有 Core 验证独立贝斯轨上一小节 4/4 的约定。正式发布暂缓。
+
+<a id="pcm16-wavの先読み遅延を補正する"></a>
+## 补偿 PCM16 WAV 的前瞻延迟
+
+从 develop cb1903e8 起，独立 WAV 命令支持设置前瞻。去掉开头静音，将排空的音频写在文件末尾。Windows 上通过七项专项和 20 项既有共享 I/O 测试。立体声以 1、2、3、5 帧分块的 WAV 一致。空输入和短于延迟的输入保持原长度，截断 WAV、容量不足和现有目标均被拒绝。 [四语 WAV 命令和输出示例](../sdk/portable-dsp/README.md#limit-wav-lookahead)
+
+下一步在可选本地 MCP 中增加前瞻操作，验证与 CLI 的输出一致性和旧库下的显示行为。正式发布暂缓。
+
+<a id="既存ostfpにメロディーを反映する"></a>
+## 将旋律应用到现有 OSTFP
+
+从 develop 66a97869 起，TypeScript/JavaScript 和 Python 可将选定片段的旋律候选应用到含混音路由与附件的 OSTFP。两个 SDK 的 3,931 字节输出完全一致，Validator 的 OSTFP 2.0 模式无诊断。保留目标片段外的乐谱，更新 Production 和 Manifest 引用，并保留文本附件和混音路由。检查了拒绝过期 OSTFP、过期源乐谱及含 Audio Model 的项目。Windows 上通过全部 104 项 JavaScript 与 91 项 Python SDK 测试。 [API、运行示例和 OSTFP 样本](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+实现支持只含混音路由的 Production。Expression、DSP、制作音频和插件状态的重新检查及外部 AI 连接尚未验证。下一步为独立 Portable DSP 增加补偿前瞻延迟的 PCM16 WAV 输出。正式发布暂缓。
+
+<a id="独立したpythonアプリから先読みリミッターを使う"></a>
+## 从独立 Python 应用使用前瞻限制器
+
+从 develop 310b18e6 起，前瞻示例通过 Python 标准库 ctypes 调用已安装的 C 库。Windows 的七项针对性测试均通过。示例延迟和排空各两帧，与 C++ 输出一致。旧 DLL 仍可零前瞻，并会说明前瞻符号缺失。既有压缩器四项通过，早于压缩器功能的 DLL 的可选测试未运行。 [四语 Python 说明和示例](../sdk/portable-dsp/README.md#python-limiter-lookahead)
+
+PCM16 WAV 前瞻需要去除开头延迟并在末尾排空。Music Generation 下一步检查将旋律应用于现有 OSTFP 时的引用和辅助文档。正式发布暂缓。
+
+<a id="独立したcアプリから先読みリミッターを使う"></a>
+## 从独立 C 应用使用前瞻限制器
+
+从 develop e1a5fd5e 起，C ABI 1 增加前瞻创建、获取延迟和排空。Windows Clang 23.1.6 通过库 CTest 十项以及仅使用已安装库的 C 消费者 CTest 一项。检查了两帧前瞻、分段排空、错误时保留缓冲区和重置后再次处理。DLL 保留原有 26 个符号并新增三个。 [四语 C API 指南](../sdk/portable-dsp/README.md#c-abi-limiter-lookahead)
+
+Python 和 WAV 示例当时仅支持零前瞻。宿主延迟通知与实时性能尚未验证。下一步为独立 Python 增加相同契约，同时研究把旋律应用于现有 OSTFP 时的引用更新。正式发布暂缓。
+
+<a id="独立portable-dspで先読みリミッターを使う"></a>
+## 在独立 Portable DSP 中使用前瞻限制器
+
+从 develop 7a5bb6ce 起，C++ 限制器增加显式延迟、准备阶段的历史内存上限及输入结束后的音频排空 API。Windows Clang 23.1.6 通过库 CTest 十项及已安装库消费者 CTest 四项。立体声示例的延迟与排空均为两帧。也检查了分块、短输入、无效输入后的重试和既有零前瞻。 [四语说明和示例](../sdk/portable-dsp/README.md#standalone-limiter-lookahead)
+
+插件宿主延迟通知和实时性能尚未验证。下一步在 C ABI 增加前瞻创建、读取延迟及排空，用仅依赖已安装文件的 C 消费者验证。正式发布暂缓。
+
+<a id="既存クリップに1小節のメロディーを作る"></a>
+## 在现有片段中生成一小节旋律
+
+从 develop 171369ba 起，TypeScript/JavaScript 和 Python 提供生成与核对一小节旋律的 API。示例从指定和弦生成 MIDI 60、64、67、64 并写入片段内的位置。两个 SDK 输出的 1,401 字节 Core 完全一致，Validator 无诊断。检查覆盖其他 Provider、保护范围、原件过期、音高被修改、其他片段的重叠音符、后方轨道与片段，以及省略未指定的力度。Windows 通过 103 项 JavaScript 和 90 项 Python 测试，最后修改后两种语言各通过八项针对性测试。 [四语 API 与运行示例](../sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)
+
+这一步用独立 Core 验证。下一步是在独立 Portable DSP 中验证插件等用途的前瞻延迟与输入结束后的排空。正式发布暂缓。
+
+<a id="既存クリップにメロディーを生成する設計を検証する"></a>
+## 验证在现有片段中生成旋律的设计
+
+从 develop 300f434a 起，以四语记录了向现有旋律片段增加一小节音符的设计。两个 SDK 均可读取手工制作的输出：片段从 3360 开始，相对位置 480、1440、2400、3360 对应 Source Tick 3840、4800、5760、6720。Validator 读取原件和输出均无诊断，伴奏轨保留。生成 API 留待下一步实现。正式发布暂缓。 [文件布局和生成方案](../../../MUSIC_GENERATION_ENGINE.zh.md#first-melody-generator) · [输入 Core](../../../../examples/sdk/melody-clip.ostf)
+
+<a id="ローカルmcpでwavの上限を指定する"></a>
+## 通过本地 MCP 设置 WAV 上限
+
+从 develop cae7ab00 起，可通过可选 MCP 服务器调用独立 WAV 限制器。Windows 上 MCP 每块一帧、CLI 每块三帧，写出的 WAV 逐字节一致。检查了 −1 dBFS 上限、拒绝无效设置和覆盖，以及旧库两种情况下不公布工具。既有压缩和测量联动通过。下一步研究 Core 旋律片段和音符契约并验证最小离线生成示例。正式发布暂缓。 [MCP 参数和结果](../sdk/portable-dsp/README.md#limit-wav-over-mcp)
+
+<a id="pcm16-wavに書き出してもピーク上限を守る"></a>
+## 导出 PCM16 WAV 时保持峰值上限
+
+从 develop 54c5d2fc 起，PCM16 WAV 命令使用独立限制器。−1 dBFS 对应的整数振幅不超过 29,204，取整后也遵守上限。Windows 通过限制器四项和共享 I/O 既有测试 20 项。验证了 1、2、3、5 帧分块的 PCM 一致、0 dBFS 的正负端点、−120 dBFS 的静音、空 WAV、截断输入和拒绝覆盖。下一步接入本地 MCP 并与 CLI 比较 WAV。正式发布暂缓。 [WAV 命令和参数](../sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)
+
+<a id="pythonから独立リミッターを呼び出す"></a>
+## 从 Python 调用独立限制器
+
+从 develop 25f56fd8 起，示例使用 Python 标准库调用已安装的 C ABI 限制器。Windows 四项通过，分块输出一致，块后半出现无穷大时保留缓冲区和增益。也检查了重置、已关闭句柄和旧 ABI 1 缺少导出函数。既有压缩器五项和四语指南的 Python 代码通过。下一步处理 PCM16 WAV 并确认量化后仍遵守上限。正式发布暂缓。 [Python 代码与错误处理](../sdk/portable-dsp/README.md#python-sample-peak-limiter)
+
+<a id="独立リミッターをc-abiから使う"></a>
+## 通过 C ABI 使用独立限制器
+
+从 develop ec5a2286 起，可选的 C ABI 版本 1 增加四个独立限制器函数。Windows 通过十项原生和 C 测试，以及使用已安装 DLL 的 C 项目一项测试。既有 22 个公开函数新增四个，验证了无效设置保留输出指针、数值异常时保留音频和衰减状态。四语指南的 C 示例输出 0.5 和 −1。 [C ABI 示例](../sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)
+
+02620d66 的 Ubuntu 独立 DSP 和 Windows、macOS 分发通过，Ubuntu 分发停在既有翻译检查。下一步用 Python ctypes 调用已安装的 C ABI，验证旧库检测、分块和出错时保留缓冲区。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)
+
+<a id="独立cでサンプルピークを制限する"></a>
+## 在独立 C++ 中限制采样峰值
+
+从 develop 02620d66 起，独立 C++ 库加入零前瞻采样峰值限制器。左右声道共用增益延续到下一帧，交错和逐声道布局的输出一致。处理期间无需分配内存，数值无效或输出缓冲区重叠导致块被拒绝时保留音频和增益。Windows Clang 通过 10 项原生和 C 测试，以及使用已安装库的 3 项独立 C++ 测试。下一步通过 C ABI 向其他语言提供该限制器。正式发布暂缓。 [设置与立体声示例](../sdk/portable-dsp/README.md#sample-peak-limiter)
+
+<a id="自然短音階でオフライン和声を生成する"></a>
+## 使用自然小调离线生成和声
+
+从 develop c6e65aa1 起，TypeScript/JavaScript 和 Python 的四小节和声生成可用自然小调。在 A 小调指定第五级结束，得到 Am、F、Bdim、Em。核对并保留已有 Key 及带时间范围的 Harmony Scale，拒绝与和声小调 Scale 冲突的候选。调式会传给 Provider。默认大调保持不变。Windows 上验证了两种语言打开现有 OSTFP 的示例、全部 101 项 JavaScript 测试、88 项 Python 测试及四语 API 索引。 [调式设置和运行示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+c6e65aa1 的 Ubuntu 独立 DSP 及 Windows、macOS 分发任务通过。Ubuntu 分发停在既有翻译检查。下一步在 Portable DSP 独立 C++ 运行时增加零前瞻采样峰值限制器。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47458677510)
+
+<a id="別のmcp接続で圧縮前後を測る"></a>
+## 通过不同 MCP 连接测量压缩前后
+
+从 develop 00d69f13 起，外部客户端通过一个本地 MCP 连接压缩 WAV，用另一连接测量原始和输出的同一区间。Windows 上从 PCM 重算左右声道的区间峰值和 RMS，也检查了很短的末尾区间和空 WAV。左声道前两帧的峰值从 1 到 0.5，RMS 从约 0.790569 到 0.401764。将已有的两个 LLVM-MinGW 运行时文件放在 Windows 测试程序旁，解决了先前检测程序的启动问题。下一步验证能否在 Core 现有小调中生成四小节候选。正式发布暂缓。 [测量示例与图表](../sdk/portable-dsp/README.md#measure-wav-compression)
+
+<a id="オフライン和声の最後のコードを指定する"></a>
+## 指定离线和声的最后一个和弦
+
+从 develop 33e3e8f0 起，TypeScript/JavaScript 和 Python 的四小节和声生成支持 `ending`。在 C 大调落到主和弦时给出 C、F、G、C，在属和弦上衔接后续时给出 C、Am、Dm、G。显式设置会传给 Provider，外部候选也会核对末尾级数。再次应用候选时也核对该设置。两种语言打开现有 OSTFP 的示例验证了属和弦输出。四语使用指南和 API 索引已更新。 [和声示例与 API](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+33e3e8f0 的 Windows、macOS 分发任务在隔离分发环境中通过修正后的现有 OSTFP 测试。Ubuntu 独立 DSP 任务通过，包括两个 MCP 连接。Ubuntu 分发任务停在既有翻译检查。下一步连接本地压缩与 WAV 测量，对比同一区间的峰值和 RMS。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47457154798)
+
+<a id="ローカルmcpからpcm16-wavを圧縮する"></a>
+## 通过本地 MCP 压缩 PCM16 WAV
+
+从 develop 764124df 起，面向 PCM16 的本地 MCP 服务器提供独立压缩器。Windows 上验证了兼容库的工具发现、旧 ABI 1 库不公布该工具、输入与输出模式，以及保留现有文件和原始输入。MCP 每块处理 1 帧，直接 CLI 每块处理 3 帧，输出 WAV 逐字节一致。既有的独立 WAV 检测进程在本地 Windows 退出时超时，联动检测暂缓。 [本地 MCP 示例](../sdk/portable-dsp/README.md#compress-wav-over-mcp)
+
+764124df 的 Windows 分发测试把 ZIP 内的原 Core 与检出后换行格式不同的单独 Core 作了比较。JavaScript 和 Python 测试均已改用 ZIP 成员的实际字节。a6285558 的 Windows、macOS 分发和 Ubuntu 独立检查通过。两个提交的 Ubuntu 分发均停在既有翻译检查。下一步为离线和声增加终止目标及 Provider 候选验证。正式发布暂缓。 [764124df 的 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47456105219) · [a6285558 的 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47454528539)
+
+<a id="既存ostfpに和声候補を適用する"></a>
+## 将和声候选应用到现有 OSTFP
+
+从 develop a6285558 起，TypeScript/JavaScript 和 Python 可将和声候选应用到现有 OSTFP 2.0。分别核验 ZIP 和内含 Core，并更新相应 Production Session 引用和 Manifest 哈希。示例保留附属素材的字节、制作设置和素材绑定。含相同 Core 的另一 ZIP、以及由另一 Core 生成的候选均作为过期输入拒绝。带 Audio Model 的项目可以读取，但因需独立审查而拒绝应用候选。 [四语图解与示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+Windows 上通过全部 99 项 JavaScript 测试、86 项 Python 测试和两个示例。两种语言生成的 ZIP 均为 3,138 字节，SHA-256 为 `a54de399bc5eb1603ea936c4c527345e3a9dac0d5c73c28793e36d564f5dcf7f`。Validator 自动识别读取两份输入及输出，均无诊断。宿主保存、撤销和真实 AI 通信不在本次验证范围内。下一步是通过本地工具调用独立 DSP 的 WAV 压缩器，并与直接运行 CLI 生成的 PCM 比对。正式发布暂缓。
+
+<a id="独立コンプレッサーでpcm16-wavを書き出す"></a>
+## 用独立压缩器写出 PCM16 WAV
+
+从 develop f667f708 起，独立 Python 客户端可处理单声道或立体声 PCM16 WAV 并写入新 WAV。保留原采样率和帧数，尾音为 0 帧。左右共用增益和释放在按 1、2、4、10 帧分块时生成相同 PCM。Windows 上通过 5 项 WAV 压缩器、5 项 Python 压缩器和 5 项既有 WAV FIR 测试。截断输入不会留下部分输出，已有目标文件不会被覆盖。增加了四语指南和机器可读的设置描述。 [WAV 图解和命令](../sdk/portable-dsp/README.md#compress-pcm16-wav)
+
+下一步验证将和声候选应用到现有 OSTFP 的限定事务，检查 Score 和 Production 的固定引用更新、无关成员的字节完整保留，以及拒绝需审查的附属文档。独立 DSP 将继续实现从外部工具调用 WAV 压缩器的路径。正式发布暂缓。
+
+<a id="4小節の和声をオフラインで生成する"></a>
+## 离线生成四小节和声
+
+从 develop ecc97555 起，TypeScript/JavaScript 和 Python 可针对 OSTF Core 6.0.0 指定范围生成并核对四小节和弦候选。内置引擎在 C 大调给出 C、F、G、C，替换的 Provider 以另一 PPQ 给出 D♭、B♭m、Cdim、A♭。两个 SDK 保留原始字节，仅修改 harmony.chords，并从新的 OSTFP 重新读取。检查覆盖受保护区间、与现有和弦重叠、候选被修改、源字节过期、ID 冲突和不支持的条件。Windows 上通过全部 98 项 JavaScript 测试、85 项 Python 测试和两个示例。API 索引和 Overview 均已更新四语版本。 [图解与运行示例](../sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
+两个 SDK 生成的 Core 逐字节一致，SHA-256 为 `3dfb958ce664c7832a447626b9031731dcd5ea5f24fa4c00164f366700786b68`。Validator 打开时没有诊断。ecc97555 的 Windows、macOS 分发及 Ubuntu 独立任务通过，Ubuntu 分发停在既有翻译检查。下一步用独立 Portable DSP Python 客户端处理 PCM16 WAV，验证输入、输出和异常时保持原状，再利用现有 OSTFP 的附属文档引用检查和声候选的应用。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47451248208)
+
+<a id="pythonから使う独立コンプレッサー"></a>
+## 从 Python 使用独立压缩器
+
+从 develop aa68a121 起，Python 示例通过标准库 ctypes 调用已安装的 Portable DSP C 库。Windows 的 5 个用例检查了左右共用增益和释放、无效配置与缓冲区、数值异常时保持原状、使用后释放，以及不含压缩器的旧 ABI 1 DLL。运行示例和四语指南也已核对。 [Python 指南](../sdk/portable-dsp/README.md#python-compressor)
+
+Music Generation Engine 的方向获批后，首先验证四小节和声候选以及向 Core 的限定保存。Portable DSP 的下一项是在 Python 客户端处理 PCM16 WAV。正式发布暂缓。
+
+<a id="c-abiから使う独立コンプレッサー"></a>
+## 通过 C ABI 使用独立压缩器
+
+从 develop fd77dc54 起，ABI 版本 1 新增四个 Float32 压缩器函数供外部程序调用。Windows Clang 通过了独立源码的 9 项原生与 C 测试，以及使用已安装 DLL 的独立 C 项目的 1 项测试。检查覆盖复制配置、失败时保留输出指针、缓冲区和内部状态、重置及空块。四语指南中的 C 代码编译后得到 2 和 −1，DLL 保留了既有的 18 个符号并新增 4 个。 [C ABI 指南](../sdk/portable-dsp/README.md#c-abi-compressor)
+
+独立 C++ 版本 59016cf1 的 Windows、macOS 分发及 Ubuntu 独立任务通过。Ubuntu 分发停在既有翻译检查。下一步是用 Python 标准库调用 C ABI，验证设置、缓冲区和句柄释放。Music Generation Engine 的设计已记录，实施尚待批准。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47449460316)
+
+<a id="オフライン生成と外部aiを共通化する設計提案"></a>
+## 统一离线生成与外部 AI 的设计提案
+
+以 develop 59016cf1 为基准，调查了 Core 和声、Generative Music 1.2、Generation Exchange 1.1、AI 连接、Analysis、Validator 和 Converter 的实现范围。增加了四语设计资料和 Overview 入口。手写的 Core 6.0 和弦方案经两个 Validator 检查均无诊断。生成引擎、和声变更、将候选结果采纳到 OSTFP 及面向 6.0 的外部交换仍待实现。计划在批准后验证和声候选的范围并开始最小离线生成。Portable DSP 的下一项是独立压缩器的 C ABI。正式发布暂缓。 [Music Generation Engine 设计提案](../../../MUSIC_GENERATION_ENGINE.zh.md)
+
+<a id="独立c版のステレオコンプレッサー"></a>
+## 独立 C++ 库中的立体声压缩器
+
+从 develop d7de317f 开始，独立 C++17 Portable DSP 库加入了 Float32 压缩器。Windows Clang 构建了独立副本，共通过 9 项原生与既有 C ABI 测试，以及另一个使用已安装库的项目中的 3 项测试。检查覆盖分块、交错及逐通道处理、软拐点、重新初始化以及出错时保留缓冲区与包络。示例输出为 (2, −1) 和约 (0.3535534, −1.414214)。生成了四语独立使用指南，并检查了图示和示例链接。 [独立使用指南](../sdk/portable-dsp/README.md#stereo-compression)
+
+d7de317f 的 Windows 与 macOS 分发任务以及 Ubuntu 独立任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是为外部使用者实现压缩器的 C ABI，并另外参照现有 Generative Music 和 Generation Exchange 撰写 Music Generation Engine 设计提案。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47448285523)
+
+<a id="左右共通のコンプレッサー"></a>
+## 左右联动压缩器
+
+从 develop 921693aa 开始，两个 SDK 的串行图加入了带内部检测器的压缩器。振幅更大的声道决定左右共用的增益。两个示例针对输入 (4, −2) 都施加了 0.5 倍增益。硬拐点、软拐点、独立的起音与释放、补偿增益、数值异常时已完成的帧均与独立十进制参考值吻合。串行渲染器会报告外部检测器尚未支持。为适配新增能力声明，测试中的声明大小上限从 16 KiB 调整到 32 KiB。 [四语图解与 OSTFP](../../../guides/zh/audio.md#linked-compressor)
+
+Windows 上的 TypeScript 构建、全部 72 项 JavaScript 测试、65 项 Python 测试、两个示例及 API 索引检查通过。921693aa 的 Windows 与 macOS 分发任务以及 Ubuntu 独立任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是在独立 C++17 运行时中实现同一内部检测器，检查 Float32 缓冲区布局、块边界、重置及失败时缓冲区和状态的保留。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47447309608)
+
+<a id="ステレオリミッターの先読みと出力位置"></a>
+## 立体声限制器的前瞻与输出位置
+
+从 develop 27fa8401 开始，两个 SDK 实现了前瞻限制器的延迟与左右联动峰值检测。前瞻两帧时，后续右声道峰值把输入第 0 帧的两个声道都衰减至四分之一，再送到原始输出的第 2 帧。测试涵盖开头静音、末尾零输入和剩余延迟输出、声明的补偿数值、峰值窗口更新及内存上限。Windows 上的 TypeScript 构建、全部 71 项 JavaScript 测试、64 项 Python 测试和两个示例均通过。两种语言新增的释放检查也通过。 [图解与运行示例](../../../guides/zh/audio.md#sample-peak-limiter)
+
+下一步是在两个 SDK 中实现带内部检测器的压缩器，检查硬拐点与软拐点、起音与释放、左右联动增益和补偿增益。正式发布暂缓。
+
+27fa8401 的 Windows 与 macOS 分发任务以及 Ubuntu 独立任务通过。Ubuntu 分发任务停在既有翻译检查。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47446461668)
+
+<a id="先読みゼロのステレオリミッター"></a>
+## 零前瞻立体声限制器
+
+从 develop f4001d60 开始，两个 SDK 的串行图都实现了左右联动的采样峰值限制器。两个示例结果相同：左声道先越过上限，共用增益随后恢复，右声道的峰值再次触发衰减。Portable DSP 1.0.0 和 1.1.0 的测试涵盖与增益、延迟组合，数值出错时只返回已完成的帧，以及拒绝正前瞻。Windows 上的 TypeScript 构建、全部 71 项 JavaScript 测试、64 项 Python 测试和 API 索引检查均通过。f4001d60 的 Windows 与 macOS 分发任务以及 Ubuntu 独立任务通过。Ubuntu 分发任务停在既有翻译检查。 [四语指南](../../../guides/zh/audio.md#sample-peak-limiter)
+
+下一步是在两个 DSP 渲染器中实现正前瞻，检查延迟缓冲区、左右共用的前瞻范围、末尾补零、图的延迟补偿和内存上限。正式发布暂缓。
+
+<a id="符号なしpcm8のwav区間をfir係数として読む"></a>
+## 将无符号 PCM8 WAV 区间读取为 FIR 系数
+
+从 develop 55af494c 开始，两个 SDK 的 FIR 均可读取无符号 PCM8，并将 128 转为零振幅。Windows 上通过了 TypeScript 构建、12 项相关 JavaScript 测试、11 项串行 Python 测试、两个运行示例和 API 索引生成检查。核对了 0、128 和 255 的转换、左右通道共享单声道系数、奇数长度 RIFF 数据的读取及对缺少填充的拒绝。 [四语指南](../../../guides/zh/audio.md#pcm8-fir)
+
+575cf0e1 的 Ubuntu 独立任务及 Windows 和 macOS 分发任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是在两个 SDK 的串行渲染器中实现零前瞻采样峰值限制器，检查左右通道联动衰减与释放，以及现有处理链中途出错的情况。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47443242481)
+
+<a id="ieee-float32のwav区間をfir係数として読む"></a>
+## 将 IEEE Float32 WAV 区间读取为 FIR 系数
+
+从 develop 575cf0e1 开始，两个 SDK 的 FIR 均支持标准 IEEE Float32 和扩展 WAV 的浮点子类型。Windows 上通过了 TypeScript 构建、全部 69 项 JavaScript 测试、全部 62 项 Python 测试、两个运行示例和 API 索引生成检查。检查覆盖振幅超过 1，以及所选区间内对 NaN 和无穷大的拒绝。原有整数 PCM 验证继续拒绝浮点 WAV。 [四语指南](../../../guides/zh/audio.md#float32-fir)
+
+9448d3d4 的 Ubuntu 独立任务及 Windows 和 macOS 分发任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是从无符号 PCM8 WAV 读取 FIR 系数，测试 0、128 和 255 对应的振幅，以及立体声通道共享单声道响应。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47442411649)
+
+<a id="整数pcm32のwav区間をfir係数として読む"></a>
+## 将整数 PCM32 WAV 区间读取为 FIR 系数
+
+从 develop 9448d3d4 开始，两个 SDK 均可把全部位均有效的有符号 PCM32 WAV 指定区间读作 FIR 系数。Windows 上通过了 TypeScript 构建、10 项相关 JavaScript 测试、全部 61 项 Python 测试、两个运行示例和 API 索引生成检查。等振幅 PCM16、PCM24 和 PCM32 得到了相同的 FIR 响应，并核对了有符号端点值和一个量化步长的系数。 [四语对照示例](../../../guides/zh/audio.md#wav32-fir) · [OSTFP 测试文件](../../../../examples/sdk/serial-wav32-fir.ostfp)
+
+c7ce7bb2 的 Ubuntu 独立任务及 Windows 和 macOS 分发任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是分别支持 IEEE Float32 WAV，验证绝对振幅超过 1 的有限值，以及所选区间内的非有限值。整数 PCM 比较将继续按原有范围测试。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47441451347)
+
+<a id="pcm24のwav区間をfir係数として読む"></a>
+## 将 PCM24 WAV 区间读取为 FIR 系数
+
+从 develop c7ce7bb2 开始，PCM 比较与 FIR 共用有符号 PCM16 和 PCM24 解码，也支持有效位数为 24 的扩展 PCM24。Windows 上通过了 TypeScript 构建、67 项 JavaScript 测试、60 项 Python 测试、两个运行示例和 API 索引生成检查。核对了等振幅 PCM16 和 PCM24 的 FIR 响应、正负端点值以及一个量化步长的系数。 [四语对照示例](../../../guides/zh/audio.md#wav24-fir) · [OSTFP 测试文件](../../../../examples/sdk/serial-wav24-fir.ostfp)
+
+下一步是在两个 SDK 的 FIR 中支持有符号 PCM32 WAV 区间，验证正负端点值及与 16 位和 24 位数据的振幅一致性。正式发布暂缓。
+
+<a id="wavの指定区間をfir係数として使う"></a>
+## 将指定 WAV 区间用作 FIR 系数
+
+从 develop f107ffba 开始，两个 SDK 均可把 Production Session 声明的 PCM16 WAV 指定区间读作 FIR 系数。Windows 上通过了 TypeScript 构建、每种语言各七项相关测试、两个运行示例和 API 索引生成检查。检查覆盖所有通道共用单声道响应，以及左右通道各用独立响应。采样率、范围或通道不匹配，以及绑定或摘要引用缺失时均拒绝处理，当时也会报告 PCM24 尚未支持。 [四语图解](../../../guides/zh/audio.md#wav-fir) · [OSTFP 测试文件](../../../../examples/sdk/serial-wav-fir.ostfp)
+
+f107ffba 的 Ubuntu 独立任务及 Windows 和 macOS 分发任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是在两个 SDK 的 `dsp-render` 中支持 PCM24 系数，核对正负端点值及与 PCM16 的振幅一致性。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47440050698)
+
+<a id="ostfpの係数リソースをfirの入力にする"></a>
+## 将 OSTFP 系数资源用作 FIR 输入
+
+从 develop 9738631e 开始，两个 SDK 的 Portable DSP 1.0.0 和 1.1.0 串行图均可读取 Manifest 绑定的 binary64 系数。Windows 上通过了 TypeScript 构建、每种语言各六项相关测试、两个脉冲示例和 API 索引生成检查。检查覆盖资源类型、系数数量、字节长度、非有限值、绑定缺失以及处理量与历史记录上限。 [四语图解](../../../guides/zh/audio.md#resource-fir) · [OSTFP 测试文件](../../../../examples/sdk/serial-resource-fir.ostfp)
+
+7de4bfc6 的 Ubuntu 独立任务及 Windows 和 macOS 分发任务通过。Ubuntu 分发任务停在既有翻译检查。下一步是在两种语言的 `dsp-render` 中复用现有 PCM 解析器，将 Production Session 绑定的 WAV 指定区间用于 FIR。计划验证共享单声道和逐通道响应、采样率及范围匹配。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437607015)
+
+<a id="mcpでfirの出力を受け取りピークrmsとテールを測る"></a>
+## 在不同 MCP 会话中测量 FIR 的峰值、RMS 与尾音
+
+从 develop d9fbfa43 起，示例将 FIR 返回的 WAV 文件名传给另一 MCP 会话中的检测器。Windows 使用 MCP 1.30.0 验证了与输入相同区间的峰值和 RMS、单独测量新增尾音、精确的 PCM 与空 WAV。既有延迟和低通的衔接也通过。 [四语测量示例](../sdk/portable-dsp/README.md#fir-mcp-analysis)
+
+下一步是在 `sdk/typescript/src/dsp-render.ts` 与 `sdk/python/src/ostf_sdk/_dsp_render.py` 中把 Manifest 绑定的 binary64 系数素材载入 FIR。计划使用两种语言共享的数据检查系数数量与字节长度、非有限值、素材缺失和处理上限。正式发布暂缓。
+
+<a id="mcpクライアントからwav用firを発見して実行する"></a>
+## 从 MCP 客户端发现并运行 WAV FIR
+
+从 develop 7de4bfc6 起，本地 PCM16 MCP 适配器提供 FIR。Windows 上使用 MCP 1.30.0 验证了工具发现、立体声输出与尾音、日文文件名、无效系数或路径，以及数值错误后不发布输出。使用两份缺少 FIR 的旧库时列表未公布该工具。既有延迟与低通分析流程以及四语指南生成也通过。 [四语指南](../sdk/portable-dsp/README.md#fir-wav)
+
+0856d2c2 的 Ubuntu 独立任务以及 Windows、macOS 分发通过。Ubuntu 分发在既有翻译检查处停止。下一步是在 `sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py` 运行 FIR，并把返回的文件名传给检测器，测量原始区间的峰值与 RMS 和新增尾音。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47437088149)
+
+<a id="pcm16-wavにfirを適用し操作をjsonで発見できるようにする"></a>
+## 对 PCM16 WAV 应用 FIR 并以 JSON 提供操作描述
+
+从 develop 0856d2c2 起，独立 Python CLI 可对 PCM16 WAV 应用固定系数 FIR。无需打开文件或库即可用 JSON 查询系数数组、尾音选项和结果字段。Windows 通过了 5 项 FIR 测试、10 项既有延迟与低通测试，以及四语资料的生成检查。验证了尾音、分块、空 WAV、无效系数和中途处理失败时清理暂存输出。 [四语指南](../sdk/portable-dsp/README.md#fir-wav)
+
+9e2803e8 的 Ubuntu 独立任务以及 Windows 和 macOS 分发通过，Ubuntu 分发在既有翻译检查处停止。下一步是在 `sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py` 中加入 FIR，并用独立客户端验证支持库上的发现、处理和错误，以及旧库公布的操作范围。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436686019)
+
+<a id="共有ライブラリのfirを独立したpythonコードから使う"></a>
+## 从独立 Python 代码使用共享库的 FIR
+
+从 develop 9e2803e8 起，Python 示例可调用已安装 Portable DSP 的 FIR。Windows 使用新旧库通过了共 31 项测试。FIR 检查涵盖立体声历史、重置、区分无效大小与数值错误，并实际加载缺少 FIR 函数的 ABI 版本 1 DLL 验证诊断。公开示例与可运行示例显示同样的三抽头响应。 [四语 Python 指南](../sdk/portable-dsp/README.md#python-fir)
+
+560643bc 的 Ubuntu 独立任务以及 Windows 和 macOS 分发通过。Ubuntu 分发在既有翻译检查处停止。下一步是使用 `sdk/portable-dsp/examples/c-api/pcm16_wav.py` 实现 PCM16 WAV FIR，并验证机器可读的操作描述、尾音、分块及失败时的输出。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47436195960)
+
+<a id="オプションのc-abiから固定係数firを使う"></a>
+## 通过可选 C ABI 使用固定系数 FIR
+
+从 develop 560643bc 起，ABI 版本 1 支持 FIR 准备、处理、重置和释放。Windows 通过了 8 项核心库与 C 测试、使用安装共享库的独立 C 测试以及四语 C 示例。验证了复制系数、区分无效大小与数值错误、失败后样本与历史以及重置。 [四语 C ABI 指南](../sdk/portable-dsp/README.md#c-abi-fir)
+
+下一步是在 `sdk/portable-dsp/examples/c-api` 中增加直接调用共享库的 Python 示例，复用现有流生命周期，并验证打开缺少 FIR 函数的旧库时的诊断。正式发布暂缓。
+
+<a id="ostfファイルなしで固定係数firを使う"></a>
+## 无需 OSTF 文件即可使用固定系数 FIR
+
+从 develop aa0a930c 起，独立 C++ 库加入 `portable_dsp::Fir`。准备时复制系数，支持交错或按声道分开的 Float32。Windows 通过了 8 项核心库和 C ABI 测试、2 项使用安装库的独立项目测试和四语共享示例。验证了抽头顺序、立体声历史、布局切换，以及数值错误后保留样本与历史。 [四语指南](../sdk/portable-dsp/README.md#standalone-fir)
+
+下一步是通过 `sdk/portable-dsp/include/portable_dsp/c_api.h` 和 `sdk/portable-dsp/src/c_api.cpp` 提供独立 FIR，并在独立 C 构建中验证系数复制、区分缓冲区大小和数值错误、重置。正式发布暂缓。
+
+<a id="直列グラフでインラインfirを処理する"></a>
+## 在串行图中处理内联 FIR
+
+从 develop 7168ea47 起，Portable DSP 1.0.0 与 1.1.0 串行图可应用内联系数 FIR。Windows 通过了 TypeScript 构建、64 项 JavaScript 测试、57 项 Python 测试、两种语言的示例及 API 索引检查。验证了冲激、立体声历史、抽头顺序、次正规数、尾音、数值错误、处理与历史上限。使用含素材的既有 OSTFP 测试时，外部资源或音频素材指定的滤波核返回不支持诊断。安装后的分发测试留待 CI 确认。 [四语图解](../../../guides/zh/audio.md#inline-fir) · [共享测试数据](../../../../sdk/fixtures/serial-inline-fir.json)
+
+2cbbca00 的 Windows 和 macOS 分发通过了已安装 SDK 的二阶滤波器测试。Ubuntu 分发仍待通过既有翻译检查。下一步是在 `sdk/portable-dsp` 中加入无需 OSTF 项目的固定系数 FIR，并用共享冲激和立体声输入验证 C++ Float32 输出。正式发布暂缓。 [分发 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47432957286)
+
+<a id="独立版portable-dspでも安定限界付近の係数を扱う"></a>
+## 在独立 Portable DSP 中处理接近稳定边界的系数
+
+从 develop 2cbbca00 起，独立 C++ 与 TypeScript/Python 图处理使用相同的分母检查，避免单位圆附近的舍入误差。Windows 通过了 7 项 C++ 与 C ABI 测试、1 项使用安装库的独立 C 测试和 4 项 Python ctypes 测试。验证了拒绝边界上的极点，以及使用略靠内侧的系数得到冲激响应。 [四语指南](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+74e7b600 的 Windows 和 macOS 分发任务与 Ubuntu 独立任务通过。Ubuntu 分发在既有翻译目录检查处停止。下一步是在 `sdk/typescript/src/dsp-render.ts` 与 `sdk/python/src/ostf_sdk/_dsp_render.py` 中加入内联系数 FIR，用共享输入核对按升序乘加、各声道历史、处理与历史上限。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47432354551)
+
+<a id="ゲイン2次フィルターディレイを同じグラフで検証する"></a>
+## 在同一串行图中验证增益、二阶滤波与延迟
+
+从 develop 74e7b600 起，共享案例覆盖了节点列表与连接顺序不同、延迟尾音、处理上限和数值错误中止的帧位置。新增单位圆附近的稳定系数因舍入被拒绝的案例，并修正了两个 SDK。Windows 通过了 TypeScript 构建和两种语言各 4 项相关测试，分发 CI 在安装软件包后也运行相同测试。 [四语图解](../../../guides/zh/audio.md#biquad) · [共享测试数据](../../../../sdk/fixtures/serial-biquad.json)
+
+下一步是在同一边界条件下验证 `sdk/portable-dsp/src/biquad.cpp` 的稳定性判断并增加 C++ 与 C ABI 测试，之后实现串行图的内联 FIR。正式发布暂缓。
+
+<a id="ostf-sdkの直列グラフで2次フィルターを処理する"></a>
+## 在 OSTF SDK 串行图中处理二阶滤波器
+
+从 develop 03ad05c2 起，TypeScript/JavaScript 和 Python 支持 Portable DSP 文档中的固定系数二阶滤波器。Windows 通过了 TypeScript 构建、63 项 JavaScript 测试和 56 项 Python 测试。两种语言的示例打开同一 OSTFP 得到相同冲激响应。1.0.0 和 1.1.0 图验证了按声道保留历史、次正规数、尾音，以及发生数值错误时返回失败帧之前的完整帧。 [四语图解](../../../guides/zh/audio.md#biquad) · [共享测试数据](../../../../sdk/fixtures/serial-biquad.json)
+
+develop 03ad05c2 的独立 Python 示例通过了 Ubuntu 独立任务。同次运行的 Ubuntu 分发任务因既有文档中有 7,534 项译文未登记，在整体本地化检查中停止。macOS 和 Windows 分发任务均通过。 [独立任务](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [本地化检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)
+
+下一步是扩展 `sdk/fixtures/serial-biquad.json` 和两种语言的字节契约测试，检查增益、二阶滤波与延迟置于同一串行图时的处理顺序、尾音、帧数上限和重复执行。正式发布暂缓。
+
+<a id="pythonから2次フィルターを使い数値エラーを区別する"></a>
+## 从 Python 使用二阶滤波器并区分数值错误
+
+从 develop ff99e058 起，独立 Python 示例接收五个归一化系数。它与其他示例共享句柄所有权及缓冲区验证，并以不同异常区分无效块大小与数值错误。Windows 通过了使用已安装 DLL 的 16 项测试和四语示例。验证了非有限输入或溢出后的样本和历史。 [四语指南](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)
+
+下一步是在 Ubuntu 验证独立 Python 示例，并在 `sdk/typescript/src/dsp-render.ts` 与 `sdk/python/src/ostf_sdk/_dsp_render.py` 中加入 OSTF 既有的静态二阶滤波器。计划用共享样本验证每次 `float64-ordered` 运算后的次正规数处理，以及失败时只返回完整帧。正式发布暂缓。
+
+<a id="c-abiで2次フィルターの数値エラーを区別する"></a>
+## 区分二阶滤波器 C ABI 的数值错误
+
+从 develop 754edf60 起，可选 C ABI 提供归一化二阶滤波器的准备、处理、重置和释放。无效块大小返回状态 1，非有限输入或结果超出 Float32 返回状态 4。Windows 通过了 7 项核心库与 C 测试、1 项使用安装库的独立 C 测试和四语 C 示例。验证了失败块的样本及历史保持不变。 [四语指南](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)
+
+develop ff99e058 在 Ubuntu 通过了使用已安装库的独立 C 测试。Windows 使用 ctypes 加载 `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll`，与参考值对比了两种状态及出错后的冲激响应。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)
+
+<a id="独立cランタイムに正規化係数の2次フィルターを追加する"></a>
+## 为独立 C++ 运行库加入归一化二阶滤波器
+
+从 develop b8eb1757 起，独立 Portable DSP 增加 `Biquad`。它按 5.4 的 Portable DSP §9.1 所规定的系数顺序更新 binary64 历史，并将验证后的音频块以 Float32 返回。Windows 通过了 7 项核心库和 C 测试，涵盖独立计算的冲激、分块、按声道分开的缓冲区、拒绝不稳定系数，以及输入非有限数或发生溢出时保留样本与历史。四语代码示例也使用已安装的库编译运行。 [四语指南](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)
+
+develop 754edf60 在 Ubuntu 通过了包含二阶滤波器的独立测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429143476/job/145377538546)
+
+<a id="ローパスの出力をmcpの区間比較に渡す"></a>
+## 将低通输出交给 MCP 分窗比较
+
+从 develop de4da719 起，示例在已有的双连接 MCP 客户端中串联低通处理、峰值与 RMS 比较。Windows 独立测试和四语示例以每窗两帧比较共三帧，验证了左声道峰值从 `[32767,32768]/32768` 变为 `[23987,22266]/32768`，也检查了各窗的 RMS。 [四语指南](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)
+
+develop b8eb1757 通过了 Ubuntu 上使用两个连接的低通比较测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47428590768/job/145375537461)
+
+<a id="wavのローパス処理をローカルmcpで公開する"></a>
+## 通过本地 MCP 提供 WAV 低通滤波
+
+从 develop 4c2222d8 起，新增 PCM16 低通功能描述。安装库提供相应的 C 函数时，现有本地 MCP 服务会提供该滤波器。Windows 上运行了 10 项 WAV 测试、独立 MCP 测试和四语示例，验证了功能发现、输出 PCM、拒绝奈奎斯特频率，以及使用仅提供延迟的旧 DLL 启动和处理。 [四语指南](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)
+
+develop de4da719 在 Ubuntu 通过了本地 MCP 测试。 [Ubuntu MCP 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427886918/job/145373086330)
+
+<a id="pcm16-wavを小さなブロックでローパス処理する"></a>
+## 用小块对 PCM16 WAV 进行低通滤波
+
+从 develop d9ca1ebd 起，Python 示例使用已安装的 C 库对 PCM16 WAV 进行低通滤波并写入新 WAV，与延迟共用 WAV 输入输出。Windows 上的 4 项低通 WAV 测试、5 项延迟 WAV 测试、MCP 集成和四语示例均通过。按 1、2、3 帧分块的输出 PCM 一致，也验证了半值舍入。 [四语指南](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)
+
+develop 4c2222d8 在 Ubuntu 通过了使用已安装库的 PCM16 低通测试。 [Ubuntu WAV 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47427110476/job/145370403418)
+
+<a id="pythonから1次ローパスを呼び出す"></a>
+## 从 Python 调用一阶低通
+
+从 develop 6ef6c181 起，独立 Python 示例通过 C ABI 使用一阶低通。它与延迟共用句柄所有权管理和 Float32 缓冲区检查，支持分块处理、重置历史和退出时释放。Windows 使用已安装 DLL 的 18 项测试及四语示例均通过。 [四语指南](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)
+
+develop d9ca1ebd 在 Ubuntu 通过了使用已安装库的 Python 低通测试。Windows 在 48 kHz 采样率、12 kHz 截止频率下，将输入 `[32767,0,0,0,-32768,0]` 按 1、2、3 帧分块处理，得到了预期的 PCM16 `[23987,0,6427,0,-22266,0]`。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47426384973/job/145367884503)
+
+<a id="c-abiから1次ローパスを呼び出す"></a>
+## 通过 C ABI 调用一阶低通
+
+从 develop 9d9653c5 起，可选 C ABI 支持创建一阶低通、处理交错音频、重置和释放，并与固定延迟共用参数检查。Windows 通过了 6 项核心库和 C 测试、1 项使用已安装库的独立 C 测试、9 项既有 Python 增益与延迟测试，以及四语 C 示例。还验证了 10 个导出符号和跨两块的冲激响应。 [四语指南](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)
+
+develop 6ef6c181 在 Ubuntu 通过了使用已安装库的独立 C 测试。Windows 使用 ctypes 加载 `artifacts/portable-low-pass-1796418227/install-c-low-pass/bin/libportable_dsp_c.dll`，确认分块冲激响应与 C++ 参考一致。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425797456/job/145365843668)
+
+<a id="独立cランタイムに1次ローパスを追加する"></a>
+## 为独立 C++ 运行库加入一阶低通
+
+从 develop 58d2e56b 起，独立 C++ 库提供 `OnePoleLowPass`。它处理交错或按声道分开的 Float32 缓冲区，并跨块保留各声道的历史。Windows 的 6 项核心库和 C 测试验证了 48 kHz 与 96 kHz 采样率下 6 kHz 截止点的振幅约为 0.7071、冲激响应，以及拒绝重叠缓冲区和无效设置。四语 C++ 示例均使用已安装的库编译运行。 [四语指南](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)
+
+develop 9d9653c5 在 Ubuntu 通过了包含一阶低通的独立程序测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47425244984/job/145363911573)
+
+<a id="wavディレイの生成物を別のmcpツールで検査する"></a>
+## 用另一项 MCP 工具检查 WAV 延迟的输出
+
+从 develop 680f9228 起，客户端示例通过两个 MCP 会话串联 WAV 延迟与峰值检查。它将延迟输出的文件名和帧数传给第二项工具。Windows 独立测试和四语命令验证了两声道的峰值均从第 0 帧移到第 2 帧，输出 PCM 一致，空输入时两个峰值位置及差值均为 null。 [四语指南](../sdk/portable-dsp/README.md#measure-the-peak-shift-after-a-delay)
+
+develop 58d2e56b 通过了 Ubuntu 上使用两个连接的 MCP 客户端测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47424575881/job/145361604223)
+
+<a id="wavディレイをローカルmcpツールとして公開する"></a>
+## 将 WAV 延迟公开为本地 MCP 工具
+
+从 develop b5c1ac84 起，可选 stdio MCP 适配器使用已安装的 C 延迟，并复用现有功能描述和 WAV 渲染。Windows 独立客户端与四语示例验证了工具发现、包含尾音的 PCM、Unicode 输出文件名、拒绝文件夹之外的名称，以及保留已有输出。 [四语指南](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)
+
+develop 680f9228 在 Ubuntu 上通过了独立 MCP 测试。外部 AI 客户端与网络连接尚未验证。 [Ubuntu MCP 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)
+
+<a id="wavディレイの引数と結果を機械可読にする"></a>
+## 以机器可读形式描述 WAV 延迟的参数与结果
+
+从 develop 823dbbfb 起，独立 Python WAV 延迟提供 `--describe`。外部程序可在打开 C 库或 WAV 前获取所需的 ABI、音频格式、参数和帧数汇总的 JSON Schema。Windows 上的 5 项独立 WAV 测试和四语指南命令均通过，描述中的默认值与结果字段也与实际输出一致。 [四语指南](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)
+
+develop b5c1ac84 通过了 Ubuntu 上包含功能描述的独立 WAV 测试。 [Ubuntu 功能描述验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)
+
+<a id="pythonからpcm16-wavに固定ディレイをかける"></a>
+## 从 Python 对 PCM16 WAV 应用固定延迟
+
+从 develop 1c005aed 起，独立 Python 示例将 PCM16 WAV 分成小块，并使用已安装的 C 延迟处理。输出可以保持原长度或包含尾音。Windows 上的 4 项测试与四语示例验证了 PCM16 极值、短单声道和空输入、原始输入保留，以及保留处理期间其他用户创建的输出文件。 [四语指南](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)
+
+develop 823dbbfb 通过了 Ubuntu 上使用安装库的 Python WAV 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)
+
+<a id="インストール済みの固定ディレイをpythonから使う"></a>
+## 从 Python 使用已安装的固定延迟
+
+从 develop 032a7108 起，独立示例在 Python 中持有 C 固定延迟，处理音频块、重置历史并在退出上下文时释放句柄。Windows 使用已安装 DLL 通过了 5 项延迟测试和 4 项增益测试，四语示例也通过。验证内容包括跨块历史、无效长度时保留输入和历史、异常时释放，以及拒绝已释放的句柄。 [四语指南](../sdk/portable-dsp/README.md#keep-delay-state-across-python-blocks)
+
+develop 1c005aed 在 Ubuntu 通过了使用安装库的 Python 延迟测试。Windows 对含极值的输入 `[(-32768,32767),(16384,-1200),(1,-1)]` 应用两帧延迟，验证 PCM16 中两帧静音后严格保留原始三帧。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422478479/job/145354326271)
+
+<a id="c-abiで音声ブロックをまたいで固定ディレイをかける"></a>
+## 通过 C ABI 跨音频块应用固定延迟
+
+从 develop 2c13bc39 起，不透明的 C 句柄保存已创建的固定延迟，用于就地处理 Float32 音频块、重置历史和释放。Windows 上通过了 5 项核心库及 C 测试、1 项从独立安装目录使用的 C 测试和 4 项现有 Python 增益测试。四语 C 示例也均已编译运行。Windows 使用静态链接消除了添加延迟后引入的额外编译器 DLL 依赖。 [四语指南](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)
+
+develop 032a7108 在 Ubuntu 上通过了使用已安装库的 C 测试及现有 Python 增益测试。Windows 通过 ctypes 直接调用已安装的 DLL，验证了创建、跨块处理两帧延迟、重置和释放。尚未强制注入内存分配失败，也未构建 macOS 版本。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47421618087/job/145351335790)
+
+<a id="インストール済みのc-abiをpythonから使う"></a>
+## 从 Python 使用已安装的 C ABI
+
+从 develop 8b1a1dc4 起，独立示例使用标准库 ctypes 加载 Portable DSP 共享库。示例检查 ABI 版本，就地处理对齐、可写、连续的 Float32 缓冲区。Windows 上从另一目录加载安装 DLL 的 4 项测试和四语示例均通过。测试覆盖了 ABI 不匹配、只读、不连续、未对齐缓冲区、无效增益和空输入。 [四语指南](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)
+
+develop 2c13bc39 上，Ubuntu 通过了使用安装库的 Python 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)
+
+<a id="独立アプリ向けのc-abiで固定ゲインを処理する"></a>
+## 在独立应用中通过 C ABI 应用固定增益
+
+从 develop 744588ef 起，Portable DSP 的可选共享库提供 ABI 版本查询和 Float32 固定增益。公开头文件为 `sdk/portable-dsp/include/portable_dsp/c_api.h`。Windows LLVM-MinGW 通过 5 项核心库及 C 示例测试、1 项独立 C 安装库测试，以及默认的仅 C++ 构建和安装。DLL 导出了声明的两个符号，C 输出符合 `[0.25,-0.25,0.5,-0.125]`。 [四语指南](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)
+
+develop 8b1a1dc4 在 Ubuntu 通过了使用安装库的独立 C 测试。Windows 上的 Python 加载 `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll`，验证了 ABI 版本 1、相同输出，以及无限增益时缓冲区保持不变。macOS 构建、外部 AI 客户端连接和长期二进制兼容性尚未验证。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)
+
+<a id="対応する区間でmidsideのピークとrmsを同時に比較する"></a>
+## 同时比较对齐窗口内的 Mid/Side 峰值和 RMS
+
+从 develop 1d322488 起，独立对比 JSON、本地 JSON 和 stdio MCP 还返回 Mid/Side 最大绝对幅值及其差值，可在一次请求中同时选择峰值和 RMS。Windows 的 WAV 与独立 MCP 测试及四语示例确认，处理后的第二个窗口中两个分量的峰值均为 0.25，RMS 约为 0.176777。 [四语指南](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)
+
+含峰值对比的 develop 744588ef 通过 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)
+
+<a id="対応する区間ごとにmidside-rmsを比較する"></a>
+## 比较对齐窗口的 Mid/Side RMS
+
+从 develop d0c4ad99 起，独立对比 JSON、本地 JSON 和 stdio MCP 提供各窗口处理前后的 Mid/Side RMS 和带符号差值。Windows 的 WAV 与独立 MCP 测试及四语示例验证了声道极性、静音立体声、单声道的 null、单帧尾段和半采样幅值。 [四语指南](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)
+
+develop 1d322488 通过了 Ubuntu 独立构建和 stdio MCP 测试。Windows 的既有检查也确认同一组 WAV 的峰值，处理前为 `[(0.25,0),(0.125,0.125),(0,0)]`，处理后为 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]`。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)
+
+<a id="極性補正から区間別の比較とモノラル化をつなぐ"></a>
+## 将极性校正接入分窗比较和单声道混音
+
+从 develop d8c72584 起，示例将 MCP 极性反转返回的文件名直接传给分窗比较和单声道混音。Windows 独立 MCP 测试和四语示例验证了前两帧相似度从 −1 变为 1，静音尾段前后均为 null。还验证了校正前后的单声道输出分别为 `[0,0,0]` 和 `[8192,-4096,0]`，两份立体声 WAV 均保留。 [四语指南](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+含极性校正的 develop d0c4ad99 通过 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)
+
+Mid/Side 测试 WAV 的前两帧静音，后续样本处理前为 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`，处理后为 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]`。起始帧为 2、长度为 5、窗宽为 2 时，处理前的 RMS 为 `[(0.25,0),(0.125,0.125),(0,0)]`，处理后为 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]`。
+
+<a id="対応する区間ごとに左右チャンネルの類似度を比較する"></a>
+## 比较对齐窗口内左右声道的相似度
+
+从 develop 66fec18d 起，独立程序的对比 JSON、本地 JSON 和 stdio MCP 提供处理前后的左右声道相似度及带符号差值。Windows 上的 WAV 测试、独立 MCP 测试和四种语言的示例验证了从 1 到 −1、点积为零、单侧静音、单声道和仅剩一帧的尾段。 [四语指南](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)
+
+含对比功能的 develop 647cd368 通过了 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)
+
+下一步是将分窗对比接入 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 和四语指南中的极性校正与单声道混音流程。Windows 本地 JSON 路径只反转 `opposed-pair.wav` 的右声道后，前两帧的相似度从 −1 变为 1，静音尾帧前后均为 null。PCM 校正前为 `[0,0,0]`，校正后为 `[8192,-4096,0]`。外部 AI 客户端连接尚未验证，正式发布暂缓。
+
+<a id="加工前後のピークを中心に音声を切り出す"></a>
+## 分别以处理前后的峰值为中心提取片段
+
+从 `628e22a2` 开始，MCP 比较前后峰值，并分别以左侧峰值为中心提取三帧立体声。Windows MCP 和四语言示例分别从源第 2、3 帧提取，输出第二帧均为峰值。12 个 PCM 样本与参考一致，两输入均保留。 [四语言指南](../sdk/portable-dsp/README.md#extract-excerpts-centered-on-both-peaks)
+
+`c99c680b` 的 Ubuntu 独立构建与 MCP stdio 通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47414693134/job/145327171623)
+
+下一步在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 比较各窗前后的立体声相似度。Windows 在两个静音帧后安排处理前 `[(4096,4096),(4096,4096),(4096,0),(0,4096),(4096,0)]`，处理后 `[(4096,-4096),(4096,-4096),(4096,4096),(4096,4096),(4096,4096)]`。从第 2 帧起取 5 帧，以 2 为窗宽，得到 `[1,0,null]` 与 `[-1,1,1]`。外部 AI 未验证，正式发布暂缓。
+
+<a id="対応する区間ごとに加工前後のピーク位置を比較する"></a>
+## 比较对齐窗口的前后峰值帧位置
+
+从 `a22d0623` 开始，独立比较 JSON、本地 JSON 与 MCP 返回各通道前后的峰值位置及带符号帧差。位置从文件开头计，静音侧及依赖它的差值为 null。Windows WAV 与 MCP 验证了同值取最早、正负偏移、一帧末窗及保留两文件。四语言示例均运行。 [四语言指南](../sdk/portable-dsp/README.md#compare-peak-frame-positions-across-aligned-windows)
+
+`d2064829` 的 Ubuntu 独立构建与 MCP stdio 通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47413360443/job/145322493499)
+
+下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 验证分别以左侧峰值第 3、4 帧为中心的三帧提取。Windows JSON 返回起点 2、3，PCM 为 `[(0,0),(500,-500),(-500,100)]` 和 `[(0,500),(500,-500),(0,700)]`。外部 AI 未验证，正式发布暂缓。
+
+<a id="ゲイン処理のクリップ数と保存wavの上下限サンプルを照合する"></a>
+## 比较实际削波次数和已保存 WAV 的端点计数
+
+从 `43a263d5` 开始，MCP 直接将增益输出文件名传给分窗比较。Windows MCP 和四语言示例验证削波两次、端点三个、各窗新增一个上端点。独立试验匹配 6 个输出 PCM 值，比较前后两文件均保留。 [四语言指南](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+`12e953db` 的 Ubuntu 独立构建与 MCP stdio 通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47412330146/job/145318866480)
+
+下一步在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 比较对齐窗口中各通道的峰值位置。Windows 使用起始帧 3、窗宽 2、长度 5。处理前 `[(500,-500),(-500,100),(0,0),(0,0),(100,100)]`，处理后 `[(0,500),(500,-500),(0,700),(0,0),(100,0)]`，前 3 帧为静音。峰值位置分别匹配 `[[3,3],[null,null],[7,7]]` 和 `[[4,3],[null,5],[7,null]]`。外部 AI 未验证，正式发布暂缓。
+
+<a id="対応する区間ごとにpcm16の上下限の件数を比較する"></a>
+## 比较对齐窗口的 PCM16 上下限计数
+
+从 `fb4c97e3` 开始，独立比较 JSON、本地 JSON 与 MCP 返回各窗各通道在 −32768 和 32767 的次数及带符号差。Windows WAV、独立 MCP 与四语言示例核对移位起点、一帧末窗、排除邻近端点数值以及保留两文件。 [四语言指南](../sdk/portable-dsp/README.md#compare-pcm16-limit-counts-across-aligned-windows)
+
+`5e5455cb` 的 Ubuntu 独立构建与 MCP stdio 通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47410403617/job/145312063096)
+
+为准备增益连续操作，Windows 本地 JSON 处理了 6 帧单声道，实际削波 2 次，输出端点 3 个，两窗各新增一个上端点。6 个 PCM 值匹配且原文件保留。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 扩展 `check_gain_window_limits`。外部 AI 未验证，正式发布暂缓。
+
+<a id="全体のdcを除去した後に残る区間の偏りを確認する"></a>
+## 检查移除全文件直流偏移后的局部偏差
+
+从 `390e8896` 开始，MCP 串联全文件直流校正与对齐窗口比较。Windows 中两通道全局均值归零，前两窗仍有相反偏移，末帧两通道均为零。独立 MCP 核对校正 PCM 并保留两文件，四语言示例均已运行。 [四语言指南](../sdk/portable-dsp/README.md#check-local-bias-after-removing-the-whole-file-offset)
+
+`c20382e8` 的 Ubuntu 独立构建与 MCP stdio 通过。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47408974929/job/145307066251)
+
+下一步在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 按窗按通道比较 PCM16 端点。Windows 对两个 WAV 运行 `--inspect --include-window-pcm16-limits`，核对从 3、5、7 开始的分窗正负计数及手算差值，末窗为一帧。参考位于 `artifacts/wav-gain-1796352668/window-endpoint-compare-reference.json`。外部 AI 未验证，正式发布暂缓。
+
+<a id="対応する区間ごとのdcオフセットを比較する"></a>
+## 比较对齐窗口的直流偏移
+
+从 `5ea180ed` 开始，独立比较 JSON、本地 JSON 与 MCP 增加按窗口和通道的直流偏移及带符号差。Windows 的移位起点、短末窗和跨 PCM16 端点差值 `±65535/32768` 与参考一致。两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#compare-dc-offset-across-aligned-windows)
+
+`5c87188b` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 比较全局校正后的局部偏移。Windows 本地 JSON 确认全局均值归零后前两窗仍有相反偏移，输出 PCM 正确且原文件保留。参考位于 `artifacts/wav-gain-1796352668/wav-dc-removal-residual-reference-diudle81/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗直流偏移比较的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47408038223/job/145303735247)
+
+<a id="ゲイン処理後に指定範囲を比較する"></a>
+## 比较应用增益后的指定范围
+
+从 `41489e59` 开始，MCP 将增益减半并比较同一源帧范围。Windows MCP 和四语言示例核对从第 5、7、9 帧开始的 2、2、1 帧窗口。末窗左右差均为 −0.015625。独立试验确认无削波、PCM 与参考一致且两文件均保留。 [四语言指南](../sdk/portable-dsp/README.md#compare-a-selected-range-after-applying-gain)
+
+`70de8890` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 返回分窗直流偏移及差值。Windows 的三个移位窗口与 `artifacts/wav-dc-window-comparison-reference-4w226qpi/reference.json` 一致，首窗跨 PCM16 端点的差值为 `65535/32768` 和 `-65535/32768`。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47407052827/job/145300306813)
+
+<a id="加工前後のrmsを区間ごとに比較する"></a>
+## 比较连续窗口的处理前后 RMS
+
+从 `099c6e24` 开始，独立比较 JSON、本地 JSON 与 MCP 可返回每窗处理前、处理后和带符号的 RMS 差。Windows 两个 CTest、MCP、CLI 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#compare-the-change-in-rms-across-successive-windows)
+
+`d1458f48` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 验证从文件中间开始且末窗较短的增益操作。Windows 本地 JSON 的第 5、7、9 帧起始的 2、2、1 帧窗口与参考一致。参考位于 `artifacts/wav-gain-rms-window-reference-0dp2ub70/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗 RMS 比较的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47313388140/job/144974168517)
+
+<a id="片チャンネルのピーク前後を書き出す"></a>
+## 导出单侧通道峰值前后的音频
+
+从 `65752670` 开始，MCP 获取右侧峰值，先提取周围的立体声片段，再将右侧导出为单声道。Windows 从源第 7 帧前后提取三帧，确认输出 PCM `[0, -16384, 0]`。独立 MCP 保留两个输入文件，四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)
+
+下一步确认 Ubuntu 连续试验，并在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 的前后比较中返回分窗 RMS 和差值。正式发布暂缓。
+
+<a id="区間ごとに各チャンネルのピーク位置を調べる"></a>
+## 按窗寻找各通道的首次峰值帧
+
+从 `f197724c` 开始，`--include-window-peak-frames` 和 JSON/MCP `includeWindowPeakFrames` 返回各窗口各通道从文件开头计的首次峰值位置，静音通道为 `null`。Windows 参考、两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)
+
+`6fff8d3c` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 提取某侧峰值前后并只导出该侧。Windows 本地 JSON 确认右侧峰值为第 7 帧，输出 `[0, -16384, 0]`。参考：`artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`。外部 AI 未验证，正式发布暂缓。 [峰值位置的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)
+
+<a id="ゲイン処理前後のpcm16端点を区間ごとに比較する"></a>
+## 比较应用增益前后的分窗 PCM16 端点
+
+从 `bde77908` 开始，MCP 示例按窗检查单声道 WAV、应用增益并复查。Windows 发现输出三个端点、实际削波两次。第一窗有一个样本恰好达到 32767，另两个在下一窗。独立 MCP 核对了 PCM 和原文件字节，也运行了四语言示例。 [四语言指南](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)
+
+下一步确认 Ubuntu 并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 按窗返回各通道从文件开头计的首次峰值位置。参考：`artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json`。正式发布暂缓。
+
+<a id="区間ごとのpcm16端点のサンプルを数える"></a>
+## 按窗统计 PCM16 端点样本
+
+从 `07740bd8` 开始，`--include-window-pcm16-limits` 和 JSON/MCP `includeWindowPcm16Limits` 按通道返回每窗 −32,768 和 32,767 的次数。Windows 的移位起点、端点邻值、短末窗及空范围与参考一致。两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)
+
+`4d24ec0e` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 比较恒定增益前后的分窗端点数。Windows 本地 JSON 确认输出有三个端点样本，实际削波两次。参考位于 `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗端点检查的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)
+
+<a id="rmsが最も高い区間を切り出す"></a>
+## 提取指定通道 RMS 最高的窗口
+
+从 `63074e0b` 开始，MCP 示例比较通道 RMS 并提取最高的窗口。Windows 独立试验和四语言示例所得左通道峰值最大窗口从第 0 帧开始，RMS 最高窗口从第 3 帧开始。后者的三帧立体声已复制并核对，原文件保持不变。 [四语言指南](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)
+
+下一步确认 Ubuntu 并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 加入分窗 PCM16 端点计数。参考：`artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json`。正式发布暂缓。
+
+<a id="区間ごとのチャンネル別rmsを測る"></a>
+## 按窗口测量各通道的 RMS
+
+从 `9842588c` 开始，`--include-window-rms` 与 JSON/MCP `includeWindowRms` 按文件通道顺序返回单声道或立体声窗口的 RMS。Windows 的移位起点、短末窗和空范围均与参考一致。两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)
+
+`5b6f0fdf` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 区分高峰值的短音与高 RMS 的持续音。Windows 本地 JSON 得到峰值最大窗口从第 0 帧开始，RMS 最大窗口从第 3 帧开始，并提取后者。参考位于 `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗 RMS 的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)
+
+<a id="偏りのある区間だけを補正する"></a>
+## 仅校正有偏移的窗口
+
+从 `3f130be5` 开始，MCP 在全局直流均值为零时也能定位有偏移的窗口，再提取、校正和复查。Windows 得到两通道直流偏移均为零、PCM `(1024, 1024), (-1024, -1024)`，没有削波。原文件与未校正片段均保留。独立 MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)
+
+下一步确认 Ubuntu，并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加单声道和立体声的按窗通道 RMS。参考位于 `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json`。正式发布暂缓。
+
+<a id="区間ごとのdcオフセットを測る"></a>
+## 按窗口测量直流偏移
+
+从 `84693eba` 开始，`--include-window-dc-offset` 和 JSON/MCP `includeWindowDcOffset` 按通道返回各窗平均线性振幅。短末窗使用实际帧数，空范围没有窗口。Windows 参考核对、两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)
+
+`dcaa29cb` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 提取并校正有偏移的窗口。Windows 的本地 JSON 与校正 PCM 参考一致，原文件保留。参考位于 `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗直流偏移的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)
+
+<a id="逆極性の区間をモノラル試聴用に切り出す"></a>
+## 提取反极性窗口供单声道试听
+
+从 `428738cd` 开始，MCP 查找相似度为负的窗口，提取后转为单声道。参考的全局相似度为零，窗口依次为 `1, -1, null`。Windows MCP 试验得到两个零值单声道帧，两个输入文件字节未变。四语言指南示例也已运行。 [四语言指南](../sdk/portable-dsp/README.md#preview-an-opposite-polarity-window-in-mono)
+
+下一步确认 Ubuntu CI，并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加分窗直流偏移检查。参考位于 `artifacts/wav-window-dc-reference-h49va1zr/reference.json`。外部 AI 未验证，正式发布暂缓。
+
+<a id="区間ごとにステレオの相似度を調べる"></a>
+## 比较连续窗口的立体声相似度
+
+从 `1d787c8e` 开始，`--include-stereo-window-similarity` 和 JSON/MCP `includeStereoWindowSimilarity` 返回各窗口的归一化内积，单侧静音或单声道为 `null`。 [四语言指南](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-successive-windows)
+
+Windows 核对同相、反相、内积零、单侧静音与空范围。两个 CTest、MCP 和四语言示例通过，`18e0951f` 的 Ubuntu CI 也通过。 [分窗相似度的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47304441094/job/144943759919)
+
+Windows 本地 JSON 从全区间相似度为零的 WAV 提取 2 帧反极性样本，转为单声道后两帧均为零。参考位于 `artifacts/wav-gain-1796352668/wav-negative-window-preview-euhg935t/reference.json`。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 增加同一试验。外部 AI 未验证，正式发布暂缓。
+
+<a id="区間ごとのmidside-rmsを測る"></a>
+## 按窗测量 Mid/Side RMS
+
+从 `6d00c7d7` 开始，`--include-mid-side-window-rms` 和 JSON/MCP `includeMidSideWindowRms` 返回舍入前的 RMS。短末窗按实际帧数计算，单声道窗为 `null`，空范围没有窗口。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-across-successive-windows)
+
+Windows 用独立 WAV 核对移位起点、短末窗和空范围。两个 CTest 与 MCP 通过。四语言示例的两个窗口具有相同 Side 峰值，但 RMS 分别为 `0.25` 和 `0.25 / sqrt(2)`。`cd249aba` 的 Ubuntu CI 通过。 [分窗 RMS 的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47303538033/job/144940743851)
+
+下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 返回分窗立体声相似度。`artifacts/wav-window-similarity-reference-b1hyj7lj/reference.json` 记录同相、反相、内积为零和单侧静音。Windows 逐窗调用与参考一致。外部 AI 未验证，正式发布暂缓。
+
+<a id="sideピークが最も強い区間を切り出す"></a>
+## 提取 Side 峰值最强的窗口
+
+从 `f582b613` 开始，MCP 比较各窗口 Side 峰值，并提取最强窗口的准确峰值位置与周围 PCM。Windows 选中短末窗，提取第 9 帧及前一帧。独立 MCP 与四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#open-an-excerpt-around-the-strongest-side-peak)
+
+`22f9dd62` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加按窗 Mid/Side RMS。移位起点及短末窗的参考在 `artifacts/wav-gain-1796352668/mid-side-window-rms-reference.json`。Windows 逐窗调用与参考一致。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47301951533/job/144935412460)
+
+<a id="区間ごとのmidsideピークを測る"></a>
+## 测量连续窗口的 Mid/Side 峰值
+
+从 `0e85cb1d` 开始，`--include-mid-side-window-peaks` 和 JSON/MCP `includeMidSideWindowPeaks` 按正宽度窗口返回舍入前的峰值。单声道窗口为 `null`，空范围没有窗口。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-across-successive-windows)
+
+Windows 的非零起点、短末窗及空范围与独立参考一致。两个 CTest、MCP 和四语言指南通过。下一步验证 Ubuntu，并用 MCP 查找和提取 Side 峰值最强的窗口。正式发布暂缓。
+
+<a id="ピーク位置の前後を切り出す"></a>
+## 提取峰值前后的帧
+
+从 `5b7c688e` 开始，MCP 示例获取 Mid/Side 峰值位置并请求其前后各一帧。6 帧样例中，首帧 Mid 与末帧 Side 的区间限制为 `[0, 2)` 和 `[4, 6)`。Windows MCP 和四语言示例核对输出 PCM，且保留源文件。 [四语言指南](../sdk/portable-dsp/README.md#extract-audio-around-a-mid-or-side-peak)
+
+`3dd5f321` 的 Ubuntu CI 通过连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 一次返回多个窗口的 Mid/Side 峰值。独立参考 `artifacts/wav-mid-side-windows-reference-_qs0vnax/reference.json` 包含非零起点、短末窗及空区间。Windows 逐窗调用得到相同峰值。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47300753147/job/144931388228)
+
+<a id="midとsideのピーク位置を調べる"></a>
+## 找出 Mid 和 Side 峰值的首次帧位置
+
+从 `85343676` 开始，`--include-mid-side-peak-frames` 和 JSON/MCP `includeMidSidePeakFrames` 返回从文件开头计的 Mid 与 Side 最大绝对振幅的首次位置。零分量的位置是 `null`，单声道的整个结果是 `null`。 [四语言指南](../sdk/portable-dsp/README.md#find-the-first-frame-of-each-mid-and-side-peak)
+
+Windows 两个 CTest、MCP、指南示例和生成检查通过。范围起点从 480 移到 481 时，同值 Mid 峰值位置从 480 移到 481，Side 仍为 482。`8d39a3f7` 的 Ubuntu CI 也通过。 [峰值位置的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47299902537/job/144928548549)
+
+下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 增加限制在文件范围内的提取例。Windows 本地 JSON 提取了首尾峰值周围的 PCM，与 `artifacts/wav-peak-excerpt-reference-b59y0xfd/reference.json` 一致。外部 AI 未验证，正式发布暂缓。
+
+<a id="wavのmidsideピークを測る"></a>
+## 测量 WAV 的 Mid/Side 峰值
+
+从 `92d522fb` 开始，`--include-mid-side-peak` 和 JSON/MCP `includeMidSidePeak` 返回选区内 PCM16 舍入前的 Mid、Side 最大绝对振幅。立体声静音或空范围均为零，单声道返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-peaks-in-a-wav)
+
+Windows 六个独立参考案例一致，包括孤立峰值、半步长及 PCM16 端点。两个 CTest、MCP 和四语言示例通过。下一步验证 Ubuntu，并在 `wav_gain.cpp` 返回各峰值从文件开头计的首次帧位置。正式发布暂缓。
+
+<a id="丸め前のmidと書き出したモノラルwavを比較する"></a>
+## 比较未舍入的 Mid 和导出的单声道 WAV
+
+从 `82bf154f` 开始，MCP 对左右平均值落在相邻 PCM16 数值之间的 3 帧执行分析、转单声道和复查。Windows 得到舍入前 Mid RMS `1/65536`、导出 PCM `[1, -1, -1]`、单声道 RMS `1/32768`。独立 MCP 与四语言示例通过。 [比较处理前后](../sdk/portable-dsp/README.md#compare-mid-with-the-written-mono-wav)
+
+`99c97b87` 的 Ubuntu CI 通过半步长连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 获取选区 Mid/Side 峰值。块边界附近的峰值、PCM 端点、半步长、静音和空范围参考位于 `artifacts/wav-mid-side-peak-reference-3z06wpqy/reference.json`。外部 AI 未验证，正式发布暂缓。 [连续试验的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47296539291/job/144917372220)
+
+<a id="wavのmidside-rmsを測る"></a>
+## 测量 WAV 的 Mid/Side RMS
+
+从 `ee2eecc3` 开始，`--include-mid-side-rms` 和 JSON/MCP `includeMidSideRms` 返回左右半和及半差在 PCM16 舍入前的线性 RMS。立体声静音或空范围两者为零，单声道返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#measure-mid-and-side-rms-in-a-wav)
+
+Windows 的 6 个独立案例一致，包括半步长及 4,103 帧接近满幅的反极性样本，Mid 仍为 `1/65536`。两个 CTest、MCP 和四语言生成通过。下一步确认 Ubuntu，并在 `test_wav_gain_mcp.py` 比较转单声道前后的 RMS。外部 AI 未验证，正式发布暂缓。
+
+<a id="極性を補正してモノラル化の結果を比較する"></a>
+## 校正极性并比较单声道结果
+
+从 `f74d509e` 开始，MCP 示例先比较左右，显式反转右侧，再重新分析并转单声道。Windows 的相似度从 −1 变为 1，单声道 PCM 从 `[0, 0, 0]` 变为 `[8192, -4096, 0]`。四语言示例也得到相同结果。 [极性校正示例](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)
+
+`d845b78a` 的 Ubuntu CI 通过连续试验。下一步在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 求左右和的一半与差的一半的 RMS。未舍入的参考覆盖低于一个样本量化步长、4,103 帧满幅反极性、静音及空范围，位于 `artifacts/wav-mid-side-rms-reference-tcfqiyg5/reference.json`。外部 AI 未验证，正式发布暂缓。 [极性校正的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47295196022/job/144912913192)
+
+<a id="wavの左右チャンネルを比較する"></a>
+## 比较 WAV 左右通道
+
+从 `6803721b` 开始，`--include-stereo-similarity` 及 JSON/MCP 的 `includeStereoSimilarity` 对选区返回一个 `stereoSimilarity`。它计算同一帧左右样本的归一化内积，包含直流偏移。单声道、单侧静音或空区间返回 `null`。 [四语言指南](../sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav)
+
+Windows 得到与独立参考相同的 `1, -1, 0, null, null` 并保留原文件。两个 CTest、MCP 与四语言示例通过。下一步确认 Ubuntu，并在 `test_wav_gain_mcp.py` 串联比较、显式反转极性、复查和转单声道。外部 AI 未验证，正式发布暂缓。

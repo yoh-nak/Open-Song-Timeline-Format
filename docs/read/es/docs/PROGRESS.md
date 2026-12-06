@@ -9,6 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 |---|---|---|
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |
+| [1601–1700](PROGRESS-017.md) | — | Usar una voz sinusoidal monofónica en una aplicación C++ independiente |
 | [1501–1600](PROGRESS-016.md) | — | Comparar recortes por ganancia y extremos del WAV de salida |
 | [1401–1500](PROGRESS-015.md) | — | Verificar la aceptación de un cambio de tempo en una región grabada |
 | [1301–1331](PROGRESS-014.md) | — | Explicar OSTF Tools en cinco diagramas |

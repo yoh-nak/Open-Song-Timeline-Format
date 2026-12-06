@@ -1,4 +1,340 @@
 {
+  "独立リミッターをC ABIから使う": {
+    "ja": "独立リミッターをC ABIから使う",
+    "en": "Use the standalone limiter through the C ABI",
+    "es": "Usar el limitador independiente mediante la ABI C",
+    "zh": "通过 C ABI 使用独立限制器"
+  },
+  "developのec5a2286から、独立リミッターを呼ぶ4関数をオプションのC ABIバージョン1に追加した。Windowsでネイティブ・Cの10件とインストール済みDLLを使うCプロジェクトの1件が通過。既存の22公開関数に新しい4関数が加わったこと、無効な設定で出力ポインターが保持されること、数値異常時に音声と減衰の状態が保たれることを照合した。4言語ガイドのCコードは0.5と−1を出力した。 [C ABIの実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)": {
+    "ja": "developのec5a2286から、独立リミッターを呼ぶ4関数をオプションのC ABIバージョン1に追加した。Windowsでネイティブ・Cの10件とインストール済みDLLを使うCプロジェクトの1件が通過。既存の22公開関数に新しい4関数が加わったこと、無効な設定で出力ポインターが保持されること、数値異常時に音声と減衰の状態が保たれることを照合した。4言語ガイドのCコードは0.5と−1を出力した。 [C ABIの実行例](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)",
+    "en": "From develop ec5a2286, optional C ABI version 1 gained four standalone limiter functions. Windows passed ten native and C tests and one C project test against the installed DLL. The four functions joined 22 existing symbols. Invalid settings preserve the output pointer, and numeric failures preserve audio and attenuation state. The C example in the four-language guide returned 0.5 and −1. [C ABI example](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)",
+    "es": "Desde develop ec5a2286, la ABI C opcional versión 1 incorpora cuatro funciones del limitador. En Windows pasaron diez pruebas nativas y de C y una prueba de un proyecto C con la DLL instalada. Se añadieron cuatro funciones a las 22 existentes. Los ajustes inválidos conservan el puntero de salida y los errores numéricos, el audio y el estado de atenuación. El ejemplo C de la guía en cuatro idiomas devolvió 0,5 y −1. [Ejemplo de la ABI C](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)",
+    "zh": "从 develop ec5a2286 起，可选的 C ABI 版本 1 增加四个独立限制器函数。Windows 通过十项原生和 C 测试，以及使用已安装 DLL 的 C 项目一项测试。既有 22 个公开函数新增四个，验证了无效设置保留输出指针、数值异常时保留音频和衰减状态。四语指南的 C 示例输出 0.5 和 −1。 [C ABI 示例](read/ja/sdk/portable-dsp/README.md#c-abi-sample-peak-limiter)"
+  },
+  "02620d66のUbuntu独立DSPとWindows・macOS配布は通過した。Ubuntu配布は以前からの翻訳検証で停止。次はPythonのctypesでインストール済みC ABIを呼び、旧ライブラリの検出・ブロック分割・エラー時のバッファー保持を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)": {
+    "ja": "02620d66のUbuntu独立DSPとWindows・macOS配布は通過した。Ubuntu配布は以前からの翻訳検証で停止。次はPythonのctypesでインストール済みC ABIを呼び、旧ライブラリの検出・ブロック分割・エラー時のバッファー保持を検証する。正式リリースは保留。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)",
+    "en": "Ubuntu standalone DSP and Windows and macOS distribution passed for 02620d66. Ubuntu distribution stopped at the existing translation check. Next was to exercise the installed C ABI through Python ctypes, checking old-library detection, block splits and buffer preservation on errors. Formal release stayed on hold. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)",
+    "es": "Para 02620d66 pasaron el DSP independiente de Ubuntu y la distribución en Windows y macOS. La distribución en Ubuntu se detuvo en la comprobación de traducciones existente. Después se probaría la ABI C instalada con ctypes de Python para verificar la detección de bibliotecas antiguas, la división en bloques y la conservación de búferes ante errores. El lanzamiento formal seguía en pausa. [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)",
+    "zh": "02620d66 的 Ubuntu 独立 DSP 和 Windows、macOS 分发通过，Ubuntu 分发停在既有翻译检查。下一步用 Python ctypes 调用已安装的 C ABI，验证旧库检测、分块和出错时保留缓冲区。正式发布暂缓。 [CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47459621676)"
+  },
+  "Pythonから独立リミッターを呼び出す": {
+    "ja": "Pythonから独立リミッターを呼び出す",
+    "en": "Call the standalone limiter from Python",
+    "es": "Llamar al limitador independiente desde Python",
+    "zh": "从 Python 调用独立限制器"
+  },
+  "developの25f56fd8から、Pythonの標準ライブラリでインストール済みC ABIのリミッターを呼ぶ例を追加した。Windowsで4件が通過。ブロックを分けても出力が一致し、後半に無限大があるブロックはバッファーとゲインを保持した。リセット、閉じたハンドル、旧ABI 1の公開関数不足も照合した。既存コンプレッサー5件と4言語ガイドのPythonコードも通過。次はPCM16 WAVに適用し、整数化後も設定した上限を守ることを確認する。正式リリースは保留。 [Pythonコードとエラーの扱い](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)": {
+    "ja": "developの25f56fd8から、Pythonの標準ライブラリでインストール済みC ABIのリミッターを呼ぶ例を追加した。Windowsで4件が通過。ブロックを分けても出力が一致し、後半に無限大があるブロックはバッファーとゲインを保持した。リセット、閉じたハンドル、旧ABI 1の公開関数不足も照合した。既存コンプレッサー5件と4言語ガイドのPythonコードも通過。次はPCM16 WAVに適用し、整数化後も設定した上限を守ることを確認する。正式リリースは保留。 [Pythonコードとエラーの扱い](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)",
+    "en": "From develop 25f56fd8, a Python standard-library example calls the installed C ABI limiter. Four Windows tests passed: split blocks retained identical output, and later infinity in a block preserved the buffer and gain. Checks covered reset, closed handles and missing exports in old ABI 1. Five existing compressor tests and the Python code in the four-language guide passed. Next was PCM16 WAV and verifying that quantization respects the ceiling. Formal release stayed on hold. [Python code and error handling](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)",
+    "es": "Desde develop 25f56fd8, un ejemplo de la biblioteca estándar de Python llama al limitador instalado mediante la ABI C. Pasaron cuatro pruebas en Windows. Dividir bloques mantuvo la salida y un infinito en la segunda parte de un bloque conservó búfer y ganancia. También se verificaron el reinicio, los identificadores cerrados y los símbolos ausentes de ABI 1 anterior. Pasaron cinco pruebas del compresor y el código Python de la guía en cuatro idiomas. Después se aplicaría a WAV PCM16 para verificar el techo tras cuantizar. El lanzamiento formal seguía en pausa. [Código Python y errores](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)",
+    "zh": "从 develop 25f56fd8 起，示例使用 Python 标准库调用已安装的 C ABI 限制器。Windows 四项通过，分块输出一致，块后半出现无穷大时保留缓冲区和增益。也检查了重置、已关闭句柄和旧 ABI 1 缺少导出函数。既有压缩器五项和四语指南的 Python 代码通过。下一步处理 PCM16 WAV 并确认量化后仍遵守上限。正式发布暂缓。 [Python 代码与错误处理](read/ja/sdk/portable-dsp/README.md#python-sample-peak-limiter)"
+  },
+  "PCM16 WAVに書き出してもピーク上限を守る": {
+    "ja": "PCM16 WAVに書き出してもピーク上限を守る",
+    "en": "Preserve the peak ceiling in exported PCM16 WAV",
+    "es": "Respetar el techo de pico al exportar WAV PCM16",
+    "zh": "导出 PCM16 WAV 时保持峰值上限"
+  },
+  "developの54c5d2fcから、独立リミッターを使うPCM16 WAVコマンドを追加した。−1 dBFSの整数振幅は29,204までで、丸め後も上限を守る。WindowsでWAVリミッター4件と共通I/Oを使う既存WAV処理20件が通過。1・2・3・5フレームの分割で同じPCM、0 dBFSの両端値、−120 dBFSの無音、空WAV、途中で切れた入力と出力の上書き拒否を確認した。次はこの処理をローカルMCPの一覧に追加し、直接CLIと同じWAVになることを比較する。正式リリースは保留。 [WAVコマンドと設定](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)": {
+    "ja": "developの54c5d2fcから、独立リミッターを使うPCM16 WAVコマンドを追加した。−1 dBFSの整数振幅は29,204までで、丸め後も上限を守る。WindowsでWAVリミッター4件と共通I/Oを使う既存WAV処理20件が通過。1・2・3・5フレームの分割で同じPCM、0 dBFSの両端値、−120 dBFSの無音、空WAV、途中で切れた入力と出力の上書き拒否を確認した。次はこの処理をローカルMCPの一覧に追加し、直接CLIと同じWAVになることを比較する。正式リリースは保留。 [WAVコマンドと設定](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)",
+    "en": "From develop 54c5d2fc, a PCM16 WAV command uses the standalone limiter. The integer amplitude at −1 dBFS tops out at 29,204, so rounding respects the ceiling. Windows passed four WAV limiter and 20 shared-I/O tests. Checks covered identical PCM at 1, 2, 3 and 5 frames per block, both 0 dBFS endpoints, silence at −120 dBFS, empty WAV, truncated input and overwrite refusal. Next was local MCP and WAV parity with the CLI. Formal release stayed on hold. [WAV command and settings](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)",
+    "es": "Desde develop 54c5d2fc, un comando WAV PCM16 usa el limitador independiente. La amplitud entera a −1 dBFS llega a 29 204 y el redondeo respeta el techo. En Windows pasaron cuatro pruebas del limitador y 20 de E/S WAV compartida. Se comprobó PCM idéntico con bloques de 1, 2, 3 y 5 cuadros, ambos extremos a 0 dBFS, silencio a −120 dBFS, WAV vacío, entrada truncada y rechazo de sobrescritura. Después se añadiría a MCP local y se compararía con la CLI. El lanzamiento formal seguía en pausa. [Comando y ajustes de WAV](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)",
+    "zh": "从 develop 54c5d2fc 起，PCM16 WAV 命令使用独立限制器。−1 dBFS 对应的整数振幅不超过 29,204，取整后也遵守上限。Windows 通过限制器四项和共享 I/O 既有测试 20 项。验证了 1、2、3、5 帧分块的 PCM 一致、0 dBFS 的正负端点、−120 dBFS 的静音、空 WAV、截断输入和拒绝覆盖。下一步接入本地 MCP 并与 CLI 比较 WAV。正式发布暂缓。 [WAV 命令和参数](read/ja/sdk/portable-dsp/README.md#limit-peak-in-pcm16-wav)"
+  },
+  "ローカルMCPでWAVの上限を指定する": {
+    "ja": "ローカルMCPでWAVの上限を指定する",
+    "en": "Set a WAV ceiling over local MCP",
+    "es": "Fijar el techo de un WAV mediante MCP local",
+    "zh": "通过本地 MCP 设置 WAV 上限"
+  },
+  "developのcae7ab00から、独立WAVリミッターを任意のMCPサーバーから呼べるようにした。Windowsで1フレームずつ処理したMCPと3フレームずつの直接CLIの出力WAVが全バイトで一致した。−1 dBFSの上限、無効な設定と上書きの拒否、旧ライブラリ2種でツールが表示されないことを確認した。既存の圧縮・測定連携も通過。次は既存Coreのメロディー用クリップとノートの契約を調べ、オフライン生成の最小範囲を実例で検証する。正式リリースは保留。 [MCPの引数と結果](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)": {
+    "ja": "developのcae7ab00から、独立WAVリミッターを任意のMCPサーバーから呼べるようにした。Windowsで1フレームずつ処理したMCPと3フレームずつの直接CLIの出力WAVが全バイトで一致した。−1 dBFSの上限、無効な設定と上書きの拒否、旧ライブラリ2種でツールが表示されないことを確認した。既存の圧縮・測定連携も通過。次は既存Coreのメロディー用クリップとノートの契約を調べ、オフライン生成の最小範囲を実例で検証する。正式リリースは保留。 [MCPの引数と結果](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)",
+    "en": "From develop cae7ab00, the standalone WAV limiter can run through the optional MCP server. On Windows, MCP with one-frame blocks and the CLI with three-frame blocks wrote byte-identical WAV. Checks covered the −1 dBFS ceiling, invalid settings and overwrite refusal, and tool omission with two old libraries. Existing compression and measurement checks passed. Next was reviewing Core melody clip and note contracts and validating a minimal offline generation example. Formal release stayed on hold. [MCP arguments and results](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)",
+    "es": "Desde develop cae7ab00, el servidor MCP opcional puede ejecutar el limitador WAV independiente. En Windows, MCP con bloques de un cuadro y la CLI con tres escribieron WAV idénticos byte a byte. Se comprobaron el techo de −1 dBFS, el rechazo de ajustes inválidos y de sobrescritura y la ausencia de la herramienta con dos bibliotecas antiguas. Pasaron las comprobaciones de compresión y medición. Después se revisarían los contratos de clips melódicos y notas de Core con un ejemplo mínimo sin conexión. El lanzamiento formal seguía en pausa. [Argumentos y resultados de MCP](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)",
+    "zh": "从 develop cae7ab00 起，可通过可选 MCP 服务器调用独立 WAV 限制器。Windows 上 MCP 每块一帧、CLI 每块三帧，写出的 WAV 逐字节一致。检查了 −1 dBFS 上限、拒绝无效设置和覆盖，以及旧库两种情况下不公布工具。既有压缩和测量联动通过。下一步研究 Core 旋律片段和音符契约并验证最小离线生成示例。正式发布暂缓。 [MCP 参数和结果](read/ja/sdk/portable-dsp/README.md#limit-wav-over-mcp)"
+  },
+  "既存クリップにメロディーを生成する設計を検証する": {
+    "ja": "既存クリップにメロディーを生成する設計を検証する",
+    "en": "Validate the design for a melody in an existing clip",
+    "es": "Validar el diseño para generar una melodía en un clip existente",
+    "zh": "验证在现有片段中生成旋律的设计"
+  },
+  "developの300f434aから、既存のメロディークリップへ一小節分のノートを追加する設計案を4言語で記録した。手作業のCore出力で、クリップ開始3360からの相対位置480・1440・2400・3360が、Source Tick 3840・4800・5760・6720として両SDKで読めることを確認した。Validatorは元と出力を診断0件で読み、伴奏トラックは保持された。SDKの生成APIは次の工程で実装する。正式リリースは保留。 [ファイルの配置と生成案](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [入力Core](../examples/sdk/melody-clip.ostf)": {
+    "ja": "developの300f434aから、既存のメロディークリップへ一小節分のノートを追加する設計案を4言語で記録した。手作業のCore出力で、クリップ開始3360からの相対位置480・1440・2400・3360が、Source Tick 3840・4800・5760・6720として両SDKで読めることを確認した。Validatorは元と出力を診断0件で読み、伴奏トラックは保持された。SDKの生成APIは次の工程で実装する。正式リリースは保留。 [ファイルの配置と生成案](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [入力Core](../examples/sdk/melody-clip.ostf)",
+    "en": "From develop 300f434a, the design for adding one bar of notes to an existing melody clip was documented in four languages. Both SDKs read the manually authored output: offsets 480, 1440, 2400 and 3360 from clip start 3360 appeared as Source Ticks 3840, 4800, 5760 and 6720. Validator read source and output without diagnostics, and the accompaniment track was preserved. The generation API was planned for the next step. Formal release stayed on hold. [File layout and generation proposal](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [Input Core](../examples/sdk/melody-clip.ostf)",
+    "es": "Desde develop 300f434a se documentó en cuatro idiomas el diseño para añadir un compás de notas a un clip melódico existente. Ambos SDK leyeron la salida manual: los desplazamientos 480, 1440, 2400 y 3360 desde el inicio 3360 del clip dieron Source Tick 3840, 4800, 5760 y 6720. Validator leyó el original y la salida sin diagnósticos. Se conservó la pista de acompañamiento. La API de generación quedaba para el paso siguiente. El lanzamiento formal seguía en pausa. [Archivos y propuesta de generación](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [Core de entrada](../examples/sdk/melody-clip.ostf)",
+    "zh": "从 develop 300f434a 起，以四语记录了向现有旋律片段增加一小节音符的设计。两个 SDK 均可读取手工制作的输出：片段从 3360 开始，相对位置 480、1440、2400、3360 对应 Source Tick 3840、4800、5760、6720。Validator 读取原件和输出均无诊断，伴奏轨保留。生成 API 留待下一步实现。正式发布暂缓。 [文件布局和生成方案](MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator) · [输入 Core](../examples/sdk/melody-clip.ostf)"
+  },
+  "既存クリップに1小節のメロディーを作る": {
+    "ja": "既存クリップに1小節のメロディーを作る",
+    "en": "Generate a bar of melody in an existing clip",
+    "es": "Generar un compás de melodía en un clip existente",
+    "zh": "在现有片段中生成一小节旋律"
+  },
+  "developの171369baから、TypeScript／JavaScriptとPythonに1小節分のメロディーを生成・照合するAPIを追加した。例は指定コードからMIDI 60・64・67・64を作り、クリップ内の位置へ書き込む。両SDKの出力Coreは1,401バイトで完全一致し、Validatorは診断0件。別のProvider、保護範囲、古い原本、音高の改変、別クリップの重なるノート、後方のトラック・クリップ、未指定ベロシティーの省略を確認した。WindowsのJavaScript 103件とPython 90件、最終修正後の対象試験は両言語で各8件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)": {
+    "ja": "developの171369baから、TypeScript／JavaScriptとPythonに1小節分のメロディーを生成・照合するAPIを追加した。例は指定コードからMIDI 60・64・67・64を作り、クリップ内の位置へ書き込む。両SDKの出力Coreは1,401バイトで完全一致し、Validatorは診断0件。別のProvider、保護範囲、古い原本、音高の改変、別クリップの重なるノート、後方のトラック・クリップ、未指定ベロシティーの省略を確認した。WindowsのJavaScript 103件とPython 90件、最終修正後の対象試験は両言語で各8件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "en": "From develop 171369ba, TypeScript/JavaScript and Python gained an API to generate and check a bar of melody. The example writes MIDI 60, 64, 67 and 64 from a chord to clip-relative positions. Both SDKs produced byte-identical 1,401-byte Core files and Validator returned zero diagnostics. Tests covered a different Provider, protected regions, stale input, altered pitches, overlapping notes in other clips, later tracks and clips and omitted unspecified velocity. Windows passed 103 JavaScript and 90 Python tests, and eight targeted tests per language after the final fix. [API and examples in four languages](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "es": "Desde develop 171369ba, TypeScript/JavaScript y Python incorporan una API para generar y comprobar un compás melódico. El ejemplo escribe MIDI 60, 64, 67 y 64 de un acorde en posiciones relativas al clip. Ambos SDK produjeron archivos Core idénticos de 1401 bytes y Validator no emitió diagnósticos. Se probaron otro Provider, regiones protegidas, un original obsoleto, alturas alteradas, notas superpuestas en otros clips, pistas y clips posteriores y la omisión de velocidad no especificada. En Windows pasaron 103 pruebas de JavaScript y 90 de Python y, tras la corrección final, ocho específicas por lenguaje. [API y ejemplos en cuatro idiomas](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "zh": "从 develop 171369ba 起，TypeScript/JavaScript 和 Python 提供生成与核对一小节旋律的 API。示例从指定和弦生成 MIDI 60、64、67、64 并写入片段内的位置。两个 SDK 输出的 1,401 字节 Core 完全一致，Validator 无诊断。检查覆盖其他 Provider、保护范围、原件过期、音高被修改、其他片段的重叠音符、后方轨道与片段，以及省略未指定的力度。Windows 通过 103 项 JavaScript 和 90 项 Python 测试，最后修改后两种语言各通过八项针对性测试。 [四语 API 与运行示例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)"
+  },
+  "この工程は単体Coreで検証した。次は独立Portable DSPで、プラグイン等から使う先読みリミッターの遅延と終了時の排出方法を確認する。正式リリースは保留。": {
+    "ja": "この工程は単体Coreで検証した。次は独立Portable DSPで、プラグイン等から使う先読みリミッターの遅延と終了時の排出方法を確認する。正式リリースは保留。",
+    "en": "This step was verified with standalone Core. Next was verifying lookahead latency and end-of-input draining for plugin and other uses of standalone Portable DSP. Formal release stayed on hold.",
+    "es": "Esta etapa se verificó con Core independiente. Después se comprobarían la latencia de anticipación y el drenaje al terminar la entrada para el uso de Portable DSP independiente en complementos y otras aplicaciones. El lanzamiento formal seguía en pausa.",
+    "zh": "这一步用独立 Core 验证。下一步是在独立 Portable DSP 中验证插件等用途的前瞻延迟与输入结束后的排空。正式发布暂缓。"
+  },
+  "独立Portable DSPで先読みリミッターを使う": {
+    "ja": "独立Portable DSPで先読みリミッターを使う",
+    "en": "Use a lookahead limiter in standalone Portable DSP",
+    "es": "Usar un limitador con anticipación en Portable DSP independiente",
+    "zh": "在独立 Portable DSP 中使用前瞻限制器"
+  },
+  "developの7a5bb6ceから、C++リミッターに明示的な遅延、準備時の履歴メモリ上限、入力終了後に残った音を取り出すAPIを加えた。Windows Clang 23.1.6でライブラリのCTest 10件とインストール済みライブラリの利用側CTest 4件が通過した。ステレオ実行例では遅延と排出が各2フレームで一致した。分割処理、短い入力、無効な入力からの再試行、既存のゼロ先読みも確認した。 [4言語の説明と実行例](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)": {
+    "ja": "developの7a5bb6ceから、C++リミッターに明示的な遅延、準備時の履歴メモリ上限、入力終了後に残った音を取り出すAPIを加えた。Windows Clang 23.1.6でライブラリのCTest 10件とインストール済みライブラリの利用側CTest 4件が通過した。ステレオ実行例では遅延と排出が各2フレームで一致した。分割処理、短い入力、無効な入力からの再試行、既存のゼロ先読みも確認した。 [4言語の説明と実行例](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)",
+    "en": "From develop 7a5bb6ce, the C++ limiter gained explicit latency, a history-memory limit at preparation, and an API to drain the remaining audio after input ends. Windows Clang 23.1.6 passed ten library and four installed-library consumer CTests. The stereo example matched at two frames of latency and two frames of drain. Tests covered split processing, short input, retries after invalid input and existing zero lookahead. [Instructions and examples in four languages](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)",
+    "es": "Desde develop 7a5bb6ce, el limitador C++ incorpora latencia explícita, un límite de memoria del historial al prepararlo y una API para drenar el audio restante. Clang 23.1.6 en Windows pasó diez CTest de biblioteca y cuatro del consumidor de la biblioteca instalada. El ejemplo estéreo coincidió con dos cuadros de latencia y dos de drenaje. Se comprobaron procesamiento dividido, entrada corta, reintento tras entrada inválida y la anticipación cero existente. [Instrucciones y ejemplos en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)",
+    "zh": "从 develop 7a5bb6ce 起，C++ 限制器增加显式延迟、准备阶段的历史内存上限及输入结束后的音频排空 API。Windows Clang 23.1.6 通过库 CTest 十项及已安装库消费者 CTest 四项。立体声示例的延迟与排空均为两帧。也检查了分块、短输入、无效输入后的重试和既有零前瞻。 [四语说明和示例](read/ja/sdk/portable-dsp/README.md#standalone-limiter-lookahead)"
+  },
+  "プラグインホストでの遅延通知とリアルタイム性能は未検証。次はC ABIに先読みの作成・遅延取得・排出を追加し、インストール先だけを使うCの利用例で確認する。正式リリースは保留。": {
+    "ja": "プラグインホストでの遅延通知とリアルタイム性能は未検証。次はC ABIに先読みの作成・遅延取得・排出を追加し、インストール先だけを使うCの利用例で確認する。正式リリースは保留。",
+    "en": "Plugin-host latency reporting and real-time performance were unverified. Next was adding creation with lookahead, latency lookup and drain to the C ABI and verifying a C consumer using only installed files. Formal release stayed on hold.",
+    "es": "Quedaban sin verificar la notificación de latencia al host y el rendimiento en tiempo real. Después se añadirían a la ABI C la creación con anticipación, la consulta de latencia y el drenaje, con un consumidor en C que solo usara los archivos instalados. El lanzamiento formal seguía en pausa.",
+    "zh": "插件宿主延迟通知和实时性能尚未验证。下一步在 C ABI 增加前瞻创建、读取延迟及排空，用仅依赖已安装文件的 C 消费者验证。正式发布暂缓。"
+  },
+  "独立したCアプリから先読みリミッターを使う": {
+    "ja": "独立したCアプリから先読みリミッターを使う",
+    "en": "Use a lookahead limiter from an independent C application",
+    "es": "Usar un limitador con anticipación desde una aplicación C independiente",
+    "zh": "从独立 C 应用使用前瞻限制器"
+  },
+  "developのe1a5fd5eから、C ABI 1に先読み設定での作成、遅延取得、残りの音の排出を加えた。Windows Clang 23.1.6でライブラリのCTest 10件と、インストール済みライブラリだけを使うCのCTest 1件が通過。先読み2フレームと分割排出、失敗時のバッファ保持、リセット後の再処理を確認した。DLLの従来26シンボルを保持し、3つを追加した。 [4言語のC API説明](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)": {
+    "ja": "developのe1a5fd5eから、C ABI 1に先読み設定での作成、遅延取得、残りの音の排出を加えた。Windows Clang 23.1.6でライブラリのCTest 10件と、インストール済みライブラリだけを使うCのCTest 1件が通過。先読み2フレームと分割排出、失敗時のバッファ保持、リセット後の再処理を確認した。DLLの従来26シンボルを保持し、3つを追加した。 [4言語のC API説明](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)",
+    "en": "From develop e1a5fd5e, C ABI 1 adds creation with lookahead, latency lookup and drain. Windows Clang 23.1.6 passed ten library CTests and one C consumer CTest using only installed files. Checks covered two-frame lookahead, draining in parts, buffer preservation on failure and processing after reset. The DLL retained 26 previous symbols and added three. [C API guide in four languages](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)",
+    "es": "Desde develop e1a5fd5e, la ABI C 1 permite crear con anticipación, consultar la latencia y drenar. Clang 23.1.6 en Windows pasó diez CTest de biblioteca y uno de un consumidor C que solo usa archivos instalados. Se comprobaron dos cuadros de anticipación, drenaje dividido, conservación del búfer ante errores y procesamiento tras reiniciar. La DLL conservó 26 símbolos y añadió tres. [Guía de la API C en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)",
+    "zh": "从 develop e1a5fd5e 起，C ABI 1 增加前瞻创建、获取延迟和排空。Windows Clang 23.1.6 通过库 CTest 十项以及仅使用已安装库的 C 消费者 CTest 一项。检查了两帧前瞻、分段排空、错误时保留缓冲区和重置后再次处理。DLL 保留原有 26 个符号并新增三个。 [四语 C API 指南](read/ja/sdk/portable-dsp/README.md#c-abi-limiter-lookahead)"
+  },
+  "PythonとWAVの利用例はゼロ先読みまで。プラグインホストでの遅延通知とリアルタイム性能は未検証。次はPythonの独立利用例に同じ契約を加え、Music Generationでは既存OSTFPにメロディーを適用する場合の参照更新を調べる。正式リリースは保留。": {
+    "ja": "PythonとWAVの利用例はゼロ先読みまで。プラグインホストでの遅延通知とリアルタイム性能は未検証。次はPythonの独立利用例に同じ契約を加え、Music Generationでは既存OSTFPにメロディーを適用する場合の参照更新を調べる。正式リリースは保留。",
+    "en": "Python and WAV examples supported zero lookahead. Plugin-host latency reporting and real-time performance were unverified. Next was adding the same contract to standalone Python and reviewing reference updates when applying a melody to an existing OSTFP. Formal release stayed on hold.",
+    "es": "Los ejemplos de Python y WAV admitían anticipación cero. La notificación de latencia al host y el rendimiento en tiempo real quedaban sin verificar. Después se aplicaría el mismo contrato a Python independiente y se revisarían las actualizaciones de referencias al aplicar una melodía a un OSTFP existente. El lanzamiento formal seguía en pausa.",
+    "zh": "Python 和 WAV 示例当时仅支持零前瞻。宿主延迟通知与实时性能尚未验证。下一步为独立 Python 增加相同契约，同时研究把旋律应用于现有 OSTFP 时的引用更新。正式发布暂缓。"
+  },
+  "独立したPythonアプリから先読みリミッターを使う": {
+    "ja": "独立したPythonアプリから先読みリミッターを使う",
+    "en": "Use a lookahead limiter from an independent Python application",
+    "es": "Usar un limitador con anticipación desde una aplicación Python independiente",
+    "zh": "从独立 Python 应用使用前瞻限制器"
+  },
+  "developの310b18e6から、インストール済みのCライブラリをPython標準のctypesで呼ぶ先読みの実行例を加えた。Windowsの対象試験7件はすべて通過。実行例では遅延・排出とも2フレームで、C++の出力と一致した。旧DLLでは従来のゼロ先読みを使用でき、先読みのシンボルがなければその理由を明示する。既存コンプレッサーは4件通過し、コンプレッサー以前のDLLを使う任意試験は未実施。 [4言語の説明とPythonの実行例](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)": {
+    "ja": "developの310b18e6から、インストール済みのCライブラリをPython標準のctypesで呼ぶ先読みの実行例を加えた。Windowsの対象試験7件はすべて通過。実行例では遅延・排出とも2フレームで、C++の出力と一致した。旧DLLでは従来のゼロ先読みを使用でき、先読みのシンボルがなければその理由を明示する。既存コンプレッサーは4件通過し、コンプレッサー以前のDLLを使う任意試験は未実施。 [4言語の説明とPythonの実行例](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)",
+    "en": "From develop 310b18e6, a lookahead example calls the installed C library via Python ctypes. All seven targeted Windows tests passed. The example matched C++ with two frames each of latency and drain. Older DLLs still support zero lookahead and report when lookahead symbols are missing. Four compressor tests passed. The optional test with a DLL predating the compressor was not run. [Python instructions and examples in four languages](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)",
+    "es": "Desde develop 310b18e6, un ejemplo con anticipación llama a la biblioteca C instalada mediante ctypes de Python. Pasaron siete pruebas en Windows. El ejemplo coincidió con C++ con dos cuadros de latencia y dos de drenaje. Las DLL antiguas mantienen la anticipación cero e informan de símbolos de anticipación ausentes. Pasaron cuatro pruebas del compresor. La prueba opcional con una DLL anterior al compresor quedó pendiente. [Instrucciones y ejemplos de Python en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)",
+    "zh": "从 develop 310b18e6 起，前瞻示例通过 Python 标准库 ctypes 调用已安装的 C 库。Windows 的七项针对性测试均通过。示例延迟和排空各两帧，与 C++ 输出一致。旧 DLL 仍可零前瞻，并会说明前瞻符号缺失。既有压缩器四项通过，早于压缩器功能的 DLL 的可选测试未运行。 [四语 Python 说明和示例](read/ja/sdk/portable-dsp/README.md#python-limiter-lookahead)"
+  },
+  "PCM16 WAVの先読みには冒頭の遅延の除去と末尾の排出を組み込む必要がある。次のMusic Generation工程では、既存OSTFPにメロディーを反映する際の参照と補助文書を確認する。正式リリースは保留。": {
+    "ja": "PCM16 WAVの先読みには冒頭の遅延の除去と末尾の排出を組み込む必要がある。次のMusic Generation工程では、既存OSTFPにメロディーを反映する際の参照と補助文書を確認する。正式リリースは保留。",
+    "en": "PCM16 WAV lookahead needs leading latency removal and final drain. Next, Music Generation would review references and auxiliary documents for applying melody to an existing OSTFP. Formal release stayed on hold.",
+    "es": "La anticipación en WAV PCM16 requiere eliminar la latencia inicial y drenar al final. Después, Music Generation revisaría las referencias y documentos auxiliares para aplicar una melodía a un OSTFP existente. El lanzamiento formal seguía en pausa.",
+    "zh": "PCM16 WAV 前瞻需要去除开头延迟并在末尾排空。Music Generation 下一步检查将旋律应用于现有 OSTFP 时的引用和辅助文档。正式发布暂缓。"
+  },
+  "既存OSTFPにメロディーを反映する": {
+    "ja": "既存OSTFPにメロディーを反映する",
+    "en": "Apply a melody to an existing OSTFP",
+    "es": "Aplicar una melodía a un OSTFP existente",
+    "zh": "将旋律应用到现有 OSTFP"
+  },
+  "developの66a97869から、TypeScript／JavaScriptとPythonで、選択クリップのメロディー候補をミキサー経路と添付ファイルのあるOSTFPへ反映できるようにした。両SDKの出力は3,931バイトで完全一致し、ValidatorのOSTFP 2.0モードは診断0件。対象クリップ以外のスコアを保持し、ProductionとManifestの参照を更新して、添付テキストとミキサー経路を保った。古いOSTFP、古い元スコア、Audio Modelのあるプロジェクトを拒否することも確認した。Windowsの全SDK試験はJavaScript 104件、Python 91件が通過した。 [API・実行例・OSTFPサンプル](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)": {
+    "ja": "developの66a97869から、TypeScript／JavaScriptとPythonで、選択クリップのメロディー候補をミキサー経路と添付ファイルのあるOSTFPへ反映できるようにした。両SDKの出力は3,931バイトで完全一致し、ValidatorのOSTFP 2.0モードは診断0件。対象クリップ以外のスコアを保持し、ProductionとManifestの参照を更新して、添付テキストとミキサー経路を保った。古いOSTFP、古い元スコア、Audio Modelのあるプロジェクトを拒否することも確認した。Windowsの全SDK試験はJavaScript 104件、Python 91件が通過した。 [API・実行例・OSTFPサンプル](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "en": "From develop 66a97869, TypeScript/JavaScript and Python can apply a selected clip's melody candidate to an OSTFP with mixer routing and attachments. Both SDKs produced identical 3,931-byte outputs and Validator's OSTFP 2.0 mode reported zero diagnostics. Unrelated score data was retained. Production and Manifest references were updated while preserving the text attachment and routing. Checks rejected stale OSTFP and source scores and projects with Audio Model. All 104 JavaScript and 91 Python SDK tests passed on Windows. [API, examples and OSTFP sample](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "es": "Desde develop 66a97869, TypeScript/JavaScript y Python pueden aplicar el candidato melódico de un clip a un OSTFP con rutas de mezcla y adjuntos. Ambos SDK dieron salidas idénticas de 3931 bytes y Validator en modo OSTFP 2.0 no emitió diagnósticos. Se conservó la parte de la partitura ajena al clip, se actualizaron referencias de Production y Manifest y se mantuvieron el adjunto de texto y las rutas. Se verificó el rechazo de OSTFP y partituras fuente obsoletos y de proyectos con Audio Model. En Windows pasaron las 104 pruebas SDK de JavaScript y 91 de Python. [API, ejemplos y muestra OSTFP](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "zh": "从 develop 66a97869 起，TypeScript/JavaScript 和 Python 可将选定片段的旋律候选应用到含混音路由与附件的 OSTFP。两个 SDK 的 3,931 字节输出完全一致，Validator 的 OSTFP 2.0 模式无诊断。保留目标片段外的乐谱，更新 Production 和 Manifest 引用，并保留文本附件和混音路由。检查了拒绝过期 OSTFP、过期源乐谱及含 Audio Model 的项目。Windows 上通过全部 104 项 JavaScript 与 91 项 Python SDK 测试。 [API、运行示例和 OSTFP 样本](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)"
+  },
+  "実装はミキサー経路だけのProductionに対応する。Expression、DSP、制作音声、プラグイン状態の再評価と外部AIへの接続は未検証。次は独立Portable DSPのPCM16 WAVに、先読み遅延を補正した出力を加える。正式リリースは保留。": {
+    "ja": "実装はミキサー経路だけのProductionに対応する。Expression、DSP、制作音声、プラグイン状態の再評価と外部AIへの接続は未検証。次は独立Portable DSPのPCM16 WAVに、先読み遅延を補正した出力を加える。正式リリースは保留。",
+    "en": "The implementation supports Production with mixer routing only. Reassessment of Expression, DSP, production audio and plugin state, and connections to external AI, remained unverified. Next was latency-compensated PCM16 WAV output in standalone Portable DSP. Formal release stayed on hold.",
+    "es": "La implementación admite Production con solo rutas de mezcla. Quedaron sin verificar la reevaluación de Expression, DSP, audio de producción y estado de complementos y la conexión con IA externa. Después se añadiría la salida WAV PCM16 con compensación de latencia al Portable DSP independiente. El lanzamiento formal seguía en pausa.",
+    "zh": "实现支持只含混音路由的 Production。Expression、DSP、制作音频和插件状态的重新检查及外部 AI 连接尚未验证。下一步为独立 Portable DSP 增加补偿前瞻延迟的 PCM16 WAV 输出。正式发布暂缓。"
+  },
+  "PCM16 WAVの先読み遅延を補正する": {
+    "ja": "PCM16 WAVの先読み遅延を補正する",
+    "en": "Compensate lookahead latency in PCM16 WAV",
+    "es": "Compensar la latencia de anticipación en WAV PCM16",
+    "zh": "补偿 PCM16 WAV 的前瞻延迟"
+  },
+  "developのcb1903e8から、独立WAVコマンドに先読みの指定を加えた。処理冒頭の無音を取り除き、入力終了後の音をファイル末尾に収める。Windowsで対象試験7件と共通WAV入出力の既存試験20件が通過。ステレオ試験は1・2・3・5フレームの分割で同じWAVになった。空入力と入力が遅延より短い場合も元の長さを保持し、途中で切れたWAV、容量不足、既存の出力先を拒否した。 [4言語のWAVコマンドと出力例](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)": {
+    "ja": "developのcb1903e8から、独立WAVコマンドに先読みの指定を加えた。処理冒頭の無音を取り除き、入力終了後の音をファイル末尾に収める。Windowsで対象試験7件と共通WAV入出力の既存試験20件が通過。ステレオ試験は1・2・3・5フレームの分割で同じWAVになった。空入力と入力が遅延より短い場合も元の長さを保持し、途中で切れたWAV、容量不足、既存の出力先を拒否した。 [4言語のWAVコマンドと出力例](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)",
+    "en": "From develop cb1903e8, the standalone WAV command accepts a lookahead setting. It removes initial silence and places drained audio at the end. Windows passed seven targeted and 20 existing shared-I/O tests. Stereo WAV matched with blocks of 1, 2, 3 or 5 frames. Empty and shorter-than-latency inputs kept their length, and truncated WAV, insufficient capacity and existing destinations were rejected. [WAV command and output examples in four languages](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)",
+    "es": "Desde develop cb1903e8, el comando WAV independiente admite anticipación. Quita el silencio inicial y coloca al final el audio drenado. En Windows pasaron siete pruebas específicas y 20 de E/S compartida. Los WAV estéreo coincidieron con bloques de 1, 2, 3 o 5 cuadros. Se mantuvo la longitud de entradas vacías o más cortas que la latencia y se rechazaron WAV truncados, capacidad insuficiente y destinos existentes. [Comando WAV y ejemplos de salida en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)",
+    "zh": "从 develop cb1903e8 起，独立 WAV 命令支持设置前瞻。去掉开头静音，将排空的音频写在文件末尾。Windows 上通过七项专项和 20 项既有共享 I/O 测试。立体声以 1、2、3、5 帧分块的 WAV 一致。空输入和短于延迟的输入保持原长度，截断 WAV、容量不足和现有目标均被拒绝。 [四语 WAV 命令和输出示例](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead)"
+  },
+  "次は任意のローカルMCPに先読み用の操作を追加し、CLIとの出力一致と旧ライブラリでの表示を確認する。正式リリースは保留。": {
+    "ja": "次は任意のローカルMCPに先読み用の操作を追加し、CLIとの出力一致と旧ライブラリでの表示を確認する。正式リリースは保留。",
+    "en": "Next was an optional local MCP lookahead operation, with CLI parity and discovery checks on old libraries. Formal release stayed on hold.",
+    "es": "Después se añadiría una operación de anticipación al MCP local opcional y se comprobarían la paridad con la CLI y la detección con bibliotecas antiguas. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步在可选本地 MCP 中增加前瞻操作，验证与 CLI 的输出一致性和旧库下的显示行为。正式发布暂缓。"
+  },
+  "ローカルMCPから先読みしたWAVを出力する": {
+    "ja": "ローカルMCPから先読みしたWAVを出力する",
+    "en": "Export a lookahead-processed WAV from local MCP",
+    "es": "Exportar un WAV procesado con anticipación desde MCP local",
+    "zh": "通过本地 MCP 输出前瞻处理后的 WAV"
+  },
+  "developのc9d7c7f8から、既存のローカルPCM16サーバーに先読み用の操作を追加した。Windowsで現在のDLLと旧DLL2種を使って、利用できる操作の一覧を確認した。先読み2フレームのMCP呼び出しと直接CLIは、ブロック長を変えても結果のJSONとWAVの全バイトが一致した。容量不足、無効な先読み、既存ファイルへの上書きを拒否した。 [4言語のMCP引数と応答](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)": {
+    "ja": "developのc9d7c7f8から、既存のローカルPCM16サーバーに先読み用の操作を追加した。Windowsで現在のDLLと旧DLL2種を使って、利用できる操作の一覧を確認した。先読み2フレームのMCP呼び出しと直接CLIは、ブロック長を変えても結果のJSONとWAVの全バイトが一致した。容量不足、無効な先読み、既存ファイルへの上書きを拒否した。 [4言語のMCP引数と応答](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)",
+    "en": "From develop c9d7c7f8, the local PCM16 server offers lookahead. Windows checked discovery using the current DLL and two older ones. With two-frame lookahead, MCP and direct CLI produced identical JSON results and WAV bytes across block sizes. Insufficient capacity, invalid lookahead and overwrites were rejected. [MCP arguments and replies in four languages](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)",
+    "es": "Desde develop c9d7c7f8, el servidor local PCM16 ofrece anticipación. En Windows se comprobó el descubrimiento con la DLL actual y dos anteriores. Con dos cuadros de anticipación, MCP y la CLI directa devolvieron el mismo JSON y WAV idénticos con distintos tamaños de bloque. Se rechazaron capacidad insuficiente, anticipación inválida y sobrescritura. [Argumentos y respuestas de MCP en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)",
+    "zh": "从 develop c9d7c7f8 起，本地 PCM16 服务器提供前瞻操作。Windows 使用当前 DLL 和两个旧 DLL 检查可用操作。前瞻两帧时，MCP 与直接 CLI 在不同块长下得到相同 JSON 和逐字节一致的 WAV。容量不足、无效前瞻和覆盖均被拒绝。 [四语 MCP 参数和响应](read/ja/sdk/portable-dsp/README.md#limit-wav-lookahead-over-mcp)"
+  },
+  "プラグインホストへの遅延通知とリアルタイム性能は未検証。4言語のガイドは今回の機能を掲載済み。カタログからの再生成には未登録の翻訳がある。次のMusic Generation工程では、独立したベーストラックに4/4の1小節を置く仕様を既存Coreで検証する。正式リリースは保留。": {
+    "ja": "プラグインホストへの遅延通知とリアルタイム性能は未検証。4言語のガイドは今回の機能を掲載済み。カタログからの再生成には未登録の翻訳がある。次のMusic Generation工程では、独立したベーストラックに4/4の1小節を置く仕様を既存Coreで検証する。正式リリースは保留。",
+    "en": "Plugin-host latency reporting and real-time performance were unverified. Four language guides covered the feature, with catalog entries still missing for regeneration. Next was checking an independent bass track with one 4/4 bar in existing Core. Formal release stayed on hold.",
+    "es": "Quedaban sin verificar la notificación de latencia al host de complementos y el rendimiento en tiempo real. Las cuatro guías cubrían la función, con entradas de catálogo pendientes para regenerarlas. Después se verificaría un compás de 4/4 en una pista de bajo independiente en Core existente. El lanzamiento formal seguía en pausa.",
+    "zh": "插件宿主的延迟通知和实时性能尚未验证。四语指南已介绍该功能，目录重新生成仍缺部分译文。下一步在现有 Core 验证独立贝斯轨上一小节 4/4 的约定。正式发布暂缓。"
+  },
+  "オフラインベース生成の最初のスコア構造を確認する": {
+    "ja": "オフラインベース生成の最初のスコア構造を確認する",
+    "en": "Check the initial score structure for offline bass",
+    "es": "Comprobar la estructura inicial de la partitura para bajo sin conexión",
+    "zh": "确认离线贝斯生成的初始乐谱结构"
+  },
+  "developのaa771dd2から、既存のベース用クリップにルート・第5音・ルートの3音を置く設計を4言語で記録した。PPQ 480の手作業の例を両SDKで読み直し、音高36・43・36と、Source Tickの範囲1920〜2880、2880〜3360、3360〜3840が一致した。クリップに保存する開始位置は240・1200・1680。既存のリードトラックのデータを保持し、Core Validatorは入力と出力を診断0件で読み込んだ。 [設計と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)": {
+    "ja": "developのaa771dd2から、既存のベース用クリップにルート・第5音・ルートの3音を置く設計を4言語で記録した。PPQ 480の手作業の例を両SDKで読み直し、音高36・43・36と、Source Tickの範囲1920〜2880、2880〜3360、3360〜3840が一致した。クリップに保存する開始位置は240・1200・1680。既存のリードトラックのデータを保持し、Core Validatorは入力と出力を診断0件で読み込んだ。 [設計と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)",
+    "en": "From develop aa771dd2, the four-language design places root, fifth and root in an existing bass clip. Both SDKs reread the manual PPQ 480 example and agreed on pitches 36, 43 and 36 and Source Tick ranges 1920–2880, 2880–3360 and 3360–3840. The stored clip positions are 240, 1200 and 1680. Existing lead data was retained. Core Validator read input and output with zero diagnostics. [Design and input score](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)",
+    "es": "Desde develop aa771dd2, el diseño en cuatro idiomas coloca fundamental, quinta y fundamental en un clip de bajo existente. Ambos SDK volvieron a leer el ejemplo manual de PPQ 480: alturas 36, 43 y 36 e intervalos Source Tick 1920–2880, 2880–3360 y 3360–3840. Las posiciones guardadas en el clip son 240, 1200 y 1680. Se conservó la pista principal y Core Validator leyó entrada y salida sin diagnósticos. [Diseño y partitura de entrada](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)",
+    "zh": "从 develop aa771dd2 起，四语设计在现有贝斯片段中放置根音、五度音、根音。两个 SDK 重新读取手写 PPQ 480 示例，得到相同音高 36、43、36 和 Source Tick 范围 1920–2880、2880–3360、3360–3840。片段保存位置为 240、1200、1680。保留现有主奏轨，Core Validator 读取输入和输出均无诊断。 [设计和输入乐谱](MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)"
+  },
+  "次は既存のクリップ選択と検証を使い、同じパターンを両SDKのProviderから生成・適用する。Portable DSPは独立したプラグインでの遅延通知を別工程で検証する。正式リリースは保留。": {
+    "ja": "次は既存のクリップ選択と検証を使い、同じパターンを両SDKのProviderから生成・適用する。Portable DSPは独立したプラグインでの遅延通知を別工程で検証する。正式リリースは保留。",
+    "en": "Next was generating and applying that pattern via a Provider in both SDKs, reusing clip selection and validation. Separate Portable DSP verification would cover plugin latency reporting. Formal release stayed on hold.",
+    "es": "Después se generaría y aplicaría el patrón mediante un Provider en ambos SDK, reutilizando selección y validación de clips. La notificación de latencia por un complemento de Portable DSP se verificaría por separado. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步复用片段选择和验证，通过两个 SDK 的 Provider 生成并应用同一模式。Portable DSP 将另外验证独立插件报告延迟。正式发布暂缓。"
+  },
+  "選んだクリップにオフラインでベースを生成する": {
+    "ja": "選んだクリップにオフラインでベースを生成する",
+    "en": "Generate bass offline in a selected clip",
+    "es": "Generar bajo sin conexión en un clip seleccionado",
+    "zh": "在所选片段中离线生成贝斯"
+  },
+  "developの5349dd4aから、TypeScript／JavaScriptとPythonで、指定クリップにベースを提案・適用するAPIを実装した。PPQ 480の例では二分音符1つと四分音符2つを生成する。両SDKの出力1,332バイトは一致し、Core Validatorの診断は0件。手持ちのProvider、減三和音の第5音、既存の演奏・保護範囲との重なり、古い元スコア、改変した候補の拒否を確認した。Windowsの全SDK試験はJavaScript 106件、Python 93件が通過した。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)": {
+    "ja": "developの5349dd4aから、TypeScript／JavaScriptとPythonで、指定クリップにベースを提案・適用するAPIを実装した。PPQ 480の例では二分音符1つと四分音符2つを生成する。両SDKの出力1,332バイトは一致し、Core Validatorの診断は0件。手持ちのProvider、減三和音の第5音、既存の演奏・保護範囲との重なり、古い元スコア、改変した候補の拒否を確認した。Windowsの全SDK試験はJavaScript 106件、Python 93件が通過した。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "en": "From develop 5349dd4a, TypeScript/JavaScript and Python can propose and apply bass to a selected clip. The PPQ 480 example generates one half note and two quarter notes. Both 1,332-byte outputs matched with zero Core Validator diagnostics. Checks covered custom Providers, diminished fifths, overlap with existing performance or protected regions, stale scores and tampered candidates. Windows passed all 106 JavaScript and 93 Python SDK tests. [API and examples in four languages](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "es": "Desde develop 5349dd4a, TypeScript/JavaScript y Python pueden proponer y aplicar bajo a un clip seleccionado. El ejemplo PPQ 480 genera una blanca y dos negras. Las salidas de 1332 bytes coincidieron sin diagnósticos de Core Validator. Se comprobaron Providers propios, quintas disminuidas, solapamiento con música existente o zonas protegidas, partituras obsoletas y candidatos alterados. En Windows pasaron las 106 pruebas SDK de JavaScript y 93 de Python. [API y ejemplos en cuatro idiomas](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "zh": "从 develop 5349dd4a 起，TypeScript/JavaScript 和 Python 可在指定片段中提出并应用贝斯候选。PPQ 480 示例生成一个二分音符和两个四分音符。两个 1,332 字节输出完全一致，Core Validator 无诊断。验证了自定义 Provider、减三和弦的五度音、与既有演奏或保护区重叠、过期乐谱和修改候选。Windows 通过全部 106 项 JavaScript 和 93 项 Python SDK 测试。 [四语 API 与运行示例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)"
+  },
+  "このベース生成が扱うのは単体Coreの固定4/4の1小節。次はPortable DSPの先読みフレーム数を独立CLAPアダプターからホストに通知する設計と検証を進める。正式リリースは保留。": {
+    "ja": "このベース生成が扱うのは単体Coreの固定4/4の1小節。次はPortable DSPの先読みフレーム数を独立CLAPアダプターからホストに通知する設計と検証を進める。正式リリースは保留。",
+    "en": "The generator covers one fixed 4/4 bar in standalone Core. Next was designing and testing reporting of lookahead frames to the host from a standalone CLAP adapter. Formal release stayed on hold.",
+    "es": "La generación cubre un compás fijo de 4/4 en Core independiente. Después se diseñaría y probaría la notificación al host de cuadros de anticipación desde un adaptador CLAP independiente. El lanzamiento formal seguía en pausa.",
+    "zh": "贝斯生成覆盖独立 Core 的固定 4/4 一小节。下一步设计并验证独立 CLAP 适配器向宿主报告前瞻帧数。正式发布暂缓。"
+  },
+  "独立CLAPリミッターからホストへ先読み遅延を返す": {
+    "ja": "独立CLAPリミッターからホストへ先読み遅延を返す",
+    "en": "Report lookahead latency from the standalone CLAP limiter",
+    "es": "Notificar al host la latencia del limitador CLAP independiente",
+    "zh": "从独立 CLAP 限制器向宿主报告前瞻延迟"
+  },
+  "developのc41d789eから、インストール済みPortable DSPだけを使うステレオCLAPリミッターを任意のCLAPビルドに加えた。Windows Clang 23.1.6とCLAP 1.2.7でCTest 4件が通過。48 kHzの48フレームと44.1 kHzの45フレームは、通知・遅延取得・実際の出力で一致した。同じ遅延での再有効化、失敗フレームからの再試行、リセットとインプレース処理も確認した。clap-validator 0.4.1のリミッター結果は18件通過、26件スキップ、失敗・警告は0件。 [4言語の遅延通知と実装](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)": {
+    "ja": "developのc41d789eから、インストール済みPortable DSPだけを使うステレオCLAPリミッターを任意のCLAPビルドに加えた。Windows Clang 23.1.6とCLAP 1.2.7でCTest 4件が通過。48 kHzの48フレームと44.1 kHzの45フレームは、通知・遅延取得・実際の出力で一致した。同じ遅延での再有効化、失敗フレームからの再試行、リセットとインプレース処理も確認した。clap-validator 0.4.1のリミッター結果は18件通過、26件スキップ、失敗・警告は0件。 [4言語の遅延通知と実装](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "en": "From develop c41d789e, the optional CLAP build includes a stereo limiter that uses only installed Portable DSP. Windows Clang 23.1.6 with CLAP 1.2.7 passed four CTests. Notifications, latency queries and actual output agreed at 48 frames for 48 kHz and 45 for 44.1 kHz. Checks covered reactivation at the same latency, retrying a failed frame, reset and in-place processing. clap-validator 0.4.1 reported 18 passes, 26 skips and zero failures or warnings. [Latency reporting and implementation in four languages](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "es": "Desde develop c41d789e, la compilación CLAP opcional incorpora un limitador estéreo que usa solo Portable DSP instalado. Clang 23.1.6 en Windows con CLAP 1.2.7 pasó cuatro CTest. Notificaciones, consultas y salida coincidieron en 48 cuadros a 48 kHz y 45 a 44,1 kHz. Se comprobaron reactivación con la misma latencia, reintento de un cuadro fallido, reinicio y procesamiento en el mismo búfer. clap-validator 0.4.1 registró 18 aprobadas, 26 omitidas y cero fallos o avisos. [Notificación e implementación de latencia en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)",
+    "zh": "从 develop c41d789e 起，可选 CLAP 构建加入只使用已安装 Portable DSP 的立体声限制器。Windows Clang 23.1.6 和 CLAP 1.2.7 通过四项 CTest。48 kHz 的 48 帧和 44.1 kHz 的 45 帧在通知、延迟查询和实际输出中一致。检查了相同延迟重新启用、失败帧重试、重置和原位处理。clap-validator 0.4.1 结果为通过 18 项、跳过 26 项，失败和警告均为零。 [四语延迟报告与实现](read/ja/sdk/portable-dsp/README.md#clap-lookahead-limiter)"
+  },
+  "制作で使うDAWの遅延補正とリアルタイム性能は未検証。次はCoreの明示的なドラムキットと空のクリップを使うRhythm Generatorの最小範囲を検証する。正式リリースは保留。": {
+    "ja": "制作で使うDAWの遅延補正とリアルタイム性能は未検証。次はCoreの明示的なドラムキットと空のクリップを使うRhythm Generatorの最小範囲を検証する。正式リリースは保留。",
+    "en": "Production DAW latency compensation and real-time performance were unverified. Next was verifying a minimal Rhythm Generator using an explicit Core drum kit and an empty clip. Formal release stayed on hold.",
+    "es": "Quedaban sin verificar la compensación de latencia y el rendimiento en tiempo real en DAW de producción. Después se verificaría un Rhythm Generator mínimo con un kit de batería explícito de Core y un clip vacío. El lanzamiento formal seguía en pausa.",
+    "zh": "制作 DAW 的延迟补偿和实时性能尚未验证。下一步验证使用显式 Core 鼓组和空片段的最小 Rhythm Generator。正式发布暂缓。"
+  },
+  "Rhythm Generator用のキットとノートの形を確認する": {
+    "ja": "Rhythm Generator用のキットとノートの形を確認する",
+    "en": "Check the kit and note shapes for Rhythm Generator",
+    "es": "Comprobar el kit y las notas de Rhythm Generator",
+    "zh": "确认 Rhythm Generator 的鼓组和音符结构"
+  },
+  "developのb5e3a2bcから、明示したドラムキットと3つのSound Slotを使う4/4リズムの設計を4言語で記録した。PPQ 480の手作業の例で、キック2回、スネア2回、ハイハット8回を両SDKが同じ位置とIDで読み取った。キックやスネアとハイハットの同時発音も保持した。Core Validatorは空の入力と作例の両方を診断0件で読み込んだ。 [音の配置図と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)": {
+    "ja": "developのb5e3a2bcから、明示したドラムキットと3つのSound Slotを使う4/4リズムの設計を4言語で記録した。PPQ 480の手作業の例で、キック2回、スネア2回、ハイハット8回を両SDKが同じ位置とIDで読み取った。キックやスネアとハイハットの同時発音も保持した。Core Validatorは空の入力と作例の両方を診断0件で読み込んだ。 [音の配置図と入力スコア](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)",
+    "en": "From develop b5e3a2bc, the four-language 4/4 design uses an explicit kit and three Sound Slots. Both SDKs read the same positions and IDs in the manually authored PPQ 480 example of two kick hits, two snare hits and eight hi-hat hits. Simultaneous hits were retained. Core Validator read the empty input and example with zero diagnostics. [Note layout and input score](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)",
+    "es": "Desde develop b5e3a2bc, el diseño de 4/4 en cuatro idiomas usa un kit explícito y tres Sound Slot. Ambos SDK leyeron las mismas posiciones e ID en el ejemplo manual PPQ 480 con dos golpes de bombo, dos de caja y ocho de charles. Se conservaron golpes simultáneos. Core Validator leyó la entrada vacía y el ejemplo sin diagnósticos. [Diagrama de notas y partitura de entrada](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)",
+    "zh": "从 develop b5e3a2bc 起，四语 4/4 节奏设计使用显式鼓组和三个 Sound Slot。两个 SDK 从手写 PPQ 480 示例读出位置和 ID 一致的两次底鼓、两次军鼓和八次踩镲，也保留同时发声。Core Validator 读取空输入和示例均无诊断。 [音符布局与输入乐谱](MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)"
+  },
+  "次は、キット外のスロット・重複ヒット・選択範囲を検証するオフラインProviderと適用APIを両SDKに実装する。正式リリースは保留。": {
+    "ja": "次は、キット外のスロット・重複ヒット・選択範囲を検証するオフラインProviderと適用APIを両SDKに実装する。正式リリースは保留。",
+    "en": "Next was implementing an offline Provider and application API in both SDKs to review out-of-kit slots, duplicate hits and selection boundaries. Formal release stayed on hold.",
+    "es": "Después se implementaría en ambos SDK un Provider sin conexión y una API de aplicación para comprobar slots ajenos al kit, golpes duplicados y el intervalo seleccionado. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步在两个 SDK 实现离线 Provider 与应用 API，验证鼓组外音槽、重复击打和选择范围。正式发布暂缓。"
+  },
+  "選んだドラムキットでオフラインのビートを生成する": {
+    "ja": "選んだドラムキットでオフラインのビートを生成する",
+    "en": "Generate an offline beat with a selected drum kit",
+    "es": "Generar un ritmo sin conexión con el kit de batería seleccionado",
+    "zh": "用所选鼓组离线生成节奏"
+  },
+  "developのf84687cbから、TypeScript／JavaScriptとPythonに、選択したドラムキットのSound Slotで1小節を生成・適用するAPIを追加した。例はキック・スネア・ハイハットの12イベントを持ち、両SDKの出力は1,919バイトで完全一致。Core Validatorは診断0件。別Providerによる順序の正規化、同一スロットの二重発音、対象キット外の音、同じキットIDの重複、整数Tickで表せないグリッド、保護範囲、改変候補と古い元スコアを検証した。Windowsの全SDK試験はJavaScript 108件、Python 95件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)": {
+    "ja": "developのf84687cbから、TypeScript／JavaScriptとPythonに、選択したドラムキットのSound Slotで1小節を生成・適用するAPIを追加した。例はキック・スネア・ハイハットの12イベントを持ち、両SDKの出力は1,919バイトで完全一致。Core Validatorは診断0件。別Providerによる順序の正規化、同一スロットの二重発音、対象キット外の音、同じキットIDの重複、整数Tickで表せないグリッド、保護範囲、改変候補と古い元スコアを検証した。Windowsの全SDK試験はJavaScript 108件、Python 95件が通過。 [4言語のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "en": "From develop f84687cb, both SDKs can generate and apply one bar using the selected kit's Sound Slots. The example has 12 kick, snare and hi-hat events. Both SDKs produced identical 1,919-byte outputs with zero Core Validator diagnostics. Checks covered Provider ordering, duplicate slot hits, sounds outside the kit, duplicate kit IDs, grids not expressible as integer Ticks, protected regions, tampered candidates and stale scores. Windows passed all 108 JavaScript and 95 Python SDK tests. [API and examples in four languages](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "es": "Desde develop f84687cb, ambos SDK generan y aplican un compás con los Sound Slot del kit elegido. El ejemplo tiene 12 eventos de bombo, caja y charles. Los resultados de 1919 bytes coincidieron sin diagnósticos de Core Validator. Se comprobaron el orden del Provider, golpes duplicados del mismo slot, sonidos ajenos al kit, ID de kit duplicados, rejillas incompatibles con Ticks enteros, zonas protegidas, candidatos alterados y partituras obsoletas. En Windows pasaron las 108 pruebas SDK de JavaScript y 95 de Python. [API y ejemplos en cuatro idiomas](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)",
+    "zh": "从 develop f84687cb 起，两个 SDK 可通过所选鼓组的 Sound Slot 生成并应用一小节。示例包含底鼓、军鼓和踩镲共 12 个事件，两套 1,919 字节输出完全一致，Core Validator 无诊断。检查了 Provider 顺序归一、同音槽重复发声、鼓组之外的音色、重复鼓组 ID、无法用整数 Tick 表示的网格、保护区、篡改候选和过期乐谱。Windows 通过全部 108 项 JavaScript 与 95 项 Python SDK 测试。 [四语 API 与运行示例](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip)"
+  },
+  "この操作は単体Coreの固定4/4と、明示した3つのSound Slotを対象にする。次は既存のMelody・Bass・Rhythmを同じ小節で照合し、一つのPhraseとして適用する範囲を確認する。正式リリースは保留。": {
+    "ja": "この操作は単体Coreの固定4/4と、明示した3つのSound Slotを対象にする。次は既存のMelody・Bass・Rhythmを同じ小節で照合し、一つのPhraseとして適用する範囲を確認する。正式リリースは保留。",
+    "en": "This operation covers fixed 4/4 in standalone Core and three explicit Sound Slots. Next was verifying how to check Melody, Bass and Rhythm in the same bar and apply them as one Phrase. Formal release stayed on hold.",
+    "es": "La operación cubre 4/4 fijo en Core independiente y tres Sound Slot explícitos. Después se comprobaría cómo cotejar Melody, Bass y Rhythm en un mismo compás y aplicarlos como una Phrase. El lanzamiento formal seguía en pausa.",
+    "zh": "此操作支持独立 Core 的固定 4/4 和三个显式 Sound Slot。下一步验证同一小节中的 Melody、Bass、Rhythm 如何核对并作为一个 Phrase 应用。正式发布暂缓。"
+  },
+  "同じ小節に3パートを配置できることを確認する": {
+    "ja": "同じ小節に3パートを配置できることを確認する",
+    "en": "Verify three parts can share a bar",
+    "es": "Verificar tres partes dentro de un mismo compás",
+    "zh": "验证三声部可安排在同一小节"
+  },
+  "developの6d3a4271から、Melody・Bass・Rhythmを同じ元Coreと4/4の小節に結び付けるPhraseの設計を4言語で記録した。既存APIから作った3候補を選択クリップに組み合わせた作例では、両SDKがリード4音、ベース3音、ドラム12打をSource Tick 1920から読み取った。入力と2,891バイトの作例はCore Validatorの診断0件。クリップ内の最初のTickは240・480・480で、曲全体での開始位置は一致する。 [3パートの位置と入力](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)": {
+    "ja": "developの6d3a4271から、Melody・Bass・Rhythmを同じ元Coreと4/4の小節に結び付けるPhraseの設計を4言語で記録した。既存APIから作った3候補を選択クリップに組み合わせた作例では、両SDKがリード4音、ベース3音、ドラム12打をSource Tick 1920から読み取った。入力と2,891バイトの作例はCore Validatorの診断0件。クリップ内の最初のTickは240・480・480で、曲全体での開始位置は一致する。 [3パートの位置と入力](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)",
+    "en": "From develop 6d3a4271, the Phrase design was documented in four languages and binds Melody, Bass and Rhythm to one source Core and 4/4 bar. Both SDKs read four lead notes, three bass notes and 12 drum hits from Source Tick 1920 in the combined sample. Core Validator read the input and 2,891-byte output with zero diagnostics. First clip-relative Ticks were 240, 480 and 480 at the same song position. [Three-part positions and input](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)",
+    "es": "Desde develop 6d3a4271, el diseño de Phrase en cuatro idiomas vincula Melody, Bass y Rhythm a un Core de origen y un compás de 4/4. Ambos SDK leyeron cuatro notas principales, tres de bajo y 12 golpes desde Source Tick 1920 en la muestra combinada. Core Validator leyó la entrada y los 2891 bytes de salida sin diagnósticos. Los primeros Ticks relativos a los clips fueron 240, 480 y 480 con la misma posición en la canción. [Posiciones y entrada de las tres partes](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)",
+    "zh": "从 develop 6d3a4271 起，四语 Phrase 设计将 Melody、Bass、Rhythm 绑定到同一原始 Core 和 4/4 小节。两个 SDK 从组合示例的 Source Tick 1920 起读到主奏四音、贝斯三音和鼓击 12 次。Core Validator 读取输入及 2,891 字节输出均无诊断。各片段首 Tick 为 240、480、480，但在整首歌的起点一致。 [三个声部的位置和输入](MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)"
+  },
+  "次は、パートごとの候補を同じ元バイトに対して再検証し、すべて有効なときだけ一つのCoreを返すPhrase APIを実装する。独立Portable DSPは別工程で継続する。正式リリースは保留。": {
+    "ja": "次は、パートごとの候補を同じ元バイトに対して再検証し、すべて有効なときだけ一つのCoreを返すPhrase APIを実装する。独立Portable DSPは別工程で継続する。正式リリースは保留。",
+    "en": "Next was a Phrase API revalidating each part against the same source bytes and returning Core only when all parts are valid. Standalone Portable DSP would continue separately. Formal release stayed on hold.",
+    "es": "Después se implementaría una API Phrase que revalidara cada parte contra los mismos bytes de origen y devolviera Core solo cuando todas fueran válidas. Portable DSP independiente continuaría por separado. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步实现 Phrase API，对同一源字节重新验证每个声部，仅在全部有效时返回一个 Core。独立 Portable DSP 另行继续。正式发布暂缓。"
+  },
+  "Melody・Bass・Rhythmを一つのフレーズに反映する": {
+    "ja": "Melody・Bass・Rhythmを一つのフレーズに反映する",
+    "en": "Apply Melody, Bass and Rhythm as one Phrase",
+    "es": "Aplicar Melody, Bass y Rhythm como una sola Phrase",
+    "zh": "将 Melody、Bass 和 Rhythm 一并应用到 Phrase"
+  },
+  "developの37097efaから、同じCoreと同じ小節に結び付く3つの候補を一括で生成・照合するPhrase APIを加えた。実行例はリード4音、ベース3音、ドラム12打を別々のクリップに追加し、両SDKの出力2,891バイトは完全一致した。Core Validatorの診断は0件。外部Providerの実行中に呼び出し側が入力を変えた場合も、処理は取り込んだ元データで続く。古い入力、改変パート、重複トラックとID、異なる小節、容量超過は適用全体で拒否した。Windowsの全SDK試験はJavaScript 110件、Python 97件が通過。 [4言語のPhrase APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)": {
+    "ja": "developの37097efaから、同じCoreと同じ小節に結び付く3つの候補を一括で生成・照合するPhrase APIを加えた。実行例はリード4音、ベース3音、ドラム12打を別々のクリップに追加し、両SDKの出力2,891バイトは完全一致した。Core Validatorの診断は0件。外部Providerの実行中に呼び出し側が入力を変えた場合も、処理は取り込んだ元データで続く。古い入力、改変パート、重複トラックとID、異なる小節、容量超過は適用全体で拒否した。Windowsの全SDK試験はJavaScript 110件、Python 97件が通過。 [4言語のPhrase APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "en": "From develop 37097efa, the Phrase API generates and checks three candidates linked to one Core and bar. The example added four lead notes, three bass notes and 12 drum hits to separate clips, producing identical 2,891-byte outputs and zero Core Validator diagnostics. If the caller modifies its input during external Provider execution, processing continues with the captured source. Stale input, altered parts, duplicate tracks and IDs, differing bars and capacity overruns reject the whole application. All 110 JavaScript and 97 Python SDK tests passed on Windows. [Phrase API and example in four languages](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "es": "Desde develop 37097efa, la API Phrase genera y coteja tres candidatos vinculados a un Core y compás. El ejemplo añadió cuatro notas principales, tres de bajo y 12 golpes a clips distintos. Las salidas idénticas de 2891 bytes no dieron diagnósticos de Core Validator. Si el llamador modifica su entrada durante la ejecución de un Provider externo, se conserva la fuente capturada. Una entrada obsoleta, partes alteradas, pistas o ID duplicados, distintos compases o el exceso de capacidad rechazan toda la aplicación. En Windows pasaron 110 pruebas SDK de JavaScript y 97 de Python. [API Phrase y ejemplo en cuatro idiomas](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "zh": "从 develop 37097efa 起，Phrase API 批量生成和核对同一 Core 与小节的三个候选。示例把主奏四音、贝斯三音和鼓击 12 次分别加入片段，两套 SDK 输出的 2,891 字节完全相同，Core Validator 无诊断。调用方在外部 Provider 运行期间修改输入时，仍按已获取的源数据处理。过期输入、篡改声部、重复轨道和 ID、不同小节及容量超限均拒绝整次应用。Windows 通过全部 110 项 JavaScript 和 97 项 Python SDK 测试。 [四语 Phrase API 与示例](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)"
+  },
+  "Phraseは単体Coreの3クリップを対象にする。次は独立Portable DSPで、指定フレームの発音と消音を処理する単音の楽器用プリミティブを実装する。正式リリースは保留。": {
+    "ja": "Phraseは単体Coreの3クリップを対象にする。次は独立Portable DSPで、指定フレームの発音と消音を処理する単音の楽器用プリミティブを実装する。正式リリースは保留。",
+    "en": "Phrase targets three clips in standalone Core. Next was a monophonic standalone Portable DSP instrument primitive for note-on and note-off at specified frames. Formal release stayed on hold.",
+    "es": "Phrase opera sobre tres clips en Core independiente. Después se implementaría un componente de instrumento monofónico en Portable DSP independiente que iniciara y apagara notas en cuadros especificados. El lanzamiento formal seguía en pausa.",
+    "zh": "Phrase 面向独立 Core 中的三个片段。下一步在独立 Portable DSP 中实现单音乐器基础组件，在指定帧处理发音和消音。正式发布暂缓。"
+  },
+  "独立C++アプリでサイン波の単音音源を使う": {
+    "ja": "独立C++アプリでサイン波の単音音源を使う",
+    "en": "Use a monophonic sine voice in a standalone C++ application",
+    "es": "Usar una voz sinusoidal monofónica en una aplicación C++ independiente",
+    "zh": "在独立 C++ 应用中使用单音正弦音源"
+  },
+  "developのcf3010cbから、Portable DSPにノートイベントで発音する単音の `SineVoice` を加えた。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 5件が通過。左右8サンプルは 0、0.5、0、−1、0、0.5、0、0 で一致した。分割処理、発音中の周波数変更、前のノートオフの無視、リセット、不正イベント時の状態保持を確認した。 [4言語の音源APIと実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)": {
+    "ja": "developのcf3010cbから、Portable DSPにノートイベントで発音する単音の `SineVoice` を加えた。Windows Clang 23.1.6でライブラリCTest 11件、インストール済みライブラリの独立アプリCTest 5件が通過。左右8サンプルは 0、0.5、0、−1、0、0.5、0、0 で一致した。分割処理、発音中の周波数変更、前のノートオフの無視、リセット、不正イベント時の状態保持を確認した。 [4言語の音源APIと実行例](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)",
+    "en": "From develop cf3010cb, Portable DSP includes a monophonic `SineVoice` triggered by note events. With Clang 23.1.6 on Windows, 11 library CTests and five independent installed-library application CTests passed. Both channels matched at eight samples: 0, 0.5, 0, −1, 0, 0.5, 0, 0. Tests covered split processing, changing frequency during playback, ignoring an old note-off, reset and state retention on invalid events. [Instrument API and example in four languages](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)",
+    "es": "Desde develop cf3010cb, Portable DSP incluye una voz monofónica `SineVoice` activada por eventos de nota. Con Clang 23.1.6 en Windows pasaron 11 CTest de biblioteca y cinco de una aplicación independiente con la biblioteca instalada. Coincidieron ocho muestras de ambos canales: 0, 0,5, 0, −1, 0, 0,5, 0, 0. Se comprobaron procesamiento dividido, variación de frecuencia durante la nota, ignorar el fin de una nota anterior, reinicio y conservar estado ante eventos inválidos. [API del instrumento y ejemplo en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)",
+    "zh": "从 develop cf3010cb 起，Portable DSP 新增由音符事件触发的单音 `SineVoice`。Windows Clang 23.1.6 通过库 CTest 11 项和使用已安装库的独立程序 CTest 五项。左右八个采样相同，为 0、0.5、0、−1、0、0.5、0、0。验证了分块处理、发声中改频、忽略早先音符的关闭事件、重置及无效事件时保留状态。 [四语音源 API 与示例](read/ja/sdk/portable-dsp/README.md#standalone-sine-voice)"
+  },
+  "この工程はC++のインターリーブ出力。次は同じ音源をチャンネル別バッファーに直接書き出せるようにし、CLAPインストラメントの入力になる発音イベントを検証する。正式リリースは保留。": {
+    "ja": "この工程はC++のインターリーブ出力。次は同じ音源をチャンネル別バッファーに直接書き出せるようにし、CLAPインストラメントの入力になる発音イベントを検証する。正式リリースは保留。",
+    "en": "This step used C++ interleaved output. Next was rendering directly to channel-separated buffers and checking note events that feed a CLAP instrument. Formal release stayed on hold.",
+    "es": "Esta etapa usó salida C++ entrelazada. Después se escribiría directamente en búferes por canal y se verificarían los eventos de nota de entrada de un instrumento CLAP. El lanzamiento formal seguía en pausa.",
+    "zh": "这一步采用 C++ 交错输出。下一步支持直接写入逐声道缓冲区，并验证用作 CLAP 乐器输入的发音事件。正式发布暂缓。"
+  },
   "C ABIから使う独立コンプレッサー": {
     "ja": "C ABIから使う独立コンプレッサー",
     "en": "Standalone compressor through the C ABI",
