@@ -1,0 +1,13 @@
+<a id="開発引き継ぎ記録"></a>
+# 开发与验证记录
+
+[![English](../../../images/nav/lang-en.svg)](../../en/docs/PROGRESS-024.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-024.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-024.md) [![简体中文](../../../images/nav/lang-zh.svg)](PROGRESS-024.md)
+
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
+
+[全部记录](PROGRESS.md) · 2301–2301
+
+<a id="portable-dspのcディレイをチャンネル別バッファで処理する"></a>
+## 使用独立声道缓冲区处理 Portable DSP C 延迟
+
+C ABI 新增分声道延迟输入和输出。外部 C 示例使用不同的左右声道信号，验证切换到分声道输出再切回交错输出时，两帧延迟历史能够延续。示例还测试了输出重叠和声道数不匹配。

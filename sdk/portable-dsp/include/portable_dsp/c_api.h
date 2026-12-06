@@ -42,7 +42,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
 
    Processor and layout IDs for the entry points below:
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
-   tanh-saturation, delay, low-pass, biquad, fir, compressor,
+   tanh-saturation, delay, delay-planar, low-pass, biquad, fir, compressor,
    sample-peak-limiter, sample-peak-limiter-lookahead (includes drain),
    sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
@@ -119,7 +119,8 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_hard_clip(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_process_tanh_saturation(
     float* samples, size_t sample_count, float drive, float ceiling, float mix);
 
-/* One handle owns one interleaved stream. Serialize all calls for a handle. */
+/* One handle owns one delay history across both layouts. Serialize all calls
+   for a handle. */
 typedef struct portable_dsp_c_delay portable_dsp_c_delay;
 
 /* Allocate a prepared delay off the audio callback. The sample rate must be
@@ -134,6 +135,17 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_create(
    leave audio and history untouched. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process(
     portable_dsp_c_delay* delay, float* interleaved, size_t frames, size_t sample_count);
+
+/* Additive ABI 1. Process the same delay history with one input and output
+   plane per prepared channel, each holding at least frames samples. A channel
+   may write in place by using the same plane for its input and output. Other
+   output overlaps are invalid and leave audio and history untouched. Keep
+   pointer arrays separate from the audio. With zero frames, the arrays may
+   be NULL, but the channel count must still match preparation. This call
+   does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process_planar(
+    portable_dsp_c_delay* delay, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 
 /* Clear history while keeping the configuration. Call off the callback. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_reset(portable_dsp_c_delay* delay);

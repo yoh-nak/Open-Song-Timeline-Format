@@ -168,6 +168,23 @@ The first block returns [0, 0]. The next returns [0, 0, 1, −1, 2, −2] becaus
 
 The process call allocates no memory. Invalid arguments return PORTABLE_DSP_C_INVALID_ARGUMENT before changing the samples or the delay history. Reset clears the history and keeps the settings, and destroy releases the handle. Creation also reports PORTABLE_DSP_C_OUT_OF_MEMORY (2) or PORTABLE_DSP_C_INTERNAL_ERROR (3) if preparation fails with an allocation error or another exception. A failed create leaves the result pointer unchanged.
 
+#### Use separate C delay input and output channels
+
+Call `portable_dsp_c_delay_process_planar` when a C host receives one Float32 buffer per channel. Pass the prepared channel count and one input and output buffer per channel. Each buffer must hold `frames` samples. An output can be the same buffer as its own input. Cross-channel and partial output overlaps return `PORTABLE_DSP_C_INVALID_ARGUMENT` before changing samples or history.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t delay_stereo(portable_dsp_c_delay* delay, const float* left, const float* right,
+                     float* delayed_left, float* delayed_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {delayed_left, delayed_right};
+    return portable_dsp_c_delay_process_planar(delay, inputs, outputs, frames, 2);
+}
+```
+
+A two-frame stereo delay can read two interleaved frames, continue into two separate channels, and then return to interleaved processing with the same handle. Dynamic loaders can look for `delay-planar` or resolve the optional function. For older ABI 1 libraries, the host can call interleaved processing with its own scratch buffer. [Installed C example](examples/c-api/main.c)
+
 ### Process a one-pole low-pass through the C ABI
 
 Create a low-pass handle with a sample rate in hertz, a maximum block size in frames, a channel count and a cutoff in hertz. Use it for successive interleaved Float32 blocks to retain each channel's history.

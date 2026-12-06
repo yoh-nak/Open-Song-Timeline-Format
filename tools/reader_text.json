@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Portable DSPのCディレイをチャンネル別バッファで処理する": {
+    "en": "Process the Portable DSP C delay with separate channel buffers",
+    "ja": "Portable DSPのCディレイをチャンネル別バッファで処理する",
+    "es": "Procesar el retardo C de Portable DSP con búferes por canal",
+    "zh": "使用独立声道缓冲区处理 Portable DSP C 延迟"
+  },
+  "C ABIにチャンネル別のディレイ入出力を追加した。外部Cサンプルでは左右で異なる入力を使い、インターリーブ出力からチャンネル別出力に切り替えてから戻しても、2フレームの遅延履歴が続くことを照合した。重複する出力やチャンネル数の不一致も検証した。": {
+    "en": "The C ABI adds per-channel delay input and output. The external C example uses distinct left and right signals and checks that two-frame delay history continues when switching away from and back to interleaved output. It also checks overlapping outputs and a mismatched channel count.",
+    "ja": "C ABIにチャンネル別のディレイ入出力を追加した。外部Cサンプルでは左右で異なる入力を使い、インターリーブ出力からチャンネル別出力に切り替えてから戻しても、2フレームの遅延履歴が続くことを照合した。重複する出力やチャンネル数の不一致も検証した。",
+    "es": "La ABI C incorpora entradas y salidas de retardo por canal. El ejemplo externo en C usa señales distintas para izquierda y derecha y comprueba que el historial de dos fotogramas continúa al alternar y volver a la salida entrelazada. También comprueba salidas solapadas y un número de canales incorrecto.",
+    "zh": "C ABI 新增分声道延迟输入和输出。外部 C 示例使用不同的左右声道信号，验证切换到分声道输出再切回交错输出时，两帧延迟历史能够延续。示例还测试了输出重叠和声道数不匹配。"
+  },
+  "The Portable DSP C ABI fixed delay accepts separate Float32 input and output channels through the `delay-planar` capability. A channel may share its exact input and output buffer. Planar and interleaved calls share the same delay history.": {
+    "en": "The Portable DSP C ABI fixed delay accepts separate Float32 input and output channels through the `delay-planar` capability. A channel may share its exact input and output buffer. Planar and interleaved calls share the same delay history.",
+    "ja": "Portable DSPのC ABIの固定ディレイは、`delay-planar` でチャンネル別のFloat32入出力に対応します。同じチャンネルの入力と出力には同じバッファも使えます。インターリーブ処理とチャンネル別処理で同じ遅延履歴を使います。",
+    "es": "El retardo fijo de la ABI C admite entradas y salidas Float32 por canal mediante `delay-planar`. Un canal puede compartir exactamente su búfer de entrada y salida. Las llamadas por canal y entrelazadas comparten el historial del retardo.",
+    "zh": "Portable DSP C ABI 固定延迟通过 `delay-planar` 支持分声道 Float32 输入和输出。同一声道可以共用相同的输入和输出缓冲区。分声道调用和交错调用共享延迟历史。"
+  },
   "Portable DSPのC音源をチャンネル別バッファに直接レンダーする": {
     "en": "Render Portable DSP C instruments directly into separate channel buffers",
     "ja": "Portable DSPのC音源をチャンネル別バッファに直接レンダーする",

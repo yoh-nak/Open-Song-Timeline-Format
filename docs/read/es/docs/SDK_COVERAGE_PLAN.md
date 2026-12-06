@@ -623,6 +623,8 @@ En plataformas Apple, la biblioteca compartida de Portable DSP obtiene los símb
 
 La ABI C de Portable DSP renderiza la voz sinusoidal y el conjunto de voces directamente en búferes Float32 separados por canal. Ambas funciones usan el mismo estado y los mismos tiempos de evento que la salida entrelazada y anuncian identificadores de capacidad distintos.
 
+El retardo fijo de la ABI C admite entradas y salidas Float32 por canal mediante `delay-planar`. Un canal puede compartir exactamente su búfer de entrada y salida. Las llamadas por canal y entrelazadas comparten el historial del retardo.
+
 El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónicas ID de nota y tiempos de liberación distintos. La aplicación suma sus salidas estéreo y comprueba el silencio después de la última liberación y la igualdad entre particiones. [Combinar voces independientes](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

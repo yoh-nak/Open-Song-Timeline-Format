@@ -180,6 +180,25 @@ El primer bloque devuelve [0, 0]. El siguiente devuelve [0, 0, 1, −1, 2, −2]
 La llamada de procesamiento no asigna memoria. Los argumentos no válidos devuelven PORTABLE_DSP_C_INVALID_ARGUMENT antes de modificar las muestras o el historial. Reiniciar borra el historial y mantiene la configuración, y destruir libera el identificador. La creación también devuelve PORTABLE_DSP_C_OUT_OF_MEMORY (2) por un error de asignación o PORTABLE_DSP_C_INTERNAL_ERROR (3) por otra excepción. Si falla la creación, el puntero de resultado queda intacto.
 
 <a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+<a id="use-separate-c-delay-input-and-output-channels"></a>
+
+#### Procesar el retardo en C con canales de entrada y salida separados
+
+Usa `portable_dsp_c_delay_process_planar` cuando el anfitrión de C recibe un búfer Float32 por canal. Pasa el número de canales preparado y un búfer de entrada y otro de salida por canal. Cada uno debe tener al menos `frames` muestras. Una salida puede compartir exactamente el búfer de su propia entrada. Los solapamientos parciales o entre canales devuelven `PORTABLE_DSP_C_INVALID_ARGUMENT` y conservan el audio y el historial.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t delay_stereo(portable_dsp_c_delay* delay, const float* left, const float* right,
+                     float* delayed_left, float* delayed_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {delayed_left, delayed_right};
+    return portable_dsp_c_delay_process_planar(delay, inputs, outputs, frames, 2);
+}
+```
+
+Un retardo estéreo de dos fotogramas puede procesar primero audio entrelazado, pasar a canales separados y volver al formato entrelazado con el mismo identificador. Los cargadores dinámicos pueden buscar `delay-planar` o resolver la función opcional. Con una biblioteca ABI 1 anterior, el anfitrión puede usar el procesamiento entrelazado con un búfer auxiliar. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 ### Procesar un filtro paso bajo de un polo mediante la ABI C
 
 Crea un identificador de filtro paso bajo con la frecuencia de muestreo en hercios, el máximo de tramas por bloque, el número de canales y la frecuencia de corte en hercios. Úsalo en bloques Float32 intercalados sucesivos para conservar el historial de cada canal.

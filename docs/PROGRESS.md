@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのCディレイをチャンネル別バッファで処理する
+
+C ABIにチャンネル別のディレイ入出力を追加した。外部Cサンプルでは左右で異なる入力を使い、インターリーブ出力からチャンネル別出力に切り替えてから戻しても、2フレームの遅延履歴が続くことを照合した。重複する出力やチャンネル数の不一致も検証した。
+
 ## Portable DSPのC音源をチャンネル別バッファに直接レンダーする
 
 単音と複音の正弦波音源に、チャンネル別出力のC APIを追加した。外部Cサンプルは2音を鳴らしたまま出力形式を切り替え、左右のサンプルがインターリーブ出力と一致することを照合する。バッファの重複や未定義イベントを拒否しても発音状態と出力を保持することも確認した。

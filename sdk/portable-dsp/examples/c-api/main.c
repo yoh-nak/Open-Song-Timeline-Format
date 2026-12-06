@@ -45,6 +45,40 @@ static int check_delay(portable_dsp_c_delay* delay) {
            reset[0] == 0 && reset[1] == 0;
 }
 
+static int check_delay_planar(portable_dsp_c_delay* delay) {
+    float first[] = {1, -1, 2, -2};
+    float left[] = {3, 4, 99};
+    float right[] = {-3, -4, 99};
+    float right_output[] = {99, 99, 99};
+    float last[] = {5, -5};
+    const float* inputs[] = {left, right};
+    float* outputs[] = {left, right_output};
+    float* cross_channel[] = {right, right_output};
+    float* overlap[] = {right_output, right_output + 1};
+    float* shifted[] = {left + 1, right_output};
+
+    if (portable_dsp_c_delay_reset(delay) != PORTABLE_DSP_C_OK ||
+        portable_dsp_c_delay_process(delay, first, 2, 4) != PORTABLE_DSP_C_OK ||
+        first[0] != 0 || first[1] != 0 || first[2] != 0 || first[3] != 0 ||
+        portable_dsp_c_delay_process_planar(NULL, NULL, NULL, 0, 2) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_delay_process_planar(delay, NULL, NULL, 0, 2) != PORTABLE_DSP_C_OK ||
+        portable_dsp_c_delay_process_planar(delay, inputs, outputs, 2, 1) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_delay_process_planar(delay, inputs, cross_channel, 2, 2) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_delay_process_planar(delay, inputs, overlap, 2, 2) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_delay_process_planar(delay, inputs, shifted, 2, 2) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        left[0] != 3 || left[1] != 4 || left[2] != 99 ||
+        right[0] != -3 || right[1] != -4 || right[2] != 99 ||
+        right_output[0] != 99 || right_output[1] != 99 || right_output[2] != 99) {
+        return 0;
+    }
+    return portable_dsp_c_delay_process_planar(delay, inputs, outputs, 2, 2) == PORTABLE_DSP_C_OK &&
+           left[0] == 1 && left[1] == 2 && left[2] == 99 &&
+           right_output[0] == -1 && right_output[1] == -2 && right_output[2] == 99 &&
+           right[0] == -3 && right[1] == -4 && right[2] == 99 &&
+           portable_dsp_c_delay_process(delay, last, 1, 2) == PORTABLE_DSP_C_OK &&
+           last[0] == 3 && last[1] == -3;
+}
+
 static int near(float sample, float expected) {
     const float tolerance = 0.0000002f;
     return sample >= expected - tolerance && sample <= expected + tolerance;
@@ -620,7 +654,7 @@ int main(void) {
         portable_dsp_c_delay_destroy(delay);
         return 1;
     }
-    const int delayed = check_delay(delay);
+    const int delayed = check_delay(delay) && check_delay_planar(delay);
     portable_dsp_c_delay_destroy(delay);
     portable_dsp_c_delay_destroy(NULL);
     if (!delayed) {

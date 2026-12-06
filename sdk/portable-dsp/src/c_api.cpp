@@ -81,6 +81,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "hard-clip",
         "tanh-saturation",
         "delay",
+        "delay-planar",
         "low-pass",
         "biquad",
         "biquad-design-first-order-high-pass",
@@ -241,6 +242,13 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_create(double sample_rate_hz, s
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process(portable_dsp_c_delay* delay, float* interleaved,
                                                         size_t frames, size_t sample_count) {
     return process_stream(delay, interleaved, frames, sample_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_process_planar(
+    portable_dsp_c_delay* delay, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    return delay != nullptr && delay->stream.process_planar(inputs, outputs, frames, channel_count)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_reset(portable_dsp_c_delay* delay) {

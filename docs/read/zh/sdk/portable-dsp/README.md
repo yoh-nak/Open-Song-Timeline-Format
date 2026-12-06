@@ -180,6 +180,25 @@ int main(void) {
 处理调用不分配内存。参数无效时，在更改采样或延迟历史前返回 PORTABLE_DSP_C_INVALID_ARGUMENT。重置清除历史并保留设置，销毁则释放句柄。创建时内存分配失败返回 PORTABLE_DSP_C_OUT_OF_MEMORY (2)，其他异常返回 PORTABLE_DSP_C_INTERNAL_ERROR (3)。创建失败时，结果指针的值保持不变。
 
 <a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+<a id="use-separate-c-delay-input-and-output-channels"></a>
+
+#### 从 C 使用分离的延迟输入和输出声道
+
+C 宿主每个声道有一个 Float32 缓冲区时，可调用 `portable_dsp_c_delay_process_planar`。传入准备时的声道数以及每个声道的输入和输出缓冲区。每个缓冲区至少容纳 `frames` 个采样。一个声道的输出可以与自身输入使用同一个缓冲区。跨声道或部分重叠会返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`，并保留音频和延迟历史。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t delay_stereo(portable_dsp_c_delay* delay, const float* left, const float* right,
+                     float* delayed_left, float* delayed_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {delayed_left, delayed_right};
+    return portable_dsp_c_delay_process_planar(delay, inputs, outputs, frames, 2);
+}
+```
+
+两帧的立体声延迟可以先处理交错输入，再使用分声道缓冲区，最后用同一个句柄切回交错处理。动态加载器可查询 `delay-planar` 或查找可选函数。对于旧版 ABI 1，宿主可使用自己的临时缓冲区调用交错处理。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 ### 通过 C ABI 处理一阶低通滤波
 
 创建低通滤波句柄时指定以赫兹为单位的采样率、最大块帧数、声道数和以赫兹为单位的截止频率。连续的交错 Float32 块复用同一句柄，可保留各声道的历史。

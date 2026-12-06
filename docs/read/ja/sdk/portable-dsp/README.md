@@ -180,6 +180,25 @@ int main(void) {
 処理呼び出しではメモリーを確保しません。無効な引数はサンプルや履歴を変更する前に PORTABLE_DSP_C_INVALID_ARGUMENT を返します。リセットは設定を保ったまま履歴を消去し、破棄はハンドルを解放します。作成時のメモリー確保失敗は PORTABLE_DSP_C_OUT_OF_MEMORY (2)、それ以外の例外は PORTABLE_DSP_C_INTERNAL_ERROR (3) です。作成に失敗した場合、結果を受け取るポインターの値は変わりません。
 
 <a id="process-a-one-pole-low-pass-through-the-c-abi"></a>
+<a id="use-separate-c-delay-input-and-output-channels"></a>
+
+#### Cのディレイを左右別のバッファで処理する
+
+ホストがチャンネルごとにFloat32バッファを持つ場合は、`portable_dsp_c_delay_process_planar` を使います。準備時と同じ数の入力・出力バッファを渡し、それぞれに `frames` サンプル以上を確保します。同じチャンネルの入力をその場で書き換えられます。別チャンネルや一部だけが重なる出力を渡すと、音声と履歴を保ったまま `PORTABLE_DSP_C_INVALID_ARGUMENT` を返します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t delay_stereo(portable_dsp_c_delay* delay, const float* left, const float* right,
+                     float* delayed_left, float* delayed_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {delayed_left, delayed_right};
+    return portable_dsp_c_delay_process_planar(delay, inputs, outputs, frames, 2);
+}
+```
+
+2フレームのステレオディレイは、インターリーブ入力から左右別の処理に切り替え、再びインターリーブに戻しても同じハンドルで遅延履歴を引き継ぎます。動的ロードでは `delay-planar` または対応する関数を確認できます。旧ABI 1ではホストの作業バッファを使って既存のインターリーブ処理を呼び出せます。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 ### C ABIで1次ローパスフィルターをかける
 
 サンプルレート（Hz）、最大ブロックフレーム数、チャンネル数、カットオフ周波数（Hz）を指定してローパスのハンドルを作ります。チャンネルを交互に並べた連続するFloat32ブロックに同じハンドルを使うと、各チャンネルの履歴が保持されます。
