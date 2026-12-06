@@ -150,6 +150,36 @@ class PhraseSequenceTests(unittest.TestCase):
                     self.assertIn(b"enabled empty Clip", result.stderr)
                     self.assertEqual(path.read_bytes(), original)
 
+    def test_compose_after_the_existing_intro(self):
+        source = self.directory / "composition-with-intro.ostf"
+        original = source.read_bytes()
+        before = json.loads(original)
+        commands = self.commands_for("compose-offline")
+        outputs = [subprocess.check_output([*command, source, "--start-tick", "1440"],
+                                           env=self.environment, timeout=12)
+                   for command in commands]
+        self.assertEqual(*outputs)
+        after = json.loads(outputs[0])
+        chords = after["harmony"]["chords"]
+        self.assertEqual([(chord["label"], chord["start"]) for chord in chords[1:]],
+                         [("C", 1440), ("F", 2880), ("G", 4320), ("C", 5760)])
+        del chords[1:]
+        for track, expected in zip(after["tracks"], (3, 2, 9), strict=True):
+            for clip in track["clips"][-4:]:
+                self.assertEqual(len(clip["notes"]), expected)
+                clip["notes"] = []
+        self.assertEqual(after, before)
+
+        for command in commands:
+            for start, diagnostic in (("0", b"already contains Harmony Chords"), ("1441", b"four complete bars")):
+                with self.subTest(executable=command[0], start=start):
+                    result = subprocess.run([*command, source, "--start-tick", start], env=self.environment,
+                                            capture_output=True, timeout=12)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(diagnostic, result.stderr)
+        self.assertEqual(source.read_bytes(), original)
+
     def test_requested_tonic_does_not_override_the_existing_key(self):
         source = json.loads((self.directory / "composition-four-bars.ostf").read_bytes())
         source["song"]["key"] = {"state": "tonal", "tonic": {"step": "G", "alter": 0}, "mode": "major"}

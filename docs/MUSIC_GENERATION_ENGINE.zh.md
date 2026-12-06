@@ -319,6 +319,19 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 使用同一编配比较声音时，分别以 `--mode minor` 和 `--mode harmonic-minor` 运行任一 `compose-offline` 示例。两者的默认主音都是 A。第 3 小节的 Em 会变为 E，主旋律第二个音从 G4（MIDI 67）升为 G♯4（68）。贝斯与鼓的音符相同。独立 DSP 在 48 kHz 下生成的试听音频只在该音符覆盖的采样帧 180002 至 205712 之间存在差异。
 
 
+<a name="compose-after-an-intro"></a>
+
+### 在已有前奏之后生成四小节
+
+示例的第 1 小节已有 G 和弦与主旋律音符。在 3/4 拍、480 PPQ 下，从第 2 小节开头的 Source Tick 1440 开始生成。第 2 至 5 小节写入 C–F–G–C，前奏和弦与音符保持原样。选定的小节边界之后必须有四个已准备好的小节。若目标范围已有和弦，或起点位于小节内部，则不输出乐曲文件。
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-with-intro.ostf --start-tick 1440 > after-intro.ostf
+python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.json --start-bar 2 --bars 4 --drum-cues
+```
+
+用下文的同一个独立渲染器试听第 2 至 5 小节。48 kHz、112 BPM 下，该选段共输出 308,571 个立体声帧。 [带前奏的 Core](../examples/sdk/composition-with-intro.ostf)
+
 <a name="audition-four-composed-bars"></a>
 
 ## 试听生成的四个小节

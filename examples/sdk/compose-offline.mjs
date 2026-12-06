@@ -7,16 +7,20 @@ import {
 
 const {positionals, values} = parseArgs({
   allowPositionals: true,
-  options: {seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"}},
+  options: {
+    seed: {type: "string"}, ending: {type: "string"}, key: {type: "string"}, mode: {type: "string"},
+    "start-tick": {type: "string", default: "0"},
+  },
 });
 if (positionals.length > 1) throw new Error("Pass at most one composition template.");
 if (values.seed !== undefined && !/^\d+$/u.test(values.seed)) throw new Error("Seed must be an unsigned integer.");
+if (!/^\d+$/u.test(values["start-tick"])) throw new Error("Start Tick must be an unsigned integer.");
 
 const limit = 65536;
 const source = await readFile(positionals[0] ?? new URL("./composition-four-bars.ostf", import.meta.url));
 const minor = values.mode === "minor" || values.mode === "harmonic-minor";
 const harmony = {
-  id: "composition", key: values.key ?? (minor ? "A" : "C"), startTick: 0,
+  id: "composition", key: values.key ?? (minor ? "A" : "C"), startTick: Number(values["start-tick"]),
   ...(values.mode === undefined ? {} : {mode: values.mode}),
   ...(values.seed === undefined ? {} : {seed: Number(values.seed)}),
   ...(values.ending === undefined ? {} : {ending: values.ending}),

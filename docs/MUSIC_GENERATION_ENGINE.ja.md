@@ -352,6 +352,19 @@ python examples/sdk/draw-composed-bars.py composed.ostf seeded.ostf compose-offl
 同じ編成で聞き比べるには、どちらかの `compose-offline` を `--mode minor` と `--mode harmonic-minor` で実行します。既定の主音はどちらもAです。第3小節のコードがEmからEに変わり、リードの2音目がG4（MIDI 67）からG♯4（68）になります。ベースとドラムのノートは両方で一致します。独立DSPの48 kHzの試聴では、その音の区間にあたるフレーム180002から205712に差が出ました。
 
 
+<a name="compose-after-an-intro"></a>
+
+### イントロのあとに4小節を生成する
+
+サンプルの1小節目にはGのコードとリードノートがあります。3/4拍子・480 PPQでは、第2小節の頭にあたるSource Tick 1440から4小節を生成できます。第2〜5小節にC–F–G–Cを作り、イントロのコードとノートを保持します。生成先には小節の頭から4小節分の空のクリップが必要です。範囲に既存コードがある場合や開始位置が小節の途中にある場合は、スコアを出力しません。
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-with-intro.ostf --start-tick 1440 > after-intro.ostf
+python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.json --start-bar 2 --bars 4 --drum-cues
+```
+
+第2〜5小節を切り出し、下記と同じ単体レンダラーで試聴できます。48 kHz・112 BPMではステレオ308,571フレームになります。 [イントロ付きCore](../examples/sdk/composition-with-intro.ostf)
+
 <a name="audition-four-composed-bars"></a>
 
 ## 作曲した4小節を試聴する

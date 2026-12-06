@@ -342,6 +342,19 @@ Use `--key Db --ending plagal` for Db–Bbm–Gb–Db or `--key E --mode minor -
 To hear the difference across the same arrangement, run either `compose-offline` example with `--mode minor` and with `--mode harmonic-minor`. Both default to A. In bar 3 the progression changes from Em to E, and the second lead note moves from G4 (MIDI 67) to G♯4 (68). The Bass and Rhythm tracks contain the same notes in both files. The standalone DSP preview differed only within that note's window, from sample frame 180002 through 205712 at 48 kHz.
 
 
+<a name="compose-after-an-intro"></a>
+
+### Compose after an existing intro
+
+The sample score has an existing G chord and lead note in bar 1. Start the four-bar generation at Source Tick 1440, the beginning of bar 2 in its 3/4 meter at 480 PPQ. Bars 2–5 get C–F–G–C and the intro keeps its chord and note. The composer requires four prepared bars at the selected boundary. It emits no score if the target already contains a chord or the start falls inside a bar.
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-with-intro.ostf --start-tick 1440 > after-intro.ostf
+python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.json --start-bar 2 --bars 4 --drum-cues
+```
+
+Audition bars 2–5 with the same standalone renderer below. At 48 kHz and 112 BPM this selection produces 308,571 stereo frames. [Core with an intro](../examples/sdk/composition-with-intro.ostf)
+
 <a name="audition-four-composed-bars"></a>
 
 ## Audition the generated four bars

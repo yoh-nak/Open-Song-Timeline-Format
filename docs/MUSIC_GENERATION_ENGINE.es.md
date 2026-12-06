@@ -319,6 +319,19 @@ Usa `--key Db --ending plagal` para Db–Bbm–Gb–Db o `--key E --mode minor -
 Para oír el cambio sobre el mismo arreglo, ejecuta `compose-offline` con `--mode minor` y con `--mode harmonic-minor`. Ambos usan la como tónica predeterminada. En el compás 3, Em pasa a E y la segunda nota de la melodía sube de sol4 (MIDI 67) a sol♯4 (68). El bajo y la batería conservan las mismas notas. A 48 kHz, la vista previa con DSP solo difirió entre los fotogramas de muestra 180002 y 205712.
 
 
+<a name="compose-after-an-intro"></a>
+
+### Componer después de una introducción existente
+
+El primer compás de la muestra ya contiene un acorde de Sol y una nota principal. Genera cuatro compases desde el Source Tick 1440, el comienzo del segundo compás en 3/4 a 480 PPQ. Los compases 2–5 reciben C–F–G–C y la introducción conserva su acorde y nota. El compositor necesita cuatro compases preparados desde el límite elegido. Si hay un acorde en el destino o el inicio cae dentro de un compás, no emite la partitura.
+
+```sh
+node examples/sdk/compose-offline.mjs examples/sdk/composition-with-intro.ostf --start-tick 1440 > after-intro.ostf
+python examples/sdk/preview-generated-phrase.py after-intro.ostf after-intro.json --start-bar 2 --bars 4 --drum-cues
+```
+
+Escucha los compases 2–5 con el mismo renderizador independiente que se muestra abajo. A 48 kHz y 112 BPM, la selección produce 308 571 tramas estéreo. [Core con introducción](../examples/sdk/composition-with-intro.ostf)
+
 <a name="audition-four-composed-bars"></a>
 
 ## Escuchar los cuatro compases generados

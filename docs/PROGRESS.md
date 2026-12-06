@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## イントロを残して2小節目から4小節を生成する
+
+developの `900e0e10` から、JavaScriptとPythonの作曲例に `--start-tick` を追加した。3/4・480 PPQのイントロ付きCoreでは、Source Tick 1440からC–F–G–Cを生成し、イントロのGとリードノートを保持した。WindowsにインストールしたmacOS配布の両SDKで生成結果が完全に一致し、既存コードに重なる範囲と小節途中の指定を拒否した。入力と出力は両Validatorで診断0件。選んだ4小節をPortable DSPで独立に試聴し、257・4096フレームの処理単位でステレオ308,571フレームのWAVが一致した。サンプル、4言語の手順、配布SDKでの試験を更新した。次はGitHub Actionsで配布試験を確認する。正式リリースは保留。 [イントロ後の生成と試聴](MUSIC_GENERATION_ENGINE.ja.md#compose-after-an-intro)
+
 ## Portable DSPのソースZIPからWAV検証を再現する
 
 developの `4b6a0cd1` で、Portable DSPのソースZIPと収録135件のハッシュを照合した。展開したソースからWindowsでC ABI付きのビルドを作り、14件のネイティブ試験とインストール後のWAVローパス試験8件が通過した。GitHub ActionsではPortable DSP単体、Windows・macOSのWAV、LinuxのCLAPとバリデーター、Windows・macOSのSDK配布が通過した。Ubuntuの配布は文書検査で停止した。開発履歴015はWALの保存・失敗時の再試行・Undo／Redoの記録5件を翻訳し、先頭70件のリンクと見出し280箇所を4言語で照合した。履歴015の未登録は255件から204件。次は同じ未使用操作IDに異なるOSTFPを送った競合試験の記録から続ける。正式リリースは保留。 [GitHub Actions](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47625316294)

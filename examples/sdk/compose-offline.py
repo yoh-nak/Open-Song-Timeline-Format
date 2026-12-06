@@ -14,9 +14,11 @@ MIDI_ROOTS = {"C": 60, "D": 62, "E": 64, "F": 65, "G": 67, "A": 69, "B": 71}
 LIMIT = 65536
 
 
-def compose(source, *, key=None, mode=None, seed=None, ending=None):
+def compose(source, *, key=None, mode=None, seed=None, ending=None, start_tick=0):
     tonic = ("A" if mode in ("minor", "harmonic-minor") else "C") if key is None else key
-    harmony = HarmonyGenerationRequest(id="composition", key=tonic, start_tick=0, mode=mode, seed=seed, ending=ending)
+    harmony = HarmonyGenerationRequest(
+        id="composition", key=tonic, start_tick=start_tick, mode=mode, seed=seed, ending=ending,
+    )
     progression = generate_harmony(source, harmony, LIMIT)
     core = materialize_harmony_candidate(source, harmony, progression, LIMIT).output.copy_bytes()
     for number, chord in enumerate(progression.chords, 1):
@@ -42,9 +44,10 @@ def main():
     parser.add_argument("--key", help="Spelled tonic such as Db or E.")
     parser.add_argument("--mode", choices=("major", "minor", "harmonic-minor"))
     parser.add_argument("--ending", choices=("tonic", "dominant", "plagal"))
+    parser.add_argument("--start-tick", type=int, default=0, help="Source Tick at the start of the four prepared bars.")
     options = parser.parse_args()
     sys.stdout.buffer.write(compose(options.score.read_bytes(), key=options.key, mode=options.mode,
-                                    seed=options.seed, ending=options.ending))
+                                    seed=options.seed, ending=options.ending, start_tick=options.start_tick))
 
 
 if __name__ == "__main__":
