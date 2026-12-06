@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 音楽生成APIの入力・適用手順を4言語に揃える
+
+developの `caf849f9` から、オフラインのコード進行、メロディー、ベース、ドラム、3パートの生成と適用の5節を4言語で更新した。対象節の翻訳はすべて登録済みで、Mermaid図とファイルリンクを確認した。APIリファレンス全体の未登録箇所は618件から420件に減った。JavaScriptのビルド済みSDKとPythonのソースで、シード付きのC–Dm–F–C、ルーティング付きコード進行、6/8の各パートとフレーズ、ルーティング付きメロディーと3/4フレーズのOSTFPを照合した。次は外部OSTFセッションとTrack FreezeのAPI節。正式リリースは保留。 [日本語の音楽生成API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+
 ## Track FreezeのMIDI信号とDAW採取手順を4言語で公開する
 
 developの `93c04098` から、MIDIのプリ／ポストフェーダーセンド、DAW採取、デバイス編集、差し替えと一括解除の証跡手順を翻訳し、4言語の読者ページを生成した。このガイドの未登録翻訳は333件からゼロになった。図と実行例28ブロック、表、言語切り替えとローカルリンクを照合した。MIDIの360,000フレームとミキサー4段階、合成ファイルによるDAW採取検証29件が通過した。独立DAWでの実測と正式リリースは保留。次は配布CIを確認し、SDKのAPIリファレンスについて4言語の未登録箇所とリンクを確認する。 [Track Freezeガイド](read/ja/examples/sdk/track-freeze/README.md)

@@ -51,93 +51,88 @@
 在提供方的恢复路由中，根据经过身份验证的授权确定请求者。将 `authorize` 传给提供方的查询函数，以便在读取存储前和返回结果前检查授权。TypeScript/JavaScript 支持异步回调，Python 接收仅限关键字的同步回调。只有返回 true 才继续查询。如果授权过期或被撤销，则返回 `SDK.STALE_ARTIFACT`。传输层必须验证授权范围，并在发送回执前再次确认授权。 [认证恢复示例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
 <a id="generate-four-bars-of-harmony-offline"></a>
-
 ## 离线生成四小节和声
 
-`generateHarmony` 或 `generate_harmony` 接收独立 Core 6.0.0 字节、最长 120 字符的 ID、小节边界的 Source Tick、明确拼写的主音及字节上限。可指定最多 128 个保护范围。支持从 Source Tick 0 开始的固定 3/4、4/4 或 6/8，每小节一个和弦。960 PPQ 的 `--waltz` 示例中每个和弦持续 2880 Source Tick。默认 C 大调示例生成 C、F、G、C。可选 HarmonyProvider 读取上下文，返回四个调内级数和引擎标识。
+`generateHarmony` 和 `generate_harmony` 接收独立 Core 6.0.0 字节、最多 120 字符的请求 ID、对齐到小节的 Source Tick、按音名拼写的主音和字节上限。每个请求最多可保护 128 个区间。如果从 Source Tick 0 起固定为 3/4、4/4 或 6/8，则每个和弦占一小节。以 `--waltz` 运行任一示例可看到 960 PPQ 下每个和弦占 2880 Source Tick。C 大调默认进行为 C、F、G、C。可选 HarmonyProvider 接收调、PPQ、区间和输入标识，并返回四个自然音级和引擎标识。
 
-`--six-eight` 示例保存固定 6/8 拍号。每个和弦占六个八分音符，在 960 PPQ 下为 2880 Source Tick。
+`--six-eight` 示例保存固定 6/8 拍。每个和弦覆盖六个八分音符，960 PPQ 时为 2880 Source Tick。
 
-SDK 通过 `meter`（`"3/4"`、`"4/4"` 或 `"6/8"`）向 HarmonyProvider 提供固定拍号。在 960 PPQ 下，3/4 和 6/8 都是每小节 2880 tick，Provider 可用 `meter` 区分两者。旧候选可省略此字段。如果提供该字段，应用候选时会与源文件的拍号核对。
+SDK 将固定 `meter`（`"3/4"`、`"4/4"` 或 `"6/8"`）传给 HarmonyProvider。在 960 PPQ 下，即使 3/4 和 6/8 每小节均为 2880 tick，也可加以区分。旧 SDK 候选可省略 `meter`，如有提供，应用时须与源数据一致。
 
-`materializeHarmonyCandidate` 或 `materialize_harmony_candidate` 核对同一原始字节及授权请求，只扩展 `harmony.chords` 并返回供审核的新 Core。已有和弦或保护范围重叠、调或拍号不兼容、ID 冲突、过时基准及未经审查的依赖会被拒绝。由应用保存。示例将结果封装为新的 OSTFP 并重新打开。
+`materializeHarmonyCandidate` 与 `materialize_harmony_candidate` 重新核对精确输入和授权请求，返回新乐曲数据、原始字节、检查结果和已验证候选。仅修改 `harmony.chords`。受保护区间、区间内已有和弦、无效调或拍号、重复 ID、过期输入及未经复核的 `generation` 或 `extensions` 都会阻止应用。调用方负责发布文件。示例用 `packageScore` 或 `package_score` 打包新 Core 后重新打开。
 
-![PPQ 960 时，四个 C 大调和弦位于 Source Tick 0 至 15360。](../../../images/workshop/offline-harmony.svg)
+![960 PPQ 时，C 大调的四个和弦占据 Source Tick 0 到 15360。](../../../images/workshop/zh/offline-harmony.svg)
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-可选字段 `ending` 支持主和弦结尾 `tonic`（I）、第五级结尾 `dominant`（V），以及从下属和弦到主和弦的 `plagal`（IV–I，自然小调中为 iv–i）。内置 Provider 的 `plagal` 在 C 大调中生成 C–Am–F–C，在 A 自然小调中生成 Am–F–Dm–Am。两个示例都可以使用 `--plagal-ending`。SDK 在生成和应用候选时核对所要求的级数，任何 Provider 的候选如果不符合要求，都会返回 `SDK.INVALID_STRUCTURE`。省略该字段时，C 大调内置走向仍为 C–F–G–C，自定义 Provider 可以在任意调内级数结束。
+可选 `ending` 支持 `tonic`（I）、`dominant`（V）或 `plagal`（IV–I，自然小调为 iv–i）。内置 Provider 在 C 大调返回 C–Am–F–C，在 A 自然小调返回 Am–F–Dm–Am，可用 `--plagal-ending` 试验。SDK 在生成及应用时核对每种 Provider 的必要音级，冲突时返回 `SDK.INVALID_STRUCTURE`。省略时内置配方在 C 大调生成 C–F–G–C，自定义 Provider 可以任一自然音级结束。
 
-把 `seed` 设为 0 到 4294967295 之间的整数，即可为指定终止方式选择可重复的走向。在 C 大调中，`--plagal-ending --seed 4` 得到 C–Dm–F–C。使用种子的内置配方返回引擎版本 `2`。SDK 将种子传给自定义 Provider，并在准备采纳候选时核对种子是否相同。采用的和弦使用现有 Core 字段保存。
+将 `seed` 设为 0 到 4294967295 的整数，可为所需终止式选择可重复配方。C 大调中 `--plagal-ending --seed 4` 生成 C–Dm–F–C。内置带种子配方的引擎版本为 `2`。SDK 向自定义 Provider 传递种子，并在准备采纳候选时核对种子。生成的和弦保存到现有 Core 字段。
 
-| 请求 | C 大调的内置和弦走向 | 用途 |
+| 请求 | C 大调内置和弦进行 | 用途 |
 | --- | --- | --- |
 | `ending: "tonic"` | C · F · G · C | 结束乐句 |
-| `ending: "dominant"` | C · Am · Dm · G | 衔接下一乐句 |
+| `ending: "dominant"` | C · Am · Dm · G | 引向下一乐句 |
 
-在任一示例中加入 `--dominant-ending`，即可显示属和弦结尾的和弦与 Source Tick 位置。
+加入 `--dominant-ending` 可显示最后一个和弦导向 C 的进行及各和弦的 Source Tick 位置。
 
-使用 `mode: "minor"` 生成自然小调，使用 `mode: "harmonic-minor"` 将第七级升高半音。两种调式都采用指定的主音拼写并保留 Core 中的小调 Key。与生成范围相交的 Harmony Scale 必须匹配所选半音间隔。`--minor --dominant-ending` 生成 Am–F–Bdim–Em，`--harmonic-minor --dominant-ending` 生成 Am–F–Bdim–E。
+`mode: "minor"` 使用自然小调，`mode: "harmonic-minor"` 将第七级升高。两者使用拼写的主音并保留已写入的小调。相交的 Harmony Scale 须匹配所选音程。`--minor --dominant-ending` 生成 Am–F–Bdim–Em；`--harmonic-minor --dominant-ending` 生成 Am–F–Bdim–E。
 
-要将已审核的候选应用于采用 Core 6.0 的现有 OSTFP 2.0，请向 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate` 传入原 ZIP 及其 SHA-256 和字节数，以及请求、候选和处理限制。SDK 同时核对 ZIP 和 Core 的身份，更新兼容制作会话中的 Core 引用，以及清单中 Core 和制作文档的哈希。已绑定的附件保留原始字节。过期输入返回 `SDK.STALE_ARTIFACT`。使用中的 Audio Model 或其他需要单独审核的文档会返回 `SDK.UNSUPPORTED_FORMAT`。宿主可以审核返回的 `ByteSequence` 后再保存。
+要把已批准候选应用到含 Core 6.0 的 OSTFP 2.0，将 ZIP 字节、SHA-256、字节长度、请求、候选和限额传给 `materializeOstfpHarmonyCandidate` 或 `materialize_ostfp_harmony_candidate`。SDK 核对 ZIP 和乐曲数据的标识，更新乐曲与 Manifest 摘要以及兼容 Production Session 的乐曲引用。附件字节保持不变。过期输入返回 `SDK.STALE_ARTIFACT`；活动 Audio Model 或需要单独复核的配套文档返回 `SDK.UNSUPPORTED_FORMAT`。宿主保存前可检查返回的 `ByteSequence`。
 
 ```mermaid
 flowchart LR
-    ZIP["原 OSTFP 的 SHA-256 和字节数"] --> Score["更新 harmony.chords"]
-    Candidate["包含源 Core 身份的候选"] --> Score
-    Score --> Pins["更新制作文档和清单哈希"]
-    Pins --> New["新 OSTFP 字节 · 保留原附件"]
+    ZIP["Original OSTFP SHA-256 + byte length"] --> Score["Update harmony.chords"]
+    Candidate["Candidate with source Core identity"] --> Score
+    Score --> Pins["Refresh Production and Manifest hashes"]
+    Pins --> New["New OSTFP bytes · same attachments"]
 ```
 
-运行任一示例时加入 `--existing-project` 即可使用[带路由的工程](../../../../examples/sdk/harmony-routing.ostfp)。
+两个示例均可用 `--existing-project` 选择[带路由的项目](../../../../examples/sdk/harmony-routing.ostfp)。
 
 <a id="generate-a-melody-in-an-existing-clip"></a>
+## 在已有片段中生成旋律
 
-## 在现有片段中生成旋律
+使用 `generateMelody` 或 `generate_melody` 时传入 Core 6.0 字节、已有旋律轨和空片段 ID、小节对齐的 Source Tick、MIDI 根音及字节上限。一个结构化三和弦须覆盖所选的固定 3/4、4/4 或 6/8 小节。内置 Provider 用四分音符演奏根音、三音、五音，4/4 时再演奏三音。自定义 Provider 每拍返回一个 `chordPitches` 索引。3/4 的上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。任一独立示例都可用 `--waltz`。
 
-向 `generateMelody` 或 `generate_melody` 传入 Core 6.0 字节、旋律轨与空片段 ID、小节起点的 Source Tick、MIDI 根音和字节上限。一个结构化三和弦须覆盖完整的固定 3/4、4/4 或 6/8 小节。内置生成器按四分音符依次排列根音、三音和五音，4/4 时再加三音。自定义生成器每拍从 `chordPitches` 选择一个索引。3/4 时会收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`）。示例可使用 `--waltz`。
+使用 `--six-eight` 时，内置 Provider 以两个附点四分音符演奏根音和五音。PPQ 必须为偶数。自定义 Provider 接收 `meter: "6/8"`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar`、`beat_ticks`），返回两个音高索引。
 
-`--six-eight` 将根音与五音放在两个附点四分音符上，要求 PPQ 为偶数。自定义 Provider 接收 `meter: "6/8"`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar` 和 `beat_ticks`）。
+`materializeMelodyCandidate` 或 `materialize_melody_candidate` 复核精确输入、所选片段、候选和保护区间，仅在所选 `notes` 添加条目并返回独立 Core。过期 Core 返回 `SDK.STALE_ARTIFACT`；已占用、不受支持或需要复核的片段返回 `SDK.UNSUPPORTED_FORMAT`。示例在 Source 时钟上重新读取生成的音符。
 
-`materializeMelodyCandidate` 或 `materialize_melody_candidate` 再次核对精确输入、片段、候选与保护范围，仅向选中片段的 `notes` 追加生成的音符并返回独立 Core。原数据过期会返回 `SDK.STALE_ARTIFACT`。片段被占用或需要额外审查时会返回 `SDK.UNSUPPORTED_FORMAT`。示例以 Source Tick 重读音符。
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [输入与时间示意图](../../../MUSIC_GENERATION_ENGINE.zh.md#first-melody-generator)
 
-[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [片段与 Core 的时间坐标](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-melody-generator)
-
-打开 `melody-routing.ostfp`，从内嵌 Core 生成候选。将原档案的准确标识、限制、请求和候选传给 `materializeOstfpMelodyCandidate` 或 `materialize_ostfp_melody_candidate`。SDK 核对两种标识，更新纯混音路由的 Production Session 的 Score 引用与 Manifest 摘要，并逐字节保留附件。Expression、DSP、Audio Model 或插件状态需要单独检查。运行示例时可加上 `--existing-project`。 [OSTFP 示例](../../../../examples/sdk/melody-routing.ostfp)
+从 `melody-routing.ostfp` 内嵌 Core 生成候选，将精确 ZIP 标识、限额、请求和候选传给 `materializeOstfpMelodyCandidate` 或 `materialize_ostfp_melody_candidate`。保存前重新打开新包。SDK 核对两种标识，更新仅含路由的 Production Session 乐曲引用及 Manifest 摘要，逐字节保留附件。Expression、DSP、Audio Model 和插件状态需单独复核。使用 `--existing-project` 运行。[OSTFP 示例](../../../../examples/sdk/melody-routing.ostfp)
 
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
+## 在已有片段中生成贝司乐句
 
-## 在已有片段中生成贝斯
+向 `generateBass` 或 `generate_bass` 传入 Core 6.0、空旋律片段、对齐到固定 3/4、4/4 或 6/8 小节的 Source Tick 及 MIDI 根音。内置 Provider 演奏根音两拍、五音一拍，4/4 再加一拍根音。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），要求两个音高索引。自定义 Provider 为每个时槽选择根音或五音。`materializeBassCandidate` 或 `materialize_bass_candidate` 检查原始字节和候选，返回仅改变所选 `notes` 的独立 Core。过期输入、保护和音符重叠的错误与 Melody 相同。
 
-将 Core 6.0、目标空旋律片段、对齐固定 3/4、4/4 或 6/8 小节的 Source Tick 和 MIDI 根音传给 `generateBass` 或 `generate_bass`。内置 Provider 将根音放在前两拍，和弦五度音放在第三拍。4/4 时用根音演奏最后一拍。3/4 时，Provider 上下文包含 `beatsPerBar: 3`（Python 为 `beats_per_bar`），Provider 返回两个音高索引。自定义 Provider 可在每个位置选择根音或五度音。`materializeBassCandidate` 或 `materialize_bass_candidate` 核对原始字节与候选，并返回单独的 Core，仅修改所选 `notes` 数组。
+用 `--six-eight` 时贝司以两个附点四分音符演奏根音及五音。PPQ 必须为偶数。自定义 Provider 接收 `meter`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar`、`beat_ticks`）。
 
-使用 `--six-eight` 时，贝斯用两个附点四分音符演奏根音和五度音。PPQ 必须是偶数。自定义 Provider 接收 `meter`、`beatsPerBar: 2` 和 `beatTicks`（Python 为 `beats_per_bar` 和 `beat_ticks`）。
-
-[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [贝斯时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [贝司输入与时间](../../../MUSIC_GENERATION_ENGINE.zh.md#first-bass-generator)
 
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
+## 在已有片段中生成鼓型
 
-## 在已有片段中生成鼓点
+向 `generateRhythm` 或 `generate_rhythm` 提供独立 Core 6.0、鼓轨和空片段 ID、已分配的 `kitId`、三个不同的 Sound Slot ID，以及固定 3/4、4/4 或 6/8 小节起点的 Source Tick。PPQ 必须能被四整除。内置 Provider 生成反拍和八分音符闭镲。自定义 Provider 选择互异的八分音符步进和槽索引（0–2）组合。3/4 上下文为 `beatsPerBar: 3`（Python 为 `beats_per_bar`），步进为 0–5，最多 18 击；4/4 步进为 0–7，最多 24 击。结果使用 `soundSlotId`。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 检查原始字节、鼓组、范围及候选，返回独立 Core。
 
-将独立 Core 6.0、鼓轨与空片段 ID、轨道已分配的鼓组 ID、三个不同的 Sound Slot ID，以及对齐固定 3/4、4/4 或 6/8 小节的 Source Tick 传给 `generateRhythm` 或 `generate_rhythm`。PPQ 必须能被 4 整除。内置 Provider 生成底鼓、军鼓和八分闭镲。自定义 Provider 返回不同的八分位置和槽位索引（0–2）的组合。3/4 时收到 `beatsPerBar: 3`（Python 为 `beats_per_bar`），可用位置 0–5，最多 18 个鼓点。4/4 时可用位置 0–7，最多 24 个。音符通过 `soundSlotId` 引用槽位。`materializeRhythmCandidate` 或 `materialize_rhythm_candidate` 核对原始字节、鼓组、范围及候选，再返回单独的 Core。
+固定 6/8 时，底鼓置于八分音符步进 0，军鼓置于 3，闭镲覆盖六步。Provider 接收 `meter: "6/8"`，使用步进 0–5。可用 `--six-eight` 执行示例。
 
-固定 6/8 将底鼓放在第 0 个八分音符位置，将军鼓放在第 3 个位置，六个位置都放八分闭镲。Provider 接收 `meter: "6/8"`，可使用位置 0–5。两个 Rhythm 示例都支持 `--six-eight`。
-
-[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [节奏网格与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [节奏网格与输入](../../../MUSIC_GENERATION_ENGINE.zh.md#first-rhythm-generator)
 
 <a id="generate-and-apply-one-three-part-phrase"></a>
+## 生成并应用三声部乐句
 
-## 生成并应用一个三声部乐句
+用 `generatePhrase` 或 `generate_phrase` 在同一固定 3/4、4/4 或 6/8 小节的不同轨道上提交三项请求。`--waltz` 重新读出三个旋律音、两个贝司音和九次敲击。每声部有自己的请求 ID，可用 Melody、Bass 或 Rhythm Provider 单独替换。候选将三项结果绑定同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 核验全部三项，返回一个独立 Core。过期输入、任一声部被拒或输出超限都会停止整个编辑。
 
-将固定 3/4、4/4 或 6/8 的同一小节、不同轨道的三个声部请求传给 `generatePhrase` 或 `generate_phrase`。`--waltz` 示例重新读取三个旋律音符、两个贝斯音符和九个鼓点。每个声部使用独立的请求 ID。可只替换旋律、贝斯或节奏的 Provider。候选将三个结果绑定至同一原始 Core。`materializePhraseCandidate` 或 `materialize_phrase_candidate` 验证三个声部后返回一个独立 Core。输入过期、声部无效或输出超出字节限制时，整个编辑停止。
+独立 `--six-eight` 示例重新读取两个旋律音、两个贝司音和八次敲击。PPQ 必须为四的倍数。
 
-独立 Core 的 `--six-eight` 示例重新读取两个旋律音符、两个贝斯音符和八个鼓点。PPQ 必须能被四整除。
+用 `--existing-project` 将候选应用到 `phrase-routing.ostfp`。向 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 传入原始 ZIP 标识、限额、请求和候选。SDK 核对 Core 与 ZIP，更新 Production 和 Manifest 摘要，返回独立压缩包。三条混音路由和绑定附件均保留。有 Audio Model、Expression、DSP 或插件状态的项目需要单独复核。[OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
 
-为任一语言的示例传入 `--existing-project`，即可将候选应用到 `phrase-routing.ostfp`。调用 `materializeOstfpPhraseCandidate` 或 `materialize_ostfp_phrase_candidate` 时传入原归档的标识、限制、请求和候选。SDK 校验原 ZIP 和 Core，更新 Production 与 Manifest 的哈希值，再返回一个独立的归档。三条混音路由和已绑定的附件均会保留。带有 Audio Model、Expression、DSP 或插件状态的项目需要另行审核。 [OSTFP 示例](../../../../examples/sdk/phrase-routing.ostfp)
+用 `--waltz --existing-project` 选择带路由的 3/4 示例。两套 SDK 均重新打开同一个 6219 字节项目，并保留通往主输出的三条路由及绑定附件。[带路由的 3/4 项目](../../../../examples/sdk/phrase-routing-waltz.ostfp)
 
-在任一 `offline-phrase` 示例中加入 `--waltz --existing-project` 可使用带路由的 3/4 工程。两个 SDK 重新打开了相同的 6219 字节 OSTFP，保留了通往主输出的三条路由和附件。 [带路由的 3/4 工程](../../../../examples/sdk/phrase-routing-waltz.ostfp)
-
-[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [乐句时序与输入](../../../../docs/MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [乐句输入与时间](../../../MUSIC_GENERATION_ENGINE.zh.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>
 ## 共享外部 OSTF 会话

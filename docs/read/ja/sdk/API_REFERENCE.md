@@ -51,93 +51,88 @@ Submitを試みたもののローカルに受理の記録がない場合、任�
 提供元の復帰経路では、認証済みの認可から依頼者を特定します。照会関数に `authorize` を渡すと、保存先を読む前と応答を返す直前に認可を確認できます。TypeScript／JavaScriptでは非同期コールバックも使えます。Pythonでは同期コールバックをキーワード引数として渡します。真偽値の true が返ったときだけ照会を続けます。失効または期限切れの場合は次のエラーを返します `SDK.STALE_ARTIFACT`。通信層は許可された範囲を確認し、応答を送る直前にも認可を確認します。 [認証付き復帰の例](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
 <a id="generate-four-bars-of-harmony-offline"></a>
+## オフラインで4小節のコード進行を生成する
 
-## オフラインで4小節のコード進行を作る
+`generateHarmony` と `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の要求ID、小節頭のSource Tick、音名で指定した主音、バイト上限を渡します。保護区間は128件までです。Source Tick 0から3/4、4/4、6/8の固定拍子を使う場合、各コードは1小節です。どちらの例でも `--waltz` を指定すると、960 PPQで1コード2880 Source Tickと表示されます。既定のCメジャー進行はC、F、G、Cです。任意のHarmonyProviderは調、PPQ、区間、入力の識別情報を受け取り、ダイアトニックな4つの度数とエンジンの識別情報を返します。
 
-`generateHarmony` または `generate_harmony` に単体Core 6.0.0のバイト列、120文字以内の依頼ID、小節先頭のSource Tick、音名を明示した主音、バイト上限を渡します。保護範囲は最大128件指定できます。Source Tick 0から固定3/4・4/4・6/8で、1小節に1コード入ります。960 PPQの `--waltz` の例では、1コードは2880 Source Tickです。既定のCメジャーならC、F、G、Cを提案します。HarmonyProviderを指定する場合は、元バイトの識別と調・PPQ・範囲を読み取り、生成器のID・版と4つの度数を返します。
+`--six-eight` の例では6/8拍子を固定します。コードは各小節の8分音符6つ分を占め、960 PPQでは2880 Source Tickです。
 
-`--six-eight` の例では固定6/8を保存します。コードは八分音符6つ分を占めるため、960 PPQでは2880 Source Tickです。
+SDKはHarmonyProviderに固定の `meter`（`"3/4"`、`"4/4"`、`"6/8"`）を渡します。960 PPQでどちらも1小節2880 tickになる3/4と6/8も区別できます。旧SDKの候補では `meter` を省略でき、指定されている場合は適用時に入力スコアの値と照合します。
 
-HarmonyProviderには固定拍子を `meter`（`"3/4"`、`"4/4"`、`"6/8"`）で渡します。たとえば960 PPQでは3/4も6/8も1小節2880 tickなので、Providerは `meter` を読んで拍子を区別します。旧SDKの候補では `meter` を省略できます。値がある候補は適用時に元スコアの拍子と照合します。
+`materializeHarmonyCandidate` と `materialize_harmony_candidate` は元のバイト列と許可済み要求を再確認し、新しいスコア、元のバイト列、検査結果、検証済み候補を返します。更新するのは `harmony.chords` だけです。保護区間、既存コードとの重なり、不正な調・拍子、重複ID、古い入力、未確認の `generation` や `extensions` があれば適用できません。ファイルの保存は呼び出し側が担当します。例では `packageScore` または `package_score` でCoreをZIP化し、開き直します。
 
-`materializeHarmonyCandidate` または `materialize_harmony_candidate` は元バイトと権限のある依頼を照合し、`harmony.chords` を追加した確認用Core、原本、読込結果、照合済み候補を返します。保護範囲、既存コードとの重なり、非対応の調や拍子、重複ID、古い元バイト、依存関係のレビューが必要な `generation` や `extensions` は拒否します。保存は呼び出し側で行います。例では `packageScore` または `package_score` で新しいOSTFPを作り、開き直します。
-
-![PPQ 960でCメジャーの4コードをSource Tick 0〜15360に配置する。](../../../images/workshop/offline-harmony.svg)
+![960 PPQでCメジャーの4つのコードをSource Tick 0から15360に配置する図。](../../../images/workshop/ja/offline-harmony.svg)
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-任意の `ending` には、主和音で終わる `tonic`、第5度で終わる `dominant`、下属和音から主和音に進む `plagal` を指定できます。内蔵Providerの `plagal` はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Amです。どちらの実行例でも `--plagal-ending` を試せます。SDKは内蔵・外部どちらの候補も生成時と適用時に照合し、指定と合わなければ `SDK.INVALID_STRUCTURE` を返します。省略時、内蔵の進行は従来どおりCメジャーでC・F・G・Cです。外部Providerは調内の任意の度数で終えられます。
+任意の `ending` に `tonic`（I）、`dominant`（V）、`plagal`（IV–I、自然短音階ではiv–i）を設定できます。組み込みProviderの変格終止はCメジャーでC–Am–F–C、A自然短音階でAm–F–Dm–Amです。`--plagal-ending` で試せます。SDKはどのProviderでも生成時と適用時に度数を照合し、条件に反すると `SDK.INVALID_STRUCTURE` を返します。省略時は組み込みがC–F–G–Cを返し、独自Providerはダイアトニックな任意の度数で終われます。
 
-`seed` に0〜4,294,967,295の整数を指定すると、同じ終止形の候補から再現可能な進行を選べます。Cメジャーの `--plagal-ending --seed 4` ではC・Dm・F・Cになります。シード付きの内蔵レシピはエンジン版 `2` を返します。独自Providerにもシードが渡り、採用用のCoreを作るときにも同じシードかを照合します。採用したコードは従来のCoreのフィールドに保存されます。
+`seed` は0〜4294967295の整数で、指定した終止形から再現可能な進行を選びます。Cメジャーで `--plagal-ending --seed 4` はC–Dm–F–Cになります。組み込みのシード付き進行のエンジンバージョンは `2` です。SDKは独自Providerにもシードを渡し、採用候補の確認時に同じ値を照合します。生成したコードは既存のCoreフィールドに保存します。
 
-| 指定 | Cメジャーで生成する進行 | 使い方 |
+| 要求 | Cメジャーの組み込み進行 | 用途 |
 | --- | --- | --- |
-| `ending: "tonic"` | C · F · G · C | フレーズを区切る |
-| `ending: "dominant"` | C · Am · Dm · G | 次のフレーズにつなぐ |
+| `ending: "tonic"` | C · F · G · C | フレーズを終える |
+| `ending: "dominant"` | C · Am · Dm · G | 次のフレーズへつなぐ |
 
-いずれかの実行例に `--dominant-ending` を付けると、属和音で終わるコード名とSource Tickが表示されます。
+`--dominant-ending` を指定すると、最後のコードがCへつながる進行と、各コードのSource Tick位置が表示されます。
 
-自然短音階には `mode: "minor"`、第7音を半音上げた和声的短音階には `mode: "harmonic-minor"` を指定します。どちらも主音の綴りを使い、スコアに記録された短調のKeyを保持します。生成範囲と重なるHarmony Scaleがあれば、選んだ音階の半音間隔と一致する必要があります。`--minor --dominant-ending` はAm・F・Bdim・Em、`--harmonic-minor --dominant-ending` はAm・F・Bdim・Eを生成します。
+`mode: "minor"` は自然短音階、`mode: "harmonic-minor"` は第7音を半音上げた和声短音階です。どちらも音名で指定した主音を使い、記録済みの短調を保持します。対象と重なるHarmony Scaleの音程は、選んだ音階と一致する必要があります。`--minor --dominant-ending` はAm–F–Bdim–Em、`--harmonic-minor --dominant-ending` はAm–F–Bdim–Eになります。
 
-確認済みの候補を既存OSTFP 2.0（Core 6.0）に適用するには、`materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に元のZIPとそのSHA-256・バイト長、依頼、候補、処理上限を渡します。SDKはZIPとCoreそれぞれの同一性を照合します。対応するProduction SessionのCore参照と、ManifestのCore・制作文書のハッシュを更新します。紐付いた添付素材のバイト列は保持します。古い入力は `SDK.STALE_ARTIFACT`、使用中のAudio Modelなど別途レビューが必要な文書を含む場合は `SDK.UNSUPPORTED_FORMAT` を返します。ホストは戻り値の `ByteSequence` を確認してから保存できます。
+承認済み候補をCore 6.0のOSTFP 2.0に適用するには `materializeOstfpHarmonyCandidate` または `materialize_ostfp_harmony_candidate` に、ZIPのバイト列とSHA-256、バイト長、要求、候補、上限を渡します。SDKはZIPとスコアの識別情報を照合し、スコアとManifestのダイジェスト、および互換性のあるProduction Session内のスコア参照を更新します。添付素材のバイト列は保持します。入力が古い場合は `SDK.STALE_ARTIFACT`、有効なAudio Modelや個別確認が必要な付随文書には `SDK.UNSUPPORTED_FORMAT` を返します。ホストは返された `ByteSequence` を保存前に確認できます。
 
 ```mermaid
 flowchart LR
-    ZIP["元のOSTFPのSHA-256とバイト長"] --> Score["harmony.chordsを更新"]
-    Candidate["元のCoreを記録した候補"] --> Score
-    Score --> Pins["ProductionとManifestのハッシュを更新"]
-    Pins --> New["新しいOSTFP・添付素材は元のバイト"]
+    ZIP["Original OSTFP SHA-256 + byte length"] --> Score["Update harmony.chords"]
+    Candidate["Candidate with source Core identity"] --> Score
+    Score --> Pins["Refresh Production and Manifest hashes"]
+    Pins --> New["New OSTFP bytes · same attachments"]
 ```
 
-どちらの実行例でも `--existing-project` を指定すると、[ルーティング付きのサンプル](../../../../examples/sdk/harmony-routing.ostfp)を使います。
+どちらの例でも `--existing-project` を付けると[ルーティング付きプロジェクト](../../../../examples/sdk/harmony-routing.ostfp)を使えます。
 
 <a id="generate-a-melody-in-an-existing-clip"></a>
-
 ## 既存クリップにメロディーを生成する
 
-`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックと空のクリップのID、小節先頭のSource Tick、MIDIのルート音、バイト上限を渡します。固定3/4・4/4・6/8の小節全体を、構成音を指定した1つの三和音が覆う必要があります。内蔵Providerはルート・第3音・第5音を四分音符で配置し、4/4では最後に第3音を加えます。別のProviderは `chordPitches` から1拍に1つ選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡ります。単体Coreの例は `--waltz` で実行できます。
+`generateMelody` または `generate_melody` にCore 6.0のバイト列、メロディートラックIDと空のクリップID、小節頭のSource Tick、MIDIルート音、バイト上限を渡します。固定3/4、4/4、6/8の対象小節全体を1つの構造化された三和音が覆う必要があります。組み込みProviderは4分音符でルート、第3音、第5音を弾き、4/4では第3音をもう一度弾きます。独自Providerは1拍につき `chordPitches` のインデックスを1つ返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）です。単体例は `--waltz` で実行できます。
 
-`--six-eight` では、ルートと第5音を付点四分音符2つに配置します。PPQは偶数が必要です。独自Providerは `meter: "6/8"`、`beatsPerBar: 2`、`beatTicks`（Pythonでは `beats_per_bar` と `beat_ticks`）を受け取り、音高インデックスを2つ返します。
+`--six-eight` では組み込みProviderがルートと第5音を付点4分音符で演奏します。PPQは偶数です。独自Providerは `meter: "6/8"`、`beatsPerBar: 2`、`beatTicks`（Pythonは `beats_per_bar`、`beat_ticks`）を受け取り、2つの音高インデックスを返します。
 
-`materializeMelodyCandidate` または `materialize_melody_candidate` は、元バイト、対象クリップ、候補、保護範囲を再確認し、選択した `notes` だけに4ノートを追加したCoreを返します。元のCoreが変わっていれば `SDK.STALE_ARTIFACT`、クリップが空でない場合や別途確認の必要がある場合は `SDK.UNSUPPORTED_FORMAT` です。実行例は追加したノートをSource Tickで読み直します。
+`materializeMelodyCandidate` または `materialize_melody_candidate` は元の入力、対象クリップ、候補、保護区間を検査し、対象の `notes` だけにノートを追加した別のCoreを返します。古いCoreには `SDK.STALE_ARTIFACT`、空でないクリップ、非対応クリップ、要確認の状態には `SDK.UNSUPPORTED_FORMAT` を返します。例ではSourceクロック上のノートを開き直します。
 
-[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [クリップ内と曲全体の位置関係](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator)
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [入力とタイミングの図](../../../MUSIC_GENERATION_ENGINE.ja.md#first-melody-generator)
 
-`melody-routing.ostfp` の内蔵Coreから候補を作ります。`materializeOstfpMelodyCandidate` または `materialize_ostfp_melody_candidate` に元OSTFPの識別、読込上限、依頼、候補を渡します。元OSTFPと元スコアを照合し、ミキサー経路だけのProduction Sessionのスコア参照とManifestのハッシュを更新した別のOSTFPを返します。添付ファイルのバイト列は保持します。Expression、DSP、Audio Modelやプラグイン状態のある案件は別途確認が必要です。実行例に `--existing-project` を付けると試せます。 [OSTFPの実行例](../../../../examples/sdk/melody-routing.ostfp)
+`melody-routing.ostfp` のCoreから候補を生成し、ZIPの正確な識別情報、上限、要求、候補を `materializeOstfpMelodyCandidate` または `materialize_ostfp_melody_candidate` に渡します。新しいZIPは保存前に開き直します。SDKは両方の識別情報を照合し、ルーティングだけを持つProduction Sessionのスコア参照とManifestのダイジェストを更新し、添付のバイト列を保持します。Expression、DSP、Audio Model、プラグイン状態は要確認です。`--existing-project` で実行できます。[OSTFP例](../../../../examples/sdk/melody-routing.ostfp)
 
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
+## 既存クリップにベースフレーズを生成する
 
-## 既存クリップにベースを生成する
+`generateBass` または `generate_bass` にCore 6.0のスコア、空のメロディークリップ、固定3/4・4/4・6/8の小節頭のSource Tick、MIDIルート音を渡します。組み込みProviderはルートを2拍、第5音を1拍、4/4ではさらにルートを1拍弾きます。3/4の `beatsPerBar: 3`（Pythonは `beats_per_bar`）では2つの音高インデックスを返します。独自Providerは各枠でルートか第5音を選びます。`materializeBassCandidate` または `materialize_bass_candidate` は元のバイト列と候補を確認し、対象の `notes` だけを更新した別のCoreを返します。古い入力、保護区間、ノートの重なりのエラーはMelodyと同じです。
 
-`generateBass` または `generate_bass` にCore 6.0のスコア、対象の空クリップ、固定3/4・4/4・6/8の小節先頭のSource Tick、MIDIのルート音を渡します。内蔵Providerはルートを2拍、第5音を1拍に配置し、4/4では最後にルートを1拍加えます。独自Providerは各枠でルートか第5音を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）を受け取り、2つの音高インデックスを返します。`materializeBassCandidate` または `materialize_bass_candidate` は元バイトと候補を照合し、指定した `notes` に生成したノートを追加した別のCoreを返します。元スコアが古い場合、保護範囲と重なる場合、既に演奏がある場合はMelodyと同じ条件で拒否します。
+`--six-eight` ではルートと第5音を付点4分音符2つで弾きます。PPQは偶数です。独自Providerは `meter`、`beatsPerBar: 2`、`beatTicks`（Pythonは `beats_per_bar`、`beat_ticks`）を受け取ります。
 
-`--six-eight` ではルートと第5音を付点四分音符で1音ずつ配置します。PPQは偶数が必要です。独自Providerは `meter`、`beatsPerBar: 2`、`beatTicks`（Pythonでは `beats_per_bar` と `beat_ticks`）を受け取ります。
-
-[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースのタイミングと入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [ベースの入力とタイミング](../../../MUSIC_GENERATION_ENGINE.ja.md#first-bass-generator)
 
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
-
 ## 既存クリップにドラムパターンを生成する
 
-`generateRhythm` または `generate_rhythm` に、単体Core 6.0、ドラムトラックと空のクリップのID、トラックに割り当てたキットのID、異なる3つのSound Slot ID、固定3/4・4/4・6/8の小節先頭のSource Tickを渡します。PPQは4で割り切れる必要があります。内蔵Providerはキックとスネアに八分音符のハイハットを重ねます。独自Providerは、八分音符位置とスロット番号0〜2の重複しない組を返します。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）が渡り、位置は0〜5で最大18件です。4/4では位置は0〜7で最大24件です。ノートは `soundSlotId` を参照します。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元バイト、キット、対象範囲、候補を照合して別のCoreを返します。
+`generateRhythm` または `generate_rhythm` に単体Core 6.0、ドラムトラックと空クリップのID、割り当て済み `kitId`、相異なる3つのSound Slot ID、固定3/4・4/4・6/8の小節頭のSource Tickを渡します。PPQは4の倍数です。組み込みProviderはバックビートと8分音符のクローズドハイハットを生成します。独自Providerは8分音符ステップとスロット番号（0〜2）の重複しない組を選びます。3/4では `beatsPerBar: 3`（Pythonは `beats_per_bar`）、ステップ0〜5で最大18打。4/4では0〜7で最大24打です。結果は `soundSlotId` を使います。`materializeRhythmCandidate` または `materialize_rhythm_candidate` は元のバイト列、キット、対象範囲、候補を確認し、別のCoreを返します。
 
-固定6/8では、八分音符の位置0にキック、3にスネア、6か所すべてにクローズドハイハットを置きます。Providerには `meter: "6/8"` が渡り、位置0〜5を使えます。両方のリズム例で `--six-eight` を指定できます。
+固定6/8ではキックを8分音符ステップ0、スネアを3、クローズドハイハットを全6ステップに置きます。Providerは `meter: "6/8"` を受け取り、0〜5を使います。`--six-eight` で実行できます。
 
-[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [リズムのグリッドと入力](../../../MUSIC_GENERATION_ENGINE.ja.md#first-rhythm-generator)
 
 <a id="generate-and-apply-one-three-part-phrase"></a>
+## 3パートのフレーズを生成して適用する
 
-## 3パートのフレーズを一括で生成・適用する
+`generatePhrase` または `generate_phrase` に、固定3/4・4/4・6/8の同一小節にある別々のトラックへの3要求を渡します。`--waltz` ではメロディー3音、ベース2音、ドラム9打を読み直します。要求IDはパートごとに持ち、任意のMelody・Bass・Rhythm Providerで対応パートだけを差し替えられます。候補は3結果を同じ元Coreに結び付けます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3つすべてを検証し、別のCoreを1つ返します。古い入力、パートの拒否、バイト上限超過では編集全体が中止されます。
 
-`generatePhrase` または `generate_phrase` に、固定3/4・4/4・6/8の同じ小節に対して、異なるトラックを指定したMelody、Bass、Rhythmの依頼を渡します。`--waltz` の例では、メロディー3音・ベース2音・ドラム9打を再読込します。パートの依頼IDもそれぞれ指定します。差し替えたいパートにだけ独自Providerを渡せます。候補は3パートとも同じ元Coreに結び付きます。`materializePhraseCandidate` または `materialize_phrase_candidate` は3候補を照合して、一つのCoreを返します。古い入力、不正な候補、出力の容量超過があれば適用全体を止めます。
+単体の `--six-eight` 例ではメロディー2音、ベース2音、ドラム8打を読み直します。PPQは4の倍数が必要です。
 
-単体Coreの `--six-eight` の例では、メロディー2音・ベース2音・ドラム8打を再読込します。PPQは4で割り切れる必要があります。
+`--existing-project` で `phrase-routing.ostfp` に候補を適用できます。元のZIPの識別情報、上限、要求、候補を `materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に渡します。SDKはCoreとZIPを照合し、ProductionとManifestのダイジェストを更新し、別のZIPを返します。ミキサーの3経路と添付素材を保持します。Audio Model、Expression、DSP、プラグイン状態を含むプロジェクトは要確認です。[OSTFP例](../../../../examples/sdk/phrase-routing.ostfp)
 
-両言語の例に `--existing-project` を付けると、`phrase-routing.ostfp` のリード・ベース・ドラムをまとめて更新できます。`materializeOstfpPhraseCandidate` または `materialize_ostfp_phrase_candidate` に元のZIPの識別情報、処理上限、依頼と候補を渡します。SDKはZIPとCoreの原本を照合し、ProductionとManifestのハッシュを更新した別のOSTFPを返します。3本のミキサー経路と紐付け済みの添付ファイルを保持します。Audio Model、Expression、DSP、プラグイン状態があるプロジェクトは別途検討が必要です。 [OSTFPサンプル](../../../../examples/sdk/phrase-routing.ostfp)
+`--waltz --existing-project` はルーティング付き3/4の例を使います。両SDKで同じ6219バイトのプロジェクトを開き直し、マスターへの3経路と添付素材が保持されることを確認しました。[ルーティング付き3/4プロジェクト](../../../../examples/sdk/phrase-routing-waltz.ostfp)
 
-`offline-phrase` の両言語の例に `--waltz --existing-project` を付けると、ルーティング付きの3/4サンプルを使います。両SDKが同じ6219バイトのOSTFPを再読込し、マスターへの3ルートと添付ファイルを保持しました。 [ルーティング付き3/4プロジェクト](../../../../examples/sdk/phrase-routing-waltz.ostfp)
-
-[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [3パートの配置図と入力](../../../../docs/MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [フレーズの入力とタイミング](../../../MUSIC_GENERATION_ENGINE.ja.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>
 ## 外部OSTFセッションを共有する

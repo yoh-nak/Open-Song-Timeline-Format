@@ -51,93 +51,88 @@ La aplicación se encarga del almacenamiento duradero y de confianza, de obtener
 En la ruta de recuperación del proveedor, identifica al solicitante a partir de la autorización autenticada. Pasa `authorize` a la consulta del proveedor para comprobar la autorización antes de leer el almacenamiento y antes de devolver el resultado. La función de TypeScript/JavaScript puede ser asíncrona. En Python es síncrona y se pasa por nombre. La consulta continúa solo si devuelve true. Si la autorización caduca o se revoca, se devuelve `SDK.STALE_ARTIFACT`. El transporte debe verificar el ámbito permitido y volver a comprobar la autorización justo antes de enviar la confirmación. [Ejemplo de recuperación autenticada](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
 
 <a id="generate-four-bars-of-harmony-offline"></a>
-
 ## Generar cuatro compases de armonía sin conexión
 
-`generateHarmony` y `generate_harmony` reciben los bytes de Core 6.0.0, un ID de hasta 120 caracteres, un Source Tick al comienzo del compás, una tónica con grafía explícita y un límite de bytes. Admite hasta 128 rangos protegidos. Admite 3/4, 4/4 o 6/8 fijos desde Source Tick 0, con un acorde por compás. Con 960 PPQ, el ejemplo `--waltz` muestra acordes de 2880 Source Ticks. La receta predeterminada en do mayor propone C, F, G y C. Un HarmonyProvider opcional recibe el contexto y devuelve cuatro grados diatónicos e identidad del motor.
+`generateHarmony` y `generate_harmony` reciben bytes de Core 6.0.0 independiente, un ID de solicitud de hasta 120 caracteres, un Source Tick alineado al compás, una tónica escrita y un límite de bytes. Puedes proteger hasta 128 intervalos. Con 3/4, 4/4 o 6/8 fijo desde el Source Tick 0, cada acorde ocupa un compás. Usa `--waltz` para ver 2880 Source Ticks por acorde a 960 PPQ. La progresión predeterminada en do mayor es C, F, G y C. Un HarmonyProvider opcional recibe tonalidad, PPQ, intervalo e identidad de entrada, y devuelve cuatro grados diatónicos y la identidad de su motor.
 
-El ejemplo `--six-eight` conserva un compás fijo de 6/8. Cada acorde ocupa seis corcheas, o 2880 Source Ticks a 960 PPQ.
+El ejemplo `--six-eight` guarda un compás fijo de 6/8. Cada acorde ocupa seis corcheas, es decir, 2880 Source Ticks a 960 PPQ.
 
-El SDK entrega a HarmonyProvider el compás fijo en `meter` (`"3/4"`, `"4/4"` o `"6/8"`). A 960 PPQ, el proveedor puede distinguir 3/4 de 6/8 aunque ambos ocupen 2880 ticks por compás. Los candidatos anteriores pueden omitir `meter`. Si se indica, se comprueba contra el compás del original al aplicar el candidato.
+El SDK pasa al HarmonyProvider el `meter` fijo (`"3/4"`, `"4/4"` o `"6/8"`). A 960 PPQ distingue un vals de 3/4 de un compás de 6/8 aunque ambos midan 2880 ticks. Los candidatos antiguos pueden omitir `meter`. Si lo incluyen, debe coincidir con la fuente al materializar.
 
-`materializeHarmonyCandidate` y `materialize_harmony_candidate` comprueban los bytes originales y la petición autorizada. Amplían solo `harmony.chords` y devuelven un Core nuevo para revisión. Bloquean solapamientos con acordes o rangos protegidos, tonalidades y compases incompatibles, IDs repetidos, versiones obsoletas y dependencias sin revisar. La aplicación guarda el resultado. El ejemplo crea y vuelve a abrir un OSTFP.
+`materializeHarmonyCandidate` y `materialize_harmony_candidate` vuelven a comprobar la entrada exacta y la solicitud autorizada, y devuelven la nueva partitura, los bytes originales, la inspección y el candidato verificado. Solo cambia `harmony.chords`. Los intervalos protegidos, acordes existentes en el intervalo, tonalidad o compás inválidos, ID duplicados, entrada obsoleta y `generation` o `extensions` sin revisar impiden la materialización. El llamador publica el archivo. El ejemplo empaqueta el Core con `packageScore` o `package_score` y lo reabre.
 
-![Cuatro acordes de do mayor ocupan los Source Tick 0 a 15360 con PPQ 960.](../../../images/workshop/offline-harmony.svg)
+![Cuatro acordes en do mayor entre los Source Tick 0 y 15360 a 960 PPQ.](../../../images/workshop/es/offline-harmony.svg)
 
 [JavaScript](../../../../examples/sdk/offline-harmony.mjs) · [Python](../../../../examples/sdk/offline-harmony.py)
 
-El campo opcional `ending` admite `tonic` (I), `dominant` (V) y `plagal` (IV–I, o iv–i en menor natural). Con el proveedor integrado, `plagal` da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural. Prueba `--plagal-ending` en cualquiera de los ejemplos. El SDK comprueba los grados requeridos al generar y aplicar candidatos de cualquier proveedor. Si no coinciden, devuelve `SDK.INVALID_STRUCTURE`. Al omitir el campo, la receta integrada sigue dando C–F–G–C en do mayor y un proveedor externo puede terminar en cualquier grado diatónico.
+El campo opcional `ending` acepta `tonic` (I), `dominant` (V) o `plagal` (IV–I, o iv–i en menor natural). El proveedor integrado da C–Am–F–C en do mayor y Am–F–Dm–Am en la menor natural con `--plagal-ending`. El SDK comprueba los grados al generar y materializar con cualquier proveedor. Un conflicto devuelve `SDK.INVALID_STRUCTURE`. Si omites la opción, la receta integrada devuelve C–F–G–C en do mayor y un proveedor personalizado puede terminar en cualquier grado diatónico.
 
-Asigna a `seed` un entero entre 0 y 4294967295 para obtener una receta repetible con el final solicitado. En do mayor, `--plagal-ending --seed 4` da C–Dm–F–C. Las recetas integradas con semilla usan la versión de motor `2`. El SDK entrega la semilla a los proveedores y comprueba su coincidencia al preparar el Core para adoptar el candidato. Los acordes se guardan en los campos existentes de Core.
+Usa un entero de 0 a 4294967295 en `seed` para elegir una receta repetible para la cadencia solicitada. En do mayor, `--plagal-ending --seed 4` da C–Dm–F–C. Las recetas integradas con semilla usan la versión de motor `2`. El SDK pasa la semilla a proveedores personalizados y la comprueba al preparar la adopción. Los acordes se guardan en campos Core existentes.
 
 | Solicitud | Progresión integrada en do mayor | Uso |
 | --- | --- | --- |
 | `ending: "tonic"` | C · F · G · C | Cerrar la frase |
-| `ending: "dominant"` | C · Am · Dm · G | Enlazar con la frase siguiente |
+| `ending: "dominant"` | C · Am · Dm · G | Enlazar la frase siguiente |
 
-Añade `--dominant-ending` a cualquiera de los ejemplos. El resultado muestra los acordes y sus posiciones en Source Tick.
+Añade `--dominant-ending` para ver una progresión cuyo último acorde conduce a C y las posiciones en Source Tick.
 
-Usa `mode: "minor"` para la escala menor natural o `mode: "harmonic-minor"` para subir un semitono el séptimo grado. Ambos modos usan la tónica escrita y conservan la tonalidad menor del Core. Una Harmony Scale que coincida con el rango debe tener los intervalos elegidos. Prueba `--minor --dominant-ending` para Am–F–Bdim–Em o `--harmonic-minor --dominant-ending` para Am–F–Bdim–E.
+Usa `mode: "minor"` para menor natural o `mode: "harmonic-minor"` para elevar el séptimo grado. Ambos usan la tónica escrita y conservan la tonalidad menor existente. Una Harmony Scale que se solape debe tener los intervalos elegidos. `--minor --dominant-ending` da Am–F–Bdim–Em y `--harmonic-minor --dominant-ending` da Am–F–Bdim–E.
 
-Para aplicar un candidato revisado a un OSTFP 2.0 existente con Core 6.0, pasa el ZIP original, su SHA-256 y tamaño, la solicitud, el candidato y los límites a `materializeOstfpHarmonyCandidate` o `materialize_ostfp_harmony_candidate`. El SDK comprueba la identidad del ZIP y del Core. Actualiza la referencia al Core en la sesión de producción compatible y los hashes del Core y del documento de producción en el manifiesto. Los adjuntos vinculados conservan sus bytes. Una entrada obsoleta devuelve `SDK.STALE_ARTIFACT`. Un Audio Model activo u otro documento que requiera revisión devuelve `SDK.UNSUPPORTED_FORMAT`. El anfitrión puede revisar el `ByteSequence` resultante antes de guardarlo.
+Para aplicar un candidato aprobado a un OSTFP 2.0 con Core 6.0, pasa los bytes, SHA-256 y longitud del ZIP, la solicitud, el candidato y los límites a `materializeOstfpHarmonyCandidate` o `materialize_ostfp_harmony_candidate`. El SDK comprueba identidades de ZIP y partitura, actualiza los hashes de la partitura y el Manifest y la referencia en una Production Session compatible. Conserva los bytes adjuntos. La entrada obsoleta devuelve `SDK.STALE_ARTIFACT`. Audio Model activo o un documento que requiera revisión devuelve `SDK.UNSUPPORTED_FORMAT`. El host puede revisar el `ByteSequence` antes de guardar.
 
 ```mermaid
 flowchart LR
-    ZIP["SHA-256 y tamaño del OSTFP original"] --> Score["Actualizar harmony.chords"]
-    Candidate["Candidato con identidad del Core de origen"] --> Score
-    Score --> Pins["Actualizar hashes de producción y del manifiesto"]
-    Pins --> New["Bytes del OSTFP nuevo · mismos adjuntos"]
+    ZIP["Original OSTFP SHA-256 + byte length"] --> Score["Update harmony.chords"]
+    Candidate["Candidate with source Core identity"] --> Score
+    Score --> Pins["Refresh Production and Manifest hashes"]
+    Pins --> New["New OSTFP bytes · same attachments"]
 ```
 
-Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyecto con enrutamiento](../../../../examples/sdk/harmony-routing.ostfp).
+Ejecuta cualquiera de los ejemplos con `--existing-project` para usar el [proyecto con rutas](../../../../examples/sdk/harmony-routing.ostfp).
 
 <a id="generate-a-melody-in-an-existing-clip"></a>
-
 ## Generar una melodía en un clip existente
 
-Pasa a `generateMelody` o `generate_melody` los bytes Core 6.0, los ID de la pista melódica y del clip vacío, el Source Tick de inicio, una altura MIDI fundamental y un límite de bytes. Una tríada estructurada debe cubrir todo el compás de 3/4, 4/4 o 6/8 fijo. El proveedor interno elige fundamental, tercera y quinta en negras y añade otra tercera en 4/4. Un proveedor propio escoge un índice de `chordPitches` por pulso. En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python). El ejemplo admite `--waltz`.
+Usa `generateMelody` o `generate_melody` con bytes Core 6.0, IDs de pista melódica y clip vacío, Source Tick alineado a compás, raíz MIDI y límite en bytes. Una tríada estructurada debe cubrir todo el compás fijo de 3/4, 4/4 o 6/8. El proveedor integrado toca raíz, tercera y quinta en negras, y repite la tercera en 4/4. Uno personalizado devuelve un índice de `chordPitches` por pulso. En 3/4, el contexto indica `beatsPerBar: 3` (`beats_per_bar` en Python). Usa `--waltz` en cualquiera de los ejemplos independientes.
 
-Con `--six-eight`, el proveedor genera fundamental y quinta como dos negras con puntillo. El PPQ debe ser par. El proveedor recibe `meter: "6/8"`, `beatsPerBar: 2` y `beatTicks` (Python `beats_per_bar` y `beat_ticks`).
+Con `--six-eight`, toca raíz y quinta en dos negras con puntillo. El PPQ debe ser par. Un proveedor personalizado recibe `meter: "6/8"`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python), y devuelve dos índices de altura.
 
-`materializeMelodyCandidate` o `materialize_melody_candidate` vuelve a comprobar la fuente exacta, clip, candidato y rangos protegidos. Solo agrega notas al arreglo `notes` seleccionado y devuelve un Core separado. Una fuente antigua devuelve `SDK.STALE_ARTIFACT`. Un clip ocupado o fuera del alcance devuelve `SDK.UNSUPPORTED_FORMAT`. Los ejemplos vuelven a leer las notas en Source Tick.
+`materializeMelodyCandidate` o `materialize_melody_candidate` comprueba la entrada exacta, el clip, el candidato y los intervalos protegidos. Devuelve un Core separado y solo añade entradas al `notes` elegido. Un Core obsoleto devuelve `SDK.STALE_ARTIFACT`. Un clip ocupado o incompatible, o que requiera revisión, devuelve `SDK.UNSUPPORTED_FORMAT`. Los ejemplos reabren las notas con el reloj Source.
 
-[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Coordenadas del clip y del Core](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-melody-generator)
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Diagrama de entrada y tiempo](../../../MUSIC_GENERATION_ENGINE.es.md#first-melody-generator)
 
-Abre `melody-routing.ostfp` y genera un candidato a partir del Core. Pasa la identidad del archivo, los límites, la solicitud y el candidato a `materializeOstfpMelodyCandidate` o `materialize_ostfp_melody_candidate`. El SDK verifica ambas identidades, actualiza la referencia al Score de la sesión de mezcla y los hashes del Manifest, y conserva el adjunto byte por byte. Expression, DSP, Audio Model y el estado de complementos requieren una revisión aparte. Ejecuta los ejemplos con `--existing-project`. [Ejemplo OSTFP](../../../../examples/sdk/melody-routing.ostfp)
+Abre `melody-routing.ostfp` y genera un candidato desde su Core. Pasa identidad exacta del ZIP, límites, solicitud y candidato a `materializeOstfpMelodyCandidate` o `materialize_ostfp_melody_candidate`. Reabre el ZIP antes de guardar. El SDK comprueba ambas identidades, actualiza la referencia de partitura en Production Session con solo ruteo y los hashes del Manifest, y conserva los bytes adjuntos. Expression, DSP, Audio Model y el estado de plug-ins requieren revisión aparte. Usa `--existing-project`. [Ejemplo OSTFP](../../../../examples/sdk/melody-routing.ostfp)
 
 <a id="generate-a-bass-phrase-in-an-existing-clip"></a>
+## Generar una frase de bajo en un clip existente
 
-## Generar un bajo en un clip existente
+Usa `generateBass` o `generate_bass` con un Core 6.0, un clip melódico vacío, un Source Tick al principio de un compás fijo de 3/4, 4/4 o 6/8 y la raíz MIDI. El proveedor integrado toca dos pulsos de raíz y uno de quinta; en 4/4 añade otro de raíz. En 3/4 usa `beatsPerBar: 3` (`beats_per_bar` en Python) y espera dos índices. Un proveedor propio elige raíz o quinta en cada hueco. `materializeBassCandidate` o `materialize_bass_candidate` valida los bytes y el candidato, y devuelve un Core separado. Solo cambia `notes`. Los errores por obsolescencia, protección o solapamiento son los de Melody.
 
-Usa `generateBass` o `generate_bass` con un Score Core 6.0, un clip melódico vacío, el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8 y una fundamental MIDI. El proveedor integrado coloca la fundamental durante dos pulsos y la quinta escrita durante uno. En 4/4 añade un pulso final con la fundamental. En 3/4 el contexto da `beatsPerBar: 3` (`beats_per_bar` en Python) y el proveedor devuelve dos índices. Un proveedor propio puede elegir fundamental o quinta para cada posición. `materializeBassCandidate` o `materialize_bass_candidate` verifica los bytes de entrada y el candidato. Devuelve un Core separado y solo modifica el arreglo `notes` seleccionado.
+Con `--six-eight`, toca raíz y quinta en dos negras con puntillo. El PPQ debe ser par. Un proveedor propio recibe `meter`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python).
 
-Con `--six-eight`, el bajo toca la fundamental y la quinta escrita en dos negras con puntillo. El PPQ debe ser par. Un proveedor propio recibe `meter`, `beatsPerBar: 2` y `beatTicks` (`beats_per_bar` y `beat_ticks` en Python).
-
-[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Temporización y entrada del bajo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-bass-generator)
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Entrada y tiempo del bajo](../../../MUSIC_GENERATION_ENGINE.es.md#first-bass-generator)
 
 <a id="generate-a-drum-pattern-in-an-existing-clip"></a>
-
 ## Generar un patrón de batería en un clip existente
 
-Usa `generateRhythm` o `generate_rhythm` con Core 6.0, una pista de batería, un clip vacío, el ID del kit asignado, tres Sound Slot ID distintos y el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8. PPQ debe ser divisible por cuatro. El proveedor integrado coloca bombo, caja y charles. Un proveedor propio devuelve pares distintos de posición de corchea e índice de ranura (0–2). En 3/4 recibe `beatsPerBar: 3` (`beats_per_bar` en Python) con posiciones 0–5 y hasta 18 golpes. En 4/4, admite posiciones 0–7 y hasta 24 golpes. Las notas usan `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` verifica el original, el kit, el intervalo y el candidato antes de devolver un Core separado.
+Usa `generateRhythm` o `generate_rhythm` con Core 6.0 independiente, IDs de pista de batería y clip vacío, `kitId` asignado, tres ID de Sound Slot distintos y el Source Tick inicial de un compás fijo de 3/4, 4/4 o 6/8. El PPQ es múltiplo de cuatro. El proveedor integrado genera un contratiempo y charles cerrado en corcheas. Un proveedor propio elige pares distintos de paso de corchea e índice de ranura (0–2). En 3/4, `beatsPerBar: 3` (`beats_per_bar` en Python), pasos 0–5 y hasta 18 golpes. En 4/4, pasos 0–7 y hasta 24 golpes. El resultado usa `soundSlotId`. `materializeRhythmCandidate` o `materialize_rhythm_candidate` valida los bytes, kit, ámbito y candidato, y devuelve un Core separado.
 
-En 6/8 fijo, el patrón coloca el bombo en la corchea 0, la caja en la 3 y el charles cerrado en las seis. El Provider recibe `meter: "6/8"` y usa posiciones 0–5. Ejecuta los ejemplos Rhythm con `--six-eight`.
+En 6/8 fijo, el bombo va en el paso 0, la caja en el 3 y el charles cerrado en los seis pasos. El proveedor recibe `meter: "6/8"` y usa 0–5. Ejecuta el ejemplo con `--six-eight`.
 
-[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Patrón y entrada de ritmo](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rejilla y entrada rítmica](../../../MUSIC_GENERATION_ENGINE.es.md#first-rhythm-generator)
 
 <a id="generate-and-apply-one-three-part-phrase"></a>
-
 ## Generar y aplicar una frase de tres partes
 
-Usa `generatePhrase` o `generate_phrase` con las tres solicitudes, en pistas distintas y en el mismo compás fijo de 3/4, 4/4 o 6/8. El ejemplo `--waltz` vuelve a leer tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su propio ID. Puedes cambiar solo el proveedor de melodía, bajo o ritmo. El candidato vincula las tres partes con el mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres y devuelve un Core separado. Una entrada obsoleta, una parte inválida o un resultado demasiado grande detienen toda la edición.
+Usa `generatePhrase` o `generate_phrase` con tres solicitudes en pistas distintas del mismo compás fijo de 3/4, 4/4 o 6/8. `--waltz` relee tres notas de melodía, dos de bajo y nueve golpes. Cada parte tiene su ID y puede usar un proveedor Melody, Bass o Rhythm propio. El candidato vincula las tres al mismo Core original. `materializePhraseCandidate` o `materialize_phrase_candidate` verifica las tres antes de devolver un Core separado. Una entrada obsoleta, una parte rechazada o el exceso de bytes detiene toda la edición.
 
-El ejemplo independiente `--six-eight` vuelve a leer dos notas de melodía, dos de bajo y ocho golpes. El PPQ debe ser divisible por cuatro.
+El ejemplo independiente `--six-eight` relee dos notas de melodía, dos de bajo y ocho golpes. El PPQ debe ser múltiplo de cuatro.
 
-Ejecuta cualquiera de los ejemplos con `--existing-project` para aplicar la propuesta a `phrase-routing.ostfp`. Pasa la identidad del archivo original, los límites, la solicitud y la propuesta a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba el Core y el ZIP originales, actualiza los hashes de Production y Manifest y devuelve un archivo independiente. Conserva las tres rutas del mezclador y el adjunto vinculado. Los proyectos con Audio Model, Expression, DSP o estado de plugins requieren una revisión por separado. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
+Usa `--existing-project` para aplicar el candidato a `phrase-routing.ostfp`. Pasa identidad del ZIP original, límites, solicitud y candidato a `materializeOstfpPhraseCandidate` o `materialize_ostfp_phrase_candidate`. El SDK comprueba Core y ZIP, actualiza los hashes de Production y Manifest y devuelve un ZIP separado. Conserva tres rutas del mezclador y el adjunto. Audio Model, Expression, DSP y el estado de plug-ins requieren revisión aparte. [Ejemplo OSTFP](../../../../examples/sdk/phrase-routing.ostfp)
 
-Ejecuta cualquiera de los ejemplos `offline-phrase` con `--waltz --existing-project` para usar el proyecto en 3/4 con enrutamiento. Los dos SDK reabrieron el mismo proyecto de 6219 bytes, con las tres rutas al máster y el adjunto intactos. [Proyecto en 3/4 con enrutamiento](../../../../examples/sdk/phrase-routing-waltz.ostfp)
+Usa `--waltz --existing-project` para probar el proyecto de 3/4 con rutas. Ambos SDK reabrieron el mismo proyecto de 6219 bytes, con las tres rutas al máster y el adjunto conservados. [Proyecto de 3/4 con rutas](../../../../examples/sdk/phrase-routing-waltz.ostfp)
 
-[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Temporización y entrada](../../../../docs/MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Entrada y tiempo de la frase](../../../MUSIC_GENERATION_ENGINE.es.md#first-phrase-generator)
 
 <a id="share-an-external-ostf-session"></a>
 ## Compartir una sesión OSTF externa

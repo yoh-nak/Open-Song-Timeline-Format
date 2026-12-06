@@ -49,7 +49,7 @@ On a provider recovery route, derive the requester from the authenticated grant.
 
 ## Generate four bars of harmony offline
 
-`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled tonic and a byte limit. A request may name up to 128 protected ranges. With fixed 3/4, 4/4 or 6/8 from Source Tick 0, each chord fills one bar. The `--waltz` example displays 2880 Source Ticks per chord at 960 PPQ. The default recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
+`generateHarmony` and `generate_harmony` take standalone Core 6.0.0 bytes, a request ID of at most 120 characters, a bar-aligned Source Tick, a spelled tonic and a byte limit. A request may name up to 128 protected ranges. With fixed 3/4, 4/4 or 6/8 from Source Tick 0, each chord fills one bar. Run either offline Harmony example with `--waltz` to display 2880 Source Ticks per chord at 960 PPQ. The default recipe proposes C, F, G and C in C major. An optional HarmonyProvider receives the key, PPQ, range and input identity and returns four diatonic degrees and its engine identity.
 
 The `--six-eight` example saves a fixed 6/8 signature. Each chord covers six eighth notes, so its length is 2880 Source Ticks at 960 PPQ.
 
@@ -70,7 +70,7 @@ Set `seed` to an integer from 0 to 4294967295 to select a repeatable recipe for 
 | `ending: "tonic"` | C · F · G · C | Close the phrase |
 | `ending: "dominant"` | C · Am · Dm · G | Lead into the next phrase |
 
-Add `--dominant-ending` to either example above. The example prints the chords and their Source Tick positions.
+Add `--dominant-ending` to either example above to list a progression whose last chord leads back to C. The example prints the chords and their Source Tick positions.
 
 Set `mode: "minor"` to generate in natural minor, or `mode: "harmonic-minor"` to raise the seventh degree. Both modes use the spelled tonic and retain the authored minor Key. An intersecting Harmony Scale must match the selected intervals. Try `--minor --dominant-ending` for Am–F–Bdim–Em or `--harmonic-minor --dominant-ending` for Am–F–Bdim–E.
 
@@ -94,7 +94,7 @@ With `--six-eight` the built-in provider plays the root and fifth as two dotted-
 
 `materializeMelodyCandidate` or `materialize_melody_candidate` rechecks the exact input, selected clip, candidate and protected ranges. Only the selected `notes` array gains new entries. The output is a separate Core artifact. A stale Core returns `SDK.STALE_ARTIFACT`. An occupied or unsupported clip or a required review returns `SDK.UNSUPPORTED_FORMAT`. The examples reopen the generated notes on the Source clock.
 
-[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Input and timing diagram](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-melody-generator)
+[JavaScript](../../../../examples/sdk/offline-melody.mjs) · [Python](../../../../examples/sdk/offline-melody.py) · [Input and timing diagram](../../../MUSIC_GENERATION_ENGINE.md#first-melody-generator)
 
 Open `melody-routing.ostfp` and generate a candidate from its embedded Core. Pass the exact archive identity, limits, request and candidate to `materializeOstfpMelodyCandidate` or `materialize_ostfp_melody_candidate`. Reopen the new archive before saving it. The SDK checks both identities, updates the routing-only Production Session’s Score reference and the Manifest digests, and preserves bound attachments byte for byte. Expression, DSP, Audio Model and plug-in state require separate review. Run either example with `--existing-project`. [OSTFP example](../../../../examples/sdk/melody-routing.ostfp)
 
@@ -104,7 +104,7 @@ Use `generateBass` or `generate_bass` with a Core 6.0 Score, an empty melodic Cl
 
 With `--six-eight`, Bass plays the root and written fifth in two dotted-quarter slots. PPQ must be even. A custom Provider receives `meter`, `beatsPerBar: 2` and `beatTicks` (Python `beats_per_bar` and `beat_ticks`).
 
-[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Bass timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-bass-generator)
+[JavaScript](../../../../examples/sdk/offline-bass.mjs) · [Python](../../../../examples/sdk/offline-bass.py) · [Bass timing and input](../../../MUSIC_GENERATION_ENGINE.md#first-bass-generator)
 
 ## Generate a drum pattern in an existing clip
 
@@ -112,7 +112,7 @@ Use `generateRhythm` or `generate_rhythm` with standalone Core 6.0, the ID of a 
 
 With fixed 6/8, the built-in pattern places kick at eighth-note step 0, snare at step 3, and closed hat at all six steps. A Provider receives `meter: "6/8"` and uses steps 0–5. Run either Rhythm example with `--six-eight`.
 
-[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rhythm grid and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
+[JavaScript](../../../../examples/sdk/offline-rhythm.mjs) · [Python](../../../../examples/sdk/offline-rhythm.py) · [Rhythm grid and input](../../../MUSIC_GENERATION_ENGINE.md#first-rhythm-generator)
 
 ## Generate and apply one three-part phrase
 
@@ -124,7 +124,7 @@ Run either example with `--existing-project` to apply the candidate to `phrase-r
 
 Run either offline Phrase example with `--waltz --existing-project` to use the routed 3/4 sample. Both SDKs reopened the same 6219-byte project, preserved the three mixer routes to master and retained the bound attachment. [Routed 3/4 project](../../../../examples/sdk/phrase-routing-waltz.ostfp)
 
-[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Phrase timing and input](../../../../docs/MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
+[JavaScript](../../../../examples/sdk/offline-phrase.mjs) · [Python](../../../../examples/sdk/offline-phrase.py) · [Phrase timing and input](../../../MUSIC_GENERATION_ENGINE.md#first-phrase-generator)
 
 ## Share an external OSTF session
 
