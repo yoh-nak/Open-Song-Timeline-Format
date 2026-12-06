@@ -13,6 +13,7 @@ Descubrir herramientas y proponer ediciones
 
 | API | Cuándo usarla | Qué se obtiene |
 |---|---|---|
+| [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [DraftNoteSplit](#draftnotesplit) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
@@ -20,6 +21,10 @@ Descubrir herramientas y proponer ediciones
 | [DraftScaleAddition](#draftscaleaddition) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [DraftScalePlacement](#draftscaleplacement) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [DraftSplitNote](#draftsplitnote) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
+| [DraftToolParameter](#drafttoolparameter) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
+| [DraftToolParameterCatalog](#drafttoolparametercatalog) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DraftToolTake](#drafttooltake) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
 | [DraftVelocityChange](#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
 | [DraftVelocityCompRegion](#draftvelocitycompregion) | Edita velocidades MIDI en una selección que cambia de toma. | Asocia cada intervalo del montaje con su toma para delimitar la edición. |
@@ -36,6 +41,7 @@ Descubrir herramientas y proponer ediciones
 | [parseDraftNoteSplits](#parsedraftnotesplits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parseDraftToolDescription](#parsedrafttooldescription) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parseDraftToolParameterCatalog](#parsedrafttoolparametercatalog) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
@@ -60,6 +66,28 @@ Descubrir herramientas y proponer ediciones
 | [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
 | [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
 | [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
+## checkDraftToolParameterProposal
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [JA](../../../../ja/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Valida una propuesta inmediata o limitada a un bloque con el catálogo autorizado vigente del host.
+
+~~~typescript
+checkDraftToolParameterProposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block?: DraftToolParameterBlock): DraftToolParameterDecision
+~~~
+
+**Llamada** `checkDraftToolParameterProposal(catalog, request, block)`
+
+**Devuelve** `DraftToolParameterDecision`
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## DraftClipVelocityEdit
 
@@ -246,6 +274,104 @@ DraftSplitNote
 **Usado por** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 
 [Declaración](../../../../../../sdk/typescript/src/tool-note-split.ts#L7)
+
+## DraftToolParameter
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameter) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameter) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameter)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Parámetro expuesto por el permiso de lectura vigente del host.
+
+~~~typescript
+type DraftToolParameter = ParameterFields & ( { readonly type: "number"; readonly value?: number; readonly minimum: number; readonly maximum: number; readonly unit: string; readonly conversion?: { readonly kind: "linear"; readonly nativeUnit: string; readonly nativeMinimum: number; readonly nativeMaximum: number } } | { readonly type: "boolean"; readonly value?: boolean } | { readonly type: "choice"; readonly value?: string; readonly choices: readonly { readonly id: string; readonly label: string }[] } )
+~~~
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L18)
+
+## DraftToolParameterBlock
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameterblock)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Bloque de automatización emitido por el host, con un número de fotogramas positivo de tipo uint32.
+
+~~~typescript
+DraftToolParameterBlock
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: string` | — |
+| `frameCount: number` | — |
+| `linearParameterIds?: readonly string[]` | — |
+
+**Usado por** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L5) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+## DraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparametercatalog)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Instantánea tipada de un proyecto abierto, una instancia de plug-in y una revisión del catálogo.
+
+~~~typescript
+DraftToolParameterCatalog
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `revision: 1` | — |
+| `projectId: string` | — |
+| `instanceId: string` | — |
+| `projectRevision: number` | — |
+| `catalogRevision: number` | — |
+| `plugin: { readonly format: string; readonly pluginId: string }` | — |
+| `parameters: readonly DraftToolParameter[]` | — |
+
+**Usado por** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog)
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L28) · [Contrato de la operación](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameterdecision)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Resultado de validar una propuesta tipada antes de confirmarla y enviarla al componente nativo.
+
+~~~typescript
+type DraftToolParameterDecision = "checked" | "unchanged" | "invalid-proposal" | "wrong-target" | "denied" | "stale" | "catalog-changed" | "invalid-value" | "stale-block" | "invalid-point"
+~~~
+
+**Usado por** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L12) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftToolTake
 
@@ -510,7 +636,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **Devuelve** `Uint8Array`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -620,7 +746,29 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 **Devuelve** `ToolCapabilities`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
+
+## parseDraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Lee un catálogo de parámetros en borrador sujeto a límites y valida los valores según los dominios declarados.
+
+~~~typescript
+parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog
+~~~
+
+**Llamada** `parseDraftToolParameterCatalog(source)`
+
+**Devuelve** `DraftToolParameterCatalog`
+
+[Declaración](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [Contrato de la operación](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -642,7 +790,7 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 **Devuelve** `ToolProposalRequest`
 
-[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求)
+[Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 
@@ -1065,7 +1213,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**Usado por** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**Usado por** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 
 [Declaración](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

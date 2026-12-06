@@ -95,7 +95,7 @@ render_portable_dsp_serial(project, graph_id, input_f64le, options)
 
 **Call** `render_portable_dsp_serial(project, graph_id, input_f64le, options)`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L371) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L65)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_dsp_render.py#L371) · [Operation contract](../../API_REFERENCE.md#render-a-serial-portable-dsp-graph) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L92)
 
 ## sample_expression_source_lane
 

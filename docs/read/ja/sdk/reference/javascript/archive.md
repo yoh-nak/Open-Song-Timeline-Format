@@ -19,6 +19,7 @@
 | [attachDraftPackageEvidence](#attachdraftpackageevidence) | どの資料についての根拠かを記録し、プロジェクトと一緒に渡したい。 | 指定した資料への束縛を作成できる。添付する場合は対象の役割を指定し、パッケージへ加える。 |
 | [AudioModelPlaybackError](#audiomodelplaybackerror) | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい。 | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | 取り込み時に保存した外部形式の原本を取り出したい。 | 指定した元資料のバイト列と識別情報を取得できる。元資料の媒体形式を維持する。 |
+| [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | 空いているSource Tickにデバイスのステップオートメーション点を追加したい。 | 元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。 |
 | [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | 別の歌テイクを採用する前に、今の選択に依存するレンダーを調べたい。 | 保存済みCompのIDと、変更に際してレビューが必要なレンダー参照を追える。 |
 | [inspectDraftOstfpTrackFreezes](#inspectdraftostfptrackfreezes) | 保存済みフリーズの音声と再生区間が一致するか確認したい | Manifestの参照、埋め込みPCMの実フレーム数とテンポから求めたフレーム数を照合し、不一致を取得する。 |
 | [inspectDraftTrackFreezes](#inspectdrafttrackfreezes) | DAWで保存済みのフリーズ状態を表示し、参照切れを調べたい | フリーズ対象、素材ID、終了tickと、古いスコアや素材宣言の問題を取得する。 |
@@ -46,6 +47,7 @@
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | パッケージから特定のScoreや付属文書を原本のまま取り出したい。 | 宣言パスとダイジェストを照合した対象文書のバイト列を使える。 |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | プロジェクトから指定したホスト拡張だけを外したい。 | 一意に特定した拡張を取り除いたパッケージを得られる。 |
+| [removeOstfpDeviceAutomationPoint](#removeostfpdeviceautomationpoint) | デバイスのステップオートメーション点を1点削除したい。 | 元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。 |
 | [removeOstfpScoreSubtitle](#removeostfpscoresubtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
 | [replaceCandidatePackageTitleAndReissueEvidence](#replacecandidatepackagetitleandreissueevidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replaceCandidateProductionHostExtension](#replacecandidateproductionhostextension) | レビューしたホスト拡張の設定をプロジェクトに反映したい。 | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
@@ -53,6 +55,8 @@
 | [replaceDraftPackageTitleAndReissueEvidence](#replacedraftpackagetitleandreissueevidence) | プロジェクト名を変えた後も検証資料が更新後のManifestを指すようにしたい。 | パッケージの題名と影響を受ける証拠の結合を更新した出力を得られる。 |
 | [replaceDraftScoreTitleAndReissueEvidence](#replacedraftscoretitleandreissueevidence) | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい。 | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 |
 | [replaceMinimalOstfpScoreTitle](#replaceminimalostfpscoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
+| [replaceOstfpDeviceAutomationPoint](#replaceostfpdeviceautomationpoint) | デバイスの保存済みステップオートメーションを1点編集したい。 | 元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。 |
+| [replaceOstfpPluginState](#replaceostfppluginstate) | 既存のプラグインスロットに編集後の状態を保存したい。 | 元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。 |
 | [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | 保存済みの副題を新しい表記に直したい。 | 対象の副題を置き換えた出力を得られる。 |
 | [replaceOstfpScoreTitle](#replaceostfpscoretitle) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
@@ -98,7 +102,7 @@ await addCandidateProductionHostExtension(source, expected, limits, namespace, v
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5683) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5862) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -202,6 +206,26 @@ await extractOstfpInterchangeOriginal(source, limits, sourceId)
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L2897) · [操作の契約](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [実際の呼び出し](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1002)
 
+## insertOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#insertostfpdeviceautomationpoint) · [ES](../../../../es/sdk/reference/javascript/archive.md#insertostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#insertostfpdeviceautomationpoint)
+
+**使う場面**　空いているSource Tickにデバイスのステップオートメーション点を追加したい。
+
+**得られるもの**　元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+保存済みのデバイス用ステップレーンの空いているSource Tickに、正規化値の点を一つ追加する準備を行う。
+
+~~~js
+await insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value)
+~~~
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5756) · [操作の契約](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+
 ## inspectCandidateAudioCompSelection
 
 [EN](../../../../en/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection) · [ES](../../../../es/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#inspectcandidateaudiocompselection)
@@ -280,7 +304,7 @@ await inspectEditionOstfp(source, limits)
 
 **戻り値** `Promise<OstfpInspection<"6.0.0">>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L3093) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L3093) · [操作の契約](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/native-parameter-sync.mjs#L14)
 
 ## inspectNativeOstfpCandidate
 
@@ -520,7 +544,7 @@ await materializeOstfpMelodyCandidate(source, expected, limits, request, candida
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5284) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L18)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5284) · [操作の契約](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [実際の呼び出し](../../../../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializeOstfpPhraseCandidate
 
@@ -540,7 +564,7 @@ await materializeOstfpPhraseCandidate(source, expected, limits, request, candida
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5297) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase.mjs#L25)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5297) · [操作の契約](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [実際の呼び出し](../../../../../../examples/sdk/offline-phrase.mjs#L27)
 
 ## openProject
 
@@ -742,7 +766,27 @@ await removeCandidateProductionHostExtension(source, expected, limits, namespace
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5713) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5892) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+
+## removeOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#removeostfpdeviceautomationpoint) · [ES](../../../../es/sdk/reference/javascript/archive.md#removeostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#removeostfpdeviceautomationpoint)
+
+**使う場面**　デバイスのステップオートメーション点を1点削除したい。
+
+**得られるもの**　元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+点が二つ以上ある保存済みデバイス用ステップレーンから、一点を削除する準備を行う。
+
+~~~js
+await removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick)
+~~~
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5764) · [操作の契約](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -802,7 +846,7 @@ await replaceCandidateProductionHostExtension(source, expected, limits, namespac
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5675) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5854) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -883,6 +927,46 @@ await replaceMinimalOstfpScoreTitle(source, expected, title, limits)
 **戻り値** `Promise<ByteSequence>`
 
 [宣言](../../../../../../sdk/typescript/src/package.ts#L5178) · [操作の契約](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replaceostfpdeviceautomationpoint) · [ES](../../../../es/sdk/reference/javascript/archive.md#replaceostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#replaceostfpdeviceautomationpoint)
+
+**使う場面**　デバイスの保存済みステップオートメーションを1点編集したい。
+
+**得られるもの**　元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+保存済みのデバイス用ステップレーンで、既存のSource Tickにある正規化値の変更を準備する。
+
+~~~js
+await replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value)
+~~~
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5748) · [操作の契約](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+
+## replaceOstfpPluginState
+
+[EN](../../../../en/sdk/reference/javascript/archive.md#replaceostfppluginstate) · [ES](../../../../es/sdk/reference/javascript/archive.md#replaceostfppluginstate) · [ZH](../../../../zh/sdk/reference/javascript/archive.md#replaceostfppluginstate)
+
+**使う場面**　既存のプラグインスロットに編集後の状態を保存したい。
+
+**得られるもの**　元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。
+
+**関連する仕様分野**　[OSTFP](../../../../../OVERVIEW.ja.md#project) · [制作](../../../../../OVERVIEW.ja.md#production)
+
+OSTFP 2.0で一つのスロットに専用で結び付いたネイティブプラグイン状態を差し替える準備を行う。
+
+~~~js
+await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)
+~~~
+
+**戻り値** `Promise<ByteSequence>`
+
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5675) · [操作の契約](../../API_REFERENCE.md#replace-saved-plug-in-state) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/read-native-state-package.mjs#L21)
 
 ## replaceOstfpScoreSubtitle
 
@@ -1062,7 +1146,7 @@ await transferReviewedProductionHostExtension(source, expectedSource, target, ex
 
 **戻り値** `Promise<ByteSequence>`
 
-[宣言](../../../../../../sdk/typescript/src/package.ts#L5691) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[宣言](../../../../../../sdk/typescript/src/package.ts#L5870) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## validateCandidateAudioModel
 

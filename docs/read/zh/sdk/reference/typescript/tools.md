@@ -13,6 +13,7 @@
 
 | API | 使用场景 | 可以获得什么 |
 |---|---|---|
+| [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 | [DraftNoteSplit](#draftnotesplit) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
@@ -20,6 +21,10 @@
 | [DraftScaleAddition](#draftscaleaddition) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [DraftScalePlacement](#draftscaleplacement) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [DraftSplitNote](#draftsplitnote) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
+| [DraftToolParameter](#drafttoolparameter) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
+| [DraftToolParameterCatalog](#drafttoolparametercatalog) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DraftToolTake](#drafttooltake) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
 | [DraftVelocityChange](#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [DraftVelocityCompRegion](#draftvelocitycompregion) | 编辑中途切换 take 的选区内的音符力度。 | 将 comp 的每段区间与所属 take 对应，确定力度编辑范围。 |
@@ -36,6 +41,7 @@
 | [parseDraftNoteSplits](#parsedraftnotesplits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parseDraftToolDescription](#parsedrafttooldescription) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parseDraftToolParameterCatalog](#parsedrafttoolparametercatalog) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
@@ -60,6 +66,28 @@
 | [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
 | [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
 | [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+
+## checkDraftToolParameterProposal
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [JA](../../../../ja/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [ES](../../../../es/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+根据宿主当前授权的目录校验即时提案或限定在块内的提案。
+
+~~~typescript
+checkDraftToolParameterProposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block?: DraftToolParameterBlock): DraftToolParameterDecision
+~~~
+
+**调用方式** `checkDraftToolParameterProposal(catalog, request, block)`
+
+**返回值** `DraftToolParameterDecision`
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [调用示例](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## DraftClipVelocityEdit
 
@@ -246,6 +274,104 @@ DraftSplitNote
 **使用的** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 
 [声明](../../../../../../sdk/typescript/src/tool-note-split.ts#L7)
+
+## DraftToolParameter
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameter) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameter) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameter)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+宿主通过当前读取权限公开的参数。
+
+~~~typescript
+type DraftToolParameter = ParameterFields & ( { readonly type: "number"; readonly value?: number; readonly minimum: number; readonly maximum: number; readonly unit: string; readonly conversion?: { readonly kind: "linear"; readonly nativeUnit: string; readonly nativeMinimum: number; readonly nativeMaximum: number } } | { readonly type: "boolean"; readonly value?: boolean } | { readonly type: "choice"; readonly value?: string; readonly choices: readonly { readonly id: string; readonly label: string }[] } )
+~~~
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L18)
+
+## DraftToolParameterBlock
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameterblock)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+由宿主签发的自动化块，帧数为正的 uint32 值。
+
+~~~typescript
+DraftToolParameterBlock
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: string` | — |
+| `frameCount: number` | — |
+| `linearParameterIds?: readonly string[]` | — |
+
+**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L5) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+## DraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparametercatalog)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+针对一个已打开项目、插件实例和目录修订版本的带类型快照。
+
+~~~typescript
+DraftToolParameterCatalog
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `revision: 1` | — |
+| `projectId: string` | — |
+| `instanceId: string` | — |
+| `projectRevision: number` | — |
+| `catalogRevision: number` | — |
+| `plugin: { readonly format: string; readonly pluginId: string }` | — |
+| `parameters: readonly DraftToolParameter[]` | — |
+
+**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog)
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L28) · [操作约定](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [JA](../../../../ja/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameterdecision)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在确认和交给原生组件之前，对带类型提案作出的判定。
+
+~~~typescript
+type DraftToolParameterDecision = "checked" | "unchanged" | "invalid-proposal" | "wrong-target" | "denied" | "stale" | "catalog-changed" | "invalid-value" | "stale-block" | "invalid-point"
+~~~
+
+**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L12) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftToolTake
 
@@ -510,7 +636,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **返回值** `Uint8Array`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -620,7 +746,29 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
+
+## parseDraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+读取大小受限的参数目录草案，并按声明的取值域校验参数值。
+
+~~~typescript
+parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog
+~~~
+
+**调用方式** `parseDraftToolParameterCatalog(source)`
+
+**返回值** `DraftToolParameterCatalog`
+
+[声明](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作约定](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [调用示例](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -642,7 +790,7 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 **返回值** `ToolProposalRequest`
 
-[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求)
+[声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 
@@ -1065,7 +1213,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**使用的** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**使用的** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 
 [声明](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

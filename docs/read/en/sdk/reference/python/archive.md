@@ -31,6 +31,7 @@ Open packages and resolve resources
 | [DraftTrackUnfreezeAllStaging](#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [DraftTrackUnfreezeStaging](#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
 | [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | Recover the original external file retained during import. | Get the bytes and identity of the selected source in its original media format. |
+| [insert_ostfp_device_automation_point](#insert_ostfp_device_automation_point) | Add a device step automation point at an unoccupied Source Tick. | Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points. |
 | [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [inspect_draft_ostfp_track_freezes](#inspect_draft_ostfp_track_freezes) | Check whether a saved freeze matches its playback interval | Compare Manifest references, embedded PCM frame counts and tempo-derived frame counts, and report mismatches. |
 | [inspect_draft_track_freezes](#inspect_draft_track_freezes) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
@@ -119,6 +120,7 @@ Open packages and resolve resources
 | [read_core_source_frame_positions](#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_ostfp_document_bytes](#read_ostfp_document_bytes) | Extract a specific score or sidecar exactly as stored. | Get the document bytes after checking the declared path and digest. |
 | [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
+| [remove_ostfp_device_automation_point](#remove_ostfp_device_automation_point) | Remove one point from a device's step automation. | Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points. |
 | [remove_ostfp_score_subtitle](#remove_ostfp_score_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [replace_candidate_package_title_and_reissue_evidence](#replace_candidate_package_title_and_reissue_evidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
 | [replace_candidate_production_host_extension](#replace_candidate_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
@@ -126,6 +128,8 @@ Open packages and resolve resources
 | [replace_draft_package_title_and_reissue_evidence](#replace_draft_package_title_and_reissue_evidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
 | [replace_draft_score_title_and_reissue_evidence](#replace_draft_score_title_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [replace_minimal_ostfp_score_title](#replace_minimal_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_ostfp_device_automation_point](#replace_ostfp_device_automation_point) | Edit one saved step automation point for a device. | Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash. |
+| [replace_ostfp_plugin_state](#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_ostfp_score_title](#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [set_candidate_score_subtitle](#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
@@ -622,6 +626,28 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3188) · [Operation contract](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L664)
 
+## insert_ostfp_device_automation_point
+
+[JA](../../../../ja/sdk/reference/python/archive.md#insert_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#insert_ostfp_device_automation_point) · [ZH](../../../../zh/sdk/reference/python/archive.md#insert_ostfp_device_automation_point)
+
+**When to use**　Add a device step automation point at an unoccupied Source Tick.
+
+**What you get**　Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage one new normalized point at an unoccupied Source Tick in a saved device step lane.
+
+~~~python
+insert_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int, value: float) -> ByteSequence
+~~~
+
+**Call** `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6323) · [Operation contract](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Usage example](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+
 ## inspect_candidate_audio_comp_selection
 
 [JA](../../../../ja/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [ES](../../../../es/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [ZH](../../../../zh/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection)
@@ -708,7 +734,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [Operation contract](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Usage example](../../../../../../examples/sdk/tools-editing/au_mixer_project.py#L68)
 
 ## inspect_native_ostfp_candidate
 
@@ -730,7 +756,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **Returns** `OstfpInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L64)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Usage example](../../../../../../examples/sdk/compare-high-pass-biquad.py#L91)
 
 ## inspect_native_ostfp_draft
 
@@ -972,7 +998,7 @@ materialize_ostfp_melody_candidate(source: bytes | bytearray, expected: Artifact
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5836) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5836) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L25)
 
 ## materialize_ostfp_phrase_candidate
 
@@ -994,7 +1020,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.py#L28)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [Operation contract](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Usage example](../../../../../../examples/sdk/offline-phrase.py#L31)
 
 ## open_project
 
@@ -2839,6 +2865,28 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6238) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
 
+## remove_ostfp_device_automation_point
+
+[JA](../../../../ja/sdk/reference/python/archive.md#remove_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#remove_ostfp_device_automation_point) · [ZH](../../../../zh/sdk/reference/python/archive.md#remove_ostfp_device_automation_point)
+
+**When to use**　Remove one point from a device's step automation.
+
+**What you get**　Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage removal of one point from a saved device step lane with at least two points.
+
+~~~python
+remove_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int) -> ByteSequence
+~~~
+
+**Call** `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6331) · [Operation contract](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Usage example](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+
 ## remove_ostfp_score_subtitle
 
 [JA](../../../../ja/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [ES](../../../../es/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [ZH](../../../../zh/sdk/reference/python/archive.md#remove_ostfp_score_subtitle)
@@ -2988,6 +3036,50 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 **Returns** `ByteSequence`
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5699) · [Operation contract](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_ostfp_device_automation_point
+
+[JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#replace_ostfp_device_automation_point) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_ostfp_device_automation_point)
+
+**When to use**　Edit one saved step automation point for a device.
+
+**What you get**　Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage a normalized value change at an existing Source Tick in one saved device step lane.
+
+~~~python
+replace_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int, value: float) -> ByteSequence
+~~~
+
+**Call** `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [Operation contract](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
+
+## replace_ostfp_plugin_state
+
+[JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_plugin_state) · [ES](../../../../es/sdk/reference/python/archive.md#replace_ostfp_plugin_state) · [ZH](../../../../zh/sdk/reference/python/archive.md#replace_ostfp_plugin_state)
+
+**When to use**　Save an edited state in an existing plug-in slot.
+
+**What you get**　Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot.
+
+**Relevant part of OSTF**　[OSTFP](../../../../../OVERVIEW.md#project) · [Production](../../../../../OVERVIEW.md#production)
+
+Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.
+
+~~~python
+replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, channel_id: str, device_id: str, plugin_format: Literal['vst3', 'clap', 'au'], plugin_id: str, state: bytes | bytearray) -> ByteSequence
+~~~
+
+**Call** `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [Operation contract](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L527)
 
 ## replace_ostfp_score_subtitle
 

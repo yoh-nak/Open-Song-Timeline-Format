@@ -475,7 +475,7 @@ DraftCandidateReportReissueError
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
-Propone una blanca en la fundamental y una negra por cada pulso restante en un clip de bajo vacío.
+Propone un patrón de tónica y quinta para un Bass Clip vacío en compás fijo de 3/4, 4/4 o 6/8.
 
 ~~~js
 await generateBass(source, request, maxByteLength, provider)
@@ -483,7 +483,7 @@ await generateBass(source, request, maxByteLength, provider)
 
 **Devuelve** `Promise<BassCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L16)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L18)
 
 ## generateHarmony
 
@@ -503,7 +503,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **Devuelve** `Promise<HarmonyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L244) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L24)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## generateMelody
 
@@ -515,7 +515,7 @@ await generateHarmony(source, request, maxByteLength, provider)
 
 **Área de OSTF**　[Generación](../../../../../OVERVIEW.es.md#generation) · [Core](../../../../../OVERVIEW.es.md#core)
 
-Propone una nota por pulso en un clip melódico vacío existente en 3/4 o 4/4 fijo.
+Propone un Note por pulso en un Clip melódico existente y vacío, en compás fijo de 3/4, 4/4 o 6/8.
 
 ~~~js
 await generateMelody(source, request, maxByteLength, provider)
@@ -523,7 +523,7 @@ await generateMelody(source, request, maxByteLength, provider)
 
 **Devuelve** `Promise<MelodyCandidate>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L240) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L256) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -915,7 +915,7 @@ await materializeBassCandidate(source, request, candidate, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L17)
+[Declaración](../../../../../../sdk/typescript/src/bass-generation.ts#L100) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-bass.mjs#L19)
 
 ## materializeHarmonyCandidate
 
@@ -935,7 +935,7 @@ await materializeHarmonyCandidate(source, request, candidate, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L257) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L25)
+[Declaración](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [Contrato de la operación](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Ejemplo de uso](../../../../../../examples/sdk/compose-offline.mjs#L25)
 
 ## materializeMelodyCandidate
 
@@ -955,7 +955,7 @@ await materializeMelodyCandidate(source, request, candidate, maxByteLength)
 
 **Devuelve** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L262) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[Declaración](../../../../../../sdk/typescript/src/melody-generation.ts#L279) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 

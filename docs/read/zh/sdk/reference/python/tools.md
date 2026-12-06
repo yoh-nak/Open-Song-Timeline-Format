@@ -13,6 +13,7 @@
 
 | API | 使用场景 | 可以获得什么 |
 |---|---|---|
+| [check_draft_tool_parameter_proposal](#check_draft_tool_parameter_proposal) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | 分割音符后，在保存前对比编辑前后的独立乐谱。 | 查看分割前原件、分割后输出及重新读取的检查结果。 |
@@ -21,6 +22,10 @@
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | 把选区音阶编辑接入宿主的提交和撤销。 | 保留选择时的修订号及项目状态，区分建议与已保存的编辑。 |
 | [DraftScaleContext](#draftscalecontext) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
+| [DraftToolParameter](#drafttoolparameter) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
+| [DraftToolParameterCatalog](#drafttoolparametercatalog) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | 在应用参数变更提案之前，检查权限、数值和时间。 | 根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。 |
 | [DraftVelocityChange](#draftvelocitychange) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [encode_draft_scale_context](#encode_draft_scale_context) | 把选中小节的和弦与音阶交给工具。 | 按原有范围和顺序读取相交的和声事件，然后将上下文编码到提案请求。 |
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
@@ -29,6 +34,7 @@
 | [parse_draft_note_splits](#parse_draft_note_splits) | 接收将长音拆成多次起音的提案。 | 读取每个分段相对原音符的起点、终点与力度。 |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | 核对建议的音阶将放在所选小节的什么位置。 | 将建议音阶的 ID、起点与时长同现有布局对照。 |
 | [parse_draft_tool_description](#parse_draft_tool_description) | 通过公共接口 ID 发现支持 OSTF 的工具。 | 获取或提供能力描述，核对其大小和内容，按插件声明判断支持哪些操作。 |
+| [parse_draft_tool_parameter_catalog](#parse_draft_tool_parameter_catalog) | 显示已授权的插件设置及其类型和单位。 | 返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。 |
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | 使用同一约定向不同工具请求编辑提案。 | 将协商的操作和目标发给兼容工具，由宿主提交其接受的提案。 |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | 查看工具的力度提案将改变哪些音符。 | 对照每个目标音符与建议力度，核实其选区和归属。 |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
@@ -54,6 +60,28 @@
 | [write_draft_core_note_velocities](#write_draft_core_note_velocities) | 调整独立乐谱中选定音符的重音。 | 得到更新了指定片段直属音符力度的 Core，音高、起点和时长均保留。 |
 | [write_draft_core_scale_additions](#write_draft_core_scale_additions) | 把已协商的音阶写入歌曲，使其他应用能直接读取。 | 得到已在选中区间添加音阶的乐谱或受支持的项目包。 |
 | [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | 一次修改多个片段中的音符力度。 | 核对片段、音符及其归属，再按片段汇总为一次批量写入。 |
+
+## check_draft_tool_parameter_proposal
+
+[EN](../../../../en/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal) · [JA](../../../../ja/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal) · [ES](../../../../es/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在确认和交给原生组件之前，校验即时提案或限定在块内的提案。
+
+~~~python
+check_draft_tool_parameter_proposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block: DraftToolParameterBlock | None=None) -> DraftToolParameterDecision
+~~~
+
+**调用方式** `check_draft_tool_parameter_proposal(catalog, request, block)`
+
+**返回值** `DraftToolParameterDecision`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [调用示例](../../../../../../examples/sdk/tools-editing/block_automation_host.py#L108)
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
@@ -255,6 +283,104 @@ DraftScaleContext
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20)
 
+## DraftToolParameter
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameter) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameter) · [ES](../../../../es/sdk/reference/python/tools.md#drafttoolparameter)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+宿主通过当前读取权限公开的参数。
+
+~~~python
+DraftToolParameter = _Number | _Boolean | _Choice
+~~~
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L62)
+
+## DraftToolParameterBlock
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameterblock) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameterblock) · [ES](../../../../es/sdk/reference/python/tools.md#drafttoolparameterblock)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+由宿主签发的自动化块，帧数为正的 uint32 值。
+
+~~~python
+DraftToolParameterBlock
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `id: str` | — |
+| `frameCount: int` | — |
+| `linearParameterIds: NotRequired[list[str]]` | — |
+
+**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L11) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+## DraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparametercatalog) · [ES](../../../../es/sdk/reference/python/tools.md#drafttoolparametercatalog)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+针对一个已打开项目、插件实例和目录修订版本的带类型快照。
+
+~~~python
+DraftToolParameterCatalog
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `instanceId: str` | — |
+| `projectRevision: int` | — |
+| `catalogRevision: int` | — |
+| `plugin: _Plugin` | — |
+| `parameters: list[DraftToolParameter]` | — |
+
+**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L70) · [操作约定](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameterdecision) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameterdecision) · [ES](../../../../es/sdk/reference/python/tools.md#drafttoolparameterdecision)
+
+**使用场景**　在应用参数变更提案之前，检查权限、数值和时间。
+
+**可以获得什么**　根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+在确认和交给原生组件之前，对带类型提案作出的判定。
+
+~~~python
+DraftToolParameterDecision = Literal['checked', 'unchanged', 'invalid-proposal', 'wrong-target', 'denied', 'stale', 'catalog-changed', 'invalid-value', 'stale-block', 'invalid-point']
+~~~
+
+**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L19) · [操作约定](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## DraftVelocityChange
 
 [EN](../../../../en/sdk/reference/python/tools.md#draftvelocitychange) · [JA](../../../../ja/sdk/reference/python/tools.md#draftvelocitychange) · [ES](../../../../es/sdk/reference/python/tools.md#draftvelocitychange)
@@ -323,7 +449,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **返回值** `bytes`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L181)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L262)
 
 ## inspect_draft_core_comp_note_links
 
@@ -433,7 +559,29 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **返回值** `ToolCapabilities`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L161)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作约定](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L43)
+
+## parse_draft_tool_parameter_catalog
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog) · [ES](../../../../es/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog)
+
+**使用场景**　显示已授权的插件设置及其类型和单位。
+
+**可以获得什么**　返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。
+
+**所属规范领域**　[OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+读取大小受限的参数目录草案，并按声明的取值域校验参数值。
+
+~~~python
+parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
+~~~
+
+**调用方式** `parse_draft_tool_parameter_catalog(source)`
+
+**返回值** `DraftToolParameterCatalog`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作约定](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
 
 ## parse_draft_tool_proposal_request
 
@@ -455,7 +603,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **返回值** `ToolProposalRequest`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L54)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../examples/sdk/tools-editing/block_automation_host.py#L116)
 
 ## parse_draft_velocity_changes
 
@@ -903,7 +1051,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**使用的** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**使用的** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

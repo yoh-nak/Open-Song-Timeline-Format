@@ -1,4 +1,208 @@
 {
+  "A parameter exposed by a host's current read grant.": {
+    "en": "A parameter exposed by a host's current read grant.",
+    "ja": "ホストが現在の読み取り権限で公開するパラメーター。",
+    "es": "Parámetro expuesto por el permiso de lectura vigente del host.",
+    "zh": "宿主通过当前读取权限公开的参数。"
+  },
+  "A typed snapshot for one open project, plug-in instance and catalog revision.": {
+    "en": "A typed snapshot for one open project, plug-in instance and catalog revision.",
+    "ja": "開いているプロジェクト、プラグインインスタンス、カタログ改訂を一つずつ特定する型付きスナップショット。",
+    "es": "Instantánea tipada de un proyecto abierto, una instancia de plug-in y una revisión del catálogo.",
+    "zh": "针对一个已打开项目、插件实例和目录修订版本的带类型快照。"
+  },
+  "An automation block issued by the host, with a positive uint32 frame count.": {
+    "en": "An automation block issued by the host, with a positive uint32 frame count.",
+    "ja": "ホストが発行するオートメーションブロック。フレーム数は正のuint32。",
+    "es": "Bloque de automatización emitido por el host, con un número de fotogramas positivo de tipo uint32.",
+    "zh": "由宿主签发的自动化块，帧数为正的 uint32 值。"
+  },
+  "Check an immediate or block-scoped proposal against the host's current authorized catalog.": {
+    "en": "Check an immediate or block-scoped proposal against the host's current authorized catalog.",
+    "ja": "即時またはブロック内の変更案を、ホストが現在許可しているカタログと照合する。",
+    "es": "Valida una propuesta inmediata o limitada a un bloque con el catálogo autorizado vigente del host.",
+    "zh": "根据宿主当前授权的目录校验即时提案或限定在块内的提案。"
+  },
+  "Check an immediate or block-scoped proposal before confirmation and native dispatch.": {
+    "en": "Check an immediate or block-scoped proposal before confirmation and native dispatch.",
+    "ja": "確認してネイティブ側へ渡す前に、即時またはブロック内の変更案を検査する。",
+    "es": "Valida una propuesta inmediata o limitada a un bloque antes de confirmarla y enviarla al componente nativo.",
+    "zh": "在确认和交给原生组件之前，校验即时提案或限定在块内的提案。"
+  },
+  "Dotted-quarter duration in Source Ticks for 6/8. Otherwise use ppq.": {
+    "en": "Dotted-quarter duration in Source Ticks for 6/8. Otherwise use ppq.",
+    "ja": "6/8では付点四分音符の長さをSource Tickで表す。それ以外はppqを使う。",
+    "es": "En 6/8, duración de una negra con puntillo en Source Ticks. En los demás casos se usa ppq.",
+    "zh": "在 6/8 拍下，用 Source Tick 表示附点四分音符的时值。其他情况使用 ppq。"
+  },
+  "Fixed source meter. Older candidates may omit this field.": {
+    "en": "Fixed source meter. Older candidates may omit this field.",
+    "ja": "入力の固定拍子。旧形式の候補では省略される場合がある。",
+    "es": "Compás fijo de la fuente. Las propuestas anteriores pueden omitir este campo.",
+    "zh": "源数据采用的固定拍号。较早的候选结果可能省略此字段。"
+  },
+  "One index into bassPitches for each note slot. Fixed 3/4 and 6/8 bars use two slots.": {
+    "en": "One index into bassPitches for each note slot. Fixed 3/4 and 6/8 bars use two slots.",
+    "ja": "各ノート枠にbassPitchesのインデックスを一つ指定する。固定3/4・6/8の小節には枠が二つある。",
+    "es": "Un índice en bassPitches por cada posición de nota. Los compases fijos de 3/4 y 6/8 usan dos posiciones.",
+    "zh": "每个音符槽对应 bassPitches 中的一个索引。固定 3/4 和 6/8 拍的小节使用两个槽。"
+  },
+  "Present for fixed compound meter.": {
+    "en": "Present for fixed compound meter.",
+    "ja": "固定の複合拍子の場合に入る。",
+    "es": "Se incluye cuando el compás compuesto es fijo.",
+    "zh": "在固定复拍子时提供。"
+  },
+  "Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8.": {
+    "en": "Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8.",
+    "ja": "固定3/4・4/4・6/8の空のBass Clip一つに、ルートと5度のパターンを提案する。",
+    "es": "Propone un patrón de tónica y quinta para un Bass Clip vacío en compás fijo de 3/4, 4/4 o 6/8.",
+    "zh": "为一个固定 3/4、4/4 或 6/8 拍的空 Bass Clip 提议由根音和五度音组成的型。"
+  },
+  "Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8.": {
+    "en": "Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8.",
+    "ja": "固定3/4・4/4・6/8の空のメロディーClip一つに、各拍のNoteを一つずつ提案する。",
+    "es": "Propone un Note por pulso en un Clip melódico vacío en compás fijo de 3/4, 4/4 o 6/8.",
+    "zh": "为一个固定 3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。"
+  },
+  "Propose one Note per beat within one existing empty melodic Clip in fixed 3/4, 4/4 or 6/8.": {
+    "en": "Propose one Note per beat within one existing empty melodic Clip in fixed 3/4, 4/4 or 6/8.",
+    "ja": "固定3/4・4/4・6/8の既存の空メロディーClip一つに、各拍のNoteを一つずつ提案する。",
+    "es": "Propone un Note por pulso en un Clip melódico existente y vacío, en compás fijo de 3/4, 4/4 o 6/8.",
+    "zh": "为一个现有的固定 3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。"
+  },
+  "Read a bounded draft parameter catalog and validate values against declared domains.": {
+    "en": "Read a bounded draft parameter catalog and validate values against declared domains.",
+    "ja": "上限内のドラフト版パラメーターカタログを読み、値が宣言された範囲や選択肢に収まるか検証する。",
+    "es": "Lee un catálogo de parámetros en borrador sujeto a límites y valida los valores según los dominios declarados.",
+    "zh": "读取大小受限的参数目录草案，并按声明的取值域校验参数值。"
+  },
+  "Read a bounded draft parameter catalog and validate values against the declared domains.": {
+    "en": "Read a bounded draft parameter catalog and validate values against the declared domains.",
+    "ja": "上限内のドラフト版パラメーターカタログを読み、値が宣言された範囲や選択肢に収まるか検証する。",
+    "es": "Lee un catálogo de parámetros en borrador sujeto a límites y valida los valores según los dominios declarados.",
+    "zh": "读取大小受限的参数目录草案，并按声明的取值域校验参数值。"
+  },
+  "Stage a normalized value change at an existing Source Tick in one saved device step lane.": {
+    "en": "Stage a normalized value change at an existing Source Tick in one saved device step lane.",
+    "ja": "保存済みのデバイス用ステップレーンで、既存のSource Tickにある正規化値の変更を準備する。",
+    "es": "Prepara un cambio de valor normalizado en un Source Tick existente de un carril de automatización escalonada guardado para un dispositivo.",
+    "zh": "准备修改已保存的设备阶跃自动化轨道上某个现有 Source Tick 的归一化值。"
+  },
+  "Stage one new normalized point at an unoccupied Source Tick in a saved device step lane.": {
+    "en": "Stage one new normalized point at an unoccupied Source Tick in a saved device step lane.",
+    "ja": "保存済みのデバイス用ステップレーンの空いているSource Tickに、正規化値の点を一つ追加する準備を行う。",
+    "es": "Prepara un nuevo punto normalizado en un Source Tick libre de un carril de automatización escalonada guardado para un dispositivo.",
+    "zh": "准备在已保存的设备阶跃自动化轨道的空闲 Source Tick 上添加一个归一化点。"
+  },
+  "Stage removal of one point from a saved device step lane with at least two points.": {
+    "en": "Stage removal of one point from a saved device step lane with at least two points.",
+    "ja": "点が二つ以上ある保存済みデバイス用ステップレーンから、一点を削除する準備を行う。",
+    "es": "Prepara la eliminación de un punto de un carril de automatización escalonada guardado que contiene al menos dos puntos.",
+    "zh": "准备从至少有两个点的已保存设备阶跃自动化轨道中删除一个点。"
+  },
+  "Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.": {
+    "en": "Stage replacement of one exclusively bound native plug-in state in OSTFP 2.0.",
+    "ja": "OSTFP 2.0で一つのスロットに専用で結び付いたネイティブプラグイン状態を差し替える準備を行う。",
+    "es": "Prepara el reemplazo de un estado de plug-in nativo vinculado exclusivamente a una ranura en OSTFP 2.0.",
+    "zh": "准备替换 OSTFP 2.0 中专门绑定到一个插槽的原生插件状态。"
+  },
+  "The decision for a typed proposal before confirmation and native dispatch.": {
+    "en": "The decision for a typed proposal before confirmation and native dispatch.",
+    "ja": "型付き変更案を確認してネイティブ側へ渡す前の判定結果。",
+    "es": "Resultado de validar una propuesta tipada antes de confirmarla y enviarla al componente nativo.",
+    "zh": "在确认和交给原生组件之前，对带类型提案作出的判定。"
+  },
+  "Two dotted-quarter beats in 6/8, or three quarter beats in 3/4. Omission means four quarter beats.": {
+    "en": "Two dotted-quarter beats in 6/8, or three quarter beats in 3/4. Omission means four quarter beats.",
+    "ja": "6/8では付点四分音符が2拍、3/4では四分音符が3拍。省略時は四分音符が4拍。",
+    "es": "Dos pulsos de negra con puntillo en 6/8 o tres pulsos de negra en 3/4. Si se omite, se usan cuatro pulsos de negra.",
+    "zh": "6/8 拍有两个附点四分音符拍，3/4 拍有三个四分音符拍。省略时使用四个四分音符拍。"
+  },
+  "Providerが依頼された調と拍子、小節位置、終止形を確認したい。": {
+    "en": "Let the Provider check the requested key, meter, bar positions and cadence.",
+    "ja": "Providerが依頼された調と拍子、小節位置、終止形を確認したい。",
+    "es": "Permite al Provider comprobar la tonalidad, el compás, las posiciones de compás y la cadencia solicitados.",
+    "zh": "让 Provider 核对请求的调性、拍号、小节位置和终止式。"
+  },
+  "デバイスのステップオートメーション点を1点削除したい。": {
+    "en": "Remove one point from a device's step automation.",
+    "ja": "デバイスのステップオートメーション点を1点削除したい。",
+    "es": "Elimina un punto de automatización escalonada de un dispositivo.",
+    "zh": "从设备的阶跃自动化中删除一个点。"
+  },
+  "デバイスの保存済みステップオートメーションを1点編集したい。": {
+    "en": "Edit one saved step automation point for a device.",
+    "ja": "デバイスの保存済みステップオートメーションを1点編集したい。",
+    "es": "Edita un punto guardado de la automatización escalonada de un dispositivo.",
+    "zh": "编辑设备已保存的一个阶跃自动化点。"
+  },
+  "パラメーター変更案の権限、値、時刻を適用前に検査したい。": {
+    "en": "Check the permissions, value and time of a proposed parameter change before applying it.",
+    "ja": "パラメーター変更案の権限、値、時刻を適用前に検査したい。",
+    "es": "Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.",
+    "zh": "在应用参数变更提案之前，检查权限、数值和时间。"
+  },
+  "既存のプラグインスロットに編集後の状態を保存したい。": {
+    "en": "Save an edited state in an existing plug-in slot.",
+    "ja": "既存のプラグインスロットに編集後の状態を保存したい。",
+    "es": "Guarda el estado editado en una ranura de plug-in existente.",
+    "zh": "将编辑后的状态保存到现有插件插槽。"
+  },
+  "許可されたプラグインの設定を、型や単位を確認して表示したい。": {
+    "en": "Display authorized plug-in settings with their types and units.",
+    "ja": "許可されたプラグインの設定を、型や単位を確認して表示したい。",
+    "es": "Muestra los ajustes autorizados del plug-in con sus tipos y unidades.",
+    "zh": "显示已授权的插件设置及其类型和单位。"
+  },
+  "空いているSource Tickにデバイスのステップオートメーション点を追加したい。": {
+    "en": "Add a device step automation point at an unoccupied Source Tick.",
+    "ja": "空いているSource Tickにデバイスのステップオートメーション点を追加したい。",
+    "es": "Añade un punto de automatización escalonada de un dispositivo en un Source Tick libre.",
+    "zh": "在空闲 Source Tick 上添加设备阶跃自动化点。"
+  },
+  "元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。": {
+    "en": "Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot.",
+    "ja": "元のZIPと装置の識別情報を照合し、そのスロット専用の状態素材だけを差し替えたOSTFPを得られる。",
+    "es": "Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura.",
+    "zh": "核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。"
+  },
+  "元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。": {
+    "en": "Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points.",
+    "ja": "元のZIPを照合し、既存の点を保持したまま指定位置に正規化値を追加したOSTFPを得られる。",
+    "es": "Devuelve un OSTFP tras comprobar el ZIP original y añadir un valor normalizado en la posición indicada, conservando los puntos existentes.",
+    "zh": "核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。"
+  },
+  "元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。": {
+    "en": "Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash.",
+    "ja": "元のZIPを照合し、指定したSource Tickの正規化値とProduction文書のハッシュを更新したOSTFPを得られる。",
+    "es": "Devuelve un OSTFP tras comprobar el ZIP original y actualizar el valor normalizado del Source Tick indicado y el hash del documento Production.",
+    "zh": "核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。"
+  },
+  "元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。": {
+    "en": "Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points.",
+    "ja": "元のZIPを照合し、他の点を保持したまま指定のSource Tickから点を除いたOSTFPを得られる。",
+    "es": "Devuelve un OSTFP tras comprobar el ZIP original y eliminar el punto del Source Tick indicado, conservando los demás puntos.",
+    "zh": "核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。"
+  },
+  "元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。": {
+    "en": "Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length.",
+    "ja": "元バイトの識別、調、PPQ、範囲、固定拍子、終止形とシードが渡る。小節長が同じ3/4と6/8を区別できる。",
+    "es": "Proporciona la identidad de los bytes originales, la tonalidad, PPQ, el intervalo, el compás fijo, la cadencia y la semilla. Distingue 3/4 de 6/8 cuando sus compases tienen la misma duración.",
+    "zh": "提供原始字节标识、调性、PPQ、范围、固定拍号、终止式和种子。可区分小节时长相同的 3/4 拍与 6/8 拍。"
+  },
+  "現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。": {
+    "en": "Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block.",
+    "ja": "現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。",
+    "es": "Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.",
+    "zh": "根据当前已授权的目录，返回能否预览或拒绝原因。以宿主签发的块校验自动化点。"
+  },
+  "値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。": {
+    "en": "Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit.",
+    "ja": "値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。",
+    "es": "Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.",
+    "zh": "返回经过校验的值域、选项、转换方式、权限和当前值，以便选择要进行的编辑。"
+  },
   "分野 / Topic": {
     "en": "Topic",
     "ja": "分野",

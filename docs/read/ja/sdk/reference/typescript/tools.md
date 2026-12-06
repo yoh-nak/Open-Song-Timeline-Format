@@ -13,6 +13,7 @@
 
 | API | 使う場面 | 得られるもの |
 |---|---|---|
+| [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | 複数クリップにまたがる強弱の変更をまとめて適用したい。 | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [DraftNoteSplit](#draftnotesplit) | 長い1音を複数の打点に変える提案を受け取りたい。 | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | 選択範囲のスケール編集をホストの確定・Undoに結び付けたい。 | 選択時の改訂とプロジェクトの状態を保持し、提案と保存済み編集を区別して扱える。 |
@@ -20,6 +21,10 @@
 | [DraftScaleAddition](#draftscaleaddition) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい。 | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [DraftScalePlacement](#draftscaleplacement) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい。 | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [DraftSplitNote](#draftsplitnote) | 長い1音を複数の打点に変える提案を受け取りたい。 | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
+| [DraftToolParameter](#drafttoolparameter) | 許可されたプラグインの設定を、型や単位を確認して表示したい。 | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
+| [DraftToolParameterCatalog](#drafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい。 | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | パラメーター変更案の権限、値、時刻を適用前に検査したい。 | 現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。 |
 | [DraftToolTake](#drafttooltake) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。 | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
 | [DraftVelocityChange](#draftvelocitychange) | ツールの強弱案がどのノートを変えるか確認したい。 | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [DraftVelocityCompRegion](#draftvelocitycompregion) | テイクが切り替わる選択範囲で、どの区間がどのテイクか知りたい。 | Compの区間と所有テイクを対応付け、強弱の編集範囲を決められる。 |
@@ -36,6 +41,7 @@
 | [parseDraftNoteSplits](#parsedraftnotesplits) | 長い1音を複数の打点に変える提案を受け取りたい。 | 元ノートに対応する分割片の開始・終了と強さを読み取れる。 |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | 受け取ったスケール案が、選択小節のどこに配置されるか確認したい。 | 追加するスケールのID、開始位置・長さを扱い、既存の配置と比較できる。 |
 | [parseDraftToolDescription](#parsedrafttooldescription) | プラグイン名に頼らず、OSTFツールに対応しているかを発見したい。 | 公開IDで能力記述を取得・提供し、そのサイズと内容を検査する段階で使う。対応操作は取得した宣言で判断する。 |
+| [parseDraftToolParameterCatalog](#parsedrafttoolparametercatalog) | 許可されたプラグインの設定を、型や単位を確認して表示したい。 | 値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。 |
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい。 | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | ツールの強弱案がどのノートを変えるか確認したい。 | 対象ノートと変更する強さの対応を読み、選択範囲・所有者の確認に使える。 |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | 複数クリップにまたがる強弱の変更をまとめて適用したい。 | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
@@ -60,6 +66,28 @@
 | [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | 単体の.ostf譜面で、選択した音だけアクセントを強めたり弱めたりしたい | 指定クリップに直接属するノートのベロシティを変更したCoreを得る。音高、開始位置、長さを保って強弱を編集できる。 |
 | [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | 合意したスケールを楽曲に保存し、ツールがない環境でも読みたい。 | 選択した区間のスケールを追加した譜面または対応パッケージを得られる。 |
 | [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | 複数クリップにまたがる強弱の変更をまとめて適用したい。 | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+
+## checkDraftToolParameterProposal
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [ES](../../../../es/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#checkdrafttoolparameterproposal)
+
+**使う場面**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+即時またはブロック内の変更案を、ホストが現在許可しているカタログと照合する。
+
+~~~typescript
+checkDraftToolParameterProposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block?: DraftToolParameterBlock): DraftToolParameterDecision
+~~~
+
+**呼び出し方** `checkDraftToolParameterProposal(catalog, request, block)`
+
+**戻り値** `DraftToolParameterDecision`
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) · [操作の契約](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## DraftClipVelocityEdit
 
@@ -246,6 +274,104 @@ DraftSplitNote
 **この型を使う操作** [parseDraftNoteSplits](tools.md#parsedraftnotesplits) · [stageDraftNoteSplits](tools.md#stagedraftnotesplits)
 
 [宣言](../../../../../../sdk/typescript/src/tool-note-split.ts#L7)
+
+## DraftToolParameter
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameter) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameter) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameter)
+
+**使う場面**　許可されたプラグインの設定を、型や単位を確認して表示したい。
+
+**得られるもの**　値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ホストが現在の読み取り権限で公開するパラメーター。
+
+~~~typescript
+type DraftToolParameter = ParameterFields & ( { readonly type: "number"; readonly value?: number; readonly minimum: number; readonly maximum: number; readonly unit: string; readonly conversion?: { readonly kind: "linear"; readonly nativeUnit: string; readonly nativeMinimum: number; readonly nativeMaximum: number } } | { readonly type: "boolean"; readonly value?: boolean } | { readonly type: "choice"; readonly value?: string; readonly choices: readonly { readonly id: string; readonly label: string }[] } )
+~~~
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L18)
+
+## DraftToolParameterBlock
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameterblock) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameterblock)
+
+**使う場面**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ホストが発行するオートメーションブロック。フレーム数は正のuint32。
+
+~~~typescript
+DraftToolParameterBlock
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `id: string` | — |
+| `frameCount: number` | — |
+| `linearParameterIds?: readonly string[]` | — |
+
+**この型を使う操作** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L5) · [操作の契約](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+## DraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparametercatalog)
+
+**使う場面**　許可されたプラグインの設定を、型や単位を確認して表示したい。
+
+**得られるもの**　値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+開いているプロジェクト、プラグインインスタンス、カタログ改訂を一つずつ特定する型付きスナップショット。
+
+~~~typescript
+DraftToolParameterCatalog
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `revision: 1` | — |
+| `projectId: string` | — |
+| `instanceId: string` | — |
+| `projectRevision: number` | — |
+| `catalogRevision: number` | — |
+| `plugin: { readonly format: string; readonly pluginId: string }` | — |
+| `parameters: readonly DraftToolParameter[]` | — |
+
+**この型を使う操作** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolParameterCatalog](tools.md#parsedrafttoolparametercatalog)
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L28) · [操作の契約](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [ES](../../../../es/sdk/reference/typescript/tools.md#drafttoolparameterdecision) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#drafttoolparameterdecision)
+
+**使う場面**　パラメーター変更案の権限、値、時刻を適用前に検査したい。
+
+**得られるもの**　現在の許可済みカタログに照らし、プレビューの可否や拒否理由を返す。自動化の点はホストが発行したブロックで検査する。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+型付き変更案を確認してネイティブ側へ渡す前の判定結果。
+
+~~~typescript
+type DraftToolParameterDecision = "checked" | "unchanged" | "invalid-proposal" | "wrong-target" | "denied" | "stale" | "catalog-changed" | "invalid-value" | "stale-block" | "invalid-point"
+~~~
+
+**この型を使う操作** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal)
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L12) · [操作の契約](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
 
 ## DraftToolTake
 
@@ -510,7 +636,7 @@ encodeDraftToolProposalRequest(host: ToolCapabilities, tool: ToolCapabilities, t
 
 **戻り値** `Uint8Array`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -620,7 +746,29 @@ parseDraftToolDescription(source: Uint8Array): ToolCapabilities
 
 **戻り値** `ToolCapabilities`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [操作の契約](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
+
+## parseDraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [ES](../../../../es/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/typescript/tools.md#parsedrafttoolparametercatalog)
+
+**使う場面**　許可されたプラグインの設定を、型や単位を確認して表示したい。
+
+**得られるもの**　値域、選択肢、変換、権限と現在値を検査し、編集候補を選ぶための情報を取得できる。
+
+**関連する仕様分野**　[OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+上限内のドラフト版パラメーターカタログを読み、値が宣言された範囲や選択肢に収まるか検証する。
+
+~~~typescript
+parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog
+~~~
+
+**呼び出し方** `parseDraftToolParameterCatalog(source)`
+
+**戻り値** `DraftToolParameterCatalog`
+
+[宣言](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [操作の契約](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -642,7 +790,7 @@ parseDraftToolProposalRequest(source: Uint8Array): ToolProposalRequest
 
 **戻り値** `ToolProposalRequest`
 
-[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求)
+[宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 
@@ -1065,7 +1213,7 @@ ToolProposalRequest
 | `target: string` | — |
 | `input: unknown` | — |
 
-**この型を使う操作** [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
+**この型を使う操作** [checkDraftToolParameterProposal](tools.md#checkdrafttoolparameterproposal) · [parseDraftToolProposalRequest](tools.md#parsedrafttoolproposalrequest)
 
 [宣言](../../../../../../sdk/typescript/src/tool-negotiation.ts#L17)
 

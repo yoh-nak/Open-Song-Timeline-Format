@@ -32,6 +32,7 @@
 | [DraftTrackUnfreezeAllStaging](#drafttrackunfreezeallstaging) | 一次解冻项目中的所有轨道 | 检查所有原始输入，获取解冻候选及受影响的轨道列表，同时保留渲染素材和混音设置。 |
 | [DraftTrackUnfreezeStaging](#drafttrackunfreezestaging) | 解冻轨道并保留当前混音设置 | 获取仅移除目标冻结记录的 OSTFP 保存候选，同时保留渲染素材和其他冻结。 |
 | [extract_ostfp_interchange_original](#extract_ostfp_interchange_original) | 提取导入时保留的外部格式原件。 | 获取指定来源资料的字节和标识，保留其原始媒体格式。 |
+| [insert_ostfp_device_automation_point](#insert_ostfp_device_automation_point) | 在空闲 Source Tick 上添加设备阶跃自动化点。 | 核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。 |
 | [inspect_candidate_audio_comp_selection](#inspect_candidate_audio_comp_selection) | 改用另一条人声 take 前，找出受影响的渲染。 | 可追踪已保存的 comp ID 以及更换时需复核的渲染引用。 |
 | [inspect_draft_ostfp_track_freezes](#inspect_draft_ostfp_track_freezes) | 检查已保存的冻结是否与播放区间匹配 | 核对 Manifest 引用、内嵌 PCM 的实际帧数与从速度计算的帧数，并返回不匹配项。 |
 | [inspect_draft_track_freezes](#inspect_draft_track_freezes) | 在 DAW 中显示已保存的冻结状态并检查断开的引用 | 获取冻结轨道、素材 ID、结束 tick，以及过期的 Score 或素材声明的问题。 |
@@ -120,6 +121,7 @@
 | [read_core_source_frame_positions](#read_core_source_frame_positions) | 把含速度变化的乐曲事件换算成音频采样位置 | 按原始 BPM 积分，返回精确帧分数及舍入后的位置。 |
 | [read_ostfp_document_bytes](#read_ostfp_document_bytes) | 从包中按原样提取指定乐谱或附属文档。 | 核对声明路径与摘要后得到目标文档的字节。 |
 | [remove_candidate_production_host_extension](#remove_candidate_production_host_extension) | 仅移除项目中指定的宿主扩展。 | 取得已移除唯一指定扩展的包。 |
+| [remove_ostfp_device_automation_point](#remove_ostfp_device_automation_point) | 从设备的阶跃自动化中删除一个点。 | 核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。 |
 | [remove_ostfp_score_subtitle](#remove_ostfp_score_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
 | [replace_candidate_package_title_and_reissue_evidence](#replace_candidate_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
 | [replace_candidate_production_host_extension](#replace_candidate_production_host_extension) | 将已复核的宿主扩展设置应用到项目。 | 取得更新了扩展载荷的项目包，由宿主解释其含义并判断兼容性。 |
@@ -127,6 +129,8 @@
 | [replace_draft_package_title_and_reissue_evidence](#replace_draft_package_title_and_reissue_evidence) | 更改项目名后，使证据仍关联到更新的 Manifest。 | 得到更新了包标题及受影响证据绑定的输出。 |
 | [replace_draft_score_title_and_reissue_evidence](#replace_draft_score_title_and_reissue_evidence) | 修改草案项目乐谱的标题或副标题，并保持依赖文档一致。 | 执行受支持的元数据编辑并重新生成证据，通过编辑选项指定关联渲染的处理方式。 |
 | [replace_minimal_ostfp_score_title](#replace_minimal_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
+| [replace_ostfp_device_automation_point](#replace_ostfp_device_automation_point) | 编辑设备已保存的一个阶跃自动化点。 | 核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。 |
+| [replace_ostfp_plugin_state](#replace_ostfp_plugin_state) | 将编辑后的状态保存到现有插件插槽。 | 核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。 |
 | [replace_ostfp_score_subtitle](#replace_ostfp_score_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replace_ostfp_score_title](#replace_ostfp_score_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [set_candidate_score_subtitle](#set_candidate_score_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
@@ -623,6 +627,28 @@ extract_ostfp_interchange_original(source: bytes | bytearray, limits: OstfpLimit
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3188) · [操作约定](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L664)
 
+## insert_ostfp_device_automation_point
+
+[EN](../../../../en/sdk/reference/python/archive.md#insert_ostfp_device_automation_point) · [JA](../../../../ja/sdk/reference/python/archive.md#insert_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#insert_ostfp_device_automation_point)
+
+**使用场景**　在空闲 Source Tick 上添加设备阶跃自动化点。
+
+**可以获得什么**　核对原始 ZIP 后，在指定位置添加归一化值，保留现有点并返回 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+准备在已保存的设备阶跃自动化轨道的空闲 Source Tick 上添加一个归一化点。
+
+~~~python
+insert_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int, value: float) -> ByteSequence
+~~~
+
+**调用方式** `insert_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6323) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+
 ## inspect_candidate_audio_comp_selection
 
 [EN](../../../../en/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [JA](../../../../ja/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection) · [ES](../../../../es/sdk/reference/python/archive.md#inspect_candidate_audio_comp_selection)
@@ -709,7 +735,7 @@ inspect_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits) -> OstfpIn
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3762) · [操作约定](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [调用示例](../../../../../../examples/sdk/tools-editing/au_mixer_project.py#L68)
 
 ## inspect_native_ostfp_candidate
 
@@ -731,7 +757,7 @@ inspect_native_ostfp_candidate(source: bytes | bytearray, limits: OstfpLimits) -
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L64)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3756) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L91)
 
 ## inspect_native_ostfp_draft
 
@@ -973,7 +999,7 @@ materialize_ostfp_melody_candidate(source: bytes | bytearray, expected: Artifact
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5836) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5836) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L25)
 
 ## materialize_ostfp_phrase_candidate
 
@@ -995,7 +1021,7 @@ materialize_ostfp_phrase_candidate(source: bytes | bytearray, expected: Artifact
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L28)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5850) · [操作约定](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [调用示例](../../../../../../examples/sdk/offline-phrase.py#L31)
 
 ## open_project
 
@@ -2840,6 +2866,28 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6238) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1706)
 
+## remove_ostfp_device_automation_point
+
+[EN](../../../../en/sdk/reference/python/archive.md#remove_ostfp_device_automation_point) · [JA](../../../../ja/sdk/reference/python/archive.md#remove_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#remove_ostfp_device_automation_point)
+
+**使用场景**　从设备的阶跃自动化中删除一个点。
+
+**可以获得什么**　核对原始 ZIP 后，删除指定 Source Tick 上的点，保留其余点并返回 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+准备从至少有两个点的已保存设备阶跃自动化轨道中删除一个点。
+
+~~~python
+remove_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int) -> ByteSequence
+~~~
+
+**调用方式** `remove_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6331) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+
 ## remove_ostfp_score_subtitle
 
 [EN](../../../../en/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [JA](../../../../ja/sdk/reference/python/archive.md#remove_ostfp_score_subtitle) · [ES](../../../../es/sdk/reference/python/archive.md#remove_ostfp_score_subtitle)
@@ -2989,6 +3037,50 @@ replace_minimal_ostfp_score_title(source: bytes | bytearray, expected: ArtifactI
 **返回值** `ByteSequence`
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5699) · [操作约定](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replace_ostfp_device_automation_point
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_ostfp_device_automation_point) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_device_automation_point) · [ES](../../../../es/sdk/reference/python/archive.md#replace_ostfp_device_automation_point)
+
+**使用场景**　编辑设备已保存的一个阶跃自动化点。
+
+**可以获得什么**　核对原始 ZIP 后，更新指定 Source Tick 的归一化值和 Production 文档的哈希，并返回 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+准备修改已保存的设备阶跃自动化轨道上某个现有 Source Tick 的归一化值。
+
+~~~python
+replace_ostfp_device_automation_point(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, lane_id: str, at_tick: int, value: float) -> ByteSequence
+~~~
+
+**调用方式** `replace_ostfp_device_automation_point(source, expected, limits, lane_id, at_tick, value)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6315) · [操作约定](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L140)
+
+## replace_ostfp_plugin_state
+
+[EN](../../../../en/sdk/reference/python/archive.md#replace_ostfp_plugin_state) · [JA](../../../../ja/sdk/reference/python/archive.md#replace_ostfp_plugin_state) · [ES](../../../../es/sdk/reference/python/archive.md#replace_ostfp_plugin_state)
+
+**使用场景**　将编辑后的状态保存到现有插件插槽。
+
+**可以获得什么**　核对原始 ZIP 和设备标识后，返回仅替换该插槽专属状态素材的 OSTFP。
+
+**所属规范领域**　[OSTFP](../../../../../OVERVIEW.zh.md#project) · [制作](../../../../../OVERVIEW.zh.md#production)
+
+准备替换 OSTFP 2.0 中专门绑定到一个插槽的原生插件状态。
+
+~~~python
+replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity, limits: OstfpLimits, channel_id: str, device_id: str, plugin_format: Literal['vst3', 'clap', 'au'], plugin_id: str, state: bytes | bytearray) -> ByteSequence
+~~~
+
+**调用方式** `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L527)
 
 ## replace_ostfp_score_subtitle
 

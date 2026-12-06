@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L255)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L274)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L249)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L268)
 
 ## readToolDescription
 
@@ -288,7 +288,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L198)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作の契約](../../API_REFERENCE.md#共通のツール提案要求) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L200)
 
 ## readVelocityProposal
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **戻り値** `Steinberg::tresult`
 
-[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L270)
+[宣言](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作の契約](../../API_REFERENCE.md#note-split-editing) · [実際の呼び出し](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L289)
 
 ## scale_proposal_iid
 

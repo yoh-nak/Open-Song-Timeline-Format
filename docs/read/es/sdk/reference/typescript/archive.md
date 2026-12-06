@@ -31,6 +31,7 @@ Abrir proyectos y resolver recursos
 | [DraftTrackUnfreezeAllStaging](#drafttrackunfreezeallstaging) | Descongelar todas las pistas del proyecto de una vez | Verifica todas las entradas originales y recibe un candidato de descongelación y una lista de pistas que conserva renders y ajustes. |
 | [DraftTrackUnfreezeStaging](#drafttrackunfreezestaging) | Descongelar una pista y conservar los ajustes actuales de mezcla | Recibe un OSTFP candidato con un registro de congelación retirado y conserva los renders y las demás congelaciones. |
 | [extractOstfpInterchangeOriginal](#extractostfpinterchangeoriginal) | Recupera el archivo externo original conservado al importar. | Obtén los bytes y la identidad de la fuente elegida en su formato original. |
+| [insertOstfpDeviceAutomationPoint](#insertostfpdeviceautomationpoint) | Añade un punto de automatización escalonada de un dispositivo en un Source Tick libre. | Devuelve un OSTFP tras comprobar el ZIP original y añadir un valor normalizado en la posición indicada, conservando los puntos existentes. |
 | [inspectCandidateAudioCompSelection](#inspectcandidateaudiocompselection) | Identifica qué renders dependen de la toma vocal seleccionada. | Obtén el ID del montaje guardado y las referencias de render que requieren revisión. |
 | [inspectDraftOstfpTrackFreezes](#inspectdraftostfptrackfreezes) | Comprobar si una congelación guardada coincide con su intervalo de reproducción | Compara las referencias del Manifest y los cuadros del PCM incrustado con los derivados del tempo, y devuelve las discrepancias. |
 | [inspectDraftTrackFreezes](#inspectdrafttrackfreezes) | Mostrar la congelación guardada en un DAW y comprobar referencias rotas | Obtén la pista congelada, el ID del recurso, el tick final y problemas de frescura del Score o de las declaraciones. |
@@ -100,6 +101,7 @@ Abrir proyectos y resolver recursos
 | [readCoreSourceFramePositions](#readcoresourceframepositions) | Convertir eventos de la partitura con cambios de tempo en posiciones de audio | Integra los fotogramas a partir de los BPM originales y devuelve fracciones exactas y posiciones redondeadas. |
 | [readOstfpDocumentBytes](#readostfpdocumentbytes) | Extrae una partitura o documento auxiliar tal como se guardó. | Obtén sus bytes tras cotejar la ruta y la huella declaradas. |
 | [removeCandidateProductionHostExtension](#removecandidateproductionhostextension) | Elimina del proyecto una extensión concreta del anfitrión. | Obtén el paquete sin la extensión identificada de forma inequívoca. |
+| [removeOstfpDeviceAutomationPoint](#removeostfpdeviceautomationpoint) | Elimina un punto de automatización escalonada de un dispositivo. | Devuelve un OSTFP tras comprobar el ZIP original y eliminar el punto del Source Tick indicado, conservando los demás puntos. |
 | [removeOstfpScoreSubtitle](#removeostfpscoresubtitle) | Elimina un subtítulo guardado. | Obtén el resultado sin el campo de subtítulo. |
 | [replaceCandidatePackageTitleAndReissueEvidence](#replacecandidatepackagetitleandreissueevidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
 | [replaceCandidateProductionHostExtension](#replacecandidateproductionhostextension) | Aplica al proyecto la configuración revisada de una extensión del anfitrión. | Obtén un paquete con los datos de la extensión actualizados. El anfitrión los interpreta y determina su compatibilidad. |
@@ -107,6 +109,8 @@ Abrir proyectos y resolver recursos
 | [replaceDraftPackageTitleAndReissueEvidence](#replacedraftpackagetitleandreissueevidence) | Mantén las pruebas vinculadas al Manifest actual después de renombrar un proyecto. | Obtén el paquete renombrado con los vínculos de las pruebas afectadas actualizados. |
 | [replaceDraftScoreTitleAndReissueEvidence](#replacedraftscoretitleandreissueevidence) | Cambia el título o subtítulo de una partitura de borrador y mantén coherentes los documentos dependientes. | Aplica las ediciones de metadatos compatibles y reemite las pruebas. Las opciones de edición determinan el tratamiento de los renders asociados. |
 | [replaceMinimalOstfpScoreTitle](#replaceminimalostfpscoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
+| [replaceOstfpDeviceAutomationPoint](#replaceostfpdeviceautomationpoint) | Edita un punto guardado de la automatización escalonada de un dispositivo. | Devuelve un OSTFP tras comprobar el ZIP original y actualizar el valor normalizado del Source Tick indicado y el hash del documento Production. |
+| [replaceOstfpPluginState](#replaceostfppluginstate) | Guarda el estado editado en una ranura de plug-in existente. | Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura. |
 | [replaceOstfpScoreSubtitle](#replaceostfpscoresubtitle) | Corrige el texto de un subtítulo existente. | Obtén el resultado con el subtítulo sustituido. |
 | [replaceOstfpScoreTitle](#replaceostfpscoretitle) | Cambia el título de la canción en la partitura. | Obtén la partitura actualizada en un formato compatible. El paquete OSTFP tiene un título independiente. |
 | [setCandidateScoreSubtitle](#setcandidatescoresubtitle) | Establece un subtítulo en una partitura 6.0 suelta o un paquete compatible. | Obtén el resultado editado por separado de la entrada original. |
@@ -155,7 +159,7 @@ addCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Artif
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5683) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5862) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1570)
 
 ## addOstfpScoreSubtitle
 
@@ -580,6 +584,28 @@ extractOstfpInterchangeOriginal(source: Uint8Array, limits: OstfpLimits, sourceI
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L2897) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/bytes.test.mjs#L1002)
 
+## insertOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#insertostfpdeviceautomationpoint) · [JA](../../../../ja/sdk/reference/typescript/archive.md#insertostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#insertostfpdeviceautomationpoint)
+
+**Cuándo usarla**　Añade un punto de automatización escalonada de un dispositivo en un Source Tick libre.
+
+**Qué se obtiene**　Devuelve un OSTFP tras comprobar el ZIP original y añadir un valor normalizado en la posición indicada, conservando los puntos existentes.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara un nuevo punto normalizado en un Source Tick libre de un carril de automatización escalonada guardado para un dispositivo.
+
+~~~typescript
+insertOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, laneId: string, atTick: number, value: number): Promise<ByteSequence>
+~~~
+
+**Llamada** `await insertOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5756) · [Contrato de la operación](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L30)
+
 ## inspectCandidateAudioCompSelection
 
 [EN](../../../../en/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection) · [JA](../../../../ja/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#inspectcandidateaudiocompselection)
@@ -666,7 +692,7 @@ inspectEditionOstfp(source: Uint8Array, limits: OstfpLimits): Promise<OstfpInspe
 
 **Devuelve** `Promise<OstfpInspection<"6.0.0">>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L3093) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L3093) · [Contrato de la operación](../../API_REFERENCE.md#inspect-the-active-generation-snapshot) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/native-parameter-sync.mjs#L14)
 
 ## inspectNativeOstfpCandidate
 
@@ -930,7 +956,7 @@ materializeOstfpMelodyCandidate(source: Uint8Array, expected: Readonly<ArtifactI
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5284) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L18)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5284) · [Contrato de la operación](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Ejemplo de uso](../../../../../../examples/sdk/offline-melody.mjs#L21)
 
 ## materializeOstfpPhraseCandidate
 
@@ -952,7 +978,7 @@ materializeOstfpPhraseCandidate(source: Uint8Array, expected: Readonly<ArtifactI
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5297) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L25)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5297) · [Contrato de la operación](../../API_REFERENCE.md#generate-and-apply-one-three-part-phrase) · [Ejemplo de uso](../../../../../../examples/sdk/offline-phrase.mjs#L27)
 
 ## openProject
 
@@ -2277,7 +2303,29 @@ removeCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<Ar
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5713) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5892) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1577)
+
+## removeOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#removeostfpdeviceautomationpoint) · [JA](../../../../ja/sdk/reference/typescript/archive.md#removeostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#removeostfpdeviceautomationpoint)
+
+**Cuándo usarla**　Elimina un punto de automatización escalonada de un dispositivo.
+
+**Qué se obtiene**　Devuelve un OSTFP tras comprobar el ZIP original y eliminar el punto del Source Tick indicado, conservando los demás puntos.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara la eliminación de un punto de un carril de automatización escalonada guardado que contiene al menos dos puntos.
+
+~~~typescript
+removeOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, laneId: string, atTick: number): Promise<ByteSequence>
+~~~
+
+**Llamada** `await removeOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5764) · [Contrato de la operación](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L45)
 
 ## removeOstfpScoreSubtitle
 
@@ -2343,7 +2391,7 @@ replaceCandidateProductionHostExtension(source: Uint8Array, expected: Readonly<A
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5675) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5854) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1582)
 
 ## replaceCandidateScoreTitle
 
@@ -2432,6 +2480,50 @@ replaceMinimalOstfpScoreTitle(source: Uint8Array, expected: Readonly<ArtifactIde
 **Devuelve** `Promise<ByteSequence>`
 
 [Declaración](../../../../../../sdk/typescript/src/package.ts#L5178) · [Contrato de la operación](../../API_REFERENCE.md#core-and-ostfp-inspection)
+
+## replaceOstfpDeviceAutomationPoint
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#replaceostfpdeviceautomationpoint) · [JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfpdeviceautomationpoint) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceostfpdeviceautomationpoint)
+
+**Cuándo usarla**　Edita un punto guardado de la automatización escalonada de un dispositivo.
+
+**Qué se obtiene**　Devuelve un OSTFP tras comprobar el ZIP original y actualizar el valor normalizado del Source Tick indicado y el hash del documento Production.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara un cambio de valor normalizado en un Source Tick existente de un carril de automatización escalonada guardado para un dispositivo.
+
+~~~typescript
+replaceOstfpDeviceAutomationPoint(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, laneId: string, atTick: number, value: number): Promise<ByteSequence>
+~~~
+
+**Llamada** `await replaceOstfpDeviceAutomationPoint(source, expected, limits, laneId, atTick, value)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5748) · [Contrato de la operación](../../API_REFERENCE.md#replace-a-saved-device-automation-point) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/write-saved-automation.mjs#L15)
+
+## replaceOstfpPluginState
+
+[EN](../../../../en/sdk/reference/typescript/archive.md#replaceostfppluginstate) · [JA](../../../../ja/sdk/reference/typescript/archive.md#replaceostfppluginstate) · [ZH](../../../../zh/sdk/reference/typescript/archive.md#replaceostfppluginstate)
+
+**Cuándo usarla**　Guarda el estado editado en una ranura de plug-in existente.
+
+**Qué se obtiene**　Devuelve un OSTFP tras comprobar el ZIP original y la identidad del dispositivo y reemplazar solo el recurso de estado exclusivo de esa ranura.
+
+**Área de OSTF**　[OSTFP](../../../../../OVERVIEW.es.md#project) · [Producción](../../../../../OVERVIEW.es.md#production)
+
+Prepara el reemplazo de un estado de plug-in nativo vinculado exclusivamente a una ranura en OSTFP 2.0.
+
+~~~typescript
+replaceOstfpPluginState(source: Uint8Array, expected: Readonly<ArtifactIdentity>, limits: OstfpLimits, channelId: string, deviceId: string, pluginFormat: "vst3" | "clap" | "au", pluginId: string, state: Uint8Array): Promise<ByteSequence>
+~~~
+
+**Llamada** `await replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)`
+
+**Devuelve** `Promise<ByteSequence>`
+
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5675) · [Contrato de la operación](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/read-native-state-package.mjs#L21)
 
 ## replaceOstfpScoreSubtitle
 
@@ -2629,7 +2721,7 @@ transferReviewedProductionHostExtension(source: Uint8Array, expectedSource: Read
 
 **Devuelve** `Promise<ByteSequence>`
 
-[Declaración](../../../../../../sdk/typescript/src/package.ts#L5691) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
+[Declaración](../../../../../../sdk/typescript/src/package.ts#L5870) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/typescript/tests/tool-negotiation.test.mjs#L1558)
 
 ## UnboundOstfpResource
 

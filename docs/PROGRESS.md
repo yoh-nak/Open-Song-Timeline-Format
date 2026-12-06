@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDKの4言語APIリファレンスを再生成する
+
+developの `02e56c56` から、保存済みデバイスのオートメーション、生成Provider、拍子と候補検証に関する説明を補い、言語別APIリファレンスを再生成した。対象164ページの翻訳不足は0件で、公開API名、コード例、言語切り替えと63,331件のローカルリンクを照合した。操作別ガイドにはフリーズの6操作の短い説明を4言語で追加し、詳しい契約と実行例を原文へつないだ。直前のCIではPortable DSPとWindows・macOSの配布が通過し、Ubuntuはリポジトリ全体の翻訳検査で止まった。操作別ガイド全体の翻訳と開発履歴などの再生成は残る。次はPortable DSPマニュアルの既存訳と不足箇所を照合する。 [言語別APIリファレンス](../sdk/reference/README.ja.md) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47594242484/job/145907410127)
+
 ## Music Generation Engineの4言語資料を文書索引につなぐ
 
 developの `2f07cc3a` から、Music Generation Engineの既存4言語版を同じ資料として登録した。生成側で言語ごとの原稿を重複収集しなくなり、翻訳カタログの不足件数は18,802件から15,946件になった。4言語索引、言語ボタン、共通アンカー10件と各ページのリンクを確認し、生成側のAPIリンクからも対応言語へ移動できることを検証した。全体検査には未収録翻訳、古いコード例、未生成の履歴ページが残る。次はカタログ収集結果を基に、生成対象の資料を順次復元する。 [設計資料](MUSIC_GENERATION_ENGINE.ja.md)

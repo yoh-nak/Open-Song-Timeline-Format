@@ -284,6 +284,7 @@ SDKの診断コードで、引数や保存フィールドの不正、参照切�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
 ## スコアのSource Tickからサンプル位置を得る
@@ -1533,6 +1534,57 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
+## トラックのフリーズ操作
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+
+### フリーズ宣言を調べる
+
+`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
+
+Production JSONをアクティブなスコアのダイジェストと照合し、保存区間とレンダー素材を一覧にします。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+
+### 同梱されたフリーズレンダーを調べる
+
+`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
+
+バインドされたPCM WAVの情報と、保存テンポから計算したフレーム数を照合します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+
+### 外部レンダーを使ってフリーズを準備する
+
+`stageDraftTrackFreeze` / `stage_draft_track_freeze`
+
+ホストでレンダーしたWAVを、レンダー元のZIPと照合して条件付き保存用の候補に組み込みます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
+
+<a id="replace-an-existing-freeze-render"></a>
+
+### フリーズレンダーを差し替える
+
+`stageDraftTrackRerender` / `stage_draft_track_rerender`
+
+一つのフリーズを新しいWAVに結び付け、以前のWAVと他のフリーズ記録を保持します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+
+### レンダーを保持してフリーズ解除を準備する
+
+`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
+
+再生に必要な入力を確認し、レンダー素材とミキサー設定を保持したまま、一つのフリーズ記録を取り除きます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+
+### 全トラックのフリーズ解除を準備する
+
+`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
+
+フリーズ中の全トラックを確認し、一回の条件付き保存に渡す候補を返します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+
+<a id="replace-saved-plug-in-state"></a>
 <a id="replace-saved-vst3-or-clap-state"></a>
 ## 保存済みのVST3・CLAPの状態を差し替える
 

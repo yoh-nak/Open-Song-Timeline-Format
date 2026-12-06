@@ -83,7 +83,7 @@
 | [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyCoreOutput](#harmonycoreoutput) | 检查生成前后的乐曲 | 获得原始字节、添加和声后的字节、检查结果及候选。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 让 Provider 核对请求的调性、拍号、小节位置和终止式。 | 提供原始字节标识、调性、PPQ、范围、固定拍号、终止式和种子。可区分小节时长相同的 3/4 拍与 6/8 拍。 |
 | [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
@@ -482,7 +482,7 @@ BassCandidate
 
 **使用的** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L56)
 
 ## BassCoreOutput
 
@@ -509,7 +509,7 @@ BassCoreOutput
 
 **使用的** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L64)
 
 ## BassGeneratedNote
 
@@ -527,7 +527,7 @@ BassCoreOutput
 BassGeneratedNote
 ~~~
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L51)
 
 ## BassGenerationContext
 
@@ -555,8 +555,10 @@ BassGenerationContext
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L27)
 
 ## BassGenerationRequest
 
@@ -586,7 +588,7 @@ BassGenerationRequest
 
 **使用的** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L16)
 
 ## BassProvider
 
@@ -604,7 +606,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **使用的** [generate_bass](generation.md#generate_bass)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
 
 ## BassProviderResult
 
@@ -628,7 +630,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L41)
 
 ## CandidateGenerationInput
 
@@ -1112,7 +1114,7 @@ DraftGenerationRequestVerification
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。
+为一个固定 3/4、4/4 或 6/8 拍的空 Bass Clip 提议由根音和五度音组成的型。
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1122,7 +1124,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **返回值** `BassCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L18)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L21)
 
 ## generate_harmony
 
@@ -1144,7 +1146,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **返回值** `HarmonyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L235) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L20)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L20)
 
 ## generate_melody
 
@@ -1156,7 +1158,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在固定 3/4 或 4/4 的空旋律片段内，每拍提出一个音符。
+为一个固定 3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。
 
 ~~~python
 generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
@@ -1166,7 +1168,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **返回值** `MelodyCandidate`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L258) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L23)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## generate_phrase
 
@@ -1882,7 +1884,7 @@ HarmonyCandidate
 
 **使用的** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L78)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L79)
 
 ## HarmonyCoreOutput
 
@@ -1909,7 +1911,7 @@ HarmonyCoreOutput
 
 **使用的** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L86)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L87)
 
 ## HarmonyGeneratedChord
 
@@ -1937,15 +1939,15 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 使用既有 JSON 字段名返回 Core 和弦。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L63)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L64)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/python/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationcontext)
 
-**使用场景**　在 Provider 中读取要求的调性、小节位置和终止方式。
+**使用场景**　让 Provider 核对请求的调性、拍号、小节位置和终止式。
 
-**可以获得什么**　接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。
+**可以获得什么**　提供原始字节标识、调性、PPQ、范围、固定拍号、终止式和种子。可区分小节时长相同的 3/4 拍与 6/8 拍。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1965,6 +1967,7 @@ HarmonyGenerationContext
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
+| `meter: Literal['3/4', '4/4', '6/8'] \| None` | — |
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L41)
 
@@ -2014,7 +2017,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **使用的** [generate_harmony](generation.md#generate_harmony)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L59) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L60) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -2038,7 +2041,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L53)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L54)
 
 ## initialize_draft_adoption
 
@@ -2386,7 +2389,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **返回值** `BassCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L19)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L126) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.py#L22)
 
 ## materialize_harmony_candidate
 
@@ -2408,7 +2411,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **返回值** `HarmonyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L248) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L21)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.py#L21)
 
 ## materialize_melody_candidate
 
@@ -2430,7 +2433,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **返回值** `MelodyCoreOutput`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L278) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L36)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L291) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.py#L37)
 
 ## materialize_phrase_candidate
 
@@ -2501,7 +2504,7 @@ MelodyCandidate
 
 **使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L68)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L71)
 
 ## MelodyCoreOutput
 
@@ -2528,7 +2531,7 @@ MelodyCoreOutput
 
 **使用的** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L76)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L79)
 
 ## MelodyGeneratedNote
 
@@ -2555,7 +2558,7 @@ MelodyGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | 将工作识别信息转换为与其他材料相匹配的词典。 |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L53)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L56)
 
 ## MelodyGenerationContext
 
@@ -2583,8 +2586,10 @@ MelodyGenerationContext
 | `ppq: int` | — |
 | `chord_pitches: tuple[int, ...]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L32)
 
 ## MelodyGenerationRequest
 
@@ -2614,7 +2619,7 @@ MelodyGenerationRequest
 
 **使用的** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L21)
 
 ## MelodyProvider
 
@@ -2632,7 +2637,7 @@ MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
 
 **使用的** [generate_melody](generation.md#generate_melody)
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L49)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
 
 ## MelodyProviderResult
 
@@ -2656,7 +2661,7 @@ MelodyProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L43)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L46)
 
 ## MusicalSnapshotProjection
 

@@ -1472,6 +1472,57 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
+## Track freeze contracts
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+
+### Inspect freeze declarations
+
+`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
+
+Checks the Production JSON against the active Score digest and lists each interval and render asset. [Full contract and example](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+
+### Check an embedded freeze render
+
+`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
+
+Checks bound PCM WAV metadata and compares the frame count with the duration at the saved tempo. [Full contract and example](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+
+### Stage an externally rendered freeze
+
+`stageDraftTrackFreeze` / `stage_draft_track_freeze`
+
+Stages the WAV rendered by the host against the exact input ZIP for a conditional Save. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
+
+<a id="replace-an-existing-freeze-render"></a>
+
+### Replace a freeze render
+
+`stageDraftTrackRerender` / `stage_draft_track_rerender`
+
+Rebinds one freeze to a new WAV and retains earlier WAVs and other freeze records. [Full contract and example](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+
+### Stage one unfreeze
+
+`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
+
+Checks the live inputs and removes one freeze record while keeping the render asset and mixer settings. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+
+### Stage an all-track unfreeze
+
+`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
+
+Checks all frozen tracks and returns one candidate for a single conditional Save. [Full contract and example](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+
+<a id="replace-saved-plug-in-state"></a>
 <a id="replace-saved-vst3-or-clap-state"></a>
 ## Replace saved VST3 or CLAP state
 

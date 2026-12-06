@@ -1496,7 +1496,7 @@ migrate_draft_ostfp_to_candidate(source: bytes | bytearray, limits: OstfpLimits,
 
 **返回值** `CandidateOstfpMigration`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L51)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1180) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L52)
 
 ## migrate_ostfp_to_native_draft
 
@@ -1518,7 +1518,7 @@ migrate_ostfp_to_native_draft(source: bytes | bytearray, limits: OstfpLimits, *,
 
 **返回值** `NativeOstfpMigration`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L50)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1088) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/compare-high-pass-biquad.py#L51)
 
 ## MigratedGenerationContext
 

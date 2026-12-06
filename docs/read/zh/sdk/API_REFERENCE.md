@@ -284,6 +284,7 @@ DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按�
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
 ## 将保存的 Source Tick 换算为采样帧
@@ -1545,6 +1546,57 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
+## 轨道冻结操作
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+
+### 检查冻结声明
+
+`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
+
+将 Production JSON 与当前 Score 的摘要核对，列出各区间和渲染素材。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+
+### 检查内嵌的冻结渲染
+
+`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
+
+检查绑定的 PCM WAV 信息，并按保存的速度计算时长和帧数进行核对。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+
+### 用外部渲染结果暂存冻结
+
+`stageDraftTrackFreeze` / `stage_draft_track_freeze`
+
+核对渲染时的原始 ZIP，将宿主渲染的 WAV 暂存到候选项目，供条件保存。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
+
+<a id="replace-an-existing-freeze-render"></a>
+
+### 替换冻结渲染
+
+`stageDraftTrackRerender` / `stage_draft_track_rerender`
+
+将一项冻结绑定到新 WAV，保留旧 WAV 和其他冻结记录。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+
+### 暂存单轨解冻并保留渲染素材
+
+`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
+
+检查实时输入并移除一项冻结记录，同时保留渲染素材和混音设置。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+
+### 在一个候选中解冻全部轨道
+
+`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
+
+检查全部冻结轨道，并返回一个供单次条件保存使用的候选结果。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+
+<a id="replace-saved-plug-in-state"></a>
 <a id="replace-saved-vst3-or-clap-state"></a>
 ## 替换已保存的 VST3 或 CLAP 状态
 

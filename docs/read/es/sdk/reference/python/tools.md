@@ -13,6 +13,7 @@ Descubrir herramientas y proponer ediciones
 
 | API | Cuándo usarla | Qué se obtiene |
 |---|---|---|
+| [check_draft_tool_parameter_proposal](#check_draft_tool_parameter_proposal) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](#draft_vst3_tool_discovery_id) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
 | [DraftClipVelocityEdit](#draftclipvelocityedit) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
 | [DraftCoreNoteSplitOutput](#draftcorenotesplitoutput) | Compara una partitura suelta antes y después de dividir una nota. | Examina el original, el resultado dividido y los datos de su relectura. |
@@ -21,6 +22,10 @@ Descubrir herramientas y proponer ediciones
 | [DraftOstfpScaleSelection](#draftostfpscaleselection) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftOstfpScaleSnapshot](#draftostfpscalesnapshot) | Integra las ediciones de escala de la selección con la confirmación y el deshacer del anfitrión. | Conserva la revisión de la selección y el estado del proyecto para distinguir una propuesta de una edición guardada. |
 | [DraftScaleContext](#draftscalecontext) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
+| [DraftToolParameter](#drafttoolparameter) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
+| [DraftToolParameterBlock](#drafttoolparameterblock) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
+| [DraftToolParameterCatalog](#drafttoolparametercatalog) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
+| [DraftToolParameterDecision](#drafttoolparameterdecision) | Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo. | Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host. |
 | [DraftVelocityChange](#draftvelocitychange) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
 | [encode_draft_scale_context](#encode_draft_scale_context) | Envía a una herramienta los acordes y escalas de los compases seleccionados. | Lee los eventos armónicos que se solapan conservando sus intervalos y orden, y codifica ese contexto para solicitar una propuesta. |
 | [encode_draft_tool_proposal_request](#encode_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
@@ -29,6 +34,7 @@ Descubrir herramientas y proponer ediciones
 | [parse_draft_note_splits](#parse_draft_note_splits) | Recibe una propuesta para dividir una nota sostenida en varios ataques. | Lee el inicio, el final y la velocidad MIDI de cada fragmento de la nota original. |
 | [parse_draft_scale_additions](#parse_draft_scale_additions) | Comprueba dónde se colocaría una escala propuesta en los compases seleccionados. | Compara el ID, el inicio y la duración con las escalas existentes. |
 | [parse_draft_tool_description](#parse_draft_tool_description) | Descubre una herramienta OSTF mediante su identificador público de interfaz. | Intercambia el descriptor de capacidades, comprueba su tamaño y contenido y consulta las operaciones que declara el complemento. |
+| [parse_draft_tool_parameter_catalog](#parse_draft_tool_parameter_catalog) | Muestra los ajustes autorizados del plug-in con sus tipos y unidades. | Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición. |
 | [parse_draft_tool_proposal_request](#parse_draft_tool_proposal_request) | Solicita propuestas de edición a herramientas distintas con el mismo contrato. | Envía la operación y el destino acordados a una herramienta compatible. El anfitrión confirma la propuesta que acepta. |
 | [parse_draft_velocity_changes](#parse_draft_velocity_changes) | Comprueba qué notas cambiaría una propuesta de velocidad MIDI. | Asocia cada nota con la velocidad propuesta y comprueba su selección y pertenencia. |
 | [plan_draft_velocity_clip_edits](#plan_draft_velocity_clip_edits) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
@@ -54,6 +60,28 @@ Descubrir herramientas y proponer ediciones
 | [write_draft_core_note_velocities](#write_draft_core_note_velocities) | Ajustar los acentos de las notas seleccionadas en una partitura independiente. | Obtén Core con las velocidades modificadas en las notas que pertenecen directamente al clip. Se conservan altura, inicio y duración. |
 | [write_draft_core_scale_additions](#write_draft_core_scale_additions) | Guarda la escala acordada para que otra aplicación la lea sin la herramienta. | Obtén la partitura o paquete compatible con la escala añadida en el intervalo seleccionado. |
 | [write_draft_core_velocity_batch](#write_draft_core_velocity_batch) | Aplica cambios de velocidad MIDI en varios clips a la vez. | Asocia cada clip y nota con su propietario y reúne los cambios por clip en una sola escritura. |
+
+## check_draft_tool_parameter_proposal
+
+[EN](../../../../en/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal) · [JA](../../../../ja/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal) · [ZH](../../../../zh/sdk/reference/python/tools.md#check_draft_tool_parameter_proposal)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Valida una propuesta inmediata o limitada a un bloque antes de confirmarla y enviarla al componente nativo.
+
+~~~python
+check_draft_tool_parameter_proposal(catalog: DraftToolParameterCatalog, request: ToolProposalRequest, block: DraftToolParameterBlock | None=None) -> DraftToolParameterDecision
+~~~
+
+**Llamada** `check_draft_tool_parameter_proposal(catalog, request, block)`
+
+**Devuelve** `DraftToolParameterDecision`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L45) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/block_automation_host.py#L108)
 
 ## DRAFT_VST3_TOOL_DISCOVERY_ID
 
@@ -255,6 +283,104 @@ DraftScaleContext
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L20)
 
+## DraftToolParameter
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameter) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameter) · [ZH](../../../../zh/sdk/reference/python/tools.md#drafttoolparameter)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Parámetro expuesto por el permiso de lectura vigente del host.
+
+~~~python
+DraftToolParameter = _Number | _Boolean | _Choice
+~~~
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L62)
+
+## DraftToolParameterBlock
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameterblock) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameterblock) · [ZH](../../../../zh/sdk/reference/python/tools.md#drafttoolparameterblock)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Bloque de automatización emitido por el host, con un número de fotogramas positivo de tipo uint32.
+
+~~~python
+DraftToolParameterBlock
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `id: str` | — |
+| `frameCount: int` | — |
+| `linearParameterIds: NotRequired[list[str]]` | — |
+
+**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L11) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
+## DraftToolParameterCatalog
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparametercatalog) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/python/tools.md#drafttoolparametercatalog)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Instantánea tipada de un proyecto abierto, una instancia de plug-in y una revisión del catálogo.
+
+~~~python
+DraftToolParameterCatalog
+~~~
+
+**Miembros públicos**
+
+| Declaración | Descripción |
+|---|---|
+| `revision: Literal[1]` | — |
+| `projectId: str` | — |
+| `instanceId: str` | — |
+| `projectRevision: int` | — |
+| `catalogRevision: int` | — |
+| `plugin: _Plugin` | — |
+| `parameters: list[DraftToolParameter]` | — |
+
+**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L70) · [Contrato de la operación](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog)
+
+## DraftToolParameterDecision
+
+[EN](../../../../en/sdk/reference/python/tools.md#drafttoolparameterdecision) · [JA](../../../../ja/sdk/reference/python/tools.md#drafttoolparameterdecision) · [ZH](../../../../zh/sdk/reference/python/tools.md#drafttoolparameterdecision)
+
+**Cuándo usarla**　Comprueba los permisos, el valor y el momento de un cambio de parámetro propuesto antes de aplicarlo.
+
+**Qué se obtiene**　Indica si el catálogo autorizado vigente permite la vista previa y, si se rechaza, explica el motivo. Valida los puntos de automatización frente al bloque emitido por el host.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Resultado de validar una propuesta tipada antes de confirmarla y enviarla al componente nativo.
+
+~~~python
+DraftToolParameterDecision = Literal['checked', 'unchanged', 'invalid-proposal', 'wrong-target', 'denied', 'stale', 'catalog-changed', 'invalid-value', 'stale-block', 'invalid-point']
+~~~
+
+**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal)
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_proposal.py#L19) · [Contrato de la operación](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)
+
 ## DraftVelocityChange
 
 [EN](../../../../en/sdk/reference/python/tools.md#draftvelocitychange) · [JA](../../../../ja/sdk/reference/python/tools.md#draftvelocitychange) · [ZH](../../../../zh/sdk/reference/python/tools.md#draftvelocitychange)
@@ -323,7 +449,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **Devuelve** `bytes`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.py#L181)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L262)
 
 ## inspect_draft_core_comp_note_links
 
@@ -433,7 +559,29 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **Devuelve** `ToolCapabilities`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/host.py#L161)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Contrato de la operación](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L43)
+
+## parse_draft_tool_parameter_catalog
+
+[EN](../../../../en/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog) · [JA](../../../../ja/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog) · [ZH](../../../../zh/sdk/reference/python/tools.md#parse_draft_tool_parameter_catalog)
+
+**Cuándo usarla**　Muestra los ajustes autorizados del plug-in con sus tipos y unidades.
+
+**Qué se obtiene**　Devuelve los dominios de valores, opciones, conversiones, permisos y valores actuales validados para elegir una edición.
+
+**Área de OSTF**　[herramientas OSTF](../../../../../OVERVIEW.es.md#tools)
+
+Lee un catálogo de parámetros en borrador sujeto a límites y valida los valores según los dominios declarados.
+
+~~~python
+parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
+~~~
+
+**Llamada** `parse_draft_tool_parameter_catalog(source)`
+
+**Devuelve** `DraftToolParameterCatalog`
+
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [Contrato de la operación](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
 
 ## parse_draft_tool_proposal_request
 
@@ -455,7 +603,7 @@ parse_draft_tool_proposal_request(source: bytes) -> ToolProposalRequest
 
 **Devuelve** `ToolProposalRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L54)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L36) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../examples/sdk/tools-editing/block_automation_host.py#L116)
 
 ## parse_draft_velocity_changes
 
@@ -903,7 +1051,7 @@ ToolProposalRequest
 | `target: str` | — |
 | `input: object` | — |
 
-**Usado por** [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
+**Usado por** [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) · [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request)
 
 [Declaración](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L29)
 

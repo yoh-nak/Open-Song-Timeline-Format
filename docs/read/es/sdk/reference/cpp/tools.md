@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L255)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L274)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L249)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L268)
 
 ## readToolDescription
 
@@ -288,7 +288,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L198)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L200)
 
 ## readVelocityProposal
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L270)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L289)
 
 ## scale_proposal_iid
 

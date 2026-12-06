@@ -52,14 +52,14 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 
 | Topic | API |
 |---|---|
-| [Discover tools and propose edits](tools.md) | 41 |
+| [Discover tools and propose edits](tools.md) | 47 |
 | [Exchange changes and persist transactions](exchange.md) | 54 |
 | [Inspect and resume sessions](sessions.md) | 15 |
 | [Track generation inputs, candidates and adoption](generation.md) | 129 |
 | [Interpret expression and process audio](audio.md) | 5 |
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 93 |
-| [Open packages and resolve resources](archive.md) | 141 |
+| [Open packages and resolve resources](archive.md) | 145 |
 | [Read scores, notes, timing and history](score.md) | 52 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
@@ -150,7 +150,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Let the Provider check the requested key, meter, bar positions and cadence. | Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length. |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [inspect_core](score.md#inspect_core) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [inspect_core_migration_source](score.md#inspect_core_migration_source) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
@@ -339,6 +339,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HistoricalGenerationCandidate](migrate.md#historicalgenerationcandidate) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationContext](migrate.md#historicalgenerationcontext) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
 | [HistoricalGenerationRequest](migrate.md#historicalgenerationrequest) | Find the previous request and candidate behind a generation Context. | Link the selected past candidate to the evidence for the new Context. |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | Add a device step automation point at an unoccupied Source Tick. | Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points. |
 | [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [inspect_draft_history_project](migrate.md#inspect_draft_history_project) | Inspect a 5.4 package saved in project history. | Read the historical ZIP with a separate size bound. |
@@ -426,12 +427,15 @@ You can find in the documents and interoperability contracts that the API deals 
 | [recompute_packaged_observation](evidence.md#recompute_packaged_observation) | Recheck a package observation using specified evidence. | Get a recomputed result from the package references and supplied external materials. |
 | [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. |
 | [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
+| [remove_ostfp_device_automation_point](archive.md#remove_ostfp_device_automation_point) | Remove one point from a device's step automation. | Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points. |
 | [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [replace_candidate_package_title_and_reissue_evidence](archive.md#replace_candidate_package_title_and_reissue_evidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
 | [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
 | [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_ostfp_device_automation_point](archive.md#replace_ostfp_device_automation_point) | Edit one saved step automation point for a device. | Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash. |
+| [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [restore_candidate_history_snapshot](migrate.md#restore_candidate_history_snapshot) | Retrieve a project from an earlier edit. | Read the original ZIP bytes stored in the selected history member. |
@@ -504,6 +508,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
 | [DraftTrackUnfreezeAllStaging](archive.md#drafttrackunfreezeallstaging) | Unfreeze every track in the project at once | Check all original inputs and get an unfreeze candidate and track list with renders and mixer settings preserved. |
 | [DraftTrackUnfreezeStaging](archive.md#drafttrackunfreezestaging) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | Add a device step automation point at an unoccupied Source Tick. | Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points. |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
 | [inspect_draft_audio_render_provenance](migrate.md#inspect_draft_audio_render_provenance) | Trace an audio render through several migrations. | Follow provenance within the supplied search bound and inspect the verified steps and diagnostics. |
 | [inspect_draft_candidate_render_dependencies](generation.md#inspect_draft_candidate_render_dependencies) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
@@ -546,7 +551,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [OstfpSoloInspection](archive.md#ostfpsoloinspection) | Check which signal paths remain active under solo or sidechaining. | Inspect the selected source channels and sidechain connections and their enabled state. |
 | [OstfpStoredRenderersInspection](archive.md#ostfpstoredrenderersinspection) | Locate fallback audio when a plug-in is unavailable. | Find the asset's declared device or region and its availability. |
 | [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
+| [remove_ostfp_device_automation_point](archive.md#remove_ostfp_device_automation_point) | Remove one point from a device's step automation. | Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points. |
 | [replace_candidate_production_host_extension](archive.md#replace_candidate_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
+| [replace_ostfp_device_automation_point](archive.md#replace_ostfp_device_automation_point) | Edit one saved step automation point for a device. | Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash. |
+| [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [stage_draft_track_freeze](archive.md#stage_draft_track_freeze) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
 | [stage_draft_track_rerender](archive.md#stage_draft_track_rerender) | Switch a frozen track to a new render | Get an OSTFP save candidate with a replacement freeze for the selected track, keeping the old WAV and other tracks. |
 | [stage_draft_track_unfreeze](archive.md#stage_draft_track_unfreeze) | Unfreeze a track while keeping the current mixer settings | Get an OSTFP save candidate with one freeze record removed and renders and other freezes preserved. |
@@ -747,7 +755,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Let the Provider check the requested key, meter, bar positions and cadence. | Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length. |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
@@ -824,11 +832,16 @@ You can find in the documents and interoperability contracts that the API deals 
 
 | API | When to use | What you get |
 |---|---|---|
+| [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DRAFT_VST3_TOOL_DISCOVERY_ID](tools.md#draft_vst3_tool_discovery_id) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
 | [DraftOstfpScaleHost](tools.md#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSelection](tools.md#draftostfpscaleselection) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftOstfpScaleSnapshot](tools.md#draftostfpscalesnapshot) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftScaleContext](tools.md#draftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
+| [DraftToolParameter](tools.md#drafttoolparameter) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
+| [DraftToolParameterBlock](tools.md#drafttoolparameterblock) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
+| [DraftToolParameterCatalog](tools.md#drafttoolparametercatalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
+| [DraftToolParameterDecision](tools.md#drafttoolparameterdecision) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DraftVelocityChange](tools.md#draftvelocitychange) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [encode_draft_scale_context](tools.md#encode_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [encode_draft_tool_proposal_request](tools.md#encode_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
@@ -836,6 +849,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
 | [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [ProjectSyncClient](tools.md#projectsyncclient) | Updated the back view of the tool, I want to destroy the delayed response. | Use only the full view that corresponds to the latest notifications and subscriptions, and you can disable the view during cutting. |
@@ -972,6 +986,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CandidateGenerationInput](generation.md#candidategenerationinput) | Check the input documents and song before submitting a generation job. | Inspect the versioned generation Context or input binding to identify the referenced song. |
 | [CandidateOstfpMigration](migrate.md#candidateostfpmigration) | Migrate a draft score or package to the subsequent candidate format. | Get candidate-format output for the supported subset. Unchanged package members retain their original bytes. |
 | [CandidateRenderDependency](generation.md#candidaterenderdependency) | Check which assets and documents a candidate render depends on. | List the referenced dependencies to select inputs for verification. |
+| [check_draft_tool_parameter_proposal](tools.md#check_draft_tool_parameter_proposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [check_efficient_proposal_resources](exchange.md#check_efficient_proposal_resources) | Check that the assets required to accept a change are available. | Match the required resources and identify what still needs to be obtained. |
 | [check_implementation_offer](evidence.md#check_implementation_offer) | Choose an implementation that meets the required operation and conditions. | Inspect each requirement for a named offer or select the first fully matching offer in declaration order. |
 | [collapse_to_lite](migrate.md#collapse_to_lite) | Share a regular score as a smaller Lite file. | Get Lite when expansion can recover the original logical content. Choose the entry point for a Core value or serialized bytes. |
@@ -1050,6 +1065,10 @@ You can find in the documents and interoperability contracts that the API deals 
 | [DraftScaleContext](tools.md#draftscalecontext) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [DraftSessionSnapshotVerification](sessions.md#draftsessionsnapshotverification) | Check that a session snapshot refers to this project before playing. | Verify its binding against the supplied materials. |
 | [DraftTimeMapEvaluation](score.md#drafttimemapevaluation) | Convert a position in a draft score or project to another clock. | Evaluate the stored time map. Select the entry point for a standalone score or a package. |
+| [DraftToolParameter](tools.md#drafttoolparameter) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
+| [DraftToolParameterBlock](tools.md#drafttoolparameterblock) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
+| [DraftToolParameterCatalog](tools.md#drafttoolparametercatalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
+| [DraftToolParameterDecision](tools.md#drafttoolparameterdecision) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DraftTrackFreezeInspection](archive.md#drafttrackfreezeinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
 | [DraftTrackFreezeRecordInspection](archive.md#drafttrackfreezerecordinspection) | Show saved freeze status in a DAW and check broken references | Read the frozen track, asset ID, end tick and issues with stale Score or asset declarations. |
 | [DraftTrackFreezeStaging](archive.md#drafttrackfreezestaging) | Save a verified render as freeze audio | Keep the original assets and get an OSTFP candidate with the audio, Manifest references and Production record. |
@@ -1119,7 +1138,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [HarmonyCandidate](generation.md#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyCoreOutput](generation.md#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](generation.md#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
-| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
+| [HarmonyGenerationContext](generation.md#harmonygenerationcontext) | Let the Provider check the requested key, meter, bar positions and cadence. | Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length. |
 | [HarmonyGenerationRequest](generation.md#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](generation.md#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](generation.md#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
@@ -1129,6 +1148,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [identify_bytes](bytes.md#identify_bytes) | Identify the exact bytes received from another application. | Compare SHA-256 digests. An artifact identity also includes the total byte length. |
 | [initialize_baseline_session_history](sessions.md#initialize_baseline_session_history) | Record session changes and read them back after a restart. | Initialize a history, commit accepted events and retrieve the recorded history. |
 | [initialize_draft_adoption](generation.md#initialize_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
+| [insert_ostfp_device_automation_point](archive.md#insert_ostfp_device_automation_point) | Add a device step automation point at an unoccupied Source Tick. | Returns an OSTFP after checking the original ZIP and adding a normalized value at the specified position while retaining existing points. |
 | [inspect_baseline_session_state_event](sessions.md#inspect_baseline_session_state_event) | Decide whether to accept a participant's state change. | Check the 0.7 event against the revision held by the host. |
 | [inspect_bound_inventory](exchange.md#inspect_bound_inventory) | Check the received inventory against local files. | Find the verified scope by comparing the inventory with the supplied materials. |
 | [inspect_candidate_audio_comp_selection](archive.md#inspect_candidate_audio_comp_selection) | Identify renders affected by choosing another vocal take. | Find the saved comp ID and the render references to review. |
@@ -1306,6 +1326,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [parse_draft_note_splits](tools.md#parse_draft_note_splits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parse_draft_scale_additions](tools.md#parse_draft_scale_additions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parse_draft_tool_description](tools.md#parse_draft_tool_description) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parse_draft_tool_parameter_catalog](tools.md#parse_draft_tool_parameter_catalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
 | [parse_draft_tool_proposal_request](tools.md#parse_draft_tool_proposal_request) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parse_draft_velocity_changes](tools.md#parse_draft_velocity_changes) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [PCM_WAVE_S16LE_DECODER](evidence.md#pcm_wave_s16le_decoder) | Identify the decoder used for a WAVE recording | Store this identifier in decodedAudio.decoderDescription for the corresponding bit depth. |
@@ -1359,6 +1380,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [record_packaged_equality_observation](evidence.md#record_packaged_equality_observation) | Record whether local assets match in the current observation. | Run the comparison under the supported fixed-version conditions and record its result. |
 | [remove_candidate_production_host_extension](archive.md#remove_candidate_production_host_extension) | Remove one specified host extension from a project. | Get the package with the uniquely identified extension removed. |
 | [remove_core_subtitle](score.md#remove_core_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
+| [remove_ostfp_device_automation_point](archive.md#remove_ostfp_device_automation_point) | Remove one point from a device's step automation. | Returns an OSTFP after checking the original ZIP and removing the point at the specified Source Tick while retaining other points. |
 | [remove_ostfp_score_subtitle](archive.md#remove_ostfp_score_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
 | [render_portable_dsp_serial](audio.md#render_portable_dsp_serial) | Apply saved gain, delay, hard clipping or soft saturation to audio | Supply matching floating-point PCM, rate and channel count. Read the processed PCM, compensation, tail length and frames completed for partial output. |
 | [replace_candidate_core_title](score.md#replace_candidate_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
@@ -1370,6 +1392,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [replace_draft_package_title_and_reissue_evidence](archive.md#replace_draft_package_title_and_reissue_evidence) | Keep evidence linked to the current Manifest after renaming a project. | Get the renamed package with the affected evidence bindings updated. |
 | [replace_draft_score_title_and_reissue_evidence](archive.md#replace_draft_score_title_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [replace_minimal_ostfp_score_title](archive.md#replace_minimal_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
+| [replace_ostfp_device_automation_point](archive.md#replace_ostfp_device_automation_point) | Edit one saved step automation point for a device. | Returns an OSTFP after checking the original ZIP and updating the normalized value at the specified Source Tick and the Production document hash. |
+| [replace_ostfp_plugin_state](archive.md#replace_ostfp_plugin_state) | Save an edited state in an existing plug-in slot. | Returns an OSTFP after checking the original ZIP and device identity and replacing only the state asset bound exclusively to that slot. |
 | [replace_ostfp_score_subtitle](archive.md#replace_ostfp_score_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_ostfp_score_title](archive.md#replace_ostfp_score_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [resolve_draft_core_comp_output_notes](tools.md#resolve_draft_core_comp_output_notes) | Trace a comp output note back to its source take. | Use the take-to-output mapping to identify the output note to edit. |

@@ -51,7 +51,7 @@
 | [GenerationSubmissionLedger](#generationsubmissionledger) | 处理重复发送的生成请求。 | 根据受理历史及判定，将本次提交与先前提交关联起来。 |
 | [HarmonyCandidate](#harmonycandidate) | 修改乐曲前审核和弦 | 获得与明确基础乐曲和请求对应的候选和弦。 |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | 显示和弦名称与保存位置 | 读取 Core 格式的 ID、开始位置、时长、根音和音程。 |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | 在 Provider 中读取要求的调性、小节位置和终止方式 | 接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。 |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | 让 Provider 核对请求的调性、拍号、小节位置和终止式。 | 提供原始字节标识、调性、PPQ、范围、固定拍号、终止式和种子。可区分小节时长相同的 3/4 拍与 6/8 拍。 |
 | [HarmonyGenerationRequest](#harmonygenerationrequest) | 指定调性、起点、保护区间和终止方式 | 请求大调、自然小调或和声小调的四小节候选。用种子选择可重复的和弦走向。 |
 | [HarmonyProvider](#harmonyprovider) | 在同一生成流程使用规则引擎或外部 Provider | 可替换从通用输入返回四个级数的函数。 |
 | [HarmonyProviderResult](#harmonyproviderresult) | 标识引擎和候选和弦级数 | 传入引擎 ID、版本和按小节排列的四个级数。 |
@@ -335,7 +335,7 @@ BassCandidate
 
 **使用的** [generateBass](generation.md#generatebass) · [materializeBassCandidate](generation.md#materializebasscandidate)
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L32)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L35)
 
 ## BassGeneratedNote
 
@@ -380,7 +380,9 @@ BassGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `bassPitches: readonly [number, number]` | 指定根音音区内的根音和所写五度音。 |
-| `beatsPerBar?: 3` | 三拍小节时提供该字段。字段缺失时为四拍。 |
+| `beatsPerBar?: 2 \| 3` | 6/8 拍有两个附点四分音符拍，3/4 拍有三个四分音符拍。省略时使用四个四分音符拍。 |
+| `meter?: "6/8"` | — |
+| `beatTicks?: number` | 在 6/8 拍下，用 Source Tick 表示附点四分音符的时值。其他情况使用 ppq。 |
 
 [声明](../../../../../../sdk/typescript/src/bass-generation.ts#L10)
 
@@ -418,7 +420,7 @@ type BassProvider = (context: BassGenerationContext) => BassProviderResult | Pro
 
 **使用的** [generateBass](generation.md#generatebass)
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L30)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L33)
 
 ## BassProviderResult
 
@@ -440,9 +442,9 @@ BassProviderResult
 |---|---|
 | `engineId: string` | — |
 | `engineVersion: string` | — |
-| `pitchIndices: readonly number[]` | 每个音符位置对应一个 bassPitches 索引。三拍小节有两个位置。 |
+| `pitchIndices: readonly number[]` | 每个音符槽对应 bassPitches 中的一个索引。固定 3/4 和 6/8 拍的小节使用两个槽。 |
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L23)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L26)
 
 ## commitGenerationProviderCandidate
 
@@ -729,7 +731,7 @@ DraftGenerationInput
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在空贝斯片段中提出一个二分根音，并在剩余每拍提出一个四分音符。
+为一个固定 3/4、4/4 或 6/8 拍的空 Bass Clip 提议由根音和五度音组成的型。
 
 ~~~typescript
 generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: number, provider?: BassProvider): Promise<BassCandidate>
@@ -739,7 +741,7 @@ generateBass(source: Uint8Array, request: BassGenerationRequest, maxByteLength: 
 
 **返回值** `Promise<BassCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L72) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L16)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L79) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L18)
 
 ## generateHarmony
 
@@ -761,7 +763,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **返回值** `Promise<HarmonyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L244) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L24)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L247) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L24)
 
 ## generateMelody
 
@@ -773,7 +775,7 @@ generateHarmony(source: Uint8Array, request: HarmonyGenerationRequest, maxByteLe
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
-在固定 3/4 或 4/4 的现有空旋律片段内，每拍提出一个音符。
+为一个现有的固定 3/4、4/4 或 6/8 拍的空旋律 Clip 的每拍提议一个 Note。
 
 ~~~typescript
 generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLength: number, provider?: MelodyProvider): Promise<MelodyCandidate>
@@ -783,7 +785,7 @@ generateMelody(source: Uint8Array, request: MelodyGenerationRequest, maxByteLeng
 
 **返回值** `Promise<MelodyCandidate>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L240) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L256) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L20)
 
 ## generatePhrase
 
@@ -970,7 +972,7 @@ HarmonyCandidate
 
 **使用的** [generateHarmony](generation.md#generateharmony) · [materializeHarmonyCandidate](generation.md#materializeharmonycandidate) · [materializeOstfpHarmonyCandidate](archive.md#materializeostfpharmonycandidate)
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L53)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L55)
 
 ## HarmonyGeneratedChord
 
@@ -997,15 +999,15 @@ HarmonyGeneratedChord
 | `root: Pitch` | — |
 | `intervals: readonly number[]` | — |
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L44)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L46)
 
 ## HarmonyGenerationContext
 
 [EN](../../../../en/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [JA](../../../../ja/sdk/reference/typescript/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/typescript/generation.md#harmonygenerationcontext)
 
-**使用场景**　在 Provider 中读取要求的调性、小节位置和终止方式。
+**使用场景**　让 Provider 核对请求的调性、拍号、小节位置和终止式。
 
-**可以获得什么**　接收只读的调性、PPQ、区间、原始字节标识、终止方式与种子。
+**可以获得什么**　提供原始字节标识、调性、PPQ、范围、固定拍号、终止式和种子。可区分小节时长相同的 3/4 拍与 6/8 拍。
 
 **所属规范领域**　[生成](../../../../../OVERVIEW.zh.md#generation) · [Core](../../../../../OVERVIEW.zh.md#core)
 
@@ -1022,6 +1024,7 @@ HarmonyGenerationContext
 | `ppq: number` | — |
 | `startTick: number` | — |
 | `ticksPerBar: number` | — |
+| `meter?: "3/4" \| "4/4" \| "6/8"` | 源数据采用的固定拍号。较早的候选结果可能省略此字段。 |
 | `mode?: HarmonyGenerationRequest["mode"]` | — |
 | `ending?: HarmonyGenerationRequest["ending"]` | — |
 | `seed?: number` | — |
@@ -1074,7 +1077,7 @@ type HarmonyProvider = (context: HarmonyGenerationContext) => HarmonyProviderRes
 
 **使用的** [generateHarmony](generation.md#generateharmony)
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L42) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L44) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -1098,7 +1101,7 @@ HarmonyProviderResult
 | `engineVersion: string` | — |
 | `degrees: readonly number[]` | 按小节排列的四个调内三和弦级数。 |
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L35)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L37)
 
 ## initializeDraftAdoption
 
@@ -1448,7 +1451,7 @@ materializeBassCandidate(source: Uint8Array, request: BassGenerationRequest, can
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: BassCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L92) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L17)
+[声明](../../../../../../sdk/typescript/src/bass-generation.ts#L100) · [操作约定](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-bass.mjs#L19)
 
 ## materializeHarmonyCandidate
 
@@ -1470,7 +1473,7 @@ materializeHarmonyCandidate(source: Uint8Array, request: HarmonyGenerationReques
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: HarmonyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/music-generation.ts#L257) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L25)
+[声明](../../../../../../sdk/typescript/src/music-generation.ts#L260) · [操作约定](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [调用示例](../../../../../../examples/sdk/compose-offline.mjs#L25)
 
 ## materializeMelodyCandidate
 
@@ -1492,7 +1495,7 @@ materializeMelodyCandidate(source: Uint8Array, request: MelodyGenerationRequest,
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; inspection: CoreInspection<"6.0.0"> | CoreInspection<"5.4.0">; candidate: MelodyCandidate; }>>`
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L262) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L279) · [操作约定](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [调用示例](../../../../../../examples/sdk/offline-melody.mjs#L35)
 
 ## materializePhraseCandidate
 
@@ -1563,7 +1566,7 @@ MelodyCandidate
 
 **使用的** [generateMelody](generation.md#generatemelody) · [materializeMelodyCandidate](generation.md#materializemelodycandidate) · [materializeOstfpMelodyCandidate](archive.md#materializeostfpmelodycandidate)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L51)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L55)
 
 ## MelodyGeneratedNote
 
@@ -1589,7 +1592,7 @@ MelodyGeneratedNote
 | `pitch: number` | — |
 | `velocity?: number` | — |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L42)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L46)
 
 ## MelodyGenerationContext
 
@@ -1616,7 +1619,9 @@ MelodyGenerationContext
 | `clipStartTick: number` | — |
 | `ppq: number` | — |
 | `chordPitches: readonly number[]` | — |
-| `beatsPerBar?: 3` | 三拍小节时提供该字段。字段缺失时为四拍。 |
+| `beatsPerBar?: 2 \| 3` | 6/8 拍有两个附点四分音符拍，3/4 拍有三个四分音符拍。省略时使用四个四分音符拍。 |
+| `meter?: "6/8"` | 在固定复拍子时提供。 |
+| `beatTicks?: number` | 在 6/8 拍下，用 Source Tick 表示附点四分音符的时值。其他情况使用 ppq。 |
 
 [声明](../../../../../../sdk/typescript/src/melody-generation.ts#L21)
 
@@ -1666,7 +1671,7 @@ type MelodyProvider = (context: MelodyGenerationContext) => MelodyProviderResult
 
 **使用的** [generateMelody](generation.md#generatemelody)
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L40)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L44)
 
 ## MelodyProviderResult
 
@@ -1690,7 +1695,7 @@ MelodyProviderResult
 | `engineVersion: string` | — |
 | `pitchIndices: readonly number[]` | 每拍对应一个 chordPitches 索引。 |
 
-[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L33)
+[声明](../../../../../../sdk/typescript/src/melody-generation.ts#L37)
 
 ## PhraseCandidate
 

@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L255)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L274)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L249)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L268)
 
 ## readToolDescription
 
@@ -288,7 +288,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L198)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L200)
 
 ## readVelocityProposal
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L270)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L289)
 
 ## scale_proposal_iid
 

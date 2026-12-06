@@ -12,6 +12,7 @@ Discover tools and propose edits
 
 | API | When to use | What you get |
 |---|---|---|
+| [checkDraftToolParameterProposal](#checkdrafttoolparameterproposal) | Check the permissions, value and time of a proposed parameter change before applying it. | Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block. |
 | [DraftOstfpScaleHost](#draftostfpscalehost) | Integrate scale edits on a selection with host commit and Undo. | Retain the selection revision and project state to distinguish a proposal from a saved edit. |
 | [DraftVelocityHost](#draftvelocityhost) | Manage velocity previews, commits and Undo in a host. | Keep proposals bound to their project and revision from selection through Undo. |
 | [draftVst3ToolDiscoveryId](#draftvst3tooldiscoveryid) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
@@ -22,6 +23,7 @@ Discover tools and propose edits
 | [parseDraftNoteSplits](#parsedraftnotesplits) | Receive a proposal to split a sustained note into several attacks. | Read the start, end and velocity of each segment derived from the source note. |
 | [parseDraftScaleAdditions](#parsedraftscaleadditions) | Check where a proposed scale would be placed in the selected bars. | Compare its ID, start and duration with the existing scale layout. |
 | [parseDraftToolDescription](#parsedrafttooldescription) | Discover an OSTF tool by its public interface ID. | Exchange the capability descriptor, check its size and contents, and read the operations the plug-in declares. |
+| [parseDraftToolParameterCatalog](#parsedrafttoolparametercatalog) | Display authorized plug-in settings with their types and units. | Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit. |
 | [parseDraftToolProposalRequest](#parsedrafttoolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [parseDraftVelocityChanges](#parsedraftvelocitychanges) | See which notes a proposed velocity change would affect. | Match each target note to its proposed velocity and check selection and ownership. |
 | [planDraftVelocityClipEdits](#plandraftvelocityclipedits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
@@ -42,6 +44,26 @@ Discover tools and propose edits
 | [writeDraftCoreNoteVelocities](#writedraftcorenotevelocities) | Adjust the accents of selected notes in a standalone score. | Get Core with updated velocities on notes directly owned by the clip. Their pitch, start and duration are preserved. |
 | [writeDraftCoreScaleAdditions](#writedraftcorescaleadditions) | Save an agreed scale so another application can read it without the tool. | Get the score or supported package with the scale added over the selected interval. |
 | [writeDraftCoreVelocityBatch](#writedraftcorevelocitybatch) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+
+## checkDraftToolParameterProposal
+
+[JA](../../../../ja/sdk/reference/javascript/tools.md#checkdrafttoolparameterproposal) · [ES](../../../../es/sdk/reference/javascript/tools.md#checkdrafttoolparameterproposal) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#checkdrafttoolparameterproposal)
+
+**When to use**　Check the permissions, value and time of a proposed parameter change before applying it.
+
+**What you get**　Reports whether the current authorized catalog allows preview and, if refused, why. Validates automation points against the host-issued block.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Check an immediate or block-scoped proposal against the host's current authorized catalog.
+
+~~~js
+checkDraftToolParameterProposal(catalog, request, block)
+~~~
+
+**Returns** `DraftToolParameterDecision`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-parameter-proposal.ts#L41) · [Operation contract](../../API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Usage example](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## DraftOstfpScaleHost
 
@@ -157,7 +179,7 @@ encodeDraftToolProposalRequest(host, tool, target, features, operation, input)
 
 **Returns** `Uint8Array`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L60)
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L38) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L30)
 
 ## inspectDraftCoreCompNoteLinks
 
@@ -257,7 +279,27 @@ parseDraftToolDescription(source)
 
 **Returns** `ToolCapabilities`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/host.mjs#L29)
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L58) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check-parameter-pipe-client.mjs#L52)
+
+## parseDraftToolParameterCatalog
+
+[JA](../../../../ja/sdk/reference/javascript/tools.md#parsedrafttoolparametercatalog) · [ES](../../../../es/sdk/reference/javascript/tools.md#parsedrafttoolparametercatalog) · [ZH](../../../../zh/sdk/reference/javascript/tools.md#parsedrafttoolparametercatalog)
+
+**When to use**　Display authorized plug-in settings with their types and units.
+
+**What you get**　Returns the validated value domains, choices, conversions, permissions and current values needed to select an edit.
+
+**Relevant part of OSTF**　[OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Read a bounded draft parameter catalog and validate values against the declared domains.
+
+~~~js
+parseDraftToolParameterCatalog(source)
+~~~
+
+**Returns** `DraftToolParameterCatalog`
+
+[Declaration](../../../../../../sdk/typescript/src/tool-parameter-catalog.ts#L122) · [Operation contract](../../API_REFERENCE.md#read-a-typed-plug-in-parameter-catalog) · [Usage example](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L11)
 
 ## parseDraftToolProposalRequest
 
@@ -277,7 +319,7 @@ parseDraftToolProposalRequest(source)
 
 **Returns** `ToolProposalRequest`
 
-[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求)
+[Declaration](../../../../../../sdk/typescript/src/tool-negotiation.ts#L25) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/au-parameter-tree-request.mjs#L33)
 
 ## parseDraftVelocityChanges
 

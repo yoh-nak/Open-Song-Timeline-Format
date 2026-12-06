@@ -284,6 +284,7 @@ Los diagnósticos distinguen argumentos o campos no válidos, referencias ausent
 
 [Core](../../../../examples/sdk/score-expression/hold-the-d.ostf) · [JavaScript](../../../../examples/sdk/score-expression/read-midi.mjs) · [Python](../../../../examples/sdk/score-expression/read-midi.py)
 
+<a id="map-saved-source-ticks-to-sample-frames"></a>
 <a id="map-core-source-ticks-to-sample-frames"></a>
 
 ## Convertir Source Ticks guardados en fotogramas
@@ -1545,6 +1546,57 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
 
+## Operaciones de congelación
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+
+### Inspeccionar declaraciones de congelación
+
+`inspectDraftTrackFreezes` / `inspect_draft_track_freezes`
+
+Comprueba el JSON de Production frente al hash del Score activo y enumera los intervalos y recursos renderizados. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+
+### Comprobar el render integrado
+
+`inspectDraftOstfpTrackFreezes` / `inspect_draft_ostfp_track_freezes`
+
+Comprueba el WAV PCM vinculado y coteja sus fotogramas con la duración al tempo guardado. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+
+### Preparar una congelación con un render externo
+
+`stageDraftTrackFreeze` / `stage_draft_track_freeze`
+
+Prepara el WAV renderizado por el host para el ZIP de entrada exacto y un guardado condicional. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
+
+<a id="replace-an-existing-freeze-render"></a>
+
+### Sustituir un render de congelación
+
+`stageDraftTrackRerender` / `stage_draft_track_rerender`
+
+Vincula una congelación a un nuevo WAV y conserva los WAV anteriores y las demás congelaciones. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+
+### Preparar una descongelación
+
+`stageDraftTrackUnfreeze` / `stage_draft_track_unfreeze`
+
+Comprueba las entradas de reproducción y elimina una congelación, conservando el render y los ajustes del mezclador. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+
+### Preparar la descongelación de todas las pistas
+
+`stageDraftTrackUnfreezeAll` / `stage_draft_track_unfreeze_all`
+
+Comprueba todas las pistas congeladas y devuelve un candidato para un solo guardado condicional. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#unfreeze-all-tracks-in-one-candidate)
+
+<a id="replace-saved-plug-in-state"></a>
 <a id="replace-saved-vst3-or-clap-state"></a>
 ## Reemplazar el estado guardado de VST3 o CLAP
 

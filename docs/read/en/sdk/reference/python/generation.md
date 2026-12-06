@@ -82,7 +82,7 @@ Track generation inputs, candidates and adoption
 | [HarmonyCandidate](#harmonycandidate) | Review chords before changing the song | Get the proposed chords for the explicit base Score and request. |
 | [HarmonyCoreOutput](#harmonycoreoutput) | Inspect the Score before and after generation | Get original and output bytes, inspection and candidate. |
 | [HarmonyGeneratedChord](#harmonygeneratedchord) | Display chord names and their saved positions | Read the ID, start, duration, root and intervals in Core form. |
-| [HarmonyGenerationContext](#harmonygenerationcontext) | Read the requested key, bar positions and ending in a Provider | Receives the read-only key, PPQ, range, original byte identity, ending and seed. |
+| [HarmonyGenerationContext](#harmonygenerationcontext) | Let the Provider check the requested key, meter, bar positions and cadence. | Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length. |
 | [HarmonyGenerationRequest](#harmonygenerationrequest) | Set the key, start, protected ranges and ending | Request a four-bar candidate in major, natural minor or harmonic minor. Select a repeatable progression with a seed. |
 | [HarmonyProvider](#harmonyprovider) | Use a rule-based or external provider in the same generation workflow | Provide a function that returns four scale degrees from the common input. |
 | [HarmonyProviderResult](#harmonyproviderresult) | Identify the engine and requested scale degrees | Supply the engine ID, version and four degrees in bar order. |
@@ -481,7 +481,7 @@ BassCandidate
 
 **Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L53)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L56)
 
 ## BassCoreOutput
 
@@ -508,7 +508,7 @@ BassCoreOutput
 
 **Used by** [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L61)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L64)
 
 ## BassGeneratedNote
 
@@ -526,7 +526,7 @@ A Note with a Clip-local start and duration in ticks.
 BassGeneratedNote
 ~~~
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L48)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L51)
 
 ## BassGenerationContext
 
@@ -554,8 +554,10 @@ BassGenerationContext
 | `ppq: int` | — |
 | `bass_pitches: tuple[int, int]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L26)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L27)
 
 ## BassGenerationRequest
 
@@ -585,7 +587,7 @@ BassGenerationRequest
 
 **Used by** [generate_bass](generation.md#generate_bass) · [materialize_bass_candidate](generation.md#materialize_bass_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L15)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L16)
 
 ## BassProvider
 
@@ -603,7 +605,7 @@ BassProvider = Callable[[BassGenerationContext], BassProviderResult]
 
 **Used by** [generate_bass](generation.md#generate_bass)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L44)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L47)
 
 ## BassProviderResult
 
@@ -627,7 +629,7 @@ BassProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L38)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L41)
 
 ## CandidateGenerationInput
 
@@ -1111,7 +1113,7 @@ DraftGenerationRequestVerification
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
-Propose a half-note root and one quarter Note per remaining beat in an empty Bass Clip.
+Propose a root and fifth pattern in one empty Bass Clip in fixed 3/4, 4/4 or 6/8.
 
 ~~~python
 generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: int, provider: BassProvider | None=None) -> BassCandidate
@@ -1121,7 +1123,7 @@ generate_bass(source: bytes, request: BassGenerationRequest, max_byte_length: in
 
 **Returns** `BassCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L99) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L18)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L106) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L21)
 
 ## generate_harmony
 
@@ -1143,7 +1145,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Returns** `HarmonyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L235) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L20)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L238) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L20)
 
 ## generate_melody
 
@@ -1155,7 +1157,7 @@ generate_harmony(source: bytes, request: HarmonyGenerationRequest, max_byte_leng
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
-Propose one Note per beat within one empty melodic Clip in fixed 3/4 or 4/4.
+Propose one Note per beat within one empty melodic Clip in fixed 3/4, 4/4 or 6/8.
 
 ~~~python
 generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length: int, provider: MelodyProvider | None=None) -> MelodyCandidate
@@ -1165,7 +1167,7 @@ generate_melody(source: bytes, request: MelodyGenerationRequest, max_byte_length
 
 **Returns** `MelodyCandidate`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L258) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L23)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L267) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L24)
 
 ## generate_phrase
 
@@ -1881,7 +1883,7 @@ HarmonyCandidate
 
 **Used by** [generate_harmony](generation.md#generate_harmony) · [materialize_harmony_candidate](generation.md#materialize_harmony_candidate) · [materialize_ostfp_harmony_candidate](archive.md#materialize_ostfp_harmony_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L78)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L79)
 
 ## HarmonyCoreOutput
 
@@ -1908,7 +1910,7 @@ HarmonyCoreOutput
 
 **Used by** [materialize_harmony_candidate](generation.md#materialize_harmony_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L86)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L87)
 
 ## HarmonyGeneratedChord
 
@@ -1936,15 +1938,15 @@ HarmonyGeneratedChord
 | `intervals: tuple[int, ...]` | — |
 | `as_dict(self) -> dict[str, object]` | Convert job identification information into a dictionary that is easily compatible with other materials. Return the Core Chord object with its existing JSON field names. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L63)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L64)
 
 ## HarmonyGenerationContext
 
 [JA](../../../../ja/sdk/reference/python/generation.md#harmonygenerationcontext) · [ES](../../../../es/sdk/reference/python/generation.md#harmonygenerationcontext) · [ZH](../../../../zh/sdk/reference/python/generation.md#harmonygenerationcontext)
 
-**When to use**　Read the requested key, bar positions and ending in a Provider.
+**When to use**　Let the Provider check the requested key, meter, bar positions and cadence.
 
-**What you get**　Receives the read-only key, PPQ, range, original byte identity, ending and seed.
+**What you get**　Supplies the original byte identity, key, PPQ, range, fixed meter, cadence and seed. Distinguishes 3/4 from 6/8 when their bars have the same length.
 
 **Relevant part of OSTF**　[Generation](../../../../../OVERVIEW.md#generation) · [Core](../../../../../OVERVIEW.md#core)
 
@@ -1964,6 +1966,7 @@ HarmonyGenerationContext
 | `ending: Literal['tonic', 'dominant', 'plagal'] \| None` | — |
 | `mode: Literal['major', 'minor', 'harmonic-minor'] \| None` | — |
 | `seed: int \| None` | — |
+| `meter: Literal['3/4', '4/4', '6/8'] \| None` | — |
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L41)
 
@@ -2013,7 +2016,7 @@ HarmonyProvider = Callable[[HarmonyGenerationContext], HarmonyProviderResult]
 
 **Used by** [generate_harmony](generation.md#generate_harmony)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L59) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L60) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 
 ## HarmonyProviderResult
 
@@ -2037,7 +2040,7 @@ HarmonyProviderResult
 | `engine_version: str` | — |
 | `degrees: tuple[int, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L53)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L54)
 
 ## initialize_draft_adoption
 
@@ -2385,7 +2388,7 @@ materialize_bass_candidate(source: bytes, request: BassGenerationRequest, candid
 
 **Returns** `BassCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L119) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L19)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_bass_generation.py#L126) · [Operation contract](../../API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-bass.py#L22)
 
 ## materialize_harmony_candidate
 
@@ -2407,7 +2410,7 @@ materialize_harmony_candidate(source: bytes, request: HarmonyGenerationRequest, 
 
 **Returns** `HarmonyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L248) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L21)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_music_generation.py#L251) · [Operation contract](../../API_REFERENCE.md#generate-four-bars-of-harmony-offline) · [Usage example](../../../../../../examples/sdk/compose-offline.py#L21)
 
 ## materialize_melody_candidate
 
@@ -2429,7 +2432,7 @@ materialize_melody_candidate(source: bytes, request: MelodyGenerationRequest, ca
 
 **Returns** `MelodyCoreOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L278) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L36)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L291) · [Operation contract](../../API_REFERENCE.md#generate-a-melody-in-an-existing-clip) · [Usage example](../../../../../../examples/sdk/offline-melody.py#L37)
 
 ## materialize_phrase_candidate
 
@@ -2500,7 +2503,7 @@ MelodyCandidate
 
 **Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L68)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L71)
 
 ## MelodyCoreOutput
 
@@ -2527,7 +2530,7 @@ MelodyCoreOutput
 
 **Used by** [materialize_melody_candidate](generation.md#materialize_melody_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L76)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L79)
 
 ## MelodyGeneratedNote
 
@@ -2554,7 +2557,7 @@ MelodyGeneratedNote
 | `velocity: int \| None` | — |
 | `as_dict(self) -> dict[str, object]` | Convert job identification information into a dictionary that is easily compatible with other materials. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L53)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L56)
 
 ## MelodyGenerationContext
 
@@ -2582,8 +2585,10 @@ MelodyGenerationContext
 | `ppq: int` | — |
 | `chord_pitches: tuple[int, ...]` | — |
 | `beats_per_bar: int \| None` | — |
+| `meter: Literal['6/8'] \| None` | — |
+| `beat_ticks: int \| None` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L31)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L32)
 
 ## MelodyGenerationRequest
 
@@ -2613,7 +2618,7 @@ MelodyGenerationRequest
 
 **Used by** [generate_melody](generation.md#generate_melody) · [materialize_melody_candidate](generation.md#materialize_melody_candidate) · [materialize_ostfp_melody_candidate](archive.md#materialize_ostfp_melody_candidate)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L20)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L21)
 
 ## MelodyProvider
 
@@ -2631,7 +2636,7 @@ MelodyProvider = Callable[[MelodyGenerationContext], MelodyProviderResult]
 
 **Used by** [generate_melody](generation.md#generate_melody)
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L49)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L52)
 
 ## MelodyProviderResult
 
@@ -2655,7 +2660,7 @@ MelodyProviderResult
 | `engine_version: str` | — |
 | `pitch_indices: tuple[int, ...]` | — |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L43)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_melody_generation.py#L46)
 
 ## MusicalSnapshotProjection
 
