@@ -1,4 +1,184 @@
 {
+  "JSONの複数ノートを一つのPCM16 WAVにする": {
+    "ja": "JSONの複数ノートを一つのPCM16 WAVにする",
+    "en": "Render multiple JSON notes to one PCM16 WAV",
+    "es": "Renderizar varias notas JSON en un solo WAV PCM16",
+    "zh": "将 JSON 中的多个音符渲染为一个 PCM16 WAV"
+  },
+  "developのab8aca1fから、絶対フレームの発音リストを `--voice-pool` で複数ボイスとして処理できるようにした。48 kHzステレオの1秒例はC・E・Gのノートオン3件と個別のノートオフ3件を含む。Windowsでは257フレームと4,096フレームの処理でWAVが全バイト一致した。直接WAV試験7件と現行MCP回帰が通過し、3音目の割当が途中で失敗した場合にも出力ファイルが残らないことを確認した。正式リリースは保留。 [JSONとコマンドの実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)": {
+    "ja": "developのab8aca1fから、絶対フレームの発音リストを `--voice-pool` で複数ボイスとして処理できるようにした。48 kHzステレオの1秒例はC・E・Gのノートオン3件と個別のノートオフ3件を含む。Windowsでは257フレームと4,096フレームの処理でWAVが全バイト一致した。直接WAV試験7件と現行MCP回帰が通過し、3音目の割当が途中で失敗した場合にも出力ファイルが残らないことを確認した。正式リリースは保留。 [JSONとコマンドの実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "en": "From develop ab8aca1f, `--voice-pool` processes absolute-frame note lists with multiple voices. The one-second 48 kHz stereo example includes three note-ons for C, E and G and three separate note-offs. Windows produced identical WAV bytes with blocks of 257 and 4,096 frames. Seven direct WAV tests and current MCP regressions passed. Failed allocation of the third note left no output file. Formal release stayed on hold. [JSON and command example](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "es": "Desde develop ab8aca1f, `--voice-pool` procesa listas de notas con posiciones absolutas y varias voces. El ejemplo estéreo de un segundo a 48 kHz contiene tres inicios para C, E y G y tres finales separados. Windows produjo WAV idénticos con bloques de 257 y 4096 cuadros. Pasaron siete pruebas directas de WAV y las regresiones MCP actuales. El fallo al asignar la tercera nota no dejó un archivo de salida. El lanzamiento formal seguía en pausa. [Ejemplo de JSON y comando](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)",
+    "zh": "从 develop ab8aca1f 起，`--voice-pool` 可以用多个声部处理绝对帧音符列表。一秒的 48 kHz 立体声示例有 C、E、G 的三次开启及三次独立关闭。Windows 以 257 帧和 4,096 帧分块生成的 WAV 字节一致。七项直接 WAV 测试和当前 MCP 回归通过，分配第三个音失败时不留下输出文件。正式发布暂缓。 [JSON 和命令示例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-wav)"
+  },
+  "次はポリフォニー対応DLLをローカルMCPが見分けられるようにし、既存の単音コマンドと別のツールとして公開する。": {
+    "ja": "次はポリフォニー対応DLLをローカルMCPが見分けられるようにし、既存の単音コマンドと別のツールとして公開する。",
+    "en": "Next was letting local MCP detect polyphonic DLLs and expose a tool separate from the monophonic command.",
+    "es": "Después MCP local detectaría las DLL polifónicas y ofrecería una herramienta separada del comando monofónico.",
+    "zh": "下一步让本地 MCP 识别复音 DLL，并在既有单音命令之外公布独立工具。"
+  },
+  "ローカルMCPから複数ボイスで和音を鳴らす": {
+    "ja": "ローカルMCPから複数ボイスで和音を鳴らす",
+    "en": "Play a polyphonic chord over local MCP",
+    "es": "Tocar un acorde polifónico mediante MCP local",
+    "zh": "通过本地 MCP 使用多个声部演奏和弦"
+  },
+  "developの97e8bc12から、音源のツール一覧に `portable_dsp_wav_sine_voice_pool` を追加した。Windowsの現行DLLで1秒の和音を作り、直接コマンドとのバイト一致と入出力スキーマを確認した。同時発音数・メモリ不足をエラーにし、上書きの拒否も照合。単音までのDLLと音源のないDLLではこのツールを表示しない。正式リリースは保留。 [MCPの項目と実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)": {
+    "ja": "developの97e8bc12から、音源のツール一覧に `portable_dsp_wav_sine_voice_pool` を追加した。Windowsの現行DLLで1秒の和音を作り、直接コマンドとのバイト一致と入出力スキーマを確認した。同時発音数・メモリ不足をエラーにし、上書きの拒否も照合。単音までのDLLと音源のないDLLではこのツールを表示しない。正式リリースは保留。 [MCPの項目と実行例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)",
+    "en": "From develop 97e8bc12, the tools include `portable_dsp_wav_sine_voice_pool`. The current Windows DLL rendered a one-second chord matching the CLI byte for byte. Checks covered input and output schemas, voice and memory errors, and overwrite refusal. Monophonic DLLs and DLLs without instrument support keep the tool hidden. Formal release stayed on hold. [MCP fields and example](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)",
+    "es": "Desde develop 97e8bc12, las herramientas incluyen `portable_dsp_wav_sine_voice_pool`. La DLL actual en Windows renderizó un acorde de un segundo que coincidió byte a byte con la CLI. Se comprobaron los esquemas de entrada y salida, los errores de voces y memoria y el rechazo de sobrescrituras. Las DLL monofónicas o sin instrumentos no muestran la herramienta. El lanzamiento formal seguía en pausa. [Campos y ejemplo de MCP](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)",
+    "zh": "从 develop 97e8bc12 起，工具列表增加 `portable_dsp_wav_sine_voice_pool`。Windows 当前 DLL 生成一秒和弦，与 CLI 输出逐字节一致。检查了输入输出模式、声部与内存不足的错误以及拒绝覆盖。仅支持单音或无音源的 DLL 不会公布该工具。正式发布暂缓。 [MCP 参数与示例](read/ja/sdk/portable-dsp/README.md#render-sine-voice-pool-over-mcp)"
+  },
+  "次はMusic Generation Engineのコード進行をアプリ側で発音イベントへ変換して、独立DSPで試聴できる経路を検証する。": {
+    "ja": "次はMusic Generation Engineのコード進行をアプリ側で発音イベントへ変換して、独立DSPで試聴できる経路を検証する。",
+    "en": "Next was converting a Music Generation Engine progression to note events in the app and checking audition through standalone DSP.",
+    "es": "Después la aplicación convertiría una progresión de Music Generation Engine en eventos de nota para comprobar la escucha mediante DSP independiente.",
+    "zh": "下一步在应用中将 Music Generation Engine 的和弦进行转为音符事件，验证通过独立 DSP 试听的路径。"
+  },
+  "生成したコード進行を独立DSPで試聴する": {
+    "ja": "生成したコード進行を独立DSPで試聴する",
+    "en": "Audition a generated chord progression with standalone DSP",
+    "es": "Escuchar una progresión de acordes generada con DSP independiente",
+    "zh": "用独立 DSP 试听生成的和弦进行"
+  },
+  "developの4dab0eecから、Music Generation Engineで採用したCoreのC・F・G・Cを、アプリ側で試聴用のノートオン・ノートオフ24件にした。120 BPM、PPQ 960、48 kHzの実行例でコード開始位置をサンプルフレームへ正確に換算し、コード末尾の無音を照合した。Windowsで3ボイスの独立DSPが作ったステレオWAVは384,000フレーム、1,536,044バイトで、処理単位257と4,096で完全に一致。変速のある曲と実DAWでの再生は検証範囲外。正式リリースは保留。 [4言語の再生経路と試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)": {
+    "ja": "developの4dab0eecから、Music Generation Engineで採用したCoreのC・F・G・Cを、アプリ側で試聴用のノートオン・ノートオフ24件にした。120 BPM、PPQ 960、48 kHzの実行例でコード開始位置をサンプルフレームへ正確に換算し、コード末尾の無音を照合した。Windowsで3ボイスの独立DSPが作ったステレオWAVは384,000フレーム、1,536,044バイトで、処理単位257と4,096で完全に一致。変速のある曲と実DAWでの再生は検証範囲外。正式リリースは保留。 [4言語の再生経路と試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "en": "From develop 4dab0eec, the app converts adopted Core chords C, F, G and C into 24 note-on and note-off audition events. At 120 BPM, PPQ 960 and 48 kHz, it mapped chord starts to exact sample frames and checked silence after each chord. Three-voice standalone DSP on Windows produced a 384,000-frame stereo WAV of 1,536,044 bytes, identical at 257- and 4,096-frame blocks. Tempo changes and real DAW playback were outside this test. Formal release stayed on hold. [Playback path and audition in four languages](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "es": "Desde develop 4dab0eec, la aplicación convierte los acordes C, F, G y C adoptados en Core en 24 eventos de inicio y fin para la escucha. A 120 BPM, PPQ 960 y 48 kHz, los inicios se convirtieron a cuadros exactos y se comprobó el silencio final de los acordes. En Windows, el DSP independiente de tres voces produjo un WAV estéreo de 384 000 cuadros y 1 536 044 bytes, idéntico con bloques de 257 o 4096 cuadros. Los cambios de tempo y los DAW reales quedaron fuera de las pruebas. El lanzamiento formal seguía en pausa. [Ruta de reproducción y escucha en cuatro idiomas](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "zh": "从 develop 4dab0eec 起，应用将采纳到 Core 的 C、F、G、C 转成 24 个音符开启和关闭事件供试听。在 120 BPM、PPQ 960 和 48 kHz 下测试了精确的和弦起点换算与结尾静音。Windows 上三声部独立 DSP 生成 384,000 帧、1,536,044 字节的立体声 WAV，257 与 4,096 帧分块结果一致。变速和真实 DAW 播放不在本次范围。正式发布暂缓。 [四语播放路径与试听](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)"
+  },
+  "次は用意した複数ボイスを既存の単音CLAPプレビューと別のモジュールとしてホストへ接続する範囲を検討する。": {
+    "ja": "次は用意した複数ボイスを既存の単音CLAPプレビューと別のモジュールとしてホストへ接続する範囲を検討する。",
+    "en": "Next was scoping a module for these multiple voices separate from the existing monophonic CLAP preview.",
+    "es": "Después se definiría un módulo para estas voces separado de la versión preliminar monofónica de CLAP.",
+    "zh": "下一步研究以独立于既有单音 CLAP 预览的模块接入多声部。"
+  },
+  "同時発音数を超えたときの処理を選べるようにする": {
+    "ja": "同時発音数を超えたときの処理を選べるようにする",
+    "en": "Choose a policy for voice overflow",
+    "es": "Elegir una política al superar el límite de voces",
+    "zh": "选择超过复音上限时的处理策略"
+  },
+  "developの1f41902eから、C++のボイス割当で、上限に達したときに既存の音を維持して新規ノートオンだけを省く選択肢を追加した。省いた件数を取得できる。WindowsのCTest 12件が通過し、1ボイスの試験で2要求を省いた音声が、受理したイベントだけを単音音源で描画した結果と完全に一致した。不正なイベントで拒否したブロックは件数と出力を保持した。既定設定とC ABIは引き続きブロック全体を拒否する。正式リリースは保留。 [ボイス上限時のAPI](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)": {
+    "ja": "developの1f41902eから、C++のボイス割当で、上限に達したときに既存の音を維持して新規ノートオンだけを省く選択肢を追加した。省いた件数を取得できる。WindowsのCTest 12件が通過し、1ボイスの試験で2要求を省いた音声が、受理したイベントだけを単音音源で描画した結果と完全に一致した。不正なイベントで拒否したブロックは件数と出力を保持した。既定設定とC ABIは引き続きブロック全体を拒否する。正式リリースは保留。 [ボイス上限時のAPI](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "en": "From develop 1f41902e, C++ voice allocation can retain playing notes and skip only new note-ons at capacity. It reports the skipped count. Windows passed 12 CTests. In the one-voice test, skipping two requests exactly matched rendering only accepted events. Invalid events rejected their block without changing count or output. The default and C ABI still reject the whole block. Formal release stayed on hold. [API for voice capacity policies](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "es": "Desde develop 1f41902e, la asignación C++ puede conservar las notas activas y omitir solo las nuevas al alcanzar el límite, y ofrece el recuento omitido. En Windows pasaron 12 CTest. Omitir dos solicitudes en la prueba monofónica coincidió exactamente con renderizar solo los eventos aceptados. Los eventos inválidos rechazaron el bloque sin cambiar el recuento ni la salida. La política predeterminada y la ABI C siguen rechazando el bloque completo. El lanzamiento formal seguía en pausa. [API de gestión del límite de voces](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)",
+    "zh": "从 develop 1f41902e 起，C++ 声部分配达到上限时可保留现有发声，仅略过新开启事件，并提供略过数量。Windows 通过 12 项 CTest。单声部测试略过两次请求的结果与仅渲染已接受事件完全一致。无效事件会拒绝整个块且不改计数和输出。默认设置与 C ABI 继续拒绝整个块。正式发布暂缓。 [声部上限策略 API](read/ja/sdk/portable-dsp/README.md#sine-voice-pool)"
+  },
+  "次はこの処理をCLAPポリフォニー音源に接続し、既存の単音プレビューとは別のモジュールとして読み込みと発音を検証する。": {
+    "ja": "次はこの処理をCLAPポリフォニー音源に接続し、既存の単音プレビューとは別のモジュールとして読み込みと発音を検証する。",
+    "en": "Next was connecting this policy to polyphonic CLAP and checking load and playback as a module separate from the monophonic preview.",
+    "es": "Después se conectaría esta política al CLAP polifónico y se comprobarían la carga y el sonido en un módulo distinto de la versión monofónica.",
+    "zh": "下一步接入 CLAP 复音乐器，并独立于单音预览模块验证加载与发声。"
+  },
+  "独立した8ボイスのCLAP音源を追加する": {
+    "ja": "独立した8ボイスのCLAP音源を追加する",
+    "en": "Add a standalone eight-voice CLAP instrument",
+    "es": "Añadir un instrumento CLAP independiente de ocho voces",
+    "zh": "增加独立八声部 CLAP 音源"
+  },
+  "developのc2235cf1から、既存の単音版とは別のCLAP IDで、インストール済みPortable DSPの8ボイスを使うモジュールを追加した。Windowsでは最初のビルドにモジュールの静的リンク指定が足りず、読み込みに失敗した。指定をそろえて再実行し、CLAP CTest 8件が通過した。ホスト試験ではA4とE5の同時発音、片方だけのリリース、9音目を追加した場合の既存波形、ゲイン復元を照合。ポリフォニー版の独立Validatorは33件通過、11件スキップ、失敗・警告は0件。実DAWでの操作・負荷は未測定。正式リリースは保留。 [8ボイス音源の仕様](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)": {
+    "ja": "developのc2235cf1から、既存の単音版とは別のCLAP IDで、インストール済みPortable DSPの8ボイスを使うモジュールを追加した。Windowsでは最初のビルドにモジュールの静的リンク指定が足りず、読み込みに失敗した。指定をそろえて再実行し、CLAP CTest 8件が通過した。ホスト試験ではA4とE5の同時発音、片方だけのリリース、9音目を追加した場合の既存波形、ゲイン復元を照合。ポリフォニー版の独立Validatorは33件通過、11件スキップ、失敗・警告は0件。実DAWでの操作・負荷は未測定。正式リリースは保留。 [8ボイス音源の仕様](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)",
+    "en": "From develop c2235cf1, a separate CLAP ID identifies a module using eight voices from installed Portable DSP. The first Windows build failed to load because it lacked a static-link setting. After correcting that, all eight CLAP CTests passed. The host checked A4 and E5 together, releasing only one, retaining the waveform when adding a ninth note, and gain restoration. The independent polyphonic validator gave 33 passes, 11 skips and zero failures or warnings. Real DAW operation and load were unmeasured. Formal release stayed on hold. [Eight-voice instrument specification](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)",
+    "es": "Desde develop c2235cf1, un ID CLAP propio identifica un módulo que usa ocho voces de Portable DSP instalado. La primera compilación de Windows no cargó por faltar un ajuste de enlace estático. Tras corregirlo pasaron los ocho CTest de CLAP. El host comprobó A4 y E5 a la vez, liberar solo una nota, mantener la forma de onda al añadir una novena y restaurar la ganancia. El validador polifónico independiente registró 33 aprobadas, 11 omitidas y cero fallos o avisos. No se midieron la operación y la carga en DAW reales. El lanzamiento formal seguía en pausa. [Especificación del instrumento de ocho voces](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)",
+    "zh": "从 develop c2235cf1 起，独立 CLAP ID 的模块使用已安装 Portable DSP 的八个声部。Windows 首轮因缺静态链接设置而加载失败，修正后八项 CLAP CTest 通过。宿主检查了 A4 和 E5 同时发声、仅释放一个音、增加第九个音时维持既有波形以及恢复增益。复音独立验证器通过 33 项、跳过 11 项，失败和警告均为零。真实 DAW 的操作和负载尚未测量。正式发布暂缓。 [八声部音源规范](read/ja/sdk/portable-dsp/README.md#clap-polyphonic-sine-instrument)"
+  },
+  "次は256フレーム単位の処理を繰り返し、音源単体とCLAPアダプターの処理時間を参照ホストで測定する。": {
+    "ja": "次は256フレーム単位の処理を繰り返し、音源単体とCLAPアダプターの処理時間を参照ホストで測定する。",
+    "en": "Next was timing direct instrument and CLAP adapter processing on repeated 256-frame blocks in the reference host.",
+    "es": "Después se cronometrarían el instrumento directo y el adaptador CLAP con bloques repetidos de 256 cuadros en el host de referencia.",
+    "zh": "下一步在参考宿主反复处理 256 帧块，分别测量音源直接调用和 CLAP 适配器的处理时间。"
+  },
+  "8ボイス音源の処理時間を参照ホストで測る": {
+    "ja": "8ボイス音源の処理時間を参照ホストで測る",
+    "en": "Measure eight-voice instrument timing in the reference host",
+    "es": "Medir el tiempo del instrumento de ocho voces en el host de referencia",
+    "zh": "在参考宿主测量八声部音源的处理时间"
+  },
+  "developのe09fcfe1から、48 kHz・256フレームで、独立APIとCLAP経由の同じ音を20,000ブロックずつ測る機能を追加した。WindowsのCore i5-6600で3回実行し、CLAPの8音発音中は中央値23.8〜24.0 µs、99パーセンタイル62.2〜148.3 µsだった。各回29〜34ブロックはバッファ周期5.333 msを超え、発音中のCLAPの最大は17.456 ms。直接APIとCLAPの出力は照合済み。CLAP CTest 8件が通過した。計測は参照ホストの通常スレッドで、実DAWは未検証。正式リリースは保留。 [4言語の再現手順と観測値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)": {
+    "ja": "developのe09fcfe1から、48 kHz・256フレームで、独立APIとCLAP経由の同じ音を20,000ブロックずつ測る機能を追加した。WindowsのCore i5-6600で3回実行し、CLAPの8音発音中は中央値23.8〜24.0 µs、99パーセンタイル62.2〜148.3 µsだった。各回29〜34ブロックはバッファ周期5.333 msを超え、発音中のCLAPの最大は17.456 ms。直接APIとCLAPの出力は照合済み。CLAP CTest 8件が通過した。計測は参照ホストの通常スレッドで、実DAWは未検証。正式リリースは保留。 [4言語の再現手順と観測値](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)",
+    "en": "From develop e09fcfe1, the same audio can be timed for 20,000 blocks per path through standalone API and CLAP at 48 kHz with 256-frame blocks. Three Windows Core i5-6600 runs with eight active CLAP notes had medians of 23.8–24.0 µs and 99th percentiles of 62.2–148.3 µs. Each run had 29–34 blocks exceed the 5.333 ms buffer period, and the active-note CLAP maximum was 17.456 ms. Direct and CLAP outputs matched. Eight CLAP CTests passed. Measurements used an ordinary reference-host thread and real DAWs were unverified. Formal release stayed on hold. [Reproduction steps and measurements in four languages](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)",
+    "es": "Desde develop e09fcfe1, se puede medir el mismo audio durante 20 000 bloques por ruta, con API independiente y CLAP, a 48 kHz y 256 cuadros. Tres ejecuciones en Windows Core i5-6600 con ocho notas CLAP activas dieron medianas de 23,8–24,0 µs y percentiles 99 de 62,2–148,3 µs. En cada ejecución, 29–34 bloques superaron los 5,333 ms del período de búfer y el máximo de CLAP durante la emisión fue 17,456 ms. Las salidas coincidieron y pasaron ocho CTest de CLAP. Se midió en un hilo normal del host de referencia. Los DAW reales quedaron sin verificar. El lanzamiento formal seguía en pausa. [Reproducción y mediciones en cuatro idiomas](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)",
+    "zh": "从 develop e09fcfe1 起，可在 48 kHz、256 帧块长下分别对独立 API 与 CLAP 处理同一声音的 20,000 块计时。Windows Core i5-6600 三次运行中，CLAP 八音发声的中位数为 23.8–24.0 µs，第 99 百分位为 62.2–148.3 µs。每次有 29–34 块超过 5.333 ms 缓冲周期，发声中的 CLAP 最大值为 17.456 ms。两条路径输出吻合，八项 CLAP CTest 通过。测量使用参考宿主的普通线程，真实 DAW 尚未验证。正式发布暂缓。 [四语复现步骤及测量值](read/ja/sdk/portable-dsp/README.md#measure-polyphonic-clap)"
+  },
+  "次はHarmonyの試聴アプリにテンポ変更を含む時計の照合を加え、OSTFのSource Tickと独立DSPのサンプルフレームの対応を検証する。": {
+    "ja": "次はHarmonyの試聴アプリにテンポ変更を含む時計の照合を加え、OSTFのSource Tickと独立DSPのサンプルフレームの対応を検証する。",
+    "en": "Next was checking the Harmony audition clock with tempo changes to verify mapping from OSTF Source Tick to standalone DSP sample frames.",
+    "es": "Después se comprobaría el reloj de escucha de Harmony con cambios de tempo para verificar la correspondencia entre Source Tick de OSTF y cuadros de muestra de DSP independiente.",
+    "zh": "下一步在 Harmony 试听应用加入速度变化的时钟验证，核对 OSTF Source Tick 到独立 DSP 采样帧的映射。"
+  },
+  "テンポが途中で変わるコード進行を試聴する": {
+    "ja": "テンポが途中で変わるコード進行を試聴する",
+    "en": "Audition a chord progression with a tempo change",
+    "es": "Escuchar una progresión de acordes con cambio de tempo",
+    "zh": "试听中途改变速度的和弦进行"
+  },
+  "developの3eab2eb4から、テンポ区間ごとの長さを分数で積算するようにした。2小節目の途中に120から90 BPMへ変化を入れても、コードの開始位置0・96,000・208,000・336,000を正確に求められた。Windowsで時計の試験2件が通過し、境界がサンプルの間にある場合の拒否も確認した。464,000フレームのステレオWAVは257・4,096フレームの処理単位で全バイト一致。正式リリースは保留。 [試聴例とテンポ変更の手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)": {
+    "ja": "developの3eab2eb4から、テンポ区間ごとの長さを分数で積算するようにした。2小節目の途中に120から90 BPMへ変化を入れても、コードの開始位置0・96,000・208,000・336,000を正確に求められた。Windowsで時計の試験2件が通過し、境界がサンプルの間にある場合の拒否も確認した。464,000フレームのステレオWAVは257・4,096フレームの処理単位で全バイト一致。正式リリースは保留。 [試聴例とテンポ変更の手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "en": "From develop 3eab2eb4, tempo segment lengths accumulate as fractions. Changing from 120 to 90 BPM midway through the second bar gave exact chord starts at 0, 96,000, 208,000 and 336,000 frames. Two Windows clock tests passed and checked rejection when a boundary fell between samples. The 464,000-frame stereo WAV matched byte for byte at 257- and 4,096-frame blocks. Formal release stayed on hold. [Audition example and tempo change](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "es": "Desde develop 3eab2eb4, las duraciones de los segmentos de tempo se acumulan como fracciones. Cambiar de 120 a 90 BPM a mitad del segundo compás produjo inicios exactos en los cuadros 0, 96 000, 208 000 y 336 000. Pasaron dos pruebas de reloj en Windows, incluido el rechazo de un límite entre muestras. El WAV estéreo de 464 000 cuadros coincidió byte a byte con bloques de 257 y 4096 cuadros. El lanzamiento formal seguía en pausa. [Ejemplo de escucha con cambio de tempo](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "zh": "从 develop 3eab2eb4 起，用分数累计各速度段的时长。第二小节中途从 120 变为 90 BPM 时，和弦起始帧精确为 0、96,000、208,000 和 336,000。Windows 两项时钟测试通过，并验证拒绝落在采样点之间的边界。464,000 帧的立体声 WAV 在以 257 和 4,096 帧分块时逐字节相同。正式发布暂缓。 [试听示例和速度变化步骤](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)"
+  },
+  "次は独立配布用のPortable DSPソースZIPをローカルに作り、OSTFリポジトリ外からビルドと利用ができることを検証する。": {
+    "ja": "次は独立配布用のPortable DSPソースZIPをローカルに作り、OSTFリポジトリ外からビルドと利用ができることを検証する。",
+    "en": "Next was building a local standalone Portable DSP source ZIP and verifying build and use outside the OSTF repository.",
+    "es": "Después se crearía un ZIP local independiente del código de Portable DSP y se verificaría su compilación y uso fuera del repositorio OSTF.",
+    "zh": "下一步创建本地独立 Portable DSP 源码 ZIP，并验证在 OSTF 仓库外的构建和使用。"
+  },
+  "Portable DSPの単体ソースZIPを作る": {
+    "ja": "Portable DSPの単体ソースZIPを作る",
+    "en": "Build a standalone Portable DSP source ZIP",
+    "es": "Crear un ZIP independiente del código de Portable DSP",
+    "zh": "创建 Portable DSP 独立源码 ZIP"
+  },
+  "developの9ee7d19fから、`python tools/package_source.py --portable-dsp` でコミット済みPortable DSPのソース、MITライセンス、実行例を単体ZIPにまとめられるようにした。同じコミットから2回作ったZIPのハッシュは一致。Windowsでチェックアウト外へ展開し、ライブラリCTest 12件、独立C++のCTest 8件、独立CのCTest 1件が通過した。同じコミットの既存 `--edition` ZIPも変更前のパッケージャーと全バイト一致。単体READMEのローカルリンク38件を照合した。今回の作成先はローカルのみ。正式リリースは保留。 [単体ビルドの手順](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developの9ee7d19fから、`python tools/package_source.py --portable-dsp` でコミット済みPortable DSPのソース、MITライセンス、実行例を単体ZIPにまとめられるようにした。同じコミットから2回作ったZIPのハッシュは一致。Windowsでチェックアウト外へ展開し、ライブラリCTest 12件、独立C++のCTest 8件、独立CのCTest 1件が通過した。同じコミットの既存 `--edition` ZIPも変更前のパッケージャーと全バイト一致。単体READMEのローカルリンク38件を照合した。今回の作成先はローカルのみ。正式リリースは保留。 [単体ビルドの手順](read/ja/sdk/portable-dsp/README.md)",
+    "en": "From develop 9ee7d19f, `python tools/package_source.py --portable-dsp` packages committed source, the MIT license and examples into a standalone ZIP. Two builds from one commit gave matching hashes. Windows extraction outside the checkout passed 12 library, eight standalone C++ and one standalone C CTests. The existing `--edition` ZIP for the same commit matched the previous packager byte for byte. All 38 README local links were checked. The ZIP was only built locally. Formal release stayed on hold. [Standalone build instructions](read/ja/sdk/portable-dsp/README.md)",
+    "es": "Desde develop 9ee7d19f, `python tools/package_source.py --portable-dsp` empaqueta el código confirmado, la licencia MIT y los ejemplos en un ZIP independiente. Dos compilaciones del mismo commit dieron el mismo hash. Tras extraer fuera del árbol Git en Windows, pasaron 12 CTest de biblioteca, ocho de C++ y uno de C independientes. El ZIP existente `--edition` del mismo commit coincidió byte a byte con el empaquetador anterior. Se comprobaron 38 enlaces locales del README. El ZIP se creó solo de forma local. El lanzamiento formal seguía en pausa. [Instrucciones de compilación independiente](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop 9ee7d19f 起，`python tools/package_source.py --portable-dsp` 可把已提交源码、MIT 许可证和示例打包为独立 ZIP。同一提交打包两次的哈希一致。Windows 在工作树外解压后，库 CTest 12 项、独立 C++ 八项、独立 C 一项通过。同一提交的既有 `--edition` ZIP 与旧打包器输出逐字节一致。核查了 README 的 38 个本地链接。ZIP 只在本地创建。正式发布暂缓。 [独立构建步骤](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はこの変更を含むコミットから単体ZIPを作り直し、READMEに含めたFIR図もアーカイブ内だけで読めることを確認する。": {
+    "ja": "次はこの変更を含むコミットから単体ZIPを作り直し、READMEに含めたFIR図もアーカイブ内だけで読めることを確認する。",
+    "en": "Next was rebuilding from a commit containing the change and checking that the README FIR diagram opens from the archive alone.",
+    "es": "Después se volvería a construir desde un commit que incluyera el cambio y se verificaría que el diagrama FIR del README se pudiera abrir solo con el archivo.",
+    "zh": "下一步从包含该改动的提交重新打包，确认仅靠归档内容即可阅读 README 引用的 FIR 图。"
+  },
+  "単体ソースZIPからCLAPのビルドまで検証する": {
+    "ja": "単体ソースZIPからCLAPのビルドまで検証する",
+    "en": "Verify the CLAP build from the standalone source ZIP",
+    "es": "Verificar la compilación de CLAP desde el ZIP independiente",
+    "zh": "验证从独立源码 ZIP 构建 CLAP"
+  },
+  "developの7b9e8d47から作った単体ZIPは107ファイル。収録ファイルのチェックサムとREADMEの31種類のローカルリンクを展開先で照合した。Windowsでチェックアウト外のソースからライブラリと任意のCLAPモジュールをビルドし、ライブラリ11件、CLAP 8件のCTestが通過した。Ubuntuの独立ビルドCIも、作業ツリーのコピーから単体ZIPの生成・展開・チェックサム照合へ切り替えた。変更後のUbuntu CIは未確認。正式リリースは保留。 [単体ZIPとビルド手順](read/ja/sdk/portable-dsp/README.md)": {
+    "ja": "developの7b9e8d47から作った単体ZIPは107ファイル。収録ファイルのチェックサムとREADMEの31種類のローカルリンクを展開先で照合した。Windowsでチェックアウト外のソースからライブラリと任意のCLAPモジュールをビルドし、ライブラリ11件、CLAP 8件のCTestが通過した。Ubuntuの独立ビルドCIも、作業ツリーのコピーから単体ZIPの生成・展開・チェックサム照合へ切り替えた。変更後のUbuntu CIは未確認。正式リリースは保留。 [単体ZIPとビルド手順](read/ja/sdk/portable-dsp/README.md)",
+    "en": "The standalone ZIP from develop 7b9e8d47 contains 107 files. Checksums and 31 distinct README local links were checked after extraction. From outside the checkout, Windows built the library and optional CLAP module and passed 11 library and eight CLAP CTests. Ubuntu standalone CI now builds the ZIP, extracts it and checks checksums instead of copying the working tree. Ubuntu CI after this change was unconfirmed. Formal release stayed on hold. [Standalone ZIP and build instructions](read/ja/sdk/portable-dsp/README.md)",
+    "es": "El ZIP independiente de develop 7b9e8d47 contiene 107 archivos. Tras extraerlo se comprobaron las sumas y 31 enlaces locales distintos del README. Fuera del árbol Git, Windows compiló la biblioteca y el módulo CLAP opcional y pasó 11 CTest de biblioteca y ocho de CLAP. La CI independiente de Ubuntu pasó de copiar el árbol de trabajo a crear y extraer el ZIP y verificar las sumas. La CI posterior de Ubuntu seguía sin confirmar. El lanzamiento formal seguía en pausa. [ZIP independiente e instrucciones de compilación](read/ja/sdk/portable-dsp/README.md)",
+    "zh": "从 develop 7b9e8d47 生成的独立 ZIP 含 107 个文件。解压后核对校验和以及 README 的 31 个不同本地链接。Windows 从工作树外构建库和可选 CLAP 模块，通过 11 项库 CTest 与八项 CLAP CTest。Ubuntu 独立 CI 从复制工作树改为生成、解压 ZIP 并校验。更改后的 Ubuntu CI 未确认。正式发布暂缓。 [独立 ZIP 与构建步骤](read/ja/sdk/portable-dsp/README.md)"
+  },
+  "次はMusic Generation Engineの和声候補に、既存の終止指定と互換性を保ちながら下属和音から主和音に着地する終止を加える。": {
+    "ja": "次はMusic Generation Engineの和声候補に、既存の終止指定と互換性を保ちながら下属和音から主和音に着地する終止を加える。",
+    "en": "Next was adding a subdominant-to-tonic ending to Harmony candidates while retaining compatibility with existing ending choices.",
+    "es": "Después se añadiría un cierre de subdominante a tónica a los candidatos de Harmony, conservando la compatibilidad con las opciones existentes.",
+    "zh": "下一步为 Harmony 候选增加从下属和弦落到主和弦的终止，并兼容已有选择。"
+  },
+  "和声候補で下属和音から主和音に着地する": {
+    "ja": "和声候補で下属和音から主和音に着地する",
+    "en": "End a Harmony candidate from subdominant to tonic",
+    "es": "Cerrar un candidato de Harmony de subdominante a tónica",
+    "zh": "让 Harmony 候选从下属和弦终止于主和弦"
+  },
+  "developの4225d969から、Harmonyの `ending` に `plagal` を追加した。内蔵の進行はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Am。内蔵・カスタムProviderとも、候補生成時と適用時に第3小節の下属和音、第4小節の主和音を確認する。WindowsでTypeScriptのビルドとJavaScript 112件、Python 99件が通過した。両SDKのCore出力は879バイトで一致し、Validatorの診断は0件。既存OSTFPの実行例でも両言語で同じ和音と位置を再読込した。ライブAI接続と実DAWは未検証。正式リリースは保留。 [和声生成の手順](MUSIC_GENERATION_ENGINE.ja.md)": {
+    "ja": "developの4225d969から、Harmonyの `ending` に `plagal` を追加した。内蔵の進行はCメジャーでC・Am・F・C、AナチュラルマイナーでAm・F・Dm・Am。内蔵・カスタムProviderとも、候補生成時と適用時に第3小節の下属和音、第4小節の主和音を確認する。WindowsでTypeScriptのビルドとJavaScript 112件、Python 99件が通過した。両SDKのCore出力は879バイトで一致し、Validatorの診断は0件。既存OSTFPの実行例でも両言語で同じ和音と位置を再読込した。ライブAI接続と実DAWは未検証。正式リリースは保留。 [和声生成の手順](MUSIC_GENERATION_ENGINE.ja.md)",
+    "en": "From develop 4225d969, Harmony `ending` supports `plagal`. Built-in progressions use C, Am, F, C in C major and Am, F, Dm, Am in A natural minor. For built-in and custom Providers, generation and application check the subdominant in bar three and tonic in bar four. Windows passed the TypeScript build, 112 JavaScript and 99 Python tests. Both SDKs produced matching 879-byte Core files without Validator diagnostics and read the same chords and positions back from the existing OSTFP example. Live AI and real DAWs were unverified. Formal release stayed on hold. [Harmony generation instructions](MUSIC_GENERATION_ENGINE.ja.md)",
+    "es": "Desde develop 4225d969, `ending` de Harmony admite `plagal`. Las progresiones integradas son C, Am, F, C en do mayor y Am, F, Dm, Am en la menor natural. Tanto con Providers integrados como personalizados, la generación y aplicación comprueban la subdominante del tercer compás y la tónica del cuarto. En Windows pasaron la compilación de TypeScript, 112 pruebas de JavaScript y 99 de Python. Ambos SDK produjeron Core idénticos de 879 bytes sin diagnósticos y volvieron a leer los mismos acordes y posiciones en el OSTFP existente. La IA en directo y los DAW reales seguían sin verificar. El lanzamiento formal seguía en pausa. [Instrucciones para generar armonía](MUSIC_GENERATION_ENGINE.ja.md)",
+    "zh": "从 develop 4225d969 起，Harmony 的 `ending` 支持 `plagal`。内置进行在 C 大调为 C、Am、F、C，在 A 自然小调为 Am、F、Dm、Am。内置与自定义 Provider 在生成和应用时均核对第三小节下属和弦和第四小节主和弦。Windows 通过 TypeScript 构建、112 项 JavaScript 及 99 项 Python 测试。两个 SDK 输出的 879 字节 Core 一致，Validator 无诊断，既有 OSTFP 示例也读回同样的和弦和位置。实时 AI 接入和真实 DAW 未验证。正式发布暂缓。 [和声生成步骤](MUSIC_GENERATION_ENGINE.ja.md)"
+  },
+  "次は `examples/sdk/preview-generated-harmony.py` で終止形とモードを選び、独立Portable DSPのWAVで聴き比べられるようにする。": {
+    "ja": "次は `examples/sdk/preview-generated-harmony.py` で終止形とモードを選び、独立Portable DSPのWAVで聴き比べられるようにする。",
+    "en": "Next was choosing cadence and mode in `examples/sdk/preview-generated-harmony.py` and comparing them by listening to standalone Portable DSP WAV output.",
+    "es": "Después se elegirían la cadencia y el modo en `examples/sdk/preview-generated-harmony.py` para compararlos escuchando el WAV del Portable DSP independiente.",
+    "zh": "下一步在 `examples/sdk/preview-generated-harmony.py` 中选择终止式和调式，通过独立 Portable DSP 生成的 WAV 进行试听对比。"
+  },
   "Pythonから音源とディレイを一つのWAVへ書き出す": {
     "ja": "Pythonから音源とディレイを一つのWAVへ書き出す",
     "en": "Export an instrument and delay to one WAV from Python",
