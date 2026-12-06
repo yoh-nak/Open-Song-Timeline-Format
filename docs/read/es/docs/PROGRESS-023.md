@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2216
+[Todos los registros](PROGRESS.md) · 2201–2217
+
+<a id="独立dawでostf-toolsの保存とundoを照合する手順を追加"></a>
+## Documentar la comprobación de guardado y deshacer de Tools en un DAW independiente
+
+Las cuatro guías describen la entrada de referencia y las responsabilidades del adaptador para DAW independientes. Las comprobaciones mixtas de revisión 6 pasaron guardado, reinicio y deshacer en Windows y macOS. Falta verificar un DAW independiente. El lanzamiento formal sigue en pausa.
 
 <a id="ostf-toolsの初回適用前に保存先のデバイスを照合"></a>
 ## Verificar los vínculos de dispositivo antes del primer Apply de Tools

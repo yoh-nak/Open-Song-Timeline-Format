@@ -82,6 +82,8 @@ The external checkpoint checker accepts two host-issued instance IDs and records
 
 The optional `--require-instance-scope` checks that the host lists only the two authorized fixture instances. The JavaScript checkpoint replay passed. Offline verification rejected an extra instance at initial discovery and after an Undo restart. Independent DAW evidence remains pending.
 
+Revision 6 checkpoint trials on Windows VST3 and CLAP and macOS AUv3 and CLAP passed their native save, reopen and Undo checks in CI. The independent host recipe documents the routing, fixture and evidence inputs. Independent DAW evidence remains pending.
+
 Revision 2 evidence includes the authorized instance listing when opening and after each restart. The checker compares format and product identity with the parameter catalog before dispatch. Windows JavaScript evidence replay rejects duplicated IDs, catalog mismatches and product substitution across restarts. Revision 1 reports retain their original replay path. [Evidence replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 The rebuilt Windows native VST3 and CLAP reference passes revision 2 discovery, PCM and OSTFP replay with `--require-saved-ostfp`. This mode requires observations in every stage and checks the first Apply changes archive identity and advances the storage revision once. The previous macOS AUv3 run passed revision 2 replay. Independent DAWs remain pending. [Evidence replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)

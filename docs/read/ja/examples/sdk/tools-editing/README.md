@@ -172,6 +172,27 @@ CIは `--source-commit` でソースの完全なSHAを記録します。ロー�
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```
 
+<a id="check-saved-devices-in-an-independent-host"></a>
+<a id="run-the-saved-device-check-against-a-daw-adapter"></a>
+#### 保存先の照合をDAWアダプターで実行
+
+VST3・CLAP試験では、チェックポイントのパスに専用のDAWプロジェクトを用意し、lead側にモノラルのVST3ゲイン、backing側にステレオのCLAPゲインを配置します。初期値は順に75%と50%です。チェッカーはカタログのIDで各ゲインを指定し、25%に変更します。参照試験と同じ入力信号を使い、マスター処理の前にDAWの各経路からPCMを取得します。
+
+```text
+lead     [ 1, -0.5,  0.25, 0]
+backing  [ 1, -0.5,  0.25, 0] (L)
+         [-1,  0.5, -0.25, 0] (R)
+```
+
+ホストのインスタンスIDと、保存済みチャンネル・デバイスのIDを分けます。接続が始まるたびに実プロジェクトから `savedDevice` を解決し、編集を受け付ける前に現在の一覧を返します。実際に観測した状態から `OSTF_PCM` と `OSTF_SAVED` を標準エラーに出力します。実行時とオフラインの検査で、同じID・PCM・保存改訂・アーカイブのハッシュを照合します。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --require-instance-scope --require-device-bindings --require-saved-ostfp --evidence daw-checkpoint.json --host-build DAW_BUILD --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence daw-checkpoint.json --expect-fixture vst3-clap --require-instance-scope --require-device-bindings --require-saved-ostfp
+```
+
+この手順が検査するのは、2台のゲイン経路とその保存状態です。独立DAWの相互運用結果を示すときは、実測証跡と一緒に、試したDAWのビルド、アダプター、プラグイン、試験プロジェクトを記録します。
+
 [Portable DSPのCLAPサンプルをビルドする](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

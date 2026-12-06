@@ -172,6 +172,27 @@ CI 使用 `--source-commit` 记录完整的源码 SHA。本地复核时检出所
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```
 
+<a id="check-saved-devices-in-an-independent-host"></a>
+<a id="run-the-saved-device-check-against-a-daw-adapter"></a>
+#### 使用 DAW 适配器运行已保存设备检查
+
+对于 VST3 与 CLAP 测试，请在检查点路径准备一个独立 DAW 工程，在 lead 路径放置单声道 VST3 增益器，在 backing 路径放置立体声 CLAP 增益器。初始增益分别为 75% 和 50%。检查器根据目录 ID 选择增益并将其改为 25%。使用参考测试信号，在主输出处理前从各 DAW 路径采集 PCM。
+
+```text
+lead     [ 1, -0.5,  0.25, 0]
+backing  [ 1, -0.5,  0.25, 0] (L)
+         [-1,  0.5, -0.25, 0] (R)
+```
+
+将宿主的实例 ID 与保存的通道和设备 ID 分开。每次连接时，从实际工程解析 `savedDevice`，并在接受编辑之前返回当前实例列表。根据实际观测状态将 `OSTF_PCM` 与 `OSTF_SAVED` 写入标准错误流。实时与离线检查核对相同的 ID、PCM、存储修订和归档指纹。
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --require-instance-scope --require-device-bindings --require-saved-ostfp --evidence daw-checkpoint.json --host-build DAW_BUILD --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence daw-checkpoint.json --expect-fixture vst3-clap --require-instance-scope --require-device-bindings --require-saved-ostfp
+```
+
+此过程测量两条增益路径及其保存状态。若要证明独立 DAW 的互操作性，请随实测记录保存 DAW 构建版本、适配器、插件及测试工程。
+
 [构建 Portable DSP CLAP 示例](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

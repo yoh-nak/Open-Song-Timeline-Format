@@ -172,6 +172,27 @@ Para verificar dispositivos guardados, añade `--require-device-bindings`. El ho
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```
 
+<a id="check-saved-devices-in-an-independent-host"></a>
+<a id="run-the-saved-device-check-against-a-daw-adapter"></a>
+#### Ejecutar la comprobación de dispositivos guardados con un adaptador DAW
+
+Para la prueba de VST3 y CLAP, prepare un proyecto DAW aislado en la ruta de guardado, con una ganancia VST3 mono en la ruta lead y una ganancia CLAP estéreo en backing. Sus valores iniciales son 75 % y 50 %, respectivamente. El verificador selecciona las ganancias por sus ID del catálogo y las cambia al 25 %. Use las señales de referencia y capture el PCM de cada ruta del DAW antes del procesamiento máster.
+
+```text
+lead     [ 1, -0.5,  0.25, 0]
+backing  [ 1, -0.5,  0.25, 0] (L)
+         [-1,  0.5, -0.25, 0] (R)
+```
+
+Mantenga separados los ID de instancia y los ID de canal y dispositivo guardados. En cada conexión, resuelva `savedDevice` desde el proyecto real y devuelva el listado actual antes de aceptar una edición. Emita `OSTF_PCM` y `OSTF_SAVED` por el error estándar a partir del estado observado. Las comprobaciones en vivo y sin conexión cotejan los mismos ID, PCM, revisiones de guardado y huellas de los archivos.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --require-instance-scope --require-device-bindings --require-saved-ostfp --evidence daw-checkpoint.json --host-build DAW_BUILD --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence daw-checkpoint.json --expect-fixture vst3-clap --require-instance-scope --require-device-bindings --require-saved-ostfp
+```
+
+Este procedimiento mide las dos rutas de ganancia y su estado guardado. Para acreditar la interoperabilidad de un DAW independiente, registre junto con la traza medida la compilación del DAW, el adaptador, los plug-ins y el proyecto de prueba.
+
 [Compilar el ejemplo CLAP de Portable DSP](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>

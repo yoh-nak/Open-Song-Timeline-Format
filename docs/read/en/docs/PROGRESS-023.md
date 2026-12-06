@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2216
+[All entries](PROGRESS.md) · 2201–2217
+
+<a id="独立dawでostf-toolsの保存とundoを照合する手順を追加"></a>
+## Document how to verify Tools save and Undo in an independent DAW
+
+The four reader guides now describe the reference input and the independent DAW adapter duties. The revision 6 Windows and macOS mixed-host checks passed save, restart and Undo in CI. Independent DAW execution remains unverified. Formal release remains on hold.
 
 <a id="ostf-toolsの初回適用前に保存先のデバイスを照合"></a>
 ## Verify saved device bindings before the first Tools Apply

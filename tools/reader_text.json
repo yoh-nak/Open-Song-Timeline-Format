@@ -1,4 +1,46 @@
 {
+  "Revision 6 checkpoint trials on Windows VST3 and CLAP and macOS AUv3 and CLAP passed their native save, reopen and Undo checks in CI. The independent host recipe documents the routing, fixture and evidence inputs. Independent DAW evidence remains pending.": {
+    "en": "Revision 6 checkpoint trials on Windows VST3 and CLAP and macOS AUv3 and CLAP passed their native save, reopen and Undo checks in CI. The independent host recipe documents the routing, fixture and evidence inputs. Independent DAW evidence remains pending.",
+    "ja": "改訂6の保存試験は、WindowsのVST3・CLAPとmacOSのAUv3・CLAPの両方で、CIの保存・再起動・Undoの検査を通過しました。独立ホスト用の手順に経路・試験入力・証跡の要件を記載しました。独立DAWでの証跡は未取得です。",
+    "es": "Las pruebas de guardado de revisión 6 pasaron en CI las verificaciones de guardado, reapertura y deshacer con VST3 y CLAP en Windows y con AUv3 y CLAP en macOS. La guía para anfitriones independientes documenta las rutas, los datos de prueba y las evidencias. Sigue pendiente la evidencia de un DAW independiente.",
+    "zh": "修订版 6 检查点测试在 Windows VST3 与 CLAP 及 macOS AUv3 与 CLAP 的 CI 中均通过了保存、重新打开和撤销检查。独立宿主指南记录了路由、测试输入和证据要求。独立 DAW 的证据仍待补充。"
+  },
+  "独立DAWでOSTF Toolsの保存とUndoを照合する手順を追加": {
+    "en": "Document how to verify Tools save and Undo in an independent DAW",
+    "ja": "独立DAWでOSTF Toolsの保存とUndoを照合する手順を追加",
+    "es": "Documentar la comprobación de guardado y deshacer de Tools en un DAW independiente",
+    "zh": "记录在独立 DAW 中验证 Tools 保存与撤销的方法"
+  },
+  "参照試験の入力と独立DAWアダプターの責務を4言語の手順に追加した。改訂6のWindowsとmacOS混在ホストの保存・再起動・UndoのCI通過を確認した。独立DAWでの実行は未確認。正式リリースは保留。": {
+    "en": "The four reader guides now describe the reference input and the independent DAW adapter duties. The revision 6 Windows and macOS mixed-host checks passed save, restart and Undo in CI. Independent DAW execution remains unverified. Formal release remains on hold.",
+    "ja": "参照試験の入力と独立DAWアダプターの責務を4言語の手順に追加した。改訂6のWindowsとmacOS混在ホストの保存・再起動・UndoのCI通過を確認した。独立DAWでの実行は未確認。正式リリースは保留。",
+    "es": "Las cuatro guías describen la entrada de referencia y las responsabilidades del adaptador para DAW independientes. Las comprobaciones mixtas de revisión 6 pasaron guardado, reinicio y deshacer en Windows y macOS. Falta verificar un DAW independiente. El lanzamiento formal sigue en pausa.",
+    "zh": "四种语言的指南已记录参考输入与独立 DAW 适配器的职责。修订版 6 的 Windows 和 macOS 混合宿主均通过了 CI 保存、重启与撤销检查。尚未验证独立 DAW。正式发布暂缓。"
+  },
+  "Run the saved-device check against a DAW adapter": {
+    "en": "Run the saved-device check against a DAW adapter",
+    "ja": "保存先の照合をDAWアダプターで実行",
+    "es": "Ejecutar la comprobación de dispositivos guardados con un adaptador DAW",
+    "zh": "使用 DAW 适配器运行已保存设备检查"
+  },
+  "For the VST3 and CLAP fixture, prepare an isolated DAW project at the checkpoint path with a mono VST3 gain on the lead route and a stereo CLAP gain on the backing route. Start both gains at 75% and 50%, respectively. The checker selects each gain by its catalog ID and changes it to 25%. Use the reference fixture signals and take the PCM from the DAW paths before any master processing.": {
+    "en": "For the VST3 and CLAP fixture, prepare an isolated DAW project at the checkpoint path with a mono VST3 gain on the lead route and a stereo CLAP gain on the backing route. Start both gains at 75% and 50%, respectively. The checker selects each gain by its catalog ID and changes it to 25%. Use the reference fixture signals and take the PCM from the DAW paths before any master processing.",
+    "ja": "VST3・CLAP試験では、チェックポイントのパスに専用のDAWプロジェクトを用意し、lead側にモノラルのVST3ゲイン、backing側にステレオのCLAPゲインを配置します。初期値は順に75%と50%です。チェッカーはカタログのIDで各ゲインを指定し、25%に変更します。参照試験と同じ入力信号を使い、マスター処理の前にDAWの各経路からPCMを取得します。",
+    "es": "Para la prueba de VST3 y CLAP, prepare un proyecto DAW aislado en la ruta de guardado, con una ganancia VST3 mono en la ruta lead y una ganancia CLAP estéreo en backing. Sus valores iniciales son 75 % y 50 %, respectivamente. El verificador selecciona las ganancias por sus ID del catálogo y las cambia al 25 %. Use las señales de referencia y capture el PCM de cada ruta del DAW antes del procesamiento máster.",
+    "zh": "对于 VST3 与 CLAP 测试，请在检查点路径准备一个独立 DAW 工程，在 lead 路径放置单声道 VST3 增益器，在 backing 路径放置立体声 CLAP 增益器。初始增益分别为 75% 和 50%。检查器根据目录 ID 选择增益并将其改为 25%。使用参考测试信号，在主输出处理前从各 DAW 路径采集 PCM。"
+  },
+  "Keep the host's instance IDs separate from its saved channel and device IDs. On each new connection, resolve `savedDevice` from the actual project and report the current instance list before accepting an edit. Emit `OSTF_PCM` and `OSTF_SAVED` on standard error from the observed host state. The live and offline checks compare the same IDs, PCM, storage revisions and archive fingerprints.": {
+    "en": "Keep the host's instance IDs separate from its saved channel and device IDs. On each new connection, resolve `savedDevice` from the actual project and report the current instance list before accepting an edit. Emit `OSTF_PCM` and `OSTF_SAVED` on standard error from the observed host state. The live and offline checks compare the same IDs, PCM, storage revisions and archive fingerprints.",
+    "ja": "ホストのインスタンスIDと、保存済みチャンネル・デバイスのIDを分けます。接続が始まるたびに実プロジェクトから `savedDevice` を解決し、編集を受け付ける前に現在の一覧を返します。実際に観測した状態から `OSTF_PCM` と `OSTF_SAVED` を標準エラーに出力します。実行時とオフラインの検査で、同じID・PCM・保存改訂・アーカイブのハッシュを照合します。",
+    "es": "Mantenga separados los ID de instancia y los ID de canal y dispositivo guardados. En cada conexión, resuelva `savedDevice` desde el proyecto real y devuelva el listado actual antes de aceptar una edición. Emita `OSTF_PCM` y `OSTF_SAVED` por el error estándar a partir del estado observado. Las comprobaciones en vivo y sin conexión cotejan los mismos ID, PCM, revisiones de guardado y huellas de los archivos.",
+    "zh": "将宿主的实例 ID 与保存的通道和设备 ID 分开。每次连接时，从实际工程解析 `savedDevice`，并在接受编辑之前返回当前实例列表。根据实际观测状态将 `OSTF_PCM` 与 `OSTF_SAVED` 写入标准错误流。实时与离线检查核对相同的 ID、PCM、存储修订和归档指纹。"
+  },
+  "This procedure measures the two gain paths and their saved state. To claim independent DAW interoperability, record the tested DAW build, adapter, plug-ins and project fixture with the measured trace.": {
+    "en": "This procedure measures the two gain paths and their saved state. To claim independent DAW interoperability, record the tested DAW build, adapter, plug-ins and project fixture with the measured trace.",
+    "ja": "この手順が検査するのは、2台のゲイン経路とその保存状態です。独立DAWの相互運用結果を示すときは、実測証跡と一緒に、試したDAWのビルド、アダプター、プラグイン、試験プロジェクトを記録します。",
+    "es": "Este procedimiento mide las dos rutas de ganancia y su estado guardado. Para acreditar la interoperabilidad de un DAW independiente, registre junto con la traza medida la compilación del DAW, el adaptador, los plug-ins y el proyecto de prueba.",
+    "zh": "此过程测量两条增益路径及其保存状态。若要证明独立 DAW 的互操作性，请随实测记录保存 DAW 构建版本、适配器、插件及测试工程。"
+  },
   "Native checkpoint evidence uses revision 6. The checker reads `list-instances` and compares the selected devices with their catalogs before proposals in every host process. Revision 6 adds this check before the first Apply and in the save-failure trial. Reports from revisions 1–5 are replayed in their original order. The JavaScript fixture produces revision 2.": {
     "en": "Native checkpoint evidence uses revision 6. The checker reads `list-instances` and compares the selected devices with their catalogs before proposals in every host process. Revision 6 adds this check before the first Apply and in the save-failure trial. Reports from revisions 1–5 are replayed in their original order. The JavaScript fixture produces revision 2.",
     "ja": "ネイティブの保存試験の証跡は改訂6です。各ホストプロセスで提案を送る前に `list-instances` を取得し、対象デバイスをカタログと照合します。改訂6では最初のApplyと保存失敗の試験にもこの確認を追加しました。改訂1〜5の証跡は当時の要求順で照合します。JavaScript試験の証跡は改訂2です。",

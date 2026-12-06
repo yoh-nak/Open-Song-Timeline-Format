@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立DAWでOSTF Toolsの保存とUndoを照合する手順を追加
+
+参照試験の入力と独立DAWアダプターの責務を4言語の手順に追加した。改訂6のWindowsとmacOS混在ホストの保存・再起動・UndoのCI通過を確認した。独立DAWでの実行は未確認。正式リリースは保留。
+
 ## OSTF Toolsの初回適用前に保存先のデバイスを照合
 
 初回のApplyと保存失敗の試験でも、提案前に公開一覧と保存先のIDを照合するようにした。WindowsのVST3・CLAPで改訂6の保存と証跡の検証が通過し、2台の保存先を入れ替えた証跡を拒否した。改訂5の証跡も照合した。正式リリースは保留。

@@ -168,6 +168,26 @@ For a saved-device replay, add `--require-device-bindings`. The reference host l
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```
 
+<a id="check-saved-devices-in-an-independent-host"></a>
+#### Run the saved-device check against a DAW adapter
+
+For the VST3 and CLAP fixture, prepare an isolated DAW project at the checkpoint path with a mono VST3 gain on the lead route and a stereo CLAP gain on the backing route. Start both gains at 75% and 50%, respectively. The checker selects each gain by its catalog ID and changes it to 25%. Use the reference fixture signals and take the PCM from the DAW paths before any master processing.
+
+```text
+lead     [ 1, -0.5,  0.25, 0]
+backing  [ 1, -0.5,  0.25, 0] (L)
+         [-1,  0.5, -0.25, 0] (R)
+```
+
+Keep the host's instance IDs separate from its saved channel and device IDs. On each new connection, resolve `savedDevice` from the actual project and report the current instance list before accepting an edit. Emit `OSTF_PCM` and `OSTF_SAVED` on standard error from the observed host state. The live and offline checks compare the same IDs, PCM, storage revisions and archive fingerprints.
+
+```console
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixture --require-instance-scope --require-device-bindings --require-saved-ostfp --evidence daw-checkpoint.json --host-build DAW_BUILD --host-adapter HOST_EXECUTABLE HOST_ARGUMENTS
+python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence daw-checkpoint.json --expect-fixture vst3-clap --require-instance-scope --require-device-bindings --require-saved-ostfp
+```
+
+This procedure measures the two gain paths and their saved state. To claim independent DAW interoperability, record the tested DAW build, adapter, plug-ins and project fixture with the measured trace.
+
 [Build the Portable DSP CLAP example](../../../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)
 
 <a id="control-vst3-and-clap-from-one-client"></a>
