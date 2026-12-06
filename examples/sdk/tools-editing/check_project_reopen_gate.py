@@ -70,7 +70,7 @@ def observed_archive(path, expected):
 def check_bindings(package, bindings, catalogs):
     assert bindings.keys() == {item["instanceId"] for item in catalogs}, "missing saved device binding"
     seen = set()
-    states = {}
+    devices = {}
     for item in catalogs:
         binding = bindings[item["instanceId"]]
         assert binding.keys() == {"channelId", "deviceId"}
@@ -83,8 +83,31 @@ def check_bindings(package, bindings, catalogs):
             "saved device product differs from the observed plug-in")
         assert device.state is not None and device.state.status == "bound" and device.state_bytes is not None, (
             "saved device has no bound native state")
-        states[item["instanceId"]] = device.state_bytes.identify()
-    return states
+        devices[item["instanceId"]] = device
+    return devices
+
+
+def state_member_paths(package, device):
+    manifest = decode_parameter_json(package.read_member("manifest.json").copy_bytes())
+    production, = (row["path"] for row in manifest["documents"] if row["role"] == "productionSession")
+    binding, = (row for row in manifest["bindings"] if row["documentPath"] == production
+                and row["resourceKind"] == "productionAsset" and row["resourceId"] == device.state.asset_id)
+    state, = (row["path"] for row in manifest["assets"] if row["id"] == binding["assetId"])
+    return production, state
+
+
+def check_unchanged_members(baseline, changed, old_target, new_target):
+    assert set(baseline.member_paths) == set(changed.member_paths), "Apply added or removed an OSTFP member"
+    assert baseline.score_path == changed.score_path, "Apply changed the bound Score path"
+    before_paths = state_member_paths(baseline, old_target)
+    after_paths = state_member_paths(changed, new_target)
+    assert before_paths == after_paths, "Apply changed the target's saved state binding"
+    edited_paths = {"manifest.json", *before_paths}
+    assert len(edited_paths) == 3 and not {"mimetype", baseline.score_path} & edited_paths, "invalid plug-in state member binding"
+    for path in baseline.member_paths:
+        if path not in edited_paths:
+            assert baseline.read_member(path).identify() == changed.read_member(path).identify(), (
+                f"Apply changed an unrelated OSTFP member: {path}")
 
 
 def check_blocked_session(calls):
@@ -140,10 +163,13 @@ def check_retry(retry, archives, baseline, bindings, lead, peer):
     changed = observed_archive(archives[0], retry["appliedOstfp"])
     restored = observed_archive(archives[1], retry["undoneOstfp"])
     assert baseline.original.identify() == restored.original.identify(), "Undo did not restore the exact pre-Apply OSTFP"
-    old_states = check_bindings(baseline, bindings, (lead, peer))
-    new_states = check_bindings(changed, bindings, (lead, peer))
-    assert old_states[lead["instanceId"]] != new_states[lead["instanceId"]], "Apply did not save the targeted device state"
-    assert old_states[peer["instanceId"]] == new_states[peer["instanceId"]], "Apply changed the peer's saved state"
+    old_devices = check_bindings(baseline, bindings, (lead, peer))
+    new_devices = check_bindings(changed, bindings, (lead, peer))
+    old_target, new_target = old_devices[lead["instanceId"]], new_devices[lead["instanceId"]]
+    assert old_target.state_bytes.identify() != new_target.state_bytes.identify(), "Apply did not save the targeted device state"
+    assert old_devices[peer["instanceId"]].state_bytes.identify() == new_devices[peer["instanceId"]].state_bytes.identify(), (
+        "Apply changed the peer's saved state")
+    check_unchanged_members(baseline, changed, old_target, new_target)
 
 
 def verify_evidence(report, blocked_ostfp, reopened_ostfp, *, original_ostfp=None, retry_ostfp=None):

@@ -1,4 +1,22 @@
 {
+  "The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.": {
+    "en": "The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.",
+    "ja": "再試行の試験では、OSTFPのメンバーパスと対象デバイスの状態の紐付けを保持します。適用によって更新できるのは対象の状態ファイル、Manifest、Production Sessionです。チェッカーはスコアや録音素材を含む残りのメンバーの元のバイト列を照合します。",
+    "es": "La prueba de reintento mantiene las rutas de miembros OSTFP y la vinculación del estado objetivo. La aplicación puede actualizar el miembro de estado objetivo, el manifiesto y la sesión de producción. El verificador compara los bytes originales del resto, incluido el Score y el audio grabado.",
+    "zh": "重试用例保留 OSTFP 成员路径和目标设备状态绑定。应用可以更新目标状态成员、Manifest 和 Production Session。检查器比较包括 Score 与录制音频在内的其他成员的原始字节。"
+  },
+  "The external retry checker also verifies byte identity of all unrelated OSTFP members across Apply.": {
+    "en": "The external retry checker also verifies byte identity of all unrelated OSTFP members across Apply.",
+    "ja": "外部の再試行チェッカーは、適用の前後で編集対象外のすべてのOSTFPメンバーがバイト単位で一致することも確認します。",
+    "es": "El verificador de reintentos externo también comprueba que todos los miembros OSTFP ajenos a una aplicación sean idénticos byte por byte.",
+    "zh": "外部重试检查器还验证应用前后所有无关 OSTFP 成员的字节完全一致。"
+  },
+  "外部ホストの適用前後で、スコアや録音素材など編集対象外のOSTFPメンバーもバイト単位で照合するようにした。ダイジェストを再計算した有効なOSTFPでも、スコアやWAVが変わっていれば拒否されることをWindows参照ホストの証跡で確認した。": {
+    "ja": "外部ホストの適用前後で、スコアや録音素材など編集対象外のOSTFPメンバーもバイト単位で照合するようにした。ダイジェストを再計算した有効なOSTFPでも、スコアやWAVが変わっていれば拒否されることをWindows参照ホストの証跡で確認した。",
+    "en": "The external checker also compares untouched OSTFP members, including the Score and recorded audio, byte for byte across Apply. Windows reference evidence rejected a valid OSTFP with a changed Score or WAV even after updating the digests.",
+    "es": "El verificador externo también compara byte por byte los miembros OSTFP no editados, como el Score y el audio grabado. La referencia de Windows rechazó un OSTFP válido con un Score o un WAV modificado aun después de actualizar los resúmenes.",
+    "zh": "外部检查器还逐字节核对应用前后未编辑的 OSTFP 成员，包括 Score 和录音。即使更新了摘要，Windows 参考证据仍拒绝修改了 Score 或 WAV 的有效 OSTFP。"
+  },
   "Verify a fresh Apply and Undo after reopening": {
     "en": "Verify a fresh Apply and Undo after reopening",
     "ja": "再オープン後の適用とUndoを検証する",

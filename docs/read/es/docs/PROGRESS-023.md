@@ -18,6 +18,8 @@ El verificador también cubre una sesión MCP cerrada cuya escritura no llegó a
 
 La evidencia externa verifica una aplicación nueva y su reversión tras reabrir. Los recibos y catálogos muestran valores y revisiones. El verificador comprueba que solo cambie el estado guardado del dispositivo objetivo y que la reversión restaure exactamente el OSTFP reabierto. La referencia de Windows verificó ambos modos de diario de SQLite.
 
+El verificador externo también compara byte por byte los miembros OSTFP no editados, como el Score y el audio grabado. La referencia de Windows rechazó un OSTFP válido con un Score o un WAV modificado aun después de actualizar los resúmenes.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta
 

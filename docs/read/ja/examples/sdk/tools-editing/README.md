@@ -1116,6 +1116,8 @@ Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECT
 python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
 ```
 
+再試行の試験では、OSTFPのメンバーパスと対象デバイスの状態の紐付けを保持します。適用によって更新できるのは対象の状態ファイル、Manifest、Production Sessionです。チェッカーはスコアや録音素材を含む残りのメンバーの元のバイト列を照合します。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

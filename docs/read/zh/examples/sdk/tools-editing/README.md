@@ -1116,6 +1116,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
 ```
 
+重试用例保留 OSTFP 成员路径和目标设备状态绑定。应用可以更新目标状态成员、Manifest 和 Production Session。检查器比较包括 Score 与录制音频在内的其他成员的原始字节。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

@@ -1116,6 +1116,8 @@ Si la traza contiene retry, indique --retry-ostfp applied.ostfp undone.ostfp. La
 python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
 ```
 
+La prueba de reintento mantiene las rutas de miembros OSTFP y la vinculación del estado objetivo. La aplicación puede actualizar el miembro de estado objetivo, el manifiesto y la sesión de producción. El verificador compara los bytes originales del resto, incluido el Score y el audio grabado.
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 

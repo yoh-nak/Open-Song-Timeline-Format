@@ -1070,6 +1070,8 @@ When the report contains retry, supply --retry-ostfp applied.ostfp undone.ostfp.
 python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
 ```
 
+The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.
