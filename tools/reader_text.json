@@ -1,4 +1,190 @@
 {
+  "固定3/4のドラムを生成し、3パートを一度に保存する": {
+    "ja": "固定3/4のドラムを生成し、3パートを一度に保存する",
+    "en": "Generate drums in fixed 3/4 and save all three parts together",
+    "es": "Generar batería en 3/4 fijo y guardar las tres partes juntas",
+    "zh": "生成固定 3/4 的鼓并同时保存三个声部"
+  },
+  "developの2c89650aから、固定3/4で八分音符6枠のRhythmと、Melody・Bass・RhythmをまとめるPhraseに対応した。WindowsでJavaScript 118件とPython 105件が通過。480 PPQの例を読み直すと、Source Tick 1440にメロディー3音、ベース2音、ドラム9打が始まる。範囲外の8分音符位置6は拒否した。両SDKの出力Coreは2134バイト、スコアのみのOSTFPは2759バイトでそれぞれ一致し、両Validatorの診断は0件。ルーティングを含む3/4のプロジェクトは今回未確認。正式リリースは保留。 [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Phrase API](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)": {
+    "ja": "developの2c89650aから、固定3/4で八分音符6枠のRhythmと、Melody・Bass・RhythmをまとめるPhraseに対応した。WindowsでJavaScript 118件とPython 105件が通過。480 PPQの例を読み直すと、Source Tick 1440にメロディー3音、ベース2音、ドラム9打が始まる。範囲外の8分音符位置6は拒否した。両SDKの出力Coreは2134バイト、スコアのみのOSTFPは2759バイトでそれぞれ一致し、両Validatorの診断は0件。ルーティングを含む3/4のプロジェクトは今回未確認。正式リリースは保留。 [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Phrase API](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "en": "From develop 2c89650a, Rhythm supports six eighth-note slots in fixed 3/4, and Phrase combines Melody, Bass and Rhythm. Windows passed 118 JavaScript and 105 Python tests. Reopening the 480 PPQ example showed three melody notes, two bass notes and nine drum hits beginning at Source Tick 1440. Out-of-range eighth-note position 6 was rejected. Both SDKs produced matching 2134-byte Core and 2759-byte score-only OSTFP outputs, with zero diagnostics in both Validators. A routed 3/4 project was not checked in this milestone. Formal release stayed on hold. [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Phrase API](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "es": "Desde develop 2c89650a, Rhythm admite seis posiciones de corchea en 3/4 fijo y Phrase combina Melody, Bass y Rhythm. En Windows pasaron 118 pruebas JavaScript y 105 de Python. Al reabrir el ejemplo a 480 PPQ se vieron tres notas de melodía, dos de bajo y nueve golpes desde Source Tick 1440. Se rechazó la posición de corchea 6 por estar fuera de rango. Ambos SDK coincidieron en el Core de 2134 bytes y el OSTFP de solo partitura de 2759 bytes, sin diagnósticos en ninguno de los validadores. Un proyecto 3/4 con rutas de audio quedó sin verificar. El lanzamiento formal seguía en pausa. [API de Rhythm](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [API de Phrase](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)",
+    "zh": "从 develop 2c89650a 起，Rhythm 支持固定 3/4 的六个八分音符位置，Phrase 可组合 Melody、Bass 和 Rhythm。Windows 通过 118 项 JavaScript 和 105 项 Python 测试。重读 480 PPQ 示例，从 Source Tick 1440 开始有三个旋律音、两个贝斯音和九个鼓点。越界的八分音符位置 6 被拒绝。两个 SDK 的 2134 字节 Core 和 2759 字节仅含乐谱的 OSTFP 分别一致，两个 Validator 均无诊断。带路由的 3/4 项目未在此次核对。正式发布暂缓。 [Rhythm API](read/ja/sdk/API_REFERENCE.md#generate-a-drum-pattern-in-an-existing-clip) · [Phrase API](read/ja/sdk/API_REFERENCE.md#generate-and-apply-one-three-part-phrase)"
+  },
+  "次は固定3/4の2小節を続けて生成し、Portable DSPでの試聴まで接続する。": {
+    "ja": "次は固定3/4の2小節を続けて生成し、Portable DSPでの試聴まで接続する。",
+    "en": "Next was generating two consecutive fixed 3/4 bars and connecting them to Portable DSP audition.",
+    "es": "Después se generarían dos compases consecutivos en 3/4 fijo y se conectarían a la escucha con Portable DSP.",
+    "zh": "下一步连续生成两个固定 3/4 小节，并接入 Portable DSP 试听。"
+  },
+  "固定3/4の2小節を生成して試聴する": {
+    "ja": "固定3/4の2小節を生成して試聴する",
+    "en": "Generate and audition two bars in fixed 3/4",
+    "es": "Generar y escuchar dos compases en 3/4 fijo",
+    "zh": "生成并试听两个固定 3/4 小节"
+  },
+  "developのc02091d1から、表示用の小節番号が1の3/4スコアを追加した。Windowsの2小節生成試験と試聴試験で、既存の4/4と新しい3/4を確認。3/4では両SDKが同じCoreを保存し、Validatorの診断は0件。音程のある2パートを48 kHzでレンダリングすると第2小節は77143フレームから始まり、全体は154286フレームだった。257・4096フレームの処理単位でPCM16ステレオWAVが全バイト一致した。正式リリースは保留。 [3/4の入力スコア](../examples/sdk/phrase-two-bars-waltz.ostf)": {
+    "ja": "developのc02091d1から、表示用の小節番号が1の3/4スコアを追加した。Windowsの2小節生成試験と試聴試験で、既存の4/4と新しい3/4を確認。3/4では両SDKが同じCoreを保存し、Validatorの診断は0件。音程のある2パートを48 kHzでレンダリングすると第2小節は77143フレームから始まり、全体は154286フレームだった。257・4096フレームの処理単位でPCM16ステレオWAVが全バイト一致した。正式リリースは保留。 [3/4の入力スコア](../examples/sdk/phrase-two-bars-waltz.ostf)",
+    "en": "From develop c02091d1, the example includes a 3/4 score with display bar number 1. Windows covered the existing 4/4 and new 3/4 in generation and audition tests. Both SDKs saved identical 3/4 Core with zero Validator diagnostics. Rendering the two pitched parts at 48 kHz gave bar two at frame 77143 and 154286 frames overall. The stereo PCM16 WAV matched byte for byte with blocks of 257 or 4096 frames. Formal release stayed on hold. [3/4 input score](../examples/sdk/phrase-two-bars-waltz.ostf)",
+    "es": "Desde develop c02091d1, el ejemplo incluye una partitura en 3/4 con número de compás visible 1. Windows cubrió el 4/4 existente y el 3/4 nuevo en pruebas de generación y escucha. Ambos SDK guardaron el mismo Core en 3/4 sin diagnósticos de Validator. Al renderizar las dos partes tonales a 48 kHz, el segundo compás empezó en el cuadro 77143 y la salida totalizó 154286 cuadros. El WAV PCM16 estéreo coincidió byte a byte con bloques de 257 y 4096 cuadros. El lanzamiento formal seguía en pausa. [Partitura de entrada en 3/4](../examples/sdk/phrase-two-bars-waltz.ostf)",
+    "zh": "从 develop c02091d1 起，新增显示小节编号为 1 的 3/4 乐谱。Windows 的生成和试听测试涵盖既有 4/4 和新 3/4。3/4 下两个 SDK 保存的 Core 一致，Validator 无诊断。两段有音高的声部在 48 kHz 下渲染，第二小节从第 77143 帧开始，总长 154286 帧。以 257 或 4096 帧分块生成的立体声 PCM16 WAV 逐字节一致。正式发布暂缓。 [3/4 输入乐谱](../examples/sdk/phrase-two-bars-waltz.ostf)"
+  },
+  "同じ2小節生成試験を、作業ツリーのSDKを外して個別にインストールしたnpmパッケージとPython wheelでも実行し、2件の成功を確認した。": {
+    "ja": "同じ2小節生成試験を、作業ツリーのSDKを外して個別にインストールしたnpmパッケージとPython wheelでも実行し、2件の成功を確認した。",
+    "en": "Two generation tests also passed with separately installed npm packages and Python wheels, with the working-tree SDK excluded.",
+    "es": "Dos pruebas de generación también pasaron con paquetes npm y wheels de Python instalados por separado, sin usar los SDK del árbol de trabajo.",
+    "zh": "排除工作树中的 SDK 后，用分别安装的 npm 包和 Python wheel 运行同样的两小节生成测试，两项均通过。"
+  },
+  "次は、生成されたドラム3スロットにデモ用の音を明示的に割り当て、3パートを一緒に確認できる試聴例を作る。": {
+    "ja": "次は、生成されたドラム3スロットにデモ用の音を明示的に割り当て、3パートを一緒に確認できる試聴例を作る。",
+    "en": "Next was explicitly assigning demo sounds to the three generated drum slots for auditioning all three parts together.",
+    "es": "Después se asignarían sonidos de demostración a las tres ranuras de batería para escuchar las tres partes juntas.",
+    "zh": "下一步为生成的三个鼓槽显式分配演示音色，以便同时试听三个声部。"
+  },
+  "ドラムの確認音を加えて3パートを試聴する": {
+    "ja": "ドラムの確認音を加えて3パートを試聴する",
+    "en": "Audition three parts with drum cues",
+    "es": "Escuchar tres partes con sonidos de batería de referencia",
+    "zh": "加入鼓声提示试听三个声部"
+  },
+  "developの9ced72a1から、`--drum-cues` でSound Slot IDに対応する確認音を追加できるようにした。Windowsで試聴試験3件が通過し、3/4の2小節のドラム18打をサンプル位置と照合した。メロディー6音・ベース4音・ドラム18打を含む48 kHzのステレオWAVは、257と4096フレームの処理単位で全バイト一致した。割り当てのないSound Slotは出力を作る前に拒否する。前工程のnpm・wheelを隔離したローカル検証も通過した。正式リリースは保留。 [ドラムの試聴例](MUSIC_GENERATION_ENGINE.ja.md#audition-three-parts-with-drums)": {
+    "ja": "developの9ced72a1から、`--drum-cues` でSound Slot IDに対応する確認音を追加できるようにした。Windowsで試聴試験3件が通過し、3/4の2小節のドラム18打をサンプル位置と照合した。メロディー6音・ベース4音・ドラム18打を含む48 kHzのステレオWAVは、257と4096フレームの処理単位で全バイト一致した。割り当てのないSound Slotは出力を作る前に拒否する。前工程のnpm・wheelを隔離したローカル検証も通過した。正式リリースは保留。 [ドラムの試聴例](MUSIC_GENERATION_ENGINE.ja.md#audition-three-parts-with-drums)",
+    "en": "From develop 9ced72a1, `--drum-cues` adds cue sounds mapped by Sound Slot ID. Three Windows audition tests passed, matching sample positions for 18 drum hits across two 3/4 bars. The 48 kHz stereo WAV with six melody notes, four bass notes and 18 drum hits matched byte for byte at 257 and 4096 frames per block. Unmapped Sound Slots are rejected before creating output. The preceding isolated npm and wheel checks also passed locally. Formal release stayed on hold. [Drum audition example](MUSIC_GENERATION_ENGINE.ja.md#audition-three-parts-with-drums)",
+    "es": "Desde develop 9ced72a1, `--drum-cues` añade sonidos de referencia por ID de Sound Slot. Pasaron tres pruebas de escucha en Windows, cotejando posiciones de muestra para 18 golpes en dos compases de 3/4. El WAV estéreo a 48 kHz con seis notas de melodía, cuatro de bajo y 18 golpes coincidió byte a byte con bloques de 257 y 4096 cuadros. Las Sound Slot sin asignar se rechazan antes de crear salida. También pasaron en local las comprobaciones anteriores con npm y wheel aislados. El lanzamiento formal seguía en pausa. [Ejemplo de escucha de batería](MUSIC_GENERATION_ENGINE.ja.md#audition-three-parts-with-drums)",
+    "zh": "从 develop 9ced72a1 起，`--drum-cues` 可按 Sound Slot ID 添加用于核对的提示音。Windows 三项试听测试通过，核对了两个 3/4 小节中 18 个鼓点的采样位置。含六个旋律音、四个贝斯音和 18 个鼓点的 48 kHz 立体声 WAV 在 257 与 4096 帧分块时逐字节一致。未分配的 Sound Slot 在写出前被拒绝。前阶段隔离 npm 和 wheel 的本地验证也通过。正式发布暂缓。 [鼓声试听示例](MUSIC_GENERATION_ENGINE.ja.md#audition-three-parts-with-drums)"
+  },
+  "次は、3/4のPhraseを制作セッション付きのOSTFPに反映し、ミキサーのルートと素材の保存結果を照合する。": {
+    "ja": "次は、3/4のPhraseを制作セッション付きのOSTFPに反映し、ミキサーのルートと素材の保存結果を照合する。",
+    "en": "Next was applying the 3/4 Phrase to OSTFP with a production session and checking saved mixer routes and assets.",
+    "es": "Después se aplicaría la Phrase en 3/4 a un OSTFP con sesión de producción y se cotejarían las rutas y los recursos guardados.",
+    "zh": "下一步把 3/4 Phrase 应用于带制作会话的 OSTFP，核对保存的混音路由和素材。"
+  },
+  "制作セッション付きOSTFPに3/4のPhraseを保存する": {
+    "ja": "制作セッション付きOSTFPに3/4のPhraseを保存する",
+    "en": "Save a 3/4 Phrase to OSTFP with a production session",
+    "es": "Guardar una Phrase en 3/4 en un OSTFP con sesión de producción",
+    "zh": "将 3/4 Phrase 保存到带制作会话的 OSTFP"
+  },
+  "developの0567f4b9から、ルーティングを含む3/4の入力サンプルを追加した。Windowsの生成試験がJavaScriptとPythonで24件ずつ通過。保存後はSource Tick 1440に始まるメロディー3音、ベース2音、ドラム9打を再読込し、全3トラックのマスターへのルート、添付の `settings.txt`、ZIP内のパスを照合した。両SDKのOSTFPは6219バイトで一致し、入力・出力のValidatorの診断は0件。正式リリースは保留。 [3/4のOSTFPサンプル](../examples/sdk/phrase-routing-waltz.ostfp)": {
+    "ja": "developの0567f4b9から、ルーティングを含む3/4の入力サンプルを追加した。Windowsの生成試験がJavaScriptとPythonで24件ずつ通過。保存後はSource Tick 1440に始まるメロディー3音、ベース2音、ドラム9打を再読込し、全3トラックのマスターへのルート、添付の `settings.txt`、ZIP内のパスを照合した。両SDKのOSTFPは6219バイトで一致し、入力・出力のValidatorの診断は0件。正式リリースは保留。 [3/4のOSTFPサンプル](../examples/sdk/phrase-routing-waltz.ostfp)",
+    "en": "From develop 0567f4b9, the routed 3/4 input example is available. Windows passed 24 generation tests per language in JavaScript and Python. Reopening showed three melody notes, two bass notes and nine drum hits starting at Source Tick 1440. Checks covered all three routes to master, attached `settings.txt` and ZIP paths. Both SDKs wrote the same 6219-byte OSTFP and Validator returned zero diagnostics for input and output. Formal release stayed on hold. [3/4 OSTFP sample](../examples/sdk/phrase-routing-waltz.ostfp)",
+    "es": "Desde develop 0567f4b9, hay un ejemplo de entrada en 3/4 con rutas. En Windows pasaron 24 pruebas de generación por lenguaje en JavaScript y Python. Al reabrir aparecieron tres notas de melodía, dos de bajo y nueve golpes a partir de Source Tick 1440. Se comprobaron las tres rutas al máster, el adjunto `settings.txt` y las rutas del ZIP. Ambos SDK escribieron el mismo OSTFP de 6219 bytes y Validator no dio diagnósticos para entrada ni salida. El lanzamiento formal seguía en pausa. [Ejemplo de OSTFP en 3/4](../examples/sdk/phrase-routing-waltz.ostfp)",
+    "zh": "从 develop 0567f4b9 起，新增带路由的 3/4 输入示例。Windows 的 JavaScript 和 Python 各通过 24 项生成测试。重新打开后，从 Source Tick 1440 开始读到三个旋律音、两个贝斯音和九个鼓点。核对了三条轨的主输出路由、附件 `settings.txt` 及 ZIP 内路径。两套 SDK 保存的 6219 字节 OSTFP 相同，Validator 检查输入及输出均无诊断。正式发布暂缓。 [3/4 OSTFP 示例](../examples/sdk/phrase-routing-waltz.ostfp)"
+  },
+  "次は独立ライブラリで得た一次ハイパス係数を既存のPortable DSP Biquadノードに渡し、ネイティブと両SDKの処理結果を照合する。": {
+    "ja": "次は独立ライブラリで得た一次ハイパス係数を既存のPortable DSP Biquadノードに渡し、ネイティブと両SDKの処理結果を照合する。",
+    "en": "Next was passing coefficients from the standalone first-order high-pass to the existing Portable DSP Biquad node and comparing native and both SDK outputs.",
+    "es": "Después se pasarían los coeficientes del paso alto independiente al nodo Biquad existente de Portable DSP y se cotejarían la salida nativa y las de ambos SDK.",
+    "zh": "下一步将独立库得到的一阶高通系数交给既有 Portable DSP Biquad 节点，并核对原生实现和两套 SDK 的结果。"
+  },
+  "独立DSPで設計した係数をOSTFでも使う": {
+    "ja": "独立DSPで設計した係数をOSTFでも使う",
+    "en": "Reuse standalone DSP coefficients in OSTF",
+    "es": "Reutilizar en OSTF los coeficientes del DSP independiente",
+    "zh": "在 OSTF 中复用独立 DSP 设计的系数"
+  },
+  "developの6e83bd5dから、独立ライブラリで設計した20 Hzの一次ハイパスを既存の `biquad` ノードに入れる例を追加した。Windowsで48 kHzのステレオ4800フレームを処理し、両SDKのFloat64出力は全バイト一致。Float32に丸めた出力はC ABIの独立Biquadとも全バイト一致した。2回の実行でOSTFPと前後のPCMが一致し、Validatorの診断は0件。正式リリースは保留。 [連携例と処理図](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)": {
+    "ja": "developの6e83bd5dから、独立ライブラリで設計した20 Hzの一次ハイパスを既存の `biquad` ノードに入れる例を追加した。Windowsで48 kHzのステレオ4800フレームを処理し、両SDKのFloat64出力は全バイト一致。Float32に丸めた出力はC ABIの独立Biquadとも全バイト一致した。2回の実行でOSTFPと前後のPCMが一致し、Validatorの診断は0件。正式リリースは保留。 [連携例と処理図](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)",
+    "en": "From develop 6e83bd5d, an example places a 20 Hz first-order high-pass designed by the standalone library into an existing `biquad` node. On Windows, both SDKs produced byte-identical Float64 output for 4800 stereo frames at 48 kHz. Rounded Float32 output matched the standalone C ABI Biquad byte for byte. The OSTFP and before-and-after PCM matched across two runs and Validator reported zero diagnostics. Formal release stayed on hold. [Integration example and processing diagram](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)",
+    "es": "Desde develop 6e83bd5d, un ejemplo coloca un paso alto de primer orden de 20 Hz, diseñado con la biblioteca independiente, en un nodo `biquad` existente. En Windows ambos SDK dieron Float64 idéntico para 4800 cuadros estéreo a 48 kHz. Al redondear a Float32, coincidió byte a byte con Biquad de la ABI C independiente. El OSTFP y los PCM anterior y posterior coincidieron en dos ejecuciones. Validator no dio diagnósticos. El lanzamiento formal seguía en pausa. [Ejemplo de integración y diagrama de procesamiento](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)",
+    "zh": "从 develop 6e83bd5d 起，示例将独立库设计的 20 Hz 一阶高通放进既有 `biquad` 节点。Windows 上处理 48 kHz 立体声 4800 帧，两套 SDK 的 Float64 输出逐字节一致。舍入为 Float32 后，与独立 C ABI Biquad 的输出也逐字节一致。两次运行的 OSTFP 及处理前后 PCM 相同，Validator 无诊断。正式发布暂缓。 [联动示例和处理图](read/ja/sdk/portable-dsp/README.md#high-pass-biquad-project)"
+  },
+  "次は、Harmonyの4小節を生成してから、そのコードをもとにMelody・Bass・Rhythmをまとめて作る例を続ける。": {
+    "ja": "次は、Harmonyの4小節を生成してから、そのコードをもとにMelody・Bass・Rhythmをまとめて作る例を続ける。",
+    "en": "Next was generating four Harmony bars and using their chords to create Melody, Bass and Rhythm together.",
+    "es": "Después se generarían cuatro compases de Harmony y se usarían para crear Melody, Bass y Rhythm conjuntamente.",
+    "zh": "下一步先生成四小节 Harmony，再由其和弦一起创建 Melody、Bass 和 Rhythm。"
+  },
+  "コード進行から4小節をオフラインで編曲する": {
+    "ja": "コード進行から4小節をオフラインで編曲する",
+    "en": "Arrange four bars offline from a chord progression",
+    "es": "Arreglar cuatro compases sin conexión a partir de una progresión",
+    "zh": "从和弦进行离线编排四小节"
+  },
+  "developの7204ddfdから、Harmonyが生成したコードを保存し、その位置とルートをMelody・Bass・Rhythmに渡す例を追加した。関連試験4件はWindowsでソースと隔離済みnpm・wheelのそれぞれで通過。既定ではC・F・G・C、`--seed 4 --ending plagal` ではC・Dm・F・C。どちらも両SDKでCoreが全バイト一致し、Validatorの診断は0件。最後のドラムクリップを無効にした場合は途中結果を出さず、入力も保持した。正式リリースは保留。 [4小節の作曲例と処理図](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)": {
+    "ja": "developの7204ddfdから、Harmonyが生成したコードを保存し、その位置とルートをMelody・Bass・Rhythmに渡す例を追加した。関連試験4件はWindowsでソースと隔離済みnpm・wheelのそれぞれで通過。既定ではC・F・G・C、`--seed 4 --ending plagal` ではC・Dm・F・C。どちらも両SDKでCoreが全バイト一致し、Validatorの診断は0件。最後のドラムクリップを無効にした場合は途中結果を出さず、入力も保持した。正式リリースは保留。 [4小節の作曲例と処理図](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "en": "From develop 7204ddfd, an example saves chords from Harmony and passes their positions and roots to Melody, Bass and Rhythm. Four Windows tests passed from source and in the isolated npm and wheel installs. The default yields C, F, G, C. `--seed 4 --ending plagal` yields C, Dm, F, C. Both SDKs saved byte-identical Core for each setting and Validator reported zero diagnostics. An invalid final drum clip left no intermediate output and preserved the input. Formal release stayed on hold. [Four-bar composition example and flow](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "es": "Desde develop 7204ddfd, un ejemplo guarda los acordes de Harmony y pasa posiciones y fundamentales a Melody, Bass y Rhythm. Pasaron cuatro pruebas en Windows con el código fuente y con npm y wheel aislados. El ajuste inicial da C, F, G, C. `--seed 4 --ending plagal` da C, Dm, F, C. Ambos SDK guardaron Core idénticos en cada opción y Validator no dio diagnósticos. Un clip final de batería inválido no generó salida intermedia y conservó la entrada. El lanzamiento formal seguía en pausa. [Ejemplo y flujo de composición de cuatro compases](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "zh": "从 develop 7204ddfd 起，示例保存 Harmony 生成的和弦，并把其位置和根音交给 Melody、Bass 和 Rhythm。Windows 在源码及隔离 npm、wheel 安装中均通过四项相关测试。默认得到 C、F、G、C，`--seed 4 --ending plagal` 得到 C、Dm、F、C。每种设置的 Core 在两个 SDK 中逐字节相同，Validator 无诊断。最后鼓片段无效时不写中间输出并保留输入。正式发布暂缓。 [四小节创作示例与流程图](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)"
+  },
+  "次は、同じ4小節を独立Portable DSPで試聴できるようにする。": {
+    "ja": "次は、同じ4小節を独立Portable DSPで試聴できるようにする。",
+    "en": "Next was making the same four bars playable through standalone Portable DSP.",
+    "es": "Después se habilitaría la escucha de esos cuatro compases mediante Portable DSP independiente.",
+    "zh": "下一步让相同的四小节可通过独立 Portable DSP 试听。"
+  },
+  "既定とシード付きの4小節を試聴する": {
+    "ja": "既定とシード付きの4小節を試聴する",
+    "en": "Audition the default and seeded four bars",
+    "es": "Escuchar los cuatro compases predeterminados y con semilla",
+    "zh": "试听默认和带种子的四小节"
+  },
+  "developの206ed578から、試聴例に `--bars 4` を追加した。Windowsで試聴試験4件が通過。既定・シード付きとも、3パートの計112イベントを48 kHzの308571ステレオフレームに書き出した。各バージョンを257と4096フレームの処理単位で比較し、WAVが全バイト一致した。各小節の末尾1フレームはPCM16で無音。正式リリースは保留。 [4小節をWAVにする手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)": {
+    "ja": "developの206ed578から、試聴例に `--bars 4` を追加した。Windowsで試聴試験4件が通過。既定・シード付きとも、3パートの計112イベントを48 kHzの308571ステレオフレームに書き出した。各バージョンを257と4096フレームの処理単位で比較し、WAVが全バイト一致した。各小節の末尾1フレームはPCM16で無音。正式リリースは保留。 [4小節をWAVにする手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)",
+    "en": "From develop 206ed578, the audition example supports `--bars 4`. Four Windows audition tests passed. Both the default and seeded versions rendered 112 events across three parts to 308571 stereo frames at 48 kHz. For each version, WAV matched byte for byte at block sizes 257 and 4096. The final frame in each bar was silent in PCM16. Formal release stayed on hold. [Render four bars to WAV](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)",
+    "es": "Desde develop 206ed578, el ejemplo de escucha admite `--bars 4`. Pasaron cuatro pruebas de escucha en Windows. Las variantes predeterminada y con semilla renderizaron 112 eventos de tres partes en 308571 cuadros estéreo a 48 kHz. Cada versión dio WAV idéntico byte a byte con bloques de 257 y 4096 cuadros. El último cuadro de cada compás quedó en silencio en PCM16. El lanzamiento formal seguía en pausa. [Renderizar cuatro compases a WAV](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)",
+    "zh": "从 develop 206ed578 起，试听示例支持 `--bars 4`。Windows 四项试听测试通过。默认和带种子的版本均将三个声部共 112 个事件渲染为 48 kHz 的 308571 个立体声帧。每种版本用 257 与 4096 帧分块时 WAV 逐字节一致。各小节 PCM16 最后一帧静音。正式发布暂缓。 [将四小节渲染为 WAV](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)"
+  },
+  "次は、実際に生成した2つのCoreからコード・メロディー・ベース・ドラムの位置を読み、変わった小節を図で比較する。": {
+    "ja": "次は、実際に生成した2つのCoreからコード・メロディー・ベース・ドラムの位置を読み、変わった小節を図で比較する。",
+    "en": "Next was reading chord, melody, bass and drum positions from the two generated Core scores and charting which bars changed.",
+    "es": "Después se leerían los acordes y las posiciones de melodía, bajo y batería en ambos Core generados para mostrar qué compases cambiaron.",
+    "zh": "下一步从两份实际生成的 Core 读取和弦、旋律、贝斯与鼓的位置，绘图对比变化的小节。"
+  },
+  "生成した2つのスコアを図で比較する": {
+    "ja": "生成した2つのスコアを図で比較する",
+    "en": "Compare two generated scores in a diagram",
+    "es": "Comparar dos partituras generadas en un diagrama",
+    "zh": "用图比较两个生成的乐谱"
+  },
+  "developのe942586bから、保存済みのCoreを読み、コードと3トラックのイベントを描く例を追加した。Windowsで2回生成したSVGが全バイト一致。両方のコード名8件、メロディーとベースの音名40件、ドラム72打を照合し、第2・第3小節のコードの違いを確認した。実際にレンダリングして表示を確認し、四言語の資料に掲載した。正式リリースは保留。 [比較図と再生成手順](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)": {
+    "ja": "developのe942586bから、保存済みのCoreを読み、コードと3トラックのイベントを描く例を追加した。Windowsで2回生成したSVGが全バイト一致。両方のコード名8件、メロディーとベースの音名40件、ドラム72打を照合し、第2・第3小節のコードの違いを確認した。実際にレンダリングして表示を確認し、四言語の資料に掲載した。正式リリースは保留。 [比較図と再生成手順](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "en": "From develop e942586b, an example reads saved Core and draws the chords and events for three tracks. On Windows, two runs produced byte-identical SVGs. Checks covered eight chord names, 40 melody and bass note names and 72 drum hits across both scores, with chord differences in bars two and three. The figure was rendered and included in the four language editions. Formal release stayed on hold. [Comparison and regeneration instructions](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "es": "Desde develop e942586b, un ejemplo lee Core guardado y dibuja los acordes y eventos de tres pistas. Dos ejecuciones en Windows produjeron SVG idénticos byte a byte. Se cotejaron ocho nombres de acorde, 40 nombres de nota de melodía y bajo y 72 golpes de ambas partituras, con diferencias de acorde en los compases dos y tres. Se verificó el renderizado y se incluyó la figura en los cuatro idiomas. El lanzamiento formal seguía en pausa. [Comparación y pasos de regeneración](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "zh": "从 develop e942586b 起，示例读取保存的 Core，绘制和弦和三个轨道的事件。Windows 两次生成的 SVG 字节一致。核对两份乐谱共八个和弦名、40 个旋律和贝斯音名及 72 个鼓点，确认第二和第三小节的和弦不同。实际渲染核查后纳入四语文档。正式发布暂缓。 [对比图与重新生成步骤](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)"
+  },
+  "次は4小節作曲例で主音とモードを選べるようにし、フラット系の調とナチュラルマイナーを照合する。": {
+    "ja": "次は4小節作曲例で主音とモードを選べるようにし、フラット系の調とナチュラルマイナーを照合する。",
+    "en": "Next was selecting tonic and mode in the four-bar composition example and verifying flat keys and natural minor.",
+    "es": "Después se elegirían la tónica y el modo en el ejemplo de cuatro compases y se verificarían tonalidades con bemoles y el menor natural.",
+    "zh": "下一步让四小节作曲示例可选择主音和调式，验证降号调与自然小调。"
+  },
+  "主音とモードを指定して4小節を作る": {
+    "ja": "主音とモードを指定して4小節を作る",
+    "en": "Compose four bars from a selected tonic and mode",
+    "es": "Componer cuatro compases con una tónica y un modo elegidos",
+    "zh": "指定主音和调式生成四小节"
+  },
+  "developの4accfa17から、作曲例で `--key` と `--mode` を選べるようにした。Windowsのソースと隔離済みnpm・wheelで各5件が通過。D♭メジャーはD♭・B♭m・G♭・D♭、EナチュラルマイナーはEm・C・Am・Emになり、ルートの変化をMIDI音高で照合した。両SDKで各Coreが全バイト一致し、Validatorの診断は0件。既存の調と衝突する場合は出力を作らず、入力を保持した。正式リリースは保留。 [調を指定する作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)": {
+    "ja": "developの4accfa17から、作曲例で `--key` と `--mode` を選べるようにした。Windowsのソースと隔離済みnpm・wheelで各5件が通過。D♭メジャーはD♭・B♭m・G♭・D♭、EナチュラルマイナーはEm・C・Am・Emになり、ルートの変化をMIDI音高で照合した。両SDKで各Coreが全バイト一致し、Validatorの診断は0件。既存の調と衝突する場合は出力を作らず、入力を保持した。正式リリースは保留。 [調を指定する作曲例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "en": "From develop 4accfa17, the composition example accepts `--key` and `--mode`. Five tests passed each on Windows from source and from isolated npm and wheel installs. D♭ major yielded D♭, B♭m, G♭, D♭, and E natural minor yielded Em, C, Am, Em. MIDI pitches confirmed the changes in roots. Both SDKs produced byte-identical Core for each key, with zero Validator diagnostics. A conflict with an existing key left no output and preserved input. Formal release stayed on hold. [Composition example with key selection](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "es": "Desde develop 4accfa17, el ejemplo de composición admite `--key` y `--mode`. En Windows pasaron cinco pruebas para el código fuente y para las instalaciones aisladas con npm y wheel. Re bemol mayor dio D♭, B♭m, G♭, D♭ y mi menor natural dio Em, C, Am, Em. Las alturas MIDI confirmaron los cambios de fundamental. Ambos SDK produjeron Core idénticos en cada tonalidad y Validator no dio diagnósticos. Un conflicto con la tonalidad existente no generó salida y conservó la entrada. El lanzamiento formal seguía en pausa. [Ejemplo de composición con elección de tonalidad](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)",
+    "zh": "从 develop 4accfa17 起，作曲示例支持 `--key` 和 `--mode`。Windows 源码及隔离 npm、wheel 环境各通过五项。D♭ 大调得到 D♭、B♭m、G♭、D♭，E 自然小调得到 Em、C、Am、Em，并用 MIDI 音高核对根音变化。两套 SDK 对每种调性的 Core 输出都逐字节相同，Validator 无诊断。与已有调性冲突时不输出并保留输入。正式发布暂缓。 [指定调性的创作示例](MUSIC_GENERATION_ENGINE.ja.md#compose-four-bars-offline)"
+  },
+  "次は、独立C++ランタイムで発音中のノートだけにゲインを指定できるようにし、他の声部や位相への影響を照合する。": {
+    "ja": "次は、独立C++ランタイムで発音中のノートだけにゲインを指定できるようにし、他の声部や位相への影響を照合する。",
+    "en": "Next was making gain changes apply only to a sounding note in standalone C++ and checking other voices and oscillator phase.",
+    "es": "Después se haría que el cambio de ganancia afectara solo a una nota activa en C++ independiente, verificando las otras voces y la fase del oscilador.",
+    "zh": "下一步在独立 C++ 运行时仅对指定的发声音符调整增益，并核对其他声部和振荡器相位。"
+  },
+  "発音中のノートのゲインをサンプル位置で変える": {
+    "ja": "発音中のノートのゲインをサンプル位置で変える",
+    "en": "Change a sounding note's gain at a sample position",
+    "es": "Cambiar la ganancia de una nota activa en una posición de muestra",
+    "zh": "在指定采样位置改变发声音符增益"
+  },
+  "developの3950f536から、独立C++のSine VoiceとVoice Poolに `note_gain` を追加した。指定したノートの振幅を発音中に変更し、他の声部と発振器の位相を保持する。Windowsでランタイム14件とインストール済みC++サンプル3件が通過。実測はフレーム1・3・5で0.250・−0.250・0.125。従来の4小節の試聴WAVも全バイト一致した。正式リリースは保留。 [独立C++の実測例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)": {
+    "ja": "developの3950f536から、独立C++のSine VoiceとVoice Poolに `note_gain` を追加した。指定したノートの振幅を発音中に変更し、他の声部と発振器の位相を保持する。Windowsでランタイム14件とインストール済みC++サンプル3件が通過。実測はフレーム1・3・5で0.250・−0.250・0.125。従来の4小節の試聴WAVも全バイト一致した。正式リリースは保留。 [独立C++の実測例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)",
+    "en": "From develop 3950f536, the standalone C++ Sine Voice and Voice Pool support `note_gain`. The designated note changes amplitude while sounding, with other voices and oscillator phase preserved. Windows passed 14 runtime tests and three installed C++ examples. Values measured at frames 1, 3 and 5 were 0.250, −0.250 and 0.125. The existing four-bar audition WAV also matched byte for byte. Formal release stayed on hold. [Standalone C++ measurement example](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)",
+    "es": "Desde develop 3950f536, Sine Voice y Voice Pool de C++ independiente admiten `note_gain`. La nota elegida cambia de amplitud mientras suena, conservando otras voces y la fase del oscilador. En Windows pasaron 14 pruebas del entorno de ejecución y tres ejemplos C++ instalados. Los cuadros 1, 3 y 5 midieron 0,250, −0,250 y 0,125. El WAV existente de cuatro compases también coincidió byte a byte. El lanzamiento formal seguía en pausa. [Ejemplo de medición en C++ independiente](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)",
+    "zh": "从 develop 3950f536 起，独立 C++ 的 Sine Voice 和 Voice Pool 支持 `note_gain`。指定音符可在发声期间改变振幅，同时保留其他声部和振荡器相位。Windows 通过 14 项运行时测试和三个已安装 C++ 示例。第 1、3、5 帧实测为 0.250、−0.250、0.125。既有四小节试听 WAV 也逐字节一致。正式发布暂缓。 [独立 C++ 实测示例](read/ja/sdk/portable-dsp/README.md#standalone-sine-note-gain)"
+  },
+  "次はC ABIから同じイベントを送り、インストール済みCの例とDLLの公開シンボルを照合する。": {
+    "ja": "次はC ABIから同じイベントを送り、インストール済みCの例とDLLの公開シンボルを照合する。",
+    "en": "Next was sending the same event over the C ABI and checking the installed C example and DLL exports.",
+    "es": "Después se enviaría el mismo evento por la ABI C y se verificarían el ejemplo C instalado y las exportaciones de la DLL.",
+    "zh": "下一步通过 C ABI 发送同一事件，核对已安装 C 示例和 DLL 导出符号。"
+  },
   "3/4のHarmonyを独立Portable DSPで試聴する": {
     "ja": "3/4のHarmonyを独立Portable DSPで試聴する",
     "en": "Audition Harmony in 3/4 with standalone Portable DSP",

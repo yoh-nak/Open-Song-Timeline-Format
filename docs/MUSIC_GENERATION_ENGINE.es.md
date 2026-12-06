@@ -290,6 +290,8 @@ Pasa `examples/sdk/phrase-two-bars-waltz.ostf` a cualquiera de los ejemplos de s
 
 Pasa `examples/sdk/phrase-two-bars-six-eight.ostf` al ejemplo de secuencia y usa `--drum-cues` para la preescucha. A 120 BPM y 48 kHz, la melodía y el bajo suenan juntos en los cuadros 0, 36000, 72000 y 108000. Los dos compases contienen cuatro notas melódicas, cuatro de bajo y 16 golpes. El renderizador independiente produjo el mismo WAV estéreo de tres segundos con bloques de 257 y 4096 cuadros. [Core 6/8](../examples/sdk/phrase-two-bars-six-eight.ostf)
 
+<a id="audition-three-parts-with-drums"></a>
+
 ### Escuchar las tres ranuras de batería
 
 Añade `--drum-cues` a `preview-generated-phrase.py` y renderiza con `--voice-pool 4 4096`. La aplicación usa tonos guía de 55 Hz para `bd`, 180 Hz para `sd` y 1600 Hz para `hh`. El Core mantiene los ID de Sound Slot. En los dos compases de 3/4, seis notas de melodía, cuatro de bajo y 18 golpes produjeron el mismo WAV con bloques de 257 y 4096 cuadros. [Preview script](../examples/sdk/preview-generated-phrase.py)

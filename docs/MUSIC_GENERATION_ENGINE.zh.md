@@ -290,6 +290,8 @@ SDK 通过 `meter`（`"3/4"`、`"4/4"` 或 `"6/8"`）向 HarmonyProvider 提供�
 
 向序列示例传入 `examples/sdk/phrase-two-bars-six-eight.ostf`，并在试听时使用 `--drum-cues`。在 120 BPM 和 48 kHz 下，主旋律和贝斯在第 0、36000、72000 和 108000 帧同时响起。两个小节包含四个主旋律音符、四个贝斯音符和十六个鼓点。独立渲染器以 257 帧和 4096 帧分块输出三秒立体声 WAV，文件字节完全一致。 [6/8 Core](../examples/sdk/phrase-two-bars-six-eight.ostf)
 
+<a id="audition-three-parts-with-drums"></a>
+
 ### 试听三个鼓组槽位
 
 在 `preview-generated-phrase.py` 中加入 `--drum-cues`，并用 `--voice-pool 4 4096` 渲染。试听程序分别将 `bd`、`sd`、`hh` 映射到 55、180、1600 Hz 的提示音。Core 保留 Sound Slot ID。在两个 3/4 小节中，六个旋律音符、四个贝斯音符及 18 个鼓点以 257 帧或 4096 帧分块渲染，所得 WAV 完全一致。 [Preview script](../examples/sdk/preview-generated-phrase.py)
