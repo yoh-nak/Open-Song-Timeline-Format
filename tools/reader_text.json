@@ -1,4 +1,46 @@
 {
+  "Recover after the OSTFP manager stops": {
+    "en": "Recover after the OSTFP manager stops",
+    "ja": "OSTFPの管理プロセスが停止した後に復旧する",
+    "es": "Recuperar el guardado tras detenerse el gestor de OSTFP",
+    "zh": "OSTFP 管理进程停止后的恢复"
+  },
+  "In the independent process example, the manager records the operation ID, expected storage revision, SHA-256 and byte length in SQLite, then exits either before the conditional Save or after SQLite commits but before the session receives the result. A new manager reads the original receipt separately from the current package. A later writer may change the current ZIP even when the original receipt is present. If another writer saves the exact same ZIP but the original receipt is absent, the original operation stays unconfirmed. The reopened package retains the bound WAV in both cases.": {
+    "en": "In the independent process example, the manager records the operation ID, expected storage revision, SHA-256 and byte length in SQLite, then exits either before the conditional Save or after SQLite commits but before the session receives the result. A new manager reads the original receipt separately from the current package. A later writer may change the current ZIP even when the original receipt is present. If another writer saves the exact same ZIP but the original receipt is absent, the original operation stays unconfirmed. The reopened package retains the bound WAV in both cases.",
+    "ja": "独立プロセスを使う例では、セッション管理側が操作ID、期待する保存改訂、SHA-256、バイト長をSQLiteに記録します。その後、条件付き保存の前か、SQLiteが確定してからセッションが結果を受け取るまでの間に終了します。新しい管理プロセスは、元の操作の保存結果と現在のパッケージを別々に読みます。元の保存結果があっても、その後の書き込みで現在のZIPは変わり得ます。別の書き込みが同じZIPを保存しても、元の操作の保存結果がなければその操作は未確認のままです。どちらの場合も、開き直したパッケージに紐付いたWAVは保持されます。",
+    "es": "En el ejemplo con procesos independientes, el gestor registra en SQLite el ID de operación, la revisión de almacenamiento esperada, el SHA-256 y la longitud en bytes. Luego termina antes del guardado condicional o después de que SQLite confirme pero antes de que la sesión reciba el resultado. Un gestor nuevo lee por separado el comprobante original y el paquete actual. Un escritor posterior puede cambiar el ZIP actual aunque exista el comprobante original. Si otro escritor guarda el mismo ZIP y el comprobante original no aparece, aquella operación sigue sin confirmarse. En ambos casos, el paquete reabierto conserva el WAV vinculado.",
+    "zh": "在独立进程示例中，管理器先将操作 ID、预期存储修订号、SHA-256 和字节长度写入 SQLite，然后在条件保存前退出，或者在 SQLite 提交后、会话收到结果前退出。新的管理器分别读取原操作的回执和当前包。即使原回执存在，后续写入者也可能修改当前 ZIP；如果另一写入者保存了完全相同的 ZIP，但原回执不存在，原操作仍未得到确认。两种情况下，重新打开的包都保留所绑定的 WAV。"
+  },
+  "With `--python`, JavaScript and Python each take a turn as the interrupted writer. Independent readers in both languages agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all eight cases.": {
+    "en": "With `--python`, JavaScript and Python each take a turn as the interrupted writer. Independent readers in both languages agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all eight cases.",
+    "ja": "`--python` を指定すると、JavaScriptとPythonのそれぞれが保存中に停止する書き込み側になります。8つのケースすべてで、両言語の独立した読み取り側が、元の保存結果、現在の保存改訂と曲名、現在のZIPと紐付くWAVの識別情報について同じ結果を返します。",
+    "es": "Con `--python`, JavaScript y Python se turnan como escritor interrumpido. En los ocho casos, los lectores independientes de ambos lenguajes coinciden en el comprobante original, la revisión y el título actuales, la identidad del ZIP actual y la identidad del WAV vinculado.",
+    "zh": "指定 `--python` 后，JavaScript 和 Python 轮流作为被中断的写入者。对于全部八个案例，两种语言的独立读取进程均就原回执、当前存储修订号与曲名、当前 ZIP 和绑定 WAV 的标识取得一致结果。"
+  },
+  "[Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)": {
+    "en": "[Run the recovery example](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)",
+    "ja": "[保存復旧の例を実行する](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)",
+    "es": "[Ejecutar el ejemplo de recuperación](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)",
+    "zh": "[运行保存恢复示例](../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)"
+  },
+  "Retry with the retained OSTFP": {
+    "en": "Retry with the retained OSTFP",
+    "ja": "保持したOSTFPで保存を再試行する",
+    "es": "Reintentar el guardado con el OSTFP conservado",
+    "zh": "使用保留的 OSTFP 重试保存"
+  },
+  "When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. If the proposal is missing or differs from the recorded identity, the manager stops before requesting a write. Independent JavaScript and Python processes agree on all five outcomes and verify the current ZIP and bound WAV.": {
+    "en": "When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. If the proposal is missing or differs from the recorded identity, the manager stops before requesting a write. Independent JavaScript and Python processes agree on all five outcomes and verify the current ZIP and bound WAV.",
+    "ja": "保存候補の正確なZIPを別途保持している場合は、そのダイジェストとバイト長を事前記録と照合して、元の操作を明示的に再試行できます。元の操作IDと期待していた保存改訂を渡します。候補がないか識別情報が記録と異なる場合は、書き込みを要求する前に停止します。独立したJavaScript・Pythonプロセスで5種類の結果が一致し、現在のZIPと紐付くWAVを照合します。",
+    "es": "Si el gestor conserva por separado el ZIP exacto propuesto, puede cotejar su resumen y longitud en bytes con el registro previo y repetir explícitamente la operación original. Envía el ID de operación y la revisión de almacenamiento esperada originales. Si falta la propuesta o su identidad difiere de la registrada, se detiene antes de solicitar una escritura. Los procesos independientes de JavaScript y Python coinciden en los cinco resultados y verifican el ZIP actual y el WAV vinculado.",
+    "zh": "如果管理器另行保留了拟写入的精确 ZIP，可将其摘要和字节长度与事前日志比对，再显式重试原操作。重试使用原来的操作 ID 和预期存储修订号。如果候选包缺失或标识与记录不符，管理器会在请求写入之前停止。独立的 JavaScript 和 Python 进程对五种结果取得一致，并验证当前 ZIP 和绑定的 WAV。"
+  },
+  "The reference also holds two pending operations with distinct IDs, separate journal records, the same base revision and byte-identical ZIPs. It tries both replay orders. The winning operation receives the receipt. The other operation conflicts, and repeating the winning operation returns the same receipt without advancing the storage revision.": {
+    "en": "The reference also holds two pending operations with distinct IDs, separate journal records, the same base revision and byte-identical ZIPs. It tries both replay orders. The winning operation receives the receipt. The other operation conflicts, and repeating the winning operation returns the same receipt without advancing the storage revision.",
+    "ja": "参照試験では、異なるIDと個別の事前記録を持つ2つの保留操作も検証します。両方の操作は同じ基準改訂とバイト単位で同じZIPを使います。両方の再試行順を試し、先に確定した操作には保存結果を返し、もう一方は競合になります。確定した操作を再送すると同じ保存結果が返り、保存改訂は進みません。",
+    "es": "La referencia también conserva dos operaciones pendientes con ID distintos y registros separados, la misma revisión base y ZIP idénticos byte por byte. Prueba ambos órdenes de reintento. La operación ganadora obtiene un comprobante y la otra devuelve un conflicto. Repetir la ganadora devuelve el mismo comprobante sin avanzar la revisión de almacenamiento.",
+    "zh": "参考测试还保留两个待处理操作：它们具有不同的 ID 和各自的日志记录，但基础修订号相同，ZIP 字节也完全一致。测试两种重试顺序。先成功提交的操作获得回执，另一操作返回冲突。再次重试已成功的操作会返回同一回执，存储修订号保持不变。"
+  },
   "Reload an OSTFP and carry its storage revision forward": {
     "en": "Reload an OSTFP and carry its storage revision forward",
     "ja": "OSTFPを読み直して保存改訂を引き継ぐ",

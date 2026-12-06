@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存管理プロセスの停止からの復旧を4言語で揃える
+
+developの `166c5252` から、管理プロセス停止後に元の操作の保存結果と現在のOSTFPを別々に照会する手順と、保持ZIPを元の操作ID・保存改訂で再送する条件を4言語に反映した。各言語で2つのシーケンス図と21件のローカルリンクを照合した。Windowsで両SDKの参照試験を実行し、停止後の8ケース、保持ZIPの5ケース、同じZIPを別操作IDで再送する2通りの順序が一致した。Project Sync文書の未収録翻訳は333件から312件に減った。 [停止後の復旧](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops) · [保持ZIPでの再試行](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
 ## Project Syncの再読込と保存応答の回復を4言語で揃える
 
 developの `921d6da3` から、OSTFP再読込で保存改訂を引き継ぐ手順と、保存応答を失った場合の復旧手順を4言語版に反映した。保存が確定して応答が届かなかった場合と、別の操作IDだけが同じZIPを保存した場合を区別した。各言語で3点のシーケンス図、22件のローカルリンク、既存の見出し参照先を照合した。Project Sync文書の未収録翻訳は360件から333件に減った。直前のAUv3と保存記録の再検証は通過した。 [再読込の仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward) · [保存応答の回復](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)

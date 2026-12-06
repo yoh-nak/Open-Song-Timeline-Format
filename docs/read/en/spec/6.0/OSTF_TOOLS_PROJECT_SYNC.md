@@ -137,11 +137,55 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
-The reference stops the manager before and after SQLite commits an audio-bearing OSTFP. The next process verifies the original operation receipt and the current WAV. Identical bytes from a different operation leave a missing receipt unconfirmed. [Recovery after stopping](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+### Recover after the OSTFP manager stops
+
+In the independent process example, the manager records the operation ID, expected storage revision, SHA-256 and byte length in SQLite, then exits either before the conditional Save or after SQLite commits but before the session receives the result. A new manager reads the original receipt separately from the current package. A later writer may change the current ZIP even when the original receipt is present. If another writer saves the exact same ZIP but the original receipt is absent, the original operation stays unconfirmed. The reopened package retains the bound WAV in both cases.
+
+```mermaid
+sequenceDiagram
+    participant First as First manager
+    participant Store as SQLite
+    participant New as Restarted manager
+    First->>Store: Record operation ID, expected revision and ZIP identity
+    opt Save reaches SQLite before the process exits
+        First->>Store: Commit OSTFP and receipt together
+    end
+    New->>Store: Look up the original operation in the journal and receipts
+    Store-->>New: Original save revision or unconfirmed
+    New->>Store: Read the current OSTFP
+    Note over New: Open the current title and check the bound WAV
+```
+
+With `--python`, JavaScript and Python each take a turn as the interrupted writer. Independent readers in both languages agree on the original receipt, current storage revision and title, current ZIP identity and bound WAV identity across all eight cases.
+
+[Run the recovery example](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 With `--python`, both JavaScript and Python act as the writer that stops. Separate processes in both languages compare their reports before and after another manager saves.
 
-Both bindings replay the retained ZIP only when its digest and length match the journal. A missing or mismatched ZIP leaves storage and receipts unchanged. [Replay the retained ZIP](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+### Retry with the retained OSTFP
+
+When the manager has kept the exact proposed ZIP separately, it can compare its digest and byte length to the journal and explicitly replay the original operation. It passes the original expected storage revision and operation ID. If the proposal is missing or differs from the recorded identity, the manager stops before requesting a write. Independent JavaScript and Python processes agree on all five outcomes and verify the current ZIP and bound WAV.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Restarted manager
+    participant Store as SQLite
+    Note over Manager: Verify the retained ZIP against the journal
+    alt Proposal missing or identity differs
+        Note over Manager: Stop before requesting a write
+    else Proposal matches
+        Manager->>Store: Replay the original operation and expected storage revision
+        alt Prior Save has a receipt
+            Store-->>Manager: Original receipt, keep the current ZIP
+        else Prior revision is still current
+            Store-->>Manager: New receipt, commit the retained ZIP once
+        else A different Save advanced the revision
+            Store-->>Manager: Conflict, keep the newer ZIP
+        end
+    end
+```
+
+The reference also holds two pending operations with distinct IDs, separate journal records, the same base revision and byte-identical ZIPs. It tries both replay orders. The winning operation receives the receipt. The other operation conflicts, and repeating the winning operation returns the same receipt without advancing the storage revision.
 
 When two pending operations hold identical ZIPs, the receipt belongs to the operation that committed first. The other operation conflicts.
 

@@ -147,11 +147,57 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
-示例在 SQLite 提交含音频的 OSTFP 前后停止管理进程。新进程核对原保存回执及当前的 WAV。另一操作写入相同字节时，如果没有原操作回执，原保存仍未确认。 [进程停止后的恢复](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+<a id="recover-after-the-ostfp-manager-stops"></a>
+### OSTFP 管理进程停止后的恢复
+
+在独立进程示例中，管理器先将操作 ID、预期存储修订号、SHA-256 和字节长度写入 SQLite，然后在条件保存前退出，或者在 SQLite 提交后、会话收到结果前退出。新的管理器分别读取原操作的回执和当前包。即使原回执存在，后续写入者也可能修改当前 ZIP；如果另一写入者保存了完全相同的 ZIP，但原回执不存在，原操作仍未得到确认。两种情况下，重新打开的包都保留所绑定的 WAV。
+
+```mermaid
+sequenceDiagram
+    participant First as First manager
+    participant Store as SQLite
+    participant New as Restarted manager
+    First->>Store: Record operation ID, expected revision and ZIP identity
+    opt Save reaches SQLite before the process exits
+        First->>Store: Commit OSTFP and receipt together
+    end
+    New->>Store: Look up the original operation in the journal and receipts
+    Store-->>New: Original save revision or unconfirmed
+    New->>Store: Read the current OSTFP
+    Note over New: Open the current title and check the bound WAV
+```
+
+指定 `--python` 后，JavaScript 和 Python 轮流作为被中断的写入者。对于全部八个案例，两种语言的独立读取进程均就原回执、当前存储修订号与曲名、当前 ZIP 和绑定 WAV 的标识取得一致结果。
+
+[运行保存恢复示例](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 指定 `--python` 后，JavaScript 和 Python 分别作为写入方停止。两种语言的独立进程在另一管理器保存前后都会核对恢复结果。
 
-两个 SDK 仅在 ZIP 的哈希和字节长度与日志一致时重试。ZIP 缺失或不匹配时，已保存内容和回执保持原样。 [使用保留的 ZIP 重试](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+<a id="retry-with-the-retained-ostfp"></a>
+### 使用保留的 OSTFP 重试保存
+
+如果管理器另行保留了拟写入的精确 ZIP，可将其摘要和字节长度与事前日志比对，再显式重试原操作。重试使用原来的操作 ID 和预期存储修订号。如果候选包缺失或标识与记录不符，管理器会在请求写入之前停止。独立的 JavaScript 和 Python 进程对五种结果取得一致，并验证当前 ZIP 和绑定的 WAV。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Restarted manager
+    participant Store as SQLite
+    Note over Manager: Verify the retained ZIP against the journal
+    alt Proposal missing or identity differs
+        Note over Manager: Stop before requesting a write
+    else Proposal matches
+        Manager->>Store: Replay the original operation and expected storage revision
+        alt Prior Save has a receipt
+            Store-->>Manager: Original receipt, keep the current ZIP
+        else Prior revision is still current
+            Store-->>Manager: New receipt, commit the retained ZIP once
+        else A different Save advanced the revision
+            Store-->>Manager: Conflict, keep the newer ZIP
+        end
+    end
+```
+
+参考测试还保留两个待处理操作：它们具有不同的 ID 和各自的日志记录，但基础修订号相同，ZIP 字节也完全一致。测试两种重试顺序。先成功提交的操作获得回执，另一操作返回冲突。再次重试已成功的操作会返回同一回执，存储修订号保持不变。
 
 两项待定操作保留同一 ZIP 时，只有先提交的操作获得回执，另一项会报告冲突。
 

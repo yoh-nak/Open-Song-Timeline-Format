@@ -147,11 +147,57 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
-El ejemplo detiene el gestor antes y después de confirmar en SQLite un OSTFP con audio. El siguiente proceso comprueba el comprobante original y el WAV actual. Guardar los mismos bytes con otra operación deja el resultado original sin confirmar si falta su comprobante. [Recuperación tras la interrupción](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+<a id="recover-after-the-ostfp-manager-stops"></a>
+### Recuperar el guardado tras detenerse el gestor de OSTFP
+
+En el ejemplo con procesos independientes, el gestor registra en SQLite el ID de operación, la revisión de almacenamiento esperada, el SHA-256 y la longitud en bytes. Luego termina antes del guardado condicional o después de que SQLite confirme pero antes de que la sesión reciba el resultado. Un gestor nuevo lee por separado el comprobante original y el paquete actual. Un escritor posterior puede cambiar el ZIP actual aunque exista el comprobante original. Si otro escritor guarda el mismo ZIP y el comprobante original no aparece, aquella operación sigue sin confirmarse. En ambos casos, el paquete reabierto conserva el WAV vinculado.
+
+```mermaid
+sequenceDiagram
+    participant First as First manager
+    participant Store as SQLite
+    participant New as Restarted manager
+    First->>Store: Record operation ID, expected revision and ZIP identity
+    opt Save reaches SQLite before the process exits
+        First->>Store: Commit OSTFP and receipt together
+    end
+    New->>Store: Look up the original operation in the journal and receipts
+    Store-->>New: Original save revision or unconfirmed
+    New->>Store: Read the current OSTFP
+    Note over New: Open the current title and check the bound WAV
+```
+
+Con `--python`, JavaScript y Python se turnan como escritor interrumpido. En los ocho casos, los lectores independientes de ambos lenguajes coinciden en el comprobante original, la revisión y el título actuales, la identidad del ZIP actual y la identidad del WAV vinculado.
+
+[Ejecutar el ejemplo de recuperación](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 Con `--python`, tanto JavaScript como Python actúan como el gestor que guarda y se detiene. Procesos independientes de ambos lenguajes comparan el resultado antes y después de otro guardado.
 
-Ambos SDK repiten la operación solo si el hash y la longitud del ZIP coinciden con el diario. Si falta el ZIP o su identidad difiere, se conservan el contenido guardado y los comprobantes. [Repetir con el ZIP conservado](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+<a id="retry-with-the-retained-ostfp"></a>
+### Reintentar el guardado con el OSTFP conservado
+
+Si el gestor conserva por separado el ZIP exacto propuesto, puede cotejar su resumen y longitud en bytes con el registro previo y repetir explícitamente la operación original. Envía el ID de operación y la revisión de almacenamiento esperada originales. Si falta la propuesta o su identidad difiere de la registrada, se detiene antes de solicitar una escritura. Los procesos independientes de JavaScript y Python coinciden en los cinco resultados y verifican el ZIP actual y el WAV vinculado.
+
+```mermaid
+sequenceDiagram
+    participant Manager as Restarted manager
+    participant Store as SQLite
+    Note over Manager: Verify the retained ZIP against the journal
+    alt Proposal missing or identity differs
+        Note over Manager: Stop before requesting a write
+    else Proposal matches
+        Manager->>Store: Replay the original operation and expected storage revision
+        alt Prior Save has a receipt
+            Store-->>Manager: Original receipt, keep the current ZIP
+        else Prior revision is still current
+            Store-->>Manager: New receipt, commit the retained ZIP once
+        else A different Save advanced the revision
+            Store-->>Manager: Conflict, keep the newer ZIP
+        end
+    end
+```
+
+La referencia también conserva dos operaciones pendientes con ID distintos y registros separados, la misma revisión base y ZIP idénticos byte por byte. Prueba ambos órdenes de reintento. La operación ganadora obtiene un comprobante y la otra devuelve un conflicto. Repetir la ganadora devuelve el mismo comprobante sin avanzar la revisión de almacenamiento.
 
 Si dos operaciones pendientes guardan ZIP idénticos, el comprobante corresponde solo a la que se confirma primero. La otra devuelve un conflicto.
 

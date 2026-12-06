@@ -147,11 +147,57 @@ sequenceDiagram
     Note over Manager: Keep the working version pending
 ```
 
-音声付きOSTFPの保存をSQLiteが確定する直前と直後に管理プロセスを停止します。次のプロセスで元の保存記録と現在のWAVを照合します。別の操作が同じバイト列を保存しても、元の記録がなければ保存は未確認です。 [停止後の保存復旧](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+<a id="recover-after-the-ostfp-manager-stops"></a>
+### OSTFPの管理プロセスが停止した後に復旧する
+
+独立プロセスを使う例では、セッション管理側が操作ID、期待する保存改訂、SHA-256、バイト長をSQLiteに記録します。その後、条件付き保存の前か、SQLiteが確定してからセッションが結果を受け取るまでの間に終了します。新しい管理プロセスは、元の操作の保存結果と現在のパッケージを別々に読みます。元の保存結果があっても、その後の書き込みで現在のZIPは変わり得ます。別の書き込みが同じZIPを保存しても、元の操作の保存結果がなければその操作は未確認のままです。どちらの場合も、開き直したパッケージに紐付いたWAVは保持されます。
+
+```mermaid
+sequenceDiagram
+    participant First as First manager
+    participant Store as SQLite
+    participant New as Restarted manager
+    First->>Store: Record operation ID, expected revision and ZIP identity
+    opt Save reaches SQLite before the process exits
+        First->>Store: Commit OSTFP and receipt together
+    end
+    New->>Store: Look up the original operation in the journal and receipts
+    Store-->>New: Original save revision or unconfirmed
+    New->>Store: Read the current OSTFP
+    Note over New: Open the current title and check the bound WAV
+```
+
+`--python` を指定すると、JavaScriptとPythonのそれぞれが保存中に停止する書き込み側になります。8つのケースすべてで、両言語の独立した読み取り側が、元の保存結果、現在の保存改訂と曲名、現在のZIPと紐付くWAVの識別情報について同じ結果を返します。
+
+[保存復旧の例を実行する](../../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
 
 `--python` を付けると、JavaScriptとPythonがそれぞれ保存する側になって停止します。別の管理役が保存する前後で、両言語の独立プロセスが復旧結果を照合します。
 
-両SDKは、保存候補のハッシュとバイト長が事前記録と一致する場合だけ再試行します。候補が見つからない場合や一致しない場合は、保存済みの内容と記録を保持します。 [保持したZIPで再試行](../../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+<a id="retry-with-the-retained-ostfp"></a>
+### 保持したOSTFPで保存を再試行する
+
+保存候補の正確なZIPを別途保持している場合は、そのダイジェストとバイト長を事前記録と照合して、元の操作を明示的に再試行できます。元の操作IDと期待していた保存改訂を渡します。候補がないか識別情報が記録と異なる場合は、書き込みを要求する前に停止します。独立したJavaScript・Pythonプロセスで5種類の結果が一致し、現在のZIPと紐付くWAVを照合します。
+
+```mermaid
+sequenceDiagram
+    participant Manager as Restarted manager
+    participant Store as SQLite
+    Note over Manager: Verify the retained ZIP against the journal
+    alt Proposal missing or identity differs
+        Note over Manager: Stop before requesting a write
+    else Proposal matches
+        Manager->>Store: Replay the original operation and expected storage revision
+        alt Prior Save has a receipt
+            Store-->>Manager: Original receipt, keep the current ZIP
+        else Prior revision is still current
+            Store-->>Manager: New receipt, commit the retained ZIP once
+        else A different Save advanced the revision
+            Store-->>Manager: Conflict, keep the newer ZIP
+        end
+    end
+```
+
+参照試験では、異なるIDと個別の事前記録を持つ2つの保留操作も検証します。両方の操作は同じ基準改訂とバイト単位で同じZIPを使います。両方の再試行順を試し、先に確定した操作には保存結果を返し、もう一方は競合になります。確定した操作を再送すると同じ保存結果が返り、保存改訂は進みません。
 
 同じZIPを保持した2つの未確認操作を再試行すると、先に確定した操作だけに保存記録が付き、もう一方は競合になります。
 
