@@ -1,4 +1,10 @@
 {
+  "The CI capture and replay both pass `--source-commit` with the full Git SHA. Offline replay checks the recorded commit and the checker's own SHA-256 in addition to the exported files. Earlier reports can still be replayed by omitting the option.": {
+    "en": "The CI capture and replay both pass `--source-commit` with the full Git SHA. Offline replay checks the recorded commit and the checker's own SHA-256 in addition to the exported files. Earlier reports can still be replayed by omitting the option.",
+    "ja": "CIでの記録と再検証では、`--source-commit` に完全なGit SHAを渡します。オフライン検証は、出力ファイルとともに、記録されたコミットと検証スクリプト自体のSHA-256も照合します。以前の報告書はこのオプションを省略して再検証できます。",
+    "es": "La captura y la verificación en CI pasan el SHA completo de Git con `--source-commit`. La verificación sin conexión coteja el commit registrado y el SHA-256 del propio verificador, además de los archivos exportados. Para verificar informes anteriores, omite la opción.",
+    "zh": "CI 采集与复核均通过 `--source-commit` 传入完整的 Git SHA。离线复核除检查导出文件外，还核对报告所记录的提交与验证脚本自身的 SHA-256。复核早期报告时可省略此选项。"
+  },
   "The Windows `tools-vst3-project-sync` job builds the Editing Profile fixture using `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` and uploads the report plus the three checked exports as `windows-project-sync-evidence`. The Linux `tools-checkpoint-evidence` job reruns the offline checker against those files.": {
     "ja": "WindowsのCIジョブ `tools-vst3-project-sync` は、`OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` を使って編集プロファイルの試験用VST3をビルドします。報告書と照合済みの3ファイルを `windows-project-sync-evidence` として保存し、LinuxのCIジョブ `tools-checkpoint-evidence` がダウンロードしてオフラインで再検証します。",
     "es": "El job de Windows `tools-vst3-project-sync` compila el módulo de prueba del perfil de edición mediante `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` y sube el informe y los tres archivos comprobados como `windows-project-sync-evidence`. El job de Linux `tools-checkpoint-evidence` vuelve a ejecutar la verificación sin conexión sobre esos archivos.",

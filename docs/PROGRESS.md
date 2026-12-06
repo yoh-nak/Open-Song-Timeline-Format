@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの記録を取得元のコミットと照合する
+
+developの `1acfec95` でGitHub ActionsのWindowsでの実VST3試験と、Linuxでの9段階のオフライン照合が通過した。続けて `--source-commit` を記録と再検証の両方に追加し、Gitのコミットと検証スクリプトのSHA-256を照合するようにした。ローカルの実VST3で9段階と2つのOSTFPを再検証し、回帰試験4件で従来の報告書の再検証と、異なるコミット・スクリプトの拒否を確認した。手順は4言語に反映。次はこの照合を含むCIを確認する。独立DAWは未検証で、正式リリースは保留。 [WindowsとLinuxのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609445820)
+
 ## Windows CIで実VST3のProject Sync記録を取りLinuxで照合する
 
 developの `447f53c7` から、編集プロファイルの試験用VST3とローダーをCMakeでビルドするオプションを追加した。Windows CIはこのVST3でProject Syncの9段階を実行し、報告書と3つの出力を保管する。Linux CIはそのファイルをダウンロードして再検証する。ローカルのWindowsではMSVCで編集プロファイル、ローダー、既存のゲイン試験用VST3をビルドし、新しいプロファイルで9段階とオフライン照合が通過した。4言語の案内を更新した。前回のWindows・macOS・Linux CIは通過。新しいWindowsジョブとLinuxでの照合、独立DAWの実測は未確認。正式リリースは保留。 [CIと試験手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

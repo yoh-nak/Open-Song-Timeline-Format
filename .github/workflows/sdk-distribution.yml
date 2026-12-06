@@ -248,7 +248,7 @@ jobs:
             --vst3 "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
             --host-adapter $node --adapter-arg examples/sdk/tools-editing/project-sync-evidence-host.mjs `
             --host-build 'Windows SDK reference with native Editing Profile VST3' `
-            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports"
+            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA
       - uses: actions/upload-artifact@v4
         with:
           name: windows-project-sync-evidence
@@ -285,7 +285,7 @@ jobs:
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 examples/sdk/tools-editing/check_project_sync.py \
             --verify-evidence "$RUNNER_TEMP/windows-project-sync-evidence/project-sync-report.json" \
-            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports"
+            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports" --source-commit "$GITHUB_SHA"
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04

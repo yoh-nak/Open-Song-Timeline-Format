@@ -945,6 +945,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 The Windows `tools-vst3-project-sync` job builds the Editing Profile fixture using `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` and uploads the report plus the three checked exports as `windows-project-sync-evidence`. The Linux `tools-checkpoint-evidence` job reruns the offline checker against those files.
 
+The CI capture and replay both pass `--source-commit` with the full Git SHA. Offline replay checks the recorded commit and the checker's own SHA-256 in addition to the exported files. Earlier reports can still be replayed by omitting the option.
+
 Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
 
 | Stage | Revision | Observations |

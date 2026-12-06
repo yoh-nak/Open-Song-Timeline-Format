@@ -125,6 +125,7 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             ]
             evidence = root / "valid.json"
             exports = root / "exports"
+            source_commit = "a" * 40
             result = subprocess.run([*command, "--evidence", evidence, "--artifacts", exports],
                                     capture_output=True, check=True, timeout=15)
             self.assertIn(b"9 Project Sync stages", result.stdout)
@@ -135,6 +136,29 @@ class ProjectSyncEvidenceTests(unittest.TestCase):
             offline = [sys.executable, checker.__file__, "--verify-evidence", evidence, "--artifacts", exports]
             result = subprocess.run(offline, capture_output=True, check=True, timeout=15)
             self.assertIn(b"verified offline", result.stdout)
+            bound_evidence = root / "commit-bound.json"
+            subprocess.run([*command, "--evidence", bound_evidence, "--source-commit", source_commit],
+                           capture_output=True, check=True, timeout=15)
+            strict = [sys.executable, checker.__file__, "--verify-evidence", bound_evidence,
+                      "--artifacts", exports, "--source-commit"]
+            subprocess.run([*strict, source_commit], capture_output=True, check=True, timeout=15)
+            for path, commit, diagnostic in (
+                (bound_evidence, "b" * 40, b"Recorded source commit differs"),
+                (bound_evidence, "latest", b"requires a 40-digit lowercase Git SHA"),
+                (evidence, source_commit, b"Recorded source commit differs"),
+            ):
+                with self.subTest(path=path, commit=commit):
+                    result = subprocess.run([sys.executable, checker.__file__, "--verify-evidence", path,
+                                             "--artifacts", exports, "--source-commit", commit],
+                                            capture_output=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(diagnostic, result.stderr)
+            bound = json.loads(bound_evidence.read_bytes())
+            bound["checkerSha256"] = "0" * 64
+            bound_evidence.write_text(json.dumps(bound), encoding="utf-8")
+            result = subprocess.run([*strict, source_commit], capture_output=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Recorded checker differs", result.stderr)
             reopened = exports / "reopened.ostfp"
             reopened.write_bytes(reopened.read_bytes() + b"extra bytes")
             result = subprocess.run(offline, capture_output=True, timeout=15)

@@ -992,6 +992,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
 
 WindowsのCIジョブ `tools-vst3-project-sync` は、`OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` を使って編集プロファイルの試験用VST3をビルドします。報告書と照合済みの3ファイルを `windows-project-sync-evidence` として保存し、LinuxのCIジョブ `tools-checkpoint-evidence` がダウンロードしてオフラインで再検証します。
 
+CIでの記録と再検証では、`--source-commit` に完全なGit SHAを渡します。オフライン検証は、出力ファイルとともに、記録されたコミットと検証スクリプト自体のSHA-256も照合します。以前の報告書はこのオプションを省略して再検証できます。
+
 編集の検証器と同じ末尾の引数や、必要に応じて `--adapter-arg` を使います。保存時に `saved.ostfp`、DAWで開き直した後に `reopened.ostfp` を出力します。検証器はスコア、紐付けたWAV、ManifestとProduction Sessionのダイジェストを照合します。
 
 | 段階 | 改訂 | 観測内容 |

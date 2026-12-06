@@ -5,6 +5,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+from re import fullmatch
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -156,8 +157,12 @@ def export_hashes(exports):
     return {name: sha256(exports[name]) for name in EXPORTS}
 
 
-def verify_evidence(report, exports, fixture):
+def verify_evidence(report, exports, fixture, *, source_commit=None):
     require(report.get("kind") == EVIDENCE_KIND, "Unsupported Project Sync evidence kind")
+    if source_commit is not None:
+        require(report.get("sourceCommit") == source_commit, "Recorded source commit differs from the expected commit")
+        require(report.get("checkerSha256") == sha256(Path(__file__).read_bytes()),
+                "Recorded checker differs from this checkout")
     require(report.get("fixtureSha256") == sha256(fixture), "Original fixture SHA-256 differs from the report")
     require(report.get("outputs") == export_hashes(exports),
             "Saved package, reopened package or trace SHA-256 differs from the report")
@@ -172,16 +177,20 @@ def main():
     parser.add_argument("--host-adapter", type=Path)
     parser.add_argument("--adapter-arg", action="append", default=[])
     parser.add_argument("--host-build")
+    parser.add_argument("--source-commit", help="Record a full Git SHA, or require it and the same checker on replay")
     evidence = parser.add_mutually_exclusive_group(required=True)
     evidence.add_argument("--evidence", type=Path)
     evidence.add_argument("--verify-evidence", type=Path)
     parser.add_argument("--artifacts", type=Path, help="New export directory for a live run, or existing directory for verification")
     args = parser.parse_args()
+    if args.source_commit is not None and not fullmatch(r"[0-9a-f]{40}", args.source_commit):
+        parser.error("--source-commit requires a 40-digit lowercase Git SHA.")
     fixture = FIXTURE.read_bytes()
     if args.verify_evidence is not None:
         if args.artifacts is None or any((args.vst3, args.host_adapter, args.adapter_arg, args.host_build)):
             parser.error("Offline verification requires --artifacts and does not launch a host adapter.")
-        verify_evidence(json.loads(args.verify_evidence.read_bytes()), read_exports(args.artifacts), fixture)
+        verify_evidence(json.loads(args.verify_evidence.read_bytes()), read_exports(args.artifacts), fixture,
+                        source_commit=args.source_commit)
         print(f"{len(STAGES)} Project Sync stages and both OSTFP exports verified offline")
         return
     if not (args.vst3 and args.host_adapter and args.host_build and args.host_build.strip()):
@@ -201,7 +210,7 @@ def main():
             with (args.artifacts / name).open("xb") as file:
                 file.write(content)
     with args.evidence.open("x", encoding="utf-8") as output:
-        json.dump({
+        report = {
             "kind": EVIDENCE_KIND,
             "hostBuild": args.host_build,
             "adapterSha256": sha256(adapter.read_bytes()),
@@ -211,7 +220,10 @@ def main():
             "fixtureSha256": sha256(fixture),
             "outputs": export_hashes(exports),
             "trace": trace,
-        }, output, ensure_ascii=False, indent=2)
+        }
+        if args.source_commit is not None:
+            report["sourceCommit"] = args.source_commit
+        json.dump(report, output, ensure_ascii=False, indent=2)
         output.write("\n")
     print(f"{len(STAGES)} Project Sync stages and both OSTFP exports checked")
 
