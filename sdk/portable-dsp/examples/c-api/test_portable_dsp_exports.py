@@ -14,7 +14,8 @@ CAPABILITY_IDS = {
     b"delay", b"low-pass", b"biquad", b"biquad-design-first-order-high-pass",
     b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass",
     b"fir", b"compressor", b"sample-peak-limiter", b"sample-peak-limiter-lookahead",
-    b"sine-voice", b"sine-voice-pool", b"sine-note-choke", b"sine-note-gain",
+    b"sine-voice", b"sine-voice-planar", b"sine-voice-pool", b"sine-voice-pool-planar",
+    b"sine-note-choke", b"sine-note-gain",
     b"sine-note-frequency",
 }
 

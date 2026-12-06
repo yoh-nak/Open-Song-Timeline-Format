@@ -636,6 +636,26 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 使用 `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` 时，将频率设为大于零且低于奈奎斯特频率，并将增益设为零。安装后的 C 示例在帧 1 改变频率，并验证帧 2 为 0.5303301。较早的 ABI 1 库会拒绝该事件并保留音频缓冲区。
 
+<a id="render-directly-into-separate-c-audio-channels"></a>
+#### 从 C 直接渲染到分离的声道缓冲区
+
+宿主可直接渲染到独立的左右 Float32 缓冲区。为预先配置的每个声道提供至少容纳 `frames` 个采样的可写缓冲区。声道缓冲区、指针表和事件分别存放。在交错输出与分声道输出之间切换时，预先准备的音源会保留跨块音符状态。
+
+单声部使用 `portable_dsp_c_sine_voice_render_planar`，多声部使用下方函数。动态加载时可在 C 能力列表中检查 `sine-voice-planar` 或 `sine-voice-pool-planar`。较早的 ABI 1 库可使用宿主的临时缓冲区接收交错输出。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t render_pool_stereo(portable_dsp_c_sine_voice_pool* pool,
+                          float* left, float* right, size_t frames,
+                          const portable_dsp_c_sine_event* events, size_t event_count) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sine_voice_pool_render_planar(pool, outputs, frames, 2, events, event_count);
+}
+```
+
+C 示例验证两音持续发声时的布局切换，并检查重叠缓冲区或未知事件被拒绝后输出与音符状态仍保持原样。 [C 验证示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="python-sine-voice-pool"></a>
 
 <a id="use-multiple-voices-from-standalone-python"></a>

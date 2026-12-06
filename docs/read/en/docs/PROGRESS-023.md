@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2299
+[All entries](PROGRESS.md) · 2201–2300
+
+<a id="portable-dspのc音源をチャンネル別バッファに直接レンダーする"></a>
+## Render Portable DSP C instruments directly into separate channel buffers
+
+The single and polyphonic sine instruments gained C APIs for separate channel buffers. The external C example switches layouts with two notes sounding and checks both channels against interleaved rendering. It also verifies that rejecting overlapping buffers or an unknown event preserves note state and output.
 
 <a id="apple向けc-abiの公開シンボルを公開ヘッダーから生成する"></a>
 ## Generate Apple C ABI exports from the public header

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのC音源をチャンネル別バッファに直接レンダーする
+
+単音と複音の正弦波音源に、チャンネル別出力のC APIを追加した。外部Cサンプルは2音を鳴らしたまま出力形式を切り替え、左右のサンプルがインターリーブ出力と一致することを照合する。バッファの重複や未定義イベントを拒否しても発音状態と出力を保持することも確認した。
+
 ## Apple向けC ABIの公開シンボルを公開ヘッダーから生成する
 
 Apple向けPortable DSPのリンカー設定を `c_api.h` の公開宣言から生成するようにした。Windows上でDarwin向けにCMakeを構成し、従来と同じ49関数が対象になること、複数行の宣言を読み取れること、重複や未認識の宣言を構成時に検出できることを確認した。

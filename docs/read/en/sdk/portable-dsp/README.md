@@ -614,6 +614,25 @@ Use `PORTABLE_DSP_C_SINE_NOTE_GAIN` with zero frequency and `linear_gain` in [0,
 
 Use `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` with a frequency above zero and below Nyquist, and zero gain. It retunes the held note at its event frame while continuing phase and the envelope. The installed C example uses 6000 Hz and verifies 0.5303301 at frame 2. Earlier ABI 1 libraries reject kind 4 while preserving the output.
 
+#### Render directly into separate C audio channels
+
+A host with separate left and right Float32 buffers can render directly into them. Supply one writable buffer of at least `frames` samples per prepared channel. Keep the buffers, pointer table and events in separate storage. The prepared instrument keeps its note state across blocks, including when a host switches between interleaved and planar output.
+
+Use `portable_dsp_c_sine_voice_render_planar` for a single voice and the code below for a voice pool. Dynamic loaders can check `sine-voice-planar` or `sine-voice-pool-planar` in the C capability list and use the existing interleaved render with a host scratch buffer on older ABI 1 libraries.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t render_pool_stereo(portable_dsp_c_sine_voice_pool* pool,
+                          float* left, float* right, size_t frames,
+                          const portable_dsp_c_sine_event* events, size_t event_count) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sine_voice_pool_render_planar(pool, outputs, frames, 2, events, event_count);
+}
+```
+
+The C consumer checks two sounding notes across an interleaved-to-planar switch. It also verifies that a rejected buffer overlap or unknown event leaves the output and note state intact. [C consumer](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="python-sine-voice-pool"></a>
 
 #### Use multiple voices from standalone Python

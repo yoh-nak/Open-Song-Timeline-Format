@@ -636,6 +636,26 @@ C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destr
 
 `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` に0より大きくナイキスト周波数未満の周波数とゲイン0を渡します。Cの実行例ではフレーム1で6000 Hzに切り替わり、フレーム2で0.5303301になります。追加前のABI 1ライブラリはこのイベントを拒否して、出力を保持します。
 
+<a id="render-directly-into-separate-c-audio-channels"></a>
+#### Cの左右チャンネルバッファに直接レンダーする
+
+左右が別々のFloat32バッファになっているホストは、そこに音声を直接レンダーできます。準備時に指定したチャンネル数だけ、`frames` サンプル以上を書き込めるバッファを渡します。チャンネルバッファ、ポインター配列、イベントは別々に置きます。途中でインターリーブ出力からチャンネル別出力に切り替えても、同じ音源ハンドルが発音中の状態を引き継ぎます。
+
+単音には `portable_dsp_c_sine_voice_render_planar`、複音には下の関数を使います。動的ロード時はCの機能一覧で `sine-voice-planar` または `sine-voice-pool-planar` を確認できます。旧ABI 1のライブラリは、既存のインターリーブ出力をホストの作業バッファで受け取れます。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t render_pool_stereo(portable_dsp_c_sine_voice_pool* pool,
+                          float* left, float* right, size_t frames,
+                          const portable_dsp_c_sine_event* events, size_t event_count) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sine_voice_pool_render_planar(pool, outputs, frames, 2, events, event_count);
+}
+```
+
+Cの例では、2音を鳴らしたままインターリーブ出力からチャンネル別出力に切り替えます。バッファの重複や未定義イベントが拒否されても出力と発音状態が保たれることを確認します。 [Cの検証例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="python-sine-voice-pool"></a>
 
 <a id="use-multiple-voices-from-standalone-python"></a>

@@ -636,6 +636,26 @@ Usa `PORTABLE_DSP_C_SINE_NOTE_GAIN` con frecuencia cero y `linear_gain` entre 0 
 
 Usa `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` con ganancia cero y una frecuencia superior a cero e inferior a Nyquist. El ejemplo C cambia la frecuencia en el fotograma 1 y comprueba 0.5303301 en el 2. Las bibliotecas ABI 1 anteriores rechazan el evento y conservan la salida.
 
+<a id="render-directly-into-separate-c-audio-channels"></a>
+#### Renderizar en búferes de canal separados desde C
+
+Un anfitrión con búferes Float32 separados para izquierda y derecha puede renderizar directamente en ellos. Pasa un búfer escribible de al menos `frames` muestras por canal preparado. Mantén separados los búferes, la tabla de punteros y los eventos. El instrumento conserva el estado de las notas entre bloques al cambiar entre salida entrelazada y salida por canales.
+
+Usa `portable_dsp_c_sine_voice_render_planar` para una voz y la función de abajo para el conjunto. Los cargadores dinámicos pueden buscar `sine-voice-planar` o `sine-voice-pool-planar` en la lista de capacidades y usar un búfer auxiliar con el render entrelazado en las bibliotecas ABI 1 anteriores.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t render_pool_stereo(portable_dsp_c_sine_voice_pool* pool,
+                          float* left, float* right, size_t frames,
+                          const portable_dsp_c_sine_event* events, size_t event_count) {
+    float* outputs[] = {left, right};
+    return portable_dsp_c_sine_voice_pool_render_planar(pool, outputs, frames, 2, events, event_count);
+}
+```
+
+El consumidor en C comprueba dos notas que siguen sonando durante el cambio de disposición. También comprueba que el rechazo de un solapamiento o de un evento desconocido conserva la salida y el estado de las notas. [Consumidor en C](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="python-sine-voice-pool"></a>
 
 <a id="use-multiple-voices-from-standalone-python"></a>

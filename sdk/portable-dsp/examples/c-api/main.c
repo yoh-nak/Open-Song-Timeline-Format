@@ -387,6 +387,54 @@ static int check_sine_voice_pool(void) {
     return valid;
 }
 
+static int check_sine_planar(void) {
+    portable_dsp_c_sine_voice* voice = NULL;
+    portable_dsp_c_sine_voice_pool* pool = NULL;
+    const portable_dsp_c_sine_voice_pool_settings settings = {0, 0, 2, 2, 4096};
+    const portable_dsp_c_sine_event notes[] = {
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 10, 12000, .5f},
+        {0, PORTABLE_DSP_C_SINE_NOTE_ON, 20, 6000, .25f},
+    };
+    const portable_dsp_c_sine_event unknown = {0, UINT32_MAX, 20, 0, 0};
+    float left[] = {99, 99, 99, 99};
+    float right[] = {99, 99, 99};
+    float* planes[] = {left, right};
+    float* overlap[] = {left, left + 1};
+    float full[12];
+    float start[6];
+
+    const int created =
+        portable_dsp_c_sine_voice_create(48000, 6, 2, 0, 0, 2, &voice) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_create(48000, 6, 2, &settings, &pool) == PORTABLE_DSP_C_OK;
+    int valid = created &&
+        portable_dsp_c_sine_voice_render_planar(voice, planes, 3, 1, notes, 1) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_render_planar(voice, NULL, 0, 2, NULL, 0) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_render_planar(voice, planes, 3, 2, notes, 1) == PORTABLE_DSP_C_OK &&
+        left[0] == 0 && left[1] == .5f && fabsf(left[2]) < 1e-6f &&
+        left[0] == right[0] && left[1] == right[1] && left[2] == right[2] &&
+        portable_dsp_c_sine_voice_pool_render(pool, full, 6, 12, notes, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_reset(pool) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_sine_voice_pool_render(pool, start, 3, 6, notes, 2) == PORTABLE_DSP_C_OK;
+    for (size_t index = 0; index < 6; ++index) valid = valid && start[index] == full[index];
+    for (size_t frame = 0; frame < 3; ++frame) left[frame] = right[frame] = 99;
+    valid = valid &&
+        portable_dsp_c_sine_voice_pool_render_planar(pool, overlap, 3, 2, NULL, 0) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_sine_voice_pool_render_planar(pool, planes, 3, 2, &unknown, 1) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT;
+    for (size_t frame = 0; frame < 3; ++frame) valid = valid && left[frame] == 99 && right[frame] == 99;
+    valid = valid && left[3] == 99;
+    valid = valid &&
+        portable_dsp_c_sine_voice_pool_render_planar(pool, planes, 3, 2, NULL, 0) == PORTABLE_DSP_C_OK;
+    for (size_t frame = 0; frame < 3; ++frame) {
+        valid = valid && left[frame] == full[2 * (frame + 3)] && right[frame] == full[2 * (frame + 3) + 1];
+    }
+    portable_dsp_c_sine_voice_pool_destroy(pool);
+    portable_dsp_c_sine_voice_destroy(voice);
+    return valid;
+}
+
 static int check_hard_clip(void) {
     float block[] = {-1, .25f, 1, INFINITY};
     if (portable_dsp_c_process_hard_clip(block, 4, 2, .5f, .5f) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
@@ -614,6 +662,10 @@ int main(void) {
     }
     if (!check_sine_voice_pool()) {
         fputs("Unexpected sine voice pool sample output, allocation or reset.\n", stderr);
+        return 1;
+    }
+    if (!check_sine_planar()) {
+        fputs("Unexpected planar sine output, channel routing or retained instrument state.\n", stderr);
         return 1;
     }
     if (!check_hard_clip()) {

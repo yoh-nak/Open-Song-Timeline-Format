@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Portable DSPのC音源をチャンネル別バッファに直接レンダーする": {
+    "en": "Render Portable DSP C instruments directly into separate channel buffers",
+    "ja": "Portable DSPのC音源をチャンネル別バッファに直接レンダーする",
+    "es": "Renderizar instrumentos C de Portable DSP directamente en búferes por canal",
+    "zh": "将 Portable DSP 的 C 音源直接渲染到独立声道缓冲区"
+  },
+  "単音と複音の正弦波音源に、チャンネル別出力のC APIを追加した。外部Cサンプルは2音を鳴らしたまま出力形式を切り替え、左右のサンプルがインターリーブ出力と一致することを照合する。バッファの重複や未定義イベントを拒否しても発音状態と出力を保持することも確認した。": {
+    "en": "The single and polyphonic sine instruments gained C APIs for separate channel buffers. The external C example switches layouts with two notes sounding and checks both channels against interleaved rendering. It also verifies that rejecting overlapping buffers or an unknown event preserves note state and output.",
+    "ja": "単音と複音の正弦波音源に、チャンネル別出力のC APIを追加した。外部Cサンプルは2音を鳴らしたまま出力形式を切り替え、左右のサンプルがインターリーブ出力と一致することを照合する。バッファの重複や未定義イベントを拒否しても発音状態と出力を保持することも確認した。",
+    "es": "Los instrumentos sinusoidales monofónico y polifónico incorporan API C para búferes separados por canal. El ejemplo externo en C cambia de disposición con dos notas activas y compara ambos canales con la salida entrelazada. También comprueba que el rechazo de búferes solapados o eventos desconocidos conserva el estado de las notas y la salida.",
+    "zh": "单声部和多声部正弦音源新增了分声道输出 C API。外部 C 示例在两音持续发声时切换布局，并将左右声道与交错输出逐样本比较。示例还验证缓冲区重叠或未知事件被拒绝时，音符状态和输出保持原样。"
+  },
+  "The Portable DSP C ABI can render the single sine voice and voice pool directly to separate Float32 channel buffers. Both entry points retain the same handle state and event timing as interleaved rendering and advertise distinct layout capability IDs.": {
+    "en": "The Portable DSP C ABI can render the single sine voice and voice pool directly to separate Float32 channel buffers. Both entry points retain the same handle state and event timing as interleaved rendering and advertise distinct layout capability IDs.",
+    "ja": "Portable DSPのC ABIは、単音と複音の正弦波音源をチャンネル別のFloat32バッファに直接出力できます。両関数はインターリーブ出力と同じハンドル状態とイベント時刻を使い、それぞれに対応する機能IDを公開します。",
+    "es": "La ABI C de Portable DSP renderiza la voz sinusoidal y el conjunto de voces directamente en búferes Float32 separados por canal. Ambas funciones usan el mismo estado y los mismos tiempos de evento que la salida entrelazada y anuncian identificadores de capacidad distintos.",
+    "zh": "Portable DSP C ABI 可将单声部正弦音源与声部池直接渲染到分离的 Float32 声道缓冲区。两个入口沿用交错渲染的句柄状态与事件时刻，并公布各自的布局能力 ID。"
+  },
   "Apple向けC ABIの公開シンボルを公開ヘッダーから生成する": {
     "en": "Generate Apple C ABI exports from the public header",
     "ja": "Apple向けC ABIの公開シンボルを公開ヘッダーから生成する",

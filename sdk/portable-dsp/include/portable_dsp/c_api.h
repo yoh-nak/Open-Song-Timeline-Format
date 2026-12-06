@@ -44,7 +44,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
    tanh-saturation, delay, low-pass, biquad, fir, compressor,
    sample-peak-limiter, sample-peak-limiter-lookahead (includes drain),
-   sine-voice, sine-voice-pool.
+   sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
    biquad-design-peaking-eq, biquad-design-notch, biquad-design-band-pass.
    Optional event IDs for the sine renderers: sine-note-choke,
@@ -326,6 +326,15 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
     portable_dsp_c_sine_voice* voice, float* output, size_t frames, size_t sample_count,
     const portable_dsp_c_sine_event* events, size_t event_count);
+
+/* Additive ABI 1. Render the same instrument state to one writable plane per
+   prepared channel. Every plane has room for frames Float32 samples. Keep
+   planes disjoint, including from the pointer table and events. With zero
+   frames and no events, outputs may be NULL. Channel count must always match
+   preparation. A rejected call preserves output and instrument state. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render_planar(
+    portable_dsp_c_sine_voice* voice, float* const* outputs, size_t frames, size_t channel_count,
+    const portable_dsp_c_sine_event* events, size_t event_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_voice* voice);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_destroy(portable_dsp_c_sine_voice* voice);
 
@@ -352,6 +361,11 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_cr
    PORTABLE_DSP_C_INVALID_ARGUMENT and preserve state and output. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render(
     portable_dsp_c_sine_voice_pool* pool, float* output, size_t frames, size_t sample_count,
+    const portable_dsp_c_sine_event* events, size_t event_count);
+/* Same planar buffer contract as the single voice and the same capacity
+   and event rules as the interleaved pool. Rendering does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render_planar(
+    portable_dsp_c_sine_voice_pool* pool, float* const* outputs, size_t frames, size_t channel_count,
     const portable_dsp_c_sine_event* events, size_t event_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_reset(portable_dsp_c_sine_voice_pool* pool);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_destroy(portable_dsp_c_sine_voice_pool* pool);

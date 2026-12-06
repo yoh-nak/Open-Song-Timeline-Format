@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2299
+[Todos los registros](PROGRESS.md) · 2201–2300
+
+<a id="portable-dspのc音源をチャンネル別バッファに直接レンダーする"></a>
+## Renderizar instrumentos C de Portable DSP directamente en búferes por canal
+
+Los instrumentos sinusoidales monofónico y polifónico incorporan API C para búferes separados por canal. El ejemplo externo en C cambia de disposición con dos notas activas y compara ambos canales con la salida entrelazada. También comprueba que el rechazo de búferes solapados o eventos desconocidos conserva el estado de las notas y la salida.
 
 <a id="apple向けc-abiの公開シンボルを公開ヘッダーから生成する"></a>
 ## Generar las exportaciones de la ABI C de Apple a partir de la cabecera pública

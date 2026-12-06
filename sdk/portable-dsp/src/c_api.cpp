@@ -92,7 +92,9 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "sample-peak-limiter",
         "sample-peak-limiter-lookahead",
         "sine-voice",
+        "sine-voice-planar",
         "sine-voice-pool",
+        "sine-voice-pool-planar",
         "sine-note-choke",
         "sine-note-gain",
         "sine-note-frequency",
@@ -457,14 +459,11 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_create(
 
 namespace {
 
-template <typename Handle>
-int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t sample_count,
-                           const portable_dsp_c_sine_event* events, size_t event_count) noexcept {
-    if (!valid_block(handle, output, frames, sample_count) || event_count > handle->stream.events.size() ||
-        (event_count != 0 && events == nullptr)) {
-        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+bool copy_sine_events(std::vector<portable_dsp::SineVoiceEvent>& scratch,
+                      const portable_dsp_c_sine_event* events, size_t event_count) noexcept {
+    if (event_count > scratch.size() || (event_count != 0 && events == nullptr)) {
+        return false;
     }
-    auto& scratch = handle->stream.events;
     for (size_t index = 0; index < event_count; ++index) {
         const auto& event = events[index];
         portable_dsp::SineVoiceEventKind kind;
@@ -485,11 +484,33 @@ int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t 
             kind = portable_dsp::SineVoiceEventKind::note_frequency;
             break;
         default:
-            return PORTABLE_DSP_C_INVALID_ARGUMENT;
+            return false;
         }
         scratch[index] = {event.frame_offset, kind, event.note_id, event.frequency_hz, event.linear_gain};
     }
-    return handle->stream.instrument.process(output, frames, scratch.data(), event_count)
+    return true;
+}
+
+template <typename Handle>
+int32_t render_sine_stream(Handle* handle, float* output, size_t frames, size_t sample_count,
+                           const portable_dsp_c_sine_event* events, size_t event_count) noexcept {
+    if (!valid_block(handle, output, frames, sample_count) ||
+        !copy_sine_events(handle->stream.events, events, event_count)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    return handle->stream.instrument.process(output, frames, handle->stream.events.data(), event_count)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
+template <typename Handle>
+int32_t render_sine_planar(Handle* handle, float* const* outputs, size_t frames, size_t channel_count,
+                           const portable_dsp_c_sine_event* events, size_t event_count) noexcept {
+    if (!handle || frames > handle->max_block_frames || channel_count != handle->channels ||
+        !copy_sine_events(handle->stream.events, events, event_count)) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    return handle->stream.instrument.process_planar(outputs, frames, channel_count,
+                                                     handle->stream.events.data(), event_count)
         ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
@@ -499,6 +520,12 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render(
     portable_dsp_c_sine_voice* voice, float* output, size_t frames, size_t sample_count,
     const portable_dsp_c_sine_event* events, size_t event_count) {
     return render_sine_stream(voice, output, frames, sample_count, events, event_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_render_planar(
+    portable_dsp_c_sine_voice* voice, float* const* outputs, size_t frames, size_t channel_count,
+    const portable_dsp_c_sine_event* events, size_t event_count) {
+    return render_sine_planar(voice, outputs, frames, channel_count, events, event_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_reset(portable_dsp_c_sine_voice* voice) {
@@ -525,6 +552,12 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render(
     portable_dsp_c_sine_voice_pool* pool, float* output, size_t frames, size_t sample_count,
     const portable_dsp_c_sine_event* events, size_t event_count) {
     return render_sine_stream(pool, output, frames, sample_count, events, event_count);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_render_planar(
+    portable_dsp_c_sine_voice_pool* pool, float* const* outputs, size_t frames, size_t channel_count,
+    const portable_dsp_c_sine_event* events, size_t event_count) {
+    return render_sine_planar(pool, outputs, frames, channel_count, events, event_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sine_voice_pool_reset(portable_dsp_c_sine_voice_pool* pool) {
