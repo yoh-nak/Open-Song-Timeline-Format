@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF ToolsのAUv3・CLAP混在試験で公開範囲を検査
+
+前回のWindows CIでVST3・CLAPの保存と証跡の照合が通過した。AUv3・CLAPの混在試験にも公開範囲の検査を追加し、macOSが出力した証跡をLinuxで再検査する工程に接続した。この変更のCI結果は未確認。正式リリースは保留。
+
 ## OSTF Toolsの保存試験で公開インスタンスを照合
 
 共通チェッカーに2台の公開範囲を検査するオプションを追加した。JavaScript参照試験と証跡の再検査を実行し、初回照会とUndo後の再起動で余分なインスタンスを検出した。独立DAWは未検証。正式リリースは保留。

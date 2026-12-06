@@ -1,4 +1,16 @@
 {
+  "OSTF ToolsのAUv3・CLAP混在試験で公開範囲を検査": {
+    "en": "Check instance visibility in the mixed AUv3 and CLAP Tools test",
+    "ja": "OSTF ToolsのAUv3・CLAP混在試験で公開範囲を検査",
+    "es": "Verificar las instancias visibles en la prueba mixta de AUv3 y CLAP",
+    "zh": "在 AUv3 与 CLAP 混合 Tools 测试中检查可见实例"
+  },
+  "前回のWindows CIでVST3・CLAPの保存と証跡の照合が通過した。AUv3・CLAPの混在試験にも公開範囲の検査を追加し、macOSが出力した証跡をLinuxで再検査する工程に接続した。この変更のCI結果は未確認。正式リリースは保留。": {
+    "en": "The prior Windows CI passed the VST3 and CLAP save and evidence checks. The mixed AUv3 and CLAP test now checks instance visibility, and Linux rechecks the evidence produced on macOS. CI results for this change are pending. Formal release remains on hold.",
+    "ja": "前回のWindows CIでVST3・CLAPの保存と証跡の照合が通過した。AUv3・CLAPの混在試験にも公開範囲の検査を追加し、macOSが出力した証跡をLinuxで再検査する工程に接続した。この変更のCI結果は未確認。正式リリースは保留。",
+    "es": "La CI anterior de Windows superó las comprobaciones de guardado y evidencias de VST3 y CLAP. La prueba mixta de AUv3 y CLAP incorpora la verificación de instancias visibles, y Linux vuelve a comprobar la evidencia generada en macOS. Los resultados de CI de este cambio están pendientes. El lanzamiento formal sigue en pausa.",
+    "zh": "上一次 Windows CI 通过了 VST3 和 CLAP 的保存及证据核验。AUv3 与 CLAP 混合测试现已检查可见实例，Linux 也会复查 macOS 生成的证据。本次改动的 CI 结果尚未确认。正式发布暂缓。"
+  },
   "Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.": {
     "en": "Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.",
     "ja": "試験用の接続に2台だけの表示を許可した場合は `--require-instance-scope` を指定します。最初の照会と再起動後の編集セッションで、`list-instances` はその2台のIDだけを返す必要があります。`--verify-evidence` でも、改訂2以降の証跡に記録された一覧を検査できます。",

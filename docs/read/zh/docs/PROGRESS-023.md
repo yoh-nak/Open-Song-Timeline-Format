@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2213
+[全部记录](PROGRESS.md) · 2201–2214
+
+<a id="ostf-toolsのauv3clap混在試験で公開範囲を検査"></a>
+## 在 AUv3 与 CLAP 混合 Tools 测试中检查可见实例
+
+上一次 Windows CI 通过了 VST3 和 CLAP 的保存及证据核验。AUv3 与 CLAP 混合测试现已检查可见实例，Linux 也会复查 macOS 生成的证据。本次改动的 CI 结果尚未确认。正式发布暂缓。
 
 <a id="ostf-toolsの保存試験で公開インスタンスを照合"></a>
 ## 在 OSTF Tools 保存测试中核对可见实例

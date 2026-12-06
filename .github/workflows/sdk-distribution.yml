@@ -132,7 +132,7 @@ jobs:
           trace="$work/au-clap-checkpoint.json"
           export PYTHONPATH=sdk/python/src
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
-            --au-clap-fixture --require-saved-ostfp --require-device-bindings \
+            --au-clap-fixture --require-saved-ostfp --require-device-bindings --require-instance-scope \
             --source-commit "$GITHUB_SHA" --host-build "AUv3 and CLAP reference" --evidence "$trace" \
             --identify au-probe "$work/ostf-au-parameter-tree" \
             --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
@@ -140,7 +140,8 @@ jobs:
             --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py \
             "$work/ostf-au-parameter-tree" "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap"
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$trace" \
-            --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA" \
+            --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --source-commit "$GITHUB_SHA" \
             --identify au-probe "$work/ostf-au-parameter-tree" \
             --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
             --identify clap-module "$work/adapter/portable_dsp_gain_clap.clap"
@@ -337,7 +338,7 @@ jobs:
           if-no-files-found: error
 
   tools-checkpoint-evidence:
-    needs: [tools-au-reference, portable-dsp-clap-validator, tools-vst3-project-sync]
+    needs: [tools-au-reference, tools-au-clap-reference, portable-dsp-clap-validator, tools-vst3-project-sync]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -350,6 +351,10 @@ jobs:
           path: ${{ runner.temp }}/tools-checkpoint-evidence
       - uses: actions/download-artifact@v4
         with:
+          name: macos-au-clap-checkpoint
+          path: ${{ runner.temp }}/tools-checkpoint-evidence/macos-au-clap-checkpoint
+      - uses: actions/download-artifact@v4
+        with:
           name: windows-project-sync-evidence
           path: ${{ runner.temp }}/windows-project-sync-evidence
       - name: Recheck the published native traces offline
@@ -359,7 +364,11 @@ jobs:
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-checkpoint-trace.json" \
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
-            --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+            --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --source-commit "$GITHUB_SHA"
+          python3 "$checker" --verify-evidence "$evidence/macos-au-clap-checkpoint/au-clap-checkpoint.json" \
+            --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
+            --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-direct-ostfp.json" \
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-direct-ostfp.json" \

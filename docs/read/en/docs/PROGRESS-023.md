@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2213
+[All entries](PROGRESS.md) · 2201–2214
+
+<a id="ostf-toolsのauv3clap混在試験で公開範囲を検査"></a>
+## Check instance visibility in the mixed AUv3 and CLAP Tools test
+
+The prior Windows CI passed the VST3 and CLAP save and evidence checks. The mixed AUv3 and CLAP test now checks instance visibility, and Linux rechecks the evidence produced on macOS. CI results for this change are pending. Formal release remains on hold.
 
 <a id="ostf-toolsの保存試験で公開インスタンスを照合"></a>
 ## Verify visible instances in the OSTF Tools save test

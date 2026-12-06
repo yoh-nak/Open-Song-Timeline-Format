@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2213
+[Todos los registros](PROGRESS.md) · 2201–2214
+
+<a id="ostf-toolsのauv3clap混在試験で公開範囲を検査"></a>
+## Verificar las instancias visibles en la prueba mixta de AUv3 y CLAP
+
+La CI anterior de Windows superó las comprobaciones de guardado y evidencias de VST3 y CLAP. La prueba mixta de AUv3 y CLAP incorpora la verificación de instancias visibles, y Linux vuelve a comprobar la evidencia generada en macOS. Los resultados de CI de este cambio están pendientes. El lanzamiento formal sigue en pausa.
 
 <a id="ostf-toolsの保存試験で公開インスタンスを照合"></a>
 ## Verificación de las instancias visibles en la prueba de guardado de OSTF Tools
