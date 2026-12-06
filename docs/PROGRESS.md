@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## マルチプラグイン操作の現状と共通ホスト契約を整理する
+
+developの `8506af22` を基準に、VST3・CLAP・AUv3の参照実装、ローカルJSONパイプとMCPの対応、AAXの公開条件を調査した。共通契約、ホスト、形式アダプター、クライアント接続の責務と、AIの編集提案・承認・復旧を設計資料に追記した。SDKと規格本文の変更を伴わない調査。独立DAWの実測とAAXの独立ホスト条件は未確認。次の実装工程では `check_parameter_checkpoint.py --host-adapter` を使う独立ホストから、保存・再起動・Undoの証跡を照合する。正式リリースは保留。 [調査・設計資料](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## ネイティブ通知の振り分けと再接続後の提案を4言語で揃える
 
 developの `f79adfc2` から、接続トークンに基づく通知の振り分けと、再接続後の提案の適用条件を4言語版に反映した。Windowsで実VST3を使う両SDKの試験を実行し、読み取り待ちのToolを再接続した場合、旧通知や旧提案を拒否し、新しい接続の改訂を一度だけ取得することを確認した。両SDKの保存ZIPメンバーとUndoも一致した。各言語で図4点とローカルリンク20件を照合し、未収録翻訳は282件から246件に減った。 [通知の振り分け](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment) · [再接続後の提案](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)

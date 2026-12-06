@@ -1,6 +1,6 @@
 # OSTF Toolsのマルチプラグイン操作設計
 
-**設計提案。** 調査対象は `develop` の `18614e30`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下では開発ブランチで観測済みの機能と新規提案を区別する。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
+**設計提案。** 調査対象は `develop` の `8506af22`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下の検証結果は開発ブランチの参照実装の記録。共通ホスト契約の追加は提案段階にある。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 
 ## 1. 現行実装
 
@@ -10,7 +10,7 @@
 | 読み取り・値の照合 | TypeScript・PythonがParameter Catalog revision 1を解析する。数値・真偽値・選択肢、公開範囲・単位、来歴付きの意味ID、現在値、アクセス権、プロジェクトとカタログの改訂を扱う。 [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |
 | 実プラグイン操作 | Windowsの参照試験でVST3・CLAPの公開ゲインに対し、即時変更・読み戻し・音声・Undoと、ブロック内のステップを照合。CLAP試験には真偽値と選択肢の実書き込みもある。対象は各試験のプラグインと操作。 [参照試験](../examples/sdk/tools-editing/README.md) |
 | 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |
-| AI接続 | 接続、権限委譲、切断と再接続には独立した契約がある。外部AIの文章からカタログを引き、ホストのプラグイン操作へつなぐ汎用入口は今回の設計範囲。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) |
+| AI・外部アプリ | ローカルのJSONパイプとMCPで共通の操作を公開する参照実装がある。即時操作、結果照会、Undo、および一部の時刻指定レンダーを扱う。AI接続、委譲、切断には別の契約がある。自然言語から操作意図に合うパラメーターを選ぶ処理と、独立DAWに共通する接続は提案段階。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP参照実装](../examples/sdk/tools-editing/parameter_mcp.py) |
 
 後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)
 
@@ -42,6 +42,17 @@ flowchart LR
 | 変換 | revision 1の線形変換を再利用できる箇所は限る。対数・非線形・列挙はアダプターが変換と読み戻しを担当する。変更後の実値と変換精度を結果で示す。 |
 | 操作能力 | 読み取り、即時書き込み、タイムラインへの記録、ブロック内の時刻指定、モジュレーション、状態復元を独立に照会する。最初は既存の権限と操作交渉を使う。粒度などを既存の厳格なカタログに収められない場合は、別契約として版を付ける。 |
 
+### 共通契約をどこまで定めるか
+
+| 層 | 共通化する責務 |
+| --- | --- |
+| OSTF Tools Core | カタログ、操作の能力と版、提案・判定・確定結果の意味を定める。TypeScript・Pythonによる既存の検証を共通の入口に利用する。 |
+| ホスト | プロジェクト内の対象、ユーザーと接続の権限、確認、Undo、保存、Project Syncの公開順を管理する。 |
+| 形式アダプター | ネイティブID、値の変換、プラグインの制約、実行スレッド、変更通知、読み戻しと復元を扱う。同じ形式でもインスタンスごとに実行できる操作を計算する。 |
+| クライアント接続 | DAWの画面、外部アプリ、AIが同じホスト操作を呼ぶ。ローカルパイプとMCPは接続の実例。接続方式からプラグインの権限を推定しない。 |
+
+共通仕様に渡す値には型と単位を含める。たとえば `% wet`、`dB`、正規化値を別の領域として扱い、メーカー固有ノブも元のIDで照会できるようにする。意味IDの採用には対象と効果を示す資料か実測を添える。意味が未確認の公開パラメーターは、利用者がIDと値を明示して操作できる。範囲・選択肢・権限が変わればカタログを再取得する。元のネイティブ状態は既存の保存経路に残し、公開値を列挙した表からプラグイン全体の状態を復元できるとは扱わない。
+
 ## 3. 各形式で見込める範囲と制約
 
 | 形式 | ネイティブ対応の候補 | SDK・実装条件 |
@@ -50,6 +61,8 @@ flowchart LR
 | CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |
 | AU | AudioToolboxのC APIで標準ミキサーの出力音量を操作する。別のAUv3参照ユニットで `AUAudioUnit.parameterTree` の64ビットID、即時変更・Undo、`fullStateForDocument` の保存・再読込、オフラインのステップと線形ランプを検証した。外部AUとツリーの動的再構成は未検証。 | macOSとXcodeのmacOS SDKを使用。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |
 | AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |
+
+AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。Avidの別契約で提供されるPro Tools Scripting SDKで可能な操作も、独立DAWからAAXをロードする権限や機能とは別に確認する。 [AppleのAU対応OS](https://developer.apple.com/documentation/AudioUnit) · [Xcodeの対応表](https://developer.apple.com/xcode/system-requirements/) · [AvidのScripting SDK](https://developer.avid.com/scripting/)
 
 ## 4. AI・外部アプリ共通の操作入口
 
@@ -60,6 +73,8 @@ flowchart LR
 3. `applyChange` は確認済み提案をホストで受け取り、現在の権限、改訂、ネイティブ値をコミット直前に再照合する。処理スレッドへの値受け渡しはアダプターが担当する。最初の対応範囲は単一の即時数値変更。書き込み後の読み戻しに成功してから、確定改訂とUndo識別子を返す。
 4. 結果は `applied`、`unchanged`、`denied`、`unsupported`、`stale`、`invalid-value`、`native-failure` などの機械可読コードにする。失敗後に修復できず値が確定できない場合は状態不明を返し、そのインスタンスを再照会する。再送は要求IDと入力の一致を検査して二重適用を防ぐ。
 5. `undoChange` はホストのUndoを呼び出す。対象改訂や別の手動編集を検査する。復元能力はホストが事前に確認し、完全復元を提供できる範囲だけを広告する。
+
+編集案は、選んだインスタンス、現在値と提案値、変更理由、根拠にした意味IDを確認画面に提示する。ホストが対象ごとに確認を取り、確定直前に再検証する。結果には確認済みの実値を載せる。適用済みで結果応答だけを失った場合は同じ接続の結果照会を使う。読み戻しや復元に失敗して現状態を確定できない場合は、その状態を明示して新しい変更を止め、対象の再読込で復旧する。初期対応は1回の提案につき1パラメーターとし、複数プラグインにまたがる一括確定は独立した能力として検討する。
 
 例として「リバーブを減らす」では、対象インスタンスと公開されたWet量が一意に分かる場合に、現在30%から20%への提案を表示する。対応する意味と単位がなければ `unsupported`、複数候補なら対象を確かめる。「シンセを太くする」「ベースのアタックを強くする」も、選択したパラメーターが操作意図に対応すると確認できた場合に提案する。外部AIへの送信はAI接続側が管理し、プラグイン設定を照会する権限と変更する権限は個別に扱う。
 
@@ -132,5 +147,7 @@ C ABIでも、既存のC++ `GainSmoother` を保持するストリーム単位�
 | 2. 実装との互換性 | 現在のVST3 Tool IID、提案リビジョン、保存済み自動化とProject Syncの試験を維持する。共通契約のためにCoreやOSTFPを移行する必要はない。ホストのネイティブ状態が保存できる場合は既存のProductionと素材の仕組みを用い、カタログや認可は実行時情報として扱う。 |
 | 3. 対応範囲の追加 | 選択肢、真偽値、保存済み点の追加・置換、ブロック内のイベントと状態復元を別の能力として検証する。AUはmacOSの実プラグインで列挙、変更、状態復元、ツリー更新を確認する。AAXはAvidから確認できた条件で設計を判断する。中〜高コスト。 |
 | 4. 外部向けの接続 | 同じホスト契約を外部アプリやAIへ公開する任意のアダプターを設計する。MCPやRESTは候補。プロジェクト範囲と操作単位の認可、ユーザー確認、再送、切断後の復旧を検証する。中コスト。 |
+
+段階1の即時ゲインは参照実装がある。次の実装では、既存の `--host-adapter` を使って同じ要求列を独立したDAWの試験用プロジェクトで再現する。対象ともう1台の読み戻し、PCM、変更後の保存と再起動、Undoと再送を比較する。外部DAWから証跡を取るには、そのホストのテスト用アダプターと実行環境が必要になる。段階4のローカルMCPとJSONパイプも参照実装がある。ネットワーク越しの接続を採用する場合は、接続とプロジェクト権限の対応、失効、切断時点ごとの確定結果を別途検証する。
 
 形式ごとに、アダプターとプラグインの組み合わせ、対象OS、対応する操作、読み戻し精度、保存・再読込、実測済みの範囲を記録する。異なるホストで同一プラグインを使う照合と、異なるプラグインで同じ共通手順を使う照合は別の適合試験とする。
