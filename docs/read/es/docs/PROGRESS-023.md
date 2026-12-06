@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2236
+[Todos los registros](PROGRESS.md) · 2201–2237
+
+<a id="sdk対応範囲計画の保存引き継ぎとsqlite分離を4言語化"></a>
+## Revisar guardado entre procesos y aislamiento SQLite en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora pruebas de traspaso de ediciones guardadas entre lenguajes, recuperación de recibos, aislamiento de lectura en SQLite y reversión en WAL. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の遅延通知とビュー生成の復旧を4言語化"></a>
 ## Revisar avisos tardíos y recuperación de vistas en cuatro idiomas

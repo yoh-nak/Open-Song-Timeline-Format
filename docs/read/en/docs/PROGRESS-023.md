@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2236
+[All entries](PROGRESS.md) · 2201–2237
+
+<a id="sdk対応範囲計画の保存引き継ぎとsqlite分離を4言語化"></a>
+## Review cross-process saves and SQLite isolation in four languages
+
+Added evidence for cross-language handoffs of saved edits, receipt recovery, SQLite reader isolation and WAL rollback to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の遅延通知とビュー生成の復旧を4言語化"></a>
 ## Review delayed notices and view recovery in four languages

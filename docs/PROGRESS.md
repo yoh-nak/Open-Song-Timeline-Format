@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の保存引き継ぎとSQLite分離を4言語化
+
+保存済み編集の言語間引き継ぎ、確定結果の取得、SQLiteの読み取り分離、WALでのロールバックに関する検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画の遅延通知とビュー生成の復旧を4言語化
 
 Project Syncの遅延通知と古い応答の拒否、ビュー生成失敗後の再試行、Undo・Redo時の保存状態の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
