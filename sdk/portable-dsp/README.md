@@ -183,6 +183,30 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 <a name="c-abi-fir"></a>
 
+### Boost or cut one frequency band
+
+Design a bell EQ for a microphone or instrument track with `portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)`. The center is in Hz strictly between DC and Nyquist. The positive quality factor uses the Audio EQ Cookbook's peaking Q; a higher Q makes a narrower bell. Positive gain boosts and negative gain cuts. A zero gain gives exact bypass coefficients. Design and prepare outside the audio callback, at the same sample rate. Nonfinite inputs and settings whose normalized coefficients cannot represent a stable filter are rejected. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
+
+```cpp
+const auto coefficients = portable_dsp::design_peaking_eq(48000, 1200, 1, 6);
+portable_dsp::Biquad filter;
+if (!coefficients || !filter.prepare({48000, 1024, 1}, *coefficients)) return 1;
+```
+
+The C ABI preview exposes `portable_dsp_c_design_peaking_eq(48000, 1200, 1, 6, &coefficients)` using the existing `portable_dsp_c_biquad_coefficients` type. Use its successful result with `portable_dsp_c_biquad_create`. An invalid argument returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves a supplied output record. In the standalone Python example, design and apply the same band as follows.
+
+```python
+from portable_dsp_biquad import Biquad, design_peaking_eq
+
+coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200,
+                                 quality_factor=1, gain_db=6)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=1,
+            coefficients=coefficients) as eq:
+    eq.process(block)
+```
+
+The example `test_portable_dsp_biquad.py SHARED_LIBRARY` measures a steady 1,200 Hz tone at about 1.995 times its source amplitude and compares the Float32 output from two block sizes. Use the new symbol only when the installed preview exports it.
+
 ### Apply a fixed impulse response through the C ABI
 
 Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.

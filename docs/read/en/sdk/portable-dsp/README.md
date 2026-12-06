@@ -188,6 +188,10 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 <a name="c-abi-fir"></a>
 
+### Apply a bell EQ to one frequency band
+
+Use `design_peaking_eq(48000, 1200, 1, 6)` to compute normalized Biquad coefficients for a 6 dB boost centered at 1,200 Hz. The positive Q sets bell width. Prepare `Biquad` at the same sample rate before processing. The shared C preview exports `portable_dsp_c_design_peaking_eq` and the Python example exposes `design_peaking_eq`. Invalid settings return an error, and zero dB produces exact bypass coefficients.
+
 ### Apply a fixed impulse response through the C ABI
 
 Create a FIR handle with the number of channels, maximum block length and a finite array of coefficients in ascending lag order. The handle copies the coefficients. The caller supplies interleaved Float32, including any trailing silence.

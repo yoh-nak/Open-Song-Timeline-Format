@@ -197,6 +197,10 @@ int main(void) {
 <a name="c-abi-fir"></a>
 
 <a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+### 特定の周波数帯域をブースト・カットする
+
+`design_peaking_eq(48000, 1200, 1, 6)` は、1,200 Hzを中心に6 dB持ち上げる係数を計算します。正のQで帯域幅を調整し、同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_peaking_eq`、Pythonの利用例では `design_peaking_eq` を使えます。不正な設定はエラーになり、0 dBでは入力と同じ値を返す係数が得られます。
+
 ### C ABIで固定のインパルス応答を適用する
 
 チャンネル数、最大ブロック長、遅れの小さい順に並べた有限な係数を渡してFIRのハンドルを作ります。ハンドルは係数をコピーします。末尾の無音を含むインターリーブ形式のFloat32音声は呼び出し側が渡します。

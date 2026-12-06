@@ -25,6 +25,12 @@ struct BiquadCoefficients {
 std::optional<BiquadCoefficients> design_first_order_high_pass(
     double sample_rate_hz, double cutoff_hz) noexcept;
 
+// Designs a bell EQ with unity gain at DC and Nyquist and gain_db at
+// center_hz. quality_factor is the Audio EQ Cookbook peaking Q.
+// Returns no coefficients for invalid or numerically unstable settings.
+std::optional<BiquadCoefficients> design_peaking_eq(
+    double sample_rate_hz, double center_hz, double quality_factor, double gain_db) noexcept;
+
 class Biquad final {
 public:
     Biquad() = default;

@@ -52,6 +52,7 @@ if(PORTABLE_DSP_BUILD_C_API)
             "LINKER:-exported_symbol,_portable_dsp_c_low_pass_destroy"
             "LINKER:-exported_symbol,_portable_dsp_c_biquad_create"
             "LINKER:-exported_symbol,_portable_dsp_c_design_first_order_high_pass"
+            "LINKER:-exported_symbol,_portable_dsp_c_design_peaking_eq"
             "LINKER:-exported_symbol,_portable_dsp_c_biquad_process"
             "LINKER:-exported_symbol,_portable_dsp_c_biquad_reset"
             "LINKER:-exported_symbol,_portable_dsp_c_biquad_destroy"

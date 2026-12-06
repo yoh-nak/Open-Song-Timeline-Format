@@ -312,6 +312,8 @@ Render a static linked compressor with its input as detector. [Portable DSP](gui
 
 Design a first-order high-pass for streaming DC removal and process through the installed C++ Biquad. [Standalone Portable DSP](../sdk/portable-dsp/README.md#streaming-dc-block)
 
+The independent Portable DSP C++ library and shared C ABI preview can also design a bell EQ from center frequency, Q and signed dB gain. The standalone Python example applies the returned coefficients through the installed C library. Windows verified the center response, exact zero-dB bypass coefficients, invalid design handling and block-invariant Float32 output. [Peaking EQ example](../sdk/portable-dsp/README.md#boost-or-cut-one-frequency-band)
+
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)
 
 The four reader editions include the C ABI setup, Python processing, WAV command, local MCP request, and measured PCM16 windows for the same high-pass. [Reader guide](read/en/sdk/portable-dsp/README.md#streaming-dc-block)

@@ -8,6 +8,20 @@
 #include <limits>
 
 namespace portable_dsp {
+namespace {
+
+constexpr double pi = 3.14159265358979323846;
+
+bool valid_coefficients(BiquadCoefficients coefficients) noexcept {
+    const auto magnitude = std::abs(coefficients.a1);
+    const auto a2 = coefficients.a2;
+    // Compare the small difference directly near either end of the stability interval.
+    const bool inside = magnitude < 0.5 ? magnitude < 1 + a2 : magnitude - 1 < a2;
+    return std::isfinite(coefficients.b0) && std::isfinite(coefficients.b1) && std::isfinite(coefficients.b2) &&
+           std::abs(a2) < 1 && inside;
+}
+
+}  // namespace
 
 std::optional<BiquadCoefficients> design_first_order_high_pass(
     double sample_rate_hz, double cutoff_hz) noexcept {
@@ -19,7 +33,6 @@ std::optional<BiquadCoefficients> design_first_order_high_pass(
     if (!(ratio < 0.5)) {
         return std::nullopt;
     }
-    constexpr double pi = 3.14159265358979323846;
     const double pole = 2 / (1 + std::tan(pi * ratio)) - 1;
     if (!(std::abs(pole) < 1)) {
         return std::nullopt;
@@ -29,16 +42,43 @@ std::optional<BiquadCoefficients> design_first_order_high_pass(
     return BiquadCoefficients{gain, -gain, 0, -pole, 0};
 }
 
+std::optional<BiquadCoefficients> design_peaking_eq(
+    double sample_rate_hz, double center_hz, double quality_factor, double gain_db) noexcept {
+    if (!std::isfinite(sample_rate_hz) || sample_rate_hz <= 0 || !std::isfinite(center_hz) || center_hz <= 0 ||
+        !std::isfinite(quality_factor) || quality_factor <= 0 || !std::isfinite(gain_db)) {
+        return std::nullopt;
+    }
+    const double ratio = center_hz / sample_rate_hz;
+    if (!(0 < ratio && ratio < 0.5)) {
+        return std::nullopt;
+    }
+    if (gain_db == 0) {
+        return BiquadCoefficients{1, 0, 0, 0, 0};
+    }
+    // Peaking response from the W3C Audio EQ Cookbook.
+    const double amplitude = std::pow(10.0, gain_db / 40.0);
+    const double omega = 2 * pi * ratio;
+    const double alpha = (std::sin(omega) / 2) / quality_factor;
+    if (!(0 < amplitude && std::isfinite(amplitude) && 0 < alpha && std::isfinite(alpha))) {
+        return std::nullopt;
+    }
+    const double feedback = alpha / amplitude;
+    const double numerator = alpha * amplitude;
+    const double scale = 1 + feedback;
+    const double middle = -2 * std::cos(omega) / scale;
+    const BiquadCoefficients coefficients{(1 + numerator) / scale, middle, (1 - numerator) / scale,
+                                          middle, (1 - feedback) / scale};
+    if (!valid_coefficients(coefficients)) {
+        return std::nullopt;
+    }
+    return coefficients;
+}
+
 bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
-    const auto magnitude = std::abs(coefficients.a1);
-    const auto a2 = coefficients.a2;
-    // Compare the small difference directly near either end of the stability interval.
-    const bool inside = magnitude < 0.5 ? magnitude < 1 + a2 : magnitude - 1 < a2;
     if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
         spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||
         spec.max_block_frames > output_.max_size() / spec.channels ||
-        !std::isfinite(coefficients.b0) || !std::isfinite(coefficients.b1) || !std::isfinite(coefficients.b2) ||
-        !(std::abs(a2) < 1 && inside)) {
+        !valid_coefficients(coefficients)) {
         return false;
     }
 

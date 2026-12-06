@@ -434,6 +434,25 @@ static int check_high_pass_design(void) {
     return valid;
 }
 
+static int check_peaking_eq_design(void) {
+    portable_dsp_c_biquad_coefficients coefficients = {1, 2, 3, 4, 5};
+    if (portable_dsp_c_design_peaking_eq(48000, 1200, 0, 6, &coefficients) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        coefficients.b0 != 1 || coefficients.b1 != 2 || coefficients.b2 != 3 ||
+        coefficients.a1 != 4 || coefficients.a2 != 5 ||
+        portable_dsp_c_design_peaking_eq(48000, 1200, 1, 6, NULL) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
+        portable_dsp_c_design_peaking_eq(48000, 1200, 1, 6, &coefficients) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    portable_dsp_c_biquad* filter = NULL;
+    if (portable_dsp_c_biquad_create(48000, 1, 1, &coefficients, &filter) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    float sample = .25f;
+    const int valid = portable_dsp_c_biquad_process(filter, &sample, 1, 1) == PORTABLE_DSP_C_OK && sample > .25f;
+    portable_dsp_c_biquad_destroy(filter);
+    return valid;
+}
+
 static int check_gain_smoother(void) {
     portable_dsp_c_gain_smoother* gain = NULL;
     if (portable_dsp_c_gain_smoother_create(4, 0, 2, .75f, &gain) != PORTABLE_DSP_C_INVALID_ARGUMENT ||
@@ -548,8 +567,8 @@ int main(void) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
         return 1;
     }
-    if (!check_high_pass_design()) {
-        fputs("Unexpected first-order high-pass design or output.\n", stderr);
+    if (!check_high_pass_design() || !check_peaking_eq_design()) {
+        fputs("Unexpected biquad design or output.\n", stderr);
         return 1;
     }
     if (!check_fir()) {

@@ -13,22 +13,33 @@ class _Coefficients(ctypes.Structure):
     _fields_ = [(name, ctypes.c_double) for name in ("b0", "b1", "b2", "a1", "a2")]
 
 
-def design_first_order_high_pass(library_path, *, sample_rate_hz, cutoff_hz):
-    """Return five coefficients for a Biquad prepared at the same sample rate."""
+def _design(library_path, suffix, name, args, invalid):
     library = load_library(library_path)
     try:
-        design = library.portable_dsp_c_design_first_order_high_pass
+        design = getattr(library, f"portable_dsp_c_design_{suffix}")
     except AttributeError as error:
-        raise RuntimeError("The loaded Portable DSP library does not expose high-pass design.") from error
-    design.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.POINTER(_Coefficients)]
+        raise RuntimeError(f"The loaded Portable DSP library does not expose {name} design.") from error
+    design.argtypes = [ctypes.c_double] * len(args) + [ctypes.POINTER(_Coefficients)]
     design.restype = ctypes.c_int32
     coefficients = _Coefficients()
-    status = design(sample_rate_hz, cutoff_hz, ctypes.byref(coefficients))
+    status = design(*args, ctypes.byref(coefficients))
     if status == 1:
-        raise ValueError("Expected a stable high-pass cutoff above zero and below Nyquist.")
+        raise ValueError(invalid)
     if status != 0:
         raise RuntimeError(f"Unexpected Portable DSP status {status}.")
     return (coefficients.b0, coefficients.b1, coefficients.b2, coefficients.a1, coefficients.a2)
+
+
+def design_first_order_high_pass(library_path, *, sample_rate_hz, cutoff_hz):
+    """Return five coefficients for a Biquad prepared at the same sample rate."""
+    return _design(library_path, "first_order_high_pass", "high-pass", (sample_rate_hz, cutoff_hz),
+                   "Expected a stable high-pass cutoff above zero and below Nyquist.")
+
+
+def design_peaking_eq(library_path, *, sample_rate_hz, center_hz, quality_factor, gain_db):
+    """Return a bell EQ's normalized coefficients in b0, b1, b2, a1, a2 order."""
+    return _design(library_path, "peaking_eq", "peaking EQ", (sample_rate_hz, center_hz, quality_factor, gain_db),
+                   "Expected a stable peaking EQ with a center below Nyquist, positive Q and finite gain.")
 
 
 class Biquad(PreparedStream):

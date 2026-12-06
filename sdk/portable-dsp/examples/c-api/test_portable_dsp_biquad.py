@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 from array import array
+from math import sin, sqrt, tau
 import sys
 import unittest
 
-from portable_dsp_biquad import Biquad, design_first_order_high_pass
+from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_peaking_eq
 
 
 class BiquadTests(unittest.TestCase):
@@ -83,6 +84,27 @@ class BiquadTests(unittest.TestCase):
         for rate, cutoff in ((48000, 0), (48000, 24000), (48000, float("nan")), (0, 20)):
             with self.subTest(rate=rate, cutoff=cutoff), self.assertRaises(ValueError):
                 design_first_order_high_pass(library_path, sample_rate_hz=rate, cutoff_hz=cutoff)
+
+    def test_peaking_eq_center_gain_and_block_invariance(self):
+        if without_high_pass_design:
+            with self.assertRaisesRegex(RuntimeError, "does not expose peaking EQ design"):
+                design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=1, gain_db=6)
+            return
+        tone = array("f", (.125 * sin(tau * frame / 40) for frame in range(4800)))
+        rendered = []
+        coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=1, gain_db=6)
+        with self.open_filter(coefficients=coefficients, max_block_frames=1024) as biquad:
+            for width in (257, 1024):
+                biquad.reset()
+                samples = array("f")
+                for frame in range(0, len(tone), width):
+                    block = tone[frame:frame + width]
+                    biquad.process(block)
+                    samples.extend(block)
+                measured = sqrt(sum(value * value for value in samples[-480:]) / sum(value * value for value in tone[-480:]))
+                self.assertAlmostEqual(measured, 10 ** (6 / 20), places=6)
+                rendered.append(samples.tobytes())
+        self.assertEqual(rendered[0], rendered[1])
 
 
 if __name__ == "__main__":

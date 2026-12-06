@@ -110,11 +110,36 @@ bool check_first_order_high_pass() {
            std::abs(response(std::polar(1.0, -tau * cutoff / rate)) - std::sqrt(0.5)) < 1e-12;
 }
 
+bool check_peaking_eq() {
+    using portable_dsp::design_peaking_eq;
+    constexpr double rate = 48000;
+    constexpr double center = 1200;
+    constexpr double tau = 6.28318530717958647692;
+    const auto boost = design_peaking_eq(rate, center, 1.2, 6);
+    const auto cut = design_peaking_eq(rate, center, 1.2, -6);
+    const auto flat = design_peaking_eq(rate, center, 1.2, 0);
+    if (!boost || !cut || !flat || flat->b0 != 1 || flat->b1 != 0 || flat->b2 != 0 || flat->a1 != 0 || flat->a2 != 0 ||
+        design_peaking_eq(rate, rate / 2, 1, 6) || design_peaking_eq(0, center, 1, 6) ||
+        design_peaking_eq(rate, center, 0, 6) || design_peaking_eq(rate, center, 1, 1e9) ||
+        design_peaking_eq(rate, 1e-30, 1, 6) || design_peaking_eq(rate, center, 1e20, 6)) {
+        return false;
+    }
+    const auto response = [](portable_dsp::BiquadCoefficients c, std::complex<double> z) {
+        return std::abs((c.b0 + c.b1 * z + c.b2 * z * z) / (1.0 + c.a1 * z + c.a2 * z * z));
+    };
+    const auto at_center = std::polar(1.0, -tau * center / rate);
+    const auto away = std::polar(1.0, -tau * center / (rate * 3));
+    return std::abs(response(*boost, 1.0) - 1) < 1e-12 && std::abs(response(*boost, -1.0) - 1) < 1e-12 &&
+           std::abs(response(*boost, at_center) - std::pow(10.0, .3)) < 1e-12 &&
+           std::abs(response(*cut, at_center) - std::pow(10.0, -.3)) < 1e-12 &&
+           std::abs(response(*boost, away) * response(*cut, away) - 1) < 1e-12;
+}
+
 }  // namespace
 
 int main() {
     if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries() ||
-        !check_first_order_high_pass()) {
+        !check_first_order_high_pass() || !check_peaking_eq()) {
         std::fputs("Biquad impulse, transactional block or coefficient verification failed.\n", stderr);
         return 1;
     }
