@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MusicXMLの複数録音と競合時の保存手順を4言語に揃える
+
+developの `ef34f516` から、複数録音のタイミング比較、承認、候補の作成、条件付き保存、WAV差し替え・配置移動後のUndo・Redoまでを4言語に反映した。対象範囲では翻訳の代替表示がなく、図とコマンド36ブロックは原文と一致した。未登録箇所は462件から363件に減った。複数録音の標準例、別の編集者によるWAV差し替え、tick 720への移動の3例で、PythonとJavaScriptの保存済みOSTFPのタイミング、操作記録、SQLite確定記録が一致した。次はDAW採取と診断の節を翻訳する。4言語全ページの生成、独立DAWでの実測、正式リリースは保留。 [複数録音の取り込み手順](../examples/sdk/musicxml-playback/README.md#multiple-recordings)
+
 ## MusicXMLのOSTFP取り込みと録音1件の確認手順を4言語に揃える
 
 developの `4d7476cb` から、OSTFP候補の作成と条件付き保存、録音リージョンのタイミング比較、承認記録、保存後のUndo・Redoまでを4言語に反映した。対象範囲で翻訳の代替表示はなく、図とコマンド26ブロックは原文と一致した。ガイド全体の未登録箇所は645件から462件に減った。OSTFP候補、録音タイミングの確認、承認済み候補の試験27件が通過した。録音内のテンポ変更がある場合とない場合の両方で、保存記録、WAV、タイミング、Undo・RedoがPythonとJavaScriptで一致した。次は複数録音の確認と保存手順。4言語全ページの生成、独立DAWでの実測、正式リリースは保留。 [録音タイミングの確認手順](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)

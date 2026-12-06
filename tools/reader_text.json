@@ -1,4 +1,136 @@
 {
+  "Preview the effect on several recordings": {
+    "en": "Preview the effect on several recordings",
+    "ja": "複数の録音への影響をプレビューする",
+    "es": "Previsualizar el efecto en varias grabaciones",
+    "zh": "预览对多段录音的影响"
+  },
+  "The `recordings` array follows the Production Session's region order. Each entry identifies its audio channel, tick and source-frame windows, WAV digest and before/after timing. The example uses local bound PCM WAVs in unmuted native regions without fades or pitch policies.": {
+    "en": "The `recordings` array follows the Production Session's region order. Each entry identifies its audio channel, tick and source-frame windows, WAV digest and before/after timing. The example uses local bound PCM WAVs in unmuted native regions without fades or pitch policies.",
+    "ja": "`recordings` 配列の順番はProduction Sessionのリージョン順です。各項目にオーディオチャンネル、tickとソースフレームの範囲、WAVのダイジェスト、前後のタイミングが入ります。例はミュートされておらず、フェードも音程ポリシーも設定していないネイティブリージョンと、ローカルで紐付いたPCM WAVを使います。",
+    "es": "La matriz `recordings` sigue el orden de regiones de Production Session. Cada elemento indica canal, intervalos de ticks y fotogramas de origen, hash WAV y tiempos antes y después. El ejemplo usa WAV PCM locales vinculados a regiones nativas no silenciadas, sin fundidos ni políticas de tono.",
+    "zh": "`recordings` 数组遵循 Production Session 的区域顺序。每项标识音频通道、tick 和源帧窗口、WAV 摘要及变更前后的时序。示例使用本地绑定的 PCM WAV，原生区域未静音且没有淡变或音高策略。"
+  },
+  "複数の録音を読み取り専用で比較できます。各リージョンのチャンネル、秒位置、参照するWAVとソースフレームの範囲が分かります。図の2本目は変更前から144 BPMの区間内にあるので、曲の先頭のテンポを変えても読み出す区間は同じです。": {
+    "en": "Multiple recordings can be compared without editing the project. The review shows each region's channel, position in seconds, WAV and source-frame window. In the diagram the second region is already under 144 BPM, so changing the opening tempo does not change the frames it reads.",
+    "ja": "複数の録音を読み取り専用で比較できます。各リージョンのチャンネル、秒位置、参照するWAVとソースフレームの範囲が分かります。図の2本目は変更前から144 BPMの区間内にあるので、曲の先頭のテンポを変えても読み出す区間は同じです。",
+    "es": "Puedes comparar varias grabaciones sin editar el proyecto. La revisión indica el canal, la posición en segundos, el WAV y la ventana de fotogramas de cada región. En el diagrama, la segunda región ya está a 144 BPM, así que cambiar el tempo inicial no altera los fotogramas que lee.",
+    "zh": "可在不编辑项目的情况下比较多段录音。复核显示各区域的通道、秒位置、WAV 和源帧窗口。图中的第二段原本就位于 144 BPM 区间，因此改变初始速度不会改变读取的帧范围。"
+  },
+  "After building the TypeScript SDK, run the comparison against JavaScript's native Visit inspection.": {
+    "en": "After building the TypeScript SDK, run the comparison against JavaScript's native Visit inspection.",
+    "ja": "TypeScript SDKをビルドしてから、JavaScriptのネイティブVisit検査と比較します。",
+    "es": "Tras compilar el SDK de TypeScript, compara el resultado con la inspección de Visit nativo de JavaScript.",
+    "zh": "构建 TypeScript SDK 后，运行与 JavaScript 原生 Visit 检查的比较。"
+  },
+  "The example binds a different WAV to each channel. Both SDKs agree on each asset's digest and timing before and after the tempo change. The overdub at 11,025 Hz still plays source frames `[1000,5000)` followed by `95/1764` s of silence. The recording at 8,000 Hz has no silent tail. The comparison inspects frame positions and WAV headers.": {
+    "en": "The example binds a different WAV to each channel. Both SDKs agree on each asset's digest and timing before and after the tempo change. The overdub at 11,025 Hz still plays source frames `[1000,5000)` followed by `95/1764` s of silence. The recording at 8,000 Hz has no silent tail. The comparison inspects frame positions and WAV headers.",
+    "ja": "各チャンネルに異なるWAVを紐付ける例です。テンポ変更前後で、各素材のダイジェストとタイミングが両SDKで一致します。11,025 Hzのオーバーダブは引き続きソースフレーム `[1000,5000)` を再生し、`95/1764` 秒の無音が続きます。8,000 Hzの録音に末尾の無音はありません。比較対象はフレーム位置とWAVヘッダーです。",
+    "es": "El ejemplo vincula un WAV distinto a cada canal. Los SDK coinciden en los hashes y tiempos antes y después. La sobregrabación de 11 025 Hz sigue leyendo `[1000,5000)` y deja `95/1764` s de silencio. La grabación de 8000 Hz no tiene cola silenciosa. La prueba compara posiciones de fotograma y cabeceras WAV.",
+    "zh": "示例将不同 WAV 绑定到各通道。两套 SDK 对各素材摘要及变速前后时序达成一致。11,025 Hz 加录仍播放源帧 `[1000,5000)`，随后静音 `95/1764` 秒。8,000 Hz 录音没有静音尾段。检查比较帧位置与 WAV 头。"
+  },
+  "このコマンドは両SDKでチャンネルごとに異なるWAVを解決し、再生位置と無音区間を照合します。11,025 Hzの録音は5,000フレーム目の境界で素材が尽き、リージョンの末尾まで `95/1764` 秒が無音になります。8,000 Hzの録音では末尾に無音はありません。": {
+    "en": "The command resolves a different WAV for each channel in both SDKs and checks playback positions and silence. The 11,025 Hz recording exhausts its window at frame 5000, leaving `95/1764` seconds of silence. The 8,000 Hz recording has no silent tail.",
+    "ja": "このコマンドは両SDKでチャンネルごとに異なるWAVを解決し、再生位置と無音区間を照合します。11,025 Hzの録音は5,000フレーム目の境界で素材が尽き、リージョンの末尾まで `95/1764` 秒が無音になります。8,000 Hzの録音では末尾に無音はありません。",
+    "es": "El comando resuelve un WAV distinto para cada canal en ambos SDK y coteja las posiciones y el silencio. La grabación a 11 025 Hz agota la ventana en el fotograma 5000 y deja `95/1764` segundos de silencio. La de 8000 Hz no tiene cola silenciosa.",
+    "zh": "该命令在两个 SDK 中为各通道解析不同 WAV，并核对播放位置和静音区间。11,025 Hz 录音在帧 5000 用完素材，区域末尾静音 `95/1764` 秒。8,000 Hz 录音无静音尾段。"
+  },
+  "Accept and recheck all reviewed recordings": {
+    "en": "Accept and recheck all reviewed recordings",
+    "ja": "確認した全録音を承認し、再検証する",
+    "es": "Aceptar y volver a comprobar las grabaciones revisadas",
+    "zh": "接受并复核所有已检查的录音"
+  },
+  "After reviewing every recording, replace `REVIEW_SHA256` with the digest from the report and save the resulting receipt.": {
+    "en": "After reviewing every recording, replace `REVIEW_SHA256` with the digest from the report and save the resulting receipt.",
+    "ja": "全録音の確認後、`REVIEW_SHA256` をレポートのダイジェストに置き換え、承認記録を保存します。",
+    "es": "Tras revisar todas las grabaciones, sustituye `REVIEW_SHA256` por el hash del informe y guarda el registro.",
+    "zh": "复核所有录音后，用报告中的摘要替换 `REVIEW_SHA256`，并保存结果回执。"
+  },
+  "The version-1 record uses the kind `OSTF-Native-Recordings-Tempo-Review-Acceptance`. Its `recordingWavSha256` array follows the report's region order, including repetitions when several regions share a WAV. The verifier compares the input and report SHA-256 values as well as the ordered list. Changing just one WAV sample or the Manifest title requires a new review.": {
+    "en": "The version-1 record uses the kind `OSTF-Native-Recordings-Tempo-Review-Acceptance`. Its `recordingWavSha256` array follows the report's region order, including repetitions when several regions share a WAV. The verifier compares the input and report SHA-256 values as well as the ordered list. Changing just one WAV sample or the Manifest title requires a new review.",
+    "ja": "バージョン1の記録は `OSTF-Native-Recordings-Tempo-Review-Acceptance` です。`recordingWavSha256` 配列はレポートのリージョン順で、複数リージョンがWAVを共有すると同じ値を含みます。入力とレポートのSHA-256および配列順を照合します。WAVの1サンプルかManifestの曲名だけでも変われば再確認が必要です。",
+    "es": "El registro de versión 1 usa `OSTF-Native-Recordings-Tempo-Review-Acceptance`. `recordingWavSha256` sigue el orden de regiones e incluye repeticiones si comparten WAV. La verificación coteja los SHA-256 de entrada e informe y la lista ordenada. Cambiar una muestra o el título del Manifest exige otra revisión.",
+    "zh": "版本 1 记录使用类型 `OSTF-Native-Recordings-Tempo-Review-Acceptance`。`recordingWavSha256` 数组按区域顺序排列，共用 WAV 时包含重复项。核验输入和报告 SHA-256 及有序列表。仅变更一个 WAV 样本或 Manifest 标题也需要复核。"
+  },
+  "全リージョンの比較結果を確認し、レポートが返した `reviewSha256` を指定すると受け入れ記録を作れます。再検証では、2本目のWAVだけを差し替えた場合も、Manifestの曲名だけを変えた場合も再確認が必要です。": {
+    "en": "After checking all regions, pass the report's `reviewSha256` to create an acceptance record. Reverification requires a fresh review if just the second WAV or just the Manifest title has changed.",
+    "ja": "全リージョンの比較結果を確認し、レポートが返した `reviewSha256` を指定すると受け入れ記録を作れます。再検証では、2本目のWAVだけを差し替えた場合も、Manifestの曲名だけを変えた場合も再確認が必要です。",
+    "es": "Tras revisar todas las regiones, pasa `reviewSha256` para crear el registro. Si cambia solo el segundo WAV o solo el título del Manifest, es necesario volver a revisar.",
+    "zh": "复核所有区域后，传入报告的 `reviewSha256` 创建接受记录。若仅替换第二个 WAV 或仅改变 Manifest 标题，重新验证也要求重新复核。"
+  },
+  "Stage a candidate for all reviewed recordings": {
+    "en": "Stage a candidate for all reviewed recordings",
+    "ja": "全録音の確認結果を使って候補を作る",
+    "es": "Preparar un candidato para todas las grabaciones revisadas",
+    "zh": "为所有已复核录音暂存候选"
+  },
+  "Redirect the binary output to a separate file using a shell that preserves native command bytes. The staging command checks the receipt, updates the initial playback BPM and required digests, then reopens the candidate to check the accepted timing for every region. The fixture preserves both WAVs and the written tempo mark byte for byte.": {
+    "en": "Redirect the binary output to a separate file using a shell that preserves native command bytes. The staging command checks the receipt, updates the initial playback BPM and required digests, then reopens the candidate to check the accepted timing for every region. The fixture preserves both WAVs and the written tempo mark byte for byte.",
+    "ja": "ネイティブコマンドのバイト列を保持するシェルで、バイナリ出力を別ファイルにリダイレクトします。候補作成は承認記録を検査し、最初の再生BPMと必要なダイジェストを更新します。候補を開き直し、全リージョンの承認済みタイミングを確認します。両WAVと楽譜のテンポ記号は完全に保持します。",
+    "es": "Redirige la salida binaria a otro archivo con un intérprete que conserve los bytes de comandos nativos. La preparación verifica el registro, actualiza el BPM inicial y los hashes necesarios, y reabre el candidato para cotejar los tiempos aceptados de todas las regiones. Conserva ambos WAV y la marca impresa byte por byte.",
+    "zh": "使用保留原生命令字节的 shell 将二进制输出重定向至单独文件。暂存命令验证回执、更新初始播放 BPM 和必要摘要，再重开候选核对所有区域的已接受时序。两个 WAV 和谱面速度标记均逐字节保留。"
+  },
+  "複数録音用の受け入れ記録から、別ファイルとして候補を出力します。候補を開き直し、確認済みの全リージョンのタイミングとWAVを照合します。": {
+    "en": "Write the candidate to a separate file using the acceptance record for multiple recordings. Reopen it and compare the timing and WAV for every reviewed region.",
+    "ja": "複数録音用の受け入れ記録から、別ファイルとして候補を出力します。候補を開き直し、確認済みの全リージョンのタイミングとWAVを照合します。",
+    "es": "Escribe el candidato en un archivo separado con el registro para varias grabaciones. Ábrelo de nuevo y coteja los tiempos y el WAV de cada región revisada.",
+    "zh": "使用多录音接受记录将候选写入单独文件。重新打开并核对每个已复核区域的时序和 WAV。"
+  },
+  "Save the tempo change and restore both recordings": {
+    "en": "Save the tempo change and restore both recordings",
+    "ja": "テンポ変更を保存し、両方の録音を復元する",
+    "es": "Guardar el cambio de tempo y restaurar ambas grabaciones",
+    "zh": "保存速度变更并恢复两段录音"
+  },
+  "The Python and JavaScript hosts keep the same two WAVs and the later tempo event. The 11,025 Hz overdub starts at `3169/2076` s after Save, returns to `17/12` s on Undo and moves forward again on Redo. Its source endpoint remains frame 5000 and its silent tail remains `95/1764` s. The hosts compare the complete ZIP at each saved revision and both sets of successful Save receipts. They confirm that the refused Save creates no receipt.": {
+    "en": "The Python and JavaScript hosts keep the same two WAVs and the later tempo event. The 11,025 Hz overdub starts at `3169/2076` s after Save, returns to `17/12` s on Undo and moves forward again on Redo. Its source endpoint remains frame 5000 and its silent tail remains `95/1764` s. The hosts compare the complete ZIP at each saved revision and both sets of successful Save receipts. They confirm that the refused Save creates no receipt.",
+    "ja": "両ホストは同じWAV 2つと後続テンポイベントを保持します。11,025 Hzのオーバーダブは保存後に `3169/2076` 秒で始まり、Undoでは `17/12` 秒に戻り、Redoでは保存後の位置に移動します。ソース終端の5000フレームと `95/1764` 秒の無音は変わりません。両ホストは保存改訂ごとの完全なZIPと成功した確定記録を照合し、拒否時に確定記録がないことを確認します。",
+    "es": "Ambos hosts conservan los dos WAV y el tempo posterior. La sobregrabación de 11 025 Hz empieza en `3169/2076` s tras guardar, vuelve a `17/12` s con Undo y recupera la nueva posición con Redo. Sigue terminando en el fotograma 5000, con `95/1764` s de silencio. Se comparan los ZIP completos por revisión guardada y los recibos correctos, y se confirma que el rechazo no crea recibo.",
+    "zh": "Python 和 JavaScript 宿主保留同样的两个 WAV 与后续速度事件。11,025 Hz 加录在保存后从 `3169/2076` 秒开始，撤销后回到 `17/12` 秒，重做后再次前移。源终点仍为帧 5000，静音尾段仍为 `95/1764` 秒。宿主核对各保存修订的完整 ZIP 和双方的成功回执，并确认被拒保存不创建回执。"
+  },
+  "別の編集者が先に曲名を保存した場合は、両方の録音を再確認してからテンポ変更を保存します。Undoでは相手の曲名と変更前の再生位置が復元され、Redoでは確認済みの位置に戻ります。実DAWでの出音は未検証です。": {
+    "en": "If another editor saves the title first, review both recordings again before saving the tempo change. Undo restores the peer's title and previous playback positions, and Redo restores the reviewed positions. DAW audio output remains unverified.",
+    "ja": "別の編集者が先に曲名を保存した場合は、両方の録音を再確認してからテンポ変更を保存します。Undoでは相手の曲名と変更前の再生位置が復元され、Redoでは確認済みの位置に戻ります。実DAWでの出音は未検証です。",
+    "es": "Si otro editor guarda primero el título, revisa ambas grabaciones antes de guardar el cambio. Undo recupera el título del otro editor y la posición previa; Redo vuelve a la posición revisada. Aún no se ha verificado la salida de DAW.",
+    "zh": "若另一编辑者先保存标题，保存速度变更之前重新复核两段录音。撤销恢复对方标题和此前的播放位置，重做恢复已复核的位置。尚未验证 DAW 音频输出。"
+  },
+  "Keep a WAV replaced by the other editor": {
+    "en": "Keep a WAV replaced by the other editor",
+    "ja": "別の編集者が差し替えたWAVを保持する",
+    "es": "Conservar el WAV que sustituyó el otro editor",
+    "zh": "保留另一编辑者替换的 WAV"
+  },
+  "The other editor changes one PCM sample at frame 1200 in the overdub's source window and updates its Production and Manifest digests. Core and the first WAV remain byte-identical. The second WAV's digest changes even though both recordings have the same timing as before the competing Save. A new acceptance covers the changed WAV. Import, Undo and Redo all preserve the peer's replacement WAV.": {
+    "en": "The other editor changes one PCM sample at frame 1200 in the overdub's source window and updates its Production and Manifest digests. Core and the first WAV remain byte-identical. The second WAV's digest changes even though both recordings have the same timing as before the competing Save. A new acceptance covers the changed WAV. Import, Undo and Redo all preserve the peer's replacement WAV.",
+    "ja": "別の編集者がオーバーダブの窓のフレーム1200にあるPCMサンプルを1つ変更し、ProductionとManifestのダイジェストを更新します。Coreと最初のWAVは完全に同じです。両録音のタイミングは変更前と同じですが、2つ目のWAVのダイジェストが変わります。新たな承認は変更済みWAVも対象とし、取り込みとUndo・RedoでそのWAVを保持します。",
+    "es": "El otro editor cambia una muestra PCM en el fotograma 1200 de la ventana de sobregrabación y actualiza los hashes de Production y Manifest. Core y el primer WAV conservan sus bytes. Cambia el hash del segundo WAV aunque no cambien los tiempos. Una nueva aceptación cubre el WAV modificado. Importación, Undo y Redo conservan el WAV del otro editor.",
+    "zh": "另一编辑者修改加录源窗口第 1200 帧的一个 PCM 样本，并更新 Production 与 Manifest 摘要。Core 和第一个 WAV 字节不变。虽然两段时序不变，第二个 WAV 的摘要已变化。新的接受覆盖更改后的 WAV；导入、撤销和重做均保留对方替换的 WAV。"
+  },
+  "相手が2本目のWAVの1サンプルを変更すると、再生位置が同じでも古い確認記録は失効します。再確認後にテンポを保存し、Undoしても相手が差し替えたWAVは保持されます。": {
+    "en": "A one-sample edit to the second WAV invalidates the old review even if its playback positions stay the same. After a fresh review, Save and Undo preserve the replacement WAV.",
+    "ja": "相手が2本目のWAVの1サンプルを変更すると、再生位置が同じでも古い確認記録は失効します。再確認後にテンポを保存し、Undoしても相手が差し替えたWAVは保持されます。",
+    "es": "Cambiar una muestra del segundo WAV invalida la revisión anterior aunque se conserven las posiciones. Tras revisar de nuevo, el guardado y Undo conservan el WAV de reemplazo.",
+    "zh": "修改第二个 WAV 的一个样本，即使播放位置不变也会使旧复核失效。重新复核后保存速度，撤销时仍保留对方替换的 WAV。"
+  },
+  "Keep the other editor's placement when undoing tempo": {
+    "en": "Keep the other editor's placement when undoing tempo",
+    "ja": "テンポをUndoしても別の編集者の配置を保持する",
+    "es": "Conservar la ubicación del otro editor al deshacer el tempo",
+    "zh": "撤销速度变更时保留另一编辑者的位置"
+  },
+  "The other editor moves the overdub from tick 1440 to 720, so it now crosses the change to 144 BPM at tick 960. The same WAV and source-frame window are still used. The fresh review changes the overdub's start and silent tail. After saving the initial 108.125 BPM, the overdub starts at `144/173` s. Undo restores 120 BPM at the start of the song, and the overdub starts at `3/4` s while keeping the peer's tick 720 placement. Redo restores the accepted timing. The two SDKs compare the entire ZIP and both SQLite receipt sets.": {
+    "en": "The other editor moves the overdub from tick 1440 to 720, so it now crosses the change to 144 BPM at tick 960. The same WAV and source-frame window are still used. The fresh review changes the overdub's start and silent tail. After saving the initial 108.125 BPM, the overdub starts at `144/173` s. Undo restores 120 BPM at the start of the song, and the overdub starts at `3/4` s while keeping the peer's tick 720 placement. Redo restores the accepted timing. The two SDKs compare the entire ZIP and both SQLite receipt sets.",
+    "ja": "別の編集者がオーバーダブをtick 1440から720へ移動すると、tick 960の144 BPMへの変化をまたぎます。WAVとソースフレームの窓は同じです。新しい確認結果ではオーバーダブの開始と末尾の無音が変わります。108.125 BPMを保存すると開始は `144/173` 秒です。Undo時は冒頭を120 BPMに復元し、tick 720の配置を保ったまま `3/4` 秒で開始します。Redoで承認したタイミングに戻ります。両SDKは完全なZIPと双方のSQLite保存確定記録を比較します。",
+    "es": "El otro editor mueve la sobregrabación del tick 1440 al 720, por lo que cruza el cambio a 144 BPM en el tick 960. Mantiene WAV y ventana. La revisión nueva cambia inicio y cola de silencio. Tras guardar 108.125 BPM, empieza en `144/173` s. Undo restaura 120 BPM al inicio y sitúa el comienzo en `3/4` s, manteniendo el tick 720. Redo restaura los tiempos aceptados. Los SDK cotejan el ZIP completo y ambos conjuntos de recibos SQLite.",
+    "zh": "另一编辑者将加录从 tick 1440 移到 720，跨过 tick 960 的 144 BPM 变更。WAV 和源帧窗口不变。新复核更改加录起点和静音尾段。保存初始 108.125 BPM 后，加录起点为 `144/173` 秒。撤销恢复开头的 120 BPM，且保留对方的 tick 720，起点为 `3/4` 秒。重做恢复已接受的时序。两 SDK 比较完整 ZIP 和双方的 SQLite 回执。"
+  },
+  "相手が2本目の録音をtick 720へ移動すると、録音が途中のテンポ変更をまたぐため、秒位置と無音区間を再確認します。テンポ変更をUndoしても相手が選んだtick 720とWAVは保持されます。": {
+    "en": "Moving the second recording to tick 720 makes it cross a later tempo change, so the positions in seconds and silent tail need review. Undoing the tempo change preserves the peer's tick 720 and WAV.",
+    "ja": "相手が2本目の録音をtick 720へ移動すると、録音が途中のテンポ変更をまたぐため、秒位置と無音区間を再確認します。テンポ変更をUndoしても相手が選んだtick 720とWAVは保持されます。",
+    "es": "Mover la segunda grabación al tick 720 hace que cruce un cambio posterior de tempo. Hay que revisar la posición en segundos y la cola de silencio. Deshacer el tempo conserva el tick 720 y el WAV del otro editor.",
+    "zh": "将第二段录音移到 tick 720 会使其跨越后续速度变更，因此须重新核对秒位置及静音尾段。撤销速度变更仍保留对方选择的 tick 720 和 WAV。"
+  },
   "Stage the import inside an OSTFP": {
     "en": "Stage the import inside an OSTFP",
     "ja": "OSTFPへの取り込み候補を作る",
