@@ -8,10 +8,10 @@ import sys
 from threading import Timer
 
 from check_native_parameter import open_native, require
-from immediate_parameter_replay import make_typed_request, replay_immediate_gain
-from ostf_sdk import parse_draft_tool_parameter_catalog
+from immediate_parameter_replay import IMMEDIATE_GAIN_CAPABILITIES, make_typed_request, replay_immediate_gain
+from ostf_sdk import negotiate_draft_tool, parse_draft_tool_parameter_catalog
 from parameter_pipe import MAX_FRAME_BYTES, serve_parameter_pipe
-from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferencePluginSession
 
 
 def exchange(method, **arguments):
@@ -54,12 +54,19 @@ class PipeReplayClient:
 def check_descriptor(descriptor, *, exact=False):
     require(descriptor["protocol"] == "ostf-tools-parameter-pipe" and descriptor["revision"] == 1
             and descriptor["maxFrameBytes"] == MAX_FRAME_BYTES, "invalid pipe descriptor")
+    capabilities = descriptor.get("proposalCapabilities")
+    require(isinstance(capabilities, dict) and {"revisions", "operations"} <= capabilities.keys(),
+            "descriptor omitted proposal capabilities")
+    agreement = negotiate_draft_tool(IMMEDIATE_GAIN_CAPABILITIES, capabilities, TARGET, set())
+    require(agreement == {"revision": 1, "operations": [TYPED_OPERATION]},
+            "host did not offer immediate typed parameter editing at proposal revision 1")
     methods = {row["name"]: row for row in descriptor["methods"]}
     expected = {"describe", "list-instances", "read-catalog", "preview-change", "apply-change",
                 "read-change-receipt", "undo-change"}
     require(expected <= methods.keys() and (not exact or expected == methods.keys()), "unexpected descriptor methods")
-    require(methods["apply-change"]["hostConfirmation"] and methods["undo-change"]["hostConfirmation"]
-            and not methods["preview-change"]["hostConfirmation"]
+    require(len(methods) == len(descriptor["methods"]), "descriptor has duplicate methods")
+    require(methods["apply-change"]["hostConfirmation"] is True and methods["undo-change"]["hostConfirmation"] is True
+            and methods["preview-change"]["hostConfirmation"] is False
             and set(methods["apply-change"]["inputSchema"]["required"]) == {"method", "instanceId", "proposal", "requestId"},
             "descriptor omitted the host approval requirement or Apply inputs")
 

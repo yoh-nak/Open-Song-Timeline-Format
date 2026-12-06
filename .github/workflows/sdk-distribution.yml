@@ -29,6 +29,7 @@ jobs:
       - name: Check the independent JavaScript gain fixture from the Python client
         run: |
           python3 examples/sdk/tools-editing/test_check_project_sync.py
+          python3 examples/sdk/tools-editing/test_plugin_parameter.py
           python3 examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --include-unreadable-parameter
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity

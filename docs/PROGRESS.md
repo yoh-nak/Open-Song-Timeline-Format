@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストが宣言するプラグイン編集操作を照会する
+
+developの `d7485836` でGitHub ActionsのmacOSジョブ `145998982667` が、JavaScript参照ホスト、AUv3のネイティブ試験、MCP経由の保存試験を通過した。今回はデバイス照会の前に、ホストの宣言から改訂1の数値編集操作をSDKの共通処理で照合するようにした。未対応の改訂、操作の欠落、別の対象、利用できない機能を要求する宣言を拒否することを確認した。ローカルではJavaScript参照ホストと実VST3・CLAPの試験が通過し、4言語の手順を確認した。次はこの変更の `tools-au-reference` を確認する。独立DAWとAAXホストへの接続は未検証。正式リリースは保留。 [macOSの参照試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623283800/job/145998982667)
+
 ## プラグイン編集時に両インスタンスのカタログを照合する
 
 developの `b5a57793` から、共通ゲイン編集の試験でカタログの構造と値の公開権限を照合し、Apply、再送、Undoの前後に両インスタンスのプロジェクト改訂と値を確認するようにした。Windowsの実VST3・CLAPとJavaScript参照ホストで通過した。JavaScriptでは値を公開しない項目を追加した状態でも通過し、その値を誤って返す応答と、もう一方に古い改訂を返す応答を拒否した。4言語の手順も確認した。GitHub ActionsでAUv3試験の前に停止したため、PythonのSDK読み込み順を修正し、`PYTHONPATH`未設定で先行試験を反復した。次はGitHub Actionsの `tools-au-reference` で同じチェックとAUv3の結果を確認する。独立DAW、AAXのホスト組み込み、正式リリースは保留。 [共通チェックの手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

@@ -90,6 +90,8 @@ npm --prefix sdk/typescript run build
 python examples/sdk/tools-editing/check_parameter_pipe.py --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs
 ```
 
+在查询实例前，检查器根据宿主的 `proposalCapabilities` 协商提案修订版 1，以及面向 `plugin-parameter` 的 `set-typed-plugin-parameter` 操作。应用和撤销必须声明需要宿主确认。宿主可以同时声明其他操作或修订版。
+
 检查器验证返回的每个目录，包括是否省略了客户端没有权限读取的值。应用、重试和撤销后，两个实例必须报告相同的项目修订号。为 JavaScript 参考宿主指定 `--include-unreadable-parameter`，即可测试包含一个无可读值描述项的目录。
 
 若要验证保存和重新打开，请运行下面的检查点示例。它使用独立的临时 JSON 文件，并在不同的宿主进程中核对两个设备的增益、项目修订和音频。重新打开后，旧提案会被拒绝，回执仍限于原连接。

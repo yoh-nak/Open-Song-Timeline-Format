@@ -6,15 +6,19 @@ from ostf_sdk import encode_draft_tool_proposal_request
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 
 
+IMMEDIATE_GAIN_CAPABILITIES = {"revisions": [1], "operations": [
+    {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
+]}
+
+
 def make_typed_request(catalog, after):
-    capabilities = {"revisions": [1], "operations": [
-        {"operation": TYPED_OPERATION, "target": TARGET, "requiredHostFeatures": []},
-    ]}
     parameter, = catalog["parameters"]
     edit = {field: catalog[field] for field in ("projectId", "instanceId", "projectRevision", "catalogRevision")}
     edit.update(parameterId=parameter["id"], before=parameter["value"], after=after, unit=parameter["unit"])
-    return encode_draft_tool_proposal_request(capabilities, capabilities, TARGET, set(), TYPED_OPERATION,
-                                              json.dumps(edit).encode())
+    return encode_draft_tool_proposal_request(
+        IMMEDIATE_GAIN_CAPABILITIES, IMMEDIATE_GAIN_CAPABILITIES, TARGET, set(), TYPED_OPERATION,
+        json.dumps(edit).encode(),
+    )
 
 
 def replay_immediate_gain(client, target, peer, parameter_id, observe, *, proposal=None):

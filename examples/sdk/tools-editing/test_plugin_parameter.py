@@ -10,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
 from ostf_sdk import encode_draft_tool_proposal_request
+from check_parameter_pipe import check_descriptor
+from parameter_pipe import describe_parameter_pipe
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
 
@@ -37,6 +39,21 @@ class SimulatedReverb:
 
 
 class ParameterReferenceTest(unittest.TestCase):
+    def test_external_client_requires_the_typed_edit_offer(self):
+        descriptor = describe_parameter_pipe()
+        check_descriptor(descriptor)
+        capability = descriptor["proposalCapabilities"]
+        operation, = capability["operations"]
+        for unsupported in (
+            {**capability, "revisions": [2]},
+            {**capability, "operations": []},
+            {**capability, "operations": [{**operation, "target": "other"}]},
+            {**capability, "operations": [{**operation, "requiredHostFeatures": ["other-feature"]}]},
+        ):
+            with self.subTest(unsupported=unsupported):
+                with self.assertRaisesRegex(RuntimeError, "host did not offer immediate typed parameter editing"):
+                    check_descriptor({**descriptor, "proposalCapabilities": unsupported})
+
     def test_shared_request_and_receipt_vectors(self):
         fixture = json.loads((HERE / "plugin-parameter-vectors.json").read_text(encoding="utf-8"))
         reverb = SimulatedReverb()
