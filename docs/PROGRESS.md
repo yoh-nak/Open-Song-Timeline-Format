@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016のチャンネル処理を4言語で照合する
+
+developの `198a2b8a` から、記録1573〜1586の切り出しとフェード、モノラル化、DCオフセット、トリム、片側出力とステレオ結合を4言語で確認した。確認済み86件の344見出し、332件の言語別リンクと188件の外部リンク、PCM識別子を照合した。未登録翻訳は507件から261件に減った。WindowsではMinGWの実行時ライブラリを静的リンクしたPortable DSP C ABIをインストールし、ゲイン変化、正弦波WAV、コンプレッサーの22テストが通過した。旧ライブラリを使う互換性試験2件は未実施。WindowsとmacOSのC ABI WAV CIも通過した。次は記録1587〜1600を確認して履歴016を4言語で掲載する。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [Windows C ABI CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47634097436/job/146033080768)
+
 ## 開発履歴016のWAV解析・加工を4言語で確認する
 
 developの `2506ffeb` から、記録1557〜1572のピークとRMS、波形表示、区間抽出、正規化、フェードを4言語で確認した。確認済み72件を表示し、288見出し、276件の言語別リンク、132件の外部リンクと記録中のSHA-256を照合した。未登録翻訳は759件から507件に減った。Windowsではインストール済みPortable DSPで構築したWAV CLIと独立MCPクライアントの試験が通過した。Windows・macOSのSDK配布とC ABI経由のWAV処理もCIで通過した。UbuntuのSDK配布は読者向け資料の検査で停止している。次は記録1573から続ける。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [配布とWAV処理のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47633206710)
