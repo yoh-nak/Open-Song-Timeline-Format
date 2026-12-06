@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The external checkpoint checker validates catalog replies from both a live host and recorded evidence. An invalid live reply stops the sequence before the next request. Windows VST3 and CLAP passed live and offline replay.
+
 The native checkpoint checker validates both saved gain catalogs and a fresh project identity before retrying a proposal against the same unchanged OSTFP. Windows VST3 and CLAP passed the live sequence and offline verification.
 
 The checkpoint checker validates both saved gain catalogs after reopening and after Undo before it requests a receipt or dispatches another edit. Windows VST3 and CLAP passed live OSTFP checkpoint replay and offline evidence verification.

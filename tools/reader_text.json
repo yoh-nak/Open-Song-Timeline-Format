@@ -1,4 +1,28 @@
 {
+  "The checker validates the adapter's live JSON replies and offline evidence with the same catalog rules. It rejects duplicate JSON members, unsupported catalogs and replies for a different instance before sending the next request.": {
+    "en": "The checker validates the adapter's live JSON replies and offline evidence with the same catalog rules. It rejects duplicate JSON members, unsupported catalogs and replies for a different instance before sending the next request.",
+    "ja": "アダプターの実行時のJSON応答とオフラインの試験記録を同じカタログ規則で検証します。JSONキーの重複、未対応のカタログ、別インスタンスの応答があれば、次の要求を送らずに停止します。",
+    "es": "El verificador aplica las mismas reglas de catálogo a las respuestas JSON del adaptador en ejecución y a las evidencias sin anfitrión. Antes de enviar la siguiente solicitud, rechaza miembros JSON duplicados, catálogos incompatibles y respuestas para otra instancia.",
+    "zh": "检查器使用相同的目录规则验证适配器的实时 JSON 响应和离线证据。收到包含重复 JSON 成员、不受支持的目录或属于另一实例的响应后，会在发送下一次请求前停止。"
+  },
+  "The external checkpoint checker validates catalog replies from both a live host and recorded evidence. An invalid live reply stops the sequence before the next request. Windows VST3 and CLAP passed live and offline replay.": {
+    "en": "The external checkpoint checker validates catalog replies from both a live host and recorded evidence. An invalid live reply stops the sequence before the next request. Windows VST3 and CLAP passed live and offline replay.",
+    "ja": "外部チェックポイント検査は実行中のホストと試験記録の両方でカタログ応答を検証します。実行中に不正な応答を受け取ると、次の要求を送る前に試験を停止します。WindowsのVST3・CLAPで実行試験とオフライン照合が通過しました。",
+    "es": "El verificador externo comprueba las respuestas de catálogo del anfitrión en ejecución y de las evidencias registradas. Una respuesta inválida detiene la secuencia antes de la siguiente solicitud. VST3 y CLAP en Windows superaron la ejecución y la verificación sin anfitrión.",
+    "zh": "外部检查器会验证实时宿主和已记录证据中的目录响应。实时响应无效时，会在发送下一次请求前停止。Windows 上的 VST3 和 CLAP 通过了实际重放和离线验证。"
+  },
+  "外部ホストのカタログ応答を操作前に検証する": {
+    "en": "Validate external host catalog replies before further operations",
+    "ja": "外部ホストのカタログ応答を操作前に検証する",
+    "es": "Validar las respuestas de catálogo del anfitrión externo antes de seguir",
+    "zh": "继续操作前验证外部宿主的目录响应"
+  },
+  "外部ホスト適合試験で、実行時のカタログ応答と保存した試験記録を同じ規則で検証する。JSONキーの重複、未対応のカタログ、別インスタンスの応答では次の要求を送らない。WindowsのVST3・CLAP参照試験が通過した。正式リリースは保留。": {
+    "en": "The external host conformance checker applies the same validation to live catalog replies and recorded evidence. Duplicate JSON members, unsupported catalogs and replies for the wrong instance prevent the next request. The Windows VST3 and CLAP reference trial passed. The formal release remains on hold.",
+    "ja": "外部ホスト適合試験で、実行時のカタログ応答と保存した試験記録を同じ規則で検証する。JSONキーの重複、未対応のカタログ、別インスタンスの応答では次の要求を送らない。WindowsのVST3・CLAP参照試験が通過した。正式リリースは保留。",
+    "es": "El verificador de conformidad del anfitrión externo aplica las mismas reglas a respuestas de catálogo en ejecución y a evidencias grabadas. Los miembros JSON duplicados, los catálogos incompatibles y las respuestas para otra instancia impiden la siguiente solicitud. La prueba de referencia VST3 y CLAP de Windows pasó. El lanzamiento formal sigue en pausa.",
+    "zh": "外部宿主一致性检查器使用相同规则验证实时目录响应和记录证据。重复 JSON 成员、不受支持的目录和其他实例的响应会阻止发送下一次请求。Windows 上的 VST3 和 CLAP 参考测试通过。正式发布仍暂缓。"
+  },
   "Before Preview and the retry from a fresh session, the checker verifies that both catalogs describe the expected devices at the opening project revision and retain the saved gain values. The retry only proceeds after the checker verifies that the second session has a new project ID. Older reports preserve their recorded request order.": {
     "en": "Before Preview and the retry from a fresh session, the checker verifies that both catalogs describe the expected devices at the opening project revision and retain the saved gain values. The retry only proceeds after the checker verifies that the second session has a new project ID. Older reports preserve their recorded request order.",
     "ja": "Previewと別セッションでの再試行に先立ち、2台のカタログが想定したデバイスと開始時のプロジェクト改訂を示し、保存済みゲイン値を保持していることを確認します。2つ目のセッションのプロジェクトIDが新しい場合に、再試行へ進みます。過去のレポートは記録された要求順序で照合します。",

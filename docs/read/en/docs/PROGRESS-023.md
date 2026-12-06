@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2251
+[All entries](PROGRESS.md) · 2201–2252
+
+<a id="外部ホストのカタログ応答を操作前に検証する"></a>
+## Validate external host catalog replies before further operations
+
+The external host conformance checker applies the same validation to live catalog replies and recorded evidence. Duplicate JSON members, unsupported catalogs and replies for the wrong instance prevent the next request. The Windows VST3 and CLAP reference trial passed. The formal release remains on hold.
 
 <a id="同じostfpを開き直す試験で再試行前にカタログを照合する"></a>
 ## Validate same-OSTFP reopen catalogs before retry

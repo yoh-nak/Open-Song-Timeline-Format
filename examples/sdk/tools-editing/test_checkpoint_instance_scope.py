@@ -1,14 +1,38 @@
 """Check instance discovery before sending a proposal in a new host process."""
 
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from check_parameter_checkpoint import (
     BOTH_LOWERED, DEVICES, FIXTURE_PCM, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check,
-    check_reopen_same_checkpoint, frame, observation, read_catalog_requests, with_session_discovery,
+    check_reopen_same_checkpoint, frame, observation, read_catalog_requests, run, with_session_discovery,
 )
+from ostf_sdk import SdkError
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_live_reply_is_validated_before_the_next_request(self):
+        catalog = {"revision": 1, "projectId": "project", "instanceId": "lead", "projectRevision": 1,
+                   "catalogRevision": 1, "plugin": {"format": "VST3", "pluginId": "test"}, "parameters": []}
+        cases = (('{"catalog":null,"catalog":null}', ValueError, "Duplicate JSON member"),
+                 (json.dumps({"catalog": {**catalog, "revision": 2}}), SdkError, "Invalid parameter catalog"),
+                 (json.dumps({"catalog": {**catalog, "instanceId": "backing"}}), AssertionError,
+                  "catalog names a different instance"))
+
+        def unexpected_dispatch(_):
+            self.fail("sent a follow-up after an invalid adapter reply")
+
+        script = "import sys; sys.stdin.readline(); print(sys.argv[1], flush=True)"
+        with TemporaryDirectory() as directory:
+            for reply, error, diagnostic in cases:
+                with self.subTest(diagnostic=diagnostic):
+                    with self.assertRaisesRegex(error, diagnostic):
+                        run([sys.executable, "-c", script, reply], Path(directory) / "checkpoint",
+                            [frame("read-catalog", instanceId="lead"), unexpected_dispatch], timeout=10)
+
     def test_same_checkpoint_validates_each_opening_before_dispatch(self):
         scenarios = ((0, "wrong-peer", "unexpected project, instance or revision"),
                      (0, "wrong-gain", "unexpected value"),

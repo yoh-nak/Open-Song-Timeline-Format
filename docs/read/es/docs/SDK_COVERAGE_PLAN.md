@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El verificador externo comprueba las respuestas de catálogo del anfitrión en ejecución y de las evidencias registradas. Una respuesta inválida detiene la secuencia antes de la siguiente solicitud. VST3 y CLAP en Windows superaron la ejecución y la verificación sin anfitrión.
+
 El verificador nativo comprueba ambos catálogos de ganancia guardada y una identidad de proyecto nueva antes de reintentar una propuesta sobre el mismo OSTFP sin cambios. VST3 y CLAP en Windows superaron la secuencia en ejecución y la verificación sin anfitrión.
 
 El verificador de checkpoints comprueba los catálogos de ganancia guardada de los dos dispositivos al reabrir y tras deshacer, antes de consultar un comprobante o enviar otra edición. Las referencias VST3 y CLAP de Windows superaron la prueba OSTFP del anfitrión y la verificación de evidencias sin ejecutarlo.

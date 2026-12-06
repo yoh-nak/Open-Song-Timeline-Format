@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2251
+[Todos los registros](PROGRESS.md) · 2201–2252
+
+<a id="外部ホストのカタログ応答を操作前に検証する"></a>
+## Validar las respuestas de catálogo del anfitrión externo antes de seguir
+
+El verificador de conformidad del anfitrión externo aplica las mismas reglas a respuestas de catálogo en ejecución y a evidencias grabadas. Los miembros JSON duplicados, los catálogos incompatibles y las respuestas para otra instancia impiden la siguiente solicitud. La prueba de referencia VST3 y CLAP de Windows pasó. El lanzamiento formal sigue en pausa.
 
 <a id="同じostfpを開き直す試験で再試行前にカタログを照合する"></a>
 ## Validar los catálogos antes del reintento con el mismo OSTFP

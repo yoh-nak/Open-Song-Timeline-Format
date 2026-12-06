@@ -158,6 +158,8 @@ Antes del primer Apply en un nuevo proceso anfitrión, el verificador comprueba 
 
 El verificador también comprueba ambos catálogos nada más reabrir un checkpoint guardado y al reabrir el resultado de deshacer. Comprueba la identidad de sesión, la revisión y las ganancias guardadas antes de enviar la siguiente consulta de comprobante o edición. La secuencia registrada de solicitudes se conserva.
 
+El verificador aplica las mismas reglas de catálogo a las respuestas JSON del adaptador en ejecución y a las evidencias sin anfitrión. Antes de enviar la siguiente solicitud, rechaza miembros JSON duplicados, catálogos incompatibles y respuestas para otra instancia.
+
 Use `--require-instance-scope` cuando la conexión de prueba solo tenga permiso para ver los dos dispositivos de prueba. Durante el descubrimiento y las sesiones de edición tras reiniciar, `list-instances` debe devolver exactamente esos dos ID. La opción también comprueba los listados guardados con `--verify-evidence` en trazas de revisión 2 o posterior.
 
 La prueba abre dos veces el mismo OSTFP guardado. Una propuesta previsualizada en el primer proceso devuelve `wrong-target` en el segundo, aunque la revisión activa vuelva a empezar en 1 y el archivo sea idéntico. La revisión 4 registra ambas aperturas para cotejar sin conexión el rechazo, la ausencia de comprobante, el PCM y los identificadores OSTFP disponibles con el último punto de control confirmado.

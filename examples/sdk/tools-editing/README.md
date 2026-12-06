@@ -150,6 +150,8 @@ Before the first Apply in a fresh host process, the checker verifies that both s
 
 The checker also verifies both catalogs immediately after reopening a saved checkpoint and after reopening the Undo result. It checks the expected session identity, revision and saved gains before sending the next receipt request or edit. The recorded request sequence stays the same.
 
+The checker validates the adapter's live JSON replies and offline evidence with the same catalog rules. It rejects duplicate JSON members, unsupported catalogs and replies for a different instance before sending the next request.
+
 Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.
 
 The native check opens the same saved OSTFP twice without an intervening save. A proposal previewed in the first process returns `wrong-target` in the second, even though its live revision starts at 1 again and the saved content is identical. Revision 4 records both openings so offline verification can check the rejected Apply, absent receipt, PCM, and available OSTFP identifiers against the last confirmed checkpoint.

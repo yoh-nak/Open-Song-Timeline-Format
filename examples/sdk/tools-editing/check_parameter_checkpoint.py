@@ -13,6 +13,7 @@ from threading import Timer
 
 from check_parameter_pipe import make_typed_request
 from ostf_sdk import parse_draft_tool_parameter_catalog, SdkError
+from parameter_pipe import decode_parameter_json
 
 
 HOST = Path(__file__).with_name("parameter-pipe-host.mjs")
@@ -130,6 +131,15 @@ def check_saved_trace(stages, *, require_saved_ostfp=False):
             assert observations[stage] == [final], "same-checkpoint reopen changed the saved OSTFP or its revision"
 
 
+def check_reply(request, reply):
+    assert isinstance(reply, dict), "invalid adapter reply"
+    if request["method"] == "read-catalog":
+        assert reply.keys() == {"catalog"} and isinstance(reply["catalog"], dict), "missing parameter catalog"
+        source = json.dumps(reply["catalog"], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        catalog = parse_draft_tool_parameter_catalog(source)
+        assert catalog["instanceId"] == request["instanceId"], "catalog names a different instance"
+
+
 def run(adapter, path, requests, *, reopen=False, timeout=60, record=None):
     command = [*adapter, "--checkpoint", str(path)]
     if reopen:
@@ -151,7 +161,9 @@ def run(adapter, path, requests, *, reopen=False, timeout=60, record=None):
                     observations.seek(0)
                     detail = observations.read().decode("utf-8", errors="replace")
                     raise AssertionError(f"no complete reply to {request['method']}\n{detail}")
-                replies.append(json.loads(line))
+                reply = decode_parameter_json(line)
+                check_reply(request, reply)
+                replies.append(reply)
             child.stdin.close()
             assert child.wait(timeout=5) == 0, "adapter failed after end of input"
         finally:
@@ -478,7 +490,7 @@ def valid_gain_ids(gain_ids, instance_ids):
 
 def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
                    require_device_bindings=False, require_instance_scope=False):
-    report = json.loads(path.read_bytes())
+    report = decode_parameter_json(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5, 6), "unsupported trace"
     assert not require_device_bindings or version >= 2, "saved device binding evidence needs trace revision 2 or later"
@@ -514,8 +526,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
         for expected, supplied, reply in zip(requests, row["requests"], recorded, strict=True):
             request = expected(replies) if callable(expected) else expected
             assert json.dumps(request, sort_keys=True) == json.dumps(supplied, sort_keys=True), f"request differs at {stage}"
-            if "catalog" in reply:
-                parse_draft_tool_parameter_catalog(json.dumps(reply["catalog"]).encode())
+            check_reply(request, reply)
             replies.append(reply)
         for audio in row["pcm"]:
             assert type(audio["revision"]) is int and audio["revision"] > 0, "invalid PCM revision"
