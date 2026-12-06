@@ -261,6 +261,7 @@ async def check_protocol(executable, directory):
             "input": extended | {"channels": [1]}, "output": packed | {"channels": [2]},
         }
         assert inspection["_meta"][key] == {"input": extended}
+        assert tools["portable_dsp_wav_compare_peaks"]["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
@@ -286,6 +287,7 @@ async def check_protocol(executable, directory):
         await check_pcm24(process, tools, executable, directory)
         await check_pcm24_in_32(process, tools, directory)
         await check_pcm24_channels(process, tools, directory)
+        await check_pcm24_cli_mcp_chain(process, tools, executable, directory)
         source = directory / "入力.wav"
         original_source = source.read_bytes()
         measured = await exchange(process, "tools/call", {
@@ -1305,6 +1307,59 @@ async def check_pcm24_in_32(process, tools, directory):
                      with_silence, expected_silence, recovered,
                      trim_source, trimmed, trimmed_fade, expected_trim, pcm16):
             file.unlink(missing_ok=True)
+
+
+async def check_pcm24_cli_mcp_chain(process, tools, executable, directory):
+    with tempfile.TemporaryDirectory(prefix="pcm24-chain-", dir=directory) as artifacts:
+        work = Path(artifacts)
+        source = work / "source.wav"
+        trimmed = work / "trimmed.wav"
+        original = extensible_wav(2, 4, (value * 256 for value in (0, 0, 4, -4, 8, 0, 4, 4, 8, 8, 0, 0)),
+                                  valid_bits=24)
+        source.write_bytes(original)
+        trim_result = json.loads(subprocess.check_output([executable, "--trim", source, trimmed, "0"]))
+        assert trim_result == {
+            "operation": "trim", "resultVersion": 1, "sampleRateHz": 48000, "channels": 2, "frames": 4,
+            "startFrame": 1, "sourceFrames": 6, "thresholdLinear": 0,
+            "sampleBits": 24, "sourceContainerBits": 32,
+        }
+        # The server has its own audio directory. Copy only the CLI's WAV to that boundary.
+        names = [Path(artifacts).name + suffix for suffix in ("-trimmed.wav", "-centered.wav", "-gain.wav")]
+        wavs = [directory / name for name in names]
+        wavs[0].write_bytes(trimmed.read_bytes())
+        request = 546
+
+        async def call(operation, arguments):
+            nonlocal request
+            request += 1
+            tool = tools["portable_dsp_wav_" + operation]
+            Draft202012Validator(tool["inputSchema"]).validate(arguments)
+            reply = await exchange(process, "tools/call", {"name": tool["name"], "arguments": arguments}, request)
+            assert not reply.get("isError"), reply
+            result = reply["structuredContent"]
+            Draft202012Validator(tool["outputSchema"]).validate(result)
+            return result
+
+        try:
+            full = 2**23
+            centered = await call("remove_dc_offset", {"source": names[0], "destination": names[1]})
+            assert centered["audioResult"]["sourceDcOffsetLinear"] == [6 / full, 2 / full]
+            adjusted = await call("gain", {
+                "source": centered["artifact"]["name"], "destination": names[2], "linearGain": 0.5,
+            })
+            assert adjusted["audioResult"]["frames"] == 4 and "sourceContainerBits" not in adjusted["audioResult"]
+            measured = await call("inspect", {"source": adjusted["artifact"]["name"], "includeDcOffset": True})
+            assert measured["sampleBits"] == 24 and measured["channels"] == 2 and measured["frames"] == 4
+            assert measured["levels"] == [
+                {"peakLinear": 1 / full, "rmsLinear": 1 / full, "dcOffsetLinear": 0},
+                {"peakLinear": 3 / full, "rmsLinear": math.sqrt(5) / full, "dcOffsetLinear": 0},
+            ]
+            expected = work / "expected.wav"
+            write_pcm24(expected, 2, (-1, -3, 1, -1, -1, 1, 1, 3))
+            assert wavs[2].read_bytes() == expected.read_bytes() and source.read_bytes() == original
+        finally:
+            for file in wavs:
+                file.unlink(missing_ok=True)
 
 
 async def check_pcm24_channels(process, tools, directory):

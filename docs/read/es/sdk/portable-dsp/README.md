@@ -1419,6 +1419,8 @@ Todas las operaciones WAV independientes aceptan PCM clásico y PCM entero `WAVE
 
 Para WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits, `--inspect` mide las muestras válidas y `--extract` copia las tramas seleccionadas a PCM24 empaquetado. El comando de ganancia y la herramienta MCP `portable_dsp_wav_gain` aceptan esta entrada directamente y escriben PCM24 empaquetado con la frecuencia, el número de canales y la cantidad de tramas originales. Estas operaciones devuelven `sampleBits: 24` y `sourceContainerBits: 32`. El byte bajo de cada muestra leída debe ser cero.
 
+Cada herramienta WAV independiente acepta estos 24 bits válidos en un contenedor de 32 bits con su configuración de canales admitida. Las salidas PCM24 usan formato empaquetado. En MCP, consulta `_meta["io.github.yoh-nak/portable-dsp-audio"].input.inputOnlyEncodings` para los formatos exclusivos de entrada y `output` para los de salida. Para encadenar el audio, ejecuta `--trim input.wav trimmed.wav 0`, coloca el resultado en el directorio de audio del servidor MCP y llama a `portable_dsp_wav_remove_dc_offset`, `portable_dsp_wav_gain` y `portable_dsp_wav_inspect`. Usa el `artifact.name` anterior como `source` de la siguiente operación.
+
 Si la operación se completa, el programa escribe un objeto JSON en la salida estándar. En este ejemplo, un fotograma estéreo a 48 kHz pasa de (8192, -4096) a (4096, -2048).
 
 ```json

@@ -1353,6 +1353,8 @@ All standalone WAV operations accept classic PCM and `WAVE_FORMAT_EXTENSIBLE` in
 
 For WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container, `--inspect` measures the valid samples and `--extract` copies selected frames to packed PCM24. The gain command and `portable_dsp_wav_gain` MCP tool accept this input directly and write packed PCM24 at the original sample rate, channel count and frame count. These operations report `sampleBits: 24` and `sourceContainerBits: 32`. Each sample they read must have a zero low byte.
 
+Every standalone WAV tool accepts this 24-in-32 input profile for its supported channel layout. PCM24 writers produce packed PCM24. On MCP, discover the input-only format under `_meta["io.github.yoh-nak/portable-dsp-audio"].input.inputOnlyEncodings`, and read `output` for the formats a writer produces. For an audio-only workflow, run `--trim input.wav trimmed.wav 0`, make `trimmed.wav` available in the MCP server's audio directory, then call `portable_dsp_wav_remove_dc_offset`, `portable_dsp_wav_gain` and `portable_dsp_wav_inspect` in that order. Pass the preceding writer's `artifact.name` as the next tool's `source`.
+
 On success it prints one JSON object to standard output. In this example one stereo frame at 48 kHz changes from (8192, -4096) to (4096, -2048).
 
 ```json

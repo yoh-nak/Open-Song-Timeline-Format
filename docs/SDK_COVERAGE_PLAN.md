@@ -1,5 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
 
+The standalone Windows test hands a trimmed PCM24 WAV from the CLI to MCP DC correction, gain and inspection. The independent client validates the published input and output schemas, tracks the returned file names and measures the final peak, RMS and offset against independently authored samples. [Standalone WAV tools](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
+
 The Python and JavaScript immediate-edit reference hosts use one set of output schemas. On Windows, an independent Python client validated the Node host's advertised contracts and actual replies for editable devices and a read-only peer. Hosted macOS verified the native AUv3 saved MCP consumer against the five immediate reply schemas. [Catalog and edit replies](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
 The reference pipe and optional MCP adapter publish output schemas for the authorized parameter catalog, immediate Preview, Apply, receipt lookup and Undo. Independent Windows clients validated live VST3 and CLAP replies, including read-only and unavailable instances, and saved OSTFP results with both SQLite journal modes. macOS CI verified AUv3 catalog discovery. The SDK catalog parser still validates constraints that depend on multiple fields. [Reply discovery](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)

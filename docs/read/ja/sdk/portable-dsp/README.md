@@ -1419,6 +1419,8 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 WAVE_FORMAT_EXTENSIBLEで有効24ビット・格納32ビットの場合、`--inspect` は有効サンプルを計測し、`--extract` は選択したフレームを3バイト格納のPCM24に書き出します。ゲインのCLIとMCPの `portable_dsp_wav_gain` には、このWAVを直接渡せます。出力はサンプルレート、チャンネル数、フレーム数を保った3バイト格納のPCM24です。各操作は `sampleBits: 24` と `sourceContainerBits: 32` を返します。読み取るサンプルの下位1バイトはゼロである必要があります。
 
+単体WAVツールは、各操作が対応するチャンネル構成でこの24有効ビット入力を受け付けます。PCM24の出力は3バイト格納です。MCPでは `_meta["io.github.yoh-nak/portable-dsp-audio"].input.inputOnlyEncodings` で入力専用の形式を、`output` で書き出し形式を確認できます。WAVだけで処理をつなぐには、CLIで `--trim input.wav trimmed.wav 0` を実行し、出力をMCPサーバーの音声ディレクトリに置きます。`portable_dsp_wav_remove_dc_offset`、`portable_dsp_wav_gain`、`portable_dsp_wav_inspect` の順に呼び出し、前の処理が返した `artifact.name` を次の `source` に指定します。
+
 成功すると標準出力にJSONオブジェクトを1個出力します。この例では48 kHzのステレオ1フレームが (8192, -4096) から (4096, -2048) に変わります。
 
 ```json

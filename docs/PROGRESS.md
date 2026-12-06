@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CLIとMCPをつないでPCM24を補正し、出力を検査する
+
+Windowsの単体MCP試験で、32ビットコンテナの24有効ビットを持つステレオ6フレームをCLIでトリムし、元の開始位置1の4フレームをMCPへ渡した。DC補正とゲイン0.5を適用し、検査で左右のピーク `1 / 2^23` と `3 / 2^23`、実効値、平均ゼロを照合した。出力のPCM24は独立した期待値とバイト単位で一致し、入力ファイルも確認した。4言語ガイドに入力形式の見つけ方と `artifact.name` による操作のつなぎ方を追加した。前回のUbuntu・Windows CIは通過し、macOSは確認を続けている。次は新しい通し試験のCIを確認し、Music Generation EngineとOSTF Toolsの既存計画から次の相互運用項目を選ぶ。正式リリースは保留。 [単体WAVガイド](read/ja/sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [DC除去のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648704001)
+
 ## 32ビットコンテナのPCM24 WAVのDCオフセットを補正する
 
 `b8045d5e` の極性反転はWindows・macOS・UbuntuのCIを通過した。単体のDCオフセット除去も32ビットコンテナの24有効ビットを読み、各チャンネルの平均値を差し引いて3バイト格納PCM24を書き出す。WindowsのCLIで飽和、正負の端数処理、空入力、処理ブロックをまたぐステレオと不正パディングを照合した。MCPでは左右の平均がPCM24の59段分と−6段分の入力を補正し、出力を再検査して両チャンネルの平均がゼロになったことを確認した。単体WAVコマンドの入力判定を共通化し、4言語ガイドを更新した。次は3 OSのCIと、OSTF文書を使わずに複数の操作をつないだ場合の検証を進める。正式リリースは保留。 [DCオフセット除去](read/ja/sdk/portable-dsp/README.md#center-a-wav-around-zero) · [極性反転のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47648197792)

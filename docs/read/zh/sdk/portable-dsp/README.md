@@ -1419,6 +1419,8 @@ if (!pool.prepare({48000, 128, 2}, {{8, 16}, 3, 6, 4096})) return 1;
 
 对于存储宽度为 32 位、有效位深为 24 位的 WAVE_FORMAT_EXTENSIBLE，`--inspect` 测量有效样本，`--extract` 将选定帧复制为紧凑 PCM24。增益命令和 MCP 工具 `portable_dsp_wav_gain` 可直接读取这种输入，输出紧凑 PCM24，并保留原采样率、声道数和帧数。这些操作返回 `sampleBits: 24` 和 `sourceContainerBits: 32`。读取的每个样本的低字节都须为零。
 
+独立 WAV 工具均可在各自支持的声道布局下接受这种 32 位容器中的 24 位有效数据。PCM24 输出采用紧凑格式。在 MCP 中，通过 `_meta["io.github.yoh-nak/portable-dsp-audio"].input.inputOnlyEncodings` 查看仅输入的格式，通过 `output` 查看输出格式。只用 WAV 串联处理时，先运行 `--trim input.wav trimmed.wav 0`，再将输出放入 MCP 服务器的音频目录，依次调用 `portable_dsp_wav_remove_dc_offset`、`portable_dsp_wav_gain` 和 `portable_dsp_wav_inspect`。将上一步的 `artifact.name` 作为下一步的 `source`。
+
 成功时会向标准输出写入一个 JSON 对象。在此示例中，48 kHz 的一个立体声帧从 (8192, -4096) 变为 (4096, -2048)。
 
 ```json
