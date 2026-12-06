@@ -271,6 +271,8 @@ An interrupted Undo has its own durable receipt identity. When Undo never commit
 
 A saved Apply can be overtaken before its reply arrives. The MCP reference preserves the exact durable receipts for both saves. If rollback of the stale live device also fails, the client must reopen. The older Apply cannot Undo over the newer checkpoint.
 
+When recovery requires reopening the project and native rollback succeeds, the reference retains the last published catalog and refuses new writes and previews on every instance in that project. The client can reopen to read the latest checkpoint and build proposals against its current revision.
+
 For saved projects, the reference host checks the grant again immediately before committing an Apply or Undo. If write access is revoked during staging, it restores the previous native state and preserves the exact saved OSTFP, its revision and the host’s Undo history.
 
 The replay also revokes access after SQLite has recorded an Undo plan but before it commits the edit. The plan cannot be used without a matching save receipt. After the host restores write access, the same request can commit against the unchanged revision.

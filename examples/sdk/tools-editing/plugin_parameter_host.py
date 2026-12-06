@@ -44,6 +44,7 @@ def _undo_source(revision):
 class _ProjectState:
     def __init__(self):
         self.revision = 1
+        self.reopen_required = False
         self.lock = RLock()
 
 
@@ -71,6 +72,10 @@ class ReferenceParameterHost:
     @_revision.setter
     def _revision(self, revision):
         self._project_state.revision = revision
+
+    @property
+    def _requires_reopen(self):
+        return self._project_state.reopen_required or getattr(self._backend, "requires_reopen", False)
 
     def open_typed_scope(self, allows, *, active=None):
         """Register a trusted host callback and return the local caller's handle."""
@@ -180,7 +185,7 @@ class ReferenceParameterHost:
             return {"status": "stale"}
         if before == after:
             return {"status": "unchanged"}
-        if getattr(self._backend, "requires_reopen", False):
+        if self._requires_reopen:
             return {"status": "reopen-required"}
         if confirmed is not True:
             result = {"status": "checked", "before": before, "after": after}
@@ -208,6 +213,8 @@ class ReferenceParameterHost:
                 result = write(catalog_revision, parameter_id, before, after)
         except _WriteAccessRevoked:
             return {"status": "denied"}
+        if result["status"] == "reopen-required":
+            self._project_state.reopen_required = True
         if result["status"] != "applied":
             return result
         self._revision += 1
@@ -255,7 +262,7 @@ class ReferenceParameterHost:
             if receipt is not None:
                 return self._receipt_result(receipt, catalog, source)
 
-        if status == "checked" and getattr(self._backend, "requires_reopen", False):
+        if status == "checked" and self._requires_reopen:
             return {"status": "reopen-required"}
         if status != "checked" or confirmed is not True:
             return {"status": status}

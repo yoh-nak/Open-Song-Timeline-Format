@@ -1,4 +1,16 @@
 {
+  "When recovery requires reopening the project and native rollback succeeds, the reference retains the last published catalog and refuses new writes and previews on every instance in that project. The client can reopen to read the latest checkpoint and build proposals against its current revision.": {
+    "en": "When recovery requires reopening the project and native rollback succeeds, the reference retains the last published catalog and refuses new writes and previews on every instance in that project. The client can reopen to read the latest checkpoint and build proposals against its current revision.",
+    "ja": "ネイティブ状態を元に戻せてもプロジェクトの再オープンが必要な場合、参照ホストは最後に公開したカタログを保持し、そのプロジェクトのすべてのインスタンスで新しい書き込みとプレビューを拒否します。開き直せば最新の保存済みデータを読み、その改訂に対する提案を作れます。",
+    "es": "Si la recuperación exige reabrir el proyecto y la restauración nativa se completa, la referencia conserva el último catálogo publicado y rechaza escrituras y vistas previas nuevas en todas las instancias del proyecto. Al reabrir se puede leer el último punto de control y crear propuestas para su revisión actual.",
+    "zh": "如果恢复要求重新打开工程且原生回滚成功，参考实现会保留最后发布的目录，并拒绝该工程内所有实例的新写入和预览。重新打开后，客户端可以读取最新检查点并根据当前修订创建提案。"
+  },
+  "ネイティブ状態を元に戻せた場合に、同じプロジェクトの別プラグインで編集プレビューが通る不具合を修正した。再オープンが必要になったプロジェクトでは、すべてのインスタンスの新しいプレビューと適用に同じ結果を返し、最後に公開したカタログは読める。WindowsのVST3・CLAPで、SQLiteのロールバックジャーナルとWALの両方を確認した。": {
+    "ja": "ネイティブ状態を元に戻せた場合に、同じプロジェクトの別プラグインで編集プレビューが通る不具合を修正した。再オープンが必要になったプロジェクトでは、すべてのインスタンスの新しいプレビューと適用に同じ結果を返し、最後に公開したカタログは読める。WindowsのVST3・CLAPで、SQLiteのロールバックジャーナルとWALの両方を確認した。",
+    "en": "The reference fix prevents an edit preview on another plug-in after successful native rollback still leaves the project needing reopen. All instances give the same reopen result for new previews and Apply, and the last published catalog remains readable. Windows VST3 and CLAP passed in both SQLite rollback journal and WAL.",
+    "es": "La corrección impide la vista previa en otro plug-in cuando la restauración nativa se completa pero aún es necesario reabrir el proyecto. Todas las instancias devuelven el mismo resultado de reapertura en nuevas vistas previas y aplicaciones, y el último catálogo sigue disponible. VST3 y CLAP en Windows pasaron con el diario de reversión de SQLite y WAL.",
+    "zh": "修复了原生回滚成功但工程仍需重新打开时，其他插件仍可预览编辑的问题。所有实例的新预览与应用都会返回相同的重新打开状态，最后发布的目录仍可读取。Windows VST3 和 CLAP 测试在 SQLite 回滚日志及 WAL 模式下均通过。"
+  },
   "A saved Apply can be overtaken before its reply arrives. The MCP reference preserves the exact durable receipts for both saves. If rollback of the stale live device also fails, the client must reopen. The older Apply cannot Undo over the newer checkpoint.": {
     "en": "A saved Apply can be overtaken before its reply arrives. The MCP reference preserves the exact durable receipts for both saves. If rollback of the stale live device also fails, the client must reopen. The older Apply cannot Undo over the newer checkpoint.",
     "ja": "適用を保存した後、その応答が返る前に別の保存が入ることがあります。MCP参照ホストは両方の保存に対応する正確な成功記録を保持します。古いネイティブ状態へ戻せない場合は再オープンが必要です。先の適用のUndoでは後から保存された状態を上書きできません。",

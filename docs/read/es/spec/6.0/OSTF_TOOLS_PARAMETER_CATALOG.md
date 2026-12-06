@@ -75,6 +75,8 @@ Una reversión interrumpida tiene su propia identidad de recibo persistente. Si 
 
 Un guardado posterior puede adelantar a una aplicación confirmada antes de que llegue su respuesta. La referencia MCP conserva los recibos persistentes exactos de ambos guardados. Si falla también la restauración del dispositivo nativo, el cliente debe reabrir. La reversión de la aplicación anterior no puede sobrescribir el punto de control más reciente.
 
+Si la recuperación exige reabrir el proyecto y la restauración nativa se completa, la referencia conserva el último catálogo publicado y rechaza escrituras y vistas previas nuevas en todas las instancias del proyecto. Al reabrir se puede leer el último punto de control y crear propuestas para su revisión actual.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

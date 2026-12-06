@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 La prueba confirmó una aplicación, otro guardado desde una conexión distinta y luego perdió la primera respuesta. La sesión MCP anterior requirió reapertura al fallar la restauración nativa. La nueva sesión cargó el OSTFP y el valor más recientes. El almacenamiento conservó ambos recibos y la reversión de la aplicación anterior no pudo sobrescribir el OSTFP más reciente. VST3 y CLAP para Windows pasaron con el diario de reversión de SQLite y WAL.
 
+La corrección impide la vista previa en otro plug-in cuando la restauración nativa se completa pero aún es necesario reabrir el proyecto. Todas las instancias devuelven el mismo resultado de reapertura en nuevas vistas previas y aplicaciones, y el último catálogo sigue disponible. VST3 y CLAP en Windows pasaron con el diario de reversión de SQLite y WAL.
+
 <a id="mcpの再接続で失敗した編集の応答記録を照合する"></a>
 ## Comprobar el recibo de una edición interrumpida tras reconectar MCP
 

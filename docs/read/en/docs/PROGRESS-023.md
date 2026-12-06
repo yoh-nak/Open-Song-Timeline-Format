@@ -12,6 +12,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 The test committed an Apply, committed another save through a separate connection, then lost the first response. The old MCP session required reopening when native rollback failed. The new session loaded the latest OSTFP and value. Storage retained both success receipts, and Undo of the earlier Apply could not overwrite the newer OSTFP. Windows VST3 and CLAP passed with both SQLite rollback journal and WAL.
 
+The reference fix prevents an edit preview on another plug-in after successful native rollback still leaves the project needing reopen. All instances give the same reopen result for new previews and Apply, and the last published catalog remains readable. Windows VST3 and CLAP passed in both SQLite rollback journal and WAL.
+
 <a id="mcpの再接続で失敗した編集の応答記録を照合する"></a>
 ## Check an interrupted edit receipt after MCP reconnect
 
