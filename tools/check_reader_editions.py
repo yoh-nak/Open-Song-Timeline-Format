@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from reader_locales import (
+    AUTHORED_MANUALS,
     HISTORY,
     ROOT,
     LANDINGS,
@@ -98,7 +99,7 @@ def main():
                 failures.append(f"Missing page: {page}")
                 continue
             checked.add(page)
-            _, blocks, names, prose = inspect(page)
+            anchors, blocks, names, prose = inspect(page)
             if switcher(source, page) not in prose:
                 failures.append(f"Missing language choices: {page}")
             if source == HISTORY:
@@ -116,9 +117,12 @@ def main():
                     history_headings += len(part_names)
                 if history_headings != len(inspect(source)[2]):
                     failures.append(f"Missing development history entries: {lang}")
-            if source not in HANDWRITTEN:
+            if source not in HANDWRITTEN or source in AUTHORED_MANUALS:
                 if blocks != inspect(source)[1]:
                     failures.append(f"Code differs from source: {page}")
+            if source in AUTHORED_MANUALS:
+                for anchor in sorted(inspect(source)[0] - anchors):
+                    failures.append(f"Missing source anchor #{anchor}: {page}")
             if (
                 source.parent.parent == Path("sdk/reference")
                 and source.name != "README.md"

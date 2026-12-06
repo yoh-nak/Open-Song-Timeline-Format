@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの4言語マニュアルを揃える
+
+developの `d87902be` から、バンドパス、ノッチ、ピーキングEQ、24ビットWAVとMCPの形式照会、OSTFP再生の説明を既存の4言語マニュアルに反映した。321件のコードブロックは各言語で原文と一致し、231件の原文アンカー、言語切り替え、351件のローカルリンクも確認した。既存の訳文を維持するマニュアルとして登録し、コードとアンカーの一致を全体検査で必須にした。直前のCIはWindows・macOS配布とPortable DSPが通過し、Ubuntuは全体の翻訳検査で止まった。全体収集では49,503件中14,365件が未収録。次は生成対象の進捗記録などを既存資料と照合する。 [Portable DSPマニュアル](read/ja/sdk/portable-dsp/README.md) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47595295605/job/145910742462)
+
 ## SDKの4言語APIリファレンスを再生成する
 
 developの `02e56c56` から、保存済みデバイスのオートメーション、生成Provider、拍子と候補検証に関する説明を補い、言語別APIリファレンスを再生成した。対象164ページの翻訳不足は0件で、公開API名、コード例、言語切り替えと63,331件のローカルリンクを照合した。操作別ガイドにはフリーズの6操作の短い説明を4言語で追加し、詳しい契約と実行例を原文へつないだ。直前のCIではPortable DSPとWindows・macOSの配布が通過し、Ubuntuはリポジトリ全体の翻訳検査で止まった。操作別ガイド全体の翻訳と開発履歴などの再生成は残る。次はPortable DSPマニュアルの既存訳と不足箇所を照合する。 [言語別APIリファレンス](../sdk/reference/README.ja.md) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47594242484/job/145907410127)

@@ -19,6 +19,7 @@ SIBLING_EDITIONS = {
     Path("docs/MUSIC_GENERATION_ENGINE.md"),
     Path("sdk/reference/README.md"),
 }
+AUTHORED_MANUALS = {Path("sdk/portable-dsp/README.md")}
 JAPANESE_DRAFTS = {
     Path("spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md"),
     Path("spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md"),

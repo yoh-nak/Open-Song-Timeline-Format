@@ -186,31 +186,128 @@ int main(void) {
 
 In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.078125, −0.0625]. A non-finite input or a result outside the finite Float32 range returns PORTABLE_DSP_C_NUMERIC_ERROR (4). Invalid block dimensions return PORTABLE_DSP_C_INVALID_ARGUMENT (1). Both errors preserve the block and filter history. Reset clears the history.
 
-<a name="c-abi-fir"></a>
+### Isolate a frequency band
+
+Use `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` when measuring or auditioning a selected band. The filter has unity gain at the center and zeros at DC and Nyquist. Higher Q narrows the band. Prepare the existing `Biquad` at the design sample rate and retain it across blocks. The optional C ABI export `portable_dsp_c_design_band_pass` fills the existing coefficient record. Invalid settings preserve that record. The Python example `portable_dsp_biquad.design_band_pass` reports `ValueError` for invalid settings and `RuntimeError` when the installed library lacks the export. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
+
+```python
+from portable_dsp_biquad import Biquad, design_band_pass
+
+coefficients = design_band_pass(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as band:
+    band.process(block)
+```
+
+#### Apply the band-pass to a WAV or over local MCP
+
+From the standalone Portable DSP directory, run:
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
+Use `--describe` to read the input and result schemas without loading the library. Call `portable_dsp_wav_band_pass` on the [local MCP adapter](#apply-high-pass-over-local-mcp) with the same settings:
+
+```json
+{"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
+```
+
+The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. The CLI and MCP accept mono or stereo PCM16 and packed PCM24 and keep the source sample width, sample rate and frame count. Results for packed PCM24 include `sampleBits: 24`.
+
+#### Filter 24-bit recordings stored in a 32-bit WAV
+
+With Python 3.12 or later, the band-pass, notch, bell EQ, high-pass and low-pass file examples also accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. The same commands and MCP requests write packed PCM24 with the original channel count, sample rate and frame count. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. Each input sample must have zero padding in its lowest eight bits. A full-width 32-bit PCM source is outside this input profile.
+
+#### Discover input and output WAV formats
+
+The filter CLI's `--describe` lists its WAV input formats in `audio` and its output formats in `outputAudio`. The filter MCP adapter and standalone WAV adapter expose the same encoding identifiers in `tools/list` under `_meta["io.github.yoh-nak/portable-dsp-audio"]`. This is optional tool metadata that a client can use before submitting a file.
+
+| Field | How to use it |
+|---|---|
+| `input.container` and `input.channels` | Match the file container and channel count. |
+| `input.encodings` | Match file encodings such as `pcm-s16le` and `pcm-s24le`. A descriptor with one encoding may use `input.encoding`. |
+| `input.inputOnlyEncodings` | Match additional input encodings such as `pcm-s24-in-s32le`. |
+| `output` | Read the written format bounds. Inspection tools report input capabilities and omit this field. |
+
+The filter descriptor advertises extensible PCM on Python 3.12 and later. [MCP extension metadata](https://modelcontextprotocol.io/specification/2025-11-25/basic/index#_meta)
 
 ### Remove a narrow tone with a notch filter
 
-Call `design_notch(48000, 60, 5)` to design a 60 Hz notch with Q 5. A higher Q makes the notch narrower. Use the coefficients to prepare a `Biquad` at the same rate. The C ABI preview exposes `portable_dsp_c_design_notch`, and the standalone Python example exposes `design_notch`. A design outside stable limits returns an error.
+Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
 
-#### Apply the notch to a WAV
+The optional C ABI symbol `portable_dsp_c_design_notch(48000, 60, 5, &coefficients)` fills the same five-coefficient record used by `portable_dsp_c_biquad_create`. On invalid settings it returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves a supplied record. In a standalone Python application, use the installed shared library as follows.
 
-This example suppresses a 60 Hz hum. The file command reads the source sample rate. The local MCP tool `portable_dsp_wav_notch` accepts `centerHz` and `qualityFactor` on the installed C library that exports the notch designer.
+```python
+from portable_dsp_biquad import Biquad, design_notch
+
+coefficients = design_notch(library_path, sample_rate_hz=48000, center_hz=60, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as notch:
+    notch.process(block)
+```
+
+The stereo test `test_portable_dsp_biquad.py SHARED_LIBRARY` passes a 60 Hz tone on one channel and a 120 Hz tone on the other. It measures the last tenth of a second after the filter has settled and compares the output at two block sizes. Choose the notch frequency from the measured source. A single notch targets one frequency.
+
+#### Apply the notch to a WAV or over local MCP
+
+The WAV tool reads the input's sample rate and writes a new PCM16 or packed PCM24 WAV with the same sample width, channels and frame count. This example targets a 60 Hz hum.
 
 ```console
 python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
 ```
 
-### Apply a bell EQ to one frequency band
+Use `--describe` for the JSON input and result schemas. In the [local MCP WAV adapter](#apply-high-pass-over-local-mcp), the equivalent request to `portable_dsp_wav_notch` is:
 
-Use `design_peaking_eq(48000, 1200, 1, 6)` to compute normalized Biquad coefficients for a 6 dB boost centered at 1,200 Hz. The positive Q sets bell width. Prepare `Biquad` at the same sample rate before processing. The shared C preview exports `portable_dsp_c_design_peaking_eq` and the Python example exposes `design_peaking_eq`. Invalid settings return an error, and zero dB produces exact bypass coefficients.
+```json
+{"source":"voice.wav","destination":"voice-notch.wav","centerHz":60,"qualityFactor":5}
+```
 
-### Apply the bell EQ to a PCM16 WAV
+The adapter advertises the tool when the installed library exports the notch designer and Biquad processing functions. It uses names in the configured audio directory and creates a new file on success.
 
-Run the standalone command below to cut 6 dB around 1,200 Hz. The `--describe` option prints the parameter and result schemas. The local tool `portable_dsp_wav_peaking_eq` accepts `centerHz`, `qualityFactor` and `gainDb` when the installed library exports the designer.
+### Boost or cut one frequency band
+
+Design a bell EQ for a microphone or instrument track with `portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)`. The center is in Hz strictly between DC and Nyquist. The positive quality factor uses the Audio EQ Cookbook's peaking Q; a higher Q makes a narrower bell. Positive gain boosts and negative gain cuts. A zero gain gives exact bypass coefficients. Design and prepare outside the audio callback, at the same sample rate. Nonfinite inputs and settings whose normalized coefficients cannot represent a stable filter are rejected. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
+
+```cpp
+const auto coefficients = portable_dsp::design_peaking_eq(48000, 1200, 1, 6);
+portable_dsp::Biquad filter;
+if (!coefficients || !filter.prepare({48000, 1024, 1}, *coefficients)) return 1;
+```
+
+The C ABI preview exposes `portable_dsp_c_design_peaking_eq(48000, 1200, 1, 6, &coefficients)` using the existing `portable_dsp_c_biquad_coefficients` type. Use its successful result with `portable_dsp_c_biquad_create`. An invalid argument returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves a supplied output record. In the standalone Python example, design and apply the same band as follows.
+
+```python
+from portable_dsp_biquad import Biquad, design_peaking_eq
+
+coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200,
+                                 quality_factor=1, gain_db=6)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=1,
+            coefficients=coefficients) as eq:
+    eq.process(block)
+```
+
+The example `test_portable_dsp_biquad.py SHARED_LIBRARY` measures a steady 1,200 Hz tone at about 1.995 times its source amplitude and compares the Float32 output from two block sizes. Use the new symbol only when the installed preview exports it.
+
+### Apply a bell EQ to a PCM16 or PCM24 WAV
+
+<a name="apply-a-bell-eq-to-a-pcm16-wav"></a>
+
+The WAV tool uses the input file's sample rate to design the filter. It writes mono or stereo PCM16 or packed PCM24 at the original sample width and duration. For example, cut a resonance centered at 1,200 Hz by 6 dB.
 
 ```console
 python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
 ```
+
+Run the same script with `--describe` to obtain the parameter and result schemas without loading the native library. In the [local MCP WAV adapter](#apply-high-pass-over-local-mcp), call `portable_dsp_wav_peaking_eq` with the same settings. Use file names within the configured audio directory.
+
+```json
+{"source":"voice.wav","destination":"voice-eq.wav","centerHz":1200,"qualityFactor":2,"gainDb":-6}
+```
+
+The adapter advertises the tool when the library exports the EQ designer and the Biquad processing functions. The result reports the input sample rate, channels, frame count and the requested EQ settings. An invalid center for the input rate produces no output. An existing file is preserved.
+
+<a name="c-abi-fir"></a>
 
 ### Apply a fixed impulse response through the C ABI
 
@@ -292,7 +389,7 @@ int main(void) {
 }
 ```
 
-The example prints 0.5 and −1. Pass the frame count and the exact number of interleaved Float32 samples. A layout error returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. Non-finite input returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the buffer and gain. `reset` restores unity gain. Serialize calls on each handle. [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+The example prints 0.5 and −1. Pass the frame count and the exact number of interleaved Float32 samples. A layout error returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. Non-finite input returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both preserve the buffer and gain. `reset` restores unity gain. Serialize calls on each handle. [Settings and installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 <a name="c-abi-limiter-lookahead"></a>
 
@@ -463,9 +560,9 @@ The example creates two channels, sets a four-frame attack and release, and prin
 
 Pass `SineEvent(frame, "note-choke", note_id)` to cut the sound at that frame, including during a release. A voice pool can reuse the slot for a later event at the same frame. A library that predates the event raises `ValueError` on render and preserves the samples and instrument state.
 
-Pass `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` to change only that held note at the specified frame in a voice or pool. Libraries predating the event raise `ValueError` and preserve the samples.
+Pass `SineEvent(frame, "note-gain", note_id, linear_gain=.25)` to change the held note at the given frame in either `SineVoice` or `SineVoicePool`. The other notes retain their levels. Older ABI 1 libraries reject the event without writing samples.
 
-Pass `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` to retune the matching held note while preserving its phase and envelope. Earlier libraries raise `ValueError` and retain the output.
+Pass `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` to retune either a single voice or a held voice in a pool. The active phase and envelope continue. A rejected event leaves the buffer and instrument intact, including when the loaded ABI 1 library predates this event.
 
 <a name="c-abi-sine-voice-pool"></a>
 
@@ -475,9 +572,9 @@ The optional C ABI 1 library adds `portable_dsp_c_sine_voice_pool_create`, `rend
 
 Set `portable_dsp_c_sine_event.kind` to `PORTABLE_DSP_C_SINE_NOTE_CHOKE` to stop the matching note at its frame. Use zero frequency and gain. The C example also checks same-frame reuse of the freed slot. Earlier ABI 1 libraries return `PORTABLE_DSP_C_INVALID_ARGUMENT` for this event and preserve the output.
 
-Use `PORTABLE_DSP_C_SINE_NOTE_GAIN` with zero frequency and `linear_gain` in [0, 1] to set a held note's amplitude at the event frame. The installed C example checks frame 1 at 0.250 and frame 5 at 0.125 during release. Earlier ABI 1 libraries reject this event and leave the output intact.
+Use `PORTABLE_DSP_C_SINE_NOTE_GAIN` with zero frequency and `linear_gain` in [0, 1] to set a held note's amplitude at the event frame. The installed C example checks frame 1 at 0.250 after gain and frame 5 at 0.125 during release. The pool example changes only the addressed voice. ABI 1 libraries predating this event reject it with `PORTABLE_DSP_C_INVALID_ARGUMENT` and leave output intact.
 
-Use `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` with zero gain and a frequency above zero and below Nyquist. The installed C example retunes at frame 1 and verifies 0.5303301 at frame 2. Earlier ABI 1 libraries reject the event and preserve the audio buffer.
+Use `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` with a frequency above zero and below Nyquist, and zero gain. It retunes the held note at its event frame while continuing phase and the envelope. The installed C example uses 6000 Hz and verifies 0.5303301 at frame 2. Earlier ABI 1 libraries reject kind 4 while preserving the output.
 
 <a name="python-sine-voice-pool"></a>
 
@@ -514,9 +611,9 @@ The supplied program renders a 48 kHz stereo file with 48,000 frames and four ev
 
 Pass the installed shared library to `--describe` to discover whether the JSON program can contain `{"frame": 3, "kind": "note-choke", "noteId": 7}`. The command probes a separate two-frame instrument and advertises the event only if it cuts the test note. Use the same library for rendering. `--describe-voice-pool LIBRARY` probes the pool, and `--describe-delay-send LIBRARY` probes the voice used in the send. The library-free descriptors list the common note-on and note-off events.
 
-A library that passes the two-frame gain probe also lists `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}`. Insert it between note-on and note-off to update the held level. The example records PCM16 values 8192 at frame 1 and 4096 at frame 5 after release starts.
+The descriptor also includes `{"frame": 1, "kind": "note-gain", "noteId": 7, "linearGain": 0.25}` when the selected instrument reaches the requested amplitude in a two-frame probe. Insert that event between note-on and note-off to change the level of the held note. The PCM16 example produces 8192 at frame 1 and 4096 during release at frame 5. Rendering with one-frame or eight-frame blocks gives identical WAV bytes.
 
-A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. The event retunes the held note to an absolute frequency below Nyquist. The example gives PCM16 value 17378 at frame 2.
+A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. The event uses absolute Hz below Nyquist and the same sample clock as the other note events. In the example, changing from 12000 Hz at frame 1 preserves phase and gives PCM16 value 17378 at frame 2.
 
 <a name="render-sine-voice-pool-wav"></a>
 
@@ -552,9 +649,9 @@ Call `portable_dsp_wav_sine_voice` with `destination` set to an unused WAV basen
 
 At startup the adapter renders a two-frame probe through the installed voice implementation. The sine voice, delay send and voice-pool tool schemas advertise `note-choke` only when the corresponding voice can stop the probe note. Check `tools/list` before sending the event. A server whose library does not support it returns `invalid_request` and creates no WAV.
 
-The three sine tools list `note-gain` after the native probe verifies the new level. The call supplies the note ID, frame and `linearGain` and returns a WAV artifact with audio metadata. Libraries that predate the event report `invalid_request` and leave the destination unused.
+The three sine tools also list `note-gain` when the selected instrument reaches the probe amplitude. Send `linearGain` with the event frame and note ID. A successful call returns the WAV artifact name and its audio metadata. A library that predates this event returns `invalid_request` and leaves the destination unused.
 
-The same tools advertise `note-frequency` after a three-frame tuning probe. Supply the note ID, frame and absolute `frequencyHz`. The MCP test retunes to 6 kHz at frame 3 and observes PCM16 value −11585 at frame 4.
+The same tools advertise `note-frequency` after the installed instrument passes a three-frame tuning probe. Supply the note ID, event frame and absolute `frequencyHz`. In the MCP test, the frame 3 change from 12 kHz to 6 kHz keeps phase and yields −11585 in PCM16 at frame 4. The older library keeps the earlier operations available.
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 
@@ -897,9 +994,11 @@ Keep the instance for consecutive Float32 blocks. Use process for interleaved sa
 
 Prepare and reset outside the audio callback. Processing allocates no memory and returns false on invalid block arguments before updating samples or history. Pass finite samples and serialize calls on the same instance.
 
-#### Apply a low-pass to a PCM16 WAV
+<a name="apply-a-low-pass-to-a-pcm16-wav"></a>
 
-The offline low-pass example reads mono or stereo PCM16 in blocks, keeps a single filter instance for the file and writes a new WAV. The cutoff is in hertz, and the block length is in frames. The output keeps the input's sample rate, channel count and number of frames.
+#### Apply a low-pass to a PCM16 or PCM24 WAV
+
+The offline low-pass and high-pass examples accept mono or stereo PCM16 and packed PCM24. Each keeps a single filter instance for the file and writes a new WAV at the original bit depth, sample rate, channel count and frame count. The cutoff is in hertz, and the block length is in frames.
 
 ```python
 import struct
@@ -921,11 +1020,11 @@ Left output        23987        6427     -22266
 Right output           0           0          0
 ```
 
-The WAV writer rounds to the nearest PCM16 integer with ties away from zero, using the same output handling as the delay example. The JSON report includes the cutoff and frame counts. Choose an unused destination.
+The WAV writer rounds to the nearest integer at the source bit depth, with ties away from zero. The JSON report includes the cutoff and frame counts, with `sampleBits: 24` for packed PCM24. Choose an unused destination.
 
 #### Discover and apply the WAV low-pass over MCP
 
-Use --describe to read the PCM16 low-pass request and output schemas without opening a WAV. cutoffHz is required and must be below half the source sample rate when processing.
+Use `--describe` to read the request and output schemas without opening a WAV. The required `cutoffHz` must be below half the source sample rate.
 
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py --describe
@@ -991,7 +1090,7 @@ The same instance supports interleaved and planar audio buffers. Keep it across 
 
 Use Fir to apply a measured or designed impulse response to Float32 audio. Supply one finite kernel in increasing sample delay. Preparation copies it and allocates each channel's history and the scratch buffers. Processing uses the shared kernel and keeps the channel histories independent.
 
-![A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.](../../../../images/workshop/inline-fir-impulse.svg)
+![A unit impulse produces 0.5, 0.25 and −0.125 in consecutive frames.](../../../../../sdk/portable-dsp/examples/standalone/fir-impulse.svg)
 
 ```cpp
 #include <portable_dsp/fir.hpp>
@@ -1158,26 +1257,27 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-gain"></a>
 
-### Change gain on a held note
+### Change a held note's gain at a sample frame
 
-Use `SineVoiceEventKind::note_gain` with the held note ID, zero frequency and linear gain in [0, 1]. The gain applies at the event frame. The oscillator phase continues, the attack ends and release starts from the new amplitude. The installed example `portable_dsp_sine_voice --note-gain` measures 0.25 at frame 1 and 0.125 at frame 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+Send a `SineVoiceEventKind::note_gain` event at the required frame offset with the held note's ID. Supply zero for `frequency_hz` and a gain between 0 and 1. The voice uses that gain immediately, ends the current attack ramp and continues from the current oscillator phase. Release starts from the updated level. Events for a different ID or a releasing note leave the current sound intact. A voice pool applies the gain to the matching held voice and keeps its slot assigned.
 
 ```cpp
 {1, portable_dsp::SineVoiceEventKind::note_gain, 1, 0, 0.25f}
 ```
 
+In the installed-library example, run `portable_dsp_sine_voice --note-gain`. The example sets the amplitude at frame 1 to 0.25 and releases the note at frame 4. At the positive peak in frame 5 the reconstructed stereo sample is 0.125 in each channel. [Example source](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp) · [C++ event API](../../../../../sdk/portable-dsp/include/portable_dsp/sine_voice.hpp)
 
 <a name="standalone-sine-note-frequency"></a>
 
 ### Retune a held note
 
-Use `SineVoiceEventKind::note_frequency` with the held note's ID, a frequency above zero and below Nyquist, and zero `linear_gain`. Phase and the active envelope continue through the change. The pool updates only the matching voice.
+Send `SineVoiceEventKind::note_frequency` with the note ID, a frequency above zero and below Nyquist, and zero `linear_gain`. The voice advances its oscillator at the new rate from that frame. Phase and the active amplitude ramp continue. The pool applies the change only to the held voice with that ID.
 
 ```cpp
 {1, portable_dsp::SineVoiceEventKind::note_frequency, 1, 6000, 0}
 ```
 
-Run `portable_dsp_sine_voice --note-frequency` from the installed C++ example. At 48 kHz it changes 12000 Hz to 6000 Hz at frame 1 and prints 0.500, 0.530 and −0.500 at frames 1, 2 and 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
+Run `portable_dsp_sine_voice --note-frequency` after building the installed-library example. The 48 kHz example changes 12000 Hz to 6000 Hz at frame 1 during the attack. Its two channels both read 0.500 at frame 1, 0.530 at frame 2 and −0.500 at frame 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
 
 <a name="standalone-sine-planar"></a>
 
@@ -2645,11 +2745,21 @@ The second window has the higher RMS and is written to sustained.wav. Both stere
 
 ### Measure per-channel crest factor
 
-Crest factor is the sample peak divided by RMS over the same frames. Silence and empty ranges return `null`. Use `includeCrestFactor` to add `crestFactorLinear` to each channel in `levels`. Use `includeWindowCrestFactor` to obtain an array in file channel order for each window.
+Crest factor is the sample peak divided by RMS over the same frames. A larger ratio indicates that a peak stands farther above the average signal level. The result is a linear ratio. Silence and empty ranges report `null`.
 
 ```sh
 ./example-build/portable_dsp_wav_gain --inspect input.wav --frames-per-window 2 --include-crest-factor --include-window-crest-factor
 ```
+
+For a five-frame stereo PCM16 file with the following samples, the complete range has a crest factor of √5 on the left and √(5/2) on the right. Each window uses its actual frame count.
+
+| File frames | Left samples | Right samples | Window crest factor (left, right) |
+| --- | --- | --- | --- |
+| 0–1 | 16384, 0 | 0, 0 | √2, `null` |
+| 2–3 | 0, 0 | −8192, 8192 | `null`, 1 |
+| 4 | 0 | 0 | `null`, `null` |
+
+Use `includeCrestFactor` for the selected range and `includeWindowCrestFactor` for successive windows. The range reports `crestFactorLinear` in each channel's `levels` entry. Each window reports an array in file channel order. Both options are advertised by MCP when the executable supports them.
 
 ```json
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
@@ -2994,6 +3104,8 @@ A ramp moves from the previous frame's gain to its target in linear amplitude. T
 
 Use one smoother per stream and keep it across blocks. Pass events at zero-based frame offsets in strictly increasing order. A boundary event goes at offset zero in the next block. Empty blocks leave the ramp unchanged. Reset cancels any ramp and sets the gain for the next frame. Processing allocates no memory and validates all events before writing.
 
+The installed-library example `portable_dsp_gain_timeline` compares two adjacent ramps at processing block sizes of 1, 257, 511, 512, 1024 and 48000 frames. Run it with `--stdin` to read a point count followed by absolute frame, ramp duration in frames, and linear gain for each point. An optional block size follows the flag, as in `--stdin 511`. The example processes 48000 stereo frames and writes one hexadecimal Float32 value per line in interleaved order. For example, the row `509 8 0.25` moves from the previous frame's gain to 0.25 over frames 509 through 516. [Standalone source](../../../../../sdk/portable-dsp/examples/standalone/render_gain_timeline.cpp)
+
 ## Map scheduled gain to audio blocks
 
 ```cpp
@@ -3206,16 +3318,16 @@ The same optional build also produces `portable_dsp_sine_poly_clap.clap`, under 
 
 ### Send MIDI Pitch Bend to the standalone CLAP instruments
 
-The two sine modules accept MIDI 1.0 Pitch Bend on their existing MIDI port. Wheel position is held separately for each channel, and the endpoints apply two semitones in either direction. A held note changes at the event frame and continues its phase and envelope. Reset returns the wheel positions to center.
+Both sine modules accept channel MIDI 1.0 Pitch Bend through the existing MIDI port. At center, MIDI key 69 plays 440 Hz. The 14-bit endpoints apply two semitones in either direction. The last wheel position applies to later notes on its channel. A held note changes frequency at the event frame while keeping phase and envelope. Reset returns every channel to center. The adapter preserves each current valid frequency when a bend would reach Nyquist.
 
-In the test, the bent channel moves through approximately 493.88, 440, and 392.00 Hz. The second channel of the polyphonic test holds 440 Hz. The test compares the complete CLAP output to independent DSP samples. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
+The host test compares the CLAP render sample for sample with the independent runtime. It bends channel 1 from about 493.88 Hz through 440 Hz to 392.00 Hz while a second channel holds 440 Hz in the eight-voice build. The adapter prepares enough event space to expand any of its 256 accepted messages across the corresponding channel’s 128 keys. No memory is allocated in audio processing. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
 <a id="clap-sine-note-volume"></a>
 ### Change the volume of one held MIDI note
 
-Both modules apply CLAP note volume to a held note on port 0 with an explicit MIDI channel and key, `note_id: -1`, and a multiplier above 0 and up to 4. It scales the original velocity-derived gain. Wildcard channel, key or port targets and host note IDs are outside this MIDI preview. [CLAP event definition](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L189)
+Both standalone CLAP sine modules map `CLAP_NOTE_EXPRESSION_VOLUME` to the independent runtime's `note_gain` event. On the MIDI input, send port 0, an explicit channel and key, and `note_id: -1` to address a held note. Send the expression after note-on, including when both events share a frame. The expression value is a linear multiplier above 0 and up to 4. Each value scales the original velocity-derived gain. Processing applies the new gain immediately at the event frame. This preview covers addressed MIDI notes. Wildcard channel, key or port targets, host note IDs and released notes are ignored. [CLAP event definition](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L189)
 
-The 128-frame render matches two 64-frame blocks and the DSP reference. The other channel retains its gain.
+The reference hosts apply multipliers of 0.5, 2 and 0.5 while another voice with the same MIDI key on a different channel keeps its original gain. Rendering 128 frames at once matches two 64-frame blocks and the independent DSP reference sample for sample. A malformed value rejects the block and leaves output and held-note state intact. [C++ host test](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
 <a name="measure-polyphonic-clap"></a>
 
@@ -3253,11 +3365,16 @@ The code and example use the MIT license. Keep the license notice when distribut
 
 ## Remove DC from a live stream
 
-Use `design_first_order_high_pass` to get coefficients with a −3 dB cutoff and a zero at DC. Prepare a `Biquad` with those coefficients at the same sample rate, then reuse it across blocks in the same stream. Keep the cutoff above 0 and below Nyquist. An invalid or numerically unstable design returns an empty optional. The installed example processes constant stereo input at 48 kHz with a 20 Hz cutoff. The existing whole-file WAV tool estimates a constant offset from the file. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
+Call `design_first_order_high_pass(sample_rate_hz, cutoff_hz)` outside the audio callback. Pass its `BiquadCoefficients` to `Biquad::prepare` at the same sample rate. The design places a zero at DC, has a −3 dB cutoff and passes Nyquist at unity gain. Supply a positive cutoff below Nyquist. The function returns an empty optional for invalid frequencies or when the pole rounds to the unit circle. Keep one prepared Biquad per stream and process successive blocks in order. The response starts from zero history. For PCM16 WAV with a complete file available, the existing mean-removal tool estimates one offset from the whole file.
 
-After 100 ms, the two channels measured approximately +8.73 × 10⁻⁷ and −4.36 × 10⁻⁷. The 257- and 1024-frame blocks produced identical samples.
+Run `portable_dsp_dc_block` from the installed-library example build to process two constant input channels at 48 kHz with a 20 Hz cutoff. The example compares blocks of 257 and 1024 frames. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [Standalone example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
 
-The optional ABI 1 function `portable_dsp_c_design_first_order_high_pass` fills a coefficient record for the existing C Biquad. An invalid design returns `PORTABLE_DSP_C_INVALID_ARGUMENT` and preserves the record. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+| Channel | Constant input | Measured last sample after 100 ms |
+| --- | ---: | ---: |
+| Left | +0.25 | +8.72965757 × 10⁻⁷ |
+| Right | −0.125 | −4.36482878 × 10⁻⁷ |
+
+An application using the shared C library can call `portable_dsp_c_design_first_order_high_pass` to fill a `portable_dsp_c_biquad_coefficients` record. Pass that record to `portable_dsp_c_biquad_create` at the same sample rate. Existing Biquad handles provide processing, reset and destruction. Invalid cutoff, an unstable design or a null result pointer returns `PORTABLE_DSP_C_INVALID_ARGUMENT`. On failure, a supplied coefficient record is preserved.
 
 ```c
 portable_dsp_c_biquad_coefficients coefficients;
@@ -3268,7 +3385,9 @@ if (status == PORTABLE_DSP_C_OK) {
 }
 ```
 
-In an independent Python app, call `design_first_order_high_pass(library_path, sample_rate_hz=48000, cutoff_hz=20)` and pass the return value to `Biquad(..., coefficients=...)` at the same sample rate. [Python](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+This is an optional ABI 1 export. When dynamically loading the library, check that the symbol is available before invoking it. [C API](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h) · [Installed C example](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
+The standalone Python binding returns the same five normalized coefficients. Use `design_first_order_high_pass` once when configuring a stream.
 
 ```python
 from array import array
@@ -3281,36 +3400,38 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
     biquad.process(block)
 ```
 
+A shared library shipped before the design export reports a missing high-pass design function. `Biquad` can still process any valid coefficient set supplied by the caller. [Standalone Python binding](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)
+
 <a name="standalone-high-pass-wav"></a>
 
-### Filter a PCM16 WAV
+<a id="filter-a-pcm16-wav"></a>
 
-Use `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` for mono or stereo PCM16 WAV. Use `--describe` alone to read the JSON descriptor. Processing carries filter state across blocks and retains the frame count. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+### Apply a high-pass to a PCM16 or PCM24 WAV
 
 ```sh
 python examples/c-api/portable_dsp_high_pass_wav.py --describe
 python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
 ```
 
+Use an unused output path and a mono or stereo PCM16 or packed PCM24 WAV. The command designs coefficients at the input sample rate, keeps filter history across blocks and preserves the sample width and frame count. Its JSON result reports sample rate, channel and frame counts, cutoff in hertz and zero appended tail frames. PCM24 output includes `sampleBits: 24`. The descriptor can be read without opening a library. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+
 <a name="standalone-high-pass-over-mcp"></a>
 
 ### Apply high-pass over local MCP
 
-Local MCP lists `portable_dsp_wav_high_pass` when the shared library provides high-pass design and Biquad. Pass `source`, `destination` and `cutoffHz`. The result includes the new WAV name and processing report. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
-
-The cutoff must be below half the input sample rate. The input and output names are relative to the server’s audio directory.
+Launch `examples/c-api/portable_dsp_delay_wav_mcp.py` with the same library and an audio directory. When the library provides the high-pass design function and Biquad processing functions, tool discovery lists `portable_dsp_wav_high_pass`. Send file names relative to the configured audio directory.
 
 ```json
 {"name":"portable_dsp_wav_high_pass","arguments":{"source":"input.wav","destination":"filtered.wav","cutoffHz":20}}
 ```
 
+The tool returns the new WAV name and the processing report. A cutoff at or above half the input sample rate gives `invalid_input`. [Local MCP adapter](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
+
 <a name="standalone-high-pass-measurement"></a>
 
 ### Measure the before and after WAVs
 
-Use the two-server client with `--high-pass-hz 20 --frames-per-window 1200`. On a 48 kHz PCM16 fixture with constant left input 0.25, the output peaks from 25 ms and 75 ms were 0.010803 and 0.000031. The last single-frame window measured zero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
-
-To reproduce the measurements, write `constant.wav` as stereo PCM16 at 48 kHz with 4801 frames. Set every left sample to `8192` and every right sample to `-4096`.
+The client can render with one local server and compare aligned PCM windows with an independent WAV inspector. For a repeatable input, write 4801 stereo PCM16 frames at 48 kHz with `8192` on the left and `-4096` on the right. Use `constant.wav` as the input name.
 
 ```sh
 python examples/c-api/portable_dsp_delay_inspect_mcp.py \
@@ -3326,7 +3447,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 | 75 | 0.25 | 0.000031 | 0.000009 |
 | 100 | 0.25 | 0 | 0 |
 
-The first four windows contain 1200 frames each. The last window contains one frame. PCM16 quantization can round a small filter output to zero.
+The first four rows measure 1200 frames each. The final row is the single remaining frame. A zero in the PCM16 output can result from quantization of a small filter output. [Two-server client](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
 
 <a name="peaking-eq-biquad-project"></a>
 
@@ -3339,31 +3460,26 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --ou
 node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 ```
 
-Use `--notch` and a fresh output directory to compare a 60 Hz notch at Q 1. Both SDKs replay the same coefficients stored in OSTFP with test tones at 60 and 120 Hz.
+Use `--notch` and a fresh output directory to run the same comparison with a 60 Hz notch at Q 1 and test tones at 60 and 120 Hz. Both SDKs replay the same five coefficients stored in OSTFP.
 
-Use `design_band_pass` for auditioning or measuring a frequency band. Gain is unity at the center, and increasing Q narrows the band. Prepare `Biquad` at the same sample rate. The optional C ABI export is `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+<a name="band-pass-biquad-project"></a>
 
-Use the PCM16 WAV CLI or call the local MCP tool `portable_dsp_wav_band_pass` with `source`, `destination`, `centerHz` and `qualityFactor`. The adapter exposes the operation when the installed library supports it.
+### Reuse a band-pass in an OSTF project
+
+Run the same comparison with `--band-pass` to save a 1200 Hz, Q 5 design in the existing Serial Biquad. The separate 1200 Hz and 6000 Hz channels make the passband and attenuation visible in the reported RMS gains. Use a fresh output directory.
 
 ```console
-python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --band-pass --output-directory band-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs band-pass-check
 ```
 
-Use `--band-pass` with a new output directory to compare a 1200 Hz band-pass at Q 5. The SDKs read the same coefficients from OSTFP and render the 1200 Hz and 6000 Hz test tones.
-
-The bell EQ, notch and band-pass examples accept PCM16 and packed PCM24. They preserve the input sample width and report `sampleBits: 24` for packed PCM24 in the CLI and local MCP result.
-
-The high-pass and low-pass examples also preserve packed PCM24 in the CLI and over local MCP.
-
-With Python 3.12 or later, the same WAV filters accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. They write packed PCM24 and report `sourceContainerBits: 32`.
-
-Read `_meta["io.github.yoh-nak/portable-dsp-audio"]` from `tools/list` to match an audio file to the available filter or standalone WAV tool. `inputOnlyEncodings` lists accepted inputs that are written using a different encoding.
+The two SDKs agreed on all 4800 stereo Float64 frames in the Windows comparison. Rounding to Float32 matched the standalone runtime. Both Validators reported zero diagnostics. The signal and coefficient paths follow the diagram below.
 
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project
 
-The Python example stores the designed coefficients in an OSTF `biquad` node and measures 4800 stereo frames at 48 kHz. The JavaScript example reads the same project and input. Their Float64 bytes match, and rounding to Float32 matches the native Biquad. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+The app can copy `b0`, `b1`, `b2`, `a1` and `a2` into the existing Portable DSP `biquad` graph node at the same sample rate. The comparison example designs a 20 Hz cutoff, binds the coefficients to the project and checks the output against an installed native Biquad. The script writes one OSTFP and the input and output Float64 PCM bytes to an unused directory.
 
 ```mermaid
 flowchart LR
@@ -3380,13 +3496,15 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --output-director
 node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 ```
 
+Run from the repository root with the respective SDKs available. On the 4800-frame stereo input at 48 kHz, the two SDKs agreed on every Float64 byte. Rounding that result to Float32 matched the independent native output. [Python design and render](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript comparison](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
+
 <a name="measure-polyphonic-clap-bends"></a>
 
 ## Measure 128 pitch bends per block
 
-Use `--sine-poly-bend-benchmark` with the same executable and module. Eight channels each receive 16 alternating bend points per 256-frame block at 48 kHz. The test measures 20000 callbacks after warm-up and checks exact Float32 equality with direct DSP.
+Add `--sine-poly-bend-benchmark` to the same executable and module invocation. Each 256-frame block at 48 kHz contains 16 bend points on each of eight channels. Wheel values alternate between both endpoints. After 128 warm-up blocks, the test measures 20000 callbacks per case and checks for exact Float32 equality between direct and CLAP output.
 
-Windows x64, Clang 23.1.6, Release build. These wall-clock measurements include scheduling delays. The block period is 5333 µs.
+Windows x64, Clang 23.1.6, Release build. Wall-clock elapsed time includes host scheduling. On this run, direct DSP exceeded the 5333 µs block period 9 times and CLAP exceeded it 11 times.
 
 | Path | Median µs | P99 µs | Max µs | Over period |
 | --- | ---: | ---: | ---: | ---: |
@@ -3396,14 +3514,14 @@ Windows x64, Clang 23.1.6, Release build. These wall-clock measurements include 
 <a id="measure-polyphonic-clap-note-volume"></a>
 ## Measure 128 held-note volume events per block
 
-The host compares 128 consecutive stereo blocks with direct DSP, then measures 20,000 callbacks per path after warm-up. Each block contains 16 addressed volume events for each of eight notes.
+At 48 kHz, each 256-frame block contains 16 addressed volume events for each of eight pitches. The multipliers alternate between 0.5 and 2. The host compares 128 consecutive stereo Float32 blocks with direct DSP, checks equality again after timing, and measures 20,000 callbacks per path after 128 warm-up calls.
 
 ```sh
 ./clap-build/portable_dsp_clap_test \
   ./clap-build/portable_dsp_sine_poly_clap.clap --sine-poly-volume-benchmark
 ```
 
-Three Windows x64 Release runs on a Core i5-6600 used an ordinary host thread. Elapsed time includes scheduling. The buffer period was 5.33 ms.
+On Windows x64 with an Intel Core i5-6600 and Clang 23.1.6 Release, the three runs used an ordinary host thread. Elapsed wall time includes scheduling. Each run had 20,000 measured callbacks per path and the buffer period was 5.33 ms.
 
 | Path | Median µs | P99 µs | Calls over 5.33 ms |
 | --- | ---: | ---: | ---: |
@@ -3414,7 +3532,7 @@ Three Windows x64 Release runs on a Core i5-6600 used an ordinary host thread. E
 
 ## Audition a saved Score pitch bend
 
-The Score stores a MIDI `value14` centered at 8192. The audition applies the explicit receiver range and resolves one note with its targeted bends. The tempo map converts Source Tick to sample frames. The independent renderer receives absolute frequencies.
+The Score stores an unsigned MIDI `value14`, with 8192 at the center. The audition asks for the receiver's range and maps 0 and 16383 to its lower and upper endpoints. A single selected sustained note owns the audition voice. The SDK resolves the clip, the Note target and Source Tick. The program uses the tempo map to set exact sample frames, then sends absolute Hz to the independent renderer.
 
 | Event | Source Tick | Sample frame | Hz |
 | --- | ---: | ---: | ---: |
@@ -3430,6 +3548,6 @@ node examples/sdk/preview-pitch-bend.mjs examples/sdk/pitch-bend-audition.ostf b
 python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIBRARY bend.json bend.wav
 ```
 
-The example covers one deterministic held note. The host handles MIDI receiver state and full playback. [Core example](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../../../../examples/sdk/preview-pitch-bend.py)
+This audition covers one deterministic note and its targeted bends. The MIDI receiver state, channel configuration and plugin playback remain the host's responsibility. [Core example](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../../../../examples/sdk/preview-pitch-bend.py)
 
-Both examples use the SDK source-frame reader with the original decimal BPM tokens and nearest-even rounding. The event values and stereo WAV match on the sample. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+Both examples use the SDK source-frame reader, which integrates the original decimal BPM tokens. It rounds exact half-frames to the even index. The event values and stereo WAV match across bindings on the sample. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)

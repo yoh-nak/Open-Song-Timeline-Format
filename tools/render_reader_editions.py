@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reader_history import render_history
 from reader_figures import PLOT_SET, localized_figures, plot_path
 from reader_locales import (
+    AUTHORED_MANUALS,
     HISTORY,
     JAPANESE_DRAFTS,
     ROOT,
@@ -55,7 +56,7 @@ def put(p, data):
         p.write_bytes(data)
 
 
-HANDWRITTEN = SIBLING_EDITIONS | JAPANESE_DRAFTS
+HANDWRITTEN = SIBLING_EDITIONS | JAPANESE_DRAFTS | AUTHORED_MANUALS
 AUTHORED = {edition(src, lang) for src in HANDWRITTEN for lang in LANGUAGES}
 SHARED_WALKTHROUGHS = {Path("examples/sdk/daw-extensions/README.md")}
 
@@ -117,7 +118,7 @@ def catalog_page(reader, language, pages):
         body = pages[path] if path in pages else read(ROOT / path)
         title = next(line[2:] for line in body.splitlines() if line.startswith("# "))
         name = source.as_posix()
-        if source in HANDWRITTEN or name in (
+        if source in SIBLING_EDITIONS | JAPANESE_DRAFTS or name in (
             "docs/SPECIFICATION.md",
             "START_HERE.ja.md",
         ):

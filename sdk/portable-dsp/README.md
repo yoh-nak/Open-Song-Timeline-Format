@@ -181,8 +181,6 @@ int main(void) {
 
 In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.078125, −0.0625]. A non-finite input or a result outside the finite Float32 range returns PORTABLE_DSP_C_NUMERIC_ERROR (4). Invalid block dimensions return PORTABLE_DSP_C_INVALID_ARGUMENT (1). Both errors preserve the block and filter history. Reset clears the history.
 
-<a name="c-abi-fir"></a>
-
 ### Isolate a frequency band
 
 Use `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` when measuring or auditioning a selected band. The filter has unity gain at the center and zeros at DC and Nyquist. Higher Q narrows the band. Prepare the existing `Biquad` at the design sample rate and retain it across blocks. The optional C ABI export `portable_dsp_c_design_band_pass` fills the existing coefficient record. Invalid settings preserve that record. The Python example `portable_dsp_biquad.design_band_pass` reports `ValueError` for invalid settings and `RuntimeError` when the installed library lacks the export. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
@@ -303,6 +301,8 @@ Run the same script with `--describe` to obtain the parameter and result schemas
 ```
 
 The adapter advertises the tool when the library exports the EQ designer and the Biquad processing functions. The result reports the input sample rate, channels, frame count and the requested EQ settings. An invalid center for the input rate produces no output. An existing file is preserved.
+
+<a name="c-abi-fir"></a>
 
 ### Apply a fixed impulse response through the C ABI
 
@@ -3399,14 +3399,16 @@ A shared library shipped before the design export reports a missing high-pass de
 
 <a name="standalone-high-pass-wav"></a>
 
-### Filter a PCM16 WAV
+<a id="filter-a-pcm16-wav"></a>
+
+### Apply a high-pass to a PCM16 or PCM24 WAV
 
 ```sh
 python examples/c-api/portable_dsp_high_pass_wav.py --describe
 python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.so input.wav filtered.wav --cutoff-hz 20
 ```
 
-Use an unused output path and a mono or stereo PCM16 WAV. The command derives coefficients at the input sample rate, keeps filter history across processing blocks and writes the same number of frames. Its JSON result reports sample rate, channel and frame counts, cutoff in hertz and zero appended tail frames. The descriptor can be read without opening a library. [WAV CLI](examples/c-api/portable_dsp_high_pass_wav.py)
+Use an unused output path and a mono or stereo PCM16 or packed PCM24 WAV. The command designs coefficients at the input sample rate, keeps filter history across blocks and preserves the sample width and frame count. Its JSON result reports sample rate, channel and frame counts, cutoff in hertz and zero appended tail frames. PCM24 output includes `sampleBits: 24`. The descriptor can be read without opening a library. [WAV CLI](examples/c-api/portable_dsp_high_pass_wav.py)
 
 <a name="standalone-high-pass-over-mcp"></a>
 

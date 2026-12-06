@@ -194,33 +194,128 @@ int main(void) {
 
 示例的两个输出块为 [0.25, 0.625] 和 [0.5, 0.09375, −0.078125, −0.0625]。输入非有限值或结果超出 Float32 有限范围时返回 PORTABLE_DSP_C_NUMERIC_ERROR (4)。块的维度无效时返回 PORTABLE_DSP_C_INVALID_ARGUMENT (1)。这两种错误都会保留音频块和滤波历史。重置可清除历史。
 
-<a name="c-abi-fir"></a>
+<a id="isolate-a-frequency-band"></a>
+### 提取一个频段
 
-<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
-### 用陷波滤波器抑制窄带音调
+用 `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` 试听或测量频段。中心增益为 0 dB，直流和奈奎斯特频率处的响应为零。Q 越大，通带越窄。按设计采样率准备 `Biquad`，并在各处理块之间复用。C ABI 的 `portable_dsp_c_design_band_pass` 写入现有系数记录，参数无效时保留记录。Python 用 `ValueError` 报告无效参数，用 `RuntimeError` 报告库缺少该函数。
 
-使用 `design_notch(48000, 60, 5)` 可计算中心频率为 60 Hz、Q 为 5 的系数。Q 越高，抑制频带越窄。请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_notch`，独立 Python 示例提供 `design_notch`。不稳定的设计会返回错误。
+```python
+from portable_dsp_biquad import Biquad, design_band_pass
 
-#### 对 WAV 应用陷波滤波器
+coefficients = design_band_pass(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as band:
+    band.process(block)
+```
 
-下例用于抑制 60 Hz 嗡声。命令使用输入 WAV 的采样率。如果已安装的 C 库导出陷波设计器，本地 MCP 工具 `portable_dsp_wav_notch` 可接收 `centerHz` 和 `qualityFactor`。
+<a id="apply-the-band-pass-to-a-wav-or-over-local-mcp"></a>
+#### 用 WAV 命令或本地 MCP 应用带通滤波
+
+在独立的 Portable DSP 目录中运行命令。
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
+用 `--describe` 查看输入和结果模式。[本地 MCP](#apply-high-pass-over-local-mcp) 的工具为 `portable_dsp_wav_band_pass`。
+
+```json
+{"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
+```
+
+库支持系数设计函数和 Biquad 时才会显示该工具。CLI 与 MCP 支持单声道或立体声 PCM16 和每个采样占 3 字节的 PCM24，并保留位深、采样率和帧数。PCM24 结果含 `sampleBits: 24`。
+
+<a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
+#### 处理 32 位容器中的 24 位 WAV
+
+Python 3.12 或更高版本的带通、陷波、峰值均衡、高通和低通示例支持 32 位容器中的 24 有效位 WAVE_FORMAT_EXTENSIBLE PCM。输出为每个采样占 3 字节的 PCM24，保留声道数、采样率和帧数。结果包含 `sampleBits: 24` 和 `sourceContainerBits: 32`。每个输入样本的低八位必须为零。
+
+<a id="discover-input-and-output-wav-formats"></a>
+#### 查询 WAV 的输入和输出格式
+
+CLI 的 `--describe` 在 `audio` 中列出输入格式，在 `outputAudio` 中列出输出格式。MCP 可通过 `tools/list` 的 `_meta["io.github.yoh-nak/portable-dsp-audio"]` 查询相同的标识符。
+
+| 字段 | 信息 |
+|---|---|
+| `input.container` 和 `input.channels` | 容器和声道数。 |
+| `input.encodings` | `pcm-s16le`、`pcm-s24le` 等编码。单一编码也可由 `input.encoding` 指定。 |
+| `input.inputOnlyEncodings` | `pcm-s24-in-s32le` 等仅作输入的编码。 |
+| `output` | 输出格式。仅检查输入的工具只报告输入格式。 |
+
+<a id="remove-a-narrow-tone-with-a-notch-filter"></a>
+### 用陷波滤波器抑制窄带信号
+
+用 `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` 抑制已知的嗡声。中心频率介于直流和奈奎斯特频率之间。Q 越大，抑制的频带越窄。使用相同采样率准备 `Biquad`。`portable_dsp_c_design_notch` 写入五个系数，无效参数返回 `PORTABLE_DSP_C_INVALID_ARGUMENT` 并保留原记录。
+
+```python
+from portable_dsp_biquad import Biquad, design_notch
+
+coefficients = design_notch(library_path, sample_rate_hz=48000, center_hz=60, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as notch:
+    notch.process(block)
+```
+
+测试在不同声道输入 60 和 120 Hz，比较最后 0.1 秒并检查不同块大小的结果。
+
+<a id="apply-the-notch-to-a-wav-or-over-local-mcp"></a>
+#### 用 WAV 命令或本地 MCP 应用陷波
+
+下例抑制 60 Hz 嗡声。PCM16 和每个采样占 3 字节的 PCM24 会保留位深、采样率、声道数和帧数。
 
 ```console
 python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
 ```
 
-### 对指定频带应用钟形均衡
+用 `--describe` 查看模式，或通过[本地 MCP](#apply-high-pass-over-local-mcp) 向 `portable_dsp_wav_notch` 传入同样的参数。
 
-使用 `design_peaking_eq(48000, 1200, 1, 6)` 计算以 1,200 Hz 为中心、提升 6 dB 的归一化系数。正数 Q 用于控制带宽。处理前请以相同采样率准备 `Biquad`。C 预览版提供 `portable_dsp_c_design_peaking_eq`，Python 示例提供 `design_peaking_eq`。无效参数会返回错误，0 dB 产生精确旁路系数。
+```json
+{"source":"voice.wav","destination":"voice-notch.wav","centerHz":60,"qualityFactor":5}
+```
 
-### 对 PCM16 WAV 应用钟形均衡
+<a id="boost-or-cut-one-frequency-band"></a>
+### 提升或衰减一个频段
 
-以下命令在 1,200 Hz 附近衰减 6 dB。`--describe` 可输出参数和结果的模式。如果已安装库提供该设计器，本地 MCP 工具 `portable_dsp_wav_peaking_eq` 可以接收 `centerHz`、`qualityFactor` 和 `gainDb`。
+用 `portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)` 设计峰值均衡。中心频率大于零且低于奈奎斯特频率。Q 越大，频带越窄。正增益提升，负增益衰减，0 dB 直通。在音频回调之外使用相同采样率设计并准备滤波器。
+
+```cpp
+const auto coefficients = portable_dsp::design_peaking_eq(48000, 1200, 1, 6);
+portable_dsp::Biquad filter;
+if (!coefficients || !filter.prepare({48000, 1024, 1}, *coefficients)) return 1;
+```
+
+将 `portable_dsp_c_design_peaking_eq` 的系数传给 `portable_dsp_c_biquad_create`。无效设置会保留系数记录。
+
+```python
+from portable_dsp_biquad import Biquad, design_peaking_eq
+
+coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200,
+                                 quality_factor=1, gain_db=6)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=1,
+            coefficients=coefficients) as eq:
+    eq.process(block)
+```
+
+测试中 1,200 Hz 的振幅约为原来的 1.995 倍，并比较了两种块大小的 Float32 字节。
+
+<a id="apply-a-bell-eq-to-a-pcm16-wav"></a>
+<a id="apply-a-bell-eq-to-a-pcm16-or-pcm24-wav"></a>
+### 为 PCM16 或 PCM24 WAV 应用峰值均衡
+
+使用输入文件的采样率设计系数，保留位深和时长。下例将 1,200 Hz 附近衰减 6 dB。
 
 ```console
 python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
 ```
 
+用 `--describe` 查看模式。通过[本地 MCP](#apply-high-pass-over-local-mcp) 调用 `portable_dsp_wav_peaking_eq`，文件名需位于配置的音频目录内。中心频率无效时不创建输出，已有文件会保留。
+
+```json
+{"source":"voice.wav","destination":"voice-eq.wav","centerHz":1200,"qualityFactor":2,"gainDb":-6}
+```
+
+<a name="c-abi-fir"></a>
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
 ### 通过 C ABI 应用固定脉冲响应
 
 使用声道数、最大块长度和按延迟升序排列的有限系数创建 FIR 句柄。句柄复制系数。调用方提供交错 Float32 采样，包括末尾静音。
@@ -278,6 +373,7 @@ int main(void) {
 
 <a name="c-abi-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-through-the-c-abi"></a>
 ### 通过 C ABI 限制采样峰值
 
 用 dBFS 上限和释放帧数创建句柄。连续处理时保留同一个句柄，让增益在块间继续恢复。这四个函数扩展 ABI 版本 1。动态加载旧库时可检查这些符号。
@@ -306,12 +402,14 @@ int main(void) {
 
 <a name="c-abi-limiter-lookahead"></a>
 
+<a id="use-a-c-lookahead-limiter"></a>
 #### 通过 C 使用前瞻限制器
 
 调用 `portable_dsp_c_sample_peak_limiter_create_lookahead` 创建限制器并指定字节预算。用 `portable_dsp_c_sample_peak_limiter_latency_frames` 查询起始延迟。最后一个输入块结束后，以正帧容量和恰好 `capacity_frames * channels` 个样本调用 `portable_dsp_c_sample_peak_limiter_drain`，直到 `written` 为零。只有实际写入的帧会改变。开始排出后，处理新音频流前须重置句柄。动态加载方可检查新增的三个符号。ABI 仍为版本 1。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 <a name="c-abi-sine-voice"></a>
 
+<a id="render-an-instrument-voice-from-c"></a>
 #### 在 C 中渲染单音音源
 
 调用 `portable_dsp_c_sine_voice_create` 时指定采样率、最大块帧数、声道数、起音、释放及事件容量。时间使用整数帧，创建时可预留 0 至 65,536 个事件。向 `portable_dsp_c_sine_voice_render` 传入按帧排序的事件与恰好 `frames * channels` 个可写 Float32 样本。无效事件会保留整个输出块。
@@ -445,6 +543,7 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="python-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-from-standalone-python"></a>
 #### 从独立 Python 程序限制采样峰值
 
 加载已安装的 Portable DSP C 库，传入可写的交错 Float32 样本。各块使用同一实例可保留释放状态，退出上下文时关闭句柄。
@@ -464,12 +563,14 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="python-limiter-lookahead"></a>
 
+<a id="use-lookahead-from-standalone-python"></a>
 #### 通过独立 Python 使用前瞻
 
 在 C 示例目录中运行 `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead`。创建 `LookaheadSamplePeakLimiter` 时指定正值 `lookahead_frames` 和字节预算 `max_history_bytes`。通过 `latency_frames` 查询延迟，通过 `process(samples)` 处理输入，最后用可写的交错 Float32 缓冲区调用 `drain(samples)`。返回值是写入的帧数。排出音频后，继续输入前需要重置。示例报告两帧延迟和两帧尾部。保留零前瞻符号的旧 ABI 1 库仍可使用 `SamplePeakLimiter`。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
 <a name="python-sine-voice"></a>
 
+<a id="render-the-instrument-from-standalone-python"></a>
 #### 在独立 Python 中渲染单音音源
 
 在 C 示例目录运行 `python portable_dsp_sine_voice.py SHARED_LIBRARY`。`SineVoice` 接收可写的交错 Float32 缓冲区和 `SineEvent` 序列。`note-on` 包含块内帧位置、无符号音符 ID、频率（Hz）及增益。`note-off` 使用相同 ID，频率与增益为零。上下文管理器释放原生句柄。
@@ -484,6 +585,7 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="c-abi-sine-voice-pool"></a>
 
+<a id="use-the-voice-pool-from-c"></a>
 #### 从 C 调用多声部音源
 
 可选 C ABI 1 库新增 `portable_dsp_c_sine_voice_pool_create`、`render`、`reset` 和 `destroy`。传入 `portable_dsp_c_sine_voice_pool_settings` 与单声部共用的 `portable_dsp_c_sine_event`。内存预算也包含 C 事件转换缓冲区。处理被拒绝时保留交错输出和音符状态。C 示例验证两个音符同时发声，并在其中一个释放后接收第三个音符。 [C 声明](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
@@ -496,6 +598,7 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="python-sine-voice-pool"></a>
 
+<a id="use-multiple-voices-from-standalone-python"></a>
 #### 在独立 Python 程序中同时发出多个音符
 
 `SineVoicePool` 接受可写的交错 Float32 缓冲区，以及与 `SineVoice` 共用的 `SineEvent`。渲染前设置 `max_voices`、`max_events` 和 `max_storage_bytes`。仅支持单声部的旧 ABI 1 库会提示多声部 API 不可用。
@@ -515,6 +618,7 @@ with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frame
 
 <a name="sine-voice-program-wav"></a>
 
+<a id="render-a-json-note-program-to-pcm16-wav"></a>
 #### 将 JSON 发音列表渲染为 PCM16 WAV
 
 事件位置用从零开始的整数采样帧。`programVersion` 标识示例输入协议。指定采样率、声道、总帧数、起音、释放及按帧排序的事件。发音事件包含标识、频率与线性增益，释放事件使用相同标识。总帧数需留出希望保留的释放时长。
@@ -535,6 +639,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-voice-pool-wav"></a>
 
+<a id="render-overlapping-notes-to-pcm16-wav"></a>
 #### 将同时发声的音符渲染为 PCM16 WAV
 
 用 `--voice-pool` 设置最大声部数和原生内存预算。程序沿用绝对采样帧和音符 ID，各声部可以独立释放。即使后续块才超过声部容量，也会拒绝整次渲染。全部处理成功后才发布 WAV。 [三音符程序](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
@@ -549,6 +654,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-delay-send-wav"></a>
 
+<a id="write-the-voice-and-its-delayed-send-to-wav"></a>
 #### 将音源和延迟发送写入同一个 WAV
 
 为 `--delay-send` 依次指定延迟帧数、直通增益和延迟增益。两个线性增益均为 0 至 1。工具先叠加两路声音，再转换为 PCM16。输出长度由 `frames` 决定，可将需要保留的释放段和延迟余音计入其中。
@@ -561,6 +667,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="sine-voice-program-over-mcp"></a>
 
+<a id="render-the-note-program-through-local-mcp"></a>
 #### 通过本地 MCP 将音符程序渲染为 WAV
 
 调用 `portable_dsp_wav_sine_voice` 时，将 `destination` 设为已配置的音频目录中尚未使用的 WAV 文件名，将示例中的 JSON 对象直接作为 `program` 传入。可选的 `blockFrames` 指定处理块大小。C 库导出正弦音源 API 时，工具列表才会显示此工具。结构化结果包含文件名、`audioResult.outputFrames` 和 `audioResult.eventCount`。Windows 测试以不同块大小执行 MCP 和直接命令，验证了输出逐字节一致。 [音符程序示例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
@@ -573,18 +680,21 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 
+<a id="render-a-chord-through-local-mcp"></a>
 #### 通过本地 MCP 将和弦渲染为 WAV
 
 工具 `portable_dsp_wav_sine_voice_pool` 接收内联 `program`、未占用的 WAV 文件名 `destination`、`maxVoices` 和 `maxStorageBytes`。安装的 C 库提供多声部函数时，工具才会出现在列表中。Windows 测试确认一秒和弦输出与直接命令逐字节一致。
 
 <a name="mix-sine-delay-send-over-mcp"></a>
 
+<a id="mix-a-delayed-send-through-local-mcp"></a>
 #### 通过本地 MCP 混合延迟发送
 
 使用 `portable_dsp_wav_sine_delay_send` 可以一次生成并混合。传入相同的 `program` 对象、未占用的 WAV 文件名 `destination`，以及 `delayFrames`、`dryGain` 和 `sendGain`。结果返回文件名、输出帧数和三项混音设置。Windows 测试验证了输出与直接命令逐字节一致。
 
 <a name="inspect-sine-voice-over-mcp"></a>
 
+<a id="measure-the-rendered-note-program"></a>
 #### 测量渲染后的音符程序
 
 ```sh
@@ -619,6 +729,7 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 <a name="compress-wav-over-mcp"></a>
 
+<a id="compress-pcm16-wav-over-local-mcp"></a>
 #### 通过本地 MCP 压缩 PCM16 WAV
 
 已安装的 C 库导出压缩器 API 时，可选的 PCM16 服务器会列出 `portable_dsp_wav_compressor`。启动时指定共享库和可信音频目录。服务器和命令行示例使用同一个 WAV 处理器。
@@ -646,6 +757,7 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 <a name="measure-wav-compression"></a>
 
+<a id="measure-compression-with-a-second-mcp-connection"></a>
 #### 通过第二个 MCP 连接测量压缩效果
 
 流程先调用压缩器，再把输入文件名和返回的输出文件名传给 WAV 检查器。JSON 报告给出对齐窗口中每个声道的峰值和 RMS。两个连接使用同一个音频目录。
@@ -665,6 +777,7 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 <a name="limit-peak-in-pcm16-wav"></a>
 
+<a id="limit-peaks-in-a-pcm16-wav"></a>
 #### 限制 PCM16 WAV 的峰值
 
 传入单声道或立体声 PCM16 WAV 和尚未使用的输出路径。输出保留原采样率和帧数。结果中的 `ceilingPcm16` 是实际整数采样上限。
@@ -679,6 +792,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-lookahead"></a>
 
+<a id="compensate-lookahead-in-a-pcm16-wav"></a>
 #### 在 PCM16 WAV 中补偿前瞻延迟
 
 前瞻两帧时，处理器开始输出两帧静音。WAV 命令跳过这些静音，并把排出的两帧写到文件末尾。输入和输出采样率及帧数一致。`latencyFrames` 表示补偿的延迟，`tailFrames` 为 0，因为文件没有增加帧。
@@ -693,6 +807,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-over-mcp"></a>
 
+<a id="limit-pcm16-sample-peaks-over-local-mcp"></a>
 #### 通过本地 MCP 限制 PCM16 WAV 峰值
 
 将已安装的共享库和音频目录传给现有 PCM16 标准输入输出服务器。库导出限制器函数时，`tools/list` 返回 `portable_dsp_wav_sample_peak_limiter`。参数使用已配置目录内的文件名。
@@ -713,6 +828,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-lookahead-over-mcp"></a>
 
+<a id="limit-a-wav-with-lookahead-over-local-mcp"></a>
 #### 通过本地 MCP 前瞻限制 WAV 峰值
 
 库支持创建前瞻限制器、查询延迟及排出时，本地 PCM16 服务会列出 `portable_dsp_wav_sample_peak_limiter_lookahead`。支持零前瞻的旧库仍可使用对应工具。
@@ -923,9 +1039,10 @@ Right output       0           0           0
 在音频回调之外进行准备和重置。处理不会分配内存，块参数无效时会在更新采样和历史前返回 false。请传入有限值采样，并串行调用同一实例。
 
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
-#### 对 PCM16 WAV 应用低通滤波
+<a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
+#### 为 PCM16 或 PCM24 WAV 应用低通
 
-离线低通示例按块读取单声道或立体声 PCM16，使用同一个滤波器处理整个文件，并写入新的 WAV。截止频率单位为赫兹，块长度单位为帧。输出保留输入的采样率、声道数和帧数。
+低通和高通示例接受单声道或立体声 PCM16 和每个采样占 3 字节的 PCM24，并保留位深、采样率、声道数和帧数。
 
 ```python
 import struct
@@ -947,12 +1064,12 @@ Left output        23987        6427     -22266
 Right output           0           0          0
 ```
 
-写入 WAV 时舍入到最接近的 PCM16 整数，中间值向远离零的方向舍入，输出处理与延迟示例相同。JSON 报告包含截止频率和帧数。请选择尚未使用的输出路径。
+输出按源位深舍入到最近的整数，中点向远离零的方向舍入。PCM24 的结果包含 `sampleBits: 24`。请选择尚未使用的目标路径。
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
 #### 通过 MCP 发现并应用 WAV 低通滤波
 
-使用 --describe 可在不打开 WAV 的情况下获取 PCM16 低通的请求和输出模式。cutoffHz 为必填项，处理时必须小于源文件采样率的一半。
+用 `--describe` 查看请求和输出模式，无需打开 WAV。`cutoffHz` 为必填项，且必须低于输入采样率的一半。
 
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py --describe
@@ -1060,6 +1177,7 @@ CompressorSettings 中 threshold_db 和 makeup_db 的范围为 −120 至 24 dB�
 
 <a name="standalone-hard-clip"></a>
 
+<a id="hard-clip-a-wet-signal"></a>
 ### 对湿信号做硬削波
 
 `process_hard_clip` 将湿路乘以 `drive`，限制到 ±`ceiling`，再按 `mix` 与原始采样混合。drive 为 0–64，ceiling 大于 0 且不超过 16，mix 为 0–1。混入原始信号时，混合输出可以超过湿路上限。安装后的 C++ 示例使用 drive 2、ceiling 0.5 和 mix 0.5，输入 ±1 变为 ±0.75，输入 ±0.25 变为 ±0.375。如果任何采样不是有限值，交错及平面接口都会在改写前拒绝整个块。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
@@ -1096,6 +1214,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="standalone-tanh-saturation"></a>
 
+<a id="apply-tanh-saturation"></a>
 ### 应用 tanh 饱和
 
 `process_tanh_saturation` 先将输入乘以 `drive`，用 `ceiling * tanh(driven / ceiling)` 计算湿路，再按 `mix` 与原始信号混合。各参数的范围与硬削波相同。在安装后的 C++ 示例中，drive 为 2、ceiling 为 0.5、mix 为 0.5 时，输入 ±0.25 得到约 ±0.3153985。平面接口采用同一曲线，并在写入前验证全部采样。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
@@ -1133,6 +1252,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="measured-saturation-curves"></a>
 
+<a id="measured-transfer-curves"></a>
 #### 实测传输曲线
 
 用已安装的 Float32 库测量 −1 至 +1 的 257 个输入点。输入为 0.25 时，硬削波输出 0.375，tanh 输出约 0.3153985。灰色虚线表示原始信号。
@@ -1145,6 +1265,7 @@ python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so
 
 <a name="sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-in-a-standalone-c-application"></a>
 ## 在独立 C++ 应用中限制采样峰值
 
 `SamplePeakLimiter` 以每帧绝对值最大的样本为准，对所有声道施加相同的增益。衰减从当前帧开始。输入峰值下降时，增益在后续帧逐步恢复至 1。上限适用于输出的 Float32 样本。
@@ -1155,6 +1276,7 @@ python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so
 
 <a name="standalone-limiter-lookahead"></a>
 
+<a id="limit-sample-peaks-with-lookahead"></a>
 ### 使用前瞻限制采样峰值
 
 初始化时调用 `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)`。前瞻范围为 1 到 16,777,216 帧，字节预算覆盖延迟样本和峰值队列。处理器根据输出帧及其前瞻窗口的峰值，为所有声道应用同一增益。每个块输出的帧数与输入相同，输出开头有 `latency_frames()` 帧静音。
@@ -1172,6 +1294,7 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 <a name="standalone-sine-voice"></a>
 
+<a id="render-a-standalone-sine-instrument-voice"></a>
 ### 用独立正弦音源渲染音符
 
 `SineVoice` 根据音符事件写入交错 Float32 音频。`prepare` 设置采样率、最大块大小、声道数、起音和释放帧数。发音事件包含块内帧位置、音符 ID、频率（Hz）和线性增益。相同 ID 的释放事件开始释放，频率和增益填写为零。
@@ -1189,6 +1312,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-gain"></a>
 
+<a id="change-a-held-notes-gain-at-a-sample-frame"></a>
 ### 调整持续发音的音符增益
 
 向 `SineVoiceEventKind::note_gain` 传入持续发音的音符 ID、频率 0 和 [0, 1] 内的线性增益。增益在指定帧生效，同时结束起音阶段并保持振荡器相位。释音从新的电平开始。`portable_dsp_sine_voice --note-gain` 示例在第 1 帧获得 0.25，第 5 帧获得 0.125。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
@@ -1200,6 +1324,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-frequency"></a>
 
+<a id="retune-a-held-note"></a>
 ### 改变持续音符的频率
 
 用 `SineVoiceEventKind::note_frequency` 提供音符 ID、大于零且低于奈奎斯特频率的目标频率，并令 `linear_gain` 为零。振荡器相位和振幅包络连续。音色池只改变匹配 ID 的持续音。
@@ -1212,6 +1337,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-planar"></a>
 
+<a id="render-an-instrument-to-separate-channels"></a>
 #### 将音源输出到分离声道
 
 用 `process_planar(outputs, frames, channels, events, event_count)` 写入各声道独立的 Float32 缓冲区。每个缓冲区须容纳 `frames` 个互不重叠的样本。切换 `process` 和 `process_planar` 时相位、音符门控与包络保持连续。运行 `portable_dsp_sine_voice --planar` 会输出相同的八帧。
@@ -1219,6 +1345,7 @@ portable_dsp_sine_voice
 <a id="apply-gain-to-a-wav-file"></a>
 <a name="mix-a-voice-with-delay"></a>
 
+<a id="mix-the-direct-sound-with-a-delayed-send"></a>
 #### 混合直通音源与延迟发送
 
 宿主将 `SineVoice` 渲染到立体声缓冲区，再分成两路。直通路径的增益为 0.5，另一路用 `Delay` 延迟 2 帧并应用 0.25 增益，最后由宿主叠加。将 8 帧作为一块处理，或分成 3、3、2 帧处理，所得采样完全一致。第 7 帧的延迟路径在每个声道仍输出 0.125。
@@ -1235,6 +1362,7 @@ flowchart LR
 
 <a name="mix-three-instrument-voices"></a>
 
+<a id="mix-three-voices-and-release-each-note-separately"></a>
 #### 混合三个声部并分别释放音符
 
 示例为 C、E、G 各准备一个 `SineVoice` 实例和独立音符 ID。宿主将每个 note-off 发送给相应声部，再叠加三路立体声输出。E 先结束，C 和 G 继续发声。测试分别一次处理 128 帧和按 17 帧分块，比较完整输出并与各正弦波及包络的计算结果核对。
@@ -1245,6 +1373,7 @@ flowchart LR
 
 <a name="sine-voice-pool"></a>
 
+<a id="allocate-voices-by-note-id"></a>
 #### 按音符 ID 分配声部
 
 `SineVoicePool` 初始化时接收最大声部数、每块事件数和内存预算。新 ID 使用第一个空闲声部，重复 ID 会重新触发同一个声部。note-off 后，声部在释放结束前保持占用。默认情况下，没有空闲声部时，整个输入块会被拒绝，输出和声部原有状态均得以保留。交错与分离声道接口共享状态。
@@ -2727,6 +2856,7 @@ Source frames    Left peak    Left RMS
 第二个窗口的 RMS 较高，写入 sustained.wav。该窗口的三帧会保留两个立体声声道。
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+<a id="measure-per-channel-crest-factor"></a>
 ### 测量每个声道的峰均比
 
 峰均比是同一范围内的采样峰值除以 RMS。静音或空范围返回 `null`。`includeCrestFactor` 为 `levels` 中的每个声道添加 `crestFactorLinear`，`includeWindowCrestFactor` 则为每个窗口返回按文件声道顺序排列的数组。
@@ -2739,6 +2869,7 @@ Source frames    Left peak    Left RMS
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+<a id="compare-crest-factor-before-and-after-processing"></a>
 ### 比较音频处理前后的峰均比
 
 两个文件使用相同的帧范围和窗口宽度。差值是处理后的峰均比减去处理前的峰均比。任一侧的声道为静音时，差值为 `null`。对于 24576、8192、0、0 四个采样，增益减半后峰均比仍约为 1.8974。增益加倍使第一个采样削波到 32767，峰均比降至约 1.7888。
@@ -3267,6 +3398,7 @@ CLAP 状态扩展保存当前增益，并在宿主重新加载工程或复制实
 
 <a name="clap-lookahead-limiter"></a>
 
+<a id="report-lookahead-latency-to-a-clap-host"></a>
 ## 向 CLAP 宿主报告前瞻延迟
 
 同一构建会生成独立立体声 Float32 效果器 `portable_dsp_limiter_clap.clap`。预览中的采样峰值上限为 0 dBFS，前瞻约 1 ms 并向上取整到帧，释放时间为 10 ms。模块处于激活状态时配置保持固定。
@@ -3282,6 +3414,7 @@ x86-64 上的 CLAP 适配器会在音频回调中将 Float32 次正规数当作�
 
 <a name="clap-sine-instrument"></a>
 
+<a id="build-a-standalone-clap-sine-instrument"></a>
 ## 构建独立 CLAP 正弦音源
 
 同一可选构建会生成 `portable_dsp_sine_clap.clap`。模块提供一个 MIDI 1.0 音符输入及立体声 Float32 输出，直接使用已安装 Portable DSP 的 `SineVoice`。
@@ -3301,12 +3434,14 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 <a name="clap-polyphonic-sine-instrument"></a>
 
+<a id="build-the-eight-voice-clap-instrument"></a>
 ## 构建八声部 CLAP 音源
 
 同一可选构建还生成 `portable_dsp_sine_poly_clap.clap`，其独立 ID 为 `org.ostf.portable-dsp.sine-poly-preview`。MIDI 通道与琴键的组合标识单个音符，声部在释放期间仍占用；八个声部均占用时会跳过额外的 note-on。每个声部的峰值最高为 0.125，再应用全局 `Output Gain`。状态流前四字节为 `PDSP`，其余布局与单声部相同。Windows 宿主验证了同时发声、独立释放、超限音符和增益恢复。
 
 <a name="clap-sine-pitch-bend"></a>
 
+<a id="send-midi-pitch-bend-to-the-standalone-clap-instruments"></a>
 ### 向独立 CLAP 乐器发送 MIDI Pitch Bend
 
 两个音源通过现有 MIDI 端口接收 MIDI 1.0 Pitch Bend。弯音轮位置按通道保留，14 位值的两个端点分别对应上下两个半音。持续音在事件帧改变频率，并保持相位和振幅包络连续。重置会将所有通道恢复到中心。
@@ -3314,6 +3449,7 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 测试中，弯音通道依次约为 493.88、440、392.00 Hz。复音测试的另一个通道保持 440 Hz。CLAP 输出与独立 DSP 的采样逐个比较。 [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
 <a id="clap-sine-note-volume"></a>
+<a id="change-the-volume-of-one-held-midi-note"></a>
 ### 调整正在发声的单个 MIDI 音符音量
 
 两个模块通过 CLAP 音符音量事件控制端口 0 上正在发声的 MIDI 音符。明确指定通道、键和 `note_id: -1`，将大于 0 且不超过 4 的倍率应用到由原始力度决定的增益。通道、键或端口通配符及宿主音符 ID 不在此 MIDI 示例的范围内。
@@ -3322,6 +3458,7 @@ MIDI 键 69 对应 440 Hz，其他键按半音计算。力度将振幅缩放到�
 
 <a name="measure-polyphonic-clap"></a>
 
+<a id="measure-the-eight-voice-callback"></a>
 ### 测量八声部音频回调
 
 可选计时模式在参考宿主的普通线程上运行，采样率为 48 kHz，每块 256 帧。每种情况先预热 128 块，再计量 20,000 次处理调用的实际用时，同时核对直接调用与 CLAP 输出的采样是否一致。
@@ -3356,6 +3493,7 @@ API 目前以源码预览形式提供。请使用消费端的编译器和运行�
 
 <a name="streaming-dc-block"></a>
 
+<a id="remove-dc-from-a-live-stream"></a>
 ## 抑制实时输入中的直流分量
 
 用 `design_first_order_high_pass` 获取系数，在同一采样率下准备 `Biquad`，并在连续块之间复用。截止处为 −3 dB，直流增益为 0。截止频率须大于 0 且小于奈奎斯特频率。参数无效或舍入后不稳定时返回空 `optional`。独立示例以 48 kHz 处理恒定立体声输入，截止频率为 20 Hz。已有 WAV 工具还可按整个文件的均值去除偏移。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
@@ -3388,9 +3526,11 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
 
 <a name="standalone-high-pass-wav"></a>
 
-### 对 PCM16 WAV 应用高通滤波
+<a id="filter-a-pcm16-wav"></a>
+<a id="apply-a-high-pass-to-a-pcm16-or-pcm24-wav"></a>
+### 对 PCM16 或 PCM24 WAV 应用高通滤波
 
-用 `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` 处理单声道或立体声 PCM16 WAV。单独传入 `--describe` 可查看 JSON 参数。滤波器状态跨块延续，输出帧数保持不变。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+支持单声道或立体声 PCM16 及每个样本占 3 字节的 PCM24。滤波器状态在各块间延续，输出保留位深和帧数。PCM24 的结果包含 `sampleBits: 24`。用 `--describe` 可查看 JSON 描述。 [WAV 命令](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
 ```sh
 python examples/c-api/portable_dsp_high_pass_wav.py --describe
@@ -3399,6 +3539,7 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 
 <a name="standalone-high-pass-over-mcp"></a>
 
+<a id="apply-high-pass-over-local-mcp"></a>
 ### 通过本地 MCP 应用高通滤波
 
 共享库提供高通设计和 Biquad 时，本地 MCP 会列出 `portable_dsp_wav_high_pass`。传入 `source`、`destination` 和 `cutoffHz` 后，可获得新 WAV 的文件名和处理报告。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
@@ -3411,6 +3552,7 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 
 <a name="standalone-high-pass-measurement"></a>
 
+<a id="measure-the-before-and-after-wavs"></a>
 ### 测量滤波前后的 WAV
 
 在双服务器客户端中使用 `--high-pass-hz 20 --frames-per-window 1200`。48 kHz PCM16 样例的左声道输入恒为 0.25。25 毫秒和 75 毫秒起始的窗口中，输出峰值约为 0.010803 和 0.000031。最后一个单帧窗口测得 0。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
@@ -3435,6 +3577,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 <a name="peaking-eq-biquad-project"></a>
 
+<a id="reuse-a-peaking-eq-in-an-ostf-project"></a>
 ### 在 OSTF 项目中复用钟形均衡
 
 用 `--peaking-eq` 运行比较示例可生成 6.0 项目，并将独立库设计的五个系数写入现有的 `biquad` 节点。处理图使用 48 kHz，分别处理 1,200 Hz 与 6,000 Hz 的测试信号，并比较两个 SDK 与独立原生运行时的输出。
@@ -3446,26 +3589,23 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 用 `--notch` 和新的输出目录比较中心频率为 60 Hz、Q 为 1 的陷波滤波器。两个 SDK 使用 OSTFP 中保存的相同系数处理 60 Hz 和 120 Hz 测试音。
 
-使用 `design_band_pass` 试听或测量特定频段。中心频率的增益为 0 dB，Q 越大，通带越窄。使用相同的采样率准备 `Biquad`。可选的 C ABI 函数为 `portable_dsp_c_design_band_pass`。 [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+<a name="band-pass-biquad-project"></a>
+<a id="reuse-a-band-pass-in-an-ostf-project"></a>
 
-可使用下方命令处理 PCM16 WAV，也可通过本地 MCP 调用 `portable_dsp_wav_band_pass`，传入 `source`、`destination`、`centerHz` 和 `qualityFactor`。安装的库支持该操作时，工具才会显示。
+### 在 OSTF 项目中复用带通滤波器
+
+`--band-pass` 将中心 1,200 Hz、Q 为 5 的系数保存到现有 Serial Biquad。不同声道的 1,200 Hz 和 6,000 Hz 信号用于测量通带和衰减。
 
 ```console
-python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --band-pass --output-directory band-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs band-pass-check
 ```
 
-用 `--band-pass` 和新的输出目录比较中心频率为 1200 Hz、Q 为 5 的带通滤波器。两个 SDK 从 OSTFP 读取相同系数，处理 1200 Hz 和 6000 Hz 测试音。
-
-峰值均衡、陷波和带通示例支持 PCM16 和每个采样占 3 字节的 PCM24。输出保留输入位深，CLI 和本地 MCP 的 PCM24 结果都包含 `sampleBits: 24`。
-
-高通和低通示例在 CLI 与本地 MCP 中也会保留 PCM24 位深。
-
-使用 Python 3.12 或更高版本时，这些滤波器也接受在 32 位容器中存放 24 个有效位的 WAVE_FORMAT_EXTENSIBLE PCM。输出为每个采样占 3 字节的 PCM24，并报告 `sourceContainerBits: 32`。
-
-从 `tools/list` 读取 `_meta["io.github.yoh-nak/portable-dsp-audio"]`，即可查询滤波器或独立 WAV 工具支持的格式。`inputOnlyEncodings` 表示可读取但会以其他编码写出的输入。
+在 Windows 上，两个 SDK 的 4,800 个立体声 Float64 帧完全一致，舍入为 Float32 后也与独立运行时相同。两个校验器均未报告诊断。
 
 <a name="high-pass-biquad-project"></a>
 
+<a id="reuse-a-designed-high-pass-in-an-ostf-project"></a>
 ### 在 OSTF 项目中复用高通滤波器
 
 Python 示例将系数保存到 OSTF 的 `biquad` 节点，并以 48 kHz 处理 4800 个立体声帧。JavaScript 读取同一工程和输入。两者的 Float64 字节完全一致，舍入为 Float32 后也与原生 Biquad 相同。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
@@ -3487,6 +3627,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-128-pitch-bends-per-block"></a>
 ## 测量每块 128 个 Pitch Bend 事件
 
 为同一测试程序和模块使用 `--sine-poly-bend-benchmark`。48 kHz 下，每个 256 帧块的八个通道分别收到 16 个交替弯音事件。预热后测量每种路径的 20000 次回调，并逐采样比较直接 DSP 与 CLAP 的 Float32 输出。
@@ -3499,6 +3640,7 @@ Windows x64，Clang 23.1.6 的 Release 构建。实测用时包含线程调度�
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
 <a id="measure-polyphonic-clap-note-volume"></a>
+<a id="measure-128-held-note-volume-events-per-block"></a>
 ## 测量每个块的 128 个音符音量事件
 
 每个 48 kHz、256 帧的块向八个不同音高的音符各发送 16 个音量事件。连续 128 个立体声块与直接 DSP 输出一致，预热后分别测量两条路径的 20,000 次回调。
@@ -3517,6 +3659,7 @@ Windows x64，Clang 23.1.6 的 Release 构建。实测用时包含线程调度�
 
 <a name="score-pitch-bend-audition"></a>
 
+<a id="audition-a-saved-score-pitch-bend"></a>
 ## 试听 Core 中保存的 Pitch Bend
 
 Core 保存 MIDI 的 `value14`，中心值为 8192。试听程序使用显式指定的接收端弯音幅度，并核对音符与关联事件。速度映射将 Source Tick 转为采样帧，再将绝对频率交给独立渲染器。

@@ -194,33 +194,128 @@ int main(void) {
 
 例の出力は1ブロック目が [0.25, 0.625]、2ブロック目が [0.5, 0.09375, −0.078125, −0.0625] です。有限でない入力やFloat32の有限範囲を超える出力は PORTABLE_DSP_C_NUMERIC_ERROR (4) を返します。無効なブロックサイズは PORTABLE_DSP_C_INVALID_ARGUMENT (1) です。いずれもブロックとフィルターの履歴を保ちます。リセットで履歴を消去できます。
 
-<a name="c-abi-fir"></a>
+<a id="isolate-a-frequency-band"></a>
+### 周波数帯を取り出す
 
-<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
+`portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` は特定の周波数帯の試聴や測定に使えます。中心周波数のゲインは0 dBで、直流とナイキスト周波数の応答は0です。Qを上げると通過帯域が狭くなります。設計と同じサンプルレートで `Biquad` を準備し、ブロック間で同じインスタンスを使います。C ABIの `portable_dsp_c_design_band_pass` は既存の係数レコードに結果を書き込み、不正な引数ならそのレコードを保持します。Pythonでは不正な引数は `ValueError`、関数を持たない共有ライブラリは `RuntimeError` になります。
+
+```python
+from portable_dsp_biquad import Biquad, design_band_pass
+
+coefficients = design_band_pass(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as band:
+    band.process(block)
+```
+
+<a id="apply-the-band-pass-to-a-wav-or-over-local-mcp"></a>
+#### WAVやローカルMCPでバンドパスを使う
+
+独立したPortable DSPのディレクトリで実行します。
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
+`--describe` でライブラリを読み込まずに入出力のスキーマを確認できます。[ローカルMCP](#apply-high-pass-over-local-mcp) では `portable_dsp_wav_band_pass` を呼び出します。
+
+```json
+{"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
+```
+
+インストールしたライブラリが係数設計と `Biquad` に対応すると操作が表示されます。CLIとMCPはモノラル・ステレオのPCM16と3バイト格納PCM24に対応し、ビット深度、サンプルレート、フレーム数を保持します。PCM24の結果には `sampleBits: 24` が入ります。
+
+<a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
+#### 32ビット枠に格納された24ビットWAVを処理する
+
+Python 3.12以降では、バンドパス、ノッチ、ピーキングEQ、ハイパス、ローパスが、32ビット枠に24有効ビットを格納したWAVE_FORMAT_EXTENSIBLE PCMを受け付けます。出力は3バイト格納のPCM24で、チャンネル数、サンプルレート、フレーム数を保ちます。結果には `sampleBits: 24` と `sourceContainerBits: 32` が入ります。各入力サンプルの下位8ビットは0である必要があります。
+
+<a id="discover-input-and-output-wav-formats"></a>
+#### 対応するWAVの入出力形式を調べる
+
+CLIの `--describe` は入力形式を `audio`、出力形式を `outputAudio` に載せます。ローカルMCPでは `tools/list` の `_meta["io.github.yoh-nak/portable-dsp-audio"]` で同じ識別子が得られます。
+
+| 項目 | 確認できること |
+|---|---|
+| `input.container` と `input.channels` | コンテナとチャンネル数。 |
+| `input.encodings` | `pcm-s16le` や `pcm-s24le` などの入力符号化。単一形式の場合は `input.encoding` に入ることがあります。 |
+| `input.inputOnlyEncodings` | `pcm-s24-in-s32le` など入力専用の形式。 |
+| `output` | 書き出し形式。検査専用ツールは入力形式のみを返します。 |
+
+<a id="remove-a-narrow-tone-with-a-notch-filter"></a>
 ### ノッチフィルターで狭い帯域を抑える
 
-`design_notch(48000, 60, 5)` は60 Hzを抑えるQ 5の係数を計算します。Qを上げると抑える帯域が狭くなります。同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_notch`、Pythonの利用例では `design_notch` を使えます。安定性を満たさない設定はエラーになります。
+`portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` は、既知のハムなどを抑えます。中心は直流とナイキスト周波数の間に指定し、Qを上げると抑える帯域が狭くなります。同じサンプルレートで `Biquad` を準備します。C ABIの `portable_dsp_c_design_notch` は5係数を返し、無効な設定では `PORTABLE_DSP_C_INVALID_ARGUMENT` を返してレコードを保持します。
 
-#### WAVのハムをノッチで抑える
+```python
+from portable_dsp_biquad import Biquad, design_notch
 
-次の例は60 Hzのハムを抑えます。処理は入力WAVのサンプルレートで行います。ノッチ設計に対応したCライブラリでは、ローカルMCPの `portable_dsp_wav_notch` に `centerHz` と `qualityFactor` を渡せます。
+coefficients = design_notch(library_path, sample_rate_hz=48000, center_hz=60, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as notch:
+    notch.process(block)
+```
+
+テストでは60 Hzと120 Hzを別チャンネルに入れ、最後の0.1秒を測定し、異なるブロック長の出力を照合します。
+
+<a id="apply-the-notch-to-a-wav-or-over-local-mcp"></a>
+#### WAVやローカルMCPでノッチを使う
+
+この例は60 Hzのハムを抑えます。PCM16と3バイト格納PCM24は、入力と同じビット深度、サンプルレート、チャンネル数、フレーム数で書き出します。
 
 ```console
 python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
 ```
 
-### 特定の周波数帯域をブースト・カットする
+`--describe` でスキーマを確認できます。[ローカルMCP](#apply-high-pass-over-local-mcp) では `portable_dsp_wav_notch` に同じ設定を渡します。
 
-`design_peaking_eq(48000, 1200, 1, 6)` は、1,200 Hzを中心に6 dB持ち上げる係数を計算します。正のQで帯域幅を調整し、同じサンプルレートで `Biquad` を準備します。共有Cライブラリでは `portable_dsp_c_design_peaking_eq`、Pythonの利用例では `design_peaking_eq` を使えます。不正な設定はエラーになり、0 dBでは入力と同じ値を返す係数が得られます。
+```json
+{"source":"voice.wav","destination":"voice-notch.wav","centerHz":60,"qualityFactor":5}
+```
 
-### PCM16 WAVにピーキングEQをかける
+<a id="boost-or-cut-one-frequency-band"></a>
+### 特定の周波数帯をブースト・カットする
 
-次の例は1,200 Hz付近を6 dB下げます。`--describe` で設定と結果のスキーマを確認できます。ローカルMCPの `portable_dsp_wav_peaking_eq` では、EQ設計に対応したライブラリで `centerHz`、`qualityFactor`、`gainDb` を使えます。
+`portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)` でマイクや楽器用のピーキングEQを設計できます。中心周波数はナイキスト周波数未満の正の値で、Qは高いほど帯域が狭くなります。正のゲインはブースト、負のゲインはカット、0 dBはバイパスです。設計と準備は同じサンプルレートで、オーディオコールバックの外で行います。
+
+```cpp
+const auto coefficients = portable_dsp::design_peaking_eq(48000, 1200, 1, 6);
+portable_dsp::Biquad filter;
+if (!coefficients || !filter.prepare({48000, 1024, 1}, *coefficients)) return 1;
+```
+
+C ABIの `portable_dsp_c_design_peaking_eq` が返した係数を `portable_dsp_c_biquad_create` に渡します。不正な設定では係数レコードを保持します。
+
+```python
+from portable_dsp_biquad import Biquad, design_peaking_eq
+
+coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200,
+                                 quality_factor=1, gain_db=6)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=1,
+            coefficients=coefficients) as eq:
+    eq.process(block)
+```
+
+テストでは1,200 Hzで振幅が約1.995倍になり、異なるブロック長でもFloat32出力が一致します。
+
+<a id="apply-a-bell-eq-to-a-pcm16-wav"></a>
+<a id="apply-a-bell-eq-to-a-pcm16-or-pcm24-wav"></a>
+### PCM16やPCM24のWAVにピーキングEQをかける
+
+入力のサンプルレートで係数を設計し、ビット深度と長さを維持します。次の例では1,200 Hzを中心に6 dB下げます。
 
 ```console
 python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
 ```
 
+`--describe` でスキーマを確認できます。[ローカルMCP](#apply-high-pass-over-local-mcp) では `portable_dsp_wav_peaking_eq` に設定済みの音声ディレクトリ内のファイル名を渡します。不正な中心周波数の場合は出力を作成せず、既存の出力も上書きしません。
+
+```json
+{"source":"voice.wav","destination":"voice-eq.wav","centerHz":1200,"qualityFactor":2,"gainDb":-6}
+```
+
+<a name="c-abi-fir"></a>
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
 ### C ABIで固定のインパルス応答を適用する
 
 チャンネル数、最大ブロック長、遅れの小さい順に並べた有限な係数を渡してFIRのハンドルを作ります。ハンドルは係数をコピーします。末尾の無音を含むインターリーブ形式のFloat32音声は呼び出し側が渡します。
@@ -278,6 +373,7 @@ int main(void) {
 
 <a name="c-abi-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-through-the-c-abi"></a>
 ### C ABIでサンプルピークを制限する
 
 上限をdBFS、リリースをフレーム数で指定してハンドルを作ります。連続するブロックには同じハンドルを使うと、リリースの途中経過が引き継がれます。関数はABIバージョン1に追加されています。古いライブラリも動的に読み込む場合は、4つの関数があるか確認します。
@@ -306,12 +402,14 @@ int main(void) {
 
 <a name="c-abi-limiter-lookahead"></a>
 
+<a id="use-a-c-lookahead-limiter"></a>
 #### Cから先読みリミッターを使う
 
 `portable_dsp_c_sample_peak_limiter_create_lookahead` に履歴メモリの上限を渡して作成し、`portable_dsp_c_sample_peak_limiter_latency_frames` で冒頭の遅延を取得します。最後の入力の後は `portable_dsp_c_sample_peak_limiter_drain` に正のフレーム容量と `capacity_frames * channels` 個分のバッファを渡し、`written` が0になるまで残りの音を取り出します。書き込んだ範囲だけが変わります。排出を始めた後で次のストリームを処理するには、ハンドルをリセットします。動的に読み込むアプリは追加された3つのシンボルで先読み対応を確認できます。ABIはバージョン1です。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 <a name="c-abi-sine-voice"></a>
 
+<a id="render-an-instrument-voice-from-c"></a>
 #### Cから単音音源を鳴らす
 
 `portable_dsp_c_sine_voice_create` にサンプルレート、最大ブロック長、チャンネル数、アタック・リリースのフレーム数、イベント容量を指定します。イベント容量は0〜65,536件で、作成時に確保します。`portable_dsp_c_sine_voice_render` にはフレーム順のイベントと、`frames * channels` 個の書き込み可能なFloat32サンプル領域を渡します。音源は出力を書き換えます。不正なイベントがあれば出力全体を保持します。
@@ -445,6 +543,7 @@ with Compressor("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="python-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-from-standalone-python"></a>
 #### 独立したPythonプログラムでサンプルピークを制限する
 
 インストール済みのPortable DSP Cライブラリを読み込み、書き込み可能なFloat32のインターリーブ配列を渡します。複数ブロックで同じリミッターを使うとリリースの状態が続きます。コンテキストを出るとハンドルが解放されます。
@@ -464,12 +563,14 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 <a name="python-limiter-lookahead"></a>
 
+<a id="use-lookahead-from-standalone-python"></a>
 #### 独立したPythonアプリから先読みを使う
 
 Cの実行例のディレクトリで `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` を実行します。`LookaheadSamplePeakLimiter` には正の `lookahead_frames` と履歴容量 `max_history_bytes` を指定します。`latency_frames` で遅延を読み、`process(samples)` で入力を処理し、最後に書き込み可能なインターリーブFloat32バッファを `drain(samples)` に渡します。戻り値は書き込んだフレーム数です。排出で音を取り出した後、新しく入力する前にリセットします。例では遅延も排出も2フレームです。以前のABI 1でも、ゼロ先読みのシンボルがあれば `SamplePeakLimiter` を使えます。 [独立したPythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
 <a name="python-sine-voice"></a>
 
+<a id="render-the-instrument-from-standalone-python"></a>
 #### 独立したPythonアプリから単音音源を鳴らす
 
 Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_LIBRARY` を実行します。`SineVoice` に書き込み可能なインターリーブFloat32と `SineEvent` の列を渡します。ノートオンはブロック内フレーム、`note-on`、符号なしノートID、周波数（Hz）、ゲインを指定します。ノートオフには `note-off`、同じID、周波数・ゲインとも0を指定します。コンテキストマネージャーでネイティブハンドルを解放できます。
@@ -484,6 +585,7 @@ Cの実行例のディレクトリで `python portable_dsp_sine_voice.py SHARED_
 
 <a name="c-abi-sine-voice-pool"></a>
 
+<a id="use-the-voice-pool-from-c"></a>
 #### Cから複数ボイスを使う
 
 C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destroy` を追加しました。設定には `portable_dsp_c_sine_voice_pool_settings`、イベントには単音と共通の `portable_dsp_c_sine_event` を渡します。メモリ上限にはCイベント変換用の領域も含みます。ブロックを拒否した場合、インターリーブ音声と発音状態を保持します。Cの実行例では2音を同時発音し、片方のリリース後に次の音を受け付けます。 [Cの宣言](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
@@ -496,6 +598,7 @@ C ABI 1に `portable_dsp_c_sine_voice_pool_create`、`render`、`reset`、`destr
 
 <a name="python-sine-voice-pool"></a>
 
+<a id="use-multiple-voices-from-standalone-python"></a>
 #### Pythonから同時発音する
 
 `SineVoicePool` に書き込み可能なインターリーブFloat32と、単音と同じ `SineEvent` を渡します。準備時に `max_voices`、`max_events`、`max_storage_bytes` を指定します。単音のみ対応する旧ABI 1ライブラリを選んだ場合は、複数ボイスのAPIが利用できないことが通知されます。
@@ -515,6 +618,7 @@ with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frame
 
 <a name="sine-voice-program-wav"></a>
 
+<a id="render-a-json-note-program-to-pcm16-wav"></a>
 #### JSONの発音リストからPCM16 WAVを書き出す
 
 発音位置は0起点の整数サンプルフレームです。`programVersion` はこの独立音源の入力契約を識別します。サンプルレート、チャンネル、出力の総フレーム数、アタックとリリース、フレーム順のイベントを指定します。ノートオンはノートID、周波数、リニアゲインを持ち、ノートオフは同じIDを使います。出力の総フレーム数にはリリースを収める長さも含めます。
@@ -535,6 +639,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-voice-pool-wav"></a>
 
+<a id="render-overlapping-notes-to-pcm16-wav"></a>
 #### 重なるノートをPCM16 WAVにする
 
 `--voice-pool` に最大同時発音数とネイティブメモリの上限を指定します。JSONの絶対サンプル位置とノートIDは単音と共通です。各音を個別にリリースでき、後半で同時発音数を超えた場合も処理全体を拒否します。全ブロックの処理に成功した時点でWAVを書き出します。 [3音の発音リスト](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
@@ -549,6 +654,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-delay-send-wav"></a>
 
+<a id="write-the-voice-and-its-delayed-send-to-wav"></a>
 #### 直接音とディレイの戻りを一つのWAVにする
 
 `--delay-send` に遅延フレーム数、直接音のゲイン、ディレイ音のゲインを順に渡します。両ゲインは0〜1です。2経路を足し合わせてからPCM16に変換します。出力の長さは `frames` の指定どおりです。発音の余韻とディレイの戻りを残す場合は、その時間も `frames` に含めます。
@@ -561,6 +667,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="sine-voice-program-over-mcp"></a>
 
+<a id="render-the-note-program-through-local-mcp"></a>
 #### ローカルMCPで発音リストをWAVにする
 
 `portable_dsp_wav_sine_voice` の `destination` に設定済みの音声フォルダ内で未使用のWAVファイル名を指定し、`program` に下記の例のJSONオブジェクトを直接渡します。`blockFrames` で処理単位を指定できます。読み込んだCライブラリが単音音源のAPIを公開している場合に、ツール一覧に表示されます。結果にはWAVファイル名と `audioResult.outputFrames`（フレーム数）、`audioResult.eventCount`（イベント数）が入ります。WindowsではMCPと直接実行で処理単位を変え、WAVの全バイトが一致することを確認しました。 [発音リストの例](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
@@ -573,18 +680,21 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 
+<a id="render-a-chord-through-local-mcp"></a>
 #### ローカルMCPで和音をWAVにする
 
 `portable_dsp_wav_sine_voice_pool` に `program` を直接渡し、未使用のWAV名 `destination`、最大同時発音数 `maxVoices`、メモリ上限 `maxStorageBytes` を指定します。Cライブラリが複数ボイスのAPIを公開している場合にツール一覧に表示されます。Windowsでは、1秒の和音のWAVが直接コマンドの出力と全バイト一致しました。
 
 <a name="mix-sine-delay-send-over-mcp"></a>
 
+<a id="mix-a-delayed-send-through-local-mcp"></a>
 #### ローカルMCPでディレイをミックスする
 
 音源とディレイを一度の呼び出しでミックスする場合は `portable_dsp_wav_sine_delay_send` を選びます。同じ `program` オブジェクトと未使用のWAV名 `destination` に加えて、`delayFrames`、`dryGain`、`sendGain` を渡します。結果にはファイル名、出力フレーム数、3つのミックス設定が入ります。Windowsでは直接コマンドとWAVの全バイトが一致しました。
 
 <a name="inspect-sine-voice-over-mcp"></a>
 
+<a id="measure-the-rendered-note-program"></a>
 #### 別のMCP接続で発音と無音の区間を測る
 
 ```sh
@@ -619,6 +729,7 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 <a name="compress-wav-over-mcp"></a>
 
+<a id="compress-pcm16-wav-over-local-mcp"></a>
 #### ローカルMCPでPCM16 WAVにコンプレッサーをかける
 
 追加のPCM16サーバーは、インストール済みCライブラリにコンプレッサーのAPIがあるときに `portable_dsp_wav_compressor` を公開します。起動時にライブラリと、処理対象の音声フォルダーを指定します。WAVの処理はコマンドラインと共通です。
@@ -646,6 +757,7 @@ python -B examples/c-api/portable_dsp_delay_wav_mcp.py ./c-abi-install/lib/libpo
 
 <a name="measure-wav-compression"></a>
 
+<a id="measure-compression-with-a-second-mcp-connection"></a>
 #### 2つのMCP接続で圧縮前後を測る
 
 まずコンプレッサーに処理を依頼し、次に元ファイル名と出力名をWAV検査ツールへ渡します。2つの接続には同じ音声フォルダーを指定します。JSON結果には、対応する区間ごとに左右のピークとRMSが入ります。
@@ -665,6 +777,7 @@ python -B examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 <a name="limit-peak-in-pcm16-wav"></a>
 
+<a id="limit-peaks-in-a-pcm16-wav"></a>
 #### PCM16 WAVのピークを制限する
 
 モノラルまたはステレオのPCM16 WAVと、未使用の出力先を指定します。出力WAVは元のサンプルレートとフレーム数を保持します。結果の `ceilingPcm16` は整数サンプルの上限です。
@@ -679,6 +792,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-lookahead"></a>
 
+<a id="compensate-lookahead-in-a-pcm16-wav"></a>
 #### 先読みの遅延を補正してPCM16 WAVに書き出す
 
 2フレーム先読みすると、処理結果の冒頭に2フレームの無音が入ります。WAVコマンドはこの無音を取り除き、入力終了後に取り出した2フレームをファイル末尾に収めます。サンプルレートと総フレーム数は入力と同じです。`latencyFrames` は補正した遅延、`tailFrames` はファイルに追加したフレーム数で、この操作では0です。
@@ -693,6 +807,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-over-mcp"></a>
 
+<a id="limit-pcm16-sample-peaks-over-local-mcp"></a>
 #### ローカルMCPでPCM16 WAVのピークを制限する
 
 既存のPCM16標準入出力サーバーを、共有ライブラリと音声フォルダーを指定して起動します。リミッターの関数があれば、`tools/list` に `portable_dsp_wav_sample_peak_limiter` が表示されます。引数には指定したフォルダー内のファイル名を使います。
@@ -713,6 +828,7 @@ python examples/c-api/portable_dsp_sample_peak_limiter_wav.py ./c-abi-install/li
 
 <a name="limit-wav-lookahead-over-mcp"></a>
 
+<a id="limit-a-wav-with-lookahead-over-local-mcp"></a>
 #### ローカルMCPで先読みリミッターを使う
 
 先読みでの作成・遅延取得・排出に対応するライブラリを使うと、ローカルPCM16サーバーの一覧に `portable_dsp_wav_sample_peak_limiter_lookahead` が表示されます。ゼロ先読みは対応ライブラリで引き続き使えます。
@@ -923,9 +1039,10 @@ Right output       0           0           0
 準備とリセットは音声コールバックの外で行います。処理中にメモリーを確保せず、無効なブロック引数を受けた場合はサンプルや履歴を更新する前に false を返します。有限のサンプル値を渡し、同じインスタンスへの呼び出しは直列化します。
 
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
-#### PCM16 WAVにローパスフィルターをかける
+<a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
+#### PCM16やPCM24のWAVにローパスをかける
 
-このオフライン例はモノラルまたはステレオのPCM16をブロックに分けて読み、ファイル全体を1つのフィルターで処理して新しいWAVを書き出します。カットオフの単位はHz、ブロック長の単位はフレームです。サンプルレート、チャンネル数、フレーム数を保ちます。
+ローパスとハイパスはモノラル・ステレオのPCM16と3バイト格納PCM24に対応します。ビット深度、サンプルレート、チャンネル数、フレーム数を保持します。
 
 ```python
 import struct
@@ -947,12 +1064,12 @@ Left output        23987        6427     -22266
 Right output           0           0          0
 ```
 
-WAVは最も近いPCM16整数に丸め、端数がちょうど半分ならゼロから離れる方向に丸めます。出力の扱いはディレイの例と共通です。JSONの結果にはカットオフとフレーム数が含まれます。未使用の出力先を指定してください。
+出力値は入力と同じビット深度で最も近い整数に丸め、中間値は0から遠い側へ丸めます。PCM24の結果には `sampleBits: 24` が入ります。未使用の出力先を指定してください。
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
 #### MCPでWAVローパスを発見して使う
 
---describe を使うと、WAVを開かずにPCM16ローパスのリクエストと出力のスキーマを取得できます。cutoffHz は必須で、処理時には入力のサンプルレートの半分未満にします。
+`--describe` で、WAVを開かずにリクエストと出力のスキーマを確認できます。`cutoffHz` は必須で、入力サンプルレートの半分未満です。
 
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py --describe
@@ -1060,6 +1177,7 @@ prepareはオーディオコールバックの外で実行します。処理は�
 
 <a name="standalone-hard-clip"></a>
 
+<a id="hard-clip-a-wet-signal"></a>
 ### ウェット信号をハードクリップする
 
 `process_hard_clip` は入力を `drive` 倍したウェット信号を±`ceiling` に収め、`mix` の比率で原音と混ぜます。`drive` は0〜64、`ceiling` は0より大きく16以下、`mix` は0〜1です。原音を混ぜる場合、合成後の値はウェット信号の上限を超えることがあります。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で、入力±1が±0.75、±0.25が±0.375になります。インターリーブとチャンネル別のAPIは、非有限値が1つでもあればブロック全体を書き換えずに拒否します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
@@ -1096,6 +1214,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="standalone-tanh-saturation"></a>
 
+<a id="apply-tanh-saturation"></a>
 ### tanhでサチュレーションをかける
 
 `process_tanh_saturation` は入力を `drive` 倍してから `ceiling * tanh(driven / ceiling)` でウェット信号を求め、`mix` の比率で原音と混ぜます。設定範囲はハードクリップと同じです。インストールしたC++の例では、drive 2、ceiling 0.5、mix 0.5で入力±0.25が約±0.3153985になりました。チャンネル別の処理も同じ式を使い、書き込み前に全サンプルを検証します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
@@ -1133,6 +1252,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="measured-saturation-curves"></a>
 
+<a id="measured-transfer-curves"></a>
 #### 実測した入出力カーブ
 
 インストール済みのFloat32ライブラリに−1から＋1まで257点を入力しました。入力0.25でハードクリップは0.375、tanhは約0.3153985でした。灰色の破線は原音の入出力です。
@@ -1145,6 +1265,7 @@ python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so
 
 <a name="sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-in-a-standalone-c-application"></a>
 ## 独立C++アプリでサンプルピークを制限する
 
 `SamplePeakLimiter` はフレーム内で絶対値が最大のサンプルを検出し、全チャンネルに同じゲインをかけます。そのフレームから減衰し、入力ピークが下がると後続のフレームでゲインが1へ戻ります。上限は出力のFloat32サンプルに適用します。
@@ -1155,6 +1276,7 @@ python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so
 
 <a name="standalone-limiter-lookahead"></a>
 
+<a id="limit-sample-peaks-with-lookahead"></a>
 ### 先読みでサンプルピークを抑える
 
 初期設定で `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)` を呼びます。先読みは1〜16,777,216フレームで、保存するサンプルとピークのキューに使えるバイト数を指定します。出力するフレームから先読み区間の末尾までのピークを使って、全チャンネル共通のゲインを決めます。各ブロックの入出力フレーム数は同じで、ストリームの冒頭に `latency_frames()` フレーム分の無音が入ります。
@@ -1172,6 +1294,7 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 <a name="standalone-sine-voice"></a>
 
+<a id="render-a-standalone-sine-instrument-voice"></a>
 ### 独立したサイン波音源でノートを鳴らす
 
 `SineVoice` はノートイベントを受け取り、インターリーブFloat32の音声を書き出します。`prepare` にサンプルレート、最大ブロック長、チャンネル数、アタックとリリースのフレーム数を渡します。ノートオンにはブロック内の位置、ノートID、周波数（Hz）、リニアゲインを指定します。同じIDのノートオフでリリースし、そのイベントの周波数とゲインは0です。
@@ -1189,6 +1312,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-gain"></a>
 
+<a id="change-a-held-notes-gain-at-a-sample-frame"></a>
 ### 発音中のノートのゲインを変える
 
 `SineVoiceEventKind::note_gain` に発音中のノートID、周波数0、0〜1のゲインを渡します。指定フレームで音量が切り替わり、立ち上がりは終了します。オシレーターの位相は連続し、リリースは変更後の音量から始まります。`portable_dsp_sine_voice --note-gain` の例ではフレーム1で0.25、フレーム5で0.125になります。 [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
@@ -1200,6 +1324,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-frequency"></a>
 
+<a id="retune-a-held-note"></a>
 ### 発音中のノートの周波数を変える
 
 `SineVoiceEventKind::note_frequency` にノートID、0より大きくナイキスト周波数未満の周波数、`linear_gain` に0を渡します。指定フレームから新しい周波数で進み、オシレーターの位相と音量エンベロープは連続します。プールでは発音中の該当ボイスだけに反映します。
@@ -1212,6 +1337,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-planar"></a>
 
+<a id="render-an-instrument-to-separate-channels"></a>
 #### 音源をチャンネル別バッファーに出力する
 
 `process_planar(outputs, frames, channels, events, event_count)` は各チャンネルのFloat32バッファーに直接書き込みます。各バッファーに `frames` 個のサンプル領域を用意し、領域は重ねません。インターリーブの `process` と途中で切り替えても位相、ノート、包絡を引き継ぎます。実行例 `portable_dsp_sine_voice --planar` はインターリーブと同じ8フレームを表示します。
@@ -1219,6 +1345,7 @@ portable_dsp_sine_voice
 <a id="apply-gain-to-a-wav-file"></a>
 <a name="mix-a-voice-with-delay"></a>
 
+<a id="mix-the-direct-sound-with-a-delayed-send"></a>
 #### 音源とディレイの戻りをミックスする
 
 ホストが `SineVoice` のステレオ出力を2経路に分けます。直接音のゲインは0.5。もう片方は `Delay` で2フレーム遅らせてゲインを0.25にし、ホストが両経路を足し合わせます。8フレームをまとめて処理しても、3・3・2フレームに分けても、全サンプルが一致します。フレーム7ではディレイの戻りが左右に0.125ずつ残ります。
@@ -1235,6 +1362,7 @@ flowchart LR
 
 <a name="mix-three-instrument-voices"></a>
 
+<a id="mix-three-voices-and-release-each-note-separately"></a>
 #### 3音を同時に鳴らし、音ごとにリリースする
 
 C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホストは各ノートオフを対応する音源だけに送り、3つのステレオ出力を足し合わせます。Eが先に消えてもCとGは鳴り続けます。128フレームを一括で処理した結果と17フレームずつ処理した結果は完全に一致し、各音の正弦波とエンベロープから計算した振幅とも照合しました。
@@ -1245,6 +1373,7 @@ C・E・Gそれぞれに `SineVoice` とノートIDを割り当てます。ホ�
 
 <a name="sine-voice-pool"></a>
 
+<a id="allocate-voices-by-note-id"></a>
 #### ノートIDに応じて空きボイスを割り当てる
 
 `SineVoicePool` は、同時発音数、ブロックあたりのイベント数、メモリの上限を指定して準備します。新しいIDを最初の空きボイスに割り当て、同じIDなら同じボイスを再発音します。ノートオフを受けたボイスはリリース終了まで使用中です。既定では、空きがない状態で新しい発音を要求した場合はブロック全体を拒否し、出力と各ボイスの状態を保持します。インターリーブとチャンネル別の出力は同じ状態を共有します。
@@ -2727,6 +2856,7 @@ Source frames    Left peak    Left RMS
 2番目の区間のRMSが高く、sustained.wav に書き出されます。その3フレームの左右両チャンネルをコピーします。
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+<a id="measure-per-channel-crest-factor"></a>
 ### チャンネルごとにクレストファクターを測る
 
 クレストファクターは、同じ区間のピーク値をRMSで割った比です。無音や長さ0の区間は `null` を返します。`includeCrestFactor` は `levels` の各チャンネルに `crestFactorLinear` を追加します。`includeWindowCrestFactor` は各ウィンドウにチャンネル順の配列を返します。
@@ -2739,6 +2869,7 @@ Source frames    Left peak    Left RMS
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+<a id="compare-crest-factor-before-and-after-processing"></a>
 ### 処理前後のクレストファクターを比較する
 
 処理前後のWAVを同じフレーム範囲とウィンドウ長で比較します。差分は処理後の比から処理前の比を引いた値です。片方が無音なら差分は `null` です。24576、8192、0、0の4サンプルでは、ゲインを半分にしても比は約1.8974のままです。ゲインを2倍にして最初のサンプルが32767でクリップすると、比は約1.7888に下がります。
@@ -3267,6 +3398,7 @@ CLAPの状態拡張は現在のゲインを保存し、ホストがプロジェ�
 
 <a name="clap-lookahead-limiter"></a>
 
+<a id="report-lookahead-latency-to-a-clap-host"></a>
 ## CLAPホストに先読み遅延を通知する
 
 同じビルドで独立したステレオFloat32エフェクト `portable_dsp_limiter_clap.clap` も生成します。プレビューのサンプル上限は0 dBFS、先読みは1 msをフレーム単位で切り上げ、リリースは10 msです。稼働中はこれらの設定を固定します。
@@ -3282,6 +3414,7 @@ x86-64版のCLAPリミッターは、音声処理中にFloat32の非正規化数
 
 <a name="clap-sine-instrument"></a>
 
+<a id="build-a-standalone-clap-sine-instrument"></a>
 ## 独立CLAPインストラメントでサイン波を鳴らす
 
 同じ任意ビルドで `portable_dsp_sine_clap.clap` を生成します。入力はMIDI 1.0ノートポート1つ、出力はステレオFloat32です。インストール済みPortable DSPの `SineVoice` を直接使います。
@@ -3301,12 +3434,14 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 <a name="clap-polyphonic-sine-instrument"></a>
 
+<a id="build-the-eight-voice-clap-instrument"></a>
 ## 8ボイスの独立CLAP音源をビルドする
 
 同じビルドで、固有ID `org.ostf.portable-dsp.sine-poly-preview` の `portable_dsp_sine_poly_clap.clap` を生成します。MIDIのチャンネルとキーの組にノートを割り当て、リリース中もボイスを確保します。8ボイス使用中は追加ノートオンを省きます。1ボイスあたりの振幅上限は0.125で、その後に共通の `Output Gain` を適用します。状態ストリームは先頭4バイトが `PDSP` で、残りの配置は単音版と共通です。Windowsのホストでは同時発音、個別ノートオフ、9音目の扱いとゲイン復元を確認しました。
 
 <a name="clap-sine-pitch-bend"></a>
 
+<a id="send-midi-pitch-bend-to-the-standalone-clap-instruments"></a>
 ### CLAP音源にMIDI Pitch Bendを送る
 
 単音・複音のCLAP音源は、既存のMIDIポートでMIDI 1.0のPitch Bendを受け取ります。ホイール位置はチャンネルごとに保持し、14ビットの両端は上下2半音です。発音中はイベントのフレームで周波数を変え、位相と音量エンベロープを引き継ぎます。リセットすると全チャンネルが中央に戻ります。
@@ -3314,6 +3449,7 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 参照ホストでは、第1チャンネルが約493.88・440・392.00 Hzと変化し、複音の例では第2チャンネルが440 Hzを維持しました。CLAPの出力を独立DSPのサンプルと照合しています。1ブロック256件の入力は、複音時にチャンネル内の対象キーへ展開する領域をあらかじめ確保します。 [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
 <a id="clap-sine-note-volume"></a>
+<a id="change-the-volume-of-one-held-midi-note"></a>
 ### 発音中のMIDIノートの音量を変える
 
 単音版と8音版は、CLAPのノート音量イベントをPortable DSPの `note_gain` に渡します。MIDI入力のポート0でチャンネルとキーを明示し、`note_id: -1` を指定します。発音中のノートに、元のベロシティーから求めたゲインの0超〜4倍を指定フレームで適用します。チャンネル・キー・ポートのワイルドカードやホストのノートIDを使う指定は、このMIDI参照実装の対象外です。 [CLAPのイベント定義](https://github.com/free-audio/clap/blob/1.2.7/include/clap/events.h#L189)
@@ -3322,6 +3458,7 @@ MIDIキー69を440 Hzとし、他のキーは半音刻みで対応します。�
 
 <a name="measure-polyphonic-clap"></a>
 
+<a id="measure-the-eight-voice-callback"></a>
 ### 8ボイスの処理時間を測る
 
 参照ホストで48 kHz、256フレームに設定し、通常のスレッド上で各条件を128ブロックならしてから20,000回測ります。計測対象は1回の処理呼び出しの経過時間です。直接APIとCLAP経由の出力サンプルも照合します。
@@ -3356,6 +3493,7 @@ APIはソースプレビューです。利用側と同じコンパイラとラ�
 
 <a name="streaming-dc-block"></a>
 
+<a id="remove-dc-from-a-live-stream"></a>
 ## 入力を受け取りながらDC成分を抑える
 
 `design_first_order_high_pass` にサンプルレートとカットオフを渡し、得られた係数で同じサンプルレートの `Biquad` を準備します。カットオフでの振幅は約−3 dB、DCでのゲインは0です。カットオフは0より大きく、ナイキスト周波数より低くします。周波数の指定や丸め後の係数が安定条件を満たさなければ、空の `optional` が返ります。配信やプラグインでは同じインスタンスで連続したブロックを処理できます。WAV全体が手元にある場合は、ファイル全体の平均を引く既存の方法も使えます。例では48 kHz、カットオフ20 Hzで、一定値のステレオ入力を257または1024フレームずつ処理します。 [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
@@ -3388,9 +3526,11 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
 
 <a name="standalone-high-pass-wav"></a>
 
-### PCM16 WAVにハイパスをかける
+<a id="filter-a-pcm16-wav"></a>
+<a id="apply-a-high-pass-to-a-pcm16-or-pcm24-wav"></a>
+### PCM16やPCM24のWAVにハイパスをかける
 
-モノラルまたはステレオのPCM16 WAVは、`portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` で処理できます。`--describe` だけを渡すとJSONで引数を確認できます。ブロック間でフィルターの状態を保持し、フレーム数は変わりません。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+モノラル・ステレオのPCM16と3バイト格納PCM24に対応します。ブロック間でフィルターの状態を保ち、出力のビット深度とフレーム数も維持します。PCM24の結果には `sampleBits: 24` が入ります。`--describe` だけを渡すとJSONで引数を確認できます。 [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
 ```sh
 python examples/c-api/portable_dsp_high_pass_wav.py --describe
@@ -3399,6 +3539,7 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 
 <a name="standalone-high-pass-over-mcp"></a>
 
+<a id="apply-high-pass-over-local-mcp"></a>
 ### ローカルMCPからハイパスをかける
 
 共有ライブラリがハイパスの係数設計とBiquadを備えていれば、ローカルMCPに `portable_dsp_wav_high_pass` が表示されます。`source`、`destination`、`cutoffHz` を渡すと、新しいWAVの名前と処理結果を取得できます。 [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
@@ -3411,6 +3552,7 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 
 <a name="standalone-high-pass-measurement"></a>
 
+<a id="measure-the-before-and-after-wavs"></a>
 ### 処理前後のWAVを測る
 
 2つのMCPサーバーをつなぐ例で `--high-pass-hz 20 --frames-per-window 1200` を使うと、WAVのピークとRMSを測れます。48 kHzで左入力を0.25に固定した例では、25 msと75 msからの窓の出力ピークは約0.010803と0.000031でした。最後の1フレームのPCMは0でした。 [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
@@ -3435,6 +3577,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py \
 
 <a name="peaking-eq-biquad-project"></a>
 
+<a id="reuse-a-peaking-eq-in-an-ostf-project"></a>
 ### ピーキングEQをOSTFプロジェクトで再利用する
 
 既存の比較例に `--peaking-eq` を渡すと、独立ライブラリで設計した5個の係数が既存の `biquad` ノードに入った6.0のOSTFPを作ります。グラフは48 kHzです。1,200 Hzと6,000 Hzの試験音を再生し、両SDKの出力と独立ランタイムを照合できます。
@@ -3446,26 +3589,23 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 `--notch` と新しい出力先を指定すると、中心60 Hz・Q 1のノッチを比較できます。両SDKがOSTFPに保存した同じ係数で60 Hzと120 Hzの試験音を処理します。
 
-`design_band_pass` は特定の周波数帯を試聴・測定するときに使います。中心周波数は0 dBで、Qを上げると通過帯域が狭くなります。設計時と同じサンプルレートで `Biquad` を用意します。対応するC ABIは `portable_dsp_c_design_band_pass` です。 [利用例](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+<a name="band-pass-biquad-project"></a>
+<a id="reuse-a-band-pass-in-an-ostf-project"></a>
 
-PCM16 WAVは下のコマンドで処理できます。ローカルMCPでは `portable_dsp_wav_band_pass` に `source`、`destination`、`centerHz`、`qualityFactor` を渡します。対応するライブラリを読み込んだときにこの操作が表示されます。
+### OSTFプロジェクトでバンドパスを再利用する
+
+`--band-pass` は1,200 Hz・Q 5の係数を既存のSerial Biquadに保存します。1,200 Hzと6,000 Hzの別々のチャンネルで通過帯域と減衰を測定します。
 
 ```console
-python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --band-pass --output-directory band-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs band-pass-check
 ```
 
-`--band-pass` と新しい出力先を指定すると、中心1200 Hz・Q 5のバンドパスを比較できます。両SDKはOSTFPの同じ係数を読み、1200 Hzと6000 Hzの試験音を処理します。
-
-ピーキングEQ・ノッチ・バンドパスはPCM16と3バイト格納のPCM24を処理できます。入力のビット深度で新しいWAVを書き出し、PCM24の結果にはCLI・ローカルMCPともに `sampleBits: 24` が入ります。
-
-ハイパスとローパスも、CLIとローカルMCPでPCM24のビット深度を保持します。
-
-Python 3.12以降では、32ビット枠に24有効ビットを格納したWAVE_FORMAT_EXTENSIBLE PCMも処理できます。出力は3バイト格納のPCM24で、結果に `sourceContainerBits: 32` が入ります。
-
-フィルターと独立WAVツールが対応する形式は、`tools/list` の `_meta["io.github.yoh-nak/portable-dsp-audio"]` で確認できます。`inputOnlyEncodings` は、受け付ける入力のうち別形式で書き出すものを示します。
+Windowsでは4,800ステレオフレームのFloat64出力が両SDKで一致し、Float32に丸めた結果は独立ランタイムとも一致しました。両Validatorの診断は0件でした。
 
 <a name="high-pass-biquad-project"></a>
 
+<a id="reuse-a-designed-high-pass-in-an-ostf-project"></a>
 ### 設計したハイパスをOSTFプロジェクトで再利用する
 
 Pythonの連携例は、独立ライブラリで設計した係数をOSTFの `biquad` ノードに入れ、48 kHzで4800ステレオフレームを処理します。JavaScriptも同じプロジェクトと入力を読み、Float64の出力が全バイト一致しました。Float32に丸めると、独立ネイティブ版の結果とも一致しました。 [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
@@ -3487,6 +3627,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-128-pitch-bends-per-block"></a>
 ## 1ブロック128件のPitch Bendを測る
 
 同じ実行例に `--sine-poly-bend-benchmark` を指定します。48 kHzの256フレームごとに、8チャンネルへ各16件のPitch Bendを送ります。ウォームアップ後に各経路の2万回の処理時間を測り、独立DSPとCLAPのFloat32出力が一致することを確認します。
@@ -3499,6 +3640,7 @@ Windows x64、Clang 23.1.6のReleaseビルドでの測定です。スレッド�
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
 <a id="measure-polyphonic-clap-note-volume"></a>
+<a id="measure-128-held-note-volume-events-per-block"></a>
 ## 1ブロックあたり128件のノート音量イベントを測る
 
 48 kHzの256フレームに、異なる音程の8ノートへ16件ずつ音量イベントを送ります。倍率は0.5と2を交互に使います。独立DSPとCLAPで連続128ブロックのステレオ出力が一致することを確認し、ウォームアップ後に各経路2万回の処理時間を測ります。
@@ -3517,6 +3659,7 @@ Windows x64、Core i5-6600、Clang 23.1.6のReleaseビルドで3回測定しま�
 
 <a name="score-pitch-bend-audition"></a>
 
+<a id="audition-a-saved-score-pitch-bend"></a>
 ## CoreのPitch Bendを独立DSPで試聴する
 
 CoreはMIDIの `value14` を保存し、8192が中央です。試聴側は受信側のベンド幅を明示し、0を下限、16383を上限に対応させます。SDKでクリップと対象ノートを照合し、曲中のSource Tickをテンポに従ってサンプル位置に直します。独立DSPに渡すのは変換後のHzです。

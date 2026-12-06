@@ -194,33 +194,128 @@ int main(void) {
 
 En el ejemplo los bloques de salida son [0.25, 0.625] y [0.5, 0.09375, −0.078125, −0.0625]. Una entrada no finita o un resultado fuera del rango finito de Float32 devuelve PORTABLE_DSP_C_NUMERIC_ERROR (4). Una dimensión de bloque inválida devuelve PORTABLE_DSP_C_INVALID_ARGUMENT (1). Ambos errores conservan el bloque y el historial del filtro. El reinicio limpia el historial.
 
-<a name="c-abi-fir"></a>
+<a id="isolate-a-frequency-band"></a>
+### Aislar una banda de frecuencias
 
-<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
-### Atenúa un tono con un filtro de muesca
+Usa `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` para escuchar o medir una banda. La ganancia en el centro es unitaria y la respuesta es cero en continua y Nyquist. Al subir Q se estrecha la banda. Conserva el mismo `Biquad` entre bloques a la frecuencia de diseño. La ABI de C escribe los coeficientes con `portable_dsp_c_design_band_pass` y conserva el registro si los argumentos son inválidos. Python devuelve `ValueError` por argumentos inválidos y `RuntimeError` si falta la función en la biblioteca.
 
-Usa `design_notch(48000, 60, 5)` para centrar la muesca en 60 Hz con Q 5. Un Q mayor produce una muesca más estrecha. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_notch` y el ejemplo de Python ofrece `design_notch`. Los diseños inestables se rechazan.
+```python
+from portable_dsp_biquad import Biquad, design_band_pass
 
-#### Aplica la muesca a un WAV
+coefficients = design_band_pass(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as band:
+    band.process(block)
+```
 
-Este ejemplo atenúa un zumbido de 60 Hz. El comando usa la frecuencia de muestreo de la entrada. La herramienta MCP local `portable_dsp_wav_notch` admite `centerHz` y `qualityFactor` si la biblioteca instalada exporta el diseñador de muesca.
+<a id="apply-the-band-pass-to-a-wav-or-over-local-mcp"></a>
+#### Aplicar un paso de banda a un WAV o por MCP local
+
+Ejecuta el comando desde el directorio de Portable DSP.
+
+```console
+python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+```
+
+`--describe` muestra los esquemas de entrada y resultado. En el [servidor MCP local](#apply-high-pass-over-local-mcp), usa `portable_dsp_wav_band_pass`.
+
+```json
+{"source":"voice.wav","destination":"voice-band.wav","centerHz":1200,"qualityFactor":5}
+```
+
+La herramienta aparece si la biblioteca incluye el diseñador y el Biquad. La CLI y MCP admiten PCM16 y PCM24 empaquetado, mono o estéreo, y conservan profundidad, frecuencia de muestreo y número de fotogramas. Para PCM24, el resultado incluye `sampleBits: 24`.
+
+<a id="filter-24-bit-recordings-stored-in-a-32-bit-wav"></a>
+#### Filtrar grabaciones de 24 bits en un WAV de 32 bits
+
+Con Python 3.12 o posterior, los filtros de paso de banda, rechazo, campana, paso alto y paso bajo admiten WAVE_FORMAT_EXTENSIBLE PCM con 24 bits válidos en 32 bits. La salida es PCM24 empaquetado y conserva canales, frecuencia y fotogramas. El resultado incluye `sampleBits: 24` y `sourceContainerBits: 32`. Los ocho bits inferiores de cada muestra de entrada deben valer cero.
+
+<a id="discover-input-and-output-wav-formats"></a>
+#### Descubrir los formatos WAV de entrada y salida
+
+Con `--describe`, la CLI enumera formatos de entrada en `audio` y de salida en `outputAudio`. MCP publica los mismos identificadores en `_meta["io.github.yoh-nak/portable-dsp-audio"]` de `tools/list`.
+
+| Campo | Información |
+|---|---|
+| `input.container` e `input.channels` | Contenedor y número de canales. |
+| `input.encodings` | Codificaciones como `pcm-s16le` y `pcm-s24le`. Con una sola codificación se puede usar `input.encoding`. |
+| `input.inputOnlyEncodings` | Formatos solo de entrada como `pcm-s24-in-s32le`. |
+| `output` | Formato de salida. Las herramientas de inspección solo publican la entrada. |
+
+<a id="remove-a-narrow-tone-with-a-notch-filter"></a>
+### Suprimir un tono estrecho con un filtro de rechazo
+
+Usa `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` para suprimir un zumbido conocido. El centro se sitúa entre continua y Nyquist. Al subir Q se estrecha el rechazo. Prepara `Biquad` a la misma frecuencia. `portable_dsp_c_design_notch` escribe los cinco coeficientes, y `PORTABLE_DSP_C_INVALID_ARGUMENT` mantiene el registro si el ajuste es inválido.
+
+```python
+from portable_dsp_biquad import Biquad, design_notch
+
+coefficients = design_notch(library_path, sample_rate_hz=48000, center_hz=60, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as notch:
+    notch.process(block)
+```
+
+La prueba usa canales separados para 60 y 120 Hz y compara el último décimo de segundo y distintos tamaños de bloque.
+
+<a id="apply-the-notch-to-a-wav-or-over-local-mcp"></a>
+#### Aplicar un filtro de rechazo a un WAV o por MCP local
+
+Este ejemplo atenúa un zumbido de 60 Hz. PCM16 y PCM24 empaquetado conservan profundidad, frecuencia, canales y fotogramas.
 
 ```console
 python examples/c-api/portable_dsp_notch_wav.py SHARED_LIBRARY voice.wav voice-notch.wav --center-hz 60 --quality-factor 5
 ```
 
-### Aplica una ecualización de campana
+Consulta los esquemas con `--describe`. En [MCP local](#apply-high-pass-over-local-mcp), envía esos ajustes a `portable_dsp_wav_notch`.
 
-Usa `design_peaking_eq(48000, 1200, 1, 6)` para calcular los coeficientes de un realce de 6 dB centrado en 1.200 Hz. El Q positivo regula el ancho de banda. Prepara `Biquad` con la misma frecuencia de muestreo. La ABI C ofrece `portable_dsp_c_design_peaking_eq` y el ejemplo de Python ofrece `design_peaking_eq`. Los ajustes no válidos dan error y 0 dB produce coeficientes de bypass exacto.
+```json
+{"source":"voice.wav","destination":"voice-notch.wav","centerHz":60,"qualityFactor":5}
+```
 
-### Aplica el ecualizador de campana a un WAV PCM16
+<a id="boost-or-cut-one-frequency-band"></a>
+### Aumentar o reducir una banda
 
-Este comando atenúa 6 dB alrededor de 1.200 Hz. `--describe` muestra los esquemas de parámetros y resultados. La herramienta MCP local `portable_dsp_wav_peaking_eq` acepta `centerHz`, `qualityFactor` y `gainDb` si la biblioteca instalada exporta el diseñador.
+`portable_dsp::design_peaking_eq(sample_rate_hz, center_hz, quality_factor, gain_db)` diseña un ecualizador de campana. El centro debe estar entre continua y Nyquist y un Q mayor estrecha la banda. Una ganancia positiva aumenta, una negativa reduce y 0 dB deja pasar la señal. Diseña y prepara a la misma frecuencia fuera de la función de audio.
+
+```cpp
+const auto coefficients = portable_dsp::design_peaking_eq(48000, 1200, 1, 6);
+portable_dsp::Biquad filter;
+if (!coefficients || !filter.prepare({48000, 1024, 1}, *coefficients)) return 1;
+```
+
+Pasa los coeficientes de `portable_dsp_c_design_peaking_eq` a `portable_dsp_c_biquad_create`. Un ajuste inválido conserva el registro.
+
+```python
+from portable_dsp_biquad import Biquad, design_peaking_eq
+
+coefficients = design_peaking_eq(library_path, sample_rate_hz=48000, center_hz=1200,
+                                 quality_factor=1, gain_db=6)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=1,
+            coefficients=coefficients) as eq:
+    eq.process(block)
+```
+
+La prueba obtiene una amplitud aproximadamente 1,995 veces mayor a 1.200 Hz y compara los bytes Float32 con dos tamaños de bloque.
+
+<a id="apply-a-bell-eq-to-a-pcm16-wav"></a>
+<a id="apply-a-bell-eq-to-a-pcm16-or-pcm24-wav"></a>
+### Aplicar un ecualizador de campana a WAV PCM16 o PCM24
+
+Los coeficientes se diseñan a la frecuencia de muestreo de entrada. La salida conserva la profundidad y la duración. Este ejemplo reduce 6 dB alrededor de 1.200 Hz.
 
 ```console
 python examples/c-api/portable_dsp_peaking_eq_wav.py SHARED_LIBRARY voice.wav voice-eq.wav --center-hz 1200 --quality-factor 2 --gain-db -6
 ```
 
+`--describe` muestra los esquemas. Con [MCP local](#apply-high-pass-over-local-mcp), usa `portable_dsp_wav_peaking_eq` con nombres del directorio configurado. Una frecuencia central inválida no crea un archivo. Los archivos existentes se conservan.
+
+```json
+{"source":"voice.wav","destination":"voice-eq.wav","centerHz":1200,"qualityFactor":2,"gainDb":-6}
+```
+
+<a name="c-abi-fir"></a>
+<a id="apply-a-fixed-impulse-response-through-the-c-abi"></a>
 ### Aplica una respuesta al impulso fija a través de la ABI C
 
 Crea un identificador FIR con el número de canales, la longitud máxima del bloque y un array finito de coeficientes en orden ascendente de retardo. El identificador copia los coeficientes. El llamador aporta muestras Float32 entrelazadas, incluido el silencio final.
@@ -278,6 +373,7 @@ Las funciones del compresor amplían la versión 1 de la ABI. Comprueba los cuat
 
 <a name="c-abi-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-through-the-c-abi"></a>
 ### Limitar el pico de muestra mediante la ABI de C
 
 Crea un identificador con el techo en dBFS y la recuperación en fotogramas. Usa el mismo identificador con los bloques sucesivos para mantener la recuperación de la ganancia. Las cuatro funciones amplían la ABI versión 1. Al cargar una biblioteca anterior, comprueba que exporta estos símbolos.
@@ -306,12 +402,14 @@ El ejemplo imprime 0.5 y −1. Indica el número de fotogramas y el total de mue
 
 <a name="c-abi-limiter-lookahead"></a>
 
+<a id="use-a-c-lookahead-limiter"></a>
 #### Usar un limitador con anticipación desde C
 
 Crea el limitador con `portable_dsp_c_sample_peak_limiter_create_lookahead` y un presupuesto en bytes. Consulta la latencia inicial con `portable_dsp_c_sample_peak_limiter_latency_frames`. Después del último bloque, llama a `portable_dsp_c_sample_peak_limiter_drain` con una capacidad positiva y exactamente `capacity_frames * channels` muestras hasta que `written` sea cero. Solo cambian los cuadros escritos. Reinicia el objeto antes de procesar otro flujo tras iniciar el vaciado. Los cargadores dinámicos pueden comprobar los tres símbolos nuevos. Se mantiene la versión 1 de la ABI. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
 <a name="c-abi-sine-voice"></a>
 
+<a id="render-an-instrument-voice-from-c"></a>
 #### Renderizar una voz instrumental desde C
 
 Llama a `portable_dsp_c_sine_voice_create` con frecuencia de muestreo, cuadros máximos, canales, ataque, liberación y capacidad de eventos. Los tiempos son cuadros enteros. Se reservan entre 0 y 65.536 eventos al crear la voz. Pasa los eventos en orden y exactamente `frames * channels` muestras Float32 modificables a `portable_dsp_c_sine_voice_render`. Un evento inválido deja toda la salida intacta.
@@ -445,6 +543,7 @@ El primer par pasa a (2, −1). El segundo pasa a aproximadamente (0.3535534, �
 
 <a name="python-sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-from-standalone-python"></a>
 #### Limitar picos de muestra desde Python independiente
 
 Carga la biblioteca C de Portable DSP instalada y pasa muestras Float32 intercaladas y editables. Mantén la misma instancia entre bloques para conservar la recuperación y ciérrala con el gestor de contexto.
@@ -464,12 +563,14 @@ El primer par estéreo pasa a (0.5, −1). El segundo pasa aproximadamente a (0.
 
 <a name="python-limiter-lookahead"></a>
 
+<a id="use-lookahead-from-standalone-python"></a>
 #### Usar anticipación desde Python autónomo
 
 Ejecuta `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` en el directorio del ejemplo en C. Especifica un `lookahead_frames` positivo y un `max_history_bytes` explícito en `LookaheadSamplePeakLimiter`. Consulta `latency_frames`, pasa la entrada a `process(samples)` y recupera la cola con `drain(samples)` en búferes Float32 entrelazados y modificables. El retorno indica cuántos cuadros se escribieron. Una vez obtenida la cola, reinicia el limitador antes de procesar más entrada. El ejemplo informa dos cuadros de latencia y dos de cola. Las bibliotecas ABI 1 anteriores con los símbolos sin anticipación siguen admitiendo `SamplePeakLimiter`. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
 <a name="python-sine-voice"></a>
 
+<a id="render-the-instrument-from-standalone-python"></a>
 #### Renderizar el instrumento desde Python autónomo
 
 Ejecuta `python portable_dsp_sine_voice.py SHARED_LIBRARY` en el directorio de los ejemplos en C. `SineVoice` recibe un búfer intercalado Float32 modificable y una secuencia de `SineEvent`. Un `note-on` indica la posición, el ID sin signo, la frecuencia en Hz y la ganancia. Un `note-off` usa el mismo ID con frecuencia y ganancia cero. El gestor de contexto libera el identificador nativo.
@@ -484,6 +585,7 @@ Pasa `SineEvent(frame, "note-frequency", note_id, frequency_hz=6000)` para cambi
 
 <a name="c-abi-sine-voice-pool"></a>
 
+<a id="use-the-voice-pool-from-c"></a>
 #### Usar el conjunto de voces desde C
 
 La biblioteca opcional C ABI 1 añade `portable_dsp_c_sine_voice_pool_create`, `render`, `reset` y `destroy`. Usa `portable_dsp_c_sine_voice_pool_settings` y los mismos eventos `portable_dsp_c_sine_event` que para una sola voz. El presupuesto incluye la conversión de eventos de C. Un bloque rechazado conserva tanto la salida intercalada como las notas activas. El ejemplo verifica dos notas simultáneas y una tercera tras finalizar una liberación. [Declaración de C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
@@ -496,6 +598,7 @@ Usa `PORTABLE_DSP_C_SINE_NOTE_FREQUENCY` con ganancia cero y una frecuencia supe
 
 <a name="python-sine-voice-pool"></a>
 
+<a id="use-multiple-voices-from-standalone-python"></a>
 #### Usar varias voces desde Python independiente
 
 `SineVoicePool` recibe audio Float32 intercalado y escribible y los mismos `SineEvent` que `SineVoice`. Define `max_voices`, `max_events` y `max_storage_bytes` al preparar el instrumento. Las bibliotecas ABI 1 anteriores que solo ofrecen voz única notifican que la API del conjunto de voces no está disponible.
@@ -515,6 +618,7 @@ with SineVoicePool("libportable_dsp_c.so", sample_rate_hz=48000, max_block_frame
 
 <a name="sine-voice-program-wav"></a>
 
+<a id="render-a-json-note-program-to-pcm16-wav"></a>
 #### Renderizar un programa de notas JSON a WAV PCM16
 
 Usa fotogramas de muestra enteros desde cero. `programVersion` identifica el contrato de ejemplo. Indica la frecuencia, canales, duración total, ataque, liberación y eventos en orden. Cada note-on contiene ID, frecuencia y ganancia lineal. El note-off usa el mismo ID. Incluye en la duración el espacio para la liberación.
@@ -535,6 +639,7 @@ Si la biblioteca supera la prueba de afinación de tres fotogramas, se muestra `
 
 <a name="render-sine-voice-pool-wav"></a>
 
+<a id="render-overlapping-notes-to-pcm16-wav"></a>
 #### Renderizar notas simultáneas en WAV PCM16
 
 Usa `--voice-pool` para indicar el máximo de voces y el presupuesto de memoria nativa. El programa conserva las posiciones absolutas y los identificadores de nota. Cada nota tiene su propia liberación. Si falta capacidad incluso en un bloque posterior, el renderizado se rechaza. Solo se publica el WAV al terminar con éxito. [Programa de tres notas](../../../../../sdk/portable-dsp/examples/c-api/sine_chord_program.json)
@@ -549,6 +654,7 @@ La memoria nativa para eventos se dimensiona según el bloque con más eventos d
 
 <a name="render-sine-delay-send-wav"></a>
 
+<a id="write-the-voice-and-its-delayed-send-to-wav"></a>
 #### Guardar la voz y el envío retardado en un WAV
 
 Usa `--delay-send` con un retardo en cuadros completos y dos ganancias lineales de 0 a 1. El comando suma ambas rutas antes de convertir a PCM16. La duración coincide con `frames`, que debe incluir la liberación y la señal retardada que quieras conservar.
@@ -561,6 +667,7 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 <a name="sine-voice-program-over-mcp"></a>
 
+<a id="render-the-note-program-through-local-mcp"></a>
 #### Renderizar el programa de notas mediante MCP local
 
 En `portable_dsp_wav_sine_voice`, usa `destination` para indicar un nombre WAV sin usar en la carpeta de audio configurada y pasa el objeto JSON del ejemplo como `program`. El campo opcional `blockFrames` indica el tamaño de procesamiento. La herramienta aparece cuando la biblioteca C exporta la API del oscilador. El resultado incluye el nombre del archivo, `audioResult.outputFrames` y `audioResult.eventCount`. La prueba en Windows confirmó que la salida y la del comando directo eran idénticas byte a byte con distintos tamaños de bloque. [Ejemplo de programa](../../../../../sdk/portable-dsp/examples/c-api/sine_voice_program.json)
@@ -573,18 +680,21 @@ Las mismas herramientas anuncian `note-frequency` tras una prueba de afinación 
 
 <a name="render-sine-voice-pool-over-mcp"></a>
 
+<a id="render-a-chord-through-local-mcp"></a>
 #### Renderizar un acorde mediante MCP local
 
 La herramienta `portable_dsp_wav_sine_voice_pool` recibe `program` como objeto, un nombre WAV sin usar en `destination`, `maxVoices` y `maxStorageBytes`. Aparece en la lista cuando la biblioteca C ofrece las funciones de varias voces. En Windows, el acorde de un segundo coincidió con el WAV del comando directo byte a byte.
 
 <a name="mix-sine-delay-send-over-mcp"></a>
 
+<a id="mix-a-delayed-send-through-local-mcp"></a>
 #### Mezclar un envío retardado mediante MCP local
 
 Selecciona `portable_dsp_wav_sine_delay_send` para generar y mezclar en una sola llamada. Indica el mismo objeto `program`, un nombre WAV sin usar en `destination`, `delayFrames`, `dryGain` y `sendGain`. El resultado devuelve el nombre, el número de cuadros y los tres ajustes de mezcla. En Windows, el WAV coincidió byte a byte con el del comando directo.
 
 <a name="inspect-sine-voice-over-mcp"></a>
 
+<a id="measure-the-rendered-note-program"></a>
 #### Medir el programa renderizado
 
 ```sh
@@ -619,6 +729,7 @@ Con los ajustes del ejemplo, el primer par (16384, −8192) pasa a (11585, −57
 
 <a name="compress-wav-over-mcp"></a>
 
+<a id="compress-pcm16-wav-over-local-mcp"></a>
 #### Comprimir WAV PCM16 mediante MCP local
 
 El servidor PCM16 opcional enumera `portable_dsp_wav_compressor` cuando la biblioteca C instalada exporta la API del compresor. Inícialo con la biblioteca y un directorio de audio de confianza. El servidor usa el mismo procesador WAV que el ejemplo de línea de comandos.
@@ -646,6 +757,7 @@ Llama a `tools/list` para consultar unidades, límites y valores predeterminados
 
 <a name="measure-wav-compression"></a>
 
+<a id="measure-compression-with-a-second-mcp-connection"></a>
 #### Medir la compresión con una segunda conexión MCP
 
 El flujo ejecuta el compresor y pasa el nombre de origen y el nombre de salida al inspector WAV. El informe JSON incluye el pico y RMS de cada canal en ventanas alineadas. Ambas sesiones usan el mismo directorio de audio.
@@ -665,6 +777,7 @@ En el WAV de prueba, el pico de los dos primeros fotogramas del canal izquierdo 
 
 <a name="limit-peak-in-pcm16-wav"></a>
 
+<a id="limit-peaks-in-a-pcm16-wav"></a>
 #### Limitar picos en un WAV PCM16
 
 Pasa un WAV PCM16 mono o estéreo y un destino sin usar. El resultado conserva la frecuencia de muestreo y el número de fotogramas. `ceilingPcm16` devuelve el límite entero aplicado.
@@ -679,6 +792,7 @@ A −1 dBFS el límite entero es 29 204. Un par a escala completa (32767, −327
 
 <a name="limit-wav-lookahead"></a>
 
+<a id="compensate-lookahead-in-a-pcm16-wav"></a>
 #### Compensar la anticipación en un WAV PCM16
 
 Con dos cuadros de anticipación, el procesador emite dos cuadros de silencio al principio. El comando los omite e incorpora los dos cuadros vaciados al final del archivo. Entrada y salida mantienen la frecuencia y el número de cuadros. `latencyFrames` indica el retraso compensado y `tailFrames` vale 0 porque la salida conserva su duración.
@@ -693,6 +807,7 @@ Con un máximo de media escala y tres cuadros estéreo, todos los tamaños de bl
 
 <a name="limit-wav-over-mcp"></a>
 
+<a id="limit-pcm16-sample-peaks-over-local-mcp"></a>
 #### Limitar picos de muestra PCM16 mediante MCP local
 
 Inicia el servidor PCM16 estándar con la biblioteca compartida instalada y el directorio de audio. Cuando exporta las funciones del limitador, `tools/list` devuelve `portable_dsp_wav_sample_peak_limiter`. Pasa nombres de archivo del directorio configurado.
@@ -713,6 +828,7 @@ El resultado incluye `artifact.name` y un `audioResult` con `ceilingPcm16`, los 
 
 <a name="limit-wav-lookahead-over-mcp"></a>
 
+<a id="limit-a-wav-with-lookahead-over-local-mcp"></a>
 #### Limitar un WAV con anticipación mediante MCP local
 
 El servidor local PCM16 ofrece `portable_dsp_wav_sample_peak_limiter_lookahead` cuando la biblioteca admite la creación con anticipación, la consulta de latencia y el vaciado. La operación sin anticipación sigue disponible en las bibliotecas compatibles.
@@ -923,9 +1039,10 @@ Conserva la instancia para bloques Float32 consecutivos. Usa process para muestr
 Prepara y reinicia fuera de la devolución de llamada de audio. El procesamiento no asigna memoria y devuelve false si los argumentos del bloque no son válidos, antes de actualizar las muestras o el historial. Pasa muestras finitas y serializa las llamadas a una misma instancia.
 
 <a id="apply-a-low-pass-to-a-pcm16-wav"></a>
-#### Aplicar un filtro paso bajo a un WAV PCM16
+<a id="apply-a-low-pass-to-a-pcm16-or-pcm24-wav"></a>
+#### Aplicar un paso bajo a un WAV PCM16 o PCM24
 
-El ejemplo fuera de línea lee PCM16 mono o estéreo en bloques, conserva una instancia del filtro durante todo el archivo y escribe un WAV nuevo. El corte se mide en hercios y la longitud del bloque en tramas. La salida conserva la frecuencia de muestreo, los canales y el número de tramas de la entrada.
+Los filtros paso bajo y paso alto admiten PCM16 y PCM24 empaquetado mono o estéreo. Conservan profundidad, frecuencia de muestreo, canales y fotogramas.
 
 ```python
 import struct
@@ -947,12 +1064,12 @@ Left output        23987        6427     -22266
 Right output           0           0          0
 ```
 
-Al escribir el WAV, cada muestra se redondea al entero PCM16 más cercano, alejándose de cero en caso de empate, con el mismo manejo de salida que el ejemplo de retardo. El informe JSON incluye el corte y el recuento de tramas. Elige un destino nuevo.
+Los valores se redondean al entero más próximo en la profundidad original y los empates se alejan de cero. El resultado PCM24 incluye `sampleBits: 24`. Elige un destino sin usar.
 
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
 #### Descubrir y aplicar el filtro paso bajo por MCP
 
-Usa --describe para leer los esquemas de solicitud y salida del filtro PCM16 sin abrir un WAV. cutoffHz es obligatorio y debe ser menor que la mitad de la frecuencia de muestreo de origen al procesar.
+Usa `--describe` para leer los esquemas sin abrir un WAV. `cutoffHz` es obligatorio y debe ser menor que la mitad de la frecuencia de muestreo.
 
 ```sh
 python examples/c-api/portable_dsp_low_pass_wav.py --describe
@@ -1060,6 +1177,7 @@ Ejecuta portable_dsp_stereo_compressor desde la compilación del ejemplo que usa
 
 <a name="standalone-hard-clip"></a>
 
+<a id="hard-clip-a-wet-signal"></a>
 ### Recortar la señal procesada
 
 `process_hard_clip` multiplica la señal procesada por `drive`, la limita a ±`ceiling` y la mezcla con las muestras originales según `mix`. Los intervalos son 0–64 para drive, mayor que 0 hasta 16 para ceiling y 0–1 para mix. Al mezclar la señal original, la salida puede superar el límite de la señal procesada. El ejemplo C++ instalado usa drive 2, ceiling 0,5 y mix 0,5. Una entrada de ±1 da ±0,75 y ±0,25 da ±0,375. Las API intercalada y planar rechazan las muestras no finitas antes de modificar el bloque. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/hard_clip.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/clip_stereo.cpp)
@@ -1096,6 +1214,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="standalone-tanh-saturation"></a>
 
+<a id="apply-tanh-saturation"></a>
 ### Aplicar saturación tanh
 
 `process_tanh_saturation` multiplica la entrada por `drive`, calcula `ceiling * tanh(driven / ceiling)` y mezcla la salida con la señal original según `mix`. Los controles usan los mismos intervalos que el recorte duro. Con drive 2, ceiling 0,5 y mix 0,5, una entrada de ±0,25 dio aproximadamente ±0,3153985 en el ejemplo C++ instalado. La función planar usa la misma curva y valida todas las muestras antes de escribir. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/tanh_saturator.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/saturate_stereo.cpp)
@@ -1133,6 +1252,7 @@ python examples/c-api/portable_dsp_delay_inspect_mcp.py LIBRARY examples/standal
 
 <a name="measured-saturation-curves"></a>
 
+<a id="measured-transfer-curves"></a>
 #### Curvas medidas
 
 Mide 257 muestras de −1 a +1 con la biblioteca Float32 instalada. Para una entrada de 0,25, el recorte duro produjo 0,375 y tanh aproximadamente 0,3153985. La línea discontinua indica el nivel original.
@@ -1145,6 +1265,7 @@ python examples/c-api/measure_saturation_curves.py /path/to/libportable_dsp_c.so
 
 <a name="sample-peak-limiter"></a>
 
+<a id="limit-sample-peaks-in-a-standalone-c-application"></a>
 ## Limitar el pico de muestra en una aplicación C++ independiente
 
 `SamplePeakLimiter` usa la muestra de mayor valor absoluto de cada fotograma para aplicar una ganancia común a todos los canales. La atenuación comienza en ese fotograma. Cuando baja el pico de entrada, la ganancia vuelve gradualmente a uno. El techo se aplica a las muestras Float32 de salida.
@@ -1155,6 +1276,7 @@ Ejecuta `portable_dsp_stereo_limiter` desde la compilación de ejemplo que usa l
 
 <a name="standalone-limiter-lookahead"></a>
 
+<a id="limit-sample-peaks-with-lookahead"></a>
 ### Limitar picos de muestra con anticipación
 
 Durante la preparación, llama a `prepare_lookahead(spec, settings, lookahead_frames, max_history_bytes)`. La anticipación abarca de 1 a 16 777 216 cuadros. El presupuesto en bytes cubre las muestras retenidas y la cola de picos. El procesador aplica a todos los canales una ganancia basada en el cuadro de salida y en los siguientes. Cada bloque devuelve tantos cuadros como recibe. La salida comienza con `latency_frames()` cuadros silenciosos.
@@ -1172,6 +1294,7 @@ drain    (0.125, -0.0625)  (1, 0.5)
 
 <a name="standalone-sine-voice"></a>
 
+<a id="render-a-standalone-sine-instrument-voice"></a>
 ### Renderizar una voz sinusoidal autónoma
 
 `SineVoice` escribe audio Float32 entrelazado a partir de eventos de nota. `prepare` establece la frecuencia de muestreo, el tamaño máximo de bloque, los canales, el ataque y la liberación en cuadros. Al activar una nota indica la posición, el ID, la frecuencia en Hz y la ganancia lineal. La liberación usa el mismo ID y frecuencia y ganancia a cero.
@@ -1189,6 +1312,7 @@ portable_dsp_sine_voice
 
 <a name="standalone-sine-note-gain"></a>
 
+<a id="change-a-held-notes-gain-at-a-sample-frame"></a>
 ### Cambiar la ganancia en una nota sostenida
 
 Usa `SineVoiceEventKind::note_gain` con el ID de la nota, frecuencia cero y ganancia lineal entre 0 y 1. La ganancia se aplica en ese cuadro, termina el ataque y conserva la fase. La relajación parte del nuevo nivel. El ejemplo `portable_dsp_sine_voice --note-gain` mide 0,25 en el cuadro 1 y 0,125 en el 5. [C++](../../../../../sdk/portable-dsp/examples/standalone/play_sine_voice.cpp)
@@ -1200,6 +1324,7 @@ Usa `SineVoiceEventKind::note_gain` con el ID de la nota, frecuencia cero y gana
 
 <a name="standalone-sine-note-frequency"></a>
 
+<a id="retune-a-held-note"></a>
 ### Afinar una nota sostenida
 
 Usa `SineVoiceEventKind::note_frequency` con el ID, una frecuencia mayor que cero e inferior a Nyquist y `linear_gain` igual a cero. La fase y la envolvente siguen su curso. En el grupo solo cambia la voz sostenida que coincide con el ID.
@@ -1212,6 +1337,7 @@ Ejecuta `portable_dsp_sine_voice --note-frequency` en el ejemplo de C++ instalad
 
 <a name="standalone-sine-planar"></a>
 
+<a id="render-an-instrument-to-separate-channels"></a>
 #### Renderizar el instrumento en canales separados
 
 Usa `process_planar(outputs, frames, channels, events, event_count)` para escribir un búfer Float32 por canal. Cada búfer debe contener `frames` muestras y ser independiente. `process` y `process_planar` comparten fase, nota y envolvente. El ejemplo `portable_dsp_sine_voice --planar` muestra los mismos ocho cuadros.
@@ -1219,6 +1345,7 @@ Usa `process_planar(outputs, frames, channels, events, event_count)` para escrib
 <a id="apply-gain-to-a-wav-file"></a>
 <a name="mix-a-voice-with-delay"></a>
 
+<a id="mix-the-direct-sound-with-a-delayed-send"></a>
 #### Mezclar la señal directa con un envío retardado
 
 El anfitrión renderiza `SineVoice` en un búfer estéreo y divide la señal en dos rutas. La ruta directa tiene ganancia 0,5. La otra pasa por un `Delay` de dos cuadros y una ganancia de 0,25. El anfitrión suma las dos rutas. Procesar ocho cuadros de una vez o en bloques de 3, 3 y 2 produce las mismas muestras. En el cuadro 7, la ruta retardada aún aporta 0,125 por canal.
@@ -1235,6 +1362,7 @@ flowchart LR
 
 <a name="mix-three-instrument-voices"></a>
 
+<a id="mix-three-voices-and-release-each-note-separately"></a>
 #### Mezclar tres voces y liberar cada nota por separado
 
 El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna identificadores distintos y dirige cada note-off a su voz. El anfitrión suma las tres señales estéreo. E termina primero y C y G siguen sonando. Procesar 128 cuadros en un bloque o en bloques de 17 produce las mismas muestras y coincide con las tres señales y sus envolventes.
@@ -1245,6 +1373,7 @@ El ejemplo prepara una instancia de `SineVoice` para cada nota C, E y G, asigna 
 
 <a name="sine-voice-pool"></a>
 
+<a id="allocate-voices-by-note-id"></a>
 #### Asignar voces por identificador de nota
 
 `SineVoicePool` prepara una capacidad de voces y eventos con un presupuesto de memoria. Un nuevo ID toma la primera voz libre. Un ID repetido reactiva la misma voz. El note-off mantiene reservada esa voz hasta que termine su liberación. De forma predeterminada, cuando se necesita una voz sin capacidad disponible, se rechaza todo el bloque y se conservan el estado y la salida. Las llamadas intercaladas y planares comparten estado.
@@ -2727,6 +2856,7 @@ Source frames    Left peak    Left RMS
 La segunda ventana tiene el RMS más alto y se escribe en sustained.wav. Se copian ambos canales estéreo para esas tres tramas.
 
 <a id="measure-mid-and-side-peaks-in-a-wav"></a>
+<a id="measure-per-channel-crest-factor"></a>
 ### Medir el factor de cresta por canal
 
 El factor de cresta es el pico de muestra dividido por el RMS del mismo intervalo. El silencio y los intervalos vacíos devuelven `null`. `includeCrestFactor` añade `crestFactorLinear` a cada canal en `levels`. `includeWindowCrestFactor` devuelve una matriz por ventana en el orden de los canales del archivo.
@@ -2739,6 +2869,7 @@ El factor de cresta es el pico de muestra dividido por el RMS del mismo interval
 {"name":"portable_dsp_wav_inspect","arguments":{"source":"input.wav","includeCrestFactor":true,"framesPerWindow":2,"includeWindowCrestFactor":true}}
 ```
 
+<a id="compare-crest-factor-before-and-after-processing"></a>
 ### Comparar el factor de cresta antes y después del procesamiento
 
 Usa el mismo intervalo de cuadros y ancho de ventana en ambos archivos. La diferencia es el factor posterior menos el anterior. Si uno de los canales comparados está en silencio, la diferencia es `null`. Con las muestras 24576, 8192, 0 y 0, reducir la ganancia a la mitad conserva el factor en 1,8974. Duplicar la ganancia recorta la primera muestra a 32767 y reduce el factor a 1,7888.
@@ -3267,6 +3398,7 @@ El host de pruebas también pausa un bloque de audio, vuelve a cargar la gananci
 
 <a name="clap-lookahead-limiter"></a>
 
+<a id="report-lookahead-latency-to-a-clap-host"></a>
 ## Notificar la latencia de anticipación a un host CLAP
 
 La misma compilación crea `portable_dsp_limiter_clap.clap`, un efecto estéreo Float32 independiente. Usa un límite de muestra de 0 dBFS, una anticipación de 1 ms redondeada al cuadro siguiente y una recuperación de 10 ms. Los ajustes son fijos durante la activación.
@@ -3282,6 +3414,7 @@ El adaptador CLAP para x86-64 trata los valores Float32 subnormales como cero du
 
 <a name="clap-sine-instrument"></a>
 
+<a id="build-a-standalone-clap-sine-instrument"></a>
 ## Compilar un instrumento sinusoidal CLAP autónomo
 
 La misma compilación opcional genera `portable_dsp_sine_clap.clap`. El módulo tiene una entrada de notas MIDI 1.0 y una salida estéreo Float32. Usa directamente `SineVoice` de Portable DSP instalado.
@@ -3301,12 +3434,14 @@ La versión preliminar acepta de 1 Hz a 768 kHz y procesa hasta 256 mensajes de 
 
 <a name="clap-polyphonic-sine-instrument"></a>
 
+<a id="build-the-eight-voice-clap-instrument"></a>
 ## Compilar el instrumento CLAP de ocho voces
 
 La misma compilación opcional crea `portable_dsp_sine_poly_clap.clap` con el ID independiente `org.ostf.portable-dsp.sine-poly-preview`. Cada par de canal y tecla MIDI identifica una nota. Durante la liberación la voz sigue ocupada. Cuando las ocho están en uso se omite la siguiente nota. Cada voz alcanza como máximo 0,125 antes de `Output Gain`. El estado usa `PDSP` en los primeros cuatro bytes y conserva el resto de la disposición anterior. En Windows se comprobaron las notas simultáneas, la liberación individual, el límite y la recuperación de ganancia.
 
 <a name="clap-sine-pitch-bend"></a>
 
+<a id="send-midi-pitch-bend-to-the-standalone-clap-instruments"></a>
 ### Enviar MIDI Pitch Bend a los instrumentos CLAP
 
 Los dos módulos aceptan Pitch Bend de MIDI 1.0 por su puerto actual. Cada canal conserva su propia posición de rueda y ambos extremos aplican dos semitonos. Las notas sostenidas cambian de frecuencia en el fotograma indicado con fase y envolvente continuas. Reset centra todas las ruedas.
@@ -3314,6 +3449,7 @@ Los dos módulos aceptan Pitch Bend de MIDI 1.0 por su puerto actual. Cada canal
 En la prueba, el canal modulado pasa por 493.88, 440 y 392.00 Hz aproximadamente. En la versión polifónica, el segundo canal conserva 440 Hz. La salida CLAP se coteja muestra por muestra con el motor independiente. [C++](../../../../../sdk/portable-dsp/examples/clap/host_test.cpp)
 
 <a id="clap-sine-note-volume"></a>
+<a id="change-the-volume-of-one-held-midi-note"></a>
 ### Cambiar el volumen de una nota MIDI sostenida
 
 Los dos módulos aplican el volumen CLAP a una nota MIDI activa del puerto 0 con canal y tecla explícitos y `note_id: -1`. El multiplicador es mayor que 0 y puede llegar a 4; se aplica a la ganancia original derivada de la velocidad. Los comodines de canal, tecla o puerto y los ID de nota del host quedan fuera de esta prueba MIDI.
@@ -3322,6 +3458,7 @@ Un bloque de 128 cuadros coincide con dos de 64 y con el DSP de referencia. El o
 
 <a name="measure-polyphonic-clap"></a>
 
+<a id="measure-the-eight-voice-callback"></a>
 ### Medir el procesamiento de ocho voces
 
 El modo de medición usa 48 kHz, bloques de 256 cuadros y un hilo ordinario del anfitrión de referencia. Mide 20 000 llamadas por caso después de 128 bloques de calentamiento. El temporizador mide el tiempo transcurrido por llamada y compara las muestras de la ejecución directa y CLAP.
@@ -3356,6 +3493,7 @@ El código y el ejemplo usan la licencia MIT. Incluya el aviso de licencia al di
 
 <a name="streaming-dc-block"></a>
 
+<a id="remove-dc-from-a-live-stream"></a>
 ## Quitar la componente continua en una señal en directo
 
 Obtén los coeficientes con `design_first_order_high_pass`. El corte está a −3 dB y la ganancia en continua es cero. Prepara un `Biquad` a la misma frecuencia de muestreo y reutilízalo entre bloques. El corte debe estar por encima de 0 y por debajo de Nyquist. Si el diseño es inválido o inestable tras el redondeo, el resultado es un `optional` vacío. El ejemplo usa una entrada estéreo constante a 48 kHz con corte a 20 Hz. La herramienta WAV también permite estimar una media para todo el archivo. [C++ API](../../../../../sdk/portable-dsp/include/portable_dsp/biquad.hpp) · [C++ example](../../../../../sdk/portable-dsp/examples/standalone/remove_dc.cpp)
@@ -3388,9 +3526,11 @@ with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024,
 
 <a name="standalone-high-pass-wav"></a>
 
-### Aplicar un filtro pasaaltos a un WAV PCM16
+<a id="filter-a-pcm16-wav"></a>
+<a id="apply-a-high-pass-to-a-pcm16-or-pcm24-wav"></a>
+### Aplicar un paso alto a WAV PCM16 o PCM24
 
-Usa `portable_dsp_high_pass_wav.py SHARED_LIBRARY input.wav filtered.wav --cutoff-hz 20` con WAV PCM16 mono o estéreo. Usa `--describe` para leer el descriptor JSON. El filtro conserva el estado entre bloques y mantiene el número de cuadros. [WAV CLI](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
+Acepta PCM16 y PCM24 empaquetado, mono o estéreo. El filtro conserva su estado entre bloques y mantiene la profundidad y el número de fotogramas. En la salida PCM24 se incluye `sampleBits: 24`. Usa `--describe` para leer el descriptor JSON. [CLI para WAV](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_high_pass_wav.py)
 
 ```sh
 python examples/c-api/portable_dsp_high_pass_wav.py --describe
@@ -3399,6 +3539,7 @@ python examples/c-api/portable_dsp_high_pass_wav.py /path/to/libportable_dsp_c.s
 
 <a name="standalone-high-pass-over-mcp"></a>
 
+<a id="apply-high-pass-over-local-mcp"></a>
 ### Aplicar el filtro desde MCP local
 
 El MCP local muestra `portable_dsp_wav_high_pass` cuando la biblioteca ofrece el diseño pasaaltos y Biquad. Pasa `source`, `destination` y `cutoffHz`. La respuesta incluye el nombre del nuevo WAV y el informe. [MCP](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_wav_mcp.py)
@@ -3411,6 +3552,7 @@ La frecuencia de corte debe estar por debajo de la mitad de la frecuencia de mue
 
 <a name="standalone-high-pass-measurement"></a>
 
+<a id="measure-the-before-and-after-wavs"></a>
 ### Medir los WAV antes y después del filtro
 
 Usa el cliente de dos servidores con `--high-pass-hz 20 --frames-per-window 1200`. Con PCM16 a 48 kHz y entrada izquierda constante de 0,25, los picos de salida a partir de 25 ms y 75 ms fueron 0,010803 y 0,000031. La última ventana de un cuadro midió cero. [WAV comparison](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_delay_inspect_mcp.py)
@@ -3435,6 +3577,7 @@ Las cuatro primeras ventanas contienen 1200 cuadros cada una. La última contien
 
 <a name="peaking-eq-biquad-project"></a>
 
+<a id="reuse-a-peaking-eq-in-an-ostf-project"></a>
 ### Reutiliza el ecualizador de campana en un proyecto OSTF
 
 La comparación con `--peaking-eq` guarda los cinco coeficientes del diseñador nativo en el nodo `biquad` de un proyecto 6.0. El grafo usa 48 kHz. Se procesan tonos de 1.200 Hz y 6.000 Hz y se comparan ambos SDK con el motor nativo independiente.
@@ -3446,26 +3589,23 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 Usa `--notch` y un directorio de salida nuevo para comparar un filtro de rechazo a 60 Hz con Q 1. Ambos SDK procesan tonos de 60 y 120 Hz con los mismos coeficientes guardados en OSTFP.
 
-Usa `design_band_pass` para escuchar o medir una banda. La ganancia central es unitaria y un Q mayor estrecha la banda. Prepara `Biquad` a la misma frecuencia de muestreo. La función opcional de la ABI de C es `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+<a name="band-pass-biquad-project"></a>
+<a id="reuse-a-band-pass-in-an-ostf-project"></a>
 
-Procesa un WAV PCM16 con este comando o llama a `portable_dsp_wav_band_pass` por MCP local con `source`, `destination`, `centerHz` y `qualityFactor`. La operación aparece si la biblioteca instalada la admite.
+### Reutilizar un paso de banda en un proyecto OSTF
+
+`--band-pass` guarda un diseño de 1.200 Hz y Q 5 en el Serial Biquad existente. Las señales de 1.200 Hz y 6.000 Hz se procesan en canales separados.
 
 ```console
-python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voice-band.wav --center-hz 1200 --quality-factor 5
+python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --band-pass --output-directory band-pass-check
+node examples/sdk/compare-high-pass-biquad.mjs band-pass-check
 ```
 
-Usa `--band-pass` y un directorio de salida nuevo para comparar un paso de banda de 1200 Hz con Q 5. Ambos SDK leen los mismos coeficientes de OSTFP y procesan tonos de 1200 y 6000 Hz.
-
-Los ejemplos de ecualización de campana, rechazo y paso de banda admiten PCM16 y PCM24 empaquetado. Conservan la profundidad original y devuelven `sampleBits: 24` para PCM24, tanto en la CLI como en MCP local.
-
-Los ejemplos de paso alto y paso bajo también conservan PCM24, tanto en la CLI como en MCP local.
-
-Con Python 3.12 o posterior, los mismos filtros admiten PCM WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits. Escriben PCM24 empaquetado y devuelven `sourceContainerBits: 32`.
-
-Consulta `_meta["io.github.yoh-nak/portable-dsp-audio"]` en `tools/list` para conocer los formatos de cada filtro o herramienta WAV independiente. `inputOnlyEncodings` identifica entradas que se guardan con otra codificación.
+En Windows, ambos SDK generaron los mismos 4.800 fotogramas estéreo Float64. Redondeados a Float32, coincidieron con el motor independiente. Los dos validadores no emitieron diagnósticos.
 
 <a name="high-pass-biquad-project"></a>
 
+<a id="reuse-a-designed-high-pass-in-an-ostf-project"></a>
 ### Reutilizar el filtro en un proyecto OSTF
 
 El ejemplo Python guarda los coeficientes en un nodo OSTF `biquad` y mide 4800 cuadros estéreo a 48 kHz. El ejemplo JavaScript lee el mismo proyecto y entrada. Los bytes Float64 coinciden, y al redondear a Float32 se obtiene la salida del Biquad nativo. [Python](../../../../../examples/sdk/compare-high-pass-biquad.py) · [JavaScript](../../../../../examples/sdk/compare-high-pass-biquad.mjs)
@@ -3487,6 +3627,7 @@ node examples/sdk/compare-high-pass-biquad.mjs high-pass-check
 
 <a name="measure-polyphonic-clap-bends"></a>
 
+<a id="measure-128-pitch-bends-per-block"></a>
 ## Medir 128 cambios de Pitch Bend por bloque
 
 Usa `--sine-poly-bend-benchmark` con el mismo ejecutable y módulo. Cada bloque de 256 fotogramas a 48 kHz recibe 16 cambios en cada uno de ocho canales. La prueba mide 20000 llamadas tras el calentamiento y compara las muestras Float32 con el DSP directo.
@@ -3499,6 +3640,7 @@ Windows x64, compilación Release con Clang 23.1.6. El tiempo transcurrido inclu
 | CLAP | 43.9 | 308.1 | 7653.6 | 11 |
 
 <a id="measure-polyphonic-clap-note-volume"></a>
+<a id="measure-128-held-note-volume-events-per-block"></a>
 ## Medir 128 eventos de volumen de nota por bloque
 
 Cada bloque de 256 cuadros a 48 kHz contiene 16 eventos de volumen para cada una de ocho notas. Tras comparar 128 bloques estéreo con el DSP directo, se miden 20 000 llamadas por ruta.
@@ -3517,6 +3659,7 @@ Tres ejecuciones de Windows x64 Release en un Core i5-6600. El tiempo transcurri
 
 <a name="score-pitch-bend-audition"></a>
 
+<a id="audition-a-saved-score-pitch-bend"></a>
 ## Escuchar un Pitch Bend guardado en Core
 
 Core guarda un `value14` MIDI cuyo centro es 8192. La preescucha usa el rango explícito del receptor y comprueba la nota y los eventos que la señalan. El mapa de tempo traduce Source Tick a fotogramas, y el motor independiente recibe frecuencias absolutas en Hz.
