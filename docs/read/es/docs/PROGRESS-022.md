@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2199
+[Todos los registros](PROGRESS.md) · 2101–2200
+
+<a id="進捗アーカイブ014の全100件を4言語の索引に掲載"></a>
+## Incluir las 100 entradas del archivo 014 en los cuatro índices
+
+Se tradujeron los registros 1390–1400 sobre propuestas VST3, conflictos de guardado tras deshacer y rehacer y reproducción de avisos en VST3 Windows. Las 100 entradas del archivo 014 se incorporaron a los cuatro índices. Seguía el archivo 021 desde 2025. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014のvst3通知と再接続を4言語化"></a>
 ## Revisar avisos y reconexión VST3 del archivo 014

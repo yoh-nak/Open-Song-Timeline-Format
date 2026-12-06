@@ -5,7 +5,291 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 1301–1331
+[記録一覧](PROGRESS.md) · 1301–1400
+
+## 和声の読み取り元が遅れても曲名側を更新
+
+developの3397509dから、VST3の再生試験で和声の読み取り元だけを再読込の改訂10にとどめた。改訂11の通知後、曲名側は先に1回取得できた。和声側は旧改訂を返さず、遅れて届いた改訂10の通知の後も改訂11を要求した。読み取り元が追いつくと新しい通知なしで1回だけ取得した。JavaScript・Python双方の記録で再生し、Windows VST3プローブの再ビルド、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は待機中に和声の購読を取り消した場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## 再読込と直後の編集の通知を逆順で再生
+
+developのf8cb5abbから、`sdk/cpp/tests/tools_project_sync_vst3.cpp` のRedo復旧試験に順不同の再生を追加した。JavaScriptとPythonの記録を使い、スケール確定の改訂11を先に通知し、再読込の改訂10と改訂11の重複通知を渡した。曲名と和声の各VST3 Toolは改訂11を1回だけ取得し、取得後に届いた改訂10でも追加取得はなかった。Windowsプローブ再ビルドと音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は片方の読み取り元だけ改訂10に遅れた場合を確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## JavaScriptとPythonの通知を同じWindows VST3で照合
+
+developのc5d2c852から、Python参照ホストが独立したSQLiteで実行した10段階の通知と曲名・和声のビューを記録した。JavaScriptの結果と比較し、改訂番号、通知の有無、JSONを読み取った値が全段階で一致した。両方の記録を個別にWindows VST3の2インスタンスに渡し、保存競合や保存のたびに取得回数が増えず、Redo・再読込・スケール適用・Undoで1回ずつ増えることを確認した。音声付きOSTFP試験はJavaScript単体とPython併用の両方が通過した。第三者DAWは未検証。正式リリースは保留。次は再読込とスケール適用の通知が遅れて届く場合を同じプローブで確認する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## Redo後の競合と復旧をWindows VST3の取得回数で照合
+
+developの34604bd0から、`examples/sdk/tools-editing/project-sync-saved.mjs` にJavaScript参照ホストの通知と購読ビューの記録を追加した。Windows VST3の2インスタンスで記録を再生し、曲名と和声の各インスタンスが接続時とRedo・確認済み再読込・編集適用・Undoで1回ずつ取得することを確認した。保存失敗・再試行・拒否された再読込・成功した保存で追加取得はなかった。C++プローブの再ビルドと、Pythonを併用したWindows VST3の音声付きOSTFP試験が通過した。第三者DAWとPythonの通知記録のネイティブ再生は未検証。正式リリースは保留。次は同じプローブにPythonの独立した記録を渡す。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## Redo後の保存競合から外部の保存版を読み込み直す
+
+developのff4bf29eから、両SDKの参照試験で、通常の再読込と古い改訂への破棄確認を拒否した。改訂9の破棄を明示的に確認すると、先に保存されたOSTFPを改訂10として読み込み、既存の購読を維持して古いUndo・Redo履歴を終了した。新しいVST3提案を改訂11として保存した結果、別プロセスが設定した曲名とWAVを保持できた。JavaScriptとPythonで全同梱ファイルが一致し、Undo後の保存は外部のZIPをバイト単位で復元した。Windows VST3のCore単体・音声付きOSTFP・Python併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は競合時と再読込時の通知をWindows VST3側の実取得回数で照合する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## Redo直後の保存競合を独立プロセスで検証
+
+developの62bbecfaから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` に、別プロセスが先にOSTFPを保存するケースを追加した。両SDKでSaveと再試行が拒否され、保存済み改訂8と作業中のRedo改訂9、曲名と和声の購読ビューが保たれた。失敗後の追加通知はなく、先に保存されたOSTFPはWAVを含む全同梱ファイルが一致した。Windows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。正式リリースは保留。次は明示的な破棄と再読込の後に、新しいVST3提案を保存する。 [参照試験と図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+## Undoで同じファイルに戻っても旧提案が失効したままであることを確認
+
+developの9934a88fから、Windows VST3の音声付きOSTFP参照試験を拡張した。2回のUndoを保存して元のZIPと完全に一致した後も、JavaScriptとPythonの両SDKは一度も採用していない旧改訂の提案を拒否した。保存と通知は発生しなかった。Redoを2回行うと、曲名のみ、曲名とスケールの順で復元され、改訂6・7の購読ビューと保存後のZIPがそれぞれの保存時点と一致した。両SDKのSQLite併用試験が通過した。第三者DAWは未検証。正式リリースは保留。次は同じ2つの参照例でRedoの直後に外部保存が競合した場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 提案の取得後に入ったホスト編集を保護する
+
+developのd9dbaf5aから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `project_sync_reload.py` を拡張した。承認を待つ間にホストが曲名を編集して保存すると、和声ビューと購読IDが同じでも両SDKは旧改訂の提案を拒否し、保存先と通知を変えなかった。新しい改訂のスコアからVST3に再依頼すると同じ提案バイトが返り、両SDKは曲名を維持してスケールを保存した。WAVを含む全同梱ファイルが両SDKで一致し、2回のUndoをそれぞれ保存すると曲名編集後と原本のZIPを完全に復元した。Windowsの参照VST3と独立SQLiteを使用。第三者DAWは未検証。SDKの正式リリースは保留。次はUndoで内容が同一に戻った際の未採用提案の失効とRedoを同じ参照例で確認する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 読み取り専用で再接続したVST3 Toolの提案を拒否する
+
+developの51c11187から、Windows VST3の同じToolで、旧接続、読み取り専用の接続、編集権限付きの接続から同一のスケール提案を取得した。JavaScriptとPythonの両ホストは、読み取り専用の購読からの提案を拒否し、購読の差し替え後も旧購読の提案を拒否した。編集権限付きの購読から取得した提案だけが適用・保存され、両SDKで保存後の全同梱ファイルとUndo後のZIPが一致した。プローブを再ビルドし、C++単体、Core単体とWindows VST3の音声付きOSTFP試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は提案の取得後、承認前にホスト側で別の編集が入った場合を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 再接続後のVST3提案をJavaScriptとPythonで照合
+
+developのaecd3eecから、`examples/sdk/tools-editing/project_sync_reload.py` に、同じVST3提案をPythonで処理する経路を追加した。独立したSQLiteで、旧購読と採用済み提案が拒否され、追加の書き込みや通知が発生しないことを確認した。採用後のOSTFPはWAVを含む全同梱ファイルがJavaScript側と一致し、Undo保存後のZIPは両SDKで入力と一致した。Windows VST3の音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続時に読み取りだけ許可した場合の提案拒否と、編集権限を付け直した後の最初の適用を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 再接続後に採用したVST3提案の再送とUndoを検証
+
+developのf3ad3206から、`examples/sdk/tools-editing/project-sync-saved.mjs` で、採用済みのネイティブ提案IDを現在の改訂で再送した。Undoの前後ともSDKは再適用を拒否し、保存先や同期通知は増えなかった。Undoは新しい改訂を通知し、条件付き保存で編集前のOSTFPの全バイトを復元した。元の独立したチェックポイントにも変更はなかった。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。再接続した提案の処理はJavaScript側で検証し、Python側と第三者DAWでは未検証。SDKの正式リリースは保留。次は同じ提案をPythonの参照ホストにも渡して結果を照合する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 同じ改訂番号の旧接続と新しい接続の提案を区別する
+
+developのbe285dd1から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` に、同じVST3 Toolを再接続してスケール編集を提案する試験を追加した。旧接続と新しい接続はともに改訂1で、提案のバイト列も同じだった。失効した購読の提案は、書き込みや通知を発生させずに拒否された。新しい購読の提案は適用・保存でき、保存済みOSTFPのスケールとWAV、元のチェックポイントの維持を確認した。C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は同じ提案を繰り返し適用できないこととUndoによる原本の復元を検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+## 再接続後の最初の編集をVST3 Toolで読む
+
+developの6b356443から、再接続先で編集した曲名をWindows VST3プローブへ渡した。旧接続の改訂4の通知が届いても、新しい接続のToolは改訂2の曲名を一度だけ取得した。同じ通知の再送では取得は増えず、元のセッションと別プロジェクトのToolも更新されなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続したToolの編集提案をホストへ渡し、旧接続から届く提案と区別する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## VST3の読み取り待機中に接続を失効させる
+
+developのf3b86388から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、改訂4を待つToolを切断し、保存済みOSTFPの新しいセッションへ接続した。旧通知を再接続の前後で破棄し、読み取り元が改訂4に追いついた後も旧接続は取得を拒否した。新しい購読は曲名を改訂1から取得し、JavaScriptの購読側は遅れて届いた旧表示データを拒否した。ほかのToolの取得回数は変わらなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再接続先の編集による改訂2の取得も実VST3で検証する。 [図と参照試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## VST3の読み取り元が遅れても要求改訂を保持する
+
+developのe936e23bから、Windows VST3のセクション表示用の読み取り元を改訂2に留めた状態で、Toolに改訂3の通知を届けた。最初の読み取りでは表示を返さず、別プロジェクトのToolは通常どおり取得できた。その後に改訂2の通知が届いても要求が下がらず、読み取り元が追いつくと改訂3の追加通知なしで一度だけ取得した。LLVM-MinGWで試験を再ビルドし、C++単体、Core単体、音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は読み取りの待機中に接続を切り替え、以前の要求改訂が新しい接続に残らないことを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## 順不同のVST3通知でも各OSTFPの最新改訂を取得する
+
+developのa5f3bd5fから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、独立した2つのOSTFPセッションに改訂2・3を作った。Windows VST3のToolへ、逆順と重複、別プロジェクト、失効した接続の通知を交ぜて届けた。各Toolは改訂3を一度だけ取得し、遅れて届いた改訂2では再取得しなかった。JavaScriptのクライアントでも中間改訂と同じ改訂番号の別プロジェクトの表示を拒否した。プローブを再ビルドし、C++単体、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は読み取り元が要求改訂に追いついていない場合の再取得を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## 別プロジェクトのVST3 Toolに通知が混ざらないことを確認
+
+developの5f415dd0から、音声付きOSTFPのWindows参照試験に、別のOSTFPセッションに接続する3つ目のVST3 Toolを追加した。2つのプロジェクトの通知を相手側の処理へ渡しても拒否され、JavaScript側でも別の購読の表示データを拒否した。3つ目のToolは自分のプロジェクトの編集でだけ表示を更新し、元の2つのToolは追加で取得しなかった。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は、各プロジェクトの通知が前後して届く場合も取得先の改訂が戻らないことを検証する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## C++参照ホストでToolごとの通知振り分けを共通化
+
+developの13d575e4から、`sdk/cpp/tests/tools_project_sync_reference_host.hpp` に、Toolごとに保留通知を接続へ紐付ける参照処理を追加した。別Tool宛て、旧接続宛て、切断中の通知を破棄し、接続変更に失敗しても元の接続を維持した。Windows VST3の試験では、一方の閲覧範囲を差し替えても、もう一方に宛てた有効な通知が届いた。LLVM-MinGWでプローブを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は別プロジェクトにつないだ3つ目のネイティブToolを追加し、通知が混ざらないことを照合する。 [図と参照コード](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+## 保存済みOSTFPへの再接続で旧セッションの通知を破棄する
+
+developの83f3453dから、保存後にセクション表示のVST3 Toolを切断し、同じOSTFPをSQLiteから開き直した新しいセッションへ接続した。以前の改訂9の保留通知は破棄され、新しい購読は改訂1のセクションを取得した。失効した読み取り元は取得を拒否し、曲名を読むToolは元の接続で追加取得も発生しなかった。LLVM-MinGWで試験実行ファイルを再ビルドし、C++単体、Windows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` の通知振り分けを再利用できる参照ホストの処理にまとめ、2つのToolの接続が独立していることを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## OSTFP再読込後にVST3 Toolの閲覧範囲を差し替える
+
+developのfddcf961から、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` で、再読込直後に一方のToolの閲覧範囲を選択ノートからセクション情報へ切り替えた。Windows試験用ホストは同じ改訂に残っていた旧接続の通知を破棄し、失効した読み取り元は追加取得を拒否した。JavaScriptの購読側も旧購読の応答を拒否した。セクションの購読では曲名を編集できず、曲名を読むToolは元の購読を継続した。次の編集で各Toolが一度だけ更新され、保存では追加取得がなかった。LLVM-MinGWの再ビルド後、C++単体とWindows VST3、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は保存後に別のプロジェクトへ接続し、旧プロジェクトの保留通知を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 再読込後の編集と保存でVST3 Toolの取得回数を照合
+
+developの671005b0から、音声付きOSTFPの再読込後に曲名を編集し、条件付きで保存する工程をWindows VST3試験に追加した。編集で2つのToolはそれぞれ一度だけ新しい改訂を取得し、保存では追加の通知や取得はなかった。保存後に別のSQLite接続から読み直した曲名と選択ノートは編集時のビューと一致した。ネイティブの試験実行ファイルを再ビルドし、C++単体、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再読込後に一方のToolの読み取り範囲を切り替え、古い応答が新しい購読に届かないことを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 破棄・再読込後の音声付きOSTFPを2つのVST3 Toolで確認
+
+developのc2b3444eから、`examples/sdk/tools-editing/project-sync-saved.mjs` と `sdk/cpp/tests/tools_project_sync_vst3.cpp` を拡張した。JavaScriptの外部セッションが生成した再読込前後のビューを、Windows VST3の試験用モジュールの2インスタンスへそれぞれの読み取り範囲で渡した。曲名の変更と選択ノートの維持を確認し、古い改訂の応答は両Toolが拒否した。同じ改訂を繰り返し読んでも読み取り元への追加取得はなかった。LLVM-MinGWで試験実行ファイル、ローダー、モジュールを再ビルドし、C++単体、Core単体と音声付きOSTFPのPython併用試験が通過した。第三者DAWは未検証。SDKの正式リリースは保留。次は再読込後の編集と保存の通知を区別して確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 同じOSTFPへの複数の保存操作の記録を分ける
+
+developのf673bb48から、同じSQLite改訂を条件に、同一のZIPを保存しようとする2つの操作を別々に記録した。どちらを先に再試行しても、確定した操作だけに保存記録が付き、残る操作は競合となった。確定済みの操作を再試行しても保存改訂とWAVは変わらなかった。Node.js単独とPython併用のプロセス間試験が通過し、Pythonは先に確定する側と競合する側の両方を確認した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はWindows VST3参照試験で、明示的な破棄と再読込後の表示を複数のToolから照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+## 保持したOSTFPの保存再試行を両SDKで照合する
+
+developの7c456b15から、PythonでJavaScriptが作成した事前記録と保持済みZIPを読み、元の操作を再試行する経路を追加した。確定、確定済み記録の取得、競合、異なる有効なZIP、候補ZIPなしの5ケースで、両SDKの保存結果、現在のZIP・WAVの識別情報が一致した。ZIPなし・識別情報不一致では保存を書き込まず、事前記録も維持した。Node.js単独とPython併用の参照試験が通過した。次は同じOSTFPに対する未確認の保存操作が複数ある場合に、操作ごとの事前記録と保存結果が混ざらないことを確認する。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+## 保持したOSTFPで停止した保存を再試行する
+
+developのde264403から、`examples/sdk/daw-extensions/shared-session-processes.mjs` に、保存候補のZIPを事前記録とは別に保持して明示的に再試行するケースを追加した。別のJavaScriptプロセスが候補の識別情報を照合し、元の操作IDと保存改訂を指定した。保存先が同じなら一度だけ確定し、すでに確定済みなら元の記録を返し、別の保存が先行していれば競合になった。同じ操作を繰り返しても改訂は進まず、いずれのWAVも原本と一致した。Node.js単独とPython併用の参照試験が通過した。Pythonによる再試行、第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はPythonで同じ事前記録を使って再試行し、候補の識別情報が一致しない場合にも書き込みを拒否することを確かめる。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+## Pythonが停止した音声付きOSTFPの保存をJavaScriptで判定する
+
+developの904e84c6から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` でPythonが保存の事前記録を作成し、SQLiteで確定する直前または直後に終了する経路を追加した。元の管理役がJavaScriptとPythonの各場合に、別の保存の前後も含めた8ケースで、両SDKの復旧判定、元の保存改訂、現在のZIPとWAVが一致した。Node.js単独とPython併用のプロセス間試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は停止前と同じ保存候補を別に保持していた場合、明示的な保存再試行が重複や上書きを起こさないことを確認する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+## 停止後のOSTFP復旧結果をJavaScriptとPythonで照合
+
+developの2575951eから、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` にJavaScriptが書いた事前記録の照会を追加した。保存確定の前後で停止させ、別の管理役が保存する前後も含めた4ケースで、元の操作の確定・未確認と保存改訂、現在の曲名とSQLite改訂、ZIPとWAVのSHA-256・バイト長が両SDKで一致した。照会後も事前記録と現在の保存は同じだった。Node.js単独とPython併用のプロセス間試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次はPythonが事前記録を書いて停止し、JavaScriptが復旧する逆方向の試験を追加する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+## 管理プロセスが停止した後に音声付きOSTFPを復旧する
+
+developのdd428a29から、`examples/sdk/daw-extensions/shared-session-processes.mjs` で音声付きOSTFPの保存確定前と確定後に管理プロセスを終了させた。別のプロセスがSQLiteの事前記録を読み、元の操作が確定したかを判別した。さらに別の管理役が同じ内容を保存しても元の操作が未確認のままであることと、新しい内容を保存しても確定済みの元の記録が残ることを確認した。再読込と照会で保存先は変わらず、WAVは原本とバイト単位で一致した。CoreとOSTFPのプロセス間参照試験を実行し、Pythonを組み合わせた既存のOSTFP競合復旧も通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は同じ事前記録をPythonで読み直して結果を照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+## 別言語の管理役が先に保存した場合の競合復旧
+
+developのcaf87a51から、Pythonが音声付きOSTFPを編集中に、別のJavaScript管理役が曲名を保存するケースを追加した。Pythonの古い改訂での保存は拒否され、手元の編集と先に保存したOSTFPが両方残った。明示的な破棄と再読込のあと、Pythonは新しい改訂を使って保存した。別のJavaScript管理プロセスで、3件の確定済みの保存記録と、拒否された操作の記録がないこと、曲名、セクション位置、ZIPとWAVの識別情報を照合した。両方のプロセス間参照手順が通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は音声付きOSTFPの保存応答を受け取る前に管理プロセスが停止した場合、再起動後に保存記録とWAVを照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## Pythonで編集・保存したOSTFPをJavaScriptに戻す
+
+developの8286fe58から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` でJavaScriptから引き継いだSQLite改訂を条件に曲名を変更・保存した。新しいJavaScript管理プロセスでZIPの識別情報、新しい曲名、元のセクション位置、WAVのSHA-256とバイト長、両方の保存記録を照合した。元の購読IDは新しいセッションで拒否された。Node.js単独とPythonを組み合わせたプロセス間試験が通過した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次はPythonが同じチェックポイントを引き継いだあと、別のJavaScript管理役が先に保存するケースを検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## JavaScriptからPythonへ、保存済みOSTFPを引き継ぐ
+
+developのb4498772から、`examples/sdk/daw-extensions/reopen_shared_ostfp.py` を追加した。別のPython管理プロセスがJavaScriptの競合復旧後に保存されたSQLiteを開き、ZIPとWAVのSHA-256・バイト長、保存先の改訂、操作IDに対応する保存結果を照合した。タイトルとセクション位置は新しい購読で読み出せ、元の購読IDは拒否された。SQLiteの保存改訂は変わらなかった。Node.jsのみとPythonを使う参照手順の比較が通過した。次はPythonで引き継いだ改訂を条件に新しい編集を保存し、JavaScriptでその結果を読み直す。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 独立プロセスで音声付きOSTFPの競合復旧と再起動を検証
+
+developの84cc65e3から、`examples/sdk/daw-extensions/shared-session-processes.mjs` に音声付きOSTFPの競合復旧を追加した。エディターとエフェクトを別のNode.jsプロセスとして起動し、管理役が手元の改訂を確認して破棄・再読込したあとも両者の購読が有効で、古い応答だけが拒否されることを確認した。クライアントからの破棄要求は拒否された。次の条件付き保存ではWAVが保持され、別の管理プロセスで同じZIPを開き直して新しい購読を発行した。プロセス間の参照試験とWindows VST3の音声付きOSTFP両SDK比較が通過した。第三者DAW、通常ファイルの競合復旧と、同じDBをPython管理プロセスで引き継ぐ試験は未実施。SDKの正式リリースは保留。次は同じSQLiteをPythonで開き、ZIP、保存先の改訂、閲覧範囲、WAVを照合する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 競合後に手元の編集を明示的に破棄して再読込する
+
+TypeScriptビルド、JavaScript 83件とPython 72件のテスト、API索引の再生成と照合が通過した。
+
+developのf0bef2eaからTypeScript/JavaScriptとPythonの外部セッションに明示的な破棄・再読込APIを追加した。古い確認やビュー生成の失敗では手元の編集と履歴を保護した。破棄と再読込の成功後は既存の購読に通知し、次の保存に読み取ったSQLiteの改訂を使用した。Windows VST3のCore単体と音声付きOSTFPの比較が通過し、5つのOSTFPで同梱ファイルが両言語で一致した。第三者DAWと通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/daw-extensions/shared-session-processes.mjs` で独立プロセスのクライアントを使って同じ操作を検証する。 [図と実行例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+## 同じOSTFPを保存した別の操作と元の保存を区別する
+
+developの6f20122fから、JavaScriptとPythonで、元の保存がSQLiteに届かず別の操作が同じZIPバイト列を保存するケースを追加した。別の操作の記録は見つかり、元の操作は照会でも同じ操作IDでの再試行でも未確定だった。再試行は保存済みデータと手元の編集を保ち、同期通知を出さなかった。Undoは元のバイト列を復元したが新しい改訂を発行するため、現行SDKは明示的な再読込を引き続き拒否した。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は両SDKの外部セッションで、管理役が明示的に手元の編集を破棄して再読込する操作を定義・実装する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+## 音声付きOSTFPの再読込に失敗した場合の再試行
+
+developの285ceb77から、両SDKの参照例でビューの生成失敗を再現した。手元の改訂、既存ビュー、保存条件が保たれ、外部のファイルにも変更はなかった。再試行が成功してから新しい保存条件を引き継いだ。Windows VST3のCore単体と音声付きOSTFPの両SDK比較が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で、別の操作が同じバイト列を保存した場合に未確定の保存を成功扱いしないことを確認する。 [再読込の図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+## 新しい保存のあとでも元の保存結果を確認する
+
+developの5508eff6から、JavaScriptとPythonの音声付きOSTFP参照例で、保存応答を破棄した直後に別接続で異なる曲名を保存した。照会では元の操作の改訂を確認でき、SQLiteには新しい方のファイルが残った。新しい曲名は明示的な再読込で表示された。両言語で4つのOSTFPスナップショットの全同梱ファイルがバイト単位で一致し、Windows VST3のCore単体と音声付きOSTFPの試験が通過した。第三者DAWと通常ファイルの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込時にビューの生成が失敗した場合、SQLiteの改訂を維持して再試行できることを確認する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+## 再読込後に失われた保存応答をSQLiteで確認する
+
+developの441674cdから、JavaScriptの参照例で音声付きOSTFPを再読込したあとの最初の保存応答を破棄し、応答が失われた状況を再現した。別のSQLite接続から操作ID・保存前の改訂・書き込んだバイト列を指定して保存結果を照会し、再書き込みや追加の同期通知なしで、保存済みの改訂と内容を確認した。Windows VST3のCore単体とPython比較付きOSTFPの試験が通過した。Python側での応答消失、競合相手が次の改訂を確定した後の照会、第三者DAW、通常ファイルでの復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project_sync_reload.py` に応答消失を追加する。 [保存結果の照会図](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+## 音声付きOSTFPの再読込と保存競合を両SDKで照合
+
+developのa55eefa2から、`examples/sdk/tools-editing/project_sync_reload.py` を追加した。JavaScriptとPythonが別々のSQLiteで、外部の曲名変更を再読込して保存し、同じバイト列で保存先の改訂だけが進んだ場合も次の保存条件に引き継いだ。その後の競合では手元の編集と先に保存されたファイルを保持した。保存済み・未保存・競合相手が保存した3つのOSTFPで、WAVを含む全ZIPメンバーの名前と内容が一致した。Windows VST3参照例のCore単体と音声付きOSTFPの両方が通過した。第三者DAWと通常ファイルの保存復旧は未検証。SDKの正式リリースは保留。次は `examples/sdk/tools-editing/project-sync-saved.mjs` で再読込後の保存応答を失うケースを追加し、SQLiteの保存結果を照会する。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+## OSTFPの再読込でSQLiteの改訂を保存条件に引き継ぐ
+
+developのccdd9bc2から、音声付きOSTFPの参照例を拡張した。他の接続が保存した曲名を読み直し、そのSQLite改訂を使って次の保存が成功した。同じバイト列で保存先の改訂だけが進んだ場合は、同期通知を出さず保存条件を更新した。さらに別の接続が先に保存すると、手元の編集と、音声素材を含む外部保存の両方を保持した。Core単体とPython比較付きOSTFPの参照試験が通過した。次はPythonでも同じ再読込と競合を照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+## 未保存編集を保護し、外部の保存内容を明示的に再読込
+
+developのb268f869から、JavaScriptとPythonの共有セッションに再読込APIを追加した。未保存・古い改訂は拒否し、同じバイト列では通知も履歴も変わらない。新しい保存内容を取り込むと既存の購読に新改訂を知らせ、以前のUndo履歴を終了する。SQLite参照例で、ビュー生成失敗時の状態維持と、再読込した内容を基準に次の保存が成功することを検証した。TypeScriptビルド、JavaScript 83件・Python 72件のテスト、独立プロセス例とWindowsの素材付きOSTFPの保存競合試験、4言語のAPI照合が通過した。次は音声付きOSTFPで再読込と保存先の改訂トークンを連携する。実DAWと一般ファイルは未検証。SDKの正式リリースは保留。 [図とAPI](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+## OSTFPの保存競合を検出し、同期の余分な通知を防ぐ
+
+developの020b36ebから、音声付きOSTFPの参照例に別のSQLite接続からの先行保存を追加した。古い管理役の保存、再試行、Undo後の保存はすべて拒否され、先に保存したパッケージはバイト単位で保持された。同期通知は実際のRedoとUndoでだけ増え、失敗した保存では改訂も通知も増えなかった。Core単体とPython比較付きOSTFPの参照例が通過した。次は未保存の編集を保護したうえで、外部の保存内容を明示的に読み直すSDK操作を検証する。第三者DAWは未検証。SDKの正式リリースは保留。 [OSTFPの試験手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+## 音声素材付きOSTFPの保存とUndoを両SDKで照合
+
+developの8baa818dから、JavaScriptとPythonの参照ホストが同じWindows VST3へ独立にスケール編集を依頼し、別々のSQLiteへ保存する比較を追加した。依頼内容と提案バイト列、保存済みZIP内の全ファイルが一致し、どちらもUndo後に元のZIPを復元した。実VST3の同期に使ったのはJavaScript側の再読込データ。Core単体と音声付きOSTFPの参照例、および既存のネイティブEditing Profile試験の30ケース・60結果が通過した。次は素材付きOSTFPの保存競合と同期通知を確認する。第三者DAWは未検証。SDKの正式リリースは保留。 [手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+## 音声素材付きOSTFPでVST3の編集・同期・Undoを検証
+
+developのc2d79b19から、WindowsのVST3試験を `examples/sdk/mixer-sends/two-sends.ostfp` に広げた。提案で追加したスケールを保存して別接続から読み直し、ManifestとProduction Sessionの参照ハッシュを照合した。同梱WAVのバイト列、素材IDの結び付き、オーディオ区間とミキサー設定を保持し、Undo後にZIP原本と完全一致した。Core単体とOSTFPの両方でネイティブ同期試験が通過した。次はPython参照ホストでも同じ素材付きOSTFPを編集・保存し、両言語の結果を照合する。実DAWは未検証。SDKの正式リリースは保留。 [図と手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+## 実VST3の提案をCore保存・Undo・同期につなぐ
+
+developの2f631639から、共通提案インターフェースで試験用VST3にスケール追加を依頼し、返された提案を保存・Undo・Project Sync試験で使った。古い改訂での再適用を拒否し、保存後のスケールとUndo後のCoreの原本一致を確認した。同期試験の2インスタンスは提案取得とは別に起動した。再ビルドしたローダーとVST3で、Editing Profileの30ケースを2つの参照ホストで実行し、60結果が通過した。次は同じ同期試験を素材付きOSTFPに広げ、Manifestと変更対象外の同梱データを照合する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+## 保存したCoreの編集とUndoを実VST3のビューで照合
+
+developの3c7765aaから、Coreにスケールを追加し、SQLiteに保存して別接続から読み直した。試験用VST3の2インスタンスに保存済みスコアのビューを渡し、購読を絞った側は選択ノートだけを、もう片方は和声の変化を受け取った。Undo後に保存・再読込したCoreは編集前のバイト列と一致した。LLVM-MinGWで実行ファイルと試験用VST3を再ビルドし、既存の同期試験と保存済みスコアの試験を実行した。次は同じVST3の共通提案インターフェースからスケール編集を受け取る。実DAWでは未検証。SDKの正式リリースは保留。 [図と再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+## 別プロセスの参加者を接続したまま購読を差し替え
+
+developの2388fb69から、JavaScriptのSQLite参照例で、編集中の参加者を接続したままセクション情報の読み取り専用へ変更した。同じ通信経路からの旧購読による読み取り・通知・編集と、別の参加者による新しい購読IDの利用を拒否した。Undo後は、遅延した曲名の応答を退け、許可されたセクションだけを再取得した。SQLiteの保存改訂は進まなかった。JavaScriptの独立プロセス試験が通過した。次はWindowsのVST3参照試験を保存済みスコアから得たビューと接続する。第三者DAWは未検証。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+## SDKで読み取り範囲と編集権限を同時に切り替え
+
+developのe56fcf78から、JavaScriptとPythonのProject Syncホストと共有セッション管理役に購読差し替えAPIを追加した。SQLiteに保存した曲名を再読込した後、編集許可をセクションの読み取り専用へ切り替えた。旧購読による参照・通知・編集を拒否し、Undo後には遅延した曲名の応答を捨ててセクションだけを再取得した。無効な範囲を指定すると切り替え前の購読が維持された。TypeScriptビルド、JavaScript 83件とPython 72件のテスト、両言語の参照例、4言語のAPI資料の照合が通過した。第三者DAWは未検証。次は別プロセスの参加者を接続したまま差し替えを検証する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+## 実VST3の購読を切り替えたときに旧通知を破棄
+
+developの3f421ebfから、WindowsのVST3参照試験に、旧プロジェクトの改訂4の通知を待機させたまま、新しいプロジェクトの読み取り許可へ切り替えるケースを追加した。ホストが旧通知を破棄し、失効済みの読み取り元が取得を拒否した。Toolは新しいセクション情報を改訂1で読み、改訂2の通知後に更新した。LLVM-MinGWで再ビルドした実VST3とC++の単体試験が通過した。第三者DAWは未検証。実ホストの制御経路、保存、Undoを使った相互運用確認が残る。SDKの正式リリースは保留。 [通知の流れと再現手順](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+## 管理役が停止しても保存前の記録から結果を照会
+
+developの51072729から、JavaScriptとPythonでSHA-256とバイト長を使う保存記録照会を追加した。保存前に操作情報をSQLiteへ記録し、JavaScriptの管理役を確定直前または直後に停止させて、別プロセスで復帰を検証した。確定済みなら元の保存改訂を取得でき、記録のない操作は、別の管理役が後から同じバイト列を保存しても未確認のままだった。TypeScriptビルド、両言語の対象テストと相互照会例、JavaScriptのプロセス間例を実行した。実DAWと一般ファイルの保存復帰は未検証。次は `sdk/cpp/tests/tools_project_sync_vst3.cpp` のネイティブ読み取り・同期試験で、許可範囲の差し替えを確認する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
+## JavaScriptとPythonで同じSQLiteの保存記録を照合
+
+developのcc5d0a7dから、JavaScriptとPythonの別プロセスが同じSQLiteファイルを順に開く実行例を追加した。同じスコアを異なる操作IDで保存し、両方向で相手の保存改訂を確認した。操作を同じ内容で繰り返しても保存先の改訂は2のままだった。実DAWと一般ファイルの保存復帰は未検証。次は `examples/sdk/daw-extensions/shared-session-processes.mjs` で保存前に操作情報を永続化し、応答を受け取る前に管理役が停止しても保存を照会できるか検証する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+## 保存応答を失ってもSQLiteの操作記録から確定を確認
+
+developの1dc96a70から、JavaScriptとPythonのSQLiteアダプターに、チェックポイントと保存操作の記録を同時に確定する機能を追加した。JavaScript参照例では応答を落とし、書き込みを再送せず1回の照会で元の保存を確認した。別の管理役が後から保存しても、その操作の改訂を参照できた。両言語で操作IDの不一致と記録作成失敗時の一括ロールバックを検証した。TypeScriptビルド、JavaScript 83件・Python 72件と4言語のリファレンス照合が通過した。実DAWと一般ファイルは未検証。次はJavaScriptとPythonで同じSQLiteファイルを開き、保存操作の記録を相互に照合する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+## 管理役が同じ保存先を使うときの上書き競合を検証
+
+developの5f856bc8から、別の管理役がSQLiteに先に保存すると、古い管理役による上書きを拒否する試験を追加した。別プロセスがスコアを元のバイト列へ戻した後も、保存先の改訂が先に進んでいるため競合を検知した。編集中の改訂3と保存先の新しい内容・改訂はいずれも保持された。JavaScriptの独立プロセス例と両言語の共有セッション例を実行した。実DAWと一般ファイルの条件付き保存は未検証。次は保存確定直後の応答喪失を再現し、再送前に保存済みかを確認する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+## 管理役の再起動後に保存済みスコアから復帰
+
+developの452f9f8eから、JavaScriptの共有セッション例を別々の管理役プロセスで実行した。SQLiteに保存した改訂2のスコアをバイト単位で復元し、保存していない改訂3の編集は復帰後に現れなかった。旧購読IDを拒否し、新しい購読で改訂1から開始した。復帰前後でSQLiteの改訂は同じだった。JavaScriptのプロセス間例と両言語の既存の共有セッション例が通過した。実DAWは未検証。次は同じSQLite保存先を開いた別の管理役が先に保存した場合の競合を確認する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+## DAW拡張機能の共有セッションを独立プロセスで検証
+
+developの0a728950から、JavaScriptの参照例で編集側とエフェクト側を別プロセスに分けた。エフェクト側は曲名編集後にセクション時刻だけを最新改訂で読み直し、別のプロセスの購読IDによる取得、未許可の編集、遅延した旧ビューは拒否された。セッションを開き直すと新しい購読が必要になった。JavaScriptのプロセス間試験と、両言語の既存の共有セッション例を実行した。新セッションはメモリ内で開き直した。次は管理役を別プロセスで再起動し、SQLiteの保存済みスコアから復帰を検証する。実DAWと正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+## 取消応答を失っても状態照会で受付を復元
+
+developのeb613209から、TypeScript／JavaScriptとPythonの接続SDKに、提供元が記録した取消受付を返す項目を追加した。JavaScriptは認証付きローカルHTTP、Pythonはローカルアダプターで、SQLite保存直後の応答喪失を再現した。再接続後の照会で受付が分かり、生成や取消は再送されず、保存先の改訂も変化しなかった。TypeScriptビルド、Generation ExchangeのJavaScript 9件・Python 5件、両言語のAI接続例3本ずつを実行した。実サービス、実DAW、分散保存先は未検証。次は `examples/sdk/daw-extensions/shared-session.mjs` の参加者を独立プロセスに分けて検証する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
+## 復帰した生成ジョブの状態照会と取消を認証付きHTTPで検証
+
+developの6a906c54から、JavaScript参照提供元に状態照会と取消の経路を接続した。取消権限なし・範囲外・別利用者を拒否し、SQLiteへの書き込み直前に失効した場合も改訂が変わらないことを確認した。有効な取消では受付を記録し、処理側が確定した後の照会で初めて `cancelled` が返った。両言語の再起動例とGeneration Exchangeのテストを実行した。実サービス・実DAW・分散保存先は未検証。次はSQLiteへの取消保存後に応答を喪失させ、再認可後の状態照会で受付を復元できるか検証する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
+
+## 認証付きHTTPで再起動後の生成ジョブに復帰
+
+developの31a2f7cfから、TypeScript／JavaScriptとPythonの提供元用SDKに復帰認可を確認するコールバックを追加した。TypeScriptのビルド、Generation ExchangeテストのJavaScript 9件・Python 5件、両言語の再起動例が通過した。JavaScriptのローカルHTTPでは、新しい認可で同じジョブを取得し、期限切れ、照会中の失効、別の提供元・曲の範囲・利用者、異なる依頼バイト列を拒否した。復帰による再送とSQLiteの改訂変化はなかった。実サービスの認証と実DAWは未検証。次は `examples/sdk/daw-extensions/generation-ai-restart.mjs` に認証付きの状態照会と取消を接続し、失効後に取消が保存されないことを確かめる。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
+## クライアント再起動後も生成依頼を再送せずに復帰
+
+developの55969c55から、送信前に依頼の識別情報を保存し、新しい認可と元のバイト列で既存ジョブを照会するSDK機能を追加した。TypeScript／JavaScriptとPythonの例は別々のクライアントプロセスを起動して、受理応答を失っても二度目の送信や保存先の更新なしで同じジョブへ戻れることを確認した。認証主体や送信バイト列が異なる復帰と、保存済みの依頼の二重送信は拒否された。次は、認証付き搬送で失効と再認可を検証する。SDKの正式リリースは保留。 [図と手順](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
+## APIリファレンスの一覧を表に統一
+
+developの32f69639から、TypeScript、JavaScript、Python、C++、Rustの分類別・A–Z・分野別ページのAPI一覧を、API名・使う場面・得られるものの表に統一した。公開メンバーと宣言への索引も表にした。4言語の閲覧版を再生成し、GFMで分類別とA–Zの説明が一致することを確認した。日本語版のLite分類をPC幅とモバイル幅で描画した。今回の変更は資料と生成処理のみ。SDKの開発はAI接続のプロセス再起動からの復帰を継続する。 [APIリファレンス](../../../../sdk/reference/README.ja.md)
+
+## 受理応答を失った生成依頼を再送せずに復帰
+
+developの7dd51505から、TypeScript／JavaScriptとPythonに保存済みのSubmissionを読み取り専用で照会する経路を追加した。SQLite参照提供元が依頼を受理した直後に応答を落とし、再接続後に同じジョブへ復帰した。元のSubmitと異なる内容・別依頼者・別メッセージの応答を拒否し、復帰時に二度目のSubmitも保存先の更新も発生しないことを確認した。次はクライアントの再起動後に認可と依頼の対応を復元する手順。実サービスと実DAWでの接続は未検証。SDKの正式リリースは保留。 [復帰の図と再現手順](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+## SDKのAI接続管理をGeneration Exchange 1.1へ接続
+
+developのc30c1448から、TypeScript／JavaScriptとPythonに固定Submit用アダプターを追加。SQLiteの参照提供元で実メッセージを使い、承認済みバイトとの不一致、別の応答ID・依頼者の拒否、再接続後の再送防止、取消拒否・受付・確定の区別を両言語で確認した。実サービスの認証、ネットワーク搬送、実DAWと管理役の再起動は未検証。次は参照例で、受理後に応答を失った依頼を同じ仕事として確認する手順を検証する。SDKの正式リリースは保留。 [メッセージの流れと再現手順](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+## OverviewのAI接続図とSDKの共通接続管理
+
+developの6788d9a5から、Overview冒頭に4言語のAI接続図へのリンクを置き、TypeScript／JavaScriptとPythonに同一プロセス用の接続管理役を追加した。模擬提供元で範囲外送信、別の呼び出し元、切断後の応答、重複送信、再接続時の同じ仕事の照会、取消未確認と取消済みの区別を検証した。次は参照アダプターを既存のGeneration Exchangeの実メッセージに接続する。提供元の認証、実DAW接続、プロセス再起動後の復帰は未検証。SDKの正式リリースは保留。 [図](../../../OVERVIEW.ja.md#generation) · [参照例](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+## AI接続・切断を共通仕様として草案化
+
+developの3d466939から、DAWと拡張機能のAI接続、送信権限、候補の採用、切断と取消、既存ジョブへの再接続を図解付き草案に追加した。4言語の図と案内リンクを確認。SDK変更と実サービスへの接続はこの工程の対象外。次は模擬提供元で接続の失効、遅延応答の破棄、取消確認、同じジョブへの再接続を再現する。 [AI接続・切断仕様案](../../../../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
+## Overviewの全体図にOSTF非対応DAWでの利用経路を追加
+
+developの95535fa3から、4言語の全体像と関連図に「外部Core／OSTFP → 対応プラグイン → DAWに音声出力」の経路を追加し、複数参加時の管理役と、OSTF Toolsを確定する対応ホストの役割を示した。全体図5枚をブラウザーで描画し、図中の文字の収まりと案内リンクを確認した。今回の変更は資料のみ。製品間通信の参照試験を継続する。 [OSTFの全体像](../../../OVERVIEW.ja.md#daw-extensions)
+
+## OSTF非対応DAWで使うプラグインの動作を図解
+
+developの145ac026から、外部OSTFから歌声を出す経路、共有セッションでの改訂通知とUndo、保存先の競合を図解した。日本語・英語・スペイン語・簡体字中国語の図12枚をブラウザーで描画し、文字のはみ出しと重なりを確認した。仕様草案、全体像、Toolsガイドから図解へ案内する。今回の変更は資料のみ。製品間通信と一般ファイルの条件付き上書きは前工程からの継続項目。 [図解ガイド](../../../guides/ja/external-ostf.md)
+
+## OSTF非対応DAW向けの共有セッションをSDKに実装
+
+developのb6f74bd2から、TypeScript／JavaScriptとPythonに共有セッション管理役を追加した。Coreスコアを使い、権限別の取得、古い提案・重複提案の拒否、確定・Undo・Redo、SQLiteの別接続による保存競合、単体 .ostf の別名出力を両言語で検証した。仕様のシーケンス図、公開API索引、リファレンス、再現例を更新した。実DAW、製品間通信、一般ファイルの条件付き上書きは未検証。次は共有セッションの参照例を独立プロセスに分け、購読を接続へ結び付けて失効と再接続を検証する。SDKの正式リリースは保留。 [図と再現手順](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
+TypeScriptのビルド、既存のToolsテスト14件、PythonのToolsテスト12件、読み取り・同期の参照例、公開API索引の再生成と照合、仕様・例のリンク確認が通過した。
+
+## OSTF非対応DAWでのファイル保存とプラグイン間共有を策定
+
+developの7009b07fから、独立取込・ファイル交換・共有セッションの違いと、管理役への明示参加、編集・Undo、保存競合、参照素材の保持を草案に追加した。4言語の案内先と進捗JSONを確認。SDK・搬送・外部保存の実装は未検証。次は仕様案の適合試験に沿って二つの参照クライアントと管理役の保存競合を再現する。 [共有セッション仕様案](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
+## DAW拡張機能の読み取り・同期プロファイルを具体化
+
+`develop` の `02997877` から、改訂1の要求・許可・取得・終了、Source Tickの時間範囲、部分ビューと権限失効を定義した。TypeScript SDK 0.12.0-dev.0をビルドし、`node examples/sdk/daw-extensions/read-sync.mjs` でファイル取込の分離、歌詞とセクションの個別取得、確定とUndo、旧応答の破棄、権限失効、再接続、正当な空ビューを確認。既存のTools同期サンプルも通過した。
+
+実際の歌声・音声処理、VST3・M4Lの搬送、ホストへの書き戻しは未検証。次は `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` の読み出し契約を確認し、スコープ、旧応答、失効の試験を独立したネイティブ参照クライアントで再現する。 [図と手順](../../../../examples/sdk/daw-extensions/README.md)
+
+## DAW拡張機能のOSTF相互運用を草案化
+
+`develop` の `a5d84237` から、ファイル取込、ホスト取得、同期、編集提案を定義した。歌唱音源、エフェクト、M4Lを対象に、読み取り権限、再生時の状態切替、ホストによる確定・Undoを記載した。4言語の導線、仕様案と解説の相対リンク、STATUS.jsonの構文を確認。SDK変更や新しい接続の実行検証はこの工程の対象外。次は仕様案の適合試験表を基に、歌唱音源とエフェクトの取得・同期を同じプロジェクトで検証する。
+
+[DAW拡張機能の相互運用仕様案](../../../../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 ## OSTF Toolsの仕組みを5枚の図で解説
 

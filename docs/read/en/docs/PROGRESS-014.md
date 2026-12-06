@@ -5,7 +5,360 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 1301–1331
+[All entries](PROGRESS.md) · 1301–1400
+
+<a id="和声の読み取り元が遅れても曲名側を更新"></a>
+## Update the title while the harmony reader is behind
+
+From develop 3397509d, the VST3 replay leaves only the harmony reader at reload revision 10. After notice 11, the title fetched once. Harmony returned no stale view and kept requesting 11 after a late notice 10. Once caught up it fetched once with no additional notice. Both JavaScript and Python records were replayed. Windows VST3 probe rebuild, standalone Core and Python-assisted audio OSTFP tests passed. Third-party DAWs were unverified. Next was revoking the waiting harmony subscription. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再読込と直後の編集の通知を逆順で再生"></a>
+## Replay reload and immediate edit notices in reverse order
+
+From develop f8cb5abb, `sdk/cpp/tests/tools_project_sync_vst3.cpp` replays JavaScript and Python notices out of order. Scale commit revision 11 arrives before reload revision 10, followed by a duplicate revision 11. Title and harmony Tools fetched revision 11 once; revision 10 arriving after that fetch caused no extra read. The Windows probe rebuild and Python-assisted audio OSTFP passed. Third-party DAWs were unverified. Next was one reader staying at revision 10. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="javascriptとpythonの通知を同じwindows-vst3で照合"></a>
+## Compare JavaScript and Python notices on the same Windows VST3
+
+From develop c5d2c852, the Python host records ten stages of notices and title and harmony views on separate SQLite. Revision, notice presence and decoded JSON matched JavaScript throughout. Replaying each record through two Windows VST3 instances showed no extra fetches for a save conflict or a successful save, and one each for Redo, reload, scale Apply and Undo. Audio OSTFP tests passed in JavaScript-only and Python-assisted runs. Third-party DAWs were unverified. Next was replaying late reload and Apply notices. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="redo後の競合と復旧をwindows-vst3の取得回数で照合"></a>
+## Measure Windows VST3 reads during post-Redo conflict and recovery
+
+From develop 34604bd0, `examples/sdk/tools-editing/project-sync-saved.mjs` records JavaScript host notices and subscribed views. Replaying them through two Windows VST3 instances gave one fetch each at connect, Redo, confirmed reload, Apply and Undo. Failed save, retry, rejected reload and successful save caused none. The C++ probe rebuilt and Windows audio OSTFP with Python passed. Third-party DAWs and native replay of Python notices were unverified. Next was replaying independent Python records in the same probe. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="redo後の保存競合から外部の保存版を読み込み直す"></a>
+## Reload the external save after a post-Redo conflict
+
+From develop ff4bf29e, both SDK reference tests rejected ordinary reload and stale discard confirmation. Confirming discard of revision 9 reloaded the earlier OSTFP as revision 10, kept subscriptions and closed the old Undo and Redo history. A new VST3 proposal saved at revision 11 preserved the other process’s title and WAV. All ZIP members matched across JavaScript and Python, and saving Undo restored the external ZIP byte for byte. Windows VST3 Core and audio OSTFP with Python passed. Third-party DAWs were unverified. Next was comparing actual native fetch counts. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="redo直後の保存競合を独立プロセスで検証"></a>
+## Verify an external save immediately after Redo in a separate process
+
+From develop 62bbecfa, `examples/sdk/tools-editing/project-sync-saved.mjs` and `project_sync_reload.py` let a separate process save OSTFP first. Both SDKs rejected Save and retry, preserving saved revision 8, working Redo revision 9 and title and harmony views. No additional notice followed. All members including WAV in the first saved OSTFP matched. The Windows VST3 audio OSTFP test passed. Third-party DAWs were unverified. Next was saving a new VST3 proposal after explicit discard and reload. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undoで同じファイルに戻っても旧提案が失効したままであることを確認"></a>
+## Keep old proposals stale even if Undo restores identical bytes
+
+From develop 9934a88f, the Windows VST3 audio OSTFP example saves two Undo steps and matches the original ZIP exactly. Both SDKs still reject a never-accepted proposal at the old revision without writes or notices. Two Redos restore first the title, then title and scale. Revision 6 and 7 views and saved ZIPs match their respective checkpoints. Both SQLite-assisted tests passed. Third-party DAWs were unverified. Next was a competing external save immediately after Redo. Formal release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="提案の取得後に入ったホスト編集を保護する"></a>
+## Protect a host edit made after a proposal was fetched
+
+From develop d9dbaf5a, `examples/sdk/tools-editing/project-sync-saved.mjs` and `project_sync_reload.py` cover a host title edit and save while approval is pending. Both SDKs reject the old revision despite an unchanged harmony view and subscription ID, with storage and notices unchanged. Requesting again at the new revision returns identical proposal bytes and saves the scale without losing the title. All ZIP members including WAV match. Saving two successive Undo steps exactly restores the title-only and original ZIPs. Windows reference VST3 and separate SQLite stores were used. Third-party DAWs were unverified. Next were stale unaccepted proposals after Undo to identical content and Redo. Formal SDK release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="読み取り専用で再接続したvst3-toolの提案を拒否する"></a>
+## Reject proposals from a VST3 Tool reconnected read-only
+
+From develop 51c11187, the same Windows VST3 Tool produced identical scale proposals from old, read-only and editable links. Both hosts rejected read-only and superseded subscriptions. Only the editable subscription applied and saved; both SDKs matched all saved members and restored ZIPs after Undo. The probe was rebuilt and C++ units, standalone Core and Windows VST3 audio OSTFP tests passed. Third-party DAWs were unverified. Next was an intervening host edit after proposal retrieval and before approval. Formal SDK release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="再接続後のvst3提案をjavascriptとpythonで照合"></a>
+## Compare VST3 proposals after reconnect across JavaScript and Python
+
+From develop aecd3eec, `examples/sdk/tools-editing/project_sync_reload.py` handles the same VST3 proposal in Python. On separate SQLite stores, old subscriptions and previously accepted proposals were rejected without extra writes or notices. All resulting OSTFP members including WAV matched JavaScript and both ZIPs matched their input after saving Undo. The Windows VST3 audio OSTFP test with Python passed. Third-party DAWs were unverified. Next was rejecting read-only proposals and applying the first proposal after restoring edit permission. Formal SDK release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="再接続後に採用したvst3提案の再送とundoを検証"></a>
+## Verify retry and Undo of a VST3 proposal accepted after reconnect
+
+From develop f3ad3206, `examples/sdk/tools-editing/project-sync-saved.mjs` retries an accepted native proposal ID at the current revision. Both before and after Undo the SDK rejected reapplication without another write or notice. Undo published a new revision and conditional save restored the exact pre-edit OSTFP, while the separate checkpoint was unchanged. C++ units, Windows VST3 and Python-assisted Core and audio OSTFP passed. Reconnected proposals were tested in JavaScript, with Python and third-party DAWs unverified. Next was comparison with the Python reference host. Formal SDK release remained on hold. [Diagrams and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="同じ改訂番号の旧接続と新しい接続の提案を区別する"></a>
+## Distinguish proposals at the same revision on old and new connections
+
+From develop be285dd1, `examples/sdk/tools-editing/project-sync-saved.mjs` and `sdk/cpp/tests/tools_project_sync_vst3.cpp` reconnect a VST3 Tool and request a scale proposal. Both links had revision 1 and identical proposal bytes. The revoked subscription was rejected without writes or notices. The new proposal applied and saved; the saved OSTFP scale and WAV were checked and the original checkpoint preserved. C++ units, Windows VST3 and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was rejecting duplicate application and verifying Undo restores original bytes. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#apply-an-edit-proposal-after-reconnecting)
+
+<a id="再接続後の最初の編集をvst3-toolで読む"></a>
+## Read the first edit after reconnecting in a VST3 Tool
+
+From develop 6b356443, the Windows VST3 probe received the newly edited title. Despite an old-link revision 4 notice, the new Tool fetched revision 2 once. Duplicate notices caused no reads, and the original-session and other-project Tools did not update. After LLVM-MinGW rebuild, C++ units and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was forwarding an edit proposal from the reconnected Tool and distinguishing it from a proposal on the old link. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="vst3の読み取り待機中に接続を失効させる"></a>
+## Revoke a VST3 connection while it waits for a read
+
+From develop f3b86388, `examples/sdk/tools-editing/project-sync-saved.mjs` and `sdk/cpp/tests/tools_project_sync_vst3.cpp` disconnect a Tool waiting for revision 4 and reconnect it to a newly opened saved OSTFP. Old notices were discarded on either side of reconnect, and the old link was denied even after its reader caught up. The new subscription fetched the title at revision 1, and JavaScript rejected the late old view. Other Tools’ fetch counts stayed unchanged. After LLVM-MinGW rebuild, C++ units and Python-assisted Core and audio OSTFP passed. Third-party DAWs were unverified. Next was checking the native fetch of revision 2 after a new-session edit. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="vst3の読み取り元が遅れても要求改訂を保持する"></a>
+## Keep the requested revision while a VST3 reader is behind
+
+From develop e936e23b, the Windows VST3 section reader remains at revision 2 while its Tool receives a revision 3 notice. The initial read returned no view and the other project still loaded normally. A later revision 2 notice did not lower the request. Once the reader caught up, the Tool fetched once without another revision 3 notice. After LLVM-MinGW rebuild, C++ units and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was replacing the connection during the wait to confirm the old request does not carry over. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="順不同のvst3通知でも各ostfpの最新改訂を取得する"></a>
+## Fetch each OSTFP’s latest revision despite out-of-order VST3 notices
+
+From develop a5f3bd5f, `examples/sdk/tools-editing/project-sync-saved.mjs` and `sdk/cpp/tests/tools_project_sync_vst3.cpp` create revisions 2 and 3 in separate OSTFP sessions and mix reversed, duplicate, cross-project and revoked-link notices. Each Tool fetched revision 3 once and ignored late revision 2. JavaScript rejected intermediate views and equal-numbered views from another project. After rebuilding the probe, C++ units and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was retrying when a reader is behind the requested revision. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="別プロジェクトのvst3-toolに通知が混ざらないことを確認"></a>
+## Verify VST3 notice isolation across projects
+
+From develop 5f415dd0, the Windows audio OSTFP test adds a third VST3 Tool on a separate project. Misrouted notices from either project were rejected and JavaScript rejected views from another subscription. The third Tool refreshed only for edits in its project; the original two did not fetch again. After an LLVM-MinGW rebuild, C++ units, Windows VST3 and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was ensuring out-of-order notices cannot roll back requested revisions. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="c参照ホストでtoolごとの通知振り分けを共通化"></a>
+## Share per-Tool notice routing in the C++ reference host
+
+From develop 13d575e4, `sdk/cpp/tests/tools_project_sync_reference_host.hpp` binds queued notices to each Tool’s connection. It discards notices for another Tool, an old connection or a disconnected Tool, and keeps the original connection if replacement fails. On Windows VST3, replacing one Tool’s read scope preserved delivery of the other Tool’s valid notices. After LLVM-MinGW rebuild, C++ units, Windows VST3 and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was adding a third native Tool on another project to check notice isolation. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#route-native-notices-by-attachment)
+
+<a id="保存済みostfpへの再接続で旧セッションの通知を破棄する"></a>
+## Discard old session notices on reconnecting to a saved OSTFP
+
+From develop 83f3453d, the section-view VST3 Tool disconnects after save and joins a new session opening the same OSTFP from SQLite. The old queued revision 9 notice was discarded and the new subscription fetched revision 1 sections. The revoked reader refused access, and the title Tool fetched nothing extra on its original connection. The executable was rebuilt with LLVM-MinGW. C++ units, Windows VST3 and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was factoring notice routing in `sdk/cpp/tests/tools_project_sync_vst3.cpp` into reusable reference-host logic and confirming independent connections. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="ostfp再読込後にvst3-toolの閲覧範囲を差し替える"></a>
+## Replace a VST3 Tool read scope after reloading OSTFP
+
+From develop fddcf961, `examples/sdk/tools-editing/project-sync-saved.mjs` and `sdk/cpp/tests/tools_project_sync_vst3.cpp` switch one Tool from selected notes to section data immediately after reload. The Windows host discarded queued old-link notices at the same revision; the revoked reader rejected further fetches and JavaScript rejected old-subscription replies. The section subscription could not edit the title, and the title Tool kept its original subscription. The next edit refreshed each Tool once, and save triggered no extra fetch. After an LLVM-MinGW rebuild, C++ units, Windows VST3 and Python-assisted Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was connecting to another project and testing queued notices from the old one. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="再読込後の編集と保存でvst3-toolの取得回数を照合"></a>
+## Count VST3 Tool reads on edit and save after reload
+
+From develop 671005b0, the Windows VST3 test edits the title after reloading an audio OSTFP and saves conditionally. Each Tool fetched the edit revision once; saving caused no extra notice or fetch. Title and selected notes reloaded through another SQLite connection matched the edit views. The native test executable was rebuilt. C++ unit tests and Python-assisted standalone Core and audio OSTFP tests passed. Third-party DAWs were unverified. Next was changing one read scope after reload and rejecting old replies for the replacement subscription. Formal SDK release remained on hold. [Diagrams and reference procedure](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="破棄再読込後の音声付きostfpを2つのvst3-toolで確認"></a>
+## Check audio OSTFP after discard and reload in two VST3 Tools
+
+From develop c2b3444e, `examples/sdk/tools-editing/project-sync-saved.mjs` and `sdk/cpp/tests/tools_project_sync_vst3.cpp` pass JavaScript session views before and after reload to two Windows VST3 test instances under their respective scopes. The title changed, note selection was preserved and both Tools rejected stale replies. Reading the same revision again did not query the reader again. The executable, loader and module were rebuilt with LLVM-MinGW. C++ unit tests and standalone Core and audio OSTFP tests with Python passed. Third-party DAWs were unverified. Next was distinguishing edit and save notices after reload. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="同じostfpへの複数の保存操作の記録を分ける"></a>
+## Keep records for multiple saves of the same OSTFP separate
+
+From develop f673bb48, two operations record intents to save identical ZIP bytes against the same SQLite revision. In either retry order only the committed operation gets a receipt and the other conflicts. Retrying the committed operation leaves revision and WAV unchanged. Node.js-only and Python-assisted process tests passed; Python covered both committing first and losing the race. Third-party DAWs and ordinary-file recovery were unverified. Next was checking views in multiple Windows VST3 Tools after explicit discard and reload. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="保持したostfpの保存再試行を両sdkで照合する"></a>
+## Compare retry with a retained OSTFP across both SDKs
+
+From develop 7c456b15, Python reads the JavaScript pre-save record and retained ZIP and retries the original operation. Both SDKs matched outcomes and current ZIP and WAV identities for commit, receipt lookup, conflict, a different valid ZIP and no candidate ZIP. Missing and mismatched ZIPs caused no write and preserved the record. Node.js-only and Python-assisted procedures passed. Next was verifying independent records and receipts for multiple unconfirmed saves of the same OSTFP. Third-party DAWs and ordinary-file recovery were unverified. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="保持したostfpで停止した保存を再試行する"></a>
+## Retry an interrupted save with a retained OSTFP
+
+From develop de264403, `examples/sdk/daw-extensions/shared-session-processes.mjs` keeps the candidate ZIP separately from the pre-save record for explicit retry. A different JavaScript process verifies candidate identity and supplies the original operation ID and storage revision. If the store is unchanged, the operation commits once. A committed save returns the original receipt. A competing save yields a conflict. Repetition did not advance revisions and all WAVs matched the original. Both reference procedures passed. Python retry, third-party DAWs and ordinary-file recovery were unverified. Next was retrying in Python and rejecting writes when candidate identity differs. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-with-the-retained-ostfp)
+
+<a id="pythonが停止した音声付きostfpの保存をjavascriptで判定する"></a>
+## Determine from JavaScript whether an interrupted Python OSTFP save committed
+
+From develop 904e84c6, `examples/sdk/daw-extensions/reopen_shared_ostfp.py` lets Python write a pre-save record and exit just before or after SQLite commit. Eight cases varied the original coordinator and presence of a later save. Both SDKs agreed on recovery status, the original revision and current ZIP and WAV. Node.js-only and Python-assisted process tests passed. Third-party DAWs and ordinary-file recovery were unverified. Next was verifying that an explicit retry using a retained candidate causes neither duplication nor overwrite. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+<a id="停止後のostfp復旧結果をjavascriptとpythonで照合"></a>
+## Compare OSTFP recovery after a stop in JavaScript and Python
+
+From develop 2575951e, `examples/sdk/daw-extensions/reopen_shared_ostfp.py` queries records written by JavaScript. Four cases covered stopping before or after commit and before or after another coordinator saved. Both SDKs matched the original commit status and save revision, current title and SQLite revision, and ZIP and WAV SHA-256 and lengths. Lookup left the record and current save unchanged. Node.js-only and Python-assisted process tests passed. Third-party DAWs and ordinary-file recovery were unverified. Next was reversing the handoff, with Python writing and stopping and JavaScript recovering. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+<a id="管理プロセスが停止した後に音声付きostfpを復旧する"></a>
+## Recover audio OSTFP after the coordinator stops
+
+From develop dd428a29, `examples/sdk/daw-extensions/shared-session-processes.mjs` stops the coordinator immediately before and after committing an audio OSTFP save. Another process reads the SQLite pre-save record to determine whether the original committed. Saving identical content later does not confirm an uncommitted operation, and a later changed save does not remove an earlier committed receipt. Reload and lookup left the store unchanged, and WAV matched the original bytes. Core and OSTFP process tests ran and existing Python-assisted conflict recovery passed. Third-party DAWs and ordinary-file recovery were unverified. Next was reading the same record in Python. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-after-the-ostfp-manager-stops)
+
+<a id="別言語の管理役が先に保存した場合の競合復旧"></a>
+## Recover when a coordinator in the other language saves first
+
+From develop caf87a51, a JavaScript coordinator saves a title while Python is editing an audio OSTFP. Python’s stale save was rejected, preserving its edit and the first saved OSTFP. After explicit discard and reload, Python saved at the new revision. A separate JavaScript process verified three committed receipts, no receipt for the rejected operation, the title and section positions, and ZIP and WAV identities. Both cross-process procedures passed. Third-party DAWs and ordinary-file recovery were unverified. Next was stopping the coordinator before its save reply and checking receipts and WAV after restart. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="pythonで編集保存したostfpをjavascriptに戻す"></a>
+## Return an OSTFP edited and saved in Python to JavaScript
+
+From develop 8286fe58, `examples/sdk/daw-extensions/reopen_shared_ostfp.py` changes and saves the title conditional on the inherited SQLite revision. A new JavaScript coordinator verified ZIP identity, title, original section positions, WAV SHA-256 and length and both receipts. The old subscription ID was rejected in the new session. Node.js-only and Python-assisted process tests passed. Third-party DAWs and ordinary-file recovery were unverified. Next was a competing JavaScript save after Python takes over the same checkpoint. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="javascriptからpythonへ保存済みostfpを引き継ぐ"></a>
+## Hand a saved OSTFP from JavaScript to Python
+
+From develop b4498772, `examples/sdk/daw-extensions/reopen_shared_ostfp.py` opens the SQLite store after JavaScript conflict recovery in a separate Python coordinator. It checks ZIP and WAV SHA-256 and lengths, storage revision and the receipt for the operation ID. A new subscription read the title and section positions, while the old ID was rejected. The SQLite revision was unchanged. Node.js-only and Python-assisted procedures passed. Next was saving an edit using the inherited revision and reopening it from JavaScript. Third-party DAWs and ordinary-file recovery were unverified. Formal SDK release remained on hold. [Diagrams and example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="独立プロセスで音声付きostfpの競合復旧と再起動を検証"></a>
+## Verify audio OSTFP conflict recovery and restart across processes
+
+From develop 84cc65e3, `examples/sdk/daw-extensions/shared-session-processes.mjs` adds audio OSTFP conflict recovery. Editor and effect run in separate Node.js processes. After the coordinator confirms the local revision and discards and reloads, both subscriptions remain active and old replies are rejected. Client-initiated discard is rejected. The next conditional save preserves WAV, and a new coordinator reopens the same ZIP and issues fresh subscriptions. The process test and Windows VST3 cross-SDK audio OSTFP check passed. Third-party DAWs, general-file recovery and handing the same database to a Python coordinator were untested. Next was checking ZIP, revision, views and WAV from Python. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="競合後に手元の編集を明示的に破棄して再読込する"></a>
+## Explicitly discard local edits and reload after a conflict
+
+The TypeScript build, 83 JavaScript and 72 Python tests, and API index regeneration and checks passed.
+
+From develop f0bef2ea, TypeScript/JavaScript and Python external sessions gained explicit discard and reload. Stale confirmation and view generation failure preserved local edits and history. Success notified existing subscriptions and made the next save use the reloaded SQLite revision. Windows VST3 Core and cross-SDK audio OSTFP tests passed, with every bundled file matching across five OSTFPs. Third-party DAWs and general-file recovery were unverified. Next was testing the same operation with separate client processes in `examples/sdk/daw-extensions/shared-session-processes.mjs`. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+
+<a id="同じostfpを保存した別の操作と元の保存を区別する"></a>
+## Distinguish the original save from another operation saving the same OSTFP
+
+From develop 6f20122f, JavaScript and Python cover an original save that never reached SQLite followed by another operation saving identical ZIP bytes. The other receipt was found, while lookup and retry with the original ID left the original unconfirmed. Retry kept saved data and local edits and issued no sync notice. Undo recovered the original bytes and issued a new revision, so explicit reload was still rejected. Windows VST3 standalone Core and cross-SDK audio OSTFP tests passed. Third-party DAWs and general-file recovery were unverified. Next was defining and implementing explicit discard and reload for both external-session SDKs. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="音声付きostfpの再読込に失敗した場合の再試行"></a>
+## Retry a failed reload of OSTFP with audio
+
+From develop 285ceb77, both SDK examples simulate a view generation failure. Local revision, existing views and save conditions were preserved and the external file was untouched. The new save condition took effect only after a successful retry. Windows VST3 standalone Core and cross-SDK audio OSTFP tests passed. Third-party DAWs and general-file recovery were unverified. Next was using `examples/sdk/tools-editing/project-sync-saved.mjs` to verify that another operation saving identical bytes does not confirm an uncommitted save. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+<a id="新しい保存のあとでも元の保存結果を確認する"></a>
+## Confirm the original save even after a newer one
+
+From develop 5508eff6, JavaScript and Python examples drop a save reply and immediately save a different title through another connection. Lookup returns the original operation’s revision while SQLite keeps the newer file. The newer title appears after explicit reload. All members in four OSTFP snapshots matched byte for byte across languages. Windows VST3 Core and audio OSTFP passed. Third-party DAWs and general-file recovery were unverified. Next was forcing view generation failure during reload in `examples/sdk/tools-editing/project-sync-saved.mjs` and checking retry with the original SQLite revision. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="再読込後に失われた保存応答をsqliteで確認する"></a>
+## Confirm a lost save reply after reload using SQLite
+
+From develop 441674cd, the JavaScript audio OSTFP example drops the first save reply after reload. A separate SQLite connection queries by operation ID, prior revision and written bytes and confirms the stored revision and content without rewriting or publishing another sync notice. Windows VST3 Core and OSTFP with Python comparison passed. Python reply loss, lookup after a subsequent competing commit, third-party DAWs and general-file recovery were unverified. Next was adding reply loss to `examples/sdk/tools-editing/project_sync_reload.py`. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#recover-a-save-response-after-reload)
+
+<a id="音声付きostfpの再読込と保存競合を両sdkで照合"></a>
+## Compare audio OSTFP reload and save contention across both SDKs
+
+From develop a55eefa2, `examples/sdk/tools-editing/project_sync_reload.py` was added. JavaScript and Python independently reloaded and saved an external title change in separate SQLite stores, carried forward a revision-only change with identical bytes and preserved both local edits and the first saved file on later contention. Every ZIP member name and content, including WAV, matched in saved, unsaved and competing OSTFPs. Windows VST3 Core and audio OSTFP tests passed. Third-party DAWs and general-file recovery were unverified. Next was dropping a reply after reload in `examples/sdk/tools-editing/project-sync-saved.mjs` and looking up the save in SQLite. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+<a id="ostfpの再読込でsqliteの改訂を保存条件に引き継ぐ"></a>
+## Carry the SQLite revision forward when reloading OSTFP
+
+From develop ccdd9bc2, the audio OSTFP example reloads a title saved by another connection and uses that SQLite revision for the next save. Identical bytes at a newer storage revision update the save condition without a sync notice. If another connection saves first again, both the local edit and external save with audio are preserved. Standalone Core and OSTFP reference tests with Python comparison passed. Next was checking the same reload and conflict in Python. Third-party DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)
+
+<a id="未保存編集を保護し外部の保存内容を明示的に再読込"></a>
+## Protect unsaved edits during explicit external reload
+
+From develop b268f869, JavaScript and Python shared sessions gained reload APIs. They reject unsaved edits and stale revisions and leave notices and history intact for identical bytes. A new save notifies existing subscriptions of a new revision and closes the previous Undo history. The SQLite example preserved state when view generation failed and saved successfully using the reloaded state. The TypeScript build, 83 JavaScript and 72 Python tests, independent-process example, Windows audio OSTFP save-conflict test and four-language API check passed. Next was forwarding the storage revision token on audio OSTFP reload. Real DAWs and general files were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+<a id="ostfpの保存競合を検出し同期の余分な通知を防ぐ"></a>
+## Detect OSTFP save conflicts and suppress extra sync notices
+
+From develop 020b36eb, a second SQLite connection saves first in the audio OSTFP reference example. The stale coordinator’s save, retry and post-Undo save were all rejected, preserving the first package byte for byte. Only actual Redo and Undo produced sync notices; failed saves advanced neither revision nor notifications. Standalone Core and OSTFP examples with Python comparison passed. Next was verifying an explicit external reload that protects unsaved edits. Third-party DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+<a id="音声素材付きostfpの保存とundoを両sdkで照合"></a>
+## Compare OSTFP save and Undo with audio assets across both SDKs
+
+From develop 8baa818d, the JavaScript and Python reference hosts independently requested a scale edit from the same Windows VST3 and saved to separate SQLite stores. Request and proposal bytes and every member of the saved ZIP matched, and both restored the original ZIP after Undo. Native VST3 sync used the JavaScript reload. Standalone Core and audio OSTFP examples passed, as did 60 results from 30 native Editing Profile cases. Next were save contention and sync notices with audio OSTFP. Third-party DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+<a id="音声素材付きostfpでvst3の編集同期undoを検証"></a>
+## Verify VST3 edits, sync and Undo in OSTFP with audio assets
+
+From develop c2d79b19, the Windows test used `examples/sdk/mixer-sends/two-sends.ostfp`. It saved the proposed scale, reloaded through a separate connection and verified reference hashes in the Manifest and Production Session. It preserved bundled WAV bytes, asset ID bindings, audio regions and mixer settings. Undo restored the original ZIP exactly. Native sync tests passed for standalone Core and OSTFP. Next was saving the same project with the Python reference host and comparing both languages. Real DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+<a id="実vst3の提案をcore保存undo同期につなぐ"></a>
+## Connect native VST3 proposals to Core save, Undo and sync
+
+From develop 2f631639, the common proposal interface requests a scale addition from the test VST3 and uses its reply in save, Undo and Project Sync tests. Reapplying at a stale revision was rejected. The saved scale was checked and Core matched the original after Undo. Two sync instances ran separately from the proposal request. The rebuilt loader and VST3 passed 60 results across 30 Editing Profile cases in two reference hosts. Next was applying the same sync test to OSTFP with media and checking the Manifest and untouched members. Third-party DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+<a id="保存したcoreの編集とundoを実vst3のビューで照合"></a>
+## Check saved Core edits and Undo in native VST3 views
+
+From develop 3c7765aa, a scale was added to Core, saved to SQLite and reloaded through another connection. Two test VST3 instances received views from the saved score. The restricted subscriber received only selected notes and the other received harmony changes. After Undo, save and reload, Core matched its original bytes. The executable and test VST3 were rebuilt with LLVM-MinGW and the existing sync and saved-score tests ran. Next was accepting a scale edit via the same VST3 common proposal interface. Real DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#read-views-from-a-saved-edit-and-undo)
+
+<a id="別プロセスの参加者を接続したまま購読を差し替え"></a>
+## Replace a subscription while another process remains connected
+
+From develop 2388fb69, the JavaScript SQLite reference changed an active editor to section-only reads without disconnecting it. The same transport rejected old-subscription reads, notices and edits, and another participant could not use the new ID. After Undo, it discarded the late title and fetched only authorized sections. SQLite’s save revision did not advance. The JavaScript separate-process test passed. Next was connecting the Windows VST3 test to views from a saved score. Third-party DAWs were unverified. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+<a id="sdkで読み取り範囲と編集権限を同時に切り替え"></a>
+## Replace read scope and editing permission together in the SDK
+
+From develop e56fcf78, JavaScript and Python Project Sync hosts and session coordinators gained a subscription replacement API. After reloading a title from SQLite, the test changed edit access to section-only reads. The old subscription could no longer read, receive notices or edit. After Undo, the delayed title reply was discarded and sections alone were fetched. An invalid scope kept the prior subscription. The TypeScript build, 83 JavaScript and 72 Python tests, both examples and four-language API checks passed. Third-party DAWs were unverified. Next was replacement while another process stays connected. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#replace-the-read-and-edit-grant)
+
+<a id="実vst3の購読を切り替えたときに旧通知を破棄"></a>
+## Discard an old notice when changing a native VST3 subscription
+
+From develop 3f421ebf, a Windows VST3 reference test switches to read permission for a new project while revision 4 of the old project is queued. The host discarded the notice and the revoked reader refused access. The Tool read new section data at revision 1 and refreshed after a revision 2 notice. Native VST3 rebuilt with LLVM-MinGW and C++ unit tests passed. Third-party DAWs were unverified. Interoperability through a real host’s control path, save and Undo remained open. Formal SDK release remained on hold. [Diagrams and instructions](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
+
+<a id="管理役が停止しても保存前の記録から結果を照会"></a>
+## Look up save results from pre-save records after a coordinator stops
+
+From develop 51072729, JavaScript and Python gained save lookup using SHA-256 and byte length. Operation metadata was written to SQLite before saving, then the JavaScript coordinator was stopped immediately before or after commit and recovery verified from another process. A committed operation returned its original save revision. An operation without a record stayed unconfirmed even when another coordinator later saved identical bytes. The TypeScript build, focused tests and cross-language lookup examples, and JavaScript process example ran. Real DAWs and general-file recovery were unverified. Next was changing grant scope in the native test in `sdk/cpp/tests/tools_project_sync_vst3.cpp`. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#recover-a-save-after-the-manager-stops)
+
+<a id="javascriptとpythonで同じsqliteの保存記録を照合"></a>
+## Verify the same SQLite save receipts in JavaScript and Python
+
+From develop cc5d0a7d, separate JavaScript and Python processes open the same SQLite file in turn. They save the same score with different operation IDs and verify one another’s stored revision. Repeating the same operation keeps store revision 2. Real DAWs and general-file save recovery were unverified. Next was persisting operation identity before saving in `examples/sdk/daw-extensions/shared-session-processes.mjs` and checking whether the receipt can be queried if the coordinator stops before delivering a reply. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#read-receipts-across-javascript-and-python)
+
+<a id="保存応答を失ってもsqliteの操作記録から確定を確認"></a>
+## Confirm a save from SQLite receipts after losing the reply
+
+From develop 1dc96a70, JavaScript and Python SQLite adapters commit checkpoints and save receipts together. The JavaScript example dropped the reply and confirmed the original write in one lookup without resending. It recovered that operation’s revision even after another coordinator saved later. Both languages verified mismatched operation IDs and atomic rollback when receipt creation fails. The TypeScript build, 83 JavaScript and 72 Python tests and four-language reference checks passed. Real DAWs and general files were unverified. Next was reading the same SQLite save receipts across JavaScript and Python. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#confirm-a-save-when-the-reply-is-lost)
+
+<a id="管理役が同じ保存先を使うときの上書き競合を検証"></a>
+## Verify overwrite contention when coordinators share a save destination
+
+From develop 5f856bc8, a test rejects an older coordinator’s overwrite after another saves first to SQLite. It detected conflict even after the other process restored the original bytes because the storage revision had advanced. The edited revision 3 and the newer stored content and revision were preserved. The JavaScript process example and both languages’ shared-session examples ran. Real DAWs and conditional saves to general files were unverified. Next was losing the reply immediately after commit and checking the save before retry. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#detect-a-save-conflict-between-managers)
+
+<a id="管理役の再起動後に保存済みスコアから復帰"></a>
+## Recover a saved score after restarting the coordinator
+
+From develop 452f9f8e, the JavaScript example ran in separate coordinator processes. It restored the SQLite revision-2 score byte for byte, and the unsaved revision-3 edit did not appear. The old subscription ID was rejected; a new subscription began at revision 1. SQLite’s revision was unchanged across recovery. The JavaScript process example and both languages’ shared-session examples passed. Real DAWs were unverified. Next was contention when another coordinator saves first to the same SQLite store. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#reopen-a-saved-score-after-restarting-the-manager)
+
+<a id="daw拡張機能の共有セッションを独立プロセスで検証"></a>
+## Verify a DAW extension shared session in separate processes
+
+From develop 0a728950, the JavaScript reference example separates editor and effect processes. After a title edit, the effect reread only section times at the latest revision. It rejected another process’s subscription ID, unauthorized edits and an old delayed view. Reopening the in-memory session required a new subscription. The JavaScript process test and existing examples in both languages ran. Next was restarting the coordinator in a separate process and recovering from the saved SQLite score. Real DAWs and formal release remained pending. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#connect-independent-participants)
+
+<a id="取消応答を失っても状態照会で受付を復元"></a>
+## Recover cancellation acceptance by status lookup after a lost reply
+
+From develop eb613209, the TypeScript/JavaScript and Python SDK return the cancellation acceptance recorded by the provider. Authenticated local HTTP in JavaScript and a local Python adapter reproduced a lost reply immediately after SQLite persistence. A lookup after reconnect showed acceptance without resending generation or cancellation or changing the store revision. The TypeScript build, 9 JavaScript and 5 Python Generation Exchange tests and three connection examples per language ran. Live services, real DAWs and distributed storage were unverified. Next was separating the participants in `examples/sdk/daw-extensions/shared-session.mjs` into independent processes. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#recover-after-losing-the-cancellation-reply)
+
+<a id="復帰した生成ジョブの状態照会と取消を認証付きhttpで検証"></a>
+## Verify status and cancellation of a recovered job over authenticated HTTP
+
+From develop 6a906c54, the JavaScript reference provider handles status and cancellation. It rejected calls without cancellation permission, outside scope or by a different user. Revocation just before the SQLite write preserved the revision. Valid cancellation recorded acceptance and lookup returned `cancelled` only after processing confirmed it. Restart examples and Generation Exchange tests ran in both languages. Live services, real DAWs and distributed storage were unverified. Next was recovering the acceptance from a status lookup after losing the reply following SQLite persistence and reauthorizing. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#check-and-cancel-the-recovered-job)
+
+<a id="認証付きhttpで再起動後の生成ジョブに復帰"></a>
+## Recover a generation job after restart over authenticated HTTP
+
+From develop 31a2f7cf, the provider SDKs for TypeScript/JavaScript and Python gained a callback to verify recovery authorization. The TypeScript build, 9 JavaScript and 5 Python Generation Exchange tests, and both restart examples passed. Local JavaScript HTTP recovered the same job with fresh authorization and rejected expiry, revocation during lookup, a different provider, song scope or user, and changed request bytes. Recovery neither resent the request nor changed the SQLite revision. Live authentication and real DAWs were unverified. Next was adding authenticated status lookup and cancellation to `examples/sdk/daw-extensions/generation-ai-restart.mjs` and verifying that cancellation is not saved after revocation. Formal SDK release remained on hold. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md#authenticated-recovery-over-http)
+
+<a id="クライアント再起動後も生成依頼を再送せずに復帰"></a>
+## Recover generation requests after a client restart without resending
+
+From develop 55969c55, the SDK saves request identity before submission and queries an existing job using fresh authorization and the original bytes. TypeScript/JavaScript and Python examples launch separate client processes and recover the same job after a lost acceptance reply, with no second send or save update. Recovery with a different authenticated principal or bytes and duplicate transmission of a saved request were rejected. Next was checking revocation and reauthorization on an authenticated transport. Formal SDK release remained on hold. [Diagram and instructions](../../../../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)
+
+<a id="apiリファレンスの一覧を表に統一"></a>
+## Use tables throughout the API reference indexes
+
+From develop 32f69639, the category, A–Z and subject API pages for TypeScript, JavaScript, Python, C++ and Rust use tables listing API name, when to use it and what it provides. Public members and declaration indexes also use tables. Four-language editions were regenerated and GFM descriptions in category and A–Z pages matched. The Japanese Lite category was rendered at desktop and mobile widths. This milestone updated documentation and generation. SDK work continued with AI connection recovery after restart. [API reference](../../../../sdk/reference/README.md)
+
+<a id="受理応答を失った生成依頼を再送せずに復帰"></a>
+## Recover a generation request after losing its acceptance reply without resending
+
+From develop 7dd51505, TypeScript/JavaScript and Python can query a saved Submission read-only. The SQLite reference provider dropped the reply after accepting the request and the client reconnected to the same job. Changed Submit contents, another requester or a reply for another message were rejected. Recovery issued no second Submit and did not update the save destination. Next was restoring the link between authorization and request after a client restart. Live services and DAWs were unverified. Formal SDK release remained on hold. [Recovery diagram and procedure](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+<a id="sdkのai接続管理をgeneration-exchange-11へ接続"></a>
+## Connect SDK AI management to Generation Exchange 1.1
+
+From develop c30c1448, TypeScript/JavaScript and Python gained a fixed-Submit adapter. A SQLite reference provider used actual messages to check mismatches with approved bytes, rejection of different reply IDs or requesters, prevention of resubmission after reconnect and separate rejected, accepted and confirmed cancellation states. Live authentication, network transport, real DAWs and coordinator restarts were unverified. Next was recovering the same job when its acceptance reply was lost. Formal SDK release remained on hold. [Message flow and reproduction](../../../../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)
+
+<a id="overviewのai接続図とsdkの共通接続管理"></a>
+## Link AI connection diagrams from the Overview and share SDK connection management
+
+From develop 6788d9a5, the Overview links to four-language connection diagrams, and TypeScript/JavaScript and Python gained an in-process connection manager. A mock provider exercised out-of-scope sends, other callers, replies after disconnect, duplicate sends, lookups of the same job after reconnect and pending versus confirmed cancellation. Next was wiring the reference adapter to existing Generation Exchange messages. Provider authentication, real DAW connections and recovery after restart were unverified. Formal SDK release remained on hold. [Diagram](../../../OVERVIEW.md#generation) · [Reference example](../../../../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)
+
+<a id="ai接続切断を共通仕様として草案化"></a>
+## Draft a common AI connection and disconnection contract
+
+From develop 3d466939, an illustrated draft covers AI connections for DAWs and extensions, send permissions, candidate adoption, disconnection, cancellation and reconnecting to an existing job. Diagrams and navigation were checked in four languages. SDK changes and live service connections were outside this milestone. Next was reproducing revocation, discarding delayed replies, checking cancellation and reconnecting to the same job with a mock provider. [AI connection and disconnection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)
+
+<a id="overviewの全体図にostf非対応dawでの利用経路を追加"></a>
+## Add the path for DAWs without OSTF support to the Overview
+
+From develop 95535fa3, the Overview and diagrams in four languages show external Core or OSTFP flowing through a compatible plug-in to audio output in the DAW. They describe the coordinator for multiple participants and the compatible host that commits OSTF Tools changes. Five overview diagrams were rendered in a browser to check text fit and navigation. This milestone updated documentation. The cross-product reference test remained in progress. [OSTF Overview](../../../OVERVIEW.md#daw-extensions)
+
+<a id="ostf非対応dawで使うプラグインの動作を図解"></a>
+## Illustrate plug-in use in DAWs without OSTF support
+
+From develop 145ac026, diagrams show singing from external OSTF, revision notices and Undo in shared sessions, and save destination conflicts. Twelve diagrams in Japanese, English, Spanish and Simplified Chinese were rendered in a browser and checked for text overflow and overlap. The draft, Overview and Tools guide link to the illustrations. This milestone updated documentation. Cross-product communication and conditional overwrite of general files remained open. [Illustrated guide](../../../guides/en/external-ostf.md)
+
+<a id="ostf非対応daw向けの共有セッションをsdkに実装"></a>
+## Implement shared sessions in the SDK for DAWs without OSTF support
+
+From develop b6f74bd2, TypeScript/JavaScript and Python gained a shared-session coordinator. With a Core score, both languages verified permission-scoped reads, rejection of stale and duplicate proposals, commit, Undo and Redo, SQLite contention across connections and standalone .ostf Save As. Sequence diagrams, public API index, reference and example were updated. Real DAWs, cross-product communication and conditional overwrite of general files were unverified. Next was separating the reference session into processes and binding subscriptions to connections to verify revocation and reconnect. Formal SDK release remained on hold. [Diagrams and reproduction](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
+The TypeScript build, 14 existing Tools tests, 12 Python Tools tests, read and sync reference example, public API index regeneration and comparison, and spec and example link checks passed.
+
+<a id="ostf非対応dawでのファイル保存とプラグイン間共有を策定"></a>
+## Define file saving and plug-in sharing for DAWs without OSTF support
+
+From develop 7009b07f, the draft describes independent import, file exchange and shared sessions, explicit participation with a coordinator, editing and Undo, save contention and preservation of referenced assets. Four-language navigation and progress JSON were checked. SDK, transport and external-save implementations were unverified. Next was reproducing a save conflict with two reference clients and the coordinator using the draft’s conformance tests. [Shared-session draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md#external-session)
+
+<a id="daw拡張機能の読み取り同期プロファイルを具体化"></a>
+## Define the DAW extension read and sync profile
+
+From `develop` at `02997877`, the draft defined revision 1 request, grant, read and end operations, Source Tick time ranges, partial views and revocation. TypeScript SDK 0.12.0-dev.0 built successfully. Running `node examples/sdk/daw-extensions/read-sync.mjs` verified separate file import, independent retrieval of lyrics and sections, commit and Undo, stale-reply discard, revocation, reconnect and a valid empty view. The existing Tools sync example also passed.
+
+Actual singing and audio processing, VST3 and M4L transports and writes back to a host were unverified. Next was inspecting the read contract in `sdk/cpp/include/ostf/tools_project_sync_vst3_draft.hpp` and reproducing scope, stale-reply and revocation cases in a separate native reference client. [Diagrams and instructions](../../../../examples/sdk/daw-extensions/README.md)
+
+<a id="daw拡張機能のostf相互運用を草案化"></a>
+## Draft OSTF interoperability for DAW extensions
+
+From `develop` at `a5d84237`, the draft defined file import, host reads, synchronization and edit proposals. It covers singing instruments, effects and M4L, including read permission, playback state changes and host commit and Undo. Four-language navigation, relative links between draft and guide, and STATUS.json syntax were checked. SDK changes and runtime checks of new connections were outside this milestone. Next was checking the instrument and effect read and sync behavior in the same project using the conformance matrix.
+
+[DAW extension interoperability draft](../spec/6.0/OSTF_DAW_EXTENSION_DRAFT.ja.md)
 
 <a id="ostf-toolsの仕組みを5枚の図で解説"></a>
 ## Explain OSTF Tools in five diagrams

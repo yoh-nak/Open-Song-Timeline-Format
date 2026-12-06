@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2199
+[All entries](PROGRESS.md) · 2101–2200
+
+<a id="進捗アーカイブ014の全100件を4言語の索引に掲載"></a>
+## List all 100 archive 014 entries in the four language indexes
+
+Records 1390–1400 on VST3 proposals, save contention after Undo and Redo, and Windows VST3 notice replay were translated. All 100 archive 014 entries were added to the four indexes. Next was archive 021 from record 2025. Formal release remained on hold.
 
 <a id="進捗アーカイブ014のvst3通知と再接続を4言語化"></a>
 ## Review archive 014 VST3 notices and reconnect

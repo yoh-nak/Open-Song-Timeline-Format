@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014の全100件を4言語の索引に掲載
+
+記録1390〜1400のVST3提案、Undo・Redoの保存競合、Windows VST3の通知再生を翻訳し、アーカイブ014の全100件を4言語の索引に掲載した。次はアーカイブ021の記録2025から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ014のVST3通知と再接続を4言語化
 
 記録1380〜1389のVST3通知の振り分け、順不同の改訂、読み取り範囲の変更、再接続前後の編集提案の検証を4言語の翻訳カタログに登録した。正式リリースは保留。

@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2101–2199](PROGRESS-022.md) | — | Revisar avisos y reconexión VST3 del archivo 014 |
+| [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |
 | [1801–1900](PROGRESS-019.md) | — | Eliminar el desplazamiento DC de un WAV de 24 bits |
@@ -15,7 +15,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | [1601–1700](PROGRESS-017.md) | — | Usar una voz sinusoidal monofónica en una aplicación C++ independiente |
 | [1501–1600](PROGRESS-016.md) | — | Comparar recortes por ganancia y extremos del WAV de salida |
 | [1401–1500](PROGRESS-015.md) | — | Verificar la aceptación de un cambio de tempo en una región grabada |
-| [1301–1331](PROGRESS-014.md) | — | Explicar OSTF Tools en cinco diagramas |
+| [1301–1400](PROGRESS-014.md) | — | Actualizar el título mientras se retrasa el lector de armonía |
 | [1201–1300](PROGRESS-013.md) | 2026-11-30 | Comparar una toma con el audio de referencia del proyecto |
 | [1101–1200](PROGRESS-012.md) | — | MIDI toma informado antes de la transición. |
 | [1001–1100](PROGRESS-011.md) | — | Distinguir la revisión de Render de almacenamiento y la extensión desconocida |
