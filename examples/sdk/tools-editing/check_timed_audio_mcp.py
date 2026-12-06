@@ -201,6 +201,15 @@ async def check(acknowledged, renderer, mode, block_frames, planar, vary_input):
         await exchange(process, "notifications/initialized", {})
         tools = (await exchange(process, "tools/list", {}, 2))["tools"]
         schemas = {tool["name"]: Draft202012Validator(tool["outputSchema"]) for tool in tools if "outputSchema" in tool}
+        catalog_schema = schemas["ostf_read_catalog"]
+        Draft202012Validator.check_schema(catalog_schema.schema)
+        fixture = Path(__file__).resolve().parents[3] / "sdk" / "fixtures" / "tool-parameter-catalog.json"
+        sample_catalog = json.loads(fixture.read_text(encoding="utf-8"))["catalog"]
+        catalog_schema.validate({"catalog": sample_catalog})
+        hidden = next(row for row in sample_catalog["parameters"] if not row["access"]["read"])
+        hidden["value"] = False
+        assert not catalog_schema.is_valid({"catalog": sample_catalog}), "Schema allowed an unreadable value"
+        assert not catalog_schema.is_valid({"catalog": {}, "status": "denied"})
         sequence = 2
 
         async def call(method, *, error=False, **arguments):
@@ -214,6 +223,9 @@ async def check(acknowledged, renderer, mode, block_frames, planar, vary_input):
                 schemas[name].validate(result)
             return result
 
+        catalog = (await call("read_catalog", instanceId="lead"))["catalog"]
+        assert catalog["instanceId"] == "lead" and catalog["parameters"]
+        assert await call("read_catalog", instanceId="missing") == {"catalog": None}
         offer = (await call("read_timed_offer", instanceId="lead"))["offer"]
         frames, channels, parameter, points = fixture_settings(mode)
         portable = mode.startswith("portable-")

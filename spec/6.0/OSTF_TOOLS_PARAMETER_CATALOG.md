@@ -16,6 +16,8 @@
 | `parameters[].semantic` | Optional `id` and `source`. The source is `vendor`, `adapter` or `host`. The source describes the origin of the claim. Omission represents unknown semantics. A shared semantic ID alone does not establish equivalent sound or authorize substitution. |
 | `parameters[].access` | Four independent boolean flags for this view, `read`, `write`, `automate` and `modulate`. A read grant requires a current value. A view without the read grant omits the value. The host computes effective access from current grants and implemented operations. |
 
+The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{"catalog":null}` for an unavailable instance, and a transport error. The schema describes the reply structure. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.
+
 ## Values and conversion
 
 | Parameter type | Value and domain |

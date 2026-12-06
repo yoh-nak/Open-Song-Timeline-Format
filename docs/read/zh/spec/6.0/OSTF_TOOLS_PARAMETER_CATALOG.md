@@ -23,6 +23,8 @@
 | `parameters[].access` | 此视图的四个独立布尔标志：`read`、`write`、`automate` 和 `modulate`。有读取授权时必须包含当前值，无读取授权时省略该值。主机根据当前授权和已实现操作计算实际访问权限。 |
 
 <a id="values-and-conversion"></a>
+参考管道中的 `read-catalog` 与 MCP 工具 `ostf_read_catalog` 公布同一份响应 JSON Schema。客户端可区分可见目录、实例不可用时的 `{"catalog":null}` 和传输错误。准备提案前，请用 SDK 解析器校验取值范围、标识符唯一性和选项值是否已声明。
+
 ## 值与转换
 
 | 参数类型 | 值与取值域 |

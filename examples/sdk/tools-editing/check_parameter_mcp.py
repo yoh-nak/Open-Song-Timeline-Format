@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 
+from jsonschema import Draft202012Validator
+
 from check_native_parameter import make_typed_request, open_native
 from check_parameter_pipe import check_descriptor
 from parameter_mcp import serve_parameter_mcp
@@ -106,6 +108,7 @@ async def check_client(process, mode):
     assert not apply["annotations"]["readOnlyHint"]
     assert apply["inputSchema"]["required"] == ["instanceId", "proposal", "requestId"]
     assert apply["inputSchema"]["additionalProperties"] is False
+    catalog_schema = Draft202012Validator(tools["ostf_read_catalog"]["outputSchema"])
     request_id = 2
 
     async def call(name, *, error=False, **arguments):
@@ -114,6 +117,8 @@ async def check_client(process, mode):
         result = await exchange(process, "tools/call", {"name": "ostf_" + name, "arguments": arguments}, request_id)
         assert result["isError"] is error, result
         assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
+        if name == "read_catalog":
+            catalog_schema.validate(result["structuredContent"])
         return result["structuredContent"]
 
     check_descriptor(await call("describe"))

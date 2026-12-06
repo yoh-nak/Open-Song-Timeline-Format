@@ -23,6 +23,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 | `parameters[].access` | Cuatro indicadores booleanos independientes en esta vista: `read`, `write`, `automate` y `modulate`. El permiso de lectura exige un valor actual; sin ese permiso, la vista omite el valor. El host calcula el acceso efectivo con los permisos vigentes y las operaciones implementadas. |
 
 <a id="values-and-conversion"></a>
+El transporte de referencia publica un JSON Schema para `read-catalog`. La herramienta MCP `ostf_read_catalog` publica el mismo esquema de salida. El cliente distingue un catálogo visible, `{"catalog":null}` cuando la instancia no está disponible, y un error de transporte. Antes de preparar una propuesta, el analizador del SDK comprueba los límites, la unicidad de los identificadores y la pertenencia a las opciones declaradas.
+
 ## Valores y conversión
 
 | Tipo de parámetro | Valor y dominio |

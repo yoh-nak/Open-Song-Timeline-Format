@@ -4,6 +4,7 @@ import json
 
 from ostf_sdk import MAX_SAFE_INTEGER, SdkError
 
+from parameter_catalog_schema import catalog_output_schema
 from plugin_parameter_host import TARGET, TYPED_OPERATION
 from timed_audio_result import AUDIO_CHUNK_BYTES
 from timed_parameter_schema import timed_output_schemas
@@ -33,7 +34,9 @@ BYTE_RANGE_FIELDS = {"byteOffset", "byteLength"}
 def describe_parameter_pipe(*, timed_discovery=False):
     methods = []
     fields_by_method = {**FIELDS, **TIMED_FIELDS} if timed_discovery else FIELDS
-    output_schemas = timed_output_schemas() if timed_discovery else {}
+    output_schemas = {"read-catalog": catalog_output_schema()}
+    if timed_discovery:
+        output_schemas.update(timed_output_schemas())
     for method, fields in fields_by_method.items():
         properties = {"method": {"const": method}}
         for field in sorted(fields):

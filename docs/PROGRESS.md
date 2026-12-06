@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsのカタログ応答をMCPから検証できるようにする
+
+`develop` の `e533a929` から、参照パイプの `read-catalog` とMCPの `ostf_read_catalog` に共通の応答JSON Schemaを公開した。WindowsのVST3・CLAPで許可済み、読み取り専用、非公開の応答を検証した。共通フィクスチャで数値・真偽値・選択肢を照合し、読み取り権限のない値を含む応答を拒否した。既存のWAV比較もWindows・macOS・UbuntuのCIで通過した。次はmacOSの `tools-au-reference` で `check_timed_audio_mcp.py` のAUv3結果を確認し、即時編集のPreviewとApplyの応答定義を追加する。独立DAWとAAXホストの検証は継続、正式リリースは保留。 [パラメーターカタログ](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [WAV比較のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642756740)
+
 ## 24有効ビットのWAVを容器の違いが分かる形で比較する
 
 developの `342209c5` に対するWindows・macOS・UbuntuのCIで、PCM24音源の生成と別のMCPサーバーによる計測が通過した。WAV比較では、どちらかがPCM24の場合に両側の有効ビット数を返し、32ビットコンテナを使った側だけに容器のビット数を記録する。Windowsで32ビットコンテナとパック形式の両方向、PCM16とPCM24の比較、コンプレッサーで32ビットコンテナの入力をパック形式に書き出した場合のピークとRMSをPCMに照合した。4言語ガイドを更新し、履歴017は記録1659までの236見出し、248件の言語別リンク、184件の外部リンクを照合した。次は3 OSの比較試験と記録1660を確認する。正式リリースは保留。 [WAV比較の利用ガイド](read/ja/sdk/portable-dsp/README.md#export-the-peak-differences-as-json) · [音源計測のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47642173543)
