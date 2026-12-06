@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2245
+[Todos los registros](PROGRESS.md) · 2201–2246
+
+<a id="portable-dspの区間別wav測定を4言語化"></a>
+## Revisar en cuatro idiomas las mediciones WAV por ventanas de Portable DSP
+
+Se añadió al catálogo en cuatro idiomas la cobertura de Mid/Side, similitud estéreo, desplazamiento de CC, RMS, límites de PCM16, posiciones de pico y extracción. El lanzamiento formal sigue en pausa.
 
 <a id="インストール済みc-abiからwav処理と解析を照合する"></a>
 ## Verificar el procesamiento y análisis WAV con la ABI de C instalada
