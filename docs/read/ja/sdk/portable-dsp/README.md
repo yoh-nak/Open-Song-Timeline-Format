@@ -3714,6 +3714,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 両言語でSDKのサンプル位置APIを使い、元の小数BPMから計算します。ちょうど半フレームなら偶数側を選びます。このサンプルでは両言語のイベント値とWAVが一致しました。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
 
+<a name="c-api-for-resetting-processors-and-rendering-a-voice-pool"></a>
 <a id="c-processor-lifecycle"></a>
 
 ## C APIで履歴をリセットし、複数のボイスをレンダリングする

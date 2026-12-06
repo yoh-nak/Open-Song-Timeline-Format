@@ -3714,6 +3714,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 两个示例都使用 SDK 对原有十进制 BPM 进行积分，半帧时取偶数。示例的事件值和 WAV 完全一致。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
 
+<a name="c-api-for-resetting-processors-and-rendering-a-voice-pool"></a>
 <a id="c-processor-lifecycle"></a>
 
 ## 用于重置处理器和渲染声部池的 C API

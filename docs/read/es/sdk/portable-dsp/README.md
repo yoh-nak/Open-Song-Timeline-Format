@@ -3714,6 +3714,7 @@ El ejemplo cubre una sola nota sostenida y sus eventos asignados. El estado del 
 
 Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los empates hacia el par. Los eventos y el WAV de la muestra coinciden. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
 
+<a name="c-api-for-resetting-processors-and-rendering-a-voice-pool"></a>
 <a id="c-processor-lifecycle"></a>
 
 ## API C para reiniciar procesadores y renderizar un grupo de voces
