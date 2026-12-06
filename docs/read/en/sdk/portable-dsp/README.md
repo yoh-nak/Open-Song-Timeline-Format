@@ -1999,6 +1999,8 @@ In the first window, the left peak drops from 0.5 to 0.25 and the right peak fro
 
 ### Fade the beginning and end of a WAV
 
+The CLI and MCP accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container when the lowest byte of each sample is zero. The fade keeps the sample rate, channel count and frame positions and writes packed PCM24. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. The same fade lengths produce the same PCM samples with either PCM24 input encoding.
+
 Use linear fades to bring a mono or stereo PCM16 or packed PCM24 WAV in from silence or take it out to silence. Both channels use the same gain at each frame. The output keeps the sample width, and a PCM24 result includes `sampleBits: 24` with the peak measured on the written samples.
 
 ```sh

@@ -161,7 +161,7 @@ void describe_normalization() {
 void describe_fade() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << fade_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format
+              << ',' << import_pcm_audio_format
               << R"(,"parameters":{"fadeInFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}},)"
               << R"("fadeOutFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}}}})"
               << '\n';
@@ -915,7 +915,7 @@ void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesyste
 void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
                std::uint32_t fade_in, std::uint32_t fade_out) {
     const auto frames = wave.data_size / (wave.sample_bytes * wave.channels);
-    const bool pcm24 = wave.sample_bytes == 3;
+    const bool pcm24 = wave.sample_bytes >= 3;
     if (fade_in == 1 || fade_out == 1 || std::uint64_t{fade_in} + fade_out > frames) {
         throw WaveError{"invalid_fade_frames", "Each fade needs zero or at least two frames, without overlap."};
     }
@@ -935,6 +935,7 @@ void fade_wave(std::ifstream& input, const Wave& wave, const std::filesystem::pa
               << ",\"fadeInFrames\":" << fade_in << ",\"fadeOutFrames\":" << fade_out
               << ",\"outputPeakLinear\":" << result.peak / (pcm24 ? 8388608.0 : 32768.0);
     if (pcm24) std::cout << ",\"sampleBits\":24";
+    if (wave.sample_bytes == 4) std::cout << ",\"sourceContainerBits\":32";
     std::cout << "}\n";
 }
 
@@ -1589,7 +1590,7 @@ int main(int argc, char** argv) {
             const auto fade_in = parse_frame(std::basic_string_view<Char>(argv[4]), "invalid_fade_frames");
             const auto fade_out = parse_frame(std::basic_string_view<Char>(argv[5]), "invalid_fade_frames");
             auto input = open_wave(argv[2]);
-            fade_wave(input, inspect_wave(input), argv[3], fade_in, fade_out);
+            fade_wave(input, inspect_wave(input, true), argv[3], fade_in, fade_out);
             return 0;
         }
         if (normalize) {

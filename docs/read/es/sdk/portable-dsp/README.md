@@ -2083,6 +2083,8 @@ En la primera ventana, el pico izquierdo baja de 0.5 a 0.25 y el derecho de 1 a 
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### Aplicar fundidos al inicio y al final de un WAV
 
+El comando y MCP aceptan WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits cuando el byte bajo de cada muestra es cero. El fundido mantiene la frecuencia de muestreo, los canales y las posiciones de las tramas, y escribe PCM24 empaquetado. El resultado incluye `sampleBits: 24` y `sourceContainerBits: 32`. Con las mismas duraciones, ambas codificaciones PCM24 de entrada producen las mismas muestras.
+
 Aplica fundidos lineales a un WAV mono o estéreo en PCM16 o PCM24 empaquetado. Ambos canales usan la misma ganancia en cada trama. La salida conserva la profundidad de bits. Un resultado PCM24 incluye `sampleBits: 24` y el pico medido de las muestras escritas.
 
 ```sh

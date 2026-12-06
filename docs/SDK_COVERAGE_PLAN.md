@@ -18,7 +18,7 @@ Standalone WAV gain applies the same Portable DSP Float32 stage before rounding 
 
 Standalone peak normalization also preserves packed PCM24 width. Windows CLI and MCP verify requested versus measured peaks, including the asymmetric endpoints. CLI also covers silence, empty WAVs and peaks in a later stereo block. [WAV normalization](../sdk/portable-dsp/README.md#normalize-a-wav-to-a-target-peak)
 
-Standalone fades retain packed PCM24 width. Windows CLI checks both ramp endpoints and every sample of a stereo fade across block boundaries; MCP validates the reported peak and matches the CLI WAV. [WAV fades](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
+Standalone fades accept packed PCM24 and 24 valid bits in a 32-bit container. Both write packed PCM24 using the same fade schedule. Windows CLI checks both ramp endpoints and every sample of a stereo fade across block boundaries. MCP validates the reported peak and the input container width. [WAV fades](../sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav)
 
 Standalone edge trimming retains packed PCM24 samples and reports the source start and frame count. Windows CLI verifies strict threshold comparison and preserved quiet frames inside the range. MCP verifies a PCM24 trim-to-fade chain with the trim source coordinates. [WAV trimming](../sdk/portable-dsp/README.md#trim-quiet-audio-from-the-ends-of-a-wav)
 

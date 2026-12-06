@@ -2083,6 +2083,8 @@ with wave.open("normalize-source.wav", "wb") as output:
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### WAVの先頭と末尾にフェードをかける
 
+CLIとMCPは、有効24ビットを32ビットのコンテナに格納し、各サンプルの下位1バイトがゼロのWAVE_FORMAT_EXTENSIBLEを直接読み込めます。サンプルレート・チャンネル数・フレーム位置を保ったまま、3バイト格納のPCM24を書き出します。結果には `sampleBits: 24` と `sourceContainerBits: 32` が入ります。同じフェード長なら、どちらの格納形式のPCM24を入力しても同じサンプル値が得られます。
+
 モノラルまたはステレオのPCM16と、1サンプル3バイトのPCM24に線形フェードを適用できます。ステレオでは各フレームで左右に同じゲインを適用し、出力のビット深度を保持します。PCM24の結果には `sampleBits: 24` と、書き出したサンプルの実測ピークが入ります。
 
 ```sh

@@ -133,7 +133,8 @@ def check_pcm24_in_32_import(tool, root):
     source = root / "pcm24-in-32-bad-padding.wav"
     source.write_bytes(extensible_wav(1, 4, (256,) * 8193 + (-255,), valid_bits=24))
     out = root / "pcm24-in-32-refused.wav"
-    for operation in (("--inspect", source), ("--extract", source, out, "0", "8194"), (source, out, "1")):
+    for operation in (("--inspect", source), ("--extract", source, out, "0", "8194"), (source, out, "1"),
+                      ("--fade", source, out, "3", "2")):
         denied = subprocess.run([tool, "--json-errors", *operation], capture_output=True)
         assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave" and not denied.stdout
         assert not out.exists()
@@ -1270,6 +1271,7 @@ def check_fade(tool, root):
 def check_pcm24_fade(tool, root):
     descriptor = json.loads(subprocess.check_output([tool, "--describe-fade"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     full = 2**23
     for label, channels, samples, fade_in, fade_out, expected_samples in (
         ("mono", 1, (-full,) * 5, 3, 2, (0, -full // 2, -full, -full, 0)),
@@ -1293,6 +1295,16 @@ def check_pcm24_fade(tool, root):
             "outputPeakLinear": max(map(abs, expected_samples), default=0) / full, "sampleBits": 24,
         }
         assert faded.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+        padded = source.with_suffix(".in32.wav")
+        padded_faded = source.with_suffix(".in32-faded.wav")
+        padded_bytes = extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24)
+        padded.write_bytes(padded_bytes)
+        padded_report = json.loads(subprocess.check_output(
+            [tool, "--fade", padded, padded_faded, str(fade_in), str(fade_out)],
+        ))
+        assert padded_report.pop("sourceContainerBits") == 32 and padded_report == measured
+        assert padded_faded.read_bytes() == expected.read_bytes() and padded.read_bytes() == padded_bytes
 
     rejected = root / "rejected-fade24.wav"
     for fade_in, fade_out in (("1", "0"), ("4", "2")):

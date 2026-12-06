@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビットコンテナの24有効ビットWAVを直接フェードする
+
+`fac2002e` のゲイン変更はUbuntuとmacOSのCIで通過し、WindowsのCIも確認を続けている。単体のWAVフェードは32ビットコンテナの24有効ビットを直接入力でき、出力は3バイト格納のPCM24になる。Windowsの8,194フレームのステレオ試験では、処理ブロックをまたぐ両端のフェードを全サンプルで照合した。後半に不正なパディングがある場合は失敗し、出力が残らないことを確認した。MCPでは出力の整数値 `0, 1, -1`、ピーク `2^-23` と入力・出力のビット数を照合した。4言語ガイドを更新した。次はホストCIを確認し、単体ノーマライズの24有効ビット入力を進める。正式リリースは保留。 [WAVフェード](read/ja/sdk/portable-dsp/README.md#fade-the-beginning-and-end-of-a-wav) · [ゲインのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47644855131)
+
 ## 32ビットコンテナの24有効ビットWAVにゲインを適用する
 
 `2c5b08eb` のWindows・macOS CIで、OSTF Toolsのカタログ応答試験が通過した。Portable DSPの単体WAVゲインは32ビットコンテナの24有効ビットを直接読み、同じサンプルレート、チャンネル数、フレーム数の3バイト格納PCM24を書き出す。WindowsのCLIではゲイン1、0.5、2の結果がパック形式PCM24からの処理と一致した。モノラル・ステレオ、空データ、4096フレームをまたぐ入力、非ゼロのパディングを照合した。MCPで出力の整数値 `-4194304, 1, -1` と入力・出力のビット数を確認した。4言語ガイドを更新した。次は3 OSのCIを確認し、単体フェードの入力対応を進める。正式リリースは保留。 [WAVゲイン](read/ja/sdk/portable-dsp/README.md#apply-gain-to-a-wav-file) · [OSTF ToolsのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47644311717)

@@ -245,6 +245,7 @@ async def check_protocol(executable, directory):
                   "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
         extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}
         assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -1091,6 +1092,8 @@ async def check_pcm24_in_32(process, tools, directory):
     expected_gain = directory / "24bit-halved-expected.wav"
     invalid = directory / "24bit-invalid-padding.wav"
     rejected = directory / "24bit-rejected-gain.wav"
+    faded = directory / "24bit-faded.wav"
+    expected_fade = directory / "24bit-faded-expected.wav"
     pcm16 = directory / "24bit-comparison-pcm16.wav"
     samples = (-8388608, 1, -1)
     write_pcm24(reference, 1, samples)
@@ -1136,6 +1139,22 @@ async def check_pcm24_in_32(process, tools, directory):
         }, 528)
         assert response["isError"] and response["structuredContent"] == {"errorVersion": 1, "code": "invalid_wave"}
         assert not rejected.exists()
+        fade = tools["portable_dsp_wav_fade"]
+        response = await exchange(process, "tools/call", {
+            "name": fade["name"], "arguments": {
+                "source": source.name, "destination": faded.name, "fadeInFrames": 2, "fadeOutFrames": 0,
+            },
+        }, 529)
+        assert "32-bit container" in fade["description"] and not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(fade["outputSchema"]).validate(result)
+        assert result["audioResult"] == {
+            "operation": "fade", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 3,
+            "fadeInFrames": 2, "fadeOutFrames": 0, "outputPeakLinear": 2**-23,
+            "sourceContainerBits": 32, "sampleBits": 24,
+        }
+        write_pcm24(expected_fade, 1, (0, 1, -1))
+        assert faded.read_bytes() == expected_fade.read_bytes()
         compare = tools["portable_dsp_wav_compare_peaks"]
         for before, after, side, request_id in ((source, output, "before", 524), (output, source, "after", 525)):
             response = await exchange(process, "tools/call", {
@@ -1162,7 +1181,7 @@ async def check_pcm24_in_32(process, tools, directory):
         assert (result["beforeSampleBits"], result["afterSampleBits"]) == (16, 24)
         assert [window["peakDeltaLinear"] for window in result["windows"]] == [[0], [2**-23], [2**-23]]
     finally:
-        for file in (source, output, reference, gained, expected_gain, invalid, rejected, pcm16):
+        for file in (source, output, reference, gained, expected_gain, invalid, rejected, faded, expected_fade, pcm16):
             file.unlink(missing_ok=True)
 
 

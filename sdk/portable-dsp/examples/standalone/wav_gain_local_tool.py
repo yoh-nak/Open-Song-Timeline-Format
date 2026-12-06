@@ -218,6 +218,10 @@ def describe_wav_writer(descriptor, name, description, parameters, *, sources=No
 
 def describe_fade(descriptor):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in descriptor["audio"].get("encodings", ()) else "PCM16"
+    packed_import = (
+        " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
+        if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()) else ""
+    )
     parameters = {}
     for name in ("fadeInFrames", "fadeOutFrames"):
         field = descriptor["parameters"][name]
@@ -226,7 +230,7 @@ def describe_fade(descriptor):
     return describe_wav_writer(
         descriptor, "portable_dsp_wav_fade",
         f"Apply linear fades to a {widths} WAV and create a new WAV in the audio directory. "
-        "The two frame counts must fit in the input without overlap.",
+        f"The two frame counts must fit in the input without overlap.{packed_import}",
         parameters,
     )
 

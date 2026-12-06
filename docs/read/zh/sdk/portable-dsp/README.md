@@ -2083,6 +2083,8 @@ with wave.open("normalize-source.wav", "wb") as output:
 <a id="fade-the-beginning-and-end-of-a-wav"></a>
 ### 对 WAV 的开头和结尾应用淡入淡出
 
+CLI 和 MCP 可直接读取 32 位容器中有效位深为 24 位的 WAVE_FORMAT_EXTENSIBLE，前提是每个样本的低字节为零。淡入淡出保留采样率、声道数和帧位置，并输出紧凑 PCM24。结果包含 `sampleBits: 24` 和 `sourceContainerBits: 32`。对两种 PCM24 输入使用相同的淡入淡出长度会得到相同的样本值。
+
 可对单声道或立体声 PCM16 或三字节 PCM24 WAV 进行线性淡入或淡出。每帧对两个声道应用相同的增益，并保留输出位深。PCM24 结果包含 `sampleBits: 24` 和写入样本的实测峰值。
 
 ```sh
