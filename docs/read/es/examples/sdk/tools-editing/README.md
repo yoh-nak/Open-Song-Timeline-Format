@@ -226,6 +226,8 @@ Ejecuta `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOS
 
 En proyectos guardados, el anfitrión de referencia vuelve a comprobar el permiso justo antes de confirmar Apply o Undo. Si se revoca la escritura durante la preparación, restaura el estado nativo anterior y conserva el OSTFP guardado byte por byte, su revisión y el historial de deshacer.
 
+La prueba también revoca el permiso después de que SQLite registre el plan de deshacer y antes de confirmar la edición. El plan solo se puede usar con el recibo de guardado correspondiente. Cuando el anfitrión restablece el permiso de escritura, la misma solicitud se puede confirmar sobre la revisión que se conservó.
+
 Mientras una solicitud MCP para cambiar VST3 espera aprobación, otra sesión cliente del mismo host confirma un cambio de ganancia CLAP de 50% a 12.5%. La solicitud MCP devuelve `stale` y no genera comprobante. El comprobante CLAP queda en la sesión que confirmó el cambio. Al reabrir se recupera 12.5%, y el Undo de ese cliente restaura exactamente los bytes anteriores del OSTFP.
 
 Para recuperar una respuesta de Undo, envía `instanceId`, `requestId` y `projectRevision` juntos en `undo-change`. Usa la revisión de la edición que quieres deshacer. Tras confirmar Undo, consulta `read-change-receipt` con su ID en la misma conexión. Reintentar con el mismo ID y revisión recupera el resultado original aunque ya se haya guardado otra edición. Reutilizar el ID con otra revisión o para Apply devuelve `request-id-conflict`. Si el Undo interrumpido no llegó a guardarse, no hay recibo. Las peticiones con solo `instanceId` conservan la reversión inmediata.

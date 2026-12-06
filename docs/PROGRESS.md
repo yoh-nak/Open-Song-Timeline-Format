@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SQLiteがUndoを準備した直後の権限取り消しを検証する
+
+developの `98cc7df1` に対するWindows CIで保存直前の取り消しが通過し、macOSの実AUv3でも保存とUndoの回帰試験が通過した。WindowsのMCP試験を拡張し、SQLiteがUndoの準備記録を書いた直後に書き込み権限を取り消した。ロールバックジャーナルとWALの両方で、保存の応答記録がない準備記録は実行できず、OSTFPと改訂は変わらなかった。権限を戻して同じリクエストを送ると、準備記録に対応する同じ操作IDで保存できた。4言語のガイドを更新した。次は追加ケースをWindows CIで照合する。正式リリースは保留。 [前回のWindows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910144) · [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910176)
+
 ## OSTFP保存の直前にも書き込み権限を確認する
 
 developの `4693a7ac` に対するWindows CIで承認中の権限取り消しを確認した。参照ホストは保存候補の作成後にも権限を再確認するようにした。Windowsの実VST3・CLAPを使ったMCPで、SQLiteのロールバックジャーナルとWALの両方を検証した。候補作成中に権限を取り消すとApplyもUndoも拒否され、プラグインを直前の状態に戻し、保存済みOSTFPと改訂を保持した。拒否した操作の応答記録は作られず、権限を戻した後のUndoは成功した。4言語のガイドを更新した。次は追加したWindows CIと共通ホストを使うmacOS CIを確認する。正式リリースは保留。 [承認中の取り消しを確認したCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630549547/job/146021866540)

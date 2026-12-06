@@ -221,6 +221,8 @@ Run `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VS
 
 For saved projects, the reference host checks the grant again immediately before committing an Apply or Undo. If write access is revoked during staging, it restores the previous native state and preserves the exact saved OSTFP, its revision and the host’s Undo history.
 
+The replay also revokes access after SQLite has recorded an Undo plan but before it commits the edit. The plan cannot be used without a matching save receipt. After the host restores write access, the same request can commit against the unchanged revision.
+
 The replay also commits a CLAP gain change from 50% to 12.5% through a second client session on the same host, while an MCP request to change VST3 is awaiting approval. The MCP request returns `stale` and receives no receipt. The CLAP receipt stays with the client that committed it. Reopening the saved CLAP state reproduces 12.5%, and Undo from that client restores the exact OSTFP bytes from before its edit.
 
 To recover an Undo response, send `requestId` and `projectRevision` together with `instanceId` in `undo-change`. Use the revision of the edit you intend to undo. After Undo commits, query `read-change-receipt` with the Undo ID on the same connection. Retrying with the same ID and revision recovers the original Undo result even if a later edit has committed. Reusing that ID with a different revision or for Apply yields `request-id-conflict`. An interrupted Undo that did not save has no receipt. Requests with only `instanceId` still use the immediate Undo path.

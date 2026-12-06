@@ -226,6 +226,8 @@ DAW 集成可向 `serve_parameter_mcp` 提供 `run_on_host(operation, is_cancell
 
 对于已保存的项目，参考宿主在提交 Apply 或 Undo 前会再次检查权限。如果准备保存时撤销写权限，宿主会恢复插件之前的原生状态，并保留已保存 OSTFP 的完整字节、修订号和撤销历史。
 
+测试也覆盖 SQLite 已记录撤销计划、但尚未提交编辑时的权限撤销。只有具备对应的保存回执，才能用这个计划撤销编辑。宿主恢复写权限后，只要修订保持不变，同一请求就可以提交。
+
 当 VST3 的 MCP 请求等待批准时，同一主机中的另一个客户端会话提交 CLAP 增益从 50% 到 12.5% 的更改。MCP 请求返回 `stale`，且不生成回执。CLAP 回执仅保留在提交它的会话中。重新打开已保存的 CLAP 状态可恢复 12.5%，该客户端撤销后可逐字节恢复编辑前的 OSTFP。
 
 要找回 Undo 的响应，在 `undo-change` 中同时发送 `instanceId`、`requestId` 和 `projectRevision`。版本号应对应要撤销的编辑。Undo 提交后，在同一连接中用 Undo 操作 ID 调用 `read-change-receipt`。即使之后提交了新编辑，使用相同的 ID 和版本重试，仍会返回原 Undo 结果。将同一 ID 用于不同版本或用于 Apply 会返回 `request-id-conflict`。未提交的 Undo 不会生成回执。只提供 `instanceId` 仍可立即撤销。

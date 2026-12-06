@@ -15,7 +15,7 @@ from zipfile import ZipFile
 from check_native_parameter import check_reopen, make_typed_request, open_native
 from check_parameter_mcp import exchange, receive, send
 from native_plugin_state_package import LIMITS, SOURCE_WAV, NativeState, build_package, read_states
-from native_state_checkpoint import PROJECT, _store
+from native_state_checkpoint import PROJECT, _store, _undo, _undo_key
 from ostf_sdk import ByteSequence
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient
@@ -64,7 +64,9 @@ async def serve_fixture(directory, journal, paths):
                 revision = store.read(PROJECT).revision
                 if (directory / "revoke-at-staging").exists():
                     (directory / "revoke-bass").touch()
-                elif revision == "1" and gains["vocal"] == 25 and not (directory / "before-save").exists():
+                elif (revision == "1" and gains["vocal"] == 25
+                      and not (directory / "before-save").exists()
+                      and not (directory / "revoke-after-prepare").exists()):
                     pause_for_cancel("before-save")
                 elif revision == "3" and gains["bass"] == 100 and not (directory / "before-undo").exists():
                     pause_for_cancel("before-undo")
@@ -74,7 +76,10 @@ async def serve_fixture(directory, journal, paths):
 
             def observe_save(key, expected, value, operation):
                 result = replace(key, expected, value, operation)
-                if key == PROJECT and expected == "2":
+                if key.startswith(_undo_key("")) and (directory / "revoke-after-prepare").exists():
+                    assert operation == "prepare" and result.state == "saved"
+                    (directory / "revoke-vocal").write_text(key.removeprefix(_undo_key("")), encoding="utf-8")
+                elif key == PROJECT and expected == "2":
                     assert result.state == "saved" and result.revision == "3"
                     pause_for_cancel("after-save")
                 if key == PROJECT and expected == "3":
@@ -86,7 +91,7 @@ async def serve_fixture(directory, journal, paths):
             session, _sync = open_saved_plugin_session("mix", backends, store, capture_views,
                                                        lambda _: True, lambda *_: True)
             def allows_parameter(key, access, _parameter):
-                return key != "bass" or access == "read" or not (directory / "revoke-bass").exists()
+                return access == "read" or not (directory / f"revoke-{key}").exists()
 
             peer = ReferenceParameterClient(session, lambda key: key == "bass", lambda *_: True, lambda *_: True)
             peer_receipt = {"status": "applied", "revision": 6, "value": 12.5}
@@ -106,7 +111,7 @@ async def serve_fixture(directory, journal, paths):
 
             def verify():
                 assert store.read(PROJECT).revision == "6"
-                assert vst.applications == [25, 25] and clap.applications == [25, 25, 100, 100, 100, 50, 12.5]
+                assert vst.applications == [25, 25, 25] and clap.applications == [25, 25, 100, 100, 100, 50, 12.5]
                 assert peer.read_change_receipt("bass", "peer-bass") == peer_receipt
                 assert peer.undo_change("bass", request_id="peer-undo", expected_revision=6) == {
                     "status": "applied", "revision": 7, "value": 50,
@@ -188,15 +193,33 @@ async def check_client(process, directory, paths):
     assert (await call("read_catalog", instanceId="bass"))["catalog"] == initial_bass
 
     vocal = {"instanceId": "vocal", "requestId": "vocal-gain"}
-    await interrupt("before-save", "apply_change", **vocal, proposal=make_typed_request(vocal_catalog, 25).decode())
+    vocal_proposal = make_typed_request(vocal_catalog, 25).decode()
+    (directory / "revoke-after-prepare").touch()
+    assert await call("apply_change", **vocal, proposal=vocal_proposal) == {"status": "denied"}
+    prepared_only = (directory / "revoke-vocal").read_text(encoding="utf-8")
+    assert await call("read_change_receipt", **vocal) == {"status": "not-found"}
+    assert await call("undo_change", instanceId="vocal", requestId="uncommitted-undo",
+                      projectRevision=1) == {"status": "no-undo"}
+    with closing(_store(directory / "session.sqlite")) as observer:
+        assert _undo(observer, prepared_only) == {"state": "uncommitted"}
+    assert saved_archive(directory, 1) == original
+    (directory / "revoke-after-prepare").unlink()
+    (directory / "revoke-vocal").unlink()
+    assert (await call("read_catalog", instanceId="vocal"))["catalog"] == vocal_catalog
+
+    await interrupt("before-save", "apply_change", **vocal, proposal=vocal_proposal)
     assert await call("read_change_receipt", **vocal) == {"status": "not-found"}
     assert (await call("read_catalog", instanceId="vocal"))["catalog"] == vocal_catalog
     assert saved_archive(directory, 1) == original
 
-    assert await call("apply_change", **vocal, proposal=make_typed_request(vocal_catalog, 25).decode()) == {
+    assert await call("apply_change", **vocal, proposal=vocal_proposal) == {
         "status": "applied", "revision": 2, "value": 25,
     }
     vocal_saved = saved_archive(directory, 2)
+    with closing(_store(directory / "session.sqlite")) as observer:
+        candidate = ByteSequence.capture(vocal_saved, LIMITS.max_archive_bytes)
+        receipt = observer.read_save_receipt(PROJECT, "1", candidate, prepared_only)
+        assert receipt is not None and receipt.revision == "2"
     bass_catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
     bass = {"instanceId": "bass", "requestId": "bass-gain"}
     proposal = make_typed_request(bass_catalog, 25).decode()
@@ -288,6 +311,7 @@ async def check(paths):
             else:
                 assert archives == rollback_archives, "journal modes produced different OSTFP bytes"
             print(f"{journal}: revocation after staging rolled back native Apply and Undo without changing the saved OSTFP.")
+            print(f"{journal}: revocation after durable Undo preparation left the plan inactive; a fresh grant allowed the same Apply.")
             print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
             print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
 
