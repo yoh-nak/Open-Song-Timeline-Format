@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsの再読込後にカタログを照合する
+
+保存済みOSTFPとUndo後のチェックポイントを開き直したときに、確定結果の照会や次の編集を送る前に2台のカタログを照合する。WindowsのVST3・CLAP参照ホストで試験を再実行した。正式リリースは保留。
+
 ## Portable DSPのCLAPサンプルとゲイン制御を4言語化
 
 CLAPの状態保存、チャンネル別バッファー、フレーム単位のゲイン変更の記録を4言語の翻訳カタログに登録した。Windowsで新規ビルドしたCLAPサンプルの参照ホストと独立バリデーターの11試験が通過した。正式リリースは保留。

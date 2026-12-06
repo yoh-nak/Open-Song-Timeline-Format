@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 
+检查器会在重开及撤销后重开时，先验证两个设备保存的增益目录，再请求回执或发送后续编辑。Windows VST3 和 CLAP 参考实现通过了 OSTFP 实际重放和离线证据验证。
+
 OSTF Tools 检查点检查器会在新的宿主进程中发送首次编辑前核对两个初始参数目录。Windows 上的 VST3 和 CLAP 参考宿主通过了 OSTFP 保存及离线重放验证。独立 DAW 的验证仍待完成。
 
 Windows 独立测试将 CLI 裁剪后的 PCM24 WAV 依次交给 MCP 进行直流校正、增益处理和检测。独立客户端验证已发布的输入输出架构，跟踪返回的文件名，并将最终峰值、RMS 和偏移与独立编制的样本核对。 [独立 WAV 工具](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

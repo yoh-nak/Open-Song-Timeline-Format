@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2201–2249](PROGRESS-023.md) | — | Revisar en cuatro idiomas los ejemplos CLAP y el control de ganancia de Portable DSP |
+| [2201–2250](PROGRESS-023.md) | — | Validar los catálogos de OSTF Tools al reabrir |
 | [2101–2200](PROGRESS-022.md) | — | Incluir las 100 entradas del archivo 014 en los cuatro índices |
 | [2001–2100](PROGRESS-021.md) | — | Generar cuatro compases con los ID de clip del proyecto |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |

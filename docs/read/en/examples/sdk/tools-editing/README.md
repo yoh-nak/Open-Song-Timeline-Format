@@ -152,6 +152,8 @@ Native checkpoint evidence uses revision 6. The checker reads `list-instances` a
 
 Before the first Apply in a fresh host process, the checker verifies that both selected catalogs refer to the same open project, identify the expected instances, and report the opening revision and gain values. A mismatch stops the run before it sends an edit.
 
+The checker also verifies both catalogs immediately after reopening a saved checkpoint and after reopening the Undo result. It checks the expected session identity, revision and saved gains before sending the next receipt request or edit. The recorded request sequence stays the same.
+
 Use `--require-instance-scope` when the test connection is authorized to see exactly its two fixture devices. At discovery and at the edit sessions after restart, `list-instances` must return exactly those IDs. The flag also checks recorded listings with `--verify-evidence` for trace revision 2 or later.
 
 The native check opens the same saved OSTFP twice without an intervening save. A proposal previewed in the first process returns `wrong-target` in the second, even though its live revision starts at 1 again and the saved content is identical. Revision 4 records both openings so offline verification can check the rejected Apply, absent receipt, PCM, and available OSTFP identifiers against the last confirmed checkpoint.

@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El verificador de checkpoints comprueba los catálogos de ganancia guardada de los dos dispositivos al reabrir y tras deshacer, antes de consultar un comprobante o enviar otra edición. Las referencias VST3 y CLAP de Windows superaron la prueba OSTFP del anfitrión y la verificación de evidencias sin ejecutarlo.
+
 El verificador de checkpoints de OSTF Tools comprueba ambos catálogos iniciales antes de enviar la primera edición en un nuevo proceso anfitrión. La referencia de Windows con VST3 y CLAP superó la prueba de guardado OSTFP y la verificación sin ejecutar el anfitrión. Queda pendiente una prueba en una DAW independiente.
 
 La prueba autónoma de Windows pasa un WAV PCM24 recortado por CLI a las operaciones de corrección DC, ganancia e inspección de MCP. El cliente independiente valida los esquemas de entrada y salida, sigue los nombres de archivo devueltos y coteja el pico, RMS y desplazamiento finales con muestras preparadas de forma independiente. [Herramientas WAV autónomas](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

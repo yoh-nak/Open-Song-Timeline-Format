@@ -332,6 +332,24 @@ def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False
     check_catalogs(replies[3:], original, after_lead, 25, 50)
     assert pcm == [observation("open", start, initial_pcm), observation("apply-change", after_lead, lead_pcm)]
 
+    def check_reopened(replies, previous_projects, expected_revision):
+        catalog = replies[0]["catalog"]
+        project_id = catalog["projectId"]
+        if fresh_sessions:
+            assert project_id not in previous_projects, "reopened host reused a previous project identity"
+            revision = 1
+        else:
+            assert project_id == previous_projects[-1], "project identity changed during reopen"
+            revision = expected_revision
+        rebound = {key: {**row, "projectId": project_id} for key, row in original.items()}
+        check_catalogs(replies[:2], rebound, revision, 25, 50)
+
+    original_project = original["lead"]["projectId"]
+
+    def receipt_after_reopen(replies):
+        check_reopened(replies, (original_project,), after_lead)
+        return original_receipt
+
     def backing_edit(reopened):
         backing = reopened[1]["catalog"]
         assert backing["instanceId"] == backing_id, "reopened catalog names a different backing instance"
@@ -342,19 +360,10 @@ def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False
         return frame("undo-change", instanceId=backing_id, projectRevision=applied_replies[4]["revision"],
                      requestId="backing-undo")
 
-    replies, pcm = replay("reopen-apply-and-undo", [*read_catalogs, original_receipt, original_edit, backing_edit,
+    replies, pcm = replay("reopen-apply-and-undo", [*read_catalogs, receipt_after_reopen, original_edit, backing_edit,
                                                    backing_undo, backing_undo])
-    reopened = {key: reply["catalog"] for key, reply in zip(DEVICES, replies[:2], strict=True)}
-    reopened_project = reopened["lead"]["projectId"]
-    reopened_revision = reopened["lead"]["projectRevision"]
-    assert reopened["backing"]["projectId"] == reopened_project
-    assert reopened["backing"]["projectRevision"] == reopened_revision
-    if fresh_sessions:
-        assert reopened_project != original["lead"]["projectId"] and reopened_revision == 1
-    else:
-        assert reopened_project == original["lead"]["projectId"] and reopened_revision == after_lead
-    rebound = {key: {**row, "projectId": reopened_project} for key, row in original.items()}
-    check_catalogs(replies[:2], rebound, reopened_revision, 25, 50)
+    reopened_project = replies[0]["catalog"]["projectId"]
+    reopened_revision = replies[0]["catalog"]["projectRevision"]
     after_backing, after_undo = reopened_revision + 1, reopened_revision + 2
     assert replies[2:] == [missing, {"status": "wrong-target" if fresh_sessions else "stale"},
                            applied(after_backing, 25), applied(after_undo, 50),
@@ -363,15 +372,13 @@ def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False
                    observation("undo-change", after_undo, lead_pcm)]
 
     undo_receipt = frame("read-change-receipt", instanceId=backing_id, requestId="backing-undo")
-    replies, pcm = replay("reopen-after-undo", [*read_catalogs, undo_receipt, frame("undo-change", instanceId=backing_id)])
+
+    def receipt_after_undo(replies):
+        check_reopened(replies, (original_project, reopened_project), after_undo)
+        return undo_receipt
+
+    replies, pcm = replay("reopen-after-undo", [*read_catalogs, receipt_after_undo, frame("undo-change", instanceId=backing_id)])
     final = replies[0]["catalog"]
-    if fresh_sessions:
-        assert final["projectId"] not in {reopened_project, original["lead"]["projectId"]}
-        assert final["projectRevision"] == 1
-    else:
-        assert final["projectId"] == original["lead"]["projectId"] and final["projectRevision"] == after_undo
-    rebound = {key: {**row, "projectId": final["projectId"]} for key, row in original.items()}
-    check_catalogs(replies[:2], rebound, final["projectRevision"], 25, 50)
     assert replies[2:] == [missing, {"status": "no-undo"}]
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
     return {catalog["instanceId"]: catalog["parameters"][0]["id"] for catalog in original.values()}

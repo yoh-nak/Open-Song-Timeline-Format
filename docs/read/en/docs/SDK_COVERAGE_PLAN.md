@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The checkpoint checker validates both saved gain catalogs after reopening and after Undo before it requests a receipt or dispatches another edit. Windows VST3 and CLAP passed live OSTFP checkpoint replay and offline evidence verification.
+
 The OSTF Tools checkpoint checker verifies both opening parameter catalogs before dispatching the first edit in a fresh host process. The Windows VST3 and CLAP reference passed saved OSTFP and offline replay. Independent DAW execution remains pending.
 
 The standalone Windows test hands a trimmed PCM24 WAV from the CLI to MCP DC correction, gain and inspection. The independent client validates the published input and output schemas, tracks the returned file names and measures the final peak, RMS and offset against independently authored samples. [Standalone WAV tools](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

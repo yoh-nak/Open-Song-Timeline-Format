@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2249
+[全部记录](PROGRESS.md) · 2201–2250
+
+<a id="ostf-toolsの再読込後にカタログを照合する"></a>
+## 重新打开后核对 OSTF Tools 参数目录
+
+重新打开已保存的 OSTFP 和撤销后的检查点时，检查器会在查询回执或发送编辑前核对两个目录。Windows VST3 和 CLAP 参考宿主通过了重放测试。正式发布仍暂缓。
 
 <a id="portable-dspのclapサンプルとゲイン制御を4言語化"></a>
 ## 以四种语言核对 Portable DSP CLAP 示例和增益控制

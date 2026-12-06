@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2249
+[Todos los registros](PROGRESS.md) · 2201–2250
+
+<a id="ostf-toolsの再読込後にカタログを照合する"></a>
+## Validar los catálogos de OSTF Tools al reabrir
+
+Al reabrir el OSTFP guardado y el checkpoint posterior a deshacer, el verificador comprueba ambos catálogos antes de solicitar un comprobante u otra edición. Los anfitriones de referencia VST3 y CLAP de Windows superaron la prueba. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspのclapサンプルとゲイン制御を4言語化"></a>
 ## Revisar en cuatro idiomas los ejemplos CLAP y el control de ganancia de Portable DSP

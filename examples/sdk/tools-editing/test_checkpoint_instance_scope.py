@@ -3,11 +3,60 @@
 import unittest
 
 from check_parameter_checkpoint import (
-    DEVICES, REOPEN_STAGES, ORIGINAL, check, frame, observation, read_catalog_requests, with_session_discovery,
+    BOTH_LOWERED, DEVICES, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check, frame, observation,
+    read_catalog_requests, with_session_discovery,
 )
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_reopened_catalogs_are_checked_before_any_receipt_or_mutation(self):
+        for stage in ("reopen-apply-and-undo", "reopen-after-undo"):
+            for field, value in (("projectId", "another-project"), ("projectRevision", 9), ("value", 25)):
+                with self.subTest(stage=stage, field=field):
+                    self.check_reopened_catalog(stage, field, value)
+
+    def check_reopened_catalog(self, failing_stage, field, value):
+        missing = {"status": "not-found"}
+        sent = []
+
+        def catalogs(revision, lead):
+            for instance, gain in zip(DEVICES, (lead, 50), strict=True):
+                parameter = {"id": "gain", "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
+                             "value": gain, "access": {"read": True, "write": True}}
+                catalog = {"projectId": "project", "instanceId": instance, "projectRevision": revision,
+                           "catalogRevision": 1, "parameters": [parameter]}
+                yield {"catalog": catalog}
+
+        def replay(stage, requests):
+            audio = [observation("open", 1, ORIGINAL)]
+            if stage == "discover":
+                return list(catalogs(1, 75)), audio
+            if stage == "save-failure":
+                return [{"status": "checkpoint-failed"}, missing, *catalogs(1, 75)], audio
+            if stage == "apply-and-retry":
+                return [applied(2, 25)] * 3 + list(catalogs(2, 25)), [
+                    *audio, observation("apply-change", 2, LEAD_LOWERED)]
+
+            revision = 2 if stage == "reopen-apply-and-undo" else 4
+            opening = list(catalogs(revision, 25))
+            if stage == failing_stage:
+                backing = opening[1]["catalog"]
+                target = backing["parameters"][0] if field == "value" else backing
+                target[field] = value
+            available = [*opening, missing, {"status": "stale"}, applied(3, 25), applied(4, 50), applied(4, 50)]
+            replies = []
+            for request, reply in zip(requests, available):
+                request = request(replies) if callable(request) else request
+                sent.append((stage, request["method"]))
+                replies.append(reply)
+            return replies, [observation("open", 2, LEAD_LOWERED), observation("apply-change", 3, BOTH_LOWERED),
+                             observation("undo-change", 4, LEAD_LOWERED)]
+
+        message = "unexpected value" if field == "value" else "unexpected project, instance or revision"
+        with self.assertRaisesRegex(AssertionError, message):
+            check(replay, "javascript", DEVICES, dict.fromkeys(DEVICES, "gain"))
+        self.assertEqual([method for stage, method in sent if stage == failing_stage], ["read-catalog"] * 2)
+
     def test_initial_apply_waits_for_both_catalogs_to_match_the_checkpoint(self):
         for field, value in (("projectId", "other-project"), ("projectRevision", 2), ("value", 25)):
             with self.subTest(field=field):
