@@ -704,6 +704,28 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 在 C 示例目录中运行 `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead`。创建 `LookaheadSamplePeakLimiter` 时指定正值 `lookahead_frames` 和字节预算 `max_history_bytes`。通过 `latency_frames` 查询延迟，通过 `process(samples)` 处理输入，最后用可写的交错 Float32 缓冲区调用 `drain(samples)`。返回值是写入的帧数。排出音频后，继续输入前需要重置。示例报告两帧延迟和两帧尾部。保留零前瞻符号的旧 ABI 1 库仍可使用 `SamplePeakLimiter`。 [独立 Python 源码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a id="process-and-drain-separate-limiter-channels-from-python"></a>
+
+##### 从 Python 分声道处理限幅并读出尾音
+
+两个 Python 限幅器类均提供 `supports_planar` 和 `process_planar(inputs, outputs=None)`。为各声道传入可写、连续、帧数相同的原生 Float32 缓冲区。省略 `outputs` 时原地更新输入。在分声道和交错处理之间切换时保留延迟和释放状态。
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=3,
+                                channels=2, lookahead_frames=2, max_history_bytes=1024) as limiter:
+    if limiter.supports_planar and limiter.supports_planar_drain:
+        left, right = array("f", [.5, .5, 4]), array("f", [.25, -.25, 2])
+        limiter.process_planar((left, right))
+        tail_left, tail_right = array("f", [0, 0]), array("f", [0, 0])
+        written = limiter.drain_planar((tail_left, tail_right))
+        print(list(tail_left[:written]), list(tail_right[:written]))
+```
+
+使用 `LookaheadSamplePeakLimiter` 时，先检查 `supports_planar_drain`，再调用 `drain_planar(outputs)`。返回值是写入帧数，各声道仅修改相应数量的采样。输出缓冲区须彼此不重叠；持续调用直到返回零。`drain` 与 `drain_planar` 共用同一尾音队列。读出任意帧后，重新输入前先重置。旧 ABI 1 库仍可用 `process`，支持前瞻的版本还可用 `drain`。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

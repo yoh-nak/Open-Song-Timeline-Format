@@ -7,7 +7,7 @@ import operator
 from pathlib import Path
 import sys
 
-from portable_dsp_native import PreparedStream, positive_size
+from portable_dsp_native import PreparedPlanarStream, positive_size
 
 
 def _release_frames(value):
@@ -17,8 +17,8 @@ def _release_frames(value):
     return frames
 
 
-class SamplePeakLimiter(PreparedStream):
-    """Own a linked limiter for writable interleaved native Float32 blocks."""
+class SamplePeakLimiter(PreparedPlanarStream):
+    """Own a linked limiter for writable native Float32 blocks."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
                  ceiling_db=0, release_frames=0):
@@ -29,7 +29,7 @@ class SamplePeakLimiter(PreparedStream):
         )
 
 
-class LookaheadSamplePeakLimiter(PreparedStream):
+class LookaheadSamplePeakLimiter(PreparedPlanarStream):
     """Own a linked limiter with explicit startup latency and a drainable tail."""
 
     def __init__(self, library_path, *, sample_rate_hz, max_block_frames, channels,
@@ -55,6 +55,18 @@ class LookaheadSamplePeakLimiter(PreparedStream):
         self._drain.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t,
                                 ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
         self._drain.restype = ctypes.c_int32
+        self._drain_planar = getattr(self._library, "portable_dsp_c_sample_peak_limiter_drain_planar", None)
+        if self._drain_planar is not None:
+            channel_pointers = ctypes.POINTER(ctypes.POINTER(ctypes.c_float))
+            self._drain_planar.argtypes = [
+                ctypes.c_void_p, channel_pointers, ctypes.c_size_t, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+            ]
+            self._drain_planar.restype = ctypes.c_int32
+
+    @property
+    def supports_planar_drain(self):
+        """Return whether the loaded library can drain into separate channels."""
+        return self._drain_planar is not None
 
     @property
     def latency_frames(self):
@@ -73,6 +85,20 @@ class LookaheadSamplePeakLimiter(PreparedStream):
         status = self._drain(handle, storage, frames, count, ctypes.byref(written))
         if status == 1:
             raise ValueError("The drain buffer exceeds the configured maximum frame count.")
+        if status != 0:
+            raise RuntimeError(f"Unexpected Portable DSP status {status}.")
+        return written.value
+
+    def drain_planar(self, outputs):
+        """Write the pending tail to writable Float32 planes and return frames written."""
+        handle = self._open_handle()
+        if not self.supports_planar_drain:
+            raise RuntimeError("The loaded Portable DSP library does not expose planar limiter draining.")
+        capacity, _, output_ptrs = self._planar_block(outputs, None)
+        written = ctypes.c_size_t()
+        status = self._drain_planar(handle, output_ptrs, capacity, self._channels, ctypes.byref(written))
+        if status == 1:
+            raise ValueError("Invalid Portable DSP limiter drain buffer routing or frame count.")
         if status != 0:
             raise RuntimeError(f"Unexpected Portable DSP status {status}.")
         return written.value

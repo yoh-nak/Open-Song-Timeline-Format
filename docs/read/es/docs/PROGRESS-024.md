@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2305
+[Todos los registros](PROGRESS.md) · 2301–2306
+
+<a id="pythonから先読みリミッターの末尾を左右別に取り出す"></a>
+## Extraer la cola del limitador anticipado de Python en canales separados
+
+Los limitadores del ejemplo autónomo de Python procesan canales separados, y la variante anticipada extrae la cola por canal. Las pruebas alternan ambas disposiciones con el mismo identificador y verifican que se conserva la parte de la salida que no se escribió. Una biblioteca anterior también superó las pruebas entrelazadas.
 
 <a id="先読みリミッターの末尾をチャンネル別バッファで受け取る"></a>
 ## Extraer la cola del limitador anticipado en búferes por canal

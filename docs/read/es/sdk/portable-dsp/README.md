@@ -704,6 +704,28 @@ El primer par estéreo pasa a (0.5, −1). El segundo pasa aproximadamente a (0.
 
 Ejecuta `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` en el directorio del ejemplo en C. Especifica un `lookahead_frames` positivo y un `max_history_bytes` explícito en `LookaheadSamplePeakLimiter`. Consulta `latency_frames`, pasa la entrada a `process(samples)` y recupera la cola con `drain(samples)` en búferes Float32 entrelazados y modificables. El retorno indica cuántos cuadros se escribieron. Una vez obtenida la cola, reinicia el limitador antes de procesar más entrada. El ejemplo informa dos cuadros de latencia y dos de cola. Las bibliotecas ABI 1 anteriores con los símbolos sin anticipación siguen admitiendo `SamplePeakLimiter`. [Código Python autónomo](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a id="process-and-drain-separate-limiter-channels-from-python"></a>
+
+##### Procesar y extraer la cola del limitador por canales desde Python
+
+Ambas clases de limitador en Python ofrecen `supports_planar` y `process_planar(inputs, outputs=None)`. Pasa un búfer Float32 nativo, contiguo y escribible por canal, todos con el mismo número de fotogramas. Omite `outputs` para actualizar los búferes de entrada. Los formatos por canal y entrelazado comparten la latencia y el estado de liberación.
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=3,
+                                channels=2, lookahead_frames=2, max_history_bytes=1024) as limiter:
+    if limiter.supports_planar and limiter.supports_planar_drain:
+        left, right = array("f", [.5, .5, 4]), array("f", [.25, -.25, 2])
+        limiter.process_planar((left, right))
+        tail_left, tail_right = array("f", [0, 0]), array("f", [0, 0])
+        written = limiter.drain_planar((tail_left, tail_right))
+        print(list(tail_left[:written]), list(tail_right[:written]))
+```
+
+Con `LookaheadSamplePeakLimiter`, consulta `supports_planar_drain` antes de usar `drain_planar(outputs)`. Devuelve los fotogramas escritos y solo modifica esa cantidad de muestras por canal. Mantén separados los búferes de salida y sigue hasta que devuelva cero. `drain` y `drain_planar` continúan la misma cola. Reinicia el limitador antes de enviar entradas nuevas tras extraer algún fotograma. Las bibliotecas ABI 1 antiguas admiten `process` y, si ofrecen anticipación, `drain`.
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

@@ -673,6 +673,26 @@ The first stereo pair becomes (0.5, −1). The second becomes approximately (0.1
 
 Run `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` in the C example directory. `LookaheadSamplePeakLimiter` requires a positive `lookahead_frames` and an explicit `max_history_bytes`. Read the delay from `latency_frames`, call `process(samples)` for input, then call `drain(samples)` with writable interleaved Float32 buffers. Each drain returns the number of frames written. After a drain writes audio, reset the limiter before supplying more input. The example reports two frames of latency and two frames of tail. Older ABI 1 libraries can still use `SamplePeakLimiter` when the zero-lookahead symbols are present. [Standalone Python code](examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+##### Process and drain separate limiter channels from Python
+
+Both Python limiter classes provide `supports_planar` and `process_planar(inputs, outputs=None)`. Pass one writable, contiguous native Float32 buffer per channel, all with the same frame count. Omit `outputs` to update the input planes in place. Planar and interleaved calls share the same release state and latency.
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=3,
+                                channels=2, lookahead_frames=2, max_history_bytes=1024) as limiter:
+    if limiter.supports_planar and limiter.supports_planar_drain:
+        left, right = array("f", [.5, .5, 4]), array("f", [.25, -.25, 2])
+        limiter.process_planar((left, right))
+        tail_left, tail_right = array("f", [0, 0]), array("f", [0, 0])
+        written = limiter.drain_planar((tail_left, tail_right))
+        print(list(tail_left[:written]), list(tail_right[:written]))
+```
+
+With `LookaheadSamplePeakLimiter`, check `supports_planar_drain` before calling `drain_planar(outputs)`. It returns frames written and changes only that many samples per channel. Keep the output buffers disjoint. Continue until it returns zero. `drain` and `drain_planar` read the same pending frames, so either can continue after the other. Reset the limiter before new input once a drain writes frames. Older ABI 1 libraries can still use `process` and, when lookahead is available, `drain`.
+
 <a name="python-sine-voice"></a>
 
 #### Render the instrument from standalone Python

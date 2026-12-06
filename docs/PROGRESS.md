@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Pythonから先読みリミッターの末尾を左右別に取り出す
+
+独立Pythonサンプルのリミッターに左右別の処理を追加し、先読み版には左右別の末尾読み出しを追加した。同じハンドルでインターリーブと左右別の末尾読み出しを併用し、書き込まなかった領域が保たれることを検証した。旧ライブラリでのインターリーブ処理と末尾読み出しも確認した。
+
 ## 先読みリミッターの末尾をチャンネル別バッファで受け取る
 
 CとC++のPortable DSPで、先読みリミッターの末尾をチャンネル別に読み出せるようにした。外部Cサンプルで、先読み中に入出力形式を切り替え、末尾の2フレームをインターリーブとチャンネル別で1フレームずつ受け取れることを確認した。

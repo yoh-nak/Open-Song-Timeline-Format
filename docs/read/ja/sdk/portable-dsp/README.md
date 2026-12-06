@@ -704,6 +704,28 @@ with SamplePeakLimiter("./c-abi-install/lib/libportable_dsp_c.so",
 
 Cの実行例のディレクトリで `python portable_dsp_sample_peak_limiter.py SHARED_LIBRARY --lookahead` を実行します。`LookaheadSamplePeakLimiter` には正の `lookahead_frames` と履歴容量 `max_history_bytes` を指定します。`latency_frames` で遅延を読み、`process(samples)` で入力を処理し、最後に書き込み可能なインターリーブFloat32バッファを `drain(samples)` に渡します。戻り値は書き込んだフレーム数です。排出で音を取り出した後、新しく入力する前にリセットします。例では遅延も排出も2フレームです。以前のABI 1でも、ゼロ先読みのシンボルがあれば `SamplePeakLimiter` を使えます。 [独立したPythonの実行例](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_sample_peak_limiter.py)
 
+<a id="process-and-drain-separate-limiter-channels-from-python"></a>
+
+##### Pythonの先読みリミッターを左右別に処理して末尾を取り出す
+
+Pythonの両リミッタークラスで `supports_planar` と `process_planar(inputs, outputs=None)` が使えます。チャンネルごとに、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファを渡します。`outputs` を省略すると入力をその場で更新します。出力形式を切り替えても、同じ遅延とリリース状態を引き継ぎます。
+
+```python
+from array import array
+from portable_dsp_sample_peak_limiter import LookaheadSamplePeakLimiter
+
+with LookaheadSamplePeakLimiter("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=3,
+                                channels=2, lookahead_frames=2, max_history_bytes=1024) as limiter:
+    if limiter.supports_planar and limiter.supports_planar_drain:
+        left, right = array("f", [.5, .5, 4]), array("f", [.25, -.25, 2])
+        limiter.process_planar((left, right))
+        tail_left, tail_right = array("f", [0, 0]), array("f", [0, 0])
+        written = limiter.drain_planar((tail_left, tail_right))
+        print(list(tail_left[:written]), list(tail_right[:written]))
+```
+
+`LookaheadSamplePeakLimiter` では `supports_planar_drain` を確認してから `drain_planar(outputs)` を呼び出します。戻り値は書き出したフレーム数で、各チャンネルの先頭からその数だけを書き換えます。出力バッファ同士を重ねず、戻り値が0になるまで呼び出します。`drain` と `drain_planar` は同じ末尾の読み出しを引き継ぎます。1フレームでも取り出した後に入力を再開する場合はリセットします。旧ABI 1では `process` と、先読み対応版なら `drain` を使えます。
+
 <a name="python-sine-voice"></a>
 
 <a id="render-the-instrument-from-standalone-python"></a>

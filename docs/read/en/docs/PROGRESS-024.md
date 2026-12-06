@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2305
+[All entries](PROGRESS.md) · 2301–2306
+
+<a id="pythonから先読みリミッターの末尾を左右別に取り出す"></a>
+## Drain the Python lookahead limiter into separate stereo channels
+
+The standalone Python limiter examples process separate channels and the lookahead variant can drain into separate planes. Tests mix interleaved and planar drains on the same handle and check that unwritten output is preserved. Interleaved processing and draining also passed with an older library.
 
 <a id="先読みリミッターの末尾をチャンネル別バッファで受け取る"></a>
 ## Drain the lookahead limiter into separate channel buffers

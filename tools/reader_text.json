@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Pythonから先読みリミッターの末尾を左右別に取り出す": {
+    "en": "Drain the Python lookahead limiter into separate stereo channels",
+    "ja": "Pythonから先読みリミッターの末尾を左右別に取り出す",
+    "es": "Extraer la cola del limitador anticipado de Python en canales separados",
+    "zh": "从 Python 将前瞻限幅器尾音读入独立声道"
+  },
+  "独立Pythonサンプルのリミッターに左右別の処理を追加し、先読み版には左右別の末尾読み出しを追加した。同じハンドルでインターリーブと左右別の末尾読み出しを併用し、書き込まなかった領域が保たれることを検証した。旧ライブラリでのインターリーブ処理と末尾読み出しも確認した。": {
+    "en": "The standalone Python limiter examples process separate channels and the lookahead variant can drain into separate planes. Tests mix interleaved and planar drains on the same handle and check that unwritten output is preserved. Interleaved processing and draining also passed with an older library.",
+    "ja": "独立Pythonサンプルのリミッターに左右別の処理を追加し、先読み版には左右別の末尾読み出しを追加した。同じハンドルでインターリーブと左右別の末尾読み出しを併用し、書き込まなかった領域が保たれることを検証した。旧ライブラリでのインターリーブ処理と末尾読み出しも確認した。",
+    "es": "Los limitadores del ejemplo autónomo de Python procesan canales separados, y la variante anticipada extrae la cola por canal. Las pruebas alternan ambas disposiciones con el mismo identificador y verifican que se conserva la parte de la salida que no se escribió. Una biblioteca anterior también superó las pruebas entrelazadas.",
+    "zh": "独立 Python 限幅器示例支持分声道处理，前瞻版本还能分声道读出尾音。测试在同一句柄上交替使用两种布局，并验证未写入的输出区域保持原样。较早的库也通过了交错处理与尾音读取测试。"
+  },
+  "The standalone Python limiter examples borrow Float32 channel buffers through `process_planar`. `LookaheadSamplePeakLimiter.drain_planar` reports frames written, and older ABI 1 lookahead libraries retain the existing interleaved `process` and `drain` methods.": {
+    "en": "The standalone Python limiter examples borrow Float32 channel buffers through `process_planar`. `LookaheadSamplePeakLimiter.drain_planar` reports frames written, and older ABI 1 lookahead libraries retain the existing interleaved `process` and `drain` methods.",
+    "ja": "独立Pythonサンプルのリミッターは `process_planar` でチャンネル別のFloat32バッファを借用します。`LookaheadSamplePeakLimiter.drain_planar` は書き出したフレーム数を返します。旧ABI 1の先読み対応ライブラリでは、従来の `process` と `drain` でインターリーブ処理を使えます。",
+    "es": "Los ejemplos autónomos de Python toman prestados búferes Float32 por canal mediante `process_planar`. `LookaheadSamplePeakLimiter.drain_planar` informa los fotogramas escritos. Las bibliotecas ABI 1 anteriores con anticipación conservan el procesamiento y la extracción entrelazados mediante `process` y `drain`.",
+    "zh": "独立 Python 限幅器示例通过 `process_planar` 借用分声道 Float32 缓冲区。`LookaheadSamplePeakLimiter.drain_planar` 返回写入帧数，较早且支持前瞻的 ABI 1 库仍可用 `process` 和 `drain` 执行交错处理。"
+  },
   "先読みリミッターの末尾をチャンネル別バッファで受け取る": {
     "en": "Drain the lookahead limiter into separate channel buffers",
     "ja": "先読みリミッターの末尾をチャンネル別バッファで受け取る",

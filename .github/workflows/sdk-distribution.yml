@@ -702,7 +702,9 @@ jobs:
             python -B $delayTest $library (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
             $compressorTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_compressor.py'
             python -B $compressorTest $library --without-planar (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
-            foreach ($processor in 'biquad', 'fir', 'sample_peak_limiter', 'sine_voice', 'sine_voice_pool') {
+            $limiterTest = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_sample_peak_limiter.py'
+            python -B $limiterTest $library --without-planar (Join-Path "$work/before-note-frequency/install" $env:PORTABLE_DSP_LIBRARY)
+            foreach ($processor in 'biquad', 'fir', 'sine_voice', 'sine_voice_pool') {
               $test = Join-Path $source.FullName "examples/c-api/test_portable_dsp_${processor}.py"
               python -B $test $library
             }

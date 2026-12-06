@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import argparse
 from array import array
 from pathlib import Path
 import sys
@@ -59,8 +60,27 @@ class SamplePeakLimiterTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             limiter.reset()
 
-    @unittest.skipUnless(len(sys.argv) >= 3 and sys.argv[2] != "-", "Requires an older library with no limiter.")
+    def test_planar_zero_lookahead_matches_interleaved_release(self):
+        with self.create(release_frames=2) as limiter, self.create(release_frames=2) as control:
+            self.assertTrue(limiter.supports_planar)
+            left, right = array("f", [2]), array("f", [-4])
+            output_left = array("f", [99])
+            limiter.process_planar((left, right), (output_left, right))
+            self.assertEqual((left[0], output_left[0], right[0]), (2, .5, -1))
+            invalid = array("f", [16, 0]), array("f", [-16, float("inf")])
+            output = array("f", [99, 98]), array("f", [97, 96])
+            with self.assertRaises(ArithmeticError):
+                limiter.process_planar(invalid, output)
+            self.assertEqual((list(output[0]), list(output[1])), ([99, 98], [97, 96]))
+            quiet = array("f", [.25, -.5])
+            expected = array("f", [2, -4, .25, -.5])
+            control.process(expected)
+            limiter.process(quiet)
+            self.assertEqual(quiet, expected[2:])
+
     def test_missing_limiter_symbols_in_older_abi_version_one(self):
+        if legacy_library is None:
+            self.skipTest("Requires an older library with no limiter.")
         with self.assertRaisesRegex(RuntimeError, "does not expose the sample-peak limiter API"):
             SamplePeakLimiter(legacy_library, sample_rate_hz=48000, max_block_frames=2, channels=2)
 
@@ -110,8 +130,37 @@ class LookaheadLimiterTests(unittest.TestCase):
             self.assertEqual(limiter.drain(valid), 2)
             self.assertEqual(valid, array("f", [0, 0, 1, 0.5]))
 
-    @unittest.skipUnless(len(sys.argv) == 4, "Requires an older zero-lookahead limiter library.")
+    def test_planar_and_interleaved_share_the_lookahead_tail(self):
+        with self.create() as limiter:
+            self.assertTrue(limiter.supports_planar)
+            self.assertTrue(limiter.supports_planar_drain)
+            left, right = array("f", [.5, .5, 4]), array("f", [.25, -.25, 2])
+            limiter.process_planar((left, right))
+            self.assertEqual((list(left), list(right)), ([0, 0, .125], [0, 0, .0625]))
+            tail_left, tail_right = array("f", [99, 98]), array("f", [97, 96])
+            self.assertEqual(limiter.drain_planar((array("f"), array("f"))), 0)
+            with self.assertRaises(ValueError):
+                limiter.drain_planar((tail_left, tail_left))
+            self.assertEqual((list(tail_left), list(tail_right)), ([99, 98], [97, 96]))
+            tail_first = array("f", [99, 99])
+            self.assertEqual(limiter.drain(tail_first), 1)
+            self.assertEqual(list(tail_first), [.125, -.0625])
+            self.assertEqual(limiter.drain_planar((tail_left, tail_right)), 1)
+            self.assertEqual((list(tail_left), list(tail_right)), ([1, 98], [.5, 96]))
+            self.assertEqual(limiter.drain_planar((tail_left, tail_right)), 0)
+            self.assertEqual((list(tail_left), list(tail_right)), ([1, 98], [.5, 96]))
+            block = array("f", [1]), array("f", [.5])
+            with self.assertRaises(ValueError):
+                limiter.process_planar(block)
+            limiter.reset()
+            limiter.process_planar(block)
+            self.assertEqual((list(block[0]), list(block[1])), ([0], [0]))
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            limiter.drain_planar((tail_left, tail_right))
+
     def test_older_abi_version_one_can_still_process_without_lookahead(self):
+        if zero_lookahead_library is None:
+            self.skipTest("Requires an older zero-lookahead limiter library.")
         with SamplePeakLimiter(zero_lookahead_library, sample_rate_hz=48000, max_block_frames=1, channels=2) as old:
             samples = array("f", [2, -4])
             old.process(samples)
@@ -119,11 +168,34 @@ class LookaheadLimiterTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "does not expose the lookahead sample-peak limiter API"):
             self.create(zero_lookahead_library)
 
+    def test_older_lookahead_library_can_still_process_and_drain_interleaved(self):
+        if interleaved_library is None:
+            self.skipTest("Requires an older lookahead library without planar processing.")
+        with self.create(interleaved_library) as limiter:
+            self.assertFalse(limiter.supports_planar)
+            self.assertFalse(limiter.supports_planar_drain)
+            planes = array("f", [99, 99]), array("f", [99, 99])
+            with self.assertRaisesRegex(RuntimeError, "does not expose planar"):
+                limiter.process_planar(planes)
+            with self.assertRaisesRegex(RuntimeError, "does not expose planar limiter draining"):
+                limiter.drain_planar(planes)
+            self.assertEqual((list(planes[0]), list(planes[1])), ([99, 99], [99, 99]))
+            block = array("f", [.5, .25, .5, -.25, 4, 2])
+            limiter.process(block)
+            tail = array("f", [99] * 4)
+            self.assertEqual(limiter.drain(tail), 2)
+            self.assertEqual(list(tail), [.125, -.0625, 1, .5])
+
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3, 4):
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [NO_LIMITER_LIBRARY|- [ZERO_LOOKAHEAD_LIBRARY]]")
-    library = Path(sys.argv[1]).resolve(strict=True)
-    legacy_library = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) >= 3 and sys.argv[2] != "-" else None
-    zero_lookahead_library = Path(sys.argv[3]).resolve(strict=True) if len(sys.argv) == 4 else None
+    parser = argparse.ArgumentParser(description="Check installed Portable DSP limiter libraries.")
+    parser.add_argument("library")
+    parser.add_argument("legacy_library", nargs="?", help="ABI 1 library without a limiter, or -")
+    parser.add_argument("zero_lookahead_library", nargs="?", help="ABI 1 library without the lookahead limiter")
+    parser.add_argument("--without-planar", help="ABI 1 lookahead limiter without separate-channel processing")
+    args = parser.parse_args()
+    library = Path(args.library).resolve(strict=True)
+    legacy_library = Path(args.legacy_library).resolve(strict=True) if args.legacy_library not in (None, "-") else None
+    zero_lookahead_library = Path(args.zero_lookahead_library).resolve(strict=True) if args.zero_lookahead_library else None
+    interleaved_library = Path(args.without_planar).resolve(strict=True) if args.without_planar else None
     unittest.main(argv=[sys.argv[0]])
