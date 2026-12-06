@@ -173,12 +173,13 @@ def describe_tool(descriptor, *, normalize=False):
     widths = "PCM16 or packed PCM24" if "pcm-s24le" in audio.get("encodings", ()) else "PCM16"
     packed_import = (
         " A 32-bit container with 24 valid bits and zero low padding is accepted and written as packed PCM24."
-        if not normalize and "pcm-s24-in-s32le" in audio.get("inputOnlyEncodings", ()) else ""
+        if "pcm-s24-in-s32le" in audio.get("inputOnlyEncodings", ()) else ""
     )
     return {
         "toolVersion": 1,
         "name": "portable_dsp_wav_normalize" if normalize else "portable_dsp_wav_gain",
-        "description": (f"Normalize a {widths} WAV to a target peak and create a new WAV at the original sample width."
+        "description": (f"Normalize a {widths} WAV to a target peak and preserve the valid sample bit depth."
+                        f"{packed_import}"
                         if normalize else
                         f"Apply linear gain to a {widths} WAV and preserve the valid sample bit depth."
                         f"{packed_import}"),

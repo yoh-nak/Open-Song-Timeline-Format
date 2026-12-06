@@ -134,7 +134,7 @@ def check_pcm24_in_32_import(tool, root):
     source.write_bytes(extensible_wav(1, 4, (256,) * 8193 + (-255,), valid_bits=24))
     out = root / "pcm24-in-32-refused.wav"
     for operation in (("--inspect", source), ("--extract", source, out, "0", "8194"), (source, out, "1"),
-                      ("--fade", source, out, "3", "2")):
+                      ("--fade", source, out, "3", "2"), ("--normalize", source, out, "0.5")):
         denied = subprocess.run([tool, "--json-errors", *operation], capture_output=True)
         assert denied.returncode == 1 and json.loads(denied.stderr)["code"] == "invalid_wave" and not denied.stdout
         assert not out.exists()
@@ -260,9 +260,11 @@ def check_pcm24_normalization(tool, root):
     full = 2**23
     descriptor = json.loads(subprocess.check_output([tool, "--describe-normalization"]))
     assert descriptor["audio"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+    assert descriptor["audio"]["inputOnlyEncodings"] == ["pcm-s24-in-s32le"]
     for label, channels, samples, target, expected_samples, gain, clips in (
         ("positive", 1, (full // 2,), 1, (full - 1,), 2, 1),
         ("negative", 1, (-full // 2,), 1, (-full,), 2, 0),
+        ("quiet", 1, (2, -1), 0.25, (full // 4, -full // 8), full // 8, 0),
         ("silent", 1, (0,), 0.75, (0,), 1, 0),
         ("empty", 2, (), 0.75, (), 1, 0),
         ("stereo", 2, (1, 0) * 4096 + (-full // 2, full // 4), 0.25,
@@ -283,6 +285,14 @@ def check_pcm24_normalization(tool, root):
             "linearGain": gain, "clippedSamples": clips,
         }
         assert output.read_bytes() == expected.read_bytes() and source.read_bytes() == original
+
+        padded = source.with_suffix(".in32.wav")
+        padded_output = source.with_suffix(".in32-output.wav")
+        padded_bytes = extensible_wav(channels, 4, (value * 256 for value in samples), valid_bits=24)
+        padded.write_bytes(padded_bytes)
+        padded_report = json.loads(subprocess.check_output([tool, "--normalize", padded, padded_output, str(target)]))
+        assert padded_report.pop("sourceContainerBits") == 32 and padded_report == report
+        assert padded_output.read_bytes() == expected.read_bytes() and padded.read_bytes() == padded_bytes
 
 
 def check_gain(tool, root, descriptor):

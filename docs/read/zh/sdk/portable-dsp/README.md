@@ -2031,6 +2031,8 @@ portable_dsp_wav_extract
 <a id="normalize-a-wav-to-a-target-peak"></a>
 ### 将 WAV 的峰值归一化到目标值
 
+CLI 和 MCP 也可读取 32 位容器中有效位深为 24 位的 WAVE_FORMAT_EXTENSIBLE，前提是每个样本的低字节为零。峰值测量使用全部 24 个有效位。输出为紧凑 PCM24，并保留原采样率、声道数和帧数。结果包含 `sampleBits: 24` 和 `sourceContainerBits: 32`。
+
 独立命令测量所有声道中 PCM 样本的最大绝对幅值，并对整个文件应用统一的线性增益。目标可设为 0 至 1。各声道使用相同增益，除 PCM 舍入和削波之外，其相对电平得以保留。
 
 ```sh

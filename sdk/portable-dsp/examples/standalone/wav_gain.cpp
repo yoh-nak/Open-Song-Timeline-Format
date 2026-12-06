@@ -153,7 +153,7 @@ void describe_extraction() {
 void describe_normalization() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << normalization_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << packed_pcm_audio_format
+              << ',' << import_pcm_audio_format
               << R"(,"parameters":{"targetPeakLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
               << '\n';
 }
@@ -882,10 +882,10 @@ void extract_wave(std::ifstream& input, Wave wave, const std::filesystem::path& 
 
 void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination, double target) {
     std::int32_t peak = 0;
-    std::array<Byte, 4096 * 6> bytes{};
+    std::array<Byte, 4096 * 8> bytes{};
     const auto sample_bytes = wave.sample_bytes;
-    const bool pcm24 = sample_bytes == 3;
-    const auto read_sample = pcm24 ? read_pcm24 : read_pcm16;
+    const bool pcm24 = sample_bytes >= 3;
+    const auto read_sample = pcm24 ? (sample_bytes == 4 ? read_pcm24_in_32 : read_pcm24) : read_pcm16;
     const double scale = pcm24 ? 8388608.0 : 32768.0;
     const auto frame_size = sample_bytes * wave.channels;
     for (std::size_t remaining = wave.data_size; remaining > 0;) {
@@ -909,6 +909,7 @@ void normalize_wave(std::ifstream& input, const Wave& wave, const std::filesyste
               << ",\"outputPeakLinear\":" << result.peak / scale << ",\"linearGain\":" << gain
               << ",\"clippedSamples\":" << result.clipped_samples;
     if (pcm24) std::cout << ",\"sampleBits\":24";
+    if (sample_bytes == 4) std::cout << ",\"sourceContainerBits\":32";
     std::cout << "}\n";
 }
 
@@ -1597,7 +1598,7 @@ int main(int argc, char** argv) {
             const auto target = parse_unit_amplitude(
                 argv[4], "invalid_target_peak", "Expected a finite linear target peak from 0 to 1.");
             auto input = open_wave(argv[2]);
-            normalize_wave(input, inspect_wave(input), argv[3], target);
+            normalize_wave(input, inspect_wave(input, true), argv[3], target);
             return 0;
         }
         if (extract) {

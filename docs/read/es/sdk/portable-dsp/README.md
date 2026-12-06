@@ -2031,6 +2031,8 @@ portable_dsp_wav_extract
 <a id="normalize-a-wav-to-a-target-peak"></a>
 ### Normalizar un WAV a un pico objetivo
 
+El comando y MCP también aceptan WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits si el byte bajo de cada muestra es cero. El pico se mide con los 24 bits válidos. La salida es PCM24 empaquetado con la frecuencia de muestreo, el número de canales y la cantidad de tramas originales. El resultado incluye `sampleBits: 24` y `sourceContainerBits: 32`.
+
 El comando independiente mide el valor absoluto máximo de las muestras PCM de todos los canales y aplica una sola ganancia lineal al archivo completo. Indica un objetivo de 0 a 1. La misma ganancia en cada canal conserva sus niveles relativos, salvo por el redondeo y el recorte de PCM.
 
 ```sh

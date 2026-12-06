@@ -1944,6 +1944,8 @@ portable_dsp_wav_extract
 
 ### Normalize a WAV to a target peak
 
+The CLI and MCP also accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container when each sample's lowest byte is zero. Peak measurement uses all 24 valid bits. The output is packed PCM24 at the original sample rate, channel count and frame count. Results include `sampleBits: 24` and `sourceContainerBits: 32`.
+
 The standalone command measures the highest absolute PCM sample across all channels, then applies one linear gain to the entire file. Enter a target from 0 to 1. Using the same gain on every channel preserves their relative levels apart from PCM rounding and clipping.
 
 ```sh

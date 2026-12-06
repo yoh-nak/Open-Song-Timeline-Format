@@ -246,6 +246,7 @@ async def check_protocol(executable, directory):
         extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}
         assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
+        assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
@@ -1094,6 +1095,9 @@ async def check_pcm24_in_32(process, tools, directory):
     rejected = directory / "24bit-rejected-gain.wav"
     faded = directory / "24bit-faded.wav"
     expected_fade = directory / "24bit-faded-expected.wav"
+    quiet = directory / "24bit-quiet-in-32.wav"
+    normalized = directory / "24bit-normalized.wav"
+    expected_normalized = directory / "24bit-normalized-expected.wav"
     pcm16 = directory / "24bit-comparison-pcm16.wav"
     samples = (-8388608, 1, -1)
     write_pcm24(reference, 1, samples)
@@ -1155,6 +1159,23 @@ async def check_pcm24_in_32(process, tools, directory):
         }
         write_pcm24(expected_fade, 1, (0, 1, -1))
         assert faded.read_bytes() == expected_fade.read_bytes()
+        quiet.write_bytes(extensible_wav(1, 4, (512, -256), valid_bits=24))
+        normalize = tools["portable_dsp_wav_normalize"]
+        response = await exchange(process, "tools/call", {
+            "name": normalize["name"], "arguments": {
+                "source": quiet.name, "destination": normalized.name, "targetPeakLinear": 0.25,
+            },
+        }, 530)
+        assert "32-bit container" in normalize["description"] and not response.get("isError"), response
+        result = response["structuredContent"]
+        Draft202012Validator(normalize["outputSchema"]).validate(result)
+        assert result["audioResult"] == {
+            "operation": "normalize", "resultVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 2,
+            "targetPeakLinear": 0.25, "sourcePeakLinear": 2**-22, "outputPeakLinear": 0.25,
+            "linearGain": 2**20, "clippedSamples": 0, "sourceContainerBits": 32, "sampleBits": 24,
+        }
+        write_pcm24(expected_normalized, 1, (2097152, -1048576))
+        assert normalized.read_bytes() == expected_normalized.read_bytes()
         compare = tools["portable_dsp_wav_compare_peaks"]
         for before, after, side, request_id in ((source, output, "before", 524), (output, source, "after", 525)):
             response = await exchange(process, "tools/call", {
@@ -1181,7 +1202,8 @@ async def check_pcm24_in_32(process, tools, directory):
         assert (result["beforeSampleBits"], result["afterSampleBits"]) == (16, 24)
         assert [window["peakDeltaLinear"] for window in result["windows"]] == [[0], [2**-23], [2**-23]]
     finally:
-        for file in (source, output, reference, gained, expected_gain, invalid, rejected, faded, expected_fade, pcm16):
+        for file in (source, output, reference, gained, expected_gain, invalid, rejected, faded, expected_fade,
+                     quiet, normalized, expected_normalized, pcm16):
             file.unlink(missing_ok=True)
 
 
