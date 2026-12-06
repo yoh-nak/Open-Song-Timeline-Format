@@ -1,4 +1,10 @@
 {
+  "For saved projects, the reference host checks the grant again immediately before committing an Apply or Undo. If write access is revoked during staging, it restores the previous native state and preserves the exact saved OSTFP, its revision and the host’s Undo history.": {
+    "en": "For saved projects, the reference host checks the grant again immediately before committing an Apply or Undo. If write access is revoked during staging, it restores the previous native state and preserves the exact saved OSTFP, its revision and the host’s Undo history.",
+    "ja": "保存を伴う編集では、参照ホストがApplyやUndoを確定する直前にも権限を確認します。保存候補の作成中に書き込み権限が取り消された場合、プラグインの内部状態を元に戻し、保存済みOSTFPのバイト列、改訂、ホストのUndo履歴を保ちます。",
+    "es": "En proyectos guardados, el anfitrión de referencia vuelve a comprobar el permiso justo antes de confirmar Apply o Undo. Si se revoca la escritura durante la preparación, restaura el estado nativo anterior y conserva el OSTFP guardado byte por byte, su revisión y el historial de deshacer.",
+    "zh": "对于已保存的项目，参考宿主在提交 Apply 或 Undo 前会再次检查权限。如果准备保存时撤销写权限，宿主会恢复插件之前的原生状态，并保留已保存 OSTFP 的完整字节、修订号和撤销历史。"
+  },
   "A separate MCP test makes a device read-only during host confirmation. When access narrows during Apply, the proposed edit creates no write, revision, receipt or Undo. When it narrows during Undo, the previous edit and its revision remain in effect. The device stays readable in both cases.": {
     "en": "A separate MCP test makes a device read-only during host confirmation. When access narrows during Apply, the proposed edit creates no write, revision, receipt or Undo. When it narrows during Undo, the previous edit and its revision remain in effect. The device stays readable in both cases.",
     "ja": "別のMCP試験では、ホストの承認中に機器を書き込み可能から読み取り専用に切り替えます。Applyの承認中に切り替えると、書き込み、改訂、応答記録、Undoは発生しません。Undoの承認中に切り替えると、確定済みの編集と改訂が保たれます。どちらの場合も、機器の値は引き続き読み取れます。",

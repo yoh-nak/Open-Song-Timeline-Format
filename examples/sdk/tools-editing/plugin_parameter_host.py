@@ -36,6 +36,10 @@ class _ProjectState:
         self.lock = RLock()
 
 
+class _WriteAccessRevoked(Exception):
+    """Abort a staged native edit before it becomes a saved project change."""
+
+
 class ReferenceParameterHost:
     """Bind one open project and plug-in to an atomic parameter backend."""
 
@@ -163,13 +167,21 @@ class ReferenceParameterHost:
         write = self._backend.compare_and_set
         if undo:
             write = getattr(self._backend, "undo_compare_and_set", write)
-        if before_write is not None:
-            before_write()
+        def guard_write():
+            if before_write is not None:
+                before_write()
+            if not allows("read", parameter_id) or not allows("write", parameter_id):
+                raise _WriteAccessRevoked
+
         guarded_write = getattr(self._backend, "write_with_commit_guard", None)
-        if before_write is not None and guarded_write is not None:
-            result = guarded_write(catalog_revision, parameter_id, before, after, undo=undo, before_commit=before_write)
-        else:
-            result = write(catalog_revision, parameter_id, before, after)
+        try:
+            guard_write()
+            if guarded_write is not None:
+                result = guarded_write(catalog_revision, parameter_id, before, after, undo=undo, before_commit=guard_write)
+            else:
+                result = write(catalog_revision, parameter_id, before, after)
+        except _WriteAccessRevoked:
+            return {"status": "denied"}
         if result["status"] != "applied":
             return result
         self._revision += 1

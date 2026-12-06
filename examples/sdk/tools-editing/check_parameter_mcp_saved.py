@@ -62,9 +62,11 @@ async def serve_fixture(directory, journal, paths):
 
             def capture_views(_data, gains):
                 revision = store.read(PROJECT).revision
-                if revision == "1" and gains["vocal"] == 25 and not (directory / "before-save").exists():
+                if (directory / "revoke-at-staging").exists():
+                    (directory / "revoke-bass").touch()
+                elif revision == "1" and gains["vocal"] == 25 and not (directory / "before-save").exists():
                     pause_for_cancel("before-save")
-                if revision == "3" and gains["bass"] == 100 and not (directory / "before-undo").exists():
+                elif revision == "3" and gains["bass"] == 100 and not (directory / "before-undo").exists():
                     pause_for_cancel("before-undo")
                 return {"gain": ByteSequence.capture(json.dumps(gains).encode(), 4096)}
 
@@ -104,7 +106,7 @@ async def serve_fixture(directory, journal, paths):
 
             def verify():
                 assert store.read(PROJECT).revision == "6"
-                assert vst.applications == [25, 25] and clap.applications == [25, 100, 100, 50, 12.5]
+                assert vst.applications == [25, 25] and clap.applications == [25, 25, 100, 100, 100, 50, 12.5]
                 assert peer.read_change_receipt("bass", "peer-bass") == peer_receipt
                 assert peer.undo_change("bass", request_id="peer-undo", expected_revision=6) == {
                     "status": "applied", "revision": 7, "value": 50,
@@ -170,6 +172,21 @@ async def check_client(process, directory, paths):
 
     vocal_catalog = (await call("read_catalog", instanceId="vocal"))["catalog"]
     original = saved_archive(directory, 1)
+    initial_bass = (await call("read_catalog", instanceId="bass"))["catalog"]
+    denied_apply = {"instanceId": "bass", "requestId": "staged-denied-apply"}
+    (directory / "revoke-at-staging").touch()
+    assert await call("apply_change", **denied_apply, proposal=make_typed_request(initial_bass, 25).decode()) == {
+        "status": "denied",
+    }
+    assert (directory / "revoke-bass").exists()
+    assert await call("read_change_receipt", **denied_apply) == {"status": "not-found"}
+    assert await call("undo_change", instanceId="bass", requestId="no-undo-after-denial",
+                      projectRevision=1) == {"status": "no-undo"}
+    assert saved_archive(directory, 1) == original
+    (directory / "revoke-at-staging").unlink()
+    (directory / "revoke-bass").unlink()
+    assert (await call("read_catalog", instanceId="bass"))["catalog"] == initial_bass
+
     vocal = {"instanceId": "vocal", "requestId": "vocal-gain"}
     await interrupt("before-save", "apply_change", **vocal, proposal=make_typed_request(vocal_catalog, 25).decode())
     assert await call("read_change_receipt", **vocal) == {"status": "not-found"}
@@ -195,6 +212,14 @@ async def check_client(process, directory, paths):
 
     undo_lookup = {"instanceId": "bass", "requestId": "undo-bass"}
     undo = {**undo_lookup, "projectRevision": 3}
+    (directory / "revoke-at-staging").touch()
+    assert await call("undo_change", **undo) == {"status": "denied"}
+    assert (directory / "revoke-bass").exists()
+    assert await call("read_change_receipt", **undo_lookup) == {"status": "not-found"}
+    assert (await call("read_catalog", instanceId="bass"))["catalog"]["parameters"][0]["value"] == 25
+    assert saved_archive(directory, 3) == saved
+    (directory / "revoke-at-staging").unlink()
+    (directory / "revoke-bass").unlink()
     await interrupt("before-undo", "undo_change", **undo)
     assert await call("read_change_receipt", **bass) == receipt
     assert await call("read_change_receipt", **undo_lookup) == {"status": "not-found"}
@@ -262,6 +287,7 @@ async def check(paths):
                 rollback_archives = archives
             else:
                 assert archives == rollback_archives, "journal modes produced different OSTFP bytes"
+            print(f"{journal}: revocation after staging rolled back native Apply and Undo without changing the saved OSTFP.")
             print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
             print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
 

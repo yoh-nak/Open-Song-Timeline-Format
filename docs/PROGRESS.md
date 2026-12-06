@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTFP保存の直前にも書き込み権限を確認する
+
+developの `4693a7ac` に対するWindows CIで承認中の権限取り消しを確認した。参照ホストは保存候補の作成後にも権限を再確認するようにした。Windowsの実VST3・CLAPを使ったMCPで、SQLiteのロールバックジャーナルとWALの両方を検証した。候補作成中に権限を取り消すとApplyもUndoも拒否され、プラグインを直前の状態に戻し、保存済みOSTFPと改訂を保持した。拒否した操作の応答記録は作られず、権限を戻した後のUndoは成功した。4言語のガイドを更新した。次は追加したWindows CIと共通ホストを使うmacOS CIを確認する。正式リリースは保留。 [承認中の取り消しを確認したCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630549547/job/146021866540)
+
 ## MCPの承認中に書き込み権限を取り消す
 
 developの `0b654cfa` から、承認中の権限変更を実VST3・CLAPのMCP試験に加えた。Windowsで5モードが通過した。VST3のApply承認中に読み取り専用へ切り替えると、書き込み、応答記録、Undo、改訂変更は発生しなかった。CLAPのUndo承認中に切り替えると、確定済みのゲインと内部状態のバイト列を保持した。どちらの機器も引き続き読み取れ、再送で再承認は発生しなかった。4言語のガイドを照合した。次はWindows CIで同じ試験を確認する。独立DAW、AAX、正式リリースは保留。 [MCPの検証ガイド](read/ja/examples/sdk/tools-editing/README.md)

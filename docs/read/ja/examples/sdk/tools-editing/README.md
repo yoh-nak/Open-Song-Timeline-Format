@@ -224,6 +224,8 @@ DAWへの組み込み時は、`serve_parameter_mcp` に `run_on_host(operation, 
 
 `python examples/sdk/tools-editing/check_parameter_mcp_saved.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` で、同じホスト制御スレッドを使い、OSTFPへの保存まで確認できます。SQLiteのロールバックジャーナルとWALで試験します。保存候補を作った後、保存を開始する前にホストが取り消しを検知すると、プラグインを元に戻し、直前のアーカイブを保ちます。保存の確定後に取り消しても、確定したアーカイブは残り、同じMCP接続から結果を照会できます。新しいインスタンスで両形式とも25%に復元され、スコアとWAVは元のバイト列と一致します。Undoの保存を開始する前に取り消すと、保存済みの編集が残り、Undoを確定すると編集直前のOSTFPと完全に同じバイト列が戻ります。
 
+保存を伴う編集では、参照ホストがApplyやUndoを確定する直前にも権限を確認します。保存候補の作成中に書き込み権限が取り消された場合、プラグインの内部状態を元に戻し、保存済みOSTFPのバイト列、改訂、ホストのUndo履歴を保ちます。
+
 VST3のMCP提案が承認待ちの間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%に変更して確定します。MCPの提案は `stale` となり操作結果は作られません。CLAPの操作結果は確定したクライアントに残ります。保存済みCLAPを開き直すと12.5%が再現され、そのクライアントのUndoで編集直前のOSTFPがバイト単位で復元されます。
 
 Undoの応答を回収したい場合は、`undo-change` に `instanceId` と `requestId`、取り消したい編集が確定した時の `projectRevision` を渡します。Undoが確定した後、同じ接続でその操作IDを `read-change-receipt` に渡すと結果を照会できます。同じIDと改訂を再送しても後で確定した編集には触れず、元のUndoの結果を返します。異なる改訂やApplyに同じIDを使うと `request-id-conflict` になります。保存が確定しなかったUndoには照会結果がありません。`instanceId` だけを渡す従来のUndoも使えます。
