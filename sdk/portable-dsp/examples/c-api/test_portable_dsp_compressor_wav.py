@@ -64,6 +64,40 @@ class CompressorWavTests(unittest.TestCase):
         self.assertEqual(set(self.root.iterdir()), {self.source})
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_pcm24_release_preserves_sub_pcm16_samples_across_blocks(self):
+        values = (4194304, -2097152, 1048576, 128)
+        expected = (2965821, -1482910, 835579, 102)
+        pcm = b"".join(value.to_bytes(3, "little", signed=True) for value in values)
+        self.write_source(pcm, width=3)
+        original = self.source.read_bytes()
+        for block_frames in (1, 2, 4):
+            with self.subTest(block_frames=block_frames):
+                self.destination = self.root / f"compressed-pcm24-{block_frames}.wav"
+                result = self.process(block_frames=block_frames)
+                self.assertEqual((result["sampleBits"], result["sourceFrames"], result["outputFrames"],
+                                  result["tailFrames"]), (24, 2, 2, 0))
+                with wave.open(str(self.destination), "rb") as audio:
+                    self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 2))
+                    self.assertEqual(audio.readframes(2), b"".join(
+                        value.to_bytes(3, "little", signed=True) for value in expected
+                    ))
+        self.assertEqual(self.source.read_bytes(), original)
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_pcm24_in_32_writes_packed_compressed_output(self):
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 2, 48000, 384000, 8, 32, 22, 24, 3) + pcm_guid
+        samples = struct.pack("<4i", 4194304 << 8, -2097152 << 8, 1048576 << 8, 128 << 8)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(samples)) + samples
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        result = self.process(block_frames=1)
+        self.assertEqual((result["sampleBits"], result["sourceContainerBits"], result["outputFrames"]), (24, 32, 2))
+        with wave.open(str(self.destination), "rb") as audio:
+            self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 2))
+            self.assertEqual(audio.readframes(2), b"".join(
+                value.to_bytes(3, "little", signed=True) for value in (2965821, -1482910, 835579, 102)
+            ))
+
     def test_rejects_wrong_encoding_occupied_target_and_invalid_settings(self):
         self.write_source((128, 255), channels=1, width=1)
         with self.assertRaises(ValueError):
@@ -93,6 +127,7 @@ class CompressorWavTests(unittest.TestCase):
         descriptor = json.loads(subprocess.check_output([sys.executable, "-B", self.script, "--describe"], cwd=self.root))
         self.assertEqual(set(self.root.iterdir()), set())
         self.assertEqual(descriptor["backend"], {"abiVersion": 1, "requires": "internal-detector-compressor"})
+        self.assertIn("pcm24", descriptor["audio"]["sampleFormats"])
         self.assertEqual(descriptor["outputSchema"]["properties"]["tailFrames"], {"const": 0})
         self.assertEqual(descriptor["inputSchema"]["properties"]["releaseFrames"]["maximum"], 16777216)
         self.write_source(INPUT)

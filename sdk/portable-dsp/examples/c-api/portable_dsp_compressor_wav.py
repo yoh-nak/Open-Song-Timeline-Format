@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Compress a mono or stereo PCM16 WAV with the standalone Portable DSP library."""
+"""Compress a mono or stereo PCM16 or PCM24 WAV with the standalone Portable DSP library."""
 
 import argparse
 from functools import partial
@@ -8,7 +8,7 @@ import operator
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_compressor import Compressor
 from portable_dsp_native import ABI_VERSION
 
@@ -21,9 +21,9 @@ _TIME = {"type": "integer", "minimum": 0, "maximum": 16777216}
 
 def describe_compressor_wav():
     """Describe the file operation without opening a WAV or loading the native library."""
-    return describe_pcm16_wav(
+    return describe_pcm16_or_pcm24_wav(
         "portable_dsp_wav_compressor",
-        "Compress PCM16 with an internal linked peak detector and write a new WAV.",
+        "Compress PCM16 or packed PCM24 with an internal linked peak detector and write a new WAV.",
         {"abiVersion": ABI_VERSION, "requires": "internal-detector-compressor"},
         required={
             "thresholdDb": _DB | {"description": "Detector threshold in dBFS."},
@@ -50,7 +50,7 @@ def process_compressor_wav(library_path, source, destination, *, threshold_db, r
     attack_frames, release_frames = operator.index(attack_frames), operator.index(release_frames)
     prepare = partial(Compressor, library_path, threshold_db=threshold_db, ratio=ratio,
                       knee_db=knee_db, attack_frames=attack_frames, release_frames=release_frames, makeup_db=makeup_db)
-    result = process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
     return result | {
         "thresholdDb": threshold_db, "ratio": ratio, "kneeDb": knee_db,
         "attackFrames": attack_frames, "releaseFrames": release_frames, "makeupDb": makeup_db,

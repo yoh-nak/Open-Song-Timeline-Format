@@ -317,7 +317,30 @@ async def check_compression(call, tool, library, directory, source):
         response = await call("tools/call", {"name": tool["name"], "arguments": arguments | change})
         assert response.get("isError") and response["structuredContent"] == {"errorVersion": 1, "code": code}
     assert output.read_bytes() == written
-    return {output.name, cli_output.name}
+    pcm24 = directory / "compression-source-pcm24.wav"
+    values = (4194304, -2097152, 1048576, 128)
+    with wave.open(str(pcm24), "wb") as audio:
+        audio.setparams((2, 3, 48000, 2, "NONE", "not compressed"))
+        audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True) for value in values))
+    compressed = directory / "compressed-pcm24.wav"
+    direct = directory / "compressed-pcm24-cli.wav"
+    request = arguments | {"source": pcm24.name, "destination": compressed.name}
+    reply = await call("tools/call", {"name": tool["name"], "arguments": request})
+    assert not reply.get("isError"), reply
+    result = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(result)
+    receipt = await render_cli("portable_dsp_compressor_wav.py", library, pcm24, direct,
+                               f"--threshold-db={threshold}", "--ratio", "2", "--release-frames", "3",
+                               "--block-frames", "2")
+    assert receipt == result["audioResult"] and receipt["sampleBits"] == 24
+    assert compressed.read_bytes() == direct.read_bytes()
+    with wave.open(str(compressed), "rb") as audio:
+        assert audio.getparams()[:4] == (2, 3, 48000, 2)
+        assert audio.readframes(2) == b"".join(
+            value.to_bytes(3, "little", signed=True) for value in (2965821, -1482910, 835579, 102)
+        )
+    print("Packed PCM24 compressor: CLI and MCP matched across the release transition.")
+    return {output.name, cli_output.name, pcm24.name, compressed.name, direct.name}
 
 
 async def check_limiter(call, tool, library, directory, source):

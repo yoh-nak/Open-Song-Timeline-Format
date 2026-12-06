@@ -727,6 +727,8 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 按示例设置，首对采样 (16384, −8192) 变为 (11585, −5793)。检测包络下降时，下一对 (4096, 2048) 变为 (3264, 1632)。每块处理一帧或多帧均输出相同 PCM。 [命令源代码](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+CLI 和 MCP 也支持紧凑 PCM24。Python 3.12 或更高版本可以读取 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，低位填充为零。两种输入均输出紧凑 PCM24，并保留原始采样率和帧数。结果含 `sampleBits: 24`，扩展格式输入还会返回 `sourceContainerBits: 32`。
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

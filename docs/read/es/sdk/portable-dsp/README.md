@@ -727,6 +727,8 @@ El descriptor expone umbral, relación, codo, ataque, recuperación y ganancia d
 
 Con los ajustes del ejemplo, el primer par (16384, −8192) pasa a (11585, −5793). El siguiente par (4096, 2048) pasa a (3264, 1632) durante la recuperación de la envolvente. Los bloques de uno o varios fotogramas producen el mismo PCM. [Código del comando](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+La CLI y MCP aceptan también PCM24 empaquetado. Con Python 3.12 o posterior leen WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits y relleno inferior de ceros. Ambas entradas producen PCM24 empaquetado y conservan la frecuencia de muestreo y el número de fotogramas. El resultado incluye `sampleBits: 24` y añade `sourceContainerBits: 32` para la entrada extensible.
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

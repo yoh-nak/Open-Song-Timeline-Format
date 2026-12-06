@@ -693,6 +693,8 @@ The descriptor exposes threshold, ratio, knee, attack, release and makeup as mac
 
 With the example settings, the first stereo pair (16384, −8192) becomes (11585, −5793). The next pair (4096, 2048) becomes (3264, 1632) while the detector envelope falls. Processing one or several frames per block yields identical PCM. [Command source](examples/c-api/portable_dsp_compressor_wav.py)
 
+The CLI and MCP also accept packed PCM24. With Python 3.12 or later, they can read WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding bits. Both inputs produce packed PCM24 at the original sample rate and frame count. The result includes `sampleBits: 24` and adds `sourceContainerBits: 32` for the extensible input.
+
 <a name="compress-wav-over-mcp"></a>
 
 #### Compress PCM16 WAV over local MCP

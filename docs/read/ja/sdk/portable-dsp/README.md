@@ -727,6 +727,8 @@ python examples/c-api/portable_dsp_compressor_wav.py ./c-abi-install/lib/libport
 
 例の設定では、最初のステレオサンプル(16384, −8192)は(11585, −5793)になります。検出レベルが下がる間に、次の(4096, 2048)は(3264, 1632)になります。1フレームずつ処理しても、まとめて処理しても同じPCMになります。 [コマンドのソース](../../../../../sdk/portable-dsp/examples/c-api/portable_dsp_compressor_wav.py)
 
+CLIとMCPはパック形式のPCM24にも対応します。Python 3.12以降では、32ビットコンテナに24有効ビットを持ち、下位のパディングがゼロのWAVE_FORMAT_EXTENSIBLEも読み取れます。どちらの入力も元のサンプルレートとフレーム数を保ち、パック形式のPCM24を出力します。結果には `sampleBits: 24` が入り、拡張形式では `sourceContainerBits: 32` も返ります。
+
 <a name="compress-wav-over-mcp"></a>
 
 <a id="compress-pcm16-wav-over-local-mcp"></a>

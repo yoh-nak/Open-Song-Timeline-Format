@@ -1,4 +1,46 @@
 {
+  "OSTF SDKの直列グラフで2次フィルターを処理する": {
+    "ja": "OSTF SDKの直列グラフで2次フィルターを処理する",
+    "en": "Process a biquad in the OSTF SDK serial graph",
+    "es": "Procesar un filtro bicuadrático en el grafo en serie de OSTF SDK",
+    "zh": "在 OSTF SDK 串行图中处理二阶滤波器"
+  },
+  "developの03ad05c2から、TypeScript／JavaScriptとPythonで、Portable DSP文書の固定係数biquadを処理できるようにした。WindowsでTypeScriptのビルド、JavaScriptの63件、Pythonの56件が通過した。共通のOSTFPを開く両言語の例で同じインパルス応答を得た。1.0.0と1.1.0のグラフで、チャンネル別の履歴、非正規化数、テール、数値エラー時に失敗フレームの手前までを返すことを照合した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)": {
+    "ja": "developの03ad05c2から、TypeScript／JavaScriptとPythonで、Portable DSP文書の固定係数biquadを処理できるようにした。WindowsでTypeScriptのビルド、JavaScriptの63件、Pythonの56件が通過した。共通のOSTFPを開く両言語の例で同じインパルス応答を得た。1.0.0と1.1.0のグラフで、チャンネル別の履歴、非正規化数、テール、数値エラー時に失敗フレームの手前までを返すことを照合した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)",
+    "en": "From develop 03ad05c2, TypeScript/JavaScript and Python process fixed-coefficient biquads in Portable DSP documents. On Windows, the TypeScript build, 63 JavaScript tests and 56 Python tests passed. Examples in both languages opened the shared OSTFP and produced the same impulse response. Graph versions 1.0.0 and 1.1.0 verified channel histories, subnormals, tails and return of complete frames before a numeric failure. [Four-language illustrated guide](guides/ja/audio.md#biquad) · [Shared fixture](../sdk/fixtures/serial-biquad.json)",
+    "es": "Desde develop 03ad05c2, TypeScript/JavaScript y Python procesan filtros bicuadráticos de coeficientes fijos en documentos de Portable DSP. En Windows pasaron la compilación TypeScript, 63 pruebas JavaScript y 56 pruebas Python. Los ejemplos de ambos lenguajes abrieron el OSTFP compartido y produjeron la misma respuesta al impulso. En grafos 1.0.0 y 1.1.0 se verificaron el historial por canal, los subnormales, la cola y la devolución de los fotogramas completos anteriores a un error numérico. [Guía ilustrada en cuatro idiomas](guides/ja/audio.md#biquad) · [Datos de prueba compartidos](../sdk/fixtures/serial-biquad.json)",
+    "zh": "从 develop 03ad05c2 起，TypeScript/JavaScript 和 Python 支持 Portable DSP 文档中的固定系数二阶滤波器。Windows 通过了 TypeScript 构建、63 项 JavaScript 测试和 56 项 Python 测试。两种语言的示例打开同一 OSTFP 得到相同冲激响应。1.0.0 和 1.1.0 图验证了按声道保留历史、次正规数、尾音，以及发生数值错误时返回失败帧之前的完整帧。 [四语图解](guides/ja/audio.md#biquad) · [共享测试数据](../sdk/fixtures/serial-biquad.json)"
+  },
+  "独立Python例の03ad05c2はUbuntuの単体ジョブで通過した。同じ実行のUbuntu配布ジョブは、既存資料に未登録の翻訳7,534件があり、全体の翻訳検証で停止した。macOSとWindowsの配布ジョブは通過した。 [単体ジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [翻訳検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)": {
+    "ja": "独立Python例の03ad05c2はUbuntuの単体ジョブで通過した。同じ実行のUbuntu配布ジョブは、既存資料に未登録の翻訳7,534件があり、全体の翻訳検証で停止した。macOSとWindowsの配布ジョブは通過した。 [単体ジョブ](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [翻訳検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)",
+    "en": "On develop 03ad05c2, the independent Python example passed the Ubuntu standalone job. The Ubuntu distribution job in the same run stopped in overall localization verification with 7,534 unregistered translations in existing documentation. macOS and Windows distribution jobs passed. [Standalone job](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [Localization verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)",
+    "es": "En develop 03ad05c2 pasó el ejemplo Python independiente en Ubuntu. En la misma ejecución, el trabajo de distribución de Ubuntu se detuvo al revisar la localización global por 7.534 traducciones sin registrar en la documentación existente. Pasaron los trabajos de distribución de macOS y Windows. [Trabajo independiente](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [Verificación de localización](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)",
+    "zh": "develop 03ad05c2 的独立 Python 示例通过了 Ubuntu 独立任务。同次运行的 Ubuntu 分发任务因既有文档中有 7,534 项译文未登记，在整体本地化检查中停止。macOS 和 Windows 分发任务均通过。 [独立任务](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467687) · [本地化检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47430290536/job/145381467571)"
+  },
+  "次は `sdk/fixtures/serial-biquad.json` と両言語のバイト契約試験を拡張し、ゲイン・2次フィルター・ディレイを1本の直列グラフで処理する場合の順序、テール、枠上限、再実行を照合する。正式リリースは保留。": {
+    "ja": "次は `sdk/fixtures/serial-biquad.json` と両言語のバイト契約試験を拡張し、ゲイン・2次フィルター・ディレイを1本の直列グラフで処理する場合の順序、テール、枠上限、再実行を照合する。正式リリースは保留。",
+    "en": "The next step was to extend `sdk/fixtures/serial-biquad.json` and both languages’ byte contract tests to verify processing order, tails, frame limits and repeat execution in one serial graph with gain, biquad and delay. Formal release stayed on hold.",
+    "es": "El siguiente paso era ampliar `sdk/fixtures/serial-biquad.json` y las pruebas del contrato de bytes en ambos lenguajes para comprobar el orden, la cola, los límites de fotogramas y la repetición de la ejecución con ganancia, filtro bicuadrático y retardo en el mismo grafo en serie. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是扩展 `sdk/fixtures/serial-biquad.json` 和两种语言的字节契约测试，检查增益、二阶滤波与延迟置于同一串行图时的处理顺序、尾音、帧数上限和重复执行。正式发布暂缓。"
+  },
+  "ゲイン・2次フィルター・ディレイを同じグラフで検証する": {
+    "ja": "ゲイン・2次フィルター・ディレイを同じグラフで検証する",
+    "en": "Verify gain, biquad and delay in one graph",
+    "es": "Verificar ganancia, filtro bicuadrático y retardo en el mismo grafo",
+    "zh": "在同一串行图中验证增益、二阶滤波与延迟"
+  },
+  "developの74e7b600から、ノード配列と接続の順序が異なる例、ディレイ込みの末尾、各処理上限、数値エラーで中断する位置の共通ケースを追加した。単位円に近い安定な係数が丸めで拒否される例を追加し、両SDKの判定を修正した。WindowsでTypeScriptのビルドと両言語の関連テスト各4件が通過した。配布パッケージをインストールするCIにも同じ試験を追加した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)": {
+    "ja": "developの74e7b600から、ノード配列と接続の順序が異なる例、ディレイ込みの末尾、各処理上限、数値エラーで中断する位置の共通ケースを追加した。単位円に近い安定な係数が丸めで拒否される例を追加し、両SDKの判定を修正した。WindowsでTypeScriptのビルドと両言語の関連テスト各4件が通過した。配布パッケージをインストールするCIにも同じ試験を追加した。 [4言語の図解](guides/ja/audio.md#biquad) · [共通検証データ](../sdk/fixtures/serial-biquad.json)",
+    "en": "From develop 74e7b600, shared cases cover a different order of nodes and connections, the delayed tail, processing limits and the frame at which a numeric error stops rendering. A case where rounding made stable coefficients near the unit circle fail prompted a fix in both SDKs. The TypeScript build and four relevant tests in each language passed on Windows. Distribution CI now runs the same tests after package installation. [Four-language illustrated guide](guides/ja/audio.md#biquad) · [Shared fixture](../sdk/fixtures/serial-biquad.json)",
+    "es": "Desde develop 74e7b600, los casos compartidos cubren un orden distinto de nodos y conexiones, la cola del retardo, los límites de procesamiento y el fotograma donde se interrumpe por un error numérico. Se corrigieron ambos SDK tras añadir un caso en que el redondeo rechazaba coeficientes estables cerca del círculo unitario. En Windows pasaron la compilación TypeScript y cuatro pruebas relacionadas por lenguaje. La CI de distribución ejecuta las mismas pruebas tras instalar los paquetes. [Guía ilustrada en cuatro idiomas](guides/ja/audio.md#biquad) · [Datos de prueba compartidos](../sdk/fixtures/serial-biquad.json)",
+    "zh": "从 develop 74e7b600 起，共享案例覆盖了节点列表与连接顺序不同、延迟尾音、处理上限和数值错误中止的帧位置。新增单位圆附近的稳定系数因舍入被拒绝的案例，并修正了两个 SDK。Windows 通过了 TypeScript 构建和两种语言各 4 项相关测试，分发 CI 在安装软件包后也运行相同测试。 [四语图解](guides/ja/audio.md#biquad) · [共享测试数据](../sdk/fixtures/serial-biquad.json)"
+  },
+  "次は `sdk/portable-dsp/src/biquad.cpp` の安定判定を同じ境界条件で確認し、C++とC ABIの試験に追加する。その後、直列グラフのインラインFIRを実装する。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/src/biquad.cpp` の安定判定を同じ境界条件で確認し、C++とC ABIの試験に追加する。その後、直列グラフのインラインFIRを実装する。正式リリースは保留。",
+    "en": "The next step was to verify the stability check in `sdk/portable-dsp/src/biquad.cpp` at the same boundary and add C++ and C ABI tests before implementing inline FIR in the serial graph. Formal release stayed on hold.",
+    "es": "El siguiente paso era verificar el criterio de estabilidad en `sdk/portable-dsp/src/biquad.cpp` con la misma condición límite y añadir pruebas C++ y de la ABI de C antes de implementar FIR en línea en el grafo en serie. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是在同一边界条件下验证 `sdk/portable-dsp/src/biquad.cpp` 的稳定性判断并增加 C++ 与 C ABI 测试，之后实现串行图的内联 FIR。正式发布暂缓。"
+  },
   "C ABIで2次フィルターの数値エラーを区別する": {
     "ja": "C ABIで2次フィルターの数値エラーを区別する",
     "en": "Distinguish numeric errors in the biquad C ABI",

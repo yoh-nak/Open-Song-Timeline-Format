@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## PCM24 WAVのコンプレッサーでリリースを測る
+
+developの `734412df` に対するWindows・macOS・UbuntuのCIでPCM24のサチュレーション試験が通過した。コンプレッサーのCLIとMCPもパック形式PCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを読み取れるようにした。WindowsのWAV試験7件が通過した。48 kHzステレオのリリース区間で小さな入力の整数値128が102になり、ブロック幅を変えても出力が一致した。現行版と旧版のCライブラリでCLIとMCPを照合し、32ビットコンテナの入力からも同じパック形式のサンプルが得られた。4言語ガイドを更新し、履歴017は記録1651までの204見出し、212件の言語別リンク、164件の外部リンクを照合した。次は3 OSのコンプレッサー試験と記録1652を確認する。正式リリースは保留。 [コンプレッサーの利用ガイド](read/ja/sdk/portable-dsp/README.md#compress-pcm16-wav) · [サチュレーションのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640174211)
+
 ## ハードクリップとtanhサチュレーションでPCM24を処理する
 
 developの `e044525c` に対するWindows・macOS・UbuntuのCIで、PCM24のFIRと既存のWAV処理が通過した。ハードクリップとtanhのCLIとMCPにPCM24を追加した。WindowsでWAV試験6件が通過し、Python 3.12以降の32ビットコンテナ内の24有効ビットをtanhで処理して、パック形式のPCM24として保存できることを確認した。どちらの処理もCLIとMCPの結果が一致し、PCM16の量子化幅より小さい振幅を保持した。サチュレーションの追加前のライブラリでは対応項目だけが表示された。4言語ガイドを更新し、履歴017は記録1649までの196見出し、196件の言語別リンク、156件の外部リンクを照合した。次は3 OSのサチュレーション試験と記録1650を確認する。正式リリースは保留。 [サチュレーションの利用ガイド](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav) · [PCM24 FIRのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639755580)
