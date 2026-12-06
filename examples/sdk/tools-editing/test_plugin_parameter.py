@@ -1,6 +1,7 @@
 """Replay the shared OSTF Tools request sequence against the Python SDK."""
 
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
@@ -9,9 +10,9 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "sdk" / "python" / "src"))
 
-from ostf_sdk import encode_draft_tool_proposal_request
-from check_parameter_pipe import check_descriptor
-from parameter_pipe import describe_parameter_pipe
+from ostf_sdk import SdkError, encode_draft_tool_proposal_request
+from check_parameter_pipe import check_descriptor, read_reply
+from parameter_pipe import MAX_FRAME_BYTES, describe_parameter_pipe
 from plugin_parameter_host import OPERATION, TARGET, ReferenceParameterHost
 
 
@@ -53,6 +54,22 @@ class ParameterReferenceTest(unittest.TestCase):
             with self.subTest(unsupported=unsupported):
                 with self.assertRaisesRegex(RuntimeError, "host did not offer immediate typed parameter editing"):
                     check_descriptor({**descriptor, "proposalCapabilities": unsupported})
+        malformed = {**capability, "operations": [{**operation, "requiredHostFeatures": ""}]}
+        with self.assertRaisesRegex(SdkError, "Invalid OSTF Tools operation declaration"):
+            check_descriptor({**descriptor, "proposalCapabilities": malformed})
+
+    def test_external_reply_requires_a_complete_unambiguous_json_object(self):
+        self.assertEqual(read_reply(BytesIO(b'{"result":{"value":25}}\n')), {"result": {"value": 25}})
+        for frame, error, message in (
+            (b'{"result":{"value":25,"value":50}}\n', ValueError, "Duplicate JSON member"),
+            (b'{"result":{"value":NaN}}\n', ValueError, "Non-JSON number"),
+            (b'{}', RuntimeError, "no complete pipe reply"),
+            (b'{}' + b' ' * (MAX_FRAME_BYTES - 2) + b'\n', RuntimeError, "no complete pipe reply"),
+            (b'[]\n', RuntimeError, "invalid pipe reply"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(error, message):
+                    read_reply(BytesIO(frame))
 
     def test_shared_request_and_receipt_vectors(self):
         fixture = json.loads((HERE / "plugin-parameter-vectors.json").read_text(encoding="utf-8"))

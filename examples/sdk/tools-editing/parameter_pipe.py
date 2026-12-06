@@ -77,8 +77,12 @@ def _reject_constant(_):
     raise ValueError("Non-JSON number")
 
 
+def decode_parameter_json(frame):
+    return json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
+
+
 def _decode(frame, *, timed_discovery):
-    request = json.loads(frame.decode("utf-8"), object_pairs_hook=_object, parse_constant=_reject_constant)
+    request = decode_parameter_json(frame)
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         raise ValueError("Invalid request")
     fields = FIELDS.get(request["method"])

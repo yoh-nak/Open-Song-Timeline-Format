@@ -9,8 +9,8 @@ from threading import Timer
 
 from check_native_parameter import open_native, require
 from immediate_parameter_replay import IMMEDIATE_GAIN_CAPABILITIES, make_typed_request, replay_immediate_gain
-from ostf_sdk import negotiate_draft_tool, parse_draft_tool_parameter_catalog
-from parameter_pipe import MAX_FRAME_BYTES, serve_parameter_pipe
+from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description, parse_draft_tool_parameter_catalog
+from parameter_pipe import MAX_FRAME_BYTES, decode_parameter_json, serve_parameter_pipe
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferencePluginSession
 
 
@@ -21,7 +21,15 @@ def exchange(method, **arguments):
 def exchange_frame(frame):
     sys.stdout.buffer.write(frame)
     sys.stdout.buffer.flush()
-    return json.loads(sys.stdin.buffer.readline(MAX_FRAME_BYTES + 1))
+    return read_reply(sys.stdin.buffer)
+
+
+def read_reply(stream):
+    frame = stream.readline(MAX_FRAME_BYTES + 1)
+    require(len(frame) <= MAX_FRAME_BYTES and frame.endswith(b"\n"), "no complete pipe reply")
+    result = decode_parameter_json(frame)
+    require(isinstance(result, dict), "invalid pipe reply")
+    return result
 
 
 class PipeReplayClient:
@@ -57,7 +65,9 @@ def check_descriptor(descriptor, *, exact=False):
     capabilities = descriptor.get("proposalCapabilities")
     require(isinstance(capabilities, dict) and {"revisions", "operations"} <= capabilities.keys(),
             "descriptor omitted proposal capabilities")
-    agreement = negotiate_draft_tool(IMMEDIATE_GAIN_CAPABILITIES, capabilities, TARGET, set())
+    source = json.dumps(capabilities, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    offer = parse_draft_tool_description(source)
+    agreement = negotiate_draft_tool(IMMEDIATE_GAIN_CAPABILITIES, offer, TARGET, set())
     require(agreement == {"revision": 1, "operations": [TYPED_OPERATION]},
             "host did not offer immediate typed parameter editing at proposal revision 1")
     methods = {row["name"]: row for row in descriptor["methods"]}
@@ -289,11 +299,7 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None):
             request = json.dumps({"method": method, **arguments}).encode("utf-8") + b"\n"
             process.stdin.write(request)
             process.stdin.flush()
-            response = process.stdout.readline(MAX_FRAME_BYTES + 1)
-            require(response.endswith(b"\n") and len(response) <= MAX_FRAME_BYTES, f"no complete pipe reply to {method}")
-            result = json.loads(response)
-            require(isinstance(result, dict), f"invalid pipe reply to {method}")
-            return result
+            return read_reply(process.stdout)
 
         deadline = Timer(timeout, process.kill)
         deadline.start()

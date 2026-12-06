@@ -102,6 +102,8 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance b
 
 La prueba del árbol de parámetros AUv3 en macOS ejecuta el mismo comprobador de permisos mixtos con dos instancias nativas. Marca `copy` como de solo lectura, aplica y deshace `mix` y comprueba el PCM de ambas instancias al confirmar y tras deshacer.
 
+Antes de probar una edición, el verificador valida las capacidades de propuesta anunciadas por el anfitrión. Cada respuesta debe ser un objeto JSON UTF-8 completo dentro del límite de trama. Se rechazan las claves duplicadas y las constantes numéricas ajenas a JSON.
+
 Para comprobar el guardado y la reapertura, ejecuta el ejemplo siguiente. Usa un archivo JSON temporal propio y verifica las ganancias, las revisiones y el audio de ambos dispositivos en nuevos procesos del host. Tras reabrir, se rechazan las propuestas antiguas y los recibos permanecen en su conexión original.
 
 ```console

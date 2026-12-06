@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストの機能宣言と応答を検証する
+
+developの `ef7d7bff` に対するmacOS CIでは、実AUv3の読み取り専用copyへのPreviewとApplyが拒否され、mixの編集とUndoおよび両方のPCM照合が通過した。同じCIのWindows実CLAPでも読み取り専用bassの試験が通過した。外部チェッカーはSDKの宣言パーサーで対応操作の構造を検証してから交渉するようにした。ローカル試験では文字列の `requiredHostFeatures`、入れ子の重複キー、`NaN`、終端欠落、上限超過、オブジェクト以外の応答を拒否した。JavaScript参照ホストは書き込み権限を変えた両ケースを通過し、Windowsの実VST3と読み取り専用CLAPの再試験も通過した。4言語の手順とAPI索引を照合した。次は変更後のネイティブCIを照合する。独立DAW、AAX、正式リリースは保留。 [macOS AUv3のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228033) · [Windows CLAPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47629092352/job/146017228205)
+
 ## AUv3参照試験に読み取り専用ピアを追加する
 
 developの `c0e8c7c5` に対するGitHub Actionsで、JavaScriptの読み取り専用ピアと、Windowsの実CLAPの読み取り専用ピアが通過した。AUv3のパラメーターツリー参照試験にも同じ外部チェッカーを接続し、読み取り専用のcopyを保持したままmixを編集・Undoするケースを追加した。ホスト確認はmixの2回だけで、両機器のPCMとカタログがUndo後に復元されることを検査する。Windowsの模擬機器とAU向けOSTFP試験は通過した。実AUv3での試験は次のmacOS CIで確認する。4言語の手順を照合した。独立DAWと正式リリースは保留。 [実CLAPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47628730660/job/146016072226)

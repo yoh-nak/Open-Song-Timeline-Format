@@ -98,6 +98,8 @@ python examples/sdk/tools-editing/check_parameter_pipe.py --read-only-instance b
 
 The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.
 
+Before running any edit, the checker validates the host’s advertised proposal capabilities. Replies must be complete UTF-8 JSON objects within the frame limit. Duplicate keys and non-JSON numeric constants are rejected.
+
 To check saving and reopening, run the checkpoint example below. It uses its own temporary JSON file and checks gains, project revisions, and the audio of both devices across fresh host processes. Old proposals are rejected after reopening and receipts stay with their original connection.
 
 ```console

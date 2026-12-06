@@ -1,4 +1,10 @@
 {
+  "Before running any edit, the checker validates the host’s advertised proposal capabilities. Replies must be complete UTF-8 JSON objects within the frame limit. Duplicate keys and non-JSON numeric constants are rejected.": {
+    "en": "Before running any edit, the checker validates the host’s advertised proposal capabilities. Replies must be complete UTF-8 JSON objects within the frame limit. Duplicate keys and non-JSON numeric constants are rejected.",
+    "ja": "編集を試す前に、チェッカーはホストが宣言した編集提案の対応機能を検証します。応答はフレーム上限内に収まる完全なUTF-8のJSONオブジェクトである必要があります。キーの重複や、JSONで許可されていない数値定数がある応答は拒否します。",
+    "es": "Antes de probar una edición, el verificador valida las capacidades de propuesta anunciadas por el anfitrión. Cada respuesta debe ser un objeto JSON UTF-8 completo dentro del límite de trama. Se rechazan las claves duplicadas y las constantes numéricas ajenas a JSON.",
+    "zh": "检查器在尝试编辑前会验证宿主声明的提案能力。每条响应都必须是帧大小限制内的完整 UTF-8 JSON 对象。含有重复键或 JSON 不允许的数值常量的响应会被拒绝。"
+  },
   "The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.": {
     "en": "The macOS AUv3 parameter-tree test runs the same mixed-grant checker with two native instances. It marks `copy` read-only, applies and undoes `mix`, and verifies the PCM of both instances at the confirmation boundaries and after Undo.",
     "ja": "macOSのAUv3パラメーターツリー試験でも、2つの実インスタンスに同じ権限検査を実行します。`copy` を読み取り専用とし、`mix` を編集してUndoします。ホスト確認の時点とUndo後に、両方のPCMを照合します。",
