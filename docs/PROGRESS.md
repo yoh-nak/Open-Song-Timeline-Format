@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MSVCでWAVサンプルを修正し、Portable DSPのインストール先を移す
+
+developの `7fd1e946` に対するWindows CIで、WAVサンプル内のラムダから参照する定数をMSVCが受理しなかった。バッファー幅を使用箇所の中で定義し、RMSの基準値には関数テンプレート内の静的な定数を使うよう修正した。macOSのCIはCの1件とC++の14件が通過し、WAV回帰試験は登録されていなかったため、CIで使用中のPythonを指定して登録を確認するようにした。WindowsではMSVC 19.44.35230.0でビルドし、空白を含むパスへインストール先を移してから、Cの1件とWAVを含むC++の15件、Pythonのディレイ5件、CLIとMCPの音声処理が通過した。履歴017は記録1639まで4言語で確認し、156見出し、156件の言語別リンク、120件の外部リンクを照合した。次はWindows・macOSの移設後のCIと記録1640を確認する。正式リリースは保留。 [修正前のWindows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307058) · [macOSのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637921032/job/146045307202)
+
 ## インストール済みのPortable DSPを独立したCとC++から使う
 
 developの `5209ccd3` に対するCIで、WindowsとmacOSともに外部Pythonの現行ライブラリ試験37件が通過し、追加の旧版を指定する9件はスキップだった。Windowsでは配布用ソースZIPのCとC++の利用例を別ディレクトリにコピーし、インストール済みCMakeパッケージを参照してClang 23.1.6でビルドした。Cは1件、C++はWAV回帰試験を含む15件が通過した。同じ接続をWindows・macOSのCIに追加した。公開APIと利用手順は既存のものを使う。次は両OSでCとC++の接続を照合し、履歴017は記録1637から再開する。正式リリースは保留。 [独立ビルドとインストールの手順](read/ja/sdk/portable-dsp/README.md) · [WindowsとmacOSのPython試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47637637561)

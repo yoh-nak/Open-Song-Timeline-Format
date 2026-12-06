@@ -390,8 +390,8 @@ void print_levels(std::ifstream& input, const Wave& wave, std::optional<FrameRan
     constexpr std::size_t block_frames = 4096;
     const auto sample_bytes = wave.sample_bytes;
     const auto read_sample = Pcm24 ? (sample_bytes == 4 ? read_pcm24_in_32 : read_pcm24) : read_pcm16;
-    constexpr double full_scale = Pcm24 ? 8388608.0 : 32768.0;
-    constexpr auto mid_side_scale = 2 * full_scale;
+    static constexpr double full_scale = Pcm24 ? 8388608.0 : 32768.0;
+    static constexpr auto mid_side_scale = 2 * full_scale;
     struct Pcm16Limits {
         std::uint32_t negative_samples{};
         std::uint32_t positive_samples{};
@@ -952,7 +952,6 @@ enum class StereoChannel { left, right };
 void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination,
                           std::optional<StereoChannel> channel = std::nullopt) {
     if (wave.channels != 2) throw WaveError{"unsupported_wave", "Expected stereo integer PCM."};
-    constexpr std::size_t block_frames = 4096;
     const auto sample_bytes = wave.sample_bytes;
     const auto frame_size = 2 * sample_bytes;
     const bool pcm24 = sample_bytes == 3;
@@ -967,6 +966,7 @@ void write_stereo_as_mono(std::ifstream& input, const Wave& wave, const std::fil
         return sum / 2 + sum % 2;
     };
     const auto peak = write_new_wave(destination, [&](std::FILE* output) {
+        constexpr std::size_t block_frames = 4096;
         write_wave_header(output, mono);
         std::array<Byte, block_frames * 6> block{};
         std::int32_t output_peak = 0;
@@ -1007,7 +1007,6 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
         throw WaveError{"incompatible_waves", "Both mono inputs need the same sample rate, frame count and sample width."};
     }
     constexpr auto riff_limit = std::numeric_limits<std::uint32_t>::max();
-    constexpr std::size_t block_frames = 4096;
     const auto sample_bytes = left_wave.sample_bytes;
     const auto frame_size = 2 * sample_bytes;
     if (left_wave.rate > riff_limit / frame_size || left_wave.data_size > (riff_limit - 36) / 2) {
@@ -1015,6 +1014,7 @@ void join_stereo(std::ifstream& left, std::ifstream& right, const std::filesyste
     }
     const Wave stereo{2, left_wave.rate, left_wave.data_size * 2, 0, sample_bytes};
     const auto frames = write_new_wave(destination, [&](std::FILE* output) {
+        constexpr std::size_t block_frames = 4096;
         write_wave_header(output, stereo);
         std::array<Byte, block_frames * 3> left_block{}, right_block{};
         std::array<Byte, block_frames * 6> stereo_block{};
@@ -1073,10 +1073,10 @@ void concatenate_waves(std::ifstream& first, std::ifstream& second, const std::f
 }
 
 void reverse_wave(std::ifstream& input, const Wave& wave, const std::filesystem::path& destination) {
-    constexpr std::uint32_t block_frames = 4096;
     const auto frame_size = wave.sample_bytes * wave.channels;
     const auto frames = wave.data_size / frame_size;
     const auto written = write_new_wave(destination, [&](std::FILE* output) {
+        constexpr std::uint32_t block_frames = 4096;
         write_wave_header(output, wave);
         std::array<Byte, block_frames * 2 * 3> block{};
         for (auto end = frames; end > 0;) {
@@ -1142,7 +1142,6 @@ void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesyst
     if (channel && wave.channels != 2) {
         throw WaveError{"unsupported_wave", "Select all for a mono input."};
     }
-    constexpr std::size_t block_frames = 4096;
     const auto sample_bytes = wave.sample_bytes;
     const auto frame_size = sample_bytes * wave.channels;
     const bool pcm24 = sample_bytes == 3;
@@ -1151,6 +1150,7 @@ void invert_polarity(std::ifstream& input, const Wave& wave, const std::filesyst
     const auto first_channel = channel == StereoChannel::right ? 1u : 0u;
     const auto end_channel = first_channel + (channel ? 1u : wave.channels);
     const auto saturated = write_new_wave(destination, [&](std::FILE* output) {
+        constexpr std::size_t block_frames = 4096;
         write_wave_header(output, wave);
         std::array<Byte, block_frames * 6> block{};
         std::uint64_t saturated_samples = 0;

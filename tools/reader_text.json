@@ -1,4 +1,58 @@
 {
+  "PythonからPCM16 WAVに固定ディレイをかける": {
+    "ja": "PythonからPCM16 WAVに固定ディレイをかける",
+    "en": "Apply a fixed delay to PCM16 WAV from Python",
+    "es": "Aplicar un retardo fijo a un WAV PCM16 desde Python",
+    "zh": "从 Python 对 PCM16 WAV 应用固定延迟"
+  },
+  "developの1c005aedから、インストール済みのCディレイでPCM16 WAVを小さなブロックに分けて処理する独立Python例を追加した。元の長さにそろえる出力と、余韻を含める出力を選べる。Windowsで4件の試験と4言語の掲載例を実行し、PCM16の上下限、短いモノラル・空入力、入力の保持、処理途中で別の利用者が作った出力先の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)": {
+    "ja": "developの1c005aedから、インストール済みのCディレイでPCM16 WAVを小さなブロックに分けて処理する独立Python例を追加した。元の長さにそろえる出力と、余韻を含める出力を選べる。Windowsで4件の試験と4言語の掲載例を実行し、PCM16の上下限、短いモノラル・空入力、入力の保持、処理途中で別の利用者が作った出力先の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "en": "From develop 1c005aed, a standalone Python example splits PCM16 WAV into small blocks and processes them with the installed C delay. The output can match the original length or include the tail. Four Windows tests and the four localized examples checked PCM16 extremes, short mono and empty inputs, input preservation and preservation of a destination created by another user during processing. [Four-language guide](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "es": "Desde develop 1c005aed, un ejemplo independiente de Python divide el WAV PCM16 en bloques pequeños y los procesa con el retardo de C instalado. La salida puede conservar la longitud original o incluir la cola. Cuatro pruebas de Windows y los ejemplos en cuatro idiomas comprobaron los extremos de PCM16, las entradas mono cortas y vacías, la integridad de la entrada y la conservación de un destino creado por otro usuario durante el proceso. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)",
+    "zh": "从 develop 1c005aed 起，独立 Python 示例将 PCM16 WAV 分成小块，并使用已安装的 C 延迟处理。输出可以保持原长度或包含尾音。Windows 上的 4 项测试与四语示例验证了 PCM16 极值、短单声道和空输入、原始输入保留，以及保留处理期间其他用户创建的输出文件。 [四语指南](../sdk/portable-dsp/README.md#delay-a-pcm16-wav-from-python)"
+  },
+  "developの823dbbfbで、Ubuntuのインストール済みライブラリを使うPython WAV試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)": {
+    "ja": "developの823dbbfbで、Ubuntuのインストール済みライブラリを使うPython WAV試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)",
+    "en": "On develop 823dbbfb, the Python WAV test using the installed library passed on Ubuntu. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)",
+    "es": "En develop 823dbbfb pasó en Ubuntu la prueba WAV de Python con la biblioteca instalada. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)",
+    "zh": "develop 823dbbfb 通过了 Ubuntu 上使用安装库的 Python WAV 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47422891036/job/145355770289)"
+  },
+  "WAVディレイの引数と結果を機械可読にする": {
+    "ja": "WAVディレイの引数と結果を機械可読にする",
+    "en": "Describe WAV delay arguments and results in machine-readable form",
+    "es": "Describir los argumentos y resultados del retardo WAV en un formato legible por máquina",
+    "zh": "以机器可读形式描述 WAV 延迟的参数与结果"
+  },
+  "developの823dbbfbから、独立PythonのWAVディレイに `--describe` を追加した。外部プログラムがCライブラリやWAVを開く前に、必要なABI、音声形式、引数とフレーム集計のJSONスキーマを取得できる。Windowsで独立WAV試験5件と4言語の掲載コマンドが通過し、機能記述の既定値と実際の出力の項目が一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)": {
+    "ja": "developの823dbbfbから、独立PythonのWAVディレイに `--describe` を追加した。外部プログラムがCライブラリやWAVを開く前に、必要なABI、音声形式、引数とフレーム集計のJSONスキーマを取得できる。Windowsで独立WAV試験5件と4言語の掲載コマンドが通過し、機能記述の既定値と実際の出力の項目が一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "en": "From develop 823dbbfb, the standalone Python WAV delay exposes `--describe`. An external program can retrieve the required ABI, audio format, arguments and JSON Schema for frame counts before opening a C library or WAV. Five independent Windows WAV tests and the four localized commands passed, and the declared defaults and result fields matched the actual output. [Four-language guide](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "es": "Desde develop 823dbbfb, el retardo WAV independiente de Python ofrece `--describe`. Un programa externo puede consultar la ABI requerida, el formato de audio, los argumentos y el esquema JSON de los recuentos de fotogramas antes de abrir una biblioteca C o un WAV. Pasaron cinco pruebas WAV independientes en Windows y los comandos en cuatro idiomas. Se verificó que los valores predeterminados y los campos descritos coincidían con la salida. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)",
+    "zh": "从 develop 823dbbfb 起，独立 Python WAV 延迟提供 `--describe`。外部程序可在打开 C 库或 WAV 前获取所需的 ABI、音频格式、参数和帧数汇总的 JSON Schema。Windows 上的 5 项独立 WAV 测试和四语指南命令均通过，描述中的默认值与结果字段也与实际输出一致。 [四语指南](../sdk/portable-dsp/README.md#discover-the-wav-delay-parameters)"
+  },
+  "developのb5c1ac84で、Ubuntuの機能記述を含む独立WAV試験が通過した。 [Ubuntuの機能記述検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)": {
+    "ja": "developのb5c1ac84で、Ubuntuの機能記述を含む独立WAV試験が通過した。 [Ubuntuの機能記述検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)",
+    "en": "On develop b5c1ac84, the Ubuntu standalone WAV test passed with capability discovery. [Ubuntu capability discovery result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)",
+    "es": "En develop b5c1ac84 pasó en Ubuntu la prueba WAV independiente que incluye el descubrimiento de capacidades. [Resultado de la consulta en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)",
+    "zh": "develop b5c1ac84 通过了 Ubuntu 上包含功能描述的独立 WAV 测试。 [Ubuntu 功能描述验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423354228/job/145357368766)"
+  },
+  "WAVディレイをローカルMCPツールとして公開する": {
+    "ja": "WAVディレイをローカルMCPツールとして公開する",
+    "en": "Expose WAV delay as a local MCP tool",
+    "es": "Ofrecer el retardo WAV como herramienta MCP local",
+    "zh": "将 WAV 延迟公开为本地 MCP 工具"
+  },
+  "developのb5c1ac84から、インストール済みのCディレイを使うオプションのstdio MCPアダプターを追加した。既存の機能記述とWAVレンダーを再利用する。Windowsの独立クライアントと4言語の掲載例で、ツールの発見、余韻を含むPCM、Unicodeを含む出力名、フォルダー外の名前の拒否、既存出力の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)": {
+    "ja": "developのb5c1ac84から、インストール済みのCディレイを使うオプションのstdio MCPアダプターを追加した。既存の機能記述とWAVレンダーを再利用する。Windowsの独立クライアントと4言語の掲載例で、ツールの発見、余韻を含むPCM、Unicodeを含む出力名、フォルダー外の名前の拒否、既存出力の保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "en": "From develop b5c1ac84, an optional stdio MCP adapter uses the installed C delay and reuses the existing capability description and WAV renderer. An independent Windows client and the four localized examples verified tool discovery, PCM with the tail, Unicode output names, refusal of names outside the folder and preservation of existing outputs. [Four-language guide](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "es": "Desde develop b5c1ac84, un adaptador opcional MCP por stdio usa el retardo de C instalado y reutiliza la descripción de capacidades y el renderizador WAV. Un cliente independiente de Windows y los ejemplos en cuatro idiomas verificaron el descubrimiento, el PCM con cola, los nombres de salida Unicode, el rechazo de nombres fuera de la carpeta y la conservación de salidas existentes. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)",
+    "zh": "从 develop b5c1ac84 起，可选 stdio MCP 适配器使用已安装的 C 延迟，并复用现有功能描述和 WAV 渲染。Windows 独立客户端与四语示例验证了工具发现、包含尾音的 PCM、Unicode 输出文件名、拒绝文件夹之外的名称，以及保留已有输出。 [四语指南](../sdk/portable-dsp/README.md#run-the-wav-delay-as-a-local-mcp-tool)"
+  },
+  "developの680f9228で、Ubuntuの独立MCP試験が通過した。外部AIクライアントとネットワーク経由の接続は未検証。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)": {
+    "ja": "developの680f9228で、Ubuntuの独立MCP試験が通過した。外部AIクライアントとネットワーク経由の接続は未検証。 [UbuntuのMCP検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)",
+    "en": "On develop 680f9228, the independent MCP test passed on Ubuntu. External AI clients and network connections remained unverified. [Ubuntu MCP result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)",
+    "es": "En develop 680f9228 pasó en Ubuntu la prueba MCP independiente. Seguían sin verificar los clientes de IA externos y las conexiones de red. [Resultado MCP en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)",
+    "zh": "develop 680f9228 在 Ubuntu 上通过了独立 MCP 测试。外部 AI 客户端与网络连接尚未验证。 [Ubuntu MCP 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47423916530/job/145359339304)"
+  },
   "C ABIで音声ブロックをまたいで固定ディレイをかける": {
     "ja": "C ABIで音声ブロックをまたいで固定ディレイをかける",
     "en": "Apply fixed delay across audio blocks through the C ABI",
