@@ -262,6 +262,8 @@ La prueba AUv3 también simula la pérdida de la respuesta de SQLite después de
 
 Con las dependencias opcionales de MCP, ejecute python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE para probar el host AUv3 con guardado desde otro proceso. El cliente cancela las respuestas de Aplicar y Deshacer tras confirmar la escritura, y recupera los recibos y reintenta en la misma conexión.
 
+La prueba MCP de guardado de AUv3 mantiene visible la segunda instancia con acceso de solo lectura. Comprueba que rechazar una edición no genera solicitudes de aprobación ni recibos, y que la segunda instancia conserva sus valores, estado nativo y audio al guardar y deshacer la edición de la primera.
+
 La prueba MCP de AUv3 revoca el acceso a la instancia editada y comprueba que la otra sigue visible. Un servidor nuevo abre el mismo punto guardado de SQLite con un ID de proyecto activo nuevo. La conexión nueva carece de los recibos y del Deshacer anteriores, y la propuesta anterior apunta a un proyecto cerrado.
 
 Otra prueba AUv3 programa un escalón guardado en el tick de origen 16, que corresponde a la muestra 375 a 48 kHz. Comprueba las 512 muestras, el bloque siguiente y la segunda instancia. Usa el planificador nativo de la unidad de prueba; el catálogo de edición compartido publica ediciones inmediatas.

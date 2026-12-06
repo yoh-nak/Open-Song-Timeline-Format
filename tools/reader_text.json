@@ -1,4 +1,10 @@
 {
+  "The saved AUv3 MCP test also keeps the second instance visible with read-only access. It verifies that a refused edit creates no approval or receipt, and that the second instance keeps its parameter values, native state and audio while the first instance is saved and undone.": {
+    "en": "The saved AUv3 MCP test also keeps the second instance visible with read-only access. It verifies that a refused edit creates no approval or receipt, and that the second instance keeps its parameter values, native state and audio while the first instance is saved and undone.",
+    "ja": "AUv3の保存を伴うMCP試験では、2つ目のインスタンスも読み取り専用で表示します。編集が拒否されたときに承認要求や応答記録が作られず、1つ目の保存とUndoを通じて2つ目のパラメーター値、内部状態、音声が保たれることを検証します。",
+    "es": "La prueba MCP de guardado de AUv3 mantiene visible la segunda instancia con acceso de solo lectura. Comprueba que rechazar una edición no genera solicitudes de aprobación ni recibos, y que la segunda instancia conserva sus valores, estado nativo y audio al guardar y deshacer la edición de la primera.",
+    "zh": "AUv3 保存流程的 MCP 测试也让第二个实例保持可见且只读。它验证被拒绝的编辑不产生确认请求或回执，并检查保存和撤销第一个实例的编辑时，第二个实例的参数值、原生状态和音频保持不变。"
+  },
   "The mixed-grant MCP replay keeps both native devices visible in one connection. It refuses Preview and Apply on the read-only CLAP device, then applies and undoes the VST3 edit. The replay checks that the CLAP parameter and native plug-in state stay the same while the shared project revision advances.": {
     "en": "The mixed-grant MCP replay keeps both native devices visible in one connection. It refuses Preview and Apply on the read-only CLAP device, then applies and undoes the VST3 edit. The replay checks that the CLAP parameter and native plug-in state stay the same while the shared project revision advances.",
     "ja": "MCPの権限試験では、1つの接続から実VST3と実CLAPの両方を表示します。読み取り専用のCLAPへのPreviewとApplyを拒否したあと、VST3の編集とUndoを行います。プロジェクトの改訂が進んでも、CLAPのパラメーターとプラグインの内部状態が保持されることを検証します。",

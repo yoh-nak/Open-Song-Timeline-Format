@@ -114,9 +114,17 @@ async def serve(probe, directory, *, reopen=False):
         def find_offer(key):
             return timed_offer if key == "mix" else None
 
+        approvals = []
+
+        def confirm(action, key, _details):
+            approvals.append((action, key))
+            assert key == "mix"
+            capture_views(source, {"mix": 25 if action == "undo" else 75, "copy": 75})
+            return True
+
         client = ReferenceParameterClient(
             session, lambda key: reopen or key != "mix" or not (directory / "revoke-mix").exists(),
-            lambda *_: True, lambda *_: True,
+            lambda key, access, _: access == "read" or key == "mix", confirm,
             find_timed_offer=None if reopen else find_offer,
         )
         replace = store.replace
@@ -147,6 +155,7 @@ async def serve(probe, directory, *, reopen=False):
 
             with nullcontext() if reopen else patch.object(store, "replace", pause_after_commit):
                 await serve_parameter_mcp(client, run_on_host=run_on_host)
+        assert approvals == ([] if reopen else [("apply", "mix"), ("undo", "mix")])
         assert sync.project_revision == (1 if reopen else 3)
         states_by_device = read_bound_states(source, BINDINGS)
         assert all(native.capture_state() == states_by_device[key].data for key, native in natives.items())
@@ -200,12 +209,24 @@ async def exercise(process, directory):
     lead, = [row for row in catalog["parameters"] if row["id"] == LEAD]
     proposal = make_typed_request({**catalog, "parameters": [lead]}, 25).decode()
     original = read_checkpoint(database, 1)
+    assert {item["instanceId"] for item in (await call("list_instances"))["instances"]} == {"mix", "copy"}
+    peer = (await call("read_catalog", instanceId="copy"))["catalog"]
+    peer_lead, = [row for row in peer["parameters"] if row["id"] == LEAD]
+    assert peer_lead["access"]["read"] and not peer_lead["access"]["write"]
+    denied = make_typed_request({**peer, "parameters": [peer_lead]}, 25).decode()
+    assert await call("preview_change", instanceId="copy", proposal=denied) == {"status": "denied"}
+    peer_route = {"instanceId": "copy", "requestId": "read-only-au"}
+    assert await call("apply_change", **peer_route, proposal=denied) == {"status": "denied"}
+    assert await call("read_change_receipt", **peer_route) == {"status": "not-found"}
+    assert await call("read_catalog", instanceId="copy") == {"catalog": peer}
+    assert read_checkpoint(database, 1) == original
     apply = {"instanceId": "mix", "requestId": "apply-au", "proposal": proposal}
     committed = await cancel_after_save(directory, 2, "apply_change", **apply)
     assert await call("read_timed_offer", instanceId="mix") == {"offer": None}
     states = read_bound_states(original, BINDINGS)
     changed = read_bound_states(committed, BINDINGS)
     assert changed["mix"] != states["mix"] and changed["copy"] == states["copy"]
+    assert await call("read_catalog", instanceId="copy") == {"catalog": {**peer, "projectRevision": 2}}
     applied = {"status": "applied", "revision": 2, "value": 25}
     assert await call("read_change_receipt", instanceId="mix", requestId="apply-au") == applied
     assert await call("apply_change", **apply) == applied
@@ -222,8 +243,7 @@ async def exercise(process, directory):
     assert await call("apply_change", **apply) == {"status": "denied"}
     assert await call("undo_change", **undo) == {"status": "denied"}
     assert await call("read_catalog", instanceId="mix") == {"catalog": None}
-    other = (await call("read_catalog", instanceId="copy"))["catalog"]
-    assert other["projectRevision"] == 3 and any(row["id"] == LEAD and row["value"] == 75 for row in other["parameters"])
+    assert await call("read_catalog", instanceId="copy") == {"catalog": {**peer, "projectRevision": 3}}
     assert read_checkpoint(database, 3) == original
     return original, apply, undo
 
@@ -260,6 +280,7 @@ async def check(probe):
         assert read_checkpoint(Path(root) / "project.sqlite", 3) == original
     print("AUv3 MCP stdio: discovered the scoped offline ramp and hid it after the host expired its block.")
     print("AUv3 MCP stdio: recovered committed Apply and Undo after cancelling both responses; exact OSTFP and PCM verified.")
+    print("AUv3 MCP mixed grants: read-only copy stayed visible with no edit, approval or receipt.")
     print("AUv3 MCP stdio: revoked device denied prior receipts; a fresh process exposed no prior receipts or Undo.")
 
 

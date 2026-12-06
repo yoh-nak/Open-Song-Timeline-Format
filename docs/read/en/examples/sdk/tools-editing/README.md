@@ -257,6 +257,8 @@ The AUv3 checkpoint test also simulates a lost return from SQLite after another 
 
 Run python examples/sdk/tools-editing/check_saved_au_mcp.py AU_PARAMETER_TREE_PROBE with the optional MCP dependencies to check the saved AUv3 host from another process. Its MCP client cancels Apply and Undo replies after commit, then reads and replays both receipts on the same connection.
 
+The saved AUv3 MCP test also keeps the second instance visible with read-only access. It verifies that a refused edit creates no approval or receipt, and that the second instance keeps its parameter values, native state and audio while the first instance is saved and undone.
+
 The AUv3 MCP replay revokes access to the edited instance and checks that the other instance stays visible. A new server opens the same SQLite checkpoint under a new live project ID. Old receipts are absent from the fresh connection, the old proposal targets a closed project, and the prior Undo stays with the original connection.
 
 A separate AUv3 fixture render schedules a saved gain step at source tick 16, which maps to frame 375 at 48 kHz. The test checks all 512 samples, the following block and the second instance. This exercise uses the fixture's native scheduler; the shared editing catalog still advertises immediate edits.
