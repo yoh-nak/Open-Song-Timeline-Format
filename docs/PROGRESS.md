@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 永続化したUndo準備と権限取り消しをWindows CIで照合する
+
+developの `d1151142` に対するWindows CIで、SQLiteにUndoの準備記録を作った後の権限取り消しをロールバックジャーナルとWALの両方で確認した。その時点の準備記録はUndoできず、権限を戻した後は同じリクエストを確定できた。同じ実行のmacOSでは実AUv3の保存MCP試験が通過した。開発履歴016の記録1501〜1600を再開対象として確認した。独立DAW、AAX、正式リリースは保留。 [Windows MCPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848553) · [macOS AUv3のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47631180097/job/146023848539)
+
 ## SQLiteがUndoを準備した直後の権限取り消しを検証する
 
 developの `98cc7df1` に対するWindows CIで保存直前の取り消しが通過し、macOSの実AUv3でも保存とUndoの回帰試験が通過した。WindowsのMCP試験を拡張し、SQLiteがUndoの準備記録を書いた直後に書き込み権限を取り消した。ロールバックジャーナルとWALの両方で、保存の応答記録がない準備記録は実行できず、OSTFPと改訂は変わらなかった。権限を戻して同じリクエストを送ると、準備記録に対応する同じ操作IDで保存できた。4言語のガイドを更新した。次は追加ケースをWindows CIで照合する。正式リリースは保留。 [前回のWindows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910144) · [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630886835/job/146022910176)
