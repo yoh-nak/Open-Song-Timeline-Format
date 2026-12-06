@@ -1,4 +1,184 @@
 {
+  "3/4のHarmonyを独立Portable DSPで試聴する": {
+    "ja": "3/4のHarmonyを独立Portable DSPで試聴する",
+    "en": "Audition Harmony in 3/4 with standalone Portable DSP",
+    "es": "Escuchar Harmony en 3/4 con Portable DSP independiente",
+    "zh": "用独立 Portable DSP 试听 3/4 Harmony"
+  },
+  "developの0b27a57eから、3/4の第2小節の途中で120 BPMから90 BPMに変わる試聴例を追加した。Windowsで試聴例の試験4件が通過。48 kHzで開始フレーム0・72000・156000・252000を確認し、インストール済みのC ABIで348000フレームのPCM16ステレオWAVを生成した。257と4096フレームの処理単位で全バイトが一致した。他環境での試聴は未確認。正式リリースは保留。 [WAVの再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)": {
+    "ja": "developの0b27a57eから、3/4の第2小節の途中で120 BPMから90 BPMに変わる試聴例を追加した。Windowsで試聴例の試験4件が通過。48 kHzで開始フレーム0・72000・156000・252000を確認し、インストール済みのC ABIで348000フレームのPCM16ステレオWAVを生成した。257と4096フレームの処理単位で全バイトが一致した。他環境での試聴は未確認。正式リリースは保留。 [WAVの再現手順](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "en": "From develop 0b27a57e, an audition example changes from 120 BPM to 90 BPM midway through bar two in 3/4. Four audition tests passed on Windows. At 48 kHz, verified starts were frames 0, 72000, 156000 and 252000. The installed C ABI generated a 348000-frame stereo PCM16 WAV, with identical bytes for blocks of 257 and 4096 frames. Audition on other systems was unverified. Formal release stayed on hold. [Reproduce the WAV](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "es": "Desde develop 0b27a57e, un ejemplo de escucha pasa de 120 a 90 BPM a mitad del segundo compás en 3/4. En Windows pasaron cuatro pruebas de escucha. A 48 kHz se verificaron los inicios en los cuadros 0, 72000, 156000 y 252000. La ABI C instalada generó un WAV PCM16 estéreo de 348000 cuadros, idéntico byte a byte con bloques de 257 y 4096 cuadros. La escucha en otros sistemas seguía sin verificar. El lanzamiento formal seguía en pausa. [Reproducir el WAV](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)",
+    "zh": "从 develop 0b27a57e 起，新增 3/4 第二小节中途由 120 BPM 变为 90 BPM 的试听示例。Windows 四项试听测试通过。在 48 kHz 核对起始帧 0、72000、156000、252000，并用已安装的 C ABI 生成 348000 帧立体声 PCM16 WAV。257 和 4096 帧分块得到完全相同的字节。其他环境的试听尚未验证。正式发布暂缓。 [WAV 复现步骤](MUSIC_GENERATION_ENGINE.ja.md#audition-generated-harmony)"
+  },
+  "次は独立ランタイムのストリーミング向けDC除去を調査し、WAV全体の平均を引く既存処理との用途の違いを確認する。": {
+    "ja": "次は独立ランタイムのストリーミング向けDC除去を調査し、WAV全体の平均を引く既存処理との用途の違いを確認する。",
+    "en": "Next was investigating streaming DC removal in the standalone runtime and clarifying where to use it versus the existing whole-WAV mean subtraction.",
+    "es": "Después se estudiaría la eliminación de continua en streaming en el entorno independiente y se aclararía su uso frente a la resta de la media de todo el WAV.",
+    "zh": "下一步研究独立运行时的流式直流去除，明确它与既有整段 WAV 均值减除的各自用途。"
+  },
+  "ストリーミング音声のDC成分を抑える": {
+    "ja": "ストリーミング音声のDC成分を抑える",
+    "en": "Reduce DC in streaming audio",
+    "es": "Reducir la continua en audio en streaming",
+    "zh": "抑制流式音频的直流分量"
+  },
+  "developの73939c58から、既存のBiquadで使える一次ハイパスの係数設計を独立C++ APIに追加した。WindowsのClang 23.1.6でネイティブ試験14件と、インストール済みライブラリを使う例が通過。48 kHz、カットオフ20 Hzで一定のステレオ入力を処理し、100 ms後の左右は約8.73×10⁻⁷と−4.36×10⁻⁷だった。257と1024フレームの処理単位で全サンプルが一致した。仕様上のDSPグラフには変更を加えていない。ほかのツールチェーンでの確認は今後の工程。正式リリースは保留。 [C++の使用例](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)": {
+    "ja": "developの73939c58から、既存のBiquadで使える一次ハイパスの係数設計を独立C++ APIに追加した。WindowsのClang 23.1.6でネイティブ試験14件と、インストール済みライブラリを使う例が通過。48 kHz、カットオフ20 Hzで一定のステレオ入力を処理し、100 ms後の左右は約8.73×10⁻⁷と−4.36×10⁻⁷だった。257と1024フレームの処理単位で全サンプルが一致した。仕様上のDSPグラフには変更を加えていない。ほかのツールチェーンでの確認は今後の工程。正式リリースは保留。 [C++の使用例](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "en": "From develop 73939c58, the standalone C++ API designs first-order high-pass coefficients for existing Biquad processing. On Windows, Clang 23.1.6 passed 14 native tests and the installed-library example. A constant stereo input at 48 kHz with a 20 Hz cutoff reached approximately 8.73×10⁻⁷ and −4.36×10⁻⁷ after 100 ms. Blocks of 257 and 1024 frames matched at every sample. The normative DSP graph did not change. Other toolchains remained for future verification. Formal release stayed on hold. [C++ example](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "es": "Desde develop 73939c58, la API C++ independiente diseña coeficientes de paso alto de primer orden para Biquad. En Windows, Clang 23.1.6 superó 14 pruebas nativas y el ejemplo con la biblioteca instalada. Con una entrada estéreo constante a 48 kHz y corte a 20 Hz, tras 100 ms se obtuvieron unos 8,73×10⁻⁷ y −4,36×10⁻⁷. Los bloques de 257 y 1024 cuadros coincidieron muestra a muestra. El grafo DSP normativo no cambió. La verificación con otras herramientas quedaba pendiente. El lanzamiento formal seguía en pausa. [Ejemplo de C++](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "zh": "从 develop 73939c58 起，独立 C++ API 可设计供既有 Biquad 使用的一阶高通系数。Windows Clang 23.1.6 通过 14 项原生测试及使用已安装库的示例。48 kHz 恒定立体声输入以 20 Hz 截止频率处理，100 ms 后左右约为 8.73×10⁻⁷ 和 −4.36×10⁻⁷。257 与 1024 帧分块的每个采样一致。规范中的 DSP 图没有变化。其他工具链留待验证。正式发布暂缓。 [C++ 示例](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)"
+  },
+  "次は係数設計をC ABIの追加関数で公開し、既存のBiquad処理でそのまま利用できることを確認する。": {
+    "ja": "次は係数設計をC ABIの追加関数で公開し、既存のBiquad処理でそのまま利用できることを確認する。",
+    "en": "Next was exporting the coefficient design as an additional C ABI function and checking its use with existing Biquad processing.",
+    "es": "Después se exportaría el diseño de coeficientes como función adicional de la ABI C y se comprobaría su uso con Biquad existente.",
+    "zh": "下一步通过新增 C ABI 函数公开系数设计，并确认可以直接交给既有 Biquad 处理。"
+  },
+  "独立C APIから一次ハイパスを設定する": {
+    "ja": "独立C APIから一次ハイパスを設定する",
+    "en": "Configure a first-order high-pass filter through the standalone C API",
+    "es": "Configurar un filtro paso alto de primer orden mediante la API C independiente",
+    "zh": "通过独立 C API 配置一阶高通"
+  },
+  "developの492ff6beから、Cで一次ハイパスの係数を取得し、既存のBiquadへ渡せるようにした。Windowsでネイティブ試験14件とインストール済みのC使用例が通過。不正な指定では出力の係数が保持された。DLLの公開関数は従来の39個を保持し、追加は1個。ABI 1の範囲で、ほかの環境での確認は未実施。正式リリースは保留。 [C APIの呼び出し方](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)": {
+    "ja": "developの492ff6beから、Cで一次ハイパスの係数を取得し、既存のBiquadへ渡せるようにした。Windowsでネイティブ試験14件とインストール済みのC使用例が通過。不正な指定では出力の係数が保持された。DLLの公開関数は従来の39個を保持し、追加は1個。ABI 1の範囲で、ほかの環境での確認は未実施。正式リリースは保留。 [C APIの呼び出し方](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "en": "From develop 492ff6be, C can obtain first-order high-pass coefficients and pass them to existing Biquad processing. Windows passed 14 native tests and the installed C example. Invalid settings preserved the output coefficients. The DLL retained 39 existing exports and added one within ABI 1. Other environments were unverified. Formal release stayed on hold. [C API usage](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "es": "Desde develop 492ff6be, C obtiene coeficientes de paso alto de primer orden y los pasa a Biquad. Windows superó 14 pruebas nativas y el ejemplo C instalado. Los ajustes inválidos conservaron los coeficientes de salida. La DLL retuvo 39 símbolos y añadió uno dentro de ABI 1. Otros entornos seguían sin verificar. El lanzamiento formal seguía en pausa. [Uso de la API C](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)",
+    "zh": "从 develop 492ff6be 起，C 可获取一阶高通系数并交给既有 Biquad。Windows 通过 14 项原生测试与已安装 C 示例。无效设置时输出系数保持原状。DLL 保留原有 39 个导出函数，在 ABI 1 内新增一个。其他环境尚未验证。正式发布暂缓。 [C API 用法](read/ja/sdk/portable-dsp/README.md#streaming-dc-block)"
+  },
+  "次は独立Python使用例から係数を取得し、現在と従来の両方のDLLで動作を確認する。": {
+    "ja": "次は独立Python使用例から係数を取得し、現在と従来の両方のDLLで動作を確認する。",
+    "en": "Next was getting the coefficients from the standalone Python example and checking both current and earlier DLLs.",
+    "es": "Después se obtendrían los coeficientes desde el ejemplo Python independiente y se probarían las DLL actual y anterior.",
+    "zh": "下一步由独立 Python 示例取系数，并分别验证当前和旧 DLL。"
+  },
+  "独立Pythonアプリから一次ハイパスの係数を取得する": {
+    "ja": "独立Pythonアプリから一次ハイパスの係数を取得する",
+    "en": "Obtain first-order high-pass coefficients from a standalone Python application",
+    "es": "Obtener coeficientes de paso alto de primer orden desde una aplicación Python independiente",
+    "zh": "从独立 Python 应用获取一阶高通系数"
+  },
+  "developの8f99b9e1から、Pythonで独立Cライブラリに係数を問い合わせ、既存のBiquadに渡せるようにした。Windowsの新DLLで試験6件が通過し、4800フレームのFloat32出力は257と1024フレームの処理単位で一致した。旧DLLでは追加関数がない旨を報告し、係数を直接渡す従来の処理は通過した。旧DLLの試験は5件通過、1件は対象外。正式リリースは保留。 [Pythonバインディング](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)": {
+    "ja": "developの8f99b9e1から、Pythonで独立Cライブラリに係数を問い合わせ、既存のBiquadに渡せるようにした。Windowsの新DLLで試験6件が通過し、4800フレームのFloat32出力は257と1024フレームの処理単位で一致した。旧DLLでは追加関数がない旨を報告し、係数を直接渡す従来の処理は通過した。旧DLLの試験は5件通過、1件は対象外。正式リリースは保留。 [Pythonバインディング](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)",
+    "en": "From develop 8f99b9e1, Python can query the standalone C library for coefficients and pass them to Biquad. Six tests passed with the new Windows DLL. The 4800-frame Float32 output matched with blocks of 257 and 1024 frames. The old DLL reported that the new function was unavailable and still passed the existing direct-coefficient path. Its results were five passes and one out-of-scope case. Formal release stayed on hold. [Python binding](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)",
+    "es": "Desde develop 8f99b9e1, Python puede consultar los coeficientes a la biblioteca C independiente y pasarlos a Biquad. Con la DLL nueva de Windows pasaron seis pruebas. La salida Float32 de 4800 cuadros coincidió con bloques de 257 y 1024. La DLL antigua informó de la función ausente y pasó el recorrido existente de coeficientes directos. Obtuvo cinco pruebas aprobadas y una fuera de alcance. El lanzamiento formal seguía en pausa. [Enlace de Python](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)",
+    "zh": "从 develop 8f99b9e1 起，Python 可向独立 C 库查询系数并交给既有 Biquad。Windows 新 DLL 通过六项，4800 帧 Float32 输出在 257 和 1024 帧分块下相同。旧 DLL 报告新增函数不可用，直接传入系数的既有处理仍通过。旧 DLL 五项通过，一项不适用。正式发布暂缓。 [Python 绑定](../sdk/portable-dsp/examples/c-api/portable_dsp_biquad.py)"
+  },
+  "次は独立PCM16 WAVコマンドでカットオフを指定し、ファイルの読み書きとブロック間の連続性を検証する。": {
+    "ja": "次は独立PCM16 WAVコマンドでカットオフを指定し、ファイルの読み書きとブロック間の連続性を検証する。",
+    "en": "Next was setting a cutoff in the standalone PCM16 WAV command and verifying file I/O and continuity across blocks.",
+    "es": "Después se especificaría el corte en el comando PCM16 WAV independiente para verificar la E/S de archivos y la continuidad entre bloques.",
+    "zh": "下一步在独立 PCM16 WAV 命令指定截止频率，并验证读写及跨块连续性。"
+  },
+  "一次ハイパスをPCM16 WAVに適用する": {
+    "ja": "一次ハイパスをPCM16 WAVに適用する",
+    "en": "Apply a first-order high-pass filter to PCM16 WAV",
+    "es": "Aplicar un filtro paso alto de primer orden a WAV PCM16",
+    "zh": "对 PCM16 WAV 应用一阶高通"
+  },
+  "developの3f9dc69dから、独立WAVコマンドで一次ハイパスを指定できるようにした。Windowsで新しいWAV試験3件とローパスの回帰試験5件が通過。48 kHzの入力に12 kHzの設定を使い、出力は左右が±4096、0、∓4096の3フレーム。処理単位1・2・3で全バイトが一致し、不正なカットオフや係数設計を備える前のDLLでは新しいWAVが作られなかった。正式リリースは保留。 [WAVコマンド](../sdk/portable-dsp/README.md#standalone-high-pass-wav)": {
+    "ja": "developの3f9dc69dから、独立WAVコマンドで一次ハイパスを指定できるようにした。Windowsで新しいWAV試験3件とローパスの回帰試験5件が通過。48 kHzの入力に12 kHzの設定を使い、出力は左右が±4096、0、∓4096の3フレーム。処理単位1・2・3で全バイトが一致し、不正なカットオフや係数設計を備える前のDLLでは新しいWAVが作られなかった。正式リリースは保留。 [WAVコマンド](../sdk/portable-dsp/README.md#standalone-high-pass-wav)",
+    "en": "From develop 3f9dc69d, the standalone WAV command supports first-order high-pass. Windows passed three new WAV tests and five low-pass regression tests. With 48 kHz input and a 12 kHz cutoff, the three output frames were ±4096, 0 and ∓4096 across left and right. Block sizes 1, 2 and 3 matched byte for byte. An invalid cutoff or a DLL predating coefficient design produced no new WAV. Formal release stayed on hold. [WAV command](../sdk/portable-dsp/README.md#standalone-high-pass-wav)",
+    "es": "Desde develop 3f9dc69d, el comando WAV independiente admite paso alto de primer orden. Windows superó tres pruebas WAV nuevas y cinco regresiones de paso bajo. Con entrada de 48 kHz y corte de 12 kHz, los tres cuadros de salida fueron ±4096, 0 y ∓4096 entre izquierda y derecha. Los bloques de 1, 2 y 3 cuadros coincidieron byte a byte. Un corte inválido o una DLL anterior al diseño de coeficientes no generó un WAV. El lanzamiento formal seguía en pausa. [Comando WAV](../sdk/portable-dsp/README.md#standalone-high-pass-wav)",
+    "zh": "从 develop 3f9dc69d 起，独立 WAV 命令支持一阶高通。Windows 通过三项新 WAV 测试与五项低通回归。48 kHz 输入及 12 kHz 截止频率下，左右输出的三帧为 ±4096、0、∓4096。1、2、3 帧分块输出逐字节一致。截止频率无效或 DLL 早于系数设计功能时，不生成新 WAV。正式发布暂缓。 [WAV 命令](../sdk/portable-dsp/README.md#standalone-high-pass-wav)"
+  },
+  "次は、対応DLLを読み込んだ場合だけローカルMCPで同じWAV処理を使えるようにする。": {
+    "ja": "次は、対応DLLを読み込んだ場合だけローカルMCPで同じWAV処理を使えるようにする。",
+    "en": "Next was making the same WAV operation available via local MCP only when a supporting DLL is loaded.",
+    "es": "Después se ofrecería la misma operación WAV en MCP local solo cuando se cargara una DLL compatible.",
+    "zh": "下一步仅在载入兼容 DLL 时，才通过本地 MCP 提供相同 WAV 处理。"
+  },
+  "ローカルMCPから一次ハイパスを呼び出す": {
+    "ja": "ローカルMCPから一次ハイパスを呼び出す",
+    "en": "Call a first-order high-pass filter over local MCP",
+    "es": "Llamar al filtro paso alto de primer orden mediante MCP local",
+    "zh": "通过本地 MCP 调用一阶高通"
+  },
+  "developのba903685から、必要なネイティブ関数を備える場合に `portable_dsp_wav_high_pass` を公開した。Windowsの新旧DLLでstdio試験が通過。新DLLのWAVは直接CLIと全バイトが一致し、ナイキスト周波数を指定した依頼や不正なファイル名は拒否した。旧DLLは従来のツールを列挙し、ハイパスの呼び出しには `unknown_tool` を返した。正式リリースは保留。 [ローカルMCPの呼び出し例](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)": {
+    "ja": "developのba903685から、必要なネイティブ関数を備える場合に `portable_dsp_wav_high_pass` を公開した。Windowsの新旧DLLでstdio試験が通過。新DLLのWAVは直接CLIと全バイトが一致し、ナイキスト周波数を指定した依頼や不正なファイル名は拒否した。旧DLLは従来のツールを列挙し、ハイパスの呼び出しには `unknown_tool` を返した。正式リリースは保留。 [ローカルMCPの呼び出し例](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)",
+    "en": "From develop ba903685, MCP exposes `portable_dsp_wav_high_pass` when the necessary native function exists. Windows stdio tests passed with old and new DLLs. The new DLL's WAV matched the direct CLI byte for byte. A request at Nyquist and invalid filenames were rejected. The old DLL listed its existing tools and answered high-pass calls with `unknown_tool`. Formal release stayed on hold. [Local MCP invocation example](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)",
+    "es": "Desde develop ba903685, MCP anuncia `portable_dsp_wav_high_pass` cuando está la función nativa necesaria. Pasaron las pruebas stdio en Windows con DLL nuevas y antiguas. El WAV de la nueva DLL coincidió byte a byte con la CLI directa. Se rechazaron las solicitudes en Nyquist y los nombres de archivo inválidos. La DLL antigua enumeró las herramientas existentes y devolvió `unknown_tool` al llamar a paso alto. El lanzamiento formal seguía en pausa. [Ejemplo de invocación MCP local](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)",
+    "zh": "从 develop ba903685 起，有所需原生函数时 MCP 公开 `portable_dsp_wav_high_pass`。Windows 新旧 DLL 的 stdio 测试通过。新 DLL 的 WAV 与直接 CLI 逐字节一致，拒绝奈奎斯特频率及无效文件名。旧 DLL 列出既有工具，并对高通调用返回 `unknown_tool`。正式发布暂缓。 [本地 MCP 调用示例](../sdk/portable-dsp/README.md#standalone-high-pass-over-mcp)"
+  },
+  "次はWAV検査ツールにつなぎ、一定の入力に対するDC成分の減衰を実測する。": {
+    "ja": "次はWAV検査ツールにつなぎ、一定の入力に対するDC成分の減衰を実測する。",
+    "en": "Next was using the WAV inspector to measure DC attenuation with a constant input.",
+    "es": "Después se usaría el inspector WAV para medir la atenuación de continua con entrada constante.",
+    "zh": "下一步接入 WAV 检测工具，用恒定输入实测直流分量衰减。"
+  },
+  "PCM16 WAVのフィルター処理前後を独立に測る": {
+    "ja": "PCM16 WAVのフィルター処理前後を独立に測る",
+    "en": "Measure PCM16 WAV independently before and after filtering",
+    "es": "Medir de forma independiente el WAV PCM16 antes y después del filtrado",
+    "zh": "独立测量 PCM16 WAV 滤波前后的结果"
+  },
+  "developの9c835915から、一次ハイパスで生成したWAVを別の検査ツールで比較できるようにした。Windowsで新旧DLLのstdioと独立検査を合わせた試験が通過。48 kHzで一定の左入力0.25に20 Hzのフィルターを適用し、25 msと75 msからの窓で出力ピークはそれぞれ約0.010803と0.000031。4つの1200フレーム窓と最後の1フレームを実際のPCMと照合した。元のWAVは全バイトが一致した。正式リリースは保留。 [測定手順と結果](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)": {
+    "ja": "developの9c835915から、一次ハイパスで生成したWAVを別の検査ツールで比較できるようにした。Windowsで新旧DLLのstdioと独立検査を合わせた試験が通過。48 kHzで一定の左入力0.25に20 Hzのフィルターを適用し、25 msと75 msからの窓で出力ピークはそれぞれ約0.010803と0.000031。4つの1200フレーム窓と最後の1フレームを実際のPCMと照合した。元のWAVは全バイトが一致した。正式リリースは保留。 [測定手順と結果](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)",
+    "en": "From develop 9c835915, WAV generated by a first-order high-pass can be compared with a separate inspector. Windows passed integrated stdio and inspector tests with old and new DLLs. With constant left input 0.25 at 48 kHz and a 20 Hz filter, windows starting at 25 and 75 ms had peaks of approximately 0.010803 and 0.000031. Four 1200-frame windows and the final frame matched the actual PCM. Original WAV bytes remained identical. Formal release stayed on hold. [Measurement and results](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)",
+    "es": "Desde develop 9c835915, el WAV generado por paso alto de primer orden puede compararse con un inspector independiente. Windows superó la prueba combinada de stdio e inspección con DLL nuevas y antiguas. Para entrada izquierda constante de 0,25 a 48 kHz y filtro de 20 Hz, las ventanas desde 25 y 75 ms dieron picos de unos 0,010803 y 0,000031. Se cotejaron cuatro ventanas de 1200 cuadros y el último cuadro con el PCM real. Los bytes del WAV original se conservaron. El lanzamiento formal seguía en pausa. [Medición y resultados](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)",
+    "zh": "从 develop 9c835915 起，可用独立检测工具比较一阶高通生成的 WAV。Windows 新旧 DLL 的 stdio 与独立检测联合测试通过。48 kHz 下恒定左输入 0.25 经 20 Hz 滤波，25 和 75 ms 起始的窗口峰值分别约 0.010803 和 0.000031。四个 1200 帧窗口及最后一帧均与实际 PCM 核对。原 WAV 字节不变。正式发布暂缓。 [测量步骤与结果](../sdk/portable-dsp/README.md#standalone-high-pass-measurement)"
+  },
+  "次は、JavaScriptとPythonのHarmony Providerホストが固定3/4の小節長を同じワーカーへ渡し、同じCoreを保存することを検証する。": {
+    "ja": "次は、JavaScriptとPythonのHarmony Providerホストが固定3/4の小節長を同じワーカーへ渡し、同じCoreを保存することを検証する。",
+    "en": "Next was checking that the JavaScript and Python Harmony Provider hosts pass the same fixed 3/4 bar length to one worker and save identical Core files.",
+    "es": "Después se comprobaría que los hosts JavaScript y Python del Provider de Harmony pasan la misma longitud del compás 3/4 fijo al mismo proceso y guardan Core idénticos.",
+    "zh": "下一步验证 JavaScript 与 Python Harmony Provider 宿主向同一工作进程传入相同的固定 3/4 小节长度，并保存相同 Core。"
+  },
+  "固定3/4をローカルHarmony Providerに渡す": {
+    "ja": "固定3/4をローカルHarmony Providerに渡す",
+    "en": "Pass fixed 3/4 to a local Harmony Provider",
+    "es": "Pasar 3/4 fijo al Provider local de Harmony",
+    "zh": "将固定 3/4 传给本地 Harmony Provider"
+  },
+  "developのd228c51cから、JavaScriptとPythonのホスト例に `--waltz` を追加した。Windowsで4件のProvider試験が通過。試験用ワーカーは960 PPQ、1小節2880 Tick、シード9を確認した。付属ワーカーでも両ホストが、0・2880・5760・8640にC・Dm・F・Gを保存し、CoreのSHA-256が一致した。正式リリースは保留。 [Providerの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)": {
+    "ja": "developのd228c51cから、JavaScriptとPythonのホスト例に `--waltz` を追加した。Windowsで4件のProvider試験が通過。試験用ワーカーは960 PPQ、1小節2880 Tick、シード9を確認した。付属ワーカーでも両ホストが、0・2880・5760・8640にC・Dm・F・Gを保存し、CoreのSHA-256が一致した。正式リリースは保留。 [Providerの実行例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "en": "From develop d228c51c, JavaScript and Python host examples accept `--waltz`. Four Windows Provider checks passed. The test worker verified 960 PPQ, 2880 Ticks per bar and seed 9. With the bundled worker, both hosts saved C, Dm, F, G at 0, 2880, 5760 and 8640, and Core SHA-256 matched. Formal release stayed on hold. [Provider example](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "es": "Desde develop d228c51c, los ejemplos de host JavaScript y Python aceptan `--waltz`. En Windows pasaron cuatro pruebas del Provider. El proceso de prueba verificó 960 PPQ, 2880 Tick por compás y semilla 9. Con el proceso incluido, ambos hosts guardaron C, Dm, F, G en 0, 2880, 5760 y 8640, y el SHA-256 de Core coincidió. El lanzamiento formal seguía en pausa. [Ejemplo de Provider](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)",
+    "zh": "从 develop d228c51c 起，JavaScript 与 Python 宿主示例支持 `--waltz`。Windows 四项 Provider 测试通过，测试工作进程核对了 960 PPQ、每小节 2880 Tick 和种子 9。配套工作进程也让两个宿主在 0、2880、5760、8640 保存 C、Dm、F、G，Core 的 SHA-256 一致。正式发布暂缓。 [Provider 示例](MUSIC_GENERATION_ENGINE.ja.md#local-harmony-provider)"
+  },
+  "次はMelodyの小節境界と音符の組み立てを調べ、固定3/4の1小節生成を追加する。": {
+    "ja": "次はMelodyの小節境界と音符の組み立てを調べ、固定3/4の1小節生成を追加する。",
+    "en": "Next was examining Melody's bar boundaries and note assembly and adding one-bar generation in fixed 3/4.",
+    "es": "Después se examinarían los límites de compás y la construcción de notas de Melody, y se añadiría la generación de un compás en 3/4 fijo.",
+    "zh": "下一步检查 Melody 的小节边界和音符组装，增加固定 3/4 的单小节生成。"
+  },
+  "固定3/4のメロディーを既存クリップに生成する": {
+    "ja": "固定3/4のメロディーを既存クリップに生成する",
+    "en": "Generate fixed 3/4 melody in an existing clip",
+    "es": "Generar una melodía en 3/4 fijo en un clip existente",
+    "zh": "在现有片段中生成固定 3/4 的旋律"
+  },
+  "developの464734a5から、Melodyは固定3/4で1拍に1ノートを提案できるようになった。WindowsでJavaScript 116件とPython 103件が通過。960 PPQの例では、Source Tick 2880・3840・4800にド・ミ・ソが入り、クリップ内の開始位置は480・1440・2400。Providerの3つの音高選択を受理し、4つ渡された場合は拒否した。両言語のCoreは1039バイトで一致し、Validatorの診断は0件だった。正式リリースは保留。 [Melody APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)": {
+    "ja": "developの464734a5から、Melodyは固定3/4で1拍に1ノートを提案できるようになった。WindowsでJavaScript 116件とPython 103件が通過。960 PPQの例では、Source Tick 2880・3840・4800にド・ミ・ソが入り、クリップ内の開始位置は480・1440・2400。Providerの3つの音高選択を受理し、4つ渡された場合は拒否した。両言語のCoreは1039バイトで一致し、Validatorの診断は0件だった。正式リリースは保留。 [Melody APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "en": "From develop 464734a5, Melody proposes one note per beat in fixed 3/4. Windows passed 116 JavaScript and 103 Python tests. At 960 PPQ the example put C, E and G at Source Ticks 2880, 3840 and 4800, with clip-relative starts 480, 1440 and 2400. Three pitches from a Provider were accepted and four were rejected. Both languages wrote the same 1039-byte Core and Validator reported zero diagnostics. Formal release stayed on hold. [Melody API and example](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "es": "Desde develop 464734a5, Melody propone una nota por pulso en 3/4 fijo. En Windows pasaron 116 pruebas JavaScript y 103 de Python. A 960 PPQ, el ejemplo puso do, mi y sol en Source Tick 2880, 3840 y 4800, con inicios relativos al clip de 480, 1440 y 2400. Se aceptaron tres alturas del Provider y se rechazaron cuatro. Ambos lenguajes escribieron el mismo Core de 1039 bytes y Validator no dio diagnósticos. El lanzamiento formal seguía en pausa. [API de Melody y ejemplo](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)",
+    "zh": "从 develop 464734a5 起，Melody 可在固定 3/4 中每拍提出一个音符。Windows 通过 116 项 JavaScript 和 103 项 Python 测试。960 PPQ 示例把 C、E、G 放到 Source Tick 2880、3840、4800，对应片段内起点 480、1440、2400。Provider 的三个音高选择被接受，四个被拒绝。两种语言的 1039 字节 Core 一致，Validator 无诊断。正式发布暂缓。 [Melody API 与示例](read/ja/sdk/API_REFERENCE.md#generate-a-melody-in-an-existing-clip)"
+  },
+  "次は固定3/4のBassで、ルート音を2拍、5度を1拍に置くレシピを検証する。": {
+    "ja": "次は固定3/4のBassで、ルート音を2拍、5度を1拍に置くレシピを検証する。",
+    "en": "Next was verifying a fixed 3/4 Bass recipe with the root for two beats and the fifth for one.",
+    "es": "Después se verificaría una receta de Bass en 3/4 fijo con la fundamental durante dos pulsos y la quinta durante uno.",
+    "zh": "下一步验证固定 3/4 Bass 配方，将根音放两拍、五度放一拍。"
+  },
+  "固定3/4のBassに2つのノートを置く": {
+    "ja": "固定3/4のBassに2つのノートを置く",
+    "en": "Place two Bass notes in fixed 3/4",
+    "es": "Colocar dos notas de Bass en 3/4 fijo",
+    "zh": "在固定 3/4 的 Bass 放置两个音符"
+  },
+  "developのe933b2e8から、480 PPQでルートを1440から2400、第5音を2400から2880に置く例を追加した。WindowsでTypeScriptビルド、JavaScript 117件、Python 104件が通過。外部Providerが2枠に音高を割り当てることと、3枠の応答が拒否されることを確認した。両言語のCoreは970バイトで一致し、Validatorの診断は0件。正式リリースは保留。 [Bass APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)": {
+    "ja": "developのe933b2e8から、480 PPQでルートを1440から2400、第5音を2400から2880に置く例を追加した。WindowsでTypeScriptビルド、JavaScript 117件、Python 104件が通過。外部Providerが2枠に音高を割り当てることと、3枠の応答が拒否されることを確認した。両言語のCoreは970バイトで一致し、Validatorの診断は0件。正式リリースは保留。 [Bass APIと実行例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "en": "From develop e933b2e8, the example at 480 PPQ places the root from 1440 to 2400 and the fifth from 2400 to 2880. Windows passed the TypeScript build, 117 JavaScript and 104 Python tests. Checks confirmed an external Provider assigns pitches to two slots and a three-slot reply is rejected. Both languages wrote the same 970-byte Core with zero Validator diagnostics. Formal release stayed on hold. [Bass API and example](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "es": "Desde develop e933b2e8, el ejemplo a 480 PPQ coloca la fundamental de 1440 a 2400 y la quinta de 2400 a 2880. En Windows pasaron la compilación TypeScript, 117 pruebas JavaScript y 104 de Python. Se comprobó que un Provider externo asigna alturas a dos espacios y que se rechaza una respuesta de tres. Ambos lenguajes escribieron el mismo Core de 970 bytes sin diagnósticos de Validator. El lanzamiento formal seguía en pausa. [API de Bass y ejemplo](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)",
+    "zh": "从 develop e933b2e8 起，480 PPQ 示例将根音放在 1440 至 2400、五度放在 2400 至 2880。Windows 通过 TypeScript 构建、117 项 JavaScript 和 104 项 Python 测试。确认外部 Provider 为两个位置分配音高，三位置响应被拒绝。两种语言的 970 字节 Core 一致，Validator 无诊断。正式发布暂缓。 [Bass API 与示例](read/ja/sdk/API_REFERENCE.md#generate-a-bass-phrase-in-an-existing-clip)"
+  },
+  "次は同じ固定3/4で、既存のドラムキットを使うRhythmを生成できるようにする。": {
+    "ja": "次は同じ固定3/4で、既存のドラムキットを使うRhythmを生成できるようにする。",
+    "en": "Next was enabling Rhythm generation in the same fixed 3/4 with an existing drum kit.",
+    "es": "Después se habilitaría la generación de Rhythm en el mismo 3/4 fijo con un kit de batería existente.",
+    "zh": "下一步让 Rhythm 可在同一固定 3/4 下使用既有鼓组生成。"
+  },
   "独立C APIからtanhサチュレーションを呼ぶ": {
     "ja": "独立C APIからtanhサチュレーションを呼ぶ",
     "en": "Call tanh saturation through the standalone C API",

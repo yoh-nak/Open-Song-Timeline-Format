@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ018の一次ハイパスと3/4生成を4言語化
+
+`develop` の `941c757e` から、記録1761〜1770の10件を翻訳カタログに登録した。対象は3/4でのHarmony試聴、一次ハイパスのC++・C・Python・WAV・MCPからの利用と実測、固定3/4のHarmony Provider・Melody・Bass。確認済みの70件を4言語で表示し、280件の見出し、268件のローカルリンク、248件の文書内アンカー、12件の外部リンク、コミット識別子とバージョンを照合した。アーカイブ018の未登録項目は555件から426件に減った。次は記録1771から続ける。正式リリースは保留。
+
 ## 進捗アーカイブ018のtanh実測とHarmonyの種子・拍子を4言語化
 
 `develop` の `e37690e2` から、記録1751〜1760の10件を翻訳カタログに登録した。対象はtanhの実測曲線とWAV・MCP処理、Harmonyの種子、生成位置と表示小節番号、固定3/4の和声生成。リンク検証で日本語の見出しを使うリンクが他言語では対応する節へ移動できないことを確認し、4言語のガイドに共通のアンカーを追加した。確認済みの60件を4言語で表示し、240件の見出し、228件のローカルリンク、212件の文書内アンカー、12件の外部リンクを照合した。アーカイブ018の未登録項目は699件から555件に減った。次は記録1761から続ける。正式リリースは保留。 [生成位置と小節番号](MUSIC_GENERATION_ENGINE.ja.md#generation-bar-numbering)
