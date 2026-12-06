@@ -168,16 +168,26 @@ async def open_client(process):
     }, 1)
     assert reply["protocolVersion"] == "2025-11-25"
     await send(process, "notifications/initialized", {})
-    request = 1
+    tools = {tool["name"]: tool for tool in (await exchange(process, "tools/list", {}, 2))["tools"]}
+    immediate = ("read_catalog", "preview_change", "apply_change", "read_change_receipt", "undo_change")
+    schemas = {}
+    for name in immediate:
+        schema = tools[f"ostf_{name}"]["outputSchema"]
+        Draft202012Validator.check_schema(schema)
+        schemas[name] = Draft202012Validator(schema)
+    request = 2
 
     async def call(name, **arguments):
         nonlocal request
         request += 1
         frame = {"name": f"ostf_{name}", "arguments": arguments}
         result = await exchange(process, "tools/call", frame, request)
-        if result["structuredContent"].get("status") == "rendered":
+        reply = result["structuredContent"]
+        if name in schemas:
+            schemas[name].validate(reply)
+        if reply.get("status") == "rendered":
             assert result["isError"] is False
-        return result["structuredContent"]
+        return reply
 
     async def cancel_after_save(directory, revision, name, **arguments):
         nonlocal request

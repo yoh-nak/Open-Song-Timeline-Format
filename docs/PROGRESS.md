@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の保存試験で即時編集の応答を検証する
+
+`develop` の `315012ee` を基に、既存のmacOS AUv3保存試験のクライアントにカタログ・Preview・Apply・結果取得・Undoの応答検証を追加した。Windows上の模擬ホストで、Applyと結果取得が改訂2・値25を返し、Undoが改訂3で値75を復元することを照合した。変更は試験クライアントのみのため、4言語の応答の説明がそのまま適用される。次はmacOSの `tools-au-reference` で `check_saved_au_mcp.py` のネイティブAUv3結果を確認する。正式リリースは保留。 [AUv3保存の参照手順](read/ja/examples/sdk/tools-editing/README.md)
+
 ## OSTF Toolsの即時編集結果をクライアントから検証する
 
 `develop` の `2a33ea5a` に対するmacOS AUv3とWindows VST3・CLAPのCIで、カタログ応答の検証が通過した。参照パイプとMCPにPreview、Apply、結果の再取得、Undoの応答スキーマを追加した。Windowsでは、ネイティブのVST3・CLAP編集、古い提案と権限取り消し、SQLiteのDELETE・WAL両モードでの結果の再取得とOSTFPの完全な復元を照合した。確定結果に改訂がなければ検証が失敗し、Project Syncへの通知待ちを表す応答は通過した。次はmacOSの保存試験でも即時編集の各応答を検証する。独立DAWとAAXは未検証、正式リリースは保留。 [応答の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [カタログ応答のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643519928)
