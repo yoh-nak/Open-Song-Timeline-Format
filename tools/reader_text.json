@@ -5,6 +5,18 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "OSTF Toolsのアダプター適用範囲を明確にする": {
+    "en": "Clarify the OSTF Tools adapter scope",
+    "ja": "OSTF Toolsのアダプター適用範囲を明確にする",
+    "es": "Aclarar el alcance de los adaptadores de OSTF Tools",
+    "zh": "明确 OSTF Tools 的适配器范围"
+  },
+  "AAXをアダプター仕様、実装、適合試験の対象外とし、既存Production Sessionの形式識別子との関係を編集カタログ仕様と開発計画に明記した。Portable DSPのpkg-configはUbuntuで空白を含むパスのフラグ照合に失敗したため、空白のない移動先を検証対象とし、空白を含む環境にはCMakeを案内する。": {
+    "en": "The parameter catalog and development plan place AAX outside adapter specification, implementation and conformance and explain the existing format identifier in Production Session. Ubuntu failed the Portable DSP pkg-config flag check for a path with spaces. The relocation check now uses a path without spaces, and the guide directs users with such paths to CMake.",
+    "ja": "AAXをアダプター仕様、実装、適合試験の対象外とし、既存Production Sessionの形式識別子との関係を編集カタログ仕様と開発計画に明記した。Portable DSPのpkg-configはUbuntuで空白を含むパスのフラグ照合に失敗したため、空白のない移動先を検証対象とし、空白を含む環境にはCMakeを案内する。",
+    "es": "El catálogo y el plan excluyen AAX de la especificación, la implementación y las pruebas de adaptadores, y aclaran el identificador existente en Production Session. En Ubuntu falló la comprobación de opciones de pkg-config con espacios. La prueba de reubicación usa ahora una ruta sin espacios, y la guía indica cómo usar CMake si la ruta los contiene.",
+    "zh": "参数目录与开发计划将 AAX 排除在适配器规范、实现和一致性测试之外，并说明 Production Session 中现有的格式标识符。Ubuntu 上含空格的路径未通过 Portable DSP 的 pkg-config 参数核对。迁移测试现使用无空格路径，指南建议含空格路径使用 CMake。"
+  },
   "pkg-configでインストール済みPortable DSPのC ABIを見つける": {
     "en": "Find the installed Portable DSP C ABI with pkg-config",
     "ja": "pkg-configでインストール済みPortable DSPのC ABIを見つける",
@@ -946,6 +958,18 @@
     "ja": "OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。",
     "es": "Los adaptadores de OSTF Tools se centran en VST3, CLAP y Audio Units (AU). Las pruebas de referencia de Audio Units usan AUv3 en macOS.",
     "zh": "OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。"
+  },
+  "AAXはアダプター仕様、実装、適合試験の対象外とする。既存のProduction Sessionにある `aax` は保存済みデバイスの形式を記録するための値として扱う。": {
+    "en": "AAX is outside the adapter specification, implementation and conformance scope. An existing `aax` value in a Production Session records the format of a saved device.",
+    "ja": "AAXはアダプター仕様、実装、適合試験の対象外とする。既存のProduction Sessionにある `aax` は保存済みデバイスの形式を記録するための値として扱う。",
+    "es": "AAX queda fuera de la especificación, la implementación y las pruebas de conformidad de los adaptadores. Un valor `aax` existente en una Production Session identifica el formato de un dispositivo guardado.",
+    "zh": "AAX 不属于适配器规范、实现或一致性测试的范围。Production Session 中已有的 `aax` 值用于记录已保存设备的格式。"
+  },
+  "The native adapter scope is VST3, CLAP and Audio Units (AU). AAX is outside the adapter specification and conformance scope. A Production Session can retain an existing `aax` device format identifier as saved project data. Hosts advertise only operations they can perform on an authorized loaded instance.": {
+    "en": "The native adapter scope is VST3, CLAP and Audio Units (AU). AAX is outside the adapter specification and conformance scope. A Production Session can retain an existing `aax` device format identifier as saved project data. Hosts advertise only operations they can perform on an authorized loaded instance.",
+    "ja": "ネイティブアダプターの対象はVST3、CLAP、Audio Units（AU）です。AAXはアダプター仕様と適合試験の対象外です。Production Sessionには既存のデバイス形式識別子 `aax` をプロジェクトの保存データとして保持できます。ホストは、読み込み済みで操作が許可されたインスタンスに対して実行可能な操作だけを提示します。",
+    "es": "Los adaptadores nativos cubren VST3, CLAP y Audio Units (AU). AAX queda fuera de la especificación y las pruebas de conformidad de los adaptadores. Una Production Session puede conservar el identificador de formato `aax` existente como dato del proyecto. El anfitrión anuncia solo las operaciones disponibles para una instancia cargada y autorizada.",
+    "zh": "原生适配器范围为 VST3、CLAP 和 Audio Units（AU）。AAX 不在适配器规范及一致性测试范围内。Production Session 可将已有的 `aax` 设备格式标识符保留为已保存的项目数据。宿主仅公布对已加载且获授权的实例可执行的操作。"
   },
   "VST3、CLAP、AUを開発対象とし、AAXを仕様提案と今後の計画から外した。": {
     "en": "The development scope is VST3, CLAP and AU. AAX was removed from the proposal and roadmap.",

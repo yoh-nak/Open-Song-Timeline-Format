@@ -10,6 +10,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 ## Identity and capabilities
 
+The native adapter scope is VST3, CLAP and Audio Units (AU). AAX is outside the adapter specification and conformance scope. A Production Session can retain an existing `aax` device format identifier as saved project data. Hosts advertise only operations they can perform on an authorized loaded instance.
+
 | Field | Meaning |
 |---|---|
 | `revision` | Catalog contract revision. This draft accepts 1. |

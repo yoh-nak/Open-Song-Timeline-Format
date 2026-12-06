@@ -6,6 +6,8 @@
 
 OSTF Toolsのプラグイン形式アダプターはVST3、CLAP、Audio Units（AU）を対象とする。AUの参照試験はmacOSのAUv3で実施している。
 
+AAXはアダプター仕様、実装、適合試験の対象外とする。既存のProduction Sessionにある `aax` は保存済みデバイスの形式を記録するための値として扱う。
+
 ## 1. 現行実装
 
 | 領域 | 現在の到達点 |

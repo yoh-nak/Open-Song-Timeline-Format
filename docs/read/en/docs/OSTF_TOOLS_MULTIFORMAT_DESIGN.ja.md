@@ -11,6 +11,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 OSTF Tools plug-in format adapters target VST3, CLAP and Audio Units (AU). The Audio Units reference tests use AUv3 on macOS.
 
+AAX is outside the adapter specification, implementation and conformance scope. An existing `aax` value in a Production Session records the format of a saved device.
+
 <a id="1-現行実装"></a>
 ## 1. Current implementation
 

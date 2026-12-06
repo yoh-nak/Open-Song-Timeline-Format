@@ -11,6 +11,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 Los adaptadores de OSTF Tools se centran en VST3, CLAP y Audio Units (AU). Las pruebas de referencia de Audio Units usan AUv3 en macOS.
 
+AAX queda fuera de la especificación, la implementación y las pruebas de conformidad de los adaptadores. Un valor `aax` existente en una Production Session identifica el formato de un dispositivo guardado.
+
 <a id="1-現行実装"></a>
 ## 1. Implementación actual
 

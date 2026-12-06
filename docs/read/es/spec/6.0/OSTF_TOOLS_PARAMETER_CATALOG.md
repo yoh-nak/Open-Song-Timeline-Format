@@ -12,6 +12,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="identity-and-capabilities"></a>
 ## Identidad y capacidades
 
+Los adaptadores nativos cubren VST3, CLAP y Audio Units (AU). AAX queda fuera de la especificación y las pruebas de conformidad de los adaptadores. Una Production Session puede conservar el identificador de formato `aax` existente como dato del proyecto. El anfitrión anuncia solo las operaciones disponibles para una instancia cargada y autorizada.
+
 | Campo | Significado |
 |---|---|
 | `revision` | Revisión del contrato del catálogo. Este borrador acepta 1. |

@@ -11,6 +11,8 @@
 
 OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。
 
+AAX 不属于适配器规范、实现或一致性测试的范围。Production Session 中已有的 `aax` 值用于记录已保存设备的格式。
+
 <a id="1-現行実装"></a>
 ## 1. 当前实现
 

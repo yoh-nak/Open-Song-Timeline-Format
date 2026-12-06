@@ -52,7 +52,7 @@ cmake --build c-example-build --config Release
 ctest --test-dir c-example-build -C Release --output-on-failure
 ```
 
-C ABIをインストールすると、pkg-config用の `portable-dsp-c` も入ります。インストール先が標準の検索範囲外なら、ライブラリのインストールディレクトリ内の `pkgconfig` を `PKG_CONFIG_PATH` で指定します。`pkg-config --cflags --libs portable-dsp-c` でヘッダーとリンクのオプションを取得でき、`--modversion` はC ABIのバージョンを返します。インストール先がプレフィックスからの相対パスで構成されていれば、移動後もその配置を参照します。
+C ABIをインストールすると、pkg-config用の `portable-dsp-c` も入ります。インストール先が標準の検索範囲外なら、ライブラリのインストールディレクトリ内の `pkgconfig` を `PKG_CONFIG_PATH` で指定します。`pkg-config --cflags --libs portable-dsp-c` でヘッダーとリンクのオプションを取得でき、`--modversion` はC ABIのバージョンを返します。インストール先がプレフィックスからの相対パスで構成されていれば、移動後もその配置を参照します。 pkg-configを使う場合は空白のないパスにインストールします。空白を含む場合はCMakeパッケージを使います。
 
 処理を始める前に、読み込んだライブラリのABI版を PORTABLE_DSP_C_ABI_VERSION と照合します。ABI版はネイティブインターフェースを表し、SDKの版とは別です。
 

@@ -14,6 +14,8 @@ SDK 的正式发布将保留,直到OSTF Tools 共同编辑、同步和兼容测�
 
 OSTF Tools 的插件格式适配器面向 VST3、CLAP 和 Audio Units（AU）。Audio Units 参考测试在 macOS 上使用 AUv3。
 
+AAX 不属于适配器规范、实现或一致性测试的范围。Production Session 中已有的 `aax` 值用于记录已保存设备的格式。
+
 Windows 上的 VST3 参考测试确认，切换订阅时宿主会丢弃旧通知，并跟踪新读取范围内的修订。下一步是在独立 DAW 的控制路径中结合编辑、保存和撤销复现该切换。 [原生测试图](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 Windows WAL 模式参考测试覆盖了保存力度后重新打开、VST3 重连、修改曲名、撤销与重做，以及重做后应用 VST3 提案和拒绝越权提案。 [示意图与参考代码](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

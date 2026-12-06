@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## OSTF Toolsのアダプター適用範囲を明確にする
+
+AAXをアダプター仕様、実装、適合試験の対象外とし、既存Production Sessionの形式識別子との関係を編集カタログ仕様と開発計画に明記した。Portable DSPのpkg-configはUbuntuで空白を含むパスのフラグ照合に失敗したため、空白のない移動先を検証対象とし、空白を含む環境にはCMakeを案内する。
+
 ## pkg-configでインストール済みPortable DSPのC ABIを見つける
 
 Portable DSPの任意C ABIにpkg-config情報を追加した。Windowsでは空白を含むインストール先で、ライブラリとヘッダーの独自の階層に対応し、メタデータの版が実際の共有ライブラリのABIと一致することを確認した。UbuntuのCIには移動後の検索とコンパイルの検証を追加した。

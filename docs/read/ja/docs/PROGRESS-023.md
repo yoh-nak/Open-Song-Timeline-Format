@@ -5,7 +5,11 @@
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../PROGRESS.md)
 
-[記録一覧](PROGRESS.md) · 2201–2295
+[記録一覧](PROGRESS.md) · 2201–2296
+
+## OSTF Toolsのアダプター適用範囲を明確にする
+
+AAXをアダプター仕様、実装、適合試験の対象外とし、既存Production Sessionの形式識別子との関係を編集カタログ仕様と開発計画に明記した。Portable DSPのpkg-configはUbuntuで空白を含むパスのフラグ照合に失敗したため、空白のない移動先を検証対象とし、空白を含む環境にはCMakeを案内する。
 
 ## pkg-configでインストール済みPortable DSPのC ABIを見つける
 

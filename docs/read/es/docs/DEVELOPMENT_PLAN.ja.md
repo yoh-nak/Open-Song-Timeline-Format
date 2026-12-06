@@ -14,6 +14,8 @@ La versión oficial de SDK se conservará hasta que se desarrolle el examen de e
 
 Los adaptadores de OSTF Tools se centran en VST3, CLAP y Audio Units (AU). Las pruebas de referencia de Audio Units usan AUv3 en macOS.
 
+AAX queda fuera de la especificación, la implementación y las pruebas de conformidad de los adaptadores. Un valor `aax` existente en una Production Session identifica el formato de un dispositivo guardado.
+
 La prueba de referencia de VST3 en Windows confirmó que cambiar de suscripción descarta las notificaciones anteriores y sigue las revisiones dentro del nuevo alcance de lectura. El siguiente paso es reproducir el cambio en una DAW independiente junto con la edición, el guardado y Deshacer. [Diagrama de la prueba nativa](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 La prueba de referencia de WAL en Windows cubrió la reapertura tras guardar la velocidad, la reconexión de VST3, la edición del título, Deshacer y Rehacer, y la aplicación de una propuesta VST3 tras Rehacer con rechazo de una propuesta fuera del permiso. [Diagrama y código de referencia](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

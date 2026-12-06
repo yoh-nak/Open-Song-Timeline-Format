@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2295
+[全部记录](PROGRESS.md) · 2201–2296
+
+<a id="ostf-toolsのアダプター適用範囲を明確にする"></a>
+## 明确 OSTF Tools 的适配器范围
+
+参数目录与开发计划将 AAX 排除在适配器规范、实现和一致性测试之外，并说明 Production Session 中现有的格式标识符。Ubuntu 上含空格的路径未通过 Portable DSP 的 pkg-config 参数核对。迁移测试现使用无空格路径，指南建议含空格路径使用 CMake。
 
 <a id="pkg-configでインストール済みportable-dspのc-abiを見つける"></a>
 ## 用 pkg-config 查找已安装的 Portable DSP C ABI

@@ -14,6 +14,8 @@ The official release of the SDK will be retained until the development of the jo
 
 OSTF Tools plug-in format adapters target VST3, CLAP and Audio Units (AU). The Audio Units reference tests use AUv3 on macOS.
 
+AAX is outside the adapter specification, implementation and conformance scope. An existing `aax` value in a Production Session records the format of a saved device.
+
 The Windows VST3 reference test confirmed that switching subscriptions discards old notifications and follows revisions within the new read scope. Next, reproduce that switch through an independent DAW's control path together with edit, Save and Undo. [Native test diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#verify-a-queued-notice-across-a-subscription-change)
 
 The Windows WAL reference test covered reopening after saving velocity, reconnecting VST3, editing the song title, Undo and Redo, and applying a VST3 proposal after Redo while rejecting a proposal outside the grant. [Diagram and reference code](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

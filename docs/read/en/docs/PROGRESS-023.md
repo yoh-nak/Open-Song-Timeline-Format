@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2295
+[All entries](PROGRESS.md) · 2201–2296
+
+<a id="ostf-toolsのアダプター適用範囲を明確にする"></a>
+## Clarify the OSTF Tools adapter scope
+
+The parameter catalog and development plan place AAX outside adapter specification, implementation and conformance and explain the existing format identifier in Production Session. Ubuntu failed the Portable DSP pkg-config flag check for a path with spaces. The relocation check now uses a path without spaces, and the guide directs users with such paths to CMake.
 
 <a id="pkg-configでインストール済みportable-dspのc-abiを見つける"></a>
 ## Find the installed Portable DSP C ABI with pkg-config

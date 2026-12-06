@@ -488,7 +488,7 @@ jobs:
       - name: Use the installed C ABI through pkg-config
         run: |
           work="$RUNNER_TEMP/portable-dsp"
-          cp -a "$work/c-abi-install" "$work/Relocated Portable DSP"
+          cp -a "$work/c-abi-install" "$work/relocated-portable-dsp"
           python -B - "$work" <<'PY'
           import ctypes
           import os
@@ -502,7 +502,7 @@ jobs:
           isolated = os.environ | {"PKG_CONFIG_PATH": "", "PKG_CONFIG_LIBDIR": str(work / "install/lib/pkgconfig")}
           assert subprocess.run(["pkg-config", "--exists", package], env=isolated).returncode != 0
 
-          prefix = work / "Relocated Portable DSP"
+          prefix = work / "relocated-portable-dsp"
           lib = prefix / "lib"
           isolated["PKG_CONFIG_LIBDIR"] = str(lib / "pkgconfig")
           version = subprocess.check_output(["pkg-config", "--modversion", package], env=isolated, text=True).strip()
@@ -511,7 +511,7 @@ jobs:
           options = shlex.split(subprocess.check_output(["pkg-config", "--cflags", "--libs", package],
                                                         env=isolated, text=True))
           for flag, path in (("-I", prefix / "include"), ("-L", lib)):
-              assert any(arg.startswith(flag) and Path(arg[2:]).resolve() == path.resolve() for arg in options)
+              assert any(arg.startswith(flag) and Path(arg[2:]).resolve() == path.resolve() for arg in options), (flag, path, options)
           output = work / "pkg-config-example"
           subprocess.run(["cc", "-std=c99", str(work / "c-consumer/main.c"), *options, "-lm",
                           f"-Wl,-rpath,{lib}", "-o", str(output)], check=True)

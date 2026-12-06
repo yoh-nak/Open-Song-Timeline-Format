@@ -12,6 +12,8 @@
 <a id="identity-and-capabilities"></a>
 ## 标识与能力
 
+原生适配器范围为 VST3、CLAP 和 Audio Units（AU）。AAX 不在适配器规范及一致性测试范围内。Production Session 可将已有的 `aax` 设备格式标识符保留为已保存的项目数据。宿主仅公布对已加载且获授权的实例可执行的操作。
+
 | 字段 | 含义 |
 |---|---|
 | `revision` | 目录契约的修订号。本草案接受 1。 |

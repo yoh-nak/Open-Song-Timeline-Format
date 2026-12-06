@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2295
+[Todos los registros](PROGRESS.md) · 2201–2296
+
+<a id="ostf-toolsのアダプター適用範囲を明確にする"></a>
+## Aclarar el alcance de los adaptadores de OSTF Tools
+
+El catálogo y el plan excluyen AAX de la especificación, la implementación y las pruebas de adaptadores, y aclaran el identificador existente en Production Session. En Ubuntu falló la comprobación de opciones de pkg-config con espacios. La prueba de reubicación usa ahora una ruta sin espacios, y la guía indica cómo usar CMake si la ruta los contiene.
 
 <a id="pkg-configでインストール済みportable-dspのc-abiを見つける"></a>
 ## Encontrar la ABI de C instalada de Portable DSP con pkg-config
