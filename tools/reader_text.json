@@ -1,4 +1,28 @@
 {
+  "Before Preview and the retry from a fresh session, the checker verifies that both catalogs describe the expected devices at the opening project revision and retain the saved gain values. The retry only proceeds after the checker verifies that the second session has a new project ID. Older reports preserve their recorded request order.": {
+    "en": "Before Preview and the retry from a fresh session, the checker verifies that both catalogs describe the expected devices at the opening project revision and retain the saved gain values. The retry only proceeds after the checker verifies that the second session has a new project ID. Older reports preserve their recorded request order.",
+    "ja": "Previewと別セッションでの再試行に先立ち、2台のカタログが想定したデバイスと開始時のプロジェクト改訂を示し、保存済みゲイン値を保持していることを確認します。2つ目のセッションのプロジェクトIDが新しい場合に、再試行へ進みます。過去のレポートは記録された要求順序で照合します。",
+    "es": "Antes de la vista previa y del reintento desde una sesión nueva, el verificador comprueba que ambos catálogos correspondan a los dispositivos esperados en la revisión inicial y conserven los valores de ganancia guardados. Solo reintenta después de verificar que la segunda sesión tiene un ID de proyecto nuevo. Los informes anteriores conservan su orden de solicitudes registrado.",
+    "zh": "在预览及从新会话重试前，检查器确认两个目录均包含预期设备、项目的初始修订号和已保存的增益值。只有确认第二个会话采用新的项目 ID 后才会重试。旧报告仍按记录的请求顺序验证。"
+  },
+  "The native checkpoint checker validates both saved gain catalogs and a fresh project identity before retrying a proposal against the same unchanged OSTFP. Windows VST3 and CLAP passed the live sequence and offline verification.": {
+    "en": "The native checkpoint checker validates both saved gain catalogs and a fresh project identity before retrying a proposal against the same unchanged OSTFP. Windows VST3 and CLAP passed the live sequence and offline verification.",
+    "ja": "ネイティブチェックポイント検査は、同じ未変更のOSTFPで提案を再試行する前に、2台の保存済みゲインのカタログと新しいプロジェクトIDを照合します。WindowsのVST3・CLAPの実行試験とオフライン照合が通過しました。",
+    "es": "El verificador nativo comprueba ambos catálogos de ganancia guardada y una identidad de proyecto nueva antes de reintentar una propuesta sobre el mismo OSTFP sin cambios. VST3 y CLAP en Windows superaron la secuencia en ejecución y la verificación sin anfitrión.",
+    "zh": "原生检查器会在针对同一个未修改的 OSTFP 重试提案前核对两个已保存的增益目录和新的项目标识。Windows 上的 VST3 和 CLAP 通过了实际运行与离线验证。"
+  },
+  "同じOSTFPを開き直す試験で再試行前にカタログを照合する": {
+    "en": "Validate same-OSTFP reopen catalogs before retry",
+    "ja": "同じOSTFPを開き直す試験で再試行前にカタログを照合する",
+    "es": "Validar los catálogos antes del reintento con el mismo OSTFP",
+    "zh": "重开同一 OSTFP 后在重试前核对目录"
+  },
+  "同じOSTFPを開き直した別セッションへ古い提案を送る試験で、Previewと再試行の前に2台のカタログを照合する。WindowsのVST3・CLAP参照ホストで実行とオフライン照合を確認した。正式リリースは保留。": {
+    "en": "The same-OSTFP reopen trial now validates both device catalogs before previewing and retrying an old proposal across sessions. The Windows VST3 and CLAP reference hosts passed the live and offline replay. The formal release remains on hold.",
+    "ja": "同じOSTFPを開き直した別セッションへ古い提案を送る試験で、Previewと再試行の前に2台のカタログを照合する。WindowsのVST3・CLAP参照ホストで実行とオフライン照合を確認した。正式リリースは保留。",
+    "es": "La prueba de reapertura del mismo OSTFP verifica ambos catálogos antes de la vista previa y del reintento de una propuesta antigua entre sesiones. Los anfitriones de referencia VST3 y CLAP de Windows superaron la ejecución y la verificación sin anfitrión. El lanzamiento formal sigue en pausa.",
+    "zh": "重开同一 OSTFP 的测试会在预览及跨会话重试旧提案前核对两个设备目录。Windows VST3 和 CLAP 参考宿主通过了实际重放及离线验证。正式发布仍暂缓。"
+  },
   "The checker also verifies both catalogs immediately after reopening a saved checkpoint and after reopening the Undo result. It checks the expected session identity, revision and saved gains before sending the next receipt request or edit. The recorded request sequence stays the same.": {
     "en": "The checker also verifies both catalogs immediately after reopening a saved checkpoint and after reopening the Undo result. It checks the expected session identity, revision and saved gains before sending the next receipt request or edit. The recorded request sequence stays the same.",
     "ja": "保存済みチェックポイントを開き直した直後と、Undo後の結果を開き直した直後にも、2台のカタログを照合します。次の確定結果の照会や編集を送る前に、セッションID、改訂、保存済みのゲイン値を検証します。試験記録の要求順序は同じです。",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同じOSTFPを開き直す試験で再試行前にカタログを照合する
+
+同じOSTFPを開き直した別セッションへ古い提案を送る試験で、Previewと再試行の前に2台のカタログを照合する。WindowsのVST3・CLAP参照ホストで実行とオフライン照合を確認した。正式リリースは保留。
+
 ## OSTF Toolsの再読込後にカタログを照合する
 
 保存済みOSTFPとUndo後のチェックポイントを開き直したときに、確定結果の照会や次の編集を送る前に2台のカタログを照合する。WindowsのVST3・CLAP参照ホストで試験を再実行した。正式リリースは保留。

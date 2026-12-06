@@ -3,12 +3,53 @@
 import unittest
 
 from check_parameter_checkpoint import (
-    BOTH_LOWERED, DEVICES, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check, frame, observation,
-    read_catalog_requests, with_session_discovery,
+    BOTH_LOWERED, DEVICES, FIXTURE_PCM, LEAD_LOWERED, ORIGINAL, REOPEN_STAGES, applied, check,
+    check_reopen_same_checkpoint, frame, observation, read_catalog_requests, with_session_discovery,
 )
 
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
+    def test_same_checkpoint_validates_each_opening_before_dispatch(self):
+        scenarios = ((0, "wrong-peer", "unexpected project, instance or revision"),
+                     (0, "wrong-gain", "unexpected value"),
+                     (1, "reused-identity", "reused the previous project identity"),
+                     (1, "wrong-peer", "unexpected project, instance or revision"),
+                     (1, "wrong-gain", "unexpected value"))
+        for opening, mismatch, diagnostic in scenarios:
+            with self.subTest(opening=opening, mismatch=mismatch):
+                self.check_same_checkpoint(opening, mismatch, diagnostic)
+
+    def check_same_checkpoint(self, opening, mismatch, diagnostic):
+        sent = []
+
+        def replay(stage, requests):
+            project_id = "second" if stage == REOPEN_STAGES[1] else "first"
+            if stage == REOPEN_STAGES[opening] and mismatch == "reused-identity":
+                project_id = "first"
+            available = []
+            for instance, value in zip(DEVICES, (25, 50), strict=True):
+                catalog = {"projectId": project_id, "instanceId": instance, "projectRevision": 1, "catalogRevision": 1}
+                parameter = {"id": "gain", "type": "number", "unit": "percent", "minimum": 0, "maximum": 100,
+                             "value": value, "access": {"read": True, "write": True}}
+                if stage == REOPEN_STAGES[opening] and instance == "backing":
+                    if mismatch == "wrong-peer":
+                        catalog["projectId"] = "other"
+                    if mismatch == "wrong-gain":
+                        parameter["value"] = 75
+                available.append({"catalog": {**catalog, "parameters": [parameter]}})
+            available.append({"status": "checked"})
+            replies = []
+            for request, reply in zip(requests, available):
+                request = request(replies) if callable(request) else request
+                sent.append((stage, request["method"]))
+                replies.append(reply)
+            return replies, [observation("open", 1, FIXTURE_PCM["vst3-clap"][1])]
+
+        with self.assertRaisesRegex(AssertionError, diagnostic):
+            check_reopen_same_checkpoint(replay, "vst3-clap", DEVICES, dict.fromkeys(DEVICES, "gain"),
+                                         discover_before_retry=True)
+        self.assertEqual([method for stage, method in sent if stage == REOPEN_STAGES[opening]], ["read-catalog"] * 2)
+
     def test_reopened_catalogs_are_checked_before_any_receipt_or_mutation(self):
         for stage in ("reopen-apply-and-undo", "reopen-after-undo"):
             for field, value in (("projectId", "another-project"), ("projectRevision", 9), ("value", 25)):

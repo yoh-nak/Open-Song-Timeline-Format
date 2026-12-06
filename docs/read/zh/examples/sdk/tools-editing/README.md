@@ -162,6 +162,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 原生测试在中间没有保存的情况下两次打开同一个已保存的 OSTFP。第一次进程预览的提案在第二次返回 `wrong-target`，即使运行修订号同样从 1 开始且保存内容相同。修订版 4 记录两次打开过程，离线时可按最后确认的检查点核对应用被拒、没有回执、PCM 及可用的 OSTFP 标识。
 
+在预览及从新会话重试前，检查器确认两个目录均包含预期设备、项目的初始修订号和已保存的增益值。只有确认第二个会话采用新的项目 ID 后才会重试。旧报告仍按记录的请求顺序验证。
+
 需要核验 OSTFP 持久化时，在 `--evidence` 或 `--verify-evidence` 中使用 `--require-saved-ostfp`。该模式要求每个阶段都有归档观测记录。持久化阶段使用 SQLite 容器时报告 `medium: "sqlite"`，直接保存 OSTFP 时报告 `medium: "file"`。进程退出后，检查器记录指定路径中非空文件的指纹。直接保存时，还会将指纹与最后一次报告的 OSTFP 归档进行比对。保存失败的阶段不得留下文件。首次应用必须改变归档，并将存储修订号推进一次。默认模式也接受没有已保存 OSTFP 标识的音频与协议记录。
 
 Windows 分发工作流构建 VST3 参考模块和 CLAP 增益模块，运行严格的保存与撤销检查，并上传 `windows-tools-checkpoint`。下载该制品即可复核 JSON。有四个原始二进制文件时，可使用 `--identify` 配合 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 核对所记录的标识。

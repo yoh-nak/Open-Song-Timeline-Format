@@ -6,6 +6,8 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 
+El verificador nativo comprueba ambos catálogos de ganancia guardada y una identidad de proyecto nueva antes de reintentar una propuesta sobre el mismo OSTFP sin cambios. VST3 y CLAP en Windows superaron la secuencia en ejecución y la verificación sin anfitrión.
+
 El verificador de checkpoints comprueba los catálogos de ganancia guardada de los dos dispositivos al reabrir y tras deshacer, antes de consultar un comprobante o enviar otra edición. Las referencias VST3 y CLAP de Windows superaron la prueba OSTFP del anfitrión y la verificación de evidencias sin ejecutarlo.
 
 El verificador de checkpoints de OSTF Tools comprueba ambos catálogos iniciales antes de enviar la primera edición en un nuevo proceso anfitrión. La referencia de Windows con VST3 y CLAP superó la prueba de guardado OSTFP y la verificación sin ejecutar el anfitrión. Queda pendiente una prueba en una DAW independiente.

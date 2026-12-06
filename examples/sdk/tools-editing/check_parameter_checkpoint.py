@@ -389,7 +389,16 @@ def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids, *,
     reads = read_catalog_requests(instance_ids)
     parameter_id = selected_ids[backing_id]
 
+    def check_opening(replies):
+        project_id = replies[0]["catalog"]["projectId"]
+        original = {key: {**gain_catalog(reply["catalog"], selected_ids[instance_id]),
+                          "projectId": project_id, "instanceId": instance_id}
+                    for key, instance_id, reply in zip(DEVICES, instance_ids, replies[:2], strict=True)}
+        check_catalogs(replies[:2], original, 1, 25, 50)
+        return project_id
+
     def preview(replies):
+        check_opening(replies)
         proposal = edit(gain_catalog(replies[1]["catalog"], parameter_id), "previous-host")["proposal"]
         return frame("preview-change", instanceId=backing_id, proposal=proposal)
 
@@ -397,18 +406,23 @@ def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids, *,
     assert first[2] == {"status": "checked"}, "proposal was not eligible in its original host"
     old_edit = edit(gain_catalog(first[1]["catalog"], parameter_id), "previous-host")
     receipt = frame("read-change-receipt", instanceId=backing_id, requestId="previous-host")
+
+    def check_new_session(replies):
+        project_id = check_opening(replies)
+        assert project_id != first[0]["catalog"]["projectId"], "reopened host reused the previous project identity"
+
     if discover_before_retry:
-        second, second_pcm = replay(REOPEN_STAGES[1], [*reads, old_edit, receipt])
+        def retry(replies):
+            check_new_session(replies)
+            return old_edit
+
+        second, second_pcm = replay(REOPEN_STAGES[1], [*reads, retry, receipt])
         second = second[2:] + second[:2]
     else:
         second, second_pcm = replay(REOPEN_STAGES[1], [old_edit, receipt, *reads])
+        check_new_session(second[2:])
     assert second[:2] == [{"status": "wrong-target"}, {"status": "not-found"}], (
         "reopening the same saved revision accepted a previous host's proposal", second[:2])
-    rebound = second[2]["catalog"]["projectId"]
-    assert rebound != first[0]["catalog"]["projectId"], "reopened host reused the previous project identity"
-    original = {key: {**gain_catalog(reply["catalog"], selected_ids[instance_id]), "projectId": rebound}
-                for key, instance_id, reply in zip(DEVICES, instance_ids, first[:2], strict=True)}
-    check_catalogs(second[2:], original, 1, 25, 50)
     assert first_pcm == second_pcm == [observation("open", 1, FIXTURE_PCM[fixture][1])]
 
 

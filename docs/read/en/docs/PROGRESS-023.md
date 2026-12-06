@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2250
+[All entries](PROGRESS.md) · 2201–2251
+
+<a id="同じostfpを開き直す試験で再試行前にカタログを照合する"></a>
+## Validate same-OSTFP reopen catalogs before retry
+
+The same-OSTFP reopen trial now validates both device catalogs before previewing and retrying an old proposal across sessions. The Windows VST3 and CLAP reference hosts passed the live and offline replay. The formal release remains on hold.
 
 <a id="ostf-toolsの再読込後にカタログを照合する"></a>
 ## Validate OSTF Tools catalogs immediately after reopening

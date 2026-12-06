@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2250
+[Todos los registros](PROGRESS.md) · 2201–2251
+
+<a id="同じostfpを開き直す試験で再試行前にカタログを照合する"></a>
+## Validar los catálogos antes del reintento con el mismo OSTFP
+
+La prueba de reapertura del mismo OSTFP verifica ambos catálogos antes de la vista previa y del reintento de una propuesta antigua entre sesiones. Los anfitriones de referencia VST3 y CLAP de Windows superaron la ejecución y la verificación sin anfitrión. El lanzamiento formal sigue en pausa.
 
 <a id="ostf-toolsの再読込後にカタログを照合する"></a>
 ## Validar los catálogos de OSTF Tools al reabrir
