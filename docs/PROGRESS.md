@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の保存点同期と演奏順の対応を4言語化
+
+保存済みの点の更新と競合、SDK各版の演奏順とノート検索、C++・Rustのリソース照合とPortable DSPの対応記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のオートメーションと保存レーンを4言語化
 
 ステップ提案、保存済みの点の追加と削除、競合時の同期、テンポ変更と再生位置移動時のネイティブ試験を4言語の翻訳カタログに登録した。正式リリースは保留。

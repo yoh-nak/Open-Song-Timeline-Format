@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2225
+[All entries](PROGRESS.md) · 2201–2226
+
+<a id="sdk対応範囲計画の保存点同期と演奏順の対応を4言語化"></a>
+## Review saved-point synchronization and playback scope in four languages
+
+Added four-language records for saved-point refresh and conflicts, playback and note queries by SDK version, C++ and Rust resource identification, and Portable DSP coverage. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のオートメーションと保存レーンを4言語化"></a>
 ## Review automation and saved lanes in four languages

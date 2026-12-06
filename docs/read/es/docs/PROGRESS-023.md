@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2225
+[Todos los registros](PROGRESS.md) · 2201–2226
+
+<a id="sdk対応範囲計画の保存点同期と演奏順の対応を4言語化"></a>
+## Revisar en cuatro idiomas la sincronización de puntos guardados y el orden de reproducción
+
+El catálogo de cuatro idiomas incorpora evidencia de actualización y conflicto de puntos, consultas de reproducción y notas por versión del SDK, identificación de recursos en C++ y Rust y cobertura de Portable DSP. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のオートメーションと保存レーンを4言語化"></a>
 ## Revisar en cuatro idiomas la automatización y los carriles guardados
