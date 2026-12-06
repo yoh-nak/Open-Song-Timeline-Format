@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Track Freezeの検査と保存候補を4言語に揃える
+
+developの `58ac3c11` から、フリーズ宣言、ZIP内のWAV検査、条件付き保存候補、Portable DSPの依存関係を4言語で生成できるようにした。対象部分で未登録の翻訳はなく、図と実行例の6ブロックは原文と一致した。ガイド全体の未登録箇所は552件から423件に減った。JavaScriptとPythonの共通試験は、宣言18件、WAV検査11件、フリーズ30件、差し替え10件、解除15件、一括解除9件が通過した。次は差し替え・解除・参照ホストでの保存とUndoの節を翻訳し、`check-host.py` を実行する。4言語の全ページ生成と独立DAWでの採取は未完了。正式リリースは保留。 [Track Freezeの原文と実行例](../examples/sdk/track-freeze/README.md)
+
 ## 再読込のCI通過を記録しSDKとC++の入口を4言語で揃える
 
 developの `11f3742a` でWindowsの別プロセス再読込（145957937376）とLinuxのオフライン検証（145958325014）が通過した。SDKの入口とC++ガイドで、Portable DSP単体利用、ソースZIPの作り方、VST3試験のビルドと音声検証を4言語に反映した。ガイド2ページの不足39件を補い、各4言語版を再生成して差分とリンク8本を照合した。今回はSDKのバイナリに変更なし。次はTrack Freezeガイドの未登録箇所を節ごとに確認する。独立DAWとAAXは未検証で、正式リリースは保留。 [GitHub Actionsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47610218587/artifacts/15970358611)

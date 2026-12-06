@@ -1,4 +1,190 @@
 {
+  "Inspect draft track freeze declarations": {
+    "en": "Inspect draft track freeze declarations",
+    "ja": "トラックのフリーズ状態を調べる（草案）",
+    "es": "Inspeccionar el estado de congelación de pistas (borrador)",
+    "zh": "检查轨道冻结状态（草案）"
+  },
+  "When a DAW opens a project, it can show the channels that were saved as frozen and explain a stale Score or missing render declaration. This example uses a draft Production JSON and reads the active Score digest from the published-format mixer example.": {
+    "en": "When a DAW opens a project, it can show the channels that were saved as frozen and explain a stale Score or missing render declaration. This example uses a draft Production JSON and reads the active Score digest from the published-format mixer example.",
+    "ja": "DAWでプロジェクトを開くと、保存時にフリーズされていたチャンネルを表示し、スコアの変更やレンダー宣言の欠落を説明できます。この例では草案形式のProduction JSONを使い、公開形式のミキサー例から有効なスコアのダイジェストを読み取ります。",
+    "es": "Al abrir un proyecto, el DAW puede mostrar qué canales se guardaron congelados e indicar si cambió la partitura o falta la declaración del render. El ejemplo usa un JSON de Production en borrador y lee el hash de la partitura activa del ejemplo de mezclador en formato publicado.",
+    "zh": "DAW 打开项目时，可以显示保存为冻结状态的通道，并说明乐曲数据是否已变更或缺少渲染声明。本例使用草案格式的 Production JSON，从按已发布格式保存的混音器示例中读取当前乐曲数据的摘要。"
+  },
+  "Build with `npm --prefix sdk/typescript run build` and run `node examples/sdk/track-freeze/inspect.mjs`. With the Python SDK installed or `sdk/python/src` on `PYTHONPATH`, run the following from the repository root.": {
+    "en": "Build with `npm --prefix sdk/typescript run build` and run `node examples/sdk/track-freeze/inspect.mjs`. With the Python SDK installed or `sdk/python/src` on `PYTHONPATH`, run the following from the repository root.",
+    "ja": "`npm --prefix sdk/typescript run build` でビルドし、`node examples/sdk/track-freeze/inspect.mjs` を実行します。Python SDKをインストールするか、`sdk/python/src` を `PYTHONPATH` に設定して、リポジトリのルートから以下を実行します。",
+    "es": "Compila con `npm --prefix sdk/typescript run build` y ejecuta `node examples/sdk/track-freeze/inspect.mjs`. Con el SDK de Python instalado o `sdk/python/src` en `PYTHONPATH`, ejecuta lo siguiente desde la raíz del repositorio.",
+    "zh": "用 `npm --prefix sdk/typescript run build` 构建，然后运行 `node examples/sdk/track-freeze/inspect.mjs`。安装 Python SDK，或把 `sdk/python/src` 加入 `PYTHONPATH`，再从仓库根目录运行以下代码。"
+  },
+  "The fixture illustrates a freeze declaration. Its asset metadata is borrowed from an existing recording for inspection. A host still needs to resolve the render through the Manifest and verify the audio and its duration before playback.": {
+    "en": "The fixture illustrates a freeze declaration. Its asset metadata is borrowed from an existing recording for inspection. A host still needs to resolve the render through the Manifest and verify the audio and its duration before playback.",
+    "ja": "この例はフリーズ宣言の検査に既存の録音素材のメタデータを使います。再生前にホストはManifestからレンダー素材をたどり、音声と長さを検証します。",
+    "es": "Este ejemplo toma los metadatos de una grabación existente para inspeccionar la declaración de congelación. Antes de reproducir, el host debe resolver el render mediante el Manifest y verificar el audio y su duración.",
+    "zh": "本示例借用现有录音素材的元数据来检查冻结声明。播放前，宿主需要通过 Manifest 找到渲染文件，并核验音频及其时长。"
+  },
+  "| Issue | Meaning |": {
+    "en": "| Issue | Meaning |",
+    "ja": "| 問題 | 意味 |",
+    "es": "| Problema | Significado |",
+    "zh": "| 问题 | 含义 |"
+  },
+  "| `stale-score` | The freeze digest or the Production Score binding differs from the supplied Score SHA-256. |": {
+    "en": "| `stale-score` | The freeze digest or the Production Score binding differs from the supplied Score SHA-256. |",
+    "ja": "| `stale-score` | フリーズに記録したダイジェストか、Productionが参照するスコアのダイジェストが、指定したスコアのSHA-256と一致しません。 |",
+    "es": "| `stale-score` | El hash de congelación o la vinculación de la partitura en Production difiere del SHA-256 indicado para la partitura. |",
+    "zh": "| `stale-score` | 冻结摘要或 Production 绑定的乐曲数据摘要与给定的 SHA-256 不一致。 |"
+  },
+  "| `missing-channel` or `ambiguous-channel` | The owner does not resolve to exactly one Production channel. |": {
+    "en": "| `missing-channel` or `ambiguous-channel` | The owner does not resolve to exactly one Production channel. |",
+    "ja": "| `missing-channel` または `ambiguous-channel` | 対象をProductionのチャンネル1つに絞れません。 |",
+    "es": "| `missing-channel` o `ambiguous-channel` | El propietario no identifica exactamente un canal de Production. |",
+    "zh": "| `missing-channel` 或 `ambiguous-channel` | 无法将归属方解析为唯一的 Production 通道。 |"
+  },
+  "| `ineligible-channel` | The owner is outside the supported track kinds or lacks a positive declared channel count. |": {
+    "en": "| `ineligible-channel` | The owner is outside the supported track kinds or lacks a positive declared channel count. |",
+    "ja": "| `ineligible-channel` | 対象が対応するトラック種別に含まれないか、正のチャンネル数が宣言されていません。 |",
+    "es": "| `ineligible-channel` | El tipo de pista no es compatible o no se ha declarado una cantidad positiva de canales. |",
+    "zh": "| `ineligible-channel` | 轨道类型不受支持，或声明的声道数不是正数。 |"
+  },
+  "| `missing-render-asset` or `ambiguous-render-asset` | The render ID does not resolve to exactly one Production asset declaration. |": {
+    "en": "| `missing-render-asset` or `ambiguous-render-asset` | The render ID does not resolve to exactly one Production asset declaration. |",
+    "ja": "| `missing-render-asset` または `ambiguous-render-asset` | レンダーIDからProductionの素材宣言を1つに絞れません。 |",
+    "es": "| `missing-render-asset` o `ambiguous-render-asset` | El ID del render no identifica exactamente una declaración de recurso en Production. |",
+    "zh": "| `missing-render-asset` 或 `ambiguous-render-asset` | 渲染 ID 无法解析为唯一的 Production 素材声明。 |"
+  },
+  "| `invalid-render-declaration` | The declaration lacks the `audioSource` purpose, a valid digest, or positive channel, sample-rate or frame-count values. |": {
+    "en": "| `invalid-render-declaration` | The declaration lacks the `audioSource` purpose, a valid digest, or positive channel, sample-rate or frame-count values. |",
+    "ja": "| `invalid-render-declaration` | 宣言に `audioSource` の用途、有効なダイジェスト、または正のチャンネル数・サンプルレート・フレーム数のいずれかが欠けています。 |",
+    "es": "| `invalid-render-declaration` | Falta el propósito `audioSource`, un hash válido o un valor positivo de canales, frecuencia de muestreo o fotogramas. |",
+    "zh": "| `invalid-render-declaration` | 声明缺少 `audioSource` 用途、有效摘要，或为正的声道数、采样率或帧数。 |"
+  },
+  "| `channel-count-mismatch` | The declared channel count differs between the mixer channel and render asset. |": {
+    "en": "| `channel-count-mismatch` | The declared channel count differs between the mixer channel and render asset. |",
+    "ja": "| `channel-count-mismatch` | ミキサーチャンネルとレンダー素材が宣言する音声チャンネル数が異なります。 |",
+    "es": "| `channel-count-mismatch` | El canal del mezclador y el recurso renderizado declaran cantidades de canales distintas. |",
+    "zh": "| `channel-count-mismatch` | 混音器通道与渲染素材声明的声道数不同。 |"
+  },
+  "Run `python examples/sdk/track-freeze/check.py` with the TypeScript build and Python SDK available to check the shared cases. [Draft specification](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)": {
+    "en": "Run `python examples/sdk/track-freeze/check.py` with the TypeScript build and Python SDK available to check the shared cases. [Draft specification](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)",
+    "ja": "TypeScriptをビルドし、Python SDKを利用できる状態で `python examples/sdk/track-freeze/check.py` を実行すると、両SDKに共通のケースを照合できます。[仕様草案](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)",
+    "es": "Tras compilar TypeScript y habilitar el SDK de Python, ejecuta `python examples/sdk/track-freeze/check.py` para cotejar los casos compartidos. [Especificación en borrador](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)",
+    "zh": "构建 TypeScript SDK 并准备好 Python SDK 后，运行 `python examples/sdk/track-freeze/check.py` 核对两套 SDK 的共用用例。[规范草案](../../../spec/6.0/TRACK_FREEZE_DRAFT.md)"
+  },
+  "Check an embedded render": {
+    "en": "Check an embedded render",
+    "ja": "パッケージ内のレンダーを検証する",
+    "es": "Comprobar un render incluido",
+    "zh": "核验包内渲染"
+  },
+  "Call `inspectDraftOstfpTrackFreezes(archive, limits)` (JavaScript) or `inspect_draft_ostfp_track_freezes(archive, limits)` (Python) with the ZIP itself. The result carries `productionPath` / `production_path`, the original ZIP, and both declaration and render issues for each freeze. Run `python examples/sdk/track-freeze/check-bound.py` to build draft ZIP fixtures with the real embedded WAV and compare both SDKs. In the declared test interval at 128 BPM, 3,840 ticks at 960 PPQ correspond to 22,500 frames at 12 kHz. At 128.001 BPM the fractional result also rounds up to 22,500.": {
+    "en": "Call `inspectDraftOstfpTrackFreezes(archive, limits)` (JavaScript) or `inspect_draft_ostfp_track_freezes(archive, limits)` (Python) with the ZIP itself. The result carries `productionPath` / `production_path`, the original ZIP, and both declaration and render issues for each freeze. Run `python examples/sdk/track-freeze/check-bound.py` to build draft ZIP fixtures with the real embedded WAV and compare both SDKs. In the declared test interval at 128 BPM, 3,840 ticks at 960 PPQ correspond to 22,500 frames at 12 kHz. At 128.001 BPM the fractional result also rounds up to 22,500.",
+    "ja": "JavaScriptの `inspectDraftOstfpTrackFreezes(archive, limits)` またはPythonの `inspect_draft_ostfp_track_freezes(archive, limits)` にZIPを渡します。結果には `productionPath` / `production_path`、元のZIP、フリーズごとの宣言とレンダーの問題が入ります。`python examples/sdk/track-freeze/check-bound.py` は、実際のWAVを含む草案形式のZIPを作り、両SDKを比較します。試験区間では128 BPM・960 PPQの3,840 tickが、12 kHzで22,500フレームに相当します。128.001 BPMでも端数を切り上げると22,500フレームです。",
+    "es": "Pasa el ZIP a `inspectDraftOstfpTrackFreezes(archive, limits)` en JavaScript o `inspect_draft_ostfp_track_freezes(archive, limits)` en Python. El resultado contiene `productionPath` / `production_path`, el ZIP original y los problemas de declaración y del render por congelación. `python examples/sdk/track-freeze/check-bound.py` crea ZIP de prueba con el WAV real incluido y compara ambos SDK. En el intervalo de prueba, 3840 ticks a 960 PPQ y 128 BPM corresponden a 22 500 fotogramas a 12 kHz. A 128.001 BPM el resultado también se redondea hacia arriba a 22 500.",
+    "zh": "将 ZIP 传给 JavaScript 的 `inspectDraftOstfpTrackFreezes(archive, limits)` 或 Python 的 `inspect_draft_ostfp_track_freezes(archive, limits)`。结果包含 `productionPath` / `production_path`、原始 ZIP，以及各冻结记录的声明和渲染问题。运行 `python examples/sdk/track-freeze/check-bound.py` 可构建含实际 WAV 的草案 ZIP 并比较两套 SDK。在测试区间内，128 BPM、960 PPQ 下的 3,840 tick 在 12 kHz 时对应 22,500 帧；128.001 BPM 时的结果向上取整仍为 22,500 帧。"
+  },
+  "| Render issue | Meaning |": {
+    "en": "| Render issue | Meaning |",
+    "ja": "| レンダーの問題 | 意味 |",
+    "es": "| Problema del render | Significado |",
+    "zh": "| 渲染问题 | 含义 |"
+  },
+  "| `unbound-render` | The inspected Production render ID has no explicit Manifest binding. |": {
+    "en": "| `unbound-render` | The inspected Production render ID has no explicit Manifest binding. |",
+    "ja": "| `unbound-render` | Productionの対象レンダーIDに対応する明示的なManifestのバインディングがありません。 |",
+    "es": "| `unbound-render` | El ID de render inspeccionado en Production carece de vínculo explícito en el Manifest. |",
+    "zh": "| `unbound-render` | Production 中被检查的渲染 ID 没有显式的 Manifest 绑定。 |"
+  },
+  "| `unsupported-pcm` | The bytes do not match the supported integer PCM WAVE subset. |": {
+    "en": "| `unsupported-pcm` | The bytes do not match the supported integer PCM WAVE subset. |",
+    "ja": "| `unsupported-pcm` | ファイルのバイト列が、対応する整数PCM WAVEの範囲に入りません。 |",
+    "es": "| `unsupported-pcm` | Los bytes no corresponden al subconjunto compatible de WAVE PCM entero. |",
+    "zh": "| `unsupported-pcm` | 文件字节不符合受支持的整数 PCM WAVE 子集。 |"
+  },
+  "| `pcm-declaration-mismatch` | The actual channel count, sample rate or frame count disagrees with Production. |": {
+    "en": "| `pcm-declaration-mismatch` | The actual channel count, sample rate or frame count disagrees with Production. |",
+    "ja": "| `pcm-declaration-mismatch` | 実際のチャンネル数、サンプルレート、フレーム数のいずれかがProductionの宣言と異なります。 |",
+    "es": "| `pcm-declaration-mismatch` | La cantidad de canales, frecuencia de muestreo o número de fotogramas del archivo difiere de la declaración en Production. |",
+    "zh": "| `pcm-declaration-mismatch` | 实际声道数、采样率或帧数与 Production 声明不符。 |"
+  },
+  "| `timing-unavailable` | The saved timing cannot describe the interval under this check's bounds. |": {
+    "en": "| `timing-unavailable` | The saved timing cannot describe the interval under this check's bounds. |",
+    "ja": "| `timing-unavailable` | 保存されたタイミングから、この検査の範囲で対象区間を求められません。 |",
+    "es": "| `timing-unavailable` | La temporización guardada no permite determinar el intervalo dentro de los límites de la comprobación. |",
+    "zh": "| `timing-unavailable` | 在本检查的边界内，无法根据已保存的时间数据确定区间。 |"
+  },
+  "| `render-length-mismatch` | The actual frame count differs from the rounded-up duration at the render rate. |": {
+    "en": "| `render-length-mismatch` | The actual frame count differs from the rounded-up duration at the render rate. |",
+    "ja": "| `render-length-mismatch` | 実際のフレーム数が、レンダーのサンプルレートで換算して切り上げた長さと異なります。 |",
+    "es": "| `render-length-mismatch` | El número real de fotogramas difiere de la duración redondeada hacia arriba a la frecuencia del render. |",
+    "zh": "| `render-length-mismatch` | 实际帧数与按渲染采样率换算并向上取整后的帧数不同。 |"
+  },
+  "The draft API reports render checks only after the corresponding declaration passes. A malformed ZIP or mismatched member hash fails at package inspection. The ordinary package reader continues to use the published shape.": {
+    "en": "The draft API reports render checks only after the corresponding declaration passes. A malformed ZIP or mismatched member hash fails at package inspection. The ordinary package reader continues to use the published shape.",
+    "ja": "草案APIは、対応する宣言が検査を通過してからレンダーの結果を返します。ZIPが不正かメンバーのハッシュが一致しない場合は、パッケージ検査の段階で失敗します。通常のパッケージ読込には公開済みの構造を使います。",
+    "es": "La API en borrador solo informa de la comprobación del render cuando su declaración es válida. Un ZIP mal formado o un hash incorrecto de un miembro falla al inspeccionar el paquete. El lector habitual sigue usando la estructura publicada.",
+    "zh": "草案 API 仅在对应声明通过检查后报告渲染检查结果。ZIP 格式错误或成员哈希不匹配时，包检查即失败。常规包读取器继续采用已发布的结构。"
+  },
+  "Stage a render for conditional save": {
+    "en": "Stage a render for conditional save",
+    "ja": "レンダーの条件付き保存候補を作る",
+    "es": "Preparar un render para guardado condicional",
+    "zh": "为条件式保存暂存渲染"
+  },
+  "In JavaScript, call `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)`. In Python:": {
+    "en": "In JavaScript, call `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)`. In Python:",
+    "ja": "JavaScriptでは `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)` を呼び出します。Pythonでは以下のとおりです。",
+    "es": "En JavaScript, llama a `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)`. En Python, usa el ejemplo siguiente.",
+    "zh": "在 JavaScript 中调用 `stageDraftTrackFreeze(source, limits, { channelId, renderAssetId, endTick, inputProjectSha256 }, render)`。Python 示例见下方。"
+  },
+  "The sample uses an existing fixture WAV to demonstrate staging. Supply your host's pre-mixer render in a production workflow. Use IDs containing ASCII letters, digits, underscores or hyphens. The initial staging path accepts linear projects without saved performance plans, take groups, sidechain routes or Audio Model. The endpoint must cover the selected channel's clips and audio regions. The host checks actual rendering and live dependencies and performs the conditional Save and Undo registration.": {
+    "en": "The sample uses an existing fixture WAV to demonstrate staging. Supply your host's pre-mixer render in a production workflow. Use IDs containing ASCII letters, digits, underscores or hyphens. The initial staging path accepts linear projects without saved performance plans, take groups, sidechain routes or Audio Model. The endpoint must cover the selected channel's clips and audio regions. The host checks actual rendering and live dependencies and performs the conditional Save and Undo registration.",
+    "ja": "この例では既存の試験用WAVで保存候補を作ります。実際の制作ではホストがミキサー入力前の音声をレンダーして渡します。IDにはASCII英数字、アンダースコア、ハイフンを使います。初回のフリーズ候補を作れるのは、演奏プラン、テイクグループ、サイドチェーン経路、Audio Modelが保存されていない直線再生のプロジェクトです。終了位置は選択チャンネルのクリップとオーディオリージョンをすべて含む必要があります。ホストはレンダー結果と元の再生経路の依存関係を検証し、条件付き保存とUndoの登録を行います。",
+    "es": "El ejemplo utiliza un WAV de prueba existente para preparar el guardado. En producción, proporciona el render del host previo al mezclador. Usa IDs con letras y cifras ASCII, guiones bajos o guiones. La primera congelación admite proyectos lineales sin planes de interpretación guardados, grupos de tomas, rutas de cadena lateral ni Audio Model. El final debe abarcar los clips y las regiones de audio del canal seleccionado. El host comprueba el render y las dependencias de la ruta activa, guarda de forma condicional y registra Undo.",
+    "zh": "示例使用现有测试 WAV 演示如何生成保存候选。实际工作流应提供宿主在混音器前渲染的音频。ID 可使用 ASCII 字母、数字、下划线或连字符。首次冻结支持未存储演奏计划、录音备选组、侧链路由或 Audio Model 的线性项目。终点须覆盖所选通道的所有片段和音频区域。宿主核验渲染与实时播放依赖，执行条件式保存并登记撤销。"
+  },
+  "Both staging operations reject an original audio region whose `sourceStartFrame` plus `sourceFrameCount` exceeds the asset's declared `frameCount`, or whose fades exceed the region length. For example, a 22,500-frame source can supply 22,500 frames starting at frame 0. Moving the source start to frame 1 requires reducing the length to at most 22,499 frames. A changed range that exceeds the source is rejected before a candidate ZIP is returned.": {
+    "en": "Both staging operations reject an original audio region whose `sourceStartFrame` plus `sourceFrameCount` exceeds the asset's declared `frameCount`, or whose fades exceed the region length. For example, a 22,500-frame source can supply 22,500 frames starting at frame 0. Moving the source start to frame 1 requires reducing the length to at most 22,499 frames. A changed range that exceeds the source is rejected before a candidate ZIP is returned.",
+    "ja": "2つの候補作成操作は、元のオーディオリージョンの `sourceStartFrame` と `sourceFrameCount` の合計が素材の宣言する `frameCount` を超える場合、またはフェードがリージョンの長さを超える場合に拒否します。たとえば22,500フレームの素材はフレーム0から22,500フレームを使えます。開始位置をフレーム1にずらすと最大22,499フレームです。素材の範囲を超える場合は候補ZIPを返す前に拒否します。",
+    "es": "Las dos operaciones de preparación rechazan una región original si `sourceStartFrame` más `sourceFrameCount` excede el `frameCount` declarado del recurso, o si los fundidos superan su longitud. Un origen de 22 500 fotogramas permite usar los 22 500 a partir del fotograma 0. Si se desplaza el inicio al fotograma 1, el máximo es 22 499. Un intervalo que sobrepasa el origen se rechaza antes de devolver un ZIP candidato.",
+    "zh": "如果原始区域的 `sourceStartFrame` 与 `sourceFrameCount` 之和超过素材声明的 `frameCount`，或淡变超出区域长度，两种候选生成操作都会拒绝。22,500 帧的源素材可从第 0 帧取用 22,500 帧。从第 1 帧开始时最多只能取 22,499 帧。范围越界时，SDK 会在返回候选 ZIP 前拒绝。"
+  },
+  "For an original source recognized as supported integer PCM WAVE, both operations also compare the saved frame count, sample rate and channel count against the bound bytes. Declaring 22,501 frames for a WAV that actually contains 22,500 is rejected even when the region fits the declaration. The host confirms decodability for original assets outside this subset.": {
+    "en": "For an original source recognized as supported integer PCM WAVE, both operations also compare the saved frame count, sample rate and channel count against the bound bytes. Declaring 22,501 frames for a WAV that actually contains 22,500 is rejected even when the region fits the declaration. The host confirms decodability for original assets outside this subset.",
+    "ja": "元の素材が対応する整数PCM WAVEの場合、両方の操作は保存されたフレーム数、サンプルレート、チャンネル数を特定済みの素材のバイト列と照合します。実際には22,500フレームのWAVに22,501フレームを宣言すると、リージョンが宣言の範囲内でも拒否されます。対応範囲外の素材はホストがデコードできることを確認します。",
+    "es": "Si el origen es un WAVE PCM entero compatible, ambas operaciones cotejan el número de fotogramas, la frecuencia de muestreo y los canales guardados con los bytes vinculados. Una declaración de 22 501 fotogramas para un WAV que contiene 22 500 se rechaza aunque la región quepa en el intervalo declarado. El host verifica que los recursos fuera de este subconjunto se puedan decodificar.",
+    "zh": "若原始素材属于受支持的整数 PCM WAVE，两种操作还会将保存的帧数、采样率和声道数与绑定素材的实际字节核对。即使区域位于声明范围内，实际只有 22,500 帧的 WAV 声明为 22,501 帧也会被拒绝。宿主负责检查此子集之外的素材能否解码。"
+  },
+  "Portable DSP dependencies": {
+    "en": "Portable DSP dependencies",
+    "ja": "Portable DSPの依存関係",
+    "es": "Dependencias de Portable DSP",
+    "zh": "Portable DSP 依赖项"
+  },
+  "The SDK checks a device if it is enabled with bypass off at any tick in the interval. It evaluates the saved flags and boolean `deviceControl` step automation together. A point at tick zero takes precedence over a saved flag. Points at the same tick take effect together. For an active Portable DSP device on the target channel, an unresolved graph, invalid slot mapping or missing graph resource blocks staging. A required coefficient file must have a matching resource declaration and Manifest binding. An active native device's saved state also needs its binding when a state asset was declared.": {
+    "en": "The SDK checks a device if it is enabled with bypass off at any tick in the interval. It evaluates the saved flags and boolean `deviceControl` step automation together. A point at tick zero takes precedence over a saved flag. Points at the same tick take effect together. For an active Portable DSP device on the target channel, an unresolved graph, invalid slot mapping or missing graph resource blocks staging. A required coefficient file must have a matching resource declaration and Manifest binding. An active native device's saved state also needs its binding when a state asset was declared.",
+    "ja": "SDKは対象区間中のどこかで有効かつバイパスがオフになるデバイスを検査します。保存済みのフラグと、真偽値の `deviceControl` ステップオートメーションを合わせて評価します。tick 0のポイントは保存済みフラグより優先され、同じtickのポイントは同時に適用されます。対象チャンネルで有効なPortable DSPデバイスは、グラフを解決できない場合、スロットの対応が不正な場合、またはグラフのリソースが不足している場合に候補を作れません。必要な係数ファイルには、対応するリソース宣言とManifestのバインディングが必要です。有効なネイティブデバイスで状態素材が宣言されている場合も、対応するバインディングが必要です。",
+    "es": "El SDK comprueba cada dispositivo que esté habilitado y sin bypass en algún tick del intervalo. Evalúa conjuntamente los indicadores guardados y la automatización escalonada booleana `deviceControl`. Un punto en el tick cero prevalece sobre el indicador guardado. Los puntos del mismo tick se aplican juntos. Si un dispositivo Portable DSP activo del canal seleccionado tiene un grafo sin resolver, una asignación de ranura inválida o un recurso ausente, no se puede preparar el guardado. Cada archivo de coeficientes requerido debe tener su declaración de recurso y su vínculo en el Manifest. Un dispositivo nativo activo también necesita el vínculo de su estado cuando se haya declarado ese recurso.",
+    "zh": "如果某设备在区间内任意 tick 处已启用且未旁通，SDK 就会检查它。保存的标志与布尔型 `deviceControl` 阶跃自动化会一并求值。tick 0 的控制点优先于保存的标志，同一 tick 的控制点同时生效。对目标通道上的活动 Portable DSP 设备，如果无法解析处理图、槽位映射无效或缺少图资源，就无法生成候选。所需系数文件必须有匹配的资源声明和 Manifest 绑定。活动原生设备若声明了状态素材，也需要对应绑定。"
+  },
+  "Freeze checks `[0, endTick)`. Unfreeze checks the full live timeline, or all authored control points when no positive duration is stored. In the test fixture, a device with a missing coefficient becomes enabled at tick 3840. A freeze ending at 3840 can be staged. Unfreeze requires the coefficient because the live timeline continues beyond that point.": {
+    "en": "Freeze checks `[0, endTick)`. Unfreeze checks the full live timeline, or all authored control points when no positive duration is stored. In the test fixture, a device with a missing coefficient becomes enabled at tick 3840. A freeze ending at 3840 can be staged. Unfreeze requires the coefficient because the live timeline continues beyond that point.",
+    "ja": "フリーズは `[0, endTick)` を検査します。解除は元の再生タイムライン全体を検査します。正の長さが保存されていなければ、記録済みの制御ポイントをすべて調べます。試験では係数が欠けているデバイスがtick 3840で有効になります。3840で終わるフリーズの候補は作れます。元の再生はその先も続くため、解除ではその係数が必要です。",
+    "es": "La congelación comprueba `[0, endTick)`. La descongelación comprueba toda la línea de tiempo activa. Si no hay una duración positiva guardada, comprueba todos los puntos de control. En la prueba, un dispositivo sin coeficiente se habilita en el tick 3840. Se puede preparar una congelación que termine en ese tick. La descongelación necesita el coeficiente porque la reproducción activa continúa más allá.",
+    "zh": "冻结检查 `[0, endTick)` 区间。解除冻结会检查整段实时播放时间轴；若未保存正时长，则检查所有已写入的控制点。在测试中，缺少系数的设备在 tick 3840 启用。仍可生成结束于 3840 的冻结候选；由于实时播放在该点后继续，解除冻结需要该系数。"
+  },
+  "When Production changes, the SDK updates the existing Portable DSP Production pin and the two document digests in the Manifest. The graph definition and coefficient bytes are preserved. The host performs the actual rendering and verifies device execution.": {
+    "en": "When Production changes, the SDK updates the existing Portable DSP Production pin and the two document digests in the Manifest. The graph definition and coefficient bytes are preserved. The host performs the actual rendering and verifies device execution.",
+    "ja": "Productionを変更すると、SDKはPortable DSP文書にあるProductionのダイジェスト参照と、Manifestにある2文書のダイジェストを更新します。グラフ定義と係数のバイト列は維持されます。実際のレンダーとデバイスの実行確認はホストが行います。",
+    "es": "Cuando cambia Production, el SDK actualiza la referencia al hash de Production en el documento de Portable DSP y los hashes de ambos documentos en el Manifest. Conserva la definición del grafo y los bytes de los coeficientes. El host renderiza y comprueba la ejecución de los dispositivos.",
+    "zh": "Production 变更后，SDK 会更新 Portable DSP 文档中指向 Production 摘要的固定引用，以及 Manifest 中两个文档的摘要。处理图定义与系数字节保持不变。宿主执行实际渲染并核验设备运行。"
+  },
+  "Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.": {
+    "en": "Run `python examples/sdk/track-freeze/check-stage.py` to compare the exact archives staged by JavaScript and Python. Its test-only MIDI render is synthetic PCM.",
+    "ja": "`python examples/sdk/track-freeze/check-stage.py` を実行すると、JavaScriptとPythonが作る候補ZIPをバイト単位で比較できます。試験用のMIDIレンダーには合成したPCMを使います。",
+    "es": "Ejecuta `python examples/sdk/track-freeze/check-stage.py` para comparar byte por byte los archivos preparados por JavaScript y Python. El render MIDI de prueba contiene PCM sintético.",
+    "zh": "运行 `python examples/sdk/track-freeze/check-stage.py` 可逐字节比较 JavaScript 和 Python 生成的候选包。测试用 MIDI 渲染采用合成 PCM。"
+  },
   "[Portable DSP 単体C++プレビュー](portable-dsp/README.md)では、インストールしたライブラリを独立アプリから呼び出して固定ゲインを処理できます。リポジトリのルートから `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` を実行すると、この部分のソースだけをZIPで取り出せます。": {
     "en": "[Portable DSP standalone C++ preview](portable-dsp/README.md) shows how a standalone application applies fixed gain with the installed library. Run `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` from the repository root to archive only this component's source.",
     "ja": "[Portable DSP 単体C++プレビュー](portable-dsp/README.md)では、インストールしたライブラリを独立アプリから呼び出して固定ゲインを処理できます。リポジトリのルートから `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` を実行すると、この部分のソースだけをZIPで取り出せます。",

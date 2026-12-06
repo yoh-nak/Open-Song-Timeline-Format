@@ -772,6 +772,8 @@ Before staging freeze or unfreeze, both SDKs check the original regions' declare
 
 Active Portable DSP slots on the target channel are checked for graph mapping and required media bindings. Boolean device automation contributes to both this check and the native state check across the render interval for freeze or the live timeline for unfreeze. Staging updates the Portable DSP Production pin and its Manifest digest, preserving the graph and resource bytes. [Portable DSP dependency example](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
 
+The reader editions have reviewed text for declaration and bound-render inspection, staging and Portable DSP dependencies. All six diagram and code blocks match the source in those sections. The full localized guide still needs the saved-edit and DAW capture sections before publication.
+
 The JavaScript and Python reference hosts reject source device automation edits while frozen and demonstrate combining unfreeze and source editing in one saved revision with Undo and Redo. The host's operation handlers enforce this edit policy. [Frozen edit reference test](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
 
 The optional offline capture profile verifies the same edits across 11 OSTFP checkpoints, 44 PCM WAVs and a reported revision trace. The base six-checkpoint profile remains available. Independent DAW capture is pending. [Extended DAW capture](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
