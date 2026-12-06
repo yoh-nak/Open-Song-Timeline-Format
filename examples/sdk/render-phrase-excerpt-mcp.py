@@ -132,12 +132,29 @@ def inspect_render(inspector, wav_path, audio_result, window_args):
             "durationSeconds": inspection["frames"] / inspection["sampleRateHz"]}
 
 
-def write_measurement_plot(inspection, report_path, output):
-    report_path.write_text(json.dumps(inspection), encoding="utf-8")
-    completed = subprocess.run([sys.executable, WAV_PREVIEW, report_path, output, "--plot-rms"],
+def run_measurement_preview(report_path, output, *arguments):
+    completed = subprocess.run([sys.executable, WAV_PREVIEW, report_path, output, *arguments],
                                capture_output=True, text=True, encoding="utf-8", timeout=30)
     if completed.returncode:
-        raise RuntimeError(completed.stderr.strip() or "Portable DSP could not draw the audition measurement.")
+        raise RuntimeError(completed.stderr.strip() or "Portable DSP could not present the audition measurement.")
+
+
+def present_measurements(inspection, directory, *, comparison=None, plot=None):
+    report_path = directory / "inspection.json"
+    report_path.write_text(json.dumps(inspection), encoding="utf-8")
+    comparison_args = ()
+    result = {}
+    if comparison is not None:
+        compared_path = directory / "compared-inspection.json"
+        compared_path.write_text(json.dumps(comparison), encoding="utf-8")
+        comparison_args = ("--compare", compared_path)
+        differences = directory / "differences.json"
+        run_measurement_preview(report_path, differences, *comparison_args, "--format", "json",
+                                "--include-rms", "--include-window-rms", "--include-window-peak-frames")
+        result["comparison"] = json.loads(differences.read_bytes())
+    if plot is not None:
+        run_measurement_preview(report_path, plot, *comparison_args, "--plot-rms")
+    return result
 
 
 def main():
@@ -169,13 +186,18 @@ def main():
                         help="Measure peak, peak frame and RMS per N frames with --measure-with.")
     parser.add_argument("--measurement-svg", type=Path, metavar="SVG",
                         help="Write peak bars and RMS lines to a new SVG with --measure-window-frames.")
+    parser.add_argument("--compare-score", type=Path, metavar="SCORE",
+                        help="Measure the same excerpt in a second Core or OSTFP and compare the results.")
     options = parser.parse_args()
     if options.measure_window_frames is not None and options.measure_with is None:
         parser.error("--measure-window-frames requires --measure-with")
     if options.measurement_svg is not None and options.measure_window_frames is None:
         parser.error("--measurement-svg requires --measure-window-frames")
+    if options.compare_score is not None and options.measure_window_frames is None:
+        parser.error("--compare-score requires --measure-window-frames")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
+    start_bar = 1 if options.start_bar is None else options.start_bar
     try:
         library = options.library.resolve(strict=True)
         inspector = options.measure_with.resolve(strict=True) if options.measure_with is not None else None
@@ -185,24 +207,39 @@ def main():
                 destination = options.destination.parent.resolve(strict=True) / options.destination.name
             else:
                 destination = directory / "audition.wav"
-            program, excerpt = prepare(options.score, directory / "excerpt.json", start_bar=options.start_bar,
-                                       display_bar=options.display_bar, bars=options.bars, drum_cues=options.drum_cues,
-                                       note_velocity=options.note_velocity, parts=options.part,
-                                       routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
+            selection_options = {
+                "start_bar": options.start_bar, "display_bar": options.display_bar, "bars": options.bars,
+                "drum_cues": options.drum_cues, "note_velocity": options.note_velocity, "parts": options.part,
+                "routing": {option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS},
+            }
+            program, excerpt = prepare(options.score, directory / "excerpt.json", **selection_options)
+            compared_program = None
+            if options.compare_score is not None:
+                compared_program, compared_excerpt = prepare(options.compare_score, directory / "compared.json",
+                                                             **selection_options)
+                if any(program[field] != compared_program[field] for field in ("sampleRateHz", "channels", "frames")):
+                    raise ValueError("Phrase comparison requires matching sample rates, channel counts and frame counts.")
             window_args = ()
             if options.measure_window_frames is not None:
                 window_args = window_measurement_args(inspector, program["frames"], options.measure_window_frames)
             voices, storage = options.voice_pool
-            result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
-                                        max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits,
-                                        describe_output=options.describe_output))
+            render_options = {"block_frames": options.block_frames, "max_voices": voices, "max_storage_bytes": storage,
+                              "sample_bits": options.sample_bits, "describe_output": options.describe_output}
+            result = asyncio.run(render(library, destination, program, **render_options))
             if inspector is not None:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
-            if options.measurement_svg is not None:
-                write_measurement_plot(result["inspection"], directory / "inspection.json", options.measurement_svg)
+            compared_inspection = None
+            if compared_program is not None:
+                compared_wav = directory / "compared.wav"
+                compared_result = asyncio.run(render(library, compared_wav, compared_program, **render_options))
+                compared_measurement = inspect_render(inspector, compared_wav, compared_result["audioResult"], window_args)
+                compared_inspection = compared_measurement["inspection"]
+                result["comparedExcerpt"] = {"startBar": start_bar, "barCount": options.bars, **compared_excerpt}
+            if options.measurement_svg is not None or compared_inspection is not None:
+                result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
+                                                   plot=options.measurement_svg))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
-    start_bar = 1 if options.start_bar is None else options.start_bar
     print(json.dumps(result | {"excerpt": {"startBar": start_bar, "barCount": options.bars, **excerpt}},
                      ensure_ascii=True))
 

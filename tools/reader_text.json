@@ -1,4 +1,22 @@
 {
+  "Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.": {
+    "en": "Windowed Phrase measurement can compare two Core or OSTFP inputs with matching sample rates, channels and frame counts. It reports peak and RMS differences and can plot both auditions on the same scales.",
+    "ja": "フレーズの区間測定では、サンプルレート、チャンネル数、フレーム数が一致する2つのCoreまたはOSTFPを比較できます。ピークとRMSの差を取得でき、同じ尺度で図示できます。",
+    "es": "La medición de frases por ventanas compara dos archivos Core u OSTFP con la misma frecuencia, canales y fotogramas. Informa las diferencias de pico y RMS y puede dibujar ambas escuchas con las mismas escalas.",
+    "zh": "按窗口测量乐句时，可以比较采样率、声道数和帧数一致的两个 Core 或 OSTFP。结果包含峰值和 RMS 差异，并可在同一尺度下绘图。"
+  },
+  "フレーズの2つの版でピークとRMSを比較する": {
+    "en": "Compare the measured levels of two Phrase auditions",
+    "ja": "フレーズの2つの版でピークとRMSを比較する",
+    "es": "Comparar los niveles de dos escuchas de frase",
+    "zh": "比较两个版本的乐句试听电平"
+  },
+  "フレーズ試聴で2つのスコアの同じ選択区間を比較できるようにした。WindowsのPCM24ベース試験では、差分が各WAVを個別に測定した結果と一致し、ベロシティ変更後のRMSの上昇を確認した。試聴区間の長さが異なるスコアは拒否した。": {
+    "en": "Phrase audition now compares the same selection in two scores. On Windows the PCM24 bass comparison matched the two separately saved WAVs and detected higher RMS after a velocity edit. A second score with a different duration was refused.",
+    "ja": "フレーズ試聴で2つのスコアの同じ選択区間を比較できるようにした。WindowsのPCM24ベース試験では、差分が各WAVを個別に測定した結果と一致し、ベロシティ変更後のRMSの上昇を確認した。試聴区間の長さが異なるスコアは拒否した。",
+    "es": "La escucha de frases compara la misma selección en dos partituras. En Windows, la comparación de bajo PCM24 coincidió con los WAV guardados por separado y detectó un RMS mayor tras cambiar la velocidad. Se rechazó una segunda partitura con distinta duración.",
+    "zh": "乐句试听现可比较两个曲谱中的相同选区。在 Windows 上，PCM24 贝斯差分与独立保存的两个 WAV 一致，并检测到力度修改后 RMS 上升。试听片段时长不同的第二个曲谱被拒绝。"
+  },
   "The Phrase measurement can save an SVG through the standalone waveform preview, with peak bars and per-window RMS lines.": {
     "en": "The Phrase measurement can save an SVG through the standalone waveform preview, with peak bars and per-window RMS lines.",
     "ja": "フレーズの測定結果は、独立WAVプレビューを使って、ピークの棒と区間ごとのRMSの線をSVGに保存できます。",

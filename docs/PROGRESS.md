@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズの2つの版でピークとRMSを比較する
+
+フレーズ試聴で2つのスコアの同じ選択区間を比較できるようにした。WindowsのPCM24ベース試験では、差分が各WAVを個別に測定した結果と一致し、ベロシティ変更後のRMSの上昇を確認した。試聴区間の長さが異なるスコアは拒否した。
+
 ## フレーズ試聴のピークとRMSを図にする
 
 フレーズ試聴の区間測定からSVGを作成できるようにした。試聴WAVは一時ファイルのままです。WindowsのPCM24試験では、最後の短い区間を含む棒と線を測定値に照合し、既存SVGの上書きが拒否されることも確認した。

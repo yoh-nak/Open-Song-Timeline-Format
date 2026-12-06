@@ -200,6 +200,50 @@ def check(library, directory, inspector=None):
         assert plot.read_bytes() == plot_bytes
         assert output.read_bytes() == written and bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
         print("Temporary audition and its peak/RMS SVG matched four PCM24 windows from a saved WAV.")
+        compared_score = directory / "louder.ostf"
+        louder = json.loads(original)
+        for track in louder["tracks"]:
+            if track["id"] == "bass":
+                for clip in track["clips"]:
+                    for note in clip["notes"]:
+                        note["velocity"] = 96
+        changed_score = json.dumps(louder).encode()
+        compared_score.write_bytes(changed_score)
+        louder_wav = directory / "louder.wav"
+        compare_plot = directory / "bass-comparison.svg"
+        subprocess.check_output(mcp_command(louder_wav, *bass_flags, "--sample-bits", "24", source=compared_score), timeout=40)
+        saved_louder = louder_wav.read_bytes()
+        before_comparison = set(directory.iterdir())
+        compare_flags = (*bass_flags, "--sample-bits", "24", "--measure-with", inspector,
+                         "--measure-window-frames", "24000")
+        compared = json.loads(subprocess.check_output(
+            mcp_command(None, *compare_flags, "--compare-score", compared_score, "--measurement-svg", compare_plot), timeout=60,
+        ))
+        after = json.loads(subprocess.check_output([
+            inspector, "--inspect", louder_wav, "--frames-per-window", "24000", "--include-window-rms",
+            "--include-window-peak-frames",
+        ], timeout=30))
+        assert compared["excerpt"] == compared["comparedExcerpt"] == measured["excerpt"]
+        assert compared["inspection"] == native and "artifact" not in compared
+        for difference, base_window, louder_window in zip(compared["comparison"]["windows"], native["windows"],
+                                                          after["windows"], strict=True):
+            assert difference["rmsDeltaLinear"] == [b - a for a, b in zip(base_window["rmsLinear"], louder_window["rmsLinear"])]
+            assert difference["peakDeltaLinear"] == [b - a for a, b in zip(base_window["peakLinear"], louder_window["peakLinear"])]
+            assert difference["afterPeakFrames"] == louder_window["peakFrames"]
+        assert all(delta > 0 for delta in compared["comparison"]["rmsDeltaLinear"])
+        panels = ET.fromstring(compare_plot.read_bytes()).findall(f"{svg}g[@data-series]")
+        assert [panel.attrib["data-series"] for panel in panels] == ["before", "before", "after", "after"]
+        assert all(len(panel.findall(f"{svg}line[@data-measure='rms']")) == 4 for panel in panels)
+        assert set(directory.iterdir()) == before_comparison | {compare_plot}
+        assert louder_wav.read_bytes() == saved_louder and compared_score.read_bytes() == changed_score
+        assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
+        shorter = directory / "faster.ostf"
+        louder["timeline"]["tempoChanges"][-1]["bpm"] = 120
+        shorter.write_text(json.dumps(louder), encoding="utf-8")
+        refused = subprocess.run(mcp_command(None, *compare_flags, "--compare-score", shorter),
+                                 capture_output=True, timeout=40)
+        assert refused.returncode == 1 and not refused.stdout and b"matching sample rates" in refused.stderr
+        print("Both Phrase auditions shared the analysis grid and the louder Score increased the measured RMS.")
     with wave.open(str(bass24), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 90000)
         pcm = audio.readframes(120)

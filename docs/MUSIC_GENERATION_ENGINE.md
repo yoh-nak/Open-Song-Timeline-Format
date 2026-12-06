@@ -421,6 +421,8 @@ Add `--measurement-svg bass-levels.svg` to save the measured windows as an SVG. 
 
 ![Peak bars and RMS lines for the second bar of the bass part](images/phrase-bass-levels.svg)
 
+Add `--compare-score revised.ostf` to a windowed measurement to compare two versions of the same excerpt. Use the same bar and part options for both Core or OSTFP inputs. The sample rates, channel counts and total frame counts must match. JSON reports `comparison` with peak, RMS and peak-frame differences between the second and first renderings. An optional `--measurement-svg` puts both renderings on the same frame and amplitude scales. Both audition WAVs stay temporary.
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.

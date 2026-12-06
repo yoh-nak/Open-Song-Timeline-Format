@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2289
+[All entries](PROGRESS.md) · 2201–2290
+
+<a id="フレーズの2つの版でピークとrmsを比較する"></a>
+## Compare the measured levels of two Phrase auditions
+
+Phrase audition now compares the same selection in two scores. On Windows the PCM24 bass comparison matched the two separately saved WAVs and detected higher RMS after a velocity edit. A second score with a different duration was refused.
 
 <a id="フレーズ試聴のピークとrmsを図にする"></a>
 ## Plot peak and RMS for a Phrase audition

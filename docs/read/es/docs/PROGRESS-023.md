@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2289
+[Todos los registros](PROGRESS.md) · 2201–2290
+
+<a id="フレーズの2つの版でピークとrmsを比較する"></a>
+## Comparar los niveles de dos escuchas de frase
+
+La escucha de frases compara la misma selección en dos partituras. En Windows, la comparación de bajo PCM24 coincidió con los WAV guardados por separado y detectó un RMS mayor tras cambiar la velocidad. Se rechazó una segunda partitura con distinta duración.
 
 <a id="フレーズ試聴のピークとrmsを図にする"></a>
 ## Dibujar picos y RMS de una preescucha de frases
