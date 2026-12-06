@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2209
+[Todos los registros](PROGRESS.md) · 2201–2210
+
+<a id="ライセンス方針とサンプル一覧の翻訳を補完"></a>
+## Completar las traducciones de licencias y del índice de ejemplos
+
+Las cuatro ediciones incorporan los avisos de licencia de Portable DSP y del ejemplo CLAP, y el acceso a ejemplos de sesiones OSTF externas. La publicación formal seguía en espera.
 
 <a id="ostf-toolsの応答検証と複数形式の試験手順を4言語化"></a>
 ## Revisión de respuestas y pruebas multiformato de OSTF Tools en cuatro idiomas

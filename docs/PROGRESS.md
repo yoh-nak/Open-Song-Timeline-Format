@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ライセンス方針とサンプル一覧の翻訳を補完
+
+Portable DSPとCLAPサンプルのライセンス表示、および外部OSTFセッションのサンプルへの案内を4言語の閲覧版に反映した。正式リリースは保留。
+
 ## OSTF Toolsの応答検証と複数形式の試験手順を4言語化
 
 Parameter Catalogの応答スキーマと、VST3・CLAP・AUv3を組み合わせた参照試験の手順を4言語で再生成した。正式リリースは保留。

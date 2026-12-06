@@ -9,6 +9,10 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
 
+[Sync vocal and effect views](../../../../examples/sdk/daw-extensions/README.md)
+
+[Share and conditionally save an external session](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 [Rest the rhythm on the repeat](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [Playing and how to perform.](../../../guides/en/score.md#visit-parts)
 
 **Repeated phrase** — The same score position is re-visited in another take. [The single core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [The design.](../../../guides/en/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)

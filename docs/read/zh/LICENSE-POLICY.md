@@ -12,6 +12,8 @@
 |---|---|
 | OSTF 原创规范草案、模式与登记声明、手册和规范示例 | `LICENSE` 所载的 CC0 1.0 |
 | 原创 TypeScript、Python SDK 基础代码、示例、测试、项目配置及 Python 编写和打包工具 | `LICENSE-CODE` 所载的 MIT |
+| Portable DSP 独立 C++ 库、代码示例和测试 | MIT。`LICENSE-CODE` 的副本随附于 `sdk/portable-dsp/LICENSE` |
+| CLAP 示例的可选依赖 | 官方 CLAP 1.2.7 头文件需单独获取，仍适用[上游 MIT 许可证](https://github.com/free-audio/clap/blob/1.2.7/LICENSE)。源码树不附带这些头文件。 |
 | 根目录指南、提示词与开发说明 | CC0 1.0 |
 | 固定基准归档及其内容 | 原件所附许可及声明，保持原样 |
 | 外部标准、工具链及 OpenAI 文档 | 仅作参考链接，不主张所有权或重新许可 |

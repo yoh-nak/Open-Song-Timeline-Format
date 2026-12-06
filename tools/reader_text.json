@@ -1,4 +1,40 @@
 {
+  "| Portable DSP standalone C++ library, code examples and tests | MIT, with a copy of `LICENSE-CODE` shipped as `sdk/portable-dsp/LICENSE` |": {
+    "en": "| Portable DSP standalone C++ library, code examples and tests | MIT, with a copy of `LICENSE-CODE` shipped as `sdk/portable-dsp/LICENSE` |",
+    "ja": "| Portable DSPの独立C++ライブラリ、コード例、テスト | MIT。`LICENSE-CODE` の写しを `sdk/portable-dsp/LICENSE` として収録 |",
+    "es": "| Biblioteca C++ autónoma de Portable DSP, ejemplos de código y pruebas | MIT. Se incluye una copia de `LICENSE-CODE` como `sdk/portable-dsp/LICENSE` |",
+    "zh": "| Portable DSP 独立 C++ 库、代码示例和测试 | MIT。`LICENSE-CODE` 的副本随附于 `sdk/portable-dsp/LICENSE` |"
+  },
+  "| Optional CLAP example dependency | The official CLAP 1.2.7 headers are obtained separately and retain the [upstream MIT license](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). The source tree does not bundle the headers. |": {
+    "en": "| Optional CLAP example dependency | The official CLAP 1.2.7 headers are obtained separately and retain the [upstream MIT license](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). The source tree does not bundle the headers. |",
+    "ja": "| CLAPサンプルの任意の依存関係 | 公式CLAP 1.2.7ヘッダーは別途取得します。[上流のMITライセンス](https://github.com/free-audio/clap/blob/1.2.7/LICENSE)が適用されます。ソースツリーにはヘッダーを同梱していません。 |",
+    "es": "| Dependencia opcional del ejemplo CLAP | Las cabeceras oficiales de CLAP 1.2.7 se obtienen por separado y conservan la [licencia MIT original](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). El árbol de fuentes no incluye las cabeceras. |",
+    "zh": "| CLAP 示例的可选依赖 | 官方 CLAP 1.2.7 头文件需单独获取，仍适用[上游 MIT 许可证](https://github.com/free-audio/clap/blob/1.2.7/LICENSE)。源码树不附带这些头文件。 |"
+  },
+  "[歌唱音源とエフェクトへの別々の同期 / Sync vocal and effect views](sdk/daw-extensions/README.md)": {
+    "en": "[Sync vocal and effect views](sdk/daw-extensions/README.md)",
+    "ja": "[歌唱音源とエフェクトのビューを個別に同期](sdk/daw-extensions/README.md)",
+    "es": "[Sincronizar por separado las vistas vocales y de efectos](sdk/daw-extensions/README.md)",
+    "zh": "[分别同步歌唱音源与效果器视图](sdk/daw-extensions/README.md)"
+  },
+  "[OSTF非対応DAWでの共有セッションと条件付き保存 / Share and save an external session](sdk/daw-extensions/README.md#manage-an-external-session)": {
+    "en": "[Share and conditionally save an external session](sdk/daw-extensions/README.md#manage-an-external-session)",
+    "ja": "[OSTF非対応DAWでの共有セッションと条件付き保存](sdk/daw-extensions/README.md#manage-an-external-session)",
+    "es": "[Compartir una sesión y guardar de forma condicional en un DAW sin OSTF](sdk/daw-extensions/README.md#manage-an-external-session)",
+    "zh": "[在不支持 OSTF 的 DAW 中共享会话并有条件地保存](sdk/daw-extensions/README.md#manage-an-external-session)"
+  },
+  "ライセンス方針とサンプル一覧の翻訳を補完": {
+    "en": "Complete license policy and example index translations",
+    "ja": "ライセンス方針とサンプル一覧の翻訳を補完",
+    "es": "Completar las traducciones de licencias y del índice de ejemplos",
+    "zh": "补齐许可证方针和示例索引的翻译"
+  },
+  "Portable DSPとCLAPサンプルのライセンス表示、および外部OSTFセッションのサンプルへの案内を4言語の閲覧版に反映した。正式リリースは保留。": {
+    "en": "Four reader editions now include the Portable DSP and CLAP example license notices and links to the external OSTF session examples. Formal release remained on hold.",
+    "ja": "Portable DSPとCLAPサンプルのライセンス表示、および外部OSTFセッションのサンプルへの案内を4言語の閲覧版に反映した。正式リリースは保留。",
+    "es": "Las cuatro ediciones incorporan los avisos de licencia de Portable DSP y del ejemplo CLAP, y el acceso a ejemplos de sesiones OSTF externas. La publicación formal seguía en espera.",
+    "zh": "四种语言阅读版加入 Portable DSP 与 CLAP 示例许可证提示，以及外部 OSTF 会话示例入口。正式发布仍暂缓。"
+  },
   "The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{\"catalog\":null}` for an unavailable instance, and a transport error. The schema describes the reply structure. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.": {
     "en": "The reference pipe advertises a JSON Schema for `read-catalog`. The same schema appears as the MCP tool `ostf_read_catalog` output schema. Clients can distinguish a visible catalog, `{\"catalog\":null}` for an unavailable instance, and a transport error. The schema describes the reply structure. Use the SDK parser to check value bounds, unique IDs and choice membership before preparing a proposal.",
     "ja": "参照パイプは `read-catalog` の応答をJSON Schemaで公開します。同じスキーマをMCPツール `ostf_read_catalog` の出力にも使います。クライアントは、表示可能なカタログ、利用できないインスタンスを示す `{\"catalog\":null}`、通信エラーを区別できます。スキーマは応答の構造を定めます。提案を作る前にSDKのパーサーで値の範囲、IDの一意性、値が選択肢に含まれることを確認してください。",

@@ -9,6 +9,10 @@
 
 [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
 
+[歌唱音源とエフェクトのビューを個別に同期](../../../../examples/sdk/daw-extensions/README.md)
+
+[OSTF非対応DAWでの共有セッションと条件付き保存](../../../../examples/sdk/daw-extensions/README.md#manage-an-external-session)
+
 [2回目だけ伴奏を休ませるCoreファイル](../../../../examples/sdk/visit-note-window/rest-on-repeat.ostf) · [演奏図と実行方法](../../../guides/ja/score.md#visit-parts)
 
 **演奏順と別テイク** — 同じ譜面位置を別のテイクで再訪する例。 [単体Core](../../../../examples/sdk/visit-note-window/repeat.ostf) · [図解](../../../guides/ja/score.md#visit-note-window) · [Python](../../../../examples/sdk/visit-note-window/read.py) · [JavaScript](../../../../examples/sdk/visit-note-window/read.mjs)

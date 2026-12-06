@@ -12,6 +12,8 @@ Los textos de `LICENSE` y `LICENSE-CODE` proceden de OSTF 5.4.0. Este proyecto i
 |---|---|
 | Borradores originales de OSTF, declaraciones de esquemas y registros, manuales y ejemplos de la especificación | CC0 1.0 según `LICENSE` |
 | Base original de los SDK TypeScript y Python, ejemplos, pruebas, configuración y herramientas de autoría y empaquetado en Python | MIT según `LICENSE-CODE` |
+| Biblioteca C++ autónoma de Portable DSP, ejemplos de código y pruebas | MIT. Se incluye una copia de `LICENSE-CODE` como `sdk/portable-dsp/LICENSE` |
+| Dependencia opcional del ejemplo CLAP | Las cabeceras oficiales de CLAP 1.2.7 se obtienen por separado y conservan la [licencia MIT original](https://github.com/free-audio/clap/blob/1.2.7/LICENSE). El árbol de fuentes no incluye las cabeceras. |
 | Orientaciones, instrucciones y prompts de desarrollo del proyecto | CC0 1.0 |
 | Archivo de referencia exacto y su contenido | Sus licencias y avisos originales, sin cambios |
 | Documentación externa de normas, herramientas y OpenAI | Enlaces de consulta, sin reivindicar titularidad ni conceder una licencia nueva |

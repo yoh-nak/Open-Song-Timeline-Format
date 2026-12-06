@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2209
+[All entries](PROGRESS.md) · 2201–2210
+
+<a id="ライセンス方針とサンプル一覧の翻訳を補完"></a>
+## Complete license policy and example index translations
+
+Four reader editions now include the Portable DSP and CLAP example license notices and links to the external OSTF session examples. Formal release remained on hold.
 
 <a id="ostf-toolsの応答検証と複数形式の試験手順を4言語化"></a>
 ## Review OSTF Tools reply validation and mixed-format tests in four languages

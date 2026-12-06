@@ -12,6 +12,8 @@
 |---|---|
 | OSTF独自の規格草案、スキーマ・台帳の宣言、マニュアル、規格の例 | `LICENSE` に収録するCC0 1.0 |
 | 独自のTypeScript・Python SDK雛形、コード例とテスト、プロジェクト設定、Pythonの作成・梱包ツール | `LICENSE-CODE` に収録するMIT |
+| Portable DSPの独立C++ライブラリ、コード例、テスト | MIT。`LICENSE-CODE` の写しを `sdk/portable-dsp/LICENSE` として収録 |
+| CLAPサンプルの任意の依存関係 | 公式CLAP 1.2.7ヘッダーは別途取得します。[上流のMITライセンス](https://github.com/free-audio/clap/blob/1.2.7/LICENSE)が適用されます。ソースツリーにはヘッダーを同梱していません。 |
 | ルートのガイダンス、プロンプト、開発指示 | CC0 1.0 |
 | 固定した原典アーカイブとその内容 | 同梱された元のライセンスと告知 |
 | 外部規格、ツールチェーン、OpenAIの文書 | 参考リンク。所有権やライセンス変更を主張しません |
