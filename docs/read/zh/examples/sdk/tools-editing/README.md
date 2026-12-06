@@ -132,6 +132,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 外部主机若使用自己的实例 ID，请在 `--host-adapter` 之前传入 `--instance-ids LEAD_ID BACKING_ID`。两者应取自主机目录、互不相同且重启后保持稳定。PCM 观测键 `lead` 和 `backing` 用于标记测试信号。记录会保存 ID 映射以供离线验证。早期报告使用默认 ID `lead` 和 `backing`。
 
+如果主机未给测试增益标记 `gain.linearMultiplier`，请在 `--host-adapter` 前为相应实例传入 `--gain-id INSTANCE PARAMETER`。例如，`--gain-id lead level-a --gain-id backing level-b` 选择两个已公开的参数 ID。每个 ID 必须指向可读写的百分比增益。记录会保存该映射，以便重启后及离线运行 `--verify-evidence` 时使用同一组 ID。
+
 原生检查点记录采用修订版 4。准备应用前，验证器从同一主机进程读取当前目录并选择公开的线性增益。修订版 1 至 3 仍按原请求顺序验证。JavaScript 测试生成修订版 2。从修订版 2 开始，验证器会在发现和重启后调用 `list-instances`，并将所选实例的格式及产品 ID 与目录比对。
 
 原生测试在中间没有保存的情况下两次打开同一个已保存的 OSTFP。第一次进程预览的提案在第二次返回 `wrong-target`，即使运行修订号同样从 1 开始且保存内容相同。修订版 4 记录两次打开过程，离线时可按最后确认的检查点核对应用被拒、没有回执、PCM 及可用的 OSTFP 标识。

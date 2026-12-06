@@ -10,7 +10,7 @@ import {
 const maxFrameBytes = 128 * 1024;
 const { values: options } = parseArgs({ options: {
   checkpoint: { type: "string" }, reopen: { type: "boolean" }, "alternate-identity": { type: "boolean" },
-  "lead-instance": { type: "string" }, "backing-instance": { type: "string" },
+  "lead-instance": { type: "string" }, "backing-instance": { type: "string" }, "omit-gain-semantic": { type: "boolean" },
 } });
 assert(!options.reopen || options.checkpoint, "--reopen requires --checkpoint");
 assert(!options["alternate-identity"] || options.checkpoint, "--alternate-identity requires --checkpoint");
@@ -109,7 +109,7 @@ function catalog(instanceId) {
     revision: 1, projectId, instanceId, projectRevision: revision, catalogRevision, plugin,
     parameters: [{
       id: device.id, name: "Output gain", type: "number", unit: "percent", minimum: 0, maximum: 100,
-      semantic: { id: "gain.linearMultiplier", source: "host" },
+      ...(options["omit-gain-semantic"] ? {} : { semantic: { id: "gain.linearMultiplier", source: "host" } }),
       access: { read: true, write: true, automate: false, modulate: false }, value: device.value,
     }],
   };

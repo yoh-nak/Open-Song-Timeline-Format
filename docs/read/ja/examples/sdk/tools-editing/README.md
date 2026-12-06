@@ -132,6 +132,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 外部ホストが独自のインスタンスIDを使う場合は、`--host-adapter` より前に `--instance-ids LEAD_ID BACKING_ID` を指定します。ホストのカタログにある、互いに異なり再起動しても変わらないIDを使います。試験信号を識別するPCMのキーは `lead` と `backing` のままにします。試験記録はIDの対応を保持し、オフライン検証で使用します。以前の記録は既定の `lead` と `backing` を使います。
 
+ホストが試験対象のゲインに `gain.linearMultiplier` を付けていない場合は、対象ごとに `--gain-id INSTANCE PARAMETER` を `--host-adapter` より前に指定します。たとえば `--gain-id lead level-a --gain-id backing level-b` は、ホストが公開した2つのIDを選びます。対象はパーセント単位で読み書きできるゲインです。記録にIDの対応を保存し、再起動後の照合と `--verify-evidence` によるオフライン検証に使います。
+
 ネイティブの保存試験はrevision 4で記録します。検証ツールは適用案を作る前に、同じホストプロセスの最新カタログから公開された線形ゲインを選びます。revision 1〜3の記録も元の要求順で検証できます。JavaScriptの試験はrevision 2を出力します。revision 2以降では、発見時と再起動後に `list-instances` を呼び、選択したインスタンスの形式と製品IDをカタログと照合します。
 
 同じ保存済みOSTFPを途中で保存せず2回開きます。1回目にプレビューした提案は、保存内容が同じで実行時の改訂も1から始まる2回目のプロセスで `wrong-target` になります。revision 4では両方の起動を記録し、拒否された適用、操作結果の不在、PCM、利用可能なOSTFPの識別情報を、最後に確定した保存版とオフラインで照合します。

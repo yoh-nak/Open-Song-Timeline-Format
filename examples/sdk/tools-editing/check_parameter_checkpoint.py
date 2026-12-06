@@ -47,8 +47,16 @@ def edit(catalog, request_id):
     return frame("apply-change", instanceId=catalog["instanceId"], requestId=request_id, proposal=proposal)
 
 
-def gain_catalog(catalog):
-    selected, = [row for row in catalog["parameters"] if row.get("semantic", {}).get("id") == "gain.linearMultiplier"]
+def gain_catalog(catalog, parameter_id=None):
+    if parameter_id is None:
+        matches = [row for row in catalog["parameters"] if row.get("semantic", {}).get("id") == "gain.linearMultiplier"]
+    else:
+        matches = [row for row in catalog["parameters"] if row["id"] == parameter_id]
+    assert len(matches) == 1, f"expected one selected gain for {catalog['instanceId']}"
+    selected, = matches
+    assert selected["type"] == "number" and selected["unit"] == "percent", "gain must be numeric percent"
+    assert selected["access"]["read"] and selected["access"]["write"], "gain must be readable and writable"
+    assert selected["minimum"] <= 25 <= selected["maximum"], "gain must accept 25 percent"
     return {**catalog, "parameters": [selected]}
 
 
@@ -257,18 +265,16 @@ def with_session_discovery(replay, instance_ids, *, require_device_bindings):
     return discover_session
 
 
-def discover(replay, initial_pcm, instance_ids):
+def discover(replay, initial_pcm, instance_ids, gain_ids):
     read_catalogs = read_catalog_requests(instance_ids)
     replies, pcm = replay("discover", read_catalogs)
     catalogs = {}
     for reply, key, instance_id, value in zip(replies, DEVICES, instance_ids, (75, 50), strict=True):
         catalog = reply["catalog"]
         assert catalog["instanceId"] == instance_id, f"catalog does not match the requested {key} instance"
-        catalogs[key] = gain_catalog(catalog)
+        catalogs[key] = gain_catalog(catalog, gain_ids.get(instance_id))
         selected, = catalogs[key]["parameters"]
-        assert selected["type"] == "number" and selected["unit"] == "percent"
-        assert selected["access"]["read"] and selected["access"]["write"] and selected["value"] == value
-        assert selected["minimum"] <= 25 <= selected["maximum"]
+        assert selected["value"] == value
     first_revision = catalogs["lead"]["projectRevision"]
     assert catalogs["backing"]["projectRevision"] == first_revision
     assert catalogs["lead"]["projectId"] == catalogs["backing"]["projectId"]
@@ -276,11 +282,11 @@ def discover(replay, initial_pcm, instance_ids):
     return catalogs
 
 
-def check(replay, fixture, instance_ids, *, independent_openings=False):
+def check(replay, fixture, instance_ids, gain_ids, *, independent_openings=False):
     initial_pcm, lead_pcm, both_pcm = FIXTURE_PCM[fixture]
     fresh_sessions = fixture != "javascript"
     lead_id, backing_id = instance_ids
-    original = discover(replay, initial_pcm, instance_ids)
+    original = discover(replay, initial_pcm, instance_ids, gain_ids)
     start = original["lead"]["projectRevision"]
     after_lead = start + 1
     read_catalogs = read_catalog_requests(instance_ids)
@@ -294,7 +300,10 @@ def check(replay, fixture, instance_ids, *, independent_openings=False):
             return replies, pcm, original
 
         def current_edit(replies):
-            return edit(gain_catalog(replies[0]["catalog"]), "lead-apply")
+            catalog = replies[0]["catalog"]
+            parameter_id = original["lead"]["parameters"][0]["id"]
+            assert catalog["instanceId"] == lead_id, "opening catalog names a different lead instance"
+            return edit(gain_catalog(catalog, parameter_id), "lead-apply")
 
         requests = [*read_catalogs, *([current_edit] * before_receipt), original_receipt, *read_catalogs]
         replies, pcm = replay(stage, requests)
@@ -317,8 +326,7 @@ def check(replay, fixture, instance_ids, *, independent_openings=False):
         backing = reopened[1]["catalog"]
         assert backing["instanceId"] == backing_id, "reopened catalog names a different backing instance"
         parameter_id = original["backing"]["parameters"][0]["id"]
-        parameter, = [row for row in backing["parameters"] if row["id"] == parameter_id]
-        return edit({**backing, "parameters": [parameter]}, "backing-apply")
+        return edit(gain_catalog(backing, parameter_id), "backing-apply")
 
     def backing_undo(applied_replies):
         return frame("undo-change", instanceId=backing_id, projectRevision=applied_replies[4]["revision"],
@@ -356,32 +364,34 @@ def check(replay, fixture, instance_ids, *, independent_openings=False):
     check_catalogs(replies[:2], rebound, final["projectRevision"], 25, 50)
     assert replies[2:] == [missing, {"status": "no-undo"}]
     assert pcm == [observation("open", final["projectRevision"], lead_pcm)]
+    return {catalog["instanceId"]: catalog["parameters"][0]["id"] for catalog in original.values()}
 
 
-def check_reopen_same_checkpoint(replay, fixture, instance_ids):
+def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids):
     _, backing_id = instance_ids
     reads = read_catalog_requests(instance_ids)
+    parameter_id = selected_ids[backing_id]
 
     def preview(replies):
-        proposal = edit(gain_catalog(replies[1]["catalog"]), "previous-host")["proposal"]
+        proposal = edit(gain_catalog(replies[1]["catalog"], parameter_id), "previous-host")["proposal"]
         return frame("preview-change", instanceId=backing_id, proposal=proposal)
 
     first, first_pcm = replay(REOPEN_STAGES[0], [*reads, preview])
     assert first[2] == {"status": "checked"}, "proposal was not eligible in its original host"
-    old_edit = edit(gain_catalog(first[1]["catalog"]), "previous-host")
+    old_edit = edit(gain_catalog(first[1]["catalog"], parameter_id), "previous-host")
     receipt = frame("read-change-receipt", instanceId=backing_id, requestId="previous-host")
     second, second_pcm = replay(REOPEN_STAGES[1], [old_edit, receipt, *reads])
     assert second[:2] == [{"status": "wrong-target"}, {"status": "not-found"}], (
         "reopening the same saved revision accepted a previous host's proposal", second[:2])
     rebound = second[2]["catalog"]["projectId"]
     assert rebound != first[0]["catalog"]["projectId"], "reopened host reused the previous project identity"
-    original = {key: {**gain_catalog(reply["catalog"]), "projectId": rebound}
-                for key, reply in zip(DEVICES, first[:2], strict=True)}
+    original = {key: {**gain_catalog(reply["catalog"], selected_ids[instance_id]), "projectId": rebound}
+                for key, instance_id, reply in zip(DEVICES, instance_ids, first[:2], strict=True)}
     check_catalogs(second[2:], original, 1, 25, 50)
     assert first_pcm == second_pcm == [observation("open", 1, FIXTURE_PCM[fixture][1])]
 
 
-def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, require_device_bindings,
+def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, gain_ids, require_device_bindings,
                require_saved_ostfp):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
@@ -402,10 +412,10 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
                                                     "gains": {"lead": 25, "backing": 50}}
         return replies, pcm
 
-    check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings), fixture,
-          instance_ids, independent_openings=fixture != "javascript")
+    selected_ids = check(with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings),
+                         fixture, instance_ids, gain_ids, independent_openings=fixture != "javascript")
     if fixture != "javascript":
-        check_reopen_same_checkpoint(replay, fixture, instance_ids)
+        check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
     if reference:
         assert list(directory.iterdir()) == [path]
@@ -424,6 +434,11 @@ def valid_instance_ids(ids):
             and ids[0] != ids[1])
 
 
+def valid_gain_ids(gain_ids, instance_ids):
+    return (isinstance(gain_ids, dict) and gain_ids.keys() <= set(instance_ids)
+            and all(isinstance(value, str) and value.strip() for value in gain_ids.values()))
+
+
 def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
                    require_device_bindings=False):
     report = json.loads(path.read_bytes())
@@ -438,6 +453,8 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
     assert isinstance(mapping, dict) and mapping.keys() == set(DEVICES), "invalid instance mapping"
     instance_ids = tuple(mapping[role] for role in DEVICES)
     assert valid_instance_ids(instance_ids), "instance IDs must be distinct nonempty strings"
+    gain_ids = report.get("gainParameterIds", {})
+    assert valid_gain_ids(gain_ids, instance_ids), "invalid gain parameter mapping"
     assert isinstance(report["hostBuild"], str) and report["hostBuild"].strip(), "missing host build"
     for artifact in (report["checker"], report["adapterExecutable"], *report["inputs"].values()):
         check_identity(artifact)
@@ -474,9 +491,9 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
 
     main_replay = (with_session_discovery(replay, instance_ids, require_device_bindings=require_device_bindings)
                    if version >= 2 else replay)
-    check(main_replay, fixture, instance_ids, independent_openings=version >= 3)
+    selected_ids = check(main_replay, fixture, instance_ids, gain_ids, independent_openings=version >= 3)
     if version >= 4:
-        check_reopen_same_checkpoint(replay, fixture, instance_ids)
+        check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
 
 
@@ -506,6 +523,8 @@ if __name__ == "__main__":
                         help="Record an input file identity without embedding its path; may be repeated")
     parser.add_argument("--instance-ids", nargs=2, metavar=("LEAD", "BACKING"),
                         help="Map fixture roles to the two opaque instance IDs exposed by an external host")
+    parser.add_argument("--gain-id", action="append", nargs=2, metavar=("INSTANCE", "PARAMETER"), default=[],
+                        help="Select a published gain by its exact parameter ID instead of the semantic tag")
     parser.add_argument("--host-adapter", nargs=REMAINDER, metavar="ARG", help="Host executable and arguments. Put this option last.")
     options = parser.parse_args()
     inputs = dict(options.identify)
@@ -521,7 +540,7 @@ if __name__ == "__main__":
         parser.error("each --identify needs a distinct, nonempty label")
     if options.verify_evidence is not None:
         if (options.host_adapter is not None or options.host_build is not None or options.fixture != "javascript"
-                or options.instance_ids is not None):
+                or options.instance_ids is not None or options.gain_id):
             parser.error("evidence verification reads the fixture from the report and does not start a host")
         try:
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
@@ -536,6 +555,10 @@ if __name__ == "__main__":
     if options.instance_ids is not None and (options.host_adapter is None or not valid_instance_ids(options.instance_ids)):
         parser.error("--instance-ids requires an external host and two distinct nonempty IDs")
     instance_ids = options.instance_ids or DEVICES
+    gain_ids = dict(options.gain_id)
+    if options.gain_id and (options.host_adapter is None or len(gain_ids) != len(options.gain_id)
+                            or not valid_gain_ids(gain_ids, instance_ids)):
+        parser.error("--gain-id requires an external host and one nonempty parameter ID per selected instance")
     if (options.evidence is None and (options.host_build is not None or options.identify)) or (
             options.evidence is not None and (not options.host_build or options.evidence.exists())):
         parser.error("evidence needs --host-build and a new output file; --identify requires --evidence")
@@ -558,11 +581,13 @@ if __name__ == "__main__":
         }
         if options.instance_ids is not None:
             evidence["instanceIds"] = dict(zip(DEVICES, instance_ids, strict=True))
+        if gain_ids:
+            evidence["gainParameterIds"] = gain_ids
         if options.source_commit is not None:
             evidence["sourceCommit"] = options.source_commit
     with TemporaryDirectory(prefix="ostf-gain-checkpoint-") as temporary:
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
-                   evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids,
+                   evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids, gain_ids=gain_ids,
                    require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp)
     if evidence is not None:
         with options.evidence.open("x", encoding="utf-8") as output:

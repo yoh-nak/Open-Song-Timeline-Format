@@ -37,6 +37,13 @@ jobs:
             --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity \
             --lead-instance track-42/device-9007199254740993 --backing-instance track-42/device-1
           python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$RUNNER_TEMP/checkpoint-instance-ids.json"
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
+            --instance-ids track-42/device-9007199254740993 track-42/device-1 \
+            --gain-id track-42/device-9007199254740993 level-a --gain-id track-42/device-1 level-b \
+            --host-build "JavaScript reference with explicit gain IDs" --evidence "$RUNNER_TEMP/checkpoint-gain-ids.json" \
+            --host-adapter node examples/sdk/tools-editing/parameter-pipe-host.mjs --alternate-identity --omit-gain-semantic \
+            --lead-instance track-42/device-9007199254740993 --backing-instance track-42/device-1
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$RUNNER_TEMP/checkpoint-gain-ids.json"
       - name: Compile the Apple Audio Unit mixer host and verify OSTF Tools control
         run: |
           probe="$RUNNER_TEMP/ostf-au-mixer"

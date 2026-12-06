@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部ホストの公開パラメーターIDで保存試験を実行する
+
+developの `37b8df78` から、保存・再起動・Undoの試験に `--gain-id` を追加した。意味タグを持たないJavaScript参照ホストで独自のインスタンスIDとゲインIDを使い、実VST3・CLAPでも公開IDを指定して直接保存を照合した。両方の記録がオフライン検証を通過し、IDの入れ替え、空のID、対象外のインスタンスを含む記録は拒否した。前回の初回保存復旧はmacOS・Windows・LinuxのCIで通過。4言語の手順を更新し、次は今回のCIと独立DAW側の接続を確認する。正式リリースは保留。 [ID指定の手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
 ## 初回書き出しが中断したOSTFPを復旧する
 
 developの `2261a2e7` から、初回保存でSQLiteの確定後に書き出しが中断した場合、初回の受付結果と残っている一時ファイルを照合して復旧するようにした。Windowsで4件の中断試験、実VST3・CLAPの初回保存とUndoの中断、直接保存の7段階と証跡の再検証が通過した。一時ファイルの改変、SQLite確定前の中断、保存済みファイルを後から削除した場合には書き出しを拒否した。前回のAUv3・Windows・Linuxの4件の証跡照合は通過。今回のmacOS初回保存試験と独立DAWの実測は未確認。次は今回のCIで初回保存を確認する。正式リリースは保留。 [復旧手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)

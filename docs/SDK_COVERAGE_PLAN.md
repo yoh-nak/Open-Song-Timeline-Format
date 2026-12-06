@@ -202,7 +202,9 @@ The Windows native Undo replay also interrupts file replacement after the journa
 
 The AUv3 reference adapter exposes the same direct-file and recovery operations. macOS CI passed the AUv3 direct-file and Undo interruption replay, and Linux CI rechecked both platforms' direct-file reports alongside their SQLite reports. [Checkpoint results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
 
-The single-writer fixture also recovers interrupted first publication when the committed receipt matches the unconsumed staging file. The Windows native replay recovered the original plug-in PCM. Recovery refused an unmatched stage, an uncommitted stage, and deletion after a successful first publication. The macOS first-publication replay remains pending. [Initial publication replay](../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
+The single-writer fixture also recovers interrupted first publication when the committed receipt matches the unconsumed staging file. Windows and macOS CI recovered the original plug-in PCM. Recovery refused an unmatched stage, an uncommitted stage, and deletion after a successful first publication. [Initial publication CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)
+
+External checkpoint replay can select a readable and writable percentage gain by its public parameter ID for each host instance. Windows verified live and offline replay against the untagged JavaScript fixture and explicit IDs on the native VST3/CLAP fixture. The verifier rejected swapped values and IDs outside the configured instances. [External checkpoint replay](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 
