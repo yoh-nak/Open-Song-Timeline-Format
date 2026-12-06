@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3とCLAPを同じOSTFPへ保存する参照試験
+
+`develop` の `646248b5` でmacOSの別プロセス版が通過した。次にAUv3とCLAPを別々のデバイスIDへ結び、同じOSTFPへの保存、プロセスを再起動しての復元、Undoを調べる試験をCIに追加した。音声はAUv3のモノラルとCLAPのステレオを個別に照合し、保存したデバイスID・ネイティブ状態・配布試験モジュールの識別情報を記録する。次はmacOSの保存試験結果と証跡を確認する。Ubuntuの配布試験では独立パッケージの検証後に、4言語の進捗アーカイブ017・018・019・022の欠落が残った。正式リリースは保留。 [macOSの別プロセス試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651319551/job/146087796685) · [Ubuntuの配布試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954556)
+
 ## 別プロセスから異なる形式のプラグインを編集する
 
 `develop` の `cf995af7` でmacOSのAUv3とCLAPを同一参照セッションで検証した。続いて混在試験に `--pipe` を追加した。WindowsのVST3とCLAPでは別プロセスから共通要求を合意し、各プラグインの適用とUndoの結果を取得した。ホストは承認時の実PCMと操作対象外の内部状態を照合し、クライアント終了時に両方が元どおりであることを確認した。macOSの別プロセス版もCIに追加した。次は同ジョブと配布CIを確認する。正式リリースは保留。 [AUv3とCLAPの同一セッション検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)

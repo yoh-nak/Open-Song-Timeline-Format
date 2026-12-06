@@ -71,6 +71,8 @@ Windows 上的 VST3、CLAP 和 macOS 上的 AUv3 参考测试使用相同的客�
 
 若要在同一个参考会话中测试两种插件格式，请在 macOS 上使用 SDK 分发流程中 `tools-au-clap-reference` 构建的模块，运行 `check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE`。在 Windows 上，把 `--au AU_PROBE` 换成 `--vst3 VST3_PROBE VST3_MODULE`。客户端依次编辑并撤销两个设备，逐样本核对各自的输出，并验证另一个设备的原生状态保持不变。 加上 `--pipe` 可在另一个 Python 进程中通过本地 JSON 连接操作。宿主在执行获准的应用和撤销之前，以及客户端退出后核对原生 PCM。
 
+若要验证 macOS 上两种格式的 OSTFP 保存、重开和撤销，请向 `check_parameter_checkpoint.py` 传入 `--au-clap-fixture --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py AU_PROBE CLAP_PROBE CLAP_MODULE`。分发流程给出了生成含两个设备绑定的验证记录的完整命令。
+
 应用后用新请求 ID 重发原提案会返回 `stale`，且不生成回执。用原请求 ID 发送另一份有效提案会返回 `request-id-conflict`，并保留原回执。测试同时核对项目修订号、音频与撤销。
 
 同一测试也可从独立 Python 进程通过本地 JSON 管道运行。把相同的四个测试文件路径传给 `check_parameter_pipe.py`，即可确认只有成功的应用和撤销会请求批准并写入各设备。

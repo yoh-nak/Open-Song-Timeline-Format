@@ -200,6 +200,8 @@ One reference session can route an immediate edit to either of two different nat
 
 The Windows MCP stdio replay also exercised one connection with writable VST3 and visible read-only CLAP. The read-only Preview and Apply returned denial without a receipt. Its catalog values and native state remained intact across the VST3 Apply and Undo. [MCP fixture](../examples/sdk/tools-editing/check_parameter_mcp.py)
 
+The macOS AUv3 and CLAP pair passed the immediate JSON pipe replay. Its separate saved checkpoint fixture now runs in CI to test both native states and their distinct saved device bindings across process restart and Undo. [macOS immediate replay](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651319551/job/146087796685) · [Saved reference adapter](../examples/sdk/tools-editing/au_clap_checkpoint_adapter.py)
+
 The native Windows MCP replay also narrows write grants while the host is confirming Apply on VST3 and Undo on CLAP. Both operations are denied and retries do not prompt again. The CLAP edit already committed before the denied Undo retains its exact native state, and both catalogs remain readable. [MCP fixture](../examples/sdk/tools-editing/check_parameter_mcp.py)
 
 The saved reference host rechecks the effective read and write grant after native staging and before the checkpoint commit. On Windows with real VST3 and CLAP, MCP replay under SQLite rollback journal and WAL verified denial, native rollback and an exact unchanged OSTFP after revocation during staging. Undo still completed after write access was restored. [Saved MCP replay](../examples/sdk/tools-editing/check_parameter_mcp_saved.py)

@@ -126,6 +126,29 @@ jobs:
                   --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap")
           PYTHONPATH=sdk/python/src python3 "${replay[@]}"
           PYTHONPATH=sdk/python/src python3 "${replay[@]}" --pipe
+      - name: Verify mixed-format OSTFP save, reopen and Undo
+        run: |
+          work="$RUNNER_TEMP/ostf-au-clap"
+          trace="$work/au-clap-checkpoint.json"
+          export PYTHONPATH=sdk/python/src
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
+            --au-clap-fixture --require-saved-ostfp --require-device-bindings \
+            --source-commit "$GITHUB_SHA" --host-build "AUv3 and CLAP reference" --evidence "$trace" \
+            --identify au-probe "$work/ostf-au-parameter-tree" \
+            --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
+            --identify clap-module "$work/adapter/portable_dsp_gain_clap.clap" \
+            --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py \
+            "$work/ostf-au-parameter-tree" "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap"
+          python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence "$trace" \
+            --expect-fixture au-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA" \
+            --identify au-probe "$work/ostf-au-parameter-tree" \
+            --identify clap-probe "$work/adapter/portable_dsp_clap_test" \
+            --identify clap-module "$work/adapter/portable_dsp_gain_clap.clap"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-au-clap-checkpoint
+          path: ${{ runner.temp }}/ostf-au-clap/au-clap-checkpoint.json
+          if-no-files-found: error
 
   portable-dsp-clap:
     runs-on: ubuntu-24.04

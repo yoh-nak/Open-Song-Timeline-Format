@@ -71,6 +71,8 @@ WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアン�
 
 1つの参照セッションで異なる形式を同時に試すには、macOSのSDK配布ワークフローにある `tools-au-clap-reference` の試験モジュールを使い、`check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` を実行します。Windowsでは `--au AU_PROBE` を `--vst3 VST3_PROBE VST3_MODULE` に置き換えます。各デバイスを順に編集してUndoし、両方の出力サンプルをそれぞれの期待値と照合します。操作対象外のデバイスについては、プラグイン内部の状態も照合します。 別のPythonプロセスからローカルJSON接続で操作するには `--pipe` を追加します。ホストは、承認された適用とUndoの処理直前、およびクライアントの終了後にPCMを照合します。
 
+macOSの2形式でOSTFPへの保存・再起動後の読込・Undoを照合するには、`check_parameter_checkpoint.py` に `--au-clap-fixture --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py AU_PROBE CLAP_PROBE CLAP_MODULE` を渡します。2台の保存先IDを含む証跡を出力するコマンドは配布ワークフローにあります。
+
 適用後に元の提案を新しい要求IDで再送すると `stale` が返り、操作結果は作成されません。同じ要求IDを別の有効な提案に使うと `request-id-conflict` が返り、元の操作結果は保持されます。確定改訂、音声、Undoも照合します。
 
 同じ試験を別のPythonプロセスからローカルJSONパイプで実行できます。上記と同じ4つの試験用ファイルを `check_parameter_pipe.py` に渡し、成功した適用とUndoだけが承認を求め、各デバイスに書き込むことを確認します。

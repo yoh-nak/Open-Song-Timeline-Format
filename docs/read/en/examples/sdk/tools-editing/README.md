@@ -67,6 +67,8 @@ The Windows VST3/CLAP and macOS AUv3 reference tests use the same client replay.
 
 To exercise both plug-in formats in one reference session, run `check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` on macOS with the fixtures built by `tools-au-clap-reference` in the SDK distribution workflow. On Windows, replace `--au AU_PROBE` with `--vst3 VST3_PROBE VST3_MODULE`. The client edits and undoes each device in turn, compares every rendered sample of each device with its own expected output, and checks that the other device's native state is unchanged. Add `--pipe` to run the client in another Python process over a local JSON connection. The host checks the native PCM before dispatching each approved Apply and Undo and when the client exits.
 
+To check OSTFP save, reopen and Undo for the macOS pair, pass `--au-clap-fixture --host-adapter python3 examples/sdk/tools-editing/au_clap_checkpoint_adapter.py AU_PROBE CLAP_PROBE CLAP_MODULE` to `check_parameter_checkpoint.py`. For a saved-checkpoint trace with both device bindings, use the full command in the workflow job.
+
 The replay also tests two retry cases. Resending the original proposal with a new request ID after Apply returns `stale` and creates no receipt. Sending a different, valid proposal with the original request ID returns `request-id-conflict` and keeps the original receipt. The same run checks the project revision, audio and Undo.
 
 The same replay also runs from a separate Python process over local JSON pipes. Use the same four fixture paths with `check_parameter_pipe.py` to check that only the successful Apply and Undo request approval and write to each device.

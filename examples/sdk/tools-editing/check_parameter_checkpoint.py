@@ -31,10 +31,14 @@ AU_BOTH_LOWERED = {**AU_LEAD_LOWERED, "backing": AU_LEAD_LOWERED["lead"]}
 VST3_CLAP_ORIGINAL = {"lead": [[0.75, -0.375, 0.1875, 0]], "backing": [[0.5, -0.25, 0.125, 0], [-0.5, 0.25, -0.125, 0]]}
 VST3_CLAP_LEAD_LOWERED = {**VST3_CLAP_ORIGINAL, "lead": [[0.25, -0.125, 0.0625, 0]]}
 VST3_CLAP_BOTH_LOWERED = {**VST3_CLAP_LEAD_LOWERED, "backing": [[0.25, -0.125, 0.0625, 0], [-0.25, 0.125, -0.0625, 0]]}
+AU_CLAP_ORIGINAL = {"lead": [AU_ORIGINAL["lead"]], "backing": VST3_CLAP_ORIGINAL["backing"]}
+AU_CLAP_LEAD_LOWERED = {**AU_CLAP_ORIGINAL, "lead": [AU_LEAD_LOWERED["lead"]]}
+AU_CLAP_BOTH_LOWERED = {**AU_CLAP_LEAD_LOWERED, "backing": VST3_CLAP_BOTH_LOWERED["backing"]}
 FIXTURE_PCM = {
     "javascript": (ORIGINAL, LEAD_LOWERED, BOTH_LOWERED),
     "au": (AU_ORIGINAL, AU_LEAD_LOWERED, AU_BOTH_LOWERED),
     "vst3-clap": (VST3_CLAP_ORIGINAL, VST3_CLAP_LEAD_LOWERED, VST3_CLAP_BOTH_LOWERED),
+    "au-clap": (AU_CLAP_ORIGINAL, AU_CLAP_LEAD_LOWERED, AU_CLAP_BOTH_LOWERED),
 }
 
 
@@ -506,6 +510,8 @@ if __name__ == "__main__":
                               help="Use the AUv3 test signal and fresh Project Sync sessions")
     fixture_args.add_argument("--vst3-clap-fixture", dest="fixture", action="store_const", const="vst3-clap",
                               help="Use measured mono VST3 and stereo CLAP with fresh Project Sync sessions")
+    fixture_args.add_argument("--au-clap-fixture", dest="fixture", action="store_const", const="au-clap",
+                              help="Use mono AUv3 and stereo CLAP with fresh Project Sync sessions")
     parser.set_defaults(fixture="javascript")
     parser.add_argument("--timeout", type=int, default=60, help="Deadline per host process in seconds")
     evidence_args = parser.add_mutually_exclusive_group()
