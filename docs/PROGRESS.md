@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SQLiteから書き出したOSTFPをオフラインで検証する
+
+WindowsのVST3・CLAP参照ホストでSQLiteに保存した6個のOSTFPを書き出し、実行時とオフラインの両方でデバイスの紐付けを照合した。別段階のOSTFPと書き出し欠落の検出も確認した。正式リリースは保留。
+
 ## 直接保存したOSTFPからデバイスの紐付けを確認する
 
 外部ホストが出したデバイスIDを直接保存されたOSTFPのProductionと照合します。WindowsのVST3・CLAP参照試験で、製品IDと紐付いたネイティブ状態を確認しました。正式リリースは保留。

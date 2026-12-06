@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2253
+[All entries](PROGRESS.md) · 2201–2254
+
+<a id="sqliteから書き出したostfpをオフラインで検証する"></a>
+## Verify OSTFP exports from SQLite offline
+
+The Windows VST3 and CLAP reference host exported six saved OSTFPs from SQLite. Device bindings were verified during the run and offline. The checker also rejected a missing export and an OSTFP from another stage. The formal release remains on hold.
 
 <a id="直接保存したostfpからデバイスの紐付けを確認する"></a>
 ## Verify device bindings from directly saved OSTFP files

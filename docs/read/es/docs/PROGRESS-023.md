@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2253
+[Todos los registros](PROGRESS.md) · 2201–2254
+
+<a id="sqliteから書き出したostfpをオフラインで検証する"></a>
+## Verificar sin anfitrión las exportaciones OSTFP de SQLite
+
+El anfitrión de referencia VST3 y CLAP de Windows exportó seis OSTFP guardados en SQLite. Las vinculaciones se verificaron en ejecución y sin anfitrión. Se rechazaron una exportación ausente y un OSTFP de otra etapa. El lanzamiento formal sigue en pausa.
 
 <a id="直接保存したostfpからデバイスの紐付けを確認する"></a>
 ## Verificar las vinculaciones de dispositivos en archivos OSTFP directos

@@ -16,4 +16,4 @@ if __name__ == "__main__":
         instances = {"lead": vst3, "backing": clap}
         serve(instances, args.checkpoint, args.reopen,
               lambda: {key: device.render_pcm() for key, device in instances.items()},
-              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication)
+              direct_ostfp=args.direct_ostfp, recover_publication=args.recover_publication, export_ostfp=args.export_ostfp)

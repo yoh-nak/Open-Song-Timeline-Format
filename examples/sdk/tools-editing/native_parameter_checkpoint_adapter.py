@@ -205,6 +205,7 @@ def parse_checkpoint_arguments(parser):
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--reopen", action="store_true")
     parser.add_argument("--direct-ostfp", action="store_true")
+    parser.add_argument("--export-ostfp", type=Path, help="Write the final saved OSTFP to a new file")
     parser.add_argument("--recover-publication", action="store_true",
                         help="Finish an interrupted direct OSTFP publication before reopening")
     args = parser.parse_args()
@@ -213,7 +214,7 @@ def parse_checkpoint_arguments(parser):
     return args
 
 
-def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False):
+def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False, export_ostfp=None):
     bindings = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in instances}
     assert checkpoint.exists() == reopen or (direct_ostfp and recover_publication and reopen), (
         "use a private checkpoint path created by this test")
@@ -252,3 +253,7 @@ def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_
                                                    lambda _: True, lambda *_: True, bindings=bindings)
         serve_parameter_pipe(ObservedClient(session, sync, store, render, bindings, medium),
                              sys.stdin.buffer, sys.stdout.buffer)
+        if export_ostfp is not None:
+            saved = store.read(PROJECT)
+            with export_ostfp.open("xb") as file:
+                file.write(saved.bytes.copy_bytes())

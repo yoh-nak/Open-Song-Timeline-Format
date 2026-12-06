@@ -142,10 +142,12 @@ def check_reply(request, reply):
         assert catalog["instanceId"] == request["instanceId"], "catalog names a different instance"
 
 
-def run(adapter, path, requests, *, reopen=False, timeout=60, record=None):
+def run(adapter, path, requests, *, reopen=False, timeout=60, record=None, export=None):
     command = [*adapter, "--checkpoint", str(path)]
     if reopen:
         command.append("--reopen")
+    if export is not None:
+        command.extend(("--export-ostfp", str(export)))
     replies = []
     sent = []
     with TemporaryFile() as observations, subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -460,8 +462,12 @@ def check_reopen_same_checkpoint(replay, fixture, instance_ids, selected_ids, *,
     assert first_pcm == second_pcm == [observation("open", 1, FIXTURE_PCM[fixture][1])]
 
 
+def checkpoint_export(artifacts, stage):
+    return None if artifacts is None or stage == "save-failure" else artifacts / f"{stage}.ostfp"
+
+
 def check_live(directory, adapter, timeout, *, reference, fixture, evidence, instance_ids, gain_ids, require_device_bindings,
-               require_saved_ostfp, require_instance_scope):
+               require_saved_ostfp, require_instance_scope, artifacts=None):
     path = directory / "project.state"
     locations = {"discover": directory / "discovery", "save-failure": directory / "missing" / "project.state"}
     stages = [] if evidence is None else evidence
@@ -470,8 +476,13 @@ def check_live(directory, adapter, timeout, *, reference, fixture, evidence, ins
         row = {"stage": stage}
         stages.append(row)
         checkpoint = locations.get(stage, path)
-        replies, pcm = run(adapter, checkpoint, requests, reopen=stage.startswith("reopen-"), timeout=timeout, record=row)
+        export = checkpoint_export(artifacts, stage)
+        replies, pcm = run(adapter, checkpoint, requests, reopen=stage.startswith("reopen-"), timeout=timeout,
+                           record=row, export=export)
         saved = row.get("adapterSavedObservations")
+        if export is not None:
+            assert saved, f"missing saved OSTFP observations at {stage}"
+            check_direct_checkpoint_bindings(export, row, instance_ids)
         if require_saved_ostfp and require_device_bindings and saved and saved[-1]["medium"] == "file":
             check_direct_checkpoint_bindings(checkpoint, row, instance_ids)
         if stage == "save-failure" and require_saved_ostfp:
@@ -514,7 +525,7 @@ def valid_gain_ids(gain_ids, instance_ids):
 
 
 def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=None, source_commit=None,
-                   require_device_bindings=False, require_instance_scope=False):
+                   require_device_bindings=False, require_instance_scope=False, artifacts=None):
     report = decode_parameter_json(path.read_bytes())
     version = report["version"]
     assert report["kind"] == TRACE_KIND and type(version) is int and version in (1, 2, 3, 4, 5, 6), "unsupported trace"
@@ -522,6 +533,7 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
     assert not require_instance_scope or version >= 2, "instance scope evidence needs trace revision 2 or later"
     fixture = report["fixture"]
     assert fixture in FIXTURE_PCM, "unknown fixture"
+    assert artifacts is None or version >= 6 and fixture != "javascript", "export checks need native trace revision 6 or later"
     assert version < 4 or fixture != "javascript", "reopen isolation evidence requires a native fixture"
     assert expected_fixture is None or fixture == expected_fixture, f"expected fixture {expected_fixture}, got {fixture}"
     mapping = report.get("instanceIds", dict(zip(DEVICES, DEVICES, strict=True)))
@@ -572,6 +584,11 @@ def check_evidence(path, files, *, require_saved_ostfp=False, expected_fixture=N
         check_reopen_same_checkpoint(main_replay if version >= 5 else replay, fixture, instance_ids, selected_ids,
                                      discover_before_retry=version >= 5)
     check_saved_trace(stages, require_saved_ostfp=require_saved_ostfp)
+    if artifacts is not None:
+        for row in stages:
+            export = checkpoint_export(artifacts, row["stage"])
+            if export is not None:
+                check_direct_checkpoint_bindings(export, row, instance_ids)
 
 
 if __name__ == "__main__":
@@ -596,6 +613,7 @@ if __name__ == "__main__":
                         help="Require distinct stable saved channel and device IDs in instance listings")
     parser.add_argument("--require-instance-scope", action="store_true",
                         help="Require instance listings to contain exactly the two authorized fixture IDs")
+    parser.add_argument("--artifacts", type=Path, help="New OSTFP export directory, or existing directory on offline replay")
     parser.add_argument("--expect-fixture", choices=FIXTURE_PCM,
                         help="Require the named fixture when rechecking evidence without running the host")
     parser.add_argument("--host-build", help="Host build to record with the evidence")
@@ -611,6 +629,8 @@ if __name__ == "__main__":
     inputs = dict(options.identify)
     if options.require_saved_ostfp and options.evidence is None and options.verify_evidence is None:
         parser.error("--require-saved-ostfp requires --evidence or --verify-evidence")
+    if options.artifacts is not None and not (options.require_saved_ostfp and options.require_device_bindings):
+        parser.error("--artifacts requires --require-saved-ostfp and --require-device-bindings")
     if options.expect_fixture is not None and options.verify_evidence is None:
         parser.error("--expect-fixture requires --verify-evidence")
     if options.source_commit is not None and (
@@ -627,7 +647,7 @@ if __name__ == "__main__":
             check_evidence(options.verify_evidence, {label: Path(path) for label, path in inputs.items()},
                            require_saved_ostfp=options.require_saved_ostfp, expected_fixture=options.expect_fixture,
                            source_commit=options.source_commit, require_device_bindings=options.require_device_bindings,
-                           require_instance_scope=options.require_instance_scope)
+                           require_instance_scope=options.require_instance_scope, artifacts=options.artifacts)
         except (AssertionError, AttributeError, KeyError, IndexError, OSError, SdkError, TypeError, ValueError) as error:
             parser.exit(1, f"Checkpoint evidence verification failed: {error or 'recorded checkpoint behavior differs'}\n")
         print("Checkpoint evidence matches the fixture's protocol, PCM and recorded checkpoint identities.")
@@ -645,6 +665,10 @@ if __name__ == "__main__":
             options.evidence is not None and (not options.host_build or options.evidence.exists())):
         parser.error("evidence needs --host-build and a new output file; --identify requires --evidence")
     reference = options.host_adapter is None
+    if options.artifacts is not None:
+        if reference or options.fixture == "javascript" or options.artifacts.exists() or options.artifacts.is_symlink():
+            parser.error("live --artifacts requires a native fixture and a new directory")
+        options.artifacts.mkdir()
     adapter = ["node", str(HOST)] if reference else options.host_adapter
     evidence = None
     if options.evidence is not None:
@@ -671,7 +695,7 @@ if __name__ == "__main__":
         check_live(Path(temporary), adapter, options.timeout, reference=reference, fixture=options.fixture,
                    evidence=evidence["stages"] if evidence is not None else None, instance_ids=instance_ids, gain_ids=gain_ids,
                    require_device_bindings=options.require_device_bindings, require_saved_ostfp=options.require_saved_ostfp,
-                   require_instance_scope=options.require_instance_scope)
+                   require_instance_scope=options.require_instance_scope, artifacts=options.artifacts)
     if evidence is not None:
         with options.evidence.open("x", encoding="utf-8") as output:
             json.dump(evidence, output, ensure_ascii=False, indent=2)
