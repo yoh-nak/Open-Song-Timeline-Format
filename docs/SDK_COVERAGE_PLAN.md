@@ -318,6 +318,8 @@ The standalone library also designs a notch from center frequency and Q in C++ a
 
 The standalone PCM16 WAV CLI and optional local MCP adapter also expose this notch. The Windows stereo 48 kHz replay found over 75 dB reduction in settled 60 Hz channel RMS and −0.076 dB on the 120 Hz channel. The CLI and MCP produced identical WAV bytes across block sizes. MCP omitted the tool when the installed DLL lacked the notch entry point. [WAV and MCP example](../sdk/portable-dsp/README.md#apply-the-notch-to-a-wav-or-over-local-mcp)
 
+The OSTFP comparison can store standalone notch coefficients in the existing Serial Biquad. On Windows both SDKs rendered identical Float64 and agreed with the standalone C ABI after Float32 rounding. Both Validators returned zero diagnostics. [OSTFP comparison](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
 Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)

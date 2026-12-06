@@ -3403,6 +3403,8 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --ou
 node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 ```
 
+Use `--notch` and a fresh output directory to run the same comparison with a 60 Hz notch at Q 1 and test tones at 60 and 120 Hz. Both SDKs replay the same five coefficients stored in OSTFP.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

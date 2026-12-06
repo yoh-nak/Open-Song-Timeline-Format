@@ -3444,6 +3444,8 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --ou
 node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 ```
 
+Usa `--notch` y un directorio de salida nuevo para comparar un filtro de rechazo a 60 Hz con Q 1. Ambos SDK procesan tonos de 60 y 120 Hz con los mismos coeficientes guardados en OSTFP.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

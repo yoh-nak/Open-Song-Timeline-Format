@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノッチフィルターをOSTFプロジェクトに保存して再生する
+
+developの `2ac10d54` から、既存のBiquad比較例に `--notch` を追加した。Windowsでは48 kHzステレオの4800フレームがPythonとJavaScriptのFloat64出力で全バイト一致し、Float32に丸めると独立C ABIの再生結果と一致した。Q 1で末尾50 msの変化は60 Hz側で−92.133 dB、120 Hz側で−1.597 dBだった。両Validatorの診断は0件で、既存のハイパスとピーキングEQの比較も通過した。次はUbuntuの `portable-dsp-standalone` で両OSTFPの照合結果を確認する。独立DAWでの再生は未確認。 [OSTFPの比較手順](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
+
 ## ノッチフィルターをWAVとローカルMCPから使う
 
 developの `053fd2e4` から、PCM16 WAVを処理するCLIと、同じ処理を呼ぶ `portable_dsp_wav_notch` を追加した。Windowsの48 kHzステレオ試験では、末尾100 msで60 Hz側のRMSが75 dBを超えて低下し、120 Hz側の変化は−0.076 dBだった。CLIは1024フレーム、MCPは257フレームずつ処理し、出力WAVは全バイト一致した。不正な設定、出力の上書き拒否、旧DLLでのノッチ非公開も確認した。旧DLLの既存機能の検証と、前回のネイティブ版のUbuntu・Windows・macOS CIも通過した。今回のホストCIと独立DAWでの検証は残っている。次はCIを確認し、`examples/sdk/compare-high-pass-biquad.py` と対応するJavaScriptの例で、ノッチ係数を保存したOSTFPの再生を比較する。 [WAVとMCPの利用例](../sdk/portable-dsp/README.md#apply-the-notch-to-a-wav-or-over-local-mcp) · [ネイティブ版CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47590570483)

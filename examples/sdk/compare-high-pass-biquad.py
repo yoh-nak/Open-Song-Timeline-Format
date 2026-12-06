@@ -18,7 +18,7 @@ from ostf_sdk import (OstfpLimits, inspect_native_ostfp_candidate, migrate_draft
 
 STANDALONE = Path(__file__).resolve().parents[2] / "sdk/portable-dsp/examples/c-api"
 sys.path.insert(0, str(STANDALONE))
-from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_peaking_eq
+from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_notch, design_peaking_eq
 
 
 SAMPLE_RATE = 48000
@@ -52,20 +52,27 @@ def bind_biquad(coefficients, name):
     return migrate_draft_ostfp_to_candidate(draft.output.copy_bytes(), LIMITS).output.copy_bytes()
 
 
-def compare(library, *, peaking_eq=False):
-    if peaking_eq:
+def compare(library, *, peaking_eq=False, notch=False):
+    if notch:
+        center, reference, quality = 60, 120, 1
+        coefficients = design_notch(library, sample_rate_hz=SAMPLE_RATE, center_hz=center,
+                                    quality_factor=quality)
+        name = "Stereo notch"
+        settings = {"centerHz": center, "referenceHz": reference, "qualityFactor": quality}
+    elif peaking_eq:
         center, reference, quality, gain = 1200, 6000, 1, 6
         coefficients = design_peaking_eq(library, sample_rate_hz=SAMPLE_RATE, center_hz=center,
                                          quality_factor=quality, gain_db=gain)
         name = "Stereo peaking EQ"
-        input_samples = array("f", (.125 * sin(tau * frame * hz / SAMPLE_RATE)
-                                    for frame in range(FRAMES) for hz in (center, reference)))
         settings = {"centerHz": center, "referenceHz": reference, "qualityFactor": quality, "gainDb": gain}
     else:
         coefficients = design_first_order_high_pass(library, sample_rate_hz=SAMPLE_RATE, cutoff_hz=20)
         name = "Stereo first-order high-pass"
         input_samples = array("f", [.25, -.125]) * FRAMES
         settings = {"cutoffHz": 20}
+    if peaking_eq or notch:
+        input_samples = array("f", (.125 * sin(tau * frame * hz / SAMPLE_RATE)
+                                    for frame in range(FRAMES) for hz in (center, reference)))
     project = bind_biquad(coefficients, name)
     native_samples = input_samples[:]
     with Biquad(library, sample_rate_hz=SAMPLE_RATE, max_block_frames=257,
@@ -89,13 +96,16 @@ def compare(library, *, peaking_eq=False):
         "lastSamples": list(native_samples[-CHANNELS:]),
         "float32Sha256": hashlib.sha256(native_f32).hexdigest(),
     }
-    if peaking_eq:
-        # The last ten milliseconds contain whole cycles of both tones.
-        start = (FRAMES - 480) * CHANNELS
+    if peaking_eq or notch:
+        # Each measurement window contains whole cycles of both test tones.
+        window_frames = 2400 if notch else 480
+        start = (FRAMES - window_frames) * CHANNELS
         measured = [10 * log10(sum(x * x for x in native_samples[start + channel::CHANNELS]) /
                                sum(x * x for x in input_samples[start + channel::CHANNELS]))
                     for channel in range(CHANNELS)]
-        if abs(measured[0] - gain) > .001 or abs(measured[1]) > .5:
+        if notch and (measured[0] > -80 or abs(measured[1] + 1.597) > .01):
+            raise RuntimeError(f"Unexpected notch response {measured} dB.")
+        if peaking_eq and (abs(measured[0] - gain) > .001 or abs(measured[1]) > .5):
             raise RuntimeError(f"Unexpected peaking EQ response {measured} dB.")
         report["measuredGainDb"] = measured
     return report, project, input_f64, output_f64
@@ -104,10 +114,12 @@ def compare(library, *, peaking_eq=False):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Installed Portable DSP shared library")
-    parser.add_argument("--peaking-eq", action="store_true", help="Use the two-tone 1200 Hz, Q 1, +6 dB bell EQ example.")
+    filters = parser.add_mutually_exclusive_group()
+    filters.add_argument("--peaking-eq", action="store_true", help="Use the two-tone 1200 Hz, Q 1, +6 dB bell EQ example.")
+    filters.add_argument("--notch", action="store_true", help="Use the two-tone 60 Hz, Q 1 notch example.")
     parser.add_argument("--output-directory", type=Path, help="Unused directory for the comparison artifacts")
     options = parser.parse_args()
-    report, project, input_f64, output_f64 = compare(options.library, peaking_eq=options.peaking_eq)
+    report, project, input_f64, output_f64 = compare(options.library, peaking_eq=options.peaking_eq, notch=options.notch)
     if options.output_directory is not None:
         options.output_directory.mkdir()
         for file, data in (("filter.ostfp", project), ("source.f64le", input_f64), ("output.f64le", output_f64)):

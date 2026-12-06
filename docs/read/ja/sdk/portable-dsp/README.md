@@ -3444,6 +3444,8 @@ python examples/sdk/compare-high-pass-biquad.py SHARED_LIBRARY --peaking-eq --ou
 node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 ```
 
+`--notch` と新しい出力先を指定すると、中心60 Hz・Q 1のノッチを比較できます。両SDKがOSTFPに保存した同じ係数で60 Hzと120 Hzの試験音を処理します。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する
