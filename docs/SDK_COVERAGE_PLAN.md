@@ -200,7 +200,9 @@ The direct-file fixture can explicitly resume interrupted publication when the f
 
 The Windows native Undo replay also interrupts file replacement after the journal commits Undo. On explicit recovery, both PCM streams and the exact pre-edit OSTFP return. The new session rejects old proposals and exposes a fresh receipt scope and Undo history. [Undo interruption replay](../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
 
-The AUv3 reference adapter exposes the same direct-file and recovery operations, and macOS CI exercises the corresponding fixture PCM and Undo interruption. Linux CI rechecks both platforms' direct-file reports alongside their SQLite reports. The additional macOS runtime and Linux evidence results are pending. [Checkpoint CI](../.github/workflows/sdk-distribution.yml)
+The AUv3 reference adapter exposes the same direct-file and recovery operations. macOS CI passed the AUv3 direct-file and Undo interruption replay, and Linux CI rechecked both platforms' direct-file reports alongside their SQLite reports. [Checkpoint results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
+The single-writer fixture also recovers interrupted first publication when the committed receipt matches the unconsumed staging file. The Windows native replay recovered the original plug-in PCM. Recovery refused an unmatched stage, an uncommitted stage, and deletion after a successful first publication. The macOS first-publication replay remains pending. [Initial publication replay](../examples/sdk/tools-editing/test_direct_checkpoint_publication.py)
 
 The saved typed parameter reference applies one live numeric device value, saves its native state to an OSTFP checkpoint, and only then publishes the Project Sync view. Windows VST3 and CLAP both verify the observer's saved gains, exact ZIP Undo, and no new notices for preview, rejection or receipt retries. [Saved edit example](../examples/sdk/tools-editing/README.md#saved-typed-parameter)
 

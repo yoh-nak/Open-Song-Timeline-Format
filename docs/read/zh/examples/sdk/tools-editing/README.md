@@ -118,6 +118,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 
 在 macOS 上，可在 `au_parameter_checkpoint_adapter.py` 后添加同一个 `--direct-ostfp` 选项。运行 `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` 可重现 AUv3 的 Undo 中断测试。
 
+如果首次保存中断，同一个显式恢复操作会核对以 `.initial` 结尾的暂存文件与已提交的首次保存回执，仅在标识一致时才发布文件。请将暂存文件与 SQLite 日志一起保留。首次发布完成后，暂存文件已被移走，因此随后删除的 OSTFP 无法通过此操作重建。
+
 Windows 原生 Undo 中断测试先将 Undo 提交到日志，再中断文件替换。测试确认首次请求和重试均要求重新打开，并将恢复后的 OSTFP 与伴奏轨增益修改前的文件逐字节比对。主机重启后恢复两路 PCM，拒绝前一会话的编辑，并以新的回执范围和 Undo 历史开始。
 
 在 `--host-adapter` 前添加 `--evidence FILE --host-build LABEL`，即可将请求、响应、实测 PCM 和 SHA-256 标识写入新的 JSON 文件。使用 `--identify LABEL FILE` 可记录各适配器脚本或插件二进制文件的标识。检查失败时不会生成报告。原生测试会分别记录 SQLite 文件和其中的 OSTFP 的标识。

@@ -110,6 +110,8 @@ Add `--direct-ostfp` after `vst3_clap_checkpoint_adapter.py` in the native VST3/
 
 On macOS, add the same `--direct-ostfp` option after `au_parameter_checkpoint_adapter.py`. Run `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` for the AUv3 Undo interruption replay.
 
+For an interrupted first save, the same explicit recovery publishes the staging file ending in `.initial` when its identity matches the committed initial save receipt. Keep the staging file and SQLite journal together. After a successful first publication consumes the staging file, this recovery cannot recreate a subsequently deleted OSTFP.
+
 The Windows native Undo interruption test commits Undo to the journal and interrupts the file replacement. It verifies that the first request and its retry require reopening, then compares the recovered OSTFP byte for byte with the file from before the backing gain edit. The restarted host restores both PCM streams, rejects the prior session’s edit, and starts with fresh receipts and Undo history.
 
 Add `--evidence FILE --host-build LABEL` before `--host-adapter` to record requests, replies, measured PCM, and SHA-256 identities in a new JSON file. Use `--identify LABEL FILE` for each adapter script or plug-in binary you want to identify. Failed checks leave no report. Native fixture reports distinguish the identity of the SQLite file from the OSTFP it contains.

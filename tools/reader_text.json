@@ -1,4 +1,9 @@
 {
+  "For an interrupted first save, the same explicit recovery publishes the staging file ending in `.initial` when its identity matches the committed initial save receipt. Keep the staging file and SQLite journal together. After a successful first publication consumes the staging file, this recovery cannot recreate a subsequently deleted OSTFP.": {
+    "ja": "初回保存の中断にも同じ復旧操作を使えます。末尾が `.initial` の一時ファイルが、確定済みの初回保存記録と一致した場合に書き出します。一時ファイルとSQLiteの記録は一緒に保管します。初回保存が完了すると一時ファイルは移動されるため、後から削除したOSTFPはこの操作では復元できません。",
+    "es": "La misma recuperación explícita permite terminar un primer guardado interrumpido cuando la identidad del archivo provisional con sufijo `.initial` coincide con el recibo del primer guardado confirmado. Conserva el archivo provisional junto al diario SQLite. Cuando la primera publicación consume el archivo provisional, esta recuperación ya no puede recrear un OSTFP eliminado después.",
+    "zh": "如果首次保存中断，同一个显式恢复操作会核对以 `.initial` 结尾的暂存文件与已提交的首次保存回执，仅在标识一致时才发布文件。请将暂存文件与 SQLite 日志一起保留。首次发布完成后，暂存文件已被移走，因此随后删除的 OSTFP 无法通过此操作重建。"
+  },
   "On macOS, add the same `--direct-ostfp` option after `au_parameter_checkpoint_adapter.py`. Run `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` for the AUv3 Undo interruption replay.": {
     "ja": "macOSでは `au_parameter_checkpoint_adapter.py` の直後に同じ `--direct-ostfp` を追加できます。AUv3のUndo中断試験は `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` で実行します。",
     "es": "En macOS, añade la misma opción `--direct-ostfp` después de `au_parameter_checkpoint_adapter.py`. Ejecuta `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` para reproducir la interrupción de Undo en AUv3.",

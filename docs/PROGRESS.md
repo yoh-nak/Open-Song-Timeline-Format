@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 初回書き出しが中断したOSTFPを復旧する
+
+developの `2261a2e7` から、初回保存でSQLiteの確定後に書き出しが中断した場合、初回の受付結果と残っている一時ファイルを照合して復旧するようにした。Windowsで4件の中断試験、実VST3・CLAPの初回保存とUndoの中断、直接保存の7段階と証跡の再検証が通過した。一時ファイルの改変、SQLite確定前の中断、保存済みファイルを後から削除した場合には書き出しを拒否した。前回のAUv3・Windows・Linuxの4件の証跡照合は通過。今回のmacOS初回保存試験と独立DAWの実測は未確認。次は今回のCIで初回保存を確認する。正式リリースは保留。 [復旧手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605368621)
+
 ## AUv3をOSTFP直接保存とUndo中断の共通試験に接続する
 
 developの `f38ef698` から、AUv3とVST3・CLAPの参照アダプターで直接保存・再読込の引数を共用した。macOS CIに実AUv3の直接保存とUndo中断を追加し、WindowsとmacOSの直接保存の試験記録もLinuxの照合対象にした。手元のWindowsでは保存単体試験2件、実VST3・CLAPのUndo中断、AUv3のコマンド起動と4言語の手順を確認した。前回のWindows、macOS、Linux証跡照合は通過した。今回追加した実AUv3と直接保存の証跡照合はCIでの検証待ち。独立DAWは未確認で、正式リリースは保留。 [AUv3試験手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605083741)

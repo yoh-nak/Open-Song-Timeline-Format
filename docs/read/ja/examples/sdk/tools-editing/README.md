@@ -118,6 +118,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --vst3-clap-fixt
 
 macOSでは `au_parameter_checkpoint_adapter.py` の直後に同じ `--direct-ostfp` を追加できます。AUv3のUndo中断試験は `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` で実行します。
 
+初回保存の中断にも同じ復旧操作を使えます。末尾が `.initial` の一時ファイルが、確定済みの初回保存記録と一致した場合に書き出します。一時ファイルとSQLiteの記録は一緒に保管します。初回保存が完了すると一時ファイルは移動されるため、後から削除したOSTFPはこの操作では復元できません。
+
 Windowsの実プラグイン試験では、UndoをSQLiteに確定した直後にファイルの書き出しを中断します。元の要求と再送の両方で再読込が必要になることを確認し、復旧したOSTFPをバックトラックのゲイン変更前のファイルとバイト単位で照合します。再起動したホストは両トラックのPCMを復元し、前のセッションの編集を拒否して、新しい受付結果とUndo履歴で開始します。
 
 `--host-adapter` より前に `--evidence FILE --host-build LABEL` を指定すると、要求・応答、実測PCM、SHA-256の識別情報を新規JSONファイルに出力します。アダプタースクリプトやプラグインの識別情報も残すには `--identify LABEL FILE` を追加します。試験が失敗すると証跡は作成されません。ネイティブ試験では、SQLiteファイルとその中のOSTFPの識別情報を別々に記録します。

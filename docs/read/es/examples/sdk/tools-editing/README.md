@@ -118,6 +118,8 @@ Añade `--direct-ostfp` justo después de `vst3_clap_checkpoint_adapter.py` en e
 
 En macOS, añade la misma opción `--direct-ostfp` después de `au_parameter_checkpoint_adapter.py`. Ejecuta `python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au AU_PARAMETER_TREE_PROBE` para reproducir la interrupción de Undo en AUv3.
 
+La misma recuperación explícita permite terminar un primer guardado interrumpido cuando la identidad del archivo provisional con sufijo `.initial` coincide con el recibo del primer guardado confirmado. Conserva el archivo provisional junto al diario SQLite. Cuando la primera publicación consume el archivo provisional, esta recuperación ya no puede recrear un OSTFP eliminado después.
+
 La prueba nativa de Undo en Windows confirma la operación en el diario e interrumpe el reemplazo del archivo. Comprueba que la solicitud original y su reintento requieren reabrir, y compara byte a byte el OSTFP recuperado con el archivo anterior al cambio de ganancia de la pista de acompañamiento. Al reiniciarse, el host restaura ambos flujos PCM, rechaza la edición de la sesión anterior y empieza con nuevos recibos e historial de Undo.
 
 Añade `--evidence FILE --host-build LABEL` antes de `--host-adapter` para registrar las solicitudes, las respuestas, el PCM medido y las identidades SHA-256 en un archivo JSON nuevo. Usa `--identify LABEL FILE` para identificar cada script del adaptador o binario del plug-in. Si las comprobaciones fallan, no se crea el informe. Las pruebas nativas distinguen el archivo SQLite del OSTFP que contiene.
