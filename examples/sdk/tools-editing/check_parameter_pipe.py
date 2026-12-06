@@ -7,10 +7,9 @@ import subprocess
 import sys
 from threading import Timer
 
-from ostf_sdk import parse_draft_tool_parameter_catalog
-
 from check_native_parameter import open_native, require
 from immediate_parameter_replay import make_typed_request, replay_immediate_gain
+from ostf_sdk import parse_draft_tool_parameter_catalog
 from parameter_pipe import MAX_FRAME_BYTES, serve_parameter_pipe
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
