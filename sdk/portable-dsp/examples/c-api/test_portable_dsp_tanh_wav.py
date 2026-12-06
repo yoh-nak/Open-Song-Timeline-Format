@@ -53,6 +53,20 @@ class TanhWavTests(unittest.TestCase):
                 process_tanh_wav(previous, self.source, target)
             self.assertFalse(target.exists())
 
+    @unittest.skipUnless(sys.version_info >= (3, 12), "Python wave needs WAVE_FORMAT_EXTENSIBLE support.")
+    def test_pcm24_in_32_preserves_sub_pcm16_steps(self):
+        pcm_guid = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHHHHI", 0xFFFE, 2, 48000, 384000, 8, 32, 22, 24, 3) + pcm_guid
+        samples = struct.pack("<ii", 128 << 8, -128 << 8)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(samples)) + samples
+        self.source.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
+        target = self.directory / "sat-pcm24.wav"
+        result = process_tanh_wav(library, self.source, target, drive=2, ceiling=.5, mix=.5)
+        self.assertEqual((result["sampleBits"], result["sourceContainerBits"], result["outputFrames"]), (24, 32, 1))
+        with wave.open(str(target), "rb") as audio:
+            self.assertEqual(audio.getparams()[:4], (2, 3, 48000, 1))
+            self.assertEqual(audio.readframes(1), bytes.fromhex("c00000 40ffff"))
+
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):

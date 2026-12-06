@@ -1201,6 +1201,8 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+硬削波和 tanh 饱和的 CLI 与 MCP 均支持单声道或立体声紧凑 PCM24。Python 3.12 或更高版本还支持 WAVE_FORMAT_EXTENSIBLE，其中 32 位容器包含 24 个有效位，低位填充为零。两种输入都保留原始帧数并输出紧凑 PCM24。结果含 `sampleBits: 24`，扩展格式输入还会返回 `sourceContainerBits: 32`。
+
 <a name="standalone-hard-clip-over-mcp"></a>
 
 安装的共享库导出该效果时，本地 MCP 适配器会公布 `portable_dsp_wav_hard_clip`。请使用已配置音频目录中的文件名。工具返回新文件名、输入和输出帧数，以及所用的 drive、ceiling 和 mix。

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ハードクリップとtanhサチュレーションでPCM24を処理する
+
+developの `e044525c` に対するWindows・macOS・UbuntuのCIで、PCM24のFIRと既存のWAV処理が通過した。ハードクリップとtanhのCLIとMCPにPCM24を追加した。WindowsでWAV試験6件が通過し、Python 3.12以降の32ビットコンテナ内の24有効ビットをtanhで処理して、パック形式のPCM24として保存できることを確認した。どちらの処理もCLIとMCPの結果が一致し、PCM16の量子化幅より小さい振幅を保持した。サチュレーションの追加前のライブラリでは対応項目だけが表示された。4言語ガイドを更新し、履歴017は記録1649までの196見出し、196件の言語別リンク、156件の外部リンクを照合した。次は3 OSのサチュレーション試験と記録1650を確認する。正式リリースは保留。 [サチュレーションの利用ガイド](read/ja/sdk/portable-dsp/README.md#standalone-hard-clip-wav) · [PCM24 FIRのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639755580)
+
 ## WAVのFIR処理でPCM24のインパルス応答を保持する
 
 developの `78ca77ff` に対するWindows・macOS・UbuntuのCIで、前回追加したPCM24固定ディレイの試験が通過した。WAV用FIRのCLIとMCPにも、パック形式のPCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを追加した。WindowsではFIRの7件とディレイの6件、現行・旧CライブラリのMCP試験が通過した。FIRの最終タップまでを含め、ブロック幅が異なるCLIとMCPのPCMとWAVが一致した。モノラルではPCM16の量子化幅より小さいサンプル、丸め、奇数バイトのパディングを確認した。4言語ガイドを更新し、履歴017は記録1647までの188見出し、188件の言語別リンク、152件の外部リンクを照合した。次は3 OSのFIR試験と記録1648を確認する。正式リリースは保留。 [FIRの利用ガイド](read/ja/sdk/portable-dsp/README.md#apply-a-fixed-impulse-response-to-a-pcm16-wav) · [固定ディレイのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47639383958)

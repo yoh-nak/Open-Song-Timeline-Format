@@ -1146,6 +1146,8 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+Both saturation effects accept mono or stereo packed PCM24 in the CLI and MCP. With Python 3.12 or later, they also accept WAVE_FORMAT_EXTENSIBLE with 24 valid bits in a 32-bit container and zero low padding bits. Both inputs produce packed PCM24 with the original frame count. The result includes `sampleBits: 24` and adds `sourceContainerBits: 32` for the extensible input.
+
 <a name="standalone-hard-clip-over-mcp"></a>
 
 The local MCP adapter advertises `portable_dsp_wav_hard_clip` when the installed library exports the effect. Use file names in its configured audio directory. The tool returns the new artifact name, source and output frame counts, and the applied drive, ceiling and mix.
@@ -1184,7 +1186,7 @@ python examples/c-api/portable_dsp_tanh_wav.py /path/to/libportable_dsp_c.so inp
 
 <a name="standalone-tanh-saturation-over-mcp"></a>
 
-The local MCP adapter lists `portable_dsp_wav_tanh_saturation` when the installed library provides the tanh export. The tool returns the generated WAV file name, the applied settings and the frame counts from the PCM16 processor.
+The local MCP adapter lists `portable_dsp_wav_tanh_saturation` when the installed library provides the tanh export. The tool returns the generated WAV file name, the applied settings and the frame counts.
 
 ```json
 {"name":"portable_dsp_wav_tanh_saturation","arguments":{"source":"input.wav","destination":"saturated.wav","drive":2,"ceiling":0.5,"mix":0.5}}

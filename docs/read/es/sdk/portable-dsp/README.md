@@ -1201,6 +1201,8 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+Ambos efectos de saturación aceptan PCM24 empaquetado mono o estéreo en la CLI y MCP. Con Python 3.12 o posterior admiten WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits y relleno inferior de ceros. Ambas entradas producen PCM24 empaquetado con el número de fotogramas original. El resultado incluye `sampleBits: 24` y añade `sourceContainerBits: 32` para la entrada extensible.
+
 <a name="standalone-hard-clip-over-mcp"></a>
 
 El adaptador MCP local anuncia `portable_dsp_wav_hard_clip` cuando la biblioteca instalada exporta el efecto. Usa nombres de archivo del directorio de audio configurado. La herramienta devuelve el nuevo nombre, las duraciones en fotogramas de entrada y salida y los valores aplicados de drive, ceiling y mix.

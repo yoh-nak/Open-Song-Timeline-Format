@@ -1,4 +1,40 @@
 {
+  "C ABIで2次フィルターの数値エラーを区別する": {
+    "ja": "C ABIで2次フィルターの数値エラーを区別する",
+    "en": "Distinguish numeric errors in the biquad C ABI",
+    "es": "Distinguir los errores numéricos del filtro bicuadrático en la ABI de C",
+    "zh": "区分二阶滤波器 C ABI 的数值错误"
+  },
+  "developの754edf60から、オプションのC ABIに正規化2次フィルターの準備、処理、リセット、解放を追加した。無効なブロックサイズは状態コード1、非有限入力やFloat32の範囲外では4を返す。Windowsのコア・C試験7件、インストール先を使う独立C試験1件、4言語の掲載Cコードが通過した。失敗したブロックのサンプルと履歴が保たれることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)": {
+    "ja": "developの754edf60から、オプションのC ABIに正規化2次フィルターの準備、処理、リセット、解放を追加した。無効なブロックサイズは状態コード1、非有限入力やFloat32の範囲外では4を返す。Windowsのコア・C試験7件、インストール先を使う独立C試験1件、4言語の掲載Cコードが通過した。失敗したブロックのサンプルと履歴が保たれることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "en": "From develop 754edf60, the optional C ABI adds preparation, processing, reset and disposal of a normalized biquad. An invalid block size returns status 1. Nonfinite input or results outside Float32 return status 4. Seven Windows core and C tests, one independent C test using the installation and the four localized C examples passed. The samples and history of a failed block were preserved. [Four-language guide](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "es": "Desde develop 754edf60, la ABI de C opcional permite preparar, procesar, reiniciar y liberar un filtro bicuadrático normalizado. Un tamaño de bloque inválido devuelve el estado 1. Una entrada no finita o resultados fuera de Float32 devuelven el estado 4. En Windows pasaron siete pruebas del núcleo y C, una prueba C independiente con la biblioteca instalada y los ejemplos C en cuatro idiomas. Se conservaron las muestras y el historial de un bloque fallido. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "zh": "从 develop 754edf60 起，可选 C ABI 提供归一化二阶滤波器的准备、处理、重置和释放。无效块大小返回状态 1，非有限输入或结果超出 Float32 返回状态 4。Windows 通过了 7 项核心库与 C 测试、1 项使用安装库的独立 C 测试和四语 C 示例。验证了失败块的样本及历史保持不变。 [四语指南](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)"
+  },
+  "developのff99e058で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsのctypesで `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` を読み込み、状態コード1と4、およびエラー後のインパルス応答を参照値に照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)": {
+    "ja": "developのff99e058で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsのctypesで `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` を読み込み、状態コード1と4、およびエラー後のインパルス応答を参照値に照合した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)",
+    "en": "On develop ff99e058, the independent C test against the installed library passed on Ubuntu. On Windows, ctypes loaded `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` and verified both status codes and the post-error impulse response against the reference. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)",
+    "es": "En develop ff99e058 pasó en Ubuntu la prueba C independiente con la biblioteca instalada. En Windows ctypes cargó `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll` y verificó los dos estados y la respuesta al impulso posterior al error con la referencia. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)",
+    "zh": "develop ff99e058 在 Ubuntu 通过了使用已安装库的独立 C 测试。Windows 使用 ctypes 加载 `artifacts/portable-low-pass-1796418227/install-c-biquad/bin/libportable_dsp_c.dll`，与参考值对比了两种状态及出错后的冲激响应。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47429765603/job/145379655649)"
+  },
+  "Pythonから2次フィルターを使い数値エラーを区別する": {
+    "ja": "Pythonから2次フィルターを使い数値エラーを区別する",
+    "en": "Distinguish numeric errors when using a biquad from Python",
+    "es": "Distinguir errores numéricos al usar un filtro bicuadrático desde Python",
+    "zh": "从 Python 使用二阶滤波器并区分数值错误"
+  },
+  "developのff99e058から、正規化係数5つを受け取る独立Python例を追加した。ハンドルの所有とバッファー検査をほかの例と共有し、無効なブロックサイズと数値上の失敗を別の例外で扱う。Windowsでインストール済みDLLを使う試験16件と、4言語の掲載例が通過した。非有限入力やオーバーフロー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)": {
+    "ja": "developのff99e058から、正規化係数5つを受け取る独立Python例を追加した。ハンドルの所有とバッファー検査をほかの例と共有し、無効なブロックサイズと数値上の失敗を別の例外で扱う。Windowsでインストール済みDLLを使う試験16件と、4言語の掲載例が通過した。非有限入力やオーバーフロー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "en": "From develop ff99e058, an independent Python example accepts five normalized coefficients. It shares handle ownership and buffer validation with the other examples, and distinguishes invalid block sizes and numeric failures using different exceptions. On Windows, 16 tests using the installed DLL and the four localized examples passed. Samples and history after nonfinite input or overflow were checked. [Four-language guide](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "es": "Desde develop ff99e058, un ejemplo Python independiente acepta cinco coeficientes normalizados. Comparte la gestión del identificador y la validación de búferes con otros ejemplos y usa excepciones distintas para tamaños de bloque inválidos y errores numéricos. En Windows pasaron 16 pruebas con la DLL instalada y los ejemplos en cuatro idiomas. Se verificaron las muestras y el historial tras entradas no finitas y desbordamientos. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "zh": "从 develop ff99e058 起，独立 Python 示例接收五个归一化系数。它与其他示例共享句柄所有权及缓冲区验证，并以不同异常区分无效块大小与数值错误。Windows 通过了使用已安装 DLL 的 16 项测试和四语示例。验证了非有限输入或溢出后的样本和历史。 [四语指南](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)"
+  },
+  "次はUbuntuで独立Python例を確認し、`sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` に、既存OSTF規格の静的biquadを追加する。共通サンプルで `float64-ordered` の演算ごとの非正規化数の扱いと、途中失敗で完全なフレームだけを返すことを検証する。正式リリースは保留。": {
+    "ja": "次はUbuntuで独立Python例を確認し、`sdk/typescript/src/dsp-render.ts` と `sdk/python/src/ostf_sdk/_dsp_render.py` に、既存OSTF規格の静的biquadを追加する。共通サンプルで `float64-ordered` の演算ごとの非正規化数の扱いと、途中失敗で完全なフレームだけを返すことを検証する。正式リリースは保留。",
+    "en": "The next step was to verify the independent Python example on Ubuntu and add the existing OSTF static biquad to `sdk/typescript/src/dsp-render.ts` and `sdk/python/src/ostf_sdk/_dsp_render.py`. Shared samples would verify handling of subnormal values after each `float64-ordered` operation and that only complete frames are returned on failure. Formal release stayed on hold.",
+    "es": "El siguiente paso era verificar el ejemplo independiente de Python en Ubuntu y añadir el filtro estático de OSTF a `sdk/typescript/src/dsp-render.ts` y `sdk/python/src/ostf_sdk/_dsp_render.py`. Con muestras compartidas se comprobaría el manejo de subnormales tras cada operación `float64-ordered` y que los fallos solo devuelven fotogramas completos. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是在 Ubuntu 验证独立 Python 示例，并在 `sdk/typescript/src/dsp-render.ts` 与 `sdk/python/src/ostf_sdk/_dsp_render.py` 中加入 OSTF 既有的静态二阶滤波器。计划用共享样本验证每次 `float64-ordered` 运算后的次正规数处理，以及失败时只返回完整帧。正式发布暂缓。"
+  },
   "ローパスの出力をMCPの区間比較に渡す": {
     "ja": "ローパスの出力をMCPの区間比較に渡す",
     "en": "Send the low-pass output to an MCP window comparison",

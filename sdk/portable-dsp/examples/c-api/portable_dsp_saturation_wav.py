@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Shared PCM16 file processing for standalone saturation effects."""
+"""Shared integer PCM file processing for standalone saturation effects."""
 
 import argparse
 from array import array
@@ -10,7 +10,7 @@ import sys
 from types import SimpleNamespace
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_wav, process_pcm16_wav
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, describe_pcm16_or_pcm24_wav, process_pcm16_or_pcm24_wav
 from portable_dsp_native import ABI_VERSION
 
 
@@ -20,7 +20,7 @@ def describe_saturation_wav(name, description, native_feature):
         "ceiling": {"type": "number", "exclusiveMinimum": 0, "maximum": 16},
         "mix": {"type": "number", "minimum": 0, "maximum": 1},
     }
-    return describe_pcm16_wav(
+    return describe_pcm16_or_pcm24_wav(
         name, description, {"abiVersion": ABI_VERSION, "requires": native_feature},
         required={}, optional={name: shape | {"default": 1} for name, shape in controls.items()}, output=controls,
     )
@@ -39,7 +39,7 @@ def process_saturation_wav(effect, library_path, source, destination, *, drive, 
     def prepare(**_stream):
         return nullcontext(SimpleNamespace(process=apply))
 
-    result = process_pcm16_wav(source, destination, prepare=prepare, block_frames=block_frames)
+    result = process_pcm16_or_pcm24_wav(source, destination, prepare=prepare, block_frames=block_frames)
     return result | settings
 
 

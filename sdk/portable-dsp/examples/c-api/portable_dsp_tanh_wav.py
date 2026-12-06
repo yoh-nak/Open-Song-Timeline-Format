@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Apply standalone Portable DSP tanh saturation to a PCM16 WAV."""
+"""Apply standalone Portable DSP tanh saturation to a PCM16 or PCM24 WAV."""
 
 from pcm16_wav import DEFAULT_BLOCK_FRAMES
 from portable_dsp_saturation_wav import describe_saturation_wav, process_saturation_wav, run_saturation_cli
@@ -8,7 +8,7 @@ from portable_dsp_tanh_saturator import TanhSaturator
 
 def describe_tanh_wav():
     return describe_saturation_wav(
-        "portable_dsp_wav_tanh_saturation", "Apply tanh to the driven wet signal in a PCM16 WAV and blend it with the dry input.",
+        "portable_dsp_wav_tanh_saturation", "Apply tanh to the driven wet signal in PCM16 or packed PCM24 and blend it with the dry input.",
         "tanh-saturation",
     )
 

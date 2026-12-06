@@ -129,12 +129,27 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
         if not without_band_pass:
             expected_files.update(await check_pcm24_filters(call, tools[band_pass], tools[peaking_eq],
                                                             tools[notch], library, directory))
+        if not (without_hard_clip and without_tanh):
+            saturation_source = directory / "saturation-pcm24.wav"
+            samples_24 = (2097152, -2097152, 128, -128)
+            with wave.open(str(saturation_source), "wb") as audio:
+                audio.setparams((2, 3, 48000, 2, "NONE", "not compressed"))
+                audio.writeframes(b"".join(value.to_bytes(3, "little", signed=True) for value in samples_24))
+            expected_files.add(saturation_source.name)
+            tanh_peak = 0.125 + 0.25 * math.tanh(1)
+            float32_peak, = struct.unpack("<f", struct.pack("<f", tanh_peak))
+            rounded_tanh = round(float32_peak * 8388608)
+            saturation_24 = {"hard_clip": (3145728, -3145728, 192, -192),
+                             "tanh": (rounded_tanh, -rounded_tanh, 192, -192)}
         for name, effect, missing, samples in saturation_tools:
             if missing:
                 reply = await call("tools/call", {"name": name, "arguments": {}})
                 assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
             else:
                 name_written = await check_saturation(call, tools[name], library, directory, source, effect, samples)
+                expected_files.add(name_written)
+                name_written = await check_saturation(call, tools[name], library, directory, saturation_source,
+                                                      effect, saturation_24[effect], width=3)
                 expected_files.add(name_written)
         if not delay_only:
             filtered = directory / "filtered.wav"
@@ -677,8 +692,8 @@ async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without
     return files
 
 
-async def check_saturation(call, tool, library, directory, source, effect, samples):
-    destination = effect + ".wav"
+async def check_saturation(call, tool, library, directory, source, effect, samples, *, width=2):
+    destination = effect + ("-pcm24.wav" if width == 3 else ".wav")
     arguments = {"source": source.name, "destination": destination, "drive": 2, "ceiling": .5, "mix": .5,
                  "blockFrames": 2}
     Draft202012Validator(tool["inputSchema"]).validate(arguments)
@@ -687,7 +702,9 @@ async def check_saturation(call, tool, library, directory, source, effect, sampl
     Draft202012Validator(tool["outputSchema"]).validate(result["structuredContent"])
     output = directory / destination
     with wave.open(str(output), "rb") as audio:
-        assert struct.unpack("<6h", audio.readframes(3)) == samples
+        frames = len(samples) // 2
+        assert audio.getparams()[:4] == (2, width, 48000, frames)
+        assert audio.readframes(frames) == b"".join(value.to_bytes(width, "little", signed=True) for value in samples)
     cli = Path(__file__).with_name(f"portable_dsp_{effect}_wav.py")
     with tempfile.TemporaryDirectory() as folder:
         direct = Path(folder) / "direct.wav"
@@ -697,6 +714,9 @@ async def check_saturation(call, tool, library, directory, source, effect, sampl
         ]))
         assert report == result["structuredContent"]["audioResult"]
         assert direct.read_bytes() == output.read_bytes()
+    if width == 3:
+        assert report["sampleBits"] == 24
+        print(f"Packed PCM24 {effect}: CLI and MCP matched, including samples below one PCM16 step.")
     for changes, code in (({}, "output_open"), ({"destination": "bad.wav", "ceiling": 0}, "invalid_request")):
         rejected = await call("tools/call", {"name": tool["name"], "arguments": arguments | changes})
         assert rejected.get("isError") and rejected["structuredContent"]["code"] == code, rejected

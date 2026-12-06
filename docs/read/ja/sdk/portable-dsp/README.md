@@ -1201,6 +1201,8 @@ python examples/c-api/portable_dsp_hard_clip_wav.py --describe
 python examples/c-api/portable_dsp_hard_clip_wav.py /path/to/libportable_dsp_c.so input.wav clipped.wav --drive 2 --ceiling 0.5 --mix 0.5
 ```
 
+ハードクリップとtanhのCLI・MCPは、モノラルまたはステレオのパック形式PCM24にも対応します。Python 3.12以降では、32ビットコンテナに24有効ビットを持ち、下位のパディングがゼロのWAVE_FORMAT_EXTENSIBLEも入力できます。どちらもフレーム数を保ち、パック形式のPCM24を出力します。結果には `sampleBits: 24` が入り、拡張形式の入力では `sourceContainerBits: 32` も返ります。
+
 <a name="standalone-hard-clip-over-mcp"></a>
 
 ローカルMCPでは、インストール済みライブラリにハードクリップ関数がある場合に `portable_dsp_wav_hard_clip` が表示されます。設定した音声ディレクトリ内のファイル名を使います。新規WAVの名前、入力と出力のフレーム数、適用したdrive・ceiling・mixが返ります。
