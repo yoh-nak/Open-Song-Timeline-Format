@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2205
+[Todos los registros](PROGRESS.md) · 2201–2206
+
+<a id="進捗アーカイブ021のマルチフォーマット設計とportable-dsp配布を4言語化"></a>
+## Revisar el diseño multiformato y la distribución de Portable DSP del archivo 021
+
+Los registros 2073–2082 sobre diseño multiformato de OSTF Tools, distribución autónoma de Portable DSP y verificación de guardado, reinicio y deshacer en CLAP y VST3 se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021のtrack-freeze音楽生成musicxmlを4言語化"></a>
 ## Revisar Track Freeze, generación musical y MusicXML del archivo 021

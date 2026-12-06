@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2205
+[全部记录](PROGRESS.md) · 2201–2206
+
+<a id="進捗アーカイブ021のマルチフォーマット設計とportable-dsp配布を4言語化"></a>
+## 核对档案 021 的多格式设计与 Portable DSP 分发
+
+涉及 OSTF Tools 多格式设计、Portable DSP 独立分发及 CLAP 与 VST3 保存、重启和撤销验证的 2073–2082 条记录已加入四种语言翻译目录。正式发布仍暂缓。
 
 <a id="進捗アーカイブ021のtrack-freeze音楽生成musicxmlを4言語化"></a>
 ## 核对档案 021 的 Track Freeze、音乐生成与 MusicXML

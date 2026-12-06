@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2205
+[All entries](PROGRESS.md) · 2201–2206
+
+<a id="進捗アーカイブ021のマルチフォーマット設計とportable-dsp配布を4言語化"></a>
+## Review archive 021 multiformat design and Portable DSP distribution
+
+Records 2073–2082 on OSTF Tools multiformat design, standalone Portable DSP distribution and CLAP and VST3 save, restart and Undo verification entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ021のtrack-freeze音楽生成musicxmlを4言語化"></a>
 ## Review archive 021 Track Freeze, music generation and MusicXML
