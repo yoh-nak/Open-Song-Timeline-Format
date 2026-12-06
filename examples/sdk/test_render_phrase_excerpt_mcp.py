@@ -87,9 +87,28 @@ def check(library, directory):
     failed = subprocess.run([sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, invalid,
                              "--start-bar", "5", "--bars", "1"], capture_output=True, timeout=30)
     assert failed.returncode == 1 and b"Expected notes" in failed.stderr and not invalid.exists()
+
+    short = directory / "short.wav"
+    short_direct = directory / "short-direct.wav"
+    short_program = directory / "short.json"
+    second_bar_bass = next(track for track in core["tracks"] if track["id"] == "bass")["clips"][1]
+    second_bar_bass["notes"][0]["duration"] = 4
+    score = directory / "short.ostf"
+    score.write_text(json.dumps(core), encoding="utf-8")
+    short_result = json.loads(subprocess.check_output(mcp_command(short, *bass_flags), timeout=40))
+    assert short_result["excerpt"] == {**bass_result["excerpt"], "attackFrames": 100, "releaseFrames": 100}
+    short_receipt = render_direct(short_program, short_direct, *bass_flags)
+    assert short_result["audioResult"] == short_receipt == bass_receipt
+    short_payload = json.loads(short_program.read_bytes())
+    assert (short_payload["attackFrames"], short_payload["releaseFrames"]) == (100, 100)
+    short_bytes = short.read_bytes()
+    assert short_bytes == short_direct.read_bytes() and short_bytes != bass_bytes
+    with wave.open(str(short), "rb") as audio:
+        assert any(audio.readframes(200)) and not any(audio.readframes(257))
     print(f"Phrase excerpt: local MCP and CLI matched all 90000 PCM16 stereo frames; SHA-256 {sha256(written).hexdigest()}.")
     print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
     print(f"Bass only: both paths matched the isolated WAV; SHA-256 {sha256(bass_bytes).hexdigest()}.")
+    print(f"Short bass note: both paths matched within the original frames; SHA-256 {sha256(short_bytes).hexdigest()}.")
 
 
 if __name__ == "__main__":

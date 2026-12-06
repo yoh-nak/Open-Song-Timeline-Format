@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 短いノートを元の長さの中で試聴する
+
+developの `13dff15f` から、従来のリリースに収まらないノートがある場合に、選択範囲の最短ノートに合わせて試聴音源の共通リリースとアタックを調整する。Windowsの12件の試聴テストが通過した。6/8の第2小節に200フレームのベース音を置くと、アタックとリリースは各100フレーム。直接実行とMCPの90000フレームのWAVは全バイト一致し、終端以降の無音も確認した。既存のWAVハッシュは全て一致した。次は `portable-dsp-standalone` で短いノートの再現を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [前回のUbuntuパート試聴](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47588490936/job/145889058506)
+
 ## 生成したフレーズのパートを選んで試聴する
 
 developの `39614b13` から、通常の試聴とMCP試聴に `--part` を加えた。Windowsの11件の試聴テストが通過し、選択したパートが存在しない場合は出力を生成しなかった。テンポ変更を含む6/8の第2小節のベースだけを選び、ベロシティーを反映した90000ステレオフレームが両経路で一致した。全パートの通常・ベロシティー付きWAVは従来と同じハッシュだった。既存図の小節や各トラックの対応はソロ試聴にも使える。前回のUbuntu CIはベロシティー付き試聴を検証した。次は `portable-dsp-standalone` でパート指定付き試聴を確認する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [前回のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47588077514/job/145887749312)

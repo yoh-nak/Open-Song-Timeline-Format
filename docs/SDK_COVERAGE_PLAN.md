@@ -382,6 +382,8 @@ Both audition paths accept `--note-velocity` for the saved note velocity, scalin
 
 Both audition paths accept repeated `--part` selections for lead, bass or drum cues. Windows matched all 90000 frames of the bass-only excerpt between the direct C ABI and local MCP with note velocities enabled. The full-mix hashes were preserved. [Part audition](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
 
+For shorter selected notes, the audition fits its shared attack and release within the shortest note's projected frames. Windows verified the 200-frame bass note and silence after its end, with identical direct and MCP PCM16. A sub-three-frame note is rejected. The original WAV identities were preserved for excerpts that fit the usual envelope. [Envelope in audition](MUSIC_GENERATION_ENGINE.md#audition-four-composed-bars)
+
 Both SDKs also materialize all three parts in one existing OSTFP release-format project with optional routing-only Production. The archive and embedded Core pins are checked independently. The SDK updates the affected Score and Production bindings and preserves mixer settings and attachments. [Routed Phrase fixture](../examples/sdk/phrase-routing.ostfp)
 
 The two-bar example chains the one-bar API using separate destination Clips. Each new candidate is bound to the previous verified Core. The app emits one complete result after both bars pass. [Two-bar Core example](MUSIC_GENERATION_ENGINE.md#sequence-two-phrase-bars)

@@ -84,6 +84,30 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"Track or Clip does not resolve", missing.stderr)
             self.assertFalse(missing_program.exists())
 
+    def test_short_note_fits_the_shared_envelope_inside_its_frames(self):
+        core = json.loads(subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12))
+        lead = next(track for track in core["tracks"] if track["id"] == "lead")
+        lead["clips"][0]["notes"][0]["duration"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "phrase.ostf"
+            source.write_text(json.dumps(core), encoding="utf-8")
+            program = Path(directory) / "short.json"
+            result = subprocess.check_output([sys.executable, self.preview, source, program, "--part", "lead"], timeout=12)
+            rendered = json.loads(program.read_bytes())
+            self.assertEqual((rendered["attackFrames"], rendered["releaseFrames"]), (27, 27))
+            self.assertEqual((json.loads(result)["attackFrames"], json.loads(result)["releaseFrames"]), (27, 27))
+            self.assertEqual([(event["kind"], event["frame"]) for event in rendered["events"][:2]],
+                             [("note-on", 0), ("note-off", 27)])
+
+            core["ppq"] = 960000
+            source.write_text(json.dumps(core), encoding="utf-8")
+            too_short = Path(directory) / "too-short.json"
+            rejected = subprocess.run([sys.executable, self.preview, source, too_short, "--part", "lead"],
+                                      capture_output=True, timeout=12)
+            self.assertEqual(rejected.returncode, 1)
+            self.assertIn(b"occupies fewer than three audition frames", rejected.stderr)
+            self.assertFalse(too_short.exists())
+
     def test_fixed_three_four_keeps_display_numbers_out_of_the_sample_clock(self):
         completed = subprocess.check_output([
             sys.executable, self.directory / "offline-phrase-sequence.py", self.directory / "phrase-two-bars-waltz.ostf",

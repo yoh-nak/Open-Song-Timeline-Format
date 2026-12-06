@@ -361,3 +361,5 @@ Para usar el número de compás que aparece en una nota de arreglo, pasa `--disp
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.
 
 Para escuchar solo el bajo, pasa `--part bass`. Para escuchar la melodía con las señales de batería, pasa `--part lead --part drums`. Usa únicamente `--part` para seleccionar partes de forma explícita. Ambos comandos admiten la misma selección de compases y el ajuste opcional de velocidad.
+
+Si una nota seleccionada dura 2.400 cuadros o menos a 48 kHz, la escucha reduce la liberación compartida a la mitad de la nota más corta, redondeada hacia abajo, y limita el ataque a los cuadros restantes. Una nota de 200 cuadros usa 100 para el ataque y 100 para la liberación. Se rechazan las notas de menos de tres cuadros. Ambos comandos aplican la misma regla a las partes seleccionadas.

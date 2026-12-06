@@ -384,3 +384,5 @@ To use the bar number written in an arrangement note, pass `--display-bar` inste
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.
 
 To hear just the bass, pass `--part bass`. To hear the melody and drum cues together, pass `--part lead --part drums`. Make an explicit part selection using only `--part`. The same bar selection and optional velocity scaling apply in both audition commands.
+
+When a selected note is 2,400 frames or shorter at 48 kHz, the audition fits a shorter shared release to half the shortest note, rounded down, and caps the attack at the remaining frames. A 200-frame note uses 100 frames for the attack and 100 for release. Notes shorter than three frames are rejected. This envelope rule applies to the selected parts in both render paths.

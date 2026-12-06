@@ -58,25 +58,18 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
     def local_frame(tick):
         return round(frame_at(tick) - origin_frame)
 
-    events = []
+    notes_to_render = []
     counts = {}
-    note_id = 0
 
     def add_note(note, frequency, gain):
-        nonlocal note_id
         if note.start_tick < start_tick or note.end_tick > end_tick:
             raise ValueError(f"Note {note.id} crosses an audition boundary.")
-        start = local_frame(note.start_tick)
-        off = local_frame(note.end_tick) - RELEASE_FRAMES
-        if off <= start:
-            raise ValueError("A note is too short for the example release.")
+        start, end = local_frame(note.start_tick), local_frame(note.end_tick)
+        if end - start < 3:
+            raise ValueError(f"Note {note.id} occupies fewer than three audition frames.")
         if note_velocity and note.velocity is not None:
             gain *= note.velocity / 127
-        note_id += 1
-        events.extend((
-            {"frame": start, "kind": "note-on", "noteId": note_id, "frequencyHz": frequency, "linearGain": gain},
-            {"frame": off, "kind": "note-off", "noteId": note_id},
-        ))
+        notes_to_render.append((start, end, frequency, gain))
 
     for track_id, gain in PITCHED_PARTS.items():
         if track_id not in parts:
@@ -105,9 +98,22 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
             if cue is None or note.probability != 1:
                 raise ValueError("Expected deterministic in-range drum notes using bd, sd or hh.")
             add_note(note, *cue)
+
+    attack, release = ATTACK_FRAMES, RELEASE_FRAMES
+    shortest = min(end - start for start, end, _, _ in notes_to_render)
+    if shortest <= release:
+        # The voice pool shares one envelope. Leave at least half of the shortest gate for the attack.
+        release = shortest // 2
+        attack = min(attack, shortest - release)
+    events = []
+    for note_id, (start, end, frequency, gain) in enumerate(notes_to_render, start=1):
+        events.extend((
+            {"frame": start, "kind": "note-on", "noteId": note_id, "frequencyHz": frequency, "linearGain": gain},
+            {"frame": end - release, "kind": "note-off", "noteId": note_id},
+        ))
     events.sort(key=lambda event: (event["frame"], event["kind"] == "note-on"))
     program = {"programVersion": 1, "sampleRateHz": SAMPLE_RATE, "channels": 2, "frames": local_frame(end_tick),
-               "attackFrames": ATTACK_FRAMES, "releaseFrames": RELEASE_FRAMES, "events": events}
+               "attackFrames": attack, "releaseFrames": release, "events": events}
     return program, counts, start_bar
 
 
@@ -142,6 +148,8 @@ def main():
         summary.update(startBar=start_bar, displayBar=options.display_bar)
     if options.note_velocity:
         summary["noteVelocity"] = True
+    if program["releaseFrames"] < RELEASE_FRAMES:
+        summary.update(attackFrames=program["attackFrames"], releaseFrames=program["releaseFrames"])
     print(json.dumps(summary))
 
 
