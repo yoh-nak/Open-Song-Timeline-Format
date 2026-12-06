@@ -33,6 +33,8 @@ TypeScript/JavaScript 和 Python 开发版可在 Portable DSP 1.0.0、1.1.0 串�
 
 两个版本均支持固定 Production Session 中 audioSource 绑定的 PCM16 WAV 区间。卷积前校验采样率、声道映射及可用帧。 [WAV 区间图](../../../guides/zh/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+基于 WAV 的 FIR 示例可通过 `--candidate` 显式打开 6.0 候选 OSTFP。在 Windows 上，两种已安装的 SDK 对原始 5.4 OSTFP、候选版及投影回 5.4 的文件产生了相同的 Float64 样本，包含尾音。对于另一个带参数的反馈图，两种渲染器均报告 `SDK.UNSUPPORTED_FORMAT`。 [投影与回放](../../../guides/zh/audio.md#wav-fir-projection)
+
 两个版本均读取紧凑 PCM24 WAV 区间，包括全有效位宽的扩展 PCM。测试核对等效 PCM16 和 PCM24 响应、有符号边界和不支持的有效位宽。 [PCM24 示例](../../../guides/zh/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
 两个版本均读取有符号整数 PCM32 WAV 区间。新示例比较等效的 PCM16、PCM24 和 PCM32，并展示有符号 PCM32 端点。 [整数 PCM32 示例](../../../guides/zh/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)

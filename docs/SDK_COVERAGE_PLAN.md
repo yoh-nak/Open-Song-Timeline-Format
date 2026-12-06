@@ -312,6 +312,8 @@ The serial renderers also support finite binary64 FIR resources bound through OS
 
 Both profiles also support PCM16 WAV windows bound to audioSource assets in a pinned Production Session. The renderer checks the rate, channel mapping and available frames before convolution. [WAV window diagram](guides/en/audio.md#wav-fir) · [Test vectors](../sdk/fixtures/serial-wav-fir.json)
 
+The WAV-backed FIR examples can read a 6.0 candidate OSTFP explicitly with `--candidate`. On Windows both installed SDKs produced the same tail-inclusive Float64 samples for the original 5.4 OSTFP, the candidate and its 5.4 projection. The same installed renderers reported `SDK.UNSUPPORTED_FORMAT` for the separate parameterized feedback graph. [Projection and replay](guides/en/audio.md#wav-fir-projection)
+
 Both profiles read packed PCM24 WAV windows, including full-width extensible PCM. Tests compare equivalent PCM16 and PCM24 responses, signed extrema, and unsupported valid widths. [PCM24 example](guides/en/audio.md#wav24-fir) · [Test vectors](../sdk/fixtures/serial-wav24-fir.json)
 
 Both profiles read signed integer PCM32 WAV windows. The new example compares equivalent PCM16, PCM24 and PCM32 windows and shows the signed PCM32 endpoints. [PCM32 example](guides/en/audio.md#wav32-fir) · [Test vectors](../sdk/fixtures/serial-wav32-fir.json)

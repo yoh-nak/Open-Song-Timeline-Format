@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 5.4互換出力でFIRの再生を比較できるサンプルを追加する
+
+developの `aa29cb9b` から、WAVを係数に使うJavaScript・PythonのFIR例に `--candidate` を追加し、5.4原本、6.0候補、5.4互換出力の比較手順を4言語で掲載した。Ubuntuで生成したnpmとwheelをWindowsにインストールし、2種類のグラフでテールを含む各4個のFloat64サンプルが3形式すべてで一致することを確認した。従来のPCM24例と、候補入力の指定がない場合の拒否も確認した。別のパラメーター付きフィードバックグラフは、両SDKで同じ `SDK.UNSUPPORTED_FORMAT` 診断を返した。次は履歴015の再送拒否後の曲名編集の記録から続ける。独立DAWでの再生と正式リリースは保留。 [FIRと5.4互換出力の検証手順](guides/ja/audio.md#wav-fir-projection)
+
 ## 配布SDKで5.4互換OSTFPの素材と再生結果を照合する
 
 developの `8bbbc85c` で、Ubuntu製のnpmとPython wheelをWindowsにインストールした環境から、編集済み候補OSTFPを5.4互換のManifest 1.4.0・Core 5.4.0へ出力した。両ConverterのZIPはバイト単位で一致し、相手側のValidatorで診断0件。曲名・副題・WAV・係数ファイルを保持し、出力から省略した変換元履歴を両方が報告した。履歴は候補原本に残る。別の `serial-wav-fir.ostfp` を5.4から候補へ移行して書き戻し、2種類の直列FIRグラフを両SDKで再生した結果、3形式でテールを含むFloat64 PCMが完全に一致した。履歴015の3件を4言語へ追加し、先頭56件のリンク先と見出し224件を照合した。未登録翻訳は360件から339件。次は再送拒否後に新しく編集を保存する記録から続ける。独立DAWと正式リリースは保留。 [5.4への互換出力](../sdk/README.md#ostfp保持原本の出力)

@@ -33,6 +33,8 @@ Los dos perfiles admiten coeficientes FIR binary64 finitos vinculados mediante O
 
 Ambos perfiles admiten intervalos WAV PCM16 vinculados a audioSource de una Production Session fijada. Se comprueban frecuencia, canales y tramas antes de la convolución. [Diagrama del intervalo WAV](../../../guides/es/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+Los ejemplos FIR basados en WAV pueden abrir explícitamente un OSTFP candidato 6.0 con `--candidate`. En Windows, los dos SDK instalados devolvieron las mismas muestras Float64, incluida la cola, para el OSTFP 5.4 original, el candidato y su proyección a 5.4. Ambos renderizadores devolvieron `SDK.UNSUPPORTED_FORMAT` para un grafo distinto de realimentación con parámetros. [Proyección y reproducción](../../../guides/es/audio.md#wav-fir-projection)
+
 Ambos perfiles leen intervalos WAV PCM24 compacto, incluido PCM extensible de ancho completo. Las pruebas cubren la equivalencia con PCM16, los extremos con signo y los anchos válidos incompatibles. [Ejemplo PCM24](../../../guides/es/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
 Ambos perfiles leen intervalos WAV PCM32 entero con signo. El ejemplo compara intervalos equivalentes PCM16, PCM24 y PCM32 y muestra los extremos de PCM32. [Ejemplo PCM32 entero](../../../guides/es/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)

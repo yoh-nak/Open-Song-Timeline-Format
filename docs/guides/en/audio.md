@@ -129,6 +129,22 @@ Both graphs select two frames starting at frame `1`. `mono-shared` uses the same
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [Graph JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav-fir-projection"></a>
+
+### Compare a candidate with its 5.4 projection
+
+Run these commands from the repository root with an installed SDK. The sample migrates the WAV-backed FIR project, then writes a 5.4-compatible copy. Keep the candidate archive to access the source history reported as omitted by the projection.
+
+```sh
+ostf-convert migrate-draft examples/sdk/serial-wav-fir.ostfp fir-draft.ostfp
+ostf-convert migrate-candidate fir-draft.ostfp fir-candidate.ostfp
+ostf-convert project-candidate fir-candidate.ostfp fir-compatible.ostfp
+node examples/sdk/render-wav-fir.mjs --candidate fir-candidate.ostfp
+python examples/sdk/render-wav-fir.py --candidate fir-candidate.ostfp
+```
+
+Run the same sample on `examples/sdk/serial-wav-fir.ostfp` and on `fir-compatible.ostfp` without `--candidate`. Both bindings should print the same four Float64 samples per graph, including the tail. The sample exercises bounded serial FIR graphs. A project can retain DSP graphs whose processing requires another renderer.
+
 <a name="wav24-fir"></a>
 
 ## Compare FIR responses from PCM16 and PCM24

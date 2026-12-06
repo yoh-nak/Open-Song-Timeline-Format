@@ -129,6 +129,22 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [グラフJSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav-fir-projection"></a>
+
+### 候補版と5.4互換出力の音声を照合する
+
+SDKをインストールした環境で、リポジトリのルートから実行します。WAVをFIR係数に使うサンプルを候補版に移行し、5.4互換のコピーを書き出します。出力時に省略された履歴は、候補OSTFPを残して参照します。
+
+```sh
+ostf-convert migrate-draft examples/sdk/serial-wav-fir.ostfp fir-draft.ostfp
+ostf-convert migrate-candidate fir-draft.ostfp fir-candidate.ostfp
+ostf-convert project-candidate fir-candidate.ostfp fir-compatible.ostfp
+node examples/sdk/render-wav-fir.mjs --candidate fir-candidate.ostfp
+python examples/sdk/render-wav-fir.py --candidate fir-candidate.ostfp
+```
+
+元の `examples/sdk/serial-wav-fir.ostfp` と `fir-compatible.ostfp` は、`--candidate` を省いて同じ例で実行します。各グラフでテールを含む4個のFloat64サンプルが、両SDKで一致します。この例で実行するのは直列FIRグラフです。プロジェクトには、別のレンダラーが必要なグラフも保存できます。
+
 <a name="wav24-fir"></a>
 
 ## PCM16とPCM24のFIR応答を比べる

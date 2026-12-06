@@ -129,6 +129,22 @@ Ambos grafos eligen dos tramas desde la trama `1`. `mono-shared` usa la misma re
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [JSON del grafo](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav-fir-projection"></a>
+
+### Comparar un candidato con su proyección a 5.4
+
+Ejecuta los comandos desde la raíz del repositorio con el SDK instalado. El ejemplo migra un proyecto FIR que usa un WAV y escribe una copia compatible con 5.4. Conserva el OSTFP candidato para consultar el historial que se declara omitido.
+
+```sh
+ostf-convert migrate-draft examples/sdk/serial-wav-fir.ostfp fir-draft.ostfp
+ostf-convert migrate-candidate fir-draft.ostfp fir-candidate.ostfp
+ostf-convert project-candidate fir-candidate.ostfp fir-compatible.ostfp
+node examples/sdk/render-wav-fir.mjs --candidate fir-candidate.ostfp
+python examples/sdk/render-wav-fir.py --candidate fir-candidate.ostfp
+```
+
+Ejecuta el mismo ejemplo con `examples/sdk/serial-wav-fir.ostfp` y `fir-compatible.ostfp`, sin `--candidate`. Las dos implementaciones deben imprimir las mismas cuatro muestras Float64 por grafo, incluida la cola. El ejemplo ejecuta grafos FIR en serie. Un proyecto puede guardar grafos que requieran otro motor de renderizado.
+
 <a name="wav24-fir"></a>
 
 ## Compara respuestas FIR de PCM16 y PCM24

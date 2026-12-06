@@ -1,8 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { inspectOstfp, renderPortableDspSerial } from "ostf-sdk-development";
+import { inspectNativeOstfpCandidate, inspectOstfp, renderPortableDspSerial } from "ostf-sdk-development";
 
-const [path = new URL("./serial-wav-fir.ostfp", import.meta.url), ...graphs] = process.argv.slice(2);
-const project = await inspectOstfp(await readFile(path),
+const args = process.argv.slice(2);
+const candidate = args[0] === "--candidate";
+if (candidate && !args[1]) throw new Error("Usage: node render-wav-fir.mjs --candidate FILE.ostfp [GRAPH ...]");
+const [path = new URL("./serial-wav-fir.ostfp", import.meta.url), ...graphs] = candidate ? args.slice(1) : args;
+const inspect = candidate ? inspectNativeOstfpCandidate : inspectOstfp;
+const project = await inspect(await readFile(path),
   {maxArchiveBytes: 65536, maxExpandedBytes: 65536, maxMembers: 24});
 const impulse = Buffer.alloc(16);
 impulse.writeDoubleLE(1, 0);

@@ -1,4 +1,10 @@
 {
+  "The WAV-backed FIR examples can read a 6.0 candidate OSTFP explicitly with `--candidate`. On Windows both installed SDKs produced the same tail-inclusive Float64 samples for the original 5.4 OSTFP, the candidate and its 5.4 projection. The same installed renderers reported `SDK.UNSUPPORTED_FORMAT` for the separate parameterized feedback graph. [Projection and replay](guides/en/audio.md#wav-fir-projection)": {
+    "en": "The WAV-backed FIR examples can read a 6.0 candidate OSTFP explicitly with `--candidate`. On Windows both installed SDKs produced the same tail-inclusive Float64 samples for the original 5.4 OSTFP, the candidate and its 5.4 projection. The same installed renderers reported `SDK.UNSUPPORTED_FORMAT` for the separate parameterized feedback graph. [Projection and replay](guides/en/audio.md#wav-fir-projection)",
+    "ja": "WAVを係数に使うFIRの例は、`--candidate` で6.0候補OSTFPを明示的に開けます。Windowsでは、元の5.4 OSTFP、候補版、5.4互換出力のすべてで、両SDKがテールを含む同一のFloat64サンプルを返しました。別のパラメーター付きフィードバックグラフは、両レンダラーが `SDK.UNSUPPORTED_FORMAT` と診断しました。 [5.4互換出力と再生](guides/en/audio.md#wav-fir-projection)",
+    "es": "Los ejemplos FIR basados en WAV pueden abrir explícitamente un OSTFP candidato 6.0 con `--candidate`. En Windows, los dos SDK instalados devolvieron las mismas muestras Float64, incluida la cola, para el OSTFP 5.4 original, el candidato y su proyección a 5.4. Ambos renderizadores devolvieron `SDK.UNSUPPORTED_FORMAT` para un grafo distinto de realimentación con parámetros. [Proyección y reproducción](guides/en/audio.md#wav-fir-projection)",
+    "zh": "基于 WAV 的 FIR 示例可通过 `--candidate` 显式打开 6.0 候选 OSTFP。在 Windows 上，两种已安装的 SDK 对原始 5.4 OSTFP、候选版及投影回 5.4 的文件产生了相同的 Float64 样本，包含尾音。对于另一个带参数的反馈图，两种渲染器均报告 `SDK.UNSUPPORTED_FORMAT`。 [投影与回放](guides/en/audio.md#wav-fir-projection)"
+  },
   "再読込後の保存競合と明示的な復旧を検証": {
     "en": "Verify a save conflict and explicit recovery after reopening",
     "ja": "再読込後の保存競合と明示的な復旧を検証",

@@ -33,6 +33,8 @@ TypeScript／JavaScriptとPythonの開発版SDKはPortable DSP 1.0.0・1.1.0の�
 
 両版で、参照先のProduction Sessionに束縛されたPCM16 WAVの指定範囲を使えます。処理前にレート、チャンネルの対応、範囲を確認します。 [WAVの範囲の図解](../../../guides/ja/audio.md#wav-fir) · [JSON](../../../../sdk/fixtures/serial-wav-fir.json)
 
+WAVを係数に使うFIRの例は、`--candidate` で6.0候補OSTFPを明示的に開けます。Windowsでは、元の5.4 OSTFP、候補版、5.4互換出力のすべてで、両SDKがテールを含む同一のFloat64サンプルを返しました。別のパラメーター付きフィードバックグラフは、両レンダラーが `SDK.UNSUPPORTED_FORMAT` と診断しました。 [5.4互換出力と再生](../../../guides/ja/audio.md#wav-fir-projection)
+
 両版で、全ビットが有効な拡張PCMを含む3バイトPCM24 WAVの範囲を読めます。PCM16と同じ振幅から得る応答、正負の端値、対応外の有効ビット数を照合しました。 [PCM24の例](../../../guides/ja/audio.md#wav24-fir) · [JSON](../../../../sdk/fixtures/serial-wav24-fir.json)
 
 両版で符号付き整数PCM32 WAVの範囲を読めます。新しい例では同じ振幅のPCM16・PCM24・PCM32を比較し、PCM32の正負の端値を確認できます。 [整数PCM32の例](../../../guides/ja/audio.md#wav32-fir) · [JSON](../../../../sdk/fixtures/serial-wav32-fir.json)

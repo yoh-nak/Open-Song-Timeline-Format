@@ -129,6 +129,22 @@ ostf-validate --audio-model --auto my-project.ostfp
 
 [OSTFP](../../../examples/sdk/serial-wav-fir.ostfp) · [图 JSON](../../../examples/sdk/serial-wav-fir.dsp.json) · [JavaScript](../../../examples/sdk/render-wav-fir.mjs) · [Python](../../../examples/sdk/render-wav-fir.py)
 
+<a name="wav-fir-projection"></a>
+
+### 比较候选版本与 5.4 兼容输出的音频
+
+安装 SDK 后，在仓库根目录运行以下命令。示例将使用 WAV 作为 FIR 系数的工程迁移成候选版本，再写出兼容 5.4 的副本。如需访问投影报告中列出的已省略历史，请保留候选 OSTFP。
+
+```sh
+ostf-convert migrate-draft examples/sdk/serial-wav-fir.ostfp fir-draft.ostfp
+ostf-convert migrate-candidate fir-draft.ostfp fir-candidate.ostfp
+ostf-convert project-candidate fir-candidate.ostfp fir-compatible.ostfp
+node examples/sdk/render-wav-fir.mjs --candidate fir-candidate.ostfp
+python examples/sdk/render-wav-fir.py --candidate fir-candidate.ostfp
+```
+
+对原始 `examples/sdk/serial-wav-fir.ostfp` 和 `fir-compatible.ostfp` 使用同一示例时，省略 `--candidate`。两种 SDK 都会为每个图输出相同的四个 Float64 样本，包含尾音。本例执行串行 FIR 图。工程也可保存需要其他渲染器才能处理的图。
+
 <a name="wav24-fir"></a>
 
 ## 比较 PCM16 和 PCM24 的 FIR 响应
