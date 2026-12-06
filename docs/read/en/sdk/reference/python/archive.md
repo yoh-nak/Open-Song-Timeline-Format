@@ -3079,7 +3079,7 @@ replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [Operation contract](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L556)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [Operation contract](../../API_REFERENCE.md#replace-saved-plug-in-state) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L585)
 
 ## replace_ostfp_score_subtitle
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## AUv3の真偽値・選択肢の参照試験を追加
+
+既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。実AUv3はmacOS CIで検証する。
+
 ## 配布CIで検出したAPI例の行リンクを再生成
 
 外部パイプの検証コードを変更した際に、Python版APIリファレンスの例への行リンクが古くなっていた。CIと同じPython 3.13.9で生成し直し、4言語版に反映した。

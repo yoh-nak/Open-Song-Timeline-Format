@@ -145,6 +145,8 @@ TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数�
 
 共用的 Python 参考宿主可以应用和撤销布尔及选项编辑。原生适配器转换数值，客户端发送 JSON 布尔值或目录选项 ID，无需单位。Windows 的 VST3 和 CLAP 参考测试通过 JSON 管道验证两种类型的回读、回执重试和撤销。
 
+AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两种离散编辑类型。运行 AU 参数树检查器时，请传入 `--discrete` 和已编译的探针。回放测量两个实例的输出，验证撤销，并在新实例中恢复编辑后的状态。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

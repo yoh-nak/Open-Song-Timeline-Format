@@ -46,6 +46,8 @@ The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. T
 
 The shared Python reference host can apply and undo Boolean and choice edits. The native adapter translates values, so the client sends a JSON Boolean or the catalog choice ID without a unit. Windows VST3 and CLAP fixtures exercise both types through the JSON pipe dispatcher, including readback, receipt retries and Undo.
 
+The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

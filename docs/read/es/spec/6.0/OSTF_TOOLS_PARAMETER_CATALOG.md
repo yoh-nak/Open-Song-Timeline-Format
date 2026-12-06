@@ -49,6 +49,8 @@ Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y 
 
 El anfitrión común de referencia en Python aplica y deshace cambios de booleanos y opciones. El adaptador nativo convierte los valores. El cliente envía un booleano JSON o el ID de la opción del catálogo, sin unidad. En Windows las pruebas VST3 y CLAP ejercitan ambos tipos por el canal JSON, con relectura, reintentos de recibos y reversión.
 
+La referencia AUv3 puede probar los mismos dos tipos discretos asignando valores de ganancia conocidos en su adaptador. Ejecuta el comprobador del árbol de parámetros AU con `--discrete` y la sonda compilada. La secuencia mide las dos instancias, comprueba la reversión y restaura el estado editado en una instancia nueva.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

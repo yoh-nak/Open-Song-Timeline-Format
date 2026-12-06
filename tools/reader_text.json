@@ -1,4 +1,22 @@
 {
+  "The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.": {
+    "en": "The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.",
+    "ja": "AUv3の参照試験では、アダプターで既知のゲイン値を真偽値と選択肢に対応づけます。ビルドしたプローブを指定して、AUパラメーターツリーのチェッカーを `--discrete` 付きで実行します。2台の出力測定、Undo、別インスタンスでの編集済み状態の復元を照合します。",
+    "es": "La referencia AUv3 puede probar los mismos dos tipos discretos asignando valores de ganancia conocidos en su adaptador. Ejecuta el comprobador del árbol de parámetros AU con `--discrete` y la sonda compilada. La secuencia mide las dos instancias, comprueba la reversión y restaura el estado editado en una instancia nueva.",
+    "zh": "AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两种离散编辑类型。运行 AU 参数树检查器时，请传入 `--discrete` 和已编译的探针。回放测量两个实例的输出，验证撤销，并在新实例中恢复编辑后的状态。"
+  },
+  "AUv3の真偽値・選択肢の参照試験を追加": {
+    "ja": "AUv3の真偽値・選択肢の参照試験を追加",
+    "en": "Add AUv3 Boolean and choice reference replays",
+    "es": "Añadir la reproducción de referencia AUv3 para booleanos y opciones",
+    "zh": "新增 AUv3 布尔和选项参考回放"
+  },
+  "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。実AUv3はmacOS CIで検証する。": {
+    "ja": "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。実AUv3はmacOS CIで検証する。",
+    "en": "The adapter maps existing gain values to Boolean and choice values. The replay checks common-host edit and Undo, fresh-instance restore and unchanged peer PCM. The simulated AUv3 sequence and all four native VST3 and CLAP tests passed on Windows. macOS CI runs the live AUv3 replay.",
+    "es": "El adaptador asigna valores de ganancia existentes a booleanos y opciones. La prueba comprueba la edición y su reversión en el anfitrión común, la restauración en otra instancia y que el PCM del otro dispositivo se mantenga. En Windows pasaron la secuencia AUv3 simulada y las cuatro pruebas nativas de VST3 y CLAP. CI de macOS ejecuta la prueba AUv3 en vivo.",
+    "zh": "适配器将现有增益值映射为布尔值和选项。回放检验共用宿主的编辑和撤销、新实例恢复，以及另一设备的 PCM 保持不变。模拟 AUv3 流程和四项原生 VST3、CLAP 测试均在 Windows 上通过。macOS CI 运行实际的 AUv3 回放。"
+  },
   "配布CIで検出したAPI例の行リンクを再生成": {
     "ja": "配布CIで検出したAPI例の行リンクを再生成",
     "en": "Regenerate API example line links flagged by distribution CI",

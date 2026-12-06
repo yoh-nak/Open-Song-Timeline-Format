@@ -3080,7 +3080,7 @@ replace_ostfp_plugin_state(source: bytes | bytearray, expected: ArtifactIdentity
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L556)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6245) · [操作约定](../../API_REFERENCE.md#replace-saved-plug-in-state) · [调用示例](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L585)
 
 ## replace_ostfp_score_subtitle
 

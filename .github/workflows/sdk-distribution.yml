@@ -77,6 +77,9 @@ jobs:
             --identify probe "$probe" \
             --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py --direct-ostfp "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/test_direct_checkpoint_publication.py --native-au "$probe"
+      - name: Replay AUv3 Boolean and choice mappings through the shared Tools host
+        run: |
+          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py --discrete "$RUNNER_TEMP/ostf-au-parameter-tree"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

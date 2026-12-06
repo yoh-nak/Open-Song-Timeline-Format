@@ -18,14 +18,16 @@ class NativeSwitchAdapter:
         self._domain = domain
         self._values = {percent: value for value, percent in domain.items()}
         self.format, self.plugin_id = backend.format, backend.plugin_id
+        self.applications = []
 
     def snapshot(self):
         native = self._backend.snapshot()
         # The native probe checks the audio along with the reported value.
-        percent = native["parameters"][0]["value"]
+        parameter, = [item for item in native["parameters"] if item["id"] == self._backend.parameter_id]
+        percent = parameter["value"]
         require(percent in self._values, "fixture reported an unmapped native value")
         return {"catalogRevision": native["catalogRevision"], "parameters": [
-            {**self._descriptor, "value": self._values[percent], "writable": True},
+            {**self._descriptor, "value": self._values[percent], "writable": parameter["writable"]},
         ]}
 
     def compare_and_set(self, revision, parameter_id, before, after):
@@ -33,14 +35,18 @@ class NativeSwitchAdapter:
         result = self._backend.compare_and_set(
             revision, self._backend.parameter_id, self._domain[before], self._domain[after],
         )
-        return {**result, "value": self._values[result["value"]]} if result["status"] == "applied" else result
+        if result["status"] != "applied":
+            return result
+        percent = result["value"]
+        self.applications.append(percent)
+        return {**result, "value": self._values[percent]}
 
 
-def replay(backend, *, choice=False):
+def replay(backend, *, choice=False, choice_unity=100, observe=None):
     can_write = True
     if choice:
         # Catalog order differs from native order. The IDs drive the mapping.
-        domain = {"double-level": 200, "muted-level": 0, "unity-level": 100}
+        domain = {"double-level": 2 * choice_unity, "muted-level": 0, "unity-level": choice_unity}
         descriptor = {"id": "output-level", "name": "Output level", "type": "choice", "choices": [
             {"id": "double-level", "label": "Double"},
             {"id": "muted-level", "label": "Muted"},
@@ -70,6 +76,8 @@ def replay(backend, *, choice=False):
     def read_value():
         value = catalog()["parameters"][0]["value"]
         require(type(value) is type(initial), "the catalog did not retain the parameter's JSON type")
+        if observe is not None:
+            observe(domain[value])
         return value
 
     def proposal(before, after, *, base_revision=1):
@@ -105,7 +113,7 @@ def replay(backend, *, choice=False):
         require(apply(with_unit, "invalid-unit") == {"status": "invalid-value"}, "a nonnumeric unit passed")
         can_write = False
         require(apply(edit, "edit") == {"status": "denied"}, "revoked write should be denied")
-        require(not backend.applications and backend.capture_state() == original and read_value() == initial,
+        require(not adapter.applications and backend.capture_state() == original and read_value() == initial,
                 "preview or rejected edit changed state or samples")
         can_write = True
         applied = {"status": "applied", "revision": 2, "value": edited}
@@ -119,7 +127,7 @@ def replay(backend, *, choice=False):
         for _ in range(2):
             require(call("undo-change", projectRevision=2, requestId="undo") == undone
                     and read_value() == initial, "Undo did not restore the signal")
-        require(backend.capture_state() == original and backend.applications == [domain[edited], domain[initial]],
+        require(backend.capture_state() == original and adapter.applications == [domain[edited], domain[initial]],
                 "Undo must restore the same state with exactly two native writes")
         if choice:
             mute = proposal(initial, "muted-level", base_revision=3)

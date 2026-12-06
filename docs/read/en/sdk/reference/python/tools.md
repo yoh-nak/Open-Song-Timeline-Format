@@ -448,7 +448,7 @@ encode_draft_tool_proposal_request(host: ToolCapabilities, tool: ToolCapabilitie
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L291)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L50) · [Operation contract](../../API_REFERENCE.md#共通のツール提案要求) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_parameter_tree.py#L320)
 
 ## inspect_draft_core_comp_note_links
 
