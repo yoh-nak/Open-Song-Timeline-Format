@@ -306,6 +306,25 @@ jobs:
             --serve-native-read-only-fixture @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp.py @fixtures
           & $mcpPython examples/sdk/tools-editing/check_parameter_mcp_saved.py @fixtures
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - name: Apply and undo Boolean and choice edits through the shared Tools host
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm run build --prefix sdk/typescript
+          cmake --build "$work/vst3" --config Release --target ostf_vst3_switch_fixture ostf_vst3_choice_fixture
+          $vst = "$work/vst3/Release"
+          $clap = "$work/adapter/Release"
+          $checker = 'examples/sdk/tools-editing/check_native_switch.py'
+          python $checker --vst3 "$vst/ostf_vst3_fixture_probe.exe" "$vst/ostf_vst3_switch_fixture.vst3"
+          python $checker --vst3-choice "$vst/ostf_vst3_fixture_probe.exe" "$vst/ostf_vst3_choice_fixture.vst3"
+          python $checker "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_switch_clap_fixture.clap"
+          python $checker --clap-choice "$clap/portable_dsp_clap_test.exe" "$clap/portable_dsp_choice_clap_fixture.clap"
 
   tools-vst3-project-sync:
     runs-on: windows-2022

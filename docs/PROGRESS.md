@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通ホストで真偽値と選択肢の編集・Undoを検証
+
+VST3とCLAPの真偽値・選択肢を共通ホストのJSONパイプ経路につないだ。4つのネイティブ試験で値と音声の復元、再送時の二重適用防止、別インスタンスへの状態復元を確認した。
+
 ## 編集の前にプラグイン一覧とカタログの一致を確認
 
 参照クライアントがインスタンスID、形式、製品IDと両デバイスのプロジェクト改訂を照合する。5件の不一致を編集前に拒否し、WindowsのVST3・CLAPのパイプとMCPで編集とUndoを確認した。

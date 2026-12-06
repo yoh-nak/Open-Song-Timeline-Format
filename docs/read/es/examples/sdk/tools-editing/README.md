@@ -576,6 +576,8 @@ El verificador también hace que otro proceso Node confirme un ZIP más reciente
 
 Si un dispositivo también rechaza la reversión, el host termina la sesión actual. Los identificadores de acceso existentes pierden el descubrimiento, el catálogo, las propuestas, la consulta de recibos y Undo, tengan o no suscripción a Project Sync. El ZIP guardado se conserva. Al volver a abrir, el host restaura ambos dispositivos con una identidad nueva y permite reanudar la edición.
 
+El anfitrión común de referencia en Python aplica y deshace cambios de booleanos y opciones. El adaptador nativo convierte los valores. El cliente envía un booleano JSON o el ID de la opción del catálogo, sin unidad. En Windows las pruebas VST3 y CLAP ejercitan ambos tipos por el canal JSON, con relectura, reintentos de recibos y reversión.
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 ## Aplicar y deshacer un interruptor booleano de CLAP
 

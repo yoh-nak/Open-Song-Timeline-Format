@@ -143,6 +143,8 @@ WindowsのVST3 ABIプローブは、各SDKが出力したパラメータービ�
 
 TypeScriptとPythonは、草案の型付きパラメーターカタログを解釈します。共通試験は数値・真偽値・選択肢、実効権限、改訂、不正なカタログを扱います。WindowsではApplyの前後とUndo後に、両SDKでVST3・CLAPのゲインを読み取ります。真偽値と選択肢の即時変更は個別にネイティブ試験があります。macOSではApple Multichannel Mixerの即時ゲイン編集とOSTFPの初期値の再適用を確認しました。サンプル375の変更予約は受理され、PCMはサンプル376から徐々に変化しました。AUでサンプル単位のステップ再生、外部AU、モジュレーションは未検証です。 [パラメーターカタログ](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOSでの測定](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+共通のPython参照ホストは真偽値と選択肢の編集・Undoに対応します。値の変換はネイティブアダプターが担当し、クライアントは単位を付けずにJSONの真偽値またはカタログの選択肢IDを送ります。WindowsのVST3・CLAP参照試験は、両方の型をJSONパイプで使い、読み戻し、応答の再取得、Undoを検証します。
+
 両SDKはネイティブAPIに渡す前に型付き提案を検証できます。共通試験は即時操作23件とブロック単位26件の判定を比較し、権限の優先順、古いカタログ、型付きの値、フレーム境界を確認します。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参照試験](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。

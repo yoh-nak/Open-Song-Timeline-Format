@@ -553,6 +553,8 @@ The verifier also commits a newer archive from another Node process between the 
 
 If a device also refuses the rollback, the host ends the current session. All existing handles lose discovery, catalog, proposal, receipt and Undo access, even without a Project Sync subscription. The saved ZIP stays intact. Reopen restores both devices under a fresh identity and allows editing to resume.
 
+The shared Python reference host can apply and undo Boolean and choice edits. The native adapter translates values, so the client sends a JSON Boolean or the catalog choice ID without a unit. Windows VST3 and CLAP fixtures exercise both types through the JSON pipe dispatcher, including readback, receipt retries and Undo.
+
 ## Apply and undo a Boolean CLAP switch
 
 Build the Portable DSP CLAP example with `BUILD_TESTING=ON`. Run `python examples/sdk/tools-editing/check_native_switch.py CLAP_HOST SWITCH_MODULE`, using the built `portable_dsp_clap_test` executable and `portable_dsp_switch_clap_fixture.clap` module. The switch fixture has a distinct CLAP ID and saved-state header. It signals a stepped parameter with native values 0 and 1. The catalog exposes a JSON Boolean to the Tool.

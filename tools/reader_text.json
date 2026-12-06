@@ -1,4 +1,28 @@
 {
+  "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. This gain comparison exercises immediate numeric edits. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)": {
+    "en": "The TypeScript and Python SDKs decode numeric, boolean and choice descriptors. The Windows reference compares catalogs for one live VST3 gain and one live CLAP gain. Both report percent in the shared domain. In the adapters, VST3 uses normalized values and CLAP uses linear gain ratios. This gain comparison exercises immediate numeric edits. [Reproduce the live gain catalog](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "ja": "TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。このゲイン比較では数値の即時編集を検証します。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "es": "Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta comparación de ganancia verifica la edición numérica inmediata. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)",
+    "zh": "TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此增益比较验证即时数值编辑。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)"
+  },
+  "The shared Python reference host can apply and undo Boolean and choice edits. The native adapter translates values, so the client sends a JSON Boolean or the catalog choice ID without a unit. Windows VST3 and CLAP fixtures exercise both types through the JSON pipe dispatcher, including readback, receipt retries and Undo.": {
+    "en": "The shared Python reference host can apply and undo Boolean and choice edits. The native adapter translates values, so the client sends a JSON Boolean or the catalog choice ID without a unit. Windows VST3 and CLAP fixtures exercise both types through the JSON pipe dispatcher, including readback, receipt retries and Undo.",
+    "ja": "共通のPython参照ホストは真偽値と選択肢の編集・Undoに対応します。値の変換はネイティブアダプターが担当し、クライアントは単位を付けずにJSONの真偽値またはカタログの選択肢IDを送ります。WindowsのVST3・CLAP参照試験は、両方の型をJSONパイプで使い、読み戻し、応答の再取得、Undoを検証します。",
+    "es": "El anfitrión común de referencia en Python aplica y deshace cambios de booleanos y opciones. El adaptador nativo convierte los valores. El cliente envía un booleano JSON o el ID de la opción del catálogo, sin unidad. En Windows las pruebas VST3 y CLAP ejercitan ambos tipos por el canal JSON, con relectura, reintentos de recibos y reversión.",
+    "zh": "共用的 Python 参考宿主可以应用和撤销布尔及选项编辑。原生适配器转换数值，客户端发送 JSON 布尔值或目录选项 ID，无需单位。Windows 的 VST3 和 CLAP 参考测试通过 JSON 管道验证两种类型的回读、回执重试和撤销。"
+  },
+  "共通ホストで真偽値と選択肢の編集・Undoを検証": {
+    "ja": "共通ホストで真偽値と選択肢の編集・Undoを検証",
+    "en": "Verify Boolean and choice edits and Undo in the shared host",
+    "es": "Verificar los cambios booleanos y de opciones y su reversión en el anfitrión común",
+    "zh": "在共用宿主中验证布尔和选项编辑及撤销"
+  },
+  "VST3とCLAPの真偽値・選択肢を共通ホストのJSONパイプ経路につないだ。4つのネイティブ試験で値と音声の復元、再送時の二重適用防止、別インスタンスへの状態復元を確認した。": {
+    "ja": "VST3とCLAPの真偽値・選択肢を共通ホストのJSONパイプ経路につないだ。4つのネイティブ試験で値と音声の復元、再送時の二重適用防止、別インスタンスへの状態復元を確認した。",
+    "en": "Connected Boolean and choice edits for VST3 and CLAP to the shared JSON pipe host. Four native tests confirmed value and audio restoration, no duplicate applies on retry, and state restore on a fresh instance.",
+    "es": "Se conectaron las ediciones booleanas y de opciones de VST3 y CLAP al anfitrión común del canal JSON. Cuatro pruebas nativas confirmaron la restauración de valores y audio, la ausencia de escrituras duplicadas durante los reintentos y la restauración en otra instancia.",
+    "zh": "将 VST3 和 CLAP 的布尔与选项编辑接入共用 JSON 管道宿主。四项原生测试验证了数值和音频恢复、重试时不重复应用以及在新实例恢复状态。"
+  },
   "Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.": {
     "en": "Before the reference replay asks for an edit, it checks each catalog against the discovered instance ID, native format and plug-in ID. For the two-device fixture, both opening catalogs must describe the same project and project revision.",
     "ja": "参照試験のクライアントは、編集を要求する前に各カタログのインスタンスID、ネイティブ形式、プラグインIDが一覧と一致することを確認します。2台を使う試験では、開始時の両カタログのプロジェクトと改訂番号も照合します。",

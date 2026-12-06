@@ -26,6 +26,17 @@ def _revision(value):
     return _number(value) and 0 < value <= MAX_SAFE_INTEGER and int(value) == value
 
 
+def _matches_parameter_type(parameter, value):
+    match parameter["type"]:
+        case "number":
+            return _number(value)
+        case "boolean":
+            return type(value) is bool
+        case "choice":
+            return isinstance(value, str) and any(choice["id"] == value for choice in parameter["choices"])
+    return False
+
+
 def _undo_source(revision):
     return ("undo", revision) if type(revision) is int and 0 < revision <= MAX_SAFE_INTEGER else None
 
@@ -110,14 +121,20 @@ class ReferenceParameterHost:
         snapshot = self._catalog(allows)
         parameters = []
         for item in snapshot["parameters"]:
-            if item["type"] != "number":
+            kind = item["type"]
+            if kind not in ("number", "boolean", "choice"):
                 continue
-            parameter = {key: item[key] for key in ("id", "name", "type", "unit", "minimum", "maximum", "value")}
+            parameter = {key: item[key] for key in ("id", "name", "type", "value")}
+            if kind == "number":
+                parameter.update({key: item[key] for key in ("unit", "minimum", "maximum")})
+                if "conversion" in item:
+                    parameter["conversion"] = item["conversion"].copy()
+            elif kind == "choice":
+                parameter["choices"] = deepcopy(item["choices"])
             if "description" in item:
                 parameter["description"] = item["description"]
-            for key in ("semantic", "conversion"):
-                if key in item:
-                    parameter[key] = item[key].copy()
+            if "semantic" in item:
+                parameter["semantic"] = item["semantic"].copy()
             parameter["access"] = {
                 "read": True, "write": item["writable"] and allows("write", item["id"]),
                 "automate": False, "modulate": False,
@@ -149,18 +166,27 @@ class ReferenceParameterHost:
         if parameter is None or not parameter["writable"]:
             return {"status": "unsupported"}
 
-        before, after, unit = (edit[name] for name in ("before", "after", "unit"))
-        if (unit != parameter["unit"] or not _number(before) or not _number(after)
-                or not parameter["minimum"] <= after <= parameter["maximum"]):
+        before, after = edit["before"], edit["after"]
+        if not _matches_parameter_type(parameter, before) or not _matches_parameter_type(parameter, after):
             return {"status": "invalid-value"}
-        if parameter["value"] != before:
+        numeric = parameter["type"] == "number"
+        if numeric:
+            if (edit.get("unit") != parameter["unit"]
+                    or not parameter["minimum"] <= after <= parameter["maximum"]):
+                return {"status": "invalid-value"}
+        elif "unit" in edit:
+            return {"status": "invalid-value"}
+        if not _matches_parameter_type(parameter, parameter["value"]) or parameter["value"] != before:
             return {"status": "stale"}
         if before == after:
             return {"status": "unchanged"}
         if getattr(self._backend, "requires_reopen", False):
             return {"status": "reopen-required"}
         if confirmed is not True:
-            return {"status": "checked", "before": before, "after": after, "unit": unit}
+            result = {"status": "checked", "before": before, "after": after}
+            if numeric:
+                result["unit"] = edit["unit"]
+            return result
         if self._revision == MAX_SAFE_INTEGER:
             return {"status": "revision-exhausted"}
 

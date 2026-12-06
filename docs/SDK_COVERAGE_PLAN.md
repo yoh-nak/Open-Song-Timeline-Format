@@ -138,6 +138,8 @@ The Windows VST3 ABI probe also replays each SDK's exported parameter views in t
 
 TypeScript and Python decode the draft typed parameter catalog. Shared cases cover numeric, boolean and choice values, effective grants, revisions and malformed catalogs. The Windows reference reads VST3 and CLAP gain in both SDKs before Apply, after Apply and after Undo. Immediate Boolean and choice writes have their own native fixture replays. The macOS reference verifies immediate gain editing and OSTFP opening-value replay with the Apple Multichannel Mixer. A scheduled change at sample 375 was accepted, but its PCM output changed gradually from sample 376. Sample-exact AU step playback, third-party AU and modulation remain open. [Parameter catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS measurement](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+The shared Python reference host can apply and undo Boolean and choice edits. The native adapter translates values, so the client sends a JSON Boolean or the catalog choice ID without a unit. Windows VST3 and CLAP fixtures exercise both types through the JSON pipe dispatcher, including readback, receipt retries and Undo.
+
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.

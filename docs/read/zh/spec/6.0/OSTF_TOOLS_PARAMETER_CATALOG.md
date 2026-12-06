@@ -45,7 +45,9 @@ Python 和 JavaScript 参考宿主使用相同的响应架构。外部检查器�
 
 解析器最多接受 65,536 个 UTF-8 字节，并拒绝重复 JSON 键、重复 ID、未知字段、无效修订号和与声明类型或授权不符的值。空参数数组有效。目录数据描述可用操作；主机仍需核对授权和信息是否最新，并报告原生操作的结果。
 
-TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此参考测试应用即时数值写入。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+TypeScript 和 Python SDK 解码数值型、布尔型和选择型描述符。Windows 参考测试比较运行中的一个 VST3 增益与一个 CLAP 增益目录；两者在共同值域中均以百分比表示。适配器内部，VST3 使用归一化值，CLAP 使用线性增益比值。此增益比较验证即时数值编辑。 [重放实际增益目录](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+共用的 Python 参考宿主可以应用和撤销布尔及选项编辑。原生适配器转换数值，客户端发送 JSON 布尔值或目录选项 ID，无需单位。Windows 的 VST3 和 CLAP 参考测试通过 JSON 管道验证两种类型的回读、回执重试和撤销。
 
 <a id="typed-edit-proposal-reference"></a>
 ## 带类型的编辑提案

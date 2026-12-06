@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2265
+[All entries](PROGRESS.md) · 2201–2266
+
+<a id="共通ホストで真偽値と選択肢の編集undoを検証"></a>
+## Verify Boolean and choice edits and Undo in the shared host
+
+Connected Boolean and choice edits for VST3 and CLAP to the shared JSON pipe host. Four native tests confirmed value and audio restoration, no duplicate applies on retry, and state restore on a fresh instance.
 
 <a id="編集の前にプラグイン一覧とカタログの一致を確認"></a>
 ## Check plug-in discovery against the catalog before editing

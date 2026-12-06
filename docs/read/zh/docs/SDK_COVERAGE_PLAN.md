@@ -143,6 +143,8 @@ Windows VST3 ABI 探针在两个运行中的测试 Tool 实例中回放各 SDK �
 
 TypeScript 与 Python 解码类型化参数目录草案。共享用例覆盖数值、布尔值、选项、有效权限、修订及无效目录。Windows 参考测试用两个 SDK 在 Apply 前后及撤销后读取 VST3 与 CLAP 增益。布尔值和选项的即时写入各有原生试验。macOS 使用 Apple Multichannel Mixer 验证即时增益编辑及 OSTFP 打开值的恢复。样本 375 的计划变更被接受，PCM 从样本 376 开始渐变。AU 逐采样精确阶跃、第三方 AU、调制 仍待验证。 [参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [macOS 测量](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559121591/job/145796031956)
 
+共用的 Python 参考宿主可以应用和撤销布尔及选项编辑。原生适配器转换数值，客户端发送 JSON 布尔值或目录选项 ID，无需单位。Windows 的 VST3 和 CLAP 参考测试通过 JSON 管道验证两种类型的回读、回执重试和撤销。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

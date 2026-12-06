@@ -45,7 +45,9 @@ PythonとJavaScriptの参照ホストは同じ応答スキーマを使います�
 
 パーサーはUTF-8で最大65,536バイトを受け付けます。JSONキーやIDの重複、未知のフィールド、不正な改訂、宣言された型や権限と合わない値は拒否します。パラメーターの空配列は有効です。カタログは利用できる操作を記述し、ホストが適用時の権限と情報の鮮度を確認して、ネイティブ操作の結果を返します。
 
-TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。この参照試験で適用するのは即時の数値書き込みです。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+TypeScriptとPythonのSDKは数値、真偽値、選択式の記述子を読み取ります。Windowsの参照試験では、実VST3と実CLAPのゲインのカタログを比較し、共通の値域では両方をパーセントで表します。アダプター内部ではVST3は正規化値、CLAPは線形ゲイン比率を使います。このゲイン比較では数値の即時編集を検証します。 [実ゲインのカタログを照合する](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+共通のPython参照ホストは真偽値と選択肢の編集・Undoに対応します。値の変換はネイティブアダプターが担当し、クライアントは単位を付けずにJSONの真偽値またはカタログの選択肢IDを送ります。WindowsのVST3・CLAP参照試験は、両方の型をJSONパイプで使い、読み戻し、応答の再取得、Undoを検証します。
 
 <a id="typed-edit-proposal-reference"></a>
 ## 型付き編集提案

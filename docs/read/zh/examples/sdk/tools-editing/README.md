@@ -576,6 +576,8 @@ flowchart LR
 
 如果设备也拒绝回滚，宿主会结束当前会话。无论是否订阅 Project Sync，所有已有连接的发现、目录查询、提案、回执查询和 Undo 权限都会失效。已保存的 ZIP 保持不变。重新打开后，在新标识下恢复两个设备，即可继续编辑。
 
+共用的 Python 参考宿主可以应用和撤销布尔及选项编辑。原生适配器转换数值，客户端发送 JSON 布尔值或目录选项 ID，无需单位。Windows 的 VST3 和 CLAP 参考测试通过 JSON 管道验证两种类型的回读、回执重试和撤销。
+
 <a id="apply-and-undo-a-boolean-clap-switch"></a>
 ## 应用和撤销 CLAP 布尔开关
 

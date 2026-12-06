@@ -45,7 +45,9 @@ Un parámetro numérico puede declarar `conversion` con `kind: "linear"`, `nativ
 
 El analizador acepta hasta 65,536 bytes UTF-8. Rechaza claves JSON o ID duplicados, campos desconocidos, revisiones inválidas y valores incompatibles con el tipo o permiso declarado. Una lista vacía de parámetros es válida. El catálogo describe las operaciones disponibles. El host comprueba la autorización y vigencia y devuelve el resultado de la operación nativa.
 
-Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta prueba de referencia aplica escrituras numéricas inmediatas. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+Los SDK de TypeScript y Python decodifican descriptores numéricos, booleanos y de selección. La referencia de Windows compara los catálogos de un control de ganancia VST3 activo y uno CLAP activo. Ambos expresan el valor compartido en porcentaje. Dentro de los adaptadores, VST3 utiliza valores normalizados y CLAP proporciones de ganancia lineal. Esta comparación de ganancia verifica la edición numérica inmediata. [Reproducir el catálogo de ganancia activo](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+El anfitrión común de referencia en Python aplica y deshace cambios de booleanos y opciones. El adaptador nativo convierte los valores. El cliente envía un booleano JSON o el ID de la opción del catálogo, sin unidad. En Windows las pruebas VST3 y CLAP ejercitan ambos tipos por el canal JSON, con relectura, reintentos de recibos y reversión.
 
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas

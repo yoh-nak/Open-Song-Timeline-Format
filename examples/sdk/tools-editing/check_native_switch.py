@@ -5,13 +5,38 @@ import subprocess
 import sys
 
 from check_native_parameter import HERE, open_native, require
-from ostf_sdk import (
-    check_draft_tool_parameter_proposal, parse_draft_tool_parameter_catalog, parse_draft_tool_proposal_request,
-)
+from parameter_pipe import decode_parameter_json, dispatch_parameter_frame, encode_parameter_reply
+from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
+
+
+class NativeSwitchAdapter:
+    """Translate a fixture's native percentage values into declared typed values."""
+
+    def __init__(self, backend, descriptor, domain):
+        self._backend = backend
+        self._descriptor = descriptor
+        self._domain = domain
+        self._values = {percent: value for value, percent in domain.items()}
+        self.format, self.plugin_id = backend.format, backend.plugin_id
+
+    def snapshot(self):
+        native = self._backend.snapshot()
+        # The native probe checks the audio along with the reported value.
+        percent = native["parameters"][0]["value"]
+        require(percent in self._values, "fixture reported an unmapped native value")
+        return {"catalogRevision": native["catalogRevision"], "parameters": [
+            {**self._descriptor, "value": self._values[percent], "writable": True},
+        ]}
+
+    def compare_and_set(self, revision, parameter_id, before, after):
+        require(parameter_id == self._descriptor["id"], "the host dispatched to an unexpected parameter")
+        result = self._backend.compare_and_set(
+            revision, self._backend.parameter_id, self._domain[before], self._domain[after],
+        )
+        return {**result, "value": self._values[result["value"]]} if result["status"] == "applied" else result
 
 
 def replay(backend, *, choice=False):
-    revision = 1
     can_write = True
     if choice:
         # Catalog order differs from native order. The IDs drive the mapping.
@@ -28,71 +53,81 @@ def replay(backend, *, choice=False):
         descriptor = {"id": "signal-enabled", "name": "Signal enabled", "type": "boolean"}
         initial, edited = True, False
         invalid_values = (0,)
-    native_values = {percent: value for value, percent in domain.items()}
+    instance = "vocal-switch"
+    adapter = NativeSwitchAdapter(backend, descriptor, domain)
+    session = ReferencePluginSession("switch-song", {instance: adapter}, lambda _: True,
+                                     lambda _, access, __: access == "read" or can_write)
+    client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+
+    def call(method, **fields):
+        frame = json.dumps({"method": method, "instanceId": instance, **fields}, allow_nan=False).encode() + b"\n"
+        response = encode_parameter_reply(dispatch_parameter_frame(client, frame))
+        return decode_parameter_json(response.encode("ascii"))
+
+    def catalog():
+        return call("read-catalog")["catalog"]
 
     def read_value():
-        # The native probe verifies the audio samples alongside the value.
-        percent = backend.snapshot()["parameters"][0]["value"]
-        require(percent in native_values, "fixture reported an unmapped native value")
-        return native_values[percent]
+        value = catalog()["parameters"][0]["value"]
+        require(type(value) is type(initial), "the catalog did not retain the parameter's JSON type")
+        return value
 
     def proposal(before, after, *, base_revision=1):
         return {
             "revision": 1, "operation": "set-typed-plugin-parameter", "target": "plugin-parameter",
-            "input": {"projectId": "switch-song", "instanceId": "vocal-switch", "parameterId": descriptor["id"],
+            "input": {"projectId": "switch-song", "instanceId": instance, "parameterId": descriptor["id"],
                       "projectRevision": base_revision, "catalogRevision": 1, "before": before, "after": after},
         }
 
-    def apply(request, *, confirmed=False):
-        nonlocal revision
-        catalog = {
-            "revision": 1, "projectId": "switch-song", "instanceId": "vocal-switch", "projectRevision": revision,
-            "catalogRevision": 1, "plugin": {"format": backend.format, "pluginId": backend.plugin_id},
-            "parameters": [{**descriptor, "value": read_value(),
-                            "access": {"read": True, "write": can_write, "automate": False, "modulate": False}}],
-        }
-        encode = lambda value: json.dumps(value, allow_nan=False).encode()
-        parsed = parse_draft_tool_proposal_request(encode(request))
-        status = check_draft_tool_parameter_proposal(parse_draft_tool_parameter_catalog(encode(catalog)), parsed)
+    def preview(request):
+        status = call("preview-change", proposal=json.dumps(request))["status"]
         reference = subprocess.run(
             ["node", str(HERE / "typed-parameter-gate.mjs")],
-            input=encode({"cases": [{"catalog": catalog, "request": request}]}),
+            input=json.dumps({"cases": [{"catalog": catalog(), "request": request}]}).encode(),
             capture_output=True, check=True, timeout=10,
         )
         require(json.loads(reference.stdout) == [status], "JavaScript and Python proposal decisions differ")
-        if status != "checked" or not confirmed:
-            return status
-        # The shared probe uses percent on its wire. Only checked values reach the mapping.
-        fields = parsed["input"]
-        result = backend.compare_and_set(1, backend.parameter_id, domain[fields["before"]], domain[fields["after"]])
-        if result["status"] == "applied":
-            revision += 1
-        return result["status"]
+        return status
 
-    original = backend.capture_state()
-    edit = proposal(initial, edited)
-    require(read_value() == initial, "fixture did not start at the expected value")
-    require(apply(edit) == "checked", "the preview should be accepted")
-    for invalid in invalid_values:
-        require(apply(proposal(initial, invalid), confirmed=True) == "invalid-value", "an invalid value passed")
-    can_write = False
-    require(apply(edit, confirmed=True) == "denied", "revoked write should be denied")
-    require(not backend.applications and backend.capture_state() == original and read_value() == initial,
-            "preview or rejected edit changed state or samples")
-    can_write = True
-    require(apply(edit, confirmed=True) == "applied" and read_value() == edited, "confirmed edit did not reach audio")
-    changed = backend.capture_state()
-    require(changed != original, "saved state did not record the change")
-    require(apply(edit, confirmed=True) == "stale", "old edit should not get another native write")
-    undo = proposal(edited, initial, base_revision=revision)
-    require(apply(undo, confirmed=True) == "applied" and read_value() == initial, "Undo did not restore the signal")
-    require(backend.capture_state() == original and backend.applications == [domain[edited], domain[initial]],
-            "Undo must restore the same state with exactly two native writes")
-    if choice:
-        mute = proposal(initial, "muted-level", base_revision=revision)
-        require(apply(mute, confirmed=True) == "applied" and read_value() == "muted-level",
-                "the third choice did not mute audio")
-    return changed, domain[edited]
+    def apply(request, request_id):
+        return call("apply-change", proposal=json.dumps(request), requestId=request_id)
+
+    try:
+        original = backend.capture_state()
+        edit = proposal(initial, edited)
+        require(read_value() == initial, "fixture did not start at the expected value")
+        require(preview(edit) == "checked", "the preview should be accepted")
+        for invalid in invalid_values:
+            rejected = proposal(initial, invalid)
+            require(preview(rejected) == "invalid-value"
+                    and apply(rejected, "invalid") == {"status": "invalid-value"}, "an invalid value passed")
+        with_unit = {**edit, "input": {**edit["input"], "unit": "percent"}}
+        require(apply(with_unit, "invalid-unit") == {"status": "invalid-value"}, "a nonnumeric unit passed")
+        can_write = False
+        require(apply(edit, "edit") == {"status": "denied"}, "revoked write should be denied")
+        require(not backend.applications and backend.capture_state() == original and read_value() == initial,
+                "preview or rejected edit changed state or samples")
+        can_write = True
+        applied = {"status": "applied", "revision": 2, "value": edited}
+        require(apply(edit, "edit") == applied and read_value() == edited, "confirmed edit did not reach audio")
+        changed = backend.capture_state()
+        require(changed != original, "saved state did not record the change")
+        require(apply(edit, "edit") == call("read-change-receipt", requestId="edit") == applied,
+                "a retry did not recover the applied result")
+        require(apply(edit, "stale") == {"status": "stale"}, "old edit should not get another native write")
+        undone = {"status": "applied", "revision": 3, "value": initial}
+        for _ in range(2):
+            require(call("undo-change", projectRevision=2, requestId="undo") == undone
+                    and read_value() == initial, "Undo did not restore the signal")
+        require(backend.capture_state() == original and backend.applications == [domain[edited], domain[initial]],
+                "Undo must restore the same state with exactly two native writes")
+        if choice:
+            mute = proposal(initial, "muted-level", base_revision=3)
+            require(apply(mute, "mute")["status"] == "applied" and read_value() == "muted-level",
+                    "the third choice did not mute audio")
+        return changed, domain[edited]
+    finally:
+        client.close()
 
 
 if __name__ == "__main__":

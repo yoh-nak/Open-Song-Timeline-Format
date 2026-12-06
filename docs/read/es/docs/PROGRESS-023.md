@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2265
+[Todos los registros](PROGRESS.md) · 2201–2266
+
+<a id="共通ホストで真偽値と選択肢の編集undoを検証"></a>
+## Verificar los cambios booleanos y de opciones y su reversión en el anfitrión común
+
+Se conectaron las ediciones booleanas y de opciones de VST3 y CLAP al anfitrión común del canal JSON. Cuatro pruebas nativas confirmaron la restauración de valores y audio, la ausencia de escrituras duplicadas durante los reintentos y la restauración en otra instancia.
 
 <a id="編集の前にプラグイン一覧とカタログの一致を確認"></a>
 ## Comprobar el descubrimiento de complementos con su catálogo antes de editar
