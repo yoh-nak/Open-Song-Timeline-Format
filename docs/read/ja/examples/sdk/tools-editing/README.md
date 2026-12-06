@@ -69,7 +69,7 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 WindowsのVST3・CLAPとmacOSのAUv3の参照試験は、同じクライアント手順を使います。1台を選んで25%への変更をプレビューし、確定と再送で同じ結果を読み取り、Undoで元の値に戻します。もう一方のデバイスは元の設定と音声を保ちます。上のWindowsコマンドか、SDK配布試験のAUv3ジョブで再現できます。
 
-1つの参照セッションで異なる形式を同時に試すには、macOSのSDK配布ワークフローにある `tools-au-clap-reference` の試験モジュールを使い、`check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` を実行します。Windowsでは `--au AU_PROBE` を `--vst3 VST3_PROBE VST3_MODULE` に置き換えます。各デバイスを順に編集してUndoし、両方の出力サンプルをそれぞれの期待値と照合します。操作対象外のデバイスについては、プラグイン内部の状態も照合します。
+1つの参照セッションで異なる形式を同時に試すには、macOSのSDK配布ワークフローにある `tools-au-clap-reference` の試験モジュールを使い、`check_mixed_native_parameter.py --au AU_PROBE --clap CLAP_PROBE CLAP_MODULE` を実行します。Windowsでは `--au AU_PROBE` を `--vst3 VST3_PROBE VST3_MODULE` に置き換えます。各デバイスを順に編集してUndoし、両方の出力サンプルをそれぞれの期待値と照合します。操作対象外のデバイスについては、プラグイン内部の状態も照合します。 別のPythonプロセスからローカルJSON接続で操作するには `--pipe` を追加します。ホストは、承認された適用とUndoの処理直前、およびクライアントの終了後にPCMを照合します。
 
 適用後に元の提案を新しい要求IDで再送すると `stale` が返り、操作結果は作成されません。同じ要求IDを別の有効な提案に使うと `request-id-conflict` が返り、元の操作結果は保持されます。確定改訂、音声、Undoも照合します。
 

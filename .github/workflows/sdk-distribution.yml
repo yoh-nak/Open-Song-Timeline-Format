@@ -122,8 +122,10 @@ jobs:
           probe="$work/ostf-au-parameter-tree"
           xcrun clang++ -std=c++17 -fobjc-arc -Wall -Wextra -Werror examples/sdk/tools-editing/au_parameter_tree_probe.mm \
             -framework AudioToolbox -framework AVFoundation -framework Foundation -o "$probe"
-          PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_mixed_native_parameter.py --au "$probe" \
-            --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap"
+          replay=(examples/sdk/tools-editing/check_mixed_native_parameter.py --au "$probe"
+                  --clap "$work/adapter/portable_dsp_clap_test" "$work/adapter/portable_dsp_gain_clap.clap")
+          PYTHONPATH=sdk/python/src python3 "${replay[@]}"
+          PYTHONPATH=sdk/python/src python3 "${replay[@]}" --pipe
 
   portable-dsp-clap:
     runs-on: ubuntu-24.04

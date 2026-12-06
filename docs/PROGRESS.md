@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 別プロセスから異なる形式のプラグインを編集する
+
+`develop` の `cf995af7` でmacOSのAUv3とCLAPを同一参照セッションで検証した。続いて混在試験に `--pipe` を追加した。WindowsのVST3とCLAPでは別プロセスから共通要求を合意し、各プラグインの適用とUndoの結果を取得した。ホストは承認時の実PCMと操作対象外の内部状態を照合し、クライアント終了時に両方が元どおりであることを確認した。macOSの別プロセス版もCIに追加した。次は同ジョブと配布CIを確認する。正式リリースは保留。 [AUv3とCLAPの同一セッション検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47651053669/job/146086954271)
+
 ## 異なるプラグイン形式を1つのセッションで編集してUndoする
 
 `develop` の `c944684a` から、同じ参照ホストで別形式のプラグインを順に編集・Undoする試験を追加した。WindowsのVST3とCLAPで、対象の25%ゲインに対応する全PCMサンプルとUndo後の復元を照合し、相手側の音声と内部状態のバイト列が変わらないことを確認した。再送は同じ結果を返し、承認は各デバイスの適用とUndoに1回ずつだった。macOSのAUv3とCLAPを組み合わせる同じ試験を `tools-au-clap-reference` に追加した。前回のOSTFP試聴は3 OSのジョブを通過した。配布試験ではAPIリファレンスからサンプルへの行番号が古く失敗したため、参照を再生成した。次は混在試験と配布試験の結果を確認する。独立DAWの確認とAAXの接続条件は残る。正式リリースは保留。 [混在試験](../examples/sdk/tools-editing/check_mixed_native_parameter.py) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47650300811)
