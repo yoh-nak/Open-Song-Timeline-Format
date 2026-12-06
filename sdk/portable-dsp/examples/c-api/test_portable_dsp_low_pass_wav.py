@@ -47,6 +47,23 @@ class LowPassWavTests(unittest.TestCase):
             process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=24000)
         self.assertEqual(set(self.root.iterdir()), {self.source})
 
+    def test_rejects_partial_frame_after_complete_frames(self):
+        self.write_source((32767, 0))
+        original = self.source.read_bytes()
+        for trailing in (b"", b"\x01", b"\x01\x00"):
+            with self.subTest(available_trailing_bytes=len(trailing)):
+                payload = original + trailing
+                trailing_count = max(1, len(trailing))
+                padding = trailing_count % 2
+                malformed = bytearray(payload + b"\x00" * (padding if trailing else 0))
+                struct.pack_into("<I", malformed, 4, len(original) + trailing_count + padding - 8)
+                struct.pack_into("<I", malformed, 40, len(original) - 44 + trailing_count)
+                self.source.write_bytes(malformed)
+                with self.assertRaisesRegex(ValueError, "partial PCM16 frame"):
+                    process_low_pass_wav(library_path, self.source, self.destination, cutoff_hz=12000, block_frames=1)
+                self.assertEqual(set(self.root.iterdir()), {self.source})
+                self.assertEqual(self.source.read_bytes(), malformed)
+
     def test_half_sample_rounds_away_from_zero(self):
         self.write_source((1, -1))
         cutoff_for_half_gain_on_first_frame = 48000 * math.acos(0.75) / (2 * math.pi)

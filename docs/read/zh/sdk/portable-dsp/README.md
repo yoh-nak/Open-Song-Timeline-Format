@@ -1066,6 +1066,8 @@ Right output           0           0          0
 
 输出按源位深舍入到最近的整数，中点向远离零的方向舍入。PCM24 的结果包含 `sampleBits: 24`。请选择尚未使用的目标路径。
 
+通过 Python 使用 C ABI 的 WAV 示例会拒绝声明的音频数据长度在帧中间结束的输入。例如，立体声 PCM16 每帧需要四字节，因此在渲染前会拒绝声明为六字节的数据块。输入文件会保留，且不会生成输出文件。
+
 <a id="discover-and-apply-the-wav-low-pass-over-mcp"></a>
 #### 通过 MCP 发现并应用 WAV 低通滤波
 
