@@ -990,6 +990,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
 
+Windows CI 作业 `tools-vst3-project-sync` 使用 `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` 构建编辑配置的 VST3 测试组件，并将报告及三个已核验文件上传为 `windows-project-sync-evidence`。Linux CI 作业 `tools-checkpoint-evidence` 下载这些文件并离线复核。
+
 使用与编辑检查程序相同的末尾参数和可选的 `--adapter-arg`。保存时导出 `saved.ostfp`，通过 DAW 重新打开后导出 `reopened.ostfp`。检查程序会核对 Score、绑定的 WAV、Manifest 和 Production Session 的摘要。
 
 | 阶段 | 修订号 | 观测内容 |

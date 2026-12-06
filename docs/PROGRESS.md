@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Windows CIで実VST3のProject Sync記録を取りLinuxで照合する
+
+developの `447f53c7` から、編集プロファイルの試験用VST3とローダーをCMakeでビルドするオプションを追加した。Windows CIはこのVST3でProject Syncの9段階を実行し、報告書と3つの出力を保管する。Linux CIはそのファイルをダウンロードして再検証する。ローカルのWindowsではMSVCで編集プロファイル、ローダー、既存のゲイン試験用VST3をビルドし、新しいプロファイルで9段階とオフライン照合が通過した。4言語の案内を更新した。前回のWindows・macOS・Linux CIは通過。新しいWindowsジョブとLinuxでの照合、独立DAWの実測は未確認。正式リリースは保留。 [CIと試験手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## 実VST3の提案と参照ホストのProject Sync記録を照合する
 
 developの `ba477a1e` から、TypeScriptとSQLiteのSDK参照ホストを外部DAW向け検証ツールに接続した。Windowsの実VST3からベロシティ編集提案を取り、2つのSDKクライアントで購読、通知、権限変更、Undo・Redo、再読込の9段階を実行した。SQLiteから保存済みと再読込後のOSTFPを書き出し、記録と一緒にオフラインで再検証した。検証器の回帰試験4件と前回のWindows・macOS・Linux CIは通過。4言語の手順を更新した。今回の参照ホストのCI実行と独立DAWでの検証は未実施。次は編集プロファイルの実VST3を含むCI範囲を確認する。正式リリースは保留。 [参照ホストの実行手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)

@@ -204,8 +204,59 @@ jobs:
             ${{ runner.temp }}/portable-dsp-validator/windows-tools-direct-ostfp.json
           if-no-files-found: error
 
+  tools-vst3-project-sync:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3_pluginterfaces
+          ref: 4f547e8e102b47de4a8b8aaf343c73b700786372
+          path: vst3-headers/pluginterfaces
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danielaparker/jsoncons
+          ref: 95a220dff2d927f15e1fe0c7dac2821b7134e4c9
+          path: jsoncons
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture Project Sync with a native Editing Profile proposal
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'tools-vst3-project-sync'
+          $evidence = Join-Path $work 'evidence'
+          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          npm run build --prefix sdk/typescript
+          cmake -S sdk/cpp -B "$work/build" -DOSTF_CPP_BUILD_VST3_PROFILE_FIXTURE=ON `
+            "-DOSTF_CPP_VST3_SDK_ROOT=$env:GITHUB_WORKSPACE/vst3-headers" `
+            "-DOSTF_CPP_JSONCONS_INCLUDE_DIR=$env:GITHUB_WORKSPACE/jsoncons/include"
+          cmake --build "$work/build" --config Release --target ostf_vst3_fixture_probe ostf_vst3_profile_fixture
+          $node = (Get-Command node).Source
+          python examples/sdk/tools-editing/check_project_sync.py `
+            --vst3 "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
+            --host-adapter $node --adapter-arg examples/sdk/tools-editing/project-sync-evidence-host.mjs `
+            --host-build 'Windows SDK reference with native Editing Profile VST3' `
+            --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-project-sync-evidence
+          path: ${{ runner.temp }}/tools-vst3-project-sync/evidence
+          if-no-files-found: error
+
   tools-checkpoint-evidence:
-    needs: [tools-au-reference, portable-dsp-clap-validator]
+    needs: [tools-au-reference, portable-dsp-clap-validator, tools-vst3-project-sync]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -216,6 +267,10 @@ jobs:
         with:
           pattern: '*-tools-checkpoint'
           path: ${{ runner.temp }}/tools-checkpoint-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-project-sync-evidence
+          path: ${{ runner.temp }}/windows-project-sync-evidence
       - name: Recheck the published native traces offline
         run: |
           checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
@@ -228,6 +283,9 @@ jobs:
             --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-direct-ostfp.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+          python3 examples/sdk/tools-editing/check_project_sync.py \
+            --verify-evidence "$RUNNER_TEMP/windows-project-sync-evidence/project-sync-report.json" \
+            --artifacts "$RUNNER_TEMP/windows-project-sync-evidence/exports"
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04

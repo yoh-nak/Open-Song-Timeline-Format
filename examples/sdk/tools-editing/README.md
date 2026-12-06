@@ -943,6 +943,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
 
+The Windows `tools-vst3-project-sync` job builds the Editing Profile fixture using `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` and uploads the report plus the three checked exports as `windows-project-sync-evidence`. The Linux `tools-checkpoint-evidence` job reruns the offline checker against those files.
+
 Use the same trailing arguments and optional `--adapter-arg` flags as for the editing checker. Export `saved.ostfp` at Save and `reopened.ostfp` after reopening through the host. The checker verifies the Score, the bound WAV, and the Manifest and Production Session digests.
 
 | Stage | Revision | Observations |

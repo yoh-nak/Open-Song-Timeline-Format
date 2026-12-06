@@ -990,6 +990,8 @@ python examples/sdk/tools-editing/check_project_sync.py --vst3 artifacts/tools-v
   --evidence artifacts/reference-project-sync.json --artifacts artifacts/reference-project-sync-exports
 ```
 
+El job de Windows `tools-vst3-project-sync` compila el módulo de prueba del perfil de edición mediante `OSTF_CPP_BUILD_VST3_PROFILE_FIXTURE` y sube el informe y los tres archivos comprobados como `windows-project-sync-evidence`. El job de Linux `tools-checkpoint-evidence` vuelve a ejecutar la verificación sin conexión sobre esos archivos.
+
 Usa los mismos argumentos finales que en el verificador de edición, incluidas las opciones `--adapter-arg` cuando correspondan. Exporta `saved.ostfp` al guardar y `reopened.ostfp` después de volver a abrir el proyecto en el DAW. El verificador comprueba el Score, el WAV vinculado y los resúmenes del Manifest y de Production Session.
 
 | Etapa | Revisión | Observaciones |
