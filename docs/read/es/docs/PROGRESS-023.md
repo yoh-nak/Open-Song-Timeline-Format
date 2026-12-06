@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2287
+[Todos los registros](PROGRESS.md) · 2201–2288
+
+<a id="フレーズ試聴の音量変化を短い区間ごとに測る"></a>
+## Medir cómo cambia el nivel durante la escucha de una frase
+
+La escucha de frases ya mide pico, posición del pico y RMS en ventanas consecutivas. En Windows, una escucha de bajo PCM24 de 90000 fotogramas produjo tres ventanas de 24000 y una de 18000 que coincidieron con la inspección del WAV guardado. Se rechazaron las solicitudes con demasiadas ventanas o ancho cero.
 
 <a id="フレーズ試聴を保存せずに長さと音量を測る"></a>
 ## Medir una escucha de frase sin guardar su WAV

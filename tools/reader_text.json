@@ -1,4 +1,22 @@
 {
+  "Temporary Phrase audition measurements can report per-window peak, peak frame and RMS with the native inspector's window-count limit.": {
+    "en": "Temporary Phrase audition measurements can report per-window peak, peak frame and RMS with the native inspector's window-count limit.",
+    "ja": "フレーズ試聴の一時測定では、区間ごとのピーク、ピークのフレーム位置、RMSを取得できます。区間数は解析ツールの上限に従います。",
+    "es": "Las mediciones temporales de frases pueden informar el pico, su fotograma y RMS por ventana con el límite del inspector nativo.",
+    "zh": "临时乐句试听可报告各窗口的峰值、峰值帧和 RMS，并遵循原生检查器的窗口数量上限。"
+  },
+  "フレーズ試聴の音量変化を短い区間ごとに測る": {
+    "en": "Measure how the level changes during a Phrase audition",
+    "ja": "フレーズ試聴の音量変化を短い区間ごとに測る",
+    "es": "Medir cómo cambia el nivel durante la escucha de una frase",
+    "zh": "按短时间窗口测量乐句试听的音量变化"
+  },
+  "フレーズ試聴で、連続した区間ごとにピーク、ピーク位置、RMSを測定できるようにした。Windowsでは90000フレームのPCM24ベースを24000フレームの3区間と末尾18000フレームに分け、保存済みWAVの測定と一致することを確認した。区間数が上限を超える指定と、幅0の指定は拒否した。": {
+    "en": "Phrase audition can now measure peak, peak position and RMS in consecutive windows using the native inspector. On Windows, a 90000-frame PCM24 bass audition produced three 24000-frame windows and one 18000-frame window matching the saved WAV inspection. Oversized and zero-window requests were rejected.",
+    "ja": "フレーズ試聴で、連続した区間ごとにピーク、ピーク位置、RMSを測定できるようにした。Windowsでは90000フレームのPCM24ベースを24000フレームの3区間と末尾18000フレームに分け、保存済みWAVの測定と一致することを確認した。区間数が上限を超える指定と、幅0の指定は拒否した。",
+    "es": "La escucha de frases ya mide pico, posición del pico y RMS en ventanas consecutivas. En Windows, una escucha de bajo PCM24 de 90000 fotogramas produjo tres ventanas de 24000 y una de 18000 que coincidieron con la inspección del WAV guardado. Se rechazaron las solicitudes con demasiadas ventanas o ancho cero.",
+    "zh": "乐句试听现在可用原生检查器测量连续窗口中的峰值、峰值位置和 RMS。在 Windows 上，90000 帧的 PCM24 贝斯试听分为三个 24000 帧窗口和一个 18000 帧窗口，结果与保存的 WAV 一致。窗口数量超限或窗口宽度为零的请求被拒绝。"
+  },
   "The MCP Phrase example can measure a temporary audition with the standalone WAV inspector and return duration, peak and RMS without saving an audition file.": {
     "en": "The MCP Phrase example can measure a temporary audition with the standalone WAV inspector and return duration, peak and RMS without saving an audition file.",
     "ja": "MCPのフレーズ試聴では、独立WAV解析ツールで一時試聴を測定し、WAVを保存せずに長さ、ピーク、RMSを取得できます。",

@@ -394,6 +394,8 @@ Añade `--describe-output` al mismo comando MCP de escucha para comprobar el fra
 
 Para medir una parte sin guardar su WAV de escucha, omite el destino y añade `--measure-with WAV_TOOL`. `WAV_TOOL` es el ejecutable compilado `portable_dsp_wav_gain`. El cliente renderiza el fragmento en un WAV temporal y devuelve `durationSeconds` y `inspection.levels`, con el pico y la amplitud RMS por canal. Usa las mismas opciones `--part`, `--note-velocity` y `--sample-bits` que para una escucha guardada.
 
+Añade `--measure-window-frames 24000` a `--measure-with` para obtener ventanas de medio segundo a 48 kHz. Cada entrada de `inspection.windows` contiene la posición inicial y longitud en fotogramas, el pico y RMS por canal y el fotograma del pico. Las posiciones comienzan en el fragmento de escucha y el pico de un canal silencioso tiene posición nula. La última ventana puede ser más corta. El cliente comprueba el límite de ventanas del inspector antes de renderizar.
+
 Para usar el número de compás que aparece en una nota de arreglo, pasa `--display-bar` en lugar de `--start-bar`. Con `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selecciona el mismo audio que `--start-bar 2 --bars 1`. Las dos formas de escucha lo admiten. La selección por número visible requiere un origen de compás explícito en el Core.
 
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.

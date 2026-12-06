@@ -143,14 +143,34 @@ def check(library, directory, inspector=None):
     assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
     if inspector is not None:
         before = set(directory.iterdir())
-        measurement_command = mcp_command(None, *bass_flags, "--sample-bits", "24", "--measure-with", inspector)
+        measurement_command = mcp_command(None, *bass_flags, "--sample-bits", "24", "--measure-with", inspector,
+                                          "--measure-window-frames", "24000")
         measured = json.loads(subprocess.check_output(measurement_command, timeout=40))
-        native = json.loads(subprocess.check_output([inspector, "--inspect", bass24], timeout=30))
+        native = json.loads(subprocess.check_output([
+            inspector, "--inspect", bass24, "--frames-per-window", "24000",
+            "--include-window-rms", "--include-window-peak-frames",
+        ], timeout=30))
         assert measured == {
             "excerpt": bass24_result["excerpt"], "audioResult": bass24_receipt, "inspection": native,
             "durationSeconds": 1.875,
         }
         assert all(0 < channel["rmsLinear"] <= channel["peakLinear"] for channel in native["levels"])
+        windows = measured["inspection"]["windows"]
+        assert [(window["startFrame"], window["frames"]) for window in windows] == [
+            (0, 24000), (24000, 24000), (48000, 24000), (72000, 18000),
+        ]
+        for window in windows:
+            start = window["startFrame"]
+            for peak, rms, frame in zip(window["peakLinear"], window["rmsLinear"], window["peakFrames"], strict=True):
+                assert 0 <= rms <= peak
+                assert frame is None if peak == 0 else start <= frame < start + window["frames"]
+        for denied_command, message in (
+            (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "1"), b"measurement windows"),
+            (mcp_command(None, "--measure-with", inspector, "--measure-window-frames", "0"), b"must be between 1 and"),
+            (mcp_command(output, "--measure-window-frames", "24000"), b"requires --measure-with"),
+        ):
+            denied = subprocess.run(denied_command, capture_output=True, timeout=40)
+            assert denied.returncode != 0 and not denied.stdout and message in denied.stderr
         measured16 = json.loads(subprocess.check_output(
             mcp_command(output, "--drum-cues", "--measure-with", inspector), timeout=40,
         ))
@@ -159,7 +179,7 @@ def check(library, directory, inspector=None):
         assert "artifact" not in measured16
         assert set(directory.iterdir()) == before
         assert output.read_bytes() == written and bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
-        print("Temporary audition measurement matched saved PCM16 and PCM24 WAVs without changing the caller's files.")
+        print("Temporary audition and four PCM24 measurement windows matched saved WAVs without changing files.")
     with wave.open(str(bass24), "rb") as audio:
         assert audio.getparams()[:4] == (2, 3, 48000, 90000)
         pcm = audio.readframes(120)

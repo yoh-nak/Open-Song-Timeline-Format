@@ -547,6 +547,8 @@ MCP 乐句试听可在渲染前描述所选片段及输出 WAV 格式。客户�
 
 MCP 乐句示例可用独立 WAV 检查器测量临时试听，并在不保存试听文件的情况下返回时长、峰值和 RMS。
 
+临时乐句试听可报告各窗口的峰值、峰值帧和 RMS，并遵循原生检查器的窗口数量上限。
+
 示例在处理上限内打开 OSTFP 2.0，试听 Manifest 声明的 Core Score。Windows 验证非默认 Manifest 乐曲路径、拒绝被更改的 Score 字节，并确认经 MCP 生成的 PCM24 WAV 与独立 Core 完全相同。 [OSTFP Score 试听](../../../MUSIC_GENERATION_ENGINE.zh.md#audition-four-composed-bars)
 
 两个离线 Phrase 示例均可在指定新输出路径时保存已验证的带路由 OSTFP。Windows 核对 JavaScript 与 Python 归档字节一致，保留制作路由和一项附件，并确认生成工程的 PCM24 试听与提取的 Score 一致。 [带路由的乐句示例](../../../MUSIC_GENERATION_ENGINE.zh.md)

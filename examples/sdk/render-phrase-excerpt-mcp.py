@@ -90,14 +90,36 @@ async def render(library, destination, program, *, block_frames, max_voices, max
     return result
 
 
-def inspect_render(inspector, wav_path, audio_result):
-    completed = subprocess.run([inspector, "--json-errors", "--inspect", wav_path],
+def run_inspector(inspector, *arguments):
+    completed = subprocess.run([inspector, "--json-errors", *arguments],
                                capture_output=True, timeout=30)
     if completed.returncode:
         raise RuntimeError("Portable DSP could not inspect the audition WAV.")
-    inspection = json.loads(completed.stdout)
-    if not isinstance(inspection, dict) or (inspection.get("operation"), inspection.get("resultVersion")) != ("inspect", 1):
+    result = json.loads(completed.stdout)
+    if not isinstance(result, dict) or (result.get("operation"), result.get("resultVersion")) != ("inspect", 1):
         raise RuntimeError("Portable DSP returned an incompatible WAV inspection.")
+    return result
+
+
+def window_measurement_args(inspector, frames, window_frames):
+    descriptor = run_inspector(inspector, "--describe-inspection")
+    parameters = descriptor.get("parameters", {})
+    limit = descriptor.get("maxWindows")
+    window_size = parameters.get("framesPerWindow") if isinstance(parameters, dict) else None
+    maximum = window_size.get("maximum") if isinstance(window_size, dict) else None
+    if (descriptor.get("descriptorVersion") != 1 or type(limit) is not int or limit < 1
+            or type(maximum) is not int or maximum < 1
+            or not {"includeWindowRms", "includeWindowPeakFrames"} <= parameters.keys()):
+        raise RuntimeError("Portable DSP did not advertise window RMS and peak frames.")
+    if not 1 <= window_frames <= maximum:
+        raise ValueError(f"--measure-window-frames must be between 1 and {maximum}.")
+    if (frames + window_frames - 1) // window_frames > limit:
+        raise ValueError(f"The audition exceeds {limit} measurement windows. Choose more frames per window.")
+    return ("--frames-per-window", str(window_frames), "--include-window-rms", "--include-window-peak-frames")
+
+
+def inspect_render(inspector, wav_path, audio_result, window_args):
+    inspection = run_inspector(inspector, "--inspect", wav_path, *window_args)
     for key, expected in (
         ("sampleRateHz", audio_result["sampleRateHz"]), ("channels", audio_result["channels"]),
         ("frames", audio_result["outputFrames"]), ("sampleBits", audio_result.get("sampleBits", 16)),
@@ -134,7 +156,11 @@ def main():
                              help="Report the prepared excerpt and WAV format without rendering.")
     output_mode.add_argument("--measure-with", type=Path, metavar="WAV_TOOL",
                              help="Measure a temporary audition with portable_dsp_wav_gain without saving a WAV.")
+    parser.add_argument("--measure-window-frames", type=int, metavar="N",
+                        help="Measure peak, peak frame and RMS per N frames with --measure-with.")
     options = parser.parse_args()
+    if options.measure_window_frames is not None and options.measure_with is None:
+        parser.error("--measure-window-frames requires --measure-with")
     if options.destination is None and options.measure_with is None:
         parser.error("supply a destination unless using --measure-with")
     try:
@@ -150,12 +176,15 @@ def main():
                                        display_bar=options.display_bar, bars=options.bars, drum_cues=options.drum_cues,
                                        note_velocity=options.note_velocity, parts=options.part,
                                        routing={option: getattr(options, option.replace("-", "_")) for option in ROUTING_OPTIONS})
+            window_args = ()
+            if options.measure_window_frames is not None:
+                window_args = window_measurement_args(inspector, program["frames"], options.measure_window_frames)
             voices, storage = options.voice_pool
             result = asyncio.run(render(library, destination, program, block_frames=options.block_frames,
                                         max_voices=voices, max_storage_bytes=storage, sample_bits=options.sample_bits,
                                         describe_output=options.describe_output))
             if inspector is not None:
-                result = inspect_render(inspector, destination, result["audioResult"])
+                result = inspect_render(inspector, destination, result["audioResult"], window_args)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     start_bar = 1 if options.start_bar is None else options.start_bar

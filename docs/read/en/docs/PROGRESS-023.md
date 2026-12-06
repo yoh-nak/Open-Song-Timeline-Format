@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2287
+[All entries](PROGRESS.md) · 2201–2288
+
+<a id="フレーズ試聴の音量変化を短い区間ごとに測る"></a>
+## Measure how the level changes during a Phrase audition
+
+Phrase audition can now measure peak, peak position and RMS in consecutive windows using the native inspector. On Windows, a 90000-frame PCM24 bass audition produced three 24000-frame windows and one 18000-frame window matching the saved WAV inspection. Oversized and zero-window requests were rejected.
 
 <a id="フレーズ試聴を保存せずに長さと音量を測る"></a>
 ## Measure a Phrase audition without saving its WAV

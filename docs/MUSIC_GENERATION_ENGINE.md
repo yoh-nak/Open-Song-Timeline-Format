@@ -415,6 +415,8 @@ Add `--describe-output` to the same MCP audition command to confirm the selected
 
 To measure a part without saving its audition WAV, omit the destination and add `--measure-with WAV_TOOL`, where `WAV_TOOL` is the built `portable_dsp_wav_gain` executable. The client renders the selected excerpt to a temporary WAV, measures it, and returns `durationSeconds` and `inspection.levels` with peak and RMS amplitude per channel. Pass the same `--part`, `--note-velocity` and `--sample-bits` options as for a saved render.
 
+Add `--measure-window-frames 24000` with `--measure-with` to get half-second windows at 48 kHz. Each entry in `inspection.windows` contains the start and length in frames, peak and RMS per channel, and the frame of the peak. Frame positions start at the audition excerpt, and a silent window has a null peak position. The last window can be shorter. The client checks the inspector's advertised window limit before rendering.
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.
