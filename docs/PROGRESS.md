@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## UbuntuのSDK配布物をWindowsで再検証する
+
+developの `ef884950` で、UbuntuのCI成果物を取得し、展開した155項目からnpmパッケージ、Python wheel、実装プロファイル、実行記録、候補スキーマと例を、対象コミット `15572d8b` の検証報告に照合した。別のコミットを指定した場合と、試験用の複製でwheelを1バイト変えた場合は拒否された。元の配布物をWindows上の独立した環境にオフラインでインストールし、両SDKが公開CoreとCIの候補OSTFPを診断0件で検証できた。履歴015の同期記録4件を翻訳し、先頭49件のリンク先と見出し196件を4言語で確認した。未登録翻訳は414件から384件。次は競合後に新しい保存改訂で編集を再開する記録を扱う。独立DAWの動作確認と正式リリースは保留。 [UbuntuのSDK配布物と証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026)
+
 ## UbuntuのSDK証跡保存とVST3再接続後の操作を確認する
 
 developの `15572d8b` で、GitHub ActionsのUbuntuジョブが隔離インストール・候補スキーマ検証、SDK証跡照合、成果物保存を順に通過した。翻訳検査は不足を検出し、完全版ソースの作成は予定どおり停止した。WindowsのローカルVST3試験では、単体Coreと音声付きOSTFPの再接続、閲覧権限ごとの読み取り、条件付き保存、バイト単位のUndo・Redo、古い保存改訂の拒否を照合した。履歴015の7件の翻訳を追加し、先頭45件のリンクと見出し180箇所を4言語で確認した。未登録翻訳は483件から414件。次は音程のみの権限からベロシティ編集を拒否した記録を翻訳する。独立DAWは未検証で、正式リリースは保留。 [UbuntuのSDK証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47619899099/artifacts/15975421026) · [VST3同期仕様](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
