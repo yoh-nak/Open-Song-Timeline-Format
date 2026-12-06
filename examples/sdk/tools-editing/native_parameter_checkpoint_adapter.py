@@ -26,6 +26,8 @@ class UnwritableCheckpoint(SqliteEfficientCheckpointStorage):
 class FileCheckpoint(SqliteEfficientCheckpointStorage):
     """Single-writer fixture with an OSTFP file and an adjacent receipt journal."""
 
+    _publication_key = "project/native-gain/ostfp-publication"
+
     def __init__(self, path, reopen):
         self.path = path
         journal = path.with_suffix(path.suffix + ".sqlite")
@@ -37,21 +39,57 @@ class FileCheckpoint(SqliteEfficientCheckpointStorage):
         record = super().read(namespace)
         if namespace != PROJECT or record is None:
             return record
-        with self.path.open("rb") as archive:
-            data = ByteSequence.capture(archive.read(LIMITS.max_archive_bytes + 1), LIMITS.max_archive_bytes)
+        data = self._read_file()
         if data.identify() != record.bytes.identify():
             raise SdkError("SDK.INVALID_ARGUMENT", "The OSTFP file differs from the checkpoint journal.")
         return EfficientCheckpointRecord(record.revision, data)
 
     def replace(self, namespace, expected_revision, data, operation_id=None):
         if namespace == PROJECT and expected_revision is not None:
-            self.read(PROJECT)
+            previous = self.read(PROJECT)
+            if previous is None or previous.revision != expected_revision:
+                return super().replace(namespace, expected_revision, data, operation_id)
+            if not operation_id:
+                raise ValueError("A direct OSTFP edit needs a save operation ID.")
+            intent = {
+                "operationId": operation_id, "beforeRevision": previous.revision,
+                "before": previous.bytes.identify().as_dict(), "after": data.identify().as_dict(),
+            }
+            stored = super().read(self._publication_key)
+            expected = None if stored is None else stored.revision
+            saved = super().replace(self._publication_key, expected,
+                                    ByteSequence.capture(json.dumps(intent).encode(), LIMITS.max_archive_bytes))
+            if saved.state != "saved":
+                raise OSError("The OSTFP publication intent could not be recorded.")
         result = super().replace(namespace, expected_revision, data, operation_id)
         if namespace == PROJECT and result.state == "saved":
             current = super().read(PROJECT)
             if current.revision == result.revision:
                 self._publish(current.bytes)
         return result
+
+    def recover_publication(self):
+        """Finish an interrupted publication only when the prior file and save receipt match."""
+        current = super().read(PROJECT)
+        previous_file = self._read_file().identify()
+        if current is None:
+            raise ValueError("The journal has no OSTFP checkpoint.")
+        final_identity = current.bytes.identify()
+        if previous_file == final_identity:
+            return
+        stored = super().read(self._publication_key)
+        if stored is not None:
+            intent = json.loads(stored.bytes.copy_bytes())
+            if intent["before"] == previous_file.as_dict() and intent["after"] == final_identity.as_dict():
+                receipt = self.read_save_receipt(PROJECT, intent["beforeRevision"], final_identity, intent["operationId"])
+                if receipt is not None and receipt.revision == current.revision:
+                    self._publish(current.bytes)
+                    return
+        raise ValueError("The OSTFP file does not match an interrupted publication.")
+
+    def _read_file(self):
+        with self.path.open("rb") as archive:
+            return ByteSequence.capture(archive.read(LIMITS.max_archive_bytes + 1), LIMITS.max_archive_bytes)
 
     def _publish(self, data):
         staged = None
@@ -76,6 +114,7 @@ class ObservedClient(ReferenceParameterClient):
         self.bindings = bindings
         self.medium = medium
         self.before = None
+        self.needs_reopen = False
         self.saved_revision = int(store.read(PROJECT).revision)
         self.report("open")
 
@@ -96,6 +135,9 @@ class ObservedClient(ReferenceParameterClient):
                                           "ostfp": checkpoint.bytes.identify().as_dict()}), file=sys.stderr, flush=True)
 
     def observe(self, action, previous, result):
+        if result["status"] == "reopen-required":
+            self.needs_reopen = True
+            return result
         if result == {"status": "save-failed"}:
             current = self.store.read(PROJECT)
             assert current.revision == previous.revision and current.bytes.identify() == previous.bytes.identify()
@@ -114,15 +156,19 @@ class ObservedClient(ReferenceParameterClient):
         return result
 
     def apply_change(self, instance_id, source, **options):
+        if self.needs_reopen:
+            return {"status": "reopen-required"}
         previous = self.store.read(PROJECT)
         return self.observe("apply-change", previous, super().apply_change(instance_id, source, **options))
 
     def undo_change(self, instance_id, **options):
+        if self.needs_reopen:
+            return {"status": "reopen-required"}
         previous = self.store.read(PROJECT)
         return self.observe("undo-change", previous, super().undo_change(instance_id, **options))
 
 
-def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False):
+def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False, recover_publication=False):
     bindings = {key: DeviceBinding(f"{key}-channel", f"{key}-effect") for key in instances}
     assert checkpoint.exists() == reopen, "use a private checkpoint path created by this test"
     if not checkpoint.parent.is_dir():
@@ -135,6 +181,8 @@ def serve(instances, checkpoint, reopen, render, *, direct_ostfp=False):
         store = SqliteEfficientCheckpointStorage(checkpoint, LIMITS.max_archive_bytes)
         medium = "sqlite"
     with closing(store):
+        if recover_publication:
+            store.recover_publication()
         if not reopen:
             for key, target in (("lead", 75), ("backing", 50)):
                 instance = instances[key]

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 中断したOSTFPの書き出しを保存記録から復旧する
+
+developの `df063825` から、直接保存の単一ライター参照例に、保存直前のOSTFPと確定済み操作の受付結果を照合する明示的な復旧を追加した。2件の中断試験と、Windowsの実VST3・CLAPの直接保存7段階、証跡の再検証が通過した。実プラグインでSQLite確定後に書き出しを中断させると、通常の再読込では不一致を拒否し、明示的な復旧で対象の25%と別トラックのPCMを確認できた。前回コミットのWindows・macOSと証跡照合CIは通過済み。今回のCI、独立DAW、初回保存や複数ライターの復旧は未確認。次は今回のWindows CIを照合する。正式リリースは保留。 [復旧手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604464361)
+
 ## 実VST3・CLAPで直接保存したOSTFPを開き直す
 
 developの `2b37e934` から、参照アダプターにOSTFPを直接保存する選択肢を追加した。保存改訂と受付結果は隣のSQLiteに記録し、開き直す際はOSTFPの内容を照合してから実プラグインを復元する。Windowsで直接保存の7段階と証跡の再検証、既存のSQLite経路が通過した。ファイルを1バイト変えた場合とSQLiteの記録がない場合は再読込を拒否した。4言語の手順とWindows CIを更新。前回コミットのmacOS AUv3と両OSの証跡照合は通過済み。新しいCIと独立DAWの実測は未確認。次はWindows CIの直接保存を照合する。正式リリースは保留。 [再現手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のmacOS試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47604101985/job/145938682067)
