@@ -417,6 +417,24 @@ The example prints 2 and −1. Pass the frame count and the exact interleaved sa
 
 The compressor functions extend ABI version 1. Check that the four symbols exist when dynamically loading an older library. [Settings and diagram](#stereo-compression) · [Installed C example](examples/c-api/main.c)
 
+#### Compress separate stereo channels through the C ABI
+
+Call `portable_dsp_c_compressor_process_planar` with one input and output plane per prepared channel. Provide at least `frames` Float32 samples per plane. An output may share its exact input buffer. Cross-channel or partial overlaps return `PORTABLE_DSP_C_INVALID_ARGUMENT`. A non-finite input or output outside finite Float32 range returns `PORTABLE_DSP_C_NUMERIC_ERROR`. Both failures preserve the output and envelope.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t compress_stereo(portable_dsp_c_compressor* compressor,
+                        const float* left, const float* right,
+                        float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, frames, 2);
+}
+```
+
+The same detector and release history carry over if the host switches between separate channels and interleaved samples. With a threshold of 0 dBFS, ratio 2:1 and immediate attack, one left/right frame of `4, −2` becomes `2, −1`. Dynamic consumers can query `compressor-planar` or look up the optional symbol. [Installed C example](examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 ### Limit sample peaks through the C ABI
@@ -3700,6 +3718,7 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_low_pass_reset` | Clear the low-pass filter history. |
 | `portable_dsp_c_biquad_reset` | Clear the biquad filter history. |
 | `portable_dsp_c_fir_reset` | Clear the FIR filter history. |
+| `portable_dsp_c_compressor_process_planar` | Compress separate Float32 channels with one shared detector. |
 | `portable_dsp_c_compressor_reset` | Reset the compressor envelope. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reset the sample-peak limiter envelope. |
 | `portable_dsp_c_sine_voice_pool_render` | Render a block into the output buffer. If no voice is available for an event, the call preserves the output and voice state. |

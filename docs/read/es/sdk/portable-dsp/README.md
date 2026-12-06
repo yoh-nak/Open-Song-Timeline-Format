@@ -430,6 +430,26 @@ El ejemplo imprime 2 y −1. Indica el número de fotogramas y el total exacto d
 
 Las funciones del compresor amplían la versión 1 de la ABI. Comprueba los cuatro símbolos si cargas dinámicamente una biblioteca anterior. [Ajustes y diagrama](#stereo-compression) · [Ejemplo de C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="compress-separate-stereo-channels-through-the-c-abi"></a>
+
+#### Comprimir canales estéreo separados mediante la ABI C
+
+Llama a `portable_dsp_c_compressor_process_planar` con un búfer de entrada y otro de salida por canal preparado. Cada uno debe contener al menos `frames` muestras Float32. Una salida puede compartir exactamente su entrada. Solapamientos parciales o entre canales devuelven `PORTABLE_DSP_C_INVALID_ARGUMENT`. Una entrada no finita o una salida fuera del rango finito Float32 devuelve `PORTABLE_DSP_C_NUMERIC_ERROR`. Ambos errores conservan la salida y la envolvente.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t compress_stereo(portable_dsp_c_compressor* compressor,
+                        const float* left, const float* right,
+                        float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, frames, 2);
+}
+```
+
+El detector y el estado de liberación se conservan al alternar entre canales separados y muestras entrelazadas. Con umbral de 0 dBFS, relación 2:1 y ataque inmediato, el fotograma `4, −2` se convierte en `2, −1`. Los cargadores dinámicos pueden consultar `compressor-planar` o buscar el símbolo opcional. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>
@@ -3827,6 +3847,7 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_low_pass_reset` | Borra el historial del filtro paso bajo. |
 | `portable_dsp_c_biquad_reset` | Borra el historial del filtro bicuadrático. |
 | `portable_dsp_c_fir_reset` | Borra el historial del filtro FIR. |
+| `portable_dsp_c_compressor_process_planar` | Comprime canales Float32 separados con un detector compartido. |
 | `portable_dsp_c_compressor_reset` | Reinicia la envolvente del compresor. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reinicia la envolvente del limitador de picos de muestra. |
 | `portable_dsp_c_sine_voice_pool_render` | Renderiza un bloque en el búfer de salida. Si un evento se queda sin voz, se conservan la salida y el estado de las voces. |

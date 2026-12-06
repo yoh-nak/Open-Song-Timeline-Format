@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2302
+[Todos los registros](PROGRESS.md) · 2301–2303
+
+<a id="portable-dspのcコンプレッサーを左右別のバッファで使う"></a>
+## Usar el compresor C de Portable DSP con búferes estéreo separados
+
+La ABI C incorpora entradas y salidas de compresión por canal. El ejemplo externo en C verifica la atenuación vinculada por un pico a la izquierda y comprueba que la liberación continúa al volver al procesamiento entrelazado tras rechazar un solapamiento o valores no finitos.
 
 <a id="pythonのディレイをチャンネル別バッファで処理する"></a>
 ## Procesar el retardo de Python con búferes por canal

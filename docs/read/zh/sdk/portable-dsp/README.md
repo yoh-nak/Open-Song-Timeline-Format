@@ -430,6 +430,26 @@ int main(void) {
 
 压缩器函数扩展 ABI 版本 1。动态加载较早版本的库时，请检查四个符号是否存在。 [设置与示意图](#stereo-compression) · [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="compress-separate-stereo-channels-through-the-c-abi"></a>
+
+#### 通过 C ABI 压缩分声道立体声缓冲区
+
+调用 `portable_dsp_c_compressor_process_planar`，为准备时的每个声道提供一个输入和一个输出缓冲区。每个缓冲区至少容纳 `frames` 个 Float32 样本。一个声道的输出可与自身输入完全重合。跨声道或部分重叠会返回 `PORTABLE_DSP_C_INVALID_ARGUMENT`。输入非有限或输出超出 Float32 有限范围时返回 `PORTABLE_DSP_C_NUMERIC_ERROR`。两种故障都会保留输出和包络。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t compress_stereo(portable_dsp_c_compressor* compressor,
+                        const float* left, const float* right,
+                        float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, frames, 2);
+}
+```
+
+在分声道和交错样本之间切换时会保留检测器与释放状态。阈值为 0 dBFS、比率为 2:1 且立即起音时，左右一帧 `4, −2` 会变为 `2, −1`。动态加载器可查询 `compressor-planar` 或查找可选符号。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>
@@ -3827,6 +3847,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_low_pass_reset` | 清除低通滤波器历史。 |
 | `portable_dsp_c_biquad_reset` | 清除双二阶滤波器历史。 |
 | `portable_dsp_c_fir_reset` | 清除 FIR 滤波器历史。 |
+| `portable_dsp_c_compressor_process_planar` | 使用共享检测器压缩分离的 Float32 声道。 |
 | `portable_dsp_c_compressor_reset` | 重置压缩器包络。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | 重置样本峰值限制器包络。 |
 | `portable_dsp_c_sine_voice_pool_render` | 将一个音频块渲染到输出缓冲区。如果事件没有可用声部，调用会保留输出和声部状态。 |

@@ -12,6 +12,8 @@
 #include <portable_dsp/sine_voice_pool.hpp>
 #include <portable_dsp/tanh_saturator.hpp>
 
+#include "audio_block.hpp"
+
 #include <limits>
 #include <memory>
 #include <new>
@@ -90,6 +92,7 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "biquad-design-band-pass",
         "fir",
         "compressor",
+        "compressor-planar",
         "sample-peak-limiter",
         "sample-peak-limiter-lookahead",
         "sine-voice",
@@ -391,6 +394,20 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(portable_dsp_c_compressor* compressor,
                                                              float* interleaved, size_t frames, size_t sample_count) {
     return process_stream(compressor, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    if (!compressor || frames > compressor->max_block_frames || channel_count != compressor->channels) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    if (compressor->stream.process_planar(inputs, outputs, frames, channel_count)) {
+        return PORTABLE_DSP_C_OK;
+    }
+    // The processor checks its routing before samples. Classify only failed blocks here.
+    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
+    return block.valid_routes(frames) ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor) {

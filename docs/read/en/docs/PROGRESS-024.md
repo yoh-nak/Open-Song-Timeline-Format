@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2302
+[All entries](PROGRESS.md) · 2301–2303
+
+<a id="portable-dspのcコンプレッサーを左右別のバッファで使う"></a>
+## Use the Portable DSP C compressor with separate stereo buffers
+
+The C ABI adds per-channel compressor input and output. The external C example verifies linked attenuation from a left-channel peak and confirms the release continues in interleaved processing after rejecting overlapping buffers or non-finite values.
 
 <a id="pythonのディレイをチャンネル別バッファで処理する"></a>
 ## Process the Python delay with separate channel buffers

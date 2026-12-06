@@ -430,6 +430,26 @@ int main(void) {
 
 コンプレッサーの関数はABIバージョン1に追加されています。以前のライブラリを動的に読み込む場合は4つのシンボルがあることを確認します。 [設定と図解](#stereo-compression) · [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
 
+<a id="compress-separate-stereo-channels-through-the-c-abi"></a>
+
+#### C ABIで左右別のバッファをコンプレッサーに通す
+
+`portable_dsp_c_compressor_process_planar` に、準備時と同じ数の入力・出力バッファを渡します。それぞれに `frames` 個以上のFloat32サンプルを確保します。同じチャンネルの入出力には同じバッファも使えます。別チャンネルや一部だけの重なりは `PORTABLE_DSP_C_INVALID_ARGUMENT`、非有限の入力やFloat32の有限範囲を超える出力は `PORTABLE_DSP_C_NUMERIC_ERROR` になります。どちらの場合も出力とエンベロープを保ちます。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t compress_stereo(portable_dsp_c_compressor* compressor,
+                        const float* left, const float* right,
+                        float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, frames, 2);
+}
+```
+
+左右別のバッファとインターリーブ出力を切り替えても、同じ検出器とリリースの状態を使います。しきい値0 dBFS、比率2:1、即時アタックなら、左右の1フレーム `4, −2` は `2, −1` になります。動的ロード時は `compressor-planar` または対応する関数を確認できます。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-sample-peak-limiter"></a>
 
 <a id="limit-sample-peaks-through-the-c-abi"></a>
@@ -3827,6 +3847,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_low_pass_reset` | ローパスフィルターの履歴を消去する。 |
 | `portable_dsp_c_biquad_reset` | バイクワッドフィルターの履歴を消去する。 |
 | `portable_dsp_c_fir_reset` | FIRフィルターの履歴を消去する。 |
+| `portable_dsp_c_compressor_process_planar` | 左右別のFloat32バッファを1つの検出器で圧縮する。 |
 | `portable_dsp_c_compressor_reset` | コンプレッサーのエンベロープを初期化する。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | サンプルピークリミッターのエンベロープを初期化する。 |
 | `portable_dsp_c_sine_voice_pool_render` | 指定の出力バッファーに1ブロックをレンダリングする。イベントを処理する空きボイスがない場合、出力とボイス状態は呼び出し前の値を保つ。 |

@@ -43,6 +43,7 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
    Processor and layout IDs for the entry points below:
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
    tanh-saturation, delay, delay-planar, low-pass, biquad, fir, compressor,
+   compressor-planar,
    sample-peak-limiter, sample-peak-limiter-lookahead (includes drain),
    sine-voice, sine-voice-planar, sine-voice-pool, sine-voice-pool-planar.
    Biquad designer IDs: biquad-design-first-order-high-pass,
@@ -260,6 +261,17 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_create(
    Layout and numerical failures preserve both samples and the envelope. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(
     portable_dsp_c_compressor* compressor, float* interleaved, size_t frames, size_t sample_count);
+
+/* Additive ABI 1. Each input and output plane holds frames Float32 samples.
+   The channel count must match preparation. A channel's output may exactly
+   match its own input. Other output overlaps are invalid. Keep the pointer
+   arrays separate from sample storage. Empty blocks permit NULL arrays.
+   The same linked envelope is used across layouts. Invalid routing returns
+   INVALID_ARGUMENT and invalid samples or results return NUMERIC_ERROR.
+   Both failures preserve output and envelope. Processing does not allocate. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_planar(
+    portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_compressor_destroy(portable_dsp_c_compressor* compressor);
 

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのCコンプレッサーを左右別のバッファで使う
+
+C ABIにチャンネル別のコンプレッサー入出力を追加した。外部Cサンプルでは左のピークに対して左右が同じ比率で減衰し、バッファの重なりや非有限値を拒否した後も、インターリーブ処理でリリースが正しく続くことを確認した。
+
 ## Pythonのディレイをチャンネル別バッファで処理する
 
 独立Pythonサンプルの `FixedDelay` に `supports_planar` と `process_planar` を追加した。チャンネル別バッファを借用し、同じハンドルのインターリーブ処理と遅延履歴を共有する。旧ABI 1のライブラリを読み込み、従来のインターリーブ処理を使えることも確認した。

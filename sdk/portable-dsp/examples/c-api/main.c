@@ -233,6 +233,45 @@ static int check_compressor(void) {
     return valid && portable_dsp_c_compressor_reset(NULL) == PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
+static int check_compressor_planar(void) {
+    const portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 3, 0};
+    portable_dsp_c_compressor* compressor = NULL;
+    if (portable_dsp_c_compressor_create(48000, 2, 2, &settings, &compressor) != PORTABLE_DSP_C_OK) {
+        return 0;
+    }
+    float left[] = {4};
+    float right[] = {-2};
+    float compressed_left[] = {99};
+    const float* inputs[] = {left, right};
+    float* outputs[] = {compressed_left, right};
+    float* overlap[] = {compressed_left, compressed_left};
+    const float invalid_left[] = {16, 1};
+    const float invalid_right[] = {0, NAN};
+    const float* invalid_inputs[] = {invalid_left, invalid_right};
+    float untouched_left[] = {99, 98};
+    float untouched_right[] = {97, 96};
+    float* untouched[] = {untouched_left, untouched_right};
+    float quiet[] = {.25f, .125f};
+    const int valid =
+        portable_dsp_c_compressor_process_planar(NULL, NULL, NULL, 0, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_planar(compressor, NULL, NULL, 0, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, 1, 1) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_compressor_process_planar(compressor, inputs, overlap, 1, 2) ==
+            PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        left[0] == 4 && right[0] == -2 && compressed_left[0] == 99 &&
+        portable_dsp_c_compressor_process_planar(compressor, inputs, outputs, 1, 2) == PORTABLE_DSP_C_OK &&
+        left[0] == 4 && near(compressed_left[0], 2) && near(right[0], -1) &&
+        portable_dsp_c_compressor_process_planar(compressor, invalid_inputs, untouched, 2, 2) ==
+            PORTABLE_DSP_C_NUMERIC_ERROR &&
+        untouched_left[0] == 99 && untouched_left[1] == 98 &&
+        untouched_right[0] == 97 && untouched_right[1] == 96 &&
+        portable_dsp_c_compressor_process(compressor, quiet, 1, 2) == PORTABLE_DSP_C_OK &&
+        fabsf(quiet[0] - .1458776f) < 5e-7f && quiet[0] == 2 * quiet[1];
+    portable_dsp_c_compressor_destroy(compressor);
+    return valid;
+}
+
 static int check_sample_peak_limiter(void) {
     portable_dsp_c_sample_peak_limiter* limiter = NULL;
     if (portable_dsp_c_sample_peak_limiter_create(48000, 2, 2, 0, 2, &limiter) != PORTABLE_DSP_C_OK) {
@@ -678,7 +717,7 @@ int main(void) {
         fputs("Unexpected FIR output, status or history.\n", stderr);
         return 1;
     }
-    if (!check_compressor()) {
+    if (!check_compressor() || !check_compressor_planar()) {
         fputs("Unexpected compressor output, status or history.\n", stderr);
         return 1;
     }
