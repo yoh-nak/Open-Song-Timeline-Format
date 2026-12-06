@@ -25,22 +25,31 @@ def check(library, directory):
     core = json.loads(composition)
     core["timeline"]["barOrigin"] = 12
     core["timeline"]["tempoChanges"].append({"at": 1800, "bpm": 90})
+    for track in core["tracks"]:
+        for clip in track["clips"]:
+            for note in clip["notes"]:
+                note["velocity"] = 64
     original = json.dumps(core).encode()
     score.write_bytes(original)
 
-    command = [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, output,
-               "--display-bar", "13", "--bars", "1", "--drum-cues", "--block-frames", "257"]
+    def mcp_command(destination, *flags):
+        return [sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, destination,
+                "--display-bar", "13", "--bars", "1", "--drum-cues", "--block-frames", "257", *flags]
+
+    def render_direct(program_path, destination, *flags):
+        subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program_path, "--start-bar", "2",
+                        "--bars", "1", "--drum-cues", *flags], check=True, capture_output=True, timeout=30)
+        return json.loads(subprocess.check_output([
+            sys.executable, RENDERER, library, program_path, destination,
+            "--block-frames", "4096", "--voice-pool", "4", "65536",
+        ], timeout=30))
+
+    command = mcp_command(output)
     observed = json.loads(subprocess.check_output(command, timeout=40))
     assert observed["excerpt"] == {"startBar": 2, "displayBar": 13, "barCount": 1, "frames": 90000, "eventCount": 24,
                                   "tracks": {"lead": 2, "bass": 2, "drums": 8}}
     assert observed["artifact"] == {"name": output.name, "mediaType": "audio/wav"}
-    subprocess.run([sys.executable, HERE / "preview-generated-phrase.py", score, program, "--start-bar", "2",
-                    "--bars", "1", "--drum-cues"],
-                   check=True, capture_output=True, timeout=30)
-    receipt = json.loads(subprocess.check_output([
-        sys.executable, RENDERER, library, program, direct,
-        "--block-frames", "4096", "--voice-pool", "4", "65536",
-    ], timeout=30))
+    receipt = render_direct(program, direct)
     assert observed["audioResult"] == receipt == {"sampleRateHz": 48000, "channels": 2, "outputFrames": 90000,
                                                  "eventCount": 24, "maxVoices": 4, "maxStorageBytes": 65536}
     written = output.read_bytes()
@@ -52,11 +61,23 @@ def check(library, directory):
     assert failed.returncode == 1 and b"output_open" in failed.stderr
     assert output.read_bytes() == written and score.read_bytes() == original
 
+    expressive = directory / "velocity.wav"
+    expressive_program = directory / "velocity.json"
+    expressive_direct = directory / "velocity-direct.wav"
+    expressive_result = json.loads(subprocess.check_output(mcp_command(expressive, "--note-velocity"), timeout=40))
+    assert expressive_result["excerpt"] == {**observed["excerpt"], "noteVelocity": True}
+    expressive_receipt = render_direct(expressive_program, expressive_direct, "--note-velocity")
+    assert expressive_result["audioResult"] == expressive_receipt == receipt
+    expressive_bytes = expressive.read_bytes()
+    assert expressive_bytes == expressive_direct.read_bytes() and expressive_bytes != written
+    assert score.read_bytes() == original
+
     invalid = directory / "invalid.wav"
     failed = subprocess.run([sys.executable, HERE / "render-phrase-excerpt-mcp.py", library, score, invalid,
                              "--start-bar", "5", "--bars", "1"], capture_output=True, timeout=30)
     assert failed.returncode == 1 and b"Expected notes" in failed.stderr and not invalid.exists()
     print(f"Phrase excerpt: local MCP and CLI matched all 90000 PCM16 stereo frames; SHA-256 {sha256(written).hexdigest()}.")
+    print(f"With note velocity: both paths matched the changed WAV; SHA-256 {sha256(expressive_bytes).hexdigest()}.")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,29 @@ class PhraseAuditionTests(unittest.TestCase):
             self.assertIn(b"Expected notes on the lead track", result.stderr)
             self.assertFalse(program.exists())
 
+    def test_saved_note_velocity_scales_gain_without_changing_events(self):
+        core = json.loads(subprocess.check_output([sys.executable, self.directory / "offline-phrase-sequence.py"], timeout=12))
+        tracks = {track["id"]: track for track in core["tracks"]}
+        lead = tracks["lead"]["clips"][0]["notes"]
+        lead[0]["velocity"], lead[1]["velocity"] = 64, 127
+        lead[2].pop("velocity", None)
+        tracks["drums"]["clips"][0]["notes"][0]["velocity"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "phrase.ostf"
+            source.write_text(json.dumps(core), encoding="utf-8")
+            baseline, scaled = (Path(directory) / name for name in ("baseline.json", "scaled.json"))
+            command = [sys.executable, self.preview, source]
+            default_receipt = json.loads(subprocess.check_output([*command, baseline, "--drum-cues"], timeout=12))
+            receipt = json.loads(subprocess.check_output([*command, scaled, "--drum-cues", "--note-velocity"], timeout=12))
+            self.assertEqual(receipt, {**default_receipt, "noteVelocity": True})
+            original, actual = (json.loads(path.read_bytes()) for path in (baseline, scaled))
+            first_drum = default_receipt["tracks"]["lead"] + default_receipt["tracks"]["bass"] + 1
+            expected_gains = {1: .25 * (64 / 127), first_drum: .12 * (1 / 127)}
+            for event in original["events"]:
+                if event["kind"] == "note-on" and event["noteId"] in expected_gains:
+                    event["linearGain"] = expected_gains[event["noteId"]]
+            self.assertEqual(actual, original)
+
     def test_fixed_three_four_keeps_display_numbers_out_of_the_sample_clock(self):
         completed = subprocess.check_output([
             sys.executable, self.directory / "offline-phrase-sequence.py", self.directory / "phrase-two-bars-waltz.ostf",

@@ -17,7 +17,7 @@ INPUT_LIMIT = 65536
 DRUM_CUES = {"bd": (55, .12), "sd": (180, .08), "hh": (1600, .04)}
 
 
-def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False):
+def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cues=False, note_velocity=False):
     score = json.loads(core, parse_float=Decimal)
     timeline = score["timeline"]
     if display_bar is not None:
@@ -64,6 +64,8 @@ def make_program(core, *, start_bar=None, display_bar=None, bar_count=2, drum_cu
         off = local_frame(note.end_tick) - RELEASE_FRAMES
         if off <= start:
             raise ValueError("A note is too short for the example release.")
+        if note_velocity and note.velocity is not None:
+            gain *= note.velocity / 127
         note_id += 1
         events.extend((
             {"frame": start, "kind": "note-on", "noteId": note_id, "frequencyHz": frequency, "linearGain": gain},
@@ -110,6 +112,7 @@ def main():
     start.add_argument("--display-bar", type=int, help="Displayed number based on the score's timeline.barOrigin.")
     parser.add_argument("--bars", type=int, default=2, help="Number of bars to render from the selected start.")
     parser.add_argument("--drum-cues", action="store_true", help="Add pitched cue sounds for bd, sd and hh.")
+    parser.add_argument("--note-velocity", action="store_true", help="Scale each audition gain by its saved note velocity.")
     options = parser.parse_args()
     try:
         with options.score.open("rb") as file:
@@ -117,7 +120,8 @@ def main():
         if len(core) > INPUT_LIMIT:
             raise ValueError("The Core exceeds the audition input limit.")
         program, counts, start_bar = make_program(core, start_bar=options.start_bar, display_bar=options.display_bar,
-                                                  bar_count=options.bars, drum_cues=options.drum_cues)
+                                                  bar_count=options.bars, drum_cues=options.drum_cues,
+                                                  note_velocity=options.note_velocity)
         with options.program.open("x", encoding="utf-8") as file:
             json.dump(program, file, indent=2)
             file.write("\n")
@@ -126,6 +130,8 @@ def main():
     summary = {"tracks": counts, "frames": program["frames"], "eventCount": len(program["events"])}
     if options.display_bar is not None:
         summary.update(startBar=start_bar, displayBar=options.display_bar)
+    if options.note_velocity:
+        summary["noteVelocity"] = True
     print(json.dumps(summary))
 
 

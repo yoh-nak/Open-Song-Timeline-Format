@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 試聴でノートのベロシティーを反映する
+
+developの `b270a5d8` から、通常の試聴とMCP試聴に `--note-velocity` を追加した。Windowsで10件の試聴テストが通過した。テンポ変更のある6/8の第2小節を、すべてのベロシティーを64にして48 kHzのステレオPCM16にレンダーし、257フレームずつのMCPと4096フレームずつの直接実行で90000フレームが全バイト一致した。通常ゲインのWAVは従来のハッシュと一致した。オプションが触れるのは発音ゲインなので既存の小節図を使える。前回のLinux CIはWindowsとmacOSの保存デバイス証跡を両方再検証した。次は `portable-dsp-standalone` で同じ試聴を照合する。 [試聴手順](MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars) · [ToolsのLinux照合](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587740191/job/145887014969)
+
 ## 再起動後に保存済みデバイスとの対応を照合する
 
 developの `b3569871` から、ネイティブ参照ホストの試験用一覧に、インスタンスが対応する保存済みチャンネルとデバイスのIDを載せる。`--require-device-bindings` 付きのWindows実VST3・CLAP試験で保存と再起動、Undoと証跡再検証が通過した。製品IDを維持したまま、保存先を共有、入れ替え、欠落させた再起動証跡を拒否した。前回のLinux CIはWindowsとmacOSの両方で作成コミットと検証ツールの一致を確認した。次は同じ製品を2台使うmacOSのAUv3試験とLinux再検証を確認する。 [前回のLinux CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47587477776/job/145886186704) · [検証手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
