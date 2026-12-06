@@ -1,5 +1,7 @@
 # OSTF SDK 0.2.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.2.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.2.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.2.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.2.0.md)
+
 A piano-roll or arrangement tool can now read the melody notes that overlap a selection in a standalone OSTF Lite 1.0.0 song. The TypeScript/JavaScript and Python bindings preserve authored order, simultaneous notes, full note gates and omitted velocity. The interval uses song source ticks at 960 PPQ. Existing entry points remain available.
 
 Lite 1.0.0の選択区間に重なるノートを両言語で取得できます。対象は単体のLite楽曲です。Coreの複数トラック・Take・演奏順に従った検索は今後の対象です。規格はOSTF 6.0.0、C++・Rustは既存のプレビューです。

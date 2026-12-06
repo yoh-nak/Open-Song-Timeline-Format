@@ -5,6 +5,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.2.0.md)
 
 
+
 Una herramienta de piano-roll o arreglo ahora puede leer las notas de la melodía que superan una selección en una canción OSTF Lite 1.0.0. Los vínculos TypeScript/JavaScript y Python conservan orden autorizado, notas simultáneas, puertas de notas completas y velocidad omitida. El intervalo utiliza tics de fuente de canción a 960 PPQ. Los puntos de entrada existentes permanecen disponibles.
 
 Se puede obtener notas repetidas entre las zonas de selección de Lite 1.0.0 en ambos idiomas. El tema es una pequeña canción. La búsqueda que se sigue a través de varios track-take-play de Core es el objetivo del futuro. El estándar es OSTF 6.0.0 y C++ y Rust es una previsión existente.

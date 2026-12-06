@@ -6,6 +6,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/CONFORMANCE_AND_VERSIONING.md)
 
 
+
 Fixed 5.4.0 `IMPLEMENTATION_PROFILES.md` We shall inherit paragraphs 7 and 8 and refer to Claim and Offer’s own declaration for each offer. The maximum number is the minimum, and the corresponding value is calculated by the aggregate. For example, if you apply the Offer 90 to the upper frame limit of 100 and 80 it will be 80. Even if there is a sample rate candidate, and the accumulation of audio channels is empty, there is no combination that meets those conditions at the same time. The dependence listed by the Offer and Reference Claim is repeatedly eliminated with ID and returned as availability at the time of announcement. There is no combination of other offers.
 
 In the 10th section of the trial, select the module, family, version, action for each line of requests and compare it with a single Claim in the Offer. The number of requests is below the valid maximum and verify that all the required responses are included in the valid collection. If there is no declaration of the requested limitation or if only the limitation by the text is not known. Resolve specific Offers of Generative Music that correspond to the performance conditions of production. The overall state shall be determined in accordance with the terms of non-response, declaration not available, unknown and declaration consistent, and shall maintain individual views.

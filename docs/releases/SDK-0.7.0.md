@@ -1,5 +1,7 @@
 # OSTF SDK 0.7.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.7.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.7.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.7.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.7.0.md)
+
 A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.
 
 SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.

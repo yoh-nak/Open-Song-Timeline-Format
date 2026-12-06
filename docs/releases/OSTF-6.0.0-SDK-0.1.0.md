@@ -1,5 +1,7 @@
 # OSTF 6.0.0 · OSTF SDK 0.1.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/OSTF-6.0.0-SDK-0.1.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/OSTF-6.0.0-SDK-0.1.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/OSTF-6.0.0-SDK-0.1.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/OSTF-6.0.0-SDK-0.1.0.md)
+
 Open Song Timeline Format 6.0.0 pairs Core 6.0.0 with OSTFP Manifest 2.0.0. It incorporates the 19 format families of the pinned 5.4.0 written specification. The product-independent TypeScript/JavaScript and Python SDKs are versioned separately. Both provide scoped reading, byte preservation, asset resolution, editing, validation and conversion for supported documents.
 
 OSTF 6.0.0の規格と汎用SDK 0.1.0を発行します。原本の保持・素材解決・編集・変換の対応範囲は操作ごとに確認できます。C++・Rustはソースによるプレビューです。追加のDSP処理、高度なオーディオ編集、外部エンジン連携、実製品間の任意のOSTF Tools相互運用は継続開発の対象です。

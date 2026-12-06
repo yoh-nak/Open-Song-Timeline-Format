@@ -1,5 +1,7 @@
 # SDK 0.8.0 release candidate
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.8.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.8.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.8.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.8.0.md)
+
 This development version adds three operations to the TypeScript/JavaScript and Python SDKs. Applications can keep their existing OSTF files. The published specification is OSTF 6.0.0.
 
 Read the recorded controller, pressure and bend events within a selected clip range. Positions are on the source timeline.

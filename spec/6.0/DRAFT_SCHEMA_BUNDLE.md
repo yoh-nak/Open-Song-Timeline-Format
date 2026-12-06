@@ -1,5 +1,7 @@
 # OSTF 6.0 試作スキーマと5.4継承状況
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/DRAFT_SCHEMA_BUNDLE.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/DRAFT_SCHEMA_BUNDLE.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/DRAFT_SCHEMA_BUNDLE.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
+
 リポジトリのルートから、基準版を展開済みの状態で新しいディレクトリに出力する。
 
 ```text

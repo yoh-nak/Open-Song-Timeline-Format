@@ -6,6 +6,7 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../releases/SDK-0.9.0.md)
 
 
+
 要控制解码后单声道或立体声音频的峰值，请向现有的串行 DSP 渲染器传入图的采样率和交错 float64le 帧。在图中指定驱动增益、处理信号的幅度上限和干湿比。调用方可取得处理后的帧，出现数值错误时可取得错误之前的完整帧。
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-hard-clip`

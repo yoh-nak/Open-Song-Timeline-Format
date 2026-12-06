@@ -8828,5 +8828,6 @@
   "クリップ内TickとMIDI音高のノート候補を確認できる。": "Review proposed notes with clip-local ticks and MIDI pitch.",
   "メロディー適用結果と元Coreを両方参照したい": "I want to access the generated result and the original Core",
   "メロディー適用結果と元Coreを両方参照したい。": "I want to access the generated result and the original Core.",
-  "入力、変更後のCore、読込結果と検証済み候補を得る。": "Receive the input, updated Core, inspection and verified candidate."
+  "入力、変更後のCore、読込結果と検証済み候補を得る。": "Receive the input, updated Core, inspection and verified candidate.",
+  "正式版のSDK 0.12.0はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。": "Install the published SDK 0.12.0 from GitHub Releases. The specification and the SDK have separate versions. The capability list in this checkout describes the development build."
 }

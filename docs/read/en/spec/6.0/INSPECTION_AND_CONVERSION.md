@@ -6,6 +6,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/INSPECTION_AND_CONVERSION.md)
 
 
+
 <a id="d6-110--60採用"></a>
 ## D6-110 · 6.0 adoption
 

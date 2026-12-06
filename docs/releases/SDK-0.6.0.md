@@ -1,5 +1,7 @@
 # OSTF SDK 0.6.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.6.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.6.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.6.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.6.0.md)
+
 A vocal editor can open the chorus and show which notes share a syllable. In the example, one “Ah” spans D4 and F4. The next E4 has no lyric.
 
 SDK 0.6.0 adds one read operation and two result types to both bindings. Existing callers can keep their current calls. The published OSTF 6.0.0 fields and the C++ and Rust previews are unchanged.

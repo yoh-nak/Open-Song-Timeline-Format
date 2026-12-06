@@ -6,6 +6,7 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
 
+
 OSTF Toolsはホストとツール間の任意契約である。曲ファイルの読取適合とツールのホスト適合は独立する。本書の識別子は試作用であり、ABIの固定と正式化は独立した実装の照合後に行う。
 
 同じToolの編集結果を異なるDAWで確定・保存するための必須条件は、[OSTF Tools編集プロファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)で定義する。この適合区分では、発見に加え、共通操作の確定・Undo・再読込までを検証する。

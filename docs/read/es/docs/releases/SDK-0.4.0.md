@@ -5,6 +5,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.4.0.md)
 
 
+
 Repetir la misma frase para ver cuántas veces se puede tocar el sonido de la toma. La primera melodia de la muestra es MIDI 67, la segunda es MIDI 60. El resultado de cada uno de los resultados se inicia con 240 tick. La posición inicial del juego es de 240 y 960 tick.
 
 Uso `readCoreVisitNoteWindow` en TypeScript o JavaScript, o `read_core_visit_note_window` en Python, para las puertas de notas elegibles que se abren sobre una ventana de rendimiento semi-abierta. Cada evento lleva un ID de Visit, la nota de puntuación original y el intervalo de rendimiento real hasta un corte duro. Queries utiliza el Comp salvado o una expresión expresa per-Visit, incluyendo silencio. Las secciones continuas dentro de un Visit conservan una puerta mantenida.

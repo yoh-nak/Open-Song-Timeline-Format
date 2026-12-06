@@ -12,6 +12,10 @@ To send four bars of chords to a bandmate, start with **Lite**. To exchange the 
 
 [From DAW lanes to the saved tracks](#daw-tracks) · [How track data connects to the mixer](#track-connections) · [How song and DAW data are stored](#song-storage) · [Read the complete JSON parameter diagrams](#schema-trees) · [Exchanging OSTF with MIDI 2.0, DAWproject and MusicXML](guides/en/score.md#format-exchange) · [How OSTF represents a vocal arrangement](guides/en/score.md#vocal-arrangement) · [What Lite and Core save](#lite-or-core) · [Where production and collaboration data live](#storage-owners) · [SDKs for web, desktop and servers](#choose-sdk)
 
+## Current SDK and specification work
+
+SDK 0.12.0 collects the current implementation and examples on the published OSTF 6.0 baseline. The release notes cover scoped Tool edits and synchronization, offline music generation, Portable DSP, DAW extensions and the track-freeze draft. [Release notes](read/en/docs/releases/SDK-0.12.0.md)
+
 <a id="daw-tracks"></a>
 
 ## From DAW lanes to the saved tracks
@@ -347,7 +351,7 @@ Request missing asset ranges or exchange edit proposals and commit results witho
 
 Bind input material, the editable range and returned candidates. Adoption records which candidate became part of the project. [Guide](read/en/sdk/reference/python/generation.md)
 
-The proposed Music Generation Engine would generate chord progressions offline and use the same candidate review flow as external AI. [Music Generation Engine proposal](MUSIC_GENERATION_ENGINE.md)
+The TypeScript and Python SDKs can generate harmony and phrase candidates locally. A host reviews the candidates and applies accepted changes through the generation workflow. [Music Generation Engine proposal](MUSIC_GENERATION_ENGINE.md)
 
 The approved first SDK slice implements offline four-bar Harmony on standalone Core 6.0.0 in TypeScript/JavaScript and Python. The same candidate check accepts a caller-supplied Provider and can produce a separate Score to review. A bounded existing OSTFP edit checks both input identities, updates compatible Production Session references and retains attachments. Live AI transport is a separate follow-up. [Offline Harmony API and examples](read/en/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 

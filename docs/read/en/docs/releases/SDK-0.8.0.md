@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.8.0.md)
 
 
+
 This development version adds three operations to the TypeScript/JavaScript and Python SDKs. Applications can keep their existing OSTF files. The published specification is OSTF 6.0.0.
 
 Read the recorded controller, pressure and bend events within a selected clip range. Positions are on the source timeline.

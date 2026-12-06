@@ -20,9 +20,9 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 
 [![スコア · .ostf（A path into the chorus）](docs/images/nav/scorefile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostf) [![プロジェクト · .ostfp（A path into the chorus）](docs/images/nav/projectfile-ja.svg)](examples/6.0/a-path-into-the-chorus.ostfp)
 
-**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.6.0を正式公開しました。**
+**OSTF 6.0.0規格とTypeScript／JavaScript・Python SDK 0.12.0を正式公開しました。**
 
-[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/read/ja/docs/releases/SDK-0.6.0.md)
+[![ダウンロード](docs/images/nav/download-ja.svg)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.12.0) [![リリースノート](docs/images/nav/notes-ja.svg)](docs/read/ja/docs/releases/SDK-0.12.0.md)
 
 [ノートより先に始まる子音を読む](docs/guides/ja/score.md#phoneme-window)
 
@@ -51,7 +51,7 @@ Open Song Timeline Format（OSTF）は、楽曲のタイムライン、ノート
 | 対象 | 現在の状況 |
 |---|---|
 | OSTF 6.0規格 | 正式版はCore、プロジェクトの梱包、19系列の形式との互換性を定めています。 [6.0で変わった点とファイル内の版番号](docs/OVERVIEW.ja.md#edition-and-file-versions) |
-| TypeScript / Python SDK | SDK 0.6.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
+| TypeScript / Python SDK | SDK 0.12.0でCoreとOSTFPの読込・原本保持、素材解決、対応範囲を限定した編集・保存・移行を提供します。配布物はローカルで導入できます。 |
 | Validator / Converter | 両言語のCLIで、対応する形式と構成の検証・抽出・移行を開発しています。 |
 | OSTF Tools | DAWとツール間の任意の相互運用契約を策定中です。最小Windowsホストと試験用モジュールでVST3の発見を検証済みです。 |
 

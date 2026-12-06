@@ -6,6 +6,7 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../releases/SDK-0.10.0.md)
 
 
+
 可对已解码的单声道或立体声音频应用软饱和，使峰值平滑过渡。宿主可查询 serial-dsp-tanh 能力并处理现有的 Portable DSP 图。drive、ceiling 和 mix 均为 1 时，输入振幅 +1 和 −1 分别产生约 +0.761594 和 −0.761594 的输出。
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-tanh`

@@ -3713,3 +3713,21 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 この例は発音中の1音に明示的に結び付いたベンドを試聴します。MIDI受信側の状態やプラグインの再生はホストが扱います。 [Coreの例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Pythonの処理](../../../../../examples/sdk/preview-pitch-bend.py)
 
 両言語でSDKのサンプル位置APIを使い、元の小数BPMから計算します。ちょうど半フレームなら偶数側を選びます。このサンプルでは両言語のイベント値とWAVが一致しました。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+
+<a id="c-processor-lifecycle"></a>
+
+## C APIで履歴をリセットし、複数のボイスをレンダリングする
+
+[Cヘッダー](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
+| API | 用途 |
+|---|---|
+| `portable_dsp_c_delay_reset` | ディレイの履歴を消去する。 |
+| `portable_dsp_c_low_pass_reset` | ローパスフィルターの履歴を消去する。 |
+| `portable_dsp_c_biquad_reset` | バイクワッドフィルターの履歴を消去する。 |
+| `portable_dsp_c_fir_reset` | FIRフィルターの履歴を消去する。 |
+| `portable_dsp_c_compressor_reset` | コンプレッサーのエンベロープを初期化する。 |
+| `portable_dsp_c_sample_peak_limiter_reset` | サンプルピークリミッターのエンベロープを初期化する。 |
+| `portable_dsp_c_sine_voice_pool_render` | 指定の出力バッファーに1ブロックをレンダリングする。イベントを処理する空きボイスがない場合、出力とボイス状態は呼び出し前の値を保つ。 |
+| `portable_dsp_c_sine_voice_pool_reset` | 確保済みのプールを再利用できるよう、動作中のボイスを初期化する。 |
+| `portable_dsp_c_sine_voice_pool_destroy` | オーディオのコールバック外でプールとメモリーを解放する。 |

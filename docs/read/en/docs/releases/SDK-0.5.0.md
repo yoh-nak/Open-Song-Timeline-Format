@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.5.0.md)
 
 
+
 You can play the same bar twice, and only read the score for the second time with TypeScript/JavaScript and Python. The first is the melodic 1 sound and the accompanying candidate 2 sound, the second is the melodic 1 sound of 960 to 1200 tick separate take. [Implementation and Execution.](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/ja/score.md#visit-parts)
 
 Use `readCoreVisitNoteWindow` or `read_core_visit_note_window` for fixed and silent track Parts in a standalone Core 6.0.0 orderedFinite plan. Explicit Parts override the plan default. An unspecified default works if every track is resolved on every Visit. An open Part or unresolved default returns an unsupported-format diagnostic for the whole query. The six arguments and returned note record are unchanged. Silent plans can now return an empty list. Check the `core-visit-part-note-window` capability when integrating multiple SDK versions. [English guide](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/docs/guides/en/score.md#visit-parts) · [API contract](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.5.0/sdk/API_REFERENCE.md#read-a-finite-visit-note-window)

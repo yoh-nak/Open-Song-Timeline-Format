@@ -3713,3 +3713,21 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 El ejemplo cubre una sola nota sostenida y sus eventos asignados. El estado del receptor MIDI y la reproducción completa corresponden al host. [Ejemplo Core](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Código Python](../../../../../examples/sdk/preview-pitch-bend.py)
 
 Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los empates hacia el par. Los eventos y el WAV de la muestra coinciden. [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+
+<a id="c-processor-lifecycle"></a>
+
+## API C para reiniciar procesadores y renderizar un grupo de voces
+
+[Cabecera C](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
+| Operación | Cuándo usarla |
+|---|---|
+| `portable_dsp_c_delay_reset` | Borra el historial del retardo. |
+| `portable_dsp_c_low_pass_reset` | Borra el historial del filtro paso bajo. |
+| `portable_dsp_c_biquad_reset` | Borra el historial del filtro bicuadrático. |
+| `portable_dsp_c_fir_reset` | Borra el historial del filtro FIR. |
+| `portable_dsp_c_compressor_reset` | Reinicia la envolvente del compresor. |
+| `portable_dsp_c_sample_peak_limiter_reset` | Reinicia la envolvente del limitador de picos de muestra. |
+| `portable_dsp_c_sine_voice_pool_render` | Renderiza un bloque en el búfer de salida. Si un evento se queda sin voz, se conservan la salida y el estado de las voces. |
+| `portable_dsp_c_sine_voice_pool_reset` | Borra las voces activas y conserva el grupo preparado. |
+| `portable_dsp_c_sine_voice_pool_destroy` | Libera el grupo y su memoria fuera de la devolución de llamada de audio. |

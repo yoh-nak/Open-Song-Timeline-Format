@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.8.0.md)
 
 
+
 Esta versión en desarrollo añade tres operaciones a los SDK de TypeScript/JavaScript y Python. Las aplicaciones pueden seguir usando sus archivos OSTF. La especificación publicada es OSTF 6.0.0.
 
 Lee los eventos de controlador, presión y bend registrados en un intervalo del clip, en la línea de tiempo de origen.

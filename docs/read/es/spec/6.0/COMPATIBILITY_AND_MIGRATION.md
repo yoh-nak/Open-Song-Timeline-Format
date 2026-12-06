@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
 
 
+
 **estado** Trabajo de draft. El alcance de la prueba y la verificación [Contrato de transición nativa.](NATIVE_MIGRATION_DRAFT.md) y [Esquema de prueba y 5.4 condiciones de herencia](DRAFT_SCHEMA_BUNDLE.md) Ver el .
 
 <a id="単体liteの拡張子developで採用した改訂"></a>

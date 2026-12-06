@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/DECISIONS.md)
 
 
+
 **estado**　6.0 se adopta la regla de unión, herencia y expansión, relojes, pruebas y distribución. El 6.0 está disponible para el lanzamiento.
 
 <a id="1-この記録の使い方"></a>

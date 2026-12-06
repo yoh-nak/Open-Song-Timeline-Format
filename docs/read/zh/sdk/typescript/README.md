@@ -9,13 +9,13 @@
 
 [读取已保存的 MIDI 控制点](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#midi-messages) · [音素时序](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/docs/guides/en/score.md#phoneme-window)
 
-[读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#lyric-window)
+[读取所选唱段的音符和歌词](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.12.0/docs/guides/en/score.md#lyric-window)
 
-[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/sdk/reference/typescript/README.md)
+[描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.12.0/sdk/reference/typescript/README.md)
 
-Node.js SDK 编辑 **0.6.0** 在 GitHub 发布中,它可以作为一个 npm tarball。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。主机可以查询运行 SDK 为其支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [下载 SDK 0.6.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.6.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0)
+Node.js SDK 编辑 **0.12.0** 在 GitHub 发布中,它可以作为一个 npm tarball。它阅读核心分数和OSTFP包,保留原始比特,并提供精密编辑、验证和转换。主机可以查询运行 SDK 为其支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [下载 SDK 0.12.0](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v0.12.0) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.12.0)
 
-要在性能顺序中显示重复的行,请 `readCoreVisitNoteWindow`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.6.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#visit-parts)
+要在性能顺序中显示重复的行,请 `readCoreVisitNoteWindow`是的每个结果都保持其源笔记和门在那个通道上听到。 [工作例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v0.12.0/examples/sdk/visit-note-window) 一条路线现在可以明确地在一个通道上休息。 [路径例子](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.12.0/docs/guides/en/score.md#visit-parts)
 
 <a id="install-and-inspect-the-local-package"></a>
 ## 安装和检查本地包装
@@ -23,7 +23,7 @@ Node.js SDK 编辑 **0.6.0** 在 GitHub 发布中,它可以作为一个 npm tarb
 从您的应用程序目录,安装下载的档案。
 
 ```sh
-npm install --offline ./ostf-sdk-development-0.6.0.tgz
+npm install --offline ./ostf-sdk-development-0.12.0.tgz
 ```
 
 测试从 develop 构建的包时，请在安装命令中使用实际文件名。使用下方示例查询已安装的 SDK 版本和能力。上方下载链接指向已发布的版本。
@@ -46,4 +46,4 @@ console.log(SDK_VERSION, profile.offers.map(offer => offer.id));
 
 SDK是MIT许可的。看 `LICENSE` 和 `UNICODE-LICENSE` 包含的通知。
 
-[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.6.0/docs/guides/en/score.md#note-window)
+[SDK 0.2.0 笔记窗示例和钢琴滚动](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v0.12.0/docs/guides/en/score.md#note-window)

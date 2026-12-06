@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/DRAFT_SCHEMA_BUNDLE.md)
 
 
+
 Desde la ruta de la repositorias, se introduce una nueva directora en el estado estándar de la versión desarrollada.
 
 ```text

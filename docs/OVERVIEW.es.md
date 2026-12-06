@@ -12,6 +12,10 @@ Para pasar cuatro compases de acordes a tu grupo, usa **Lite**. Para intercambia
 
 [De los carriles del DAW a los datos guardados](#daw-tracks) · [De la entrada de la pista a su salida](#track-connections) · [Dónde se guardan los datos de la canción y del DAW](#song-storage) · [Consultar el diagrama de todos los parámetros JSON](#schema-trees) · [Intercambio con MIDI 2.0, DAWproject y MusicXML](guides/es/score.md#format-exchange) · [Cómo representa OSTF un arreglo vocal](guides/es/score.md#vocal-arrangement) · [Qué guardan Lite y Core](#lite-or-core) · [Dónde se guarda la producción y la colaboración](#storage-owners) · [SDK para web, escritorio y servidores](#choose-sdk)
 
+## Estado del SDK y de la especificación
+
+El SDK 0.12.0 reúne la implementación y los ejemplos actuales sobre la especificación publicada de OSTF 6.0. Las notas describen la edición y sincronización de Tools, la generación local, Portable DSP, las extensiones de DAW y el borrador de congelación de pistas. [Notas de la versión](read/es/docs/releases/SDK-0.12.0.md)
+
 <a id="daw-tracks"></a>
 
 ## De los carriles del DAW a los datos guardados
@@ -347,7 +351,7 @@ Solicita intervalos ausentes de un recurso e intercambia propuestas de edición 
 
 Vincula los materiales de entrada, el intervalo editable y las propuestas recibidas. El registro de adopción identifica cuál se incorporó al proyecto. [Ver guía](read/es/sdk/reference/python/generation.md)
 
-La propuesta Music Generation Engine empezaría con progresiones de acordes sin conexión y usaría el mismo flujo de candidatos que la IA externa. [Diseño y plan de implementación](MUSIC_GENERATION_ENGINE.es.md)
+Los SDK de TypeScript y Python pueden generar candidatos de armonía y frases sin conexión. El anfitrión revisa los candidatos e incorpora al proyecto los cambios aceptados. [Diseño y plan de implementación](MUSIC_GENERATION_ENGINE.es.md)
 
 La primera fase aprobada del SDK genera cuatro compases de armonía fuera de línea en un Core 6.0.0 independiente mediante TypeScript/JavaScript y Python. La misma validación admite un proveedor del llamador y devuelve un Core para revisión. La edición acotada de un OSTFP existente verifica ambas identidades, actualiza las referencias compatibles y conserva los adjuntos. El transporte de IA real se tratará por separado. [API y ejemplos de armonía fuera de línea](read/es/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 

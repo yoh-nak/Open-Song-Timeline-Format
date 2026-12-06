@@ -1,5 +1,7 @@
 # OSTF 6.0 判断記録と未確定事項
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/DECISIONS.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/DECISIONS.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/DECISIONS.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/DECISIONS.md)
+
 **状態**　6.0の版結合、継承・拡張、時計、検査・配布規則を採用。6.0規格全体は発行準備中。
 
 ## 1. この記録の使い方

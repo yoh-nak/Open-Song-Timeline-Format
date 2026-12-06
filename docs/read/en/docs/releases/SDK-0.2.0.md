@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.2.0.md)
 
 
+
 A piano-roll or arrangement tool can now read the melody notes that overlap a selection in a standalone OSTF Lite 1.0.0 song. The TypeScript/JavaScript and Python bindings preserve authored order, simultaneous notes, full note gates and omitted velocity. The interval uses song source ticks at 960 PPQ. Existing entry points remain available.
 
 You can get multiple notes between the optional areas of Lite 1.0.0 in both languages. The objective is a single Lite song. The search for multiple track-Take-playing tracks of Core is the next target. The standard is OSTF 6.0.0, and C++ and Rust are the existing preview.

@@ -5,6 +5,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.6.0.md)
 
 
+
 Un editor de canto puede mostrar qué notas comparten una sílaba en el estribillo. En el ejemplo, «Ah» abarca re4 y fa4. El mi4 siguiente no tiene letra.
 
 El SDK 0.6.0 añade una consulta y dos tipos de resultado a ambos lenguajes. Las llamadas existentes siguen funcionando. Se conservan los campos publicados de OSTF 6.0.0 y el alcance de las versiones preliminares de C++ y Rust.

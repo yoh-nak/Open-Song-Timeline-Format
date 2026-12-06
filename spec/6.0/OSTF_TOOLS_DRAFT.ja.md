@@ -1,5 +1,7 @@
 # OSTF Tools 相互運用試作
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/OSTF_TOOLS_DRAFT.ja.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
 OSTF Toolsはホストとツール間の任意契約である。曲ファイルの読取適合とツールのホスト適合は独立する。本書の識別子は試作用であり、ABIの固定と正式化は独立した実装の照合後に行う。
 
 同じToolの編集結果を異なるDAWで確定・保存するための必須条件は、[OSTF Tools編集プロファイル](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)で定義する。この適合区分では、発見に加え、共通操作の確定・Undo・再読込までを検証する。

@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.7.0.md)
 
 
+
 A singer starts the s of “Sa” before the chorus downbeat. The clip starts at tick 3840. The written s starts 120 ticks earlier, at 3720, and ends at 3880. The vowel a follows from 3880 to 4440.
 
 SDK 0.7.0 adds one phoneme query and one event type to both bindings. Existing calls and files need no migration. OSTF 6.0.0 and the C++ and Rust previews retain their published scope.

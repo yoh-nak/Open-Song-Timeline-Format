@@ -1,5 +1,7 @@
 # SDK 0.9.0 release candidate
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.9.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.9.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.9.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.9.0.md)
+
 Use the existing serial DSP renderer to control peaks on decoded mono or stereo audio. Supply the graph rate and interleaved float64le frames. The graph selects drive, ceiling and the dry/wet mix; the caller receives the processed frames or the complete prefix before a numerical failure.
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-hard-clip`

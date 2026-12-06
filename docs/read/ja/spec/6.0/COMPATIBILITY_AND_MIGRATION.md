@@ -6,6 +6,7 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/COMPATIBILITY_AND_MIGRATION.md)
 
 
+
 **状態** 作業ドラフト。試作移行・検証の範囲は [ネイティブ移行契約案](NATIVE_MIGRATION_DRAFT.md) と [試作スキーマと5.4継承状況](DRAFT_SCHEMA_BUNDLE.md) を参照。
 
 ## 単体Liteの拡張子（developで採用した改訂）

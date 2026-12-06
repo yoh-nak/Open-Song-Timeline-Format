@@ -5,6 +5,7 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../releases/SDK-0.4.0.md)
 
 
+
 播放相同的句子,可以检查哪个 take 的声音能响起多少次。样品的旋律是第一次是MIDI 67 ,第二次是MIDI 60。每個數字都從240tick開始。遊戲的開始位置為240和960tick。
 
 用途 `readCoreVisitNoteWindow` 使用 TypeScript 或 JavaScript,或 `read_core_visit_note_window` 在Python中,适当的笔记门覆盖半开放性能标签窗口。每個事件都帶來一個訪問 ID,原始得分,以及實際性能範圍,直到硬切割。Queries 使用已保存的 Comp 或一个明确的 Per-Visit 过度,包括沉默。在访问中持续的部分保留了关门。

@@ -1,5 +1,7 @@
 # Read and follow a song from two DAW extensions
 
+[![English](../../../docs/images/nav/lang-en.svg)](README.md) [![日本語](../../../docs/images/nav/lang-ja.svg)](../../../docs/guides/ja/external-ostf.md) [![Español](../../../docs/images/nav/lang-es.svg)](../../../docs/guides/es/external-ostf.md) [![简体中文](../../../docs/images/nav/lang-zh.svg)](../../../docs/guides/zh/external-ostf.md)
+
 ## Connect to a mock AI provider
 
 A plug-in requests an arrangement for the bass part in the chorus. The application passes only the approved bytes to the provider adapter. The example rejects an out-of-scope request and a second plug-in's attempt to look up the job. It then disconnects before the response, discards that response, and reconnects to check the same job. The cancellation request remains unconfirmed until the provider reports `cancelled`.

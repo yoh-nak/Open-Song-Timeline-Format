@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2258
+[Todos los registros](PROGRESS.md) · 2201–2259
+
+<a id="sdk-0120の公開準備"></a>
+## Preparación de la publicación del SDK 0.12.0
+
+Se actualizaron las cuatro ediciones y la vista general, y se regeneró la referencia de API a partir de las declaraciones públicas. La compilación y la comprobación de tipos de TypeScript, 145 pruebas JavaScript y 116 pruebas Python pasaron en local. El siguiente paso es comprobar la distribución desde el commit de publicación y los archivos de GitHub.
 
 <a id="同じチャンネルのvst3-2台を実際に保存して照合する"></a>
 ## Verificar dos instancias VST3 guardadas en un canal

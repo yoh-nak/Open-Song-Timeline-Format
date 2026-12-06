@@ -6,6 +6,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/CHARTER.md)
 
 
+
 **Status: development charter and working proposal · Target: 6.0.0 · Starter: 0.1.0 · 2026-11-26**
 
 <a id="現在の60候補を実装する際の参照順"></a>

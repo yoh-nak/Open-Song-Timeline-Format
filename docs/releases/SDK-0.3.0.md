@@ -1,5 +1,7 @@
 # OSTF SDK 0.3.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.3.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.3.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.3.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.3.0.md)
+
 Select notes in a standalone Core 6.0.0 score across tracks, or narrow the search to one track and clip. The TypeScript/JavaScript and Python APIs return complete gates for notes overlapping the source-tick selection, including sound-slot notes and the saved active Comp. Live performance routes and separate Clip Choices remain outside this query.
 
 全公開APIをTypeScript・JavaScript・Python・C++・Rust別に索引化しました。各項目の図から入力・結果を確認でき、宣言、公開メンバー、関連する使用例に進めます。C++・Rustはプレビューです。規格はOSTF 6.0.0です。

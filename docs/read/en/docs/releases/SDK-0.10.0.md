@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.10.0.md)
 
 
+
 Use soft saturation to round transients in decoded mono or stereo audio. A host can check the serial-dsp-tanh offer and render its existing Portable DSP graph. With drive, ceiling and mix set to one, input amplitudes of +1 and −1 produce approximately +0.761594 and −0.761594.
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-tanh`

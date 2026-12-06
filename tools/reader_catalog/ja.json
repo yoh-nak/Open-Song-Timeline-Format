@@ -3552,5 +3552,22 @@
   "Verify device-scoped catalog updates": "通知を出したデバイスだけのカタログを更新する",
   "Open both metadata fixtures in one reference project. A title callback changes only the originating device’s catalog. The peer’s already-previewed proposal still applies. Once that peer edit commits, the shared project revision advances and proposals prepared against the older project revision are stale.": "2つのメタデータ試験用モジュールを1つの参照プロジェクトで開きます。名前の変更通知は、通知元のデバイスのカタログだけを更新します。もう一方でプレビュー済みの提案はそのまま適用できます。その編集を確定すると共有のプロジェクト改訂が進み、古いプロジェクト改訂で準備した提案は失効します。",
   "Replace one saved device state": "保存済みデバイスの状態を1つ差し替える",
-  "The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.": "同じ試験で、62.5%にしたVST3の状態を追加で取得します。各SDKは元のZIPの同一性と保存済みプラグインのIDを照合して差し替え候補を作ります。両方のZIPは全バイト一致します。新しいインスタンスに復元すると、VST3は62.5%、CLAPは25%です。スコア、対象外のWAV、CLAPの状態メンバーは元のバイト列を保ちます。"
+  "The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.": "同じ試験で、62.5%にしたVST3の状態を追加で取得します。各SDKは元のZIPの同一性と保存済みプラグインのIDを照合して差し替え候補を作ります。両方のZIPは全バイト一致します。新しいインスタンスに復元すると、VST3は62.5%、CLAPは25%です。スコア、対象外のWAV、CLAPの状態メンバーは元のバイト列を保ちます。",
+  ". C++ and Rust SDK interfaces are previews. See": "。C++とRustのSDKインターフェースはプレビューです。",
+  "API references": "APIリファレンス",
+  "Build the independent C++ runtime, run the standalone WAV/PCM tools, or integrate through the preview C ABI. Optional integrations include an adapter for local MCP tools.": "独立したC++ランタイムをビルドし、スタンドアロンのWAV／PCMツールやプレビューのC ABIを利用できます。ローカルMCPツール用のアダプターもあります。",
+  "Convert supported Lite and Core data, inspect vocal phonemes and MIDI, migrate supplied Core resources, and verify preserved project data.": "対応するLiteとCoreデータを変換し、歌唱の音素やMIDIを読み取り、提供されたCoreの素材を移行し、保持されたプロジェクトデータを照合できます。",
+  "Download SDK 0.12.0": "SDK 0.12.0をダウンロード",
+  "Generate local harmony and phrase candidates in TypeScript and Python, then review and adopt them through explicit project edits.": "TypeScriptとPythonでコード進行やフレーズの候補をオフライン生成し、確認した候補を明示的な編集で採用できます。",
+  "Inspect and prepare the track-freeze draft data. The host supplies the audio render and controls its use, undo and restoration.": "トラックフリーズ草案のデータを検査・準備できます。レンダリング音声の作成と利用、Undo、元の状態への復帰はホストが管理します。",
+  "Music generation": "音楽生成",
+  "Negotiate edit capabilities, validate proposals against the current project revision and refresh authorized views after a commit. Native reference evidence is recorded by adapter and operation.": "編集機能をネゴシエーションし、現在のプロジェクト改訂に対して提案を検証し、確定後に許可されたビューを更新できます。ネイティブ参照実装の検証範囲はアダプターと操作ごとに記録しています。",
+  "Read and exchange OSTF data in extensions of hosts with or without native OSTF support. The extension workflow distinguishes local file exchange from host-authorized edits.": "OSTF対応・非対応のホストの拡張機能でOSTFデータを読み取り、交換できます。ローカルのファイル交換と、ホストが許可する編集にはそれぞれの手順があります。",
+  "Scores and packages": "スコアとパッケージ",
+  "See the": "参照先",
+  "This SDK distribution includes a Node.js package, a Python wheel and a source archive. The published OSTF 6.0 specification remains the format baseline.": "Node.jsパッケージ、Python wheel、ソースアーカイブを収録しています。対応するフォーマットの基準は公開済みのOSTF 6.0仕様です。",
+  "What developers can do": "開発者ができること",
+  "for the exact supported operations.": "に、対応する操作を記載しています。",
+  "installation guide": "インストールガイド",
+  "verification and limitations": "検証範囲と制約"
 }

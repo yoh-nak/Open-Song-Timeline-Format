@@ -5,6 +5,7 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../spec/6.0/SPECIFICATION.md)
 
 
+
 **OSTF 6.0.0 正式規格**
 
 発行元は `d64393976ac76e5874f2ac4789f5e077de8994b3` です。発行記録で目録と原本の正確なバイト列を確認できます。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)

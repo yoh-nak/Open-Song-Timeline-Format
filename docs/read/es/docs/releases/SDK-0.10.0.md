@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.10.0.md)
 
 
+
 Aplica saturación suave para redondear los transitorios de audio mono o estéreo ya decodificado. El host puede consultar la capacidad serial-dsp-tanh y procesar su grafo Portable DSP. Con drive, ceiling y mix en uno, las amplitudes +1 y −1 producen aproximadamente +0,761594 y −0,761594.
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-tanh`

@@ -5,6 +5,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.3.0.md)
 
 
+
 Seleccione las notas en una puntuación independiente de Core 6.0.0 a través de las pistas, o estrecha la búsqueda a una pista y clip. Los API de TypeScript/JavaScript y Python devolverán puertas completas para las notas que superan la selección de fuente-tick, incluidas las notas de sonido-slot y el Comp activo salvado. Las rutas de rendimiento en vivo y Clip Choices separados permanecen fuera de esta consulta.
 
 El índice cubre todas las API públicas de TypeScript, JavaScript, Python, C++ y Rust. El diagrama de cada entrada muestra entradas y resultados, con enlaces a la declaración, miembros públicos y ejemplos relacionados. C++ y Rust son preliminares. La norma es OSTF 6.0.0.

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK 0.12.0の公開準備
+
+四言語の案内とOverviewを整え、公開宣言からAPIリファレンスを再生成した。ローカルでTypeScriptのビルド・型検査、JavaScript 145件、Python 116件が成功した。次は公開対象コミットの配布試験とGitHub配布物の照合。
+
 ## 同じチャンネルのVST3 2台を実際に保存して照合する
 
 Windowsで同一VST3製品を2台使用し、同じチャンネルに保存した8個のOSTFPを実行時とオフラインで照合した。デバイスIDの対応を一貫して入れ替えた記録も検出した。正式リリースは保留。

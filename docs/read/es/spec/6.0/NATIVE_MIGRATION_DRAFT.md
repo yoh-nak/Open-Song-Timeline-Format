@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/NATIVE_MIGRATION_DRAFT.md)
 
 
+
 **estado**　6.0 Condiciones de transición antes de la publicación.`-draft.1` Para el proyecto inicial. La combinación de versiones de los documentos asociados Core, Manifest y Schema URI, que fueron nominados y verificados, se adoptó en D6-101. Los documentos fija 5.4 y los formatos de intercambio independientes se pueden ver en la versión original.[Edición y esquema.](CONFORMANCE_AND_VERSIONING.md#候補ostfpの適合性と受入証拠)
 
 <a id="分散生成再現性のアクティブ文書"></a>

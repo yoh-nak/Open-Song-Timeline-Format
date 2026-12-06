@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../releases/SDK-0.9.0.md)
 
 
+
 Para controlar los picos de audio mono o estéreo decodificado, pasa al renderizador DSP en serie la frecuencia del grafo y muestras float64le entrelazadas. El grafo especifica la ganancia de entrada, el techo y la mezcla. La llamada devuelve las muestras procesadas o los fotogramas completos anteriores a un fallo numérico.
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-hard-clip`

@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.4.0.md)
 
 
+
 Speaking the same phrase repeats to see how many times the take sound can be sounded. The first is MIDI 67, the second is MIDI 60. Both score starts with 240 tick. The starting position on the game is 240 and 960 tick.
 
 Use `readCoreVisitNoteWindow` in TypeScript or JavaScript, or `read_core_visit_note_window` in Python, for eligible note gates overlapping a half-open performance-tick window. Each occurrence carries a Visit ID, the original scored note, and the actual performance interval up to a hard cut. Queries use the saved Comp or an explicit per-Visit override, including silence. Continuous sections within a Visit preserve a held gate.

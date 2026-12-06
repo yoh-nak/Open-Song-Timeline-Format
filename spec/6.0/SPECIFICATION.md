@@ -1,5 +1,7 @@
 # Open Song Timeline Format 6.0
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/SPECIFICATION.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/SPECIFICATION.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/SPECIFICATION.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/SPECIFICATION.md)
+
 **Published specification · OSTF 6.0.0 正式規格**
 
 Issued from `d64393976ac76e5874f2ac4789f5e077de8994b3`. The release records the exact catalog and source bytes. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/ostf-v6.0.0)

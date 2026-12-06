@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/OSTF-6.0.0-SDK-0.1.0.md)
 
 
+
 Open Song Timeline Format 6.0.0 pairs Core 6.0.0 with OSTFP Manifest 2.0.0. It incorporates the 19 format families of the pinned 5.4.0 written specification. The product-independent TypeScript/JavaScript and Python SDKs are versioned separately. Both provide scoped reading, byte preservation, asset resolution, editing, validation and conversion for supported documents.
 
 Release the standard of OSTF 6.0.0 and multi-SDK 0.1.0. The range of responses for the original retention, asset solution, editing and conversion can be checked by each operation. C++ and Rust are a source preview. Additional DSP processing, advanced audio editing, external engine co-operation, and any OSTF Tools interoperation between real products are subject to continuous development.

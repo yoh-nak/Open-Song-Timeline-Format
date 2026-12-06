@@ -6,6 +6,7 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../releases/SDK-0.10.0.md)
 
 
+
 デコードしたモノラル・ステレオの音声のピークを緩やかに丸められます。ホストはserial-dsp-tanhの対応を確認して既存のPortable DSPグラフを処理します。drive・ceiling・mixがすべて1なら、入力振幅+1と−1に対する出力は約+0.761594と−0.761594です。
 
 `renderPortableDspSerial` · `render_portable_dsp_serial` · `serial-dsp-tanh`

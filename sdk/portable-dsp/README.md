@@ -1,5 +1,7 @@
 # Portable DSP for C++
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/portable-dsp/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/portable-dsp/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/portable-dsp/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/portable-dsp/README.md)
+
 Use the standalone Portable DSP library for signal processing and sine instruments in a C++ application. It builds with CMake 3.20 or later and a C++17 compiler. The installed library provides `PortableDSP::portable_dsp`. The C ABI and CLAP examples are optional.
 
 From the OSTF checkout, `python tools/package_source.py --portable-dsp` stages the committed Portable DSP sources as a separate ZIP. Extract it, enter its enclosing directory, and use the build instructions below. `SOURCE.json` identifies the source commit. `SHA256SUMS.txt` records the member checksums.
@@ -3578,3 +3580,21 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 This audition covers one deterministic note and its targeted bends. The MIDI receiver state, channel configuration and plugin playback remain the host's responsibility. [Core example](../../examples/sdk/pitch-bend-audition.ostf) · [Python source](../../examples/sdk/preview-pitch-bend.py)
 
 Both examples use the SDK source-frame reader, which integrates the original decimal BPM tokens. It rounds exact half-frames to the even index. The event values and stereo WAV match across bindings on the sample. [JavaScript](../../examples/sdk/preview-pitch-bend.mjs)
+
+<a id="c-processor-lifecycle"></a>
+
+## C API for resetting processors and rendering a voice pool
+
+[C header](include/portable_dsp/c_api.h)
+
+| Operation | When to call it |
+|---|---|
+| `portable_dsp_c_delay_reset` | Clear the delay history. |
+| `portable_dsp_c_low_pass_reset` | Clear the low-pass filter history. |
+| `portable_dsp_c_biquad_reset` | Clear the biquad filter history. |
+| `portable_dsp_c_fir_reset` | Clear the FIR filter history. |
+| `portable_dsp_c_compressor_reset` | Reset the compressor envelope. |
+| `portable_dsp_c_sample_peak_limiter_reset` | Reset the sample-peak limiter envelope. |
+| `portable_dsp_c_sine_voice_pool_render` | Render a block into the output buffer. If no voice is available for an event, the call preserves the output and voice state. |
+| `portable_dsp_c_sine_voice_pool_reset` | Clear the active voices while retaining the prepared pool. |
+| `portable_dsp_c_sine_voice_pool_destroy` | Release the pool and its storage outside the audio callback. |

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2258
+[All entries](PROGRESS.md) · 2201–2259
+
+<a id="sdk-0120の公開準備"></a>
+## Preparing SDK 0.12.0 for release
+
+Updated the four reading paths and the Overview and regenerated the API reference from the public declarations. The TypeScript build and type check, 145 JavaScript tests and 116 Python tests passed locally. Next, verify distribution from the release commit and the assets on GitHub.
 
 <a id="同じチャンネルのvst3-2台を実際に保存して照合する"></a>
 ## Verify two VST3 instances saved on one channel

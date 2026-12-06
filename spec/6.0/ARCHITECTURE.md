@@ -1,5 +1,7 @@
 # OSTF 6.0 アーキテクチャ案 / Architecture proposal
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/ARCHITECTURE.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/ARCHITECTURE.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/ARCHITECTURE.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/ARCHITECTURE.md)
+
 **Status: working proposal · No native 6.0 schema is issued by this starter**
 
 ## 1. 日本語概要

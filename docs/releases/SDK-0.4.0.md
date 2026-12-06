@@ -1,5 +1,7 @@
 # OSTF SDK 0.4.0
 
+[![English](../images/nav/lang-en.svg)](../read/en/docs/releases/SDK-0.4.0.md) [![日本語](../images/nav/lang-ja.svg)](../read/ja/docs/releases/SDK-0.4.0.md) [![Español](../images/nav/lang-es.svg)](../read/es/docs/releases/SDK-0.4.0.md) [![简体中文](../images/nav/lang-zh.svg)](../read/zh/docs/releases/SDK-0.4.0.md)
+
 同じフレーズを繰り返す演奏で、何回目にどのテイクの音が鳴り得るかを調べられます。サンプルのメロディーは、1回目がMIDI 67、2回目がMIDI 60です。どちらも譜面では240 tickから始まります。演奏上の開始位置は240と960 tickです。
 
 Use `readCoreVisitNoteWindow` in TypeScript or JavaScript, or `read_core_visit_note_window` in Python, for eligible note gates overlapping a half-open performance-tick window. Each occurrence carries a Visit ID, the original scored note, and the actual performance interval up to a hard cut. Queries use the saved Comp or an explicit per-Visit override, including silence. Continuous sections within a Visit preserve a held gate.

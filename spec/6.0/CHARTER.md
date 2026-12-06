@@ -1,5 +1,7 @@
 # OSTF 6.0 開発憲章 / Development charter
 
+[![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/spec/6.0/CHARTER.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/spec/6.0/CHARTER.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/spec/6.0/CHARTER.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/spec/6.0/CHARTER.md)
+
 **Status: development charter and working proposal · Target: 6.0.0 · Starter: 0.1.0 · 2026-11-26**
 
 ## 現在の6.0候補を実装する際の参照順

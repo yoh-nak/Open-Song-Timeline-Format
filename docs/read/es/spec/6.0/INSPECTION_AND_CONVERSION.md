@@ -6,6 +6,7 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../spec/6.0/INSPECTION_AND_CONVERSION.md)
 
 
+
 <a id="d6-110--60採用"></a>
 ## D6-110 · 6.0 adopción
 

@@ -12,6 +12,10 @@
 
 [从 DAW 轨道找到保存的数据](#daw-tracks) · [从轨道输入到混音输出](#track-connections) · [作品与 DAW 信息在 JSON 的什么位置？](#song-storage) · [查看全部 JSON 参数图](#schema-trees) · [与 MIDI 2.0、DAWproject 和 MusicXML 交换](guides/zh/score.md#format-exchange) · [OSTF 如何描述主旋律、和声、歌词与唱法](guides/zh/score.md#vocal-arrangement) · [Lite 和 Core 的保存范围](#lite-or-core) · [制作与协作数据的保存位置](#storage-owners) · [网页、桌面和服务器如何选 SDK](#choose-sdk)
 
+## 当前 SDK 与规范
+
+SDK 0.12.0 汇总了基于已发布 OSTF 6.0 规范的实现和示例。发行说明涵盖 Tools 编辑与同步、离线音乐生成、Portable DSP、DAW 扩展和轨道冻结草案。 [发行说明](read/zh/docs/releases/SDK-0.12.0.md)
+
 <a id="daw-tracks"></a>
 
 ## 从 DAW 轨道找到保存的数据
@@ -347,7 +351,7 @@ A path into the chorus
 
 关联输入素材、可编辑范围和返回的候选结果。采用记录说明哪个候选结果已并入工程。 [查看指南](read/zh/sdk/reference/python/generation.md)
 
-Music Generation Engine 提案从离线和弦进行入手，并与外部 AI 共用候选审查与采纳流程。 [架构图和实现计划](MUSIC_GENERATION_ENGINE.zh.md)
+TypeScript 和 Python SDK 可以在本地生成和声及乐句候选。宿主审核候选后，将采纳的更改应用到工程。 [架构图和实现计划](MUSIC_GENERATION_ENGINE.zh.md)
 
 首个获批的 SDK 实现已支持 TypeScript/JavaScript 和 Python 离线生成独立 Core 6.0.0 的四小节和声。调用者提供的 Provider 可使用相同的候选验证并生成供审核的独立 Core。现有 OSTFP 的有限编辑会核对两项身份、更新兼容制作会话的引用并保留附件。真实 AI 传输属于后续工作。 [离线和声 API 和示例](read/zh/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 

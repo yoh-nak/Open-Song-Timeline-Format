@@ -5,6 +5,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../releases/SDK-0.3.0.md)
 
 
+
 Select notes in a standalone Core 6.0.0 score across tracks, or narrow the search to one track and clip. The TypeScript/JavaScript and Python APIs return complete gates for notes overlapping the source-tick selection, including sound-slot notes and the saved active Comp. Live performance routes and separate Clip Choices remain outside this query.
 
 All public APIs are indexed by TypeScript, JavaScript, Python, C++ and Rust. Each entry’s diagram shows its inputs and results and links lead to the declaration, public members and related examples. C++ and Rust are previews. The specification is OSTF 6.0.0.

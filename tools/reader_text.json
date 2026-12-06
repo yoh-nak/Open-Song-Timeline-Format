@@ -1,4 +1,16 @@
 {
+  "SDK 0.12.0の公開準備": {
+    "en": "Preparing SDK 0.12.0 for release",
+    "es": "Preparación de la publicación del SDK 0.12.0",
+    "zh": "准备发布 SDK 0.12.0",
+    "ja": "SDK 0.12.0の公開準備"
+  },
+  "四言語の案内とOverviewを整え、公開宣言からAPIリファレンスを再生成した。ローカルでTypeScriptのビルド・型検査、JavaScript 145件、Python 116件が成功した。次は公開対象コミットの配布試験とGitHub配布物の照合。": {
+    "en": "Updated the four reading paths and the Overview and regenerated the API reference from the public declarations. The TypeScript build and type check, 145 JavaScript tests and 116 Python tests passed locally. Next, verify distribution from the release commit and the assets on GitHub.",
+    "es": "Se actualizaron las cuatro ediciones y la vista general, y se regeneró la referencia de API a partir de las declaraciones públicas. La compilación y la comprobación de tipos de TypeScript, 145 pruebas JavaScript y 116 pruebas Python pasaron en local. El siguiente paso es comprobar la distribución desde el commit de publicación y los archivos de GitHub.",
+    "zh": "已更新四种语言的阅读入口和概览，并根据公开声明重新生成 API 参考。TypeScript 构建和类型检查、145 项 JavaScript 测试及 116 项 Python 测试均在本地通过。接下来验证发行提交的分发结果和 GitHub 上的文件。",
+    "ja": "四言語の案内とOverviewを整え、公開宣言からAPIリファレンスを再生成した。ローカルでTypeScriptのビルド・型検査、JavaScript 145件、Python 116件が成功した。次は公開対象コミットの配布試験とGitHub配布物の照合。"
+  },
   "On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.": {
     "en": "On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.",
     "ja": "Windowsでは、`--vst3-pair-fixture` と `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` を使用すると、同じVST3製品の2インスタンスを保存済みProductionの同一チャンネルで検査できます。混在試験と同じアーカイブとデバイス状態の検証オプションを使い、試験記録の照合時は `--expect-fixture vst3-pair` を指定します。",

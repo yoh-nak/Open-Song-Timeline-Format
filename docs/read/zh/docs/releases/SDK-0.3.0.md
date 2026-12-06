@@ -5,6 +5,7 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../releases/SDK-0.3.0.md)
 
 
+
 选择单独的核心 6.0.0 分数中的笔记,或将搜索缩短到一个轨道和剪辑。TypeScript/JavaScript 和 Python APIs 返回完整的笔记门,覆盖源标签选项,包括音频锁笔记和保存活跃的 Comp。直播性能路线和单独的 Clip Choices 仍在此查询之外。
 
 按 TypeScript、JavaScript、Python、C++ 和 Rust 建立了所有公开 API 的索引。当时的各条目用图表示输入和结果，并链接到声明、公开成员和相关示例。C++ 和 Rust 为预览版。规范版本为 OSTF 6.0.0。

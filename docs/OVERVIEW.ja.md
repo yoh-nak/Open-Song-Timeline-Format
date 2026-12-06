@@ -12,6 +12,10 @@
 
 [DAWのトラックはどこに保存される？](#daw-tracks) · [トラックのインプットからアウトプットまで](#track-connections) · [曲とDAWの情報はJSONのどこに入る？](#song-storage) · [JSON仕様を全パラメーターの図で見る](#schema-trees) · [MIDI 2.0・DAWproject・MusicXMLとの受け渡し](guides/ja/score.md#format-exchange) · [メロディー・コーラス・歌詞・歌唱表現を一緒に見る](guides/ja/score.md#vocal-arrangement) · [Lite／Coreで保存できるもの](#lite-or-core) · [制作・共同作業の保存先](#storage-owners) · [Web・デスクトップ・サーバーのSDK選び](#choose-sdk)
 
+## 現在のSDKと仕様
+
+SDK 0.12.0には、公開済みのOSTF 6.0を基準とした現時点の実装とサンプルをまとめています。OSTF Toolsの編集・同期、オフライン音楽生成、Portable DSP、DAW拡張、トラックフリーズ草案の対応範囲をリリースノートで確認できます。 [リリースノート](read/ja/docs/releases/SDK-0.12.0.md)
+
 <a id="daw-tracks"></a>
 
 ## DAWのトラックはどこに保存される？
@@ -347,7 +351,7 @@ ZIPを開き、ManifestでScore、付随文書、素材を特定します。Scor
 
 入力素材、編集可能範囲、返された候補を関連付けます。採用記録から、どの候補が曲に組み込まれたかをたどれます。 [詳しく読む](read/ja/sdk/reference/python/generation.md)
 
-Music Generation Engineの設計案では、まずオフラインでコード進行を生成し、外部AIと同じ候補の確認・採用の流れにつなぎます。 [構成図と実装計画](MUSIC_GENERATION_ENGINE.ja.md)
+TypeScriptとPythonのSDKは、コード進行とフレーズの候補をオフラインで生成できます。ホストで候補を確認し、採用した変更をプロジェクトに反映します。 [構成図と実装計画](MUSIC_GENERATION_ENGINE.ja.md)
 
 承認された最初のSDK実装では、TypeScript／JavaScriptとPythonで単体Core 6.0.0に対する4小節のコード進行をオフライン生成できます。呼び出し側のProviderにも同じ候補検証を使い、確認用の別Coreを作れます。既存OSTFPでは、ZIPとCore両方の同一性を確認し、対応するProduction Sessionの参照を更新して添付素材を保持できます。実AI接続は後続の開発対象です。 [オフライン和声のAPIと実行例](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)
 

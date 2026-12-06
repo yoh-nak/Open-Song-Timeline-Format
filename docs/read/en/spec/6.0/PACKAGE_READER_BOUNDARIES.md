@@ -6,6 +6,7 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../spec/6.0/PACKAGE_READER_BOUNDARIES.md)
 
 
+
 <a id="d6-111--60採用"></a>
 ## D6-111 · 6.0 adoption
 

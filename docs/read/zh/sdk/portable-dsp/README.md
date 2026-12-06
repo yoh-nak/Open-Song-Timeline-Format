@@ -3713,3 +3713,21 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 示例只试听一个确定发声的音符及其关联弯音。MIDI 接收端状态和完整插件播放由宿主处理。 [Core 示例](../../../../../examples/sdk/pitch-bend-audition.ostf) · [Python 源码](../../../../../examples/sdk/preview-pitch-bend.py)
 
 两个示例都使用 SDK 对原有十进制 BPM 进行积分，半帧时取偶数。示例的事件值和 WAV 完全一致。 [JavaScript](../../../../../examples/sdk/preview-pitch-bend.mjs)
+
+<a id="c-processor-lifecycle"></a>
+
+## 用于重置处理器和渲染声部池的 C API
+
+[C 头文件](../../../../../sdk/portable-dsp/include/portable_dsp/c_api.h)
+
+| 操作 | 用途 |
+|---|---|
+| `portable_dsp_c_delay_reset` | 清除延迟历史。 |
+| `portable_dsp_c_low_pass_reset` | 清除低通滤波器历史。 |
+| `portable_dsp_c_biquad_reset` | 清除双二阶滤波器历史。 |
+| `portable_dsp_c_fir_reset` | 清除 FIR 滤波器历史。 |
+| `portable_dsp_c_compressor_reset` | 重置压缩器包络。 |
+| `portable_dsp_c_sample_peak_limiter_reset` | 重置样本峰值限制器包络。 |
+| `portable_dsp_c_sine_voice_pool_render` | 将一个音频块渲染到输出缓冲区。如果事件没有可用声部，调用会保留输出和声部状态。 |
+| `portable_dsp_c_sine_voice_pool_reset` | 清除活跃声部并保留已分配的声部池。 |
+| `portable_dsp_c_sine_voice_pool_destroy` | 在音频回调之外释放声部池及其内存。 |
