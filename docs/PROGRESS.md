@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014のVST3通知と再接続を4言語化
+
+記録1380〜1389のVST3通知の振り分け、順不同の改訂、読み取り範囲の変更、再接続前後の編集提案の検証を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 進捗アーカイブ014の保存引き継ぎと再試行を4言語化
 
 記録1370〜1379のJavaScript・Python間のOSTFP引き継ぎ、管理役の停止後の保存確認、保持したZIPからの再試行、VST3 Toolのビュー照合を4言語の翻訳カタログに登録した。正式リリースは保留。

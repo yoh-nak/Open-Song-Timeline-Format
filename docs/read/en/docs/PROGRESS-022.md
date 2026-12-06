@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2198
+[All entries](PROGRESS.md) · 2101–2199
+
+<a id="進捗アーカイブ014のvst3通知と再接続を4言語化"></a>
+## Review archive 014 VST3 notices and reconnect
+
+Records 1380–1389 on VST3 notice routing, out-of-order revisions, read scope changes and edit proposals before and after reconnect entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ014の保存引き継ぎと再試行を4言語化"></a>
 ## Review archive 014 save handoff and retry

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2198
+[Todos los registros](PROGRESS.md) · 2101–2199
+
+<a id="進捗アーカイブ014のvst3通知と再接続を4言語化"></a>
+## Revisar avisos y reconexión VST3 del archivo 014
+
+Los registros 1380–1389 sobre reparto de avisos VST3, revisiones desordenadas, ámbito de lectura y propuestas antes y después de reconectar se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014の保存引き継ぎと再試行を4言語化"></a>
 ## Revisar el traspaso y reintento de guardados del archivo 014

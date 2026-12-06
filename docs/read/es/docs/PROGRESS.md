@@ -7,7 +7,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 | Registros (1 = más antiguo) | Fechas | Primer título de la página |
 |---|---|---|
-| [2101–2198](PROGRESS-022.md) | — | Revisar el traspaso y reintento de guardados del archivo 014 |
+| [2101–2199](PROGRESS-022.md) | — | Revisar avisos y reconexión VST3 del archivo 014 |
 | [2001–2024](PROGRESS-021.md) | — | Recuperar el acceso a los registros 1901–2000 |
 | [1901–2000](PROGRESS-020.md) | — | Revalidar las capturas de Windows y macOS |
 | [1801–1900](PROGRESS-019.md) | — | Eliminar el desplazamiento DC de un WAV de 24 bits |
