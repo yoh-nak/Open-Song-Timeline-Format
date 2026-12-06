@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncを別プロセスで再読込する
+
+developの `1e91e8d3` から、参照ホストの編集プロセスを終了してから別のNode.jsプロセスを起動するようにした。SQLiteから保存済みスコアを復元し、ノートと音程の購読を作り直す。ローカルの実VST3試験では9段階が通過し、保存時と再読込後のOSTFPがバイト単位で一致した。SQLiteに記録がない場合は、保存済みOSTFPが同じフォルダーにあっても再読込に失敗した。オフライン照合と回帰試験4件が通過。前回のUbuntu CIを止めた英語文言10件を補い、対象ガイド4言語と図195点が検証を通過した。全資料では未登録の翻訳が12,583件残る。次はWindowsとLinuxのCI結果を確認し、SDK資料の未登録翻訳をページ別に集計する。独立DAWとAAXは未検証で、正式リリースは保留。 [参照ホストの手順](read/ja/examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
 ## Project Syncの記録と検証スクリプトをGitHub Actionsで照合した
 
 developの `a15abce6` でWindowsの実VST3試験（145956293548）とLinuxの再検証（145956679803）が通過した。共有した記録と2つのOSTFPに加え、取得元のGitコミットと検証スクリプトのSHA-256も一致した。次は参照ホストの再読込を別のNode.jsプロセスに移し、元のプロセスを閉じた後にSQLiteから復元できるかを照合する。独立DAWとAAXは未検証で、正式リリースは保留。 [GitHub Actionsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609692203/artifacts/15970940969)

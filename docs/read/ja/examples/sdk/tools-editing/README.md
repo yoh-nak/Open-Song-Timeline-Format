@@ -982,6 +982,8 @@ python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifa
 
 同じ証跡検証をSDKの参照ホストで試すには `project-sync-evidence-host.mjs` を使います。実VST3が編集提案を生成し、2つのSDKクライアントが許可されたビューを取得します。保存と再読込にはSQLiteのOSTFPを使います。上のビルド手順で作ったネイティブローダーと編集プロファイルの試験用VST3を指定します。
 
+アダプターは一つのNode.jsプロセスで編集と保存を行います。そのプロセスの終了後、別のプロセスがSQLiteの保存内容を読み、ノートと音程のビューを新しく購読して、再読込したOSTFPを書き出します。参照アダプターは保存時と再読込後のOSTFPがバイト単位で一致することも確認します。
+
 ```powershell
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path

@@ -247,7 +247,7 @@ jobs:
           python examples/sdk/tools-editing/check_project_sync.py `
             --vst3 "$work/build/Release/ostf_vst3_fixture_probe.exe" "$work/build/Release/ostf_vst3_profile_fixture.vst3" `
             --host-adapter $node --adapter-arg examples/sdk/tools-editing/project-sync-evidence-host.mjs `
-            --host-build 'Windows SDK reference with native Editing Profile VST3' `
+            --host-build 'Windows SDK reference with native Editing Profile VST3 and separate reopen process' `
             --evidence "$evidence/project-sync-report.json" --artifacts "$evidence/exports" --source-commit $env:GITHUB_SHA
       - uses: actions/upload-artifact@v4
         with:

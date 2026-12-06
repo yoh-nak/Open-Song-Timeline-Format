@@ -982,6 +982,8 @@ python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifa
 
 要用 SDK 参考主机测试同一条证据核验流程，请使用 `project-sync-evidence-host.mjs`。原生 VST3 生成编辑提案，两个 SDK 客户端读取授权视图，SQLite 提供保存与重新打开的 OSTFP。请指定按前文构建的原生加载器及编辑配置测试 VST3。
 
+适配器在一个 Node.js 进程中完成编辑和保存。该进程退出后，新进程从 SQLite 检查点读取项目，为音符和音高视图建立新的订阅，并导出重新打开的 OSTFP。参考适配器还会逐字节核对保存时和重新打开后导出的 OSTFP。
+
 ```powershell
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path

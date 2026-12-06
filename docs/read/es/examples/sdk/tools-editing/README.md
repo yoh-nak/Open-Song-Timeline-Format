@@ -982,6 +982,8 @@ python examples/sdk/tools-editing/check_project_sync.py --verify-evidence artifa
 
 Para probar la misma verificación con el host de referencia del SDK, usa `project-sync-evidence-host.mjs`. El VST3 nativo genera la propuesta de edición. Dos clientes del SDK leen las vistas autorizadas y SQLite proporciona el OSTFP guardado y reabierto. Usa el cargador nativo y el VST3 de prueba del perfil de edición compilados con las instrucciones anteriores.
 
+El adaptador edita y guarda en un proceso de Node.js. Cuando ese proceso termina, otro lee el punto de guardado de SQLite, crea suscripciones nuevas para las vistas de notas y alturas y exporta el OSTFP reabierto. El adaptador de referencia comprueba que ambos archivos OSTFP coincidan byte por byte.
+
 ```powershell
 $NodeHost = (Get-Command node).Source
 $SyncHost = (Resolve-Path examples/sdk/tools-editing/project-sync-evidence-host.mjs).Path
