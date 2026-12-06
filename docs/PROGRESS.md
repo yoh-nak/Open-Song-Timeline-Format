@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 共通操作照会のPython API実例リンクを再生成する
+
+developの `8b7c26e4` から、Windows、macOS、Ubuntuの配布ジョブで停止したPython ToolsのAPI索引を再生成した。`negotiate_draft_tool` の実例リンクが、操作の宣言を照合する外部ホスト用チェッカーを指すようになった。生成後に `--write` なしでAPI索引を照合し、差分が実例リンク1箇所であることを確認した。次は3OSの配布ジョブを確認する。正式リリースは保留。 [Ubuntuの停止箇所](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623560697/job/145999834820)
+
 ## 形式をまたぐ即時編集プロファイルを草案化する
 
 developの `1ccf3631` でGitHub ActionsのmacOSジョブ `145999834785` が、操作照会を加えたJavaScript参照ホスト、AUv3のネイティブ試験、MCP経由の保存試験を通過した。カタログ草案に、既存の型付き提案を使う任意プロファイルを追加した。ホストが宣言する操作、ネイティブの読み戻し、再送とUndo、対応を示すための検証条件を定義した。4言語のビューと実行手順へのリンクを検証した。次は独立DAWの2デバイス試験で、実際の読み戻しまたはPCMと別デバイスへの影響を確認する。AAXの独立ホスト対応と正式リリースは保留。 [即時編集プロファイル草案](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md#cross-format-immediate-edit-profile)
