@@ -206,6 +206,8 @@ El adaptador opcional de MCP por entrada y salida estándar expone estas operaci
 
 La prueba de permisos mixtos por MCP mantiene visibles ambos dispositivos nativos en una sola conexión. Rechaza Preview y Apply en el dispositivo CLAP de solo lectura, y luego aplica y deshace la edición de VST3. Comprueba que el parámetro CLAP y el estado nativo del plug-in se conservan mientras avanza la revisión del proyecto.
 
+Otra prueba MCP cambia un dispositivo a solo lectura durante la confirmación del anfitrión. Si el permiso se reduce durante Apply, no se escribe ni se crea una revisión, un recibo o una acción de deshacer. Si se reduce durante Undo, se conservan la edición previa y su revisión. El dispositivo sigue siendo legible en ambos casos.
+
 Si el valor del dispositivo cambia manualmente durante la aprobación, el cliente recibe `isError: true` con `structuredContent.status: "stale"` y el mismo resultado en el contenido de texto. La prueba vuelve a leer ambos catálogos y comprueba que la propuesta rechazada no produjo comprobante de aplicación ni entrada de Undo.
 
 ```mermaid

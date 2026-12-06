@@ -1,4 +1,10 @@
 {
+  "A separate MCP test makes a device read-only during host confirmation. When access narrows during Apply, the proposed edit creates no write, revision, receipt or Undo. When it narrows during Undo, the previous edit and its revision remain in effect. The device stays readable in both cases.": {
+    "en": "A separate MCP test makes a device read-only during host confirmation. When access narrows during Apply, the proposed edit creates no write, revision, receipt or Undo. When it narrows during Undo, the previous edit and its revision remain in effect. The device stays readable in both cases.",
+    "ja": "別のMCP試験では、ホストの承認中に機器を書き込み可能から読み取り専用に切り替えます。Applyの承認中に切り替えると、書き込み、改訂、応答記録、Undoは発生しません。Undoの承認中に切り替えると、確定済みの編集と改訂が保たれます。どちらの場合も、機器の値は引き続き読み取れます。",
+    "es": "Otra prueba MCP cambia un dispositivo a solo lectura durante la confirmación del anfitrión. Si el permiso se reduce durante Apply, no se escribe ni se crea una revisión, un recibo o una acción de deshacer. Si se reduce durante Undo, se conservan la edición previa y su revisión. El dispositivo sigue siendo legible en ambos casos.",
+    "zh": "另一项 MCP 测试在宿主确认期间将设备切换为只读。若在 Apply 期间收紧权限，提案不会产生写入、修订、回执或撤销记录。若在 Undo 期间收紧权限，则之前的编辑及其修订保持有效。两种情况下设备都仍可读取。"
+  },
   "The saved AUv3 MCP test also keeps the second instance visible with read-only access. It verifies that a refused edit creates no approval or receipt, and that the second instance keeps its parameter values, native state and audio while the first instance is saved and undone.": {
     "en": "The saved AUv3 MCP test also keeps the second instance visible with read-only access. It verifies that a refused edit creates no approval or receipt, and that the second instance keeps its parameter values, native state and audio while the first instance is saved and undone.",
     "ja": "AUv3の保存を伴うMCP試験では、2つ目のインスタンスも読み取り専用で表示します。編集が拒否されたときに承認要求や応答記録が作られず、1つ目の保存とUndoを通じて2つ目のパラメーター値、内部状態、音声が保たれることを検証します。",

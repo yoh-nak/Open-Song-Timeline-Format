@@ -201,6 +201,8 @@ The optional MCP stdio adapter exposes these operations as `ostf_*` tools. It de
 
 The mixed-grant MCP replay keeps both native devices visible in one connection. It refuses Preview and Apply on the read-only CLAP device, then applies and undoes the VST3 edit. The replay checks that the CLAP parameter and native plug-in state stay the same while the shared project revision advances.
 
+A separate MCP test makes a device read-only during host confirmation. When access narrows during Apply, the proposed edit creates no write, revision, receipt or Undo. When it narrows during Undo, the previous edit and its revision remain in effect. The device stays readable in both cases.
+
 When the device is changed manually during approval, the client receives `isError: true` with `structuredContent.status: "stale"`, and the text content carries the same result. The test reads both catalogs again and checks that the rejected proposal produced neither an Apply receipt nor an Undo entry.
 
 ```mermaid

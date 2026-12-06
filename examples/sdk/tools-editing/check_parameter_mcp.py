@@ -10,7 +10,7 @@ from check_parameter_pipe import check_descriptor
 from parameter_mcp import serve_parameter_mcp
 from plugin_parameter_host import ReferenceParameterClient, ReferencePluginSession
 
-MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval")
+MODES = ("editor", "restricted", "mixed-grants", "manual-during-approval", "revoke-during-approval")
 
 
 async def serve_fixture(mode, paths):
@@ -20,9 +20,18 @@ async def serve_fixture(mode, paths):
         original = {key: backend.capture_state() for key, backend in backends.items()}
         start = {key: session.catalog(key)["parameters"][0]["value"] for key in backends}
         prompts = []
+        revoked = set()
+        before_denied_undo = None
 
         def confirm(action, instance, _details):
+            nonlocal before_denied_undo
             prompts.append((action, instance))
+            if mode == "revoke-during-approval":
+                if action == "undo":
+                    before_denied_undo = backends[instance].capture_state()
+                if instance == "vocal" or action == "undo":
+                    revoked.add(instance)
+                return True
             if mode == "manual-during-approval":
                 assert action == "apply"
                 backend = backends[instance]
@@ -34,7 +43,7 @@ async def serve_fixture(mode, paths):
             return action == "undo" or prompts.count((action, instance)) == 2
 
         def writable(key):
-            return mode != "restricted" and (mode != "mixed-grants" or key == "vocal")
+            return key not in revoked and mode != "restricted" and (mode != "mixed-grants" or key == "vocal")
 
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
                                           lambda key, access, _: access == "read" or writable(key), confirm)
@@ -44,6 +53,12 @@ async def serve_fixture(mode, paths):
             assert prompts == [("apply", key) for key in backends]
             assert all(backend.applications == [12.5] for backend in backends.values())
             assert client.list_instances() == []
+            return
+        if mode == "revoke-during-approval":
+            assert prompts == [("apply", "vocal"), ("apply", "bass"), ("undo", "bass")]
+            assert revoked == set(backends) and client.list_instances() == []
+            assert vst.applications == [] and vst.capture_state() == original["vocal"]
+            assert clap.applications == [25] and clap.capture_state() == before_denied_undo
             return
         assert prompts == expected
         for key, backend in backends.items():
@@ -104,6 +119,9 @@ async def check_client(process, mode):
     check_descriptor(await call("describe"))
     instances = (await call("list_instances"))["instances"]
     assert [row["instanceId"] for row in instances] == (["vocal"] if mode == "restricted" else ["vocal", "bass"])
+    if mode == "revoke-during-approval":
+        await check_revoked_writes(call)
+        return
     if mode == "mixed-grants":
         bass = (await call("read_catalog", instanceId="bass"))["catalog"]
         access = bass["parameters"][0]["access"]
@@ -169,6 +187,43 @@ async def check_client(process, mode):
         assert restored_peer == {**bass, "projectRevision": undone["revision"]}
 
 
+async def check_revoked_writes(call):
+    async def catalog(key):
+        return (await call("read_catalog", instanceId=key))["catalog"]
+
+    def read_only(source):
+        parameter, = source["parameters"]
+        assert parameter["access"]["read"] and parameter["access"]["write"]
+        return {**source, "parameters": [{**parameter, "access": {**parameter["access"], "write": False}}]}
+
+    vocal, bass = await catalog("vocal"), await catalog("bass")
+    vocal_request = {"instanceId": "vocal", "requestId": "vocal-apply"}
+    vocal_proposal = make_typed_request(vocal, 25).decode()
+    assert await call("preview_change", instanceId="vocal", proposal=vocal_proposal) == {"status": "checked"}
+    for _ in range(2):
+        assert await call("apply_change", error=True, **vocal_request, proposal=vocal_proposal) == {"status": "denied"}
+    assert await call("read_change_receipt", error=True, **vocal_request) == {"status": "not-found"}
+    assert await call("undo_change", error=True, instanceId="vocal", requestId="vocal-undo",
+                      projectRevision=vocal["projectRevision"]) == {"status": "no-undo"}
+    assert await catalog("vocal") == read_only(vocal)
+    assert await catalog("bass") == bass
+
+    bass_request = {"instanceId": "bass", "requestId": "bass-apply"}
+    applied = await call("apply_change", **bass_request, proposal=make_typed_request(bass, 25).decode())
+    revision = bass["projectRevision"] + 1
+    assert applied == {"status": "applied", "value": 25, "revision": revision}
+    assert await call("read_change_receipt", **bass_request) == applied
+    bass_edited = await catalog("bass")
+    undo_request = {"instanceId": "bass", "requestId": "bass-undo"}
+    for _ in range(2):
+        assert await call("undo_change", error=True, **undo_request, projectRevision=revision) == {"status": "denied"}
+    assert await call("read_change_receipt", error=True, **undo_request) == {"status": "not-found"}
+    assert await call("read_change_receipt", error=True, **bass_request) == {"status": "denied"}
+    assert bass_edited["parameters"][0]["value"] == 25 and bass_edited["projectRevision"] == revision
+    assert await catalog("bass") == read_only(bass_edited)
+    assert await catalog("vocal") == {**read_only(vocal), "projectRevision": revision}
+
+
 async def check(paths):
     for mode in MODES:
         process = await asyncio.create_subprocess_exec(
@@ -186,6 +241,7 @@ async def check(paths):
     print("MCP stdio verified VST3 and CLAP discovery, host confirmation, receipts, Undo and read-only grants.")
     print("MCP mixed grants: VST3 edit and Undo passed with CLAP visible and read-only on the same connection.")
     print("MCP returned structured stale errors and preserved both native changes made during approval.")
+    print("MCP refused Apply and Undo when write access was revoked during approval; read access remained.")
 
 
 if __name__ == "__main__":

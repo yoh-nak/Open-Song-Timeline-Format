@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCPの承認中に書き込み権限を取り消す
+
+developの `0b654cfa` から、承認中の権限変更を実VST3・CLAPのMCP試験に加えた。Windowsで5モードが通過した。VST3のApply承認中に読み取り専用へ切り替えると、書き込み、応答記録、Undo、改訂変更は発生しなかった。CLAPのUndo承認中に切り替えると、確定済みのゲインと内部状態のバイト列を保持した。どちらの機器も引き続き読み取れ、再送で再承認は発生しなかった。4言語のガイドを照合した。次はWindows CIで同じ試験を確認する。独立DAW、AAX、正式リリースは保留。 [MCPの検証ガイド](read/ja/examples/sdk/tools-editing/README.md)
+
 ## 実AUv3のMCP保存と読み取り専用権限をCIで照合する
 
 developの `c0251b7a` に対するmacOS CIで、読み取り専用copyは表示されたまま編集を拒否し、追加の承認や応答記録が作られないことを確認した。書き込み可能なmixはApplyとUndoの応答を取り消してから、同じ接続で確定済みの応答を復旧できた。Undo後のOSTFPの完全一致、両機器のPCM、再読込後の権限境界も通過した。次はMCPで、編集中に書き込み権限が取り消された場合を既存の実機試験と照合する。独立DAW、AAX、正式リリースは保留。 [macOS AUv3 MCPのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47630174612/job/146020665501)
