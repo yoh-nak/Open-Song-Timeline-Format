@@ -127,9 +127,18 @@ def describe_tool(descriptor):
         "type": "object", "required": ["name", "mediaType"], "additionalProperties": False,
         "properties": {"name": {"type": "string", "minLength": 1}, "mediaType": {"const": "audio/wav"}},
     }
+    metadata = None
+    if "outputAudio" in descriptor:
+        audio = descriptor["audio"]
+        input_audio = {key: audio[key] for key in descriptor["outputAudio"]}
+        if "inputOnlyEncodings" in audio:
+            input_audio["inputOnlyEncodings"] = audio["inputOnlyEncodings"]
+        metadata = {"io.github.yoh-nak/portable-dsp-audio": {"input": input_audio,
+                                                           "output": descriptor["outputAudio"]}}
     return types.Tool(
         name=descriptor["name"],
         description=descriptor["description"],
+        _meta=metadata,
         inputSchema=schema,
         outputSchema={
             "type": "object", "required": ["artifact", "audioResult"], "additionalProperties": False,

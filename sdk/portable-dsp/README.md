@@ -216,6 +216,19 @@ The adapter advertises the operation when the library exposes the band-pass desi
 
 With Python 3.12 or later, the band-pass, notch, bell EQ, high-pass and low-pass file examples also accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. The same commands and MCP requests write packed PCM24 with the original channel count, sample rate and frame count. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. Each input sample must have zero padding in its lowest eight bits. A full-width 32-bit PCM source is outside this input profile.
 
+#### Discover input and output WAV formats
+
+The filter CLI's `--describe` lists its WAV input formats in `audio` and its output formats in `outputAudio`. The filter MCP adapter and standalone WAV adapter expose the same encoding identifiers in `tools/list` under `_meta["io.github.yoh-nak/portable-dsp-audio"]`. This is optional tool metadata that a client can use before submitting a file.
+
+| Field | How to use it |
+|---|---|
+| `input.container` and `input.channels` | Match the file container and channel count. |
+| `input.encodings` | Match file encodings such as `pcm-s16le` and `pcm-s24le`. A descriptor with one encoding may use `input.encoding`. |
+| `input.inputOnlyEncodings` | Match additional input encodings such as `pcm-s24-in-s32le`. |
+| `output` | Read the written format bounds. Inspection tools report input capabilities and omit this field. |
+
+The filter descriptor advertises extensible PCM on Python 3.12 and later. [MCP extension metadata](https://modelcontextprotocol.io/specification/2025-11-25/basic/index#_meta)
+
 ### Remove a narrow tone with a notch filter
 
 Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

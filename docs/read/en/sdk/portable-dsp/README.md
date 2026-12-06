@@ -3357,6 +3357,8 @@ The high-pass and low-pass examples also preserve packed PCM24 in the CLI and ov
 
 With Python 3.12 or later, the same WAV filters accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. They write packed PCM24 and report `sourceContainerBits: 32`.
 
+Read `_meta["io.github.yoh-nak/portable-dsp-audio"]` from `tools/list` to match an audio file to the available filter or standalone WAV tool. `inputOnlyEncodings` lists accepted inputs that are written using a different encoding.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

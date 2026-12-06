@@ -310,10 +310,15 @@ async def serve(executable, directory):
     for method, description in descriptions:
         read_only = method in ("inspect", "compare")
         output_audio = description.get("outputAudio", description["audio"])
+        input_audio = description["audio"]
+        formats = {"input": input_audio}
+        if not read_only:
+            formats["output"] = {key: value for key, value in output_audio.items() if key != "inputOnlyEncodings"}
         input_schema = description["inputSchema"]
         tool = types.Tool(
             name=description["name"],
             description=description["description"],
+            _meta={"io.github.yoh-nak/portable-dsp-audio": formats},
             inputSchema=input_schema,
             outputSchema=output_schema(
                 method, description["resultVersion"], output_audio["channels"], description.get("maxWindows"),

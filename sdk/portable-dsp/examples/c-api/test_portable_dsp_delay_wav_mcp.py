@@ -562,6 +562,10 @@ async def check_pcm24_in_32_filter(call, tool, library, directory, samples, pack
     output = directory / "filtered-24-in-32.wav"
     direct = directory / "direct-24-in-32.wav"
     assert "24-in-32 PCM" in tool["description"]
+    formats = tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"]
+    packed = {"container": "riff-wave", "encoding": "pcm-s16le",
+              "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
+    assert formats == {"input": packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}, "output": packed}
     arguments = {"source": source.name, "destination": output.name,
                  "centerHz": 1200, "qualityFactor": 5, "blockFrames": 257}
     reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})

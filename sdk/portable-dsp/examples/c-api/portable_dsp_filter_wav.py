@@ -28,14 +28,26 @@ def describe_centered_biquad_wav(name, description, native_feature, *, q_descrip
 
 
 def _describe_filter_wav(name, description, native_feature, settings):
+    extensible = sys.version_info >= (3, 12)
+    if extensible:
+        description += " Also accepts WAVE_FORMAT_EXTENSIBLE 24-in-32 PCM and writes packed PCM24."
     descriptor = describe_pcm16_wav(
-        name, description + " Also accepts WAVE_FORMAT_EXTENSIBLE 24-in-32 PCM and writes packed PCM24.",
+        name, description,
         {"abiVersion": ABI_VERSION, "requires": native_feature},
         required=settings, optional={}, output=settings | {"tailFrames": {"const": 0}},
     )
-    descriptor["audio"]["sampleFormats"] = ["pcm16", "pcm24", "pcm24-in-32"]
-    descriptor["inputSchema"]["properties"]["source"]["description"] = "Input PCM16, packed PCM24 or 24-in-32 PCM WAV path."
-    descriptor["outputSchema"]["properties"].update({"sampleBits": {"const": 24}, "sourceContainerBits": {"const": 32}})
+    audio = {"container": "riff-wave", "encoding": "pcm-s16le",
+             "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
+    descriptor["audio"].update(audio | {"sampleFormats": ["pcm16", "pcm24"]})
+    descriptor["outputAudio"] = audio
+    formats = "PCM16 or packed PCM24"
+    descriptor["outputSchema"]["properties"]["sampleBits"] = {"const": 24}
+    if extensible:
+        descriptor["audio"]["sampleFormats"].append("pcm24-in-32")
+        descriptor["audio"]["inputOnlyEncodings"] = ["pcm-s24-in-s32le"]
+        descriptor["outputSchema"]["properties"]["sourceContainerBits"] = {"const": 32}
+        formats = "PCM16, packed PCM24 or 24-in-32 PCM"
+    descriptor["inputSchema"]["properties"]["source"]["description"] = f"Input {formats} WAV path."
     return descriptor
 
 

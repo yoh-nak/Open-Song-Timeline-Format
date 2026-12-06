@@ -3462,6 +3462,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 Python 3.12以降では、32ビット枠に24有効ビットを格納したWAVE_FORMAT_EXTENSIBLE PCMも処理できます。出力は3バイト格納のPCM24で、結果に `sourceContainerBits: 32` が入ります。
 
+フィルターと独立WAVツールが対応する形式は、`tools/list` の `_meta["io.github.yoh-nak/portable-dsp-audio"]` で確認できます。`inputOnlyEncodings` は、受け付ける入力のうち別形式で書き出すものを示します。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

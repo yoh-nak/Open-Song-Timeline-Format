@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## WAVツールの対応形式をMCPから取得する
+
+developの `2e2545ae` から、フィルターと独立WAVツールの `tools/list` に入力と出力の形式情報を追加した。Windowsでは両サーバーの試験が通過し、32ビット枠の24ビットPCMを入力専用の形式として照会できること、検査ツールの形式情報に出力欄がないことを確認した。前回の24-in-32処理もUbuntuのPortable DSP CIで通過した。配布はAPI参照の修正後にWindowsとmacOSで通過し、Ubuntuではパッケージ検証の後に4言語カタログの不足18,715件で止まった。次はカタログの不足を既存差分と今回の変更で照合する。 [対応形式の取得](../sdk/portable-dsp/README.md#discover-input-and-output-wav-formats) · [Ubuntu配布チェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593450748/job/145904919802)
+
 ## 32ビット枠に格納された24ビットWAVを処理する
 
 developの `b9d4fe74` から、5種類のWAVフィルターで、24有効ビットを32ビット枠に格納したWAVE_FORMAT_EXTENSIBLE PCMを受け付けるようにした。出力は3バイト格納のPCM24で、結果に `sourceContainerBits: 32` が入る。WindowsのPython 3.12では、同じ試験音を3バイト格納で入力した結果と全バイト一致し、CLIとMCPでも一致した。32ビットPCM、未使用ビットが非ゼロの入力、途中で切れた入力は出力を残さず拒否した。既存の新旧DLL試験も通過した。次はGitHub Actionsでフィルターと配布チェックを確認し、利用可能な音声形式を記述する項目を既存WAVツールと照合する。 [利用手順](../sdk/portable-dsp/README.md#filter-24-bit-recordings-stored-in-a-32-bit-wav)

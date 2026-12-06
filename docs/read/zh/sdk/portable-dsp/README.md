@@ -3462,6 +3462,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 使用 Python 3.12 或更高版本时，这些滤波器也接受在 32 位容器中存放 24 个有效位的 WAVE_FORMAT_EXTENSIBLE PCM。输出为每个采样占 3 字节的 PCM24，并报告 `sourceContainerBits: 32`。
 
+从 `tools/list` 读取 `_meta["io.github.yoh-nak/portable-dsp-audio"]`，即可查询滤波器或独立 WAV 工具支持的格式。`inputOnlyEncodings` 表示可读取但会以其他编码写出的输入。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

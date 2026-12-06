@@ -3462,6 +3462,8 @@ Los ejemplos de paso alto y paso bajo también conservan PCM24, tanto en la CLI 
 
 Con Python 3.12 o posterior, los mismos filtros admiten PCM WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits. Escriben PCM24 empaquetado y devuelven `sourceContainerBits: 32`.
 
+Consulta `_meta["io.github.yoh-nak/portable-dsp-audio"]` en `tools/list` para conocer los formatos de cada filtro o herramienta WAV independiente. `inputOnlyEncodings` identifica entradas que se guardan con otra codificación.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

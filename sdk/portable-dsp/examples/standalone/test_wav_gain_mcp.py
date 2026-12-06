@@ -240,6 +240,13 @@ async def check_protocol(executable, directory):
         }
         gain_tool = tools["portable_dsp_wav_gain"]
         inspection = tools["portable_dsp_wav_inspect"]
+        key = "io.github.yoh-nak/portable-dsp-audio"
+        packed = {"container": "riff-wave", "encoding": "pcm-s16le",
+                  "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
+        extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}
+        assert gain_tool["_meta"][key] == {"input": packed, "output": packed}
+        assert inspection["_meta"][key] == {"input": extended}
+        assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
