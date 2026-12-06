@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2220
+[Todos los registros](PROGRESS.md) · 2201–2221
+
+<a id="sdk対応範囲計画のportable-dspとカタログ更新を4言語化"></a>
+## Revisar Portable DSP y la actualización del catálogo en cuatro idiomas
+
+El catálogo en cuatro idiomas incorpora las pruebas de ABI C y preescucha MCP de Portable DSP, actualización de catálogos VST3 y CLAP, y propuestas y deshacer sujetos a permisos y revisiones. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のmcpとオフライン音声処理を4言語化"></a>
 ## Revisar MCP y el procesamiento sin conexión en cuatro idiomas

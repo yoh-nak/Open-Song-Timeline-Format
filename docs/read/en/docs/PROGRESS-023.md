@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2220
+[All entries](PROGRESS.md) · 2201–2221
+
+<a id="sdk対応範囲計画のportable-dspとカタログ更新を4言語化"></a>
+## Review Portable DSP and catalog refresh coverage in four languages
+
+Added evidence for the Portable DSP C ABI and MCP audition, VST3 and CLAP catalog refresh, and permission- and revision-scoped proposals and Undo to the four-language translation catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のmcpとオフライン音声処理を4言語化"></a>
 ## Review MCP and offline audio coverage in four languages
