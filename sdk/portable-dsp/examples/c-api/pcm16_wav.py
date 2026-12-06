@@ -113,17 +113,17 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
                 if compensate_latency:
                     writer = (partial(write_pcm16_samples, sample_limit=sample_limit) if width == 2
-                              else partial(_write_pcm24_samples, sample_limit=sample_limit_pcm24))
+                              else partial(write_pcm24_samples, sample_limit=sample_limit_pcm24))
                     _write_aligned_pcm(processor, output, blocks, source_frames, channels, block_frames, writer)
                 elif width != 2:
                     for block in blocks:
                         processor.process(block)
-                        _write_pcm24_samples(output, block, sample_limit_pcm24)
+                        write_pcm24_samples(output, block, sample_limit_pcm24)
                     for start in range(0, tail_frames, block_frames):
                         frames = min(block_frames, tail_frames - start)
                         block = array("f", [0]) * (frames * channels)
                         processor.process(block)
-                        _write_pcm24_samples(output, block, sample_limit_pcm24)
+                        write_pcm24_samples(output, block, sample_limit_pcm24)
                 else:
                     for block in blocks:
                         write_pcm16_block(processor, output, block, sample_limit)
@@ -147,6 +147,10 @@ def write_pcm16_block(processor, output, block, sample_limit):
 
 def new_pcm16_wav(destination, *, channels, rate, frames):
     return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=2)
+
+
+def new_pcm24_wav(destination, *, channels, rate, frames):
+    return _new_pcm_wav(destination, channels=channels, rate=rate, frames=frames, width=3)
 
 
 @contextmanager
@@ -277,7 +281,7 @@ def write_pcm16_samples(output, block, sample_limit=32768):
     output.writeframesraw(struct.pack(f"={len(block)}h", *pcm))
 
 
-def _write_pcm24_samples(output, block, sample_limit=8388608):
+def write_pcm24_samples(output, block, sample_limit=8388608):
     upper = min(8388607, sample_limit)
     pcm = (max(-sample_limit, min(upper, math.trunc(value * 8388608 + math.copysign(0.5, value)))) for value in block)
     output.writeframesraw(b"".join(value.to_bytes(3, sys.byteorder, signed=True) for value in pcm))

@@ -71,6 +71,37 @@ class SineProgramTests(unittest.TestCase):
         self.assertEqual(result["eventCount"], 0)
         self.assertEqual(self.samples(empty, 1, 0), ())
 
+    def test_pcm24_retains_quiet_notes_in_all_render_modes(self):
+        event = {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": 2 ** -18}
+        program = example() | {"channels": 1, "frames": 5, "attackFrames": 0, "events": [event]}
+        for name, render, controls, samples in (
+            ("voice", render_sine_voice_wav, {}, (0, 32, 0, -32, 0)),
+            ("send", render_sine_delay_send_wav, {"delay_frames": 1, "dry_gain": .5, "send_gain": .25},
+             (0, 16, 8, -16, -8)),
+            ("pool", render_sine_voice_pool_wav, {"max_voices": 2, "max_storage_bytes": 4096},
+             (0, 64, 0, -64, 0)),
+        ):
+            notes = program | {"events": [event, event | {"noteId": 8}]} if name == "pool" else program
+            expected = b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
+            for width in (1, 3, 5):
+                with self.subTest(mode=name, block_frames=width):
+                    output = self.directory / f"{name}-{width}.wav"
+                    result = render(library, output, program=notes, sample_bits=24, block_frames=width, **controls)
+                    self.assertEqual((result["sampleBits"], result["outputFrames"]), (24, 5))
+                    with wave.open(str(output), "rb") as audio:
+                        self.assertEqual(audio.getparams()[:4], (1, 3, 48000, 5))
+                        self.assertEqual(audio.readframes(5), expected)
+                    self.assertEqual(output.read_bytes()[44:], expected + b"\x00")
+
+    def test_pcm24_frame_bound_and_unsupported_width_publish_no_file(self):
+        output = self.directory / "rejected.wav"
+        with self.assertRaisesRegex(ValueError, "Sample bits"):
+            render_sine_voice_wav(library, output, program=example(), sample_bits=32)
+        program = example() | {"frames": 750_000_000}
+        with self.assertRaisesRegex(ValueError, "Output frames"):
+            render_sine_voice_wav(library, output, program=program, sample_bits=24)
+        self.assertFalse(output.exists())
+
     def test_send_matches_independent_mix_and_block_partitions(self):
         controls = {"delay_frames": 2, "dry_gain": .5, "send_gain": .25}
         expected = (0, 8192, 0, -12288, 0, 0, 0, 4096)

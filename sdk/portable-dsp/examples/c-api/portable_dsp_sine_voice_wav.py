@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Render a machine-readable instrument program to standalone PCM16 WAV."""
+"""Render a machine-readable instrument program to standalone PCM16 or PCM24 WAV."""
 
 import argparse
 from array import array
@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import wave
 
-from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, write_pcm16_samples
+from pcm16_wav import DEFAULT_BLOCK_FRAMES, new_pcm16_wav, new_pcm24_wav, write_pcm16_samples, write_pcm24_samples
 from portable_dsp_delay import FixedDelay
 from portable_dsp_native import ABI_VERSION
 from portable_dsp_sine_voice import (SineEvent, SineVoice, SineVoicePool, supports_note_choke, supports_note_frequency,
@@ -21,7 +21,7 @@ from portable_dsp_sine_voice import (SineEvent, SineVoice, SineVoicePool, suppor
 MAX_EVENTS = 65536
 MAX_BLOCK_FRAMES = 65536
 MAX_PROGRAM_BYTES = 8 * 1024 * 1024
-MAX_RIFF_FRAMES = (0xFFFFFFFF - 36) // 2
+MAX_RIFF_AUDIO_BYTES = (0xFFFFFFFF - 36) & ~1
 MAX_RAMP_FRAMES = 16777216
 MAX_SAMPLE_RATE = 768000
 MAX_NOTE_ID = 0xFFFFFFFF
@@ -35,7 +35,7 @@ def _integer_shape(minimum, maximum):
 
 def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency=False):
     """Describe an offline instrument and its program and result schemas."""
-    frame = _integer_shape(0, MAX_RIFF_FRAMES)
+    frame = _integer_shape(0, MAX_RIFF_AUDIO_BYTES // 2)
     event = {"frame": frame, "noteId": _integer_shape(0, MAX_NOTE_ID)}
     gain = {"type": "number", "minimum": 0, "maximum": 1}
     frequency = {"type": "number", "exclusiveMinimum": 0}
@@ -63,8 +63,10 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency
               "outputFrames": frame, "eventCount": _integer_shape(0, MAX_EVENTS)}
     return {
         "descriptorVersion": 1, "name": "portable_dsp_wav_sine_voice",
-        "description": "Render a sine voice from absolute sample-frame note events to an unused PCM16 WAV path.",
+        "description": "Render a sine voice from absolute sample-frame note events to an unused PCM16 or packed PCM24 WAV path.",
         "backend": {"abiVersion": ABI_VERSION, "requires": "sine-voice"},
+        "outputAudio": {"container": "riff-wave", "encoding": "pcm-s16le",
+                        "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]},
         "inputSchema": {
             "type": "object", "required": ["program", "destination"], "additionalProperties": False,
             "properties": {
@@ -72,9 +74,12 @@ def describe_sine_voice_wav(*, note_choke=False, note_gain=False, note_frequency
                             "additionalProperties": False},
                 "destination": {"type": "string", "minLength": 1, "description": "Unused output WAV path."},
                 "blockFrames": _integer_shape(1, MAX_BLOCK_FRAMES) | {"default": DEFAULT_BLOCK_FRAMES},
+                "sampleBits": {"type": "integer", "enum": [16, 24], "default": 16,
+                               "description": "Integer PCM output width."},
             },
         },
-        "outputSchema": {"type": "object", "properties": output, "required": list(output), "additionalProperties": False},
+        "outputSchema": {"type": "object", "properties": output | {"sampleBits": {"const": 24}},
+                         "required": list(output), "additionalProperties": False},
     }
 
 
@@ -82,7 +87,7 @@ def describe_sine_delay_send_wav(*, note_choke=False, note_gain=False, note_freq
     """Describe the same instrument with direct and delayed output paths."""
     descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)
     descriptor["name"] = "portable_dsp_wav_sine_delay_send"
-    descriptor["description"] = "Render a sine voice with direct and delayed gains into one PCM16 WAV."
+    descriptor["description"] = "Render a sine voice with direct and delayed gains into one PCM16 or packed PCM24 WAV."
     descriptor["backend"]["requires"] = "sine-voice-and-fixed-delay"
     controls = {
         "delayFrames": _integer_shape(1, MAX_SEND_DELAY_FRAMES),
@@ -99,7 +104,7 @@ def describe_sine_voice_pool_wav(*, note_choke=False, note_gain=False, note_freq
     """Describe a fixed-capacity polyphonic note program renderer."""
     descriptor = describe_sine_voice_wav(note_choke=note_choke, note_gain=note_gain, note_frequency=note_frequency)
     descriptor["name"] = "portable_dsp_wav_sine_voice_pool"
-    descriptor["description"] = "Render simultaneous sine notes from one absolute-frame program to PCM16 WAV."
+    descriptor["description"] = "Render simultaneous sine notes from one absolute-frame program to PCM16 or packed PCM24 WAV."
     descriptor["backend"]["requires"] = "sine-voice-pool"
     controls = {
         "maxVoices": _integer_shape(1, MAX_JSON_STORAGE_BYTES),
@@ -150,35 +155,37 @@ def _read_events(rows, frames, rate):
     return events
 
 
-def render_sine_voice_wav(library_path, destination, *, program, block_frames=DEFAULT_BLOCK_FRAMES):
-    """Write a duration-bounded PCM16 asset and return its written frame count."""
-    return _render_sine_wav(library_path, destination, program, block_frames)
+def render_sine_voice_wav(library_path, destination, *, program, block_frames=DEFAULT_BLOCK_FRAMES, sample_bits=16):
+    """Write a duration-bounded WAV and return its written frame count."""
+    return _render_sine_wav(library_path, destination, program, block_frames, sample_bits=sample_bits)
 
 
 def render_sine_delay_send_wav(library_path, destination, *, program, delay_frames, dry_gain, send_gain,
-                               block_frames=DEFAULT_BLOCK_FRAMES):
+                               block_frames=DEFAULT_BLOCK_FRAMES, sample_bits=16):
     """Mix direct and delayed Float32 paths and quantize the sum once."""
     delay = _integer(delay_frames, 1, MAX_SEND_DELAY_FRAMES, "Send delay frames")
     for gain in (dry_gain, send_gain):
         if type(gain) not in (int, float) or not 0 <= gain <= 1:
             raise ValueError("Dry and send gains must be finite numbers in [0, 1].")
     prepare_send = partial(FixedDelay, library_path, delay_frames=delay)
-    audio = _render_sine_wav(library_path, destination, program, block_frames, prepare_send, dry_gain, send_gain)
+    audio = _render_sine_wav(library_path, destination, program, block_frames, prepare_send, dry_gain, send_gain,
+                             sample_bits=sample_bits)
     return audio | {"delayFrames": delay, "dryGain": dry_gain, "sendGain": send_gain}
 
 
 def render_sine_voice_pool_wav(library_path, destination, *, program, max_voices, max_storage_bytes,
-                               block_frames=DEFAULT_BLOCK_FRAMES):
-    """Write concurrent voices to PCM16 and publish only on full success."""
+                               block_frames=DEFAULT_BLOCK_FRAMES, sample_bits=16):
+    """Write concurrent voices to WAV and publish only on full success."""
     voices = _integer(max_voices, 1, MAX_JSON_STORAGE_BYTES, "Voice capacity")
     storage = _integer(max_storage_bytes, 1, MAX_JSON_STORAGE_BYTES, "Native storage budget")
     prepare_voice = partial(SineVoicePool, max_voices=voices, max_storage_bytes=storage)
-    audio = _render_sine_wav(library_path, destination, program, block_frames, prepare_voice=prepare_voice)
+    audio = _render_sine_wav(library_path, destination, program, block_frames,
+                             prepare_voice=prepare_voice, sample_bits=sample_bits)
     return audio | {"maxVoices": voices, "maxStorageBytes": storage}
 
 
 def _render_sine_wav(library_path, destination, program, block_frames, prepare_send=None, dry_gain=1, send_gain=0,
-                     *, prepare_voice=SineVoice):
+                     *, prepare_voice=SineVoice, sample_bits=16):
     block_frames = _integer(block_frames, 1, MAX_BLOCK_FRAMES, "Block frames")
     fields = {"programVersion", "sampleRateHz", "channels", "frames", "attackFrames", "releaseFrames", "events"}
     if not isinstance(program, dict) or program.keys() != fields:
@@ -186,7 +193,12 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
     _integer(program["programVersion"], 1, 1, "Program version")
     rate = _integer(program["sampleRateHz"], 1, MAX_SAMPLE_RATE, "Sample rate")
     channels = _integer(program["channels"], 1, 2, "Channels")
-    frames = _integer(program["frames"], 0, MAX_RIFF_FRAMES // channels, "Output frames")
+    if type(sample_bits) not in (int, float) or sample_bits not in (16, 24):
+        raise ValueError("Sample bits must be 16 or 24.")
+    sample_bytes = int(sample_bits) // 8
+    frames = _integer(program["frames"], 0, MAX_RIFF_AUDIO_BYTES // (channels * sample_bytes), "Output frames")
+    new_wav, write_samples = ((new_pcm24_wav, write_pcm24_samples) if sample_bits == 24
+                              else (new_pcm16_wav, write_pcm16_samples))
     attack = _integer(program["attackFrames"], 0, MAX_RAMP_FRAMES, "Attack")
     release = _integer(program["releaseFrames"], 0, MAX_RAMP_FRAMES, "Release")
     events = _read_events(program["events"], frames, rate)
@@ -196,7 +208,7 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
     )
     stream = {"sample_rate_hz": rate, "max_block_frames": block_frames, "channels": channels}
     with ExitStack() as stack:
-        output = stack.enter_context(new_pcm16_wav(destination, channels=channels, rate=rate, frames=frames))
+        output = stack.enter_context(new_wav(destination, channels=channels, rate=rate, frames=frames))
         voice = stack.enter_context(prepare_voice(library_path, **stream, attack_frames=attack,
                                                   release_frames=release, max_events=event_capacity))
         send = stack.enter_context(prepare_send(**stream)) if prepare_send is not None else None
@@ -215,8 +227,11 @@ def _render_sine_wav(library_path, destination, program, block_frames, prepare_s
                 wet = array("f", block)
                 send.process(wet)
                 block = [dry * dry_gain + delayed * send_gain for dry, delayed in zip(block, wet, strict=True)]
-            write_pcm16_samples(output, block)
-    return {"sampleRateHz": rate, "channels": channels, "outputFrames": frames, "eventCount": len(events)}
+            write_samples(output, block)
+    result = {"sampleRateHz": rate, "channels": channels, "outputFrames": frames, "eventCount": len(events)}
+    if sample_bits == 24:
+        result["sampleBits"] = 24
+    return result
 
 
 def read_sine_voice_program(path):
@@ -253,6 +268,7 @@ def main(argv=None):
     parser.add_argument("program")
     parser.add_argument("destination")
     parser.add_argument("--block-frames", type=int, default=DEFAULT_BLOCK_FRAMES)
+    parser.add_argument("--sample-bits", type=int, choices=(16, 24), default=16)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--delay-send", nargs=3, metavar=("FRAMES", "DRY", "SEND"),
                       help="Mix a fixed-delay send and the direct sound with linear gains.")
@@ -261,19 +277,19 @@ def main(argv=None):
     options = parser.parse_args(argv)
     try:
         program = read_sine_voice_program(options.program)
+        wav_options = {"program": program, "block_frames": options.block_frames, "sample_bits": options.sample_bits}
         if options.delay_send is not None:
             delay, dry, send = options.delay_send
-            result = render_sine_delay_send_wav(options.library, options.destination, program=program,
+            result = render_sine_delay_send_wav(options.library, options.destination,
                                                 delay_frames=int(delay), dry_gain=float(dry), send_gain=float(send),
-                                                block_frames=options.block_frames)
+                                                **wav_options)
         elif options.voice_pool is not None:
             voices, storage = options.voice_pool
-            result = render_sine_voice_pool_wav(options.library, options.destination, program=program,
+            result = render_sine_voice_pool_wav(options.library, options.destination,
                                                 max_voices=voices, max_storage_bytes=storage,
-                                                block_frames=options.block_frames)
+                                                **wav_options)
         else:
-            result = render_sine_voice_wav(options.library, options.destination, program=program,
-                                           block_frames=options.block_frames)
+            result = render_sine_voice_wav(options.library, options.destination, **wav_options)
     except (OSError, ValueError, TypeError, RuntimeError, MemoryError, EOFError, wave.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result))

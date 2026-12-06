@@ -260,6 +260,7 @@ async def check(library, directory, *, delay_only, without_fir, without_compress
             assert reply.get("isError") and reply["structuredContent"]["code"] == "unknown_tool"
         else:
             expected_files.update(await check_sine_pool(call, tools[pool_name], library, directory))
+        expected_files.update(await check_pcm24_instruments(call, tools, library, directory))
         for name, controls in (
             (sine_name, {}),
             (send_name, {"delayFrames": 2, "dryGain": 1, "sendGain": 0}),
@@ -807,6 +808,56 @@ async def check_optional_note_event(call, tool, directory, controls, event, unsu
         assert audio.getparams()[:4] == (1, 2, 48000, 8)
         assert struct.unpack("<8h", audio.readframes(8)) == expected
     return {destination}
+
+
+async def check_pcm24_instruments(call, tools, library, directory):
+    event = {"frame": 0, "kind": "note-on", "noteId": 7, "frequencyHz": 12000, "linearGain": 2 ** -18}
+    program = {"programVersion": 1, "sampleRateHz": 48000, "channels": 1, "frames": 5,
+               "attackFrames": 0, "releaseFrames": 0, "events": [event]}
+    files = set()
+    for name, controls, options, samples in (
+        ("sine_voice", {}, [], (0, 32, 0, -32, 0)),
+        ("sine_delay_send", {"delayFrames": 1, "dryGain": .5, "sendGain": .25},
+         ["--delay-send", "1", ".5", ".25"], (0, 16, 8, -16, -8)),
+        ("sine_voice_pool", {"maxVoices": 2, "maxStorageBytes": 4096},
+         ["--voice-pool", "2", "4096"], (0, 64, 0, -64, 0)),
+    ):
+        tool = tools.get(f"portable_dsp_wav_{name}")
+        if tool is None:
+            continue
+        notes = program | {"events": [event, event | {"noteId": 8}]} if name == "sine_voice_pool" else program
+        output = directory / f"{name}-pcm24.wav"
+        direct = directory / f"{name}-pcm24-cli.wav"
+        program_path = directory / f"{name}-pcm24.json"
+        program_path.write_text(json.dumps(notes), encoding="utf-8")
+        advertised = tool["_meta"]["io.github.yoh-nak/portable-dsp-audio"]
+        assert advertised["output"]["encodings"] == ["pcm-s16le", "pcm-s24le"]
+        request = {"program": notes, "destination": output.name, "blockFrames": 1, "sampleBits": 24} | controls
+        reply = await call("tools/call", {"name": tool["name"], "arguments": request})
+        assert not reply.get("isError"), reply
+        payload = reply["structuredContent"]
+        Draft202012Validator(tool["outputSchema"]).validate(payload)
+        receipt = await render_cli("portable_dsp_sine_voice_wav.py", library, program_path, direct,
+                                   "--block-frames", "5", "--sample-bits", "24", *options)
+        assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24
+        assert output.read_bytes() == direct.read_bytes()
+        with wave.open(str(output), "rb") as audio:
+            assert audio.getparams()[:4] == (1, 3, 48000, 5)
+            assert audio.readframes(5) == b"".join(value.to_bytes(3, "little", signed=True) for value in samples)
+        print(f"Packed PCM24 {name}: CLI and MCP matched below one PCM16 step.")
+        files.update((program_path.name, output.name, direct.name))
+        if name == "sine_voice":
+            delayed = directory / "sine-pcm24-delayed.wav"
+            reply = await call("tools/call", {"name": "portable_dsp_wav_delay", "arguments": {
+                "source": output.name, "destination": delayed.name, "delayFrames": 1,
+            }})
+            assert not reply.get("isError") and reply["structuredContent"]["audioResult"]["sampleBits"] == 24, reply
+            with wave.open(str(delayed), "rb") as audio:
+                assert audio.getparams()[:4] == (1, 3, 48000, 5)
+                expected = (0, *samples[:-1])
+                assert audio.readframes(5) == b"".join(value.to_bytes(3, "little", signed=True) for value in expected)
+            files.add(delayed.name)
+    return files
 
 
 async def check_sine_program(call, tool, library, directory):

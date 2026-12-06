@@ -637,6 +637,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 3フレームの周波数試験に通ったライブラリでは、`{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}` が表示されます。ナイキスト周波数未満のHzを指定します。12000 Hzから切り替える例では位相が続き、フレーム2のPCM16は17378になります。
 
+単音、ディレイセンド、複数ボイスともに既定はPCM16です。CLIで `--sample-bits 24`、MCPの要求で `"sampleBits": 24` を指定するとパック形式のPCM24で書き出せます。指定は出力形式に適用され、ノートプログラムやフレーム数は維持されます。PCM24の結果には `sampleBits: 24` が入ります。48 kHzで周波数12 kHz、線形ゲイン2⁻¹⁸のノートを鳴らすと、ピークはPCM24の整数値32になります。書き出したWAVはPCM24対応のディレイやFIRなどにそのまま渡せます。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 <a id="render-overlapping-notes-to-pcm16-wav"></a>

@@ -637,6 +637,8 @@ Si la biblioteca supera la prueba de ganancia de dos fotogramas, el descriptor t
 
 Si la biblioteca supera la prueba de afinación de tres fotogramas, se muestra `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. El evento ajusta la nota sostenida a una frecuencia absoluta inferior a Nyquist. El ejemplo produce 17378 en PCM16 en el fotograma 2.
 
+PCM16 es el formato predeterminado para la voz individual, el envío a retardo y el conjunto polifónico. Usa `--sample-bits 24` en la CLI o `"sampleBits": 24` en MCP para escribir PCM24 empaquetado. El ajuste afecta al archivo de salida y conserva el programa de notas y los recuentos de fotogramas. El resultado incluye `sampleBits: 24`. A 48 kHz, una nota de 12 kHz con ganancia lineal 2⁻¹⁸ alcanza un pico de 32 pasos en PCM24. El WAV puede pasar directamente al retardo, FIR u otros procesadores PCM24.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 <a id="render-overlapping-notes-to-pcm16-wav"></a>

@@ -1,4 +1,40 @@
 {
+  "OSTFファイルなしで固定係数FIRを使う": {
+    "ja": "OSTFファイルなしで固定係数FIRを使う",
+    "en": "Use fixed-coefficient FIR without an OSTF file",
+    "es": "Usar FIR de coeficientes fijos sin un archivo OSTF",
+    "zh": "无需 OSTF 文件即可使用固定系数 FIR"
+  },
+  "developのaa0a930cから、独立C++ライブラリに `portable_dsp::Fir` を追加した。準備時に係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでコア・C ABIの8試験、インストール済みライブラリを使う別プロジェクトの2試験、4言語に共通の掲載コードが通過した。タップ順、ステレオ履歴、レイアウト切り替え、数値エラー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#standalone-fir)": {
+    "ja": "developのaa0a930cから、独立C++ライブラリに `portable_dsp::Fir` を追加した。準備時に係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでコア・C ABIの8試験、インストール済みライブラリを使う別プロジェクトの2試験、4言語に共通の掲載コードが通過した。タップ順、ステレオ履歴、レイアウト切り替え、数値エラー後のサンプルと履歴を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#standalone-fir)",
+    "en": "From develop aa0a930c, standalone C++ adds `portable_dsp::Fir`. It copies coefficients at preparation and processes interleaved and planar Float32. Windows passed eight core and C ABI tests, two independent consumer tests against the installed library, and the shared examples in all four languages. Checks covered tap order, stereo history, layout switching, and preservation of samples and history after numeric errors. [Four-language guide](../sdk/portable-dsp/README.md#standalone-fir)",
+    "es": "Desde develop aa0a930c, C++ independiente incorpora `portable_dsp::Fir`. Copia los coeficientes al preparar y procesa Float32 entrelazado o por canal. En Windows pasaron ocho pruebas del núcleo y de la ABI de C, dos pruebas independientes con la biblioteca instalada y los ejemplos compartidos en cuatro idiomas. Se cubrieron el orden de coeficientes, el historial estéreo, los cambios de disposición y la conservación de muestras e historial tras errores numéricos. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#standalone-fir)",
+    "zh": "从 develop aa0a930c 起，独立 C++ 库加入 `portable_dsp::Fir`。准备时复制系数，支持交错或按声道分开的 Float32。Windows 通过了 8 项核心库和 C ABI 测试、2 项使用安装库的独立项目测试和四语共享示例。验证了抽头顺序、立体声历史、布局切换，以及数值错误后保留样本与历史。 [四语指南](../sdk/portable-dsp/README.md#standalone-fir)"
+  },
+  "次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` から独立FIRを呼び出せるようにし、係数コピー、バッファーサイズと数値エラーの区別、リセットを独立Cビルドで確認する。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/include/portable_dsp/c_api.h` と `sdk/portable-dsp/src/c_api.cpp` から独立FIRを呼び出せるようにし、係数コピー、バッファーサイズと数値エラーの区別、リセットを独立Cビルドで確認する。正式リリースは保留。",
+    "en": "The next step was to expose standalone FIR through `sdk/portable-dsp/include/portable_dsp/c_api.h` and `sdk/portable-dsp/src/c_api.cpp`, verifying coefficient copying, distinct errors for buffer size and numeric failure, and reset in an independent C build. Formal release stayed on hold.",
+    "es": "El siguiente paso era exponer FIR independiente mediante `sdk/portable-dsp/include/portable_dsp/c_api.h` y `sdk/portable-dsp/src/c_api.cpp`, y comprobar la copia de coeficientes, la distinción entre errores de tamaño y errores numéricos y el reinicio en una compilación C independiente. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是通过 `sdk/portable-dsp/include/portable_dsp/c_api.h` 和 `sdk/portable-dsp/src/c_api.cpp` 提供独立 FIR，并在独立 C 构建中验证系数复制、区分缓冲区大小和数值错误、重置。正式发布暂缓。"
+  },
+  "オプションのC ABIから固定係数FIRを使う": {
+    "ja": "オプションのC ABIから固定係数FIRを使う",
+    "en": "Use fixed-coefficient FIR through the optional C ABI",
+    "es": "Usar FIR de coeficientes fijos mediante la ABI de C opcional",
+    "zh": "通过可选 C ABI 使用固定系数 FIR"
+  },
+  "developの560643bcから、ABIバージョン1にFIRの準備・処理・リセット・解放を追加した。WindowsでコアとCの8試験、インストール済み共有ライブラリを使う独立C試験、4言語の掲載コードが通過した。係数のコピー、無効なサイズと数値エラーの区別、失敗後のサンプルと履歴、リセットを確認した。 [C ABIの4言語ガイド](../sdk/portable-dsp/README.md#c-abi-fir)": {
+    "ja": "developの560643bcから、ABIバージョン1にFIRの準備・処理・リセット・解放を追加した。WindowsでコアとCの8試験、インストール済み共有ライブラリを使う独立C試験、4言語の掲載コードが通過した。係数のコピー、無効なサイズと数値エラーの区別、失敗後のサンプルと履歴、リセットを確認した。 [C ABIの4言語ガイド](../sdk/portable-dsp/README.md#c-abi-fir)",
+    "en": "From develop 560643bc, ABI version 1 adds FIR preparation, processing, reset and disposal. Windows passed eight core and C tests, the independent C test with the installed shared library, and the four localized C examples. They verified coefficient copying, distinct invalid-size and numeric errors, samples and history after a failure, and reset. [Four-language C ABI guide](../sdk/portable-dsp/README.md#c-abi-fir)",
+    "es": "Desde develop 560643bc, la ABI 1 permite preparar, procesar, reiniciar y liberar FIR. En Windows pasaron ocho pruebas del núcleo y C, la prueba C independiente con la biblioteca compartida instalada y los ejemplos C en cuatro idiomas. Se verificaron la copia de coeficientes, los errores diferenciados de tamaño y numéricos, las muestras y el historial tras fallar y el reinicio. [Guía de la ABI de C en cuatro idiomas](../sdk/portable-dsp/README.md#c-abi-fir)",
+    "zh": "从 develop 560643bc 起，ABI 版本 1 支持 FIR 准备、处理、重置和释放。Windows 通过了 8 项核心库与 C 测试、使用安装共享库的独立 C 测试以及四语 C 示例。验证了复制系数、区分无效大小与数值错误、失败后样本与历史以及重置。 [四语 C ABI 指南](../sdk/portable-dsp/README.md#c-abi-fir)"
+  },
+  "次は `sdk/portable-dsp/examples/c-api` で、共有ライブラリを直接呼ぶPython例を追加する。既存のストリーム管理を再利用し、FIRの関数がない旧ライブラリを開いた場合の診断も検証する。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/examples/c-api` で、共有ライブラリを直接呼ぶPython例を追加する。既存のストリーム管理を再利用し、FIRの関数がない旧ライブラリを開いた場合の診断も検証する。正式リリースは保留。",
+    "en": "The next step was to add a Python example in `sdk/portable-dsp/examples/c-api` that calls the shared library. It would reuse the existing stream lifecycle and verify the diagnostic for an older library without FIR symbols. Formal release stayed on hold.",
+    "es": "El siguiente paso era añadir en `sdk/portable-dsp/examples/c-api` un ejemplo Python que llame directamente a la biblioteca compartida, reutilice el ciclo de vida del flujo y verifique el diagnóstico al abrir una biblioteca antigua sin funciones FIR. El lanzamiento formal seguía en pausa.",
+    "zh": "下一步是在 `sdk/portable-dsp/examples/c-api` 中增加直接调用共享库的 Python 示例，复用现有流生命周期，并验证打开缺少 FIR 函数的旧库时的诊断。正式发布暂缓。"
+  },
   "独立版Portable DSPでも安定限界付近の係数を扱う": {
     "ja": "独立版Portable DSPでも安定限界付近の係数を扱う",
     "en": "Handle near-limit coefficients in standalone Portable DSP",

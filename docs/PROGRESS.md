@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 独立音源からPCM24 WAVを書き出す
+
+developの `0548726c` に対するWindows・macOS・UbuntuのCIでPCM24リミッターと先読みの試験が通過した。単音、ディレイセンド、複数ボイスの正弦波音源に、CLIの `--sample-bits 24` とMCPの `sampleBits` を追加した。WindowsではWAV試験16件が通過し、現行と旧CライブラリでCLIとMCPのPCM24が一致した。モノラルの小さな音はピークの整数値32を保持し、生成したWAVをMCPからPCM24ディレイに渡して位置の変化を確認した。4言語ガイドを更新し、履歴017は記録1655までの220見出し、232件の言語別リンク、172件の外部リンクを照合した。次は3 OSの音源試験と記録1656を確認する。正式リリースは保留。 [音源の利用ガイド](read/ja/sdk/portable-dsp/README.md#render-a-json-note-program-to-pcm16-wav) · [リミッターのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47641057833)
+
 ## PCM24 WAVのピークリミッターで整数の上限と長さを保つ
 
 developの `6bdcb3c9` に対するWindows・macOS・UbuntuのCIでPCM24コンプレッサーの試験が通過した。先読みの有無にかかわらず、ピークリミッターのCLIとMCPもパック形式のPCM24と、Python 3.12以降で利用できる32ビットコンテナ内の24有効ビットを処理できるようにした。Windowsでリミッター9件と共通のWAV処理34件が通過した。PCM24で102.75段階に当たる上限を指定すると、出力の絶対値は102以下だった。先読み5フレームより短い1フレームの入力でも、遅延を補償して同じ長さで書き出した。現行版と旧版でCLIとMCPの結果が一致した。4言語ガイドを更新し、履歴017は記録1653までの212見出し、224件の言語別リンク、172件の外部リンクを照合した。次は3 OSのリミッター試験と記録1654を確認する。正式リリースは保留。 [ピークリミッターの利用ガイド](read/ja/sdk/portable-dsp/README.md#limit-peaks-in-a-pcm16-wav) · [コンプレッサーのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47640565446)

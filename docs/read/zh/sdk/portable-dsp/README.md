@@ -637,6 +637,8 @@ python examples/c-api/portable_dsp_sine_voice_wav.py ./c-abi-install/lib/libport
 
 通过三帧调音探测的库会列出 `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`。频率使用低于奈奎斯特频率的绝对赫兹值。示例在不中断相位的情况下从 12000 Hz 切换，第 2 帧 PCM16 值为 17378。
 
+单音、延迟发送和复音默认都输出 PCM16。在 CLI 指定 `--sample-bits 24`，或在 MCP 请求中指定 `"sampleBits": 24`，即可写出紧凑 PCM24。该选项用于输出文件，保留音符程序和帧数。PCM24 结果包含 `sampleBits: 24`。在 48 kHz 采样率下，频率为 12 kHz、线性增益为 2⁻¹⁸ 的音符，其 PCM24 峰值为 32。所得 WAV 可直接交给支持 PCM24 的延迟、FIR 或其他处理器。
+
 <a name="render-sine-voice-pool-wav"></a>
 
 <a id="render-overlapping-notes-to-pcm16-wav"></a>

@@ -610,6 +610,8 @@ The descriptor also includes `{"frame": 1, "kind": "note-gain", "noteId": 7, "li
 
 A library that passes a three-frame tuning probe also lists `{"frame": 1, "kind": "note-frequency", "noteId": 7, "frequencyHz": 6000}`. The event uses absolute Hz below Nyquist and the same sample clock as the other note events. In the example, changing from 12000 Hz at frame 1 preserves phase and gives PCM16 value 17378 at frame 2.
 
+PCM16 is the default for the single voice, delay send and voice pool. Add `--sample-bits 24` to the CLI command or `"sampleBits": 24` to the MCP request to write packed PCM24. The selected width applies to the output file and leaves the note program and frame counts unchanged. A PCM24 result includes `sampleBits: 24`. At 48 kHz, a 12 kHz note at linear gain 2⁻¹⁸ reaches a peak of 32 PCM24 steps. The PCM24 WAV can go directly to the delay, FIR or other PCM24 file processors.
+
 <a name="render-sine-voice-pool-wav"></a>
 
 #### Render overlapping notes to PCM16 WAV

@@ -101,11 +101,11 @@ def available_operations(library):
         events = {"note_choke": supports_note_choke(library), "note_gain": supports_note_gain(library),
                   "note_frequency": supports_note_frequency(library)}
         operations.append((describe_sine_voice_wav(**events), render_sine_voice_wav, {
-            "program": "program", "block_frames": "blockFrames",
+            "program": "program", "block_frames": "blockFrames", "sample_bits": "sampleBits",
         }))
         operations.append((describe_sine_delay_send_wav(**events), render_sine_delay_send_wav, {
             "program": "program", "block_frames": "blockFrames", "delay_frames": "delayFrames",
-            "dry_gain": "dryGain", "send_gain": "sendGain",
+            "dry_gain": "dryGain", "send_gain": "sendGain", "sample_bits": "sampleBits",
         }))
     if all(hasattr(backend, f"portable_dsp_c_sine_voice_pool_{name}") for name in ("create", "render", "reset", "destroy")):
         events = {"note_choke": supports_note_choke(library, voice_pool=True),
@@ -113,7 +113,7 @@ def available_operations(library):
                   "note_frequency": supports_note_frequency(library, voice_pool=True)}
         operations.append((describe_sine_voice_pool_wav(**events), render_sine_voice_pool_wav, {
             "program": "program", "block_frames": "blockFrames",
-            "max_voices": "maxVoices", "max_storage_bytes": "maxStorageBytes",
+            "max_voices": "maxVoices", "max_storage_bytes": "maxStorageBytes", "sample_bits": "sampleBits",
         }))
     return operations
 
@@ -129,12 +129,14 @@ def describe_tool(descriptor):
     }
     metadata = None
     if "outputAudio" in descriptor:
-        audio = descriptor["audio"]
-        input_audio = {key: audio[key] for key in descriptor["outputAudio"]}
-        if "inputOnlyEncodings" in audio:
-            input_audio["inputOnlyEncodings"] = audio["inputOnlyEncodings"]
-        metadata = {"io.github.yoh-nak/portable-dsp-audio": {"input": input_audio,
-                                                           "output": descriptor["outputAudio"]}}
+        formats = {"output": descriptor["outputAudio"]}
+        if "audio" in descriptor:
+            audio = descriptor["audio"]
+            input_audio = {key: audio[key] for key in descriptor["outputAudio"]}
+            if "inputOnlyEncodings" in audio:
+                input_audio["inputOnlyEncodings"] = audio["inputOnlyEncodings"]
+            formats["input"] = input_audio
+        metadata = {"io.github.yoh-nak/portable-dsp-audio": formats}
     return types.Tool(
         name=descriptor["name"],
         description=descriptor["description"],
