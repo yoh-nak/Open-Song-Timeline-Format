@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2256
+[Todos los registros](PROGRESS.md) · 2201–2257
+
+<a id="同一製品のauv3を2台挿した場合の保存状態を検査する"></a>
+## Comprobar el estado guardado de dos instancias del mismo producto AUv3
+
+La prueba de macOS con dos instancias de un mismo producto AUv3 solicita ahora ocho exportaciones OSTFP. Una prueba sintética con ambos dispositivos en el mismo canal detectó la asignación errónea de estados al intercambiar sus vinculaciones. El lanzamiento formal sigue en pausa.
 
 <a id="auv3とclapの保存状態をmacosとubuntuで照合する"></a>
 ## Comprobar el estado guardado de AUv3 y CLAP en macOS y Ubuntu

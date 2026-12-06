@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 
+The native AUv3 same-product workflow requests all eight OSTFPs for state-isolation verification. A local synthetic package test placed both devices on one channel and rejected an exchanged instance-to-device mapping even though both devices had the same product ID.
+
 The macOS mixed AUv3 and CLAP workflow is configured to export all eight OSTFPs and require per-device native-state isolation in both the live and Linux offline checks. The hosted run records the result.
 
 The native checkpoint checker can verify that each Apply changes only its target's bound state bytes across two saved devices. Windows VST3 and CLAP passed the SQLite replay and offline verification with the two intermediate OSTFP exports.

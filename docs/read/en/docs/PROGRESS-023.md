@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2256
+[All entries](PROGRESS.md) · 2201–2257
+
+<a id="同一製品のauv3を2台挿した場合の保存状態を検査する"></a>
+## Check saved state for two instances of the same AUv3 product
+
+The macOS trial with two instances of one AUv3 product now requests eight OSTFP exports. A synthetic trial with both devices on the same channel detected state misrouting when their bindings were swapped. The formal release remains on hold.
 
 <a id="auv3とclapの保存状態をmacosとubuntuで照合する"></a>
 ## Check saved AUv3 and CLAP state on macOS and Ubuntu

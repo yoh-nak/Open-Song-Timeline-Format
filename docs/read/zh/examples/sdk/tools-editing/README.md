@@ -180,6 +180,8 @@ macOS 工作流也会发布 `macos-tools-checkpoint`。一个独立的 Linux 作
 
 macOS 上的 AUv3 和 CLAP 混合工作流也会请求两个中间 OSTFP 导出文件。`macos-au-clap-checkpoint` 产物的 `exports` 目录包含全部八个文件。Linux 作业会离线核对两个设备已保存状态的变化。
 
+macOS 的同产品 AUv3 测试对同一 AU 组件的两个实例使用相同的八文件验证，以保存的声道和设备 ID 区分它们。另用同一声道上含两个同产品设备的合成包测试绑定互换。
+
 CI 使用 `--source-commit` 记录完整的源码 SHA。本地复核时检出所记录的提交，并在 `--verify-evidence` 中传入完整 SHA。验证器会比对预期 SHA 和自身文件标识。早期报告可省略此选项。
 
 复核已保存设备时加入 `--require-device-bindings`。参考主机在实例列表中为每个所选实例提供 `savedDevice.channelId` 和 `savedDevice.deviceId`。两个实例应指向不同的已保存设备，且绑定在重启后保持一致。同一产品可以在同一通道出现两次。

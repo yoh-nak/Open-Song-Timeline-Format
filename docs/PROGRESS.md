@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 同一製品のAUv3を2台挿した場合の保存状態を検査する
+
+同一製品のAUv3を2台使うmacOS参照試験に8個のOSTFP書き出しを追加した。同じチャンネルに置いた2台のデバイスIDを入れ替える模擬試験では、状態の取り違えを検出した。正式リリースは保留。
+
 ## AUv3とCLAPの保存状態をmacOSとUbuntuで照合する
 
 macOSのAUv3・CLAP参照試験に中間を含む8個のOSTFP書き出しを組み込み、Ubuntuでデバイス別状態を再照合するよう設定した。正式リリースは保留。

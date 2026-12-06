@@ -1,4 +1,28 @@
 {
+  "The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.": {
+    "en": "The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.",
+    "ja": "macOSでは、同じAUv3製品を2インスタンス読み込む試験にも8ファイルの照合を適用します。2台は保存済みのチャンネルIDとデバイスIDで区別します。同一製品の2台を同じチャンネルに置いた模擬OSTFPでは、紐付けの入れ替えも検査します。",
+    "es": "La prueba de macOS con el mismo producto AUv3 usa la comprobación de ocho archivos con dos instancias de un componente AU. Las distingue por los ID de canal y de dispositivo guardados. Un paquete sintético con dos dispositivos del mismo producto en un canal también prueba el intercambio de vinculaciones.",
+    "zh": "macOS 的同产品 AUv3 测试对同一 AU 组件的两个实例使用相同的八文件验证，以保存的声道和设备 ID 区分它们。另用同一声道上含两个同产品设备的合成包测试绑定互换。"
+  },
+  "The native AUv3 same-product workflow requests all eight OSTFPs for state-isolation verification. A local synthetic package test placed both devices on one channel and rejected an exchanged instance-to-device mapping even though both devices had the same product ID.": {
+    "en": "The native AUv3 same-product workflow requests all eight OSTFPs for state-isolation verification. A local synthetic package test placed both devices on one channel and rejected an exchanged instance-to-device mapping even though both devices had the same product ID.",
+    "ja": "同一製品のAUv3を2台使うネイティブジョブでも、デバイスごとの状態を検証するために8個のOSTFPを書き出します。ローカル試験では、同じチャンネルに置いた2台の製品IDが同じ場合でも、インスタンスとデバイスの紐付けの入れ替えを検出しました。",
+    "es": "El flujo nativo con dos AUv3 del mismo producto solicita los ocho OSTFP para verificar el aislamiento de estados. Una prueba local con un paquete sintético puso ambos dispositivos en un canal y rechazó el intercambio de vinculaciones de instancia a dispositivo pese a que compartían el ID de producto.",
+    "zh": "同产品的双 AUv3 原生工作流请求全部八个 OSTFP 来验证状态隔离。本地合成包测试将两台设备放在同一个声道，确认即使产品 ID 相同，也能检测到实例和设备绑定的互换。"
+  },
+  "同一製品のAUv3を2台挿した場合の保存状態を検査する": {
+    "en": "Check saved state for two instances of the same AUv3 product",
+    "ja": "同一製品のAUv3を2台挿した場合の保存状態を検査する",
+    "es": "Comprobar el estado guardado de dos instancias del mismo producto AUv3",
+    "zh": "检查同一 AUv3 产品两个实例的保存状态"
+  },
+  "同一製品のAUv3を2台使うmacOS参照試験に8個のOSTFP書き出しを追加した。同じチャンネルに置いた2台のデバイスIDを入れ替える模擬試験では、状態の取り違えを検出した。正式リリースは保留。": {
+    "en": "The macOS trial with two instances of one AUv3 product now requests eight OSTFP exports. A synthetic trial with both devices on the same channel detected state misrouting when their bindings were swapped. The formal release remains on hold.",
+    "ja": "同一製品のAUv3を2台使うmacOS参照試験に8個のOSTFP書き出しを追加した。同じチャンネルに置いた2台のデバイスIDを入れ替える模擬試験では、状態の取り違えを検出した。正式リリースは保留。",
+    "es": "La prueba de macOS con dos instancias de un mismo producto AUv3 solicita ahora ocho exportaciones OSTFP. Una prueba sintética con ambos dispositivos en el mismo canal detectó la asignación errónea de estados al intercambiar sus vinculaciones. El lanzamiento formal sigue en pausa.",
+    "zh": "macOS 的同产品双 AUv3 实例测试现会请求八个 OSTFP 导出。将两台设备置于同一个声道的合成测试检测到了互换绑定造成的状态路由错误。正式发布仍暂缓。"
+  },
   "The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.": {
     "en": "The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.",
     "ja": "macOSのAUv3／CLAP混在試験でも中間のOSTFPを2個書き出します。`macos-au-clap-checkpoint` の `exports` ディレクトリに計8個を収録し、Linuxのジョブで両デバイスの保存状態の変化をオフラインで検証します。",

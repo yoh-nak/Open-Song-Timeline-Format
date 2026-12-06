@@ -176,6 +176,8 @@ The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job
 
 The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.
 
+The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
+
 CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.
 
 For a saved-device replay, add `--require-device-bindings`. The reference host lists `savedDevice.channelId` and `savedDevice.deviceId` for each selected instance. Both instances must name distinct saved devices, and each binding must survive restart. The same product can appear twice, even on one channel. This field belongs to the checkpoint test's instance listing.

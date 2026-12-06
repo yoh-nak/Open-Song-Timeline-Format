@@ -17,15 +17,15 @@ from ostf_sdk import SdkError
 
 class CheckpointInstanceScopeTests(unittest.TestCase):
     def test_exported_device_states_isolate_both_edits(self):
-        formats = ("vst3", "clap")
-        bindings = tuple(DeviceBinding(f"{role}-channel", f"{role}-effect") for role in DEVICES)
+        bindings = tuple(DeviceBinding("shared-channel", f"{role}-effect") for role in DEVICES)
         listing = {"instances": [
-            {"instanceId": role, "plugin": {"format": kind, "pluginId": kind},
+            {"instanceId": role, "plugin": {"format": "au", "pluginId": "aufx/osgp/OSTF"},
              "savedDevice": {"channelId": binding.channel_id, "deviceId": binding.device_id}}
-            for role, kind, binding in zip(DEVICES, formats, bindings, strict=True)
+            for role, binding in zip(DEVICES, bindings, strict=True)
         ]}
         scenarios = ((None, None), ("backing-on-lead-edit", "changed the saved backing state"),
                      ("lead-on-backing-edit", "changed the saved lead state"),
+                     ("swapped-bindings", "changed the saved backing state"),
                      ("missing-target-state", "did not change its saved state"))
         for mismatch, diagnostic in scenarios:
             with self.subTest(mismatch=mismatch), TemporaryDirectory() as directory:
@@ -33,7 +33,7 @@ class CheckpointInstanceScopeTests(unittest.TestCase):
 
                 def save(name, phase, lead, backing):
                     path = artifacts / f"{name}.ostfp"
-                    states = tuple(NativeState(kind, kind, data) for kind, data in zip(formats, (lead, backing), strict=True))
+                    states = tuple(NativeState("au", "aufx/osgp/OSTF", data) for data in (lead, backing))
                     path.write_bytes(build_package(states, bindings=bindings))
                     return {"phase": phase, "ostfp": file_identity(path)}
 
@@ -45,8 +45,13 @@ class CheckpointInstanceScopeTests(unittest.TestCase):
                 second_edit = save(f"{second}-apply-change", "apply-change",
                                    b"changed-by-backing" if mismatch == "lead-on-backing-edit" else b"lead-after",
                                    b"backing-before" if mismatch == "missing-target-state" else b"backing-after")
-                rows = [{"stage": first, "replies": [listing], "adapterSavedObservations": [opening, first_edit]},
-                        {"stage": second, "replies": [listing], "adapterSavedObservations": [second_edit]}]
+                reported = listing
+                if mismatch == "swapped-bindings":
+                    lead, backing = listing["instances"]
+                    reported = {"instances": [{**lead, "savedDevice": backing["savedDevice"]},
+                                              {**backing, "savedDevice": lead["savedDevice"]}]}
+                rows = [{"stage": first, "replies": [reported], "adapterSavedObservations": [opening, first_edit]},
+                        {"stage": second, "replies": [reported], "adapterSavedObservations": [second_edit]}]
                 if diagnostic is None:
                     check_exported_device_isolation(rows, artifacts, DEVICES)
                 else:

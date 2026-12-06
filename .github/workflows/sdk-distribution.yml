@@ -63,11 +63,13 @@ jobs:
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_saved_au_parameter_tree.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture --require-saved-ostfp --require-device-bindings \
+            --artifacts "$RUNNER_TEMP/auv3-exports" --require-device-isolation \
             --host-build "AUv3 distribution fixture" --source-commit "$GITHUB_SHA" \
             --evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --identify probe "$probe" \
             --host-adapter python3 examples/sdk/tools-editing/au_parameter_checkpoint_adapter.py "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py \
             --verify-evidence "$RUNNER_TEMP/auv3-checkpoint-trace.json" --require-saved-ostfp --require-device-bindings \
+            --artifacts "$RUNNER_TEMP/auv3-exports" --require-device-isolation \
             --source-commit "$GITHUB_SHA" --identify probe "$probe"
           PYTHONPATH=sdk/python/src python3 examples/sdk/tools-editing/check_parameter_checkpoint.py --au-fixture \
             --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA" \
@@ -95,6 +97,7 @@ jobs:
           path: |
             ${{ runner.temp }}/auv3-checkpoint-trace.json
             ${{ runner.temp }}/auv3-direct-ostfp.json
+            ${{ runner.temp }}/auv3-exports
           if-no-files-found: error
 
   tools-au-clap-reference:
@@ -371,7 +374,8 @@ jobs:
           checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
           evidence="$RUNNER_TEMP/tools-checkpoint-evidence"
           python3 "$checker" --verify-evidence "$evidence/macos-tools-checkpoint/auv3-checkpoint-trace.json" \
-            --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA"
+            --expect-fixture au --require-saved-ostfp --require-device-bindings --source-commit "$GITHUB_SHA" \
+            --artifacts "$evidence/macos-tools-checkpoint/auv3-exports" --require-device-isolation
           python3 "$checker" --verify-evidence "$evidence/windows-tools-checkpoint/windows-tools-checkpoint.json" \
             --expect-fixture vst3-clap --require-saved-ostfp --require-device-bindings --require-instance-scope \
             --artifacts "$evidence/windows-tools-checkpoint/exports" --require-device-isolation \
