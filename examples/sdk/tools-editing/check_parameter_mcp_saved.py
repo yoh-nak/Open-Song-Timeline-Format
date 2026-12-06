@@ -400,19 +400,33 @@ async def check_recovery_client(process, directory, *, reopen, saved, evidence):
     record_evidence_phase(directory, evidence, calls, latest, prefix="interrupted", reopen=True)
     stale_proposal = make_typed_request({**catalog, "projectId": "interrupted-write"}, 37.5).decode()
     assert await call("apply_change", **lookup, proposal=stale_proposal) == {"status": "wrong-target"}
+    retry_start = len(calls)
     applied = {"status": "applied", "revision": 2, "value": 37.5}
     assert await call("apply_change", **lookup, proposal=proposal) == applied
     assert await call("read_change_receipt", **lookup) == applied
+    await call("read_catalog", instanceId="bass")
+    await call("read_catalog", instanceId="vocal")
     changed = saved_archive(directory, 8)
     assert preserved_members(changed) == preserved_members(saved)
     assert read_states(changed)[0] == read_states(saved)[0]
     with closing(_store(directory / "session.sqlite")) as store:
         receipt = store.read_save_receipt(PROJECT, witness["expected"], candidate, witness["operation"])
         assert receipt is not None and receipt.revision == "8"
-    assert await call("undo_change", instanceId="bass", requestId="retry-undo", projectRevision=2) == {
-        "status": "applied", "revision": 3, "value": 50,
+    undo_lookup = {"instanceId": "bass", "requestId": "retry-undo"}
+    undone = {"status": "applied", "revision": 3, "value": 50}
+    assert await call("undo_change", **undo_lookup, projectRevision=2) == undone
+    assert await call("read_change_receipt", **undo_lookup) == undone
+    await call("read_catalog", instanceId="bass")
+    await call("read_catalog", instanceId="vocal")
+    restored = saved_archive(directory, 9)
+    assert restored == saved
+    (directory / "interrupted-applied.ostfp").write_bytes(changed)
+    (directory / "interrupted-undone.ostfp").write_bytes(restored)
+    evidence["retry"] = {
+        "calls": calls[retry_start:],
+        "appliedOstfp": ByteSequence.capture(changed, LIMITS.max_archive_bytes).identify().as_dict(),
+        "undoneOstfp": ByteSequence.capture(restored, LIMITS.max_archive_bytes).identify().as_dict(),
     }
-    assert saved_archive(directory, 9) == saved
 
 
 async def check_undo_recovery_client(process, directory, *, reopen, before_apply):
@@ -523,13 +537,17 @@ def new_evidence(kind):
 
 def check_and_export_evidence(directory, evidence, *, prefix, destination, original=None):
     blocked, reopened = (directory / f"{prefix}-{phase}.ostfp" for phase in ("blocked", "reopened"))
-    verify_reopen_gate(evidence, blocked, reopened, original_ostfp=original)
+    retry = tuple(directory / f"{prefix}-{phase}.ostfp" for phase in ("applied", "undone")) if "retry" in evidence else None
+    verify_reopen_gate(evidence, blocked, reopened, original_ostfp=original, retry_ostfp=retry)
     if destination is not None:
         destination.mkdir(parents=True, exist_ok=True)
         (destination / "blocked.ostfp").write_bytes(blocked.read_bytes())
         (destination / "reopened.ostfp").write_bytes(reopened.read_bytes())
         if original is not None:
             (destination / "original.ostfp").write_bytes(original.read_bytes())
+        if retry is not None:
+            for phase, source in zip(("applied", "undone"), retry, strict=True):
+                (destination / f"{phase}.ostfp").write_bytes(source.read_bytes())
         (destination / "trace.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
 
 

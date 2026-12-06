@@ -1105,6 +1105,17 @@ Windowsの参照試験でcheck_parameter_mcp_saved.pyに--reopen-evidence DIRECT
 
 中断した編集が一度も保存されず、別の保存も入らなかった場合は、kindをostf-tools-mcp-interrupted-saveにして閉じたセッションと同じ順に呼び出します。編集前のOSTFPをoriginal.ostfpとして書き出し、その識別情報をoriginalOstfpに記録します。チェッカーに--original-ostfp original.ostfpを渡すと、3つのOSTFPを元のデータと照合し、再オープン後の値が編集前と一致することを確認します。参照試験では、各ジャーナルモードのinterrupted/に証跡を書き出します。
 
+<a id="verify-a-fresh-apply-and-undo-after-reopening"></a>
+### 再オープン後の適用とUndoを検証する
+
+新しいセッションで、再オープン後のカタログを使って有効な提案を作ります。適用、応答記録の照会、両カタログ、Undo、応答記録の照会、両カタログの順に記録します。カタログは編集対象を先に読みます。これらの呼び出しをretryに入れ、書き出したファイルの識別情報をappliedOstfpとundoneOstfpに記録します。チェッカーは、適用で対象デバイスの保存状態が変わり、もう一方を保持し、Undoで再オープン直後のOSTFPをバイト単位で復元したことを確認します。
+
+トレースにretryがある場合は--retry-ostfp applied.ostfp undone.ostfpを渡します。Windows参照試験はinterrupted/にこの拡張記録をoriginal.ostfpと一緒に書き出します。
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
+```
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

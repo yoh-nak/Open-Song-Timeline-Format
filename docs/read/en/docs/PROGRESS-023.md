@@ -16,6 +16,8 @@ The external checker now also covers an MCP session that closed after failed nat
 
 The checker also covers a closed MCP session whose attempted write never committed. It compares the OSTFP before the edit, after closure and after reopen and verifies that the reopened value matches the original. The Windows reference tested both SQLite rollback journal and WAL.
 
+External host evidence can now verify a fresh Apply and its Undo after reopening. Receipts and catalogs show values and revisions. The verifier checks that only the target device's saved state changes and that Undo restores the exact reopened OSTFP. The Windows reference verified both SQLite journal modes.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Keep both save receipts when a newer save precedes the reply
 

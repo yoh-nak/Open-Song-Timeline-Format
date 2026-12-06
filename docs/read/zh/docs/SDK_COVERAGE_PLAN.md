@@ -179,6 +179,8 @@ MCP 保存回放在应用中断且无法回滚后重启宿主进程。重新打�
 
 外部 MCP 检查器区分有新的胜出保存和中断保存从未提交的情况。后者会将阻止后与重新打开后的 OSTFP 同单独导出的编辑前文件核对。
 
+可选的 MCP 重试证据核验新会话中的应用与撤销回执、仅目标设备的保存状态发生变化，以及精确恢复重新打开后的 OSTFP。
+
 两个 SDK 都可在原生调度前检查类型化提案。共享调用方比较 23 个即时判定与 26 个块范围判定，包括权限优先级、过期目录、类型化值与帧边界。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参考测试](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 宿主直接构造请求时，修订号必须是数值 1。两个 SDK 都会对布尔修订号返回 `invalid-proposal`。

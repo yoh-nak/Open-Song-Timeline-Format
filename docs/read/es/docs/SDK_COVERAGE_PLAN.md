@@ -179,6 +179,8 @@ El mismo verificador sin conexión comprueba una sesión MCP cerrada tras un fal
 
 El verificador MCP externo distingue un guardado ganador de un guardado interrumpido que nunca se confirma. Para este último compara los OSTFP bloqueado y reabierto con una exportación previa a la edición.
 
+La evidencia MCP opcional de reintento verifica los recibos de aplicación y reversión en la sesión reabierta, un cambio aislado en el estado guardado del dispositivo objetivo y la restauración exacta del OSTFP reabierto.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

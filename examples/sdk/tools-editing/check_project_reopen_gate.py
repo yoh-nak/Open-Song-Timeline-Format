@@ -24,6 +24,10 @@ CLOSED = (
     "read_catalog", "read_catalog", "preview_change", "apply_change", "undo_change",
 )
 REOPENED = ("read_catalog", "read_change_receipt", "undo_change", "read_catalog")
+RETRY = (
+    "apply_change", "read_change_receipt", "read_catalog", "read_catalog",
+    "undo_change", "read_change_receipt", "read_catalog", "read_catalog",
+)
 REOPEN_REQUIRED = {"status": "reopen-required"}
 DENIED = {"status": "denied"}
 
@@ -66,6 +70,7 @@ def observed_archive(path, expected):
 def check_bindings(package, bindings, catalogs):
     assert bindings.keys() == {item["instanceId"] for item in catalogs}, "missing saved device binding"
     seen = set()
+    states = {}
     for item in catalogs:
         binding = bindings[item["instanceId"]]
         assert binding.keys() == {"channelId", "deviceId"}
@@ -78,6 +83,8 @@ def check_bindings(package, bindings, catalogs):
             "saved device product differs from the observed plug-in")
         assert device.state is not None and device.state.status == "bound" and device.state_bytes is not None, (
             "saved device has no bound native state")
+        states[item["instanceId"]] = device.state_bytes.identify()
+    return states
 
 
 def check_blocked_session(calls):
@@ -106,7 +113,40 @@ def check_closed_session(calls):
     return lead, peer, trigger, receipt
 
 
-def verify_evidence(report, blocked_ostfp, reopened_ostfp, *, original_ostfp=None):
+def check_retry(retry, archives, baseline, bindings, lead, peer):
+    check_calls(retry["calls"], RETRY)
+    apply, apply_receipt, applied_lead, applied_peer, undo, undo_receipt, undone_lead, undone_peer = retry["calls"]
+    applied_revision = lead["projectRevision"] + 1
+    draft = parse_draft_tool_proposal_request(apply["arguments"]["proposal"].encode())
+    edit = draft["input"]
+    applied = {"status": "applied", "revision": applied_revision, "value": edit["after"]}
+    proposal(apply, lead, applied)
+    apply_lookup = {key: apply["arguments"][key] for key in ("instanceId", "requestId")}
+    assert apply_receipt["arguments"] == apply_lookup and apply_receipt["reply"] == applied, "retry Apply receipt differs"
+    parameters = [{**row, "value": edit["after"]} if row["id"] == edit["parameterId"] else row for row in lead["parameters"]]
+    assert catalog(applied_lead) == {**lead, "projectRevision": applied_revision, "parameters": parameters}
+    assert catalog(applied_peer) == {**peer, "projectRevision": applied_revision}, "retry changed the peer catalog"
+
+    undo_id = undo["arguments"].get("requestId")
+    assert isinstance(undo_id, str) and undo_id.strip() and undo_id != apply_lookup["requestId"], "invalid retry Undo request ID"
+    undo_lookup = {"instanceId": lead["instanceId"], "requestId": undo_id}
+    undone_revision = applied_revision + 1
+    undone = {"status": "applied", "revision": undone_revision, "value": edit["before"]}
+    assert undo["arguments"] == {**undo_lookup, "projectRevision": applied_revision} and undo["reply"] == undone
+    assert undo_receipt["arguments"] == undo_lookup and undo_receipt["reply"] == undone, "retry Undo receipt differs"
+    assert catalog(undone_lead) == {**lead, "projectRevision": undone_revision}, "Undo did not restore the lead catalog"
+    assert catalog(undone_peer) == {**peer, "projectRevision": undone_revision}, "Undo changed the peer catalog"
+
+    changed = observed_archive(archives[0], retry["appliedOstfp"])
+    restored = observed_archive(archives[1], retry["undoneOstfp"])
+    assert baseline.original.identify() == restored.original.identify(), "Undo did not restore the exact pre-Apply OSTFP"
+    old_states = check_bindings(baseline, bindings, (lead, peer))
+    new_states = check_bindings(changed, bindings, (lead, peer))
+    assert old_states[lead["instanceId"]] != new_states[lead["instanceId"]], "Apply did not save the targeted device state"
+    assert old_states[peer["instanceId"]] == new_states[peer["instanceId"]], "Apply changed the peer's saved state"
+
+
+def verify_evidence(report, blocked_ostfp, reopened_ostfp, *, original_ostfp=None, retry_ostfp=None):
     kind = report["kind"]
     assert kind in (KIND, CLOSED_KIND, INTERRUPTED_KIND), "unknown trace kind"
     assert type(report["version"]) is int and report["version"] == 1, "unknown trace version"
@@ -150,6 +190,9 @@ def verify_evidence(report, blocked_ostfp, reopened_ostfp, *, original_ostfp=Non
         original = observed_archive(original_ostfp, report["originalOstfp"])
         assert original.original.identify() == after.original.identify(), "an interrupted save changed the original OSTFP"
     check_bindings(after, report["deviceBindings"], (next_lead, next_peer))
+    if "retry" in report or retry_ostfp is not None:
+        assert "retry" in report and retry_ostfp is not None, "retry evidence needs both the Apply and Undo OSTFP exports"
+        check_retry(report["retry"], retry_ostfp, after, report["deviceBindings"], next_lead, next_peer)
 
 
 if __name__ == "__main__":
@@ -160,12 +203,16 @@ if __name__ == "__main__":
     parser.add_argument("blocked_ostfp", type=Path)
     parser.add_argument("reopened_ostfp", type=Path)
     parser.add_argument("--original-ostfp", type=Path, help="Original checkpoint before the interrupted save")
+    parser.add_argument("--retry-ostfp", type=Path, nargs=2, metavar=("APPLIED", "UNDONE"),
+                        help="OSTFP exports after a fresh Apply and its Undo")
     args = parser.parse_args()
     report = decode_parameter_json(args.report.read_bytes())
-    verify_evidence(report, args.blocked_ostfp, args.reopened_ostfp, original_ostfp=args.original_ostfp)
+    verify_evidence(report, args.blocked_ostfp, args.reopened_ostfp, original_ostfp=args.original_ostfp, retry_ostfp=args.retry_ostfp)
     if report["kind"] == INTERRUPTED_KIND:
         print("The interrupted save closed the session and reopening preserved the original OSTFP.")
     elif report["kind"] == CLOSED_KIND:
         print("The closed session revoked access and reopening preserved the winning OSTFP.")
     else:
         print("Both devices required reopening and the new session preserved the winning OSTFP.")
+    if "retry" in report:
+        print("The fresh Apply preserved the peer device state and Undo restored the exact reopened OSTFP.")

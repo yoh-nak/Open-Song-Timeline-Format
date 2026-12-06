@@ -1,4 +1,34 @@
 {
+  "Verify a fresh Apply and Undo after reopening": {
+    "en": "Verify a fresh Apply and Undo after reopening",
+    "ja": "再オープン後の適用とUndoを検証する",
+    "es": "Verificar una aplicación nueva y su reversión tras reabrir",
+    "zh": "验证重新打开后的新应用与撤销"
+  },
+  "From the new session, make a valid proposal using its reopened catalog. Record Apply, receipt lookup, both catalogs, Undo, receipt lookup, and both catalogs, in each case reading the edited instance before the peer. Put those calls in retry and record the identities of the exports in appliedOstfp and undoneOstfp. The checker verifies that Apply changed the targeted saved device state, the peer state was preserved, and Undo restored the reopened OSTFP byte for byte.": {
+    "en": "From the new session, make a valid proposal using its reopened catalog. Record Apply, receipt lookup, both catalogs, Undo, receipt lookup, and both catalogs, in each case reading the edited instance before the peer. Put those calls in retry and record the identities of the exports in appliedOstfp and undoneOstfp. The checker verifies that Apply changed the targeted saved device state, the peer state was preserved, and Undo restored the reopened OSTFP byte for byte.",
+    "ja": "新しいセッションで、再オープン後のカタログを使って有効な提案を作ります。適用、応答記録の照会、両カタログ、Undo、応答記録の照会、両カタログの順に記録します。カタログは編集対象を先に読みます。これらの呼び出しをretryに入れ、書き出したファイルの識別情報をappliedOstfpとundoneOstfpに記録します。チェッカーは、適用で対象デバイスの保存状態が変わり、もう一方を保持し、Undoで再オープン直後のOSTFPをバイト単位で復元したことを確認します。",
+    "es": "En la nueva sesión cree una propuesta válida desde el catálogo reabierto. Registre la aplicación, la consulta del recibo, ambos catálogos, la reversión, la consulta del recibo y ambos catálogos, leyendo primero la instancia editada. Ponga esas llamadas en retry y anote las identidades de los archivos en appliedOstfp y undoneOstfp. El verificador confirma que la aplicación cambió el estado guardado del dispositivo objetivo y conservó el otro, y que la reversión restauró byte por byte el OSTFP reabierto.",
+    "zh": "在新会话中使用重新打开后的目录创建有效提案。依次记录应用、查询回执、两个目录、撤销、查询回执与两个目录，每次先读取编辑目标。将调用记录在 retry 中，把导出文件标识写入 appliedOstfp 和 undoneOstfp。检查器验证应用改变了目标设备的保存状态，保留另一设备的状态，撤销逐字节恢复重新打开后的 OSTFP。"
+  },
+  "When the report contains retry, supply --retry-ostfp applied.ostfp undone.ostfp. The Windows reference exports this extension in interrupted/ and includes original.ostfp.": {
+    "en": "When the report contains retry, supply --retry-ostfp applied.ostfp undone.ostfp. The Windows reference exports this extension in interrupted/ and includes original.ostfp.",
+    "ja": "トレースにretryがある場合は--retry-ostfp applied.ostfp undone.ostfpを渡します。Windows参照試験はinterrupted/にこの拡張記録をoriginal.ostfpと一緒に書き出します。",
+    "es": "Si la traza contiene retry, indique --retry-ostfp applied.ostfp undone.ostfp. La referencia de Windows exporta esta extensión en interrupted/ junto con original.ostfp.",
+    "zh": "如果跟踪含有 retry，请传入 --retry-ostfp applied.ostfp undone.ostfp。Windows 参考用例将此扩展与 original.ostfp 一起导出到 interrupted/。"
+  },
+  "Optional MCP retry evidence verifies Apply and Undo receipts in the reopened session, an isolated change to the target's saved device state, and exact restoration of the reopened OSTFP.": {
+    "en": "Optional MCP retry evidence verifies Apply and Undo receipts in the reopened session, an isolated change to the target's saved device state, and exact restoration of the reopened OSTFP.",
+    "ja": "MCPの再試行の証跡を指定すると、再オープン後の適用とUndoの応答記録、対象デバイスの保存状態だけが変わること、再オープン直後のOSTFPが完全に復元されることを照合します。",
+    "es": "La evidencia MCP opcional de reintento verifica los recibos de aplicación y reversión en la sesión reabierta, un cambio aislado en el estado guardado del dispositivo objetivo y la restauración exacta del OSTFP reabierto.",
+    "zh": "可选的 MCP 重试证据核验新会话中的应用与撤销回执、仅目标设备的保存状态发生变化，以及精确恢复重新打开后的 OSTFP。"
+  },
+  "再オープン後に作り直した編集の適用とUndoも、外部ホストの証跡で照合できるようにした。応答記録とカタログで値と改訂を確認し、適用により対象デバイスだけの保存状態が変わり、Undoで再オープン直後のOSTFPをバイト単位で復元したことを確認する。Windows参照ホストでSQLiteの2モードを検証した。": {
+    "ja": "再オープン後に作り直した編集の適用とUndoも、外部ホストの証跡で照合できるようにした。応答記録とカタログで値と改訂を確認し、適用により対象デバイスだけの保存状態が変わり、Undoで再オープン直後のOSTFPをバイト単位で復元したことを確認する。Windows参照ホストでSQLiteの2モードを検証した。",
+    "en": "External host evidence can now verify a fresh Apply and its Undo after reopening. Receipts and catalogs show values and revisions. The verifier checks that only the target device's saved state changes and that Undo restores the exact reopened OSTFP. The Windows reference verified both SQLite journal modes.",
+    "es": "La evidencia externa verifica una aplicación nueva y su reversión tras reabrir. Los recibos y catálogos muestran valores y revisiones. El verificador comprueba que solo cambie el estado guardado del dispositivo objetivo y que la reversión restaure exactamente el OSTFP reabierto. La referencia de Windows verificó ambos modos de diario de SQLite.",
+    "zh": "外部宿主证据现在可以核验重新打开后的新应用及其撤销。回执和目录显示参数值及修订。检查器确认仅目标设备的保存状态发生变化，并验证撤销精确恢复重新打开后的 OSTFP。Windows 参考用例验证了 SQLite 两种日志模式。"
+  },
   "If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.": {
     "en": "If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.",
     "ja": "中断した編集が一度も保存されず、別の保存も入らなかった場合は、kindをostf-tools-mcp-interrupted-saveにして閉じたセッションと同じ順に呼び出します。編集前のOSTFPをoriginal.ostfpとして書き出し、その識別情報をoriginalOstfpに記録します。チェッカーに--original-ostfp original.ostfpを渡すと、3つのOSTFPを元のデータと照合し、再オープン後の値が編集前と一致することを確認します。参照試験では、各ジャーナルモードのinterrupted/に証跡を書き出します。",

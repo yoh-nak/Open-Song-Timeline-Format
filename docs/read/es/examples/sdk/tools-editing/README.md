@@ -1105,6 +1105,17 @@ El verificador exige una lista vacía, catálogos nulos y respuestas denegadas p
 
 Si la edición interrumpida nunca se confirma y no hay otro guardado, use kind ostf-tools-mcp-interrupted-save y el orden de llamadas de sesión cerrada. Exporte el punto de control previo como original.ostfp y registre su identidad en originalOstfp. Ejecute el verificador con --original-ostfp original.ostfp. Comprueba los tres archivos y exige que el parámetro reabierto conserve el valor previo. La referencia guarda estas pruebas en interrupted/ para cada modo de diario.
 
+<a id="verify-a-fresh-apply-and-undo-after-reopening"></a>
+### Verificar una aplicación nueva y su reversión tras reabrir
+
+En la nueva sesión cree una propuesta válida desde el catálogo reabierto. Registre la aplicación, la consulta del recibo, ambos catálogos, la reversión, la consulta del recibo y ambos catálogos, leyendo primero la instancia editada. Ponga esas llamadas en retry y anote las identidades de los archivos en appliedOstfp y undoneOstfp. El verificador confirma que la aplicación cambió el estado guardado del dispositivo objetivo y conservó el otro, y que la reversión restauró byte por byte el OSTFP reabierto.
+
+Si la traza contiene retry, indique --retry-ostfp applied.ostfp undone.ostfp. La referencia de Windows exporta esta extensión en interrupted/ junto con original.ostfp.
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
+```
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 

@@ -1056,6 +1056,16 @@ The checker requires an empty instance list, null catalogs, and denied replies f
 
 If the interrupted edit never commits and there is no later writer, use kind ostf-tools-mcp-interrupted-save and the closed-session call order. Export the checkpoint before the edit as original.ostfp and record its identity in originalOstfp. Run the checker with --original-ostfp original.ostfp. It verifies all three archives against the original and requires the reopened parameter to have its pre-edit value. The reference fixture writes this evidence under interrupted/ for each journal mode.
 
+### Verify a fresh Apply and Undo after reopening
+
+From the new session, make a valid proposal using its reopened catalog. Record Apply, receipt lookup, both catalogs, Undo, receipt lookup, and both catalogs, in each case reading the edited instance before the peer. Put those calls in retry and record the identities of the exports in appliedOstfp and undoneOstfp. The checker verifies that Apply changed the targeted saved device state, the peer state was preserved, and Undo restored the reopened OSTFP byte for byte.
+
+When the report contains retry, supply --retry-ostfp applied.ostfp undone.ostfp. The Windows reference exports this extension in interrupted/ and includes original.ostfp.
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
+```
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

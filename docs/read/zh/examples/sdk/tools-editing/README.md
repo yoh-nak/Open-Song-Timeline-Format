@@ -1105,6 +1105,17 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 如果中断编辑从未提交且没有其他保存，使用 kind ostf-tools-mcp-interrupted-save 和会话关闭时的调用顺序。将编辑前的检查点导出为 original.ostfp，并在 originalOstfp 中记录其标识。运行检查器时传入 --original-ostfp original.ostfp。检查器将三个归档与原文件核对，并要求重新打开后保持编辑前的参数值。参考用例会在每个日志模式的 interrupted/ 下写出这些证据。
 
+<a id="verify-a-fresh-apply-and-undo-after-reopening"></a>
+### 验证重新打开后的新应用与撤销
+
+在新会话中使用重新打开后的目录创建有效提案。依次记录应用、查询回执、两个目录、撤销、查询回执与两个目录，每次先读取编辑目标。将调用记录在 retry 中，把导出文件标识写入 appliedOstfp 和 undoneOstfp。检查器验证应用改变了目标设备的保存状态，保留另一设备的状态，撤销逐字节恢复重新打开后的 OSTFP。
+
+如果跟踪含有 retry，请传入 --retry-ostfp applied.ostfp undone.ostfp。Windows 参考用例将此扩展与 original.ostfp 一起导出到 interrupted/。
+
+```powershell
+python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocked.ostfp reopened.ostfp --original-ostfp original.ostfp --retry-ostfp applied.ostfp undone.ostfp
+```
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

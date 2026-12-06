@@ -16,6 +16,8 @@ El verificador externo también cubre una sesión MCP cerrada tras fallar la rev
 
 El verificador también cubre una sesión MCP cerrada cuya escritura no llegó a confirmarse. Compara los OSTFP anterior, posterior al cierre y reabierto, y comprueba que el valor reabierto coincida con el original. La referencia de Windows probó el diario de reversión de SQLite y WAL.
 
+La evidencia externa verifica una aplicación nueva y su reversión tras reabrir. Los recibos y catálogos muestran valores y revisiones. El verificador comprueba que solo cambie el estado guardado del dispositivo objetivo y que la reversión restaure exactamente el OSTFP reabierto. La referencia de Windows verificó ambos modos de diario de SQLite.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta
 
