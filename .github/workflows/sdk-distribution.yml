@@ -107,6 +107,15 @@ jobs:
           ref: 29ffcc273be7c7c651f6c9953b99e69700e2387a
           path: clap-sdk
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3_pluginterfaces
+          ref: 4f547e8e102b47de4a8b8aaf343c73b700786372
+          path: vst3-headers/pluginterfaces
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Verify the CLAP module with an independent validator
         shell: pwsh
         run: |
@@ -131,6 +140,35 @@ jobs:
             "-DCLAP_VALIDATOR_EXECUTABLE=$validator"
           cmake --build "$work/adapter" --config Release
           ctest --test-dir "$work/adapter" -C Release --verbose
+      - name: Verify native VST3 and CLAP checkpoint evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-validator'
+          cmake -S sdk/cpp -B "$work/vst3" -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON `
+            "-DOSTF_CPP_VST3_SDK_ROOT=$env:GITHUB_WORKSPACE/vst3-headers"
+          cmake --build "$work/vst3" --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
+          $vst3Probe = "$work/vst3/Release/ostf_vst3_fixture_probe.exe"
+          $vst3Module = "$work/vst3/Release/ostf_vst3_gain_fixture.vst3"
+          $clapProbe = "$work/adapter/Release/portable_dsp_clap_test.exe"
+          $clapModule = "$work/adapter/Release/portable_dsp_gain_clap.clap"
+          $trace = "$work/windows-tools-checkpoint.json"
+          $checker = 'examples/sdk/tools-editing/check_parameter_checkpoint.py'
+          python $checker --vst3-clap-fixture --require-saved-ostfp `
+            --evidence $trace --host-build "Windows reference $env:GITHUB_SHA" `
+            --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
+            --identify clap-probe $clapProbe --identify clap-module $clapModule `
+            --host-adapter python examples/sdk/tools-editing/vst3_clap_checkpoint_adapter.py `
+            $vst3Probe $vst3Module $clapProbe $clapModule
+          python $checker --verify-evidence $trace --require-saved-ostfp `
+            --identify vst3-probe $vst3Probe --identify vst3-module $vst3Module `
+            --identify clap-probe $clapProbe --identify clap-module $clapModule
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-tools-checkpoint
+          path: ${{ runner.temp }}/portable-dsp-validator/windows-tools-checkpoint.json
+          if-no-files-found: error
 
   portable-dsp-standalone:
     runs-on: ubuntu-24.04

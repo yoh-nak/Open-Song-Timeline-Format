@@ -122,6 +122,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 要验证 OSTFP 持久化，请在 `--evidence` 或 `--verify-evidence` 中加上 `--require-saved-ostfp`。此模式要求每个阶段都有归档保存记录，并检查首次应用是否改变归档、是否使存储修订号增加一次。没有 OSTFP 保存记录的音频和协议报告仍可在默认模式下复核。
 
+Windows 分发工作流会构建 VST3 参考模块和 CLAP 增益模块，验证保存和撤销，并上传 `windows-tools-checkpoint`。下载后可单独复核 JSON。如果也拥有四个原始二进制文件，可通过 `--identify` 指定 `vst3-probe`、`vst3-module`、`clap-probe` 和 `clap-module` 以核对标识。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

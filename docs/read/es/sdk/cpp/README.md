@@ -120,6 +120,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 & (Resolve-Path artifacts/ostf-tools-vst3-loader.exe) (Resolve-Path artifacts/curve-editor-fixture.vst3) --fixture
 ```
 
+El flujo de distribución de Windows compila el mismo módulo y la misma sonda con Visual Studio y CMake. `pluginterfaces` debe estar bajo `$vstSdk`.
+
+```powershell
+cmake -S sdk/cpp -B artifacts/windows-vst3 -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON "-DOSTF_CPP_VST3_SDK_ROOT=$vstSdk"
+cmake --build artifacts/windows-vst3 --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
+```
+
+Visual Studio genera `ostf_vst3_fixture_probe.exe` y `ostf_vst3_gain_fixture.vst3` en `artifacts/windows-vst3/Release`. Puedes pasarlos como los dos primeros binarios de la [prueba de guardado y reinicio](../../examples/sdk/tools-editing/README.md).
+
 El cargador abre el módulo de Windows directamente, llama a su fábrica y pide el IID compartido en cada componente de audio. En el modo de fijación, espera una herramienta de velocidad y un componente ordinario. Para probar otro plug-in, pasa el camino al módulo de Windows dentro de su paquete VST3 y omite `--fixture`. El cargador imprime los descriptores y el componente de audio cuenta. Exit 3 significa el descubrimiento completado sin componente elegible. Exit 4 significa que se ha producido un error en el ciclo de vida de un módulo o componente. La sonda cubre el descubrimiento de la fábrica; el escaneo del paquete DAW, la negociación de operaciones y la edición requieren pruebas separadas.
 
 Para pasar el descriptor de la ficha nativa a los SDK de TypeScript y Python instalados, `OSTF_VST3_PROBE` para el cargador ejecutable y `OSTF_VST3_FIXTURE` a la fijación anónima reconstruida, luego ejecutar el control de distribución. Verifica la revisión y el funcionamiento esperados y rechaza la elegibilidad cuando el anfitrión omita `edit-transaction`. [Control de Distribución](../../../../../tools/check_sdk_distribution.mjs)

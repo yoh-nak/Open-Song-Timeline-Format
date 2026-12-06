@@ -108,6 +108,15 @@ clang++ -std=c++17 -static -municode -I sdk/cpp/include -isystem $vstSdk sdk/cpp
 
 The loader opens the Windows module directly, calls its factory and queries the shared IID on each audio component. In fixture mode it expects one velocity tool and one ordinary component. To probe another plug-in, pass the path to the Windows module inside its VST3 bundle and omit `--fixture`. The loader prints descriptors and audio component counts. Exit 3 means discovery completed with no eligible component. Exit 4 means a module, component lifecycle or discovery error occurred. The probe covers factory discovery; DAW bundle scanning, operation negotiation and editing require separate tests.
 
+The Windows distribution workflow builds the same module and probe with Visual Studio. With `pluginterfaces` under `$vstSdk`, this is the CMake equivalent of the compiler commands above.
+
+```powershell
+cmake -S sdk/cpp -B artifacts/windows-vst3 -DOSTF_CPP_BUILD_VST3_TEST_FIXTURES=ON "-DOSTF_CPP_VST3_SDK_ROOT=$vstSdk"
+cmake --build artifacts/windows-vst3 --config Release --target ostf_vst3_fixture_probe ostf_vst3_gain_fixture
+```
+
+The Visual Studio generator puts `ostf_vst3_fixture_probe.exe` and `ostf_vst3_gain_fixture.vst3` in `artifacts/windows-vst3/Release`. They can be supplied as the first two binary arguments of the [checkpoint replay](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls).
+
 To pass the native fixture's descriptor into the installed TypeScript and Python SDKs, set `OSTF_VST3_PROBE` to the loader executable and `OSTF_VST3_FIXTURE` to the rebuilt anonymous fixture, then run the distribution check. It verifies the expected revision and operation and rejects eligibility when the host omits `edit-transaction`. [Distribution check](../../tools/check_sdk_distribution.mjs)
 
 The Windows loader's fixture mode requests a velocity proposal with `readVelocityProposal` after discovery. The distribution check validates the returned changes, saves an OSTF score and an OSTFP project, and compares exact Score bytes after reopening. The OSTFP case also checks the saved order of a utility and an instrument and the opaque state bytes bound to the utility. When Python is supplied, each SDK also reopens the other's output. The host owns the write and transaction.

@@ -122,6 +122,8 @@ python examples/sdk/tools-editing/check_parameter_checkpoint.py --evidence check
 
 OSTFPの保存も検証する場合は、`--evidence` または `--verify-evidence` に `--require-saved-ostfp` を追加します。全工程の保存記録を要求し、最初の適用でアーカイブが変わり、保存改訂が一つ進んだことを確認します。保存記録のない音声・操作の証跡は既定のモードで引き続き照合できます。
 
+Windowsの配布CIはVST3の参照モジュールとCLAPゲインをビルドし、保存とUndoを検証して `windows-tools-checkpoint` を出力します。取得したJSONは単独で再検証できます。元の4バイナリも手元にある場合は、`--identify` に `vst3-probe`、`vst3-module`、`clap-probe`、`clap-module` を指定して照合できます。
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

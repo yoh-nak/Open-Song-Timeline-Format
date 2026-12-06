@@ -116,6 +116,8 @@ New evidence uses revision 2. At opening and after each restart, the checker cal
 
 Use `--require-saved-ostfp` with `--evidence` or `--verify-evidence` when the test must prove OSTFP persistence. This mode requires saved archive observations at every stage and checks that the first Apply changes the archive and advances storage revision once. An audio-and-protocol trace without saved OSTFP identities still works in the default mode.
 
+The Windows distribution workflow builds the VST3 reference module and CLAP gain module, runs the strict save and Undo check, and uploads `windows-tools-checkpoint`. Download that artifact to recheck the JSON. When the four original binaries are available, use `--identify` with `vst3-probe`, `vst3-module`, `clap-probe` and `clap-module` to match them against their recorded identities.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

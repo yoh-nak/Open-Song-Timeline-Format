@@ -122,6 +122,8 @@ Los informes de revisión 2 incluyen `list-instances` al abrir y tras cada reini
 
 Añade `--require-saved-ostfp` a `--evidence` o `--verify-evidence` para comprobar la persistencia de OSTFP. El modo exige observaciones del archivo guardado en cada etapa y comprueba que la primera aplicación cambia el archivo y avanza una vez la revisión de almacenamiento. El modo predeterminado sigue aceptando informes de audio y protocolo sin esas observaciones.
 
+El flujo de distribución en Windows compila el módulo de referencia VST3 y la ganancia CLAP, verifica el guardado y la acción Deshacer, y publica `windows-tools-checkpoint`. El JSON se puede volver a comprobar por sí solo. Si tienes los cuatro binarios originales, usa `--identify` con `vst3-probe`, `vst3-module`, `clap-probe` y `clap-module` para cotejar sus identidades.
+
 ```console
 python examples/sdk/tools-editing/check_parameter_checkpoint.py --verify-evidence checkpoint-trace.json
 ```

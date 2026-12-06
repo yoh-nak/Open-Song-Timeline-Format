@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Windows CIでVST3・CLAPの保存とUndoを照合する
+
+developの `d56489a9` から、Windowsの配布CIにVST3・CLAPの保存・再起動・Undoの照合を追加した。SteinbergのMITヘッダーとCLAPヘッダーのコミットを固定し、ローカルのVisual Studio 2022 Releaseで両方をビルドした。厳密モードで保存OSTFPとPCMの照合が通り、4バイナリの識別情報もオフラインで再検証した。`actionlint` は通過した。前回のmacOS CIでは実AUv3の保存記録を必須にした試験が通過した。次はGitHubのWindowsジョブが出力する `windows-tools-checkpoint` を再検証する。 [Windowsの再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [macOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47586323707/job/145882077366)
+
 ## 保存の証跡を必須にして実VST3・CLAPを照合する
 
 developの `f9a39675` から、`--require-saved-ostfp` を追加した。WindowsでVST3、Portable DSP、CLAPの試験用プラグインとプローブを再ビルドし、revision 2の一覧・個別カタログ、両方のPCM、SQLiteに保存したOSTFP、Undo後のアーカイブを照合した。オフライン再検証では保存記録のない音声のみの証跡、初回一覧時の保存記録の欠落、初回適用でアーカイブまたは保存改訂が変わらない証跡を拒否した。前回のmacOS CIでは実AUv3のrevision 2が通過した。次は `tools-au-reference` で必須モードを確認し、独立DAWの試験でも全工程の保存記録を照合する。 [検証手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のmacOS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47585811976/job/145880439336)
