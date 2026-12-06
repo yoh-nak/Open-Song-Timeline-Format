@@ -98,7 +98,6 @@ constexpr auto frame_range_parameters =
     R"("startFrame":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
     R"("frameCount":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295})";
 constexpr std::uint32_t max_inspection_windows = 4096;
-constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
 constexpr auto import_pcm_audio_format =
     R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
     R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1,2],"extensibleChannelMasks":{"1":[4],"2":[3]},)"
@@ -114,12 +113,20 @@ constexpr auto import_stereo_pcm_audio_format =
 constexpr unsigned result_version = 1;
 constexpr float minimum_gain = 0;
 
+std::ostream& describe_pcm_output(std::string_view channels) {
+    return std::cout
+        << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
+        << R"("waveFormatTag":1,"encodingByInputEncoding":{"pcm-s16le":"pcm-s16le","pcm-s24le":"pcm-s24le",)"
+        << R"("pcm-s24-in-s32le":"pcm-s24le"},"channels":)" << channels << '}';
+}
+
 void describe() {
     std::cout.imbue(std::locale::classic());
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format << ','
-              << R"("parameters":{"linearGain":{"type":"number","representation":"float32",)"
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
+              << R"(,"parameters":{"linearGain":{"type":"number","representation":"float32",)"
               << R"("unit":"linear-amplitude","required":true,"minimum":)" << minimum_gain
               << ",\"maximum\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
               << static_cast<double>(std::numeric_limits<float>::max())
@@ -154,13 +161,15 @@ void describe_inspection() {
 void describe_extraction() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << extraction_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format << ",\"parameters\":{" << frame_range_parameters << "}}\n";
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]") << ",\"parameters\":{" << frame_range_parameters << "}}\n";
 }
 
 void describe_normalization() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << normalization_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
               << R"(,"parameters":{"targetPeakLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
               << '\n';
 }
@@ -168,7 +177,8 @@ void describe_normalization() {
 void describe_fade() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << fade_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
               << R"(,"parameters":{"fadeInFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}},)"
               << R"("fadeOutFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295,"not":{"const":1}}}})"
               << '\n';
@@ -177,43 +187,44 @@ void describe_fade() {
 void describe_downmix() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << downmix_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_stereo_pcm_audio_format
-              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]},"parameters":{}})"
-              << '\n';
+              << ',' << import_stereo_pcm_audio_format;
+    describe_pcm_output("[1]") << ",\"parameters\":{}}\n";
 }
 
 void describe_channel_selection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << select_channel_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_stereo_pcm_audio_format
-              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]})"
+              << ',' << import_stereo_pcm_audio_format;
+    describe_pcm_output("[1]")
               << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["left","right"]}}})" << '\n';
 }
 
 void describe_stereo_join() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << join_stereo_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_mono_pcm_audio_format
-              << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[2]},"parameters":{}})"
-              << '\n';
+              << ',' << import_mono_pcm_audio_format;
+    describe_pcm_output("[2]") << ",\"parameters\":{}}\n";
 }
 
 void describe_concatenation() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << concatenate_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format << ",\"parameters\":{}}\n";
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]") << ",\"parameters\":{}}\n";
 }
 
 void describe_reverse() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << reverse_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format << ",\"parameters\":{}}\n";
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]") << ",\"parameters\":{}}\n";
 }
 
 void describe_padding() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << padding_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
               << R"(,"parameters":{"prefixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295},)"
               << R"("suffixFrames":{"type":"integer","unit":"frames","minimum":0,"maximum":4294967295}}})" << '\n';
 }
@@ -221,20 +232,23 @@ void describe_padding() {
 void describe_polarity_inversion() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << polarity_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
               << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["all","left","right"]}}})" << '\n';
 }
 
 void describe_dc_removal() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << dc_removal_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format << ",\"parameters\":{}}\n";
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]") << ",\"parameters\":{}}\n";
 }
 
 void describe_trim() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << trim_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << ',' << import_pcm_audio_format
+              << ',' << import_pcm_audio_format;
+    describe_pcm_output("[1,2]")
               << R"(,"parameters":{"thresholdLinear":{"type":"number","unit":"linear-amplitude","minimum":0,"maximum":1}}})"
               << '\n';
 }

@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2281
+[All entries](PROGRESS.md) · 2201–2282
+
+<a id="portable-dspのwav処理を呼ぶ前に出力形式を確認する"></a>
+## Check Portable DSP WAV output formats before invoking a tool
+
+WAV-writing operations expose their format tag, channel counts and encoding map in the CLI, local JSON tool and MCP. Input with 24 valid bits in a 32-bit container yields classic packed PCM24. Windows CLI and MCP checks compared the advertised mapping with generated WAV headers.
 
 <a id="portable-dspのwavツールで有効ビット数と格納幅を照会する"></a>
 ## Discover Portable DSP WAV valid bits by container width

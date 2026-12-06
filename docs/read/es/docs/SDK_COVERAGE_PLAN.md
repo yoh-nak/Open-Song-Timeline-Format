@@ -64,6 +64,8 @@ El descubrimiento de WAV independiente publica las máscaras de canal WAVE_FORMA
 
 Para PCM entero extensible, el CLI WAV independiente y MCP también publican los bits válidos por ancho de contenedor: 16 en 16, 24 en 24 y 24 en 32.
 
+Los descriptores de escritura WAV publican la etiqueta de formato, el mapa de codificaciones de entrada a salida y las cantidades de canales posibles en el CLI, la herramienta JSON local y MCP.
+
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 La inspección y la extracción autónomas admiten 24 bits válidos en un contenedor PCM extensible de 32 bits. La extracción conserva las muestras válidas en PCM24 empaquetado. CLI y MCP en Windows verifican metadatos, extremos con signo, intervalos e igualdad de bytes. CLI rechaza bytes bajos distintos de cero y elimina la salida interrumpida. [Importación PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

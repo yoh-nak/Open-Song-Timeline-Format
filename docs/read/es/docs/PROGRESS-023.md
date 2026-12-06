@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2281
+[Todos los registros](PROGRESS.md) · 2201–2282
+
+<a id="portable-dspのwav処理を呼ぶ前に出力形式を確認する"></a>
+## Consultar la salida WAV de Portable DSP antes de ejecutar una operación
+
+Las operaciones que escriben WAV publican la etiqueta de formato, los canales y el mapa de codificaciones en el CLI, la herramienta JSON local y MCP. Una entrada con 24 bits válidos en 32 produce PCM24 clásico empaquetado. Las pruebas de Windows compararon la información publicada con los encabezados WAV generados.
 
 <a id="portable-dspのwavツールで有効ビット数と格納幅を照会する"></a>
 ## Consultar los bits válidos de WAV por ancho de contenedor en Portable DSP

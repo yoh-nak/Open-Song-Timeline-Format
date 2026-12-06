@@ -1,4 +1,28 @@
 {
+  "For operations that create a WAV, read outputAudio in the CLI or local JSON descriptor and output in MCP audio metadata. waveFormatTag is 1 for classic integer PCM. encodingByInputEncoding maps PCM16 to PCM16, packed PCM24 to packed PCM24, and 24-in-32 input to packed PCM24. The channels array lists possible output channel counts for the operation. Downmix and channel selection write mono, and stereo join writes stereo.": {
+    "en": "For operations that create a WAV, read outputAudio in the CLI or local JSON descriptor and output in MCP audio metadata. waveFormatTag is 1 for classic integer PCM. encodingByInputEncoding maps PCM16 to PCM16, packed PCM24 to packed PCM24, and 24-in-32 input to packed PCM24. The channels array lists possible output channel counts for the operation. Downmix and channel selection write mono, and stereo join writes stereo.",
+    "ja": "WAVを作る操作では、CLIまたはローカルJSONの記述子のoutputAudio、またはMCPの音声メタデータのoutputを確認します。従来の整数PCMのwaveFormatTagは1です。encodingByInputEncodingでは、PCM16はPCM16、3バイト格納のPCM24はそのまま、有効24ビットを32ビットに格納した入力は3バイト格納のPCM24へ対応します。channelsには操作ごとの出力チャンネル数の候補が入ります。ダウンミックスとチャンネル選択はモノラル、ステレオ結合はステレオで書き出します。",
+    "es": "Para operaciones que crean un WAV, consulte outputAudio en el descriptor CLI o JSON local, y output en los metadatos MCP. waveFormatTag es 1 para PCM entero clásico. encodingByInputEncoding asigna PCM16 a PCM16, PCM24 empaquetado a PCM24 empaquetado, y 24 bits en 32 a PCM24 empaquetado. channels indica las cantidades de canales de salida posibles. La mezcla y la selección de canal escriben mono, y la unión estéreo escribe estéreo.",
+    "zh": "对于生成 WAV 的操作，可查看 CLI 或本地 JSON 描述符的 outputAudio，或 MCP 音频元数据的 output。经典整数 PCM 的 waveFormatTag 为 1。encodingByInputEncoding 将 PCM16 映射为 PCM16，将紧凑 PCM24 映射为紧凑 PCM24，并将 32 位容器中的 24 位映射为紧凑 PCM24。channels 列出操作可能输出的声道数。降混和声道选择输出单声道，立体声合并输出立体声。"
+  },
+  "WAV write descriptors expose the output format tag, the input-to-output encoding map and possible channel counts through the CLI, local JSON tool and MCP.": {
+    "en": "WAV write descriptors expose the output format tag, the input-to-output encoding map and possible channel counts through the CLI, local JSON tool and MCP.",
+    "ja": "WAV書き出しの記述子は、CLI、ローカルJSONツール、MCPで出力の形式タグ、エンコードの対応、チャンネル数の候補を公開します。",
+    "es": "Los descriptores de escritura WAV publican la etiqueta de formato, el mapa de codificaciones de entrada a salida y las cantidades de canales posibles en el CLI, la herramienta JSON local y MCP.",
+    "zh": "WAV 写入描述符在 CLI、本地 JSON 工具和 MCP 中公布输出格式标签、输入到输出的编码映射和可能的声道数。"
+  },
+  "Portable DSPのWAV処理を呼ぶ前に出力形式を確認する": {
+    "en": "Check Portable DSP WAV output formats before invoking a tool",
+    "ja": "Portable DSPのWAV処理を呼ぶ前に出力形式を確認する",
+    "es": "Consultar la salida WAV de Portable DSP antes de ejecutar una operación",
+    "zh": "调用工具前查看 Portable DSP 的 WAV 输出格式"
+  },
+  "WAVを書き出す操作は、CLI、ローカルJSONツール、MCPで出力の形式タグ、チャンネル数、入力から出力へのエンコードの対応を返す。有効24ビットを32ビットに格納した入力は、従来形式のPCM24として出力する。WindowsのCLIとMCPで、取得した対応と実際のWAVヘッダーを照合した。": {
+    "en": "WAV-writing operations expose their format tag, channel counts and encoding map in the CLI, local JSON tool and MCP. Input with 24 valid bits in a 32-bit container yields classic packed PCM24. Windows CLI and MCP checks compared the advertised mapping with generated WAV headers.",
+    "ja": "WAVを書き出す操作は、CLI、ローカルJSONツール、MCPで出力の形式タグ、チャンネル数、入力から出力へのエンコードの対応を返す。有効24ビットを32ビットに格納した入力は、従来形式のPCM24として出力する。WindowsのCLIとMCPで、取得した対応と実際のWAVヘッダーを照合した。",
+    "es": "Las operaciones que escriben WAV publican la etiqueta de formato, los canales y el mapa de codificaciones en el CLI, la herramienta JSON local y MCP. Una entrada con 24 bits válidos en 32 produce PCM24 clásico empaquetado. Las pruebas de Windows compararon la información publicada con los encabezados WAV generados.",
+    "zh": "写入 WAV 的操作在 CLI、本地 JSON 工具和 MCP 中公布格式标签、声道数和编码映射。32 位容器中的 24 位有效输入会输出为经典紧凑 PCM24。Windows 的 CLI 和 MCP 测试将公布的映射与生成的 WAV 文件头进行了核对。"
+  },
   "For WAVE_FORMAT_EXTENSIBLE integer PCM, audio.extensibleValidBitsByContainerBits in the CLI descriptor and input.extensibleValidBitsByContainerBits in MCP map container widths to the accepted valid-bit counts. The map is {\"16\":[16],\"24\":[24],\"32\":[24]}. For 24 valid bits in a 32-bit container, the samples are left-aligned and the lowest eight bits must be zero. Processing writes classic PCM with the valid sample width, so 24-in-32 input becomes packed PCM24.": {
     "en": "For WAVE_FORMAT_EXTENSIBLE integer PCM, audio.extensibleValidBitsByContainerBits in the CLI descriptor and input.extensibleValidBitsByContainerBits in MCP map container widths to the accepted valid-bit counts. The map is {\"16\":[16],\"24\":[24],\"32\":[24]}. For 24 valid bits in a 32-bit container, the samples are left-aligned and the lowest eight bits must be zero. Processing writes classic PCM with the valid sample width, so 24-in-32 input becomes packed PCM24.",
     "ja": "WAVE_FORMAT_EXTENSIBLEの整数PCMでは、CLIのaudio.extensibleValidBitsByContainerBitsとMCPのinput.extensibleValidBitsByContainerBitsから、格納幅に対応する有効ビット数を取得できます。値は {\"16\":[16],\"24\":[24],\"32\":[24]} です。有効24ビットを32ビットに格納するときは上位側に揃え、下位8ビットをゼロにします。加工後は有効ビット数で従来のPCMとして書き出すため、この入力の出力は3バイト格納のPCM24です。",

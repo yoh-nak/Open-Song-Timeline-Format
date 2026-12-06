@@ -330,6 +330,16 @@ def check_gain(tool, root, descriptor):
     assert not rejected.exists()
 
 
+def expected_wav_output(channels):
+    return {
+        "container": "riff-wave", "encoding": "pcm-s16le", "encodings": ["pcm-s16le", "pcm-s24le"],
+        "channels": channels, "waveFormatTag": 1,
+        "encodingByInputEncoding": {
+            "pcm-s16le": "pcm-s16le", "pcm-s24le": "pcm-s24le", "pcm-s24-in-s32le": "pcm-s24le",
+        },
+    }
+
+
 def check_descriptor(tool, root):
     result = subprocess.run([tool, "--describe"], check=True, capture_output=True)
     assert not result.stderr
@@ -345,6 +355,7 @@ def check_descriptor(tool, root):
                   "inputOnlyEncodings": ["pcm-s24-in-s32le"], "channels": [1, 2],
                   "extensibleChannelMasks": {"1": [4], "2": [3]},
                   "extensibleValidBitsByContainerBits": {"16": [16], "24": [24], "32": [24]}},
+        "outputAudio": expected_wav_output([1, 2]),
         "parameters": {"linearGain": parameter},
     }
     source = root / "limits.wav"
@@ -432,6 +443,7 @@ def check_local_tool(tool, root, descriptor):
 
     discovered = request({"method": "describe"})
     assert discovered["audio"] == descriptor["audio"]
+    assert discovered["outputAudio"] == descriptor["outputAudio"]
     gain = discovered["inputSchema"]["properties"]["linearGain"]
     assert gain["minimum"] == descriptor["parameters"]["linearGain"]["minimum"]
     assert gain["maximum"] == descriptor["parameters"]["linearGain"]["maximum"]
@@ -1335,7 +1347,7 @@ def check_downmix(tool, root):
             "inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"2": [3]},
             "extensibleValidBitsByContainerBits": {"16": [16], "24": [24], "32": [24]},
         },
-        "outputAudio": stereo | {"channels": [1]}, "parameters": {},
+        "outputAudio": expected_wav_output([1]), "parameters": {},
     }
 
     source = root / "stereo.wav"

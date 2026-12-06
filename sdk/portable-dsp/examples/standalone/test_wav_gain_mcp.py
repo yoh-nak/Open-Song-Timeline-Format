@@ -12,7 +12,7 @@ import tempfile
 import wave
 
 from jsonschema import Draft202012Validator
-from test_wav_gain import extensible_wav, write_pcm24
+from test_wav_gain import expected_wav_output, extensible_wav, write_pcm24
 
 
 async def exchange(process, method, params, request_id=None):
@@ -247,28 +247,24 @@ async def check_protocol(executable, directory):
             "inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"1": [4], "2": [3]},
             "extensibleValidBitsByContainerBits": {"16": [16], "24": [24], "32": [24]},
         }
-        assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_trim"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_concatenate"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_pad_silence"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_reverse"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_invert_polarity"]["_meta"][key] == {"input": extended, "output": packed}
-        assert tools["portable_dsp_wav_remove_dc_offset"]["_meta"][key] == {"input": extended, "output": packed}
+        for suffix in ("gain", "fade", "normalize", "trim", "concatenate", "pad_silence", "reverse",
+                       "invert_polarity", "remove_dc_offset", "extract"):
+            assert tools[f"portable_dsp_wav_{suffix}"]["_meta"][key] == {
+                "input": extended, "output": expected_wav_output([1, 2]),
+            }
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
                 "input": extended | {"channels": [2], "extensibleChannelMasks": {"2": [3]}},
-                "output": packed | {"channels": [1]},
+                "output": expected_wav_output([1]),
             }
         assert tools["portable_dsp_wav_join_stereo"]["_meta"][key] == {
             "input": extended | {"channels": [1], "extensibleChannelMasks": {"1": [4]}},
-            "output": packed | {"channels": [2]},
+            "output": expected_wav_output([2]),
         }
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_compare_peaks"]["_meta"][key] == {"input": extended}
-        assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
         await check_advertised_extensible_layouts(process, tools, directory, key)
+        await check_advertised_output_formats(process, gain_tool, directory, key)
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
@@ -1351,6 +1347,33 @@ async def check_advertised_extensible_layouts(process, tools, directory, metadat
             assert not destination.exists() and path.read_bytes() == unsupported
     finally:
         path.unlink(missing_ok=True)
+        destination.unlink(missing_ok=True)
+
+
+async def check_advertised_output_formats(process, tool, directory, metadata_key):
+    output_audio = tool["_meta"][metadata_key]["output"]
+    source = directory / "mapped-output-source.wav"
+    destination = directory / "mapped-output-destination.wav"
+    widths = {"pcm-s16le": 16, "pcm-s24le": 24}
+    try:
+        for request_id, (encoding, width, bits) in enumerate((
+            ("pcm-s16le", 16, 16), ("pcm-s24le", 24, 24), ("pcm-s24-in-s32le", 32, 24),
+        ), 630):
+            original = extensible_wav(1, width // 8, (256,), valid_bits=bits)
+            source.write_bytes(original)
+            result = await exchange(process, "tools/call", {
+                "name": tool["name"],
+                "arguments": {"source": source.name, "destination": destination.name, "linearGain": 1},
+            }, request_id)
+            assert not result.get("isError")
+            header = destination.read_bytes()
+            assert struct.unpack_from("<H", header, 20)[0] == output_audio["waveFormatTag"]
+            output_bits = widths[output_audio["encodingByInputEncoding"][encoding]]
+            assert struct.unpack_from("<H", header, 34)[0] == output_bits
+            assert source.read_bytes() == original
+            destination.unlink()
+    finally:
+        source.unlink(missing_ok=True)
         destination.unlink(missing_ok=True)
 
 

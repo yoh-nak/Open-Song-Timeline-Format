@@ -142,6 +142,12 @@ def describe_comparison(inspection):
     }
 
 
+def explicit_wav_output(descriptor):
+    if "outputAudio" in descriptor:
+        return {"outputAudio": descriptor["outputAudio"]}
+    return {}
+
+
 def describe_extraction(descriptor):
     inspection = describe_inspection(descriptor)
     properties = inspection["inputSchema"]["properties"]
@@ -150,7 +156,7 @@ def describe_extraction(descriptor):
     description = f"Copy a {widths} frame range to a new WAV in the audio directory at the original sample width."
     if "pcm-s24-in-s32le" in descriptor["audio"].get("inputOnlyEncodings", ()):
         description += " PCM24 in a 32-bit container is written as packed PCM24."
-    return inspection | {
+    return inspection | explicit_wav_output(descriptor) | {
         "name": "portable_dsp_wav_extract",
         "description": description,
         "inputSchema": inspection["inputSchema"] | {"required": ["source", "destination", "startFrame", "frameCount"]},
@@ -187,6 +193,7 @@ def describe_tool(descriptor, *, normalize=False):
                         f"Apply linear gain to a {widths} WAV and preserve the valid sample bit depth."
                         f"{packed_import}"),
         "audio": audio,
+        **explicit_wav_output(descriptor),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -213,6 +220,7 @@ def describe_wav_writer(descriptor, name, description, parameters, *, sources=No
         "name": name,
         "description": description,
         "audio": descriptor["audio"],
+        **explicit_wav_output(descriptor),
         "inputSchema": {"type": "object", "properties": properties, "required": list(properties),
                         "additionalProperties": False},
         "resultVersion": descriptor["resultVersion"],
@@ -243,7 +251,7 @@ def describe_downmix(descriptor):
         f"Average the left and right channels of a stereo {widths} WAV into a new mono WAV in the audio directory."
         + pcm24_import_description(descriptor["audio"]),
         {},
-    ) | {"outputAudio": descriptor["outputAudio"]}
+    )
 
 
 def describe_channel_selection(descriptor):
@@ -254,7 +262,7 @@ def describe_channel_selection(descriptor):
         f"Copy one channel of a stereo {widths} WAV into a new mono WAV in the audio directory."
         + pcm24_import_description(descriptor["audio"]),
         {"sourceChannel": {"type": "string", "enum": channel["enum"]}},
-    ) | {"outputAudio": descriptor["outputAudio"]}
+    )
 
 
 def describe_polarity(descriptor):
@@ -278,7 +286,7 @@ def describe_stereo_join(descriptor):
             "left": "Name of the mono WAV for the left channel.",
             "right": "Name of the mono WAV for the right channel.",
         },
-    ) | {"outputAudio": descriptor["outputAudio"]}
+    )
 
 
 def describe_concatenation(descriptor):

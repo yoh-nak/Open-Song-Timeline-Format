@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAV処理を呼ぶ前に出力形式を確認する
+
+WAVを書き出す操作は、CLI、ローカルJSONツール、MCPで出力の形式タグ、チャンネル数、入力から出力へのエンコードの対応を返す。有効24ビットを32ビットに格納した入力は、従来形式のPCM24として出力する。WindowsのCLIとMCPで、取得した対応と実際のWAVヘッダーを照合した。
+
 ## Portable DSPのWAVツールで有効ビット数と格納幅を照会する
 
 独立したWAV CLIとMCPから、拡張形式の整数PCMで対応する有効ビット数と格納幅の組み合わせを取得できる。16ビット格納は有効16ビット、24ビット格納は有効24ビット、32ビット格納は有効24ビット。メタデータの組み合わせを使ってモノラルとステレオを検証し、有効32ビットの入力では出力が作成されないことを確認した。

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2281
+[全部记录](PROGRESS.md) · 2201–2282
+
+<a id="portable-dspのwav処理を呼ぶ前に出力形式を確認する"></a>
+## 调用工具前查看 Portable DSP 的 WAV 输出格式
+
+写入 WAV 的操作在 CLI、本地 JSON 工具和 MCP 中公布格式标签、声道数和编码映射。32 位容器中的 24 位有效输入会输出为经典紧凑 PCM24。Windows 的 CLI 和 MCP 测试将公布的映射与生成的 WAV 文件头进行了核对。
 
 <a id="portable-dspのwavツールで有効ビット数と格納幅を照会する"></a>
 ## 按容器位宽查询 Portable DSP WAV 的有效位数
