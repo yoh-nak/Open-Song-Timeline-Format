@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2194
+[All entries](PROGRESS.md) · 2101–2195
+
+<a id="進捗アーカイブ014の認証付き復帰とsqliteの保存確認を4言語化"></a>
+## Review archive 014 authenticated recovery and SQLite save verification
+
+Records 1344–1351 on generation job recovery and cancellation over authenticated HTTP, cross-process shared sessions and SQLite save contention and receipts entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ014のdaw図解と生成依頼の復帰を4言語化"></a>
 ## Review archive 014 DAW diagrams and generation request recovery

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2194
+[Todos los registros](PROGRESS.md) · 2101–2195
+
+<a id="進捗アーカイブ014の認証付き復帰とsqliteの保存確認を4言語化"></a>
+## Revisar la recuperación autenticada y la verificación de guardado SQLite del archivo 014
+
+Los registros 1344–1351 sobre recuperación y cancelación por HTTP autenticado, sesiones compartidas entre procesos y conflictos y recibos SQLite se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ014のdaw図解と生成依頼の復帰を4言語化"></a>
 ## Revisar los diagramas DAW y la recuperación de solicitudes del archivo 014
