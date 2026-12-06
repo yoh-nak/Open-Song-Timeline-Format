@@ -1,0 +1,510 @@
+<a id="開発引き継ぎ記録"></a>
+# Development and verification log
+
+[![English](../../../images/nav/lang-en.svg)](PROGRESS-015.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/PROGRESS-015.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/PROGRESS-015.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/PROGRESS-015.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
+
+[All entries](PROGRESS.md) · 1401–1500
+
+<a id="録音リージョンのテンポ変更を確認した記録を検証"></a>
+## Verify the acceptance record for a recording-region tempo change
+
+From develop at 345386d1, the reference operation displays the SHA-256 of the entire review, including positions in seconds and silent intervals. It creates an acceptance record only when the current result matches the review supplied by the caller. Ten tests passed, including whitespace-only MusicXML edits, a changed Manifest with the same Core, and different WAV identifiers. The original files are preserved. Candidate generation is a subsequent operation. Next, convert the accepted single region into an OSTFP candidate with updated references. Formal release held. [Create and verify the acceptance record](../examples/sdk/musicxml-playback/README.md#native-region-tempo-acceptance)
+
+<a id="録音を含むostfpのテンポ変更を事前に比較"></a>
+## Preview tempo changes in an OSTFP with a recording
+
+From develop at eaeef902, a read-only reference tool compares the position in seconds, read endpoint and silence before and after a tempo change for one native recording region. Six tests passed, covering later tempo events, exact fractions at 120.1 BPM, and rejection of Comp or WAV mismatches. The CLI also preserved the original OSTFP. Next, define identifiers and freshness checks for explicit acceptance. Applying the change to saved data and formal release were pending. [Review a recording region before applying tempo](../examples/sdk/musicxml-playback/README.md#native-region-tempo-review)
+
+<a id="ネイティブ録音のフレーム位置を元coreの十進bpmで計算"></a>
+## Compute native recording frame positions from decimal BPM in Core
+
+From develop at ecce90be, Python and JavaScript now compute Visit playback positions and Audio Comp slices from the original JSON BPM. At 120.1 BPM the ideal end frame was 12002000/1201. At 9,608 Hz another example matched frames [4400, 5600) exactly. Cross-language reference comparisons, the TypeScript build, 84 JavaScript tests and 72 Python tests passed. Next, define the conditions for applying a change after reviewing shifts in recording placement. Real DAW checks and formal release were pending. [Reproduce the frame check](../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
+<a id="録音リージョンの秒位置と素材フレームを別々に照合"></a>
+## Compare recording-region time and source frames separately
+
+From develop at 5f079ead, reference checks compared native recordings that use the same WAV frames at 120 and 108.125 BPM. Playback moved from 1/2 to 96/173 seconds, and the slower case ran out of selected frames first. Python and JavaScript agreed on the Visit checks. Existing OSTFP import flagged Production with a recording region for review. At 120.1 BPM, Python's fractional frame position differed slightly from the result calculated with the exact decimal in the JSON. Next, inspect how both SDKs read tempo. Audio rendering and formal release were pending. [Recording regions and tempo](../examples/sdk/musicxml-playback/README.md#native-region-tempo)
+
+<a id="ostfpのテンポ保存と復元をjavascriptとpythonで照合"></a>
+## Compare OSTFP tempo save and restoration in JavaScript and Python
+
+From develop at 2fa66c63, the JavaScript reference host also consumed the OSTFP candidate made in Python. Each host used a separate SQLite database to exercise conflict, Save, Undo and Redo. Revisions, SHA-256 for ZIP, Core, Production and WAV, and output routing matched. Python confirmed the four JavaScript receipts and the absence of a receipt on conflict. Next, check how time positions shift when source frames are retained in Production with a native recording region. Real DAW testing was pending and formal release was held. [Reproduce the checks in both hosts](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
+<a id="ostfpのテンポ取り込みを条件付き保存とundoに接続"></a>
+## Connect OSTFP tempo import to conditional Save and Undo
+
+From develop at cd2e5733, a Python reference host reproduced a competing save in which another connection changed the Manifest title while the bundled Core stayed the same. It rejected the candidate based on the old ZIP. After reload, it saved the tempo and notation marks while retaining the new title. Undo and Redo restored each ZIP byte for byte. Reopening also verified the WAV, asset bindings, routing and reference hashes. Next, run the same checks in the JavaScript reference host. Real DAW testing and formal release were pending. [Diagram of Save and restoration](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)
+
+<a id="musicxmlの冒頭テンポをostfp候補に反映"></a>
+## Stage the initial MusicXML tempo in an OSTFP candidate
+
+From develop at 09921092, a reference example previews identifiers for the OSTFP, its bundled Core and the MusicXML, plus the members it would change. It stages a candidate after checking these identifiers. It updates references in the static-routing Production and Manifest, and preserves the WAV and asset bindings. It reports unsupported automation, Core revision data and Manifest metadata. Seven tests, 6.0 schema validation and the JavaScript reopen and WAV resolution passed. Save to an existing OSTFP and Undo were pending. Formal release held. [Diagram of OSTFP candidate staging](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp)
+
+<a id="単体coreのテンポ保存をjavascriptとpythonで照合"></a>
+## Compare standalone Core tempo saves in JavaScript and Python
+
+From develop at 4a3e6f24, the JavaScript reference host saved the candidate generated in Python. Each used its own SQLite database for conflict, reload, Save, Undo and Redo. Revisions and Core SHA-256 matched. Python verified the four JavaScript receipts and the absence of a receipt for a rejected save. Next, inspect the impact on the OSTFP Manifest and companion documents. Real DAW and OSTFP saves were unverified. Formal release held. [Reproduce the checks in both hosts](../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
+<a id="musicxmlのテンポ取り込みを条件付き保存とundoに接続"></a>
+## Connect MusicXML tempo import to conditional Save and Undo
+
+From develop at 58ecd776, the Python reference host used two SQLite connections to test a song title change just before Save. The host rejected the stale candidate without writing a receipt. After reloading and rebuilding the candidate, it saved the opening tempo and notation marks together while preserving the winning title and later tempo events. Undo and Redo restored both scores byte for byte. Reconnecting confirmed the final result. The next step was to compare Save and Undo in the JavaScript host. OSTFP support and formal release were pending. [Diagram and steps for a save conflict](../examples/sdk/musicxml-playback/README.md#tempo-import-save)
+
+<a id="musicxml冒頭テンポのcore候補を生成"></a>
+## Stage the initial MusicXML tempo in a Core candidate
+
+From develop at 15af8b9c, candidate generation checks both SHA-256 values from the preview and adds the missing opening tempo and notation marks to Core. Seven tests verified preservation of unrelated JSON and decimals, exact original bytes for a no-op, and rejection if inputs changed or conflicted. The CLI candidate passed 6.0 schema validation and reopening in both SDKs. Writing to the original, Undo and OSTFP were pending. Next was conditional Save in the reference host. Formal release held. [Stage and reopen the candidate](../examples/sdk/musicxml-playback/README.md#tempo-import-staging)
+
+<a id="musicxml冒頭テンポの適用プレビューを追加"></a>
+## Preview applying the initial MusicXML tempo
+
+From develop at fa86f58d, a Python reference example reads MusicXML and existing Core to decide whether to add or reuse an opening tempo and a mark in the specified Notation measure, or report a conflict. It records source SHA-256 and the basis for each decision. Ten tests passed, including decimal differences, equivalent numeric spellings, ID collisions and existing marks bound to events. Next, verify the original bytes and stage a Core candidate preserving unrelated JSON. File writes, a public SDK API and formal release were pending. [Import preview](../examples/sdk/musicxml-playback/README.md#tempo-import-preview)
+
+<a id="musicxmlの冒頭テンポの保存先をcoreサンプルで確認"></a>
+## Show where the initial MusicXML tempo lives in Core
+
+From develop at f50aae5d, a sample placed the playback tempo of 108.125 BPM at Core tick 0 and a dotted-quarter = 90 mark at the start of a Notation measure. Exact fractions matched the MusicXML reading. The sample passed schema validation for 6.0 and note reading in Python and JavaScript. Conflict detection and writes to existing projects were pending. Next was to verify a candidate against the existing tempo and measure ID. Formal release held. [Core layout and checks](../examples/sdk/musicxml-playback/README.md#tempo-placement)
+
+<a id="musicxmlの冒頭テンポを読み取る参照ツールを追加"></a>
+## Add a reference reader for the initial MusicXML tempo
+
+From develop at 7b133ad3, a reference tool reads opening directions from MusicXML 4.0 and returns the source position, printed marking, quarter-note equivalent, explicit playback tempo and selected source in JSON. Four tests covering 23 diagnostic cases, comparison with three fixtures and four Core Visits passed. Next was to check how the information maps to existing Core and Notation before writing. Public SDK API, Core writes, playback and formal release were pending. [Reference reader and diagnostics](../examples/sdk/musicxml-playback/README.md#initial-tempo-reader)
+
+<a id="musicxmlの表示テンポと明示再生テンポを別々に照合"></a>
+## Check printed and explicit playback tempos separately in MusicXML
+
+From develop at dacbf78c, tests compared 135 BPM, 108 BPM and no explicit playback tempo. They retained the dotted-quarter = 90 marking and measured the first 2/4 bar as 10/9 seconds with explicit 108 BPM, and 8/9 seconds when using 135 BPM from the marking. All three cases passed the official 4.0 XSD and the checker. Next was to define supported inputs and diagnostics for bounded tempo import. Converter and audio output were unverified. Formal release held. [Expected timing and verification code](../examples/sdk/musicxml-playback/README.md)
+
+<a id="musicxmlの記譜と再生を照合するサンプルを追加"></a>
+## Add a sample to check MusicXML notation and playback
+
+From develop at 9a44e76f, a MusicXML sample contains a flute-only crescendo, a dotted-quarter = 90 marking, explicit playback at 135 BPM and first and second endings. It passed the official 4.0 XSD and the checker. The Python SDK opened a Core sample prepared from the expected values and confirmed note start and end positions in the order 1→2→1→3. Next was an example where the explicit tempo differs from the quarter-note equivalent of the marking. Converter verification, playback in a real app and formal release were pending. [Diagrams and reproduction steps](../examples/sdk/musicxml-playback/README.md)
+
+<a id="全トラックの一括解除を実daw向けの採取検証に追加"></a>
+## Add all-track unfreeze to the real-DAW capture checker
+
+From develop at db56f2e8, `--all-track-unfreeze` checks 13 OSTFP stages with MIDI and audio, 59 WAVs and the revision record. The checker verifies both freezes and fader levels after a competing save, both signals and retained WAVs after unfreeze, and ZIPs after Undo and Redo. Twenty-nine synthetic tests passed, detecting a partial unfreeze, altered restored ZIP, revision advance on rejection and incorrect MIDI signal. Captures from a real DAW still required a compatible adapter. Formal release held. [Capture all-track unfreeze](../examples/sdk/track-freeze/README.md#capture-all-track-unfreeze)
+
+<a id="一括解除の保存とundoを参照ホストで検証"></a>
+## Verify all-track unfreeze, Save and Undo in the reference hosts
+
+From develop at 877a8616, a reference example unfreezes MIDI and audio together in one revision. Following a conflicting Save, the stored ZIP retains both freeze records and the fader value saved by the other editor. After reloading, the host rejects requests based on the old ZIP and saves the all-track unfreeze once against the current ZIP. A public-format reader resolved both WAVs, and Undo and Redo restored the before and after ZIPs exactly. Both reference hosts agreed across 16 saved stages. Real DAW playback was unverified. Formal release held. [Diagram of all-track unfreeze, Save and Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
+
+<a id="全トラックのフリーズを一括解除するsdk-apiを追加"></a>
+## Add SDK APIs to unfreeze all tracks together
+
+From develop at a271b9fe, `stageDraftTrackUnfreezeAll` and `stage_draft_track_unfreeze_all` check that every frozen track can resume its original inputs and stage an OSTFP candidate without the freeze records. WAVs and mixer settings are retained. Missing inputs prevent staging. Nine cases passed in both SDKs, including MIDI and audio together, per-track comparison, stale input ZIPs and updated DSP references. Next was conditional Save and Undo in the reference host. Real DAW checks and formal release were pending. [All-track unfreeze diagrams and examples](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+<a id="再レンダーを実daw向けの採取検証に追加"></a>
+## Add replacement renders to the real-DAW capture checker
+
+From develop at 69c1f849, `--rerender` verifies 12 OSTFP stages, 48 WAVs and the revision records. It checks the winning fader value, rejection of stale input, bindings and selection IDs for both WAVs, and ZIPs after Undo and Redo. The existing capture format remains supported. Twenty-four synthetic tests passed for MIDI and audio and caught wrong input hashes, master output, selection IDs and restored ZIPs. Captures from a real DAW still required a compatible adapter. Formal release held. [Capture a replacement render](../examples/sdk/track-freeze/README.md#capture-a-replacement-freeze-render)
+
+<a id="再レンダーの条件付き保存とundoを参照ホストで検証"></a>
+## Verify conditional Save and Undo for replacement renders
+
+From develop at 726a4103, a second connection saved the fader after a replacement candidate was staged. The conflicting save wrote no receipt, and after reload the host still refused a proposal based on the old ZIP. A replacement based on the current ZIP saved in one revision. Reopening confirmed the new WAV and the winning fader value. The old WAV remained accessible, and Undo and Redo restored each ZIP exactly. Node.js and Python agreed across 12 saved stages. Real DAW testing remained open. The next step was to add these observations to the independent DAW capture procedure. Formal release held. [Save and reopen diagram](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="再レンダーでフリーズ音声を差し替えるapiを追加"></a>
+## Add SDK APIs to replace frozen audio by rerendering
+
+From develop at cf2dfaa3, `stageDraftTrackRerender` for TypeScript/JavaScript and `stage_draft_track_rerender` for Python stage a new WAV and its Manifest reference against the frozen ZIP. They update only the target freeze record in place in its array, retaining the old WAV, other freezes and mixer edits. Both SDKs passed ten replacement cases and 74 existing freeze cases. Next was to compare conditional Save, reload and Undo in the reference host. Real DAW testing still needed a compatible adapter. Formal release held. [Diagram and API example](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+<a id="dawアダプターの起動と出力の照合を接続"></a>
+## Run a DAW adapter and verify its output together
+
+From develop at f5d6ee52, `--host-adapter` passes the capture request JSON and output location to a DAW adapter, then verifies the output in the same run. After successful verification it records SHA-256 for the adapter, request and each output. Previously captured directories remain supported. A simulated adapter exercised basic and extended capture, abnormal exit, timeout, missing output and a nonempty destination. Real DAW testing was pending. The next step was to connect an adapter to an actual DAW. Formal release held. [Adapter command and JSON fields](../examples/sdk/track-freeze/README.md#run-a-daw-capture-adapter)
+
+<a id="実daw向けの採取検証にフリーズ中の編集を追加"></a>
+## Check edits during freeze in the DAW capture procedure
+
+From develop at 2838ec3b, `--device-edit` verifies 11 OSTFP stages, 44 WAVs and revision history. It checks that rejected edits preserve saved state, that unfreeze and edit save together, and that Undo and Redo restore the ZIP and signal. The original six-stage check remains available. Twelve synthetic tests passed, including MIDI and audio, and detection of incorrect revisions, signals and restored ZIPs. Real DAW and plug-in behavior were unverified. Next was to capture actual data through a compatible adapter. Formal release held. [Extended capture and verification procedure](../examples/sdk/track-freeze/README.md#capture-device-edits-while-frozen)
+
+<a id="フリーズ中の編集と解除を伴う編集の保存を照合"></a>
+## Compare edits while frozen and saves that include unfreeze
+
+From develop at 9dc1f9f5, Node.js and Python reference hosts compared fader edits with edits to original device controls while frozen. A fader edit kept the freeze WAV. Editing only the original device control was rejected. Unfreeze and edit could be committed together in one revision with conditional Save. A failed edit preserved the saved ZIP and notification state. One Undo or Redo restored its respective ZIP exactly. Nine stages and two rejections matched in both languages. Real DAW behavior was unverified. Next was to add these operations to the independent capture procedure. Formal release held. [Edit and Save diagram](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+<a id="途中で有効になるデバイスのフリーズ依存関係を検査"></a>
+## Check freeze dependencies for devices that activate later
+
+From develop at b14149a0, freeze staging applies enable and bypass automation steps at the same tick, then checks DSP assets and native state required in active intervals. Freeze excludes its end tick, and unfreeze checks the entire live timeline. Both SDKs passed 74 cases, including nine additions. The reference host, signal path and seven synthetic capture checks also passed. DSP execution and a real DAW remained unverified. Next was to compare saves for edits to original device controls and faders during freeze. Formal release held. [Dependencies for save candidates](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+<a id="portable-dspの依存素材を検査してフリーズ解除を保存"></a>
+## Verify Portable DSP resources when staging freeze and unfreeze
+
+From develop at 5b45bed4, save staging verifies active Portable DSP graphs, their channel assignments and resource references such as coefficients. It updates the Production SHA-256 reference and Manifest hashes together while preserving graph definitions and coefficient files. Both SDKs passed 65 cases. The reference host, signal path and seven simulated captures also passed. DSP execution and a real DAW round trip were unverified. Next was to check resources activated later by enable or bypass automation. Formal release held. [Diagram of resources and Save](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+<a id="元のpcm-wavと素材の宣言値を照合"></a>
+## Compare original PCM WAV data with declared asset metadata
+
+From develop at 8ffbcba8, staging freeze or unfreeze rejects supported integer PCM WAV sources when actual frame count, channel count or sample rate differs from Production. With three additions, both SDKs passed 58 cases. The reference host, signal path and seven simulated captures also passed. Next was to check saved resources for devices that select Portable DSP while inspecting the playback path. Real DAW tests required a compatible adapter. Formal release held. [Source asset checks](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="フリーズと解除の保存前に元の音声範囲を検査"></a>
+## Check original audio boundaries before staging freeze or unfreeze
+
+From develop at 1e9416ad, TypeScript/JavaScript and Python reject regions beyond the declared asset frames and combined fades longer than their region. Existing package checks also reject dangling Core track references. Sixteen freeze cases, ten unfreeze cases, 29 metadata and freeze WAV cases, the reference host and seven simulated captures passed. Source decoding and real DAW testing remained unverified. Next was to compare integer PCM WAVE sources and declared asset values with `examples/sdk/track-freeze/check-stage.py`. Formal release held. [Staging diagram and limits](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="オーディオトラックのフリーズで元のwavと配置を照合"></a>
+## Check source WAV and placement when freezing an audio track
+
+From develop at fcc5fb8c, the DAW capture checker handles a single audio region. It resolves the source WAV through the Manifest, builds 22,500 expected frames accounting separately for the asset frame offset and start tick, and compares them with captured signal and freeze WAV. Simulated evidence placed audio from source frame 1500 at timeline frame 3750 and confirmed silence on both sides. The check detects an incorrect source offset or region changes during unfreeze. MIDI and audio captures from a real DAW still needed a compatible adapter. Formal release held. [Setup and reproduction](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+<a id="実dawのmidiフリーズ計測を照合する手順を追加"></a>
+## Verify MIDI freeze captures from a real DAW
+
+From develop at 4f6583f1, a tool compares six OSTFP stages and 24 WAVs supplied by an external host. It checks the original score and assets, freeze WAV, pre- and post-fader sends, and master signal. After rejecting stale unfreeze and after current-revision unfreeze followed by Undo, the ZIP must exactly match the saved fader edit. Four synthetic captures verified success and detection of altered ZIPs, swapped send taps and double playback. Real DAW and plug-in checks still needed a compatible capture adapter. Formal release held. [Capture and verification steps](../examples/sdk/track-freeze/README.md#check-a-daw-capture)
+
+<a id="midiフリーズと2種類のセンドの信号を検証"></a>
+## Verify MIDI freeze and two send signals
+
+From develop at 06b16bc6, TypeScript/JavaScript and Python playback inspection report the saved pre- and post-fader sends. The Python reference host compared the freeze WAV with 360,000 PCM frames produced by the fixture instrument and insert. Freeze bypassed both processors. Halving the fader kept the pre-send level at 1920 and lowered the post-send level from 1920 to 960. Unfreeze restored both processors while retaining the fader value. JavaScript checked the send settings at each stage. The existing 50 freeze cases, six SQLite host stages and 55 Python byte-processing tests were rerun. Real DAW signal and plug-in processing were unverified. The next step was to capture audio, Save and Undo from a real host through a compatible adapter. Formal release held. [Signal path and reproduction](../examples/sdk/track-freeze/README.md#follow-a-midi-freeze-through-two-sends)
+
+<a id="参照ホストでフリーズの条件付き保存undoと音声選択を検証"></a>
+## Verify conditional freeze Save, Undo and audio selection in reference hosts
+
+From develop at 55f769fb, `examples/sdk/track-freeze/check-host.py` and a Node.js reference host were added. A separate SQLite connection verified saved data and operation records, and both SDKs agreed across six save checkpoints. A competing unfreeze save preserved the existing ZIP. After reopening, unfreeze kept the gain saved first. Undo restored the preceding ZIP byte for byte. The single-region audio example read the render's PCM samples before the fader only during freeze. The existing 50 cases also passed. Real DAW audio and plug-in processing and MIDI playback were unverified. The next step was to verify the instrument, insert and send path. Formal release held. [Reference host example](../examples/sdk/track-freeze/README.md#save-and-undo-in-a-reference-host)
+
+<a id="フリーズ解除候補でミキサー設定と元の素材を保持"></a>
+## Retain mixer settings and original assets in unfreeze candidates
+
+From develop at 1a3b2a8b, TypeScript/JavaScript and Python stage a draft OSTFP that unfreezes the selected channel. The candidates matched byte for byte and retained later gain, pan and send edits, other channels' freezes, existing WAVs and Manifest references. A channel that was already live returned the input ZIP as-is. Missing source audio or a ZIP change after inspection caused rejection. A public OSTFP reader opened the result after removing the last freeze record. Eight unfreeze and 42 existing freeze cases passed. Next was conditional Save and Undo in the reference host, plus before-and-after audio checks. Formal release held. [Unfreeze candidate example](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+<a id="フリーズ音声を含む草案ostfpの保存候補を作成"></a>
+## Stage a draft OSTFP with frozen audio
+
+From develop at 38e55655, TypeScript/JavaScript and Python package host-supplied PCM WAVE and freeze records into a save candidate ZIP. The operation checks SHA-256 of the ZIP used for rendering and preserves the score, existing WAVs and mixer settings. MIDI and audio candidates matched byte for byte in both SDKs. Thirteen staging cases, 11 audio inspection cases and 18 declaration checks passed. Conditional Save and playback are host operations. Next was to use `examples/sdk/track-freeze/check-stage.py` to verify a candidate that unfreezes the selected channel while retaining the render and other records. Formal release held. [Diagram and staging example](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="草案ostfpのフリーズ音声とフレーム数を照合"></a>
+## Verify frozen audio and frame counts in a draft OSTFP
+
+From develop at 8c571e2b, TypeScript/JavaScript and Python gained draft OSTFP freeze inspection APIs. They resolve the embedded WAV through explicit Manifest bindings and verify PCM channel count, sample rate and frame count. Required frames are rounded up exactly from the saved decimal BPM and later tempo changes. Eighteen declaration cases and 11 audio cases passed in both SDKs. Existing public readers continued to reject the draft. TypeScript build, range-duration tests in both SDKs and API index checks passed. Playback and applying freeze or unfreeze were pending. Next was to use `examples/sdk/track-freeze/check-bound.py` in a save that bundles the WAV, Manifest bindings and freeze record. Formal release held. [Diagram and inspection example](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+
+<a id="保存済みトラックフリーズの宣言を両sdkで検査"></a>
+## Inspect saved Track Freeze declarations in both SDKs
+
+From develop at 4b6910a3, TypeScript/JavaScript gained `inspectDraftTrackFreezes` and Python gained `inspect_draft_track_freezes`. The APIs read channel and asset IDs and end ticks from saved Production records. They report stale scores, missing or duplicate declarations and channel-count mismatches while preserving the original Production JSON. The TypeScript build and 18 shared cases passed. The example also checked the score SHA-256 of an existing OSTFP. Manifest asset resolution, PCM and frame count checks, and writing freeze or unfreeze were pending. Next was connecting the existing Manifest resolver with PCM and tempo inspection. Formal release held. [Run the inspection example](../examples/sdk/track-freeze/README.md)
+
+<a id="音声付きostfpの同一性比較を小さな区間に分割"></a>
+## Compare OSTFP archives with audio in bounded chunks
+
+From develop at 59c7aa0b, TypeScript external sessions compare OSTFP bytes during edit or reload in chunks of at most 64 KiB. Separately loaded copies of identical data did not emit a reload notification. A one-byte change at the end could be committed, and Undo restored the original bytes. The TypeScript build, focused regression tests, and Windows VST3 reference tests with both audio-bearing OSTFP and standalone Core passed. Public APIs and format rules stayed the same. Formal release was held and third-party DAW sync awaited a compatible adapter. [Run the reload example](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+
+<a id="第三者dawの同期記録を照合するチェッカーを追加"></a>
+## Add a checker for third-party DAW sync records
+
+From develop at 21fde66a, `examples/sdk/tools-editing/check_project_sync.py` checks nine stages from opening two Tools through grant changes, discarding stale notifications and replies, Save, Undo/Redo and reload. It also checks the OSTFP at Save and reload. Four tests passed, including a simulated adapter in a separate process. The checker rejected out-of-scope information, reads using retired subscriptions, extra notifications during Save, changed audio and invalid Production Session references. Third-party DAW verification awaited a compatible adapter. The planned command was `check_project_sync.py --vst3 … --host-adapter … --host-build … --evidence …`. Formal release held. [External DAW verification](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="redo後のvst3提案を両sdkで検証"></a>
+## Verify a native VST3 proposal after Redo in both SDKs
+
+From develop at 0ce7661a, the Windows VST3 reference plug-in proposed changing velocity from 75 to 65 after Redo. Node and Python rejected it before editing under the pitch-only read grant, then applied and saved the same proposal once under the note-edit grant. Both Tools fetched revision 5 exactly once, and the pitch-only Tool received only the unchanged pitch. The two OSTFP outputs matched and retained the original WAV and earlier receipts. Windows reference checks passed for an audio-bearing OSTFP and standalone Core, along with the API index check.
+
+The existing Editing Profile comparison also passed all 40 JSON cases and 30 Windows VST3 cases on both reference hosts. The reference sync checks were complete at this point. One interoperability suite still required a third-party DAW with actual notification, Save and Undo/Redo paths. A compatible adapter was unavailable. The procedure calls `examples/sdk/tools-editing/check.py --vst3 … --host-adapter … --host-build … --evidence …` and records notifications and reads for both subscriptions in the DAW. Formal release held. [Verify in an external DAW](../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)
+
+<a id="再接続後のredo保存と古い保存改訂の拒否を検証"></a>
+## Verify saved Redo after reconnect and reject an old save revision
+
+From develop at 73958a21, Node and Python saved Redo after undoing a title edit made following reconnection. The OSTFP with the edited title was restored byte for byte, and both VST3 Tools fetched revision 4 exactly once. Saving did not cause another read. The separate title-edit and Redo receipts could be checked individually. A write based on an older save revision was rejected even when its content matched. Windows passed the audio-bearing OSTFP and standalone Core reference tests. Third-party DAWs remained unverified and formal release was held. The next step was to connect a new native velocity proposal and grant checks to the post-Redo path in `examples/sdk/tools-editing/project-sync-saved.mjs`. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再接続後の曲名編集をundoし保存内容を照合"></a>
+## Undo a title edit after reconnect and verify the saved content
+
+From develop at 20e16d95, Node and Python undid and saved a title edit after reconnection. The OSTFP from the earlier velocity save, including the WAV, was restored byte for byte. Receipts for the velocity edit, title edit and Undo were checked separately. The note and pitch-only VST3 Tools each fetched revision 3 once without fetching again on Save. Windows passed the audio-bearing OSTFP and standalone Core reference tests. Third-party DAWs remained unverified and formal release was held. The next step was to save Redo with `examples/sdk/tools-editing/project-sync-saved.mjs`, verify following revision 4, and reject writes from an older revision. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再接続後の初回編集を両vst3インスタンスに反映"></a>
+## Reflect the first edit after reconnect in both VST3 instances
+
+From develop at f0a862d4, a separate process reopened the OSTFP, used a fresh grant to edit the title, and saved it. The note and pitch-only VST3 Tools each fetched revision 2 once. Duplicate notifications triggered no further reads. The note view retained velocity 75 and the pitch-only view received the same pitch. Node and Python saved identical results and preserved the WAV and velocity-edit receipt. Windows passed the audio-bearing OSTFP and standalone Core checks. Third-party DAWs remained unverified and formal release was held. The next step was to use `examples/sdk/tools-editing/project-sync-saved.mjs` to Undo the title edit, restore the OSTFP from the velocity save and verify a distinct receipt. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="vst3再接続時に音程側が先に表示できることを確認"></a>
+## Let the pitch Tool read first after a VST3 reconnect
+
+From develop at e57d7bd3, the reconnected note view was made unavailable at revision 1 twice. The pitch Tool read once first and the note Tool waited. Once its response was prepared, the note Tool read the saved velocity once without another notice. Windows reference tests passed for an audio-bearing OSTFP and standalone Core. Third-party DAWs were unverified and formal release was held. The next step was to edit the reloaded project with `examples/sdk/tools-editing/project-sync-saved.mjs` and confirm that each VST3 subscription reaches revision 2. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再読込後のノートと音程をwindows-vst3で照合"></a>
+## Compare note and pitch views after reload in Windows VST3
+
+From develop at 2222fbfd, the note and pitch-only VST3 instances reconnected using the views that Node and Python obtained after Save and reload. Both fetched revision 1 once and rejected a revision 10 notice from the old connection before and after the read. The note view included velocity 75. The restricted view received only the same pitch. Windows passed the audio-bearing OSTFP and standalone Core checks. Third-party DAWs were unverified and formal release was held. Next, delay the initial note reply with `sdk/cpp/tests/tools_project_sync_vst3.cpp` and observe the effect on pitch-only reads. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存したベロシティを別プロセスで再読込"></a>
+## Reopen saved velocity in a separate process
+
+From develop at b769c7b6, separate Node and Python processes reopened each other's saved OSTFP. The title, pitch-only and note subscriptions started at revision 1 and rejected notices and read IDs from the previous process. The note view returned velocity 75. The restricted view returned the same pitch alone. The OSTFP and WAV identities and receipts for Redo and the velocity edit also matched. Windows passed the audio-bearing OSTFP and standalone Core reference tests. The Windows VST3 reconnect immediately after reopening and third-party DAWs remained unverified. Next was to replay the new VST3 subscriptions with `sdk/cpp/tests/tools_project_sync_vst3.cpp`. Formal release held. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="音程のみの権限からのベロシティ編集を拒否"></a>
+## Reject velocity edits under a pitch-only grant
+
+From develop at 243fcd60, the same velocity change was submitted first from a pitch-only subscription. Node and Python rejected it before calling edit logic, retaining revision 9 and the saved OSTFP. No receipt or Windows VST3 read was added. Resubmitting the identical proposal ID and contents under a note-edit grant applied and saved once. Windows passed the audio-bearing OSTFP and standalone Core reference checks. Third-party DAWs remained unverified and formal release was held. Next, use `examples/sdk/tools-editing/project-sync-saved.mjs` to reopen the final OSTFP in a separate process and check the scoped views and receipts. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="競合復旧後のベロシティ編集と音程のみの購読を照合"></a>
+## Compare a velocity edit with a pitch-only view after conflict recovery
+
+From develop at 2e8fac95, the audio-bearing OSTFP replay added a separate note-edit grant after saving Redo in Node and Python. It changed the selected note's velocity from 90 to 75. The pitch-only Windows VST3 Tool reread once and received only the unchanged pitch. Both SDKs saved identical OSTFP bytes and preserved the WAV and document references. The save receipt matched the preceding Redo storage revision. Windows passed the audio-bearing OSTFP and standalone Core checks. Third-party DAWs remained unverified and formal release was held. Next, check rejection from a pitch-only source and acceptance with write permission using `examples/sdk/tools-editing/project-sync-reopen.mjs` and `project_sync_reload.py`. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="競合復旧後のredoを保存し保存記録を個別に照合"></a>
+## Save Redo after conflict recovery and check each receipt
+
+From develop at e490dbb0, Redo restored the recovered title edit and saved project revision 9. Node and Python produced byte-identical OSTFPs, including the WAV. The intervening save from another process and the title edit, Undo and Redo receipts were checked separately. A write using an older edit revision was rejected even with bytes matching the current OSTFP. Both Windows VST3 Tools fetched once on Redo and did not fetch again on Save. The audio-bearing OSTFP and standalone Core passed. Third-party DAWs remained unverified and formal release was held. Next, change velocity under a separate note grant and verify that it stays outside the pitch-only view and that the saved OSTFP retains the edit and audio. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再試行の競合から復旧した後のundoを保存"></a>
+## Save Undo after recovering from a retry conflict
+
+From develop at dce97f98, both Node and Python hosts undid the recovered title edit and saved revision 8. The OSTFP saved earlier by another process, including its WAV, was restored byte for byte. The original save and Undo save could be checked independently by storage revision and operation ID even with the same OSTFP identity. A write based on an older matching storage revision was rejected. Both Windows VST3 Tools fetched once during Undo and never during Save. Tests for an audio-bearing OSTFP and standalone Core passed. Third-party DAWs remained unverified and formal release was held. Next, save Redo and compare the restored title edition and receipt. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再試行の競合から復旧し新しい保存改訂で編集を継続"></a>
+## Reload after a competing retry and resume editing at the new save revision
+
+From develop at e703e783, after a retry was rejected the host explicitly discarded its working edit and reloaded the OSTFP saved by the other process as project revision 6. Node and Python advanced a new title edit to revision 7 and saved it against the recovered storage revision. The competing and new save receipts were checked separately, and the rejected operation had no receipt. Both Windows VST3 Tools fetched once at reload and once at edit, with no extra read on Save. The audio-bearing OSTFP and standalone Core tests passed. Third-party DAWs remained unverified and formal release was held. Next, Undo the recovered edit, restore the other process's exact OSTFP and verify a separate receipt for that restoration. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存失敗と再試行の間に別プロセスの保存が入る場合を検証"></a>
+## Verify a competing save between failure and retry
+
+From develop at ef9d00bf, the test intentionally failed a receipt write and then saved a different OSTFP from a separate process before retrying. Both Node and Python refused the stale retry with the same operation ID and retained the working title and pitch views, plus the competing saved OSTFP and its receipt. The rejected operation left no receipt. Replaying the trace through Windows VST3 confirmed no extra capture after refusal. The audio-bearing OSTFP and standalone Core tests passed. Third-party DAWs remained unverified and formal release was held. Next, explicitly reload the winning save and continue editing from its storage revision. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="競合復旧後の保存記録の書き込み失敗と再試行を検証"></a>
+## Verify receipt write failure and retry after conflict recovery
+
+From develop at ff243d08, the first save after reload deliberately failed to write its receipt. Node and Python retained the revision 5 working title and pitch views, revision 4 saved state, and the winning OSTFP and receipt. Removing the fault let the same operation ID save once against the revision recovered at reload. Windows VST3 made no extra reads during the failure or successful retry. The C++ probe was rebuilt and both audio-bearing OSTFP and standalone Core passed. Third-party DAWs remained unverified and formal release was held. Next, test refusal of a stale retry if another process saves between failure and retry. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存競合から復旧したあとに新しい編集を保存"></a>
+## Save a fresh edit after recovering from a conflict
+
+From develop at 27acdc07, after reloading the OSTFP that won a competing save, the reference host edited via its existing title subscription and saved revision 5. Node and Python saved identical OSTFPs against the storage revision recovered on reload, retaining the exact WAV and pitch-only view. The winning and recovered saves had separate receipts, and the rejected save had none. Windows VST3 Tools read once after the edit and did not read again during Save. The audio-bearing OSTFP and standalone Core tests passed. Third-party DAWs remained unverified and formal release was held. Next, fail the first receipt write after reload and verify a retry of the same operation without losing the edit. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再読込後の保存競合と明示的な復旧を検証"></a>
+## Verify a save conflict and explicit recovery after reopening
+
+From develop at 30047d62, a separate process saved a different OSTFP while the reopened host was editing a new title. Node and Python rejected a save with the stale storage revision and a normal reload. They retained the in-progress title, pitch-only subscription and the competing saved OSTFP and receipt. Explicit discard and reload displayed the winning title and cleared the earlier Undo history. Windows VST3 fetched once for the local edit and once for the explicit reload. The conflict did not trigger another read. The C++ probe was rebuilt and tests passed for the audio-bearing OSTFP and standalone Core. Third-party DAWs remained unverified and formal release was held. Next, check that a new title edit can use the recovered storage revision as its next save condition. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="開き直したホストで旧購読からの編集を拒否し新しい購読で保存"></a>
+## Reject an edit from the retired subscription and save under the new grant
+
+From develop at 3069b05f, Node and Python reopened the other SDK's saved OSTFP and submitted the same title edit at new project revision 1 from retired and fresh subscriptions. The retired edit was refused before the edit handler ran, leaving the saved project and receipt untouched. The fresh title subscription committed at revision 2 and saved against the storage revision it had loaded. In Windows, the VST3 title and pitch Tools each fetched once after the edit, with no additional reads on rejection or Save. The rebuilt C++ probe passed tests for the audio-bearing OSTFP and standalone Core. Third-party DAWs remained unverified and formal release was held. Next, check preservation of working edits and reads and explicit reload when another process saves after reopening. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="別プロセスで開き直したときの曲名音程の購読を検証"></a>
+## Verify title and pitch subscriptions when reopening in separate processes
+
+From develop at a6933068, separate Node and Python processes reopened the OSTFP in the other SDK's WAL database and checked its exact bytes, WAV and two latest receipts. Title and pitch-only subscriptions started with fresh IDs at project revision 1. Revision 6 notices and read IDs addressed to the previous connection were rejected. Windows VST3 also ignored the old notices whether sent before or after the read, and each Tool read once from its new source. The rebuilt C++ probe passed the audio-bearing OSTFP and standalone Core checks. Third-party DAWs remained unverified and formal release was held. Next, use `project-sync-reopen.mjs` and `project_sync_reload.py` to reject edits through retired subscriptions and check that the reopened host can save a new edit under fresh permission. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="再送拒否のあとに新しい曲名編集を保存"></a>
+## Save a fresh title edit after a refused retry
+
+From develop 29926050, the Node and Python reference hosts saved project revision 6 after the same title grant submitted a different proposal ID and title. Both save receipts were recoverable and the new OSTFP matched the expected bytes. In Windows VST3, the title and pitch Tools each read revision 6 once. Save alone caused no extra reads. The rebuilt C++ probe passed with a standalone Core and an audio-bearing OSTFP. Independent DAWs and formal release remain pending. Next, use the WAL test in `examples/sdk/tools-editing/project-sync-saved.mjs` to open the saved OSTFP from another process, renew both subscriptions and check that notices to the old connection are ignored. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存済みの曲名編集を再送しても再適用されないことを検証"></a>
+## Verify that a retry cannot reapply a saved title edit
+
+From develop 223965eb, after saving revision 5, the test retried the same proposal ID and title under a valid title grant while specifying the latest revision. Node and Python returned `SDK.IDEMPOTENCY_CONFLICT` before invoking the edit and preserved the view, working revision, saved OSTFP and fifth save receipt. Windows VST3 made no additional reads after rejection. The rebuilt C++ probe passed the audio-bearing OSTFP and standalone Core tests. Independent DAWs and formal release remain pending. Next, use `project-sync-reopen.mjs` and `project_sync_reload.py` to save a fresh title edit with a new proposal ID and verify that both Tools read the next revision once. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="旧購読と読み取り専用購読からの編集拒否を検証"></a>
+## Reject edits from retired and read-only subscriptions
+
+From develop 47a83863, the test sent one proposal ID and title edit through a retired note subscription and a new pitch-only read subscription. Node and Python refused both before invoking the edit and preserved the view, project revision, OSTFP bytes and existing receipts. The existing title grant committed the same proposal once. Windows VST3 replay showed no additional reads in either rejected stage. The rebuilt C++ probe passed with audio-bearing OSTFP and standalone Core. Independent DAWs and formal release remain pending. Next, use `project-sync-reopen.mjs` and `project_sync_reload.py` to retry the committed proposal ID with the valid revision 5 edit grant. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="取得範囲の切り替え後も別のtoolで編集保存できることを検証"></a>
+## Keep edit and Save available to another Tool after changing read scope
+
+From develop 2e3b6b4f, the Node and Python reference hosts narrowed the note view to pitch before the existing title subscription edited and saved revision 5. Both SDKs produced matching notices and views. A separate connection verified the saved OSTFP and the fifth receipt. In Windows VST3 each Tool read revision 5 once. Save caused no extra read and the old source received no further requests. The rebuilt C++ probe passed both standalone Core and audio-bearing OSTFP. Independent DAWs and formal release remain pending. Next, use `project-sync-reopen.mjs` and `project_sync_reload.py` to send the same edit from the retired note subscription and the pitch-only read subscription and compare the preserved revision, view and receipts. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="読み取りの保留中にノートの取得範囲を音程だけに切り替え"></a>
+## Switch to pitch-only scope while a note read is pending
+
+From develop c6452f9d, the Node and Python reference hosts replaced the note subscription at revision 4 with a pitch-only scope and recorded the new view. Reads on the retired subscription were refused and old notices left the new one intact. In Windows VST3, after changing the source during a pending note read, the old source received no further read even after catching up and the pitch-only source was read once. The title Tool retained its revision 4 view and read count. The rebuilt C++ probe passed with audio-bearing OSTFP and standalone Core. Independent DAWs and formal release remain pending. Next, use `examples/sdk/tools-editing/project-sync-reopen.mjs` and `project_sync_reload.py` to save another title edit and replay both views at revision 5 in VST3. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="ノート内容が同じでも古い改訂の応答をvst3で拒否"></a>
+## Reject a stale VST3 reply with matching note bytes
+
+From develop 52ad3582, the WAL replay returned revision 3 with the same bytes as revision 4 while the note Tool was waiting for revision 4. The Tool discarded the reply, preserved its output and kept waiting. When the correct revision arrived it captured once without another notice or title read. The rebuilt C++ probe passed standalone Core and audio-bearing OSTFP replay on Windows VST3 using both Node and Python records. Independent DAWs and formal release remain pending. Next, use `sdk/cpp/tests/tools_project_sync_vst3.cpp` with `--wal-sync` to narrow the note source during a pending read and isolate the old source and notices. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="vst3でノートの取得元だけがredoに遅れる場合を検証"></a>
+## Verify a VST3 note source lagging behind Redo
+
+From develop 148c2968, the WAL replay in `sdk/cpp/tests/tools_project_sync_vst3.cpp` held only the note source at revision 3. The title Tool read Redo revision 4 first. The note Tool made two attempts without returning a view and kept waiting for revision 4. Once the note source caught up, it captured once without another notice. The rebuilt C++ probe passed Windows VST3 audio-bearing OSTFP and standalone Core replay from Node and Python records. Independent DAWs and formal release remain pending. Next, verify that the Tool continues to request revision 4 when a stale response contains identical note bytes. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="vst3でundoより先にredoが届く場合を検証"></a>
+## Verify Redo arriving before Undo in VST3
+
+From develop 93ca7156, the WAL replay in `sdk/cpp/tests/tools_project_sync_vst3.cpp` reordered notices. The title and note Tools kept showing edited revision 2 while the Undo notice was held. When Redo arrived first they captured revision 4 once. The late Undo and duplicate Redo left the views and read counts unchanged. The rebuilt C++ probe passed Windows VST3 audio-bearing OSTFP replay and a standalone Core smoke test from both SDK records. Independent DAWs and formal release remain pending. Next, hold the note source at revision 3 while the title advances to 4, then verify one capture when notes catch up. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="wal経路のundoredo通知をwindows-vst3で再生"></a>
+## Replay WAL Undo and Redo notices in Windows VST3
+
+From develop f3e77f33, the Node and Python reference hosts recorded title and note notices and views in seven WAL stages, and each trace was replayed with two Windows VST3 instances. The SDK traces matched. Each Tool captured once at connection, edit, Undo and Redo, and Save alone caused no capture. The title followed all three edits and the selected notes stayed the same. The rebuilt C++ probe passed audio-bearing OSTFP and standalone Core replay. Independent DAWs and formal release remain pending. Next, use `sdk/cpp/tests/tools_project_sync_vst3.cpp` with `--wal-sync` to hold Undo until after Redo and verify that delayed Undo and duplicate Redo do not change reads or views. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="walモードでredoまで保存し4件の保存記録を照合"></a>
+## Save through Redo and verify four WAL receipts
+
+From develop 9d841e9e, the Node and Python hosts saved Redo under a fourth operation ID. Its OSTFP matched the second save byte for byte. Title and note subscriptions advanced to revision 4, all four receipts could be verified, and a write using the second storage revision was rejected without a receipt. Windows standalone Core and audio-bearing OSTFP tests passed. The SDK WAL subscriptions passed; dedicated VST3 replay, independent DAWs and formal release were pending. Next, use `examples/sdk/tools-editing/project-sync-saved.mjs` and `project_sync_reload.py` to record Undo and Redo notices and views, then verify in Windows VST3 that each operation reads once and Save alone does not read. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="過去と同じostfpを保存したundoの記録を照合"></a>
+## Verify the Undo receipt for an identical OSTFP
+
+From develop aec7676f, `examples/sdk/tools-editing/project-sync-saved.mjs` added saving after Undo. Separate Node and Python processes saved a title edit, restored title and note views with Undo and saved an OSTFP byte-identical to the first under a third operation ID. The initial and Undo receipts had distinct storage revisions and operation IDs. A stale write was rejected without a receipt. Windows VST3 passed standalone Core and audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, save Redo with `project-sync-reopen.mjs` and `project_sync_reload.py` and verify the restored edit and four receipts. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="walモードで連続した2回の保存記録を照合"></a>
+## Verify two successive save receipts in WAL mode
+
+From develop ab9fa558, `examples/sdk/tools-editing/project-sync-saved.mjs` used `verifyWalSaveSnapshot` to check two title saves by each of the Node and Python processes during an open read. That reader kept the original OSTFP without either new receipt. A fresh reader saw the latest OSTFP and both receipts. Lookups with the archive identities swapped were refused. Windows VST3 tests passed with audio-bearing OSTFP and standalone Core. Independent DAWs and formal release were pending. Next, save Undo and check that two receipts for the same archive can be distinguished by revision and operation ID. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="walモードで保存記録の書き込み失敗と再試行を検証"></a>
+## Check a failed receipt write and retry in WAL mode
+
+From develop 5272bd9e, a WAL test trigger made the Node and Python receipt writes fail deliberately. Both existing and fresh readers retained the original revision and OSTFP bytes, without a new receipt. Removing the trigger and retrying advanced the revision once and committed the archive with its receipt. Windows VST3 passed standalone Core and audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, use `examples/sdk/tools-editing/project-sync-saved.mjs` and `verifyWalSaveSnapshot` to keep a read open through two saves and verify both receipts and the latest archive from a new connection. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="walモードで保存中の読み取りを検証"></a>
+## Check readers during a WAL save
+
+From develop e17beee4, `examples/sdk/tools-editing/project-sync-saved.mjs` added a SQLite WAL test. After the Node or Python process saved, the open reader still saw the original OSTFP and no new receipt. A fresh connection saw the saved archive and its receipt. The original reader saw both after ending its transaction. Windows VST3 tests passed with audio-bearing OSTFP and standalone Core. Independent DAWs and formal release were pending. Next, use `verifyWalSaveSnapshot` to fail the receipt write, check that a fresh reader sees only the original archive and confirm that retry commits once after fault removal. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="未使用の保存操作idに異なるostfpが届く場合を検証"></a>
+## Race different OSTFPs under an unused operation ID
+
+From develop e3dc42ad, Node and Python prepared different valid OSTFP archives and began saving concurrently under the same operation ID and storage revision. One committed and the other returned `SDK.IDEMPOTENCY_CONFLICT`. The storage revision advanced once and the receipt matched only the committed bytes. Windows VST3 tests passed with standalone Core and audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, add a dedicated WAL database to `examples/sdk/tools-editing/project-sync-saved.mjs` and compare what readers can see when a save commits during a read. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="同じ保存操作が2つのプロセスから届く場合を検証"></a>
+## Replay the same save from two processes
+
+From develop 3a668487, the reference staged both Node and Python writers before submitting the same operation ID, storage revision and OSTFP. Both returned the same saved revision and it advanced once. Supplying a different valid OSTFP under that ID returned `SDK.IDEMPOTENCY_CONFLICT` in both SDKs and retained the ZIP and receipt. Windows VST3 passed with audio-bearing OSTFP and standalone Core. WAL, independent DAWs and formal release were pending. Next, use `examples/sdk/tools-editing/project-sync-saved.mjs` and `verifyConcurrentSaveReplay` to race different OSTFPs under an unused operation ID. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存の確定待ちとロールバックを別接続から検証"></a>
+## Check readers while a save waits and rolls back
+
+From develop 91053863, `examples/sdk/tools-editing/project-sync-saved.mjs` added a separate save process while a SQLite reader stayed open. While either writer waited to commit, the reader saw the original OSTFP and no new receipt. After commit it saw the new OSTFP and a receipt for the same revision. After a lock timeout and rollback, it still saw the original package and storage revision. The Windows VST3 audio-bearing OSTFP and standalone Core tests passed. WAL, independent DAWs and formal release were pending. Next, check that two processes submitting the same operation ID and bytes advance the storage revision once and recover the same receipt. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="同じostfpを別の保存操作が確定した場合を検証"></a>
+## Distinguish another operation saving identical OSTFP bytes
+
+From develop 176dd212, the audio-bearing OSTFP test compared a save interrupted before writing with a different process that saved the same bytes. Only the latter had a receipt. Retrying the interrupted operation against the old storage revision produced a conflict and retained the winning revision and ZIP. The combined JavaScript and Python Windows VST3 tests passed with standalone Core and audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, use `examples/sdk/tools-editing/project-sync-saved.mjs` and `project_sync_reload.py` to check the read view before commit, after commit and after rollback. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="書き込み前と確定後の中断を保存記録で区別"></a>
+## Use receipts to distinguish interruption before and after commit
+
+From develop 30768536, a test stopped the child process before its SQLite write. Neither SDK found a receipt with the operation ID and planned archive identity. The storage revision, OSTFP bytes and subscription notices stayed intact. An explicit retry committed once, and the receipt proved success after the reply was lost. Windows VST3 passed the standalone Core and the Python-backed audio-bearing OSTFP tests. Independent DAWs and formal release were pending. Next, distinguish this interrupted operation from a different operation that saves identical bytes. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="別プロセスの保存応答を失ったときの復旧を検証"></a>
+## Recover a missing save reply from another process
+
+From develop c924928f, the test withheld the response to a conditional Save from an independent host that had reopened a velocity edit. Read-only preparation captured the intended OSTFP identity. The JavaScript and Python writers exited after committing the package and receipt without responding. The original host recovered the receipt using the saved identity without resending. It adopted the saved checkpoint and later saved a new title, retaining velocity 90 and the exact WAV. Windows VST3 and Python passed with audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, test exit before writing when no receipt exists. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="別プロセスの保存記録を後続の保存から独立して確認"></a>
+## Verify another process’s receipt after a later save
+
+From develop 34d49807, the reopened host recorded the operation ID and receipt in SQLite when conditionally saving a title. Even after the original host saved another title, the independent process verified its earlier result with the old storage revision and OSTFP identity. Combining the old ID with the latest OSTFP was refused and the latest file remained intact. JavaScript and Python agreed, and Windows VST3 passed with standalone Core and audio-bearing OSTFP. Independent DAWs and formal release were pending. Next, recover a lost save response from its receipt without resending. [Specification diagram](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存競合と復旧をwindows-vst3で再生"></a>
+## Replay save conflicts and recovery in Windows VST3
+
+From develop b8c06c91, both SDK traces added nine stages for conflict and recovery across processes. The Windows VST3 Tools made no extra reads on the external save, refused stale save, refused reload or successful save. Each Tool read once on local Undo, explicit reload and the next title edit. All 44 stages matched. The rebuilt probe and audio-bearing OSTFP test with Python passed. Independent DAWs and formal release were pending. Next, record saves from the other process and verify its result after a later save. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存競合後元のホストで新しい保存版を採用"></a>
+## Adopt the winning checkpoint in the original host
+
+From develop c4543fa7, the original host explicitly discarded its unsaved Undo at revision 24 and adopted the other process's checkpoint as revision 25. Both SDKs refused ordinary reload and discard confirmation with an old revision. Title and note subscriptions stayed live, and old Undo/Redo history was cleared. Using the adopted SQLite revision, the original host saved the next title as revision 26. An independent process confirmed the title, velocity 90 and unchanged WAV; all members matched in both SDKs. Windows VST3 standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, replay the conflict and recovery in VST3 and count reads. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="開き直したホストから条件付きで曲名を保存"></a>
+## Conditionally save a title from a reopened host
+
+From develop 5ac571d5, a separate process reopened a saved velocity edit and conditionally saved title revision 2 using the original SQLite storage revision. The original host retained its local Undo at revision 24. Its stale overwrite was refused. An independent reader verified the new title, velocity 90 and WAV identity. The audio-bearing OSTFP test using JavaScript and Python passed. Independent DAWs and formal release were pending. Next, let the original host explicitly discard work after the conflict and resume edits and saves from the winning checkpoint. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="開き直したホストの最初の編集をwindows-vst3で取得"></a>
+## Read the reopened host's first edit in Windows VST3
+
+From develop 23eac50c, the reopened JavaScript and Python hosts edited the title locally and published revision 2. The Windows VST3 title and selected-note Tools each read revision 2 once from the new connection and rejected the old revision 21 notice. The new title appeared while note velocity 90 and the WAV remained intact. The SQLite OSTFP bytes did not change. The rebuilt probe and standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, save conditionally from the reopened host and check the conflict with the original host. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="独立ホストへの再接続をwindows-vst3で照合"></a>
+## Check a reconnect to independent hosts in Windows VST3
+
+From develop 61c8e320, Windows VST3 replayed title and note views from independent JavaScript and Python hosts that reopened an OSTFP. It ignored a retired revision 21 notice both before and after the new read. Each Tool read revision 1 once, and the note had its saved velocity 90. The retired source saw no extra reads. The rebuilt probe and audio-bearing OSTFP test with Python passed. Independent DAWs and formal release were pending. Next, capture the first edit from the reopened host in VST3. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="保存済みのベロシティ編集を別のsdkで開き直す"></a>
+## Reopen a saved velocity edit in the other SDK
+
+From develop 80e8425f, an independent Python process opened an OSTFP saved by JavaScript, and vice versa. Both directions matched the title, selected-note velocity 90, ZIP and WAV identities and SQLite storage revision. Each new host issued a project revision 1 subscription, refused read requests from the saving host and ignored revision 21 notices. Reopen caused no writes. Windows VST3 passed standalone Core and audio-bearing OSTFP tests with Python. Independent DAWs and formal release were pending. Next, pass the independent host's views to Windows VST3 and confirm that retired notices cause no reads. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="ベロシティ編集済みのostfpを独立ホストで開き直す"></a>
+## Reopen the velocity checkpoint in an independent host
+
+From develop 49b116c2, a separate Node.js host opened the same SQLite store while the original host session stayed open. The new host subscribed to title and selected notes from revision 1 and refused old revision 21 notices and reads. It matched velocity 90, the OSTFP and WAV identities and the storage revision. It inherited no Undo/Redo history and did not write to storage. Windows VST3 passed the audio-bearing OSTFP test. Independent DAWs and formal release were pending. Next, save and reopen with different SDKs. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="履歴の切り替えを選択ノートのvst3ビューで照合"></a>
+## Check history changes in the VST3 selected-note view
+
+From develop d1c5387e, the test recorded nine stages of title and selected-note views, then replayed both SDK traces in Windows VST3. A failed edit, a refused old Redo and Save caused no extra reads. Both Tools captured once per committed revision. The selected note changed from velocity 100 to 90 at revision 21 and returned to 100 on Undo at revision 22. All 35 host stages, the rebuilt probe and Windows VST3 Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, reopen the saved velocity edit from another process and verify the audio bytes and fresh subscriptions. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undo後の新しい編集でredo履歴が切り替わる条件を検証"></a>
+## Check when a fresh edit replaces Redo after Undo
+
+From develop 5f65c3db, at revision 18 after Undo removed a scale, the test attempted a fresh VST3 velocity edit. When view preparation failed, both SDKs could still redo the scale. After returning to the same OSTFP and requesting a fresh proposal, the committed velocity changed from 100 to 90 and the previous scale Redo was unavailable. The saved archives matched across both SDKs including the WAV, and Undo of the new edit restored the original ZIP. The Windows VST3 test with Python passed. Independent DAWs and formal release were pending. Next, replay the selected-note and title views in Windows VST3 and confirm failures and rejections cause no extra reads. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undoredoの失敗と再試行をwindows-vst3で再生"></a>
+## Replay failed and retried Undo and Redo in Windows VST3
+
+From develop a3fcdc70, both SDK notification and view traces reached 26 stages. Windows VST3 made no extra reads for failed Undo, failed Redo or Save. Each Tool read its scope once at committed retries 16 and 17 and at Undo revision 18. Revisions, notice presence and JSON values matched. The rebuilt probe and standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, try a new edit after Undo and check that Redo is kept or dropped according to whether the edit commits. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undoとredoの表示生成が失敗しても再試行できることを確認"></a>
+## Retry Undo and Redo after a failed view projection
+
+From develop 872b0912, the audio-bearing OSTFP fixture failed section view preparation during Undo and Redo. Both SDKs refused the commit, preserving title, harmony and section views, the working OSTFP, saved ZIP and storage revision. Failure sent no notice. With projection restored, retry committed Undo revision 16 and Redo revision 17 and restored their exact saved bytes. A further Undo succeeded. Windows VST3 with Python passed. Independent DAWs and formal release were pending. Next, compare VST3 read counts during the failures and retries. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="編集候補を確定するまで既存の表示と保存済みの状態を保つ"></a>
+## Keep committed views while an edit is pending
+
+From develop 95ee7cbd, a second operation reached the host while a retried VST3 proposal was staged. JavaScript used an asynchronous handler; Python reentered its synchronous handler. Both returned revision 14 to existing subscriptions and refused another edit, Save, subscription change or Undo. The saved ZIP and notices were preserved until the original edit committed and saved once as revision 15. Windows VST3 tests passed with standalone Core and audio-bearing OSTFP using Python. Independent DAWs and formal release were pending. Next, retry Undo and Redo after a view projection failure. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="表示生成失敗からの再試行をwindows-vst3で再生"></a>
+## Replay a view failure and retry in Windows VST3
+
+From develop 9fc36565, both SDK traces added projection failure, retry with Save, and Undo with Save. The two Windows VST3 instances made no extra reads on failure or Save, and each read once on retry revision 15 and Undo revision 16. Title, harmony and section traces matched. The rebuilt Windows probe and audio-bearing OSTFP test with Python passed. Independent DAWs and formal release were pending. Next, hold a prepared candidate before publication and check that the host returns only committed views. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="購読ビューの生成に失敗した編集を安全に再試行"></a>
+## Retry an edit safely after subscription view generation fails
+
+From develop bd105766, the first Apply of a fresh VST3 proposal at revision 14 could not produce a section view. Both SDKs refused the commit and retained all three views, the working OSTFP, the saved OSTFP and the absence of notices. Retrying with the same ID and revision after fixing projection committed once as revision 15 and saved successfully. Further retries were refused. Saving Undo restored the external ZIP exactly. Windows VST3 passed standalone Core and audio-bearing OSTFP with Python. Independent DAWs and formal release were pending. Next, verify VST3 read counts around failure, retry and Undo. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undoで同じファイルに戻っても旧提案は失効したまま"></a>
+## Undo to identical bytes does not revive an old proposal
+
+From develop ae7dd9d7, an unapplied VST3 proposal from revision 12 was approved after Undo restored the same ZIP at revision 14. Both SDKs refused the stale proposal before invoking the edit, while retaining the subscription, storage and notices. Requesting fresh proposal bytes at revision 14 returned identical content and saved at revision 15. All archive members including WAV matched; saving Undo restored the external OSTFP exactly. Windows VST3 with Python passed. Independent DAWs and formal release were pending. Next, retry a fresh proposal after its view projection fails. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="両sdkの同期クライアントでundo後の応答を検証"></a>
+## Check Undo replies in both SDK synchronization clients
+
+From develop 8ac2c393, JavaScript and Python ProjectSyncClient subscribed separately to title, harmony and sections, replacing pending revision 13 with Undo revision 14. Both refused old content, a stale response containing the restored bytes and a revision 14 reply from another subscription. While waiting they returned no view ready for display. The correct revision 14 reply completed the read. Windows VST3 standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, check that identical restored content does not revive an old pending proposal. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undo後に届く旧改訂の読み取り応答を拒否"></a>
+## Reject stale read replies after Undo
+
+From develop 9da4bc18, Windows VST3 Tools waiting for Undo revision 14 received the actual revision 13 view and then the restored content labeled revision 13. Both replies were rejected. Each title, harmony or section Tool kept requesting revision 14 and updated only when the correct reply arrived. The rebuilt probe and audio-bearing OSTFP tests with JavaScript and Python passed. Independent DAWs and formal release were pending. Next, test the same case directly with both ProjectSyncClient implementations. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="undoの通知が編集より先に届いたときの取得を確認"></a>
+## Read the restored view when Undo arrives first
+
+From develop 6f0fb532, the test held edit notice 13 and sent Undo revision 14 first. Even though the restored view matched revision 12, each VST3 Tool read 14 once. Notice 13 caused no extra reads before or after the read. Both SDK traces exercised the continuing title and harmony subscriptions and the switch from harmony to sections. The rebuilt Windows probe and standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, reject stale view replies as well as notices. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="購読切り替え失敗後の編集とundoをvst3で再生"></a>
+## Replay edit and Undo after a failed subscription switch
+
+From develop 083354d9, JavaScript and Python expanded the notice traces to 15 stages. Windows VST3 made no extra reads on refusal of an undefined scope or on Save. Each Tool read once after edit revision 13 and Undo revision 14 notices on the original subscription. The test covered title, harmony and the switched section path. The rebuilt Windows probe and Python-backed audio OSTFP test passed. Independent DAWs and formal release were pending. Next, deliver the edit and Undo notices in reverse order and confirm one read of the fresh revision. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="購読の切り替え失敗時に既存の編集権限を維持"></a>
+## Retain edit rights when a subscription switch fails
+
+From develop 89b78eba, the hosts tested a switch to an undefined view at revision 12 after Undo restored an external OSTFP. Both refused it and continued reading through the original subscription. The pending VST3 proposal used the original editor once and saved revision 13. Retry was refused and saving Undo exactly restored the external ZIP. Both saved archives matched by member. Windows VST3 standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, count VST3 reads from the edit and Undo notices. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="旧購読のvst3編集提案を適用前に拒否する"></a>
+## Reject a VST3 proposal from a retired subscription
+
+From develop b245fd6b, after recovering an audio-bearing OSTFP, the test obtained a scale proposal from a writable harmony subscription and switched it to a read-only section subscription at the same revision 10. Both former and replacement subscriptions were refused before edit, Save or notification. A fresh proposal with identical content obtained through another writable subscription could be saved. Windows VST3 tests with JavaScript and Python passed. Independent DAWs and formal release were pending. Next, verify that a refused switch preserves the original edit rights and pending proposal. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="sdkが発行したセクション購読をvst3で再生"></a>
+## Replay an SDK-issued section subscription in VST3
+
+From develop f54b89b6, the JavaScript and Python hosts switched harmony to sections at revision 11. They refused reads and notice queries on the old subscription, and clients refused its pending reply and notice. In separate Windows VST3 replays of both new section views, each read once at revisions 11 and 12 after Undo. The title subscription stayed active. Windows VST3 standalone Core and audio-bearing OSTFP tests with Python passed. Independent DAWs and formal release were pending. Next, check that a pending edit from the retired subscription is refused. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)
+
+<a id="和声の取得待ちで購読を解除する"></a>
+## Detach harmony while its read is pending
+
+From develop 33a4606b, the Windows VST3 test detached the harmony source while waiting for revision 11. The detached source refused reads even after catching up. Old notices were ignored during detachment and after reconnecting to title at the same revision 11; the existing title Tool's read count stayed the same. On Undo, both active title subscriptions got the fresh revision. The rebuilt probe and audio-bearing OSTFP tests with JavaScript and Python passed. Independent DAWs and formal release were pending. Next, repeat the reconnect with a section view issued by the SDK host. [Specification diagram and reference test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo)

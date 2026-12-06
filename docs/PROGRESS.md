@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴015を4言語の索引から読めるようにする
+
+developの `820a9d2a` から、VST3の再接続、購読切り替え、保存競合、Undo／Redoの残り23件を翻訳し、履歴1401〜1500の4言語ページと各索引の行を生成した。100件の見出しと本文のリンク400箇所を照合し、履歴015の未登録翻訳は0件になった。直近のWindows配布とVST3同期のCIは通過した。Ubuntuは分離インストールとスキーマ検証に通り、未生成の履歴を含む文書検査で停止した。次は履歴016の、和声取得元が遅れた場合のVST3再生記録から続ける。正式リリースは保留。 [開発履歴1401〜1500](read/ja/docs/PROGRESS-015.md)
+
 ## CIの試聴とVST3同期の保存証跡を照合する
 
 developの `75c21483` で、LinuxのPortable DSPジョブが試聴試験13件と独自IDでのCLI・MCP間のWAV比較を通過した。前回のWindows CIからVST3同期の証跡を取得し、9段階の記録と保存・再読込した2つのOSTFPを別実行で照合した。両ZIPは完全に一致し、ソースコミットを変えた場合と再読込ZIPの1バイトを変えた場合は拒否された。前回のWindows・macOS配布は通過し、UbuntuはSDKとスキーマの検証後に文書検査で停止した。開発履歴015の7件を追加し、先頭77件の見出しとリンク308箇所を4言語で確認した。未登録翻訳は141件。次はWindows VST3で保存競合と復旧を再現した9段階の記録から続ける。独立DAWと正式リリースは保留。 [Linux試聴試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627404987/job/146011891992) · [VST3同期の証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47627017220/artifacts/15978450141)
