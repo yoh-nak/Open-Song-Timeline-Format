@@ -30,6 +30,14 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+アプリは、インストール済みパッケージのどの部分を必要とするかを宣言できます。`Core` は `PortableDSP::portable_dsp` を提供します。`PORTABLE_DSP_BUILD_C_API=ON` でビルドした場合は、`C` が `PortableDSP::portable_dsp_c` を提供します。必須コンポーネントが見つからない場合は、CMakeの設定時にエラーになります。
+
+```cmake
+find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
+```
+
+C ABIの共有ライブラリが必須の場合は `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` を使います。既存の `find_package(PortableDSP CONFIG REQUIRED)` でも、インストール済みのターゲットを読み込めます。
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## C ABIプレビューで固定ゲインを呼び出す
 

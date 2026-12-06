@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2293
+[All entries](PROGRESS.md) · 2201–2294
+
+<a id="cmakeでportable-dspの必要なコンポーネントを指定する"></a>
+## Select installed Portable DSP components in CMake
+
+The installed CMake package can require the optional C ABI during configuration. Windows verified Core-only and C ABI builds in separate install paths, built both external consumers, and confirmed that missing required components are rejected.
 
 <a id="試聴で測ったピークをスコア上の位置に対応付ける"></a>
 ## Relate measured audition peaks to their exact score positions

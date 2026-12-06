@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## CMakeでPortable DSPの必要なコンポーネントを指定する
+
+インストール済みPortable DSPのCMakeパッケージで、C ABIを設定時の必須条件にできるようにした。WindowsではCoreのみとC ABI付きの両方を別々の場所にインストールし、外部サンプルのビルドと、必須コンポーネントがない場合の拒否を確認した。
+
 ## 試聴で測ったピークをスコア上の位置に対応付ける
 
 フレーズ試聴で測定したピークごとに、正確な分数Source Tickを返せるようにした。Windowsで2つのテンポマップの換算を独立に照合し、境界が分数フレームの場合も丸める前の位置で換算することを確認した。

@@ -1,4 +1,22 @@
 {
+  "The installed Portable DSP CMake package exposes Core and optional C ABI components and diagnoses missing required components at configuration time.": {
+    "en": "The installed Portable DSP CMake package exposes Core and optional C ABI components and diagnoses missing required components at configuration time.",
+    "ja": "Portable DSPのCMakeパッケージはCoreと任意のC ABIを公開し、必須コンポーネントが不足している場合は設定時に診断します。",
+    "es": "El paquete CMake de Portable DSP expone Core y la ABI de C opcional, y avisa al configurar si falta un componente obligatorio.",
+    "zh": "Portable DSP 的 CMake 安装包公布 Core 和可选 C ABI 组件，并在配置阶段诊断缺失的必需组件。"
+  },
+  "CMakeでPortable DSPの必要なコンポーネントを指定する": {
+    "en": "Select installed Portable DSP components in CMake",
+    "ja": "CMakeでPortable DSPの必要なコンポーネントを指定する",
+    "es": "Seleccionar los componentes instalados de Portable DSP en CMake",
+    "zh": "在 CMake 中选择已安装的 Portable DSP 组件"
+  },
+  "インストール済みPortable DSPのCMakeパッケージで、C ABIを設定時の必須条件にできるようにした。WindowsではCoreのみとC ABI付きの両方を別々の場所にインストールし、外部サンプルのビルドと、必須コンポーネントがない場合の拒否を確認した。": {
+    "en": "The installed CMake package can require the optional C ABI during configuration. Windows verified Core-only and C ABI builds in separate install paths, built both external consumers, and confirmed that missing required components are rejected.",
+    "ja": "インストール済みPortable DSPのCMakeパッケージで、C ABIを設定時の必須条件にできるようにした。WindowsではCoreのみとC ABI付きの両方を別々の場所にインストールし、外部サンプルのビルドと、必須コンポーネントがない場合の拒否を確認した。",
+    "es": "El paquete CMake instalado puede exigir la ABI de C opcional durante la configuración. En Windows se instalaron por separado Core y la variante con ABI de C, se compilaron ambos consumidores externos y se verificó el rechazo cuando falta un componente obligatorio.",
+    "zh": "已安装的 Portable DSP CMake 包可在配置阶段要求 C ABI。Windows 测试分别安装了仅 Core 和含 C ABI 的版本，构建了两个外部示例，并确认缺少必需组件时会拒绝。"
+  },
   "Phrase window reports can include the exact fractional Source Tick of each measured peak, using each score's own tempo map.": {
     "en": "Phrase window reports can include the exact fractional Source Tick of each measured peak, using each score's own tempo map.",
     "ja": "フレーズの区間測定結果には、各スコアのテンポマップを使って、測定ピークの正確な分数Source Tickを含められます。",

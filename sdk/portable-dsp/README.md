@@ -25,6 +25,14 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+Applications can declare which parts of the installed package they need. `Core` provides `PortableDSP::portable_dsp`. `C` adds `PortableDSP::portable_dsp_c` when the library was built with `PORTABLE_DSP_BUILD_C_API=ON`. A required component missing from the installation stops CMake during configuration.
+
+```cmake
+find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
+```
+
+Use `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` if your application requires the shared C ABI. The existing `find_package(PortableDSP CONFIG REQUIRED)` form also continues to load the installed targets.
+
 ## Call fixed gain through the C ABI preview
 
 Build the optional shared library to call Portable DSP from C or a language that can load C libraries. The example uses a C99 compiler and links the installed PortableDSP::portable_dsp_c target. Run the following commands from this directory.

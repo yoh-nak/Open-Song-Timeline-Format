@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2293
+[全部记录](PROGRESS.md) · 2201–2294
+
+<a id="cmakeでportable-dspの必要なコンポーネントを指定する"></a>
+## 在 CMake 中选择已安装的 Portable DSP 组件
+
+已安装的 Portable DSP CMake 包可在配置阶段要求 C ABI。Windows 测试分别安装了仅 Core 和含 C ABI 的版本，构建了两个外部示例，并确认缺少必需组件时会拒绝。
 
 <a id="試聴で測ったピークをスコア上の位置に対応付ける"></a>
 ## 将试听峰值对应到精确曲谱位置

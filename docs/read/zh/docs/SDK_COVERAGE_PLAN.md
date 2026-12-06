@@ -611,6 +611,8 @@ x86-64 适配器仅在音频处理期间将次正规值清零。Windows 宿主�
 
 Portable DSP 源码 ZIP 可由已提交的源码单独生成。归档包含源提交、成员校验和、构建说明、MIT 许可证和可选适配器。Windows 将其解压至检出目录之外，构建了库及独立 C++、C 使用方。 [独立构建与打包说明](../sdk/portable-dsp/README.md)
 
+Portable DSP 的 CMake 安装包公布 Core 和可选 C ABI 组件，并在配置阶段诊断缺失的必需组件。
+
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)

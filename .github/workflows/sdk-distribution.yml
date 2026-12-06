@@ -468,6 +468,7 @@ jobs:
           cmake --build "$work/build" --config Release
           ctest --test-dir "$work/build" -C Release --output-on-failure
           cmake --install "$work/build" --config Release --prefix "$work/install"
+          cmake -S "$work/source/tests/cmake-package" -B "$work/core-probe" -DCMAKE_PREFIX_PATH="$work/install"
           cp -R "$work/source/examples/standalone" "$work/consumer"
           cmake -S "$work/consumer" -B "$work/consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/install"
           cmake --build "$work/consumer-build" --config Release
@@ -478,6 +479,8 @@ jobs:
           cmake -S "$work/source" -B "$work/c-abi-build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_DSP_BUILD_C_API=ON
           cmake --build "$work/c-abi-build" --config Release
           cmake --install "$work/c-abi-build" --config Release --prefix "$work/c-abi-install"
+          cmake -S "$work/source/tests/cmake-package" -B "$work/c-abi-probe" \
+            -DCMAKE_PREFIX_PATH="$work/c-abi-install" -DEXPECT_C_API=ON
           cp -R "$work/source/examples/c-api" "$work/c-consumer"
           cmake -S "$work/c-consumer" -B "$work/c-consumer-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$work/c-abi-install"
           cmake --build "$work/c-consumer-build" --config Release
@@ -622,6 +625,8 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav'
           $source = Get-ChildItem -LiteralPath $work -Directory -Filter 'Portable-DSP-source-*'
           $python = python -c 'import sys; print(sys.executable)'
+          cmake -S (Join-Path $source.FullName 'tests/cmake-package') -B "$work/cmake-package-probe" `
+            "-DCMAKE_PREFIX_PATH=$work/installed Portable DSP" -DEXPECT_C_API=ON
           foreach ($example in 'c-api', 'standalone') {
             $consumer = Join-Path $work "$example-consumer"
             $build = Join-Path $work "$example-consumer-build"

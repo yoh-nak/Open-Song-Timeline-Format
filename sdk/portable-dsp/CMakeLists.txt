@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(PortableDSP LANGUAGES CXX)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 add_library(portable_dsp STATIC src/gain.cpp src/delay.cpp src/gain_timeline.cpp src/one_pole_low_pass.cpp src/biquad.cpp src/fir.cpp src/compressor.cpp src/sample_peak_limiter.cpp src/sine_voice.cpp src/sine_voice_pool.cpp src/saturation.cpp)
 add_library(PortableDSP::portable_dsp ALIAS portable_dsp)
@@ -142,6 +143,9 @@ endif()
 
 install(TARGETS portable_dsp EXPORT PortableDSPTargets ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}" PATTERN "c_api.h" EXCLUDE)
-install(EXPORT PortableDSPTargets NAMESPACE PortableDSP:: FILE PortableDSPConfig.cmake
-    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/PortableDSP")
+set(portable_dsp_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/PortableDSP")
+configure_package_config_file(cmake/PortableDSPConfig.cmake.in "${CMAKE_CURRENT_BINARY_DIR}/PortableDSPConfig.cmake"
+    INSTALL_DESTINATION "${portable_dsp_config_dir}")
+install(EXPORT PortableDSPTargets NAMESPACE PortableDSP:: DESTINATION "${portable_dsp_config_dir}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/PortableDSPConfig.cmake" DESTINATION "${portable_dsp_config_dir}")
 install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/portable-dsp")

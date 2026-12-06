@@ -30,6 +30,14 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+Las aplicaciones pueden declarar qué partes de la instalación requieren. `Core` proporciona `PortableDSP::portable_dsp`. `C` añade `PortableDSP::portable_dsp_c` cuando la biblioteca se compila con `PORTABLE_DSP_BUILD_C_API=ON`. Si falta un componente obligatorio, CMake detiene la configuración.
+
+```cmake
+find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
+```
+
+Usa `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)` si tu aplicación necesita la ABI compartida de C. La forma existente `find_package(PortableDSP CONFIG REQUIRED)` también carga los objetivos instalados.
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## Llamar a la ganancia fija mediante la vista previa de la ABI C
 

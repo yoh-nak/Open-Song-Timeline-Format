@@ -30,6 +30,14 @@ cmake --build example-build --config Release
 ctest --test-dir example-build -C Release --output-on-failure
 ```
 
+应用可声明所需的已安装组件。`Core` 提供 `PortableDSP::portable_dsp`。在使用 `PORTABLE_DSP_BUILD_C_API=ON` 构建时，`C` 提供 `PortableDSP::portable_dsp_c`。缺少必需组件时，CMake 会在配置阶段报错。
+
+```cmake
+find_package(PortableDSP CONFIG REQUIRED COMPONENTS Core OPTIONAL_COMPONENTS C)
+```
+
+如果应用必须使用共享 C ABI，请使用 `find_package(PortableDSP CONFIG REQUIRED COMPONENTS C)`。原有的 `find_package(PortableDSP CONFIG REQUIRED)` 仍可加载已安装的目标。
+
 <a id="call-fixed-gain-through-the-c-abi-preview"></a>
 ## 通过 C ABI 预览调用固定增益
 

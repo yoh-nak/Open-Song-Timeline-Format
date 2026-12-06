@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2293
+[Todos los registros](PROGRESS.md) · 2201–2294
+
+<a id="cmakeでportable-dspの必要なコンポーネントを指定する"></a>
+## Seleccionar los componentes instalados de Portable DSP en CMake
+
+El paquete CMake instalado puede exigir la ABI de C opcional durante la configuración. En Windows se instalaron por separado Core y la variante con ABI de C, se compilaron ambos consumidores externos y se verificó el rechazo cuando falta un componente obligatorio.
 
 <a id="試聴で測ったピークをスコア上の位置に対応付ける"></a>
 ## Relacionar los picos medidos con sus posiciones exactas en la partitura
