@@ -10,7 +10,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 <a id="auv3の真偽値選択肢の参照試験を追加"></a>
 ## Añadir la reproducción de referencia AUv3 para booleanos y opciones
 
-El adaptador asigna valores de ganancia existentes a booleanos y opciones. La prueba comprueba la edición y su reversión en el anfitrión común, la restauración en otra instancia y que el PCM del otro dispositivo se mantenga. En Windows pasaron la secuencia AUv3 simulada y las cuatro pruebas nativas de VST3 y CLAP. CI de macOS ejecuta la prueba AUv3 en vivo.
+El adaptador asigna valores de ganancia existentes a booleanos y opciones. La prueba comprueba la edición y su reversión en el anfitrión común, la restauración en otra instancia y que el PCM del otro dispositivo se mantenga. En Windows pasaron la secuencia AUv3 simulada y las cuatro pruebas nativas de VST3 y CLAP. Ambos casos de AUv3 nativo pasaron en CI de macOS.
 
 <a id="配布ciで検出したapi例の行リンクを再生成"></a>
 ## Regenerar los enlaces de línea de los ejemplos de API detectados en CI

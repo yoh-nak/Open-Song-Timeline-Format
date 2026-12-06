@@ -10,7 +10,7 @@ Machine-assisted reader translation · consult the original for normative wordin
 <a id="auv3の真偽値選択肢の参照試験を追加"></a>
 ## Add AUv3 Boolean and choice reference replays
 
-The adapter maps existing gain values to Boolean and choice values. The replay checks common-host edit and Undo, fresh-instance restore and unchanged peer PCM. The simulated AUv3 sequence and all four native VST3 and CLAP tests passed on Windows. macOS CI runs the live AUv3 replay.
+The adapter maps existing gain values to Boolean and choice values. The replay checks common-host edit and Undo, fresh-instance restore and unchanged peer PCM. The simulated AUv3 sequence and all four native VST3 and CLAP tests passed on Windows. Both live AUv3 cases passed on macOS CI.
 
 <a id="配布ciで検出したapi例の行リンクを再生成"></a>
 ## Regenerate API example line links flagged by distribution CI

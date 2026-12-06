@@ -1,4 +1,10 @@
 {
+  "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。macOS CIでも実AUv3の真偽値・選択肢の両試験が通過した。": {
+    "ja": "既存のゲインをアダプターで真偽値・選択肢に変換し、共通ホストの編集・Undo、別インスタンスへの復元、もう一方のPCMの維持を照合する。Windowsでは模擬AUv3の手順と既存のVST3・CLAPの4試験が通過した。macOS CIでも実AUv3の真偽値・選択肢の両試験が通過した。",
+    "en": "The adapter maps existing gain values to Boolean and choice values. The replay checks common-host edit and Undo, fresh-instance restore and unchanged peer PCM. The simulated AUv3 sequence and all four native VST3 and CLAP tests passed on Windows. Both live AUv3 cases passed on macOS CI.",
+    "es": "El adaptador asigna valores de ganancia existentes a booleanos y opciones. La prueba comprueba la edición y su reversión en el anfitrión común, la restauración en otra instancia y que el PCM del otro dispositivo se mantenga. En Windows pasaron la secuencia AUv3 simulada y las cuatro pruebas nativas de VST3 y CLAP. Ambos casos de AUv3 nativo pasaron en CI de macOS.",
+    "zh": "适配器将现有增益值映射为布尔值和选项。回放检验共用宿主的编辑和撤销、新实例恢复，以及另一设备的 PCM 保持不变。模拟 AUv3 流程和四项原生 VST3、CLAP 测试均在 Windows 上通过。两项实际 AUv3 测试均已在 macOS CI 通过。"
+  },
   "The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.": {
     "en": "The AUv3 reference can exercise the same two discrete edit types by mapping known gain values in its adapter. Run the AU parameter-tree checker with `--discrete` and the compiled probe. The replay measures both instances, verifies Undo, and restores the edited state into a fresh instance.",
     "ja": "AUv3の参照試験では、アダプターで既知のゲイン値を真偽値と選択肢に対応づけます。ビルドしたプローブを指定して、AUパラメーターツリーのチェッカーを `--discrete` 付きで実行します。2台の出力測定、Undo、別インスタンスでの編集済み状態の復元を照合します。",
