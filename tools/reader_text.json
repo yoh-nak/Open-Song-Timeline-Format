@@ -1,4 +1,244 @@
 {
+  "Portable DSPでシーク直後のゲインを復元": {
+    "ja": "Portable DSPでシーク直後のゲインを復元",
+    "en": "Restore Portable DSP gain immediately after seeking",
+    "es": "Restaurar la ganancia de Portable DSP tras un salto",
+    "zh": "恢复 Portable DSP 跳转后的增益"
+  },
+  "developの8bef4aa9から、`GainTimeline::restore_before` で、再生を再開するフレームの直前のスムーサー状態を復元できる。音声の再処理は不要で、それ以前の予定点だけを処理する。シーク先と同じ位置のイベントは通常のブロック処理に残る。Windowsで、14フレームの各位置から再開した出力が連続再生と一致した。ランプの途中、再指定の境界、64ビット上限、初期ゲインの不正値も検査した。ライブラリの3テスト、インストール済みライブラリを使う独立アプリ、4言語ガイドの生成チェックが通過。実プラグインホストでの動作と実時間性能は未検証で、正式リリースは保留。 [シーク後のゲイン](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)": {
+    "ja": "developの8bef4aa9から、`GainTimeline::restore_before` で、再生を再開するフレームの直前のスムーサー状態を復元できる。音声の再処理は不要で、それ以前の予定点だけを処理する。シーク先と同じ位置のイベントは通常のブロック処理に残る。Windowsで、14フレームの各位置から再開した出力が連続再生と一致した。ランプの途中、再指定の境界、64ビット上限、初期ゲインの不正値も検査した。ライブラリの3テスト、インストール済みライブラリを使う独立アプリ、4言語ガイドの生成チェックが通過。実プラグインホストでの動作と実時間性能は未検証で、正式リリースは保留。 [シーク後のゲイン](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)",
+    "en": "From `8bef4aa9`, `GainTimeline::restore_before` restores the smoother state immediately before the restart frame, using earlier scheduled points without processing audio again. An event exactly at the seek frame remains for ordinary block processing. On Windows, restarting at each of 14 frames matched continuous playback. The checks included a ramp in progress, retargeting, the 64-bit limit and invalid initial gain. Three library tests, an installed-library consumer and four-language guide generation passed. Plug-in hosts and real-time performance were unverified. Formal release was on hold. [Restore gain after a seek](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)",
+    "es": "Desde `8bef4aa9`, `GainTimeline::restore_before` recupera el estado del suavizador justo antes del fotograma de reanudación sin reprocesar audio. Un evento en el punto de salto queda para el bloque ordinario. En Windows se reinició en cada uno de 14 fotogramas y coincidió con la reproducción continua. También se comprobaron rampas en curso, cambios de objetivo, el límite de 64 bits y ganancias iniciales inválidas. Pasaron tres pruebas, un consumidor de la biblioteca instalada y la generación de la guía en cuatro idiomas. Faltaba verificar anfitriones y tiempo real. La publicación seguía en pausa. [Restaurar la ganancia tras un salto](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)",
+    "zh": "从 `8bef4aa9` 开始，`GainTimeline::restore_before` 只处理此前的预定点，恢复重播帧之前的平滑器状态，无需重新处理音频。正好位于跳转帧的事件留给正常分块处理。Windows 从 14 帧的每一帧重播都与连续播放一致，并检查了斜坡中途、目标变更边界、64 位上限及无效初始增益。3 个库测试、独立安装库应用和四语言生成通过。插件宿主和实时性能未验证，正式发布暂缓。 [恢复跳转后的增益](../sdk/portable-dsp/README.md#restore-gain-after-a-seek)"
+  },
+  "Portable DSPでチャンネル別の音声バッファーを処理": {
+    "ja": "Portable DSPでチャンネル別の音声バッファーを処理",
+    "en": "Process separate channel buffers in Portable DSP",
+    "es": "Procesar búferes separados por canal en Portable DSP",
+    "zh": "使用 Portable DSP 处理各通道独立缓冲"
+  },
+  "developの2b5abe32から、`GainSmoother` と `Delay` は `process_planar` でチャンネルごとのFloat32配列を直接処理する。ゲイン変化と遅延の出力は、従来のインターリーブ処理とサンプル単位で一致した。途中でバッファー形式を切り替えても処理状態は維持される。nullチャンネル、範囲外のイベント、ディレイのチャンネル数不一致を拒否した後も音声と処理状態は維持された。Windowsでライブラリの4テストとインストール済みライブラリを使う独立C++アプリが通過した。前回のGitHub Actions実行47243500937ではUbuntu上の単体Portable DSPジョブが成功した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [チャンネル別バッファーの使い方](../sdk/portable-dsp/README.md#process-separate-channel-buffers)": {
+    "ja": "developの2b5abe32から、`GainSmoother` と `Delay` は `process_planar` でチャンネルごとのFloat32配列を直接処理する。ゲイン変化と遅延の出力は、従来のインターリーブ処理とサンプル単位で一致した。途中でバッファー形式を切り替えても処理状態は維持される。nullチャンネル、範囲外のイベント、ディレイのチャンネル数不一致を拒否した後も音声と処理状態は維持された。Windowsでライブラリの4テストとインストール済みライブラリを使う独立C++アプリが通過した。前回のGitHub Actions実行47243500937ではUbuntu上の単体Portable DSPジョブが成功した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [チャンネル別バッファーの使い方](../sdk/portable-dsp/README.md#process-separate-channel-buffers)",
+    "en": "From `2b5abe32`, `GainSmoother` and `Delay` process each channel's Float32 array using `process_planar`. Gain and delay matched interleaved processing sample for sample, and switching layouts preserved state. Null channels, out-of-range events and delay channel mismatches were rejected without changing state or samples. Four Windows library tests, an installed-library app and the earlier Ubuntu standalone job 47243500937 passed. Real plug-in hosts and real-time performance were unverified. Formal release was on hold. [Process separate channel buffers](../sdk/portable-dsp/README.md#process-separate-channel-buffers)",
+    "es": "Desde `2b5abe32`, `GainSmoother` y `Delay` procesan cada array Float32 con `process_planar`. Los resultados coincidieron con el audio intercalado y el cambio de disposición conservó el estado. Se rechazaron canales nulos, eventos fuera de rango y números de canales incompatibles sin cambiar estado ni muestras. Pasaron cuatro pruebas Windows, una aplicación instalada y el trabajo independiente Ubuntu anterior 47243500937. Faltaba verificar anfitriones reales y tiempo real. La publicación seguía en pausa. [Procesar búferes separados por canal](../sdk/portable-dsp/README.md#process-separate-channel-buffers)",
+    "zh": "从 `2b5abe32` 开始，`GainSmoother` 与 `Delay` 通过 `process_planar` 直接处理通道独立的 Float32 数组。增益和延迟输出逐样本与交错处理一致，处理中切换布局也保留状态。空通道、越界事件、延迟通道数不匹配均在不改变音频与状态的情况下被拒绝。Windows 的 4 个库测试和独立安装库应用通过，此前 Ubuntu 的独立任务 47243500937 也通过。真实插件宿主和实时性能未验证，正式发布暂缓。 [处理各通道独立缓冲](../sdk/portable-dsp/README.md#process-separate-channel-buffers)"
+  },
+  "developのa63e504aを対象にしたGitHub Actions実行47244326725では、Ubuntu上で単体ビルド、テスト、インストールと独立アプリの実行が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)": {
+    "ja": "developのa63e504aを対象にしたGitHub Actions実行47244326725では、Ubuntu上で単体ビルド、テスト、インストールと独立アプリの実行が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)",
+    "en": "Run 47244326725 for `a63e504a` passed the Ubuntu standalone build, tests, install and independent app. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)",
+    "es": "La ejecución 47244326725 para `a63e504a` superó compilación, pruebas, instalación y aplicación independiente en Ubuntu. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)",
+    "zh": "针对 `a63e504a` 的运行 47244326725 在 Ubuntu 通过独立构建、测试、安装和外部应用运行。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47244326725)"
+  },
+  "Portable DSPで別々の入力・出力バッファーを扱う": {
+    "ja": "Portable DSPで別々の入力・出力バッファーを扱う",
+    "en": "Use separate input and output buffers",
+    "es": "Utilizar búferes separados de entrada y salida",
+    "zh": "处理独立的输入和输出缓冲"
+  },
+  "developのceb25228から、`GainSmoother` と `Delay` のチャンネル別処理に別出力のオーバーロードを追加した。独立した入力サンプルを維持し、同じチャンネルでの完全一致だけをインプレースとして許容する。部分重複、別チャンネルの入出力重複、出力同士の重複は処理前に拒否する。Windowsで、インプレースと別出力のサンプル一致、別出力とインプレースを混ぜたブロック、拒否後の再試行と遅延履歴を確認した。ライブラリの4テストとインストール済みライブラリを使う独立アプリが通過。ガイドを4言語で更新した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [別出力の契約](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)": {
+    "ja": "developのceb25228から、`GainSmoother` と `Delay` のチャンネル別処理に別出力のオーバーロードを追加した。独立した入力サンプルを維持し、同じチャンネルでの完全一致だけをインプレースとして許容する。部分重複、別チャンネルの入出力重複、出力同士の重複は処理前に拒否する。Windowsで、インプレースと別出力のサンプル一致、別出力とインプレースを混ぜたブロック、拒否後の再試行と遅延履歴を確認した。ライブラリの4テストとインストール済みライブラリを使う独立アプリが通過。ガイドを4言語で更新した。実プラグインホストと実時間性能は未検証で、正式リリースは保留。 [別出力の契約](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)",
+    "en": "From `ceb25228`, planar gain smoothing and delay gained overloads for distinct outputs. Independent inputs are preserved. A same-channel exact alias can be processed in-place. Partial overlap, cross-channel input/output overlap and overlapping outputs are refused before processing. Windows verified sample parity, mixed in-place and separate channels, retry after rejection and delay history. Four library tests, an installed-library app and four-language documentation passed. Host and real-time tests remained open. Formal release was on hold. [Separate-output contract](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)",
+    "es": "Desde `ceb25228`, el suavizador y el retardo por canal admiten salidas separadas. Se conservan las entradas independientes y solo se permite procesar en el mismo búfer si coincide exactamente y es del mismo canal. Se rechazan de antemano solapamientos parciales, entre canales y entre salidas. Windows comprobó igualdad de muestras, bloques mixtos, reintentos e historial del retardo. Pasaron cuatro pruebas y la aplicación con biblioteca instalada. Se actualizó la guía en cuatro idiomas. Faltaban anfitriones y tiempo real. La publicación seguía en pausa. [Contrato de salida separada](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)",
+    "zh": "从 `ceb25228` 开始，通道独立的平滑器和延迟加入单独输出的重载。独立输入保持原样，仅允许同通道的完全重合做原地处理。部分重叠、跨通道输入输出重叠及输出间重叠会在处理前拒绝。Windows 验证了样本一致、混合原地和独立输出、拒绝后重试与延迟历史。4 个库测试与独立应用通过，更新了四语言指南。插件宿主与实时性能未验证，正式发布暂缓。 [独立输出契约](../sdk/portable-dsp/README.md#write-to-separate-output-buffers)"
+  },
+  "developの12eb78daを対象にしたGitHub Actions実行47245174093では、Ubuntuの単体ビルド、テスト、インストールと独立アプリの実行が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)": {
+    "ja": "developの12eb78daを対象にしたGitHub Actions実行47245174093では、Ubuntuの単体ビルド、テスト、インストールと独立アプリの実行が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)",
+    "en": "Run 47245174093 for `12eb78da` passed the Ubuntu standalone build, tests, install and independent app. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)",
+    "es": "La ejecución 47245174093 para `12eb78da` superó compilación, pruebas, instalación y aplicación independiente en Ubuntu. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)",
+    "zh": "针对 `12eb78da` 的运行 47245174093 在 Ubuntu 通过独立构建、测试、安装和外部应用运行。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47245174093)"
+  },
+  "Portable DSPの任意CLAPゲインエフェクトを試作": {
+    "ja": "Portable DSPの任意CLAPゲインエフェクトを試作",
+    "en": "Prototype an optional CLAP gain effect with Portable DSP",
+    "es": "Crear un prototipo de efecto de ganancia CLAP opcional con Portable DSP",
+    "zh": "用 Portable DSP 试作可选的 CLAP 增益效果"
+  },
+  "developの8b9a40aeから、インストール済みPortable DSPと公式CLAP 1.2.7だけを使う別CMakeプロジェクトを追加した。ステレオFloat32のGainパラメーターをフレーム単位で適用し、同じフレームでは最後の値を採用する。Windowsで実際の `.clap` モジュールをテストホストがロードし、別出力、インプレース、無効イベントの拒否、パラメーターの反映を確認した。CLAPヘッダーの固定コミットは29ffcc273be7c7c651f6c9953b99e69700e2387a。Ubuntu向けの独立CIと4言語ガイドを追加した。実DAWでの検証、状態保存、専用画面は後続工程で、正式リリースは保留。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)": {
+    "ja": "developの8b9a40aeから、インストール済みPortable DSPと公式CLAP 1.2.7だけを使う別CMakeプロジェクトを追加した。ステレオFloat32のGainパラメーターをフレーム単位で適用し、同じフレームでは最後の値を採用する。Windowsで実際の `.clap` モジュールをテストホストがロードし、別出力、インプレース、無効イベントの拒否、パラメーターの反映を確認した。CLAPヘッダーの固定コミットは29ffcc273be7c7c651f6c9953b99e69700e2387a。Ubuntu向けの独立CIと4言語ガイドを追加した。実DAWでの検証、状態保存、専用画面は後続工程で、正式リリースは保留。 [CLAPサンプル](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "en": "From `8b9a40ae`, a separate CMake project uses only installed Portable DSP and official CLAP 1.2.7. A stereo Float32 Gain change applies at its frame, with the last value winning when the frame is shared. A Windows fixture loaded the actual `.clap` and checked separate and in-place output, invalid events and parameter propagation. Headers were pinned to `29ffcc273be7c7c651f6c9953b99e69700e2387a`. Ubuntu CI and a four-language guide were added. Real DAW behavior, state saving and a custom UI were still future work. Formal release was on hold. [CLAP example](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "es": "Desde `8b9a40ae`, un proyecto CMake independiente solo requiere Portable DSP instalado y CLAP 1.2.7 oficial. Aplica Gain Float32 estéreo por fotograma y conserva el último valor si coinciden. Un anfitrión Windows cargó el `.clap` real y verificó salidas separadas, procesamiento en el mismo búfer, rechazo de eventos y cambios de parámetros. Las cabeceras se fijaron en `29ffcc273be7c7c651f6c9953b99e69700e2387a`. Se añadió CI Ubuntu y guía en cuatro idiomas. Quedaban el DAW real, el estado y una interfaz propia. La publicación seguía en pausa. [Ejemplo CLAP](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)",
+    "zh": "从 `8b9a40ae` 开始，独立 CMake 项目仅依赖安装后的 Portable DSP 与官方 CLAP 1.2.7。立体声 Float32 的 Gain 参数按帧生效，同一帧采用最后一个值。Windows 测试宿主实际加载 `.clap`，验证独立输出、原地处理、无效事件拒绝及参数生效。CLAP 头文件固定在 `29ffcc273be7c7c651f6c9953b99e69700e2387a`。新增 Ubuntu CI 和四语言指南。真实 DAW、状态保存和专用界面待验证，正式发布暂缓。 [CLAP 示例](../sdk/portable-dsp/README.md#build-the-optional-clap-gain-effect)"
+  },
+  "developのd46dd54dを対象にしたGitHub Actions実行47246172335では、UbuntuのCLAPジョブでモジュールのロードと音声処理が通過した。CLAPを使わない単体ジョブも成功した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)": {
+    "ja": "developのd46dd54dを対象にしたGitHub Actions実行47246172335では、UbuntuのCLAPジョブでモジュールのロードと音声処理が通過した。CLAPを使わない単体ジョブも成功した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)",
+    "en": "Run 47246172335 for `d46dd54d` passed module loading and audio processing in the Ubuntu CLAP job and the standalone job without CLAP. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)",
+    "es": "La ejecución 47246172335 para `d46dd54d` superó carga y audio en el trabajo Ubuntu de CLAP y la ejecución independiente sin CLAP. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)",
+    "zh": "针对 `d46dd54d` 的运行 47246172335 在 Ubuntu 通过 CLAP 模块加载及处理，独立的无 CLAP 任务也通过。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246172335)"
+  },
+  "CLAPゲインの状態を保存して別インスタンスで復元": {
+    "ja": "CLAPゲインの状態を保存して別インスタンスで復元",
+    "en": "Save CLAP gain state and restore it in another instance",
+    "es": "Guardar la ganancia CLAP y restaurarla en otra instancia",
+    "zh": "保存 CLAP 增益状态并在另一实例恢复"
+  },
+  "developの5cc6de7fから、任意CLAPゲインエフェクトは `clap.state` で現在のゲインを保存・復元する。識別子と版を含む12バイトのレコードを使い、短い読み書きを繰り返すストリームに対応した。Windowsのテストホストでゲイン0.5の保存バイト、別インスタンスの読込と出音、ホストへの値更新通知を照合した。途中の読込エラー、書き込みエラー、版違い、非有限値、余分な末尾バイトも検査した。無効な読込でゲインは変わらない。4言語ガイドを更新した。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)": {
+    "ja": "developの5cc6de7fから、任意CLAPゲインエフェクトは `clap.state` で現在のゲインを保存・復元する。識別子と版を含む12バイトのレコードを使い、短い読み書きを繰り返すストリームに対応した。Windowsのテストホストでゲイン0.5の保存バイト、別インスタンスの読込と出音、ホストへの値更新通知を照合した。途中の読込エラー、書き込みエラー、版違い、非有限値、余分な末尾バイトも検査した。無効な読込でゲインは変わらない。4言語ガイドを更新した。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "en": "From `5cc6de7f`, `clap.state` saves and restores gain using a 12-byte record with an identity and version and supports repeated short stream transfers. A Windows host verified the stored gain 0.5, a new instance's state and audio, and value-update notification. It checked read/write errors, wrong versions, non-finite values and trailing bytes. Invalid reads preserved the gain. The four-language guide was updated. Real DAW project reopening was unverified. Formal release was on hold. [Save and restore CLAP gain](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "es": "Desde `5cc6de7f`, `clap.state` guarda y restaura la ganancia con un registro versionado de 12 bytes e I/O parcial repetida. Un anfitrión Windows verificó el 0,5 guardado, estado y audio de una nueva instancia y notificación al anfitrión. Probó errores de lectura/escritura, versión incorrecta, valores no finitos y bytes sobrantes. Una lectura inválida preservó la ganancia. Se actualizó la guía en cuatro idiomas. Faltaba reabrir un proyecto en un DAW real. La publicación seguía en pausa. [Guardar y restaurar la ganancia CLAP](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "zh": "从 `5cc6de7f` 开始，通过 `clap.state` 保存和恢复增益，使用含标识和版本的 12 字节记录，支持流的多次短读写。Windows 验证了增益 0.5 的保存字节、在另一实例读取和出音、向宿主发送更新通知。也检查了读写错误、版本不符、非有限值和尾部多余字节。无效读取不改变增益。四语言指南已更新。真实 DAW 项目重新读取未验证，正式发布暂缓。 [保存和恢复 CLAP 增益](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)"
+  },
+  "GitHub Actions実行47246977958のUbuntuジョブで、状態の保存・復元を含むCLAPテストと、CLAPを使わない単体テストが通過した。対象はdevelopのb5ae1246。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)": {
+    "ja": "GitHub Actions実行47246977958のUbuntuジョブで、状態の保存・復元を含むCLAPテストと、CLAPを使わない単体テストが通過した。対象はdevelopのb5ae1246。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)",
+    "en": "Ubuntu CI 47246977958 for `b5ae1246` passed the CLAP save/restore and independent standalone tests. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)",
+    "es": "La ejecución Ubuntu 47246977958 para `b5ae1246` superó guardado y restauración CLAP y las pruebas independientes sin CLAP. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)",
+    "zh": "针对 `b5ae1246` 的 Ubuntu CI 运行 47246977958 通过 CLAP 状态保存恢复测试及独立的无 CLAP 测试。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47246977958)"
+  },
+  "独立CLAP検証をWindows CIに追加": {
+    "ja": "独立CLAP検証をWindows CIに追加",
+    "en": "Add independent CLAP validation to Windows CI",
+    "es": "Añadir validación CLAP independiente al CI de Windows",
+    "zh": "将独立 CLAP 验证加入 Windows CI"
+  },
+  "developの4b06c25bから、公式 `clap-validator` 0.4.1を使う任意のCTestを追加した。Windowsでは配布ZIPのSHA-256を照合し、ゲインエフェクトの全44項目を実行した。32件が通過、12件が対象外、失敗と警告は0件。状態のバイト一致、短いストリーム入出力、サンプル位置付きのオートメーションを含む。手順を4言語で記載し、Windows CIが同じ配布物を照合して再実行するようにした。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [独立CLAP検証手順](../sdk/portable-dsp/README.md#run-independent-clap-validation)": {
+    "ja": "developの4b06c25bから、公式 `clap-validator` 0.4.1を使う任意のCTestを追加した。Windowsでは配布ZIPのSHA-256を照合し、ゲインエフェクトの全44項目を実行した。32件が通過、12件が対象外、失敗と警告は0件。状態のバイト一致、短いストリーム入出力、サンプル位置付きのオートメーションを含む。手順を4言語で記載し、Windows CIが同じ配布物を照合して再実行するようにした。実DAWでのプロジェクト再読込は未検証で、正式リリースは保留。 [独立CLAP検証手順](../sdk/portable-dsp/README.md#run-independent-clap-validation)",
+    "en": "From `4b06c25b`, an optional CTest uses official `clap-validator` 0.4.1. Windows verified the release ZIP SHA-256 and ran all 44 items for the gain effect. Thirty-two passed, twelve were inapplicable, and no failures or warnings occurred. This included exact state bytes, short stream I/O and automation sample positions. Four-language instructions and the Windows CI run use the same distribution. Real DAW reopening was unverified. Formal release was on hold. [Run independent CLAP validation](../sdk/portable-dsp/README.md#run-independent-clap-validation)",
+    "es": "Desde `4b06c25b`, una prueba opcional usa `clap-validator` 0.4.1 oficial. Windows comprobó el SHA-256 del ZIP y ejecutó 44 pruebas del efecto. Pasaron 32, 12 no aplicaban y no hubo fallos ni avisos. Se probaron bytes del estado, I/O parcial y automatización con posiciones de muestra. Las instrucciones en cuatro idiomas y CI usan la misma distribución. Faltaba reabrir un proyecto de DAW real. La publicación seguía en pausa. [Ejecutar la validación CLAP independiente](../sdk/portable-dsp/README.md#run-independent-clap-validation)",
+    "zh": "从 `4b06c25b` 开始，可选 CTest 使用官方 `clap-validator` 0.4.1。Windows 核对发行 ZIP 的 SHA-256 并运行增益效果的 44 项，32 项通过、12 项不适用，无失败和警告。验证包括状态字节、短流读写及带样本位置的自动化。四语言指南与 Windows CI 使用同一发布物。真实 DAW 项目重新读取未验证，正式发布暂缓。 [运行独立 CLAP 验证](../sdk/portable-dsp/README.md#run-independent-clap-validation)"
+  },
+  "developの3642f390を対象にしたGitHub Actions実行47247740907では、Windowsの独立CLAP検証、UbuntuのCLAPテスト、CLAPに依存しないUbuntuの単体テストが通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)": {
+    "ja": "developの3642f390を対象にしたGitHub Actions実行47247740907では、Windowsの独立CLAP検証、UbuntuのCLAPテスト、CLAPに依存しないUbuntuの単体テストが通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)",
+    "en": "Run 47247740907 for `3642f390` passed Windows independent CLAP validation, Ubuntu CLAP checks and Ubuntu standalone tests without CLAP. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)",
+    "es": "La ejecución 47247740907 para `3642f390` superó la validación independiente en Windows y los trabajos CLAP y sin CLAP en Ubuntu. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)",
+    "zh": "针对 `3642f390` 的运行 47247740907 通过 Windows 独立 CLAP、Ubuntu CLAP 以及不依赖 CLAP 的 Ubuntu 单体测试。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47247740907)"
+  },
+  "CLAPの状態復元と処理中のオートメーションを検証": {
+    "ja": "CLAPの状態復元と処理中のオートメーションを検証",
+    "en": "Check CLAP state restore during audio automation",
+    "es": "Comprobar la restauración CLAP durante la automatización",
+    "zh": "验证 CLAP 状态恢复与音频处理中的自动化"
+  },
+  "developの643cc847から、CLAPのテストホストでオーディオスレッドをイベント取得時に止め、メインスレッドで現在値と同じゲイン0.5を復元した。再開したブロックではオートメーションのゲイン0が適用され、次のブロックは復元された0.5で処理された。Windowsでテストホストと独立 `clap-validator` 0.4.1のCTestが通過した。ガイド4言語の生成も確認した。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)": {
+    "ja": "developの643cc847から、CLAPのテストホストでオーディオスレッドをイベント取得時に止め、メインスレッドで現在値と同じゲイン0.5を復元した。再開したブロックではオートメーションのゲイン0が適用され、次のブロックは復元された0.5で処理された。Windowsでテストホストと独立 `clap-validator` 0.4.1のCTestが通過した。ガイド4言語の生成も確認した。 [CLAPゲインの保存と復元](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "en": "From `643cc847`, the test host pauses the audio thread during event retrieval and restores the same gain, 0.5, on the main thread. After resuming, automation applies gain 0 to the current block and the restored 0.5 to the next. The Windows host, independent `clap-validator` 0.4.1 and four-language guide generation passed. [Save and restore CLAP gain](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "es": "Desde `643cc847`, el anfitrión de prueba pausa el hilo de audio al leer eventos y restaura la misma ganancia, 0,5, en el hilo principal. Al reanudar, la automatización aplica 0 al bloque actual y el bloque siguiente usa 0,5. Pasaron el anfitrión Windows, `clap-validator` 0.4.1 y las guías en cuatro idiomas. [Guardar y restaurar la ganancia CLAP](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)",
+    "zh": "从 `643cc847` 开始，测试宿主在获取事件时暂停音频线程，由主线程恢复相同的增益 0.5。继续后，当前块应用自动化增益 0，下一块用恢复的 0.5。Windows 测试宿主、独立 `clap-validator` 0.4.1 的 CTest 和四语言指南生成检查通过。 [保存和恢复 CLAP 增益](../sdk/portable-dsp/README.md#save-and-restore-the-clap-gain)"
+  },
+  "developの244f418eを対象にしたCIでは、UbuntuのCLAPと単体実行、WindowsのCLAPホストと独立バリデーターが通過した。ローカルでは、復元時に改訂番号を更新しない対照版をテストが拒否することも確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)": {
+    "ja": "developの244f418eを対象にしたCIでは、UbuntuのCLAPと単体実行、WindowsのCLAPホストと独立バリデーターが通過した。ローカルでは、復元時に改訂番号を更新しない対照版をテストが拒否することも確認した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)",
+    "en": "CI 47252970247 for `244f418e` passed the Ubuntu CLAP and standalone jobs and Windows host and validator. A local control without the revision update was rejected. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)",
+    "es": "El CI 47252970247 para `244f418e` superó los trabajos CLAP e independiente de Ubuntu, y el anfitrión y validador Windows. Se rechazó una variante local que no actualizaba la revisión. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)",
+    "zh": "针对 `244f418e` 的 CI 47252970247 通过 Ubuntu CLAP 与单体运行，以及 Windows 宿主与独立验证器。未更新修订的本地对照版本被拒绝。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47252970247)"
+  },
+  "実DAWでは、検証専用のREAPER 7.86が起動時の既存VST3走査でタイムアウトし、プロジェクト試験に到達しなかった。次は既存プラグインの影響がない独立環境で、CLAPゲインの保存、再読込、PCM一致を確認する。試験の準備ファイルはローカルの `artifacts/reaper-786-test` にある。正式リリースは保留。": {
+    "ja": "実DAWでは、検証専用のREAPER 7.86が起動時の既存VST3走査でタイムアウトし、プロジェクト試験に到達しなかった。次は既存プラグインの影響がない独立環境で、CLAPゲインの保存、再読込、PCM一致を確認する。試験の準備ファイルはローカルの `artifacts/reaper-786-test` にある。正式リリースは保留。",
+    "en": "The isolated REAPER 7.86 timed out scanning existing VST3 plug-ins at startup, before the project test. The next step was to verify CLAP gain save, reopen and exact PCM in a clean environment. Preparation files were stored locally in `artifacts/reaper-786-test`. Formal release was on hold.",
+    "es": "REAPER 7.86 en entorno aislado agotó el tiempo de escaneo de VST3 al arrancar antes de ejecutar la prueba del proyecto. Quedaba verificar guardado, reapertura y PCM en un entorno limpio. Los archivos de preparación estaban en `artifacts/reaper-786-test`. La publicación seguía en pausa.",
+    "zh": "隔离的 REAPER 7.86 在启动时扫描现有 VST3 超时，项目试验未开始。下一步是在干净环境验证 CLAP 增益保存、重新打开和 PCM 一致性。本地准备文件位于 `artifacts/reaper-786-test`。正式发布暂缓。"
+  },
+  "Portable DSPでWAVを加工する独立CLI": {
+    "ja": "Portable DSPでWAVを加工する独立CLI",
+    "en": "Process WAV files with a standalone Portable DSP CLI",
+    "es": "Procesar WAV con una CLI independiente de Portable DSP",
+    "zh": "用独立 Portable DSP CLI 加工 WAV 文件"
+  },
+  "developのe64b6392から、インストール済みPortable DSPを使う単体サンプルに `portable_dsp_wav_gain` を追加した。16ビット整数PCMのモノラル・ステレオWAVを読み、線形ゲインを適用して別のWAVと結果JSONを出力する。WindowsのClang 23.1.6でコア4件、インストール後の独立サンプル2件のCTestが通過した。Python標準ライブラリでステレオ4,100フレーム、JSON、モノラルのクリッピング、奇数長の補助チャンク、日本語ファイル名、切り詰められた入力と上書き拒否を照合した。ガイド4言語の生成も確認した。 [WAV加工の使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)": {
+    "ja": "developのe64b6392から、インストール済みPortable DSPを使う単体サンプルに `portable_dsp_wav_gain` を追加した。16ビット整数PCMのモノラル・ステレオWAVを読み、線形ゲインを適用して別のWAVと結果JSONを出力する。WindowsのClang 23.1.6でコア4件、インストール後の独立サンプル2件のCTestが通過した。Python標準ライブラリでステレオ4,100フレーム、JSON、モノラルのクリッピング、奇数長の補助チャンク、日本語ファイル名、切り詰められた入力と上書き拒否を照合した。ガイド4言語の生成も確認した。 [WAV加工の使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "en": "From `e64b6392`, `portable_dsp_wav_gain` uses installed Portable DSP to read mono or stereo PCM16, apply linear gain and write a separate WAV and a JSON result. Windows Clang 23.1.6 passed four core tests and two consumer tests. Python's standard library checked 4,100 stereo frames, JSON, mono clipping, odd ancillary chunks, Japanese names, truncated input and overwrite refusal. Guide generation passed in four languages. [Apply gain to a WAV file](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "es": "Desde `e64b6392`, `portable_dsp_wav_gain` usa Portable DSP instalado para leer PCM16 mono o estéreo, aplicar ganancia lineal y escribir un WAV aparte y JSON. Clang 23.1.6 en Windows superó cuatro pruebas del núcleo y dos del consumidor. La biblioteca estándar de Python comprobó 4.100 fotogramas estéreo, JSON, recorte mono, bloques auxiliares impares, nombres japoneses, entradas truncadas y rechazo de sobrescritura. Pasó la generación de las cuatro guías. [Aplicar ganancia a un WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "zh": "从 `e64b6392` 开始，`portable_dsp_wav_gain` 使用已安装的 Portable DSP 读单声道或立体声 PCM16，应用线性增益，输出单独的 WAV 和 JSON。Windows Clang 23.1.6 通过 4 个核心测试和 2 个独立示例测试。Python 标准库核对了 4,100 帧立体声、JSON、单声道削波、奇数长度的辅助块、日文文件名、截断输入及拒绝覆盖。四语言指南生成通过。 [为 WAV 应用增益](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)"
+  },
+  "f9f2f4f2のCIではUbuntuの独立サンプルとCLAP、WindowsのCLAP検証が通過した。MCP・REST、WAV以外の変換、実DAWでのCLAP再読込は今後の工程。正式リリースは保留。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)": {
+    "ja": "f9f2f4f2のCIではUbuntuの独立サンプルとCLAP、WindowsのCLAP検証が通過した。MCP・REST、WAV以外の変換、実DAWでのCLAP再読込は今後の工程。正式リリースは保留。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)",
+    "en": "CI for `f9f2f4f2` passed standalone and CLAP on Ubuntu and CLAP validation on Windows. MCP, REST, other formats and real DAW CLAP reopening remained open. Formal release was on hold. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)",
+    "es": "El CI de `f9f2f4f2` superó las pruebas independientes y CLAP en Ubuntu y la validación CLAP en Windows. Quedaban MCP, REST, otros formatos y reapertura CLAP en un DAW real. La publicación seguía en pausa. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)",
+    "zh": "`f9f2f4f2` 的 CI 通过 Ubuntu 单体与 CLAP 及 Windows CLAP 验证。MCP、REST、其他格式和真实 DAW 重新加载 CLAP 仍待验证。正式发布暂缓。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254671339)"
+  },
+  "Portable DSPのWAV処理とパラメーターを取得": {
+    "ja": "Portable DSPのWAV処理とパラメーターを取得",
+    "en": "Discover WAV processing capabilities and parameters",
+    "es": "Consultar las capacidades y parámetros del procesamiento WAV",
+    "zh": "查询 Portable DSP 的 WAV 处理和参数"
+  },
+  "developのf9f2f4f2から、`portable_dsp_wav_gain --describe` で操作名、定義と結果の版、対応音声形式、チャンネル数、ゲインの単位・数値表現・範囲を取得できる。Windowsでコア4件と独立サンプル2件が通過し、定義に載せた上下限で実際の出力サンプルを照合した。次は外部の呼び出し側から、定義の取得、実行、構造化したエラーの受け渡しを通して検証する。 [使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)": {
+    "ja": "developのf9f2f4f2から、`portable_dsp_wav_gain --describe` で操作名、定義と結果の版、対応音声形式、チャンネル数、ゲインの単位・数値表現・範囲を取得できる。Windowsでコア4件と独立サンプル2件が通過し、定義に載せた上下限で実際の出力サンプルを照合した。次は外部の呼び出し側から、定義の取得、実行、構造化したエラーの受け渡しを通して検証する。 [使い方](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "en": "From `f9f2f4f2`, `portable_dsp_wav_gain --describe` reports the operation name, contract and result revisions, supported audio and channel counts, and gain units, numeric representation and range. Four core and two standalone tests passed on Windows, and boundary values produced the expected samples. Discovery, execution and structured errors from an external caller were next. [Usage instructions](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "es": "Desde `f9f2f4f2`, `portable_dsp_wav_gain --describe` devuelve operación, revisiones del contrato y resultado, audio y número de canales admitidos, y unidad, representación y rango de ganancia. Pasaron cuatro pruebas del núcleo y dos independientes en Windows. Los valores límite produjeron las muestras esperadas. Quedaba verificar la consulta, ejecución y errores estructurados desde un cliente externo. [Instrucciones de uso](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)",
+    "zh": "从 `f9f2f4f2` 开始，`portable_dsp_wav_gain --describe` 返回操作名、契约和结果版本、支持的音频及通道数，以及增益的单位、数值表示和范围。Windows 通过 4 个核心测试及 2 个独立示例测试，参数上下限的输出样本与预期一致。下一步用外部调用者验证发现、执行与结构化错误。 [使用说明](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)"
+  },
+  "6baf5a7eのUbuntu CIでもコア4件と独立サンプル2件が通過した。ビルドログに出たファイルクローズ関数の属性に関するGCC警告には、クローズ処理をラムダに包む修正を追加した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)": {
+    "ja": "6baf5a7eのUbuntu CIでもコア4件と独立サンプル2件が通過した。ビルドログに出たファイルクローズ関数の属性に関するGCC警告には、クローズ処理をラムダに包む修正を追加した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)",
+    "en": "Ubuntu CI for `6baf5a7e` passed four core and two standalone tests. A GCC warning about the file-close function's attributes was addressed by wrapping the close in a lambda. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)",
+    "es": "El CI Ubuntu de `6baf5a7e` superó cuatro pruebas del núcleo y dos independientes. Un aviso de GCC por los atributos de la función de cierre se resolvió envolviendo el cierre en una lambda. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)",
+    "zh": "`6baf5a7e` 的 Ubuntu CI 也通过 4 个核心及 2 个独立示例测试。GCC 关于文件关闭函数属性的警告通过用 lambda 包装关闭操作修正。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47254961970)"
+  },
+  "外部PythonプロセスからPortable DSPのWAV処理を呼ぶ": {
+    "ja": "外部PythonプロセスからPortable DSPのWAV処理を呼ぶ",
+    "en": "Call Portable DSP WAV processing from an external Python process",
+    "es": "Invocar el procesamiento WAV desde un proceso Python externo",
+    "zh": "由外部 Python 进程调用 Portable DSP 的 WAV 处理"
+  },
+  "developの4e58a6eeから、別プロセスでWAVツールを起動するPython標準ライブラリのサンプルと、`--json-errors` によるエラー形式の版・コードを追加した。Windowsでインストール済みライブラリを使うCTest 2件が通過し、機能照会、PCM・結果JSON、無効ゲイン、入力がない場合、破損WAV、未対応形式、出力先の上書き拒否、実行ファイルがない場合を照合した。4言語の生成確認も実施した。 [外部Pythonクライアント](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)": {
+    "ja": "developの4e58a6eeから、別プロセスでWAVツールを起動するPython標準ライブラリのサンプルと、`--json-errors` によるエラー形式の版・コードを追加した。Windowsでインストール済みライブラリを使うCTest 2件が通過し、機能照会、PCM・結果JSON、無効ゲイン、入力がない場合、破損WAV、未対応形式、出力先の上書き拒否、実行ファイルがない場合を照合した。4言語の生成確認も実施した。 [外部Pythonクライアント](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "en": "From `4e58a6ee`, a standard-library Python example launches the WAV tool as a separate process. `--json-errors` reports versioned error codes. Two installed-library Windows CTests passed. The replay verified discovery, PCM, result JSON and failures for invalid gain, missing input, broken WAV, unsupported format, existing output and missing executable. The four-language guide generation passed. [External Python client](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "es": "Desde `4e58a6ee`, un ejemplo con la biblioteca estándar de Python ejecuta la herramienta en un proceso separado. `--json-errors` devuelve códigos versionados. Pasaron dos CTest con la biblioteca instalada en Windows. Se verificaron descubrimiento, PCM, JSON y errores por ganancia inválida, entrada ausente, WAV dañado, formato no admitido, salida existente y ejecutable ausente. Pasó la generación de la guía en cuatro idiomas. [Cliente Python externo](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)",
+    "zh": "从 `4e58a6ee` 开始，Python 标准库示例用独立进程运行 WAV 工具，`--json-errors` 给出带版本的错误码。Windows 的两个安装库 CTest 通过，核对了发现、PCM、结果 JSON，以及无效增益、输入缺失、损坏 WAV、不支持的格式、拒绝覆盖和缺少可执行文件。四语言指南生成通过。 [外部 Python 客户端](../sdk/portable-dsp/README.md#call-the-wav-tool-from-python)"
+  },
+  "e6c30acdのUbuntu CIで、コア4件と外部Pythonクライアントを含む独立サンプル2件が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)": {
+    "ja": "e6c30acdのUbuntu CIで、コア4件と外部Pythonクライアントを含む独立サンプル2件が通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)",
+    "en": "Ubuntu CI for `e6c30acd` passed four core and two independent tests, including the external Python client. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)",
+    "es": "El CI Ubuntu de `e6c30acd` superó cuatro pruebas del núcleo y dos independientes, incluido el cliente Python externo. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)",
+    "zh": "`e6c30acd` 的 Ubuntu CI 通过 4 个核心和 2 个含外部 Python 客户端的独立示例测试。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47255804945/job/144782678416)"
+  },
+  "次は `sdk/portable-dsp/examples/standalone/wav_gain_client.py` を境界に、ローカルの外部ツールから機能の照会と実行を試す。既存経路の再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` で実行する。実DAWのCLAPプロジェクト再読込は引き続き独立環境待ち。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/examples/standalone/wav_gain_client.py` を境界に、ローカルの外部ツールから機能の照会と実行を試す。既存経路の再試験は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` で実行する。実DAWのCLAPプロジェクト再読込は引き続き独立環境待ち。正式リリースは保留。",
+    "en": "The next step was exposing discovery and execution to local external tools through `sdk/portable-dsp/examples/standalone/wav_gain_client.py`. Rerun with `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. CLAP project reopen still needed an isolated DAW. Formal release was on hold.",
+    "es": "Quedaba exponer descubrimiento y ejecución a herramientas locales por `sdk/portable-dsp/examples/standalone/wav_gain_client.py`. Para repetir, usar `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. Reabrir un proyecto CLAP seguía requiriendo un DAW aislado. La publicación seguía en pausa.",
+    "zh": "下一步以 `sdk/portable-dsp/examples/standalone/wav_gain_client.py` 为边界，向本地外部工具提供能力发现与执行。使用 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain` 回归验证。真实 DAW 的 CLAP 项目重开仍待隔离环境，正式发布暂缓。"
+  },
+  "ローカルの外部ツールにWAV処理を公開": {
+    "ja": "ローカルの外部ツールにWAV処理を公開",
+    "en": "Expose WAV processing to local external tools",
+    "es": "Exponer el procesamiento WAV a herramientas externas locales",
+    "zh": "向本地外部工具开放 WAV 处理"
+  },
+  "developの25a9169cから、UTF-8のJSONで機能照会とWAV処理を呼べるローカルアダプターを追加した。機能照会ではネイティブ実行ファイルの対応形式とゲイン範囲から入力スキーマを返す。実行時は起動時に指定した音声フォルダーのファイル名を受け取り、生成したWAVの名前と処理結果、またはエラーコードを返す。WindowsのPython 3.12で独立サンプルのCTest 2件が通過し、日本語ファイル名、PCM、絶対・親パス、デバイス名、入力の欠落、上書き拒否を照合した。4言語の生成も確認した。 [ローカルJSONツール](../sdk/portable-dsp/README.md#use-the-local-json-tool)": {
+    "ja": "developの25a9169cから、UTF-8のJSONで機能照会とWAV処理を呼べるローカルアダプターを追加した。機能照会ではネイティブ実行ファイルの対応形式とゲイン範囲から入力スキーマを返す。実行時は起動時に指定した音声フォルダーのファイル名を受け取り、生成したWAVの名前と処理結果、またはエラーコードを返す。WindowsのPython 3.12で独立サンプルのCTest 2件が通過し、日本語ファイル名、PCM、絶対・親パス、デバイス名、入力の欠落、上書き拒否を照合した。4言語の生成も確認した。 [ローカルJSONツール](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "en": "From `25a9169c`, a local adapter supports discovery and WAV processing over UTF-8 JSON. Discovery reflects the native executable's supported formats and gain range. Processing takes file names under the configured audio folder and returns the new WAV name and result or an error code. Two Windows Python 3.12 consumer tests covered Japanese names, PCM, absolute and parent paths, device names, missing input and denied overwrite. Guide generation passed in four languages. [Local JSON tool](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "es": "Desde `25a9169c`, un adaptador local permite consultar y procesar WAV mediante JSON UTF-8. La consulta refleja formatos y rango de ganancia del ejecutable nativo. Recibe nombres dentro del directorio configurado y devuelve archivo nuevo y resultado o un código de error. Dos pruebas del consumidor con Python 3.12 en Windows comprobaron nombres japoneses, PCM, rutas absolutas y ascendentes, nombres de dispositivo, entrada ausente y rechazo de sobrescritura. Pasó la generación de las cuatro guías. [Herramienta JSON local](../sdk/portable-dsp/README.md#use-the-local-json-tool)",
+    "zh": "从 `25a9169c` 开始，本地适配器通过 UTF-8 JSON 接受能力发现与 WAV 处理。发现使用可执行程序实际支持的格式和增益范围生成输入架构。处理接受配置的音频目录内的文件名，返回新 WAV 文件名及结果或错误码。Windows Python 3.12 的 2 个独立测试核对了日文文件名、PCM、绝对及父路径、设备名、输入缺失和拒绝覆盖。四语言指南生成通过。 [本地 JSON 工具](../sdk/portable-dsp/README.md#use-the-local-json-tool)"
+  },
+  "45bb6b4aのUbuntu CIで、Portable DSPのコア4件と独立サンプル2件が通過した。Ubuntuでは音声フォルダー外のWAVを指すシンボリックリンクの拒否も確認した。CLAPのUbuntuテストとWindowsの独立検証も通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)": {
+    "ja": "45bb6b4aのUbuntu CIで、Portable DSPのコア4件と独立サンプル2件が通過した。Ubuntuでは音声フォルダー外のWAVを指すシンボリックリンクの拒否も確認した。CLAPのUbuntuテストとWindowsの独立検証も通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)",
+    "en": "Ubuntu CI for `45bb6b4a` passed four core and two consumer tests, including refusal of symlinks targeting WAVs outside the folder. Ubuntu CLAP and Windows independent CLAP validation passed. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)",
+    "es": "El CI Ubuntu de `45bb6b4a` superó cuatro pruebas del núcleo y dos del consumidor, incluido el rechazo de enlaces simbólicos a WAV fuera del directorio. Pasaron CLAP en Ubuntu y su validación independiente en Windows. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)",
+    "zh": "`45bb6b4a` 的 Ubuntu CI 通过 4 个核心及 2 个独立示例测试，也拒绝了指向音频目录外 WAV 的符号链接。Ubuntu CLAP 和 Windows 独立验证通过。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47256689281)"
+  },
+  "次はこの入出力を任意のMCP標準入出力アダプターにつなぎ、独立クライアントから機能の発見・実行・エラーを照合する。回帰検証は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。RESTと実DAWでのCLAP再読込は検証待ち。正式リリースは保留。": {
+    "ja": "次はこの入出力を任意のMCP標準入出力アダプターにつなぎ、独立クライアントから機能の発見・実行・エラーを照合する。回帰検証は `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。RESTと実DAWでのCLAP再読込は検証待ち。正式リリースは保留。",
+    "en": "The next step was to connect this interface to optional MCP stdio and check discovery, processing and errors from a separate client. The regression command is `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. REST and CLAP reopening in a real DAW were unverified. Formal release was on hold.",
+    "es": "Quedaba conectar la interfaz a MCP por stdio y comprobar consulta, proceso y errores desde otro cliente. Para repetir, usar `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`. Faltaban REST y reabrir CLAP en un DAW real. La publicación seguía en pausa.",
+    "zh": "下一步接入可选 MCP 标准输入输出适配器，并用独立客户端核对发现、执行与错误。回归命令为 `ctest --test-dir <standalone example build> -R portable_dsp_wav_gain`。REST 和真实 DAW 的 CLAP 重开仍未验证，正式发布暂缓。"
+  },
+  "ローカルMCPからPortable DSPのWAV処理を呼ぶ": {
+    "ja": "ローカルMCPからPortable DSPのWAV処理を呼ぶ",
+    "en": "Call Portable DSP WAV processing over local MCP",
+    "es": "Invocar Portable DSP WAV mediante MCP local",
+    "zh": "通过本地 MCP 调用 Portable DSP 的 WAV 处理"
+  },
+  "developの6cae72d7から、独立したMCPアダプターでWAVゲインを公開した。MCP Python SDK 1.30.0（MIT）を別環境に固定し、既存のローカルツールの入力スキーマ、処理、エラーを再利用した。Windows Python 3.12の独立JSON-RPCクライアントで2025-11-25の初期化、ツール発見、日本語ファイル名、出力PCM、構造化結果、上書き・フォルダー外参照・無効ゲインの拒否を確認した。通常の独立サンプル2件と4言語のガイドも確認した。 [接続手順](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [公式MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)": {
+    "ja": "developの6cae72d7から、独立したMCPアダプターでWAVゲインを公開した。MCP Python SDK 1.30.0（MIT）を別環境に固定し、既存のローカルツールの入力スキーマ、処理、エラーを再利用した。Windows Python 3.12の独立JSON-RPCクライアントで2025-11-25の初期化、ツール発見、日本語ファイル名、出力PCM、構造化結果、上書き・フォルダー外参照・無効ゲインの拒否を確認した。通常の独立サンプル2件と4言語のガイドも確認した。 [接続手順](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [公式MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)",
+    "en": "From `6cae72d7`, a separate adapter exposes WAV gain over MCP. MCP Python SDK 1.30.0 (MIT) is pinned in its own environment. It reuses the local tool's inputs, processing and errors. A Windows Python 3.12 JSON-RPC client checked initialization for 2025-11-25, discovery, Japanese file names, PCM, structured results and refusal of overwrite, out-of-folder paths and invalid gains. Two standalone tests and four-language guides were checked. [Connection instructions](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [Official MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)",
+    "es": "Desde `6cae72d7`, un adaptador separado expone la ganancia WAV por MCP. Se fija MCP Python SDK 1.30.0 (MIT) en un entorno aparte y se reutilizan entradas, procesamiento y errores. Un cliente JSON-RPC Python 3.12 en Windows comprobó inicialización 2025-11-25, descubrimiento, nombres japoneses, PCM, resultados estructurados y rechazo de sobrescritura, rutas externas y ganancia inválida. Se comprobaron dos pruebas independientes y las guías en cuatro idiomas. [Instrucciones de conexión](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [MCP Python SDK oficial](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)",
+    "zh": "从 `6cae72d7` 开始，独立 MCP 适配器公开 WAV 增益。MCP Python SDK 1.30.0（MIT）固定在独立环境，并复用本地工具的输入架构、处理和错误。Windows Python 3.12 的独立 JSON-RPC 客户端验证了 2025-11-25 初始化、工具发现、日文文件名、输出 PCM、结构化结果及拒绝覆盖、目录外引用和无效增益。也核对了 2 个独立示例和四语言指南。 [连接步骤](../sdk/portable-dsp/README.md#connect-a-local-mcp-client) · [官方 MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.30.0)"
+  },
+  "12f82099のUbuntu CIでMCPの独立試験と単体C++・WAV試験が通過した。CLAPのUbuntu試験とWindowsの独立バリデーターも通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)": {
+    "ja": "12f82099のUbuntu CIでMCPの独立試験と単体C++・WAV試験が通過した。CLAPのUbuntu試験とWindowsの独立バリデーターも通過した。 [CI結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)",
+    "en": "Ubuntu CI for `12f82099` passed independent MCP testing and standalone C++ and WAV tests. Ubuntu CLAP and Windows validator tests passed. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)",
+    "es": "El CI Ubuntu de `12f82099` superó MCP independiente y C++ y WAV autónomos. También pasaron CLAP Ubuntu y el validador Windows. [Resultados de CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)",
+    "zh": "`12f82099` 的 Ubuntu CI 通过独立 MCP、单体 C++ 和 WAV 测试，也通过 Ubuntu CLAP 与 Windows 独立验证器。 [CI 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47257646696)"
+  },
+  "次は読み取り専用のPCM16 WAV解析を追加し、チャンネル別ピークとRMSを独立した入力例で照合する。MCPの再試験は `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリへの接続、リモート通信、実DAWでのCLAP再読込は検証待ち。正式リリースは保留。": {
+    "ja": "次は読み取り専用のPCM16 WAV解析を追加し、チャンネル別ピークとRMSを独立した入力例で照合する。MCPの再試験は `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`。外部AIアプリへの接続、リモート通信、実DAWでのCLAP再読込は検証待ち。正式リリースは保留。",
+    "en": "Read-only PCM16 analysis with per-channel peak and RMS was next. To repeat MCP, use `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`. Connection to an external AI application, remote communication and CLAP reopen in a real DAW were still open. Formal release was on hold.",
+    "es": "Quedaba añadir análisis PCM16 de solo lectura con pico y RMS por canal. Para repetir MCP, usar `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>`. La conexión a aplicaciones de IA externas, la comunicación remota y reabrir CLAP en un DAW real seguían pendientes. La publicación seguía en pausa.",
+    "zh": "下一步加入只读 PCM16 WAV 分析，分别验证各通道峰值与 RMS。用 `python -B examples/standalone/test_wav_gain_mcp.py <WAV executable>` 复测 MCP。外部 AI 应用连接、远程通信及真实 DAW 的 CLAP 重开仍待验证，正式发布暂缓。"
+  },
+  "解析用に、48 kHzのステレオ4フレームをローカルの `artifacts/portable-dsp-wav-inspection-reference` に作成した。PCM16を32768で割った線形振幅で、ピークの期待値は左0.5・右1.0、RMSは左0.3535533905932738・右0.5。": {
+    "ja": "解析用に、48 kHzのステレオ4フレームをローカルの `artifacts/portable-dsp-wav-inspection-reference` に作成した。PCM16を32768で割った線形振幅で、ピークの期待値は左0.5・右1.0、RMSは左0.3535533905932738・右0.5。",
+    "en": "A local 48 kHz stereo fixture with four frames was created under `artifacts/portable-dsp-wav-inspection-reference`. With PCM16 divided by 32768, the expected peaks are left 0.5 and right 1.0. RMS is left 0.3535533905932738 and right 0.5.",
+    "es": "Se creó una prueba estéreo a 48 kHz de cuatro fotogramas en `artifacts/portable-dsp-wav-inspection-reference`. Dividiendo PCM16 por 32768, los picos esperados son 0,5 a la izquierda y 1,0 a la derecha; RMS 0,3535533905932738 y 0,5.",
+    "zh": "本地 `artifacts/portable-dsp-wav-inspection-reference` 中创建了 48 kHz 立体声 4 帧样例。将 PCM16 除以 32768 后，预期峰值左 0.5、右 1.0，RMS 左 0.3535533905932738、右 0.5。"
+  },
   "証跡ファイルの読み取りエラーを切り分け": {
     "ja": "証跡ファイルの読み取りエラーを切り分け",
     "en": "Distinguish evidence-file read errors",

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 開発履歴016のCLAP接続とWAV処理を4言語で確認する
+
+developの `aac98091` から、記録1545〜1556のシーク、バッファー、CLAP状態の保存、WAV CLIとMCPの接続を4言語で確認した。確認済み56件の224見出し、216件の言語別リンク、68件の外部リンクを照合した。未登録翻訳は960件から759件に減った。Windowsではインストール済みPortable DSPを使うWAV CLIをMCPの独立クライアントで再検証した。Ubuntuの単体・CLAP、Windowsの独立CLAP検証、macOSのSDK配布が通過した。Ubuntu配布は未掲載の履歴で停止した。DAWの既存試験ログでは起動時のVST走査後に保存・出音の結果が得られていない。次は記録1557のピーク・RMS解析から続ける。正式リリースは保留。 [Portable DSPの利用ガイド](read/ja/sdk/portable-dsp/README.md) · [Windows CLAP CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632774080/job/146028885062)
+
 ## 開発履歴016のDAW診断とPortable DSP単体試験を照合する
 
 developの `3f659e5e` から、記録1529〜1544の証跡エラー、拡張WAVの条件、Portable DSPの単体C++試験を4言語で確認した。確認済み44件の176見出しと、168件の言語別リンク、20件の外部リンクを照合した。未登録翻訳は1152件から960件に減った。DAW診断の12 kHz・48 kHzの計12例が通過した。WindowsではPortable DSPだけをコピーして構築し、単体13テストとインストール済みライブラリを使う独立アプリの14テストが通過した。macOSのSDK配布とUbuntuのPortable DSP単体CIも通過し、UbuntuのSDK配布は未掲載の履歴ページで停止した。次は記録1545から続ける。正式リリースは保留。 [Portable DSPの単体利用](read/ja/sdk/portable-dsp/README.md) · [Ubuntuの単体CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47632179303/job/146027007903)
