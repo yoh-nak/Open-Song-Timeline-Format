@@ -328,6 +328,8 @@ The bell EQ, notch and band-pass WAV commands and local MCP operations also acce
 
 The WAV high-pass and low-pass CLI and MCP operations also preserve packed PCM24. Windows stereo replay verified identical output across block sizes, including signed sub-PCM16 DC retained by the low-pass and removed by the high-pass. [Cutoff filter WAV usage](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-or-pcm24-wav)
 
+With Python 3.12 or later, the five standalone WAV filters accept extensible PCM with 24 valid bits in a 32-bit container and write packed PCM24. Windows band-pass replay matched the output from an equivalent packed source across CLI and MCP. Full-width PCM32, nonzero unused bits and truncated input were rejected without publishing an output. [24-in-32 WAV input](../sdk/portable-dsp/README.md#filter-24-bit-recordings-stored-in-a-32-bit-wav)
+
 Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)

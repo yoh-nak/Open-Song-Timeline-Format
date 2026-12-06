@@ -3460,6 +3460,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 高通和低通示例在 CLI 与本地 MCP 中也会保留 PCM24 位深。
 
+使用 Python 3.12 或更高版本时，这些滤波器也接受在 32 位容器中存放 24 个有效位的 WAVE_FORMAT_EXTENSIBLE PCM。输出为每个采样占 3 字节的 PCM24，并报告 `sourceContainerBits: 32`。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

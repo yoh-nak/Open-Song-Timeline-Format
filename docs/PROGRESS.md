@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 32ビット枠に格納された24ビットWAVを処理する
+
+developの `b9d4fe74` から、5種類のWAVフィルターで、24有効ビットを32ビット枠に格納したWAVE_FORMAT_EXTENSIBLE PCMを受け付けるようにした。出力は3バイト格納のPCM24で、結果に `sourceContainerBits: 32` が入る。WindowsのPython 3.12では、同じ試験音を3バイト格納で入力した結果と全バイト一致し、CLIとMCPでも一致した。32ビットPCM、未使用ビットが非ゼロの入力、途中で切れた入力は出力を残さず拒否した。既存の新旧DLL試験も通過した。次はGitHub Actionsでフィルターと配布チェックを確認し、利用可能な音声形式を記述する項目を既存WAVツールと照合する。 [利用手順](../sdk/portable-dsp/README.md#filter-24-bit-recordings-stored-in-a-32-bit-wav)
+
 ## Python APIリファレンスのサンプル参照を更新する
 
 developの `3e684023` から、Biquad比較例の行移動に合わせてPythonリファレンスを再生成した。変更は `inspect_native_ostfp_candidate` と `render_portable_dsp_serial` のサンプルリンク2件。配布CIと同じ検査をWindowsで再現し、再生成後は `tools/check_public_api_index.mjs` の読み取り専用検査が通過した。次は配布CIで索引とPCM24の検証結果を確認する。 [配布CIでの検出](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47593003755/job/145903463942)

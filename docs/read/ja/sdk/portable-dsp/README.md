@@ -3460,6 +3460,8 @@ python examples/c-api/portable_dsp_band_pass_wav.py SHARED_LIBRARY voice.wav voi
 
 ハイパスとローパスも、CLIとローカルMCPでPCM24のビット深度を保持します。
 
+Python 3.12以降では、32ビット枠に24有効ビットを格納したWAVE_FORMAT_EXTENSIBLE PCMも処理できます。出力は3バイト格納のPCM24で、結果に `sourceContainerBits: 32` が入ります。
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

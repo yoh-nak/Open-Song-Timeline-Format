@@ -540,8 +540,56 @@ async def check_pcm24_filters(call, band_pass, peaking_eq, notch, library, direc
     }})
     assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
     assert source.read_bytes() == original
+    files = await check_pcm24_in_32_filter(call, band_pass, library, directory, samples, written)
     print("Packed PCM24: CLI and MCP matched, retaining sub-PCM16 samples and odd data-chunk alignment.")
-    return {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
+    return files | {source.name, output.name, direct.name, identity.name, stopped.name, truncated.name}
+
+
+async def check_pcm24_in_32_filter(call, tool, library, directory, samples, packed_output):
+    def make_wave(values, *, valid_bits=24, encoding=0xFFFE):
+        subformat = bytes.fromhex("0100000000001000800000aa00389b71")
+        fmt = struct.pack("<HHIIHH", encoding, 1, 48000, 192000, 4, 32)
+        if encoding == 0xFFFE:
+            fmt += struct.pack("<HHI", 22, valid_bits, 4) + subformat
+        samples_data = struct.pack(f"<{len(values)}i", *values)
+        chunks = (b"JUNK\x01\x00\x00\x00Z\x00" + b"fmt " + struct.pack("<I", len(fmt)) + fmt
+                  + b"data" + struct.pack("<I", len(samples_data)) + samples_data)
+        return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+    values = [sample << 8 for sample in samples]
+    source = directory / "24-in-32.wav"
+    source.write_bytes(make_wave(values))
+    output = directory / "filtered-24-in-32.wav"
+    direct = directory / "direct-24-in-32.wav"
+    assert "24-in-32 PCM" in tool["description"]
+    arguments = {"source": source.name, "destination": output.name,
+                 "centerHz": 1200, "qualityFactor": 5, "blockFrames": 257}
+    reply = await call("tools/call", {"name": tool["name"], "arguments": arguments})
+    assert not reply.get("isError"), reply
+    payload = reply["structuredContent"]
+    Draft202012Validator(tool["outputSchema"]).validate(payload)
+    receipt = await render_cli("portable_dsp_band_pass_wav.py", library, source, direct,
+                               "--center-hz", "1200", "--quality-factor", "5", "--block-frames", "1024")
+    assert receipt == payload["audioResult"] and receipt["sampleBits"] == 24 and receipt["sourceContainerBits"] == 32
+    assert output.read_bytes() == direct.read_bytes() == packed_output
+
+    files = {source.name, output.name, direct.name}
+    invalid = directory / "invalid-24-in-32-output.wav"
+    for name, malformed in (
+        ("pcm32-classic", make_wave(values, encoding=1)),
+        ("pcm32-extensible", make_wave(values, valid_bits=32)),
+        ("dirty-padding", make_wave([*values[:-1], values[-1] | 1])),
+        ("truncated-24-in-32", make_wave(values)[:-1]),
+    ):
+        bad = directory / f"{name}.wav"
+        bad.write_bytes(malformed)
+        reply = await call("tools/call", {"name": tool["name"], "arguments": arguments | {
+            "source": bad.name, "destination": invalid.name,
+        }})
+        assert reply.get("isError") and reply["structuredContent"]["code"] == "invalid_input" and not invalid.exists(), reply
+        files.add(bad.name)
+    print("24-in-32: CLI and MCP matched packed PCM24 input; rejected full-width, padded and truncated data.")
+    return files
 
 
 async def check_pcm24_cutoff_filters(call, tools, library, directory, *, without_high_pass):

@@ -29,12 +29,13 @@ def describe_centered_biquad_wav(name, description, native_feature, *, q_descrip
 
 def _describe_filter_wav(name, description, native_feature, settings):
     descriptor = describe_pcm16_wav(
-        name, description, {"abiVersion": ABI_VERSION, "requires": native_feature},
+        name, description + " Also accepts WAVE_FORMAT_EXTENSIBLE 24-in-32 PCM and writes packed PCM24.",
+        {"abiVersion": ABI_VERSION, "requires": native_feature},
         required=settings, optional={}, output=settings | {"tailFrames": {"const": 0}},
     )
-    descriptor["audio"]["sampleFormats"] = ["pcm16", "pcm24"]
-    descriptor["inputSchema"]["properties"]["source"]["description"] = "Input PCM16 or packed PCM24 WAV path."
-    descriptor["outputSchema"]["properties"]["sampleBits"] = {"const": 24}
+    descriptor["audio"]["sampleFormats"] = ["pcm16", "pcm24", "pcm24-in-32"]
+    descriptor["inputSchema"]["properties"]["source"]["description"] = "Input PCM16, packed PCM24 or 24-in-32 PCM WAV path."
+    descriptor["outputSchema"]["properties"].update({"sampleBits": {"const": 24}, "sourceContainerBits": {"const": 32}})
     return descriptor
 
 

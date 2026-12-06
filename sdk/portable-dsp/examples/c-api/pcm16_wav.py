@@ -14,6 +14,7 @@ import wave
 
 
 DEFAULT_BLOCK_FRAMES = 4096
+_PCM_SUBFORMAT = bytes.fromhex("0100000000001000800000aa00389b71")
 
 
 def describe_pcm16_wav(name, description, backend, *, required, optional, output):
@@ -51,8 +52,8 @@ def process_pcm16_wav(source, destination, *, prepare, block_frames, requested_t
 
 
 def process_pcm16_or_pcm24_wav(source, destination, *, prepare, block_frames):
-    """Process a PCM16 or packed PCM24 source at its original width and duration."""
-    return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3),
+    """Process PCM16 or PCM24, writing 24-bit samples in three bytes."""
+    return _process_pcm_wav(source, destination, prepare=prepare, block_frames=block_frames, widths=(2, 3, 4),
                             requested_tail_frames=0, sample_limit=32768, compensate_latency=False)
 
 
@@ -70,20 +71,22 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
     if os.path.lexists(destination):
         raise FileExistsError(f"Destination already exists: {destination}")
 
-    with wave.open(str(source), "rb") as original:
+    with open(source, "rb") as source_stream, wave.open(source_stream, "rb") as original:
         channels = original.getnchannels()
         width = original.getsampwidth()
         if channels not in (1, 2) or width not in widths or original.getcomptype() != "NONE":
-            formats = "PCM16 or packed PCM24" if 3 in widths else "PCM16"
+            formats = "PCM16, packed PCM24 or 24-in-32 PCM" if 3 in widths else "PCM16"
             raise ValueError(f"Expected an uncompressed mono or stereo {formats} WAV.")
         rate = original.getframerate()
+        if width == 4:
+            _require_pcm24_in_32(source_stream, channels, rate)
         source_frames = original.getnframes()
         tail_frames = requested_tail_frames if source_frames else 0
         output_frames = source_frames + tail_frames
-        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=width) as output:
+        with _new_pcm_wav(destination, channels=channels, rate=rate, frames=output_frames, width=min(3, width)) as output:
             with prepare(sample_rate_hz=rate, max_block_frames=block_frames, channels=channels) as processor:
                 blocks = _read_pcm_blocks(original, source_frames, width, channels, block_frames)
-                if width == 3:
+                if width != 2:
                     for block in blocks:
                         processor.process(block)
                         _write_pcm24_samples(output, block)
@@ -100,8 +103,10 @@ def _process_pcm_wav(source, destination, *, prepare, block_frames, widths, requ
 
     result = {"sampleRateHz": rate, "channels": channels, "sourceFrames": source_frames,
               "outputFrames": output_frames, "tailFrames": tail_frames}
-    if width == 3:
+    if width != 2:
         result["sampleBits"] = 24
+    if width == 4:
+        result["sourceContainerBits"] = 32
     return result
 
 
@@ -142,6 +147,42 @@ def _new_pcm_wav(destination, *, channels, rate, frames, width):
             os.link(candidate, destination)
 
 
+def _require_pcm24_in_32(stream, channels, rate):
+    # wave exposes the sample container width, but not the format's valid-bit count.
+    offset = stream.tell()
+    try:
+        stream.seek(4)
+        riff_size = stream.read(4)
+        if len(riff_size) != 4:
+            raise ValueError("Incomplete 24-in-32 WAV header.")
+        riff_end = 8 + struct.unpack("<I", riff_size)[0]
+        stream.seek(12)
+        while stream.tell() + 8 <= riff_end:
+            header = stream.read(8)
+            if len(header) != 8:
+                break
+            tag, size = struct.unpack("<4sI", header)
+            end = stream.tell() + size + size % 2
+            if end > riff_end:
+                break
+            if tag == b"fmt ":
+                payload = stream.read(min(size, 40))
+                if len(payload) == 40:
+                    encoding, count, sample_rate, byte_rate, align, bits, extension, valid, _ = struct.unpack(
+                        "<HHIIHHHHI", payload[:24]
+                    )
+                    if (encoding == 0xFFFE and count == channels and sample_rate == rate
+                            and byte_rate == rate * align and align == channels * 4
+                            and bits == 32 and extension >= 22 and size >= 18 + extension
+                            and valid == 24 and payload[24:] == _PCM_SUBFORMAT):
+                        return
+                break
+            stream.seek(end)
+    finally:
+        stream.seek(offset)
+    raise ValueError("Expected WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container.")
+
+
 def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
     for start in range(0, source_frames, block_frames):
         frames = min(block_frames, source_frames - start)
@@ -150,9 +191,16 @@ def _read_pcm_blocks(original, source_frames, width, channels, block_frames):
             raise ValueError("The input WAV ends before its declared frame count.")
         if width == 2:
             yield array("f", (value / 32768 for (value,) in struct.iter_unpack("=h", raw)))
-        else:
+        elif width == 3:
             yield array("f", (int.from_bytes(raw[index:index + 3], sys.byteorder, signed=True) / 8388608
                               for index in range(0, len(raw), 3)))
+        else:
+            samples = array("f")
+            for (value,) in struct.iter_unpack("=i", raw):
+                if value & 0xFF:
+                    raise ValueError("Nonzero padding bits in a 24-in-32 PCM sample.")
+                samples.append(value / 2147483648)
+            yield samples
 
 
 def _write_aligned_pcm16(processor, output, blocks, source_frames, channels, block_frames, sample_limit):

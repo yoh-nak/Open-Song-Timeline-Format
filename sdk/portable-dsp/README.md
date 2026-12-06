@@ -212,6 +212,10 @@ Use `--describe` to read the input and result schemas without loading the librar
 
 The adapter advertises the operation when the library exposes the band-pass designer and Biquad functions. The CLI and MCP accept mono or stereo PCM16 and packed PCM24 and keep the source sample width, sample rate and frame count. Results for packed PCM24 include `sampleBits: 24`.
 
+#### Filter 24-bit recordings stored in a 32-bit WAV
+
+With Python 3.12 or later, the band-pass, notch, bell EQ, high-pass and low-pass file examples also accept WAVE_FORMAT_EXTENSIBLE PCM with 24 valid bits in a 32-bit container. The same commands and MCP requests write packed PCM24 with the original channel count, sample rate and frame count. The result reports `sampleBits: 24` and `sourceContainerBits: 32`. Each input sample must have zero padding in its lowest eight bits. A full-width 32-bit PCM source is outside this input profile.
+
 ### Remove a narrow tone with a notch filter
 
 Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

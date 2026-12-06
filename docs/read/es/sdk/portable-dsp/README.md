@@ -3460,6 +3460,8 @@ Los ejemplos de ecualización de campana, rechazo y paso de banda admiten PCM16 
 
 Los ejemplos de paso alto y paso bajo también conservan PCM24, tanto en la CLI como en MCP local.
 
+Con Python 3.12 o posterior, los mismos filtros admiten PCM WAVE_FORMAT_EXTENSIBLE con 24 bits válidos en un contenedor de 32 bits. Escriben PCM24 empaquetado y devuelven `sourceContainerBits: 32`.
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF
