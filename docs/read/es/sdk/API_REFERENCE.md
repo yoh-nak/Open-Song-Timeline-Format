@@ -155,13 +155,12 @@ El estado reside en un proceso. En Python se serializan las llamadas. TypeScript
 
 Uso `reloadSaved` / `reload_saved` cuando otro gestor haya guardado un nuevo artefacto y la sesión no tenga cambios sin guardar. El gestor lee y valida el artefacto del mismo almacenamiento y lo pasa con la revisión de sesión que comprobó. Si la revisión es obsoleta o no se ha guardado, el SDK devuelve `SDK.STALE_ARTIFACT`. El adaptador se encarga de leer el almacenamiento y de gestionar sus identificadores de revisión.
 
-El artefacto cambiado pasa a ser la revisión de trabajo y la guardada. Publica vistas autorizadas actualizadas y borra el historial anterior de deshacer y rehacer. Con bytes idénticos, la revisión y el historial se conservan. La recarga no escribe en el almacenamiento ni cambia los identificadores de suscripción. [Diagrama y ejemplo ejecutable](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+Si cambió, el artefacto pasa a ser la revisión de trabajo y la guardada. Se publican vistas autorizadas nuevas y se borra el historial anterior de Undo y Redo. En una sesión limpia, los mismos bytes conservan la revisión y el historial. La recarga no escribe en el almacenamiento ni cambia los ID de suscripción. [Diagrama y ejemplo ejecutable](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
 <a id="discard-local-edits-and-reload"></a>
-
 ### Descartar los cambios locales y recargar
 
-Tras confirmar la revisión actual y los cambios locales, el gestor llama a `discardAndReloadSaved` o `discard_and_reload_saved` con la revisión revisada y los bytes verificados del almacenamiento vinculado. Si reemplaza el estado de trabajo, se publica una revisión guardada y se borra el historial anterior de deshacer y rehacer. Una revisión obsoleta devuelve `SDK.STALE_ARTIFACT`. Un fallo de proyección conserva el estado de trabajo. [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+Tras confirmar el descarte de la revisión local revisada, usa `discardAndReloadSaved(expectedRevision, artifact)` en TypeScript/JavaScript o `discard_and_reload_saved(expected_revision, artifact)` en Python. Pasa la revisión de proyecto exacta y el artefacto validado del almacenamiento vinculado. Devuelve la revisión guardada resultante y borra Undo y Redo al sustituir el historial de trabajo. Una revisión sin guardar se sustituye incluso si coincide byte por byte. Adopta el token de almacenamiento solo si la operación tiene éxito. Una revisión obsoleta devuelve `SDK.STALE_ARTIFACT`; un argumento que no sea una secuencia de bytes en propiedad devuelve `SDK.INVALID_ARGUMENT`. Un error al crear las vistas conserva la edición local y la revisión guardada. [Diagrama y ejemplo OSTFP](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 <a id="replace-a-project-sync-subscription"></a>
 ### Cambiar una suscripción de Project Sync
@@ -256,6 +255,58 @@ El resultado incluye ID, tipo y URI. Un hash declarado no nulo indica que se com
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.es.md#standalone-media)
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+## Inspeccionar el estado de congelación de pistas (borrador)
+
+Usa `inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` o `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` para listar los canales con un registro guardado. Pasa los bytes de Production JSON, el límite en bytes y el SHA-256 en minúsculas de la partitura activa, obtenido por separado. El resultado conserva los bytes originales y, por registro, `[0, endTick)`, ID del recurso, hashes de partitura y ZIP de entrada, y problemas de declaración. Cada ID de canal y recurso debe resolverse de forma única. Una lista vacía indica que no hay congelaciones guardadas.
+
+Un hash inválido usa `SDK.INVALID_ARGUMENT`, un límite excedido `SDK.RESOURCE_LIMIT`, un perfil inesperado `SDK.UNSUPPORTED_FORMAT` y un registro inválido o duplicado `SDK.INVALID_STRUCTURE` con JSON Pointer. Si la lista de problemas está vacía, las declaraciones comprobadas coinciden. Para verificar audio incluido y tiempo, usa el inspector OSTFP en borrador de la siguiente sección. [Ejemplos y lista de problemas](../examples/sdk/track-freeze/README.md)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+## Comprobar el render incluido en un proyecto congelado en borrador
+
+`inspectDraftOstfpTrackFreezes(source, limits)` e `inspect_draft_ostfp_track_freezes(source, limits)` habilitan la lectura del campo en borrador en OSTFP 2.0.0 con Core 6.0.0. Pasa el ZIP original y `OstfpLimits`. El resultado conserva el archivo exacto, encuentra Production mediante el Manifest e informa por separado sobre la declaración y su render.
+
+El subconjunto comprueba RIFF WAVE PCM entero incluido, mono o estéreo, de 8, 16, 24 o 32 bits. Compara los metadatos con el encabezado y los fotogramas reales con la duración exacta del tempo escalonado guardado, convertida a fotogramas a la frecuencia nativa y redondeada hacia arriba. El intervalo comienza en Source Tick cero y cabe en el Timeline guardado. Se registra por congelación un vínculo ausente, PCM ilegible o discrepancia temporal. Un archivo inválido o un hash incoherente falla en la inspección del paquete. Reproducción, renderizado, reactivación y validez de las entradas requieren otras comprobaciones. [Casos de render vinculado](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+## Preparar la congelación renderizada por el host
+
+Usa `stageDraftTrackFreeze(source, limits, request, render)` en TypeScript/JavaScript o `stage_draft_track_freeze(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` en Python. Pasa el OSTFP actual, el hash del ZIP usado para el render, un canal de mezclador, un ID ASCII libre, el Source Tick final exclusivo y el WAV renderizado justo antes del mezclador. Devuelve el ZIP original, la salida completa en borrador y su inspección tras reabrir.
+
+Un hash distinto devuelve `SDK.STALE_ARTIFACT`; un final inválido, un ID ocupado o un canal congelado devuelve `SDK.INVALID_ARGUMENT`; y una longitud o cantidad de canales inválida devuelve `SDK.INVALID_STRUCTURE`. El ZIP candidato respeta los límites de bytes expandidos, bytes del archivo y miembros. Guarda la salida completa de forma condicional contra el ZIP de entrada original. [Capacidades, ejemplo y límites](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="replace-an-existing-freeze-render"></a>
+## Reemplazar un render congelado existente
+
+Usa `stageDraftTrackRerender(source, limits, request, render)` o `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`. Usan la misma solicitud y resultado que la primera congelación. El hash identifica el ZIP congelado exacto usado para renderizar la cadena original. El resultado sustituye el registro en su posición, vincula el WAVE nuevo y conserva el anterior y las otras congelaciones.
+
+El canal debe estar congelado y el ID de recurso debe estar libre. Si no, devuelve `SDK.INVALID_ARGUMENT`. Un ZIP cambiado devuelve `SDK.STALE_ARTIFACT`. Las comprobaciones de render, entrada original y archivo son las mismas que al congelar. El host guarda el reemplazo completo de forma condicional. [Ejemplo de reemplazo](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+El host de referencia usa el hash capturado al aplicar la propuesta y vuelve a comprobar la revisión al guardar. Al reabrir, selecciona el WAV nuevo. Undo y Redo restauran los ZIP exactos antes y después. [Reemplazo condicional en el host de referencia](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+## Preparar la descongelación conservando el render
+
+Usa `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` o `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)` con el hash del ZIP actual revisado. Quita un registro y actualiza el hash de Production, conservando el render, su vínculo, el mezclador y otros registros. Si el canal ya está activo, `removed` es `null` / `None` y se devuelve el ZIP exacto de entrada.
+
+Un ZIP cambiado devuelve `SDK.STALE_ARTIFACT`; un canal ausente, vínculo de audio original no disponible o estado inaccesible de un dispositivo habilitado devuelve `SDK.UNRESOLVED_RESOURCE`; un canal ambiguo o no elegible devuelve `SDK.INVALID_STRUCTURE`. Un render dañado puede conservarse si el paquete y sus hashes son válidos. El host comprueba que puede reactivar el canal y guarda condicionalmente. [Descongelación y conservación de medios](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+Ambas API rechazan con `SDK.INVALID_STRUCTURE` las regiones originales con límites o fundidos inválidos. Comprueban desplazamiento, longitud, ticks de fundido y fotogramas declarados del recurso vinculado. Para WAVE PCM entero compatible también cotejan fotogramas reales, frecuencia y canales. El host comprueba que los otros orígenes se pueden decodificar y que la cadena activa funciona.
+
+Una ranura necesita las dependencias guardadas del renderizador si está habilitada y sin bypass en algún tick del intervalo. La comprobación superpone `deviceControl` booleano a los indicadores guardados, aplica juntos los cambios simultáneos y excluye el final. Congelar usa el intervalo de render; descongelar usa la línea de tiempo activa o todos los puntos si no hay duración positiva. Un grafo o vínculo Portable DSP no disponible, o estado nativo declarado inaccesible, devuelve `SDK.UNRESOLVED_RESOURCE`. Si tiene éxito, actualiza Production, el `productionSha256` existente de Portable DSP y el hash correspondiente del Manifest. [Dependencias de Portable DSP](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+El host puede combinar la descongelación y la edición del origen en una operación autorizada de `ExternalOstfSession.apply`. El manejador prepara la descongelación desde el ZIP actual, aplica y valida la edición en el candidato y devuelve el resultado completo. Un Undo recupera el ZIP congelado exacto. [Operación y fallos del host de referencia](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+## Preparar la descongelación total en un candidato
+
+Usa `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` o `stage_draft_track_unfreeze_all(source, limits, *, expected_project_sha256)` en OSTFP con Core 6.0.0. El SDK comprueba las entradas de todas las congelaciones como en la operación individual. Devuelve `original`, `output` y los registros `removed` en su orden guardado. Sin registros, devuelve el ZIP exacto y una lista o tupla vacía.
+
+Si falta una entrada activa o el hash es obsoleto, falla toda la operación. Una salida correcta conserva los renders y ajustes del mezclador. Aplica la salida en un único guardado condicional. [Ejemplo de descongelación total](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+El host de referencia aplica el candidato en una revisión, comprueba la revisión persistida al guardar y restaura las dos congelaciones con un Undo. [Guardado condicional y Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Comprobar un WAV recibido con un archivo Core
@@ -1543,7 +1594,6 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 
 ## Operaciones de congelación
 
-<a id="inspect-draft-track-freeze-declarations"></a>
 
 ### Inspeccionar declaraciones de congelación
 
@@ -1551,7 +1601,6 @@ C++ devuelve las longitudes y los resúmenes hexadecimales en minúscula en dos 
 
 Comprueba el JSON de Production frente al hash del Score activo y enumera los intervalos y recursos renderizados. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
 
-<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
 
 ### Comprobar el render integrado
 
@@ -1559,7 +1608,6 @@ Comprueba el JSON de Production frente al hash del Score activo y enumera los in
 
 Comprueba el WAV PCM vinculado y coteja sus fotogramas con la duración al tempo guardado. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
 
-<a id="stage-an-externally-rendered-track-freeze"></a>
 
 ### Preparar una congelación con un render externo
 
@@ -1567,7 +1615,6 @@ Comprueba el WAV PCM vinculado y coteja sus fotogramas con la duración al tempo
 
 Prepara el WAV renderizado por el host para el ZIP de entrada exacto y un guardado condicional. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
 
-<a id="replace-an-existing-freeze-render"></a>
 
 ### Sustituir un render de congelación
 
@@ -1575,7 +1622,6 @@ Prepara el WAV renderizado por el host para el ZIP de entrada exacto y un guarda
 
 Vincula una congelación a un nuevo WAV y conserva los WAV anteriores y las demás congelaciones. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
 
-<a id="stage-an-unfreeze-without-deleting-the-render"></a>
 
 ### Preparar una descongelación
 
@@ -1583,7 +1629,6 @@ Vincula una congelación a un nuevo WAV y conserva los WAV anteriores y las dem�
 
 Comprueba las entradas de reproducción y elimina una congelación, conservando el render y los ajustes del mezclador. [Contrato completo y ejemplo](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
 
-<a id="unfreeze-all-tracks-in-one-candidate"></a>
 
 ### Preparar la descongelación de todas las pistas
 

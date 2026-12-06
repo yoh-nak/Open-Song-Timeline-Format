@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 外部OSTFセッションとTrack FreezeのAPIを4言語に揃える
+
+developの `f03bc123` から、外部OSTFセッションの再読込・購読変更と、Track Freezeの宣言検査、埋め込み音声、条件付き保存候補、差し替え、解除を4言語で更新した。対象節のリンクと見出し参照を照合し、重複したフリーズのアンカーを整理した。APIリファレンスの未登録箇所は420件から240件に減った。両SDKの外部セッション例は購読範囲、再読込、SQLite競合を検証し、フリーズの共通試験93件と保存16段階・競合3件が通過した。次はAPIリファレンスの残りを節ごとに揃え、全ページを再生成する。正式リリースは保留。 [Track FreezeのAPIリファレンス](read/ja/sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
+
 ## 音楽生成APIの入力・適用手順を4言語に揃える
 
 developの `caf849f9` から、オフラインのコード進行、メロディー、ベース、ドラム、3パートの生成と適用の5節を4言語で更新した。対象節の翻訳はすべて登録済みで、Mermaid図とファイルリンクを確認した。APIリファレンス全体の未登録箇所は618件から420件に減った。JavaScriptのビルド済みSDKとPythonのソースで、シード付きのC–Dm–F–C、ルーティング付きコード進行、6/8の各パートとフレーズ、ルーティング付きメロディーと3/4フレーズのOSTFPを照合した。次は外部OSTFセッションとTrack FreezeのAPI節。正式リリースは保留。 [日本語の音楽生成API](read/ja/sdk/API_REFERENCE.md#generate-four-bars-of-harmony-offline)

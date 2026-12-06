@@ -155,13 +155,12 @@ flowchart LR
 
 用途 `reloadSaved` / `reload_saved` は、別の管理役が保存し、セッションに未保存の改訂がない場合に使います。管理役は同じ保存先から取得した内容を検証し、確認したセッション改訂と一緒に渡します。古い改訂や未保存の状態では次のエラーを返します `SDK.STALE_ARTIFACT`。保存先の読み取りや保存側の改訂トークンは、アダプターが管理します。
 
-変更された内容は作業中と保存済みの両方の改訂になります。許可された範囲のビューを更新し、以前のUndoとRedoをクリアします。バイト列が同じ場合は改訂と履歴を維持します。再読込は保存先への書き込みや購読IDの変更を行いません。 [図と実行例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+変更があれば新しい成果物を作業改訂と保存済み改訂の両方に採用します。許可済みのビューを更新し、旧履歴のUndo・Redoを消去します。未保存の変更がなく、バイト列が同じ場合は改訂も履歴も変わりません。再読込はストレージへの書き込みや購読IDの変更を伴いません。[図と実行例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
 <a id="discard-local-edits-and-reload"></a>
+### ローカル編集を破棄して再読込する
 
-### 手元の編集を破棄して再読込する
-
-管理役は手元の編集と現在の改訂を確認し、`discardAndReloadSaved` または `discard_and_reload_saved` に、確認済みの改訂と同じ保存先から検証したバイト列を渡します。作業状態を置き換えると、保存済み改訂が発行され、以前のUndoとRedoの履歴が終了します。古い改訂では `SDK.STALE_ARTIFACT` を返します。ビュー生成に失敗した場合は手元の編集を保持します。 [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+管理側で対象のローカル改訂の破棄を明示的に確認してから、TypeScript/JavaScriptの `discardAndReloadSaved(expectedRevision, artifact)` またはPythonの `discard_and_reload_saved(expected_revision, artifact)` を使います。現在のプロジェクト改訂と、同じストレージから検証済みの成果物を渡します。作業履歴を置き換えるとUndo・Redoを消去し、採用した保存済み改訂を返します。外部保存済みのコピーとバイトが同じでも未保存の改訂は置き換えます。管理側は成功時のみストレージのトークンを採用します。古い改訂は `SDK.STALE_ARTIFACT`、呼び出し側で所有するバイト列以外は `SDK.INVALID_ARGUMENT` です。ビュー生成に失敗するとローカル編集と保存済み改訂を維持します。[図とOSTFP例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 <a id="replace-a-project-sync-subscription"></a>
 ### Project Syncの購読を差し替える
@@ -256,6 +255,58 @@ DAWで録音を差し替える前に、選んだファイルが曲で指定し�
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.ja.md#standalone-media)
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+## トラックのフリーズ状態を調べる（草案）
+
+`inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` または `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` で、フリーズ記録があるチャンネルを調べます。Production JSONのバイト列、読み取りのバイト上限、別途取得した有効なスコアの小文字SHA-256を渡します。元のProduction、記録ごとの `[0, endTick)`、素材ID、スコアと入力ZIPのダイジェスト、宣言の問題が結果に入ります。各チャンネルIDと素材IDは一意に解決できる必要があります。記録の一覧が空なら保存済みフリーズはありません。
+
+無効な入力ダイジェストは `SDK.INVALID_ARGUMENT`、読み取り上限は `SDK.RESOURCE_LIMIT`、対象外のプロファイルは `SDK.UNSUPPORTED_FORMAT`、不正または重複した記録はJSON Pointer付きの `SDK.INVALID_STRUCTURE` です。問題の一覧が空なら、検査した宣言は一致しています。埋め込み素材とタイミングには以下の草案OSTFP検査を使います。[実行例と問題一覧](../examples/sdk/track-freeze/README.md)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+## フリーズ草案の埋め込みレンダーを検査する
+
+`inspectDraftOstfpTrackFreezes(source, limits)` と `inspect_draft_ostfp_track_freezes(source, limits)` はCore 6.0.0のOSTFP 2.0.0で草案フィールドを読み取ります。元のZIPと通常の `OstfpLimits` を渡します。元のアーカイブをそのまま保持し、ManifestからProductionを見つけ、各宣言の検査とレンダー検査を別々に報告します。
+
+対象はモノラルまたはステレオの8、16、24、32ビットの埋め込みRIFF整数PCM WAVEです。宣言メタデータをWAVEヘッダーと照合し、保存済みの段階的テンポから求めた正確な時間を素材のサンプルレートでフレームに換算して切り上げ、実フレーム数と比較します。区間はSource Tick 0から保存済みTimelineの長さ以内です。紐付けなし、PCMのデコード不可、タイミングの不一致はフリーズごとに記録します。アーカイブやハッシュの不整合はパッケージ検査で失敗します。再生、レンダー、再有効化、前段入力の有効性は別途確認します。[埋め込みレンダーの試験](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+## ホストでレンダーしたフリーズの保存候補を作る
+
+TypeScript/JavaScriptでは `stageDraftTrackFreeze(source, limits, request, render)`、Pythonでは `stage_draft_track_freeze(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` を使います。現在のOSTFP、レンダーに使ったZIPのダイジェスト、対象ミキサーチャンネル、未使用のASCIIレンダーID、範囲に含まない終端Source Tick、ミキサー直前でホストがレンダーしたWAVを渡します。元のZIP、草案の完全な出力と再読込した検査結果を返します。
+
+入力ダイジェスト不一致は `SDK.STALE_ARTIFACT`、無効な終端、使用済みID、フリーズ済みチャンネルは `SDK.INVALID_ARGUMENT`、レンダーの長さやチャンネル数が不正なら `SDK.INVALID_STRUCTURE` です。候補ZIPにも展開バイト数、圧縮バイト数、メンバー数の上限が適用されます。元の入力ZIPを条件に、ホストが出力全体を保存します。[対応範囲、実行例、上限](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="replace-an-existing-freeze-render"></a>
+## 保存済みのフリーズレンダーを差し替える
+
+`stageDraftTrackRerender(source, limits, request, render)` または `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` を使います。要求と結果の形は初回と同じです。入力ダイジェストは元の音源チェインのレンダーに使った現在のフリーズ済みZIPを指します。対象の記録をその位置で差し替え、新しいWAVEを紐付け、以前のWAVEと他のフリーズを保持します。
+
+既存のフリーズと未使用の素材IDが必要です。条件を満たさない場合は `SDK.INVALID_ARGUMENT`、入力ZIPが変わっていたら `SDK.STALE_ARTIFACT` です。レンダー、元入力、アーカイブの検査は初回と同じです。ホストは差し替え結果全体を条件付きで保存します。[差し替えの実行例](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+参照ホストは提案の適用時に取得済みの入力ダイジェストを使い、保存時にストレージ改訂を再確認します。再読込は新しいWAVを選び、Undo・Redoは差し替え前後のZIPを完全に復元します。[参照ホストの条件付き差し替え](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+## レンダーを保持したままフリーズ解除候補を作る
+
+`stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` または `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)` に確認済みの現在のZIPのダイジェストを渡します。結果は記録1件を削除し、Productionのダイジェストを更新し、レンダー素材と紐付け、ミキサー設定、他の記録を保持します。すでにライブ再生なら `removed` は `null` / `None` で、出力は元のZIPと完全に一致します。
+
+ZIPの変更は `SDK.STALE_ARTIFACT`、対象チャンネルがない、元音声の紐付けや有効なデバイスの状態を取得できない場合は `SDK.UNRESOLVED_RESOURCE`、不適格または曖昧なチャンネルは `SDK.INVALID_STRUCTURE` です。パッケージとハッシュが有効なら壊れたレンダーも保持できます。ホストはチャンネルを再有効化できることを確認してから条件付き保存します。[解除と素材の保持](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+両候補生成APIは元音声リージョンの範囲やフェード指定が不正なら `SDK.INVALID_STRUCTURE` を返します。オフセット、長さ、フェードのtickと、紐付けた素材の宣言フレーム数を使います。対応する整数PCM WAVEは実フレーム数、サンプルレート、チャンネル数も照合します。その他の音声をデコードできるかと、元のデバイスチェインを再開できるかはホストが確認します。
+
+対象チャンネルのデバイスが操作区間のどこかで有効かつバイパスされていなければ、選択レンダラーの保存済み依存関係が必要です。保存フラグに真偽値の `deviceControl` を重ね、同じtickの変更は一緒に適用し、終端は含めません。フリーズはレンダー区間、解除は元のタイムライン全体を検査し、正の長さがなければ全制御点を確認します。Portable DSPのグラフや紐付け、宣言されたネイティブ状態がなければ `SDK.UNRESOLVED_RESOURCE` です。成功時はProductionに加えて既存のPortable DSP `productionSha256` とManifestの対応ダイジェストを更新します。[Portable DSP依存関係](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+ホストは許可済みの1回の `ExternalOstfSession.apply` で解除と元入力の編集をまとめられます。ハンドラーが現在のZIPから解除候補を作り、元入力の編集を適用・検証し、完全な結果を返します。1回のUndoで編集前のフリーズ済みZIPに完全復元できます。[参照ホストの操作と失敗例](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+## 全トラックのフリーズ解除候補を一度に作る
+
+Core 6.0.0のOSTFPに `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` または `stage_draft_track_unfreeze_all(source, limits, *, expected_project_sha256)` を使います。単一解除と同じ元入力の検査を全記録に行い、`original`、`output`、保存順の全 `removed` 記録を返します。記録がなければ元のZIPと空の一覧またはタプルを返します。
+
+再生時の入力が取得できない場合や古い入力ダイジェストの場合は呼び出し全体が失敗します。成功時は旧レンダーとミキサー編集を保持します。出力は1回の条件付き保存で適用します。[全トラック解除の例](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+参照ホストでは候補全体を1つの改訂で適用し、保存時に永続化済みの改訂と照合します。Undoを1回行うと両方のフリーズ記録が復元されます。[条件付き保存とUndo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## Coreと一緒に受け取ったWAVの照合
@@ -1531,7 +1582,6 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 ## トラックのフリーズ操作
 
-<a id="inspect-draft-track-freeze-declarations"></a>
 
 ### フリーズ宣言を調べる
 
@@ -1539,7 +1589,6 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 
 Production JSONをアクティブなスコアのダイジェストと照合し、保存区間とレンダー素材を一覧にします。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
 
-<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
 
 ### 同梱されたフリーズレンダーを調べる
 
@@ -1547,7 +1596,6 @@ Production JSONをアクティブなスコアのダイジェストと照合し�
 
 バインドされたPCM WAVの情報と、保存テンポから計算したフレーム数を照合します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
 
-<a id="stage-an-externally-rendered-track-freeze"></a>
 
 ### 外部レンダーを使ってフリーズを準備する
 
@@ -1555,7 +1603,6 @@ Production JSONをアクティブなスコアのダイジェストと照合し�
 
 ホストでレンダーしたWAVを、レンダー元のZIPと照合して条件付き保存用の候補に組み込みます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
 
-<a id="replace-an-existing-freeze-render"></a>
 
 ### フリーズレンダーを差し替える
 
@@ -1563,7 +1610,6 @@ Production JSONをアクティブなスコアのダイジェストと照合し�
 
 一つのフリーズを新しいWAVに結び付け、以前のWAVと他のフリーズ記録を保持します。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
 
-<a id="stage-an-unfreeze-without-deleting-the-render"></a>
 
 ### レンダーを保持してフリーズ解除を準備する
 
@@ -1571,7 +1617,6 @@ Production JSONをアクティブなスコアのダイジェストと照合し�
 
 再生に必要な入力を確認し、レンダー素材とミキサー設定を保持したまま、一つのフリーズ記録を取り除きます。 [詳細な契約と実行例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
 
-<a id="unfreeze-all-tracks-in-one-candidate"></a>
 
 ### 全トラックのフリーズ解除を準備する
 

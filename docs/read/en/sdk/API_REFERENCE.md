@@ -145,11 +145,11 @@ The core state lives in one process. Python callers serialize calls. TypeScript/
 
 Use `reloadSaved` / `reload_saved` when another writer has saved a new artifact and the session has no unsaved revision. The manager reads and validates the artifact from the same bound storage and passes it with the session revision it reviewed. The SDK rejects a stale or unsaved revision with `SDK.STALE_ARTIFACT`. Storage reads and any storage-side version tokens remain the adapter's responsibility.
 
-A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. Identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs. [Diagram and runnable example](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+A changed artifact becomes both the working and saved revision. It publishes fresh authorized views and clears Undo and Redo for the old working history. In a clean session, identical bytes leave the revision and history unchanged. Reload does not write to storage or change the subscription IDs. [Diagram and runnable example](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
 ### Discard local edits and reload
 
-After confirming the current project revision and its local edits, the manager calls `discardAndReloadSaved` or `discard_and_reload_saved` with the reviewed revision and verified bytes from the bound storage. Success publishes a saved revision and clears the previous Undo and Redo history when it replaces the working state. A stale revision returns `SDK.STALE_ARTIFACT`. If view projection fails, the working state remains available. [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+Use `discardAndReloadSaved(expectedRevision, artifact)` in TypeScript/JavaScript or `discard_and_reload_saved(expected_revision, artifact)` in Python after the manager explicitly confirms discarding the reviewed local revision. Pass the exact current project revision and the verified artifact from the bound storage. The operation returns the resulting saved project revision and clears Undo and Redo when replacing the working history. An unsaved revision is replaced even when its bytes match the externally saved copy. The manager adopts the storage token only after success. A stale project revision reports `SDK.STALE_ARTIFACT`. An argument that is not an owned byte sequence reports `SDK.INVALID_ARGUMENT`. An error while creating the views leaves the local edits and the saved revision intact. [Diagram and OSTFP example](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 ### Replace a Project Sync subscription
 
@@ -237,6 +237,52 @@ The result includes the selected ID, kind and URI. A non-null declared digest ma
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.md#standalone-media)
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+## Inspect draft track freeze declarations
+
+Use `inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` or `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` to list the channels with a saved freeze record. Pass Production JSON bytes, the capture bound in bytes, and the lowercase SHA-256 of the active Score obtained independently. The result retains the original Production bytes and each record's `[0, endTick)` interval, asset ID, Score and input ZIP digests, and declaration issues. Channel IDs and asset IDs must resolve uniquely. An empty record list means there are no saved freezes.
+
+Invalid input digests use `SDK.INVALID_ARGUMENT`, capture bounds use `SDK.RESOURCE_LIMIT`, an unexpected profile uses `SDK.UNSUPPORTED_FORMAT`, and malformed or duplicate records use `SDK.INVALID_STRUCTURE` with a JSON Pointer. An empty issue list indicates that the checked declarations agree. To check the embedded media and timing, use the draft OSTFP inspector below. [Runnable examples and issue list](../examples/sdk/track-freeze/README.md)
+
+## Check the embedded render in a draft freeze project
+
+`inspectDraftOstfpTrackFreezes(source, limits)` and `inspect_draft_ostfp_track_freezes(source, limits)` opt into reading the draft field in an OSTFP 2.0.0 project with Core 6.0.0. Pass the original ZIP bytes and the usual `OstfpLimits`. The result retains the exact archive, finds the Production member through the Manifest and reports each declaration and its render inspection separately.
+
+The current subset checks embedded RIFF integer PCM WAVE, mono or stereo, at 8, 16, 24 or 32 bits. It compares declaration metadata with the WAVE header and compares actual frames with the ceiling of the exact saved step-tempo duration at the native rate. The interval starts at source tick zero and must fit within the saved Timeline duration. A missing binding, undecodable PCM or timing disagreement is recorded per freeze. An invalid archive or inconsistent Manifest/member hash still fails package inspection. Playback, rendering, reactivation and the continued validity of upstream inputs remain separate. [Run the bound render cases](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+
+## Stage an externally rendered track freeze
+
+Call `stageDraftTrackFreeze(source, limits, request, render)` in TypeScript/JavaScript or `stage_draft_track_freeze(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)` in Python. Pass the current OSTFP snapshot, the input ZIP digest captured for the render, one mixer channel, an unused ASCII render ID, the exclusive Source Tick endpoint and the WAV bytes rendered by the host immediately before the mixer. The result carries the original ZIP, the complete draft output and the reopened freeze inspection.
+
+A mismatched input digest yields `SDK.STALE_ARTIFACT`. An unusable endpoint, occupied ID or already frozen channel yields `SDK.INVALID_ARGUMENT`. Invalid render length or channel count yields `SDK.INVALID_STRUCTURE`. The staged ZIP remains subject to the supplied expanded byte, archive byte and member limits. Apply the complete output only through a conditional host save against the same original input ZIP. [Capabilities, example and limits](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+## Replace an existing freeze render
+
+Use `stageDraftTrackRerender(source, limits, request, render)` or `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`. These use the same request and staging result as freeze. The input digest is the exact current frozen ZIP used to render the live source chain. The result replaces the selected freeze record in place, adds the new bound WAVE, and preserves the earlier WAVE and other freezes.
+
+The channel must already have a freeze and the replacement uses an unused asset ID. Violating either condition yields `SDK.INVALID_ARGUMENT`. A changed input ZIP yields `SDK.STALE_ARTIFACT`. Render, original-input and archive checks match freeze staging. The host applies the complete replacement through a conditional Save. [Replacement and example](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+The reference host uses the captured input digest when applying the proposal and checks the storage revision again at Save. Reopening selects the new bound WAV. Undo and Redo restore the exact ZIPs on either side of the replacement. [Conditional replacement in the reference host](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+## Stage an unfreeze without deleting the render
+
+Use `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` or `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)`. The digest is that of the current reviewed ZIP. The output removes one freeze record, rebinds the Production digest and retains the render asset, its binding, current mixer settings and other freeze records. If the channel is already live, `removed` is `null` / `None` and the output is the exact input ZIP.
+
+A changed ZIP yields `SDK.STALE_ARTIFACT`. An absent owner or unavailable original audio binding or enabled device state yields `SDK.UNRESOLVED_RESOURCE`. Ineligible or ambiguous channels return `SDK.INVALID_STRUCTURE`. A damaged render can remain in the project if the package and its hashes are intact. The host verifies that it can reactivate the channel and then saves conditionally. [Unfreeze and media retention](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+Both staging APIs reject an original audio region with invalid declared source bounds or fades using `SDK.INVALID_STRUCTURE`. The check uses the region's offset, length and fade ticks and the bound asset's declared frame count. When the original asset is recognized as supported integer PCM WAVE, its actual frame count, sample rate and channel count must also match the declaration. The host verifies that other original audio can be decoded and that the live device chain can run.
+
+A device slot on the target channel requires its selected renderer's stored dependencies if enabled and non-bypassed at any tick in the operation's interval. The check overlays boolean `deviceControl` points on the saved flags, applies simultaneous changes together and excludes the endpoint. Freeze uses the render interval and unfreeze uses the live timeline or all authored control points if no positive timeline duration is available. An unavailable Portable DSP graph or resource binding, or an unavailable declared native state, yields `SDK.UNRESOLVED_RESOURCE`. On success the candidate updates an existing Portable DSP `productionSha256` and the corresponding Manifest digest along with Production. [Portable DSP dependencies](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+A host can combine unfreeze and an edit to the original source in one authorized `ExternalOstfSession.apply` operation. The handler uses the current ZIP to stage the unfreeze, applies and validates the source edit against that candidate, and returns the complete result. One Undo then restores the exact pre-edit frozen ZIP. [Reference host operation and failure cases](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+## Unfreeze all tracks in one candidate
+
+Use `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` or `stage_draft_track_unfreeze_all(source, limits, *, expected_project_sha256)` on a Core 6.0.0 OSTFP. The same original-input checks as single-track unfreeze apply to every saved freeze before the SDK returns a candidate. The result contains `original`, `output` and all `removed` records in their saved order. An OSTFP with no saved freeze records returns the exact input ZIP and an empty list or tuple.
+
+An unavailable live input or a stale input digest fails the entire call. The previous renders and mixer edits remain available in a successful output. Use the output through one conditional Save. [All-track unfreeze example](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+The reference host applies the complete candidate as one revision, checks the persisted revision at Save, and restores both freeze records with one Undo. [Conditional Save and Undo](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
 ## Check a WAV delivered with a Core file
 
@@ -1474,7 +1520,6 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 ## Track freeze contracts
 
-<a id="inspect-draft-track-freeze-declarations"></a>
 
 ### Inspect freeze declarations
 
@@ -1482,7 +1527,6 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 Checks the Production JSON against the active Score digest and lists each interval and render asset. [Full contract and example](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
 
-<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
 
 ### Check an embedded freeze render
 
@@ -1490,7 +1534,6 @@ Checks the Production JSON against the active Score digest and lists each interv
 
 Checks bound PCM WAV metadata and compares the frame count with the duration at the saved tempo. [Full contract and example](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
 
-<a id="stage-an-externally-rendered-track-freeze"></a>
 
 ### Stage an externally rendered freeze
 
@@ -1498,7 +1541,6 @@ Checks bound PCM WAV metadata and compares the frame count with the duration at 
 
 Stages the WAV rendered by the host against the exact input ZIP for a conditional Save. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
 
-<a id="replace-an-existing-freeze-render"></a>
 
 ### Replace a freeze render
 
@@ -1506,7 +1548,6 @@ Stages the WAV rendered by the host against the exact input ZIP for a conditiona
 
 Rebinds one freeze to a new WAV and retains earlier WAVs and other freeze records. [Full contract and example](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
 
-<a id="stage-an-unfreeze-without-deleting-the-render"></a>
 
 ### Stage one unfreeze
 
@@ -1514,7 +1555,6 @@ Rebinds one freeze to a new WAV and retains earlier WAVs and other freeze record
 
 Checks the live inputs and removes one freeze record while keeping the render asset and mixer settings. [Full contract and example](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
 
-<a id="unfreeze-all-tracks-in-one-candidate"></a>
 
 ### Stage an all-track unfreeze
 

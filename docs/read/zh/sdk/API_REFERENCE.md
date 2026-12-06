@@ -155,13 +155,12 @@ flowchart LR
 
 用途 `reloadSaved` / `reload_saved` 来处理另一写入方已保存新数据且会话没有未保存更改的情况。管理器从同一存储读取并验证数据，同时传入它确认过的会话修订。对于过期或未保存的修订，SDK 返回 `SDK.STALE_ARTIFACT`。适配器负责读取存储并管理存储侧的版本令牌。
 
-内容发生变化时，新数据同时成为工作修订和已保存修订。SDK 发布新的授权视图，并清除原有的撤销与重做历史。字节相同时，修订和历史保持原样。重新加载不会写入存储或改变订阅 ID。 [流程图和可运行示例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
+数据变化时，将其同时设为工作修订和已保存修订，发布新的授权视图并清除旧的撤销和重做记录。会话没有未保存修改且字节一致时，修订和历史保持不变。重载不会写存储或更改订阅 ID。[图和可运行示例](../../../../examples/sdk/daw-extensions/README.md#reload-an-externally-saved-score)
 
 <a id="discard-local-edits-and-reload"></a>
+### 丢弃本地编辑并重新加载
 
-### 放弃本地编辑并重新加载
-
-确认当前项目修订和本地编辑后，管理器调用 `discardAndReloadSaved` 或 `discard_and_reload_saved`，传入已核对的修订和从绑定存储读取并验证的字节。替换工作状态成功后会发布已保存的修订，并清除之前的撤销和重做历史。过期的修订会返回 `SDK.STALE_ARTIFACT`。视图生成失败时保留本地工作状态。 [OSTFP](../../../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
+管理器明确确认丢弃已审查的本地修订后，在 TypeScript/JavaScript 使用 `discardAndReloadSaved(expectedRevision, artifact)`，或在 Python 使用 `discard_and_reload_saved(expected_revision, artifact)`。传入当前精确项目修订及从绑定存储验证的数据。替换工作历史时清除撤销和重做，并返回新的已保存修订。即使未保存修订与外部副本字节一致也会替换。管理器只在成功后采纳存储令牌。过期修订返回 `SDK.STALE_ARTIFACT`；参数不是自行拥有的字节序列时返回 `SDK.INVALID_ARGUMENT`。创建视图失败时保留本地编辑和已保存修订。[图和 OSTFP 示例](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#discard-local-edits-and-reload-the-stored-ostfp)
 
 <a id="replace-a-project-sync-subscription"></a>
 ### 替换 Project Sync 订阅
@@ -256,6 +255,58 @@ DAW 可在替换录音前确认所选文件是否为曲中指定的录音。按�
 [JavaScript](../../../../examples/sdk/workshop/inspect-resource.mjs) · [Python](../../../../examples/sdk/workshop/inspect-resource.py) · [Daybreak](../../../OVERVIEW.zh.md#standalone-media)
 
 [C++](cpp/README.md) · [check_recording.cpp](../../../../examples/sdk/check_recording.cpp) · [Rust](rust/README.md) · [check_recording.rs](../../../../sdk/rust/examples/check_recording.rs)
+
+<a id="inspect-draft-track-freeze-declarations"></a>
+## 检查轨道冻结状态（草案）
+
+用 `inspectDraftTrackFreezes(source, maxByteLength, activeScoreSha256)` 或 `inspect_draft_track_freezes(source, max_byte_length, active_score_sha256)` 列出有冻结记录的通道。传入 Production JSON 字节、读取字节上限，以及单独取得的当前乐曲数据的小写 SHA-256。结果保留原始 Production 字节，以及各记录的 `[0, endTick)`、素材 ID、乐曲数据和输入 ZIP 的摘要及声明问题。通道和素材 ID 必须能唯一解析。记录为空表示没有已保存的冻结。
+
+输入摘要无效时返回 `SDK.INVALID_ARGUMENT`，超过读取上限返回 `SDK.RESOURCE_LIMIT`，不支持的配置文件返回 `SDK.UNSUPPORTED_FORMAT`，格式错误或重复的记录返回带 JSON Pointer 的 `SDK.INVALID_STRUCTURE`。问题列表为空表示已核对的声明一致。要检查内嵌媒体和时序，请使用下方草案 OSTFP 检查器。[可运行示例和问题列表](../examples/sdk/track-freeze/README.md)
+
+<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
+## 检查草案冻结项目中的内嵌渲染
+
+`inspectDraftOstfpTrackFreezes(source, limits)` 和 `inspect_draft_ostfp_track_freezes(source, limits)` 显式读取含 Core 6.0.0 的 OSTFP 2.0.0 项目中的草案字段。传入原始 ZIP 字节和常规 `OstfpLimits`。结果保留原包，从 Manifest 找到 Production，分别报告声明及渲染检查。
+
+当前检查范围为内嵌单声道或立体声的 8、16、24、32 位 RIFF 整数 PCM WAVE。将声明与 WAVE 头比较，并将已保存的阶跃速度所对应的精确时长按本机采样率换算为帧、向上取整，再与实际帧数比较。区间从 Source Tick 零起，不得超过已保存 Timeline 时长。缺少绑定、PCM 无法解码或时序不一致按冻结记录报告。无效包或成员哈希不一致会导致包检查失败。播放、渲染、恢复运行和上游输入有效性另行检查。[运行绑定渲染用例](../examples/sdk/track-freeze/README.md#check-an-embedded-render)
+
+<a id="stage-an-externally-rendered-track-freeze"></a>
+## 暂存宿主渲染的轨道冻结
+
+在 TypeScript/JavaScript 调用 `stageDraftTrackFreeze(source, limits, request, render)`，Python 调用 `stage_draft_track_freeze(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`。传入当前 OSTFP 快照、渲染所用 ZIP 摘要、一个混音器通道、未使用的 ASCII 渲染 ID、不包含终点的 Source Tick 结束位置，以及宿主在混音器正前方渲染的 WAV 字节。结果包含原始 ZIP、完整草案输出及重新打开后的检查结果。
+
+输入摘要不匹配返回 `SDK.STALE_ARTIFACT`；终点不可用、ID 已占用或通道已冻结返回 `SDK.INVALID_ARGUMENT`；渲染时长或声道数无效返回 `SDK.INVALID_STRUCTURE`。候选 ZIP 仍受解压字节、归档字节和成员数上限约束。宿主应以同一原始输入 ZIP 为条件，保存完整输出。[能力、示例和限额](../examples/sdk/track-freeze/README.md#stage-a-render-for-conditional-save)
+
+<a id="replace-an-existing-freeze-render"></a>
+## 替换已有冻结渲染
+
+使用 `stageDraftTrackRerender(source, limits, request, render)` 或 `stage_draft_track_rerender(source, limits, render, *, channel_id, render_asset_id, end_tick, input_project_sha256)`，请求和结果形状与首次冻结相同。输入摘要标识用于渲染实时源链的精确当前冻结 ZIP。结果就地替换所选记录，绑定新 WAVE，并保留旧 WAVE 和其他冻结。
+
+通道必须已冻结，且替换须使用未占用的素材 ID，否则返回 `SDK.INVALID_ARGUMENT`。输入 ZIP 变更返回 `SDK.STALE_ARTIFACT`。渲染、原始输入和包的检查与首次冻结相同。宿主通过条件式保存应用完整替换结果。[替换示例](../examples/sdk/track-freeze/README.md#replace-a-saved-freeze-render)
+
+参考宿主应用提案时使用已采集的输入摘要，保存时再次检查存储修订。重新打开选择新 WAV。撤销和重做精确恢复替换前后的 ZIP。[参考宿主中的条件式替换](../examples/sdk/track-freeze/README.md#save-a-replacement-and-undo-it)
+
+<a id="stage-an-unfreeze-without-deleting-the-render"></a>
+## 暂存解除冻结并保留渲染
+
+用 `stageDraftTrackUnfreeze(source, limits, channelId, expectedProjectSha256)` 或 `stage_draft_track_unfreeze(source, limits, *, channel_id, expected_project_sha256)`，摘要取当前已复核的 ZIP。输出移除一条冻结记录，重新绑定 Production 摘要，并保留渲染素材、绑定、当前混音器设置及其他记录。通道已实时运行时 `removed` 为 `null` / `None`，输出与输入 ZIP 完全相同。
+
+ZIP 已变更返回 `SDK.STALE_ARTIFACT`；缺少归属通道、原始音频绑定或已启用设备的状态不可用时返回 `SDK.UNRESOLVED_RESOURCE`；通道不符合条件或不明确时返回 `SDK.INVALID_STRUCTURE`。包和哈希有效时仍可保留损坏的渲染。宿主确认可恢复通道后执行条件式保存。[解除冻结和媒体保留](../examples/sdk/track-freeze/README.md#stage-an-unfreeze)
+
+两个暂存 API 均以 `SDK.INVALID_STRUCTURE` 拒绝声明范围或淡变无效的原始音频区域。检查区域偏移、长度、淡变 tick 和绑定素材声明的帧数。若支持其整数 PCM WAVE，还会核对实际帧数、采样率及声道数。宿主核验其他原始音频可解码且实时设备链可运行。
+
+目标通道的设备槽在区间内任一 tick 启用且未旁通时，需要所选渲染器已存储的依赖。检查叠加布尔 `deviceControl` 控制点与保存标志，同时应用同一 tick 的变更并排除终点。冻结检查渲染区间，解除检查实时时间轴，无正时长则检查所有已编写控制点。Portable DSP 图或资源绑定不可用，或已声明原生状态不可用时返回 `SDK.UNRESOLVED_RESOURCE`。成功后候选更新 Production、已有 Portable DSP `productionSha256` 及对应 Manifest 摘要。[Portable DSP 依赖](../examples/sdk/track-freeze/README.md#portable-dsp-dependencies)
+
+宿主可在一次授权的 `ExternalOstfSession.apply` 中合并解除与原始源编辑。处理器用当前 ZIP 暂存解除，对候选应用并验证源编辑，返回完整结果。一次撤销精确恢复编辑前的冻结 ZIP。[参考宿主操作及失败用例](../examples/sdk/track-freeze/README.md#edit-a-frozen-track)
+
+<a id="unfreeze-all-tracks-in-one-candidate"></a>
+## 在单个候选中解除全轨冻结
+
+对含 Core 6.0.0 的 OSTFP 使用 `stageDraftTrackUnfreezeAll(source, limits, expectedProjectSha256)` 或 `stage_draft_track_unfreeze_all(source, limits, *, expected_project_sha256)`。返回候选前像单轨解除一样检查每条冻结的原始输入。结果包含 `original`、`output` 及保存顺序的全部 `removed` 记录。无记录时返回精确输入 ZIP 和空列表或元组。
+
+实时输入不可用或输入摘要过期时，整个调用失败。成功的输出保留早期渲染及混音调整。通过一次条件式保存应用输出。[全轨解除示例](../examples/sdk/track-freeze/README.md#unfreeze-all-tracks-in-one-save)
+
+参考宿主以单个修订应用完整候选，保存时核对已持久化修订，并通过一次撤销恢复两条冻结记录。[条件式保存与撤销](../examples/sdk/track-freeze/README.md#save-all-track-unfreeze-and-undo-it)
 
 <a id="check-a-wav-delivered-with-a-core-file"></a>
 ## 核对随 Core 文件收到的 WAV
@@ -1543,7 +1594,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 ## 轨道冻结操作
 
-<a id="inspect-draft-track-freeze-declarations"></a>
 
 ### 检查冻结声明
 
@@ -1551,7 +1601,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 将 Production JSON 与当前 Score 的摘要核对，列出各区间和渲染素材。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#inspect-draft-track-freeze-declarations)
 
-<a id="check-the-embedded-render-in-a-draft-freeze-project"></a>
 
 ### 检查内嵌的冻结渲染
 
@@ -1559,7 +1608,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 检查绑定的 PCM WAV 信息，并按保存的速度计算时长和帧数进行核对。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#check-the-embedded-render-in-a-draft-freeze-project)
 
-<a id="stage-an-externally-rendered-track-freeze"></a>
 
 ### 用外部渲染结果暂存冻结
 
@@ -1567,7 +1615,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 核对渲染时的原始 ZIP，将宿主渲染的 WAV 暂存到候选项目，供条件保存。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-externally-rendered-track-freeze)
 
-<a id="replace-an-existing-freeze-render"></a>
 
 ### 替换冻结渲染
 
@@ -1575,7 +1622,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 将一项冻结绑定到新 WAV，保留旧 WAV 和其他冻结记录。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#replace-an-existing-freeze-render)
 
-<a id="stage-an-unfreeze-without-deleting-the-render"></a>
 
 ### 暂存单轨解冻并保留渲染素材
 
@@ -1583,7 +1629,6 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 
 检查实时输入并移除一项冻结记录，同时保留渲染素材和混音设置。 [完整约定和示例](../../../../sdk/API_REFERENCE.md#stage-an-unfreeze-without-deleting-the-render)
 
-<a id="unfreeze-all-tracks-in-one-candidate"></a>
 
 ### 在一个候选中解冻全部轨道
 
