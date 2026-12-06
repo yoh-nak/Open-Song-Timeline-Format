@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2227
+[All entries](PROGRESS.md) · 2201–2228
+
+<a id="sdk対応範囲計画のwavフィルターとオフライン生成を4言語化"></a>
+## Review WAV filters and offline generation in four languages
+
+Added WAV filter formats and measurements, the bell EQ OSTFP comparison, and offline harmony and rhythm meter, ending and seed coverage to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のfirと単体フィルター処理を4言語化"></a>
 ## Review FIR and standalone filters in four languages

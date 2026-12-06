@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2227
+[Todos los registros](PROGRESS.md) · 2201–2228
+
+<a id="sdk対応範囲計画のwavフィルターとオフライン生成を4言語化"></a>
+## Revisar filtros WAV y generación sin conexión en cuatro idiomas
+
+El catálogo en cuatro idiomas incorpora formatos y mediciones de filtros WAV, la comparación OSTFP del ecualizador de campana y los registros de compás, final y semilla de la generación de armonía y ritmo sin conexión. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のfirと単体フィルター処理を4言語化"></a>
 ## Revisar FIR y filtros autónomos en cuatro idiomas
