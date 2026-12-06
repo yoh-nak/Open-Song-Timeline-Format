@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2241
+[Todos los registros](PROGRESS.md) · 2201–2242
+
+<a id="トラックフリーズの保存と解除の検証記録を4言語化"></a>
+## Revisar en cuatro idiomas las pruebas de guardado y descongelación
+
+Se añadieron al catálogo en cuatro idiomas las pruebas de rerenderizado, reemplazo y descongelación de todas las pistas. Las referencias Node.js y Python coincidieron en 16 etapas guardadas y tres conflictos de guardado. El lanzamiento formal sigue en pausa.
 
 <a id="sdk対応範囲計画の同時保存とトラックフリーズを4言語化"></a>
 ## Revisar guardado concurrente y congelación en cuatro idiomas
