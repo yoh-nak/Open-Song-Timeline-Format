@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPで周波数帯を取り出す
+
+developの `7ccea7f8` から、バンドパスの係数設計をC++、C ABIプレビュー、Python利用例に追加した。Windows Releaseのネイティブ14件と、新旧DLLのPython各9件が通過した。48 kHz、Q 5の試験で、中心の1200 Hzは許容差内で0 dB、6000 Hzの振幅は入力の5%未満だった。257・1024フレームでFloat32出力は全バイト一致した。Cの試験は不正設定で既存の係数が保たれることを確認した。前回のノッチはUbuntuでOSTFPとMCPの照合が通過し、WindowsとmacOSのWAVジョブも完了した。次は今回のCIを確認し、既存のWAV処理にバンドパスを接続する。 [バンドパスの利用例](../sdk/portable-dsp/README.md#isolate-a-frequency-band) · [ノッチのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47591538708/job/145898831804)
+
 ## ノッチフィルターをOSTFプロジェクトに保存して再生する
 
 developの `2ac10d54` から、既存のBiquad比較例に `--notch` を追加した。Windowsでは48 kHzステレオの4800フレームがPythonとJavaScriptのFloat64出力で全バイト一致し、Float32に丸めると独立C ABIの再生結果と一致した。Q 1で末尾50 msの変化は60 Hz側で−92.133 dB、120 Hz側で−1.597 dBだった。両Validatorの診断は0件で、既存のハイパスとピーキングEQの比較も通過した。次はUbuntuの `portable-dsp-standalone` で両OSTFPの照合結果を確認する。独立DAWでの再生は未確認。 [OSTFPの比較手順](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)

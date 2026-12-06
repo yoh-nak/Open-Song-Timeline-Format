@@ -3446,6 +3446,8 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 Usa `--notch` y un directorio de salida nuevo para comparar un filtro de rechazo a 60 Hz con Q 1. Ambos SDK procesan tonos de 60 y 120 Hz con los mismos coeficientes guardados en OSTFP.
 
+Usa `design_band_pass` para escuchar o medir una banda. La ganancia central es unitaria y un Q mayor estrecha la banda. Prepara `Biquad` a la misma frecuencia de muestreo. La función opcional de la ABI de C es `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reutilizar el filtro en un proyecto OSTF

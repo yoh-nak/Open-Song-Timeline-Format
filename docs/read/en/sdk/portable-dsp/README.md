@@ -3341,6 +3341,8 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 Use `--notch` and a fresh output directory to compare a 60 Hz notch at Q 1. Both SDKs replay the same coefficients stored in OSTFP with test tones at 60 and 120 Hz.
 
+Use `design_band_pass` for auditioning or measuring a frequency band. Gain is unity at the center, and increasing Q narrows the band. Prepare `Biquad` at the same sample rate. The optional C ABI export is `portable_dsp_c_design_band_pass`. [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+
 <a name="high-pass-biquad-project"></a>
 
 ### Reuse a designed high-pass in an OSTF project

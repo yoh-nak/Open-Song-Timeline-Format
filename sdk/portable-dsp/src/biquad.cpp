@@ -102,6 +102,26 @@ std::optional<BiquadCoefficients> design_notch(
     return coefficients;
 }
 
+std::optional<BiquadCoefficients> design_band_pass(
+    double sample_rate_hz, double center_hz, double quality_factor) noexcept {
+    const auto omega = center_angle(sample_rate_hz, center_hz, quality_factor);
+    if (!omega) {
+        return std::nullopt;
+    }
+    // Unity-peak band-pass response from the W3C Audio EQ Cookbook.
+    const double alpha = (std::sin(*omega) / 2) / quality_factor;
+    if (!(0 < alpha && std::isfinite(alpha))) {
+        return std::nullopt;
+    }
+    const double scale = 1 + alpha;
+    const double edge = alpha / scale;
+    const BiquadCoefficients coefficients{edge, 0, -edge, -2 * std::cos(*omega) / scale, (1 - alpha) / scale};
+    if (!valid_coefficients(coefficients)) {
+        return std::nullopt;
+    }
+    return coefficients;
+}
+
 bool Biquad::prepare(ProcessSpec spec, BiquadCoefficients coefficients) {
     if (!std::isfinite(spec.sample_rate_hz) || spec.sample_rate_hz <= 0 ||
         spec.channels == 0 || spec.channels > history_.max_size() || spec.max_block_frames == 0 ||

@@ -183,6 +183,19 @@ In the example the two output blocks are [0.25, 0.625] and [0.5, 0.09375, −0.0
 
 <a name="c-abi-fir"></a>
 
+### Isolate a frequency band
+
+Use `portable_dsp::design_band_pass(sample_rate_hz, center_hz, quality_factor)` when measuring or auditioning a selected band. The filter has unity gain at the center and zeros at DC and Nyquist. Higher Q narrows the band. Prepare the existing `Biquad` at the design sample rate and retain it across blocks. The optional C ABI export `portable_dsp_c_design_band_pass` fills the existing coefficient record. Invalid settings preserve that record. The Python example `portable_dsp_biquad.design_band_pass` reports `ValueError` for invalid settings and `RuntimeError` when the installed library lacks the export. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)
+
+```python
+from portable_dsp_biquad import Biquad, design_band_pass
+
+coefficients = design_band_pass(library_path, sample_rate_hz=48000, center_hz=1200, quality_factor=5)
+with Biquad(library_path, sample_rate_hz=48000, max_block_frames=1024, channels=2,
+            coefficients=coefficients) as band:
+    band.process(block)
+```
+
 ### Remove a narrow tone with a notch filter
 
 Use `portable_dsp::design_notch(sample_rate_hz, center_hz, quality_factor)` to suppress a known hum or whistle while preserving nearby material. The center must be strictly between DC and Nyquist. Higher Q makes a narrower notch. Prepare a `Biquad` at the same sample rate and retain it across consecutive blocks. The filter rejects a design whose normalized poles round outside the stable interval. [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/#Biquad_Filter_Formulae)

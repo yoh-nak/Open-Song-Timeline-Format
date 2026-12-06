@@ -3446,6 +3446,8 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 用 `--notch` 和新的输出目录比较中心频率为 60 Hz、Q 为 1 的陷波滤波器。两个 SDK 使用 OSTFP 中保存的相同系数处理 60 Hz 和 120 Hz 测试音。
 
+使用 `design_band_pass` 试听或测量特定频段。中心频率的增益为 0 dB，Q 越大，通带越窄。使用相同的采样率准备 `Biquad`。可选的 C ABI 函数为 `portable_dsp_c_design_band_pass`。 [Portable DSP example](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+
 <a name="high-pass-biquad-project"></a>
 
 ### 在 OSTF 项目中复用高通滤波器

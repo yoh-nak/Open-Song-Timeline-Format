@@ -157,11 +157,29 @@ bool check_notch() {
            response_magnitude(*narrow, nearby) > response_magnitude(*broad, nearby);
 }
 
+bool check_band_pass() {
+    using portable_dsp::design_band_pass;
+    constexpr double rate = 48000;
+    constexpr double center = 1200;
+    constexpr double tau = 6.28318530717958647692;
+    const auto broad = design_band_pass(rate, center, 1);
+    const auto narrow = design_band_pass(rate, center, 5);
+    if (!broad || !narrow || design_band_pass(0, center, 5) || design_band_pass(rate, rate / 2, 5) ||
+        design_band_pass(rate, center, 0) || design_band_pass(rate, center, 1e20)) {
+        return false;
+    }
+    const auto at_center = std::polar(1.0, -tau * center / rate);
+    const auto away = std::polar(1.0, -tau * 6000 / rate);
+    return std::abs(response_magnitude(*narrow, at_center) - 1) < 1e-12 &&
+           response_magnitude(*narrow, 1.0) == 0 && response_magnitude(*narrow, -1.0) == 0 &&
+           response_magnitude(*narrow, away) < response_magnitude(*broad, away);
+}
+
 }  // namespace
 
 int main() {
     if (!check_impulse() || !check_failed_block() || !check_denominator_boundaries() ||
-        !check_first_order_high_pass() || !check_peaking_eq() || !check_notch()) {
+        !check_first_order_high_pass() || !check_peaking_eq() || !check_notch() || !check_band_pass()) {
         std::fputs("Biquad impulse, transactional block or coefficient verification failed.\n", stderr);
         return 1;
     }

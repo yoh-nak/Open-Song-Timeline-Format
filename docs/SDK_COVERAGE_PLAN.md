@@ -320,6 +320,8 @@ The standalone PCM16 WAV CLI and optional local MCP adapter also expose this not
 
 The OSTFP comparison can store standalone notch coefficients in the existing Serial Biquad. On Windows both SDKs rendered identical Float64 and agreed with the standalone C ABI after Float32 rounding. Both Validators returned zero diagnostics. [OSTFP comparison](../sdk/portable-dsp/README.md#peaking-eq-biquad-project)
 
+The standalone C++ library and C ABI preview can also design a unity-peak band-pass from center and Q. Windows native tests verified zero response at DC and Nyquist, and the Python consumer verified the 1200 Hz passband, 6000 Hz attenuation and block-size invariance. WAV and MCP exposure is pending. [Band-pass example](../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+
 Standalone PCM16 WAV and local MCP can apply that same design and report the requested center, Q and gain. Windows measured +6.000 dB at 1,200 Hz and +0.241 dB at 6,000 Hz and verified byte-identical CLI and MCP output across different block sizes. The adapter discovers the EQ only when the installed C library exports its designer and processing functions. [WAV EQ and MCP](../sdk/portable-dsp/README.md#apply-a-bell-eq-to-a-pcm16-wav)
 
 Reuse the normalized native coefficient record in an existing OSTF `biquad` document node. Windows verified equal Float64 bytes across the two SDKs and equal Float32 bytes after rounding against the independent runtime on the same finite input. [Project Biquad comparison](../sdk/portable-dsp/README.md#high-pass-biquad-project)

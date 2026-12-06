@@ -3446,6 +3446,8 @@ node examples/sdk/compare-high-pass-biquad.mjs peaking-eq-check
 
 `--notch` と新しい出力先を指定すると、中心60 Hz・Q 1のノッチを比較できます。両SDKがOSTFPに保存した同じ係数で60 Hzと120 Hzの試験音を処理します。
 
+`design_band_pass` は特定の周波数帯を試聴・測定するときに使います。中心周波数は0 dBで、Qを上げると通過帯域が狭くなります。設計時と同じサンプルレートで `Biquad` を用意します。対応するC ABIは `portable_dsp_c_design_band_pass` です。 [利用例](../../../../../sdk/portable-dsp/README.md#isolate-a-frequency-band)
+
 <a name="high-pass-biquad-project"></a>
 
 ### 設計したハイパスをOSTFプロジェクトで再利用する

@@ -4,7 +4,7 @@ from math import sin, sqrt, tau
 import sys
 import unittest
 
-from portable_dsp_biquad import Biquad, design_first_order_high_pass, design_notch, design_peaking_eq
+from portable_dsp_biquad import Biquad, design_band_pass, design_first_order_high_pass, design_notch, design_peaking_eq
 
 
 class BiquadTests(unittest.TestCase):
@@ -134,6 +134,32 @@ class BiquadTests(unittest.TestCase):
         self.assertGreater(gains[1], .99)
 
 
+    def test_band_pass_response(self):
+        settings = {"sample_rate_hz": 48000, "center_hz": 1200, "quality_factor": 5}
+        if without_band_pass_design:
+            with self.assertRaisesRegex(RuntimeError, "does not expose band-pass design"):
+                design_band_pass(library_path, **settings)
+            return
+        coefficients = design_band_pass(library_path, **settings)
+        source = array("f", (.125 * sin(tau * frame * hz / 48000)
+                             for frame in range(4800) for hz in (1200, 6000)))
+        with self.open_filter(coefficients=coefficients, max_block_frames=1024, channels=2) as biquad:
+            output = []
+            for frames in (257, 1024):
+                biquad.reset()
+                rendered = source[:]
+                for start in range(0, len(rendered), frames * 2):
+                    biquad.process(memoryview(rendered)[start:start + frames * 2])
+                output.append(rendered)
+        self.assertEqual(output[0].tobytes(), output[1].tobytes())
+        gains = [sqrt(sum(x * x for x in output[0][-960 + channel::2]) /
+                      sum(x * x for x in source[-960 + channel::2])) for channel in range(2)]
+        self.assertAlmostEqual(gains[0], 1, places=5)
+        self.assertLess(gains[1], .05)
+        with self.assertRaises(ValueError):
+            design_band_pass(library_path, **(settings | {"center_hz": 24000}))
+
+
 if __name__ == "__main__":
     without_high_pass_design = "--without-high-pass-design" in sys.argv
     if without_high_pass_design:
@@ -141,7 +167,11 @@ if __name__ == "__main__":
     without_notch_design = without_high_pass_design or "--without-notch-design" in sys.argv
     if "--without-notch-design" in sys.argv:
         sys.argv.remove("--without-notch-design")
+    without_band_pass_design = without_notch_design or "--without-band-pass-design" in sys.argv
+    if "--without-band-pass-design" in sys.argv:
+        sys.argv.remove("--without-band-pass-design")
     if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [--without-high-pass-design] [--without-notch-design]")
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [--without-high-pass-design] "
+                         "[--without-notch-design] [--without-band-pass-design]")
     library_path = sys.argv.pop()
     unittest.main()
