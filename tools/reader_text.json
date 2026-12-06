@@ -1,4 +1,88 @@
 {
+  "任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)": {
+    "en": "The optional C ABI preview reports the ABI version and applies fixed gain to caller-owned Float32 buffers. Windows checks used a standalone C consumer after installation and verified exported symbols and unchanged buffers after invalid arguments. [Fixed gain through the C ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "ja": "任意ビルドのC ABIプレビューは、ABI版の照会と、呼び出し元が用意するFloat32バッファーへの固定ゲインを提供する。Windowsでインストール後の独立C利用例、無効な引数でバッファーが変わらないこと、公開シンボルを確認した。 [固定ゲインのC ABI](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "es": "La versión preliminar opcional de la ABI de C indica la versión de la ABI y aplica ganancia fija a búferes Float32 del llamador. En Windows se comprobó un consumidor C independiente tras la instalación, los símbolos exportados y la conservación de los búferes al recibir argumentos no válidos. [Ganancia fija mediante la ABI de C](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "zh": "可选的 C ABI 预览提供 ABI 版本查询，并可对调用方提供的 Float32 缓冲区应用固定增益。Windows 测试确认了安装后的独立 C 调用、参数无效时缓冲区保持原样以及导出的符号。 [通过 C ABI 应用固定增益](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)"
+  },
+  "同じC ABIプレビューで、オブジェクトのレイアウトを公開せずに固定ディレイを準備、処理、リセット、解放できる。Windowsの独立C利用例で、ブロック間の履歴、無効なサイズの拒否とリセット後の無音を確認した。 [固定ディレイのC ABI](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)": {
+    "en": "The same C ABI preview prepares, processes, resets and releases a fixed delay through an opaque handle. The standalone C example on Windows checked history across blocks, refusal of invalid sizes and silence after reset. [Fixed delay through the C ABI](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "ja": "同じC ABIプレビューで、オブジェクトのレイアウトを公開せずに固定ディレイを準備、処理、リセット、解放できる。Windowsの独立C利用例で、ブロック間の履歴、無効なサイズの拒否とリセット後の無音を確認した。 [固定ディレイのC ABI](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "es": "La misma versión preliminar de la ABI de C permite preparar, procesar, reiniciar y liberar un retardo fijo mediante un identificador opaco. El ejemplo independiente en C para Windows comprobó el historial entre bloques, el rechazo de tamaños no válidos y el silencio tras el reinicio. [Retardo fijo mediante la ABI de C](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)",
+    "zh": "同一 C ABI 预览通过不透明句柄准备、处理、重置和释放固定延迟。Windows 上的独立 C 示例核对了跨块历史、拒绝无效大小以及重置后的静音。 [通过 C ABI 处理固定延迟](../sdk/portable-dsp/README.md#process-a-fixed-delay-across-c-audio-blocks)"
+  },
+  "独立C++ランタイムの1次ローパスは、インターリーブとチャンネル別のFloat32バッファーで各チャンネルの履歴を保持する。Windowsでブロック間のインパルス応答、48 kHzと96 kHzの周波数応答、重なったバッファーの拒否を確認した。 [Float32ストリームの1次ローパス](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)": {
+    "en": "The standalone C++ runtime's one-pole low-pass filter keeps per-channel history for interleaved and planar Float32 buffers. Windows checks covered impulse responses across blocks, frequency responses at 48 kHz and 96 kHz, and refusal of overlapping buffers. [One-pole low-pass for Float32 streams](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "ja": "独立C++ランタイムの1次ローパスは、インターリーブとチャンネル別のFloat32バッファーで各チャンネルの履歴を保持する。Windowsでブロック間のインパルス応答、48 kHzと96 kHzの周波数応答、重なったバッファーの拒否を確認した。 [Float32ストリームの1次ローパス](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "es": "El filtro pasa bajos de un polo del entorno independiente de C++ conserva el historial de cada canal para búferes Float32 entrelazados y planares. En Windows se comprobaron las respuestas al impulso entre bloques, las respuestas en frecuencia a 48 kHz y 96 kHz y el rechazo de búferes superpuestos. [Filtro pasa bajos de un polo para flujos Float32](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)",
+    "zh": "独立 C++ 运行时的一阶低通滤波器会在交错与平面 Float32 缓冲区中保留各声道历史。Windows 测试核对了跨块脉冲响应、48 kHz 和 96 kHz 的频率响应，以及拒绝重叠缓冲区。 [Float32 流的一阶低通滤波器](../sdk/portable-dsp/README.md#filter-a-float32-stream-with-a-one-pole-low-pass)"
+  },
+  "独立C++ランタイムの2次フィルターは、正規化係数とbinary64の履歴でFloat32を処理する。Windowsでインパルス、分割ブロック、数値範囲外のブロックを拒否した際の状態保持を確認した。 [正規化2次フィルター](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)": {
+    "en": "The standalone C++ biquad processes Float32 with normalized coefficients and binary64 history. Windows checks covered an impulse, split blocks and state preservation when rejecting a block with out-of-range values. [Normalized biquad](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "ja": "独立C++ランタイムの2次フィルターは、正規化係数とbinary64の履歴でFloat32を処理する。Windowsでインパルス、分割ブロック、数値範囲外のブロックを拒否した際の状態保持を確認した。 [正規化2次フィルター](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "es": "El filtro bicuadrático independiente de C++ procesa Float32 con coeficientes normalizados e historial en binary64. En Windows se comprobaron un impulso, el procesamiento en bloques divididos y la conservación del estado al rechazar un bloque con valores fuera de rango. [Filtro bicuadrático normalizado](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)",
+    "zh": "独立 C++ 二阶滤波器使用归一化系数和 binary64 历史处理 Float32。Windows 测试核对了脉冲、分块处理和拒绝超范围数值时的状态保留。 [归一化二阶滤波器](../sdk/portable-dsp/README.md#apply-a-normalized-biquad-to-a-float32-stream)"
+  },
+  "独立C++ランタイムのFIRは、アプリが渡す係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでインストール済みライブラリにリンクした別のC++プロジェクトが、3タップのインパルス応答を照合した。 [固定インパルス応答](../sdk/portable-dsp/README.md#standalone-fir)": {
+    "en": "The standalone C++ FIR filter copies application-supplied coefficients and processes interleaved and planar Float32. A separate Windows C++ project linked against the installed library verified a three-tap impulse response. [Fixed impulse response](../sdk/portable-dsp/README.md#standalone-fir)",
+    "ja": "独立C++ランタイムのFIRは、アプリが渡す係数をコピーし、Float32のインターリーブとプレーナーを処理する。Windowsでインストール済みライブラリにリンクした別のC++プロジェクトが、3タップのインパルス応答を照合した。 [固定インパルス応答](../sdk/portable-dsp/README.md#standalone-fir)",
+    "es": "El filtro FIR independiente de C++ copia los coeficientes suministrados por la aplicación y procesa Float32 entrelazado y planar. Un proyecto C++ independiente en Windows enlazado con la biblioteca instalada verificó una respuesta al impulso de tres coeficientes. [Respuesta al impulso fija](../sdk/portable-dsp/README.md#standalone-fir)",
+    "zh": "独立 C++ FIR 滤波器会复制应用提供的系数，并处理交错和平面 Float32。Windows 上链接到已安装库的另一 C++ 项目核对了三抽头脉冲响应。 [固定脉冲响应](../sdk/portable-dsp/README.md#standalone-fir)"
+  },
+  "オプションのC ABIは、同じ2次フィルターをインターリーブFloat32に適用する。Windowsの独立C試験で、無効なサイズと数値エラーが別の状態コードになり、失敗後のサンプルと履歴が保たれることを照合した。 [C ABIでの2次フィルター](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)": {
+    "en": "The optional C ABI applies the same biquad to interleaved Float32. Windows standalone C tests verified distinct status codes for invalid sizes and numeric errors and confirmed that both samples and history are preserved after failure. [Biquad through the C ABI](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "ja": "オプションのC ABIは、同じ2次フィルターをインターリーブFloat32に適用する。Windowsの独立C試験で、無効なサイズと数値エラーが別の状態コードになり、失敗後のサンプルと履歴が保たれることを照合した。 [C ABIでの2次フィルター](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "es": "La ABI opcional de C aplica el mismo filtro bicuadrático a Float32 entrelazado. En Windows, las pruebas independientes en C comprobaron códigos de estado distintos para tamaños no válidos y errores numéricos, y la conservación de muestras e historial después de un fallo. [Filtro bicuadrático mediante la ABI de C](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)",
+    "zh": "可选 C ABI 将同一二阶滤波器应用于交错 Float32。Windows 独立 C 测试确认了无效大小与数值错误的状态码不同，并核对了失败后的样本和历史保持原样。 [通过 C ABI 使用二阶滤波器](../sdk/portable-dsp/README.md#process-a-normalized-biquad-through-the-c-abi)"
+  },
+  "独立Python例で、同じC ABIの2次フィルターに正規化係数を渡して処理できる。Windowsでブロック間のインパルス、数値エラーの区別、入力と履歴の保持を確認した。 [Pythonでの正規化2次フィルター](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)": {
+    "en": "The standalone Python example passes normalized coefficients to the same C ABI biquad. Windows checks covered an impulse across blocks, distinct numeric errors, and preservation of input and history. [Normalized biquad from Python](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "ja": "独立Python例で、同じC ABIの2次フィルターに正規化係数を渡して処理できる。Windowsでブロック間のインパルス、数値エラーの区別、入力と履歴の保持を確認した。 [Pythonでの正規化2次フィルター](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "es": "El ejemplo independiente de Python pasa coeficientes normalizados al mismo filtro bicuadrático de la ABI de C. En Windows se comprobó un impulso entre bloques, la distinción de errores numéricos y la conservación de la entrada y el historial. [Filtro bicuadrático normalizado desde Python](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)",
+    "zh": "独立 Python 示例向同一个 C ABI 二阶滤波器传入归一化系数。Windows 测试核对了跨块脉冲、数值错误的区分以及输入和历史的保留。 [在 Python 中使用归一化二阶滤波器](../sdk/portable-dsp/README.md#process-normalized-biquad-coefficients-from-python)"
+  },
+  "オプションのC ABIで同じ1次ローパスを準備し、インターリーブしたFloat32を処理、リセット、解放できる。Windowsでインストール済みライブラリを使うC例と、既存Pythonゲイン・ディレイへの影響を検証した。 [C ABIでの1次ローパス](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)": {
+    "en": "The optional C ABI prepares the same one-pole low-pass filter and processes interleaved Float32, with reset and release. Windows checks ran a C example against the installed library and checked the existing Python gain and delay paths for regressions. [One-pole low-pass through the C ABI](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "ja": "オプションのC ABIで同じ1次ローパスを準備し、インターリーブしたFloat32を処理、リセット、解放できる。Windowsでインストール済みライブラリを使うC例と、既存Pythonゲイン・ディレイへの影響を検証した。 [C ABIでの1次ローパス](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "es": "La ABI opcional de C permite preparar, reiniciar y liberar el mismo filtro pasa bajos de un polo y procesar Float32 entrelazado. En Windows se ejecutó un ejemplo en C con la biblioteca instalada y se comprobaron las funciones existentes de ganancia y retardo desde Python. [Filtro pasa bajos de un polo mediante la ABI de C](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)",
+    "zh": "可选 C ABI 可准备同一个一阶低通滤波器，处理交错 Float32，以及重置和释放滤波器。Windows 测试运行了使用已安装库的 C 示例，并检查现有 Python 增益和延迟功能是否出现回归。 [通过 C ABI 使用一阶低通滤波器](../sdk/portable-dsp/README.md#process-a-one-pole-low-pass-through-the-c-abi)"
+  },
+  "独立Python例は、C ABIの1次ローパスを使って連続ブロックを処理できる。Windowsでインパルス応答、無効なブロックの保持、カットオフの検証、解放を確認した。 [Pythonでの1次ローパス](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)": {
+    "en": "The standalone Python example applies the C ABI one-pole low-pass filter to consecutive blocks. Windows checks verified the impulse response, preservation of invalid blocks, cutoff validation and release. [One-pole low-pass from Python](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "ja": "独立Python例は、C ABIの1次ローパスを使って連続ブロックを処理できる。Windowsでインパルス応答、無効なブロックの保持、カットオフの検証、解放を確認した。 [Pythonでの1次ローパス](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "es": "El ejemplo independiente de Python aplica el filtro pasa bajos de un polo de la ABI de C a bloques consecutivos. En Windows se comprobaron la respuesta al impulso, la conservación de bloques no válidos, la validación de la frecuencia de corte y la liberación. [Filtro pasa bajos de un polo desde Python](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)",
+    "zh": "独立 Python 示例使用 C ABI 的一阶低通滤波器处理连续音频块。Windows 测试核对了脉冲响应、无效块保持原样、截止频率校验以及释放。 [在 Python 中使用一阶低通滤波器](../sdk/portable-dsp/README.md#filter-consecutive-float32-blocks-from-python)"
+  },
+  "PCM16 WAVのローパス例は、インストール済みのフィルターを使ってモノラル・ステレオを処理する。Windowsで複数のブロック幅での一致、丸め、既存ファイルの保護を確認した。 [WAVへのローパス処理](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)": {
+    "en": "The PCM16 WAV low-pass example uses the installed filter to process mono and stereo audio. Windows checks verified matching output across block sizes, rounding and protection of existing files. [Low-pass a WAV file](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "ja": "PCM16 WAVのローパス例は、インストール済みのフィルターを使ってモノラル・ステレオを処理する。Windowsで複数のブロック幅での一致、丸め、既存ファイルの保護を確認した。 [WAVへのローパス処理](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "es": "El ejemplo de filtro pasa bajos para WAV PCM16 usa el filtro instalado para procesar audio mono y estéreo. En Windows se comprobaron la coincidencia de resultados con distintos tamaños de bloque, el redondeo y la protección de archivos existentes. [Aplicar un filtro pasa bajos a un WAV](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)",
+    "zh": "PCM16 WAV 低通示例使用已安装的滤波器处理单声道及立体声音频。Windows 测试核对了不同块大小下输出一致、舍入及对现有文件的保护。 [对 WAV 文件应用低通滤波](../sdk/portable-dsp/README.md#apply-a-low-pass-to-a-pcm16-wav)"
+  },
+  "対応するC関数を持つライブラリでは、ローカルMCPでWAVのローパスを発見して実行できる。Windowsで新旧DLLの検出を照合し、従来のディレイ専用DLLでもディレイを利用できることを確認した。 [MCPでのWAVローパス](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)": {
+    "en": "When the library provides the required C functions, local MCP can discover and run WAV low-pass processing. Windows checks confirmed discovery with older and newer DLLs and verified that an older delay-only DLL still supports delay. [WAV low-pass over MCP](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "ja": "対応するC関数を持つライブラリでは、ローカルMCPでWAVのローパスを発見して実行できる。Windowsで新旧DLLの検出を照合し、従来のディレイ専用DLLでもディレイを利用できることを確認した。 [MCPでのWAVローパス](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "es": "Cuando la biblioteca ofrece las funciones de C necesarias, el MCP local puede descubrir y ejecutar el filtrado pasa bajos de WAV. En Windows se comprobó la detección con DLL antiguas y nuevas, y que una DLL anterior dedicada al retardo aún admite esa operación. [Filtro pasa bajos de WAV mediante MCP](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)",
+    "zh": "库提供所需的 C 函数时，本地 MCP 可发现并执行 WAV 低通处理。Windows 测试核对了新旧 DLL 的识别，并确认仅支持延迟的旧 DLL 仍可执行延迟。 [通过 MCP 对 WAV 低通滤波](../sdk/portable-dsp/README.md#discover-and-apply-the-wav-low-pass-over-mcp)"
+  },
+  "ローパスの生成物を別のMCP接続で元のWAVと比較できる。Windowsで加工後の区間別ピークとRMSをPCM16から計算した値に照合した。 [ローパス前後のピークとRMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)": {
+    "en": "A separate MCP connection can compare a low-pass output with its original WAV. Windows checks compared the output's peak and RMS in each window against values calculated from PCM16. [Peak and RMS before and after low-pass](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "ja": "ローパスの生成物を別のMCP接続で元のWAVと比較できる。Windowsで加工後の区間別ピークとRMSをPCM16から計算した値に照合した。 [ローパス前後のピークとRMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "es": "Otra conexión MCP puede comparar el resultado del filtro pasa bajos con su WAV original. En Windows se cotejaron el pico y el RMS de salida de cada ventana con los valores calculados a partir de PCM16. [Pico y RMS antes y después del filtro pasa bajos](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)",
+    "zh": "可通过另一条 MCP 连接，将低通处理后的输出与原始 WAV 比较。Windows 测试将输出各区间的峰值和 RMS 与依据 PCM16 计算的数值进行了核对。 [低通滤波前后的峰值和 RMS](../sdk/portable-dsp/README.md#measure-peak-and-rms-changes-after-a-low-pass)"
+  },
+  "Portable DSPのC ABIとフィルターの対応範囲を4言語化": {
+    "en": "Review Portable DSP C ABI and filter coverage in four languages",
+    "ja": "Portable DSPのC ABIとフィルターの対応範囲を4言語化",
+    "es": "Revisar en cuatro idiomas la cobertura de la ABI de C y los filtros de Portable DSP",
+    "zh": "以四种语言核对 Portable DSP C ABI 和滤波器的支持范围"
+  },
+  "固定ゲインとディレイ、1次ローパス、2次フィルター、FIR、およびC・Python・MCPからの対応範囲を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Added four-language catalog entries for fixed gain and delay, one-pole low-pass, biquad and FIR, and support through C, Python and MCP. The formal release remains on hold.",
+    "ja": "固定ゲインとディレイ、1次ローパス、2次フィルター、FIR、およびC・Python・MCPからの対応範囲を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "Se añadieron al catálogo en cuatro idiomas la ganancia y el retardo fijos, el filtro pasa bajos de un polo, el bicuadrático, el FIR y el soporte mediante C, Python y MCP. El lanzamiento formal sigue en pausa.",
+    "zh": "在四种语言的目录中加入固定增益和延迟、一阶低通、二阶滤波与 FIR，以及 C、Python 和 MCP 的支持范围。正式发布仍暂缓。"
+  },
   "Portable DSPの単体C++実行": {
     "en": "Run Portable DSP from standalone C++",
     "ja": "Portable DSPの単体C++実行",

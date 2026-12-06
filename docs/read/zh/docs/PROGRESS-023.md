@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2243
+[全部记录](PROGRESS.md) · 2201–2244
+
+<a id="portable-dspのc-abiとフィルターの対応範囲を4言語化"></a>
+## 以四种语言核对 Portable DSP C ABI 和滤波器的支持范围
+
+在四种语言的目录中加入固定增益和延迟、一阶低通、二阶滤波与 FIR，以及 C、Python 和 MCP 的支持范围。正式发布仍暂缓。
 
 <a id="portable-dspのwav入出力と外部接続を4言語化"></a>
 ## 以四种语言核对 Portable DSP 的 WAV 和外部客户端文档

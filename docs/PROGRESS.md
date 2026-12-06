@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのC ABIとフィルターの対応範囲を4言語化
+
+固定ゲインとディレイ、1次ローパス、2次フィルター、FIR、およびC・Python・MCPからの対応範囲を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## Portable DSPのWAV入出力と外部接続を4言語化
 
 単体WAVゲイン、CLIの機能照会、Python・ローカルJSON・MCPからの接続、WAV解析の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。

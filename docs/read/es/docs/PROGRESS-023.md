@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2243
+[Todos los registros](PROGRESS.md) · 2201–2244
+
+<a id="portable-dspのc-abiとフィルターの対応範囲を4言語化"></a>
+## Revisar en cuatro idiomas la cobertura de la ABI de C y los filtros de Portable DSP
+
+Se añadieron al catálogo en cuatro idiomas la ganancia y el retardo fijos, el filtro pasa bajos de un polo, el bicuadrático, el FIR y el soporte mediante C, Python y MCP. El lanzamiento formal sigue en pausa.
 
 <a id="portable-dspのwav入出力と外部接続を4言語化"></a>
 ## Revisar en cuatro idiomas el uso de WAV y clientes externos de Portable DSP
