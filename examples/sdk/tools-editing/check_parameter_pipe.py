@@ -322,6 +322,14 @@ def run_external(command, gain_ids, timeout, *, read_only_instance=None, require
                     require(advertised.get(method) == schema, f"{method}: reply schema differs from the reference")
                     Draft202012Validator.check_schema(schema)
                     validators[method] = Draft202012Validator(schema)
+                visible = {item["instanceId"] for item in call("list-instances")["instances"]}
+                unavailable = "missing-instance"
+                while unavailable in visible:
+                    unavailable += "-"
+                require(call("read-catalog", instanceId=unavailable) == {"catalog": None},
+                        "catalog lookup returned data for an unlisted instance")
+                require(call("read-catalog") == {"status": "invalid-request"},
+                        "catalog lookup accepted a request without an instance ID")
             replay_devices(PipeReplayClient(call), gain_ids, require_gain_identity=True,
                            read_only_instance=read_only_instance)
             process.stdin.close()

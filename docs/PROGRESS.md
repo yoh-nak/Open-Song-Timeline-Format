@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 未知の対象と形式不備のカタログ応答を外部クライアントで照合する
+
+`42aef0a6` を基に、外部パイプ試験で未登録のインスタンスが `catalog: null`、インスタンスIDのない要求が `invalid-request` になることを照合した。WindowsではNodeの模擬ホストとネイティブVST3・CLAPを使う参照ホストの双方で、公開された5種類の応答定義と実際の応答が一致した。読み取り専用のピアはPreviewとApplyを拒否し、結果の記録と改訂の変更がなかった。既存の4言語の説明が適用される試験変更で、次はWindows CIの `portable-dsp-clap-validator` とmacOSの `tools-au-reference` を確認する。正式リリースは保留。 [応答の仕様](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
 ## PythonとJavaScriptの参照ホストで応答スキーマを共通化する
 
 `279f4c19` のmacOS AUv3保存試験で、即時編集の5種類の応答検証が通過した。参照ホストの定義を1つのJSONに移し、Pythonの従来の定義と構造が一致することを確認した。Windowsでは別プロセスのPythonクライアントでJavaScriptホストの定義と実際の応答を照合した。読み取り専用のデバイスと値が非公開のパラメーターを含む構成でも試験し、Undo後の両PCMが元に戻った。4言語の仕様を更新した。次は `tools-au-reference` の `check_parameter_pipe.py --require-reply-schemas` とネイティブAUv3の保存試験を確認する。正式リリースは保留。 [パラメーターカタログ](read/ja/spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) · [AUv3保存試験](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47643918550/job/146064363599)
