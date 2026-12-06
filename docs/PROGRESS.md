@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 承認中に別のクライアントが保存したOSTFPを保つ
+
+developの `93e5b2c0` から、MCP経由のVST3変更が承認を待つ間に、同じホストの別クライアントがCLAPのゲインを50%から12.5%にする試験を追加した。承認後のVST3変更は `stale` になり、CLAPの確定結果は操作したクライアントだけが取得できた。保存済みOSTFPを新しいCLAPインスタンスで開き直し、12.5%の音声出力を確認した。CLAP側のUndoで変更直前のOSTFPにバイト単位で戻った。WindowsでSQLiteのrollback journalとWALを照合した。 [再現手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
 ## MCP経由で承認中の値の競合を確認する
 
 developの `ebb3e1e3` から、VST3・CLAPで承認中にゲインを変更する操作をMCPの別プロセスから再現した。古い提案は `isError: true` と `stale` を返し、変更後の値を保持した。元の確定改訂、別インスタンス、操作結果の取得、Undoへの影響を照合した。AUv3の使用例で移動したPython APIリファレンスの参照先も更新した。 [MCPの試験手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)

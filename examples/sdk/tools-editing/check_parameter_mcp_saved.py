@@ -86,11 +86,33 @@ async def serve_fixture(directory, journal, paths):
             def allows_parameter(key, access, _parameter):
                 return key != "bass" or access == "read" or not (directory / "revoke-bass").exists()
 
-            client = ReferenceParameterClient(session, lambda _: True, allows_parameter, lambda *_: True)
+            peer = ReferenceParameterClient(session, lambda key: key == "bass", lambda *_: True, lambda *_: True)
+            peer_receipt = {"status": "applied", "revision": 6, "value": 12.5}
+            before_peer_save = None
+
+            def confirm(action, instance, _details):
+                nonlocal before_peer_save
+                if action == "apply" and instance == "vocal" and (directory / "compete-on-vocal").exists():
+                    bass_catalog = peer.read_catalog("bass")
+                    assert bass_catalog["projectRevision"] == 5
+                    before_peer_save = store.read(PROJECT).bytes.copy_bytes()
+                    proposal = make_typed_request(bass_catalog, 12.5)
+                    assert peer.apply_change("bass", proposal, request_id="peer-bass") == peer_receipt
+                return True
+
+            client = ReferenceParameterClient(session, lambda _: True, allows_parameter, confirm)
 
             def verify():
-                assert store.read(PROJECT).revision == "5"
-                assert vst.applications == [25, 25] and clap.applications == [25, 100, 100, 50]
+                assert store.read(PROJECT).revision == "6"
+                assert vst.applications == [25, 25] and clap.applications == [25, 100, 100, 50, 12.5]
+                assert peer.read_change_receipt("bass", "peer-bass") == peer_receipt
+                assert peer.undo_change("bass", request_id="peer-undo", expected_revision=6) == {
+                    "status": "applied", "revision": 7, "value": 50,
+                }
+                restored = store.read(PROJECT)
+                assert restored.revision == "7" and restored.bytes.copy_bytes() == before_peer_save
+                assert peer.read_catalog("bass")["parameters"][0]["value"] == 50
+                peer.close()
                 assert client.list_instances() == [] and client.read_change_receipt("bass", "undo-bass") == {
                     "status": "denied",
                 }
@@ -194,10 +216,28 @@ async def check_client(process, directory, paths):
     assert await call("undo_change", instanceId="bass", requestId="fresh-undo", projectRevision=3) == {"status": "stale"}
     assert await call("apply_change", **undo_lookup, proposal=proposal) == {"status": "request-id-conflict"}
     assert saved_archive(directory, 5) == later
+
+    vocal_catalog = (await call("read_catalog", instanceId="vocal"))["catalog"]
+    racing = {"instanceId": "vocal", "requestId": "race-vocal"}
+    assert vocal_catalog["projectRevision"] == 5 and vocal_catalog["parameters"][0]["value"] == 25
+    (directory / "compete-on-vocal").touch()
+    assert await call("apply_change", **racing, proposal=make_typed_request(vocal_catalog, 62.5).decode()) == {
+        "status": "stale",
+    }
+    assert await call("read_change_receipt", **racing) == {"status": "not-found"}
+    assert await call("read_change_receipt", instanceId="bass", requestId="peer-bass") == {"status": "not-found"}
+    assert (await call("read_catalog", instanceId="vocal"))["catalog"] == {**vocal_catalog, "projectRevision": 6}
+    bass_catalog = (await call("read_catalog", instanceId="bass"))["catalog"]
+    assert bass_catalog["projectRevision"] == 6 and bass_catalog["parameters"][0]["value"] == 12.5
+    winner = saved_archive(directory, 6)
+    assert preserved_members(winner) == preserved_members(original)
+    vst, clap = read_states(winner)
+    assert vst == read_states(later)[0]
+    check_reopen(paths[2:], clap, 12.5, vst.data, clap=True)
     (directory / "revoke-bass").touch()
     assert await call("read_change_receipt", **undo_lookup) == {"status": "denied"}
     assert await call("undo_change", **undo) == {"status": "denied"}
-    return original, vocal_saved, saved, later
+    return original, vocal_saved, saved, later, winner
 
 
 async def check(paths):
@@ -223,6 +263,7 @@ async def check(paths):
             else:
                 assert archives == rollback_archives, "journal modes produced different OSTFP bytes"
             print(f"{journal}: recovered committed Apply and Undo, restored exact OSTFP bytes, and preserved a later edit.")
+            print(f"{journal}: the competing client saved during approval and its Undo restored the exact prior OSTFP.")
 
 
 if __name__ == "__main__":
