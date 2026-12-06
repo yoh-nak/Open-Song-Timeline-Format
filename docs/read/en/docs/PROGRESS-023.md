@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2217
+[All entries](PROGRESS.md) · 2201–2218
+
+<a id="sdk対応範囲計画のプラグイン編集と保存の検証記録を4言語化"></a>
+## Review plug-in edit and save evidence in four languages
+
+Added reference results for single- and multi-plug-in edits, Project Sync subscriptions, OSTFP save and reload, and rollback on conflicts to the four-language translation catalog. Formal release remains on hold.
 
 <a id="独立dawでostf-toolsの保存とundoを照合する手順を追加"></a>
 ## Document how to verify Tools save and Undo in an independent DAW

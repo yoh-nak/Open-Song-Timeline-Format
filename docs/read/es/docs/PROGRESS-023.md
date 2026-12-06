@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2217
+[Todos los registros](PROGRESS.md) · 2201–2218
+
+<a id="sdk対応範囲計画のプラグイン編集と保存の検証記録を4言語化"></a>
+## Revisar las pruebas de edición y guardado de plug-ins en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora pruebas de edición de uno o varios plug-ins, suscripciones de Project Sync, guardado y recarga de OSTFP y reversión ante conflictos. La publicación formal sigue en espera.
 
 <a id="独立dawでostf-toolsの保存とundoを照合する手順を追加"></a>
 ## Documentar la comprobación de guardado y deshacer de Tools en un DAW independiente
