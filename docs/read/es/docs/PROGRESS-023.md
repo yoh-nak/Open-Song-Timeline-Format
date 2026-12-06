@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2203
+[Todos los registros](PROGRESS.md) · 2201–2204
+
+<a id="進捗アーカイブ021のwalとproject-sync証跡を4言語化"></a>
+## Revisar WAL y evidencia Project Sync del archivo 021
+
+Los registros 2053–2062 sobre guardado y sincronización WAL, evidencia VST3, recarga entre procesos y verificación en Linux se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="進捗アーカイブ021の直接保存と中断復旧を4言語化"></a>
 ## Revisar el guardado directo y la recuperación del archivo 021

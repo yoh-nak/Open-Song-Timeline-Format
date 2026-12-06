@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2203
+[All entries](PROGRESS.md) · 2201–2204
+
+<a id="進捗アーカイブ021のwalとproject-sync証跡を4言語化"></a>
+## Review archive 021 WAL and Project Sync evidence
+
+Records 2053–2062 on WAL saves and sync, native VST3 Project Sync evidence, separate-process reload and Linux revalidation entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="進捗アーカイブ021の直接保存と中断復旧を4言語化"></a>
 ## Review archive 021 direct save and interruption recovery
