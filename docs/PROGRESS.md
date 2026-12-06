@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 進捗アーカイブ014のDAW図解と生成依頼の復帰を4言語化
+
+記録1336〜1343のDAW拡張の図解、AI接続、Generation Exchangeでの復帰とAPI一覧の記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## 閲覧版検査で不足するアーカイブの範囲を表示
 
 閲覧版の検査が、アーカイブごとの収録件数と索引の範囲を照合するようにした。記録1332〜1335のDAW拡張機能、読み取り・同期、共有セッションを4言語の翻訳カタログに登録した。正式リリースは保留。

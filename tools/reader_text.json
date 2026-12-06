@@ -1,4 +1,112 @@
 {
+  "OSTF非対応DAWで使うプラグインの動作を図解": {
+    "en": "Illustrate plug-in use in DAWs without OSTF support",
+    "ja": "OSTF非対応DAWで使うプラグインの動作を図解",
+    "es": "Ilustrar el uso de plugins en DAW sin soporte OSTF",
+    "zh": "图解插件如何在不支持 OSTF 的 DAW 中工作"
+  },
+  "developの145ac026から、外部OSTFから歌声を出す経路、共有セッションでの改訂通知とUndo、保存先の競合を図解した。日本語・英語・スペイン語・簡体字中国語の図12枚をブラウザーで描画し、文字のはみ出しと重なりを確認した。仕様草案、全体像、Toolsガイドから図解へ案内する。今回の変更は資料のみ。製品間通信と一般ファイルの条件付き上書きは前工程からの継続項目。 [図解ガイド](guides/ja/external-ostf.md)": {
+    "en": "From develop 145ac026, diagrams show singing from external OSTF, revision notices and Undo in shared sessions, and save destination conflicts. Twelve diagrams in Japanese, English, Spanish and Simplified Chinese were rendered in a browser and checked for text overflow and overlap. The draft, Overview and Tools guide link to the illustrations. This milestone updated documentation. Cross-product communication and conditional overwrite of general files remained open. [Illustrated guide](guides/ja/external-ostf.md)",
+    "ja": "developの145ac026から、外部OSTFから歌声を出す経路、共有セッションでの改訂通知とUndo、保存先の競合を図解した。日本語・英語・スペイン語・簡体字中国語の図12枚をブラウザーで描画し、文字のはみ出しと重なりを確認した。仕様草案、全体像、Toolsガイドから図解へ案内する。今回の変更は資料のみ。製品間通信と一般ファイルの条件付き上書きは前工程からの継続項目。 [図解ガイド](guides/ja/external-ostf.md)",
+    "es": "Desde develop 145ac026, los diagramas muestran cómo sintetizar voces desde OSTF externo, avisar de revisiones y deshacer en sesiones compartidas y resolver conflictos de destino. Se renderizaron doce diagramas en japonés, inglés, español y chino simplificado y se comprobaron desbordamientos y solapamientos. El borrador, la visión general y la guía Tools enlazan a las ilustraciones. Fue un cambio de documentación. La comunicación entre productos y la sobrescritura condicional de archivos generales seguían pendientes. [Guía ilustrada](guides/ja/external-ostf.md)",
+    "zh": "从 develop 145ac026 开始，图解展示如何用外部 OSTF 生成歌声、在共享会话中通知修订和撤销，以及保存目标冲突。浏览器渲染了日语、英语、西班牙语和简体中文的 12 张图，并检查文字溢出与重叠。规范草案、全景和 Tools 指南均链接到图解。本阶段更新文档。产品间通信和普通文件的条件覆盖仍待验证。 [图解指南](guides/ja/external-ostf.md)"
+  },
+  "Overviewの全体図にOSTF非対応DAWでの利用経路を追加": {
+    "en": "Add the path for DAWs without OSTF support to the Overview",
+    "ja": "Overviewの全体図にOSTF非対応DAWでの利用経路を追加",
+    "es": "Añadir a la visión general la ruta para DAW sin soporte OSTF",
+    "zh": "在全景中加入不支持 OSTF 的 DAW 的使用路径"
+  },
+  "developの95535fa3から、4言語の全体像と関連図に「外部Core／OSTFP → 対応プラグイン → DAWに音声出力」の経路を追加し、複数参加時の管理役と、OSTF Toolsを確定する対応ホストの役割を示した。全体図5枚をブラウザーで描画し、図中の文字の収まりと案内リンクを確認した。今回の変更は資料のみ。製品間通信の参照試験を継続する。 [OSTFの全体像](OVERVIEW.ja.md#daw-extensions)": {
+    "en": "From develop 95535fa3, the Overview and diagrams in four languages show external Core or OSTFP flowing through a compatible plug-in to audio output in the DAW. They describe the coordinator for multiple participants and the compatible host that commits OSTF Tools changes. Five overview diagrams were rendered in a browser to check text fit and navigation. This milestone updated documentation. The cross-product reference test remained in progress. [OSTF Overview](OVERVIEW.ja.md#daw-extensions)",
+    "ja": "developの95535fa3から、4言語の全体像と関連図に「外部Core／OSTFP → 対応プラグイン → DAWに音声出力」の経路を追加し、複数参加時の管理役と、OSTF Toolsを確定する対応ホストの役割を示した。全体図5枚をブラウザーで描画し、図中の文字の収まりと案内リンクを確認した。今回の変更は資料のみ。製品間通信の参照試験を継続する。 [OSTFの全体像](OVERVIEW.ja.md#daw-extensions)",
+    "es": "Desde develop 95535fa3, la visión general y sus diagramas en cuatro idiomas muestran cómo Core u OSTFP externo pasa por un plugin compatible y entrega audio al DAW. Describen el coordinador cuando hay varios participantes y el host compatible que confirma cambios de OSTF Tools. Se renderizaron cinco diagramas para comprobar el encaje del texto y la navegación. Fue un cambio de documentación. La prueba de referencia entre productos seguía en curso. [Visión general de OSTF](OVERVIEW.ja.md#daw-extensions)",
+    "zh": "从 develop 95535fa3 开始，四种语言的全景与相关图说明外部 Core 或 OSTFP 经过兼容插件向 DAW 输出音频，并介绍多参与者的协调器及确认 OSTF Tools 编辑的兼容宿主。浏览器渲染了五张全景图，检查文字布局与导航。本阶段更新文档。继续进行产品间通信参考测试。 [OSTF 全景](OVERVIEW.ja.md#daw-extensions)"
+  },
+  "AI接続・切断を共通仕様として草案化": {
+    "en": "Draft a common AI connection and disconnection contract",
+    "ja": "AI接続・切断を共通仕様として草案化",
+    "es": "Redactar un contrato común de conexión y desconexión de IA",
+    "zh": "起草通用 AI 连接与断开契约"
+  },
+  "developの3d466939から、DAWと拡張機能のAI接続、送信権限、候補の採用、切断と取消、既存ジョブへの再接続を図解付き草案に追加した。4言語の図と案内リンクを確認。SDK変更と実サービスへの接続はこの工程の対象外。次は模擬提供元で接続の失効、遅延応答の破棄、取消確認、同じジョブへの再接続を再現する。 [AI接続・切断仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)": {
+    "en": "From develop 3d466939, an illustrated draft covers AI connections for DAWs and extensions, send permissions, candidate adoption, disconnection, cancellation and reconnecting to an existing job. Diagrams and navigation were checked in four languages. SDK changes and live service connections were outside this milestone. Next was reproducing revocation, discarding delayed replies, checking cancellation and reconnecting to the same job with a mock provider. [AI connection and disconnection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)",
+    "ja": "developの3d466939から、DAWと拡張機能のAI接続、送信権限、候補の採用、切断と取消、既存ジョブへの再接続を図解付き草案に追加した。4言語の図と案内リンクを確認。SDK変更と実サービスへの接続はこの工程の対象外。次は模擬提供元で接続の失効、遅延応答の破棄、取消確認、同じジョブへの再接続を再現する。 [AI接続・切断仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)",
+    "es": "Desde develop 3d466939, el borrador ilustrado cubre conexión de IA para DAW y extensiones, permiso de envío, adopción de candidatos, desconexión, cancelación y reconexión a un trabajo existente. Se cotejaron los diagramas y la navegación en cuatro idiomas. Los cambios del SDK y las conexiones reales quedaron fuera de esta etapa. El siguiente paso era reproducir revocación, descarte de respuestas tardías, confirmación de cancelación y reconexión al mismo trabajo con un proveedor simulado. [Borrador de conexión y desconexión de IA](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)",
+    "zh": "从 develop 3d466939 开始，图解草案涵盖 DAW 和扩展的 AI 连接、发送权限、采纳候选、断开、取消和重连既有作业。核对了四种语言的图示与导航。本阶段不涉及 SDK 变更或真实服务连接。下一步使用模拟提供方重现撤权、丢弃延迟响应、确认取消和重连同一作业。 [AI 连接与断开草案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md)"
+  },
+  "OverviewのAI接続図とSDKの共通接続管理": {
+    "en": "Link AI connection diagrams from the Overview and share SDK connection management",
+    "ja": "OverviewのAI接続図とSDKの共通接続管理",
+    "es": "Enlazar diagramas de IA desde la visión general y compartir la gestión de conexión en el SDK",
+    "zh": "从全景链接 AI 接入图并共用 SDK 连接管理"
+  },
+  "developの6788d9a5から、Overview冒頭に4言語のAI接続図へのリンクを置き、TypeScript／JavaScriptとPythonに同一プロセス用の接続管理役を追加した。模擬提供元で範囲外送信、別の呼び出し元、切断後の応答、重複送信、再接続時の同じ仕事の照会、取消未確認と取消済みの区別を検証した。次は参照アダプターを既存のGeneration Exchangeの実メッセージに接続する。提供元の認証、実DAW接続、プロセス再起動後の復帰は未検証。SDKの正式リリースは保留。 [図](OVERVIEW.ja.md#generation) · [参照例](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)": {
+    "en": "From develop 6788d9a5, the Overview links to four-language connection diagrams, and TypeScript/JavaScript and Python gained an in-process connection manager. A mock provider exercised out-of-scope sends, other callers, replies after disconnect, duplicate sends, lookups of the same job after reconnect and pending versus confirmed cancellation. Next was wiring the reference adapter to existing Generation Exchange messages. Provider authentication, real DAW connections and recovery after restart were unverified. Formal SDK release remained on hold. [Diagram](OVERVIEW.ja.md#generation) · [Reference example](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)",
+    "ja": "developの6788d9a5から、Overview冒頭に4言語のAI接続図へのリンクを置き、TypeScript／JavaScriptとPythonに同一プロセス用の接続管理役を追加した。模擬提供元で範囲外送信、別の呼び出し元、切断後の応答、重複送信、再接続時の同じ仕事の照会、取消未確認と取消済みの区別を検証した。次は参照アダプターを既存のGeneration Exchangeの実メッセージに接続する。提供元の認証、実DAW接続、プロセス再起動後の復帰は未検証。SDKの正式リリースは保留。 [図](OVERVIEW.ja.md#generation) · [参照例](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)",
+    "es": "Desde develop 6788d9a5, la visión general enlaza a diagramas en cuatro idiomas y TypeScript/JavaScript y Python incorporaron un gestor para el mismo proceso. Un proveedor simulado comprobó envíos fuera de alcance, otros llamantes, respuestas tras desconectar, envíos duplicados, consulta del mismo trabajo tras reconectar y cancelación pendiente frente a confirmada. Seguía conectar el adaptador con mensajes de Generation Exchange. Autenticación del proveedor, conexión a DAW reales y recuperación tras reiniciar seguían sin verificar. La publicación formal del SDK seguía en espera. [Diagrama](OVERVIEW.ja.md#generation) · [Ejemplo de referencia](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)",
+    "zh": "从 develop 6788d9a5 开始，全景链接四种语言的连接图，TypeScript/JavaScript 和 Python 新增同进程连接管理器。模拟提供方验证超范围发送、其他调用方、断开后响应、重复发送、重连后查询同一作业及区分待确认与已确认的取消。下一步将参考适配器接入现有 Generation Exchange 消息。提供方认证、实际 DAW 连接及重启后恢复尚未验证。SDK 正式发布仍暂缓。 [图解](OVERVIEW.ja.md#generation) · [参考示例](../examples/sdk/daw-extensions/README.md#connect-to-a-mock-ai-provider)"
+  },
+  "SDKのAI接続管理をGeneration Exchange 1.1へ接続": {
+    "en": "Connect SDK AI management to Generation Exchange 1.1",
+    "ja": "SDKのAI接続管理をGeneration Exchange 1.1へ接続",
+    "es": "Conectar la gestión de IA del SDK con Generation Exchange 1.1",
+    "zh": "将 SDK AI 连接管理接入 Generation Exchange 1.1"
+  },
+  "developのc30c1448から、TypeScript／JavaScriptとPythonに固定Submit用アダプターを追加。SQLiteの参照提供元で実メッセージを使い、承認済みバイトとの不一致、別の応答ID・依頼者の拒否、再接続後の再送防止、取消拒否・受付・確定の区別を両言語で確認した。実サービスの認証、ネットワーク搬送、実DAWと管理役の再起動は未検証。次は参照例で、受理後に応答を失った依頼を同じ仕事として確認する手順を検証する。SDKの正式リリースは保留。 [メッセージの流れと再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)": {
+    "en": "From develop c30c1448, TypeScript/JavaScript and Python gained a fixed-Submit adapter. A SQLite reference provider used actual messages to check mismatches with approved bytes, rejection of different reply IDs or requesters, prevention of resubmission after reconnect and separate rejected, accepted and confirmed cancellation states. Live authentication, network transport, real DAWs and coordinator restarts were unverified. Next was recovering the same job when its acceptance reply was lost. Formal SDK release remained on hold. [Message flow and reproduction](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "ja": "developのc30c1448から、TypeScript／JavaScriptとPythonに固定Submit用アダプターを追加。SQLiteの参照提供元で実メッセージを使い、承認済みバイトとの不一致、別の応答ID・依頼者の拒否、再接続後の再送防止、取消拒否・受付・確定の区別を両言語で確認した。実サービスの認証、ネットワーク搬送、実DAWと管理役の再起動は未検証。次は参照例で、受理後に応答を失った依頼を同じ仕事として確認する手順を検証する。SDKの正式リリースは保留。 [メッセージの流れと再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "es": "Desde develop c30c1448, TypeScript/JavaScript y Python incorporaron un adaptador de Submit fijo. Con mensajes reales, un proveedor de referencia SQLite verificó discrepancias con bytes aprobados, rechazo de otros IDs de respuesta o solicitantes, prevención de reenvíos tras reconectar y estados de cancelación rechazada, aceptada y confirmada. Autenticación real, red, DAW reales y reinicio del coordinador seguían sin verificar. Seguía recuperar el mismo trabajo tras perder la respuesta de aceptación. La publicación formal del SDK seguía en espera. [Flujo de mensajes y reproducción](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "zh": "从 develop c30c1448 开始，TypeScript/JavaScript 和 Python 新增固定 Submit 适配器。SQLite 参考提供方使用实际消息核对批准字节不匹配、拒绝不同响应 ID 或请求者、重连后防止重发，以及区分取消拒绝、受理和确认。实际服务认证、网络传输、实际 DAW 和协调器重启尚未验证。下一步验证受理响应丢失后恢复同一作业。SDK 正式发布仍暂缓。 [消息流与复现步骤](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)"
+  },
+  "受理応答を失った生成依頼を再送せずに復帰": {
+    "en": "Recover a generation request after losing its acceptance reply without resending",
+    "ja": "受理応答を失った生成依頼を再送せずに復帰",
+    "es": "Recuperar una solicitud de generación sin reenviarla tras perder la respuesta de aceptación",
+    "zh": "丢失受理响应后不重发即可恢复生成请求"
+  },
+  "developの7dd51505から、TypeScript／JavaScriptとPythonに保存済みのSubmissionを読み取り専用で照会する経路を追加した。SQLite参照提供元が依頼を受理した直後に応答を落とし、再接続後に同じジョブへ復帰した。元のSubmitと異なる内容・別依頼者・別メッセージの応答を拒否し、復帰時に二度目のSubmitも保存先の更新も発生しないことを確認した。次はクライアントの再起動後に認可と依頼の対応を復元する手順。実サービスと実DAWでの接続は未検証。SDKの正式リリースは保留。 [復帰の図と再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)": {
+    "en": "From develop 7dd51505, TypeScript/JavaScript and Python can query a saved Submission read-only. The SQLite reference provider dropped the reply after accepting the request and the client reconnected to the same job. Changed Submit contents, another requester or a reply for another message were rejected. Recovery issued no second Submit and did not update the save destination. Next was restoring the link between authorization and request after a client restart. Live services and DAWs were unverified. Formal SDK release remained on hold. [Recovery diagram and procedure](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "ja": "developの7dd51505から、TypeScript／JavaScriptとPythonに保存済みのSubmissionを読み取り専用で照会する経路を追加した。SQLite参照提供元が依頼を受理した直後に応答を落とし、再接続後に同じジョブへ復帰した。元のSubmitと異なる内容・別依頼者・別メッセージの応答を拒否し、復帰時に二度目のSubmitも保存先の更新も発生しないことを確認した。次はクライアントの再起動後に認可と依頼の対応を復元する手順。実サービスと実DAWでの接続は未検証。SDKの正式リリースは保留。 [復帰の図と再現手順](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "es": "Desde develop 7dd51505, TypeScript/JavaScript y Python pueden consultar un Submission guardado en solo lectura. El proveedor de referencia SQLite perdió la respuesta tras aceptar la solicitud y el cliente reconectó al mismo trabajo. Se rechazaron contenidos Submit distintos, otro solicitante o respuestas de otro mensaje. La recuperación no emitió otro Submit ni actualizó el destino. Seguía restaurar el vínculo entre autorización y solicitud tras reiniciar el cliente. Servicios y DAW reales seguían sin verificar. La publicación formal del SDK seguía en espera. [Diagrama y procedimiento de recuperación](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)",
+    "zh": "从 develop 7dd51505 开始，TypeScript/JavaScript 和 Python 可以只读查询已保存的 Submission。SQLite 参考提供方受理请求后丢弃响应，客户端重连后恢复同一作业。拒绝不同 Submit 内容、其他请求者或其他消息的响应。恢复时未再次 Submit，也未更新保存目标。下一步在客户端重启后恢复授权与请求的关联。真实服务与 DAW 尚未验证。SDK 正式发布仍暂缓。 [恢复图解和步骤](../examples/sdk/daw-extensions/README.md#exercise-generation-exchange-with-a-local-provider)"
+  },
+  "APIリファレンスの一覧を表に統一": {
+    "en": "Use tables throughout the API reference indexes",
+    "ja": "APIリファレンスの一覧を表に統一",
+    "es": "Unificar los listados de referencia de API en tablas",
+    "zh": "统一 API 参考索引为表格"
+  },
+  "developの32f69639から、TypeScript、JavaScript、Python、C++、Rustの分類別・A–Z・分野別ページのAPI一覧を、API名・使う場面・得られるものの表に統一した。公開メンバーと宣言への索引も表にした。4言語の閲覧版を再生成し、GFMで分類別とA–Zの説明が一致することを確認した。日本語版のLite分類をPC幅とモバイル幅で描画した。今回の変更は資料と生成処理のみ。SDKの開発はAI接続のプロセス再起動からの復帰を継続する。 [APIリファレンス](../sdk/reference/README.ja.md)": {
+    "en": "From develop 32f69639, the category, A–Z and subject API pages for TypeScript, JavaScript, Python, C++ and Rust use tables listing API name, when to use it and what it provides. Public members and declaration indexes also use tables. Four-language editions were regenerated and GFM descriptions in category and A–Z pages matched. The Japanese Lite category was rendered at desktop and mobile widths. This milestone updated documentation and generation. SDK work continued with AI connection recovery after restart. [API reference](../sdk/reference/README.ja.md)",
+    "ja": "developの32f69639から、TypeScript、JavaScript、Python、C++、Rustの分類別・A–Z・分野別ページのAPI一覧を、API名・使う場面・得られるものの表に統一した。公開メンバーと宣言への索引も表にした。4言語の閲覧版を再生成し、GFMで分類別とA–Zの説明が一致することを確認した。日本語版のLite分類をPC幅とモバイル幅で描画した。今回の変更は資料と生成処理のみ。SDKの開発はAI接続のプロセス再起動からの復帰を継続する。 [APIリファレンス](../sdk/reference/README.ja.md)",
+    "es": "Desde develop 32f69639, las páginas por categoría, A–Z y área de TypeScript, JavaScript, Python, C++ y Rust usan tablas con el nombre de API, cuándo usarla y qué ofrece. Los miembros públicos y los índices de declaraciones también usan tablas. Se regeneraron las cuatro ediciones y se verificó la coincidencia de descripciones en GFM entre categorías y A–Z. La categoría Lite japonesa se renderizó a ancho de escritorio y móvil. El cambio abarcó documentación y generación. El trabajo del SDK continuó con la recuperación de la conexión de IA tras reinicio. [Referencia de API](../sdk/reference/README.ja.md)",
+    "zh": "从 develop 32f69639 开始，TypeScript、JavaScript、Python、C++ 和 Rust 的分类、A–Z 及分领域 API 页面统一使用表格，列出 API 名称、使用场景和所得结果。公开成员及声明索引也表格化。重新生成四种语言阅读版，核对 GFM 分类与 A–Z 的说明一致，并以桌面和手机宽度渲染日语 Lite 分类。本阶段更新文档及生成程序。SDK 继续处理重启后的 AI 连接恢复。 [API 参考](../sdk/reference/README.ja.md)"
+  },
+  "クライアント再起動後も生成依頼を再送せずに復帰": {
+    "en": "Recover generation requests after a client restart without resending",
+    "ja": "クライアント再起動後も生成依頼を再送せずに復帰",
+    "es": "Recuperar solicitudes de generación tras reiniciar el cliente sin reenviar",
+    "zh": "客户端重启后不重发即可恢复生成请求"
+  },
+  "developの55969c55から、送信前に依頼の識別情報を保存し、新しい認可と元のバイト列で既存ジョブを照会するSDK機能を追加した。TypeScript／JavaScriptとPythonの例は別々のクライアントプロセスを起動して、受理応答を失っても二度目の送信や保存先の更新なしで同じジョブへ戻れることを確認した。認証主体や送信バイト列が異なる復帰と、保存済みの依頼の二重送信は拒否された。次は、認証付き搬送で失効と再認可を検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)": {
+    "en": "From develop 55969c55, the SDK saves request identity before submission and queries an existing job using fresh authorization and the original bytes. TypeScript/JavaScript and Python examples launch separate client processes and recover the same job after a lost acceptance reply, with no second send or save update. Recovery with a different authenticated principal or bytes and duplicate transmission of a saved request were rejected. Next was checking revocation and reauthorization on an authenticated transport. Formal SDK release remained on hold. [Diagram and instructions](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)",
+    "ja": "developの55969c55から、送信前に依頼の識別情報を保存し、新しい認可と元のバイト列で既存ジョブを照会するSDK機能を追加した。TypeScript／JavaScriptとPythonの例は別々のクライアントプロセスを起動して、受理応答を失っても二度目の送信や保存先の更新なしで同じジョブへ戻れることを確認した。認証主体や送信バイト列が異なる復帰と、保存済みの依頼の二重送信は拒否された。次は、認証付き搬送で失効と再認可を検証する。SDKの正式リリースは保留。 [図と手順](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)",
+    "es": "Desde develop 55969c55, el SDK guarda la identidad de la solicitud antes de enviarla y consulta el trabajo existente con una autorización nueva y los bytes originales. Los ejemplos TypeScript/JavaScript y Python arrancaron clientes separados y recuperaron el mismo trabajo tras perder la respuesta de aceptación, sin reenviar ni actualizar el destino. Se rechazaron la recuperación con otro sujeto autenticado o bytes distintos y el envío duplicado de una solicitud guardada. Seguía verificar revocación y reautorización con transporte autenticado. La publicación formal del SDK seguía en espera. [Diagrama e instrucciones](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)",
+    "zh": "从 develop 55969c55 开始，SDK 在发送前保存请求身份，并使用新授权和原始字节查询既有作业。TypeScript/JavaScript 与 Python 示例启动独立客户端进程，受理响应遗失后恢复同一作业，不再发送或更新保存目标。拒绝认证主体或字节不同的恢复请求，以及重复发送已保存的请求。下一步在经认证的传输上核对撤权与重新授权。SDK 正式发布仍暂缓。 [图解与步骤](../examples/sdk/daw-extensions/README.md#resume-after-a-client-process-restart)"
+  },
+  "進捗アーカイブ014のDAW図解と生成依頼の復帰を4言語化": {
+    "en": "Review archive 014 DAW diagrams and generation request recovery",
+    "ja": "進捗アーカイブ014のDAW図解と生成依頼の復帰を4言語化",
+    "es": "Revisar los diagramas DAW y la recuperación de solicitudes del archivo 014",
+    "zh": "核对档案 014 的 DAW 图解与生成请求恢复"
+  },
+  "記録1336〜1343のDAW拡張の図解、AI接続、Generation Exchangeでの復帰とAPI一覧の記録を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Records 1336–1343 on DAW extension diagrams, AI connections, Generation Exchange recovery and API indexes entered the four-language translation catalog. Formal release remained on hold.",
+    "ja": "記録1336〜1343のDAW拡張の図解、AI接続、Generation Exchangeでの復帰とAPI一覧の記録を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "Los registros 1336–1343 sobre diagramas de extensiones DAW, conexión de IA, recuperación por Generation Exchange e índices de API se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.",
+    "zh": "涉及 DAW 扩展图解、AI 连接、Generation Exchange 恢复与 API 索引的记录 1336–1343 已加入四种语言翻译目录。正式发布仍暂缓。"
+  },
   "DAW拡張機能のOSTF相互運用を草案化": {
     "en": "Draft OSTF interoperability for DAW extensions",
     "ja": "DAW拡張機能のOSTF相互運用を草案化",

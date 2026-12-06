@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2101–2193
+[Todos los registros](PROGRESS.md) · 2101–2194
+
+<a id="進捗アーカイブ014のdaw図解と生成依頼の復帰を4言語化"></a>
+## Revisar los diagramas DAW y la recuperación de solicitudes del archivo 014
+
+Los registros 1336–1343 sobre diagramas de extensiones DAW, conexión de IA, recuperación por Generation Exchange e índices de API se incorporaron al catálogo en cuatro idiomas. La publicación formal seguía en espera.
 
 <a id="閲覧版検査で不足するアーカイブの範囲を表示"></a>
 ## Indicar intervalos incompletos en la verificación de las ediciones

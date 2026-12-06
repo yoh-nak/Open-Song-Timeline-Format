@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2101–2193
+[All entries](PROGRESS.md) · 2101–2194
+
+<a id="進捗アーカイブ014のdaw図解と生成依頼の復帰を4言語化"></a>
+## Review archive 014 DAW diagrams and generation request recovery
+
+Records 1336–1343 on DAW extension diagrams, AI connections, Generation Exchange recovery and API indexes entered the four-language translation catalog. Formal release remained on hold.
 
 <a id="閲覧版検査で不足するアーカイブの範囲を表示"></a>
 ## Report incomplete archive ranges in reader verification
