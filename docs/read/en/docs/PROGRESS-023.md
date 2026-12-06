@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2237
+[All entries](PROGRESS.md) · 2201–2238
+
+<a id="sdk対応範囲計画のローカル通信とwalのundoredoを4言語化"></a>
+## Review local transport and WAL Undo and Redo in four languages
+
+Added local pipe and MCP editing, AU opening-value restoration, and WAL save, Undo, Redo, and notice scope evidence to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画の保存引き継ぎとsqlite分離を4言語化"></a>
 ## Review cross-process saves and SQLite isolation in four languages

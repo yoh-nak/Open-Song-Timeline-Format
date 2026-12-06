@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画のローカル通信とWALのUndo・Redoを4言語化
+
+ローカルパイプとMCPでの編集、AUの初期値復元、WALでの保存・Undo・Redoと通知範囲の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画の保存引き継ぎとSQLite分離を4言語化
 
 保存済み編集の言語間引き継ぎ、確定結果の取得、SQLiteの読み取り分離、WALでのロールバックに関する検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。

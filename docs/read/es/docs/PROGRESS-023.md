@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2237
+[Todos los registros](PROGRESS.md) · 2201–2238
+
+<a id="sdk対応範囲計画のローカル通信とwalのundoredoを4言語化"></a>
+## Revisar transporte local y deshacer y rehacer con WAL en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora edición por canal local y MCP, restauración del valor inicial AU y pruebas de guardado, deshacer, rehacer y ámbito de avisos en WAL. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画の保存引き継ぎとsqlite分離を4言語化"></a>
 ## Revisar guardado entre procesos y aislamiento SQLite en cuatro idiomas
