@@ -52,6 +52,8 @@ The reference also checks a conflict after a typed write reaches the live plug-i
 
 The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.
 
+If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.
+
 ## Typed edit proposal reference
 
 The TypeScript and Python SDKs expose the reference checks for immediate and block-scoped proposals. They accept a decoded request and the current authorized catalog. They return a decision before native dispatch. [SDK API](../../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal)

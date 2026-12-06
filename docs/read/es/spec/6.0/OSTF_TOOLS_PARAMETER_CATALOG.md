@@ -59,6 +59,8 @@ La referencia también comprueba un conflicto después de escribir un valor tipa
 
 La referencia simula que el adaptador del plug-in informa de un fallo tras cargar el estado guardado. El anfitrión restaura el estado activo anterior y conserva la revisión publicada. Un reintento correcto carga el estado guardado y publica una sola revisión nueva.
 
+Si un segundo guardado adelanta al punto de control tipado durante la restauración nativa, el anfitrión de referencia restaura el estado activo anterior y conserva la revisión actual de Project Sync. Al reabrir, carga el archivo guardado más reciente y publica los valores tipados restaurados en una nueva sesión.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 

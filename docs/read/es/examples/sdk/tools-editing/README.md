@@ -588,6 +588,8 @@ La referencia también comprueba un conflicto después de escribir un valor tipa
 
 La referencia simula que el adaptador del plug-in informa de un fallo tras cargar el estado guardado. El anfitrión restaura el estado activo anterior y conserva la revisión publicada. Un reintento correcto carga el estado guardado y publica una sola revisión nueva.
 
+Si un segundo guardado adelanta al punto de control tipado durante la restauración nativa, el anfitrión de referencia restaura el estado activo anterior y conserva la revisión actual de Project Sync. Al reabrir, carga el archivo guardado más reciente y publica los valores tipados restaurados en una nueva sesión.
+
 Para VST3 o CLAP, ejecuta `check_saved_discrete_parameter.py` con el formato, el modo (`switch` o `choice`), la sonda y el módulo. Para AUv3, ejecuta `check_au_parameter_tree.py --saved-discrete` con la sonda AU compilada.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

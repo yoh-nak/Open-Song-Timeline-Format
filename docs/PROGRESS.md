@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 再同期中に新しい保存があれば最新のOSTFPを開き直す
+
+真偽値・選択肢の状態を実プラグインに取り込んでいる間に、別ホストがさらに新しい改訂を保存した。取り込み中の改訂は公開せず、元のネイティブ状態と音声を復元した。新しいセッションでOSTFPを開き直し、両インスタンスの型付きの値と音声が最新の保存結果と一致することを確認した。WindowsのVST3・CLAPで4件通過した。
+
 ## プラグイン状態の取り込みに失敗しても再試行できる
 
 ネイティブ状態の読み込み後にアダプターが失敗を返す状況を模擬し、ホストが取り込み前の状態と音声に戻すことを確認した。保存済みOSTFPとProject Syncの改訂を保持し、再試行の成功時にだけ新しい改訂を公開した。Windowsの実VST3・CLAPで真偽値と選択肢の4件が通過した。

@@ -569,6 +569,8 @@ The reference also checks a conflict after a typed write reaches the live plug-i
 
 The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.
 
+If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.
+
 Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.
 
 ## Apply and undo a Boolean CLAP switch

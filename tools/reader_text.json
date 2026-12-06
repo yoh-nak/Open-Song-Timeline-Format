@@ -1,4 +1,22 @@
 {
+  "If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.": {
+    "en": "If a second save overtakes a typed checkpoint during native restore, the reference host restores its previous live state and keeps the current Project Sync revision. Reopen loads the latest saved archive and publishes the restored typed values in a fresh session.",
+    "ja": "ネイティブ状態の復元中に別ホストがさらに新しい改訂を保存した場合、参照ホストは取り込み前の状態に戻し、Project Syncの改訂を保持します。開き直すと最新の保存済みOSTFPを読み込み、新しいセッションで型付きの値を公開します。",
+    "es": "Si un segundo guardado adelanta al punto de control tipado durante la restauración nativa, el anfitrión de referencia restaura el estado activo anterior y conserva la revisión actual de Project Sync. Al reabrir, carga el archivo guardado más reciente y publica los valores tipados restaurados en una nueva sesión.",
+    "zh": "如果原生恢复期间第二次保存超越了正在载入的带类型检查点，参考宿主会恢复之前的实时状态并保留当前 Project Sync 修订。重新打开时，会载入最新保存的归档并在新会话中发布恢复的带类型值。"
+  },
+  "再同期中に新しい保存があれば最新のOSTFPを開き直す": {
+    "ja": "再同期中に新しい保存があれば最新のOSTFPを開き直す",
+    "en": "Reopen the newest OSTFP after a save overtakes reload",
+    "es": "Reabrir el OSTFP más reciente si otro guardado adelanta a la recarga",
+    "zh": "重新载入被后续保存超越时打开最新 OSTFP"
+  },
+  "真偽値・選択肢の状態を実プラグインに取り込んでいる間に、別ホストがさらに新しい改訂を保存した。取り込み中の改訂は公開せず、元のネイティブ状態と音声を復元した。新しいセッションでOSTFPを開き直し、両インスタンスの型付きの値と音声が最新の保存結果と一致することを確認した。WindowsのVST3・CLAPで4件通過した。": {
+    "ja": "真偽値・選択肢の状態を実プラグインに取り込んでいる間に、別ホストがさらに新しい改訂を保存した。取り込み中の改訂は公開せず、元のネイティブ状態と音声を復元した。新しいセッションでOSTFPを開き直し、両インスタンスの型付きの値と音声が最新の保存結果と一致することを確認した。WindowsのVST3・CLAPで4件通過した。",
+    "en": "A second host saved a newer revision while a live plug-in was loading Boolean or choice state. The host restored its previous native state and audio without publishing the overtaken revision. A fresh session reopened the OSTFP and matched both instances’ typed values and audio to the latest save. Four Windows VST3 and CLAP cases passed.",
+    "es": "Otro anfitrión guardó una revisión más reciente mientras un plug-in nativo cargaba un valor booleano o una opción. El anfitrión restauró el estado nativo y el audio anteriores sin publicar la revisión superada. Una sesión nueva reabrió el OSTFP y verificó que los valores tipados y el audio de ambas instancias coincidían con el último guardado. Pasaron cuatro casos VST3 y CLAP en Windows.",
+    "zh": "原生插件载入布尔值或选项状态时，另一个宿主保存了更新的修订。宿主恢复了原先的原生状态和音频，没有发布被超越的修订。新会话重新打开 OSTFP，并确认两个实例的带类型值和音频均与最新保存一致。Windows 的四项 VST3 和 CLAP 测试均通过。"
+  },
   "The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.": {
     "en": "The reference simulates a plug-in adapter reporting failure after loading the saved state. The host restores the previous live state and keeps its published revision. A successful retry loads the saved state and publishes one new revision.",
     "ja": "参照試験では、保存した状態を読み込んだ後にプラグインアダプターが失敗を返す状況を模擬します。ホストは取り込み前の状態に戻し、公開済みの改訂を保持します。再試行に成功すると、保存状態を取り込み、新しい改訂を一度だけ公開します。",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2272
+[Todos los registros](PROGRESS.md) · 2201–2273
+
+<a id="再同期中に新しい保存があれば最新のostfpを開き直す"></a>
+## Reabrir el OSTFP más reciente si otro guardado adelanta a la recarga
+
+Otro anfitrión guardó una revisión más reciente mientras un plug-in nativo cargaba un valor booleano o una opción. El anfitrión restauró el estado nativo y el audio anteriores sin publicar la revisión superada. Una sesión nueva reabrió el OSTFP y verificó que los valores tipados y el audio de ambas instancias coincidían con el último guardado. Pasaron cuatro casos VST3 y CLAP en Windows.
 
 <a id="プラグイン状態の取り込みに失敗しても再試行できる"></a>
 ## Reintentar una recarga fallida del estado del plug-in

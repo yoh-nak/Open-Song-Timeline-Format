@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2272
+[All entries](PROGRESS.md) · 2201–2273
+
+<a id="再同期中に新しい保存があれば最新のostfpを開き直す"></a>
+## Reopen the newest OSTFP after a save overtakes reload
+
+A second host saved a newer revision while a live plug-in was loading Boolean or choice state. The host restored its previous native state and audio without publishing the overtaken revision. A fresh session reopened the OSTFP and matched both instances’ typed values and audio to the latest save. Four Windows VST3 and CLAP cases passed.
 
 <a id="プラグイン状態の取り込みに失敗しても再試行できる"></a>
 ## Retry a failed plug-in state reload

@@ -588,6 +588,8 @@ AUv3 参考测试通过在适配器中映射已知增益值，检验相同的两
 
 参考测试模拟插件适配器载入已保存状态后报告失败。宿主恢复先前的实时状态并保留已发布的修订。重试成功后会载入已保存状态，并发布一个新修订。
 
+如果原生恢复期间第二次保存超越了正在载入的带类型检查点，参考宿主会恢复之前的实时状态并保留当前 Project Sync 修订。重新打开时，会载入最新保存的归档并在新会话中发布恢复的带类型值。
+
 对于 VST3 或 CLAP，运行 `check_saved_discrete_parameter.py` 并传入格式、模式（`switch` 或 `choice`）、探针和模块。对于 AUv3，运行 `check_au_parameter_tree.py --saved-discrete` 并传入已编译的 AU 参数树探针。
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

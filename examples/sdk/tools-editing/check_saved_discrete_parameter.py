@@ -234,6 +234,53 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                     refresh(5, opening)
                     require(all(native.render_pcm() == baseline_pcm[key] for key, native in natives.items()),
                             "reconciling the peer Undo did not restore both audio outputs")
+
+                    lead_proposal = wire_edit(external.read_catalog("lead"), edited).encode()
+                    require(external.apply_change("lead", lead_proposal, request_id="reload-first") == {
+                        "status": "applied", "revision": 4, "value": edited,
+                    } and store.read(PROJECT).revision == "6", "could not save the state to reload")
+                    lead_target = external_lead.capture_state()
+                    restore_lead = backend.restore_state
+
+                    def save_during_restore(state):
+                        restored = restore_lead(state)
+                        if restored and state == lead_target:
+                            require(backend.capture_state() == lead_target and peer.capture_state() == initial_states["peer"].data,
+                                    "the newer save did not land during native restore")
+                            proposal = wire_edit(external.read_catalog("peer"), edited).encode()
+                            require(external.apply_change("peer", proposal, request_id="reload-newer") == {
+                                "status": "applied", "revision": 5, "value": edited,
+                            }, "could not save a newer peer state during reload")
+                        return restored
+
+                    with patch.object(backend, "restore_state", side_effect=save_during_restore):
+                        require(session.reconcile_saved_checkpoint() == {"status": "stale"},
+                                "the host published a superseded checkpoint")
+                    latest = external_store.read(PROJECT)
+                    require(latest.revision == "7" and sync.notice(watcher.snapshot.subscription_id, 5) is None
+                            and all(native.capture_state() == initial_states[key].data
+                                    and native.render_pcm() == baseline_pcm[key] for key, native in natives.items()),
+                            "superseded reload changed the old view, lost the new archive or left a staged native value")
+                    require(session.reconcile_saved_checkpoint() == {"status": "reopen-required"},
+                            "the old host skipped two revisions without reopening")
+
+                    with reopen_pair() as (fresh_lead, fresh_peer):
+                        fresh = {"lead": fresh_lead, "peer": fresh_peer}
+                        fresh_adapters = {key: NativeSwitchAdapter(native, descriptor, domain) for key, native in fresh.items()}
+                        _, fresh_sync = open_saved_plugin_session(
+                            "fresh-discrete-project", fresh_adapters, store, capture_views,
+                            lambda _: True, lambda *_: True, bindings=BINDINGS,
+                        )
+                        try:
+                            view = json.loads(fresh_sync.subscribe("all").view.copy_bytes())
+                            require(view == {"lead": edited, "peer": edited}
+                                    and all(type(value) is type(edited) for value in view.values())
+                                    and store.read(PROJECT).bytes.identify() == latest.bytes.identify()
+                                    and fresh_lead.render_pcm() == external_lead.render_pcm()
+                                    and fresh_peer.render_pcm() == external_peer.render_pcm(),
+                                    "fresh reopen did not load the latest typed states and audio")
+                        finally:
+                            fresh_sync.close()
                 finally:
                     before_confirm = None
                     external.close()
