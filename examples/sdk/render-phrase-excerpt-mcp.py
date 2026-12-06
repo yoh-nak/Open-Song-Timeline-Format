@@ -142,7 +142,16 @@ def run_measurement_preview(report_path, output, *arguments):
         raise RuntimeError(completed.stderr.strip() or "Portable DSP could not present the audition measurement.")
 
 
-def present_measurements(inspection, directory, *, comparison=None, plot=None):
+def plot_marker_args(clock, path, flag):
+    if clock is None:
+        return ()
+    markers = [{"frame": boundary["sampleFrame"], "label": f"Tick {boundary['sourceTick']:,}"}
+               for boundary in clock["boundaries"]]
+    path.write_text(json.dumps(markers), encoding="utf-8")
+    return flag, path
+
+
+def present_measurements(inspection, directory, *, comparison=None, plot=None, score_clock=None, compared_score_clock=None):
     report_path = directory / "inspection.json"
     report_path.write_text(json.dumps(inspection), encoding="utf-8")
     comparison_args = ()
@@ -156,7 +165,9 @@ def present_measurements(inspection, directory, *, comparison=None, plot=None):
                                 "--include-rms", "--include-window-rms", "--include-window-peak-frames")
         result["comparison"] = json.loads(differences.read_bytes())
     if plot is not None:
-        run_measurement_preview(report_path, plot, *comparison_args, "--plot-rms")
+        markers = plot_marker_args(score_clock, directory / "markers.json", "--markers")
+        compared_markers = plot_marker_args(compared_score_clock, directory / "compared-markers.json", "--compare-markers")
+        run_measurement_preview(report_path, plot, *comparison_args, "--plot-rms", *markers, *compared_markers)
     return result
 
 
@@ -235,15 +246,18 @@ def main():
             if inspector is not None:
                 result = inspect_render(inspector, destination, result["audioResult"], window_args)
             compared_inspection = None
+            compared_score_clock = None
             if compared_program is not None:
                 compared_wav = directory / "compared.wav"
                 compared_result = asyncio.run(render(library, compared_wav, compared_program, **render_options))
                 compared_measurement = inspect_render(inspector, compared_wav, compared_result["audioResult"], window_args)
                 compared_inspection = compared_measurement["inspection"]
+                compared_score_clock = compared_excerpt.get("scoreClock")
                 result["comparedExcerpt"] = {"startBar": start_bar, "barCount": options.bars, **compared_excerpt}
             if options.measurement_svg is not None or compared_inspection is not None:
                 result.update(present_measurements(result["inspection"], directory, comparison=compared_inspection,
-                                                   plot=options.measurement_svg))
+                                                   plot=options.measurement_svg, score_clock=excerpt.get("scoreClock"),
+                                                   compared_score_clock=compared_score_clock))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result | {"excerpt": {"startBar": start_bar, "barCount": options.bars, **excerpt}},

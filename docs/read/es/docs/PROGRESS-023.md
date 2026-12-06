@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2291
+[Todos los registros](PROGRESS.md) · 2201–2292
+
+<a id="フレーズ比較図にスコアのテンポ変更位置を示す"></a>
+## Marcar los cambios de tempo en las comparaciones de frases
+
+El SVG de comparación dibuja los marcadores Source Tick de cada partitura en los fotogramas renderizados. Windows comprobó cambios de tempo en posiciones distintas sobre la misma escala de 90 000 fotogramas y el rechazo de marcadores inválidos.
 
 <a id="フレーズ試聴のフレーム位置をスコアのsource-tickに対応付ける"></a>
 ## Relacionar los fotogramas de una frase con los Source Tick de la partitura

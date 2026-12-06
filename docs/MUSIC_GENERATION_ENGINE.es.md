@@ -404,6 +404,10 @@ Añade `--compare-score revised.ostf` a una medición por ventanas para comparar
 
 Añade `--include-score-clock` a la vista del programa o a la escucha MCP para incluir `scoreClock` en el resumen. Indica PPQ, ticks por compás, frecuencia de muestreo y las posiciones exactas desde el inicio del fragmento en el Source Tick inicial, cada cambio de tempo interior y el tick final. `frameNumerator` y `frameDenominator` son cadenas decimales. Entre límites, interpola linealmente y redondea una sola vez al fotograma más cercano, con empates al par. La comparación incluye el reloj de ambas partituras para rastrear la misma posición de audio en cada mapa de tempo.
 
+Con `--measurement-svg`, la misma opción marca los límites de Source Tick en el SVG. Ambas escuchas del bajo duran 90 000 fotogramas a 48 kHz. El panel superior cambia de tempo en el Tick 1800 (fotograma 18 000) y el inferior en el Tick 2160 (fotograma 36 000). Los trazos siguen cada partitura sobre la misma escala de audio. Si las etiquetas quedan juntas, el marcador conserva el tick y el fotograma en la información emergente.
+
+![Nivel medido del bajo con los cambios de tempo de cada partitura](images/phrase-tempo-comparison.svg)
+
 Para usar el número de compás que aparece en una nota de arreglo, pasa `--display-bar` en lugar de `--start-bar`. Con `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selecciona el mismo audio que `--start-bar 2 --bars 1`. Las dos formas de escucha lo admiten. La selección por número visible requiere un origen de compás explícito en el Core.
 
 Añade `--note-velocity` a cualquiera de los comandos de escucha para multiplicar la ganancia de cada nota de melodía, bajo o señal de batería habilitada por su `velocity / 127` guardada. Una nota con valor 64 suena con aproximadamente la mitad de su ganancia habitual. Las notas sin velocidad usan su ganancia habitual. Altura y posición siguen los mismos valores de la partitura.

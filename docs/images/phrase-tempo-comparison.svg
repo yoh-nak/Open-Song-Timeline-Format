@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594 540" width="594" height="540" role="img" aria-labelledby="title">
+  <title id="title">PCM24 WAV peak and RMS comparison</title>
+  <rect width="594" height="540" rx="12" fill="#f8fafc" />
+  <g fill="#183449" font-family="sans-serif" font-size="12">
+    <text x="72" y="25" font-size="14">48,000 Hz · 90,000 frames</text>
+    <text x="572" y="25" text-anchor="end">Bars: peak · Lines: RMS</text>
+    <text x="72" y="55" font-weight="bold">Before</text>
+    <text x="20" y="100">CH 1</text>
+    <text x="62" y="130" text-anchor="end">0</text>
+    <text x="62" y="74" text-anchor="end">1</text>
+    <text x="20" y="194">CH 2</text>
+    <text x="62" y="224" text-anchor="end">0</text>
+    <text x="62" y="168" text-anchor="end">1</text>
+    <text x="72" y="293" font-weight="bold">After</text>
+    <text x="20" y="338">CH 1</text>
+    <text x="62" y="368" text-anchor="end">0</text>
+    <text x="62" y="312" text-anchor="end">1</text>
+    <text x="20" y="432">CH 2</text>
+    <text x="62" y="462" text-anchor="end">0</text>
+    <text x="62" y="406" text-anchor="end">1</text>
+    <text x="72" y="518">Frame 0</text>
+    <text x="572" y="518" text-anchor="end">90,000</text>
+  </g>
+  <line x1="72" y1="126" x2="572" y2="126" stroke="#c5d4de" />
+  <line x1="72" y1="70" x2="572" y2="70" stroke="#c5d4de" />
+  <g fill="#176b68" data-channel="1" fill-opacity="0.35" data-series="before">
+    <rect x="72.0" y="120.35590553283691" width="133.33333333333334" height="5.644094467163086" data-start-frame="0" data-frames="24000" />
+    <line x1="72.0" y1="122.02682024766727" x2="205.33333333333334" y2="122.02682024766727" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="0" />
+    <rect x="205.33333333333334" y="120.35590553283691" width="133.33333333333334" height="5.644094467163086" data-start-frame="24000" data-frames="24000" />
+    <line x1="205.33333333333334" y1="122.15205511732842" x2="338.6666666666667" y2="122.15205511732842" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="24000" />
+    <rect x="338.6666666666667" y="120.35590553283691" width="133.33333333333331" height="5.644094467163086" data-start-frame="48000" data-frames="24000" />
+    <line x1="338.6666666666667" y1="122.01113230104725" x2="472.0" y2="122.01113230104725" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="48000" />
+    <rect x="472.0" y="120.35590553283691" width="100.0" height="5.644094467163086" data-start-frame="72000" data-frames="18000" />
+    <line x1="472.0" y1="122.19078692896532" x2="572.0" y2="122.19078692896532" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="72000" />
+  </g>
+  <line x1="205.33333333333334" y1="70" x2="205.33333333333334" y2="126" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="338.6666666666667" y1="70" x2="338.6666666666667" y2="126" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="70" x2="472.0" y2="126" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="220" x2="572" y2="220" stroke="#c5d4de" />
+  <line x1="72" y1="164" x2="572" y2="164" stroke="#c5d4de" />
+  <g fill="#355799" data-channel="2" fill-opacity="0.35" data-series="before">
+    <rect x="72.0" y="214.3559055328369" width="133.33333333333334" height="5.644094467163086" data-start-frame="0" data-frames="24000" />
+    <line x1="72.0" y1="216.02682024766727" x2="205.33333333333334" y2="216.02682024766727" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="0" />
+    <rect x="205.33333333333334" y="214.3559055328369" width="133.33333333333334" height="5.644094467163086" data-start-frame="24000" data-frames="24000" />
+    <line x1="205.33333333333334" y1="216.15205511732842" x2="338.6666666666667" y2="216.15205511732842" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="24000" />
+    <rect x="338.6666666666667" y="214.3559055328369" width="133.33333333333331" height="5.644094467163086" data-start-frame="48000" data-frames="24000" />
+    <line x1="338.6666666666667" y1="216.01113230104727" x2="472.0" y2="216.01113230104727" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="48000" />
+    <rect x="472.0" y="214.3559055328369" width="100.0" height="5.644094467163086" data-start-frame="72000" data-frames="18000" />
+    <line x1="472.0" y1="216.1907869289653" x2="572.0" y2="216.1907869289653" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="72000" />
+  </g>
+  <line x1="205.33333333333334" y1="164" x2="205.33333333333334" y2="220" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="338.6666666666667" y1="164" x2="338.6666666666667" y2="220" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="164" x2="472.0" y2="220" stroke="#647e8d" stroke-dasharray="3 3" />
+  <g data-markers="before" fill="#964727" font-family="sans-serif" font-size="11">
+    <line x1="72.0" y1="70" x2="72.0" y2="224" stroke="#a84f32" stroke-dasharray="4 3" data-frame="0">
+      <title>Tick 1,440 · frame 0</title>
+    </line>
+    <text x="72" y="237">Tick 1,440</text>
+    <line x1="172.0" y1="70" x2="172.0" y2="224" stroke="#a84f32" stroke-dasharray="4 3" data-frame="18000">
+      <title>Tick 1,800 · frame 18,000</title>
+    </line>
+    <text x="150" y="237">Tick 1,800</text>
+    <line x1="572.0" y1="70" x2="572.0" y2="224" stroke="#a84f32" stroke-dasharray="4 3" data-frame="90000">
+      <title>Tick 2,880 · frame 90,000</title>
+    </line>
+    <text x="502" y="237">Tick 2,880</text>
+  </g>
+  <line x1="72" y1="364" x2="572" y2="364" stroke="#c5d4de" />
+  <line x1="72" y1="308" x2="572" y2="308" stroke="#c5d4de" />
+  <g fill="#176b68" data-channel="1" fill-opacity="0.35" data-series="after">
+    <rect x="72.0" y="355.53385829925537" width="133.33333333333334" height="8.466141700744629" data-start-frame="0" data-frames="24000" />
+    <line x1="72.0" y1="358.0402303504406" x2="205.33333333333334" y2="358.0402303504406" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="0" />
+    <rect x="205.33333333333334" y="355.53385829925537" width="133.33333333333334" height="8.466141700744629" data-start-frame="24000" data-frames="24000" />
+    <line x1="205.33333333333334" y1="358.2336659930742" x2="338.6666666666667" y2="358.2336659930742" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="24000" />
+    <rect x="338.6666666666667" y="355.53385829925537" width="133.33333333333331" height="8.466141700744629" data-start-frame="48000" data-frames="24000" />
+    <line x1="338.6666666666667" y1="358.0150227570955" x2="472.0" y2="358.0150227570955" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="48000" />
+    <rect x="472.0" y="355.53385829925537" width="100.0" height="8.466141700744629" data-start-frame="72000" data-frames="18000" />
+    <line x1="472.0" y1="358.2809104864563" x2="572.0" y2="358.2809104864563" stroke="#176b68" stroke-width="2" data-measure="rms" data-start-frame="72000" />
+  </g>
+  <line x1="205.33333333333334" y1="308" x2="205.33333333333334" y2="364" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="338.6666666666667" y1="308" x2="338.6666666666667" y2="364" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="308" x2="472.0" y2="364" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="72" y1="458" x2="572" y2="458" stroke="#c5d4de" />
+  <line x1="72" y1="402" x2="572" y2="402" stroke="#c5d4de" />
+  <g fill="#355799" data-channel="2" fill-opacity="0.35" data-series="after">
+    <rect x="72.0" y="449.53385829925537" width="133.33333333333334" height="8.466141700744629" data-start-frame="0" data-frames="24000" />
+    <line x1="72.0" y1="452.0402303504406" x2="205.33333333333334" y2="452.0402303504406" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="0" />
+    <rect x="205.33333333333334" y="449.53385829925537" width="133.33333333333334" height="8.466141700744629" data-start-frame="24000" data-frames="24000" />
+    <line x1="205.33333333333334" y1="452.2336659930742" x2="338.6666666666667" y2="452.2336659930742" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="24000" />
+    <rect x="338.6666666666667" y="449.53385829925537" width="133.33333333333331" height="8.466141700744629" data-start-frame="48000" data-frames="24000" />
+    <line x1="338.6666666666667" y1="452.0150227570955" x2="472.0" y2="452.0150227570955" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="48000" />
+    <rect x="472.0" y="449.53385829925537" width="100.0" height="8.466141700744629" data-start-frame="72000" data-frames="18000" />
+    <line x1="472.0" y1="452.2809104864563" x2="572.0" y2="452.2809104864563" stroke="#355799" stroke-width="2" data-measure="rms" data-start-frame="72000" />
+  </g>
+  <line x1="205.33333333333334" y1="402" x2="205.33333333333334" y2="458" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="338.6666666666667" y1="402" x2="338.6666666666667" y2="458" stroke="#647e8d" stroke-dasharray="3 3" />
+  <line x1="472.0" y1="402" x2="472.0" y2="458" stroke="#647e8d" stroke-dasharray="3 3" />
+  <g data-markers="after" fill="#964727" font-family="sans-serif" font-size="11">
+    <line x1="72.0" y1="308" x2="72.0" y2="462" stroke="#a84f32" stroke-dasharray="4 3" data-frame="0">
+      <title>Tick 1,440 · frame 0</title>
+    </line>
+    <text x="72" y="475">Tick 1,440</text>
+    <line x1="272.0" y1="308" x2="272.0" y2="462" stroke="#a84f32" stroke-dasharray="4 3" data-frame="36000">
+      <title>Tick 2,160 · frame 36,000</title>
+    </line>
+    <text x="237.0" y="475">Tick 2,160</text>
+    <line x1="572.0" y1="308" x2="572.0" y2="462" stroke="#a84f32" stroke-dasharray="4 3" data-frame="90000">
+      <title>Tick 2,880 · frame 90,000</title>
+    </line>
+    <text x="502" y="475">Tick 2,880</text>
+  </g>
+</svg>

@@ -1553,6 +1553,8 @@ python examples/standalone/wav_preview.py before.json comparison.svg --compare a
 
 The example shows the same five frames before and after applying a linear gain of 0.5. The processed peak bars are half as high at the same frame positions.
 
+To label positions, pass `--markers markers.json`. The JSON is a sorted array of objects with an integer `frame` within the measured range and a text `label`. For a two-panel plot, use `--compare-markers` to provide a separate marker array for the second WAV. Close labels stay available in the SVG marker tooltips.
+
 ![Before and after peak envelopes for two channels at half gain](examples/standalone/wav-preview-comparison.svg)
 
 ### Export the peak differences as JSON

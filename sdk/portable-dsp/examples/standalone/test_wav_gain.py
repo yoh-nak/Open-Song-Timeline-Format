@@ -1042,6 +1042,21 @@ def check_preview(root, envelope):
     assert subprocess.run([*command, inspection, preview], capture_output=True).returncode == 1
     assert preview.read_bytes() == saved
 
+    marker_file = root / "markers.json"
+    marked = root / "marked.svg"
+    markers = [{"frame": 4095, "label": "Verse <A>"}, {"frame": 4098, "label": "Change"}, {"frame": 4100, "label": "End"}]
+    marker_file.write_text(json.dumps(markers), encoding="utf-8")
+    subprocess.run([*command, inspection, marked, "--markers", marker_file], check=True)
+    positions = ET.parse(marked).findall(".//s:g[@data-markers='single']/s:line", namespace)
+    assert [float(line.attrib["x1"]) for line in positions] == [72, 372, 572]
+    assert positions[0].findtext("s:title", namespaces=namespace) == "Verse <A> · frame 4,095"
+    invalid_marker = root / "invalid-markers.svg"
+    for bad_markers in (markers[::-1], [{"frame": 4101, "label": "Out of range"}]):
+        marker_file.write_text(json.dumps(bad_markers), encoding="utf-8")
+        failure = subprocess.run([*command, inspection, invalid_marker, "--markers", marker_file], capture_output=True)
+        assert failure.returncode == 1 and b"ordered within the measured frame range" in failure.stderr
+        assert not invalid_marker.exists()
+
     empty = envelope | {"frames": 0, "startFrame": 4100, "windows": []}
     inspection.write_text(json.dumps(empty), encoding="utf-8")
     blank = root / "empty.svg"

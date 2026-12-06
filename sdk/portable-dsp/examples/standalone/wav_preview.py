@@ -351,15 +351,48 @@ def draw_channels(svg, labels, timeline, windows, offset=0, series=None, *, plot
                             stroke="#647e8d", stroke_dasharray="3 3")
 
 
-def draw_preview(report, *, comparison=None, plot_rms=False):
+def draw_markers(svg, timeline, markers, offset, series):
+    if not isinstance(markers, list) or len(markers) > 4096:
+        raise ValueError("Expected up to 4096 frame markers.")
+    group = svg_element(svg, "g", data_markers=series or "single", fill="#964727",
+                        font_family="sans-serif", font_size=11)
+    previous_frame = timeline.start
+    previous_label_end = PLOT_X - 8
+    bottom = 96 + (timeline.channels - 1) * ROW_HEIGHT + offset
+    for marker in markers:
+        if not isinstance(marker, dict):
+            raise ValueError("Expected a frame and label for each plot marker.")
+        frame = integer_field(marker, "frame", timeline.start)
+        label = marker.get("label")
+        if frame < previous_frame or frame > timeline.start + timeline.frames:
+            raise ValueError("Plot markers must be ordered within the measured frame range.")
+        if not isinstance(label, str) or not 1 <= len(label) <= 48 or not label.isprintable():
+            raise ValueError("Expected a printable plot marker label of 1 to 48 characters.")
+        previous_frame = frame
+        x = frame_position(frame, timeline.start, timeline.frames) if timeline.frames else PLOT_X
+        line = svg_element(group, "line", x1=x, y1=40 + offset, x2=x, y2=bottom + 4,
+                           stroke="#a84f32", stroke_dasharray="4 3", data_frame=frame)
+        svg_element(line, "title").text = f"{label} · frame {frame:,}"
+        label_width = len(label) * 7
+        plot_end = PLOT_X + PLOT_WIDTH
+        label_left = min(max(x - label_width / 2, PLOT_X), plot_end - label_width)
+        label_left = max(label_left, previous_label_end + 8)
+        if label_left + label_width <= plot_end and label_left <= x + 16:
+            svg_element(group, "text", x=label_left, y=bottom + 17).text = label
+            previous_label_end = label_left + label_width
+
+
+def draw_preview(report, *, comparison=None, plot_rms=False, markers=None, compared_markers=None):
     if comparison is None:
         timeline, original = read_preview(report)
-        panels = [(None, original)]
+        panels = [(None, original, markers)]
         spacing = 0
     else:
         timeline, original, processed = read_aligned_previews(report, comparison)
-        panels = [("before", original), ("after", processed)]
+        panels = [("before", original, markers), ("after", processed, compared_markers)]
         spacing = 30
+    if markers is not None or compared_markers is not None:
+        spacing += 20
     panel_height = timeline.channels * ROW_HEIGHT + spacing
     height = 64 + len(panels) * panel_height
     svg = ET.Element("svg", {
@@ -378,12 +411,14 @@ def draw_preview(report, *, comparison=None, plot_rms=False):
     )
     if plot_rms:
         svg_element(labels, "text", x=PLOT_X + PLOT_WIDTH, y=25, text_anchor="end").text = "Bars: peak · Lines: RMS"
-    for index, (series, windows) in enumerate(panels):
+    for index, (series, windows, panel_markers) in enumerate(panels):
         offset = 0
         if series:
             offset = 30 + index * panel_height
             svg_element(labels, "text", x=PLOT_X, y=25 + offset, font_weight="bold").text = series.capitalize()
         draw_channels(svg, labels, timeline, windows, offset, series, plot_rms=plot_rms)
+        if panel_markers is not None:
+            draw_markers(svg, timeline, panel_markers, offset, series)
 
     axis_y = height - 22
     svg_element(labels, "text", x=PLOT_X, y=axis_y).text = f"Frame {timeline.start:,}"
@@ -403,6 +438,8 @@ def main():
     parser.add_argument("--format", choices=("svg", "json"), default="svg",
                         help="Output format. JSON requires the comparison input.")
     parser.add_argument("--plot-rms", action="store_true", help="Show window RMS lines over the SVG peak bars.")
+    parser.add_argument("--markers", type=Path, help="JSON array of frame and label pairs for the first SVG panel.")
+    parser.add_argument("--compare-markers", type=Path, help="JSON array of frame and label pairs for the second SVG panel.")
     parser.add_argument("--include-rms", action="store_true", help="Include range RMS differences in the JSON output")
     parser.add_argument("--include-window-rms", action="store_true", help="Include per-window RMS differences in JSON")
     parser.add_argument("--include-crest-factor", action="store_true", help="Include range crest factor differences in JSON")
@@ -418,6 +455,10 @@ def main():
         parser.error("--format json requires --compare")
     if args.plot_rms and args.format != "svg":
         parser.error("--plot-rms requires SVG output")
+    if (args.markers or args.compare_markers) and args.format != "svg":
+        parser.error("Plot markers require SVG output")
+    if args.compare_markers and not args.compare:
+        parser.error("--compare-markers requires --compare")
     if args.include_rms and args.format != "json":
         parser.error("--include-rms requires --format json")
     if args.include_window_rms and args.format != "json":
@@ -454,7 +495,12 @@ def main():
                                      include_mid_side_window_peaks=args.include_mid_side_window_peaks)
             result = json.dumps(compared, indent=2, allow_nan=False) + "\n"
         else:
-            result = draw_preview(original, comparison=comparison, plot_rms=args.plot_rms)
+            markers = json.loads(args.markers.read_text(encoding="utf-8-sig")) if args.markers else None
+            compared_markers = json.loads(args.compare_markers.read_text(encoding="utf-8-sig")) if args.compare_markers else None
+            if (args.markers and markers is None) or (args.compare_markers and compared_markers is None):
+                raise ValueError("Expected a JSON array of plot markers.")
+            result = draw_preview(original, comparison=comparison, plot_rms=args.plot_rms,
+                                  markers=markers, compared_markers=compared_markers)
         with args.output.open("x", encoding="utf-8", newline="\n") as output:
             output.write(result)
     except (OSError, ValueError) as error:

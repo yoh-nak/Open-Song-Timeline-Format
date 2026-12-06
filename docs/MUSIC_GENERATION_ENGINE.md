@@ -425,6 +425,10 @@ Add `--compare-score revised.ostf` to a windowed measurement to compare two vers
 
 Add `--include-score-clock` to the program preview or MCP audition to include `scoreClock` in the excerpt summary. It lists PPQ, ticks per bar, the sample rate, and exact excerpt-relative frame offsets at the starting Source Tick, each interior tempo change and the ending Source Tick. `frameNumerator` and `frameDenominator` are decimal strings. Between boundaries, interpolate on the same linear segment and round once to the nearest sample frame, with ties to even. A comparison includes the clock for each Score so the same audio position can be traced through either tempo map.
 
+With `--measurement-svg`, the same flag marks the Source Tick boundaries in the SVG. In this measured bass comparison, both auditions last 90,000 frames at 48 kHz. The upper panel changes tempo at Tick 1,800 (frame 18,000) and the lower panel at Tick 2,160 (frame 36,000). The dashed markers follow each score while the panels share the same audio-frame scale. When labels are close, the marker still carries its tick and frame in the tooltip.
+
+![Measured bass levels with each score's tempo change marked](images/phrase-tempo-comparison.svg)
+
 To use the bar number written in an arrangement note, pass `--display-bar` instead of `--start-bar`. If the score says `timeline.barOrigin: 12`, `--display-bar 13 --bars 1` selects the same audio as `--start-bar 2 --bars 1`. Both audition commands accept it. Displayed selection requires an explicit bar origin in the Core.
 
 Add `--note-velocity` to either audition command to multiply the gain of each melody, bass or enabled drum cue by its saved `velocity / 127`. A note at 64 plays at about half its usual audition gain. A note without velocity uses its usual gain. Timing and pitch follow the same score positions shown above.

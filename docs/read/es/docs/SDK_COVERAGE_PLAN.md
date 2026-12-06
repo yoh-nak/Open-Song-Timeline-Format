@@ -555,6 +555,8 @@ La medición de frases por ventanas compara dos archivos Core u OSTFP con la mis
 
 La escucha de frases expone los fotogramas relativos exactos en los límites de Source Tick. Cada partitura comparada tiene su propio reloj y el programa DSP se conserva.
 
+Los SVG de frases pueden marcar los límites de Source Tick de ambas partituras sobre la misma escala de fotogramas WAV.
+
 El ejemplo abre un OSTFP 2.0 dentro de límites definidos para preescuchar la partitura Core declarada por el Manifest. Windows verificó una ruta de partitura no predeterminada, rechazó bytes de partitura alterados y obtuvo por MCP un WAV PCM24 idéntico al del Core independiente. [Preescucha de la partitura en OSTFP](../../../MUSIC_GENERATION_ENGINE.es.md#audition-four-composed-bars)
 
 Ambos ejemplos Phrase sin conexión guardan el OSTFP verificado con enrutamiento si se indica una ruta de salida nueva. Windows cotejó los bytes del archivo de JavaScript y Python, confirmó la conservación de rutas de producción y de un adjunto y verificó la coincidencia de la preescucha PCM24 del proyecto y de la partitura extraída. [Ejemplo de frase con enrutamiento](../../../MUSIC_GENERATION_ENGINE.es.md)

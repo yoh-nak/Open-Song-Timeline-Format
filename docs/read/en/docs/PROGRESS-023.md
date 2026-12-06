@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2291
+[All entries](PROGRESS.md) · 2201–2292
+
+<a id="フレーズ比較図にスコアのテンポ変更位置を示す"></a>
+## Mark score tempo changes on Phrase comparison plots
+
+The Phrase comparison SVG draws each score's Source Tick markers at their rendered sample frames. Windows verified different tempo-change positions on a shared 90000-frame scale and checked rejection of invalid standalone markers.
 
 <a id="フレーズ試聴のフレーム位置をスコアのsource-tickに対応付ける"></a>
 ## Relate Phrase audition frames to the Score's Source Ticks

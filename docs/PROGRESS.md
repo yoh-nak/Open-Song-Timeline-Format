@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## フレーズ比較図にスコアのテンポ変更位置を示す
+
+フレーズ比較SVGに、各スコアのSource Tick境界を対応する音声フレーム位置で表示できるようにした。Windowsで、テンポ変更が異なる2つの試聴を同じ90000フレームの尺度で照合し、独立プレビューが範囲外のマーカーを拒否することも確認した。
+
 ## フレーズ試聴のフレーム位置をスコアのSource Tickに対応付ける
 
 フレーズ試聴でテンポの境界を正確な分数フレームと丸め後の整数フレームで照会できるようにした。Windowsでは、途中でテンポが変わる6/8の選択区間と分数フレームになる境界を検証し、MCP比較で両方のスコアの対応表を確認した。

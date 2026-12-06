@@ -555,6 +555,8 @@ MCPのフレーズ試聴では、独立WAV解析ツールで一時試聴を測�
 
 フレーズ試聴では、DSPプログラムを変えずにSource Tick境界の正確な相対フレーム位置を照会できます。比較時はスコアごとに対応表を持ちます。
 
+フレーズの測定SVGでは、共通のWAVフレーム尺度にスコアごとのSource Tick境界を表示できます。
+
 サンプルは処理上限を設けてOSTFP 2.0を開き、Manifestが指定するCoreスコアを試聴できます。Windowsでは、既定以外のManifest内のスコアパスを確認し、スコアのバイト列の改変を拒否しました。MCPで試聴したPCM24のWAVは単体Coreの出力と完全に一致しました。 [OSTFP内のスコアを試聴](../../../MUSIC_GENERATION_ENGINE.ja.md#audition-four-composed-bars)
 
 どちらのオフラインPhrase例も、新しい出力先を指定すると、検証済みのルーティング付きOSTFPを保存できます。Windowsでは、JavaScriptとPythonが同じアーカイブをバイト単位で生成し、制作ルーティングと添付を保持しました。生成したプロジェクトのPCM24試聴は、抽出したスコアの出力と一致しました。 [ルーティング付きフレーズの例](../../../MUSIC_GENERATION_ENGINE.ja.md)

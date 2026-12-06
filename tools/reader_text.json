@@ -1,4 +1,22 @@
 {
+  "Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.": {
+    "en": "Phrase measurement SVGs can mark Source Tick boundaries separately for each score on a shared WAV frame scale.",
+    "ja": "フレーズの測定SVGでは、共通のWAVフレーム尺度にスコアごとのSource Tick境界を表示できます。",
+    "es": "Los SVG de frases pueden marcar los límites de Source Tick de ambas partituras sobre la misma escala de fotogramas WAV.",
+    "zh": "乐句测量 SVG 可在同一 WAV 帧尺度上分别标出各曲谱的 Source Tick 边界。"
+  },
+  "フレーズ比較図にスコアのテンポ変更位置を示す": {
+    "en": "Mark score tempo changes on Phrase comparison plots",
+    "ja": "フレーズ比較図にスコアのテンポ変更位置を示す",
+    "es": "Marcar los cambios de tempo en las comparaciones de frases",
+    "zh": "在乐句对比图上标记曲谱的速度变化"
+  },
+  "フレーズ比較SVGに、各スコアのSource Tick境界を対応する音声フレーム位置で表示できるようにした。Windowsで、テンポ変更が異なる2つの試聴を同じ90000フレームの尺度で照合し、独立プレビューが範囲外のマーカーを拒否することも確認した。": {
+    "en": "The Phrase comparison SVG draws each score's Source Tick markers at their rendered sample frames. Windows verified different tempo-change positions on a shared 90000-frame scale and checked rejection of invalid standalone markers.",
+    "ja": "フレーズ比較SVGに、各スコアのSource Tick境界を対応する音声フレーム位置で表示できるようにした。Windowsで、テンポ変更が異なる2つの試聴を同じ90000フレームの尺度で照合し、独立プレビューが範囲外のマーカーを拒否することも確認した。",
+    "es": "El SVG de comparación dibuja los marcadores Source Tick de cada partitura en los fotogramas renderizados. Windows comprobó cambios de tempo en posiciones distintas sobre la misma escala de 90 000 fotogramas y el rechazo de marcadores inválidos.",
+    "zh": "乐句对比 SVG 在对应的音频帧位置绘制各曲谱的 Source Tick 边界。Windows 测试在同一 90,000 帧尺度上核对了两个不同的速度变化位置，并确认独立预览会拒绝无效标记。"
+  },
   "Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.": {
     "en": "Phrase audition can expose exact excerpt-relative frames at Source Tick boundaries without modifying its DSP program. Each compared Score carries its own clock.",
     "ja": "フレーズ試聴では、DSPプログラムを変えずにSource Tick境界の正確な相対フレーム位置を照会できます。比較時はスコアごとに対応表を持ちます。",

@@ -207,6 +207,7 @@ def check(library, directory, inspector=None):
                 for clip in track["clips"]:
                     for note in clip["notes"]:
                         note["velocity"] = 96
+        louder["timeline"]["tempoChanges"][-1] = {"at": 2160, "bpm": 80}
         changed_score = json.dumps(louder).encode()
         compared_score.write_bytes(changed_score)
         louder_wav = directory / "louder.wav"
@@ -224,12 +225,18 @@ def check(library, directory, inspector=None):
             "--include-window-peak-frames",
         ], timeout=30))
         baseline_excerpt = compared["excerpt"].copy()
-        assert compared["comparedExcerpt"] == baseline_excerpt
+        changed_excerpt = compared["comparedExcerpt"].copy()
         assert baseline_excerpt.pop("scoreClock")["boundaries"] == [
             {"sourceTick": 1440, "frameNumerator": "0", "frameDenominator": "1", "sampleFrame": 0},
             {"sourceTick": 1800, "frameNumerator": "18000", "frameDenominator": "1", "sampleFrame": 18000},
             {"sourceTick": 2880, "frameNumerator": "90000", "frameDenominator": "1", "sampleFrame": 90000},
         ]
+        assert changed_excerpt.pop("scoreClock")["boundaries"] == [
+            {"sourceTick": 1440, "frameNumerator": "0", "frameDenominator": "1", "sampleFrame": 0},
+            {"sourceTick": 2160, "frameNumerator": "36000", "frameDenominator": "1", "sampleFrame": 36000},
+            {"sourceTick": 2880, "frameNumerator": "90000", "frameDenominator": "1", "sampleFrame": 90000},
+        ]
+        assert baseline_excerpt == changed_excerpt
         assert baseline_excerpt == measured["excerpt"]
         assert compared["inspection"] == native and "artifact" not in compared
         for difference, base_window, louder_window in zip(compared["comparison"]["windows"], native["windows"],
@@ -238,9 +245,23 @@ def check(library, directory, inspector=None):
             assert difference["peakDeltaLinear"] == [b - a for a, b in zip(base_window["peakLinear"], louder_window["peakLinear"])]
             assert difference["afterPeakFrames"] == louder_window["peakFrames"]
         assert all(delta > 0 for delta in compared["comparison"]["rmsDeltaLinear"])
-        panels = ET.fromstring(compare_plot.read_bytes()).findall(f"{svg}g[@data-series]")
+        figure = ET.fromstring(compare_plot.read_bytes())
+        panels = figure.findall(f"{svg}g[@data-series]")
         assert [panel.attrib["data-series"] for panel in panels] == ["before", "before", "after", "after"]
         assert all(len(panel.findall(f"{svg}line[@data-measure='rms']")) == 4 for panel in panels)
+        for series, frames, ticks, marker_x in (
+            ("before", (0, 18000, 90000), (1440, 1800, 2880), 172),
+            ("after", (0, 36000, 90000), (1440, 2160, 2880), 272),
+        ):
+            markers = figure.findall(f"{svg}g[@data-markers='{series}']/{svg}line")
+            assert [int(marker.attrib["data-frame"]) for marker in markers] == list(frames)
+            assert float(markers[1].attrib["x1"]) == marker_x
+            assert [marker.findtext(f"{svg}title") for marker in markers] == [
+                f"Tick {tick:,} · frame {frame:,}" for tick, frame in zip(ticks, frames, strict=True)
+            ]
+            assert f"Tick {ticks[1]:,}" in {
+                label.text for label in figure.findall(f"{svg}g[@data-markers='{series}']/{svg}text")
+            }
         assert set(directory.iterdir()) == before_comparison | {compare_plot}
         assert louder_wav.read_bytes() == saved_louder and compared_score.read_bytes() == changed_score
         assert bass24.read_bytes() == bass24_bytes and score.read_bytes() == original
