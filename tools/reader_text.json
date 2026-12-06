@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Cのローパス・バイクアッド・FIRをチャンネル別に処理する": {
+    "en": "Process the C low-pass, biquad and FIR in separate channels",
+    "ja": "Cのローパス・バイクアッド・FIRをチャンネル別に処理する",
+    "es": "Procesar los filtros C paso bajo, biquad y FIR por canales separados",
+    "zh": "分声道处理 C 低通、双二阶和 FIR 滤波"
+  },
+  "Portable DSPの3種類のCフィルターに左右別の入出力を追加した。外部Cサンプルはチャンネルごとに異なるインパルスを使い、インターリーブと左右別の処理を切り替えても各フィルターの履歴が続くことを確認した。": {
+    "en": "The three Portable DSP C filters now accept separate channel input and output. The external C example uses a distinct impulse on each channel and verifies that every filter retains its history across layout changes.",
+    "ja": "Portable DSPの3種類のCフィルターに左右別の入出力を追加した。外部Cサンプルはチャンネルごとに異なるインパルスを使い、インターリーブと左右別の処理を切り替えても各フィルターの履歴が続くことを確認した。",
+    "es": "Los tres filtros C de Portable DSP admiten entradas y salidas por canal. El ejemplo externo en C usa un impulso distinto en cada canal y verifica que cada filtro conserva su historial al cambiar de disposición.",
+    "zh": "Portable DSP 的三种 C 滤波器现支持分声道输入与输出。外部 C 示例为两声道输入不同的脉冲，验证在交错与分声道布局间切换时，每个滤波器都保留各声道的历史。"
+  },
+  "Portable DSP C ABI low-pass, biquad and FIR filters accept separate Float32 channels and retain their channel histories across layouts. The biquad and FIR distinguish invalid routing from numerical failure for planar calls.": {
+    "en": "Portable DSP C ABI low-pass, biquad and FIR filters accept separate Float32 channels and retain their channel histories across layouts. The biquad and FIR distinguish invalid routing from numerical failure for planar calls.",
+    "ja": "Portable DSPのC ABIのローパス、バイクアッド、FIRはチャンネル別のFloat32入出力に対応し、形式を切り替えても各チャンネルの履歴を保ちます。バイクアッドとFIRはチャンネル別処理でも、不正なバッファの割り当てと数値エラーを区別します。",
+    "es": "Los filtros paso bajo, biquad y FIR de la ABI C admiten canales Float32 separados y conservan su historial entre disposiciones. El biquad y el FIR distinguen el enrutamiento inválido de los errores numéricos.",
+    "zh": "Portable DSP C ABI 的低通、双二阶与 FIR 滤波器支持分离的 Float32 声道，并在布局切换时保留各声道的历史。双二阶与 FIR 在分声道调用中区分缓冲区路由错误和数值错误。"
+  },
   "Pythonから先読みリミッターの末尾を左右別に取り出す": {
     "en": "Drain the Python lookahead limiter into separate stereo channels",
     "ja": "Pythonから先読みリミッターの末尾を左右別に取り出す",

@@ -398,6 +398,25 @@ int main(void) {
 
 サイズが無効なら INVALID_ARGUMENT、有限でない入力やFloat32の有限範囲を超える出力には NUMERIC_ERROR が返ります。どちらの場合もバッファーとフィルター履歴は保たれます。リセットするとゼロ履歴から再生できます。FIRの関数はABIバージョン1への追加です。
 
+<a id="filter-separate-channels-through-the-c-abi"></a>
+
+#### Cのフィルターを左右別のバッファで処理する
+
+`portable_dsp_c_low_pass_process_planar`、`portable_dsp_c_biquad_process_planar`、`portable_dsp_c_fir_process_planar` には、準備時と同じ数のチャンネルの入出力バッファを渡します。バッファごとに `frames` 個以上のFloat32サンプルを用意します。同じチャンネルの入力はその場で書き換えられます。それ以外の出力の重なりは拒否します。どのフィルターも、出力形式を切り替えてもチャンネルごとの履歴を保持します。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t filter_stereo(portable_dsp_c_fir* filter, const float* left, const float* right,
+                      float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_fir_process_planar(filter, inputs, outputs, frames, 2);
+}
+```
+
+動的ロード時は `low-pass-planar`、`biquad-planar`、`fir-planar` で対応を確認できます。1次ローパスには有限のサンプルを渡します。バイクアッドとFIRは、非有限の入力や範囲外の出力がある場合に `PORTABLE_DSP_C_NUMERIC_ERROR` を返し、出力と履歴を保ちます。Cサンプルでは処理形式を切り替え、左右のインパルス応答を照合します。 [インストール済みライブラリを使うCの例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-compressor"></a>
 
 <a id="compress-a-stereo-block-through-the-c-abi"></a>
@@ -3906,6 +3925,9 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_delay_reset` | ディレイの履歴を消去する。 |
 | `portable_dsp_c_low_pass_reset` | ローパスフィルターの履歴を消去する。 |
 | `portable_dsp_c_biquad_reset` | バイクワッドフィルターの履歴を消去する。 |
+| `portable_dsp_c_low_pass_process_planar` | 1次ローパスをチャンネル別に処理する。 |
+| `portable_dsp_c_biquad_process_planar` | バイクアッドをチャンネル別に処理する。 |
+| `portable_dsp_c_fir_process_planar` | FIRをチャンネル別に処理する。 |
 | `portable_dsp_c_fir_reset` | FIRフィルターの履歴を消去する。 |
 | `portable_dsp_c_compressor_process_planar` | 左右別のFloat32バッファを1つの検出器で圧縮する。 |
 | `portable_dsp_c_compressor_reset` | コンプレッサーのエンベロープを初期化する。 |

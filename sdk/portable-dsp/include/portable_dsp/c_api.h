@@ -42,8 +42,8 @@ PORTABLE_DSP_C_API uint32_t PORTABLE_DSP_C_CALL portable_dsp_c_abi_version(void)
 
    Processor and layout IDs for the entry points below:
    gain, gain-ramp (interleaved), gain-ramp-planar, hard-clip,
-   tanh-saturation, delay, delay-planar, low-pass, biquad, fir, compressor,
-   compressor-planar,
+   tanh-saturation, delay, delay-planar, low-pass, low-pass-planar, biquad,
+   biquad-planar, fir, fir-planar, compressor, compressor-planar,
    sample-peak-limiter, sample-peak-limiter-planar,
    sample-peak-limiter-lookahead (includes drain),
    sample-peak-limiter-lookahead-planar (includes planar drain),
@@ -156,7 +156,7 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_delay_reset(portab
 /* Free the handle off the audio callback. A null handle is valid here. */
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_delay_destroy(portable_dsp_c_delay* delay);
 
-/* One low-pass handle owns one interleaved stream. Serialize calls per handle. */
+/* One low-pass handle owns one stream. Serialize calls per handle. */
 typedef struct portable_dsp_c_low_pass portable_dsp_c_low_pass;
 
 /* Prepare a low-pass off the audio callback. The cutoff is in hertz and
@@ -170,6 +170,12 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_create(
    the delay process contract. Supply finite Float32 samples. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(
     portable_dsp_c_low_pass* filter, float* interleaved, size_t frames, size_t sample_count);
+
+/* Additive ABI 1 planar processing uses the delay's buffer rules and the
+   same filter history as interleaved processing. Supply finite samples. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process_planar(
+    portable_dsp_c_low_pass* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 
 /* Clear or release the history outside the audio callback. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter);
@@ -220,6 +226,11 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_create(
    changing the samples or the history. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process(
     portable_dsp_c_biquad* filter, float* interleaved, size_t frames, size_t sample_count);
+/* Additive ABI 1. The delay's planar buffer rules and the biquad's numerical
+   status rules apply. Both layouts share the same histories. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process_planar(
+    portable_dsp_c_biquad* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_reset(portable_dsp_c_biquad* filter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_biquad_destroy(portable_dsp_c_biquad* filter);
 
@@ -238,6 +249,11 @@ PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_create(
    and preserve both the supplied samples and the prepared history. */
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process(
     portable_dsp_c_fir* filter, float* interleaved, size_t frames, size_t sample_count);
+/* Additive ABI 1. The planar biquad's buffer and status rules also apply
+   to FIR. Both layouts share the same channel histories. */
+PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process_planar(
+    portable_dsp_c_fir* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count);
 PORTABLE_DSP_C_API int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter);
 PORTABLE_DSP_C_API void PORTABLE_DSP_C_CALL portable_dsp_c_fir_destroy(portable_dsp_c_fir* filter);
 

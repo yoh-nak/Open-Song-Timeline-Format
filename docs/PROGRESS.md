@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Cのローパス・バイクアッド・FIRをチャンネル別に処理する
+
+Portable DSPの3種類のCフィルターに左右別の入出力を追加した。外部Cサンプルはチャンネルごとに異なるインパルスを使い、インターリーブと左右別の処理を切り替えても各フィルターの履歴が続くことを確認した。
+
 ## Pythonから先読みリミッターの末尾を左右別に取り出す
 
 独立Pythonサンプルのリミッターに左右別の処理を追加し、先読み版には左右別の末尾読み出しを追加した。同じハンドルでインターリーブと左右別の末尾読み出しを併用し、書き込まなかった領域が保たれることを検証した。旧ライブラリでのインターリーブ処理と末尾読み出しも確認した。

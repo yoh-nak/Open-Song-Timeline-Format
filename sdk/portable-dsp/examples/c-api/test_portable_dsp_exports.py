@@ -11,9 +11,10 @@ from portable_dsp_native import load_library
 
 CAPABILITY_IDS = {
     b"gain", b"gain-ramp", b"gain-ramp-planar", b"hard-clip", b"tanh-saturation",
-    b"delay", b"delay-planar", b"low-pass", b"biquad", b"biquad-design-first-order-high-pass",
+    b"delay", b"delay-planar", b"low-pass", b"low-pass-planar", b"biquad", b"biquad-planar",
+    b"biquad-design-first-order-high-pass",
     b"biquad-design-peaking-eq", b"biquad-design-notch", b"biquad-design-band-pass",
-    b"fir", b"compressor", b"compressor-planar", b"sample-peak-limiter", b"sample-peak-limiter-planar",
+    b"fir", b"fir-planar", b"compressor", b"compressor-planar", b"sample-peak-limiter", b"sample-peak-limiter-planar",
     b"sample-peak-limiter-lookahead", b"sample-peak-limiter-lookahead-planar",
     b"sine-voice", b"sine-voice-planar", b"sine-voice-pool", b"sine-voice-pool-planar",
     b"sine-note-choke", b"sine-note-gain",

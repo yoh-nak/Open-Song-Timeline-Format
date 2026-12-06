@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2306
+[All entries](PROGRESS.md) · 2301–2307
+
+<a id="cのローパスバイクアッドfirをチャンネル別に処理する"></a>
+## Process the C low-pass, biquad and FIR in separate channels
+
+The three Portable DSP C filters now accept separate channel input and output. The external C example uses a distinct impulse on each channel and verifies that every filter retains its history across layout changes.
 
 <a id="pythonから先読みリミッターの末尾を左右別に取り出す"></a>
 ## Drain the Python lookahead limiter into separate stereo channels

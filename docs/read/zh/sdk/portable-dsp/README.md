@@ -398,6 +398,25 @@ int main(void) {
 
 尺寸无效时返回 INVALID_ARGUMENT。输入为非有限值或结果超出 Float32 有限范围时返回 NUMERIC_ERROR。两种失败都保留缓冲区和滤波历史。使用重置从零历史重新处理。FIR 符号是 ABI 版本 1 的新增功能。
 
+<a id="filter-separate-channels-through-the-c-abi"></a>
+
+#### 通过 C ABI 处理分离的滤波声道
+
+使用 `portable_dsp_c_low_pass_process_planar`、`portable_dsp_c_biquad_process_planar` 或 `portable_dsp_c_fir_process_planar` 时，为配置过的每个声道传入一个输入和一个输出缓冲区。每个缓冲区至少容纳 `frames` 个 Float32 采样。同一声道可以原地写入自己的输入；其他输出重叠会被拒绝。切换布局时，三个滤波器均保留各声道的独立历史。
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t filter_stereo(portable_dsp_c_fir* filter, const float* left, const float* right,
+                      float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_fir_process_planar(filter, inputs, outputs, frames, 2);
+}
+```
+
+动态加载器可查询 `low-pass-planar`、`biquad-planar` 或 `fir-planar`。一阶低通滤波器需要有限采样。双二阶与 FIR 在输入非有限或结果超出范围时返回 `PORTABLE_DSP_C_NUMERIC_ERROR`，并保留输出与历史。C 示例检查切换布局前后两声道的脉冲响应。 [使用已安装库的 C 示例](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-compressor"></a>
 
 <a id="compress-a-stereo-block-through-the-c-abi"></a>
@@ -3906,6 +3925,9 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_delay_reset` | 清除延迟历史。 |
 | `portable_dsp_c_low_pass_reset` | 清除低通滤波器历史。 |
 | `portable_dsp_c_biquad_reset` | 清除双二阶滤波器历史。 |
+| `portable_dsp_c_low_pass_process_planar` | 对分离的声道应用一阶低通。 |
+| `portable_dsp_c_biquad_process_planar` | 对分离的声道应用双二阶滤波。 |
+| `portable_dsp_c_fir_process_planar` | 对分离的声道应用 FIR。 |
 | `portable_dsp_c_fir_reset` | 清除 FIR 滤波器历史。 |
 | `portable_dsp_c_compressor_process_planar` | 使用共享检测器压缩分离的 Float32 声道。 |
 | `portable_dsp_c_compressor_reset` | 重置压缩器包络。 |

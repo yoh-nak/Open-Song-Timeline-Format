@@ -386,6 +386,23 @@ int main(void) {
 
 An invalid size returns INVALID_ARGUMENT. A non-finite input or output outside finite Float32 range returns NUMERIC_ERROR. Either failure preserves the buffer and the filter's history. Use reset to replay from zero history. The FIR symbols are an additive extension to ABI version 1.
 
+#### Filter separate channels through the C ABI
+
+Use `portable_dsp_c_low_pass_process_planar`, `portable_dsp_c_biquad_process_planar` or `portable_dsp_c_fir_process_planar` with one input and output plane per prepared channel. Each plane holds `frames` Float32 samples. A channel may write to its own input plane. Other output overlaps are rejected. All three filters keep separate channel histories when the host switches layouts.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t filter_stereo(portable_dsp_c_fir* filter, const float* left, const float* right,
+                      float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_fir_process_planar(filter, inputs, outputs, frames, 2);
+}
+```
+
+A dynamic loader can query `low-pass-planar`, `biquad-planar` or `fir-planar`. Supply finite samples to the one-pole low-pass. The biquad and FIR return `PORTABLE_DSP_C_NUMERIC_ERROR` for non-finite input or an out-of-range result and preserve the output and history. The C example measures the impulse response in both channels across layout changes. [Installed C example](examples/c-api/main.c)
+
 <a name="c-abi-compressor"></a>
 
 ### Compress a stereo block through the C ABI
@@ -3771,6 +3788,9 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_delay_reset` | Clear the delay history. |
 | `portable_dsp_c_low_pass_reset` | Clear the low-pass filter history. |
 | `portable_dsp_c_biquad_reset` | Clear the biquad filter history. |
+| `portable_dsp_c_low_pass_process_planar` | Process the one-pole low-pass with separate channels. |
+| `portable_dsp_c_biquad_process_planar` | Process the biquad with separate channels. |
+| `portable_dsp_c_fir_process_planar` | Apply FIR with separate channels. |
 | `portable_dsp_c_fir_reset` | Clear the FIR filter history. |
 | `portable_dsp_c_compressor_process_planar` | Compress separate Float32 channels with one shared detector. |
 | `portable_dsp_c_compressor_reset` | Reset the compressor envelope. |

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2306
+[Todos los registros](PROGRESS.md) · 2301–2307
+
+<a id="cのローパスバイクアッドfirをチャンネル別に処理する"></a>
+## Procesar los filtros C paso bajo, biquad y FIR por canales separados
+
+Los tres filtros C de Portable DSP admiten entradas y salidas por canal. El ejemplo externo en C usa un impulso distinto en cada canal y verifica que cada filtro conserva su historial al cambiar de disposición.
 
 <a id="pythonから先読みリミッターの末尾を左右別に取り出す"></a>
 ## Extraer la cola del limitador anticipado de Python en canales separados

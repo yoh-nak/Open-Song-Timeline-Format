@@ -635,6 +635,8 @@ El limitador C de Portable DSP procesa canales Float32 separados, y las API C y 
 
 Los ejemplos autónomos de Python toman prestados búferes Float32 por canal mediante `process_planar`. `LookaheadSamplePeakLimiter.drain_planar` informa los fotogramas escritos. Las bibliotecas ABI 1 anteriores con anticipación conservan el procesamiento y la extracción entrelazados mediante `process` y `drain`.
 
+Los filtros paso bajo, biquad y FIR de la ABI C admiten canales Float32 separados y conservan su historial entre disposiciones. El biquad y el FIR distinguen el enrutamiento inválido de los errores numéricos.
+
 El ejemplo C++ de acordes con la biblioteca instalada da a tres voces monofónicas ID de nota y tiempos de liberación distintos. La aplicación suma sus salidas estéreo y comprueba el silencio después de la última liberación y la igualdad entre particiones. [Combinar voces independientes](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 El `SineVoicePool` de C++ asigna notas hasta una capacidad reservada. La aplicación fija los presupuestos de eventos y almacenamiento. Las posiciones de voz siguen ocupadas durante la liberación. El solicitante puede rechazar el bloque completo o descartar solo los eventos de inicio de nota no admitidos y leer su número. Windows comprobó ambas políticas, reutilización, redisparo, salida planar e igualdad exacta con voces independientes. [API de asignación de voces](../sdk/portable-dsp/README.md#sine-voice-pool)

@@ -85,12 +85,15 @@ const char* PORTABLE_DSP_C_CALL portable_dsp_c_capability_id(size_t index) {
         "delay",
         "delay-planar",
         "low-pass",
+        "low-pass-planar",
         "biquad",
+        "biquad-planar",
         "biquad-design-first-order-high-pass",
         "biquad-design-peaking-eq",
         "biquad-design-notch",
         "biquad-design-band-pass",
         "fir",
+        "fir-planar",
         "compressor",
         "compressor-planar",
         "sample-peak-limiter",
@@ -170,6 +173,20 @@ int32_t process_stream(Handle* handle, float* interleaved, size_t frames, size_t
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
     return handle->stream.process(interleaved, frames) ? PORTABLE_DSP_C_OK : failure_status;
+}
+
+template <typename Handle>
+int32_t process_checked_planar_stream(Handle* handle, const float* const* inputs, float* const* outputs,
+                                      size_t frames, size_t channel_count) noexcept {
+    if (!handle || frames > handle->max_block_frames || channel_count != handle->channels) {
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    }
+    if (handle->stream.process_planar(inputs, outputs, frames, channel_count)) {
+        return PORTABLE_DSP_C_OK;
+    }
+    // These processors validate routing before samples. Classify only failed blocks here.
+    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
+    return block.valid_routes(frames) ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
 }
 
 template <typename Handle>
@@ -275,6 +292,13 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process(portable_dsp_c_low_p
     return process_stream(filter, interleaved, frames, sample_count);
 }
 
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_process_planar(
+    portable_dsp_c_low_pass* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    return filter != nullptr && filter->stream.process_planar(inputs, outputs, frames, channel_count)
+        ? PORTABLE_DSP_C_OK : PORTABLE_DSP_C_INVALID_ARGUMENT;
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_low_pass_reset(portable_dsp_c_low_pass* filter) {
     return reset_stream(filter);
 }
@@ -353,6 +377,12 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process(portable_dsp_c_biquad*
     return process_stream(filter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
 }
 
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_process_planar(
+    portable_dsp_c_biquad* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    return process_checked_planar_stream(filter, inputs, outputs, frames, channel_count);
+}
+
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_biquad_reset(portable_dsp_c_biquad* filter) {
     return reset_stream(filter);
 }
@@ -370,6 +400,12 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_create(
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process(portable_dsp_c_fir* filter, float* interleaved,
                                                       size_t frames, size_t sample_count) {
     return process_stream(filter, interleaved, frames, sample_count, PORTABLE_DSP_C_NUMERIC_ERROR);
+}
+
+int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_process_planar(
+    portable_dsp_c_fir* filter, const float* const* inputs, float* const* outputs,
+    size_t frames, size_t channel_count) {
+    return process_checked_planar_stream(filter, inputs, outputs, frames, channel_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_fir_reset(portable_dsp_c_fir* filter) {
@@ -401,15 +437,7 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process(portable_dsp_c_com
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_process_planar(
     portable_dsp_c_compressor* compressor, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count) {
-    if (!compressor || frames > compressor->max_block_frames || channel_count != compressor->channels) {
-        return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    }
-    if (compressor->stream.process_planar(inputs, outputs, frames, channel_count)) {
-        return PORTABLE_DSP_C_OK;
-    }
-    // The processor checks its routing before samples. Classify only failed blocks here.
-    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
-    return block.valid_routes(frames) ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return process_checked_planar_stream(compressor, inputs, outputs, frames, channel_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_compressor_reset(portable_dsp_c_compressor* compressor) {
@@ -438,15 +466,10 @@ int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process(
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_process_planar(
     portable_dsp_c_sample_peak_limiter* limiter, const float* const* inputs, float* const* outputs,
     size_t frames, size_t channel_count) {
-    if (!limiter || (limiter->draining && frames != 0) || frames > limiter->max_block_frames ||
-        channel_count != limiter->channels) {
+    if (limiter && limiter->draining && frames != 0) {
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
-    if (limiter->stream.process_planar(inputs, outputs, frames, channel_count)) {
-        return PORTABLE_DSP_C_OK;
-    }
-    const portable_dsp::detail::PlanarBlock block{inputs, outputs, channel_count};
-    return block.valid_routes(frames) ? PORTABLE_DSP_C_NUMERIC_ERROR : PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return process_checked_planar_stream(limiter, inputs, outputs, frames, channel_count);
 }
 
 int32_t PORTABLE_DSP_C_CALL portable_dsp_c_sample_peak_limiter_reset(portable_dsp_c_sample_peak_limiter* limiter) {

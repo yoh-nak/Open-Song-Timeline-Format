@@ -398,6 +398,25 @@ int main(void) {
 
 Un tamaño inválido devuelve INVALID_ARGUMENT. Una entrada no finita o un resultado fuera del rango finito Float32 devuelve NUMERIC_ERROR. Ambos fallos conservan el búfer y el historial. Reinicia para volver al historial en cero. Los símbolos FIR son una extensión aditiva de la versión 1 de la ABI.
 
+<a id="filter-separate-channels-through-the-c-abi"></a>
+
+#### Filtrar canales separados mediante la ABI C
+
+Usa `portable_dsp_c_low_pass_process_planar`, `portable_dsp_c_biquad_process_planar` o `portable_dsp_c_fir_process_planar` con un búfer de entrada y otro de salida por canal preparado. Cada uno debe alojar `frames` muestras Float32. Un canal puede escribir en su propia entrada. Los demás solapamientos de salida se rechazan. Los tres filtros conservan el historial de cada canal al cambiar de disposición.
+
+```c
+#include <portable_dsp/c_api.h>
+
+int32_t filter_stereo(portable_dsp_c_fir* filter, const float* left, const float* right,
+                      float* output_left, float* output_right, size_t frames) {
+    const float* inputs[] = {left, right};
+    float* outputs[] = {output_left, output_right};
+    return portable_dsp_c_fir_process_planar(filter, inputs, outputs, frames, 2);
+}
+```
+
+Los cargadores dinámicos pueden consultar `low-pass-planar`, `biquad-planar` o `fir-planar`. Pasa muestras finitas al filtro paso bajo. El biquad y el FIR devuelven `PORTABLE_DSP_C_NUMERIC_ERROR` con entradas no finitas o resultados fuera del rango y conservan la salida y el historial. El ejemplo C comprueba la respuesta al impulso de ambos canales al alternar disposiciones. [Ejemplo en C con la biblioteca instalada](../../../../../sdk/portable-dsp/examples/c-api/main.c)
+
 <a name="c-abi-compressor"></a>
 
 <a id="compress-a-stereo-block-through-the-c-abi"></a>
@@ -3906,6 +3925,9 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_delay_reset` | Borra el historial del retardo. |
 | `portable_dsp_c_low_pass_reset` | Borra el historial del filtro paso bajo. |
 | `portable_dsp_c_biquad_reset` | Borra el historial del filtro bicuadrático. |
+| `portable_dsp_c_low_pass_process_planar` | Procesa el filtro paso bajo con canales separados. |
+| `portable_dsp_c_biquad_process_planar` | Procesa el biquad con canales separados. |
+| `portable_dsp_c_fir_process_planar` | Aplica el FIR con canales separados. |
 | `portable_dsp_c_fir_reset` | Borra el historial del filtro FIR. |
 | `portable_dsp_c_compressor_process_planar` | Comprime canales Float32 separados con un detector compartido. |
 | `portable_dsp_c_compressor_reset` | Reinicia la envolvente del compresor. |

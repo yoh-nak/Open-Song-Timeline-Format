@@ -200,6 +200,75 @@ static int check_fir(void) {
     return valid;
 }
 
+static int check_planar_low_pass(void) {
+    portable_dsp_c_low_pass* filter = NULL;
+    if (portable_dsp_c_low_pass_create(48000, 2, 2, 12000, &filter) != PORTABLE_DSP_C_OK) return 0;
+    float first[] = {1, -2};
+    float left = 0, right = 0, out_right = 99;
+    const float* inputs[] = {&left, &right};
+    float* outputs[] = {&left, &out_right};
+    float* overlap[] = {&out_right, &out_right};
+    float last[] = {0, 0};
+    const int valid =
+        portable_dsp_c_low_pass_process(filter, first, 1, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_low_pass_process_planar(filter, inputs, overlap, 1, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        left == 0 && right == 0 && out_right == 99 &&
+        portable_dsp_c_low_pass_process_planar(filter, inputs, outputs, 1, 2) == PORTABLE_DSP_C_OK &&
+        near(left, .1961524f) && near(out_right, -.3923048f) && right == 0 &&
+        portable_dsp_c_low_pass_process(filter, last, 1, 2) == PORTABLE_DSP_C_OK &&
+        near(last[0], .0525589f) && near(last[1], -.1051178f);
+    portable_dsp_c_low_pass_destroy(filter);
+    return valid;
+}
+
+static int check_planar_biquad(void) {
+    const portable_dsp_c_biquad_coefficients coefficients = {.25, .5, .25, -.5, .25};
+    portable_dsp_c_biquad* filter = NULL;
+    if (portable_dsp_c_biquad_create(48000, 2, 2, &coefficients, &filter) != PORTABLE_DSP_C_OK) return 0;
+    float first[] = {1, -2};
+    float left = 0, right = NAN, out_left = 99, out_right = 99;
+    const float* inputs[] = {&left, &right};
+    float* outputs[] = {&out_left, &out_right};
+    float last[] = {0, 0};
+    int valid =
+        portable_dsp_c_biquad_process(filter, first, 1, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_biquad_process_planar(filter, inputs, outputs, 1, 2) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        out_left == 99 && out_right == 99;
+    right = 0;
+    valid = valid &&
+        portable_dsp_c_biquad_process_planar(filter, inputs, outputs, 1, 2) == PORTABLE_DSP_C_OK &&
+        out_left == .625f && out_right == -1.25f && left == 0 && right == 0 &&
+        portable_dsp_c_biquad_process(filter, last, 1, 2) == PORTABLE_DSP_C_OK &&
+        last[0] == .5f && last[1] == -1;
+    portable_dsp_c_biquad_destroy(filter);
+    return valid;
+}
+
+static int check_planar_fir(void) {
+    const double kernel[] = {.5, .25, -.125};
+    portable_dsp_c_fir* filter = NULL;
+    if (portable_dsp_c_fir_create(48000, 2, 2, kernel, 3, &filter) != PORTABLE_DSP_C_OK) return 0;
+    float first[] = {1, -2};
+    float left = 0, right = NAN, out_right = 99;
+    const float* inputs[] = {&left, &right};
+    float* outputs[] = {&left, &out_right};
+    float* overlap[] = {&out_right, &out_right};
+    float last[] = {0, 0};
+    int valid =
+        portable_dsp_c_fir_process(filter, first, 1, 2) == PORTABLE_DSP_C_OK &&
+        portable_dsp_c_fir_process_planar(filter, inputs, overlap, 1, 2) == PORTABLE_DSP_C_INVALID_ARGUMENT &&
+        portable_dsp_c_fir_process_planar(filter, inputs, outputs, 1, 2) == PORTABLE_DSP_C_NUMERIC_ERROR &&
+        left == 0 && out_right == 99;
+    right = 0;
+    valid = valid &&
+        portable_dsp_c_fir_process_planar(filter, inputs, outputs, 1, 2) == PORTABLE_DSP_C_OK &&
+        left == .25f && out_right == -.5f && right == 0 &&
+        portable_dsp_c_fir_process(filter, last, 1, 2) == PORTABLE_DSP_C_OK &&
+        last[0] == -.125f && last[1] == .25f;
+    portable_dsp_c_fir_destroy(filter);
+    return valid;
+}
+
 static int check_compressor(void) {
     portable_dsp_c_compressor_settings settings = {0, 2, 0, 0, 3, 0};
     portable_dsp_c_compressor* compressor = NULL;
@@ -761,11 +830,11 @@ int main(void) {
         fputs("Unexpected delay output or argument handling.\n", stderr);
         return 1;
     }
-    if (!check_low_pass()) {
+    if (!check_low_pass() || !check_planar_low_pass()) {
         fputs("Unexpected low-pass output or argument handling.\n", stderr);
         return 1;
     }
-    if (!check_biquad() || !check_biquad_denominator()) {
+    if (!check_biquad() || !check_biquad_denominator() || !check_planar_biquad()) {
         fputs("Unexpected biquad output, status or history.\n", stderr);
         return 1;
     }
@@ -774,7 +843,7 @@ int main(void) {
         fputs("Unexpected biquad design or output.\n", stderr);
         return 1;
     }
-    if (!check_fir()) {
+    if (!check_fir() || !check_planar_fir()) {
         fputs("Unexpected FIR output, status or history.\n", stderr);
         return 1;
     }
