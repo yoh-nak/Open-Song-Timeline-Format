@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2279
+[All entries](PROGRESS.md) · 2201–2280
+
+<a id="portable-dspのwavツールで入力のチャンネルマスクを照会する"></a>
+## Discover the Portable DSP WAV input channel masks
+
+The standalone WAV CLI and MCP now advertise accepted WAVE_FORMAT_EXTENSIBLE input masks. Mono reports 4 and stereo reports 3, and stereo-only tools and mono-input stereo join advertise the applicable layouts. Windows CLI and MCP checks confirmed an unsupported mask does not create an output file.
 
 <a id="外部daw向けにmcp再オープンの検証手順を追加"></a>
 ## Add external DAW evidence for MCP reopening

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2279
+[Todos los registros](PROGRESS.md) · 2201–2280
+
+<a id="portable-dspのwavツールで入力のチャンネルマスクを照会する"></a>
+## Consultar las máscaras de canal WAV de entrada de Portable DSP
+
+El CLI WAV independiente y MCP publican las máscaras de entrada WAVE_FORMAT_EXTENSIBLE admitidas. Mono indica 4 y estéreo indica 3. Las operaciones solo estéreo y la unión estéreo con entradas mono anuncian las configuraciones aplicables. Las pruebas de Windows en CLI y MCP confirmaron que una máscara no admitida no crea archivo de salida.
 
 <a id="外部daw向けにmcp再オープンの検証手順を追加"></a>
 ## Añadir evidencia de reapertura MCP para un DAW externo

@@ -60,6 +60,8 @@ Python 和 JavaScript 即时编辑参考宿主共用输出架构。Windows 上�
 
 独立直流偏移去除读取打包 PCM24 或 32 位容器内的 24 个有效位，在舍入与削波前减去各声道的精确均值，并输出打包 PCM24。Windows CLI 验证两端值、半步舍入和跨块立体声。MCP 核对输入偏移并单独检测校正后的 WAV。 [直流偏移去除](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
+独立 WAV 工具在 CLI 与 MCP 的输入元数据中按声道数公布支持的 WAVE_FORMAT_EXTENSIBLE 声道掩码。
+
 当有效位数等于容器位宽，且声道掩码为前置中央单声道或前置左右立体声时，独立 WAV 工具还可读取 WAVE_FORMAT_EXTENSIBLE PCM16 与打包 PCM24。Windows CLI 验证两种位宽和布局，MCP 处理扩展格式单声道 PCM24。WAV 输出使用传统 PCM 头。 [WAV 输入格式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 独立检查和提取也支持扩展 PCM 的 32 位容器中 24 个有效位。提取时以打包 PCM24 保留有效采样。Windows CLI 与 MCP 核对元数据、有符号端点、范围和字节一致性。CLI 拒绝非零低位字节并清理中断输出。 [导入 PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

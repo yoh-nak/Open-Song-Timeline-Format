@@ -338,7 +338,9 @@ async def serve(executable, directory):
         input_audio = description["audio"]
         formats = {"input": input_audio}
         if not read_only:
-            formats["output"] = {key: value for key, value in output_audio.items() if key != "inputOnlyEncodings"}
+            formats["output"] = {
+                key: value for key, value in output_audio.items() if key not in {"inputOnlyEncodings", "extensibleChannelMasks"}
+            }
         input_schema = description["inputSchema"]
         tool = types.Tool(
             name=description["name"],

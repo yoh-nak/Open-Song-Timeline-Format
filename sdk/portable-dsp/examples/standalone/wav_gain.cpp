@@ -101,7 +101,13 @@ constexpr std::uint32_t max_inspection_windows = 4096;
 constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
 constexpr auto import_pcm_audio_format =
     R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1,2]})";
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1,2],"extensibleChannelMasks":{"1":[4],"2":[3]}})";
+constexpr auto import_mono_pcm_audio_format =
+    R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1],"extensibleChannelMasks":{"1":[4]}})";
+constexpr auto import_stereo_pcm_audio_format =
+    R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[2],"extensibleChannelMasks":{"2":[3]}})";
 constexpr unsigned result_version = 1;
 constexpr float minimum_gain = 0;
 
@@ -168,8 +174,7 @@ void describe_fade() {
 void describe_downmix() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << downmix_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-              << R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[2]})"
+              << ',' << import_stereo_pcm_audio_format
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]},"parameters":{}})"
               << '\n';
 }
@@ -177,8 +182,7 @@ void describe_downmix() {
 void describe_channel_selection() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << select_channel_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-              << R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[2]})"
+              << ',' << import_stereo_pcm_audio_format
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[1]})"
               << R"(,"parameters":{"sourceChannel":{"type":"string","enum":["left","right"]}}})" << '\n';
 }
@@ -186,8 +190,7 @@ void describe_channel_selection() {
 void describe_stereo_join() {
     std::cout << "{\"descriptorVersion\":1,\"operation\":\"" << join_stereo_operation
               << "\",\"resultVersion\":" << result_version << ",\"errorVersion\":" << error_version
-              << R"(,"audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-              << R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1]})"
+              << ',' << import_mono_pcm_audio_format
               << R"(,"outputAudio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],"channels":[2]},"parameters":{}})"
               << '\n';
 }

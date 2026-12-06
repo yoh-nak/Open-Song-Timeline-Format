@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAVツールで入力のチャンネルマスクを照会する
+
+独立したWAV CLIとMCPの入力情報に、WAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクを追加した。モノラルは4、ステレオは3を返し、ステレオ専用操作とモノラル素材の結合はそれぞれに必要な入力だけを示す。WindowsでCLIとMCPを検証し、未対応のマスクでは出力ファイルが作られないことを確認した。
+
 ## 外部DAW向けにMCP再オープンの検証手順を追加
 
 外部ホストのMCP応答とOSTFPの2つの書き出しをオフラインで照合できるようにした。ゲート前に有効だった提案、再オープン後のセッションの識別、2つのデバイスの状態参照、最新のOSTFPがバイト単位で一致することを検証する。Windows参照ホストでSQLiteの2モードを計測した。独立DAWによる実測は引き続き必要。

@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2201–2279
+[全部记录](PROGRESS.md) · 2201–2280
+
+<a id="portable-dspのwavツールで入力のチャンネルマスクを照会する"></a>
+## 查询 Portable DSP 的 WAV 输入声道掩码
+
+独立 WAV CLI 和 MCP 现在公布接受的 WAVE_FORMAT_EXTENSIBLE 输入掩码。单声道报告 4，立体声报告 3，仅立体声工具和使用单声道输入的立体声合并公布各自接受的布局。Windows CLI 与 MCP 检查确认，不受支持的掩码不会生成输出文件。
 
 <a id="外部daw向けにmcp再オープンの検証手順を追加"></a>
 ## 添加外部 DAW 的 MCP 重新打开证据

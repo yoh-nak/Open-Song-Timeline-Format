@@ -1,4 +1,28 @@
 {
+  "Read audio.extensibleChannelMasks in the standalone CLI descriptor, or input.extensibleChannelMasks in the MCP audio metadata, before passing WAVE_FORMAT_EXTENSIBLE input. The keys are channel counts, and the values are accepted masks in decimal. Mono accepts 4 and stereo accepts 3. Stereo-only tools advertise only the stereo mask, and stereo join advertises the mono mask for each input. Classic PCM output has no extensible channel mask.": {
+    "en": "Read audio.extensibleChannelMasks in the standalone CLI descriptor, or input.extensibleChannelMasks in the MCP audio metadata, before passing WAVE_FORMAT_EXTENSIBLE input. The keys are channel counts, and the values are accepted masks in decimal. Mono accepts 4 and stereo accepts 3. Stereo-only tools advertise only the stereo mask, and stereo join advertises the mono mask for each input. Classic PCM output has no extensible channel mask.",
+    "ja": "WAVE_FORMAT_EXTENSIBLEを入力する前に、単体CLIの記述子のaudio.extensibleChannelMasks、またはMCPの音声メタデータのinput.extensibleChannelMasksを確認します。キーはチャンネル数、値は対応するマスクの10進数です。モノラルは4、ステレオは3を受け付けます。ステレオ専用ツールはステレオのマスクだけを、ステレオ結合は各入力のモノラルマスクを示します。出力は従来形式のPCMなので拡張形式のチャンネルマスクを持ちません。",
+    "es": "Consulte audio.extensibleChannelMasks en el descriptor del CLI independiente o input.extensibleChannelMasks en los metadatos de audio de MCP antes de enviar WAVE_FORMAT_EXTENSIBLE. Las claves son las cantidades de canales y los valores son las máscaras admitidas en decimal. Mono admite 4 y estéreo admite 3. Las herramientas solo estéreo publican únicamente esa máscara, y la unión estéreo indica la máscara mono en cada entrada. La salida PCM clásica carece de máscara extensible.",
+    "zh": "在传入 WAVE_FORMAT_EXTENSIBLE 前，读取独立 CLI 描述符的 audio.extensibleChannelMasks 或 MCP 音频元数据的 input.extensibleChannelMasks。键为声道数，值为十进制的受支持掩码。单声道接受 4，立体声接受 3。仅支持立体声的工具只公布立体声掩码，立体声合并为每个输入公布单声道掩码。经典 PCM 输出没有扩展格式的声道掩码。"
+  },
+  "Standalone WAV discovery publishes accepted WAVE_FORMAT_EXTENSIBLE channel masks by channel count in CLI and MCP input metadata.": {
+    "en": "Standalone WAV discovery publishes accepted WAVE_FORMAT_EXTENSIBLE channel masks by channel count in CLI and MCP input metadata.",
+    "ja": "単体WAVツールはWAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクをチャンネル数ごとにCLIとMCPの入力情報に示します。",
+    "es": "El descubrimiento de WAV independiente publica las máscaras de canal WAVE_FORMAT_EXTENSIBLE admitidas por número de canales en los metadatos de entrada de CLI y MCP.",
+    "zh": "独立 WAV 工具在 CLI 与 MCP 的输入元数据中按声道数公布支持的 WAVE_FORMAT_EXTENSIBLE 声道掩码。"
+  },
+  "Portable DSPのWAVツールで入力のチャンネルマスクを照会する": {
+    "ja": "Portable DSPのWAVツールで入力のチャンネルマスクを照会する",
+    "en": "Discover the Portable DSP WAV input channel masks",
+    "es": "Consultar las máscaras de canal WAV de entrada de Portable DSP",
+    "zh": "查询 Portable DSP 的 WAV 输入声道掩码"
+  },
+  "独立したWAV CLIとMCPの入力情報に、WAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクを追加した。モノラルは4、ステレオは3を返し、ステレオ専用操作とモノラル素材の結合はそれぞれに必要な入力だけを示す。WindowsでCLIとMCPを検証し、未対応のマスクでは出力ファイルが作られないことを確認した。": {
+    "ja": "独立したWAV CLIとMCPの入力情報に、WAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクを追加した。モノラルは4、ステレオは3を返し、ステレオ専用操作とモノラル素材の結合はそれぞれに必要な入力だけを示す。WindowsでCLIとMCPを検証し、未対応のマスクでは出力ファイルが作られないことを確認した。",
+    "en": "The standalone WAV CLI and MCP now advertise accepted WAVE_FORMAT_EXTENSIBLE input masks. Mono reports 4 and stereo reports 3, and stereo-only tools and mono-input stereo join advertise the applicable layouts. Windows CLI and MCP checks confirmed an unsupported mask does not create an output file.",
+    "es": "El CLI WAV independiente y MCP publican las máscaras de entrada WAVE_FORMAT_EXTENSIBLE admitidas. Mono indica 4 y estéreo indica 3. Las operaciones solo estéreo y la unión estéreo con entradas mono anuncian las configuraciones aplicables. Las pruebas de Windows en CLI y MCP confirmaron que una máscara no admitida no crea archivo de salida.",
+    "zh": "独立 WAV CLI 和 MCP 现在公布接受的 WAVE_FORMAT_EXTENSIBLE 输入掩码。单声道报告 4，立体声报告 3，仅立体声工具和使用单声道输入的立体声合并公布各自接受的布局。Windows CLI 与 MCP 检查确认，不受支持的掩码不会生成输出文件。"
+  },
   "Within Manifest and Production Session, the retry checker permits only the targeted state digest and byte-length updates and the resulting Production Session digest in Manifest. JSON whitespace and object key order may differ. Channel settings, bindings and other authored values are preserved.": {
     "en": "Within Manifest and Production Session, the retry checker permits only the targeted state digest and byte-length updates and the resulting Production Session digest in Manifest. JSON whitespace and object key order may differ. Channel settings, bindings and other authored values are preserved.",
     "ja": "ManifestとProduction Sessionでは、対象の状態ファイルのハッシュとバイト数、およびそれに伴うManifest内のProduction Sessionのハッシュだけを更新できます。JSONの空白やオブジェクトのキー順は変わってもかまいません。チャンネル設定、バインディング、その他の値は保持します。",

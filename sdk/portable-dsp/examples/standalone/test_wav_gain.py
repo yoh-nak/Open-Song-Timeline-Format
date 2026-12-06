@@ -342,7 +342,8 @@ def check_descriptor(tool, root):
     assert descriptor == {
         "descriptorVersion": 1, "operation": "gain", "resultVersion": 1, "errorVersion": 1,
         "audio": {"container": "riff-wave", "encoding": "pcm-s16le", "encodings": ["pcm-s16le", "pcm-s24le"],
-                  "inputOnlyEncodings": ["pcm-s24-in-s32le"], "channels": [1, 2]},
+                  "inputOnlyEncodings": ["pcm-s24-in-s32le"], "channels": [1, 2],
+                  "extensibleChannelMasks": {"1": [4], "2": [3]}},
         "parameters": {"linearGain": parameter},
     }
     source = root / "limits.wav"
@@ -1329,7 +1330,7 @@ def check_downmix(tool, root):
     stereo = {"container": "riff-wave", "encoding": "pcm-s16le", "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [2]}
     assert descriptor == {
         "operation": "downmix", "descriptorVersion": 1, "resultVersion": 1, "errorVersion": 1,
-        "audio": stereo | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]},
+        "audio": stereo | {"inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"2": [3]}},
         "outputAudio": stereo | {"channels": [1]}, "parameters": {},
     }
 

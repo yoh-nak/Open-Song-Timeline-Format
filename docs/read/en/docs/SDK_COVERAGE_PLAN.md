@@ -60,6 +60,8 @@ Standalone polarity inversion reads packed PCM24 or 24 valid bits in a 32-bit co
 
 Standalone DC offset removal reads packed PCM24 or 24 valid bits in a 32-bit container, subtracts exact channel means before rounding and clipping, and writes packed PCM24. Windows CLI verifies both endpoints, half ties and multi-block stereo. MCP verifies the input offset and independently inspects the corrected WAV. [DC offset removal](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
+Standalone WAV discovery publishes accepted WAVE_FORMAT_EXTENSIBLE channel masks by channel count in CLI and MCP input metadata.
+
 Standalone WAV tools also read WAVE_FORMAT_EXTENSIBLE PCM16 and packed PCM24 when valid bits match container width and the mask specifies front-center mono or front-left/right stereo. Windows CLI verifies both widths and layouts; MCP processes an extensible mono PCM24 source. WAV writes use classic PCM headers. [WAV input formats](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 Standalone inspection and extraction also support 24 valid bits in a 32-bit extensible PCM container. Extraction preserves the valid samples in packed PCM24. Windows CLI and MCP checks cover metadata, signed endpoints, ranges and byte equality. CLI rejects nonzero low bytes and removes an interrupted output. [PCM24 import](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

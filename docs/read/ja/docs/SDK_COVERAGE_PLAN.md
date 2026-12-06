@@ -60,6 +60,8 @@ WindowsのMinGWでビルドする任意のCLAPモジュールは、コンパイ�
 
 単体のDCオフセット除去はパック形式PCM24または32ビットコンテナ内の24有効ビットを読み、丸めとクリップの前に各チャンネルの正確な平均値を引き、パック形式PCM24を書き出します。WindowsのCLIでは両端点、中間値の丸め、複数ブロックにまたがるステレオを検証しました。MCPでは入力のオフセットを確認し、補正済みWAVを独立の検査処理で測定しました。 [DCオフセット除去](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
+単体WAVツールはWAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクをチャンネル数ごとにCLIとMCPの入力情報に示します。
+
 単体WAVツールは、有効ビット数とコンテナ幅が一致し、チャンネルマスクがフロント中央のモノラルまたはフロント左・右のステレオを示す場合に、WAVE_FORMAT_EXTENSIBLEのPCM16とパック形式PCM24も読み取れます。WindowsのCLIは両方のビット幅と配置を検証し、MCPは拡張形式のモノラルPCM24を処理しました。WAV書き出しは通常のPCMヘッダーを使います。 [WAVの入力形式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 単体の検査と区間抽出は、拡張PCMの32ビットコンテナ内の24有効ビットにも対応します。抽出は有効なサンプルをパック形式PCM24で保持します。WindowsのCLIとMCPではメタデータ、正負の端点、範囲、バイト一致を照合しました。CLIは下位バイトがゼロでない入力を拒否し、中断時の出力を削除します。 [PCM24の取り込み](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

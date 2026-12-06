@@ -60,6 +60,8 @@ La inversión de polaridad autónoma lee PCM24 empaquetado o 24 bits válidos en
 
 La eliminación autónoma de desplazamiento DC lee PCM24 empaquetado o 24 bits válidos en 32 bits, resta la media exacta de cada canal antes de redondear y limitar y escribe PCM24 empaquetado. CLI Windows verifica ambos extremos, los empates de redondeo y el estéreo de varios bloques. MCP comprueba el desplazamiento de entrada e inspecciona de forma independiente el WAV corregido. [Eliminación de desplazamiento DC](../sdk/portable-dsp/README.md#center-a-wav-around-zero)
 
+El descubrimiento de WAV independiente publica las máscaras de canal WAVE_FORMAT_EXTENSIBLE admitidas por número de canales en los metadatos de entrada de CLI y MCP.
+
 Las herramientas WAV autónomas también leen PCM16 y PCM24 empaquetado en WAVE_FORMAT_EXTENSIBLE cuando los bits válidos coinciden con el ancho del contenedor y la máscara indica mono frontal central o estéreo frontal izquierdo y derecho. CLI Windows verifica ambos anchos y disposiciones. MCP procesa PCM24 mono extensible. La escritura usa cabeceras PCM clásicas. [Formatos de entrada WAV](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 La inspección y la extracción autónomas admiten 24 bits válidos en un contenedor PCM extensible de 32 bits. La extracción conserva las muestras válidas en PCM24 empaquetado. CLI y MCP en Windows verifican metadatos, extremos con signo, intervalos e igualdad de bytes. CLI rechaza bytes bajos distintos de cero y elimina la salida interrumpida. [Importación PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

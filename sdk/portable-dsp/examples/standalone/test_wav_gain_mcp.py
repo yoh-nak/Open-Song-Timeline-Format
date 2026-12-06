@@ -243,7 +243,7 @@ async def check_protocol(executable, directory):
         key = "io.github.yoh-nak/portable-dsp-audio"
         packed = {"container": "riff-wave", "encoding": "pcm-s16le",
                   "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
-        extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"]}
+        extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"1": [4], "2": [3]}}
         assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
@@ -255,14 +255,17 @@ async def check_protocol(executable, directory):
         assert tools["portable_dsp_wav_remove_dc_offset"]["_meta"][key] == {"input": extended, "output": packed}
         for name in ("portable_dsp_wav_downmix", "portable_dsp_wav_select_channel"):
             assert tools[name]["_meta"][key] == {
-                "input": extended | {"channels": [2]}, "output": packed | {"channels": [1]},
+                "input": extended | {"channels": [2], "extensibleChannelMasks": {"2": [3]}},
+                "output": packed | {"channels": [1]},
             }
         assert tools["portable_dsp_wav_join_stereo"]["_meta"][key] == {
-            "input": extended | {"channels": [1]}, "output": packed | {"channels": [2]},
+            "input": extended | {"channels": [1], "extensibleChannelMasks": {"1": [4]}},
+            "output": packed | {"channels": [2]},
         }
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_compare_peaks"]["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
+        await check_advertised_channel_masks(process, tools, directory, key)
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
@@ -1307,6 +1310,32 @@ async def check_pcm24_in_32(process, tools, directory):
                      with_silence, expected_silence, recovered,
                      trim_source, trimmed, trimmed_fade, expected_trim, pcm16):
             file.unlink(missing_ok=True)
+
+
+async def check_advertised_channel_masks(process, tools, directory, metadata_key):
+    inspect_tool = tools["portable_dsp_wav_inspect"]
+    masks = inspect_tool["_meta"][metadata_key]["input"]["extensibleChannelMasks"]
+    path = directory / "extensible-mask.wav"
+    destination = directory / "unsupported-mask-output.wav"
+    try:
+        for request_id, (layout, accepted) in enumerate(masks.items(), 610):
+            channels = int(layout)
+            path.write_bytes(extensible_wav(channels, 2, (32,) * channels, mask=accepted[0]))
+            result = await exchange(process, "tools/call", {
+                "name": inspect_tool["name"], "arguments": {"source": path.name},
+            }, request_id)
+            assert not result.get("isError") and result["structuredContent"]["channels"] == channels
+        unsupported = extensible_wav(2, 2, (32, -32), mask=5)
+        path.write_bytes(unsupported)
+        result = await exchange(process, "tools/call", {
+            "name": "portable_dsp_wav_gain",
+            "arguments": {"source": path.name, "destination": destination.name, "linearGain": 1},
+        }, 612)
+        assert result.get("isError") and result["structuredContent"] == {"errorVersion": 1, "code": "unsupported_wave"}
+        assert not destination.exists() and path.read_bytes() == unsupported
+    finally:
+        path.unlink(missing_ok=True)
+        destination.unlink(missing_ok=True)
 
 
 async def check_pcm24_cli_mcp_chain(process, tools, executable, directory):
