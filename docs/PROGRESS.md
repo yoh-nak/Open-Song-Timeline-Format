@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPの配布用ZIPから現行C ABIのMCP試験を実行する
+
+developの `49b0812e` に対するCIで、Windows・macOSともに旧ライブラリ3版のMCP試験とWAV・ゲインの互換性試験19件が通過した。WindowsではPortable DSPの配布用ソースZIPを展開し、Clang 23.1.6で現行ライブラリをビルド・インストールした。ZIP内の試験コードを使い、対応するノート操作、CLIとMCPのPCM、フィルターの周波数特性、不正なWAVの拒否を確認した。Windows・macOSのCIもZIP内の試験コードと依存一覧を使い、現行版と旧3版を同じ手順で試すようにした。履歴017の記録1629〜1634を4言語で確認し、確認済み34件の136見出し、136件の言語別リンク、100件の外部リンクを照合した。次は配布用ZIPを使うCIの結果と記録1635を確認する。正式リリースは保留。 [Windowsの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963822) · [macOSの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636862567/job/146041963782)
+
 ## 旧C ABIのノート操作をMCPの機能一覧から照合する
 
 developの `302560c3` に対するWindows・macOSのCIで、ノートゲインと周波数変更の追加前のライブラリがインストールされ、正弦波WAV14件とゲイン変化5件が通過した。Windowsではnote-choke、ノートゲイン、周波数変更の各追加前のDLLに対し、MCP経由の音声処理も照合した。単音、ディレイ付き、複数音の各機能一覧が読み込んだDLLに対応し、未対応イベントの要求をWAVを作らずに拒否した。3版を使うMCP試験をWindows・macOSのCIにも追加し、実行手順の構文を検証した。履歴017の記録1621〜1628を4言語で確認し、確認済み28件の112見出し、112件の言語別リンク、76件の外部リンクを照合した。次は新しいMCPジョブの結果と記録1629を確認する。正式リリースは保留。 [Windowsの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636070539/job/146039442137) · [macOSの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47636070539/job/146039442192)

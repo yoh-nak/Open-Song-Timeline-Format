@@ -476,7 +476,7 @@ jobs:
           python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
-      - name: Check older ABI note-event discovery over MCP
+      - name: Check packaged and older C ABI libraries over MCP
         shell: pwsh
         env:
           PORTABLE_DSP_LIBRARY: ${{ matrix.library }}
@@ -484,11 +484,14 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $work = Join-Path $env:RUNNER_TEMP 'portable-dsp-wav'
+          $source = Get-ChildItem -LiteralPath $work -Directory -Filter 'Portable-DSP-source-*'
           $venv = Join-Path $work 'mcp'
           python -m venv $venv
           $mcpPython = if ($IsWindows) { Join-Path $venv 'Scripts/python.exe' } else { Join-Path $venv 'bin/python' }
-          & $mcpPython -m pip install --disable-pip-version-check --only-binary=:all: -r sdk/portable-dsp/examples/standalone/requirements-mcp.txt
-          $test = 'sdk/portable-dsp/examples/c-api/test_portable_dsp_delay_wav_mcp.py'
+          $requirements = Join-Path $source.FullName 'examples/standalone/requirements-mcp.txt'
+          & $mcpPython -m pip install --disable-pip-version-check --only-binary=:all: -r $requirements
+          $test = Join-Path $source.FullName 'examples/c-api/test_portable_dsp_delay_wav_mcp.py'
+          & $mcpPython -B $test (Join-Path "$work/install" $env:PORTABLE_DSP_LIBRARY)
           & $mcpPython -B $test (Join-Path "$work/before-choke/install" $env:PORTABLE_DSP_LIBRARY) `
             --without-note-choke --without-high-pass --without-hard-clip --without-tanh
           & $mcpPython -B $test (Join-Path "$work/before-note-gain/install" $env:PORTABLE_DSP_LIBRARY) `

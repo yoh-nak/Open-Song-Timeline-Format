@@ -1,4 +1,124 @@
 {
+  "対応する区間ごとに左右チャンネルの類似度を比較する": {
+    "ja": "対応する区間ごとに左右チャンネルの類似度を比較する",
+    "en": "Compare left and right channel similarity in aligned windows",
+    "es": "Comparar la similitud de los canales izquierdo y derecho en ventanas alineadas",
+    "zh": "比较对齐窗口内左右声道的相似度"
+  },
+  "developの66fec18dから、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに、加工前後それぞれの左右チャンネルの類似度と符号付き差分を追加した。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。類似度1から−1への変化、内積ゼロ、片側無音、モノラル、末尾の1フレームを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)": {
+    "ja": "developの66fec18dから、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに、加工前後それぞれの左右チャンネルの類似度と符号付き差分を追加した。WindowsでWAV試験、独立MCP試験、4言語の掲載例を実行した。類似度1から−1への変化、内積ゼロ、片側無音、モノラル、末尾の1フレームを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "en": "From develop 66fec18d, the standalone comparison JSON, local JSON and stdio MCP report left/right channel similarity and signed differences before and after processing. Windows WAV tests, independent MCP tests and examples in all four editions covered the change from 1 to −1, zero dot product, one silent channel, mono and a one-frame tail. [Four-language guide](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "es": "Desde develop 66fec18d, el JSON comparativo de la aplicación independiente, el JSON local y MCP por stdio indican la similitud entre canales y las diferencias con signo antes y después del procesamiento. En Windows, las pruebas WAV y MCP independiente y los ejemplos en cuatro idiomas cubrieron el cambio de 1 a −1, producto escalar cero, un canal en silencio, mono y un tramo final de un fotograma. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)",
+    "zh": "从 develop 66fec18d 起，独立程序的对比 JSON、本地 JSON 和 stdio MCP 提供处理前后的左右声道相似度及带符号差值。Windows 上的 WAV 测试、独立 MCP 测试和四种语言的示例验证了从 1 到 −1、点积为零、单侧静音、单声道和仅剩一帧的尾段。 [四语指南](../sdk/portable-dsp/README.md#compare-stereo-similarity-across-aligned-windows)"
+  },
+  "比較機能を含むdevelopの647cd368で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)": {
+    "ja": "比較機能を含むdevelopの647cd368で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)",
+    "en": "On develop 647cd368, the Ubuntu standalone build and stdio MCP test passed with the comparison feature. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)",
+    "es": "En develop 647cd368 pasaron la compilación independiente y la prueba MCP por stdio de Ubuntu con la comparación. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)",
+    "zh": "含对比功能的 develop 647cd368 通过了 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47416994981/job/145335243640)"
+  },
+  "次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` と4言語ガイドの極性補正からモノラル化までの手順に、区間別比較を直接つなぐ。WindowsのローカルJSONでは、既存の `opposed-pair.wav` の右だけを反転すると先頭2フレームが−1から1、末尾の無音1フレームが前後ともnullになった。PCMを照合すると原本のモノラル化は `[0,0,0]`、補正後は `[8192,-4096,0]` だった。外部AIクライアントとの接続は未検証。正式リリースは保留。": {
+    "ja": "次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` と4言語ガイドの極性補正からモノラル化までの手順に、区間別比較を直接つなぐ。WindowsのローカルJSONでは、既存の `opposed-pair.wav` の右だけを反転すると先頭2フレームが−1から1、末尾の無音1フレームが前後ともnullになった。PCMを照合すると原本のモノラル化は `[0,0,0]`、補正後は `[8192,-4096,0]` だった。外部AIクライアントとの接続は未検証。正式リリースは保留。",
+    "en": "The next step was to connect the window comparison to the polarity correction and mono mix in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` and all four editions. In the Windows local JSON path, inverting only the right channel of `opposed-pair.wav` changed the first two frames from −1 to 1 and left the silent tail at null in both versions. PCM matched `[0,0,0]` before and `[8192,-4096,0]` after correction. External AI client integration remained unverified. Formal release stayed on hold.",
+    "es": "El siguiente paso era conectar la comparación por ventanas con la corrección de polaridad y la conversión a mono en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` y las cuatro ediciones. En el JSON local de Windows, invertir solo el canal derecho de `opposed-pair.wav` cambió los primeros dos fotogramas de −1 a 1 y dejó el tramo silencioso en null en ambas versiones. El PCM coincidió con `[0,0,0]` antes de corregir y `[8192,-4096,0]` después. La conexión con clientes externos de IA seguía por verificar y el lanzamiento formal seguía en pausa.",
+    "zh": "下一步是将分窗对比接入 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 和四语指南中的极性校正与单声道混音流程。Windows 本地 JSON 路径只反转 `opposed-pair.wav` 的右声道后，前两帧的相似度从 −1 变为 1，静音尾帧前后均为 null。PCM 校正前为 `[0,0,0]`，校正后为 `[8192,-4096,0]`。外部 AI 客户端连接尚未验证，正式发布暂缓。"
+  },
+  "極性補正から区間別の比較とモノラル化をつなぐ": {
+    "ja": "極性補正から区間別の比較とモノラル化をつなぐ",
+    "en": "Connect polarity correction to window comparison and mono mixing",
+    "es": "Conectar la corrección de polaridad con la comparación por ventanas y la mezcla a mono",
+    "zh": "将极性校正接入分窗比较和单声道混音"
+  },
+  "developのd8c72584から、MCPの極性反転で返るファイル名を区間別比較とモノラル化に直接渡す例を更新した。Windowsの独立MCP試験と4言語の掲載例で、先頭2フレームは類似度が−1から1に変わり、無音の末尾は前後ともnullになった。補正前のモノラル出力 `[0,0,0]`、補正後の `[8192,-4096,0]` と、両ステレオWAVの保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)": {
+    "ja": "developのd8c72584から、MCPの極性反転で返るファイル名を区間別比較とモノラル化に直接渡す例を更新した。Windowsの独立MCP試験と4言語の掲載例で、先頭2フレームは類似度が−1から1に変わり、無音の末尾は前後ともnullになった。補正前のモノラル出力 `[0,0,0]`、補正後の `[8192,-4096,0]` と、両ステレオWAVの保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "en": "From develop d8c72584, the example passes the file name returned by MCP polarity inversion directly to window comparison and mono mixing. Windows independent MCP testing and examples in all four editions verified that similarity in the first two frames changed from −1 to 1 and the silent tail stayed null. They also verified mono output `[0,0,0]` before correction and `[8192,-4096,0]` after, with both stereo WAV files preserved. [Four-language guide](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "es": "Desde develop d8c72584, el ejemplo pasa el archivo devuelto por la inversión de polaridad de MCP directamente a la comparación por ventanas y la mezcla a mono. La prueba MCP independiente en Windows y los ejemplos en cuatro idiomas verificaron que la similitud de los primeros dos fotogramas pasó de −1 a 1 y que el tramo silencioso siguió siendo null. También comprobaron la salida mono `[0,0,0]` antes y `[8192,-4096,0]` después, con ambos WAV estéreo intactos. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)",
+    "zh": "从 develop d8c72584 起，示例将 MCP 极性反转返回的文件名直接传给分窗比较和单声道混音。Windows 独立 MCP 测试和四语示例验证了前两帧相似度从 −1 变为 1，静音尾段前后均为 null。还验证了校正前后的单声道输出分别为 `[0,0,0]` 和 `[8192,-4096,0]`，两份立体声 WAV 均保留。 [四语指南](../sdk/portable-dsp/README.md#verify-a-polarity-correction-before-mixing-to-mono)"
+  },
+  "極性補正を含むdevelopのd0c4ad99で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)": {
+    "ja": "極性補正を含むdevelopのd0c4ad99で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)",
+    "en": "On develop d0c4ad99, the Ubuntu standalone build and stdio MCP test passed with polarity correction. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)",
+    "es": "En develop d0c4ad99 pasaron la compilación independiente y la prueba MCP por stdio de Ubuntu con la corrección. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)",
+    "zh": "含极性校正的 develop d0c4ad99 通过 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418100275/job/145339088265)"
+  },
+  "Mid/Side比較用のWAVは冒頭2フレームを無音にし、以後のサンプルを加工前 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`、加工後 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` とした。開始2、長さ5、区間幅2でのRMSは加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` だった。": {
+    "ja": "Mid/Side比較用のWAVは冒頭2フレームを無音にし、以後のサンプルを加工前 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`、加工後 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` とした。開始2、長さ5、区間幅2でのRMSは加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` だった。",
+    "en": "The Mid/Side WAVs start with two silent frames, followed by `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]` before processing and `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` after. With start 2, length 5 and window width 2, RMS was `[(0.25,0),(0.125,0.125),(0,0)]` before and `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` after.",
+    "es": "Los WAV Mid/Side comienzan con dos fotogramas silenciosos, seguidos por `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]` antes del proceso y `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]` después. Con inicio 2, longitud 5 y ventana de ancho 2, los RMS fueron `[(0.25,0),(0.125,0.125),(0,0)]` antes y `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]` después.",
+    "zh": "Mid/Side 测试 WAV 的前两帧静音，后续样本处理前为 `[(8192,8192),(-8192,-8192),(8192,0),(0,8192),(0,0)]`，处理后为 `[(8192,-8192),(-8192,8192),(16384,0),(0,0),(32767,-32768)]`。起始帧为 2、长度为 5、窗宽为 2 时，处理前的 RMS 为 `[(0.25,0),(0.125,0.125),(0,0)]`，处理后为 `[(0,0.25),(0.25/√2,0.25/√2),(1/65536,65535/65536)]`。"
+  },
+  "対応する区間ごとにMid/Side RMSを比較する": {
+    "ja": "対応する区間ごとにMid/Side RMSを比較する",
+    "en": "Compare Mid/Side RMS in aligned windows",
+    "es": "Comparar el RMS Mid/Side en ventanas alineadas",
+    "zh": "比较对齐窗口的 Mid/Side RMS"
+  },
+  "developのd0c4ad99から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに区間別の加工前後のMid/Side RMSと符号付き差分を追加した。WindowsでWAV・独立MCP試験と4言語の掲載例を実行し、左右の極性、無音のステレオ、モノラルでのnull、1フレームの末尾と半サンプル相当の値を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)": {
+    "ja": "developのd0c4ad99から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPに区間別の加工前後のMid/Side RMSと符号付き差分を追加した。WindowsでWAV・独立MCP試験と4言語の掲載例を実行し、左右の極性、無音のステレオ、モノラルでのnull、1フレームの末尾と半サンプル相当の値を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "en": "From develop d0c4ad99, standalone comparison JSON, local JSON and stdio MCP include windowed Mid/Side RMS before and after processing, with signed differences. Windows WAV and independent MCP tests and the four reader examples verified channel polarity, silent stereo, null for mono, a one-frame tail and half-sample values. [Four-language guide](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "es": "Desde develop d0c4ad99, el JSON comparativo independiente, el JSON local y MCP por stdio incluyen RMS Mid/Side antes y después por ventana y diferencias con signo. Las pruebas WAV y MCP independiente en Windows y los cuatro ejemplos verificaron la polaridad, el estéreo silencioso, null en mono, un fotograma final y valores de medio paso de muestra. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)",
+    "zh": "从 develop d0c4ad99 起，独立对比 JSON、本地 JSON 和 stdio MCP 提供各窗口处理前后的 Mid/Side RMS 和带符号差值。Windows 的 WAV 与独立 MCP 测试及四语示例验证了声道极性、静音立体声、单声道的 null、单帧尾段和半采样幅值。 [四语指南](../sdk/portable-dsp/README.md#compare-midside-rms-across-aligned-windows)"
+  },
+  "RMS比較を含むdevelopの1d322488で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。Windowsの既存検査で、下記と同じWAVの最大振幅は加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)": {
+    "ja": "RMS比較を含むdevelopの1d322488で、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。Windowsの既存検査で、下記と同じWAVの最大振幅は加工前 `[(0.25,0),(0.125,0.125),(0,0)]`、加工後 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` に一致した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)",
+    "en": "On develop 1d322488, the Ubuntu standalone build and stdio MCP test passed. Existing Windows checks matched the peaks for the same WAVs, `[(0.25,0),(0.125,0.125),(0,0)]` before processing and `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` after. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)",
+    "es": "En develop 1d322488 pasaron la compilación independiente y la prueba MCP por stdio de Ubuntu. Las comprobaciones de Windows coincidieron con los picos de los mismos WAV, `[(0.25,0),(0.125,0.125),(0,0)]` antes y `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]` después. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)",
+    "zh": "develop 1d322488 通过了 Ubuntu 独立构建和 stdio MCP 测试。Windows 的既有检查也确认同一组 WAV 的峰值，处理前为 `[(0.25,0),(0.125,0.125),(0,0)]`，处理后为 `[(0,0.25),(0.25,0.25),(1/65536,65535/65536)]`。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47418787059/job/145341487639)"
+  },
+  "対応する区間でMid/SideのピークとRMSを同時に比較する": {
+    "ja": "対応する区間でMid/SideのピークとRMSを同時に比較する",
+    "en": "Compare Mid/Side peaks and RMS together in aligned windows",
+    "es": "Comparar juntos los picos y el RMS Mid/Side en ventanas alineadas",
+    "zh": "同时比较对齐窗口内的 Mid/Side 峰值和 RMS"
+  },
+  "developの1d322488から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPでMid/Sideの最大絶対振幅と差分も取得できるようにした。RMSと同じリクエストで指定できる。WindowsのWAV試験、独立MCP試験、4言語の掲載例で、加工後の2区間目は両成分のピークが0.25、RMSが約0.176777になることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)": {
+    "ja": "developの1d322488から、スタンドアロンの比較JSON、ローカルJSON、stdio MCPでMid/Sideの最大絶対振幅と差分も取得できるようにした。RMSと同じリクエストで指定できる。WindowsのWAV試験、独立MCP試験、4言語の掲載例で、加工後の2区間目は両成分のピークが0.25、RMSが約0.176777になることを照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)",
+    "en": "From develop 1d322488, standalone comparison JSON, local JSON and stdio MCP also report the maximum absolute Mid/Side amplitude and its difference. A single request can select both peaks and RMS. Windows WAV and independent MCP tests and the four reader examples confirmed that both components in the second processed window have a peak of 0.25 and RMS of about 0.176777. [Four-language guide](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)",
+    "es": "Desde develop 1d322488, el JSON comparativo independiente, el JSON local y MCP por stdio también devuelven la amplitud absoluta máxima Mid/Side y su diferencia. Se pueden pedir los picos y el RMS en una sola solicitud. Las pruebas WAV y MCP independiente en Windows y los cuatro ejemplos confirmaron un pico de 0.25 y un RMS de aproximadamente 0.176777 para ambos componentes de la segunda ventana procesada. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)",
+    "zh": "从 develop 1d322488 起，独立对比 JSON、本地 JSON 和 stdio MCP 还返回 Mid/Side 最大绝对幅值及其差值，可在一次请求中同时选择峰值和 RMS。Windows 的 WAV 与独立 MCP 测试及四语示例确认，处理后的第二个窗口中两个分量的峰值均为 0.25，RMS 约为 0.176777。 [四语指南](../sdk/portable-dsp/README.md#compare-midside-peaks-and-rms-together)"
+  },
+  "ピーク比較を含むdevelopの744588efで、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)": {
+    "ja": "ピーク比較を含むdevelopの744588efで、Ubuntuのスタンドアロンビルドとstdio MCP試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)",
+    "en": "On develop 744588ef, the Ubuntu standalone build and stdio MCP test passed with peak comparison. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)",
+    "es": "En develop 744588ef pasaron la compilación independiente y la prueba MCP por stdio de Ubuntu con la comparación de picos. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)",
+    "zh": "含峰值对比的 develop 744588ef 通过 Ubuntu 独立构建和 stdio MCP 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47419357902/job/145343491618)"
+  },
+  "独立アプリ向けのC ABIで固定ゲインを処理する": {
+    "ja": "独立アプリ向けのC ABIで固定ゲインを処理する",
+    "en": "Process fixed gain through the C ABI in an independent app",
+    "es": "Procesar una ganancia fija mediante la ABI de C en una aplicación independiente",
+    "zh": "在独立应用中通过 C ABI 应用固定增益"
+  },
+  "developの744588efから、Portable DSPのオプションの共有ライブラリにABI版の照会とFloat32固定ゲインを追加した。公開ヘッダーは `sdk/portable-dsp/include/portable_dsp/c_api.h`。WindowsのLLVM-MinGWでコアとC利用例の試験5件、インストール先を別フォルダーから使うCの試験1件、既定のC++のみのビルドとインストールが通過した。DLLの公開シンボルは宣言どおり2件で、Cの出力は `[0.25,-0.25,0.5,-0.125]` に一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)": {
+    "ja": "developの744588efから、Portable DSPのオプションの共有ライブラリにABI版の照会とFloat32固定ゲインを追加した。公開ヘッダーは `sdk/portable-dsp/include/portable_dsp/c_api.h`。WindowsのLLVM-MinGWでコアとC利用例の試験5件、インストール先を別フォルダーから使うCの試験1件、既定のC++のみのビルドとインストールが通過した。DLLの公開シンボルは宣言どおり2件で、Cの出力は `[0.25,-0.25,0.5,-0.125]` に一致した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "en": "From develop 744588ef, the optional Portable DSP shared library exposes an ABI version query and Float32 fixed gain. The public header is `sdk/portable-dsp/include/portable_dsp/c_api.h`. Windows LLVM-MinGW passed five core and C example tests, one independent installed-library C test and the default C++-only build and install. The DLL exported the two declared symbols and the C output matched `[0.25,-0.25,0.5,-0.125]`. [Four-language guide](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "es": "Desde develop 744588ef, la biblioteca compartida opcional de Portable DSP permite consultar la versión de la ABI y aplicar ganancia fija Float32. El encabezado público es `sdk/portable-dsp/include/portable_dsp/c_api.h`. LLVM-MinGW en Windows superó cinco pruebas de núcleo y ejemplo C, una prueba C independiente de la biblioteca instalada y la compilación e instalación predeterminadas solo con C++. La DLL exportó los dos símbolos declarados y la salida C coincidió con `[0.25,-0.25,0.5,-0.125]`. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)",
+    "zh": "从 develop 744588ef 起，Portable DSP 的可选共享库提供 ABI 版本查询和 Float32 固定增益。公开头文件为 `sdk/portable-dsp/include/portable_dsp/c_api.h`。Windows LLVM-MinGW 通过 5 项核心库及 C 示例测试、1 项独立 C 安装库测试，以及默认的仅 C++ 构建和安装。DLL 导出了声明的两个符号，C 输出符合 `[0.25,-0.25,0.5,-0.125]`。 [四语指南](../sdk/portable-dsp/README.md#call-fixed-gain-through-the-c-abi-preview)"
+  },
+  "developの8b1a1dc4で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` をPythonから読み込み、ABI版1、同じ出力、無限大ゲイン時のバッファー保持を実測した。macOSのビルド、外部AIクライアントとの接続、長期のバイナリ互換性は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)": {
+    "ja": "developの8b1a1dc4で、Ubuntuのインストール済みライブラリを使う独立C試験が通過した。Windowsでは `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` をPythonから読み込み、ABI版1、同じ出力、無限大ゲイン時のバッファー保持を実測した。macOSのビルド、外部AIクライアントとの接続、長期のバイナリ互換性は未検証。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)",
+    "en": "On develop 8b1a1dc4, the independent C test with the installed library passed on Ubuntu. Windows Python loaded `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` and verified ABI version 1, the same output and buffer preservation on infinite gain. macOS build, external AI client integration and long-term binary compatibility remained unverified. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)",
+    "es": "En develop 8b1a1dc4, la prueba C independiente con la biblioteca instalada pasó en Ubuntu. En Windows, Python cargó `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll` y verificó la ABI 1, la misma salida y el búfer intacto con una ganancia infinita. Seguían sin verificar la compilación macOS, la conexión a clientes IA externos y la compatibilidad binaria a largo plazo. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)",
+    "zh": "develop 8b1a1dc4 在 Ubuntu 通过了使用安装库的独立 C 测试。Windows 上的 Python 加载 `artifacts/portable-c-abi-1796416351/install/bin/libportable_dsp_c.dll`，验证了 ABI 版本 1、相同输出，以及无限增益时缓冲区保持不变。macOS 构建、外部 AI 客户端连接和长期二进制兼容性尚未验证。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420107985/job/145346084670)"
+  },
+  "インストール済みのC ABIをPythonから使う": {
+    "ja": "インストール済みのC ABIをPythonから使う",
+    "en": "Use the installed C ABI from Python",
+    "es": "Usar desde Python la ABI de C instalada",
+    "zh": "从 Python 使用已安装的 C ABI"
+  },
+  "developの8b1a1dc4から、標準ライブラリのctypesでPortable DSPの共有ライブラリを使う独立例を追加した。ABI版を照合し、整列した書き込み可能な連続Float32バッファーをその場で処理する。Windowsの別フォルダーからインストール済みDLLを読み込む試験4件と、4言語の掲載例が通過した。不一致のABI、読み取り専用・不連続・非整列のバッファー、不正ゲイン、空入力を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)": {
+    "ja": "developの8b1a1dc4から、標準ライブラリのctypesでPortable DSPの共有ライブラリを使う独立例を追加した。ABI版を照合し、整列した書き込み可能な連続Float32バッファーをその場で処理する。Windowsの別フォルダーからインストール済みDLLを読み込む試験4件と、4言語の掲載例が通過した。不一致のABI、読み取り専用・不連続・非整列のバッファー、不正ゲイン、空入力を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "en": "From develop 8b1a1dc4, an independent example uses standard-library ctypes to load the Portable DSP shared library. It checks the ABI version and processes an aligned, writable, contiguous Float32 buffer in place. Four tests loading the installed DLL from another directory on Windows and the four reader examples passed. They covered an ABI mismatch, read-only, noncontiguous and unaligned buffers, invalid gain and empty input. [Four-language guide](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "es": "Desde develop 8b1a1dc4, un ejemplo independiente usa ctypes de la biblioteca estándar para cargar la biblioteca compartida de Portable DSP. Comprueba la versión de la ABI y procesa en el lugar un búfer Float32 alineado, escribible y contiguo. Pasaron cuatro pruebas que cargan la DLL instalada desde otro directorio en Windows y los cuatro ejemplos de las guías. Se comprobó la ABI incompatible, los búferes de solo lectura, no contiguos y no alineados, la ganancia inválida y la entrada vacía. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)",
+    "zh": "从 develop 8b1a1dc4 起，独立示例使用标准库 ctypes 加载 Portable DSP 共享库。示例检查 ABI 版本，就地处理对齐、可写、连续的 Float32 缓冲区。Windows 上从另一目录加载安装 DLL 的 4 项测试和四语示例均通过。测试覆盖了 ABI 不匹配、只读、不连续、未对齐缓冲区、无效增益和空输入。 [四语指南](../sdk/portable-dsp/README.md#call-the-installed-c-library-from-python)"
+  },
+  "developの2c13bc39で、Ubuntuのインストール済みライブラリを使うPythonの試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)": {
+    "ja": "developの2c13bc39で、Ubuntuのインストール済みライブラリを使うPythonの試験が通過した。 [Ubuntuの検証結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)",
+    "en": "On develop 2c13bc39, the Ubuntu Python test using the installed library passed. [Ubuntu result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)",
+    "es": "En develop 2c13bc39 pasó la prueba Python de Ubuntu con la biblioteca instalada. [Resultado en Ubuntu](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)",
+    "zh": "develop 2c13bc39 上，Ubuntu 通过了使用安装库的 Python 测试。 [Ubuntu 验证结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47420651102/job/145347969289)"
+  },
   "加工前後のRMSを区間ごとに比較する": {
     "ja": "加工前後のRMSを区間ごとに比較する",
     "en": "Compare before-and-after RMS across successive windows",
