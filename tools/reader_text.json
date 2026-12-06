@@ -5,6 +5,24 @@
     "es": "La instalación de la ABI de C de Portable DSP proporciona metadatos pkg-config para clientes sin CMake. El módulo informa la versión de la ABI de C y localiza cabeceras y bibliotecas en rutas relativas al prefijo.",
     "zh": "Portable DSP C ABI 安装为非 CMake 客户端提供 pkg-config 元数据。模块报告 C ABI 版本，并可从相对于安装前缀的位置解析头文件和链接库。"
   },
+  "Pythonのディレイをチャンネル別バッファで処理する": {
+    "en": "Process the Python delay with separate channel buffers",
+    "ja": "Pythonのディレイをチャンネル別バッファで処理する",
+    "es": "Procesar el retardo de Python con búferes por canal",
+    "zh": "使用分声道缓冲区处理 Python 延迟"
+  },
+  "独立Pythonサンプルの `FixedDelay` に `supports_planar` と `process_planar` を追加した。チャンネル別バッファを借用し、同じハンドルのインターリーブ処理と遅延履歴を共有する。旧ABI 1のライブラリを読み込み、従来のインターリーブ処理を使えることも確認した。": {
+    "en": "The standalone Python `FixedDelay` example adds `supports_planar` and `process_planar`. It borrows the channel buffers and shares delay history with interleaved processing on the same handle. Loading an older ABI 1 library also verified interleaved processing.",
+    "ja": "独立Pythonサンプルの `FixedDelay` に `supports_planar` と `process_planar` を追加した。チャンネル別バッファを借用し、同じハンドルのインターリーブ処理と遅延履歴を共有する。旧ABI 1のライブラリを読み込み、従来のインターリーブ処理を使えることも確認した。",
+    "es": "El ejemplo autónomo de Python `FixedDelay` incorpora `supports_planar` y `process_planar`. Usa los búferes de los canales y comparte el historial del retardo con el procesamiento entrelazado en el mismo identificador. También se verificó el procesamiento entrelazado al cargar una biblioteca ABI 1 anterior.",
+    "zh": "独立 Python 示例 `FixedDelay` 增加了 `supports_planar` 和 `process_planar`。它借用各声道缓冲区，并与同一句柄的交错处理共享延迟历史。加载较早的 ABI 1 库时也验证了交错处理。"
+  },
+  "The standalone Python `FixedDelay` example exposes `supports_planar` and borrows per-channel Float32 buffers through `process_planar`. Its interleaved path also runs on older ABI 1 libraries.": {
+    "en": "The standalone Python `FixedDelay` example exposes `supports_planar` and borrows per-channel Float32 buffers through `process_planar`. Its interleaved path also runs on older ABI 1 libraries.",
+    "ja": "独立Pythonサンプルの `FixedDelay` は `supports_planar` を公開し、`process_planar` でチャンネル別のFloat32バッファを借用します。旧ABI 1でもインターリーブ処理を使えます。",
+    "es": "El ejemplo autónomo de Python `FixedDelay` expone `supports_planar` y toma prestados los búferes Float32 por canal mediante `process_planar`. Su procesamiento entrelazado funciona también con bibliotecas ABI 1 anteriores.",
+    "zh": "独立 Python 示例 `FixedDelay` 提供 `supports_planar`，并通过 `process_planar` 借用分声道 Float32 缓冲区。交错处理也支持较早的 ABI 1 库。"
+  },
   "Portable DSPのCディレイをチャンネル別バッファで処理する": {
     "en": "Process the Portable DSP C delay with separate channel buffers",
     "ja": "Portable DSPのCディレイをチャンネル別バッファで処理する",

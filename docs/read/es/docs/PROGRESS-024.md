@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2301–2301
+[Todos los registros](PROGRESS.md) · 2301–2302
+
+<a id="pythonのディレイをチャンネル別バッファで処理する"></a>
+## Procesar el retardo de Python con búferes por canal
+
+El ejemplo autónomo de Python `FixedDelay` incorpora `supports_planar` y `process_planar`. Usa los búferes de los canales y comparte el historial del retardo con el procesamiento entrelazado en el mismo identificador. También se verificó el procesamiento entrelazado al cargar una biblioteca ABI 1 anterior.
 
 <a id="portable-dspのcディレイをチャンネル別バッファで処理する"></a>
 ## Procesar el retardo C de Portable DSP con búferes por canal

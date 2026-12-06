@@ -5,7 +5,7 @@ import ctypes
 from dataclasses import dataclass
 import operator
 
-from portable_dsp_native import StreamHandle, float_storage, load_library, positive_size
+from portable_dsp_native import StreamHandle, load_library, positive_size
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,17 +103,8 @@ class GainSmoother(StreamHandle):
         handle = self._open_handle()
         if not self.supports_planar:
             raise RuntimeError("The loaded Portable DSP library does not expose planar gain smoothing.")
-        if len(inputs) != self._channels or (outputs is not None and len(outputs) != self._channels):
-            raise ValueError("The caller must supply one plane per channel.")
-        source = [float_storage(plane) for plane in inputs]
-        destination = source if outputs is None else [float_storage(plane) for plane in outputs]
-        frames = source[0][0]
-        if any(count != frames for count, _ in (*source, *destination)):
-            raise ValueError("All planes must contain the same number of frames.")
+        frames, input_ptrs, output_ptrs = self._planar_block(inputs, outputs)
         event_count = self._load_events(events, frames)
-        pointers = ctypes.POINTER(ctypes.c_float) * self._channels
-        input_ptrs = pointers(*(storage for _, storage in source))
-        output_ptrs = input_ptrs if outputs is None else pointers(*(storage for _, storage in destination))
         _check_status(self._process_planar(handle, input_ptrs, output_ptrs, frames, self._channels,
                                            self._events, event_count))
 

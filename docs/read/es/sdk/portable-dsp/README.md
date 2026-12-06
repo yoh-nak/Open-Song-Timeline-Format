@@ -526,6 +526,25 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 FixedDelay.process actualiza el bloque in situ y devuelve None. Calcula las tramas a partir del número de muestras y los canales configurados. Una trama incompleta o un bloque demasiado grande produce ValueError y conserva las muestras y el historial. Usa reset para borrar el historial y close para liberar un identificador creado sin el gestor de contexto.
 
 <a id="filter-consecutive-float32-blocks-from-python"></a>
+<a id="use-separate-delay-channels-from-python"></a>
+
+##### Procesar el retardo por canales desde Python
+
+Consulta `delay.supports_planar` en la biblioteca cargada. `delay.process_planar(inputs, outputs=None)` recibe un búfer Float32 nativo, contiguo y escribible por canal. Todos deben tener el mismo número de fotogramas. Omite `outputs` para actualizar la entrada. Devuelve `None`, comparte el historial con `process` y produce `ValueError` si la asignación de búferes es inválida. Las bibliotecas ABI 1 anteriores admiten `process` con audio entrelazado.
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, delay_frames=2) as delay:
+    if delay.supports_planar:
+        delay.process(array("f", [1, -1, 2, -2]))
+        left, right = array("f", [3, 4]), array("f", [-3, -4])
+        delay.process_planar((left, right))
+        print(list(left), list(right))  # [1.0, 2.0] [-1.0, -2.0]
+```
+
 #### Filtrar bloques Float32 consecutivos desde Python
 
 El ejemplo OnePoleLowPass carga la biblioteca compartida instalada y prepara el mismo filtro que el ejemplo C. El corte se mide en hercios. Usa un gestor de contexto por flujo para conservar el historial entre bloques consecutivos y liberar el identificador al final.
@@ -3802,6 +3821,8 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 
 | Operación | Cuándo usarla |
 |---|---|
+| `portable_dsp_c_capability_id` | Enumerar los ID de capacidades de la biblioteca instalada. |
+| `portable_dsp_c_delay_process_planar` | Procesar entradas y salidas de retardo Float32 por separado. |
 | `portable_dsp_c_delay_reset` | Borra el historial del retardo. |
 | `portable_dsp_c_low_pass_reset` | Borra el historial del filtro paso bajo. |
 | `portable_dsp_c_biquad_reset` | Borra el historial del filtro bicuadrático. |
@@ -3809,5 +3830,7 @@ Ambos ejemplos integran los BPM decimales originales con el SDK y redondean los 
 | `portable_dsp_c_compressor_reset` | Reinicia la envolvente del compresor. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reinicia la envolvente del limitador de picos de muestra. |
 | `portable_dsp_c_sine_voice_pool_render` | Renderiza un bloque en el búfer de salida. Si un evento se queda sin voz, se conservan la salida y el estado de las voces. |
+| `portable_dsp_c_sine_voice_render_planar` | Renderizar una voz en canales Float32 separados. |
+| `portable_dsp_c_sine_voice_pool_render_planar` | Renderizar el conjunto de voces en canales Float32 separados. |
 | `portable_dsp_c_sine_voice_pool_reset` | Borra las voces activas y conserva el grupo preparado. |
 | `portable_dsp_c_sine_voice_pool_destroy` | Libera el grupo y su memoria fuera de la devolución de llamada de audio. |

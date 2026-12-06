@@ -81,6 +81,19 @@ class StreamHandle:
             raise ValueError("The sample count must be a multiple of the channel count.")
         return count, frames, storage
 
+    def _planar_block(self, inputs, outputs):
+        if len(inputs) != self._channels or (outputs is not None and len(outputs) != self._channels):
+            raise ValueError("The caller must supply one plane per channel.")
+        source = [float_storage(plane) for plane in inputs]
+        destination = source if outputs is None else [float_storage(plane) for plane in outputs]
+        frames = source[0][0]
+        if any(count != frames for count, _ in (*source, *destination)):
+            raise ValueError("All planes must contain the same number of frames.")
+        pointers = ctypes.POINTER(ctypes.c_float) * self._channels
+        input_ptrs = pointers(*(storage for _, storage in source))
+        output_ptrs = input_ptrs if outputs is None else pointers(*(storage for _, storage in destination))
+        return frames, input_ptrs, output_ptrs
+
     def close(self):
         if self._handle is not None:
             self._destroy(self._handle)

@@ -526,6 +526,25 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 FixedDelay.process はブロックをその場で書き換え、None を返します。フレーム数はサンプル数と設定したチャンネル数から求めます。端数のフレームや最大値を超えるブロックでは ValueError が発生し、サンプルとディレイ履歴は保たれます。履歴を消すには reset、コンテキストマネージャーを使わずに作ったハンドルを解放するには close を使います。
 
 <a id="filter-consecutive-float32-blocks-from-python"></a>
+<a id="use-separate-delay-channels-from-python"></a>
+
+##### Pythonでディレイをチャンネル別に処理する
+
+読み込んだライブラリの対応は `delay.supports_planar` で確認します。`delay.process_planar(inputs, outputs=None)` には、同じフレーム数の、書き込み可能で連続したネイティブFloat32バッファをチャンネルごとに渡します。`outputs` を省略すると入力をその場で更新します。戻り値は `None` です。`process` と同じ履歴を使い、不正なバッファの割り当てでは `ValueError` が発生します。旧ABI 1では `process` のインターリーブ処理を使えます。
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, delay_frames=2) as delay:
+    if delay.supports_planar:
+        delay.process(array("f", [1, -1, 2, -2]))
+        left, right = array("f", [3, 4]), array("f", [-3, -4])
+        delay.process_planar((left, right))
+        print(list(left), list(right))  # [1.0, 2.0] [-1.0, -2.0]
+```
+
 #### Pythonで連続するFloat32ブロックにフィルターをかける
 
 OnePoleLowPass の例では、インストール済みの共有ライブラリを読み込み、Cの例と同じフィルターを準備します。カットオフの単位はHzです。ストリームごとにコンテキストマネージャーを1つ使うと、連続ブロック間で履歴が保持され、終了時にハンドルが解放されます。
@@ -3802,6 +3821,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 | API | 用途 |
 |---|---|
+| `portable_dsp_c_capability_id` | インストール済みライブラリの機能IDを列挙する。 |
+| `portable_dsp_c_delay_process_planar` | ディレイをチャンネル別のFloat32入出力で処理する。 |
 | `portable_dsp_c_delay_reset` | ディレイの履歴を消去する。 |
 | `portable_dsp_c_low_pass_reset` | ローパスフィルターの履歴を消去する。 |
 | `portable_dsp_c_biquad_reset` | バイクワッドフィルターの履歴を消去する。 |
@@ -3809,5 +3830,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_compressor_reset` | コンプレッサーのエンベロープを初期化する。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | サンプルピークリミッターのエンベロープを初期化する。 |
 | `portable_dsp_c_sine_voice_pool_render` | 指定の出力バッファーに1ブロックをレンダリングする。イベントを処理する空きボイスがない場合、出力とボイス状態は呼び出し前の値を保つ。 |
+| `portable_dsp_c_sine_voice_render_planar` | 単音をチャンネル別のFloat32バッファに出力する。 |
+| `portable_dsp_c_sine_voice_pool_render_planar` | 複音をチャンネル別のFloat32バッファに出力する。 |
 | `portable_dsp_c_sine_voice_pool_reset` | 確保済みのプールを再利用できるよう、動作中のボイスを初期化する。 |
 | `portable_dsp_c_sine_voice_pool_destroy` | オーディオのコールバック外でプールとメモリーを解放する。 |

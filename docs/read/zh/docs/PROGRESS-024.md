@@ -5,7 +5,12 @@
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../PROGRESS.md)
 
-[全部记录](PROGRESS.md) · 2301–2301
+[全部记录](PROGRESS.md) · 2301–2302
+
+<a id="pythonのディレイをチャンネル別バッファで処理する"></a>
+## 使用分声道缓冲区处理 Python 延迟
+
+独立 Python 示例 `FixedDelay` 增加了 `supports_planar` 和 `process_planar`。它借用各声道缓冲区，并与同一句柄的交错处理共享延迟历史。加载较早的 ABI 1 库时也验证了交错处理。
 
 <a id="portable-dspのcディレイをチャンネル別バッファで処理する"></a>
 ## 使用独立声道缓冲区处理 Portable DSP C 延迟

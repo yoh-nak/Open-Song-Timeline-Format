@@ -10,9 +10,9 @@ from portable_dsp_delay import FixedDelay
 
 
 class FixedDelayTests(unittest.TestCase):
-    def open_delay(self, **overrides):
+    def open_delay(self, path=None, **overrides):
         options = {"sample_rate_hz": 48000, "max_block_frames": 3, "channels": 2, "delay_frames": 2}
-        return FixedDelay(library_path, **(options | overrides))
+        return FixedDelay(path or library_path, **(options | overrides))
 
     def test_carries_history_and_resets(self):
         with self.open_delay() as delay:
@@ -42,6 +42,61 @@ class FixedDelayTests(unittest.TestCase):
             delay.process(last)
             self.assertEqual(list(last), [0, 0, 1, -1])
 
+    def test_channel_buffers_keep_history_across_layouts(self):
+        with self.open_delay() as delay:
+            self.assertTrue(delay.supports_planar)
+            delay.process(array("f", [1, -1, 2, -2]))
+            left = array("f", [3, 4])
+            right = array("f", [-3, -4])
+            delayed_right = array("f", [99, 99])
+            delay.process_planar((array("f"), array("f")))
+            delay.process_planar((left, right), (left, delayed_right))
+            self.assertEqual(list(left), [1, 2])
+            self.assertEqual(list(delayed_right), [-1, -2])
+            self.assertEqual(list(right), [-3, -4])
+
+            following = array("f", [5, -5])
+            delay.process(following)
+            self.assertEqual(list(following), [3, -3])
+            left, right = array("f", [6, 7]), array("f", [-6, -7])
+            delay.process_planar((left, right))
+            self.assertEqual((list(left), list(right)), ([4, 5], [-4, -5]))
+
+    def test_invalid_planes_preserve_history_and_audio(self):
+        with self.open_delay() as delay:
+            delay.process(array("f", [1, -1, 2, -2]))
+            left = array("f", [3, 4, 99])
+            right = array("f", [-3, -4, 99])
+            output = array("f", [99, 99])
+            sources = memoryview(left)[:2], memoryview(right)[:2]
+            for inputs, outputs, exception in (
+                ((sources[0],), None, ValueError),
+                (sources, (output, array("f", [99])), ValueError),
+                ((sources[0].toreadonly(), sources[1]), None, TypeError),
+                (sources, (memoryview(left)[1:], output), ValueError),
+                (sources, (output, output), ValueError),
+                (sources, (sources[1], output), ValueError),
+            ):
+                with self.subTest(outputs=outputs), self.assertRaises(exception):
+                    delay.process_planar(inputs, outputs)
+            self.assertEqual(list(left), [3, 4, 99])
+            self.assertEqual(list(right), [-3, -4, 99])
+            self.assertEqual(list(output), [99, 99])
+            delay.process_planar(sources)
+            self.assertEqual(list(left), [1, 2, 99])
+            self.assertEqual(list(right), [-1, -2, 99])
+
+    def test_legacy_interleaved_delay(self):
+        if legacy_library is None:
+            self.skipTest("No ABI 1 library predating planar delay was supplied.")
+        with self.open_delay(legacy_library) as delay:
+            self.assertFalse(delay.supports_planar)
+            samples = array("f", [1, -1, 2, -2, 3, -3])
+            with self.assertRaisesRegex(RuntimeError, "does not expose planar delay"):
+                delay.process_planar((array("f", [1]), array("f", [-1])))
+            delay.process(samples)
+            self.assertEqual(list(samples), [0, 0, 0, 0, 1, -1])
+
     def test_close_after_exception_and_reject_copy(self):
         delay = self.open_delay()
         with self.assertRaisesRegex(ValueError, "test exception"):
@@ -56,6 +111,8 @@ class FixedDelayTests(unittest.TestCase):
             delay.process(array("f"))
         with self.assertRaisesRegex(RuntimeError, "closed"):
             delay.reset()
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            delay.process_planar((array("f"), array("f")))
 
     def test_invalid_configuration(self):
         for options in ({"max_block_frames": 0}, {"channels": -1}, {"delay_frames": 1 << (ctypes.sizeof(ctypes.c_size_t) * 8)},
@@ -70,7 +127,8 @@ class FixedDelayTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY")
-    library_path = sys.argv.pop()
-    unittest.main()
+    if not 2 <= len(sys.argv) <= 3:
+        raise SystemExit(f"Usage: {sys.argv[0]} SHARED_LIBRARY [SHARED_LIBRARY_WITHOUT_PLANAR]")
+    library_path = sys.argv[1]
+    legacy_library = sys.argv[2] if len(sys.argv) == 3 else None
+    unittest.main(argv=[sys.argv[0]])

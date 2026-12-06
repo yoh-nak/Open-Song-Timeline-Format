@@ -507,6 +507,23 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 
 FixedDelay.process updates the block in place and returns None. It counts frames from the number of samples and the configured channel count. A partial frame or oversized block raises ValueError and preserves the samples and delay history. Use reset to clear the history, and close to release a handle that was created without a context manager.
 
+##### Use separate delay channels from Python
+
+Check `delay.supports_planar` for the loaded library. `delay.process_planar(inputs, outputs=None)` takes one writable, contiguous native Float32 buffer per channel, with the same frame count in every buffer. Omit `outputs` to update the input buffers. The method returns `None`, shares history with `process`, and raises `ValueError` for invalid routing. Older ABI 1 libraries support the interleaved `process` call.
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, delay_frames=2) as delay:
+    if delay.supports_planar:
+        delay.process(array("f", [1, -1, 2, -2]))
+        left, right = array("f", [3, 4]), array("f", [-3, -4])
+        delay.process_planar((left, right))
+        print(list(left), list(right))  # [1.0, 2.0] [-1.0, -2.0]
+```
+
 #### Filter consecutive Float32 blocks from Python
 
 The OnePoleLowPass example loads the installed shared library and prepares the same filter as the C example. The cutoff is in hertz. Use one context manager per stream so the history carries through consecutive blocks and the handle is released at the end.
@@ -3677,6 +3694,8 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 
 | Operation | When to call it |
 |---|---|
+| `portable_dsp_c_capability_id` | List the installed native processing capability IDs. |
+| `portable_dsp_c_delay_process_planar` | Process separate Float32 delay input and output channels. |
 | `portable_dsp_c_delay_reset` | Clear the delay history. |
 | `portable_dsp_c_low_pass_reset` | Clear the low-pass filter history. |
 | `portable_dsp_c_biquad_reset` | Clear the biquad filter history. |
@@ -3684,5 +3703,7 @@ Both examples use the SDK source-frame reader, which integrates the original dec
 | `portable_dsp_c_compressor_reset` | Reset the compressor envelope. |
 | `portable_dsp_c_sample_peak_limiter_reset` | Reset the sample-peak limiter envelope. |
 | `portable_dsp_c_sine_voice_pool_render` | Render a block into the output buffer. If no voice is available for an event, the call preserves the output and voice state. |
+| `portable_dsp_c_sine_voice_render_planar` | Render a single voice into separate Float32 channels. |
+| `portable_dsp_c_sine_voice_pool_render_planar` | Render the voice pool into separate Float32 channels. |
 | `portable_dsp_c_sine_voice_pool_reset` | Clear the active voices while retaining the prepared pool. |
 | `portable_dsp_c_sine_voice_pool_destroy` | Release the pool and its storage outside the audio callback. |

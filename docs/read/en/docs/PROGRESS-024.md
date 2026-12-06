@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2301–2301
+[All entries](PROGRESS.md) · 2301–2302
+
+<a id="pythonのディレイをチャンネル別バッファで処理する"></a>
+## Process the Python delay with separate channel buffers
+
+The standalone Python `FixedDelay` example adds `supports_planar` and `process_planar`. It borrows the channel buffers and shares delay history with interleaved processing on the same handle. Loading an older ABI 1 library also verified interleaved processing.
 
 <a id="portable-dspのcディレイをチャンネル別バッファで処理する"></a>
 ## Process the Portable DSP C delay with separate channel buffers

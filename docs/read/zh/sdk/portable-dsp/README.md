@@ -526,6 +526,25 @@ with FixedDelay("./c-abi-install/lib/libportable_dsp_c.so", sample_rate_hz=48000
 FixedDelay.process 原地更新音频块并返回 None。帧数由采样数和配置的声道数计算。帧不完整或块过长时引发 ValueError，并保留采样和延迟历史。使用 reset 清除历史，使用 close 释放未通过上下文管理器创建的句柄。
 
 <a id="filter-consecutive-float32-blocks-from-python"></a>
+<a id="use-separate-delay-channels-from-python"></a>
+
+##### 从 Python 处理分声道延迟
+
+用 `delay.supports_planar` 检查当前加载的库。`delay.process_planar(inputs, outputs=None)` 为每个声道接收一个可写、连续的原生 Float32 缓冲区，所有缓冲区的帧数一致。省略 `outputs` 时原地更新输入。方法返回 `None`，与 `process` 共享历史，并在缓冲区路由无效时抛出 `ValueError`。较早的 ABI 1 库可通过 `process` 执行交错处理。
+
+```python
+from array import array
+from portable_dsp_delay import FixedDelay
+
+with FixedDelay("SHARED_LIBRARY", sample_rate_hz=48000, max_block_frames=2,
+                channels=2, delay_frames=2) as delay:
+    if delay.supports_planar:
+        delay.process(array("f", [1, -1, 2, -2]))
+        left, right = array("f", [3, 4]), array("f", [-3, -4])
+        delay.process_planar((left, right))
+        print(list(left), list(right))  # [1.0, 2.0] [-1.0, -2.0]
+```
+
 #### 在 Python 中对连续 Float32 块进行滤波
 
 OnePoleLowPass 示例加载已安装的共享库，并准备与 C 示例相同的滤波器。截止频率以赫兹为单位。每条流使用一个上下文管理器，以便在连续块之间保留历史，并在结束时释放句柄。
@@ -3802,6 +3821,8 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 
 | 操作 | 用途 |
 |---|---|
+| `portable_dsp_c_capability_id` | 枚举已安装库的原生处理能力 ID。 |
+| `portable_dsp_c_delay_process_planar` | 处理分离的 Float32 延迟输入与输出。 |
 | `portable_dsp_c_delay_reset` | 清除延迟历史。 |
 | `portable_dsp_c_low_pass_reset` | 清除低通滤波器历史。 |
 | `portable_dsp_c_biquad_reset` | 清除双二阶滤波器历史。 |
@@ -3809,5 +3830,7 @@ python sdk/portable-dsp/examples/c-api/portable_dsp_sine_voice_wav.py SHARED_LIB
 | `portable_dsp_c_compressor_reset` | 重置压缩器包络。 |
 | `portable_dsp_c_sample_peak_limiter_reset` | 重置样本峰值限制器包络。 |
 | `portable_dsp_c_sine_voice_pool_render` | 将一个音频块渲染到输出缓冲区。如果事件没有可用声部，调用会保留输出和声部状态。 |
+| `portable_dsp_c_sine_voice_render_planar` | 将单声部渲染到分离的 Float32 声道。 |
+| `portable_dsp_c_sine_voice_pool_render_planar` | 将声部池渲染到分离的 Float32 声道。 |
 | `portable_dsp_c_sine_voice_pool_reset` | 清除活跃声部并保留已分配的声部池。 |
 | `portable_dsp_c_sine_voice_pool_destroy` | 在音频回调之外释放声部池及其内存。 |

@@ -625,6 +625,8 @@ Portable DSP C ABI 可将单声部正弦音源与声部池直接渲染到分离�
 
 Portable DSP C ABI 固定延迟通过 `delay-planar` 支持分声道 Float32 输入和输出。同一声道可以共用相同的输入和输出缓冲区。分声道调用和交错调用共享延迟历史。
 
+独立 Python 示例 `FixedDelay` 提供 `supports_planar`，并通过 `process_planar` 借用分声道 Float32 缓冲区。交错处理也支持较早的 ABI 1 库。
+
 使用已安装库的 C++ 和弦示例为三个单音声部分配不同音符 ID 与释放时间。应用将各自的立体声输出相加，检查最后一次释放后静音及不同分块的输出一致。 [独立声部组合](../sdk/portable-dsp/README.md#mix-three-instrument-voices)
 
 C++ 的 `SineVoicePool` 将音符分配至预留容量。应用选择事件与存储预算。释放期间槽位保持占用。调用方可严格拒绝整个块，也可只丢弃未获分配的 Note On 并读取其数量。Windows 验证两种策略、槽位复用、重新触发、平面输出，以及与独立声部组合完全一致。 [声部分配 API](../sdk/portable-dsp/README.md#sine-voice-pool)
