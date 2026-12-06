@@ -1,4 +1,214 @@
 {
+  "管理対象のクライアントが承認中に終了した場合、参照ホストはその接続の権限を失効させ、終了したプロセスへの応答を送らずに処理を閉じる。実VST3・CLAPの試験では、確定結果やデバイス状態が変更されないことを照合した。": {
+    "en": "If a managed client exits during confirmation, the reference host revokes that connection and closes its reply loop before writing to the exited process. The VST3 and CLAP fixtures verified that no commit receipt or native state change occurs.",
+    "ja": "管理対象のクライアントが承認中に終了した場合、参照ホストはその接続の権限を失効させ、終了したプロセスへの応答を送らずに処理を閉じる。実VST3・CLAPの試験では、確定結果やデバイス状態が変更されないことを照合した。",
+    "es": "Si el cliente gestionado termina durante la confirmación, el host de referencia revoca la conexión y cierra el bucle sin escribir al proceso terminado. Las pruebas con VST3 y CLAP verificaron que no se genera un recibo ni cambia el estado nativo.",
+    "zh": "受管理客户端在确认期间退出时，参考宿主撤销该连接，并结束回复循环，避免写入已退出的进程。VST3 和 CLAP 测试确认没有生成提交回执或更改原生状态。"
+  },
+  "OSTF Toolsのマルチプラグイン操作設計": {
+    "en": "OSTF Tools multi-format plug-in operation design",
+    "ja": "OSTF Toolsのマルチプラグイン操作設計",
+    "es": "Diseño de operaciones multiformato de OSTF Tools",
+    "zh": "OSTF Tools 多格式插件操作设计"
+  },
+  "**設計提案。** 調査対象は `develop` の `8506af22`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下の検証結果は開発ブランチの参照実装の記録。共通ホスト契約の追加は提案段階にある。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)": {
+    "en": "**Design proposal.** The snapshot under review is `8506af22` on `develop`. The published baselines are `ostf-v6.0.0` and `sdk-v0.6.0`. The observations below come from development-branch reference implementations. The common host contract is proposed. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)",
+    "ja": "**設計提案。** 調査対象は `develop` の `8506af22`。公開済みの比較基準は `ostf-v6.0.0` と `sdk-v0.6.0`。以下の検証結果は開発ブランチの参照実装の記録。共通ホスト契約の追加は提案段階にある。 [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)",
+    "es": "**Propuesta de diseño.** La revisión parte de `8506af22` en `develop`. Las bases publicadas son `ostf-v6.0.0` y `sdk-v0.6.0`. Las observaciones proceden de implementaciones de referencia de la rama de desarrollo. El contrato de host común es una propuesta. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)",
+    "zh": "**设计提案。** 调查基于 `develop` 的 `8506af22`。已发布的比较基线为 `ostf-v6.0.0` 与 `sdk-v0.6.0`。下列观察来自开发分支参考实现。公共宿主契约仍处于提案阶段。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)"
+  },
+  "1. 現行実装": {
+    "en": "1. Current implementation",
+    "ja": "1. 現行実装",
+    "es": "1. Implementación actual",
+    "zh": "1. 当前实现"
+  },
+  "| 領域 | 現在の到達点 |": {
+    "en": "| Area | Verified or implemented scope |",
+    "ja": "| 領域 | 現在の到達点 |",
+    "es": "| Área | Alcance actual |",
+    "zh": "| 领域 | 当前进展 |"
+  },
+  "| Toolの発見・編集依頼 | C++ヘッダーにVST3の共通IIDと提案搬送がある。ホストが選択範囲と機能を確認し、採用した編集とUndoを管理する。 [Editing Profile](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |": {
+    "en": "| Tool discovery and edit requests | The C++ header supplies a shared VST3 IID and proposal transport. The host checks selection and capabilities and owns accepted edits and Undo. [Editing Profile](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |",
+    "ja": "| Toolの発見・編集依頼 | C++ヘッダーにVST3の共通IIDと提案搬送がある。ホストが選択範囲と機能を確認し、採用した編集とUndoを管理する。 [Editing Profile](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |",
+    "es": "| Descubrimiento y propuestas de edición | La cabecera C++ ofrece un IID VST3 común y transporte de propuestas. El host verifica selección y capacidades y controla las ediciones aceptadas y Undo. [Perfil de edición](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |",
+    "zh": "| Tool 发现与编辑请求 | C++ 头文件提供公共 VST3 IID 与提案传输。宿主确认选区及能力，管理采纳的编辑和撤销。[编辑配置](../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md) |"
+  },
+  "| 読み取り・値の照合 | TypeScript・PythonがParameter Catalog revision 1を解析する。数値・真偽値・選択肢、公開範囲・単位、来歴付きの意味ID、現在値、アクセス権、プロジェクトとカタログの改訂を扱う。 [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |": {
+    "en": "| Read and compare values | TypeScript and Python parse Parameter Catalog revision 1: numbers, booleans, choices, ranges, units, semantic IDs with provenance, current values, grants, and project and catalog revisions. [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |",
+    "ja": "| 読み取り・値の照合 | TypeScript・PythonがParameter Catalog revision 1を解析する。数値・真偽値・選択肢、公開範囲・単位、来歴付きの意味ID、現在値、アクセス権、プロジェクトとカタログの改訂を扱う。 [Parameter Catalog](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |",
+    "es": "| Lectura y comparación | TypeScript y Python analizan Parameter Catalog revisión 1: números, booleanos, opciones, rangos, unidades, ID semánticos con procedencia, valores actuales, permisos y revisiones de proyecto y catálogo. [Catálogo](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |",
+    "zh": "| 读值与核对 | TypeScript 和 Python 解析 Parameter Catalog 修订 1，涵盖数值、布尔、选项、范围、单位、带出处的语义 ID、当前值、权限及项目和目录修订。[参数目录](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md) |"
+  },
+  "| 実プラグイン操作 | Windowsの参照試験でVST3・CLAPの公開ゲインに対し、即時変更・読み戻し・音声・Undoと、ブロック内のステップを照合。CLAP試験には真偽値と選択肢の実書き込みもある。対象は各試験のプラグインと操作。 [参照試験](../examples/sdk/tools-editing/README.md) |": {
+    "en": "| Native plug-in operations | Windows references verify immediate writes, readback, audio, Undo and block steps for exposed VST3 and CLAP gain. CLAP also exercises real Boolean and choice writes. Evidence covers each tested fixture and operation. [Reference tests](../examples/sdk/tools-editing/README.md) |",
+    "ja": "| 実プラグイン操作 | Windowsの参照試験でVST3・CLAPの公開ゲインに対し、即時変更・読み戻し・音声・Undoと、ブロック内のステップを照合。CLAP試験には真偽値と選択肢の実書き込みもある。対象は各試験のプラグインと操作。 [参照試験](../examples/sdk/tools-editing/README.md) |",
+    "es": "| Operaciones nativas | Las pruebas Windows cotejan escritura inmediata, lectura, audio, Undo y pasos en bloque sobre las ganancias VST3 y CLAP expuestas. CLAP también prueba escrituras booleanas y de opciones. La evidencia cubre los módulos y operaciones probados. [Pruebas](../examples/sdk/tools-editing/README.md) |",
+    "zh": "| 原生插件操作 | Windows 参考试验核对 VST3、CLAP 公开增益的即时编辑、读回、音频、撤销及块内阶跃。CLAP 也实测布尔和选项写入。范围限于各用例的插件与操作。[参考试验](../examples/sdk/tools-editing/README.md) |"
+  },
+  "| 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |": {
+    "en": "| Persistence and synchronization | Both SDKs verify replacement of an existing device step in OSTFP. A live VST3 Tool supplied the proposal; tests cover resubmission after conflict and refresh of two open Tools after commit and Undo. [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |",
+    "ja": "| 永続化・同期 | OSTFPの既存デバイス・ステップ点の置換を両SDKで検証済み。ライブVST3 Toolからの提案、競合後の再提案、確定・Undo後に開いた二つのToolの更新も検証済み。 [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |",
+    "es": "| Persistencia y sincronización | Ambos SDK verifican reemplazar un punto escalonado en OSTFP. Un Tool VST3 activo propone cambios; se comprueban reenvío tras conflicto y actualización de dos Tools abiertos después de confirmar y deshacer. [Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |",
+    "zh": "| 持久化与同步 | 两套 SDK 核验 OSTFP 已有设备阶跃点替换。另有实时 VST3 Tool 提案、竞争后重新提交及提交和撤销后两个已打开 Tool 的刷新试验。[Project Sync](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md) |"
+  },
+  "| AI・外部アプリ | ローカルのJSONパイプとMCPで共通の操作を公開する参照実装がある。即時操作、結果照会、Undo、および一部の時刻指定レンダーを扱う。AI接続、委譲、切断には別の契約がある。自然言語から操作意図に合うパラメーターを選ぶ処理と、独立DAWに共通する接続は提案段階。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP参照実装](../examples/sdk/tools-editing/parameter_mcp.py) |": {
+    "en": "| AI and external apps | Local JSON pipes and MCP reference adapters expose immediate operations, receipts, Undo and some timed rendering. AI connection, delegation and disconnection have a separate contract. Selecting intent-matched parameters from natural language and a shared independent DAW connection are proposals. [AI connection draft](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP reference](../examples/sdk/tools-editing/parameter_mcp.py) |",
+    "ja": "| AI・外部アプリ | ローカルのJSONパイプとMCPで共通の操作を公開する参照実装がある。即時操作、結果照会、Undo、および一部の時刻指定レンダーを扱う。AI接続、委譲、切断には別の契約がある。自然言語から操作意図に合うパラメーターを選ぶ処理と、独立DAWに共通する接続は提案段階。 [AI接続仕様案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP参照実装](../examples/sdk/tools-editing/parameter_mcp.py) |",
+    "es": "| IA y aplicaciones externas | Los adaptadores de referencia JSON local y MCP exponen cambios inmediatos, recibos, Undo y parte del render temporizado. La conexión, delegación y desconexión de IA tienen otro contrato. Elegir desde lenguaje natural parámetros que correspondan a la intención y conectarse a DAW independientes son propuestas. [Borrador AI](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [Referencia MCP](../examples/sdk/tools-editing/parameter_mcp.py) |",
+    "zh": "| AI 与外部应用 | 参考实现通过本地 JSON 管道及 MCP 公开即时操作、结果查询、撤销及部分定时渲染。AI 连接、委托和断开另有契约。按自然语言意图选择参数及面向独立 DAW 的通用连接仍是提案。[AI 连接草案](../spec/6.0/OSTF_AI_CONNECTION_DRAFT.ja.md) · [MCP 参考](../examples/sdk/tools-editing/parameter_mcp.py) |"
+  },
+  "後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)": {
+    "en": "Later macOS reference tests queried and edited output gain in AudioToolbox's Apple Multichannel Mixer, reapplied it to a fresh instance and undid the edit. Offline samples after reapplication matched the edited samples, and Undo restored the baseline. Loading native state alone did not recover the saved gain. Independent DAWs, third-party AU, AAX and a general host API remain unverified. The SDK's VST3 Tool ABI carries OSTF edit proposals. Hosts query ordinary instrument and effect parameters through the native APIs. [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)",
+    "ja": "後続のmacOS参照試験では、AudioToolboxのApple Multichannel Mixerで出力音量の照会・編集、新しいインスタンスへのパラメーター再適用、Undoを検証した。オフラインで音声を処理し、再適用後のサンプルは変更直後と一致し、Undoで初期出力に戻った。ネイティブ状態だけを読み込む経路では、保存時の出力音量は復元されなかった。独立DAWによる適合、外部AU、AAX、汎用ホストAPIは未確認。SDKのVST3 Tool ABIはOSTF編集提案の搬送に使い、通常の音源・エフェクトの公開パラメーターは対応ホストが各ネイティブAPIから取得する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)",
+    "es": "En macOS se consultó y editó la ganancia del Apple Multichannel Mixer de AudioToolbox, se reaplicó a otra instancia y se deshizo. Las muestras sin conexión reaplicadas coincidieron con las editadas y Undo restauró el punto de partida. Cargar solo el estado nativo no recuperó la ganancia. DAW independientes, AU externos, AAX y la API general del host siguen sin comprobarse. El ABI VST3 Tool transporta propuestas; el host consulta parámetros de instrumentos y efectos con las API nativas. [Resultado macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)",
+    "zh": "后续 macOS 参考试验在 AudioToolbox 的 Apple Multichannel Mixer 上核验查询和编辑输出增益、向新实例重新应用及撤销。离线重放样本与编辑后相同，撤销恢复初值。仅加载原生状态未恢复保存时的增益。独立 DAW、第三方 AU、AAX 和通用宿主 API 尚未验证。SDK 的 VST3 Tool ABI 传输 OSTF 编辑提案；普通乐器及效果器参数由宿主经各自原生 API 取得。[macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47557949853/job/145792404162)"
+  },
+  "2. 共通仕様とアダプターの境界": {
+    "en": "2. Boundary between the common contract and adapters",
+    "ja": "2. 共通仕様とアダプターの境界",
+    "es": "2. Límite entre contrato común y adaptadores",
+    "zh": "2. 公共契约与适配器的边界"
+  },
+  "AUの時刻指定試験では、OSTFPに保存した25%のゲイン点がサンプル375に対応し、Apple標準ミキサーは予約を受理した。PCMの最初の変化はサンプル376で、25%の期待波形と測定末尾まで連続して一致した区間はサンプル1536からだった。共通カタログの即時書き込みとサンプル単位のステップ再生は、別々に適合を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)": {
+    "en": "In the AU timing test, the saved 25% gain point corresponded to sample 375 and Apple's mixer accepted the schedule. The first PCM change was at sample 376, and the samples matched the expected 25% output continuously from sample 1536 to the end. Verify immediate catalog writes and sample-accurate step playback separately. [macOS result](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "ja": "AUの時刻指定試験では、OSTFPに保存した25%のゲイン点がサンプル375に対応し、Apple標準ミキサーは予約を受理した。PCMの最初の変化はサンプル376で、25%の期待波形と測定末尾まで連続して一致した区間はサンプル1536からだった。共通カタログの即時書き込みとサンプル単位のステップ再生は、別々に適合を確認する。 [macOS実行結果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "es": "En la prueba AU, el punto guardado de 25 % correspondió a la muestra 375 y el mezclador lo aceptó. El PCM cambió por primera vez en la muestra 376 y coincidió con la salida al 25 % desde la 1536 hasta el final. La escritura inmediata y los pasos exactos se verifican por separado. [Resultado macOS](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)",
+    "zh": "AU 定时试验中，已保存的 25% 增益点对应样本 375，苹果混音器接受调度。PCM 首次变化在样本 376；从 1536 到结束连续匹配 25% 的预期波形。目录即时写入和逐样本阶跃播放分别验证。[macOS 结果](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47559359603/job/145796785973)"
+  },
+  "ホストは既にロードしているインスタンスを、トラックとデバイスの安定IDから解決する。クライアントが受け取るのは認可済みの `projectId`、`instanceId`、識別ヒント、操作とパラメーターのカタログ。メーカーのIDを形式固有の名前空間で保存し、メーカー名・表示名・ノブ順の一致だけで別のインスタンスを操作しない。複合アドレスや64ビットIDも不透明な文字列で往復させる。": {
+    "en": "The host resolves an already loaded instance using stable track and device IDs. The client receives authorized `projectId`, `instanceId`, identity hints, operations and parameters. Keep vendor IDs in format-specific namespaces. Vendor or display names and knob order cannot identify another instance. Composite addresses and 64-bit IDs round-trip as opaque strings.",
+    "ja": "ホストは既にロードしているインスタンスを、トラックとデバイスの安定IDから解決する。クライアントが受け取るのは認可済みの `projectId`、`instanceId`、識別ヒント、操作とパラメーターのカタログ。メーカーのIDを形式固有の名前空間で保存し、メーカー名・表示名・ノブ順の一致だけで別のインスタンスを操作しない。複合アドレスや64ビットIDも不透明な文字列で往復させる。",
+    "es": "El host resuelve una instancia cargada mediante IDs estables de pista y dispositivo. El cliente recibe los `projectId` e `instanceId` autorizados, pistas de identidad, operaciones y parámetros. Conserva los IDs de fabricante en espacios de nombres por formato. Nombre, etiqueta y orden de controles no identifican una instancia. Las direcciones compuestas y los ID de 64 bits se intercambian como cadenas opacas.",
+    "zh": "宿主用稳定的轨道和设备 ID 解析已加载实例。客户端收到已授权的 `projectId`、`instanceId`、标识提示、操作及参数目录。厂商 ID 保存在格式命名空间内。不能仅凭厂商名、显示名或旋钮顺序操作另一实例。复合地址与 64 位 ID 均按不透明字符串往返。"
+  },
+  "参照ホストでは、試験用VST3・CLAPのアダプターが線形ゲインの説明・意味ID・来歴を同じParameter Catalogに載せる。クライアントは読み取りを許可されたカタログを検索し、返されたパラメーターIDと単位で型付き編集案を作る。この意味IDは試験用マッピングで、共通語彙の候補を追加する場合は個別に設計する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)": {
+    "en": "The VST3 and CLAP fixture adapters put linear gain's description, semantic ID and provenance in the same Parameter Catalog. Clients search their authorized view and propose an edit using the returned ID and unit. This ID is fixture-specific; adding terms to a shared vocabulary requires separate design. [Native replay](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)",
+    "ja": "参照ホストでは、試験用VST3・CLAPのアダプターが線形ゲインの説明・意味ID・来歴を同じParameter Catalogに載せる。クライアントは読み取りを許可されたカタログを検索し、返されたパラメーターIDと単位で型付き編集案を作る。この意味IDは試験用マッピングで、共通語彙の候補を追加する場合は個別に設計する。 [実機の再現手順](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)",
+    "es": "Los adaptadores de prueba VST3 y CLAP incluyen descripción, ID semántico y procedencia de la ganancia lineal en el mismo catálogo. El cliente consulta su vista autorizada y propone una edición con el ID y la unidad devueltos. Es un mapeo de prueba; un vocabulario común requiere diseño propio. [Reproducción nativa](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)",
+    "zh": "VST3 与 CLAP 测试适配器在同一参数目录中提供线性增益说明、语义 ID 及来源。客户端搜索获准视图，用返回的 ID 和单位生成编辑提案。此语义 ID 属于测试映射，新增共享词汇需单独设计。[原生重放](../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)"
+  },
+  "参照ホストの購読クライアントは、許可済みのカタログを差分で照会できる。可視のパラメーター、値、権限を接続ごとの前回の表示内容と照合する。Project Syncの改訂が変わらなくてもVST3・CLAPの名称変更を検知でき、購読の置き換えや切断で旧接続からの取得は終了する。 [差分照会の再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)": {
+    "en": "Subscribed clients can read catalog deltas. The host compares visible parameters, values and grants with the previous view on that connection. It detects VST3 and CLAP label changes even if Project Sync revision is unchanged. Subscription replacement or disconnect ends access through the previous connection. [Metadata rescan replay](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)",
+    "ja": "参照ホストの購読クライアントは、許可済みのカタログを差分で照会できる。可視のパラメーター、値、権限を接続ごとの前回の表示内容と照合する。Project Syncの改訂が変わらなくてもVST3・CLAPの名称変更を検知でき、購読の置き換えや切断で旧接続からの取得は終了する。 [差分照会の再現手順](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)",
+    "es": "El cliente suscrito puede leer diferencias del catálogo. El host compara parámetros visibles, valores y permisos con la vista anterior de la conexión. Detecta nombres nuevos de VST3 y CLAP aunque Project Sync conserve su revisión. El reemplazo o desconexión revoca el acceso anterior. [Prueba de reescaneo](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)",
+    "zh": "订阅客户端可读取目录增量。宿主将可见参数、值及权限与该连接的上一视图对比。即使 Project Sync 修订不变，也可检测 VST3 与 CLAP 更名。替换订阅或断开会结束旧连接访问。[元数据重扫重放](../examples/sdk/tools-editing/README.md#multi-metadata-rescan)"
+  },
+  "| カタログで伝える情報 | 方針 |": {
+    "en": "| Catalog information | Approach |",
+    "ja": "| カタログで伝える情報 | 方針 |",
+    "es": "| Datos del catálogo | Criterio |",
+    "zh": "| 目录信息 | 方针 |"
+  },
+  "| ID、名前、説明、意味 | revision 1を再利用する。意味IDの来歴を出し、メーカー固有項目はネイティブIDで扱える。EQ、コンプレッサー、リバーブ、ディレイ、音源などの共通語彙は、使用例で意味を確かめてから追加する。 |": {
+    "en": "| ID, name, description and meaning | Reuse revision 1, include semantic provenance, and address vendor-specific parameters by native ID. Add vocabulary for EQ, compression, reverb, delay or instruments after verifying the meaning with use cases. |",
+    "ja": "| ID、名前、説明、意味 | revision 1を再利用する。意味IDの来歴を出し、メーカー固有項目はネイティブIDで扱える。EQ、コンプレッサー、リバーブ、ディレイ、音源などの共通語彙は、使用例で意味を確かめてから追加する。 |",
+    "es": "| ID, nombre, descripción y semántica | Reutilizar revisión 1 y adjuntar procedencia semántica. Usar ID nativos para parámetros del fabricante. Añadir vocabulario para EQ, compresión, reverberación, retardo e instrumentos tras comprobar casos de uso. |",
+    "zh": "| ID、名称、说明及语义 | 复用修订 1 并标明语义来源，以原生 ID 处理厂商特有参数。用实际用例确认 EQ、压缩、混响、延迟和乐器含义，再加入共享词汇。 |"
+  },
+  "| 型、現在値、範囲、単位、選択肢 | 数値・真偽値・安定した選択肢IDを使う。明確に対応を確認できる単位だけを数値計算に使う。表示文字列はUI用とし、そこから値や単位を推定しない。 |": {
+    "en": "| Type, current value, range, unit and choices | Use numbers, Booleans and stable choice IDs. Calculate only with verified compatible units. Display strings are for the UI and do not imply values or units. |",
+    "ja": "| 型、現在値、範囲、単位、選択肢 | 数値・真偽値・安定した選択肢IDを使う。明確に対応を確認できる単位だけを数値計算に使う。表示文字列はUI用とし、そこから値や単位を推定しない。 |",
+    "es": "| Tipo, valor actual, rango, unidad y opciones | Usar números, booleanos e ID de opción estables. Calcular solo con unidades de correspondencia comprobada. Las cadenas de presentación se usan en la interfaz y no sirven para deducir valores ni unidades. |",
+    "zh": "| 类型、当前值、范围、单位及选项 | 使用数值、布尔值和稳定的选项 ID。只用确认明确对应的单位计算。显示字符串用于界面，不用于推断值或单位。 |"
+  },
+  "| 変換 | revision 1の線形変換を再利用できる箇所は限る。対数・非線形・列挙はアダプターが変換と読み戻しを担当する。変更後の実値と変換精度を結果で示す。 |": {
+    "en": "| Conversion | Reuse revision 1 linear conversion where applicable. Adapters own logarithmic, nonlinear and enumerated conversions and readback. Report the observed value and conversion precision. |",
+    "ja": "| 変換 | revision 1の線形変換を再利用できる箇所は限る。対数・非線形・列挙はアダプターが変換と読み戻しを担当する。変更後の実値と変換精度を結果で示す。 |",
+    "es": "| Conversión | Reutilizar la conversión lineal de revisión 1 donde proceda. El adaptador convierte y relee escalas logarítmicas, no lineales y enumeraciones. El resultado muestra valor observado y precisión. |",
+    "zh": "| 转换 | 只在适用处复用修订 1 的线性转换。适配器负责对数、非线性和枚举转换及读回。结果显示实际值和转换精度。 |"
+  },
+  "| 操作能力 | 読み取り、即時書き込み、タイムラインへの記録、ブロック内の時刻指定、モジュレーション、状態復元を独立に照会する。最初は既存の権限と操作交渉を使う。粒度などを既存の厳格なカタログに収められない場合は、別契約として版を付ける。 |": {
+    "en": "| Capabilities | Discover read, immediate write, saved timeline automation, timed block operations, modulation and state restoration independently. Start with existing grants and negotiation. Use a separate versioned contract for properties such as granularity that the strict catalog cannot hold. |",
+    "ja": "| 操作能力 | 読み取り、即時書き込み、タイムラインへの記録、ブロック内の時刻指定、モジュレーション、状態復元を独立に照会する。最初は既存の権限と操作交渉を使う。粒度などを既存の厳格なカタログに収められない場合は、別契約として版を付ける。 |",
+    "es": "| Capacidades | Consultar por separado lectura, escritura inmediata, automatización guardada, operaciones temporizadas, modulación y restauración. Partir de los permisos y negociación existentes. Dar un contrato versionado aparte a propiedades como la granularidad si no caben en el catálogo estricto. |",
+    "zh": "| 操作能力 | 分别查询读取、即时写入、写入时间轴、块内定时、调制及状态恢复。先用现有权限和操作协商。若粒度等信息无法纳入现有严格目录，则使用独立版本化契约。 |"
+  },
+  "共通契約をどこまで定めるか": {
+    "en": "What belongs in the common contract",
+    "ja": "共通契約をどこまで定めるか",
+    "es": "Qué pertenece al contrato común",
+    "zh": "公共契约涵盖哪些职责"
+  },
+  "| 層 | 共通化する責務 |": {
+    "en": "| Layer | Shared responsibility |",
+    "ja": "| 層 | 共通化する責務 |",
+    "es": "| Capa | Responsabilidad compartida |",
+    "zh": "| 层 | 共同职责 |"
+  },
+  "| OSTF Tools Core | カタログ、操作の能力と版、提案・判定・確定結果の意味を定める。TypeScript・Pythonによる既存の検証を共通の入口に利用する。 |": {
+    "en": "| OSTF Tools Core | Defines catalogs, operation capabilities and versions, proposal decisions and commit results. Reuses TypeScript and Python validation at the common entry point. |",
+    "ja": "| OSTF Tools Core | カタログ、操作の能力と版、提案・判定・確定結果の意味を定める。TypeScript・Pythonによる既存の検証を共通の入口に利用する。 |",
+    "es": "| OSTF Tools Core | Define catálogo, capacidades y versiones de operación, decisiones de propuestas y resultados de confirmación. Reutiliza la validación de TypeScript y Python. |",
+    "zh": "| OSTF Tools Core | 定义目录、操作能力与版本、提案判定和提交结果。以现有 TypeScript/Python 校验作为共同入口。 |"
+  },
+  "| ホスト | プロジェクト内の対象、ユーザーと接続の権限、確認、Undo、保存、Project Syncの公開順を管理する。 |": {
+    "en": "| Host | Owns project target, user and connection grants, confirmation, Undo, Save and Project Sync publication order. |",
+    "ja": "| ホスト | プロジェクト内の対象、ユーザーと接続の権限、確認、Undo、保存、Project Syncの公開順を管理する。 |",
+    "es": "| Host | Controla destino, permisos del usuario y de la conexión, confirmación, Undo, guardado y orden de publicación de Project Sync. |",
+    "zh": "| 宿主 | 管理项目目标、用户和连接权限、确认、撤销、保存及 Project Sync 发布顺序。 |"
+  },
+  "| 形式アダプター | ネイティブID、値の変換、プラグインの制約、実行スレッド、変更通知、読み戻しと復元を扱う。同じ形式でもインスタンスごとに実行できる操作を計算する。 |": {
+    "en": "| Format adapter | Handles native IDs, conversion, plug-in limits, execution thread, notifications, readback and restore. Determines the supported operations for each instance. |",
+    "ja": "| 形式アダプター | ネイティブID、値の変換、プラグインの制約、実行スレッド、変更通知、読み戻しと復元を扱う。同じ形式でもインスタンスごとに実行できる操作を計算する。 |",
+    "es": "| Adaptador de formato | Maneja ID nativos, conversiones, límites, hilos, avisos, lectura y restauración. Calcula operaciones compatibles por instancia. |",
+    "zh": "| 格式适配器 | 处理原生 ID、值转换、插件限制、执行线程、变更通知、读回和恢复。按实例计算可执行操作。 |"
+  },
+  "| クライアント接続 | DAWの画面、外部アプリ、AIが同じホスト操作を呼ぶ。ローカルパイプとMCPは接続の実例。接続方式からプラグインの権限を推定しない。 |": {
+    "en": "| Client connection | DAW UI, apps and AI call the same host operations. Local pipes and MCP are reference transports. Transport selection does not imply plug-in access. |",
+    "ja": "| クライアント接続 | DAWの画面、外部アプリ、AIが同じホスト操作を呼ぶ。ローカルパイプとMCPは接続の実例。接続方式からプラグインの権限を推定しない。 |",
+    "es": "| Conexión de cliente | La interfaz DAW, las aplicaciones y la IA usan las mismas operaciones de host. Tuberías locales y MCP son ejemplos de transporte. El transporte no implica acceso al plug-in. |",
+    "zh": "| 客户端连接 | DAW 界面、外部应用、AI 调用同一宿主操作。本地管道和 MCP 是连接示例。不能按连接方式推断插件权限。 |"
+  },
+  "共通仕様に渡す値には型と単位を含める。たとえば `% wet`、`dB`、正規化値を別の領域として扱い、メーカー固有ノブも元のIDで照会できるようにする。意味IDの採用には対象と効果を示す資料か実測を添える。意味が未確認の公開パラメーターは、利用者がIDと値を明示して操作できる。範囲・選択肢・権限が変わればカタログを再取得する。元のネイティブ状態は既存の保存経路に残し、公開値を列挙した表からプラグイン全体の状態を復元できるとは扱わない。": {
+    "en": "Common values include type and unit. Treat `% wet`, `dB` and normalized values as separate domains. Expose vendor controls by original ID. A semantic ID needs documentation or measurements for its target and effect. Users can specify an ID and value directly for parameters with unverified semantics. Refresh the catalog when domains, choices or grants change. Preserve native state through the existing save path; public values alone do not reconstruct the full state.",
+    "ja": "共通仕様に渡す値には型と単位を含める。たとえば `% wet`、`dB`、正規化値を別の領域として扱い、メーカー固有ノブも元のIDで照会できるようにする。意味IDの採用には対象と効果を示す資料か実測を添える。意味が未確認の公開パラメーターは、利用者がIDと値を明示して操作できる。範囲・選択肢・権限が変わればカタログを再取得する。元のネイティブ状態は既存の保存経路に残し、公開値を列挙した表からプラグイン全体の状態を復元できるとは扱わない。",
+    "es": "Los valores comunes incluyen tipo y unidad. `% wet`, `dB` y normalizado son dominios distintos. Expón los mandos del fabricante por ID original. Un ID semántico requiere documentación o mediciones del efecto y destino. Se pueden indicar ID y valor si la semántica no está confirmada. Lee otra vez el catálogo si cambian dominio, opciones o permisos. Conserva el estado nativo por la vía existente; enumerar valores públicos no restaura todo el estado.",
+    "zh": "公共接口的值附带类型和单位。将 `% wet`、`dB` 与归一化值视为不同域，厂商旋钮仍可通过原 ID 查询。语义 ID 需要说明目标与效果的文档或实测。语义未经确认时，用户可明确指定参数 ID 和值。范围、选项或权限变化后重新读取目录。原生状态继续走既有保存路径，公开值清单无法重建完整插件状态。"
+  },
+  "3. 各形式で見込める範囲と制約": {
+    "en": "3. Expected coverage and limits by format",
+    "ja": "3. 各形式で見込める範囲と制約",
+    "es": "3. Alcance y límites por formato",
+    "zh": "3. 各格式的预期支持范围与限制"
+  },
+  "| 形式 | ネイティブ対応の候補 | SDK・実装条件 |": {
+    "en": "| Format | Potential native coverage | SDK and implementation conditions |",
+    "ja": "| 形式 | ネイティブ対応の候補 | SDK・実装条件 |",
+    "es": "| Formato | Posible cobertura nativa | Condiciones del SDK y de implementación |",
+    "zh": "| 格式 | 原生支持候选 | SDK 与实现条件 |"
+  },
+  "| VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |": {
+    "en": "| VST3 | `IEditController` exposes ParamID, normalized and display values, and flags. Send a change queue to the processor. Share operations where exposed metadata and conversions are known. Matching numeric operations were tested on Windows. | Steinberg SDK 3.8 onward is under MIT as described in the cited license. Check the selected version and trademarks. The current OSTF IID contract continues. [Parameters and automation](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinberg license](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |",
+    "ja": "| VST3 | `IEditController` からParamID、正規化値、表示値・フラグを取得。プロセッサへ変更キューを送る。公開メタデータと変換が分かる範囲で共通化する。対応する数値操作をWindowsで検証済み。 | Steinberg SDKは3.8以降MIT。採用した版のライセンスと商標条件を確認する。既存のOSTF IID契約は継続する。 [パラメーターとオートメーション](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinbergのライセンス](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |",
+    "es": "| VST3 | `IEditController` expone ParamID, valores normalizados y de presentación, y banderas. Envía cambios en cola al procesador. Se comparten operaciones con metadatos y conversiones conocidos. Se probaron operaciones numéricas en Windows. | El SDK de Steinberg usa MIT a partir de 3.8 según la licencia citada. Verifica condiciones de la versión y marcas. El IID OSTF sigue vigente. [Parámetros y automatización](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Licencia](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |",
+    "zh": "| VST3 | 从 `IEditController` 取得 ParamID、归一化值、显示值和标记，并向处理器发送变更队列。仅在公开元数据与转换已知的范围内统一。Windows 已核验相应数值操作。 | 根据所引许可，Steinberg SDK 自 3.8 起使用 MIT。核对所选版本和商标条件。现有 OSTF IID 契约继续保留。[参数与自动化](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical%2BDocumentation/Parameters%2BAutomation/Index.html) · [Steinberg 许可](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense) |"
+  },
+  "| CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |": {
+    "en": "| CLAP | Read ID, plain value, range and flags in `clap.params`. Use events during processing and `flush` as applicable outside it. `clap.state` enables saving and restoring state. Reflect rescans in catalog revisions. | The official headers use MIT. Check extensions, threads and target granularity at runtime. Section 1 lists the Windows checks. [Parameters](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [State](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [License](https://github.com/free-audio/clap/blob/main/LICENSE) |",
+    "ja": "| CLAP | `clap.params` のID、plain値、範囲、フラグを取得。処理中はイベント、処理外は条件に応じて `flush`。`clap.state` があれば状態を保存・復元。再スキャンをカタログ改訂に反映する。 | 公式ヘッダーはMIT。拡張の有無、スレッド、対象粒度は実行時に確認する。Windowsで確認した範囲は §1 に記載。 [パラメーター](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状態](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [ライセンス](https://github.com/free-audio/clap/blob/main/LICENSE) |",
+    "es": "| CLAP | `clap.params` da ID, valor, rango y banderas. Usar eventos durante el proceso y `flush` cuando proceda fuera de él. `clap.state` permite guardar y restaurar estado. Reflejar reescaneos en la revisión del catálogo. | Las cabeceras oficiales usan MIT. Verifica extensiones, hilos y granularidad en ejecución. La sección 1 enumera las pruebas Windows. [Parámetros](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [Estado](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [Licencia](https://github.com/free-audio/clap/blob/main/LICENSE) |",
+    "zh": "| CLAP | 从 `clap.params` 取得 ID、原始值、范围及标记。处理中用事件，处理外按条件用 `flush`。存在 `clap.state` 时可保存和恢复状态。重扫反映到目录修订。 | 官方头文件使用 MIT。运行时检查扩展、线程和目标粒度。Windows 已验证范围见第 1 节。[参数](https://github.com/free-audio/clap/blob/main/include/clap/ext/params.h) · [状态](https://github.com/free-audio/clap/blob/main/include/clap/ext/state.h) · [许可](https://github.com/free-audio/clap/blob/main/LICENSE) |"
+  },
+  "| AU | AudioToolboxのC APIで標準ミキサーの出力音量を操作する。別のAUv3参照ユニットで `AUAudioUnit.parameterTree` の64ビットID、即時変更・Undo、`fullStateForDocument` の保存・再読込、オフラインのステップと線形ランプを検証した。外部AUとツリーの動的再構成は未検証。 | macOSとXcodeのmacOS SDKを使用。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |": {
+    "en": "| AU | Use AudioToolbox C API for standard mixer gain. A separate AUv3 reference unit verified 64-bit `AUAudioUnit.parameterTree` IDs, immediate edit and Undo, `fullStateForDocument` persistence, and offline steps and ramps. Third-party AU and dynamic tree rebuild remain unverified. | Uses macOS and the Xcode macOS SDK. Apple also publishes an iOS host example. Check OS, AU generation, signing and distribution separately. [Apple host example](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3 migration](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Apple terms](https://developer.apple.com/support/terms/) |",
+    "ja": "| AU | AudioToolboxのC APIで標準ミキサーの出力音量を操作する。別のAUv3参照ユニットで `AUAudioUnit.parameterTree` の64ビットID、即時変更・Undo、`fullStateForDocument` の保存・再読込、オフラインのステップと線形ランプを検証した。外部AUとツリーの動的再構成は未検証。 | macOSとXcodeのmacOS SDKを使用。AppleにはiOS用ホスト例もある。対象OS・AU世代・署名と配布条件は個別に確認する。 [Appleのホスト実装例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3移行](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Appleの利用条件](https://developer.apple.com/support/terms/) |",
+    "es": "| AU | AudioToolbox C controla la ganancia del mezclador estándar. Otra unidad AUv3 de referencia verificó ID de 64 bits en `AUAudioUnit.parameterTree`, edición inmediata y Undo, persistencia de `fullStateForDocument`, pasos y rampas sin conexión. Faltan AU externos y reconfiguración dinámica. | Usa macOS y el SDK macOS de Xcode. Apple ofrece un ejemplo de host iOS. Comprueba SO, generación AU, firma y distribución por separado. [Host de Apple](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [Migración AUv3](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Condiciones](https://developer.apple.com/support/terms/) |",
+    "zh": "| AU | AudioToolbox C API 操作标准混音器输出增益。另一个 AUv3 参考单元核验了 `AUAudioUnit.parameterTree` 64 位 ID、即时编辑与撤销、`fullStateForDocument` 保存与重开，以及离线阶跃和线性斜坡。第三方 AU 和动态重构尚未验证。 | 使用 macOS 和 Xcode macOS SDK。苹果也有 iOS 宿主示例。分别核对目标 OS、AU 世代、签名及分发条件。[Apple 宿主示例](https://developer.apple.com/documentation/audiotoolbox/incorporating-audio-effects-and-instruments) · [AUv3 迁移](https://developer.apple.com/documentation/audiotoolbox/migrating-your-audio-unit-host-to-the-auv3-api) · [Apple 条款](https://developer.apple.com/support/terms/) |"
+  },
+  "| AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |": {
+    "en": "| AAX | Consider public parameter access, notifications and state restore after confirming an Avid-authorized host path. Loading, querying and editing in an independent DAW remain unsupported. | The review located a plug-in development SDK requiring registration and a commercial clickwrap agreement. Developer testing requires an iLok license and distribution for regular Pro Tools requires PACE signing. The cited page did not establish independent host SDK, permissions or distribution rights. Confirm directly with Avid. [Avid AAX SDK](https://developer.avid.com/aax/) |",
+    "ja": "| AAX | Avidが認めるホスト側の接続を確認できた場合に、公開パラメーター、変更通知、状態復元を検討する。独立DAW内でのロード、照会、変更は未対応扱い。 | 公開ページで確認したのはプラグイン開発用SDK。登録と商用クリックラップ契約が必要。Pro Tools Developerの検証にはiLokライセンスが必要で、通常版で動く配布プラグインにはPACE署名が必要。独立DAWでのホストSDK、許可、配布権は同ページから確認できないため、Avidへの確認を前提とする。 [Avid AAX SDK](https://developer.avid.com/aax/) |",
+    "es": "| AAX | Evaluar parámetros públicos, avisos y restauración cuando Avid confirme una vía autorizada para hosts. Cargar, consultar y editar en un DAW independiente sigue sin soporte. | La revisión encontró un SDK para desarrollar plug-ins con registro y contrato comercial de aceptación electrónica. Las pruebas en Pro Tools Developer requieren licencia iLok y la distribución normal exige firma PACE. La página no acredita SDK ni autorización para hosts independientes. Consulta directamente a Avid. [AAX SDK](https://developer.avid.com/aax/) |",
+    "zh": "| AAX | 若确认 Avid 允许的宿主侧接入，再考虑公开参数、变更通知与状态恢复。独立 DAW 内的加载、查询和编辑仍不支持。 | 调查的公开页面介绍插件开发 SDK，要求注册及商业点击协议。Pro Tools Developer 验证需 iLok 许可，常规版使用的分发插件需 PACE 签名。该页未确认独立宿主 SDK、授权或分发权，须向 Avid 核实。[Avid AAX SDK](https://developer.avid.com/aax/) |"
+  },
+  "AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。Avidの別契約で提供されるPro Tools Scripting SDKで可能な操作も、独立DAWからAAXをロードする権限や機能とは別に確認する。 [AppleのAU対応OS](https://developer.apple.com/documentation/AudioUnit) · [Xcodeの対応表](https://developer.apple.com/xcode/system-requirements/) · [AvidのScripting SDK](https://developer.avid.com/scripting/)": {
+    "en": "Published AUv3 material describes macOS, iOS and tvOS extensions. OSTF reference testing here covers macOS. Check the selected Xcode matrix for the build host and execution OS separately, and use Apple's SDK terms and the distribution route. Pro Tools Scripting SDK features under Avid's separate agreement do not establish AAX loading permission or capability for independent DAWs. [Apple platforms](https://developer.apple.com/documentation/AudioUnit) · [Xcode matrix](https://developer.apple.com/xcode/system-requirements/) · [Avid Scripting SDK](https://developer.avid.com/scripting/)",
+    "ja": "AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。OSTFの参照結果はmacOSのみ。ビルド時のmacOSと実行先のOSは、使用するXcodeの対応表でそれぞれ確認する。配布条件はAppleのXcode・SDK契約と配布経路に従う。Avidの別契約で提供されるPro Tools Scripting SDKで可能な操作も、独立DAWからAAXをロードする権限や機能とは別に確認する。 [AppleのAU対応OS](https://developer.apple.com/documentation/AudioUnit) · [Xcodeの対応表](https://developer.apple.com/xcode/system-requirements/) · [AvidのScripting SDK](https://developer.avid.com/scripting/)",
+    "es": "La documentación AUv3 describe extensiones para macOS, iOS y tvOS. Los resultados OSTF aquí cubren macOS. Consulta la matriz del Xcode elegido para el entorno de compilación y ejecución y los términos de Apple para distribución. El Pro Tools Scripting SDK de Avid tiene otro acuerdo y no acredita carga AAX desde un DAW independiente. [Plataformas AU](https://developer.apple.com/documentation/AudioUnit) · [Matriz Xcode](https://developer.apple.com/xcode/system-requirements/) · [Scripting SDK](https://developer.avid.com/scripting/)",
+    "zh": "AUv3 公开资料描述 macOS、iOS、tvOS 扩展；此处 OSTF 参考结果仅涵盖 macOS。分别在所用 Xcode 兼容表核对构建和运行环境，并按 Apple SDK 条款和分发路径操作。Avid 单独协议提供的 Pro Tools Scripting SDK 能力不能证明独立 DAW 有权或能够加载 AAX。[AU 支持系统](https://developer.apple.com/documentation/AudioUnit) · [Xcode 兼容表](https://developer.apple.com/xcode/system-requirements/) · [Avid Scripting SDK](https://developer.avid.com/scripting/)"
+  },
   "| `inputProjectSha256` | SHA-256 of the exact OSTFP ZIP used as the render input. For an explicit rerender this is the current frozen ZIP before replacement. Records provenance and is the transaction's freshness precondition. The containing ZIP has its own independent identity. |": {
     "en": "| `inputProjectSha256` | SHA-256 of the exact OSTFP ZIP used as the render input. For an explicit rerender this is the current frozen ZIP before replacement. Records provenance and is the transaction's freshness precondition. The containing ZIP has its own independent identity. |",
     "ja": "| `inputProjectSha256` | レンダー入力に使った正確なOSTFP ZIPのSHA-256。明示的な再レンダーでは差し替え前のフリーズ済みZIPを指します。取得元を記録し、保存前に入力が変わっていないことを確認する条件になります。この記録を含むZIPには独立した識別情報があります。 |",

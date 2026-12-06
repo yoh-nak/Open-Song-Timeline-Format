@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## マルチフォーマット設計を翻訳し承認中に終了した接続を閉じる
+
+developの `0b275a9b` から、OSTF Toolsの共通契約、ホストとアダプターの責務、VST3・CLAP・AU・AAXの対応範囲を4言語で揃えた。この範囲で翻訳の代替表示はなく、Mermaid図を原文どおり保持した。設計資料全体の不足は609件から366件になった。Windowsの参照パイプでは承認中に終了したクライアントへの応答でエラーになるケースを再現し、終了後は返信を閉じるよう修正した。実VST3・CLAPのPython・Node.jsクライアント、確定結果の再照会、Undo、承認中に別の編集が入った場合、独立JavaScript試験ホストが通過した。次は外部操作、時刻指定、Portable DSPの節を揃える。独立DAWとAAXの動作は未確認で、正式リリースは保留。 [マルチフォーマット設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
+
 ## AI接続とDAW拡張の草案で言語切り替えを揃える
 
 developの `8e532712` から、AI接続とDAW拡張の英語・スペイン語・簡体字中国語の言語切り替えを標準のリンクに揃えた。564ページを対象にした構造検査では、この6件を解消し、残りは38件から32件になった。残る項目は開発計画のコード、開発履歴、OSTF Toolsマルチフォーマット設計の読者版。マルチフォーマット設計の未登録翻訳は609件で、次は共通構造、機能、アダプター対応表から着手する。独立DAWの実測と正式リリースは保留。 [マルチフォーマット設計](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)

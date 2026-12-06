@@ -92,6 +92,8 @@ AUv3の公開資料にはmacOS・iOS・tvOSの拡張が記載されている。O
 
 Windowsでは別プロセスのPythonクライアントを参照ホストに接続し、この順序を実VST3・CLAPで照合した。各対象について承認と書き込みはApply・Undoの2回で、元のネイティブ状態も一致した。AUv3用の同じ手順では、ホストが承認の前とクライアント終了後に2台のPCMを比較する。ゲインのアドレスは10進の文字列として往復する。 [パイプによる再現試験](../examples/sdk/tools-editing/check_parameter_pipe.py) · [AUv3のPCM比較](../examples/sdk/tools-editing/check_au_parameter_tree.py)
 
+管理対象のクライアントが承認中に終了した場合、参照ホストはその接続の権限を失効させ、終了したプロセスへの応答を送らずに処理を閉じる。実VST3・CLAPの試験では、確定結果やデバイス状態が変更されないことを照合した。
+
 同じチェッカーは `--host-adapter` で別のホスト実行ファイルを起動できる。対象を2台に限定したテスト専用プロジェクトで、カタログ、誤った宛先の拒否、Apply・Undoと再送を検証する。パーセント単位のゲインは、`gain.linearMultiplier` が付いた項目か、開発者が指定した公開IDから特定する。PCMと保存前後の状態はホスト側の観測も使って照合する。 [実行方法](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
 
 JavaScriptの独立した試験ホストは、TypeScript SDKのカタログ・提案検証を使い、改訂、Undo、再送結果を管理する。Pythonの外部チェッカーから異なる公開IDを持つ2台へ変更を送り、ホスト側で適用後とUndo後のFloat32 PCMを照合した。各デバイスへの書き込みは2回だった。この例の処理はソフトウェアゲインで、DAWやネイティブのプラグインは起動しない。 [JavaScriptの試験ホスト](../examples/sdk/tools-editing/parameter-pipe-host.mjs)

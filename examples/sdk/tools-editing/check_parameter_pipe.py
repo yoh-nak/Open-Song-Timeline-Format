@@ -173,14 +173,17 @@ def run_connection(session, mode, approvals, *, parameter_id=None, review=None):
             return (mode in {"common", "manual-during-approval"} or action != "apply"
                     or approvals.count((action, instance)) > 1)
 
+        def connection_open():
+            return process.poll() is None
+
         client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
                                           lambda _key, access, _parameter: mode != "restricted" or access == "read", confirm,
-                                          active=lambda: process.poll() is None)
+                                          active=connection_open)
         deadline = Timer(20, process.kill)
         deadline.start()
         try:
             try:
-                serve_parameter_pipe(client, process.stdout, process.stdin)
+                serve_parameter_pipe(client, process.stdout, process.stdin, connection_open=connection_open)
             except BrokenPipeError:
                 if mode != "abandon":
                     raise

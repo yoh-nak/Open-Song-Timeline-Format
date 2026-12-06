@@ -163,11 +163,13 @@ def encode_parameter_reply(result):
     return encoded if len(encoded) < MAX_FRAME_BYTES else '{"status":"response-too-large"}'
 
 
-def serve_parameter_pipe(client, requests, replies):
+def serve_parameter_pipe(client, requests, replies, *, connection_open=None):
     """Serve a grant-bound client on blocking, buffered binary streams."""
     try:
         while frame := requests.readline(MAX_FRAME_BYTES + 1):
             result = dispatch_parameter_frame(client, frame)
+            if connection_open is not None and not connection_open():
+                return
             replies.write(encode_parameter_reply(result).encode("ascii") + b"\n")
             replies.flush()
             if result.get("status") == "invalid-frame":
