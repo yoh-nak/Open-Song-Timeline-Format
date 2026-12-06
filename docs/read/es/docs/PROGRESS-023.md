@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2280
+[Todos los registros](PROGRESS.md) · 2201–2281
+
+<a id="portable-dspのwavツールで有効ビット数と格納幅を照会する"></a>
+## Consultar los bits válidos de WAV por ancho de contenedor en Portable DSP
+
+El CLI WAV independiente y MCP exponen los bits válidos admitidos por ancho de contenedor para PCM entero extensible. Las combinaciones son 16 en 16, 24 en 24 y 24 en 32. Las pruebas de mono y estéreo usaron los metadatos y confirmaron que una entrada con 32 bits válidos no genera salida.
 
 <a id="portable-dspのwavツールで入力のチャンネルマスクを照会する"></a>
 ## Consultar las máscaras de canal WAV de entrada de Portable DSP

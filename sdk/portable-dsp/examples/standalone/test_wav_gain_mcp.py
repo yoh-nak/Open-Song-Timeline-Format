@@ -243,7 +243,10 @@ async def check_protocol(executable, directory):
         key = "io.github.yoh-nak/portable-dsp-audio"
         packed = {"container": "riff-wave", "encoding": "pcm-s16le",
                   "encodings": ["pcm-s16le", "pcm-s24le"], "channels": [1, 2]}
-        extended = packed | {"inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"1": [4], "2": [3]}}
+        extended = packed | {
+            "inputOnlyEncodings": ["pcm-s24-in-s32le"], "extensibleChannelMasks": {"1": [4], "2": [3]},
+            "extensibleValidBitsByContainerBits": {"16": [16], "24": [24], "32": [24]},
+        }
         assert gain_tool["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_fade"]["_meta"][key] == {"input": extended, "output": packed}
         assert tools["portable_dsp_wav_normalize"]["_meta"][key] == {"input": extended, "output": packed}
@@ -265,7 +268,7 @@ async def check_protocol(executable, directory):
         assert inspection["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_compare_peaks"]["_meta"][key] == {"input": extended}
         assert tools["portable_dsp_wav_extract"]["_meta"][key] == {"input": extended, "output": packed}
-        await check_advertised_channel_masks(process, tools, directory, key)
+        await check_advertised_extensible_layouts(process, tools, directory, key)
         assert inspection["annotations"]["readOnlyHint"] and not gain_tool["annotations"]["readOnlyHint"]
         assert inspection["inputSchema"]["required"] == ["source"]
         assert inspection["inputSchema"]["dependentRequired"]["frameCount"] == ["startFrame"]
@@ -1312,27 +1315,40 @@ async def check_pcm24_in_32(process, tools, directory):
             file.unlink(missing_ok=True)
 
 
-async def check_advertised_channel_masks(process, tools, directory, metadata_key):
+async def check_advertised_extensible_layouts(process, tools, directory, metadata_key):
     inspect_tool = tools["portable_dsp_wav_inspect"]
-    masks = inspect_tool["_meta"][metadata_key]["input"]["extensibleChannelMasks"]
-    path = directory / "extensible-mask.wav"
-    destination = directory / "unsupported-mask-output.wav"
+    audio = inspect_tool["_meta"][metadata_key]["input"]
+    path = directory / "extensible-layout.wav"
+    destination = directory / "unsupported-layout-output.wav"
     try:
-        for request_id, (layout, accepted) in enumerate(masks.items(), 610):
-            channels = int(layout)
-            path.write_bytes(extensible_wav(channels, 2, (32,) * channels, mask=accepted[0]))
+        layouts = (
+            (int(layout), mask, int(width), bits)
+            for layout, masks in audio["extensibleChannelMasks"].items()
+            for mask in masks
+            for width, valid_bits in audio["extensibleValidBitsByContainerBits"].items()
+            for bits in valid_bits
+        )
+        for request_id, (channels, mask, width, bits) in enumerate(layouts, 610):
+            path.write_bytes(extensible_wav(channels, width // 8, (256,) * channels, mask=mask, valid_bits=bits))
             result = await exchange(process, "tools/call", {
                 "name": inspect_tool["name"], "arguments": {"source": path.name},
             }, request_id)
-            assert not result.get("isError") and result["structuredContent"]["channels"] == channels
-        unsupported = extensible_wav(2, 2, (32, -32), mask=5)
-        path.write_bytes(unsupported)
-        result = await exchange(process, "tools/call", {
-            "name": "portable_dsp_wav_gain",
-            "arguments": {"source": path.name, "destination": destination.name, "linearGain": 1},
-        }, 612)
-        assert result.get("isError") and result["structuredContent"] == {"errorVersion": 1, "code": "unsupported_wave"}
-        assert not destination.exists() and path.read_bytes() == unsupported
+            assert not result.get("isError")
+            measured = result["structuredContent"]
+            assert measured["channels"] == channels
+            assert measured.get("sampleBits", 16) == bits
+            assert measured.get("sourceContainerBits", bits) == width
+        for request_id, unsupported in enumerate((
+            extensible_wav(2, 2, (32, -32), mask=5),
+            extensible_wav(2, 4, (256, -256), valid_bits=32),
+        ), 620):
+            path.write_bytes(unsupported)
+            result = await exchange(process, "tools/call", {
+                "name": "portable_dsp_wav_gain",
+                "arguments": {"source": path.name, "destination": destination.name, "linearGain": 1},
+            }, request_id)
+            assert result.get("isError") and result["structuredContent"] == {"errorVersion": 1, "code": "unsupported_wave"}
+            assert not destination.exists() and path.read_bytes() == unsupported
     finally:
         path.unlink(missing_ok=True)
         destination.unlink(missing_ok=True)

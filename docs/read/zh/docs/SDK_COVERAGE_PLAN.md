@@ -62,6 +62,8 @@ Python 和 JavaScript 即时编辑参考宿主共用输出架构。Windows 上�
 
 独立 WAV 工具在 CLI 与 MCP 的输入元数据中按声道数公布支持的 WAVE_FORMAT_EXTENSIBLE 声道掩码。
 
+对于扩展整数 PCM，独立 WAV CLI 和 MCP 还按容器位宽公布有效位数：16 位容器中的 16 位，24 位容器中的 24 位，以及 32 位容器中的 24 位。
+
 当有效位数等于容器位宽，且声道掩码为前置中央单声道或前置左右立体声时，独立 WAV 工具还可读取 WAVE_FORMAT_EXTENSIBLE PCM16 与打包 PCM24。Windows CLI 验证两种位宽和布局，MCP 处理扩展格式单声道 PCM24。WAV 输出使用传统 PCM 头。 [WAV 输入格式](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)
 
 独立检查和提取也支持扩展 PCM 的 32 位容器中 24 个有效位。提取时以打包 PCM24 保留有效采样。Windows CLI 与 MCP 核对元数据、有符号端点、范围和字节一致性。CLI 拒绝非零低位字节并清理中断输出。 [导入 PCM24](../sdk/portable-dsp/README.md#apply-gain-to-a-wav-file)

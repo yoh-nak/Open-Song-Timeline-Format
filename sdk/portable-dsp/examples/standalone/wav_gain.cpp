@@ -101,13 +101,16 @@ constexpr std::uint32_t max_inspection_windows = 4096;
 constexpr auto audio_format = R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","channels":[1,2]})";
 constexpr auto import_pcm_audio_format =
     R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1,2],"extensibleChannelMasks":{"1":[4],"2":[3]}})";
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1,2],"extensibleChannelMasks":{"1":[4],"2":[3]},)"
+    R"("extensibleValidBitsByContainerBits":{"16":[16],"24":[24],"32":[24]}})";
 constexpr auto import_mono_pcm_audio_format =
     R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1],"extensibleChannelMasks":{"1":[4]}})";
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[1],"extensibleChannelMasks":{"1":[4]},)"
+    R"("extensibleValidBitsByContainerBits":{"16":[16],"24":[24],"32":[24]}})";
 constexpr auto import_stereo_pcm_audio_format =
     R"("audio":{"container":"riff-wave","encoding":"pcm-s16le","encodings":["pcm-s16le","pcm-s24le"],)"
-    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[2],"extensibleChannelMasks":{"2":[3]}})";
+    R"("inputOnlyEncodings":["pcm-s24-in-s32le"],"channels":[2],"extensibleChannelMasks":{"2":[3]},)"
+    R"("extensibleValidBitsByContainerBits":{"16":[16],"24":[24],"32":[24]}})";
 constexpr unsigned result_version = 1;
 constexpr float minimum_gain = 0;
 

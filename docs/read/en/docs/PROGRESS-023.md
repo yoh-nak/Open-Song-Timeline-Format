@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2280
+[All entries](PROGRESS.md) · 2201–2281
+
+<a id="portable-dspのwavツールで有効ビット数と格納幅を照会する"></a>
+## Discover Portable DSP WAV valid bits by container width
+
+The standalone WAV CLI and MCP expose the accepted valid-bit counts by container width for extensible integer PCM. The supported pairs are 16 in 16, 24 in 24 and 24 in 32. The metadata drove tests of mono and stereo inputs, which also confirmed that an input with 32 valid bits does not create an output file.
 
 <a id="portable-dspのwavツールで入力のチャンネルマスクを照会する"></a>
 ## Discover the Portable DSP WAV input channel masks

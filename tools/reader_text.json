@@ -1,4 +1,28 @@
 {
+  "For WAVE_FORMAT_EXTENSIBLE integer PCM, audio.extensibleValidBitsByContainerBits in the CLI descriptor and input.extensibleValidBitsByContainerBits in MCP map container widths to the accepted valid-bit counts. The map is {\"16\":[16],\"24\":[24],\"32\":[24]}. For 24 valid bits in a 32-bit container, the samples are left-aligned and the lowest eight bits must be zero. Processing writes classic PCM with the valid sample width, so 24-in-32 input becomes packed PCM24.": {
+    "en": "For WAVE_FORMAT_EXTENSIBLE integer PCM, audio.extensibleValidBitsByContainerBits in the CLI descriptor and input.extensibleValidBitsByContainerBits in MCP map container widths to the accepted valid-bit counts. The map is {\"16\":[16],\"24\":[24],\"32\":[24]}. For 24 valid bits in a 32-bit container, the samples are left-aligned and the lowest eight bits must be zero. Processing writes classic PCM with the valid sample width, so 24-in-32 input becomes packed PCM24.",
+    "ja": "WAVE_FORMAT_EXTENSIBLEの整数PCMでは、CLIのaudio.extensibleValidBitsByContainerBitsとMCPのinput.extensibleValidBitsByContainerBitsから、格納幅に対応する有効ビット数を取得できます。値は {\"16\":[16],\"24\":[24],\"32\":[24]} です。有効24ビットを32ビットに格納するときは上位側に揃え、下位8ビットをゼロにします。加工後は有効ビット数で従来のPCMとして書き出すため、この入力の出力は3バイト格納のPCM24です。",
+    "es": "Para PCM entero WAVE_FORMAT_EXTENSIBLE, audio.extensibleValidBitsByContainerBits en el CLI e input.extensibleValidBitsByContainerBits en MCP indican los bits válidos aceptados por ancho de contenedor. El mapa es {\"16\":[16],\"24\":[24],\"32\":[24]}. Para 24 bits válidos en 32 bits, las muestras se alinean a la izquierda y los ocho bits inferiores deben ser cero. El procesamiento escribe PCM clásico con el ancho válido, por lo que esa entrada de 32 bits sale como PCM24 empaquetado.",
+    "zh": "对于 WAVE_FORMAT_EXTENSIBLE 整数 PCM，CLI 的 audio.extensibleValidBitsByContainerBits 和 MCP 的 input.extensibleValidBitsByContainerBits 按容器位宽列出支持的有效位数。映射为 {\"16\":[16],\"24\":[24],\"32\":[24]}。32 位容器内的 24 位有效样本左对齐，最低 8 位必须为零。处理后以有效位宽写入经典 PCM，因此这种输入会输出为紧凑 PCM24。"
+  },
+  "For extensible integer PCM, the standalone WAV CLI and MCP also advertise valid-bit counts by container width: 16 in 16, 24 in 24 and 24 in 32.": {
+    "en": "For extensible integer PCM, the standalone WAV CLI and MCP also advertise valid-bit counts by container width: 16 in 16, 24 in 24 and 24 in 32.",
+    "ja": "独立WAV CLIとMCPは、拡張形式の整数PCMの有効ビット数を格納幅ごとに示します。格納幅と有効ビット数はそれぞれ16と16、24と24、32と24です。",
+    "es": "Para PCM entero extensible, el CLI WAV independiente y MCP también publican los bits válidos por ancho de contenedor: 16 en 16, 24 en 24 y 24 en 32.",
+    "zh": "对于扩展整数 PCM，独立 WAV CLI 和 MCP 还按容器位宽公布有效位数：16 位容器中的 16 位，24 位容器中的 24 位，以及 32 位容器中的 24 位。"
+  },
+  "Portable DSPのWAVツールで有効ビット数と格納幅を照会する": {
+    "en": "Discover Portable DSP WAV valid bits by container width",
+    "ja": "Portable DSPのWAVツールで有効ビット数と格納幅を照会する",
+    "es": "Consultar los bits válidos de WAV por ancho de contenedor en Portable DSP",
+    "zh": "按容器位宽查询 Portable DSP WAV 的有效位数"
+  },
+  "独立したWAV CLIとMCPから、拡張形式の整数PCMで対応する有効ビット数と格納幅の組み合わせを取得できる。16ビット格納は有効16ビット、24ビット格納は有効24ビット、32ビット格納は有効24ビット。メタデータの組み合わせを使ってモノラルとステレオを検証し、有効32ビットの入力では出力が作成されないことを確認した。": {
+    "en": "The standalone WAV CLI and MCP expose the accepted valid-bit counts by container width for extensible integer PCM. The supported pairs are 16 in 16, 24 in 24 and 24 in 32. The metadata drove tests of mono and stereo inputs, which also confirmed that an input with 32 valid bits does not create an output file.",
+    "ja": "独立したWAV CLIとMCPから、拡張形式の整数PCMで対応する有効ビット数と格納幅の組み合わせを取得できる。16ビット格納は有効16ビット、24ビット格納は有効24ビット、32ビット格納は有効24ビット。メタデータの組み合わせを使ってモノラルとステレオを検証し、有効32ビットの入力では出力が作成されないことを確認した。",
+    "es": "El CLI WAV independiente y MCP exponen los bits válidos admitidos por ancho de contenedor para PCM entero extensible. Las combinaciones son 16 en 16, 24 en 24 y 24 en 32. Las pruebas de mono y estéreo usaron los metadatos y confirmaron que una entrada con 32 bits válidos no genera salida.",
+    "zh": "独立 WAV CLI 和 MCP 按容器位宽公布扩展整数 PCM 接受的有效位数。支持的组合为 16 位容器中的 16 位、24 位容器中的 24 位、32 位容器中的 24 位。测试根据元数据检查单声道和立体声输入，并确认有效位数为 32 位的输入不会生成输出文件。"
+  },
   "Read audio.extensibleChannelMasks in the standalone CLI descriptor, or input.extensibleChannelMasks in the MCP audio metadata, before passing WAVE_FORMAT_EXTENSIBLE input. The keys are channel counts, and the values are accepted masks in decimal. Mono accepts 4 and stereo accepts 3. Stereo-only tools advertise only the stereo mask, and stereo join advertises the mono mask for each input. Classic PCM output has no extensible channel mask.": {
     "en": "Read audio.extensibleChannelMasks in the standalone CLI descriptor, or input.extensibleChannelMasks in the MCP audio metadata, before passing WAVE_FORMAT_EXTENSIBLE input. The keys are channel counts, and the values are accepted masks in decimal. Mono accepts 4 and stereo accepts 3. Stereo-only tools advertise only the stereo mask, and stereo join advertises the mono mask for each input. Classic PCM output has no extensible channel mask.",
     "ja": "WAVE_FORMAT_EXTENSIBLEを入力する前に、単体CLIの記述子のaudio.extensibleChannelMasks、またはMCPの音声メタデータのinput.extensibleChannelMasksを確認します。キーはチャンネル数、値は対応するマスクの10進数です。モノラルは4、ステレオは3を受け付けます。ステレオ専用ツールはステレオのマスクだけを、ステレオ結合は各入力のモノラルマスクを示します。出力は従来形式のPCMなので拡張形式のチャンネルマスクを持ちません。",

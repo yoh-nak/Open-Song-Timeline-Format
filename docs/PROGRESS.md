@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Portable DSPのWAVツールで有効ビット数と格納幅を照会する
+
+独立したWAV CLIとMCPから、拡張形式の整数PCMで対応する有効ビット数と格納幅の組み合わせを取得できる。16ビット格納は有効16ビット、24ビット格納は有効24ビット、32ビット格納は有効24ビット。メタデータの組み合わせを使ってモノラルとステレオを検証し、有効32ビットの入力では出力が作成されないことを確認した。
+
 ## Portable DSPのWAVツールで入力のチャンネルマスクを照会する
 
 独立したWAV CLIとMCPの入力情報に、WAVE_FORMAT_EXTENSIBLEで対応するチャンネルマスクを追加した。モノラルは4、ステレオは3を返し、ステレオ専用操作とモノラル素材の結合はそれぞれに必要な入力だけを示す。WindowsでCLIとMCPを検証し、未対応のマスクでは出力ファイルが作られないことを確認した。
