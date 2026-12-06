@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2210
+[All entries](PROGRESS.md) · 2201–2211
+
+<a id="sdk対応範囲計画の冒頭の検証記録を4言語化"></a>
+## Review opening SDK coverage evidence in four languages
+
+Added the opening SDK coverage evidence on standalone WAV processing, OSTF Tools reply validation and Distributed Session receipt lookup to the four-language translation catalog. Formal release remained on hold.
 
 <a id="ライセンス方針とサンプル一覧の翻訳を補完"></a>
 ## Complete license policy and example index translations

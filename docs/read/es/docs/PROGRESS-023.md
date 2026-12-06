@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2210
+[Todos los registros](PROGRESS.md) · 2201–2211
+
+<a id="sdk対応範囲計画の冒頭の検証記録を4言語化"></a>
+## Traducir en cuatro idiomas la evidencia inicial del plan de cobertura
+
+Se incorporaron al catálogo en cuatro idiomas las comprobaciones iniciales de WAV autónomo, respuestas de OSTF Tools y consulta de guardados de Distributed Session. La publicación formal seguía en espera.
 
 <a id="ライセンス方針とサンプル一覧の翻訳を補完"></a>
 ## Completar las traducciones de licencias y del índice de ejemplos
