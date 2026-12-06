@@ -1,4 +1,118 @@
 {
+  "Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The forty-four stages agree across SDKs. Each instance captures once per committed edit, reload, Undo or Redo. Rejected operations and Saves require no capture.": {
+    "en": "Two Windows VST3 fixture instances replay the JavaScript and Python hosts' notifications and scoped views separately. The forty-four stages agree across SDKs. Each instance captures once per committed edit, reload, Undo or Redo. Rejected operations and Saves require no capture.",
+    "ja": "Windowsの2つのVST3試験インスタンスは、JavaScriptとPythonのホストが出した通知と権限範囲付きビューを別々に再生します。44工程の結果は両SDKで一致しました。各インスタンスは、編集の確定・再読込・Undo・Redoのたびに1回だけビューを取得し、拒否された操作や保存では取得しません。",
+    "es": "Dos instancias VST3 de prueba en Windows reproducen por separado los avisos y vistas acotadas de los anfitriones JavaScript y Python. Las 44 etapas coinciden entre SDK. Cada instancia obtiene una vista por edición confirmada, recarga, deshacer o rehacer. Las operaciones rechazadas y los guardados no requieren capturas.",
+    "zh": "Windows 的两个 VST3 测试实例分别回放 JavaScript 与 Python 宿主的通知和限权视图。两个 SDK 的 44 个阶段结果一致。每次提交编辑、重载、撤销或重做，各实例只抓取一次视图。拒绝的操作及保存无需抓取。"
+  },
+  "A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.": {
+    "en": "A second replay delivers the scale-edit notice before the queued reload notice and repeats both. Each instance obtains its own revision-11 view once and skips the intermediate revision.",
+    "ja": "別の再現試験では、待機中の再読込通知より先にスケール編集通知を届け、両方を重複して送ります。各インスタンスは自身の改訂11のビューを1回だけ取得し、途中の改訂は取得しません。",
+    "es": "Otra reproducción entrega el aviso de la edición de escala antes del aviso pendiente de recarga y repite ambos. Cada instancia obtiene su vista de revisión 11 una sola vez y omite la revisión intermedia.",
+    "zh": "第二次回放先递送音阶编辑通知，再送达排队的重载通知，并重复两者。各实例仅获取一次自己的修订 11 视图，跳过中间修订。"
+  },
+  "When only the harmony view is behind, the title Tool still obtains revision 11. The harmony Tool keeps revision 11 pending despite an older notice, then captures once when its source catches up without another notice.": {
+    "en": "When only the harmony view is behind, the title Tool still obtains revision 11. The harmony Tool keeps revision 11 pending despite an older notice, then captures once when its source catches up without another notice.",
+    "ja": "ハーモニーのビューだけが遅れていても、タイトル用Toolは改訂11を取得します。ハーモニー用Toolは古い通知が届いても改訂11を待ち続け、データソースが追いついた時点で追加通知なしに1回だけ取得します。",
+    "es": "Si solo va retrasada la vista de armonía, el Tool de título obtiene igualmente la revisión 11. El Tool de armonía mantiene pendiente la revisión 11 pese a un aviso anterior y la captura una vez cuando su fuente se pone al día, sin un aviso adicional.",
+    "zh": "若仅和声视图滞后，标题 Tool 仍取得修订 11。和声 Tool 收到较旧通知时继续等待修订 11，待数据源追上后无需额外通知便抓取一次。"
+  },
+  "The native replay also revokes the pending harmony attachment. Both SDK hosts issue a replacement sections grant at the same revision and reject reads under the retired grant. The native Tool reads the recorded sections view at attachment and after Undo. The existing title Tool keeps following the project on its original grant.": {
+    "en": "The native replay also revokes the pending harmony attachment. Both SDK hosts issue a replacement sections grant at the same revision and reject reads under the retired grant. The native Tool reads the recorded sections view at attachment and after Undo. The existing title Tool keeps following the project on its original grant.",
+    "ja": "ネイティブ試験では、取得待ちのハーモニー接続の権限も取り消します。両SDKホストは同じ改訂でセクションの権限を新たに発行し、失効した権限での読み取りを拒否します。ネイティブToolは接続時とUndo後に記録済みのセクションビューを読み取ります。既存のタイトル用Toolは元の権限でプロジェクトの更新に追従します。",
+    "es": "La prueba nativa también revoca la vinculación de armonía pendiente. Ambos anfitriones emiten un permiso de secciones sustitutivo en la misma revisión y deniegan lecturas con el permiso retirado. El Tool nativo lee la vista registrada de secciones al vincularse y tras deshacer. El Tool de título existente sigue el proyecto con su permiso original.",
+    "zh": "原生回放还撤销待处理的和声绑定。两个 SDK 宿主均在同一修订签发替代的区段授权，并拒绝以已失效权限读取。原生 Tool 在绑定时及撤销后读取所记录的区段视图。已有的标题 Tool 继续使用原授权跟随工程。"
+  },
+  "During conflict recovery, both SDK examples reject an uncommitted VST3 scale proposal after its edit grant is replaced by a read-only sections grant at the same revision. The old handler is never called. The hosts retain their working and saved artifacts and emit no notice.": {
+    "en": "During conflict recovery, both SDK examples reject an uncommitted VST3 scale proposal after its edit grant is replaced by a read-only sections grant at the same revision. The old handler is never called. The hosts retain their working and saved artifacts and emit no notice.",
+    "ja": "競合からの復旧中、同じ改訂のまま編集権限を読み取り専用のセクション権限へ差し替えると、両SDKの例でVST3の未確定のスケール提案が拒否されます。古いハンドラーは呼び出されません。編集中と保存済みの成果物はいずれも保持され、通知は送られません。",
+    "es": "Al recuperarse de un conflicto, ambos ejemplos rechazan una propuesta de escala VST3 sin confirmar cuando el permiso de edición se sustituye por lectura de secciones en la misma revisión. Nunca se llama al manejador anterior. Los anfitriones conservan los artefactos de trabajo y guardados y no emiten avisos.",
+    "zh": "恢复冲突时，在同一修订将编辑授权替换为只读区段授权，两个 SDK 示例均拒绝未提交的 VST3 音阶提案。不调用旧处理器。宿主保留工作与存储工件，不发通知。"
+  },
+  "If an unknown read scope causes replacement to fail, both examples keep the original grant. The pending VST3 edit saves once through that grant, a duplicate is rejected, and Undo restores the stored OSTFP exactly.": {
+    "en": "If an unknown read scope causes replacement to fail, both examples keep the original grant. The pending VST3 edit saves once through that grant, a duplicate is rejected, and Undo restores the stored OSTFP exactly.",
+    "ja": "未定義の読み取り範囲を指定して差し替えに失敗すると、両方の例で元の権限が残ります。保留中のVST3編集はその権限で一度だけ保存でき、重複した要求は拒否されます。Undoは保存済みのOSTFPをバイト単位で復元します。",
+    "es": "Si un ámbito de lectura desconocido impide la sustitución, ambos ejemplos conservan el permiso original. La edición VST3 pendiente se guarda una sola vez con ese permiso, se rechaza el duplicado y deshacer restaura el OSTFP guardado exactamente.",
+    "zh": "若未知读取范围导致替换失败，两个示例均保留原授权。待处理的 VST3 编辑可依原授权保存一次，重复请求被拒绝，撤销精确恢复已保存 OSTFP。"
+  },
+  "The native replay retains the Tool attachments after the rejected scope replacement. They capture one view for the next committed edit and one for Undo, with no capture for the rejected switch or either Save.": {
+    "en": "The native replay retains the Tool attachments after the rejected scope replacement. They capture one view for the next committed edit and one for Undo, with no capture for the rejected switch or either Save.",
+    "ja": "ネイティブ試験では、範囲の差し替えが拒否された後もToolの接続を維持します。次の編集確定とUndoで1回ずつビューを取得し、拒否された差し替えと2回の保存では取得しません。",
+    "es": "La reproducción nativa conserva las vinculaciones de Tool tras rechazar el cambio de ámbito. Obtiene una vista en la siguiente edición confirmada y otra al deshacer. El cambio rechazado y los dos guardados no generan capturas.",
+    "zh": "原生回放在拒绝范围替换后保留 Tool 绑定。下一次提交编辑与撤销各获取一次视图，被拒的切换及两次保存不触发获取。"
+  },
+  "When Undo at revision 14 is delivered before the revision-13 edit notice, the Tools capture revision 14 once even though its view matches revision 12. Delayed revision-13 notices cause no further capture.": {
+    "en": "When Undo at revision 14 is delivered before the revision-13 edit notice, the Tools capture revision 14 once even though its view matches revision 12. Delayed revision-13 notices cause no further capture.",
+    "ja": "改訂13の編集通知より先に改訂14のUndo通知が届くと、ビューの内容が改訂12と同じでも、Toolは改訂14を1回だけ取得します。遅れて到着した改訂13の通知では追加取得は発生しません。",
+    "es": "Si el aviso de deshacer de revisión 14 llega antes del aviso de edición de revisión 13, los Tools capturan la revisión 14 una vez, aunque la vista coincida con la de revisión 12. Los avisos tardíos de revisión 13 no añaden capturas.",
+    "zh": "当修订 14 的撤销通知先于修订 13 的编辑通知到达时，即使其视图与修订 12 相同，Tool 也只获取一次修订 14。迟到的修订 13 通知不触发额外获取。"
+  },
+  "The Windows Tools also refuse a delayed revision-13 snapshot and a revision-13 response containing the restored payload. The minimum stays at 14 until a correctly labeled authorized snapshot arrives.": {
+    "en": "The Windows Tools also refuse a delayed revision-13 snapshot and a revision-13 response containing the restored payload. The minimum stays at 14 until a correctly labeled authorized snapshot arrives.",
+    "ja": "WindowsのToolは、遅れて到着した改訂13のスナップショットも、復元後の内容を持ちながら改訂13と記された応答も拒否します。正しい改訂と権限を持つスナップショットが届くまで、要求する最低改訂は14のままです。",
+    "es": "Los Tools de Windows rechazan tanto la instantánea tardía de revisión 13 como una respuesta etiquetada con revisión 13 que contenga los datos restaurados. El mínimo exigido sigue en 14 hasta recibir una instantánea autorizada y etiquetada correctamente.",
+    "zh": "Windows Tool 拒绝迟到的修订 13 快照，也拒绝携带已恢复内容但标记为修订 13 的响应。直到收到标记正确且获准的快照前，最低要求修订保持为 14。"
+  },
+  "The JavaScript and Python SDK clients run the same stale-reply checks directly for title, harmony and sections. A revision-14 reply from another subscription is also refused. The pending refresh clears when the client accepts its own revision-14 view.": {
+    "en": "The JavaScript and Python SDK clients run the same stale-reply checks directly for title, harmony and sections. A revision-14 reply from another subscription is also refused. The pending refresh clears when the client accepts its own revision-14 view.",
+    "ja": "JavaScriptとPython SDKのクライアントは、タイトル、ハーモニー、セクションについて、古い応答を拒否する同じ検査を直接行います。別の購読から届いた改訂14の応答も拒否されます。自身の改訂14のビューを受理すると更新待ちが解除されます。",
+    "es": "Los clientes SDK JavaScript y Python aplican directamente las mismas comprobaciones de respuestas obsoletas a título, armonía y secciones. También rechazan una respuesta de revisión 14 de otra suscripción. La actualización queda resuelta al aceptar su propia vista de revisión 14.",
+    "zh": "JavaScript 与 Python SDK 客户端对标题、和声和区段直接执行相同的过期响应检查。来自另一订阅的修订 14 响应也被拒绝。客户端接受自己的修订 14 视图后清除待刷新状态。"
+  },
+  "Both hosts reject a never-applied revision-12 VST3 proposal after Undo restores the exact same OSTFP at revision 14. A fresh proposal on the unchanged grant saves at revision 15 and a subsequent Undo restores the external ZIP exactly.": {
+    "en": "Both hosts reject a never-applied revision-12 VST3 proposal after Undo restores the exact same OSTFP at revision 14. A fresh proposal on the unchanged grant saves at revision 15 and a subsequent Undo restores the external ZIP exactly.",
+    "ja": "Undoが改訂14でバイト単位で同じOSTFPを復元しても、一度も適用していない改訂12のVST3提案は両ホストで拒否されます。同じ権限で取得した新しい提案は改訂15で保存でき、その後のUndoは外部から保存されたZIPを完全に復元します。",
+    "es": "Ambos anfitriones rechazan una propuesta VST3 de revisión 12 nunca aplicada después de que deshacer restaure exactamente el mismo OSTFP en revisión 14. Una propuesta nueva con el mismo permiso se guarda en revisión 15 y un deshacer posterior restaura el ZIP externo exactamente.",
+    "zh": "撤销在修订 14 精确恢复相同 OSTFP 后，两个宿主仍拒绝从未应用的修订 12 VST3 提案。使用未变授权的新提案在修订 15 保存，随后撤销精确恢复外部 ZIP。"
+  },
+  "If preparing that edit omits a required view, both hosts preserve the project, stored package and all current views. Retrying the same proposal ID at the same base revision commits once when every view is available.": {
+    "en": "If preparing that edit omits a required view, both hosts preserve the project, stored package and all current views. Retrying the same proposal ID at the same base revision commits once when every view is available.",
+    "ja": "編集の準備時に必要なビューが1つでも生成されなければ、両ホストはプロジェクト、保存パッケージ、現在のすべてのビューを保持します。同じ提案IDと元の改訂で再送すると、すべてのビューが揃った時点で1回だけ確定します。",
+    "es": "Si al preparar la edición falta una vista obligatoria, ambos anfitriones preservan el proyecto, el paquete almacenado y todas las vistas actuales. El mismo ID de propuesta y revisión base se confirma una sola vez al reintentar con todas las vistas disponibles.",
+    "zh": "若准备编辑时缺少所需视图，两个宿主均保留工程、存储包和所有当前视图。所有视图可用后，使用同一提案 ID 与基准修订重试只会提交一次。"
+  },
+  "The native replay captures no view on the failed projection or on either Save. Both fixture Tools capture once at the successful edit at revision 15 and once at Undo revision 16.": {
+    "en": "The native replay captures no view on the failed projection or on either Save. Both fixture Tools capture once at the successful edit at revision 15 and once at Undo revision 16.",
+    "ja": "ネイティブ試験では、ビュー生成に失敗したときも、2回の保存時も、ビューを取得しません。両方の試験Toolは編集が成功した改訂15と、Undoの改訂16でそれぞれ1回取得します。",
+    "es": "La reproducción nativa no captura una vista al fallar la proyección ni en ninguno de los dos guardados. Ambos Tools capturan una vez al confirmar la edición en revisión 15 y otra al deshacer en revisión 16.",
+    "zh": "原生回放在投影失败与两次保存时均不获取视图。两个测试 Tool 均在修订 15 编辑成功及修订 16 撤销时各获取一次。"
+  },
+  "Before publishing the prepared retry candidate, the JavaScript example checks an asynchronous in-flight edit and Python checks reentry into its synchronous handler. Read returns only the committed revision, while another edit, Save, grant replacement and Undo are refused until publication completes.": {
+    "en": "Before publishing the prepared retry candidate, the JavaScript example checks an asynchronous in-flight edit and Python checks reentry into its synchronous handler. Read returns only the committed revision, while another edit, Save, grant replacement and Undo are refused until publication completes.",
+    "ja": "準備済みの再送候補を公開する前に、JavaScript例は進行中の非同期編集を、Python例は同期ハンドラーへの再入を検査します。読み取りは確定済みの改訂だけを返し、公開完了までは別の編集、保存、権限差し替え、Undoを拒否します。",
+    "es": "Antes de publicar el candidato preparado para el reintento, JavaScript comprueba una edición asíncrona en curso y Python la reentrada en el manejador síncrono. La lectura devuelve solo la revisión confirmada. Otra edición, guardado, sustitución de permisos y deshacer se rechazan hasta completar la publicación.",
+    "zh": "发布已准备的重试候选前，JavaScript 示例检查进行中的异步编辑，Python 检查同步处理器重入。读取仅返回已提交修订，其他编辑、保存、权限替换与撤销均在发布完成前被拒绝。"
+  },
+  "Both hosts also fail view projection during Undo and Redo. The failed operation preserves history, views and storage, and each retry saves the exact earlier package. [View publication and retry](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)": {
+    "en": "Both hosts also fail view projection during Undo and Redo. The failed operation preserves history, views and storage, and each retry saves the exact earlier package. [View publication and retry](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)",
+    "ja": "両ホストはUndo・Redo中のビュー生成失敗も試します。失敗した操作では履歴、ビュー、保存内容を保持し、それぞれの再試行で対応する以前のパッケージをバイト単位で保存します。 [ビュー公開と再試行](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)",
+    "es": "Ambos anfitriones también prueban fallos de proyección de vista al deshacer y rehacer. La operación fallida conserva historial, vistas y almacenamiento. Cada reintento guarda el paquete anterior exacto correspondiente. [Publicación de vistas y reintento](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)",
+    "zh": "两个宿主还测试撤销与重做期间的视图投影失败。失败操作保留历史、视图与存储；每次重试均精确保存对应的早先包。 [视图发布与重试](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#retry-when-an-authorized-view-cannot-be-generated)"
+  },
+  "The Windows replay verifies no capture on either failed restoration or on its Save. Each Tool captures one view on the successful Undo and Redo retries and the subsequent Undo.": {
+    "en": "The Windows replay verifies no capture on either failed restoration or on its Save. Each Tool captures one view on the successful Undo and Redo retries and the subsequent Undo.",
+    "ja": "Windowsの試験では、失敗した2回の復元とその保存でビューを取得しないことを確認します。各Toolは、再試行でUndo・Redoが成功したときと、その後のUndoで1回ずつビューを取得します。",
+    "es": "La prueba Windows verifica que ninguna de las dos restauraciones fallidas ni su guardado provoquen capturas. Cada Tool obtiene una vista al tener éxito los reintentos de deshacer y rehacer y en el deshacer posterior.",
+    "zh": "Windows 回放验证两次失败的恢复及其保存均不触发快照获取。每个 Tool 在撤销和重做重试成功时及后续撤销时各获取一次视图。"
+  },
+  "Both hosts preserve the pending scale Redo after a failed VST3 velocity edit. A successful velocity edit from the same restored ZIP clears the old Redo history. The velocity change saves in both hosts, preserves the WAV and can be undone.": {
+    "en": "Both hosts preserve the pending scale Redo after a failed VST3 velocity edit. A successful velocity edit from the same restored ZIP clears the old Redo history. The velocity change saves in both hosts, preserves the WAV and can be undone.",
+    "ja": "VST3のベロシティ編集に失敗した後、両ホストはスケールのRedoを実行できる状態を保持します。同じ復元済みZIPを起点にベロシティ編集に成功すると、以前のRedo履歴を消去します。両ホストでベロシティの変更を保存でき、WAVを保持してUndoもできます。",
+    "es": "Los dos anfitriones conservan el rehacer pendiente de la escala tras un fallo al editar velocidad por VST3. Una edición de velocidad exitosa desde el mismo ZIP restaurado elimina el historial anterior de rehacer. En ambos anfitriones se guarda el cambio, se conserva el WAV y se puede deshacer.",
+    "zh": "VST3 力度编辑失败后，两个宿主均保留待执行的音阶重做。从同一已恢复 ZIP 成功编辑力度会清除旧重做记录。两个宿主均可保存力度变更、保留 WAV 并执行撤销。"
+  },
+  "SDK対応範囲計画の遅延通知とビュー生成の復旧を4言語化": {
+    "en": "Review delayed notices and view recovery in four languages",
+    "ja": "SDK対応範囲計画の遅延通知とビュー生成の復旧を4言語化",
+    "es": "Revisar avisos tardíos y recuperación de vistas en cuatro idiomas",
+    "zh": "以四种语言核对延迟通知与视图生成恢复"
+  },
+  "Project Syncの遅延通知と古い応答の拒否、ビュー生成失敗後の再試行、Undo・Redo時の保存状態の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。": {
+    "en": "Added evidence for delayed Project Sync notices, stale reply rejection, retries after view projection failures, and saved state during Undo and Redo to the four-language catalog. Formal release remains on hold.",
+    "ja": "Project Syncの遅延通知と古い応答の拒否、ビュー生成失敗後の再試行、Undo・Redo時の保存状態の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。",
+    "es": "El catálogo de cuatro idiomas incorpora las pruebas de avisos tardíos y rechazo de respuestas obsoletas de Project Sync, reintentos tras fallar la proyección y estado guardado al deshacer o rehacer. La publicación formal sigue en espera.",
+    "zh": "Project Sync 延迟通知与拒绝过期响应、视图生成失败后重试，以及撤销和重做时的保存状态测试记录已加入四语言目录。正式发布暂缓。"
+  },
   "Both references exercise retry after view projection fails. The project revision, subscribed view and conditional-save token stay at the prior baseline until a reload succeeds. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)": {
     "en": "Both references exercise retry after view projection fails. The project revision, subscribed view and conditional-save token stay at the prior baseline until a reload succeeds. [OSTFP storage revision test](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)",
     "ja": "両参照例は、ビュー生成に失敗した後の再試行を試します。再読込が成功するまで、プロジェクト改訂、購読中のビュー、条件付き保存用のトークンは従来の状態を保ちます。 [OSTFPの保存改訂の試験](../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#reload-an-ostfp-and-carry-its-storage-revision-forward)",

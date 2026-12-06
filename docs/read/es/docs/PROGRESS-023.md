@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2235
+[Todos los registros](PROGRESS.md) · 2201–2236
+
+<a id="sdk対応範囲計画の遅延通知とビュー生成の復旧を4言語化"></a>
+## Revisar avisos tardíos y recuperación de vistas en cuatro idiomas
+
+El catálogo de cuatro idiomas incorpora las pruebas de avisos tardíos y rechazo de respuestas obsoletas de Project Sync, reintentos tras fallar la proyección y estado guardado al deshacer o rehacer. La publicación formal sigue en espera.
 
 <a id="sdk対応範囲計画のproject-sync再接続と競合を4言語化"></a>
 ## Revisar reconexiones y conflictos de Project Sync en cuatro idiomas

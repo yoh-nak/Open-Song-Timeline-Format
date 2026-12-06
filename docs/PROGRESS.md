@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## SDK対応範囲計画の遅延通知とビュー生成の復旧を4言語化
+
+Project Syncの遅延通知と古い応答の拒否、ビュー生成失敗後の再試行、Undo・Redo時の保存状態の検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。
+
 ## SDK対応範囲計画のProject Sync再接続と競合を4言語化
 
 再読込と購読の差し替え、遅延通知と応答、再接続後の編集提案、Redo後の保存競合に関する検証記録を4言語の翻訳カタログに登録した。正式リリースは保留。

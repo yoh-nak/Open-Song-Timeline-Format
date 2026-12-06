@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2235
+[All entries](PROGRESS.md) · 2201–2236
+
+<a id="sdk対応範囲計画の遅延通知とビュー生成の復旧を4言語化"></a>
+## Review delayed notices and view recovery in four languages
+
+Added evidence for delayed Project Sync notices, stale reply rejection, retries after view projection failures, and saved state during Undo and Redo to the four-language catalog. Formal release remains on hold.
 
 <a id="sdk対応範囲計画のproject-sync再接続と競合を4言語化"></a>
 ## Review Project Sync reconnection and conflicts in four languages
