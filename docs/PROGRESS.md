@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## MCP経由で承認中の値の競合を確認する
+
+developの `ebb3e1e3` から、VST3・CLAPで承認中にゲインを変更する操作をMCPの別プロセスから再現した。古い提案は `isError: true` と `stale` を返し、変更後の値を保持した。元の確定改訂、別インスタンス、操作結果の取得、Undoへの影響を照合した。AUv3の使用例で移動したPython APIリファレンスの参照先も更新した。 [MCPの試験手順](../examples/sdk/tools-editing/README.md#use-one-client-for-vst3-and-clap)
+
 ## 承認中に変わったプラグインの値を保持する
 
 developの `dd199efd` から、OSTF Toolsの承認中にホスト側でゲインを12.5%へ変更する試験を追加した。25%への提案は承認後の再照合で `stale` になり、12.5%の値と別インスタンスを保持した。WindowsのVST3とCLAPの実プラグインで、確定改訂・操作結果・Undo履歴に拒否した提案が残らないことを照合した。AUv3にも同じ試験とPCMの比較を追加し、macOS CIで実行する。 [再現手順](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)

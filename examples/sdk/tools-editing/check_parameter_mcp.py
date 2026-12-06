@@ -20,12 +20,25 @@ async def serve_fixture(mode, paths):
 
         def confirm(action, instance, _details):
             prompts.append((action, instance))
+            if mode == "manual-during-approval":
+                assert action == "apply"
+                backend = backends[instance]
+                catalog = session.catalog(instance)
+                parameter, = catalog["parameters"]
+                result = backend.compare_and_set(catalog["catalogRevision"], parameter["id"], start[instance], 12.5)
+                assert result == {"status": "applied", "value": 12.5}, result
+                return True
             return action == "undo" or prompts.count((action, instance)) == 2
 
-        client = ReferenceParameterClient(session, lambda key: mode == "editor" or key == "vocal",
-                                          lambda _key, access, _: mode == "editor" or access == "read", confirm)
+        client = ReferenceParameterClient(session, lambda key: mode != "restricted" or key == "vocal",
+                                          lambda _key, access, _: mode != "restricted" or access == "read", confirm)
         await serve_parameter_mcp(client)
         expected = [(action, key) for key in backends for action in ("apply", "apply", "undo")]
+        if mode == "manual-during-approval":
+            assert prompts == [("apply", key) for key in backends]
+            assert all(backend.applications == [12.5] for backend in backends.values())
+            assert client.list_instances() == []
+            return
         assert prompts == (expected if mode == "editor" else [])
         for key, backend in backends.items():
             assert backend.applications == ([25, start[key]] if mode == "editor" else [])
@@ -84,7 +97,7 @@ async def check_client(process, mode):
 
     assert (await call("describe"))["revision"] == 1
     instances = (await call("list_instances"))["instances"]
-    assert [row["instanceId"] for row in instances] == (["vocal", "bass"] if mode == "editor" else ["vocal"])
+    assert [row["instanceId"] for row in instances] == (["vocal"] if mode == "restricted" else ["vocal", "bass"])
     for instance in instances:
         key = instance["instanceId"]
         catalog = (await call("read_catalog", instanceId=key))["catalog"]
@@ -95,6 +108,18 @@ async def check_client(process, mode):
         if mode == "restricted":
             assert (await call("read_catalog", instanceId="bass"))["catalog"] is None
             assert (await call("apply_change", error=True, **request)) == {"status": "denied"}
+            continue
+        if mode == "manual-during-approval":
+            peer = next(row["instanceId"] for row in instances if row["instanceId"] != key)
+            peer_before = await call("read_catalog", instanceId=peer)
+            assert (await call("preview_change", instanceId=key, proposal=proposal)) == {"status": "checked"}
+            assert (await call("apply_change", error=True, **request)) == {"status": "stale"}
+            assert (await call("read_change_receipt", error=True, **route)) == {"status": "not-found"}
+            assert (await call("undo_change", error=True, instanceId=key, requestId="undo-stale",
+                               projectRevision=catalog["projectRevision"])) == {"status": "no-undo"}
+            expected_catalog = {**catalog, "parameters": [{**catalog["parameters"][0], "value": 12.5}]}
+            assert (await call("read_catalog", instanceId=key)) == {"catalog": expected_catalog}
+            assert (await call("read_catalog", instanceId=peer)) == peer_before
             continue
         assert (await call("apply_change", error=True, **request, method="undo-change")) == {"status": "invalid-request"}
         assert (await call("apply_change", error=True, **request, confirmed=True)) == {"status": "invalid-request"}
@@ -122,7 +147,7 @@ async def check_client(process, mode):
 
 
 async def check(paths):
-    for mode in ("editor", "restricted"):
+    for mode in ("editor", "restricted", "manual-during-approval"):
         process = await asyncio.create_subprocess_exec(
             sys.executable, str(Path(__file__).resolve()), "--server", mode, *paths,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
@@ -136,11 +161,12 @@ async def check(paths):
                 process.kill()
                 await process.wait()
     print("MCP stdio verified VST3 and CLAP discovery, host confirmation, receipts, Undo and read-only grants.")
+    print("MCP returned structured stale errors and preserved both native changes made during approval.")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) == 6 and args[0] == "--server" and args[1] in {"editor", "restricted"}:
+    if len(args) == 6 and args[0] == "--server" and args[1] in {"editor", "restricted", "manual-during-approval"}:
         asyncio.run(serve_fixture(args[1], args[2:]))
     elif len(args) == 4:
         asyncio.run(check(args))

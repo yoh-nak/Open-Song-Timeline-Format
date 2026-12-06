@@ -169,6 +169,8 @@ Start a new connection with `{"method":"describe"}`. The response identifies `os
 
 The optional MCP stdio adapter exposes these operations as `ostf_*` tools. It derives tool input schemas from the reference pipe contract and shares request validation. Run `python examples/sdk/tools-editing/check_parameter_mcp.py VST3_HOST VST3_MODULE CLAP_HOST CLAP_MODULE` in an environment with the [optional MCP dependencies](../../../sdk/portable-dsp/examples/standalone/requirements-mcp.txt). A separate JSON-RPC client discovers and calls the tools. The reference host loads the fixtures, grants access and decides whether to confirm Apply and Undo. The adapter returns the host's result as structured MCP content. This replay uses a provided test host and local stdio. [MCP tools protocol](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
+When the device is changed manually during approval, the client receives `isError: true` with `structuredContent.status: "stale"`, and the text content carries the same result. The test reads both catalogs again and checks that the rejected proposal produced neither an Apply receipt nor an Undo entry.
+
 ```mermaid
 flowchart LR
     Agent["MCP client"] -->|"tools/list · tools/call"| Adapter["MCP stdio adapter"]
