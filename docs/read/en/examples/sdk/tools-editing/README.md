@@ -1072,6 +1072,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.
 
+Within Manifest and Production Session, the retry checker permits only the targeted state digest and byte-length updates and the resulting Production Session digest in Manifest. JSON whitespace and object key order may differ. Channel settings, bindings and other authored values are preserved.
+
 ### Verify Project Sync in the same DAW
 
 Run the scoped scenario with two instances of the same VST3. The separate checker gives the adapter an audio-bearing OSTFP and sends a case with `mode: "project-sync"`, the native loader and module paths, and the velocity-edit selection. The adapter uses the DAW's own control path and writes `project-sync.json`, `saved.ostfp` and `reopened.ostfp` to the supplied output directory.

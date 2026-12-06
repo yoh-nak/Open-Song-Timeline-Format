@@ -1118,6 +1118,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 再試行の試験では、OSTFPのメンバーパスと対象デバイスの状態の紐付けを保持します。適用によって更新できるのは対象の状態ファイル、Manifest、Production Sessionです。チェッカーはスコアや録音素材を含む残りのメンバーの元のバイト列を照合します。
 
+ManifestとProduction Sessionでは、対象の状態ファイルのハッシュとバイト数、およびそれに伴うManifest内のProduction Sessionのハッシュだけを更新できます。JSONの空白やオブジェクトのキー順は変わってもかまいません。チャンネル設定、バインディング、その他の値は保持します。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 同じDAWでProject Syncを検証する
 

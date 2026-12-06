@@ -20,6 +20,8 @@ La evidencia externa verifica una aplicación nueva y su reversión tras reabrir
 
 El verificador externo también compara byte por byte los miembros OSTFP no editados, como el Score y el audio grabado. La referencia de Windows rechazó un OSTFP válido con un Score o un WAV modificado aun después de actualizar los resúmenes.
 
+El verificador MCP externo también compara ajustes ajenos a la edición dentro del manifiesto y de la sesión de producción. Los cambios se limitan al resumen y a la longitud del estado objetivo y al resumen resultante de la sesión de producción. Se aceptó reformatear JSON, pero se rechazó cambiar la ganancia de otro canal o el título del manifiesto.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Conservar ambos recibos si un guardado más reciente precede a la respuesta
 

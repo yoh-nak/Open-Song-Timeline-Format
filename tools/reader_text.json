@@ -1,4 +1,22 @@
 {
+  "Within Manifest and Production Session, the retry checker permits only the targeted state digest and byte-length updates and the resulting Production Session digest in Manifest. JSON whitespace and object key order may differ. Channel settings, bindings and other authored values are preserved.": {
+    "en": "Within Manifest and Production Session, the retry checker permits only the targeted state digest and byte-length updates and the resulting Production Session digest in Manifest. JSON whitespace and object key order may differ. Channel settings, bindings and other authored values are preserved.",
+    "ja": "ManifestとProduction Sessionでは、対象の状態ファイルのハッシュとバイト数、およびそれに伴うManifest内のProduction Sessionのハッシュだけを更新できます。JSONの空白やオブジェクトのキー順は変わってもかまいません。チャンネル設定、バインディング、その他の値は保持します。",
+    "es": "Dentro del manifiesto y de la sesión de producción, el verificador de reintento permite actualizar solo el resumen y la longitud del estado objetivo y el resumen resultante de la sesión de producción en el manifiesto. Pueden variar los espacios y el orden de claves de JSON. Se conservan los ajustes de canal, las vinculaciones y los demás valores.",
+    "zh": "在 Manifest 和 Production Session 中，重试检查器仅允许更新目标状态的摘要与字节长度，以及 Manifest 中相应的 Production Session 摘要。JSON 空白和对象键顺序可以不同。通道设置、绑定和其他编写的值均保持不变。"
+  },
+  "The native-state retry check also verifies that Manifest and Production Session changes are confined to the selected state checksum and byte length and the updated document checksum.": {
+    "en": "The native-state retry check also verifies that Manifest and Production Session changes are confined to the selected state checksum and byte length and the updated document checksum.",
+    "ja": "ネイティブ状態の再試行の検証では、ManifestとProduction Sessionの変更が、対象の状態のチェックサムとバイト数、および更新された文書のチェックサムに限られることも確認します。",
+    "es": "La prueba de reintento de estado nativo también comprueba que los cambios del manifiesto y de la sesión de producción se limiten a la suma de comprobación y longitud del estado seleccionado y a la suma del documento actualizado.",
+    "zh": "原生状态重试检查还验证 Manifest 与 Production Session 的变更仅限于目标状态的校验值和字节长度，以及更新后的文档校验值。"
+  },
+  "外部MCPチェッカーで、ManifestとProduction Sessionの編集対象外の設定も比較するようにした。対象の状態ファイルのハッシュとバイト数、それに伴うProduction Sessionのハッシュに更新を限定する。JSONの空白やキー順だけが異なる保存は通過し、関係のないチャンネルのゲインやManifestのタイトルを変えたファイルは拒否された。": {
+    "ja": "外部MCPチェッカーで、ManifestとProduction Sessionの編集対象外の設定も比較するようにした。対象の状態ファイルのハッシュとバイト数、それに伴うProduction Sessionのハッシュに更新を限定する。JSONの空白やキー順だけが異なる保存は通過し、関係のないチャンネルのゲインやManifestのタイトルを変えたファイルは拒否された。",
+    "en": "The external MCP checker also compares unrelated settings within Manifest and Production Session. Changes are limited to the target state digest and byte length plus the resulting Production Session digest. Reformatting JSON passed, while changing an unrelated channel gain or the Manifest title was rejected.",
+    "es": "El verificador MCP externo también compara ajustes ajenos a la edición dentro del manifiesto y de la sesión de producción. Los cambios se limitan al resumen y a la longitud del estado objetivo y al resumen resultante de la sesión de producción. Se aceptó reformatear JSON, pero se rechazó cambiar la ganancia de otro canal o el título del manifiesto.",
+    "zh": "外部 MCP 检查器还比较 Manifest 与 Production Session 中与编辑无关的设置。变更仅限目标状态摘要、字节长度以及由此产生的 Production Session 摘要。重新格式化 JSON 可以通过，更改无关通道的增益或 Manifest 标题会被拒绝。"
+  },
   "The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.": {
     "en": "The retry fixture keeps the same OSTFP member paths and target state binding. Apply may update the target state member, Manifest and Production Session. The checker compares the original bytes of all other members, including the Score and recorded audio.",
     "ja": "再試行の試験では、OSTFPのメンバーパスと対象デバイスの状態の紐付けを保持します。適用によって更新できるのは対象の状態ファイル、Manifest、Production Sessionです。チェッカーはスコアや録音素材を含む残りのメンバーの元のバイト列を照合します。",

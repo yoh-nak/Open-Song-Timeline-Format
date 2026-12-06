@@ -20,6 +20,8 @@ External host evidence can now verify a fresh Apply and its Undo after reopening
 
 The external checker also compares untouched OSTFP members, including the Score and recorded audio, byte for byte across Apply. Windows reference evidence rejected a valid OSTFP with a changed Score or WAV even after updating the digests.
 
+The external MCP checker also compares unrelated settings within Manifest and Production Session. Changes are limited to the target state digest and byte length plus the resulting Production Session digest. Reformatting JSON passed, while changing an unrelated channel gain or the Manifest title was rejected.
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## Keep both save receipts when a newer save precedes the reply
 

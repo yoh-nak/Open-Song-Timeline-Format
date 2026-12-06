@@ -183,6 +183,8 @@ Optional MCP retry evidence verifies Apply and Undo receipts in the reopened ses
 
 The external retry checker also verifies byte identity of all unrelated OSTFP members across Apply.
 
+The native-state retry check also verifies that Manifest and Production Session changes are confined to the selected state checksum and byte length and the updated document checksum.
+
 Both SDKs expose the typed proposal check before native dispatch. Shared callers compare 23 immediate and 26 block-scoped decisions, including access precedence, stale catalog data, typed values and the frame boundary. [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Reference test](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 When a host constructs the request directly, the revision must be numeric 1. A boolean revision returns `invalid-proposal` in both SDKs.

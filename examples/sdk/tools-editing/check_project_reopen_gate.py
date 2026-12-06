@@ -96,6 +96,38 @@ def state_member_paths(package, device):
     return production, state
 
 
+def same_json(left, right):
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_json(value, right[key]) for key, value in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same_json(a, b) for a, b in zip(left, right, strict=True))
+    if type(left) is bool or type(right) is bool:
+        return left is right
+    return left == right
+
+
+def check_state_metadata(baseline, changed, production_path, state_path, resource_id):
+    state_identity = changed.read_member(state_path).identify()
+    old_production = decode_parameter_json(baseline.read_member(production_path).copy_bytes())
+    new_production = changed.read_member(production_path)
+    resource, = (row for row in old_production["assets"] if row["id"] == resource_id)
+    if "sha256" in resource:
+        resource["sha256"] = state_identity.sha256
+    if "byteLength" in resource:
+        resource["byteLength"] = state_identity.byte_length
+    assert same_json(old_production, decode_parameter_json(new_production.copy_bytes())), (
+        "Apply changed Production Session outside the target state's digest or byte length")
+
+    old_manifest = decode_parameter_json(baseline.read_member("manifest.json").copy_bytes())
+    new_manifest = decode_parameter_json(changed.read_member("manifest.json").copy_bytes())
+    asset, = (row for row in old_manifest["assets"] if row["path"] == state_path)
+    asset["sha256"] = state_identity.sha256
+    asset["sizeBytes"] = state_identity.byte_length
+    document, = (row for row in old_manifest["documents"] if row["path"] == production_path)
+    document["sha256"] = new_production.identify().sha256
+    assert same_json(old_manifest, new_manifest), "Apply changed Manifest outside the target state and Production digests or byte length"
+
+
 def check_unchanged_members(baseline, changed, old_target, new_target):
     assert set(baseline.member_paths) == set(changed.member_paths), "Apply added or removed an OSTFP member"
     assert baseline.score_path == changed.score_path, "Apply changed the bound Score path"
@@ -108,6 +140,8 @@ def check_unchanged_members(baseline, changed, old_target, new_target):
         if path not in edited_paths:
             assert baseline.read_member(path).identify() == changed.read_member(path).identify(), (
                 f"Apply changed an unrelated OSTFP member: {path}")
+    production_path, state_path = before_paths
+    check_state_metadata(baseline, changed, production_path, state_path, old_target.state.asset_id)
 
 
 def check_blocked_session(calls):

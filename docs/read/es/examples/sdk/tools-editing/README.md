@@ -1118,6 +1118,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 La prueba de reintento mantiene las rutas de miembros OSTFP y la vinculación del estado objetivo. La aplicación puede actualizar el miembro de estado objetivo, el manifiesto y la sesión de producción. El verificador compara los bytes originales del resto, incluido el Score y el audio grabado.
 
+Dentro del manifiesto y de la sesión de producción, el verificador de reintento permite actualizar solo el resumen y la longitud del estado objetivo y el resumen resultante de la sesión de producción en el manifiesto. Pueden variar los espacios y el orden de claves de JSON. Se conservan los ajustes de canal, las vinculaciones y los demás valores.
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### Verificar Project Sync en el mismo DAW
 

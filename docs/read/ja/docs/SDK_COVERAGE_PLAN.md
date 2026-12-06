@@ -183,6 +183,8 @@ MCPの再試行の証跡を指定すると、再オープン後の適用とUndo�
 
 外部の再試行チェッカーは、適用の前後で編集対象外のすべてのOSTFPメンバーがバイト単位で一致することも確認します。
 
+ネイティブ状態の再試行の検証では、ManifestとProduction Sessionの変更が、対象の状態のチェックサムとバイト数、および更新された文書のチェックサムに限られることも確認します。
+
 両SDKはネイティブAPIに渡す前に型付き提案を検証できます。共通試験は即時操作23件とブロック単位26件の判定を比較し、権限の優先順、古いカタログ、型付きの値、フレーム境界を確認します。 [SDK API](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [参照試験](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 ホストが直接組み立てた要求の改訂番号は数値の1で指定します。真偽値を指定すると、両SDKで `invalid-proposal` が返ります。

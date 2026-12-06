@@ -1118,6 +1118,8 @@ python examples/sdk/tools-editing/check_project_reopen_gate.py trace.json blocke
 
 重试用例保留 OSTFP 成员路径和目标设备状态绑定。应用可以更新目标状态成员、Manifest 和 Production Session。检查器比较包括 Score 与录制音频在内的其他成员的原始字节。
 
+在 Manifest 和 Production Session 中，重试检查器仅允许更新目标状态的摘要与字节长度，以及 Manifest 中相应的 Production Session 摘要。JSON 空白和对象键顺序可以不同。通道设置、绑定和其他编写的值均保持不变。
+
 <a id="verify-project-sync-in-the-same-daw"></a>
 ### 在同一个 DAW 中验证 Project Sync
 

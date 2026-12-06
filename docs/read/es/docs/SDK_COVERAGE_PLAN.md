@@ -183,6 +183,8 @@ La evidencia MCP opcional de reintento verifica los recibos de aplicación y rev
 
 El verificador de reintentos externo también comprueba que todos los miembros OSTFP ajenos a una aplicación sean idénticos byte por byte.
 
+La prueba de reintento de estado nativo también comprueba que los cambios del manifiesto y de la sesión de producción se limiten a la suma de comprobación y longitud del estado seleccionado y a la suma del documento actualizado.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

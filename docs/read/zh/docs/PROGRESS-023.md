@@ -20,6 +20,8 @@
 
 外部检查器还逐字节核对应用前后未编辑的 OSTFP 成员，包括 Score 和录音。即使更新了摘要，Windows 参考证据仍拒绝修改了 Score 或 WAV 的有效 OSTFP。
 
+外部 MCP 检查器还比较 Manifest 与 Production Session 中与编辑无关的设置。变更仅限目标状态摘要、字节长度以及由此产生的 Production Session 摘要。重新格式化 JSON 可以通过，更改无关通道的增益或 Manifest 标题会被拒绝。
+
 <a id="応答前に別の保存が入っても二つの成功記録を保つ"></a>
 ## 较新的保存先于回复到达时保留两张回执
 
