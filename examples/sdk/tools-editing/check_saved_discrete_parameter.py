@@ -28,6 +28,15 @@ def capture_views(_archive, values):
     return {"all": ByteSequence.capture(json.dumps(values).encode(), 4096)}
 
 
+def wire_edit(catalog, after):
+    parameter, = catalog["parameters"]
+    return json.dumps({
+        "revision": 1, "operation": "set-typed-plugin-parameter", "target": "plugin-parameter",
+        "input": {**{key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")},
+                  "parameterId": parameter["id"], "before": parameter["value"], "after": after},
+    })
+
+
 def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_unity=100):
     descriptor, domain, initial, edited, _ = discrete_mapping(choice, choice_unity)
     natives = {"lead": backend, "peer": peer}
@@ -38,13 +47,21 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
     baseline_pcm = {key: native.render_pcm() for key, native in natives.items()}
     expected_edit = {"lead": edited, "peer": initial}
     opening = {"lead": initial, "peer": initial}
-    with closing(_store(directory / "discrete.sqlite")) as store:
+    database = directory / "discrete.sqlite"
+    with closing(_store(database)) as store:
         initial_archive = ByteSequence.capture(original, LIMITS.max_archive_bytes)
         require(store.replace(PROJECT, None, initial_archive, "seed").revision == "1", "seed did not save")
         session, sync = open_saved_plugin_session(
             "discrete-project", adapters, store, capture_views, lambda _: True, lambda *_: True, bindings=BINDINGS,
         )
-        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, lambda *_: True)
+        before_confirm = None
+
+        def confirm(*_):
+            if before_confirm is not None:
+                before_confirm()
+            return True
+
+        client = ReferenceParameterClient(session, lambda _: True, lambda *_: True, confirm)
         watcher = ProjectSyncClient(sync.subscribe("all"))
 
         def call(method, **arguments):
@@ -67,11 +84,7 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
         try:
             require(json.loads(watcher.snapshot.view.copy_bytes()) == opening, "opening view differs")
             catalog = call("read-catalog")["catalog"]
-            proposal = json.dumps({
-                "revision": 1, "operation": "set-typed-plugin-parameter", "target": "plugin-parameter",
-                "input": {**{key: catalog[key] for key in ("projectId", "instanceId", "projectRevision", "catalogRevision")},
-                          "parameterId": descriptor["id"], "before": initial, "after": edited},
-            })
+            proposal = wire_edit(catalog, edited)
             require(call("preview-change", proposal=proposal) == {"status": "checked"}, "preview failed")
             require(store.read(PROJECT).bytes.copy_bytes() == original, "preview changed the archive")
             applied = {"status": "applied", "revision": 2, "value": edited}
@@ -122,6 +135,56 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
             require(all(native.render_pcm() == baseline_pcm[key] for key, native in natives.items()),
                     "Undo did not restore both audio outputs")
             refresh(3, opening)
+
+            with reopen_pair() as (external_lead, external_peer), closing(_store(database)) as external_store:
+                external_adapters = {key: NativeSwitchAdapter(native, descriptor, domain)
+                                     for key, native in (("lead", external_lead), ("peer", external_peer))}
+                external_session, external_sync = open_saved_plugin_session(
+                    "competing-discrete-project", external_adapters, external_store, capture_views,
+                    lambda _: True, lambda *_: True, bindings=BINDINGS,
+                )
+                external = ReferenceParameterClient(external_session, lambda _: True, lambda *_: True, lambda *_: True)
+                try:
+                    peer_proposal = wire_edit(external.read_catalog("peer"), edited).encode()
+
+                    def commit_peer():
+                        receipt = external.apply_change("peer", peer_proposal, request_id="peer-edit")
+                        require(receipt == {"status": "applied", "revision": 2, "value": edited},
+                                "competing peer save failed")
+
+                    before_confirm = commit_peer
+                    stale_proposal = wire_edit(call("read-catalog")["catalog"], edited)
+                    require(call("apply-change", proposal=stale_proposal, requestId="lost-race") == {"status": "stale"},
+                            "an older proposal overwrote the competing peer save")
+                    require(call("read-change-receipt", requestId="lost-race") == {"status": "not-found"}
+                            and store.read(PROJECT).revision == "4"
+                            and adapters["lead"].applications == [domain[edited], domain[initial]]
+                            and not adapters["peer"].applications,
+                            "the stale proposal issued a receipt, save or local native write")
+                    require(sync.notice(watcher.snapshot.subscription_id, 3) is None
+                            and all(native.render_pcm() == baseline_pcm[key] for key, native in natives.items()),
+                            "the session applied or published the unreviewed save")
+                    winning_archive = external_store.read(PROJECT).bytes.copy_bytes()
+                    winning_states = read_bound_states(winning_archive, BINDINGS)
+                    require(winning_states["lead"] == initial_states["lead"]
+                            and winning_states["peer"].data == external_peer.capture_state(),
+                            "the saved winner differs from the competing edit")
+
+                    require(session.reconcile_saved_checkpoint() == {"status": "reconciled", "revision": 4},
+                            "the winning checkpoint did not reconcile")
+                    refresh(4, {"lead": initial, "peer": edited})
+                    require(store.read(PROJECT).bytes.copy_bytes() == winning_archive
+                            and backend.render_pcm() == baseline_pcm["lead"]
+                            and peer.render_pcm() == external_peer.render_pcm(),
+                            "reconciliation changed the saved archive or restored the wrong audio")
+                    require(call("undo-change", projectRevision=3, requestId="stale-undo") == {"status": "stale"}
+                            and call("undo-change", projectRevision=4, requestId="no-undo") == {"status": "no-undo"}
+                            and store.read(PROJECT).bytes.copy_bytes() == winning_archive,
+                            "an ineligible Undo was able to change the competing save")
+                finally:
+                    before_confirm = None
+                    external.close()
+                    external_sync.close()
         finally:
             client.close()
             sync.close()
@@ -145,4 +208,4 @@ if __name__ == "__main__":
 
     with TemporaryDirectory(prefix="ostf-discrete-checkpoint-") as directory, native_pair() as (lead, peer):
         check_saved_edit(lead, peer, native_pair, Path(directory), choice=args.mode == "choice")
-    print(f"{args.format.upper()} {args.mode}: saved typed edit, fresh OSTFP reopen, Project Sync and exact Undo passed.")
+    print(f"{args.format.upper()} {args.mode}: saved edit, fresh reopen, exact Undo and competing-save recovery passed.")

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 保存の競合後に型付きのプロジェクト状態を再同期
+
+先に別ホストが保存した変更を保ち、確認待ちだった提案をネイティブ書き込み・保存・応答記録なしで拒否した。取り込み後のProject Syncと音声を実VST3・CLAPの4試験と模擬AUv3で照合した。
+
 ## 真偽値・選択肢の編集をOSTFPに保存して照合
 
 WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。

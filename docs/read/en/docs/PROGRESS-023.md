@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2269
+[All entries](PROGRESS.md) · 2201–2270
+
+<a id="保存の競合後に型付きのプロジェクト状態を再同期"></a>
+## Resynchronize typed project state after a competing save
+
+The other host’s earlier save was preserved. The proposal awaiting confirmation was refused without a native write, save or receipt. Project Sync and audio after reconciliation were checked in four native VST3 and CLAP cases and simulated AUv3.
 
 <a id="真偽値選択肢の編集をostfpに保存して照合"></a>
 ## Save and verify Boolean and choice edits in OSTFP

@@ -149,6 +149,8 @@ La referencia AUv3 puede probar los mismos dos tipos discretos asignando valores
 
 La prueba de guardado reproduce cambios de booleanos y opciones con dos instancias del mismo producto. El anfitrión guarda el estado editado en OSTFP, publica los valores tipados mediante Project Sync y reabre ambos dispositivos en instancias nuevas. Deshacer restaura los bytes del OSTFP original. Los bytes del otro dispositivo, la partitura y el WAV fuente se conservan durante la edición.
 
+La prueba de guardado también confirma un cambio en el otro dispositivo desde un segundo anfitrión mientras el primero espera confirmación. La primera propuesta caduca sin dejar recibo ni escritura nativa. Tras la conciliación explícita, el OSTFP guardado y la vista tipada de Project Sync coinciden. Una reversión con una revisión antigua conserva el archivo que ganó el guardado.
+
 Ambos SDK permiten comprobar propuestas tipadas antes de enviarlas al código nativo. Las pruebas compartidas comparan 23 decisiones inmediatas y 26 por bloque, incluidos el orden de permisos, los datos obsoletos del catálogo, los valores tipados y el límite de fotogramas. [API del SDK](../sdk/API_REFERENCE.md#check-a-typed-plug-in-parameter-proposal) · [Prueba de referencia](../examples/sdk/tools-editing/README.md#check-typed-proposals-before-dispatch)
 
 Si el anfitrión construye la solicitud directamente, la revisión debe ser el número 1. Ambos SDK devuelven `invalid-proposal` si es un booleano.

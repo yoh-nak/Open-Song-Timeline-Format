@@ -582,6 +582,8 @@ La referencia AUv3 puede probar los mismos dos tipos discretos asignando valores
 
 La prueba de guardado reproduce cambios de booleanos y opciones con dos instancias del mismo producto. El anfitrión guarda el estado editado en OSTFP, publica los valores tipados mediante Project Sync y reabre ambos dispositivos en instancias nuevas. Deshacer restaura los bytes del OSTFP original. Los bytes del otro dispositivo, la partitura y el WAV fuente se conservan durante la edición.
 
+La prueba de guardado también confirma un cambio en el otro dispositivo desde un segundo anfitrión mientras el primero espera confirmación. La primera propuesta caduca sin dejar recibo ni escritura nativa. Tras la conciliación explícita, el OSTFP guardado y la vista tipada de Project Sync coinciden. Una reversión con una revisión antigua conserva el archivo que ganó el guardado.
+
 Para VST3 o CLAP, ejecuta `check_saved_discrete_parameter.py` con el formato, el modo (`switch` o `choice`), la sonda y el módulo. Para AUv3, ejecuta `check_au_parameter_tree.py --saved-discrete` con la sonda AU compilada.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

@@ -1,4 +1,22 @@
 {
+  "The saved reference also commits a peer-device edit from a second host while the first host is awaiting confirmation. The first proposal becomes stale and leaves no receipt or native write. After explicit reconciliation, the winning OSTFP and typed Project Sync view agree. An Undo with an old revision leaves the winning archive intact.": {
+    "en": "The saved reference also commits a peer-device edit from a second host while the first host is awaiting confirmation. The first proposal becomes stale and leaves no receipt or native write. After explicit reconciliation, the winning OSTFP and typed Project Sync view agree. An Undo with an old revision leaves the winning archive intact.",
+    "ja": "保存の参照試験では、最初のホストが確認を待つ間に、別ホストがもう一方のデバイスの編集を保存します。最初の提案は古い改訂として拒否され、応答記録やネイティブ書き込みは発生しません。明示的に取り込むと、保存されたOSTFPとProject Syncの型付きビューが一致します。古い改訂でのUndoは、先に保存されたアーカイブを保持します。",
+    "es": "La prueba de guardado también confirma un cambio en el otro dispositivo desde un segundo anfitrión mientras el primero espera confirmación. La primera propuesta caduca sin dejar recibo ni escritura nativa. Tras la conciliación explícita, el OSTFP guardado y la vista tipada de Project Sync coinciden. Una reversión con una revisión antigua conserva el archivo que ganó el guardado.",
+    "zh": "保存回放还会在第一个宿主等待确认时，由第二个宿主提交另一设备的编辑。第一个提案因过期被拒绝，且不留下回执或原生写入。显式同步后，先保存的 OSTFP 与带类型的 Project Sync 视图一致。使用旧修订号撤销时，先保存的归档保持原样。"
+  },
+  "保存の競合後に型付きのプロジェクト状態を再同期": {
+    "ja": "保存の競合後に型付きのプロジェクト状態を再同期",
+    "en": "Resynchronize typed project state after a competing save",
+    "es": "Resincronizar el estado tipado del proyecto tras un guardado concurrente",
+    "zh": "在竞争保存后重新同步带类型的工程状态"
+  },
+  "先に別ホストが保存した変更を保ち、確認待ちだった提案をネイティブ書き込み・保存・応答記録なしで拒否した。取り込み後のProject Syncと音声を実VST3・CLAPの4試験と模擬AUv3で照合した。": {
+    "ja": "先に別ホストが保存した変更を保ち、確認待ちだった提案をネイティブ書き込み・保存・応答記録なしで拒否した。取り込み後のProject Syncと音声を実VST3・CLAPの4試験と模擬AUv3で照合した。",
+    "en": "The other host’s earlier save was preserved. The proposal awaiting confirmation was refused without a native write, save or receipt. Project Sync and audio after reconciliation were checked in four native VST3 and CLAP cases and simulated AUv3.",
+    "es": "Se conservó el guardado anterior del otro anfitrión. La propuesta en espera se rechazó sin escritura nativa, guardado ni recibo. Se verificaron Project Sync y el audio tras la conciliación en cuatro casos nativos VST3 y CLAP y en AUv3 simulado.",
+    "zh": "另一个宿主先前的保存得到保留。等待确认的提案被拒绝，没有原生写入、保存或回执。在四项原生 VST3 和 CLAP 测试及模拟 AUv3 中，核验了同步后的 Project Sync 和音频。"
+  },
   "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。": {
     "ja": "WindowsのVST3・CLAPの4試験で、編集後のOSTFPの再読込、Project Syncでの型の保持、別デバイスの状態と音声の維持、Undoでの元のZIPの完全復元を確認した。macOS CIでは実AUv3の真偽値・選択肢の両方で、同じ保存・再読込・Undoの照合が通過した。",
     "en": "Four native VST3 and CLAP tests on Windows verified reopening the edited OSTFP, preserving types in Project Sync, keeping the peer device state and audio, and restoring the exact original ZIP on Undo. Both native AUv3 cases passed the same save, reopen and Undo checks in macOS CI.",

@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2269
+[Todos los registros](PROGRESS.md) · 2201–2270
+
+<a id="保存の競合後に型付きのプロジェクト状態を再同期"></a>
+## Resincronizar el estado tipado del proyecto tras un guardado concurrente
+
+Se conservó el guardado anterior del otro anfitrión. La propuesta en espera se rechazó sin escritura nativa, guardado ni recibo. Se verificaron Project Sync y el audio tras la conciliación en cuatro casos nativos VST3 y CLAP y en AUv3 simulado.
 
 <a id="真偽値選択肢の編集をostfpに保存して照合"></a>
 ## Guardar y verificar cambios booleanos y de opciones en OSTFP

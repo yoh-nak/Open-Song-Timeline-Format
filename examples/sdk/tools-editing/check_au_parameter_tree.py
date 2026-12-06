@@ -163,7 +163,7 @@ def check_saved_discrete_parameters(probe):
                 assert native.compare_and_set(1, LEAD, 75, initial) == {"status": "applied", "value": initial}
             check_saved_discrete_edit(lead, peer, native_pair, Path(directory), choice=choice, choice_unity=50)
         print(f"AUv3 {'choice' if choice else 'switch'} adapter: saved OSTFP, fresh reopen, "
-              "Project Sync and exact Undo passed.")
+              "exact Undo and competing-save recovery passed.")
 
 
 def serve_read_only_pipe(instances):
