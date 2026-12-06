@@ -5,7 +5,12 @@
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../PROGRESS.md)
 
-[Todos los registros](PROGRESS.md) · 2201–2274
+[Todos los registros](PROGRESS.md) · 2201–2275
+
+<a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
+## Verificar que un cliente externo no pueda editar una sesión cerrada
+
+Un cliente ya conectado por tubería JSON comprobó seis respuestas. Tras el cierre recibió una lista de instancias vacía y un catálogo nulo, y se denegaron la vista previa, la aplicación, la búsqueda de recibos y la reversión. Los cuatro casos de VST3 y CLAP nativos en Windows también coincidieron con el esquema JSON publicado.
 
 <a id="プラグイン状態を復元できないときはセッションを閉じる"></a>
 ## Cerrar la sesión si falla la reversión del estado del plug-in

@@ -1,4 +1,22 @@
 {
+  "After the session closes, a previously attached JSON-pipe client receives an empty instance list, a null catalog, and denied replies for preview, Apply, receipt lookup and Undo. These replies use the existing published output schemas.": {
+    "en": "After the session closes, a previously attached JSON-pipe client receives an empty instance list, a null catalog, and denied replies for preview, Apply, receipt lookup and Undo. These replies use the existing published output schemas.",
+    "ja": "セッションを閉じると、接続済みのJSONパイプクライアントには、空のインスタンス一覧とnullのカタログが返ります。プレビュー、適用、応答記録の照会、Undoは拒否されます。応答には既存の公開済み出力スキーマを使います。",
+    "es": "Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lista de instancias vacía, un catálogo nulo y denegaciones para vista previa, aplicación, consulta de recibos y reversión. Las respuestas usan los esquemas de salida publicados.",
+    "zh": "会话关闭后，之前连接的 JSON 管道客户端会收到空的实例列表和 null 目录。预览、应用、查询回执和撤销均被拒绝。返回值沿用已发布的输出模式。"
+  },
+  "閉じたセッションから外部クライアントが編集できないことを確認": {
+    "ja": "閉じたセッションから外部クライアントが編集できないことを確認",
+    "en": "Verify that an external client cannot edit a closed session",
+    "es": "Verificar que un cliente externo no pueda editar una sesión cerrada",
+    "zh": "验证外部客户端无法编辑已关闭的会话"
+  },
+  "停止前に接続していたJSONパイプのクライアントで6種類の応答を照合した。停止後はインスタンス一覧が空、カタログがnullとなり、プレビュー・適用・応答記録の照会・Undoは拒否された。Windowsの実VST3・CLAPの4件で、応答が公開済みのJSON Schemaにも適合した。": {
+    "ja": "停止前に接続していたJSONパイプのクライアントで6種類の応答を照合した。停止後はインスタンス一覧が空、カタログがnullとなり、プレビュー・適用・応答記録の照会・Undoは拒否された。Windowsの実VST3・CLAPの4件で、応答が公開済みのJSON Schemaにも適合した。",
+    "en": "A previously connected JSON-pipe client checked six replies. After shutdown it received an empty instance list and a null catalog, and preview, Apply, receipt lookup and Undo were denied. The four native Windows VST3 and CLAP cases also matched the published JSON Schema.",
+    "es": "Un cliente ya conectado por tubería JSON comprobó seis respuestas. Tras el cierre recibió una lista de instancias vacía y un catálogo nulo, y se denegaron la vista previa, la aplicación, la búsqueda de recibos y la reversión. Los cuatro casos de VST3 y CLAP nativos en Windows también coincidieron con el esquema JSON publicado.",
+    "zh": "之前连接的 JSON 管道客户端核对了六种回复。关闭后，它收到空的实例列表和 null 目录，预览、应用、回执查询和撤销均被拒绝。Windows 的四项原生 VST3 和 CLAP 测试还验证了这些回复符合已发布的 JSON Schema。"
+  },
   "If both native restore and its rollback fail, the reference closes the affected project session. Existing catalog and edit clients lose access, and existing Project Sync subscriptions can no longer read it. A new session can load the last committed OSTFP.": {
     "en": "If both native restore and its rollback fail, the reference closes the affected project session. Existing catalog and edit clients lose access, and existing Project Sync subscriptions can no longer read it. A new session can load the last committed OSTFP.",
     "ja": "ネイティブ状態の取り込みと取り込み前の状態への復元が両方失敗すると、参照ホストは対象のプロジェクトセッションを閉じます。既存のカタログと編集のクライアントはアクセスできなくなり、Project Syncの購読からも読み取れなくなります。新しいセッションでは最後に保存したOSTFPを開けます。",

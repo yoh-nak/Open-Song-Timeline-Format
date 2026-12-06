@@ -573,6 +573,8 @@ If a second save overtakes a typed checkpoint during native restore, the referen
 
 If both native restore and its rollback fail, the reference closes the affected project session. Existing catalog and edit clients lose access, and existing Project Sync subscriptions can no longer read it. A new session can load the last committed OSTFP.
 
+After the session closes, a previously attached JSON-pipe client receives an empty instance list, a null catalog, and denied replies for preview, Apply, receipt lookup and Undo. These replies use the existing published output schemas.
+
 Run `check_saved_discrete_parameter.py` with the format, mode (`switch` or `choice`), probe and module for VST3 or CLAP. For AUv3, run `check_au_parameter_tree.py --saved-discrete` with the compiled AU parameter-tree probe.
 
 ## Apply and undo a Boolean CLAP switch

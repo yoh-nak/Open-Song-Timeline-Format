@@ -38,6 +38,11 @@ def wire_edit(catalog, after):
     })
 
 
+def wire_call(client, **request):
+    frame = json.dumps(request).encode() + b"\n"
+    return decode_parameter_json(encode_parameter_reply(dispatch_parameter_frame(client, frame)).encode("ascii"))
+
+
 def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_unity=100):
     descriptor, domain, initial, edited, _ = discrete_mapping(choice, choice_unity)
     natives = {"lead": backend, "peer": peer}
@@ -66,8 +71,7 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
         watcher = ProjectSyncClient(sync.subscribe("all"))
 
         def call(method, **arguments):
-            frame = json.dumps({"method": method, "instanceId": "lead", **arguments}).encode() + b"\n"
-            return decode_parameter_json(encode_parameter_reply(dispatch_parameter_frame(client, frame)).encode("ascii"))
+            return wire_call(client, method=method, instanceId="lead", **arguments)
 
         def refresh(revision, values):
             current = watcher.snapshot
@@ -286,7 +290,6 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                             }, "could not save the state for the failed rollback")
                             latest = store.read(PROJECT)
                             subscription = fresh_sync.subscribe("all")
-                            pending = wire_edit(fresh_session.catalog("peer"), initial).encode()
                             target = external_lead.capture_state()
                             restore = fresh_lead.restore_state
 
@@ -295,14 +298,32 @@ def check_saved_edit(backend, peer, reopen_pair, directory, *, choice, choice_un
                                     require(restore(state), "the failure fixture did not change the live device")
                                 return False
 
-                            with patch.object(fresh_lead, "restore_state", side_effect=refuse_restore_and_rollback):
-                                require(fresh_session.reconcile_saved_checkpoint() == {
-                                    "status": "reopen-required", "sessionClosed": True,
-                                }, "a failed rollback left the session open")
-                            require(latest.revision == "8" and store.read(PROJECT).bytes.identify() == latest.bytes.identify()
-                                    and fresh_session.list_instances() == [] and fresh_session.catalog("peer") is None
-                                    and fresh_session.propose("peer", pending, confirmed=True) == {"status": "denied"},
-                                    "the closed host exposed its catalog, accepted an edit or changed the saved archive")
+                            with closing(ReferenceParameterClient(
+                                fresh_session, lambda _: True, lambda *_: True, lambda *_: True,
+                            )) as attached:
+                                visible = wire_call(attached, method="list-instances")["instances"]
+                                require({entry["instanceId"] for entry in visible} == set(fresh),
+                                        "the client did not have access before the session closed")
+                                catalog = wire_call(attached, method="read-catalog", instanceId="peer")["catalog"]
+                                pending = wire_edit(catalog, initial)
+                                with patch.object(fresh_lead, "restore_state", side_effect=refuse_restore_and_rollback):
+                                    require(fresh_session.reconcile_saved_checkpoint() == {
+                                        "status": "reopen-required", "sessionClosed": True,
+                                    }, "a failed rollback left the session open")
+                                require(wire_call(attached, method="list-instances") == {"instances": []}
+                                        and wire_call(attached, method="read-catalog", instanceId="peer") == {"catalog": None},
+                                        "the closed host exposed a live instance or catalog")
+                                denied = {"status": "denied"}
+                                for method, arguments in (
+                                    ("preview-change", {"proposal": pending}),
+                                    ("apply-change", {"proposal": pending, "requestId": "closed-apply"}),
+                                    ("read-change-receipt", {"requestId": "closed-apply"}),
+                                    ("undo-change", {"projectRevision": 1, "requestId": "closed-undo"}),
+                                ):
+                                    require(wire_call(attached, method=method, instanceId="peer", **arguments) == denied,
+                                            f"the closed host did not deny {method}")
+                            require(latest.revision == "8" and store.read(PROJECT).bytes.identify() == latest.bytes.identify(),
+                                    "the closed host changed the saved archive")
                             try:
                                 fresh_sync.read(subscription.subscription_id, subscription.project_revision)
                             except SdkError as error:

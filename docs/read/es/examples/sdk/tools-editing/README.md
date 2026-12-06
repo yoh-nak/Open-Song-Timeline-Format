@@ -592,6 +592,8 @@ Si un segundo guardado adelanta al punto de control tipado durante la restauraci
 
 Si fallan tanto la restauración nativa como su reversión, la referencia cierra la sesión del proyecto afectado. Los clientes de catálogo y edición pierden el acceso, y las suscripciones de Project Sync existentes dejan de leerla. Una nueva sesión puede cargar el último OSTFP confirmado.
 
+Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lista de instancias vacía, un catálogo nulo y denegaciones para vista previa, aplicación, consulta de recibos y reversión. Las respuestas usan los esquemas de salida publicados.
+
 Para VST3 o CLAP, ejecuta `check_saved_discrete_parameter.py` con el formato, el modo (`switch` o `choice`), la sonda y el módulo. Para AUv3, ejecuta `check_au_parameter_tree.py --saved-discrete` con la sonda AU compilada.
 
 <a id="apply-and-undo-a-boolean-clap-switch"></a>

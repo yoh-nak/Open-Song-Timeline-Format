@@ -5,7 +5,12 @@
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../PROGRESS.md)
 
-[All entries](PROGRESS.md) · 2201–2274
+[All entries](PROGRESS.md) · 2201–2275
+
+<a id="閉じたセッションから外部クライアントが編集できないことを確認"></a>
+## Verify that an external client cannot edit a closed session
+
+A previously connected JSON-pipe client checked six replies. After shutdown it received an empty instance list and a null catalog, and preview, Apply, receipt lookup and Undo were denied. The four native Windows VST3 and CLAP cases also matched the published JSON Schema.
 
 <a id="プラグイン状態を復元できないときはセッションを閉じる"></a>
 ## Close a session when plug-in state rollback fails

@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## 閉じたセッションから外部クライアントが編集できないことを確認
+
+停止前に接続していたJSONパイプのクライアントで6種類の応答を照合した。停止後はインスタンス一覧が空、カタログがnullとなり、プレビュー・適用・応答記録の照会・Undoは拒否された。Windowsの実VST3・CLAPの4件で、応答が公開済みのJSON Schemaにも適合した。
+
 ## プラグイン状態を復元できないときはセッションを閉じる
 
 真偽値・選択肢の取り込みで、アダプターが状態を変えた後に失敗し、元の状態への復元も失敗するケースを模擬した。参照ホストはカタログ・編集・既存のProject Sync購読を停止した。保存済みOSTFPを開き直した新しいセッションでは、両インスタンスの値と音声を復元できた。Windowsの実VST3・CLAPで4件通過した。

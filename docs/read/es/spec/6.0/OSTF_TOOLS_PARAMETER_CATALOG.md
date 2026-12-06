@@ -63,6 +63,8 @@ Si un segundo guardado adelanta al punto de control tipado durante la restauraci
 
 Si fallan tanto la restauración nativa como su reversión, la referencia cierra la sesión del proyecto afectado. Los clientes de catálogo y edición pierden el acceso, y las suscripciones de Project Sync existentes dejan de leerla. Una nueva sesión puede cargar el último OSTFP confirmado.
 
+Tras cerrar la sesión, un cliente ya conectado por tubería JSON recibe una lista de instancias vacía, un catálogo nulo y denegaciones para vista previa, aplicación, consulta de recibos y reversión. Las respuestas usan los esquemas de salida publicados.
+
 <a id="typed-edit-proposal-reference"></a>
 ## Propuestas de edición tipadas
 
