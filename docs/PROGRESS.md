@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Project Syncの記録と検証スクリプトをGitHub Actionsで照合した
+
+developの `a15abce6` でWindowsの実VST3試験（145956293548）とLinuxの再検証（145956679803）が通過した。共有した記録と2つのOSTFPに加え、取得元のGitコミットと検証スクリプトのSHA-256も一致した。次は参照ホストの再読込を別のNode.jsプロセスに移し、元のプロセスを閉じた後にSQLiteから復元できるかを照合する。独立DAWとAAXは未検証で、正式リリースは保留。 [GitHub Actionsの証跡](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609692203/artifacts/15970940969)
+
 ## Project Syncの記録を取得元のコミットと照合する
 
 developの `1acfec95` でGitHub ActionsのWindowsでの実VST3試験と、Linuxでの9段階のオフライン照合が通過した。続けて `--source-commit` を記録と再検証の両方に追加し、Gitのコミットと検証スクリプトのSHA-256を照合するようにした。ローカルの実VST3で9段階と2つのOSTFPを再検証し、回帰試験4件で従来の報告書の再検証と、異なるコミット・スクリプトの拒否を確認した。手順は4言語に反映。次はこの照合を含むCIを確認する。独立DAWは未検証で、正式リリースは保留。 [WindowsとLinuxのCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47609445820)
