@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## ノート操作を追加する前のC ABIを互換性試験に加える
+
+developの `f64e63bd` に対するWindowsとmacOSのCIで、旧版を使うゲイン変化5件と正弦波WAV14件がスキップなしで通過した。Windowsではノートゲインと周波数変更の追加前の2版も構築した。対応しない命令は定義に現れず、WAVを作らず拒否することを含め、正弦波WAVの14件が通過した。この2版をWindowsとmacOSのCIにも加え、4つのコミットの浅い取得とジョブ構文を確認した。履歴017は記録1613〜1620を4言語で確認し、確認済み20件の80見出し、80件の言語別リンク、44件の外部リンクを照合した。次は拡張した互換性ジョブと記録1621を確認する。正式リリースは保留。 [Windowsの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635664073/job/146038110161) · [macOSの互換性CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635664073/job/146038110136)
+
 ## 旧C ABIとの互換性試験をCIに組み込み、履歴017を開始する
 
 developの `36d14c93` から、WindowsとmacOSのPortable DSP WAVジョブで、ゲイン状態APIとnote-chokeの追加前の2版を構築して互換性試験に渡すようにした。公開リポジトリから固定コミットを取得できることとジョブの構文を確認した。Windowsでは前回の旧版との19テストに加え、今回も独立WAV MCP試験が通過した。履歴017の記録1601〜1612を4言語で確認し、48見出し、48件の言語別リンクと28件の外部リンクを照合した。掲載後のUbuntu CIでは016の欠落報告がなくなり、017〜019と022が残っている。次は新しい互換性ジョブのWindows・macOS結果と記録1613を確認する。正式リリースは保留。 [WAVステレオ解析の手順](read/ja/sdk/portable-dsp/README.md#compare-the-left-and-right-channels-of-a-wav) · [Ubuntu配布CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47635148151/job/146036455417)

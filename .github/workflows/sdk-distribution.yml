@@ -444,10 +444,12 @@ jobs:
           cmake --install $build --config Release --prefix $install
           $library = Join-Path $install $env:PORTABLE_DSP_LIBRARY
 
-          # These snapshots predate the optional gain-smoother and note-choke APIs, respectively.
+          # Each snapshot immediately precedes a specific optional ABI 1 feature.
           $beforeGainSmoother = '10d798f4269d86244501b90219c3e73c95f1ec06'
           $beforeNoteChoke = 'c5acbae071a327c8e9c83606714c7129f70f3067'
-          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke
+          $beforeNoteGain = '16c376105c854231519e952a92ee8420a0b07170'
+          $beforeNoteFrequency = 'e1aa94e79982b8123a12796d09048cbcd8ab97a9'
+          git fetch --no-tags --depth=1 origin $beforeGainSmoother $beforeNoteChoke $beforeNoteGain $beforeNoteFrequency
           function Install-HistoricalAbi([string]$directory, [string]$revision) {
             New-Item -ItemType Directory -Path $directory | Out-Null
             $snapshot = Join-Path $directory 'source.tar'
@@ -459,10 +461,19 @@ jobs:
           }
           $gainHistory = Join-Path $work.FullName 'before-smoother'
           $chokeHistory = Join-Path $work.FullName 'before-choke'
+          $noteGainHistory = Join-Path $work.FullName 'before-note-gain'
+          $frequencyHistory = Join-Path $work.FullName 'before-note-frequency'
           Install-HistoricalAbi $gainHistory $beforeGainSmoother
           Install-HistoricalAbi $chokeHistory $beforeNoteChoke
+          Install-HistoricalAbi $noteGainHistory $beforeNoteGain
+          Install-HistoricalAbi $frequencyHistory $beforeNoteFrequency
           $test = Join-Path $source 'examples/c-api/test_portable_dsp_sine_voice_wav.py'
-          python -B $test $library (Join-Path "$chokeHistory/install" $env:PORTABLE_DSP_LIBRARY)
+          $voiceLibraries = @(
+            (Join-Path "$chokeHistory/install" $env:PORTABLE_DSP_LIBRARY)
+            (Join-Path "$noteGainHistory/install" $env:PORTABLE_DSP_LIBRARY)
+            (Join-Path "$frequencyHistory/install" $env:PORTABLE_DSP_LIBRARY)
+          )
+          python -B $test $library @voiceLibraries
           $gainTest = Join-Path $source 'examples/c-api/test_portable_dsp_gain_smoother.py'
           python -B $gainTest $library (Join-Path "$gainHistory/install" $env:PORTABLE_DSP_LIBRARY)
 

@@ -1,4 +1,148 @@
 {
+  "区間ごとのDCオフセットを測る": {
+    "ja": "区間ごとのDCオフセットを測る",
+    "en": "Measure DC offset in successive windows",
+    "es": "Medir el desplazamiento DC por ventanas",
+    "zh": "按窗口测量直流偏移"
+  },
+  "developの84693ebaから、CLIの `--include-window-dc-offset` とローカルJSON・stdio MCPの `includeWindowDcOffset` を追加した。各区間にチャンネル順の平均線形振幅を返す。短い最終区間は実際のフレーム数で計算し、空範囲は区間なし。Windowsで独立参照、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)": {
+    "ja": "developの84693ebaから、CLIの `--include-window-dc-offset` とローカルJSON・stdio MCPの `includeWindowDcOffset` を追加した。各区間にチャンネル順の平均線形振幅を返す。短い最終区間は実際のフレーム数で計算し、空範囲は区間なし。Windowsで独立参照、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)",
+    "en": "From `84693eba`, CLI `--include-window-dc-offset` and JSON/MCP `includeWindowDcOffset` return mean linear amplitude in channel order for each window. A short final window uses its actual frame count, and an empty range has no windows. Windows reference comparison, two CTests, MCP and the four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)",
+    "es": "Desde `84693eba`, `--include-window-dc-offset` e `includeWindowDcOffset` devuelven amplitud lineal media por canal y ventana. La última ventana corta usa su longitud real y el rango vacío queda sin ventanas. Pasaron la referencia en Windows, dos CTest, MCP y las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)",
+    "zh": "从 `84693eba` 开始，`--include-window-dc-offset` 和 JSON/MCP `includeWindowDcOffset` 按通道返回各窗平均线性振幅。短末窗使用实际帧数，空范围没有窗口。Windows 参考核对、两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#measure-dc-offset-across-successive-windows)"
+  },
+  "区間別DCオフセットを含むdevelopのdcaa29cbでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で偏りのある区間だけを切り出して補正する例を検証する。参照を `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json` に用意し、WindowsのローカルJSONで切り出したPCMが期待どおりに補正され、元のWAVが保持されることを確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別DCオフセットのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)": {
+    "ja": "区間別DCオフセットを含むdevelopのdcaa29cbでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で偏りのある区間だけを切り出して補正する例を検証する。参照を `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json` に用意し、WindowsのローカルJSONで切り出したPCMが期待どおりに補正され、元のWAVが保持されることを確認した。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別DCオフセットのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)",
+    "en": "Ubuntu CI for `dcaa29cb` passed. Next was extracting and correcting only a biased window in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. Windows local JSON matched the expected corrected PCM and preserved the original. The reference is `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu window DC CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)",
+    "es": "Ubuntu CI de `dcaa29cb` pasó. Quedaba extraer y corregir solo una ventana sesgada en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. JSON en Windows cotejó el PCM corregido y conservó el original. Referencia: `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de DC por ventana](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)",
+    "zh": "`dcaa29cb` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 提取并校正有偏移的窗口。Windows 的本地 JSON 与校正 PCM 参考一致，原文件保留。参考位于 `artifacts/wav-window-dc-correction-reference-6d3lxtya/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗直流偏移的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47305753749/job/144948192374)"
+  },
+  "偏りのある区間だけを補正する": {
+    "ja": "偏りのある区間だけを補正する",
+    "en": "Correct only the biased window",
+    "es": "Corregir solo la ventana con desplazamiento",
+    "zh": "仅校正有偏移的窗口"
+  },
+  "developの3f130be5から、全体のDC平均がゼロでも偏りのある区間をMCPで見つけ、切り出し・補正・再検査を行う例を追加した。Windowsで補正後のDCが両チャンネルともゼロ、PCMが `(1024, 1024), (-1024, -1024)` となることを確認した。クリップはゼロで、原本と未補正の切り出しを保持した。独立MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)": {
+    "ja": "developの3f130be5から、全体のDC平均がゼロでも偏りのある区間をMCPで見つけ、切り出し・補正・再検査を行う例を追加した。Windowsで補正後のDCが両チャンネルともゼロ、PCMが `(1024, 1024), (-1024, -1024)` となることを確認した。クリップはゼロで、原本と未補正の切り出しを保持した。独立MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)",
+    "en": "From `3f130be5`, MCP finds a biased window even when the full-file DC mean is zero, then extracts, corrects and reinspects it. Windows reached zero DC on both channels and PCM `(1024, 1024), (-1024, -1024)`, with no clipping. It preserved the original and uncorrected excerpt. Independent MCP and four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)",
+    "es": "Desde `3f130be5`, MCP localiza una ventana sesgada con media global cero, la extrae, la corrige y la vuelve a medir. Windows obtuvo DC cero en ambos canales y PCM `(1024, 1024), (-1024, -1024)` sin recortes. Conservó original y fragmento sin corregir. Pasaron MCP y las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)",
+    "zh": "从 `3f130be5` 开始，MCP 在全局直流均值为零时也能定位有偏移的窗口，再提取、校正和复查。Windows 得到两通道直流偏移均为零、PCM `(1024, 1024), (-1024, -1024)`，没有削波。原文件与未校正片段均保留。独立 MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#center-an-excerpt-with-a-local-dc-offset)"
+  },
+  "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` の区間別検査にモノラル・ステレオのチャンネル別RMSを追加する。独立参照を `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json` に用意した。正式リリースは保留。": {
+    "ja": "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` の区間別検査にモノラル・ステレオのチャンネル別RMSを追加する。独立参照を `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json` に用意した。正式リリースは保留。",
+    "en": "Next was checking the Ubuntu chain and adding per-channel RMS per window for mono and stereo in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Reference: `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json`. Formal release was on hold.",
+    "es": "Quedaban Ubuntu y añadir RMS por canal y ventana para mono y estéreo en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Referencia: `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json`. La publicación seguía en pausa.",
+    "zh": "下一步确认 Ubuntu，并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 增加单声道和立体声的按窗通道 RMS。参考位于 `artifacts/wav-channel-window-rms-reference-_dwt15zp/reference.json`。正式发布暂缓。"
+  },
+  "区間ごとのチャンネル別RMSを測る": {
+    "ja": "区間ごとのチャンネル別RMSを測る",
+    "en": "Measure per-channel RMS in successive windows",
+    "es": "Medir RMS por canal en ventanas sucesivas",
+    "zh": "按窗口测量各通道的 RMS"
+  },
+  "developの9842588cから、CLIの `--include-window-rms` とローカルJSON・stdio MCPの `includeWindowRms` を追加した。モノラル・ステレオとも、各区間でファイルのチャンネル順にRMSを返す。Windowsで途中開始、短い最終区間、空範囲の独立参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)": {
+    "ja": "developの9842588cから、CLIの `--include-window-rms` とローカルJSON・stdio MCPの `includeWindowRms` を追加した。モノラル・ステレオとも、各区間でファイルのチャンネル順にRMSを返す。Windowsで途中開始、短い最終区間、空範囲の独立参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)",
+    "en": "From `9842588c`, CLI `--include-window-rms` and JSON/MCP `includeWindowRms` return RMS in file channel order for mono and stereo windows. Windows matched the independent shifted-start, short final window and empty range cases. Two CTests, MCP and four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)",
+    "es": "Desde `9842588c`, `--include-window-rms` e `includeWindowRms` devuelven RMS en el orden de los canales para mono y estéreo. Windows coincidió con inicio desplazado, ventana final corta y rango vacío. Pasaron dos CTest, MCP y las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)",
+    "zh": "从 `9842588c` 开始，`--include-window-rms` 与 JSON/MCP `includeWindowRms` 按文件通道顺序返回单声道或立体声窗口的 RMS。Windows 的移位起点、短末窗和空范围均与参考一致。两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#measure-per-channel-rms-across-successive-windows)"
+  },
+  "区間別RMSを含むdevelopの5b6f0fdfでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、ピークの高い短音とRMSの高い持続音を区別して切り出す例を検証する。WindowsのローカルJSONで、ピーク最大の区間はフレーム0、RMS最大の区間はフレーム3から始まることを確認し、持続音側を切り出した。参照は `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)": {
+    "ja": "区間別RMSを含むdevelopの5b6f0fdfでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、ピークの高い短音とRMSの高い持続音を区別して切り出す例を検証する。WindowsのローカルJSONで、ピーク最大の区間はフレーム0、RMS最大の区間はフレーム3から始まることを確認し、持続音側を切り出した。参照は `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別RMSのUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)",
+    "en": "Ubuntu CI for `5b6f0fdf` passed. The next example in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` distinguishes a high-peak burst from a sustained high-RMS sound. Windows local JSON measured maximum peak at frame 0 and maximum RMS at frame 3, then extracted the sustained window. Reference: `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu window RMS CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)",
+    "es": "Ubuntu CI de `5b6f0fdf` pasó. El siguiente ejemplo en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` distingue un transitorio de pico alto y un sonido sostenido de RMS alto. JSON Windows halló el pico máximo en la ventana desde 0 y el RMS desde 3 y extrajo esta última. Referencia: `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de RMS por ventana](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)",
+    "zh": "`5b6f0fdf` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 区分高峰值的短音与高 RMS 的持续音。Windows 本地 JSON 得到峰值最大窗口从第 0 帧开始，RMS 最大窗口从第 3 帧开始，并提取后者。参考位于 `artifacts/wav-gain-1796352668/wav-channel-rms-excerpt-haky86vt/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗 RMS 的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47308340826/job/144956977599)"
+  },
+  "RMSが最も高い区間を切り出す": {
+    "ja": "RMSが最も高い区間を切り出す",
+    "en": "Extract the window with the highest channel RMS",
+    "es": "Extraer la ventana con mayor RMS de canal",
+    "zh": "提取指定通道 RMS 最高的窗口"
+  },
+  "developの63074e0bから、MCPでチャンネル別RMSを比較し、最も高い区間を切り出す例を追加した。Windowsの独立MCP試験と4言語の掲載例では、左ピーク最大の区間はフレーム0、左RMS最大の区間はフレーム3から始まった。後者の左右3フレームをコピーし、PCMと原本保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)": {
+    "ja": "developの63074e0bから、MCPでチャンネル別RMSを比較し、最も高い区間を切り出す例を追加した。Windowsの独立MCP試験と4言語の掲載例では、左ピーク最大の区間はフレーム0、左RMS最大の区間はフレーム3から始まった。後者の左右3フレームをコピーし、PCMと原本保持を照合した。 [4言語ガイド](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)",
+    "en": "From `63074e0b`, the MCP example compares per-channel RMS and extracts the window with the highest value. Windows MCP and the four guide examples located the highest left peak at the window starting at frame 0 and the highest left RMS at the window starting at frame 3. The latter's three stereo frames were copied and checked. The source stayed intact. [Four-language guide](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)",
+    "es": "Desde `63074e0b`, MCP compara RMS por canal y extrae su máximo. La prueba Windows y las cuatro guías situaron el mayor pico izquierdo en la ventana desde el fotograma 0 y el mayor RMS izquierdo desde el 3. Se copiaron y cotejaron sus tres fotogramas estéreo. El original quedó intacto. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)",
+    "zh": "从 `63074e0b` 开始，MCP 示例比较通道 RMS 并提取最高的窗口。Windows 独立试验和四语言示例所得左通道峰值最大窗口从第 0 帧开始，RMS 最高窗口从第 3 帧开始。后者的三帧立体声已复制并核对，原文件保持不变。 [四语言指南](../sdk/portable-dsp/README.md#extract-the-window-with-the-highest-channel-rms)"
+  },
+  "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` でPCM16上限・下限のサンプル数を区間ごとに調べる機能を追加する。参照値を `artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json` に用意した。正式リリースは保留。": {
+    "ja": "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` でPCM16上限・下限のサンプル数を区間ごとに調べる機能を追加する。参照値を `artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json` に用意した。正式リリースは保留。",
+    "en": "Next was Ubuntu verification and adding per-window PCM16 endpoint counting in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Reference: `artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json`. Formal release was on hold.",
+    "es": "Quedaban Ubuntu y contar extremos PCM16 por ventana en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Referencia: `artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json`. La publicación seguía en pausa.",
+    "zh": "下一步确认 Ubuntu 并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 加入分窗 PCM16 端点计数。参考：`artifacts/wav-window-pcm16-limits-reference-egm9l_nr/reference.json`。正式发布暂缓。"
+  },
+  "区間ごとのPCM16端点のサンプルを数える": {
+    "ja": "区間ごとのPCM16端点のサンプルを数える",
+    "en": "Count PCM16 endpoint samples across successive windows",
+    "es": "Contar muestras en extremos PCM16 por ventanas",
+    "zh": "按窗统计 PCM16 端点样本"
+  },
+  "developの07740bd8から、CLIの `--include-window-pcm16-limits` とローカルJSON・stdio MCPの `includeWindowPcm16Limits` を追加した。各区間で−32,768と32,767の件数をチャンネル順に返す。Windowsで途中開始、端点に隣接する値、短い最終区間と空範囲の参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)": {
+    "ja": "developの07740bd8から、CLIの `--include-window-pcm16-limits` とローカルJSON・stdio MCPの `includeWindowPcm16Limits` を追加した。各区間で−32,768と32,767の件数をチャンネル順に返す。Windowsで途中開始、端点に隣接する値、短い最終区間と空範囲の参照に一致し、独立CTest 2件、MCP試験、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)",
+    "en": "From `07740bd8`, CLI `--include-window-pcm16-limits` and JSON/MCP `includeWindowPcm16Limits` return per-window counts of −32,768 and 32,767 in channel order. Windows matched an off-zero start, values adjacent to the endpoints, a short final window and an empty range. Two CTests, MCP and four examples passed. [Four-language guide](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)",
+    "es": "Desde `07740bd8`, `--include-window-pcm16-limits` e `includeWindowPcm16Limits` devuelven por ventana y canal los recuentos de −32.768 y 32.767. Windows cotejó inicio desplazado, valores vecinos, final corto y vacío. Pasaron dos CTest, MCP y los cuatro ejemplos. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)",
+    "zh": "从 `07740bd8` 开始，`--include-window-pcm16-limits` 和 JSON/MCP `includeWindowPcm16Limits` 按通道返回每窗 −32,768 和 32,767 的次数。Windows 的移位起点、端点邻值、短末窗及空范围与参考一致。两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#count-pcm16-endpoint-samples-across-successive-windows)"
+  },
+  "区間別の端点検査を含むdevelopの4d24ec0eでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、一定のゲインを適用する前後の端点件数を区間ごとに比較する。WindowsのローカルJSONで、出力に端点のサンプルが3個あり、実際にゲイン処理でクリップしたのは2個と照合した。参照は `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別端点検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)": {
+    "ja": "区間別の端点検査を含むdevelopの4d24ec0eでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、一定のゲインを適用する前後の端点件数を区間ごとに比較する。WindowsのローカルJSONで、出力に端点のサンプルが3個あり、実際にゲイン処理でクリップしたのは2個と照合した。参照は `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [区間別端点検査のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)",
+    "en": "Ubuntu CI for `4d24ec0e` passed. The next example in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` compares endpoint counts before and after constant gain. Windows local JSON confirmed three output endpoint samples and two actual clips. Reference: `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`. External AI was unverified. Formal release was on hold. [Ubuntu endpoint CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)",
+    "es": "El CI Ubuntu de `4d24ec0e` pasó. Quedaba comparar los extremos antes y después de aplicar ganancia en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. JSON Windows confirmó tres extremos de salida y dos recortes efectivos. Referencia: `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de extremos](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)",
+    "zh": "`4d24ec0e` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 比较恒定增益前后的分窗端点数。Windows 本地 JSON 确认输出有三个端点样本，实际削波两次。参考位于 `artifacts/wav-gain-1796352668/wav-gain-window-limits-4vnpu309/reference.json`。外部 AI 未验证，正式发布暂缓。 [分窗端点检查的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47309658765/job/144961446339)"
+  },
+  "ゲイン処理前後のPCM16端点を区間ごとに比較する": {
+    "ja": "ゲイン処理前後のPCM16端点を区間ごとに比較する",
+    "en": "Compare PCM16 window endpoints after applying gain",
+    "es": "Comparar extremos PCM16 por ventana tras aplicar ganancia",
+    "zh": "比较应用增益前后的分窗 PCM16 端点"
+  },
+  "developのbde77908から、モノラルWAVをMCPで区間検査し、ゲインを適用して再検査する例を追加した。Windowsで、出力にはPCM16端点のサンプルが3個あり、ゲイン処理中に実際にクリップしたのは2個と確認した。最初の区間は32767にちょうど達し、残る2個は次の区間にある。独立MCP試験でPCMと原本の保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)": {
+    "ja": "developのbde77908から、モノラルWAVをMCPで区間検査し、ゲインを適用して再検査する例を追加した。Windowsで、出力にはPCM16端点のサンプルが3個あり、ゲイン処理中に実際にクリップしたのは2個と確認した。最初の区間は32767にちょうど達し、残る2個は次の区間にある。独立MCP試験でPCMと原本の保持を照合し、4言語の掲載例を実行した。 [4言語ガイド](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)",
+    "en": "From `bde77908`, the MCP example inspects, gains and reinspects a mono WAV by window. Windows found three output endpoints and two gain-time clips. One sample in the first window reaches 32767 exactly, and the other two are in the next window. Independent MCP verified the PCM and original bytes and all four guide examples were run. [Four-language guide](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)",
+    "es": "Desde `bde77908`, MCP analiza por ventana, aplica ganancia y vuelve a analizar un WAV mono. Windows halló tres extremos y dos recortes efectivos. Una muestra de la primera ventana alcanza 32767 exactamente; las otras dos están en la siguiente. MCP cotejó PCM y el original, y se ejecutaron las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)",
+    "zh": "从 `bde77908` 开始，MCP 示例按窗检查单声道 WAV、应用增益并复查。Windows 发现输出三个端点、实际削波两次。第一窗有一个样本恰好达到 32767，另两个在下一窗。独立 MCP 核对了 PCM 和原文件字节，也运行了四语言示例。 [四语言指南](../sdk/portable-dsp/README.md#compare-pcm16-endpoints-by-window-after-applying-gain)"
+  },
+  "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間内の左右チャンネル別ピーク位置をファイル先頭基準で取得する。独立参照を `artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json` に用意した。正式リリースは保留。": {
+    "ja": "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_gain.cpp` で区間内の左右チャンネル別ピーク位置をファイル先頭基準で取得する。独立参照を `artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json` に用意した。正式リリースは保留。",
+    "en": "Next was Ubuntu and adding first file-relative peak frames per channel and window in `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Reference: `artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json`. Formal release was on hold.",
+    "es": "Quedaban Ubuntu y las posiciones de primer pico por canal y ventana desde el inicio del archivo en `sdk/portable-dsp/examples/standalone/wav_gain.cpp`. Referencia: `artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json`. La publicación seguía en pausa.",
+    "zh": "下一步确认 Ubuntu 并在 `sdk/portable-dsp/examples/standalone/wav_gain.cpp` 按窗返回各通道从文件开头计的首次峰值位置。参考：`artifacts/wav-channel-window-peak-frames-4gqfjf3i/reference.json`。正式发布暂缓。"
+  },
+  "区間ごとに各チャンネルのピーク位置を調べる": {
+    "ja": "区間ごとに各チャンネルのピーク位置を調べる",
+    "en": "Find each channel's earliest peak within a window",
+    "es": "Encontrar el primer pico de cada canal en una ventana",
+    "zh": "按窗寻找各通道的首次峰值帧"
+  },
+  "developのf197724cから、CLIの `--include-window-peak-frames` とローカルJSON・stdio MCPの `includeWindowPeakFrames` を追加した。区間ごとに、ファイル先頭基準でチャンネル別の最初のピーク位置を返す。無音チャンネルは `null`。Windowsで独立参照、独立CTest 2件、MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)": {
+    "ja": "developのf197724cから、CLIの `--include-window-peak-frames` とローカルJSON・stdio MCPの `includeWindowPeakFrames` を追加した。区間ごとに、ファイル先頭基準でチャンネル別の最初のピーク位置を返す。無音チャンネルは `null`。Windowsで独立参照、独立CTest 2件、MCP試験と4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)",
+    "en": "From `f197724c`, CLI `--include-window-peak-frames` and JSON/MCP `includeWindowPeakFrames` return per-channel first peak positions counted from file start. Silent channels return `null`. Windows reference comparison, two CTests, MCP and four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)",
+    "es": "Desde `f197724c`, `--include-window-peak-frames` e `includeWindowPeakFrames` devuelven el primer pico por canal contado desde el inicio del archivo. Un canal silencioso da `null`. Pasaron la referencia Windows, dos CTest, MCP y los cuatro ejemplos. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)",
+    "zh": "从 `f197724c` 开始，`--include-window-peak-frames` 和 JSON/MCP `includeWindowPeakFrames` 返回各窗口各通道从文件开头计的首次峰值位置，静音通道为 `null`。Windows 参考、两个 CTest、MCP 和四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#find-each-channels-peak-frame-within-a-window)"
+  },
+  "ピーク位置の検査を含むdevelopの6fff8d3cでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、片チャンネルのピーク前後を切り出し、そのチャンネルだけをモノラルで書き出す。WindowsのローカルJSONで右のピークがフレーム7、出力PCMが `[0, -16384, 0]` と確認した。参照は `artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)": {
+    "ja": "ピーク位置の検査を含むdevelopの6fff8d3cでUbuntu CIが通過した。次は `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` で、片チャンネルのピーク前後を切り出し、そのチャンネルだけをモノラルで書き出す。WindowsのローカルJSONで右のピークがフレーム7、出力PCMが `[0, -16384, 0]` と確認した。参照は `artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`。外部AIクライアントとの接続は未検証。正式リリースは保留。 [ピーク位置のUbuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)",
+    "en": "Ubuntu CI for `6fff8d3c` passed. Next was extracting either side of a channel peak and writing that side alone in `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. Windows local JSON found the right peak at frame 7 and produced `[0, -16384, 0]`. Reference: `artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`. External AI remained unverified. Formal release was on hold. [Ubuntu peak-position CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)",
+    "es": "Ubuntu CI de `6fff8d3c` pasó. Quedaba extraer alrededor de un pico y exportar solo ese canal en `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py`. JSON Windows halló el pico derecho en el fotograma 7 y produjo `[0, -16384, 0]`. Referencia: `artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`. Faltaba IA externa. La publicación seguía en pausa. [CI Ubuntu de posiciones](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)",
+    "zh": "`6fff8d3c` 的 Ubuntu CI 通过。下一步在 `sdk/portable-dsp/examples/standalone/test_wav_gain_mcp.py` 提取某侧峰值前后并只导出该侧。Windows 本地 JSON 确认右侧峰值为第 7 帧，输出 `[0, -16384, 0]`。参考：`artifacts/wav-gain-1796352668/wav-right-peak-excerpt-8jbskv8s/reference.json`。外部 AI 未验证，正式发布暂缓。 [峰值位置的 Ubuntu CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47310971895/job/144965926534)"
+  },
+  "片チャンネルのピーク前後を書き出す": {
+    "ja": "片チャンネルのピーク前後を書き出す",
+    "en": "Export audio around a single-channel peak",
+    "es": "Exportar el audio alrededor del pico de un canal",
+    "zh": "导出单侧通道峰值前后的音频"
+  },
+  "developの65752670から、MCPで右チャンネルのピーク位置を取得し、その前後をステレオで切り出してから右だけをモノラルに書き出す例を追加した。Windowsでフレーム7を中心に原本の3フレームを取り出し、モノラルPCMが `[0, -16384, 0]` になることを確認した。独立MCP試験では入力2ファイルも保持され、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)": {
+    "ja": "developの65752670から、MCPで右チャンネルのピーク位置を取得し、その前後をステレオで切り出してから右だけをモノラルに書き出す例を追加した。Windowsでフレーム7を中心に原本の3フレームを取り出し、モノラルPCMが `[0, -16384, 0]` になることを確認した。独立MCP試験では入力2ファイルも保持され、4言語の掲載例が通過した。 [4言語ガイド](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)",
+    "en": "From `65752670`, MCP finds the right-channel peak, extracts its surroundings in stereo and exports just the right channel as mono. Windows extracted three frames centered on source frame 7 and confirmed PCM `[0, -16384, 0]`. Independent MCP preserved both inputs, and the four guide examples passed. [Four-language guide](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)",
+    "es": "Desde `65752670`, MCP encuentra el pico derecho, extrae su entorno en estéreo y exporta solo ese canal como mono. Windows extrajo tres fotogramas centrados en el fotograma 7 y confirmó PCM `[0, -16384, 0]`. MCP conservó las dos entradas y pasaron las cuatro guías. [Guía en cuatro idiomas](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)",
+    "zh": "从 `65752670` 开始，MCP 获取右侧峰值，先提取周围的立体声片段，再将右侧导出为单声道。Windows 从源第 7 帧前后提取三帧，确认输出 PCM `[0, -16384, 0]`。独立 MCP 保留两个输入文件，四语言示例通过。 [四语言指南](../sdk/portable-dsp/README.md#export-the-audio-around-one-channels-peak)"
+  },
+  "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後の比較で、区間別のRMSと差分を返す。正式リリースは保留。": {
+    "ja": "次は連携試験のUbuntu CIを確認し、`sdk/portable-dsp/examples/standalone/wav_preview.py` の加工前後の比較で、区間別のRMSと差分を返す。正式リリースは保留。",
+    "en": "Next was Ubuntu chain verification and returning per-window RMS and deltas in before-and-after comparisons in `sdk/portable-dsp/examples/standalone/wav_preview.py`. Formal release was on hold.",
+    "es": "Quedaban comprobar Ubuntu y añadir RMS y diferencias por ventana a la comparación en `sdk/portable-dsp/examples/standalone/wav_preview.py`. La publicación seguía en pausa.",
+    "zh": "下一步确认 Ubuntu 连续试验，并在 `sdk/portable-dsp/examples/standalone/wav_preview.py` 的前后比较中返回分窗 RMS 和差值。正式发布暂缓。"
+  },
   "WAVの左右チャンネルを比較する": {
     "ja": "WAVの左右チャンネルを比較する",
     "en": "Compare left and right WAV channels",
