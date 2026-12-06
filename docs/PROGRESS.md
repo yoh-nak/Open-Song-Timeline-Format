@@ -2,6 +2,10 @@
 
 [![English](images/nav/lang-en.svg)](read/en/docs/PROGRESS.md) [![日本語](images/nav/lang-ja.svg)](read/ja/docs/PROGRESS.md) [![Español](images/nav/lang-es.svg)](read/es/docs/PROGRESS.md) [![简体中文](images/nav/lang-zh.svg)](read/zh/docs/PROGRESS.md)
 
+## Redo後の保存競合とToolの同期を4言語で説明する
+
+developの `d50958f3` から、Redo後に別プロセスの保存が先に確定した場合の作業改訂、購読、明示的な再読込、Undoの動作を4言語の資料に反映し、シーケンス図を追加した。既存の図とリンクを照合し、未収録翻訳は246件から207件に減った。Windowsの実VST3と両SDKで、保存競合、購読を維持した再読込、通知の遅延、権限の切り替えとUndo後の古い応答の拒否を再検証した。前回のWindows・macOS・Linux CIは通過。次は後半のビュー生成失敗とUndo・Redoの再試行手順を揃える。独立DAWは未確認で、正式リリースは保留。 [Redo後の保存競合](read/ja/spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md#handle-a-competing-save-after-redo) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605998665)
+
 ## 外部ホストの公開パラメーターIDで保存試験を実行する
 
 developの `37b8df78` から、保存・再起動・Undoの試験に `--gain-id` を追加した。意味タグを持たないJavaScript参照ホストで独自のインスタンスIDとゲインIDを使い、実VST3・CLAPでも公開IDを指定して直接保存を照合した。両方の記録がオフライン検証を通過し、IDの入れ替え、空のID、対象外のインスタンスを含む記録は拒否した。前回の初回保存復旧はmacOS・Windows・LinuxのCIで通過。4言語の手順を更新し、次は今回のCIと独立DAW側の接続を確認する。正式リリースは保留。 [ID指定の手順](read/ja/examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · [前回のCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47605665560)

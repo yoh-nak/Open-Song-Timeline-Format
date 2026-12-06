@@ -377,33 +377,50 @@ sequenceDiagram
     Host->>Store: Redo and save the exact title and scale ZIP at revision 7
 ```
 
-Si otro proceso guarda un título diferente mientras Rehacer está pendiente, ambos anfitriones rechazan Guardar y el reintento. Se conservan las vistas locales y el proyecto guardado por el otro proceso.
+<a id="handle-a-competing-save-after-redo"></a>
+### Resolver un guardado en conflicto después de Redo
 
-Tras confirmar qué revisión local se descarta, el anfitrión carga el proyecto externo. Una nueva propuesta VST3 añade la escala y conserva el título externo. Deshacer y guardar restaura exactamente el ZIP externo.
+Tras deshacer y guardar en la revisión 8, Redo recupera la escala en la revisión de trabajo 9. Otro proceso guarda condicionalmente un título distinto en la misma clave SQLite. El guardado y el reintento del primer host devuelven un conflicto de almacenamiento. El host conserva el paquete de trabajo y las dos vistas suscritas en la revisión 9. Su última revisión guardada sigue siendo la 8 y los intentos fallidos no emiten avisos. El paquete más reciente del almacén queda intacto y sus miembros ZIP coinciden en las pruebas de JavaScript y Python.
 
-La prueba en Windows usa dos herramientas, una para el título y otra para la armonía. Cada una lee su vista una vez tras la recarga confirmada. Los conflictos de guardado y las recargas rechazadas conservan las vistas existentes.
+El host rechaza recargar un proyecto con cambios sin guardar y rechaza una autorización de descarte para la revisión 8. Tras la autorización explícita para descartar la revisión 9, adopta el paquete guardado como revisión 10 del proyecto, conserva las suscripciones y borra el historial anterior de Undo y Redo. Guarda una propuesta VST3 nueva contra el token de almacenamiento adoptado y comprueba que se conservan el título externo y el WAV. Undo y el guardado restauran el ZIP externo byte a byte.
 
-JavaScript y Python generaron las mismas notificaciones y vistas en las cuarenta y cuatro etapas. Cada registro superó la misma prueba con dos instancias VST3 en Windows.
+```mermaid
+sequenceDiagram
+    participant H as Original host
+    participant S as SQLite
+    participant W as Independent writer
+    participant T as Both subscribed Tools
+    H->>T: Redo publishes working revision 9
+    W->>S: Conditionally save a different title
+    H->>S: Save or retry with the old storage token
+    S-->>H: Storage conflict
+    Note over H,T: Keep working revision 9 and both current views
+    H->>S: Read after explicit approval to discard revision 9
+    S-->>H: Return the winning OSTFP and its storage token
+    H->>T: Publish revision 10 on the existing subscriptions
+    H->>T: Publish the fresh edit at revision 11
+    H->>S: Save a fresh edit with the adopted storage token
+```
 
-Si el aviso de edición de la escala llega antes que el de recarga, cada herramienta lee una sola vez la vista más reciente. Los avisos antiguos o repetidos conservan esa vista.
+En la prueba de referencia en Windows, instancias VST3 separadas siguen las vistas registradas de forma independiente por los hosts JavaScript y Python. Las 44 etapas coinciden en revisión, aviso y valores JSON analizados. Cada instancia captura una vista al conectarse y otra por cada Redo, recarga confirmada, edición y Undo confirmados. Las operaciones fallidas y los guardados no producen capturas adicionales.
 
-Si solo se retrasa la fuente de armonía, primero se actualiza el título. La herramienta de armonía espera la revisión más reciente y la lee cuando está disponible, sin otro aviso.
+La prueba también retiene el aviso de recarga de la revisión 10 hasta que se confirma la edición de escala en la 11. Cada Tool recibe primero la revisión 11 y captura una sola vez su propia vista. Un aviso anterior o una repetición del más reciente dejan la vista intacta.
 
-Si el anfitrión revoca el permiso de armonía durante la espera, la herramienta puede conectarse a otra vista de la misma revisión. El anfitrión descarta los avisos del permiso revocado.
+En otra prueba, la fuente armónica sigue en la revisión 10 mientras la del título ya ofrece la 11. El Tool del título se actualiza de inmediato. El Tool de armonía espera la revisión 11 incluso después de otro aviso de la 10. Cuando la fuente alcanza la revisión 11, el Tool completa la lectura pendiente sin recibir otro aviso.
 
-Ambos anfitriones emiten una nueva suscripción a las secciones. La herramienta lee las secciones al conectarse y después de deshacer. La suscripción al título sigue activa.
+La prueba también retira la conexión armónica durante una lectura pendiente. La fuente retirada rechaza la lectura incluso cuando alcanza la revisión requerida. Ambos hosts SDK crean una suscripción de secciones en la misma revisión 11 y registran su vista para la conexión nueva. El host rechaza lecturas de la suscripción anterior y los clientes ignoran sus avisos y respuestas pendientes. El enrutador nativo descarta avisos de las revisiones 10 y 11 de la conexión retirada. Undo actualiza las vistas de secciones y del título existente a la revisión 12.
 
-Una propuesta de escala pendiente caduca al sustituir su suscripción editable a la armonía por una de secciones de solo lectura, incluso en la misma revisión. Ambas solicitudes se rechazan antes de ejecutar la edición.
+Antes de la edición de escala de recuperación, las referencias comprueban la autorización en la revisión 10. Hay una propuesta VST3 de escala pendiente cuando se sustituye el permiso de armonía editable por una suscripción de secciones de solo lectura. Ambos hosts rechazan la suscripción anterior y cualquier edición enviada por la nueva. El controlador de edición no se ejecuta, los artefactos quedan intactos y no se publica un aviso. Para aplicar la escala, el host solicita otra propuesta mediante una suscripción con permiso de edición.
 
-Si el anfitrión rechaza el cambio a un ámbito desconocido, el permiso original sigue activo. La propuesta pendiente puede aplicarse una vez y guardarse. Deshacer restaura el archivo externo exacto.
+Después de que Undo restaura el paquete externo en la revisión 12, el host intenta sustituir el permiso de armonía editable por un ámbito desconocido. Ambos SDK rechazan la solicitud y conservan la suscripción y su controlador. La propuesta pendiente se aplica una sola vez con el permiso original, el guardado conserva el título externo y el WAV, y Undo restaura byte a byte el paquete guardado previamente.
 
-Las herramientas VST3 conservan sus vistas cuando falla la sustitución. Cada herramienta lee una vez tras la edición y otra tras deshacer.
+La prueba en Windows conserva las conexiones existentes tras rechazarse el cambio. La edición en la revisión 13 y Undo en la revisión 14 generan una captura cada uno para cada vista autorizada. El cambio rechazado y ambos guardados dejan intacto el número de capturas.
 
-Cuando llega primero el aviso de deshacer, cada herramienta lee la revisión 14 una vez, aunque coincida con la vista de la revisión 12. El aviso de edición retrasado no hace retroceder la vista.
+En una variante, el aviso de Undo de la revisión 14 llega antes que el aviso pendiente de edición de la 13. Cada Tool conectado captura la revisión 14 una sola vez, aunque su vista coincida byte a byte con la revisión 12. Las repeticiones del aviso de Undo y los avisos de edición retrasados no causan más capturas.
 
-Las respuestas de la revisión 13 se rechazan aunque incluyan la vista restaurada. La herramienta sigue pidiendo la revisión 14.
+La prueba en Windows entrega primero una vista retrasada de la revisión 13 y después una respuesta marcada como revisión 13 con los datos restaurados. Los Tools rechazan ambas y conservan la revisión 14 como mínimo. Aceptan la vista etiquetada correctamente como revisión 14 cuando llega.
 
-Los clientes JavaScript y Python también descartan una respuesta de la revisión 14 destinada a otra suscripción. La lectura termina al recibir la respuesta de su propia suscripción.
+En las pruebas de cliente JavaScript y Python, los clientes de título, armonía y secciones también rechazan una respuesta de revisión 14 de otra suscripción. La vista actual no está disponible mientras la lectura sigue pendiente. Solo la respuesta de revisión 14 para la suscripción vigente completa la lectura.
 
 Una propuesta pendiente de la revisión 12 sigue caducada aunque la revisión 14 restaure el mismo archivo. Una propuesta nueva de la misma suscripción puede aplicarse y guardarse.
 

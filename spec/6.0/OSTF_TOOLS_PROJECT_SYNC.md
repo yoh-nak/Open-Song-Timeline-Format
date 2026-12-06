@@ -379,6 +379,24 @@ After Undo and Save at revision 8, Redo restores the scale in working revision 9
 
 The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
+```mermaid
+sequenceDiagram
+    participant H as Original host
+    participant S as SQLite
+    participant W as Independent writer
+    participant T as Both subscribed Tools
+    H->>T: Redo publishes working revision 9
+    W->>S: Conditionally save a different title
+    H->>S: Save or retry with the old storage token
+    S-->>H: Storage conflict
+    Note over H,T: Keep working revision 9 and both current views
+    H->>S: Read after explicit approval to discard revision 9
+    S-->>H: Return the winning OSTFP and its storage token
+    H->>T: Publish revision 10 on the existing subscriptions
+    H->>T: Publish the fresh edit at revision 11
+    H->>S: Save a fresh edit with the adopted storage token
+```
+
 In the Windows reference replay, separate VST3 instances follow views recorded independently by the JavaScript and Python hosts. All forty-four stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
 The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.

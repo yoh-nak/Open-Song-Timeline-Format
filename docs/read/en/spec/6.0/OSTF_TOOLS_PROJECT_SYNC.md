@@ -362,33 +362,49 @@ sequenceDiagram
     Host->>Store: Redo and save the exact title and scale ZIP at revision 7
 ```
 
-If another process saves a different title while Redo is unsaved, both hosts reject Save and retry. The editor keeps its local title and scale, and SQLite keeps the package saved by the other process.
+### Handle a competing save after Redo
 
-After the manager confirms which local revision to discard, the host loads the external package. A fresh VST3 proposal adds the scale while keeping the external title. Undo and Save restore the external ZIP exactly.
+After Undo and Save at revision 8, Redo restores the scale in working revision 9. An independent process conditionally saves a different title to the same SQLite key. Save and retry on the first host report a storage conflict. The host keeps the working package and both subscribed views at revision 9. The saved revision stays at 8, and the failed attempts emit no update. The newer stored package remains intact, with matching ZIP members in the JavaScript and Python runs.
 
-The Windows replay uses a Tool for the title and a Tool for the scale. Each captures once after confirmed reload. Failed Save, retry and rejected reload leave both Tools on their existing views.
+The host rejects an ordinary reload of the unsaved project and a discard approval for revision 8. With explicit approval for revision 9, it adopts the stored package at project revision 10, keeps the subscriptions and clears the old Undo and Redo history. The host saves a fresh VST3 proposal against the adopted storage token and verifies that the external title and WAV survive. Undo and Save restore the exact external ZIP.
 
-The JavaScript and Python hosts produced matching notifications and scoped views at all forty-four stages. The same two-instance Windows VST3 replay passed with each host's recording.
+```mermaid
+sequenceDiagram
+    participant H as Original host
+    participant S as SQLite
+    participant W as Independent writer
+    participant T as Both subscribed Tools
+    H->>T: Redo publishes working revision 9
+    W->>S: Conditionally save a different title
+    H->>S: Save or retry with the old storage token
+    S-->>H: Storage conflict
+    Note over H,T: Keep working revision 9 and both current views
+    H->>S: Read after explicit approval to discard revision 9
+    S-->>H: Return the winning OSTFP and its storage token
+    H->>T: Publish revision 10 on the existing subscriptions
+    H->>T: Publish the fresh edit at revision 11
+    H->>S: Save a fresh edit with the adopted storage token
+```
 
-If the scale-edit notice arrives before the delayed reload notice, each Tool reads the latest view once. Repeated or older notices leave that view in place.
+In the Windows reference replay, separate VST3 instances follow views recorded independently by the JavaScript and Python hosts. All forty-four stages agree on the revision, notice and parsed JSON values. Each instance captures one view at attachment and one per committed Redo, confirmed reload, edit and Undo. Failed operations and Saves cause no additional capture in either instance.
 
-If only the harmony source is behind, the title Tool refreshes first. The harmony Tool waits for the latest revision and reads it when the source catches up, without another notice.
+The replay also queues the reload notice at revision 10 until the scale edit at revision 11 is ready. Each Tool receives revision 11 first and captures its own revision-11 view once. An older notice and repeats of the latest notice leave that view in place.
 
-If the host revokes harmony during the wait, the Tool can reconnect to a different view at the same revision. The router drops notifications from the revoked grant.
+In another replay, the harmony source remains at revision 10 while the title source is ready at revision 11. The title Tool refreshes immediately. The harmony Tool waits for revision 11 even after another revision-10 notice. Once its source catches up, a pending read obtains revision 11 without a fresh notice.
 
-Both SDK hosts use a new sections subscription for this switch. The Tool reads the sections at attachment and after Undo. The existing title subscription continues independently.
+The replay also removes the harmony attachment while its read is pending. The retired source refuses a read even after it catches up. Both SDK hosts provision a sections subscription at the same project revision 11 and record its view for the new attachment. The host refuses reads under the old subscription and the clients disregard its queued notice and response. The native router drops queued revision-10 and revision-11 notices from the old attachment. Undo still updates the sections and the existing title views at revision 12.
 
-A pending scale proposal also expires if the host replaces its editable harmony subscription with read-only sections at the same revision. Both grant checks fail before the edit handler runs.
+The references also exercise edit authorization at revision 10, before the recovery scale edit. A VST3 scale proposal is pending when its editable harmony grant is replaced with a read-only sections grant. Both hosts reject the old subscription and reject an edit submitted through the read-only subscription. The edit handler stays uncalled, the artifacts remain intact and no notice is published. The host requests the scale again under an authorized grant before applying it.
 
-If the host rejects a switch to an unknown scope, the original grant stays active. Its pending proposal can still be applied once and saved. Undo restores the exact external package.
+After Undo restores the external package at revision 12, the reference host attempts to replace an editable harmony grant with an unknown scope. Both SDKs reject the request and keep the original subscription and handler. The pending proposal applies once under that grant, Save preserves the external title and WAV, and Undo restores the exact previously saved package.
 
-The VST3 Tools keep their existing views when replacement fails. Each then captures once for the edit and once for Undo.
+The Windows replay retains its existing attachments through the rejected switch. The edit at revision 13 and the Undo at revision 14 each trigger one capture for each authorized view. Rejected replacement and both Saves leave the capture count unchanged.
 
-When Undo arrives first, each Tool captures revision 14 once, even when it matches the view from revision 12. The delayed edit notice cannot roll it back.
+The alternate replay delivers Undo revision 14 before the queued edit notice for revision 13. Each attached Tool captures revision 14 once even though its view is byte-identical to revision 12. Repeated Undo notices and delayed edit notices cause no further capture.
 
-Replies from revision 13 are rejected even if they carry the restored view. The Tool continues to request revision 14.
+The Windows replay supplies a delayed revision-13 view first, then a reply carrying revision 13 with the restored payload. The Tools reject both and keep revision 14 as the minimum. They accept the correctly labeled revision-14 view when it arrives.
 
-The JavaScript and Python clients also ignore a revision-14 reply sent for another subscription. The pending read completes when its own revision-14 reply arrives.
+In the JavaScript and Python client exercises, the title, harmony and sections clients also refuse a revision-14 reply from another subscription. The current snapshot stays unavailable while the read is pending. Only the reply for the current subscription at revision 14 completes the read.
 
 An unapplied edit from revision 12 is still stale when Undo restores the exact same file at revision 14. A new request on the same grant can be applied and saved.
 
